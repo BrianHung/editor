@@ -8,6 +8,8 @@ Tables for `@editor-components/core`, on [prosemirror-tables](https://github.com
 npm i @editor-components/table
 ```
 
+The `/react` entry also needs `react-aria`, a peer, so an app that already uses React Aria keeps one copy.
+
 ## Usage
 
 ```ts

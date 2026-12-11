@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// shadcn's build, then each item pinned to this release of the packages. The site serves public/r;
-// @editor-components/react ships r/ for jsDelivr, so `npx shadcn add` works without the site.
+// shadcn's build, then each item pinned to this release of the packages. The site serves public/r,
+// the one place the registry is installed from; it isn't in any npm package.
 const demo = fileURLToPath(new URL("..", import.meta.url));
 const root = join(demo, "../..");
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -18,10 +18,7 @@ const versions = Object.fromEntries(
 );
 const SITE = "https://editor-components.brianhung.me/r/";
 
-const OUTPUTS = {
-  [join(demo, "public/r")]: SITE,
-  [join(root, "packages/react/r")]: `https://cdn.jsdelivr.net/npm/@editor-components/react@${versions["@editor-components/react"]}/r/`,
-};
+const OUTPUTS = { [join(demo, "public/r")]: SITE };
 
 // Each item declares what its files import, so `npx shadcn add` installs all of it.
 const packageOf = (spec) => spec.split("/", spec.startsWith("@") ? 2 : 1).join("/");

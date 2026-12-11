@@ -17,6 +17,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { publishedManifest } from "./manifest.mjs";
 
 const REGISTRY = "https://npm.pkg.github.com";
 const SCOPE = "@brianhung";
@@ -63,7 +64,7 @@ try {
     execFileSync("tar", ["-xzf", join(out, filename), "-C", out]);
     const pkg = join(out, "package");
     const manifest = {
-      ...json,
+      ...publishedManifest(json),
       name: renamed(json.name),
       version,
       description: `${json.description ?? ""} (Private build of ${json.name} at ${sha.slice(0, 7)}.)`.trim(),

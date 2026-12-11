@@ -1,4 +1,3 @@
-import { version } from "../../../../packages/react/package.json";
 import { ld } from "./kit";
 import type { Style, StyleId } from "./style";
 import { ChatGPTComposer } from "./chatgpt/composer";
@@ -83,6 +82,3 @@ export const registrySource = (item: string) => registry[`../../registry/${item}
 /** A style's file: its scene, composer or stylesheet. */
 export const styleSource = (id: StyleId, file: "scene.tsx" | "composer.tsx" | "style.css") =>
   (file === "style.css" ? stylesheets[`../../../../packages/react/src/styles/${id}.css`] : sources[`./${id}/${file}`]) ?? "";
-
-/** The registry, served from the npm package by jsDelivr, so installing needs no site of ours. */
-export const REGISTRY = `https://cdn.jsdelivr.net/npm/@editor-components/react@${version}/r`;

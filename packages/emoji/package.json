@@ -26,6 +26,8 @@
   "files": [
     "dist"
   ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "@editor-components/source": "./src/index.ts",
@@ -49,8 +51,8 @@
     "@editor-components/autocomplete": "^1.0.0-alpha.0",
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
-    "@emoji-components/core": "1.0.0-alpha.4",
-    "emoji-components": "1.0.0-alpha.4",
+    "@emoji-components/core": "^1.0.0-alpha.4",
+    "emoji-components": "^1.0.0-alpha.4",
     "prosemirror-inputrules": "^1.5.1",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.44.3",
@@ -80,12 +82,12 @@
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "@editor-components/test-utils": "*",
-    "@emoji-components/core": "1.0.0-alpha.4",
-    "@emoji-components/data": "1.0.0-alpha.4",
+    "@emoji-components/core": "^1.0.0-alpha.4",
+    "@emoji-components/data": "^1.0.0-alpha.4",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "emoji-components": "1.0.0-alpha.4",
+    "emoji-components": "^1.0.0-alpha.4",
     "jsdom": "^26.1.0",
     "prosemirror-inputrules": "^1.5.1",
     "prosemirror-model": "^1.25.13",

@@ -27,6 +27,8 @@
   "files": [
     "dist"
   ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "@editor-components/source": "./src/index.ts",
@@ -60,6 +62,7 @@
     "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.44.3",
     "react": "^18.2.0 || ^19.0.0",
+    "react-aria": "^3.54.0",
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
@@ -72,12 +75,12 @@
     "react": {
       "optional": true
     },
+    "react-aria": {
+      "optional": true
+    },
     "react-dom": {
       "optional": true
     }
-  },
-  "dependencies": {
-    "react-aria": "^3.54.0"
   },
   "devDependencies": {
     "@editor-components/core": "^1.0.0-alpha.0",
@@ -94,6 +97,7 @@
     "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.44.3",
     "react": "^19.2.0",
+    "react-aria": "^3.54.0",
     "react-dom": "^19.2.0",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",

@@ -202,11 +202,14 @@ the app's to keep. They render no classes, and no part takes `nodeProps`.
 | `react`, `react-dom`, `@editor-components/react` | Peer dependency, optional (`peerDependenciesMeta`) when only the `/react` entry needs them | The root entry works without React. |
 | `@editor-components/markdown` | Peer dependency, optional, for the `/markdown` entry | The root entry works without Markdown. |
 | A large library the app may already have, or loads itself (`mermaid`, `@pierre/highlights`) | Peer dependency | The app picks its version and loads it once. |
-| A library used inside the package only (`katex`, `react-aria`) | Dependency | It needs no single instance, and the app needn't know about it. |
+| React Aria (`react-aria`, `react-stately`, `@react-aria/live-announcer`) | Peer dependency, optional, for the `/react` entry | Apps that use React Aria themselves hold one copy, not one per package, and its versions don't drift apart. |
+| A library used inside the package only (`katex`) | Dependency | It needs no single instance, and the app needn't know about it. |
 
 - `@editor-components/*` ranges cover the current prerelease (`^1.0.0-alpha.0`); every package is
   released at the same version.
 - A peer that only types use (`import type`) is still declared, so the types resolve.
+- A peer's range is a range (`^1.0.0-alpha.4`), never one exact version, so the app can take fixes.
+  `npm run check:pack` refuses an exact one.
 
 ## Remote edits
 

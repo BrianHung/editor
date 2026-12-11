@@ -29,6 +29,8 @@
     "dist",
     "katex.css"
   ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "@editor-components/source": "./src/index.ts",

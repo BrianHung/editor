@@ -8,6 +8,8 @@ Find and replace for `@editor-components/core`, on [prosemirror-search](https://
 npm i @editor-components/find prosemirror-search
 ```
 
+The `/react` entry also needs `react-aria`, `react-stately` and `@react-aria/live-announcer`, which are peers, so an app that already uses React Aria keeps one copy.
+
 ## Usage
 
 ```tsx
