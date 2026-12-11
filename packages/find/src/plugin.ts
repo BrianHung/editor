@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, effectOf } from "@editor-components/core";
+import { addEffects, defineEffect, effectOf, scrollerOf } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
 import type { DecorationSet } from "prosemirror-view";
@@ -96,8 +96,7 @@ function reveal(element: Element | null) {
   if (!element) return;
   const box = element.getBoundingClientRect();
   const doc = element.ownerDocument.documentElement;
-  let scroller = element.parentElement;
-  while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+  const scroller = scrollerOf(element);
   const port = (scroller ?? doc).getBoundingClientRect();
   const padding = getComputedStyle(scroller ?? doc);
   const top = Math.max(scroller ? port.top : 0, 0) + (Number.parseFloat(padding.scrollPaddingTop) || 0);

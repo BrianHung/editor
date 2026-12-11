@@ -2,6 +2,7 @@ import { union } from "@editor-components/core";
 import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
+import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { closeFind, defineFind, findNext, findOf, findPrev, openFind, openFindWith, replaceAllMatches, replaceMatch, setFindQuery } from "../src";
 
@@ -98,4 +99,28 @@ test("another peer's edit moves the matches with the text, and the current match
   expect(found(ada.state)).toEqual({ all: ["fish", "fish", "fish"], current: "fish" });
   const { matches, current } = findOf(ada.state);
   expect(ada.state.doc.textBetween(matches[current]!.from - 4, matches[current]!.to)).toBe("two fish");
+});
+
+test("a match selected while the text lacks focus is scrolled clear of its scroller's scroll padding", () => {
+  const { view, run } = editor("<p>one cat</p>");
+  const scroller = view.dom.parentElement as HTMLElement;
+  const scrolled: Element[] = [];
+  const before = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (this: Element) {
+    scrolled.push(this);
+  };
+  try {
+    // Unscrolled, everything sits at 0 in jsdom, inside a window of no height: in view.
+    run(openFindWith("cat"));
+    expect(scrolled).toEqual([]);
+    run(closeFind);
+    // In a scroller whose padding a find bar keeps, the same match is under the bar.
+    scroller.style.overflowY = "auto";
+    scroller.style.scrollPaddingTop = "40px";
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
+    run(openFindWith("cat"));
+    expect(scrolled.map((el) => el.textContent)).toEqual(["cat"]);
+  } finally {
+    Element.prototype.scrollIntoView = before;
+  }
 });
