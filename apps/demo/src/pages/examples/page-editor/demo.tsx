@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { PageEditor } from "@/components/page-editor";
+import { definePage, PageEditor } from "@/components/page-editor";
+import { providers } from "@/components/ui/embed-providers";
 import type { MentionSection } from "@/components/ui/mention-menu";
 
 // `@` offers days first (@today, @next friday, @dec 25), then these people and pages.
@@ -20,6 +21,9 @@ const mentions: MentionSection[] = [
   },
 ];
 
+// Links from these sites embed; the package names none.
+const extension = definePage({ embeds: { providers } });
+
 export function PageEditorDemo() {
   // Comment, in the toolbar and each block's menu, hands you the selection: anchor a thread to it
   // (`addComment` from @editor-components/comments) and open your composer.
@@ -27,6 +31,7 @@ export function PageEditorDemo() {
   return (
     <div className="flex w-full max-w-xl flex-col gap-2">
       <PageEditor
+        extension={extension}
         className="pl-10"
         mentions={mentions}
         onComment={(view) => {

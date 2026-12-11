@@ -1,7 +1,7 @@
 {
   "name": "@editor-components/embed",
   "version": "1.0.0-alpha.0",
-  "description": "Embeds for @editor-components/core: videos, designs, maps and more in sandboxed iframes, from a pasted link.",
+  "description": "Embeds for @editor-components/core: pages from the sites you choose in sandboxed iframes, and link cards, from a pasted link.",
   "keywords": [
     "prosemirror",
     "editor",
@@ -9,7 +9,7 @@
     "react",
     "embed",
     "iframe",
-    "youtube"
+    "bookmark"
   ],
   "license": "MIT",
   "author": "Brian Hung",

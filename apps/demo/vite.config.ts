@@ -61,7 +61,8 @@ const components: Plugin = {
     if (!id.startsWith("@/components/")) return;
     const rest = id.slice("@/components/".length);
     const part = /^(?:ui\/)?([\w-]+)$/.exec(rest)?.[1];
-    if (part && existsSync(`${registry}${part}.tsx`)) return `${registry}${part}.tsx`;
+    const file = part && [`${registry}${part}.tsx`, `${registry}${part}.ts`].find((path) => existsSync(path));
+    if (file) return file;
     return this.resolve(`${src}components/${rest}`, importer, { skipSelf: true });
   },
 };

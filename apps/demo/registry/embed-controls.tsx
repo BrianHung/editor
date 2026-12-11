@@ -1,6 +1,9 @@
 "use client";
 
+import { facetValue } from "@editor-components/core";
+import { embedProviders, genericProvider } from "@editor-components/embed";
 import { useEmbedPicker, useEmbedToolbar } from "@editor-components/embed/react";
+import { shallowEqual, useEditorState } from "@editor-components/react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import {
   MediaAlignMenu,
@@ -14,9 +17,20 @@ import {
   MediaViewOriginal,
 } from "@/components/ui/media-controls";
 
-/** The picker under an embed waiting for a link, or one being replaced: a field for the link and a button that embeds it. */
+/** "A, B and C", or with "or": the sites the editor embeds, as people list them. */
+const listed = (titles: readonly string[], and = "and") =>
+  titles.length < 2 ? (titles[0] ?? "") : `${titles.slice(0, -1).join(", ")} ${and} ${titles.at(-1)}`;
+
+/**
+ * The picker under an embed waiting for a link, or one being replaced: a field for the link and a
+ * button that embeds it. Its hint names the sites the editor's providers embed.
+ */
 export function EmbedPicker({ className }: { className?: string }) {
   const picker = useEmbedPicker();
+  // The providers' names; the generic one, which takes any page, as "*".
+  const sites = useEditorState((state) => facetValue(state, embedProviders).map((p) => (p === genericProvider ? "*" : p.title)), shallowEqual);
+  const named = sites.filter((site) => site !== "*");
+  const any = named.length < sites.length;
   return (
     <MediaPicker
       picker={picker}
@@ -31,8 +45,8 @@ export function EmbedPicker({ className }: { className?: string }) {
               initial={picker.src}
               placeholder="Paste in https://…"
               submitLabel={picker.replacing ? "Replace link" : "Embed link"}
-              hint="Works with YouTube, Vimeo, Loom, Figma, Google Maps and more."
-              error="This link can't be embedded. Try one from YouTube, Vimeo, Loom, Figma, CodePen, Google Maps, Spotify or X."
+              hint={any ? "Works with most sites that allow it." : named.length ? `Works with ${listed(named)}.` : undefined}
+              error={named.length && !any ? `This link can't be embedded. Try one from ${listed(named, "or")}.` : "This link can't be embedded."}
               onSubmit={picker.submit}
             />
           ),

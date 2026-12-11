@@ -6,12 +6,15 @@ import { Editor } from "@editor-components/react";
 import { defineVideo } from "@editor-components/media";
 import { defineVideoViews } from "@editor-components/media/react";
 import { EmbedControls } from "@/components/ui/embed-controls";
+import { loom } from "@/components/ui/embed-provider-loom";
+import { vimeo } from "@/components/ui/embed-provider-vimeo";
+import { youtube } from "@/components/ui/embed-provider-youtube";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { VideoControls } from "@/components/ui/video-controls";
 
 // Files become data: URLs here; pass `upload` to send them to your storage instead. With
-// defineEmbed, a YouTube, Vimeo or Loom link given to a video's picker becomes an embed.
-const extension = union(defineBasicExtension(), defineVideo(), defineVideoViews(), defineEmbed(), defineEmbedViews());
+// defineEmbed and these providers, a YouTube, Vimeo or Loom link given to a video's picker becomes an embed.
+const extension = union(defineBasicExtension(), defineVideo(), defineVideoViews(), defineEmbed({ providers: [youtube, vimeo, loom] }), defineEmbedViews());
 
 const content = `
   <p>Click the video to select it, then play it. Drag its sides to resize it, or type <code>/video</code> for another.</p>

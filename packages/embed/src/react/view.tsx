@@ -16,7 +16,7 @@ export interface EmbedLabels {
 
 /** The English labels. */
 export const defaultEmbedLabels: EmbedLabels = {
-  addEmbed: "Embed a link (YouTube, Figma, Google Maps, Spotify…)",
+  addEmbed: "Embed a link",
   unsupported: "This link can't be embedded",
   loading: "Loading embed",
 };

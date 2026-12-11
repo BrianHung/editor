@@ -37,7 +37,7 @@ Add only the kinds you need. A file goes to the first kind that takes it: an ima
 | Pasting an image's or a video's address on an empty line | That block, with the address as its source |
 | Pasting HTML | `<figure>` and an `<img>` alone in its paragraph as image blocks; an `<img>` among words inline; `<video>` as a video |
 | `insertMedia("image")`, `insertMedia("video")`, `insertMedia("file")` | An empty block, selected, with its picker open |
-| A YouTube, Vimeo or Loom link in a video's picker | An embed, when `defineEmbed()` from `@editor-components/embed` is there |
+| A video site's link in a video's picker | An embed, when a provider given to `defineEmbed({ providers })` from `@editor-components/embed` takes it |
 | An arrow key from the line beside a block | Selects the block |
 | Enter on a selected block, or in its caption | A new line below it |
 | Backspace at the start of a caption | Selects the block |

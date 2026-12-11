@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "embed-provider-youtube",
+  "title": "Embed Provider: YouTube",
+  "description": "An EmbedProvider recipe: YouTube links (watch, youtu.be, Shorts, live) as the no-cookie player, with their start time and playlist. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+  "dependencies": [
+    "@editor-components/embed@1.0.0-alpha.0"
+  ],
+  "files": [
+    {
+      "path": "registry/embed-provider-youtube.ts",
+      "content": "import type { EmbedProvider } from \"@editor-components/embed\";\n\n/** `1h2m3s`, `90s` or `90` as seconds. */\nfunction seconds(value: string | null): number | null {\n  if (!value) return null;\n  if (/^\\d+$/.test(value)) return Number(value);\n  const parts = /^(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?$/.exec(value);\n  if (!parts?.[0]) return null;\n  return Number(parts[1] ?? 0) * 3600 + Number(parts[2] ?? 0) * 60 + Number(parts[3] ?? 0);\n}\n\n/**\n * YouTube: `watch?v=`, `youtu.be/`, `shorts/`, `live/` and `embed/` links, with their start time and\n * playlist, played from youtube-nocookie.com, which sets no cookies until the video plays. 16:9, and\n * 9:16 for a Short. Pass it to `defineEmbed({ providers: [youtube] })`.\n */\nexport const youtube: EmbedProvider = {\n  name: \"youtube\",\n  title: \"YouTube\",\n  match(url) {\n    const host = url.hostname.toLowerCase().replace(/^(www|m)\\./, \"\");\n    let id: string | null = null;\n    let short = false;\n    if (host === \"youtu.be\") id = url.pathname.split(\"/\")[1] ?? null;\n    else if (host === \"youtube.com\" || host === \"music.youtube.com\" || host === \"youtube-nocookie.com\") {\n      const [, first, second] = url.pathname.split(\"/\");\n      if (first === \"watch\") id = url.searchParams.get(\"v\");\n      else if (first === \"shorts\" || first === \"live\" || first === \"embed\" || first === \"v\") {\n        id = second ?? null;\n        short = first === \"shorts\";\n      }\n    }\n    // A video's id is 11 characters; a channel (`/@name`) or a search isn't a video.\n    if (!id || !/^[\\w-]{11}$/.test(id)) return null;\n    const src = new URL(`https://www.youtube-nocookie.com/embed/${id}`);\n    const start = seconds(url.searchParams.get(\"t\") ?? url.searchParams.get(\"start\"));\n    if (start) src.searchParams.set(\"start\", String(start));\n    const list = url.searchParams.get(\"list\");\n    if (list && /^[\\w-]+$/.test(list)) src.searchParams.set(\"list\", list);\n    return { src: src.href, aspectRatio: short ? 9 / 16 : 16 / 9 };\n  },\n  sandbox: [\n    // The player is a page of scripts.\n    \"allow-scripts\",\n    // It keeps YouTube's own storage (volume, sign-in for private videos); without it the player refuses to load.\n    \"allow-same-origin\",\n    // \"Watch on YouTube\" and the links in the player open in a new tab.\n    \"allow-popups\",\n    // Casting to a TV, through the Presentation API.\n    \"allow-presentation\",\n  ],\n  allow: [\n    // The player's full-screen button.\n    \"fullscreen\",\n    // Popping the video out over other windows.\n    \"picture-in-picture\",\n    // Videos with protected (DRM) content, such as films.\n    \"encrypted-media\",\n  ],\n};\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

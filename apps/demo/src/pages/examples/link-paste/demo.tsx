@@ -6,6 +6,7 @@ import { defineMentions, type LinkMetadata, type ResolveLink } from "@editor-com
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { EmbedControls } from "@/components/ui/embed-controls";
+import { providers } from "@/components/ui/embed-providers";
 import { PasteMenu } from "@/components/ui/paste-menu";
 
 // A stand-in for your server reading a page's <title> and icon: the editor never fetches anything
@@ -20,7 +21,7 @@ const resolveLink: ResolveLink = (url, signal) =>
     signal.addEventListener("abort", () => clearTimeout(timer));
   });
 
-const extension = union(defineBasicExtension(), defineMentions({ resolveLink }), defineMentionViews(), defineEmbed(), defineEmbedViews());
+const extension = union(defineBasicExtension(), defineMentions({ resolveLink }), defineMentionViews(), defineEmbed({ providers }), defineEmbedViews());
 
 const content = `
   <p>Copy <code>https://prosemirror.net/</code> and paste it here, or on the empty line below: the menu offers a mention, the link, a bookmark or an embed.</p>

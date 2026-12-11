@@ -8,8 +8,8 @@ import {
   parseSize,
   parseWidth,
 } from "@editor-components/media";
-import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
-import { builtinProviders, EMBED_REFERRER_POLICY, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "./providers";
+import type { DOMOutputSpec, Node, NodeSpec, Schema } from "prosemirror-model";
+import { EMBED_REFERRER_POLICY, type EmbedProvider, frameSandbox, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "./providers";
 
 /**
  * An embed's attributes, as they are in its JSON: the link, and its box. What the frame loads, and
@@ -66,13 +66,18 @@ export const bookmarkAttrsOf = (node: Node): BookmarkAttrs => ({
 const safe = (value: string | null): string | null => (value && isSafeEmbedSrc(value) ? value : null);
 
 /**
- * The sandbox an embed's frame has in HTML: its provider's, without `allow-same-origin`, since the
- * origin saved HTML is shown on isn't known. A view replaces it with its provider's.
+ * The providers of the editor each schema was made for. `toDOM` sees only the node, so `defineEmbed`
+ * notes its editor's providers (`embedProviders`) against the schema as the editor is made, and the
+ * HTML frames what they make of each link. A schema no editor noted, made by hand from these specs,
+ * frames nothing. Two editors that share one schema serialize with the providers of the last made.
  */
-export const htmlSandbox = (sandbox: readonly string[]): string => sandbox.filter((token) => token !== "allow-same-origin").join(" ");
+const configured = new WeakMap<Schema, readonly EmbedProvider[]>();
 
-/** The frame a link gets in plain HTML: what a built-in provider makes of it, never a stored address. */
-const htmlFrame = (url: string) => resolveEmbed(url, builtinProviders);
+/** Serialize embeds in `schema` with `providers`: what `defineEmbed` does as its editor is made. */
+export const serializeEmbedsWith = (schema: Schema, providers: readonly EmbedProvider[]) => void configured.set(schema, providers);
+
+/** The frame a link gets in HTML: what one of the editor's providers makes of it, never a stored address. */
+const htmlFrame = (schema: Schema, url: string) => resolveEmbed(url, configured.get(schema) ?? []);
 
 /**
  * A page from another site in a frame, with an optional caption: `<figure data-node="embed"><iframe>
@@ -119,8 +124,8 @@ export const embed: NodeSpec = {
   toDOM: (node): DOMOutputSpec => {
     const attrs = embedAttrsOf(node);
     const { url, width, height } = attrs;
-    // Only what a built-in provider makes of the link is framed; a custom provider's frame needs its view.
-    const resolved = htmlFrame(url);
+    // Framed by what the editor's providers make of the link, never by an address the document holds.
+    const resolved = htmlFrame(node.type.schema, url);
     const figure: Record<string, string> = { "data-node": "embed", "data-url": url, ...mediaFigureAttrs(attrs) };
     if (resolved) figure["data-provider"] = resolved.provider.name;
     if (width) figure["data-width"] = String(width);
@@ -130,7 +135,8 @@ export const embed: NodeSpec = {
           "iframe",
           {
             src: resolved.src,
-            sandbox: htmlSandbox(resolved.provider.sandbox),
+            // The page that shows saved HTML may be on the frame's origin, so never `allow-same-origin`.
+            sandbox: frameSandbox(resolved.provider, { sameOrigin: true }),
             referrerpolicy: EMBED_REFERRER_POLICY,
             loading: "lazy",
             title: resolved.provider.title,

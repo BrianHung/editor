@@ -456,12 +456,159 @@
       ]
     },
     {
+      "name": "embed-provider-youtube",
+      "type": "registry:ui",
+      "title": "Embed Provider: YouTube",
+      "description": "An EmbedProvider recipe: YouTube links (watch, youtu.be, Shorts, live) as the no-cookie player, with their start time and playlist. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "dependencies": [
+        "@editor-components/embed@1.0.0-alpha.0"
+      ],
+      "files": [
+        {
+          "path": "registry/embed-provider-youtube.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "embed-provider-vimeo",
+      "type": "registry:ui",
+      "title": "Embed Provider: Vimeo",
+      "description": "An EmbedProvider recipe: Vimeo links, unlisted ones included, as the player asked not to track. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "dependencies": [
+        "@editor-components/embed@1.0.0-alpha.0"
+      ],
+      "files": [
+        {
+          "path": "registry/embed-provider-vimeo.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "embed-provider-loom",
+      "type": "registry:ui",
+      "title": "Embed Provider: Loom",
+      "description": "An EmbedProvider recipe: Loom share links as the recording's player. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "dependencies": [
+        "@editor-components/embed@1.0.0-alpha.0"
+      ],
+      "files": [
+        {
+          "path": "registry/embed-provider-loom.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "embed-provider-figma",
+      "type": "registry:ui",
+      "title": "Embed Provider: Figma",
+      "description": "An EmbedProvider recipe: Figma design, prototype, FigJam and slides links, through Figma's embed page. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "dependencies": [
+        "@editor-components/embed@1.0.0-alpha.0"
+      ],
+      "files": [
+        {
+          "path": "registry/embed-provider-figma.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "embed-provider-codepen",
+      "type": "registry:ui",
+      "title": "Embed Provider: CodePen",
+      "description": "An EmbedProvider recipe: CodePen pens, showing their result. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "dependencies": [
+        "@editor-components/embed@1.0.0-alpha.0"
+      ],
+      "files": [
+        {
+          "path": "registry/embed-provider-codepen.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "embed-provider-google-maps",
+      "type": "registry:ui",
+      "title": "Embed Provider: Google Maps",
+      "description": "An EmbedProvider recipe: Google Maps places, searches and coordinates, with no API key. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "dependencies": [
+        "@editor-components/embed@1.0.0-alpha.0"
+      ],
+      "files": [
+        {
+          "path": "registry/embed-provider-google-maps.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "embed-provider-spotify",
+      "type": "registry:ui",
+      "title": "Embed Provider: Spotify",
+      "description": "An EmbedProvider recipe: Spotify tracks, albums, playlists, episodes, shows and artists in Spotify's player. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "dependencies": [
+        "@editor-components/embed@1.0.0-alpha.0"
+      ],
+      "files": [
+        {
+          "path": "registry/embed-provider-spotify.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "embed-provider-x",
+      "type": "registry:ui",
+      "title": "Embed Provider: X",
+      "description": "An EmbedProvider recipe: Posts on x.com and twitter.com, through X's embed page, asked not to track. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+      "dependencies": [
+        "@editor-components/embed@1.0.0-alpha.0"
+      ],
+      "files": [
+        {
+          "path": "registry/embed-provider-x.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "embed-providers",
+      "type": "registry:ui",
+      "title": "Embed Providers",
+      "description": "Every embed provider recipe in one list (YouTube, Vimeo, Loom, Figma, CodePen, Google Maps, Spotify, X), for defineEmbed({ providers }). The package names no site; leave out the ones you don't want.",
+      "dependencies": [
+        "@editor-components/embed@1.0.0-alpha.0"
+      ],
+      "registryDependencies": [
+        "https://editor-components.brianhung.me/r/embed-provider-youtube.json",
+        "https://editor-components.brianhung.me/r/embed-provider-vimeo.json",
+        "https://editor-components.brianhung.me/r/embed-provider-loom.json",
+        "https://editor-components.brianhung.me/r/embed-provider-figma.json",
+        "https://editor-components.brianhung.me/r/embed-provider-codepen.json",
+        "https://editor-components.brianhung.me/r/embed-provider-google-maps.json",
+        "https://editor-components.brianhung.me/r/embed-provider-spotify.json",
+        "https://editor-components.brianhung.me/r/embed-provider-x.json"
+      ],
+      "files": [
+        {
+          "path": "registry/embed-providers.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "embed-controls",
       "type": "registry:ui",
       "title": "Embed Controls",
-      "description": "Embeds and bookmarks: the link picker of an empty embed and the toolbar of one (alignment, caption, the original, convert, replace, delete). On Media Controls. Paste Menu offers a pasted link as one. Needs defineEmbed and defineEmbedViews.",
+      "description": "Embeds and bookmarks: the link picker of an empty embed and the toolbar of one (alignment, caption, the original, convert, replace, delete). On Media Controls. Paste Menu offers a pasted link as one. Its hint names the sites the editor's providers embed. Needs defineEmbed and defineEmbedViews.",
       "dependencies": [
-        "@editor-components/embed@1.0.0-alpha.0"
+        "@editor-components/core@1.0.0-alpha.0",
+        "@editor-components/embed@1.0.0-alpha.0",
+        "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
         "https://editor-components.brianhung.me/r/media-controls.json",

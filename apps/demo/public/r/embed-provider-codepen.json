@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "embed-provider-codepen",
+  "title": "Embed Provider: CodePen",
+  "description": "An EmbedProvider recipe: CodePen pens, showing their result. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+  "dependencies": [
+    "@editor-components/embed@1.0.0-alpha.0"
+  ],
+  "files": [
+    {
+      "path": "registry/embed-provider-codepen.ts",
+      "content": "import type { EmbedProvider } from \"@editor-components/embed\";\n\n/** CodePen: a pen (`codepen.io/<user>/pen/<id>`), showing its result, 400px tall. Pass it to `defineEmbed({ providers: [codepen] })`. */\nexport const codepen: EmbedProvider = {\n  name: \"codepen\",\n  title: \"CodePen\",\n  match(url) {\n    if (url.hostname.toLowerCase().replace(/^www\\./, \"\") !== \"codepen.io\") return null;\n    const [, user, kind, id] = url.pathname.split(\"/\");\n    if (!user || (kind !== \"pen\" && kind !== \"embed\") || !id || !/^[\\w-]+$/.test(user) || !/^[\\w-]+$/.test(id)) return null;\n    return { src: `https://codepen.io/${user}/embed/${id}?default-tab=result`, height: 400 };\n  },\n  sandbox: [\n    // A pen is someone's page of scripts: the point of embedding it.\n    \"allow-scripts\",\n    // It keeps CodePen's own storage, which the embed page needs to load the pen.\n    \"allow-same-origin\",\n    // \"Edit on CodePen\" and the pen's own links open in a new tab.\n    \"allow-popups\",\n    // A pen's forms submit, inside the frame.\n    \"allow-forms\",\n  ],\n  // No `allow`: a pen gets no camera, microphone or full screen. Add what your pens need.\n};\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

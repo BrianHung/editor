@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "embed-provider-spotify",
+  "title": "Embed Provider: Spotify",
+  "description": "An EmbedProvider recipe: Spotify tracks, albums, playlists, episodes, shows and artists in Spotify's player. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+  "dependencies": [
+    "@editor-components/embed@1.0.0-alpha.0"
+  ],
+  "files": [
+    {
+      "path": "registry/embed-provider-spotify.ts",
+      "content": "import type { EmbedProvider } from \"@editor-components/embed\";\n\n/**\n * Spotify: a track, album, playlist, episode, show or artist, in Spotify's player: 152px for one\n * track or episode, 352px for a list. Pass it to `defineEmbed({ providers: [spotify] })`.\n */\nexport const spotify: EmbedProvider = {\n  name: \"spotify\",\n  title: \"Spotify\",\n  match(url) {\n    if (url.hostname.toLowerCase() !== \"open.spotify.com\") return null;\n    // `/intl-de/track/…` and `/embed/track/…` are the same track.\n    const parts = url.pathname.split(\"/\").filter((part) => part && !part.startsWith(\"intl-\") && part !== \"embed\");\n    const [kind, id] = parts;\n    if (!kind || ![\"track\", \"album\", \"playlist\", \"episode\", \"show\", \"artist\"].includes(kind) || !id || !/^\\w+$/.test(id)) return null;\n    // A track or an episode is one row; the others list theirs.\n    return { src: `https://open.spotify.com/embed/${kind}/${id}`, height: kind === \"track\" || kind === \"episode\" ? 152 : 352 };\n  },\n  sandbox: [\n    // The player is a page of scripts.\n    \"allow-scripts\",\n    // It keeps Spotify's own storage, so a signed-in listener hears whole tracks rather than previews.\n    \"allow-same-origin\",\n    // \"Open in Spotify\" opens a new tab.\n    \"allow-popups\",\n    // Playing on another device, through the Presentation API.\n    \"allow-presentation\",\n  ],\n  allow: [\n    // Protected (DRM) audio: Spotify's tracks won't play without it.\n    \"encrypted-media\",\n    // A podcast's video, full screen.\n    \"fullscreen\",\n  ],\n};\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

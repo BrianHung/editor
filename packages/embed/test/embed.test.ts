@@ -8,20 +8,37 @@ import { afterEach, expect, test } from "vitest";
 import { defineVideo, insertMedia, setMediaLink } from "@editor-components/media";
 import {
   type BookmarkMetadata,
-  builtinProviders,
   defineEmbed,
   type EmbedOptions,
+  type EmbedProvider,
   embedFrameAttrs,
+  embedProviders,
   insertBookmark,
+  insertEmbed,
   isBookmarkPending,
   parseEmbedURL,
   resolveEmbed,
   setEmbedAttrs,
 } from "../src";
+import { createState, resolve } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 
+/** An app's own provider, as the package has none: `https://video.example/v/<id>` plays from `https://player.example/<id>`. */
+const player: EmbedProvider = {
+  name: "player",
+  title: "Player",
+  match(url) {
+    const id = url.hostname === "video.example" ? /^\/v\/(\w+)$/.exec(url.pathname)?.[1] : null;
+    return id ? { src: `https://player.example/${id}`, aspectRatio: 16 / 9 } : null;
+  },
+  sandbox: ["allow-scripts", "allow-same-origin", "allow-popups"],
+  allow: ["fullscreen"],
+};
+const VIDEO = "https://video.example/v/abc";
+
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string, options?: EmbedOptions) => (current = setup(union(defineBasicExtension(), defineEmbed(options)), content));
+const page = (content?: string, options?: EmbedOptions) =>
+  (current = setup(union(defineBasicExtension(), defineEmbed({ providers: [player], ...options })), content));
 afterEach(() => current?.destroy());
 
 /** Paste plain text as the browser would hand it over; jsdom has no ClipboardEvent. */
@@ -37,61 +54,114 @@ function pasteHTML(view: EditorView, html: string) {
   view.dispatch(view.state.tr.replaceSelection(DOMParser.fromSchema(view.state.schema).parseSlice(div)));
 }
 
-const src = (url: string) => resolveEmbed(url, builtinProviders)?.src ?? null;
+test("with no providers nothing embeds: a pasted link is offered as a bookmark or a link, and saved as its link", () => {
+  const { view, doc, run } = (current = setup(union(defineBasicExtension(), defineEmbed()), "<p></p>"));
+  expect(resolveEmbed(VIDEO, [])).toBeNull();
+  expect(run(insertEmbed(VIDEO))).toBe(false);
+  pasteText(view, VIDEO);
+  expect(pasteLinkChoicesOf(view.state)).toEqual(["bookmark", "link"]);
+  expect(doc()).toBe(`doc(paragraph(link("${VIDEO}")))`);
+  // An embed in the content stays, as its link: no frame in the HTML.
+  const saved = setup(union(defineBasicExtension(), defineEmbed()), `<figure data-node="embed" data-url="${VIDEO}"></figure>`);
+  expect(saved.view.state.doc.firstChild?.attrs.url).toBe(VIDEO);
+  expect(getHTML(saved.view.state.doc)).not.toContain("<iframe");
+  saved.destroy();
+});
 
-test("links from each provider resolve to its player or embed page", () => {
-  expect(src("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1m30s")).toBe("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=90");
-  expect(src("youtu.be/dQw4w9WgXcQ")).toBe("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
-  expect(resolveEmbed("https://youtube.com/shorts/dQw4w9WgXcQ", builtinProviders)?.aspectRatio).toBe(9 / 16);
-  expect(src("https://vimeo.com/76979871/abc123")).toBe("https://player.vimeo.com/video/76979871?h=abc123&dnt=1");
-  expect(src("https://www.loom.com/share/0123abcd")).toBe("https://www.loom.com/embed/0123abcd");
-  expect(src("https://www.figma.com/design/AbC123/My-file")).toMatch(/^https:\/\/www\.figma\.com\/embed\?embed_host=share&url=/);
-  expect(src("https://codepen.io/someone/pen/xyzAB")).toBe("https://codepen.io/someone/embed/xyzAB?default-tab=result");
-  expect(src("https://www.google.com/maps/place/Golden+Gate+Bridge/@37.8,-122.4,14z")).toBe(
-    "https://www.google.com/maps?q=Golden+Gate+Bridge&z=14&output=embed",
-  );
-  expect(src("https://open.spotify.com/intl-de/track/4uLU6hMCjMI75M1A2tKUQC")).toBe("https://open.spotify.com/embed/track/4uLU6hMCjMI75M1A2tKUQC");
-  expect(src("https://x.com/someone/status/1234567890")).toBe("https://platform.twitter.com/embed/Tweet.html?id=1234567890&dnt=true");
-  // Not theirs, or not a video: no provider takes it.
-  expect(src("https://www.youtube.com/@someone")).toBeNull();
-  expect(src("https://example.com/page")).toBeNull();
+test("an app's provider embeds its links, and its frame round-trips through HTML, from the link", () => {
+  const { view, run } = page("<p></p>");
+  expect(run(insertEmbed(VIDEO))).toBe(true);
+  const html = getHTML(view.state.doc);
+  expect(html).toContain('data-provider="player"');
+  expect(html).toContain('<iframe src="https://player.example/abc" sandbox="allow-scripts allow-popups"');
+  // Parsed back: the link and box, never the frame's address.
+  const again = page(html);
+  expect(again.view.state.doc.firstChild?.attrs).toMatchObject({ url: VIDEO, aspectRatio: 16 / 9 });
+  expect(getHTML(again.view.state.doc)).toBe(html);
+  // A provider added from elsewhere frames its links in HTML too.
+  const extra = createState(union(defineBasicExtension(), defineEmbed(), embedProviders.of(player)), { content: html });
+  expect(getHTML(extra.doc)).toBe(html);
+  // A schema made for an editor without it frames nothing.
+  expect(getHTML(createState(union(defineBasicExtension(), defineEmbed()), { content: html }).doc)).not.toContain("<iframe");
+});
+
+test("a provider's unsafe frame is refused, and its sandbox and allow are cut to what an embed may have", () => {
+  const unsafe = (src: string): EmbedProvider => ({ name: "bad", title: "Bad", match: () => ({ src }), sandbox: ["allow-scripts"] });
+  for (const src of [
+    "javascript:alert(1)",
+    "http://player.example/x",
+    "data:text/html,<p>",
+    "https://me:pw@player.example/x",
+    "/relative",
+    "https://localhost/x",
+  ])
+    expect(resolveEmbed(VIDEO, [unsafe(src), player])?.provider.name, src).toBe("player");
+  const { schema } = resolve(union(defineBasicExtension(), defineEmbed({ providers: [unsafe("javascript:alert(1)")] })));
+  expect(getHTML(schema.node("doc", null, [schema.node("embed", { url: VIDEO })]))).not.toContain("<iframe");
+
+  const greedy: EmbedProvider = {
+    ...player,
+    sandbox: [
+      "allow-scripts",
+      "allow-top-navigation",
+      "allow-top-navigation-by-user-activation",
+      "allow-modals",
+      "allow-downloads",
+      "allow-forms",
+      "bad token",
+    ],
+    allow: ["fullscreen", "camera *", "geolocation 'self' https://evil.example"],
+  };
+  const frame = embedFrameAttrs(resolveEmbed(VIDEO, [greedy])!, "https://app.example");
+  expect(frame.sandbox).toBe("allow-scripts allow-forms");
+  expect(frame.allow).toBe("fullscreen");
+});
+
+test("the generic provider stays opt-in, after the app's, and the paste menu never offers it", () => {
+  expect(page("<p></p>").run(insertEmbed("https://example.com/page"))).toBe(false);
+  const { view, run } = page("<p></p>", { generic: true });
+  expect(run(insertEmbed("https://example.com/page"))).toBe(true);
+  expect(getHTML(view.state.doc)).toContain('data-provider="iframe"');
+  const choices = page("<p></p>", { generic: true });
+  pasteText(choices.view, "https://example.com/page");
+  expect(pasteLinkChoicesOf(choices.view.state)).toEqual(["bookmark", "link"]);
+  // The app's provider still takes its links first.
+  run(insertEmbed(VIDEO));
+  expect(getHTML(view.state.doc)).toContain('data-provider="player"');
 });
 
 test("only https links embed; script, data, http and credentials never do", () => {
-  for (const bad of ["javascript:alert(1)", "java\tscript:alert(1)", "data:text/html,<p>", "http://youtu.be/dQw4w9WgXcQ", "https://me:pw@youtu.be/dQw4w9WgXcQ"])
+  for (const bad of ["javascript:alert(1)", "java\tscript:alert(1)", "data:text/html,<p>", "http://video.example/v/abc", "https://me:pw@video.example/v/abc"])
     expect(parseEmbedURL(bad), bad).toBeNull();
   // A frame on the page's own origin can't have both scripts and its origin, or it could lift its sandbox.
-  const resolved = resolveEmbed("https://youtu.be/dQw4w9WgXcQ", builtinProviders)!;
-  expect(embedFrameAttrs(resolved, "https://www.youtube-nocookie.com").sandbox).not.toContain("allow-same-origin");
+  const resolved = resolveEmbed(VIDEO, [player])!;
+  expect(embedFrameAttrs(resolved, "https://player.example").sandbox).not.toContain("allow-same-origin");
   expect(embedFrameAttrs(resolved, "https://example.com")).toMatchObject({ referrerPolicy: "strict-origin-when-cross-origin", loading: "lazy" });
 });
 
 test("an embed stores only its link and box; its frame is what a provider makes of the link, never a stored address", () => {
-  const { view } = page(
-    "<p>a</p>" +
-      '<figure data-node="embed" data-url="https://youtu.be/dQw4w9WgXcQ" data-provider="youtube"><iframe src="https://evil.example/x"></iframe></figure>',
-  );
-  pasteHTML(view, '<iframe src="https://evil.example/x"></iframe><iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>');
+  const { view } = page(`<p>a</p><figure data-node="embed" data-url="${VIDEO}" data-provider="player"><iframe src="https://evil.example/x"></iframe></figure>`);
+  pasteHTML(view, '<iframe src="https://evil.example/x"></iframe><iframe src="https://video.example/v/xyz"></iframe>');
   const embeds = view.state.doc.children.filter((n) => n.type.name === "embed");
-  expect(embeds.map((n) => n.attrs.url)).toEqual(["https://evil.example/x", "https://www.youtube.com/embed/dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ"]);
-  expect(embeds[2]!.attrs).toEqual({ url: "https://youtu.be/dQw4w9WgXcQ", width: null, align: "center", aspectRatio: null, layout: null, height: null });
+  expect(embeds.map((n) => n.attrs.url)).toEqual(["https://evil.example/x", "https://video.example/v/xyz", VIDEO]);
+  expect(embeds[2]!.attrs).toEqual({ url: VIDEO, width: null, align: "center", aspectRatio: null, layout: null, height: null });
   const html = getHTML(view.state.doc);
   expect(html).not.toContain('<iframe src="https://evil.example');
   expect(html).not.toContain("allow-same-origin");
-  expect(html).toContain('<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"');
+  expect(html).toContain('<iframe src="https://player.example/xyz"');
 });
 
 test("a link pasted on an empty line stays a link and the paste menu offers a bookmark and an embed; undo gives the link back", () => {
   const { view, doc, press } = page("<p></p>");
-  pasteText(view, "https://youtu.be/dQw4w9WgXcQ");
-  expect(doc()).toBe('doc(paragraph(link("https://youtu.be/dQw4w9WgXcQ")))');
-  expect(pastedLinkOf(view.state)?.url).toBe("https://youtu.be/dQw4w9WgXcQ");
+  pasteText(view, "https://video.example/v/abc");
+  expect(doc()).toBe('doc(paragraph(link("https://video.example/v/abc")))');
+  expect(pastedLinkOf(view.state)?.url).toBe("https://video.example/v/abc");
   expect(pasteLinkChoicesOf(view.state)).toEqual(["bookmark", "embed", "link"]);
   pasteLinkAs("embed")(view.state, view.dispatch);
   expect(doc()).toMatch(/^doc\(embed/);
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
   press("Mod-z");
-  expect(doc()).toBe('doc(paragraph(link("https://youtu.be/dQw4w9WgXcQ")))');
+  expect(doc()).toBe('doc(paragraph(link("https://video.example/v/abc")))');
 });
 
 test("a link no provider takes is offered as a bookmark, and one pasted in a line of text as neither", () => {
@@ -102,15 +172,15 @@ test("a link no provider takes is offered as a bookmark, and one pasted in a lin
   expect(doc()).toMatch(/^doc\(bookmark/);
   const text = page("<p>See</p>");
   text.select(4);
-  pasteText(text.view, "https://youtu.be/dQw4w9WgXcQ");
-  expect(text.doc()).toBe('doc(paragraph("See", link("https://youtu.be/dQw4w9WgXcQ")))');
+  pasteText(text.view, "https://video.example/v/abc");
+  expect(text.doc()).toBe('doc(paragraph("See", link("https://video.example/v/abc")))');
   // Only a link could be made of it here, so there is nothing to offer.
   expect(pasteLinkChoicesOf(text.view.state)).toEqual([]);
 });
 
 test("with paste: embed a supported link embeds at once, and any other link stays text", () => {
   const { view, doc } = page("<p></p>", { paste: "embed" });
-  pasteText(view, "https://www.loom.com/share/0123abcd");
+  pasteText(view, "https://video.example/v/abc");
   expect(doc()).toMatch(/^doc\(embed/);
   const next = page("<p></p>", { paste: "embed" });
   pasteText(next.view, "https://example.com/page");
@@ -118,19 +188,22 @@ test("with paste: embed a supported link embeds at once, and any other link stay
 });
 
 test("a video site's link given to a video's picker makes an embed in its place, and a video file's link given to an embed makes a video", () => {
-  const { view, doc, run, select, press, type } = (current = setup(union(defineBasicExtension(), defineVideo(), defineEmbed()), "<p></p>"));
+  const { view, doc, run, select, press, type } = (current = setup(
+    union(defineBasicExtension(), defineVideo(), defineEmbed({ providers: [player] })),
+    "<p></p>",
+  ));
   select(1);
   run(insertMedia("video"));
   press("Mod-Alt-m");
   type("Demo");
   press("Mod-Alt-m");
   expect(run(setMediaLink("https://example.com/page", {}, 0))).toBe(false);
-  expect(run(setMediaLink("https://youtu.be/dQw4w9WgXcQ", {}, 0))).toBe(true);
+  expect(run(setMediaLink("https://video.example/v/abc", {}, 0))).toBe(true);
   expect(doc()).toBe('doc(embed("Demo"), paragraph)');
   // At its provider's shape; its size changes, never its link.
-  expect(view.state.doc.firstChild!.attrs).toMatchObject({ url: "https://youtu.be/dQw4w9WgXcQ", aspectRatio: 16 / 9 });
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ url: "https://video.example/v/abc", aspectRatio: 16 / 9 });
   expect(run(setEmbedAttrs({ height: 240, url: "https://example.com" }, 0))).toBe(true);
-  expect(view.state.doc.firstChild!.attrs).toMatchObject({ url: "https://youtu.be/dQw4w9WgXcQ", height: 240 });
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ url: "https://video.example/v/abc", height: 240 });
 
   expect(run(setMediaLink("https://cdn.example/clip.mp4", {}, 0))).toBe(true);
   expect(doc()).toBe('doc(video("Demo"), paragraph)');

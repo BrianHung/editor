@@ -176,7 +176,7 @@ export const basicBlocks: SlashItem[] = [
   {
     label: "Embed",
     group: "Media",
-    description: "Embed a video, design, map or song from a link.",
+    description: "Embed a page from a link.",
     icon: EditorIcons.embed,
     keywords: "iframe video youtube vimeo loom figma codepen maps spotify tweet x",
     command: insertEmbed(),

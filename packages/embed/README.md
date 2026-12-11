@@ -1,6 +1,6 @@
 # @editor-components/embed
 
-Embedded pages and link cards for `@editor-components/core`: an `embed` node that frames a page from a known provider in a sandboxed iframe, and a `bookmark` node that shows a link as a card.
+Embedded pages and link cards for `@editor-components/core`: an `embed` node that frames a page from a provider you pass in a sandboxed iframe, and a `bookmark` node that shows a link as a card. The package names no site: which links embed is yours to say.
 
 ## Installation
 
@@ -16,8 +16,10 @@ import { defineEmbed } from "@editor-components/embed";
 import { defineEmbedViews } from "@editor-components/embed/react";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { Editor } from "@editor-components/react";
+// Copied in from the registry: npx shadcn add https://editor-components.brianhung.me/r/embed-provider-youtube.json
+import { youtube } from "@/components/ui/embed-provider-youtube";
 
-const extension = union(defineBasicExtension(), defineEmbed(), defineEmbedViews());
+const extension = union(defineBasicExtension(), defineEmbed({ providers: [youtube] }), defineEmbedViews());
 
 export function Page() {
   return (
@@ -32,12 +34,12 @@ The registry's `embed-controls` adds the link field and the toolbar on a selecte
 
 | Input | Result |
 |---|---|
-| An `https:` link pasted on an empty line | The link, which the paste menu offers to turn into a bookmark, or an embed when a provider takes it, beside what other extensions offer (a mention). Undo turns it back. An image's or video's address becomes that block first; see `@editor-components/media`. |
+| An `https:` link pasted on an empty line | The link, which the paste menu offers to turn into a bookmark, or an embed when one of your providers takes it, beside what other extensions offer (a mention). Undo turns it back. An image's or video's address becomes that block first; see `@editor-components/media`. |
 | "Embed" in the slash menu (`insertEmbed()`) | An empty embed with its link field open |
 
 Arrows, Enter, Backspace, Escape and ⌘⌥M work as on every media block; see `@editor-components/media`.
 
-The paste menu is `pasteLinkChoices` from `@editor-components/extensions/link`: `defineEmbed()` adds its Bookmark and Embed choices, offered only for a link alone on its line, and `pasteLinkAs("embed")` makes one. `defineEmbed({ paste: "embed" })` embeds a supported link at once instead; `paste: "link"` offers neither.
+The paste menu is `pasteLinkChoices` from `@editor-components/extensions/link`: `defineEmbed()` adds its Bookmark and Embed choices, offered only for a link alone on its line, and `pasteLinkAs("embed")` makes one. `defineEmbed({ paste: "embed" })` embeds a supported link at once instead; `paste: "link"` offers neither. With no `providers`, nothing embeds: a pasted link is offered as a bookmark or a link.
 
 Commands: `insertEmbed(url?)`, `insertBookmark(url)`, `setEmbedAttrs(attrs, pos?)`, `pasteAs(kind, link)` (what the menu's choices run) and `convertEmbed(to, pos)`. To set a link, open the picker or remove a block, use the media commands (`setMediaLink`, `openMediaPicker`, `removeMedia`), which work on any media block.
 
@@ -49,34 +51,49 @@ Without `defineEmbedViews()` the nodes render as their HTML. It takes `{ compone
 
 ## Providers
 
-| Provider | Links | Frame |
-|---|---|---|
-| `youtube` | `youtube.com/watch`, `youtu.be`, `/shorts`, `/live`, `/embed`; start time and playlist kept | `youtube-nocookie.com`, 16:9 (Shorts 9:16) |
-| `vimeo` | `vimeo.com/<id>`, unlisted `/<id>/<hash>` | `player.vimeo.com` with `dnt=1`, 16:9 |
-| `loom` | `loom.com/share`, `/embed` | 16:9 |
-| `figma` | files, designs, prototypes, FigJam boards, slides | `figma.com/embed`, 450px |
-| `codepen` | pens | the result tab, 400px |
-| `google-maps` | `google.com/maps` places, searches and coordinates (not `maps.app.goo.gl` short links) | `output=embed`, 400px |
-| `spotify` | tracks, episodes, albums, playlists, shows, artists | 152px for one track or episode, 352px otherwise |
-| `x` | posts on `x.com` and `twitter.com` | `platform.twitter.com` with `dnt=true`, 560px |
+A provider is a site whose links embed: `{ name, title, match(url), sandbox, allow? }`. `match` gets an `https:` link and returns `{ src, aspectRatio?, height? }` for one it takes, or `null`. Pass yours in `defineEmbed({ providers })`, in the order they're tried (the first that matches wins), or add one from elsewhere with `embedProviders.of(provider)`.
 
-A provider is `{ name, title, match(url), sandbox, allow? }`; `match` returns `{ src, aspectRatio?, height? }` for a link it takes, or `null`. The built-in ones are `builtinProviders`, and by name in `providers` (`providers.youtube`). Add one with `embedProviders.of(provider)`, or pass `providers` to `defineEmbed` to replace the list. The first provider to match wins.
+```ts
+import { defineEmbed, type EmbedProvider } from "@editor-components/embed";
 
-`defineEmbed({ generic: true })` also embeds any `https:` page no provider takes. It is off by default, since most sites refuse to be framed and an arbitrary page is the least trusted content an editor can show.
+const loom: EmbedProvider = {
+  name: "loom", // kept in `data-provider`
+  title: "Loom", // for people: "View on Loom"
+  match(url) {
+    const id = url.hostname.replace(/^www\./, "") === "loom.com" && /^\/share\/([\w-]+)/.exec(url.pathname)?.[1];
+    return id ? { src: `https://www.loom.com/embed/${id}`, aspectRatio: 16 / 9 } : null;
+  },
+  // Its scripts run and keep Loom's own storage; links open in a new tab; it can cast.
+  sandbox: ["allow-scripts", "allow-same-origin", "allow-popups", "allow-presentation"],
+  allow: ["fullscreen", "picture-in-picture"],
+};
+
+defineEmbed({ providers: [loom] });
+```
+
+The registry has a recipe for each common site, to copy in and edit, each saying why every permission it asks for is needed: `embed-provider-youtube`, `-vimeo`, `-loom`, `-figma`, `-codepen`, `-google-maps`, `-spotify` and `-x`, and `embed-providers` with all eight in one list. A recipe is your code once copied: change what it matches, or leave a site out.
+
+```bash
+npx shadcn add https://editor-components.brianhung.me/r/embed-provider-youtube.json
+```
+
+`defineEmbed({ generic: true })` also embeds any `https:` page no provider takes, after yours. It is off by default, since most sites refuse to be framed and an arbitrary page is the least trusted content an editor can show.
+
+`resolveEmbed(url, providers)` is what an editor does with a link: the first provider's frame, or `null`. `parseEmbedURL` and `isSafeEmbedSrc` are its checks, and `embedFrameAttrs` the iframe's attributes, for a view of your own.
 
 ## Security
 
-Every frame is built from the link by its provider, each time it is drawn; a document holds no frame address to trust. An embed whose link no provider takes shows its link instead of a frame.
+Every frame is built from the link by a provider you chose, each time it is drawn; a document holds no frame address to trust. An embed whose link no provider takes shows its link instead of a frame. These hold for any provider, whoever wrote it:
 
-- Only `https:` links embed. `javascript:`, `data:`, `http:`, links with credentials or control characters, and hosts without a dot are rejected.
-- Every frame has a `sandbox`. Players get `allow-scripts allow-same-origin allow-popups allow-presentation`; pages get `allow-scripts allow-same-origin allow-popups`, and CodePen also `allow-forms`. No frame gets `allow-top-navigation`, `allow-modals` or `allow-downloads`.
+- Only `https:` links reach a provider. `javascript:`, `data:`, `http:`, links with credentials or control characters, and hosts without a dot are rejected.
+- A `src` a provider returns that isn't such an `https:` address is refused: the link doesn't embed.
+- Every frame has the provider's `sandbox`, and never `allow-top-navigation` (in any form), `allow-modals` or `allow-downloads`, whatever it asks for: an embed can't navigate your page, block it with a dialog or start a download.
 - `allow-same-origin` is removed when a frame would be on your page's own origin, so it can't reach into the page.
-- `allow` grants only what a provider needs: `fullscreen` and `picture-in-picture` for video, `encrypted-media` for protected media, `clipboard-write` for Figma.
+- `allow` names features only (`fullscreen`), so each is granted to the frame's own origin, never to a list of origins or `*`.
 - `referrerpolicy="strict-origin-when-cross-origin"` sends a provider only your origin, never the page's path.
 - `loading="lazy"` loads a frame only when it comes near the screen.
-- YouTube uses its no-cookie domain; Vimeo and X are asked not to track (`dnt`).
 
-The serialized HTML frames only what a built-in provider makes of each link; an embed from a provider you added is saved without a frame, as its link. Its frame has the provider's `sandbox` without `allow-same-origin`, since the page that renders saved HTML may share the frame's origin, and the same `referrerpolicy` and `loading`. Sanitize saved HTML before rendering it anyway.
+The serialized HTML frames what the editor's providers make of each link, as its views do: `defineEmbed` gives the schema its editor's providers (`embedProviders`) as the editor is made, and `toDOM` reads them. The frame has the provider's `sandbox` without `allow-same-origin`, since the page that renders saved HTML may share the frame's origin, and the same `referrerpolicy` and `loading`. A link no provider takes is saved as its link, and parsing HTML keeps only the link, never the frame's address. Sanitize saved HTML before rendering it anyway.
 
 ## Bookmarks
 

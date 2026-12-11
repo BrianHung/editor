@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "embed-provider-google-maps",
+  "title": "Embed Provider: Google Maps",
+  "description": "An EmbedProvider recipe: Google Maps places, searches and coordinates, with no API key. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+  "dependencies": [
+    "@editor-components/embed@1.0.0-alpha.0"
+  ],
+  "files": [
+    {
+      "path": "registry/embed-provider-google-maps.ts",
+      "content": "import type { EmbedProvider } from \"@editor-components/embed\";\n\n/**\n * Google Maps: a place, a search or a spot (`/maps/place/…`, `/maps/@lat,lng,zoom`, `?q=`), with no\n * API key, 400px tall. Short `maps.app.goo.gl` links don't say where they go, so they don't embed.\n * Pass it to `defineEmbed({ providers: [googleMaps] })`.\n */\nexport const googleMaps: EmbedProvider = {\n  name: \"google-maps\",\n  title: \"Google Maps\",\n  match(url) {\n    const host = url.hostname.toLowerCase().replace(/^www\\./, \"\");\n    const onMaps = host === \"maps.google.com\" || ((host === \"google.com\" || /^google\\.[a-z.]+$/.test(host)) && url.pathname.startsWith(\"/maps\"));\n    if (!onMaps) return null;\n    const src = new URL(\"https://www.google.com/maps\");\n    const place = /\\/maps\\/(?:place|search)\\/([^/]+)/.exec(url.pathname)?.[1];\n    const at = /@(-?\\d+(?:\\.\\d+)?),(-?\\d+(?:\\.\\d+)?)(?:,(\\d+(?:\\.\\d+)?)z)?/.exec(url.pathname);\n    const query = url.searchParams.get(\"q\") ?? url.searchParams.get(\"query\");\n    if (place) src.searchParams.set(\"q\", decodeURIComponent(place.replace(/\\+/g, \" \")));\n    else if (query) src.searchParams.set(\"q\", query);\n    else if (at) src.searchParams.set(\"q\", `${at[1]},${at[2]}`);\n    else return null;\n    if (at?.[3]) src.searchParams.set(\"z\", String(Math.round(Number(at[3]))));\n    src.searchParams.set(\"output\", \"embed\");\n    return { src: src.href, height: 400 };\n  },\n  sandbox: [\n    // The map is a page of scripts.\n    \"allow-scripts\",\n    // It keeps Google's own storage; without it the map loads blank.\n    \"allow-same-origin\",\n    // \"View larger map\" and directions open in a new tab.\n    \"allow-popups\",\n  ],\n  allow: [\n    // The map's full-screen button.\n    \"fullscreen\",\n  ],\n};\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

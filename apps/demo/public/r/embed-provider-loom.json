@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "embed-provider-loom",
+  "title": "Embed Provider: Loom",
+  "description": "An EmbedProvider recipe: Loom share links as the recording's player. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+  "dependencies": [
+    "@editor-components/embed@1.0.0-alpha.0"
+  ],
+  "files": [
+    {
+      "path": "registry/embed-provider-loom.ts",
+      "content": "import type { EmbedProvider } from \"@editor-components/embed\";\n\n/** Loom: `loom.com/share/<id>` and `loom.com/embed/<id>` recordings, 16:9. Pass it to `defineEmbed({ providers: [loom] })`. */\nexport const loom: EmbedProvider = {\n  name: \"loom\",\n  title: \"Loom\",\n  match(url) {\n    if (url.hostname.toLowerCase().replace(/^www\\./, \"\") !== \"loom.com\") return null;\n    const [, kind, id] = url.pathname.split(\"/\");\n    if ((kind !== \"share\" && kind !== \"embed\") || !id || !/^[\\w-]+$/.test(id)) return null;\n    return { src: `https://www.loom.com/embed/${id}`, aspectRatio: 16 / 9 };\n  },\n  sandbox: [\n    // The player is a page of scripts.\n    \"allow-scripts\",\n    // It keeps Loom's own storage (a workspace's sign-in for private recordings); without it the player refuses to load.\n    \"allow-same-origin\",\n    // \"Open in Loom\" and links in comments open in a new tab.\n    \"allow-popups\",\n    // Casting to a screen, through the Presentation API.\n    \"allow-presentation\",\n  ],\n  allow: [\n    // The player's full-screen button.\n    \"fullscreen\",\n    // Popping the recording out over other windows.\n    \"picture-in-picture\",\n  ],\n};\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

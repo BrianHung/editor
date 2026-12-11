@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "embed-provider-x",
+  "title": "Embed Provider: X",
+  "description": "An EmbedProvider recipe: Posts on x.com and twitter.com, through X's embed page, asked not to track. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+  "dependencies": [
+    "@editor-components/embed@1.0.0-alpha.0"
+  ],
+  "files": [
+    {
+      "path": "registry/embed-provider-x.ts",
+      "content": "import type { EmbedProvider } from \"@editor-components/embed\";\n\n/**\n * X (Twitter): a post (`x.com/<user>/status/<id>`), through X's own embed page with `dnt=true`, which\n * asks X not to track the reader. No script of X's runs in your page. 560px tall.\n * Pass it to `defineEmbed({ providers: [x] })`.\n */\nexport const x: EmbedProvider = {\n  name: \"x\",\n  title: \"X\",\n  match(url) {\n    const host = url.hostname.toLowerCase().replace(/^(www|m)\\./, \"\");\n    if (host !== \"x.com\" && host !== \"twitter.com\" && host !== \"mobile.twitter.com\") return null;\n    const id = /^\\/\\w+\\/status(?:es)?\\/(\\d+)/.exec(url.pathname)?.[1];\n    if (!id) return null;\n    return { src: `https://platform.twitter.com/embed/Tweet.html?id=${id}&dnt=true`, height: 560 };\n  },\n  sandbox: [\n    // The post is drawn by script.\n    \"allow-scripts\",\n    // It keeps X's own storage; without it the post doesn't load.\n    \"allow-same-origin\",\n    // The author, links and \"Read more on X\" open in a new tab.\n    \"allow-popups\",\n  ],\n  // No `allow`: a post needs no features.\n};\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

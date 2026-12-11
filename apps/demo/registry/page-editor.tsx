@@ -23,7 +23,7 @@ import { defineTableMarkdown } from "@editor-components/table/markdown";
 import { defineTableOfContentsMarkdown } from "@editor-components/toc/markdown";
 import type { Palette } from "@editor-components/extensions/color";
 import { openLinkEditor } from "@editor-components/link-popover";
-import { defineEmbed } from "@editor-components/embed";
+import { defineEmbed, type EmbedOptions } from "@editor-components/embed";
 import { defineEmbedViews } from "@editor-components/embed/react";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
@@ -78,6 +78,11 @@ export interface PageOptions {
   images?: MediaFileOptions;
   /** Options for `defineVideo`: where pasted, dropped and chosen video files are uploaded. */
   videos?: MediaFileOptions;
+  /**
+   * Options for `defineEmbed`: the sites whose links embed (`providers`, such as Embed Providers'
+   * list), and `fetchBookmark` for a bookmark's card. No site embeds when unset: a pasted link offers a bookmark.
+   */
+  embeds?: EmbedOptions;
   /** Ids on every block, for links to a block (Copy link). Default true; false gives only headings ids, for the table of contents. */
   blockIds?: boolean;
   /** Blocks selected as blocks: Escape, Shift-↑ and ↓, and a box dragged from the margin. Default true. */
@@ -172,6 +177,7 @@ export function definePage({
   mentions,
   images,
   videos,
+  embeds,
   blockIds = true,
   blockSelection = true,
   title,
@@ -229,8 +235,8 @@ export function definePage({
     // Any other file pasted or dropped is a file block, after images.
     defineFile(),
     defineFileBlock(),
-    // A link given to a video's picker, or pasted on its own line, can become an embed.
-    defineEmbed(),
+    // A link given to a video's picker, or pasted on its own line, can become an embed, from the sites `embeds.providers` names.
+    defineEmbed(embeds),
     defineEmbedViews(),
     defineColumns(),
     defineEmoji(),
