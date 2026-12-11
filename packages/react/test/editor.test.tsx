@@ -360,6 +360,28 @@ test("a render that skips a transition's update doesn't lose the transaction: th
   expect(view.state.doc.textContent).toBe("2ab1");
 });
 
+test("a transaction made from the view's older state keeps the newest selection: a caret just moved doesn't go back", async () => {
+  render(<App />);
+  await act(async () => {});
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 5)));
+  });
+  await act(async () => {
+    // The arrows move the caret (read from the DOM, dispatched), then, before a render, a plugin view
+    // dispatches a change of its own state from the state the view still has: the older one.
+    const older = view.state;
+    view.dispatch(older.tr.setSelection(TextSelection.create(older.doc, 1)));
+    view.dispatch(older.tr.setMeta("upload progress", 0.5));
+  });
+  expect(view.state.selection.from).toBe(1);
+  // One that sets the selection itself still does.
+  await act(async () => {
+    const older = view.state;
+    view.dispatch(older.tr.setSelection(TextSelection.create(older.doc, 3)));
+  });
+  expect(view.state.selection.from).toBe(3);
+});
+
 /** A rule drawn by React that reads its own node from the editor's state by its position. */
 function Rule({ nodeProps, ...props }: NodeViewComponentProps) {
   const name = useEditorState((state) => state.doc.nodeAt(nodeProps.getPos())?.type.name);

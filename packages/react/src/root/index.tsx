@@ -126,6 +126,17 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
       // filter, which refuses what the mode doesn't allow.
       const prev = latest.current;
       const tr = filterDispatch(prev, dispatched);
+      // A transaction made from the view's state, which can be older than the newest (a plugin view
+      // dispatching before a render reached it), carries that state's selection. One that leaves the
+      // selection alone keeps the newest instead, so a caret the arrows just moved doesn't go back.
+      if (!tr.selectionSet) {
+        const selection = prev.selection.map(tr.doc, tr.mapping);
+        if (!selection.eq(tr.selection)) {
+          // And the newest stored marks, as it would have, unless it set its own or changed the text.
+          const marks = tr.storedMarksSet ? tr.storedMarks : tr.docChanged ? null : prev.storedMarks;
+          tr.setSelection(selection).setStoredMarks(marks);
+        }
+      }
       const next = prev.apply(tr);
       // Refused (by the mode, or another filter): nothing happened.
       if (next === prev) return;
