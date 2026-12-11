@@ -1,5 +1,5 @@
 import { createState, definePlugin, filterDispatch, parseContent, remoteTransactions, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { isFolded, toggleFold } from "@editor-components/extensions/toggle-list";
 import { prosemirrorToYXmlFragment, ySyncPlugin, ySyncPluginKey } from "y-prosemirror";
 import { EditorView } from "prosemirror-view";

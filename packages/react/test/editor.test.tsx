@@ -21,7 +21,7 @@ import { closeHistory } from "prosemirror-history";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { StrictMode, startTransition, useState } from "react";
 import { flushSync } from "react-dom";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";

@@ -1,6 +1,6 @@
 import { Popover } from "@base-ui/react/popover";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import { Editor, usePortalContainer } from "@editor-components/react";
 import { AutocompleteMenu, useAutocompleteMenu } from "@/components/ui/autocomplete-menu";

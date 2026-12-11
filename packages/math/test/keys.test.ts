@@ -1,5 +1,5 @@
 import { createState, type Extension, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";

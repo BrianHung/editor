@@ -1,6 +1,6 @@
 import { defineLoroCursors } from "@editor-components/collaboration/loro";
 import { defineKeymap, definePlugin, parseContent, Priority, remoteTransactions, union, withPriority } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";
 import { CursorEphemeralStore, type LoroDocType, LoroSyncPlugin, LoroUndoPlugin, loroSyncPluginKey, redo, undo, updateLoroToPmState } from "loro-prosemirror";
 import { EditorState, type Plugin } from "prosemirror-state";

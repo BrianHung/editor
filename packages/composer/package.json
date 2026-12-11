@@ -75,6 +75,7 @@
   },
   "devDependencies": {
     "@editor-components/autocomplete": "^1.0.0-alpha.0",
+    "@editor-components/basic": "^1.0.0-alpha.0",
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/media": "^1.0.0-alpha.0",

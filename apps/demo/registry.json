@@ -608,7 +608,7 @@
       "type": "registry:ui",
       "title": "Page Preview",
       "description": "A linked page drawn small: a read-only editor of its content at 40% scale that fades out at the bottom. For a link preview's card on a page mention or link.",
-      "dependencies": ["@editor-components/core", "@editor-components/extensions", "@editor-components/react"],
+      "dependencies": ["@editor-components/basic", "@editor-components/core", "@editor-components/react"],
       "registryDependencies": ["utils"],
       "files": [
         {
@@ -675,6 +675,7 @@
       "title": "Page Editor",
       "description": "A page: the text, a / menu, a toolbar over the selection and a handle beside each block, ready-made or from its parts (Root, Content, Controls) with a header, a title or menus of your own.",
       "dependencies": [
+        "@editor-components/basic",
         "@editor-components/code-block",
         "@editor-components/code-highlights",
         "@editor-components/core",

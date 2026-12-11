@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { SlashMenu } from "@/components/ui/slash-menu";
 

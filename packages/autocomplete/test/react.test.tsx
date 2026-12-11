@@ -1,5 +1,5 @@
 import { createState, definePlugin, Priority, union, withPriority } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { Plugin, TextSelection, type Transaction } from "prosemirror-state";

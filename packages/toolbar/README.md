@@ -13,7 +13,7 @@ npm i -E @editor-components/toolbar@alpha @editor-components/react@alpha @editor
 ## Usage
 
 ```tsx
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 

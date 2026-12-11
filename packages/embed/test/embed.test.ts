@@ -1,5 +1,5 @@
 import { getHTML, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
 import { DOMParser, Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection } from "prosemirror-state";

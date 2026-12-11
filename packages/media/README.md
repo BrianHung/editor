@@ -12,7 +12,7 @@ npm i -E @editor-components/media@alpha
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineFile, defineImage, defineMediaUpload, defineVideo } from "@editor-components/media";
 import { defineFileViews, defineImageViews, defineVideoViews } from "@editor-components/media/react";
 

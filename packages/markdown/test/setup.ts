@@ -4,7 +4,7 @@ import { defineColumnsMarkdown } from "@editor-components/columns/markdown";
 import { createState, type Extension, union } from "@editor-components/core";
 import { defineEmbed } from "@editor-components/embed";
 import { defineEmbedMarkdown } from "@editor-components/embed/markdown";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineCallout } from "@editor-components/extensions/callout";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineMath } from "@editor-components/math";

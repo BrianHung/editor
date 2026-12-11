@@ -757,8 +757,8 @@
       "title": "Page Preview",
       "description": "A linked page drawn small: a read-only editor of its content at 40% scale that fades out at the bottom. For a link preview's card on a page mention or link.",
       "dependencies": [
+        "@editor-components/basic@1.0.0-alpha.0",
         "@editor-components/core@1.0.0-alpha.0",
-        "@editor-components/extensions@1.0.0-alpha.0",
         "@editor-components/react@1.0.0-alpha.0"
       ],
       "registryDependencies": [
@@ -846,6 +846,7 @@
       "title": "Page Editor",
       "description": "A page: the text, a / menu, a toolbar over the selection and a handle beside each block, ready-made or from its parts (Root, Content, Controls) with a header, a title or menus of your own.",
       "dependencies": [
+        "@editor-components/basic@1.0.0-alpha.0",
         "@editor-components/code-block@1.0.0-alpha.0",
         "@editor-components/code-highlights@1.0.0-alpha.0",
         "@editor-components/core@1.0.0-alpha.0",

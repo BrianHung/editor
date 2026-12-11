@@ -1,7 +1,7 @@
 import { union } from "@editor-components/core";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import { defineTypography } from "@editor-components/extensions/typography";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 
 // Notion's groups are on by default; guillemets, multiplication and superscripts are asked for.

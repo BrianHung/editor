@@ -8,7 +8,7 @@ npm install @editor-components/block-selection
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineBlockSelection } from "@editor-components/block-selection";
 
 const extension = union(defineBasicExtension(), defineBlockSelection());

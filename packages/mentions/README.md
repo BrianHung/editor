@@ -13,7 +13,7 @@ npm i -E @editor-components/mentions@alpha
 ```tsx
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineMentions, insertMention } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 

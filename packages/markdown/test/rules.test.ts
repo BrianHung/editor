@@ -5,7 +5,7 @@ import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown"
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineMath } from "@editor-components/math";
 import { defineMathMarkdown } from "@editor-components/math/markdown";

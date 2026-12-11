@@ -1,4 +1,4 @@
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { LinkPopover } from "@/components/ui/link-popover";
 

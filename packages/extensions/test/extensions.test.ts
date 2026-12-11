@@ -15,7 +15,7 @@ import { isFolded, toggleFold } from "../src/toggle-list";
 import { EditorView } from "prosemirror-view";
 import { defineTrailingNode } from "../src/trailing-node";
 import { defineTypography } from "../src/typography";
-import { defineBasicExtension } from "../src/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(defineBasicExtension(), content));

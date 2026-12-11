@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createState, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { undo } from "prosemirror-history";
 import type { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";

@@ -1,7 +1,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { defineBlockSelection } from "@editor-components/block-selection";
 import { setBlockType, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
 import { Editor, useEditorView } from "@editor-components/react";
 import type { Command } from "prosemirror-state";

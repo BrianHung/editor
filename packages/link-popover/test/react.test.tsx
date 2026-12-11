@@ -1,5 +1,5 @@
 import { addEffects, defineNodes, remote, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NodeSelection, TextSelection } from "prosemirror-state";

@@ -4,7 +4,7 @@ import { Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
 import { type PasteLinkChoice, pasteLinkAs, pasteLinkChoices, pasteLinkChoicesOf, pastedLinkOf } from "../src/link";
-import { defineBasicExtension } from "../src/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 
 /** A choice that writes the link's address out in capitals, where its line is only the link. */
 const shout: PasteLinkChoice = {

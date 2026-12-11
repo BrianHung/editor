@@ -1,5 +1,5 @@
 import { addEffects, defineMode, type EditorMode, type Extension, remote, setMode, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { closeHistory, redo, undo } from "prosemirror-history";
 import { Slice } from "prosemirror-model";

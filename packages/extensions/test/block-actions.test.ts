@@ -8,7 +8,7 @@ import { defineDoc } from "../src/doc";
 import { defineParagraph } from "../src/paragraph";
 import { defineText } from "../src/text";
 import { defineTextAlign, setTextAlign } from "../src/text-align";
-import { defineBasicExtension } from "../src/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;

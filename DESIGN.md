@@ -184,14 +184,17 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
 
 ## Packages
 
-The layers, from the bottom up. The [README](README.md) lists every package.
+The layers, from the bottom up. A package depends only on those below it (features also on other
+features, without a cycle); `scripts/check-deps.mjs` holds it. The [README](README.md) lists every package.
 
 | Package | What | Runs in |
 |---|---|---|
 | `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, commands and helpers over a state or view | any JS, ProseMirror only |
-| `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/link`), and `defineBasicExtension()` in `/basic`, the one entry that needs `code-block` | any JS |
+| `@editor-components/markdown` | Markdown in and out, from each package's rules | any JS |
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, anchors for popovers (`VirtualAnchor`), and `tokens.css`, `base.css`, `content.css` (every package's styles), `theme.css`, `shadcn.css` | React |
+| `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/link`) | any JS |
 | Feature packages | One package per feature that needs its own dependencies or UI: `code-block`, `table`, `math`, `media`, `autocomplete`, `toolbar`, `link-popover`, `block-handle` and more. Each has a root entry in plain TypeScript and, where it draws UI, a `/react` entry and a `styles.css` | any JS, React for `/react` |
+| `@editor-components/basic` | `defineBasicExtension()`: the extensions with code blocks, in one | any JS |
 | `apps/demo/registry` | Components for the shadcn CLI, written with the token utilities and Base UI: a page editor, a message box, toolbars and menus | your app |
 
 ## ProseMirror internals we depend on

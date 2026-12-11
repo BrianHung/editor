@@ -2,7 +2,7 @@ import { union } from "@editor-components/core";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";

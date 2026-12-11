@@ -12,7 +12,7 @@ npm i -E @editor-components/toc@alpha @editor-components/block-ids@alpha
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineBlockIds } from "@editor-components/block-ids";
 import { defineTableOfContents } from "@editor-components/toc";
 import { defineTableOfContentsViews } from "@editor-components/toc/react";

@@ -12,7 +12,7 @@ npm i -E @editor-components/columns@alpha
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineColumns } from "@editor-components/columns";
 
 const extension = union(defineBasicExtension(), defineColumns());

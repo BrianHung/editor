@@ -3,7 +3,7 @@ import { markdownOf } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 import { afterEach, describe, expect, test } from "vitest";
 import { setup } from "@editor-components/test-utils";
-import { defineBasicExtension } from "../src/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { isFolded, toggleFold } from "../src/flat-list";
 import { defineExtensionsMarkdown } from "../src/markdown";
 

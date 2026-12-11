@@ -6,7 +6,7 @@ import { insertHardBreak } from "../src/hard-break";
 import { defineParagraph } from "../src/paragraph";
 import { defineText } from "../src/text";
 import { type TypographyOptions, defineTypography } from "../src/typography";
-import { defineBasicExtension } from "../src/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());

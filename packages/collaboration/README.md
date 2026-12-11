@@ -19,7 +19,7 @@ Each adapter's libraries are optional peer dependencies: install the ones for yo
 ```ts
 import { defineYjsCursors } from "@editor-components/collaboration/yjs";
 import { definePlugin, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { ySyncPlugin } from "y-prosemirror";
 
 const extension = union(

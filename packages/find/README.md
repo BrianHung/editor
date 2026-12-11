@@ -14,7 +14,7 @@ The `/react` entry also needs `react-aria`, `react-stately` and `@react-aria/liv
 
 ```tsx
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineFind } from "@editor-components/find";
 import { Find, useFind } from "@editor-components/find/react";
 import { Editor } from "@editor-components/react";

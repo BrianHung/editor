@@ -8,7 +8,7 @@ Code blocks for `@editor-components/core`, with a language, indenting, soft wrap
 npm i -E @editor-components/code-block@alpha
 ```
 
-`defineBasicExtension()` from `@editor-components/extensions/basic` already includes `defineCodeBlock()`.
+`defineBasicExtension()` from `@editor-components/basic` already includes `defineCodeBlock()`.
 
 ## Usage
 

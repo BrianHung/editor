@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineMath, type MathEditMode } from "@editor-components/math";
 import { defineMathViews } from "@editor-components/math/react";
 import { Editor } from "@editor-components/react";

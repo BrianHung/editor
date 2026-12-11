@@ -116,6 +116,7 @@
     "@automerge/automerge": "^3.5.0",
     "@automerge/automerge-repo": "^2.5.6",
     "@automerge/prosemirror": "^0.2.0",
+    "@editor-components/basic": "^1.0.0-alpha.0",
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",

@@ -3,7 +3,7 @@ import { defineDoc } from "@editor-components/extensions/doc";
 import { defineHistory } from "@editor-components/extensions/history";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Schema } from "prosemirror-model";

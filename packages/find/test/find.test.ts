@@ -1,6 +1,6 @@
 import { union } from "@editor-components/core";
 import { undo } from "@editor-components/extensions/history";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";

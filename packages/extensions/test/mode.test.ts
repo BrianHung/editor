@@ -5,7 +5,7 @@ import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { toggleChecked } from "../src/checklist";
 import { isFolded, toggleFold } from "../src/toggle-list";
-import { defineBasicExtension } from "../src/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => {

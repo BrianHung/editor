@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { renderToString } from "react-dom/server";
 import { expect, test } from "vitest";
 import { Editor } from "../src";

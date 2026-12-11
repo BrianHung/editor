@@ -1,6 +1,6 @@
 import { addEffects, remote, union } from "@editor-components/core";
 import { setHeading } from "@editor-components/extensions/heading";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { EditorState, Selection, TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";

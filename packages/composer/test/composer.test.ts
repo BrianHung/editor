@@ -1,6 +1,6 @@
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 import { addTransactionListener, defineKeymap, effectsOf, type Extension, logTransactions, Priority, union, withPriority } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import type { MediaUpload } from "@editor-components/media";

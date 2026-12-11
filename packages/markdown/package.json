@@ -53,6 +53,7 @@
     "markdown-it": "^15.0.3"
   },
   "devDependencies": {
+    "@editor-components/basic": "^1.0.0-alpha.0",
     "@editor-components/code-block": "^1.0.0-alpha.0",
     "@editor-components/columns": "^1.0.0-alpha.0",
     "@editor-components/core": "^1.0.0-alpha.0",

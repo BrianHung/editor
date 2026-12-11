@@ -1,6 +1,6 @@
 import { defineColumns } from "@editor-components/columns";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { ColumnControls } from "@/components/ui/column-controls";

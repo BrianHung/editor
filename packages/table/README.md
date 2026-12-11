@@ -14,7 +14,7 @@ The `/react` entry also needs `react-aria`, a peer, so an app that already uses 
 
 ```ts
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineTable, insertTable } from "@editor-components/table";
 
 const extension = union(defineBasicExtension(), defineTable());

@@ -1,6 +1,6 @@
 import { allowDocChange, defineMode, setMode, union } from "@editor-components/core";
 import { undo } from "@editor-components/extensions/history";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { acceptAllChanges, acceptChange, changesOf, defineSuggestions, proposeEdit, rejectAllChanges, rejectChange } from "../src";

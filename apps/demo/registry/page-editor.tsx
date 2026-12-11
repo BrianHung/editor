@@ -13,7 +13,7 @@ import { defineCallout } from "@editor-components/extensions/callout";
 import { matchPalette } from "@editor-components/extensions/color";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import { defineTypography } from "@editor-components/extensions/typography";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineMarkdownCopy, defineMarkdownPaste } from "@editor-components/markdown";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";

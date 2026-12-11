@@ -14,7 +14,7 @@ Add the Markdown rules of each package you use. They come from each package's `/
 
 ```ts
 import { createState, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { defineTable } from "@editor-components/table";

@@ -32,11 +32,6 @@
       "types": "./dist/base-keymap/index.d.ts",
       "default": "./dist/base-keymap/index.js"
     },
-    "./basic": {
-      "@editor-components/source": "./src/basic/index.ts",
-      "types": "./dist/basic/index.d.ts",
-      "default": "./dist/basic/index.js"
-    },
     "./block-actions": {
       "@editor-components/source": "./src/block-actions/index.ts",
       "types": "./dist/block-actions/index.d.ts",
@@ -242,7 +237,6 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@editor-components/code-block": "^1.0.0-alpha.0",
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/markdown": "^1.0.0-alpha.0",
     "prosemirror-commands": "^1.7.1",
@@ -261,6 +255,7 @@
     "prosemirror-view": "^1.44.3"
   },
   "devDependencies": {
+    "@editor-components/basic": "^1.0.0-alpha.0",
     "@editor-components/code-block": "^1.0.0-alpha.0",
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/markdown": "^1.0.0-alpha.0",
@@ -294,9 +289,6 @@
     "provenance": true
   },
   "peerDependenciesMeta": {
-    "@editor-components/code-block": {
-      "optional": true
-    },
     "@editor-components/markdown": {
       "optional": true
     },

@@ -1,7 +1,7 @@
 import { union } from "@editor-components/core";
 import { defineEmbed, type FetchBookmark } from "@editor-components/embed";
 import { defineEmbedViews } from "@editor-components/embed/react";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { EmbedControls } from "@/components/ui/embed-controls";

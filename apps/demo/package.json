@@ -17,6 +17,7 @@
     "@automerge/prosemirror": "^0.2.0",
     "@base-ui/react": "^1.9.0",
     "@editor-components/autocomplete": "^1.0.0-alpha.0",
+    "@editor-components/basic": "^1.0.0-alpha.0",
     "@editor-components/block-handle": "^1.0.0-alpha.0",
     "@editor-components/block-ids": "^1.0.0-alpha.0",
     "@editor-components/block-selection": "^1.0.0-alpha.0",

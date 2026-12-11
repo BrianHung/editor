@@ -1,7 +1,7 @@
 import { blockTypeOf, blockTypesOf } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, describe, expect, test } from "vitest";
-import { defineBasicExtension } from "../src/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());

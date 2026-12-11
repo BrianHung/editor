@@ -1,5 +1,5 @@
 import { addEffects, remote, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { type Collaborator, collaboratorsOf, defineCollaborationCursors, setCollaborators } from "../src";

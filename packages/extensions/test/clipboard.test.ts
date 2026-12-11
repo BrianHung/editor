@@ -10,7 +10,7 @@ import { defineCallout } from "../src/callout";
 import { clipboardText } from "../src/clipboard/copy";
 import { normalizePastedHTML } from "../src/clipboard/paste";
 import { matchPalette, type Palette } from "../src/color";
-import { defineBasicExtension } from "../src/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 
 /** Notion's palette, as the demo has it: the colors pasted ones are matched to. */
 const palette: Palette = {

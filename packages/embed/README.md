@@ -14,7 +14,7 @@ npm i -E @editor-components/embed@alpha
 import { union } from "@editor-components/core";
 import { defineEmbed } from "@editor-components/embed";
 import { defineEmbedViews } from "@editor-components/embed/react";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 // Copied in from the registry: npx shadcn add https://editor-components.brianhung.me/r/embed-provider-youtube.json
 import { youtube } from "@/components/ui/embed-provider-youtube";

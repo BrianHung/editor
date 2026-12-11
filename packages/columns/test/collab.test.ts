@@ -1,5 +1,5 @@
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { defineColumns } from "../src";

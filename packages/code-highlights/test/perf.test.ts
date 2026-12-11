@@ -1,5 +1,5 @@
 import { createState, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
 import type { EditorState } from "prosemirror-state";
 import { expect, test } from "vitest";

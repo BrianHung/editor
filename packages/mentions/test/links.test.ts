@@ -1,5 +1,5 @@
 import { addEffects, getText, remote, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { pasteLinkAs, pasteLinkChoicesOf } from "@editor-components/extensions/link";
 import { setup } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createState, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
 import { EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";

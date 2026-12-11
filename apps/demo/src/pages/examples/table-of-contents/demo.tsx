@@ -1,6 +1,6 @@
 import { defineBlockIds } from "@editor-components/block-ids";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { defineTableOfContents, isHeading } from "@editor-components/toc";
 import { useState } from "react";

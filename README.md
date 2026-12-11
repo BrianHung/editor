@@ -9,7 +9,7 @@
 **Alpha.** The packages are at `1.0.0-alpha`, and APIs may change between alphas. Pin exact versions: install the `alpha` tag with `-E`, as below, so `package.json` names the version you tested, and move every `@editor-components/*` package together. They are ES modules only, for Node.js 20 or later and any bundler.
 
 ```bash
-npm i -E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha
+npm i -E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha @editor-components/basic@alpha
 ```
 
 ## Usage
@@ -17,7 +17,7 @@ npm i -E @editor-components/react@alpha @editor-components/core@alpha @editor-co
 ```tsx
 "use client";
 
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import "@editor-components/react/tokens.css";
 import "@editor-components/react/base.css";
@@ -46,6 +46,7 @@ Every package is documented at [editor-components.brianhung.me](https://editor-c
 | [`@editor-components/react`](packages/react/README.md) | React parts and hooks, and the CSS |
 | [`@editor-components/core`](packages/core/README.md) | Extensions, `union`, `resolve`, `createState`, and helpers over a state or view |
 | [`@editor-components/extensions`](packages/extensions/README.md) | Nodes, marks, keys and input rules, one extension per feature |
+| [`@editor-components/basic`](packages/basic/README.md) | `defineBasicExtension()`: the extensions with code blocks, in one |
 | [`@editor-components/autocomplete`](packages/autocomplete/README.md) | Completions from sources that answer now or later, with a headless list |
 | [`@editor-components/block-handle`](packages/block-handle/README.md) | A handle beside the block under the pointer: drag it, or open its menu |
 | [`@editor-components/block-ids`](packages/block-ids/README.md) | Stable block ids, unique through split, paste and duplicate |

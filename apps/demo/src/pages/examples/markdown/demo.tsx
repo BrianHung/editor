@@ -1,6 +1,6 @@
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { createState, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineCallout } from "@editor-components/extensions/callout";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineMarkdownCopy, defineMarkdownPaste, markdownOf } from "@editor-components/markdown";

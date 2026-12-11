@@ -1,6 +1,6 @@
 import { defineYjsCursors } from "@editor-components/collaboration/yjs";
 import { defineKeymap, definePlugin, parseContent, Priority, remoteTransactions, union, withPriority } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineFile, defineImage, defineMediaUpload, defineUploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
 import { defineImageViews } from "@editor-components/media/react";
 import type { Plugin } from "prosemirror-state";

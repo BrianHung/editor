@@ -1,6 +1,6 @@
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
-import { defineBasicExtension } from "../src/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 // jsdom's ranges have no rects; scrolling the cursor into view after a key asks for them.

@@ -5,7 +5,8 @@
 Breaking: one extension per feature, each its own entry, since `1.0.0-alpha.0`.
 
 - No root entry: import each feature from its own (`@editor-components/extensions/bold`, `/list`, `/link`), never from `@editor-components/extensions`. Removed as internals: `ALIGNMENTS`, `isCSSColor`, `paletteResolver`, `clipboardText` and `normalizePastedHTML`.
-- `./code-block`, `./table` and `./trigger` moved to their own packages: `@editor-components/code-block`, `@editor-components/table` and `@editor-components/autocomplete`. `defineBasicExtension` is imported from `@editor-components/extensions/basic`, the one entry that needs `@editor-components/code-block` (an optional peer).
+- `./code-block`, `./table` and `./trigger` moved to their own packages: `@editor-components/code-block`, `@editor-components/table` and `@editor-components/autocomplete`.
+- Breaking: `./basic` is gone. `defineBasicExtension` is in `@editor-components/basic`, which depends on this package and on `@editor-components/code-block`; this package no longer depends on `code-block`.
 - New entries: `block-actions` (`addBlock`), `click-below`, `clipboard`, `color`, `drop-indicator`, `flat-list`, `focus-mode`, `gap-cursor`, `ime-span`, `inactive-selection`, `invisible-characters`, `subscript`, `superscript`, `text-align`, `toggle-heading`, `trailing-node`, `typography`, and `markdown` (each feature's rules for `@editor-components/markdown`).
 - Copy and paste with other apps (`defineClipboard`, part of the basic extension): lists, to-dos, tables, code and Notion's own clipboard data come through from Word, Google Docs, Notion and web pages; pasted colors are dropped unless `defineColor({ paste: matchPalette(palette) })` maps them. ⌘⇧H is the named command `toggleHighlight`, rebound with `toggleHighlight.bind(keys)`, and gives `defineColor({ highlight })`.
 - A web address pasted over no selection offers a choice of how to insert it (`pasteLinkChoices`, `pastedLinkOf`, `pasteLinkAs`).

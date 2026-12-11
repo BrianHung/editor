@@ -1,7 +1,7 @@
 import { defineCharacterCount } from "@editor-components/character-count";
 import { useCharacterCount } from "@editor-components/character-count/react";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { cn } from "@/lib/utils";
 

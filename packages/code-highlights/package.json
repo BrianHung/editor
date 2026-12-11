@@ -55,6 +55,7 @@
     "prosemirror-view": "^1.44.3"
   },
   "devDependencies": {
+    "@editor-components/basic": "^1.0.0-alpha.0",
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@pierre/highlights": "^0.6.0",

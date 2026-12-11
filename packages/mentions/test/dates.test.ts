@@ -1,5 +1,5 @@
 import { addEffects, getHTML, getText, remote, union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import { type Command, TextSelection } from "prosemirror-state";

@@ -7,7 +7,7 @@ import { toggleBulletList, toggleOrderedList } from "../src/list";
 import { setParagraph } from "../src/paragraph";
 import { setToggleHeading } from "../src/toggle-heading";
 import { turnInto } from "@editor-components/core";
-import { defineBasicExtension } from "../src/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());

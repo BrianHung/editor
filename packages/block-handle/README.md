@@ -18,7 +18,7 @@ import { Popover } from "@base-ui/react/popover";
 import { defineBlockHandle } from "@editor-components/block-handle";
 import { BlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { union } from "@editor-components/core";
-import { defineBasicExtension } from "@editor-components/extensions/basic";
+import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 
 const extension = union(defineBasicExtension(), defineBlockHandle());
