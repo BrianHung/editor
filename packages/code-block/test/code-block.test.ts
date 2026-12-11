@@ -178,3 +178,21 @@ test("languageLabel and normalizeLanguage are the package's own, for a header of
   // One not in the list is called by its id.
   expect(languageLabel("zig-ish")).toBe("zig-ish");
 });
+
+test("with captions: false the schema has no caption nodes, ⌘⌥M does nothing, and ⌘Enter still leaves the code", () => {
+  const plain = union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ captions: false }));
+  const { view, select, press, doc, run } = (current = setup(plain, "<pre><code>x</code></pre>"));
+  expect(view.state.schema.nodes.code_figure).toBeUndefined();
+  expect(view.state.schema.nodes.code_caption).toBeUndefined();
+  select(2);
+  press("Mod-Alt-m");
+  expect(run(toggleCodeCaption)).toBe(false);
+  expect(run(setCodeCaption("Setup"))).toBe(false);
+  expect(codeCaptionOf(view.state.doc, 0)).toBeNull();
+  press("Mod-Enter");
+  expect(doc()).toBe('doc(code_block("x"), paragraph)');
+  // A figure in pasted HTML comes in as its code.
+  const pasted = setup(plain, '<figure data-node="code_figure"><pre><code>y</code></pre><figcaption>Setup</figcaption></figure>');
+  expect(pasted.view.state.doc.firstChild?.type.name).toBe("code_block");
+  pasted.destroy();
+});

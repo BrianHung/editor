@@ -1,5 +1,10 @@
 import { createState, defineNodes, facetValue, union } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
+import { defineCodeBlock } from "@editor-components/code-block";
+import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
+import { defineDoc } from "@editor-components/extensions/doc";
+import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { defineText } from "@editor-components/extensions/text";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineMath } from "@editor-components/math";
@@ -74,4 +79,12 @@ describe("rules through the facet", () => {
     expect(markdown.serialize(state.doc)).toBe(own.serialize(state.doc));
     expect(markdown.parse("## Hi\n\nthere").eq(state.doc)).toBe(true);
   });
+});
+
+test("code blocks without captions read a fence's caption as the code alone, and write none", () => {
+  const plain = union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ captions: false }), defineCodeBlockMarkdown({ captions: false }));
+  const markdown = markdownFor(plain);
+  const doc = markdown.parse('```ts {caption="Setup"}\nlet x\n```\n');
+  expect(doc.toString()).toBe('doc(code_block("let x"))');
+  expect(markdown.serialize(doc)).toBe("```typescript\nlet x\n```\n");
 });

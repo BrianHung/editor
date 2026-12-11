@@ -4,7 +4,10 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { undo } from "prosemirror-history";
-import { toggleCodeCaptionAt } from "@editor-components/code-block";
+import { defineCodeBlock, toggleCodeCaptionAt } from "@editor-components/code-block";
+import { defineDoc } from "@editor-components/extensions/doc";
+import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { defineText } from "@editor-components/extensions/text";
 import { afterEach, expect, test } from "vitest";
 import {
   CodeBlockCopyButton,
@@ -162,4 +165,17 @@ test("with lineNumbers, a gutter numbers each line, outside the code, and keeps 
   await act(async () => void view.dispatch(view.state.tr.insertText("\nc", view.state.doc.content.size - 1)));
   expect(gutter().textContent).toBe("1\n2\n3");
   expect(view.state.doc.textContent).toBe("a\nb\nc");
+});
+
+test("the views draw a block in an editor whose code blocks have no captions", async () => {
+  const plain = union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ captions: false }), defineCodeBlockViews());
+  const { container } = render(
+    <Editor.Root extension={plain} defaultContent='<pre data-language="ts"><code>let a = 1</code></pre>'>
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(container.querySelector("[data-slot=code-header]")).toBeTruthy();
+  expect(toggleCodeCaptionAt(0)(view.state, view.dispatch)).toBe(false);
 });

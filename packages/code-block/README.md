@@ -34,7 +34,7 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineCode
 | Enter, Escape in a caption | Go on to a line after the block; go back to the code |
 | Backspace at the start of a caption | Take an empty caption away, or go back to the code |
 
-`defaultLanguage` is a language, or a function read each time a block is made (to start in the last language picked, say). `defineCodeBlock({ leaveOnBlankLines: true })` also leaves the block when Enter is pressed on a second blank line at its end, removing the blank lines. It is off by default, so blank lines can be typed freely.
+`defaultLanguage` is a language, or a function read each time a block is made (to start in the last language picked, say). `defineCodeBlock({ leaveOnBlankLines: true })` also leaves the block when Enter is pressed on a second blank line at its end, removing the blank lines. It is off by default, so blank lines can be typed freely. `defineCodeBlock({ captions: false })` leaves captions out: the schema has no `code_figure` or `code_caption`, ⌘⌥M and the caption's keys are not bound, and a figure in pasted HTML comes in as its code. Pair it with `defineCodeBlockMarkdown({ captions: false })`, which drops a fence's caption.
 
 Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and syntax highlighters (`language-*`, `lang-*`) keeps its language. Languages are stored lower case with common aliases resolved (`ts` is `typescript`).
 

@@ -338,17 +338,19 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
         ))}
       {info.code ? (
         <>
-          <EditorMenuItem
-            icon={<EditorIcons.caption className="size-4" />}
-            shortcut="⌘⌥M"
-            onClick={() => {
-              // A new caption takes the cursor, so the text takes focus back.
-              if (!info.captioned) focusAfter.current = () => view?.dom ?? null;
-              run(setCodeCaption(info.captioned ? null : "", block.from));
-            }}
-          >
-            Caption
-          </EditorMenuItem>
+          {schema.nodes.code_figure && (
+            <EditorMenuItem
+              icon={<EditorIcons.caption className="size-4" />}
+              shortcut="⌘⌥M"
+              onClick={() => {
+                // A new caption takes the cursor, so the text takes focus back.
+                if (!info.captioned) focusAfter.current = () => view?.dom ?? null;
+                run(setCodeCaption(info.captioned ? null : "", block.from));
+              }}
+            >
+              Caption
+            </EditorMenuItem>
+          )}
           <EditorMenuItem
             icon={<EditorIcons.copy className="size-4" />}
             onClick={() => navigator.clipboard?.writeText(codeOf(view?.state.doc.nodeAt(block.from))?.textContent ?? "").catch(() => {})}

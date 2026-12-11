@@ -58,10 +58,11 @@ const captionedFences: MarkdownItPlugin = (md) => {
  * a Mermaid block as ```` ```mermaid ````. What else a block keeps goes after the language, where
  * renderers ignore it: `{wrap caption="…" preview="code"}`. A fence with a caption reads as a
  * `code_figure`, the code and its `code_caption`. Indented code reads as a block with no language.
+ * With `captions: false`, for `defineCodeBlock({ captions: false })`, a fence's caption is dropped.
  */
-export const defineCodeBlockMarkdown = () =>
+export const defineCodeBlockMarkdown = ({ captions = true }: { captions?: boolean } = {}) =>
   defineMarkdown({
-    plugins: [captionedFences],
+    plugins: captions ? [captionedFences] : [],
     nodes: {
       code_block: (state, node) => writeFence(state, node, null, node),
       code_figure: (state, node) => {
