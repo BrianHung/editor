@@ -1,5 +1,6 @@
 import { addEffects, defineEffect, scrollerOf } from "@editor-components/core";
 import { PluginKey, Selection, type SelectionBookmark } from "prosemirror-state";
+import type { Node as ProseMirrorNode } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { BlockSelection, isBlockSelection } from "./selection";
 
@@ -10,44 +11,55 @@ export const key = new PluginKey<SelectionBookmark | null>("block-selection");
 /** Remember the selection from before a marquee drag (a bookmark), or forget it (null). */
 export const setBefore = defineEffect<SelectionBookmark | null>();
 
-/** The start of the top-level block nearest a point's height, for a press beside the text. */
-function nearestBlock(view: EditorView, y: number): number | null {
-  let pos = 0;
-  let best: number | null = null;
-  let distance = Number.POSITIVE_INFINITY;
-  for (let i = 0; i < view.state.doc.childCount; i++) {
-    const node = view.state.doc.child(i);
-    const dom = view.nodeDOM(pos);
-    if (dom instanceof HTMLElement) {
-      const rect = dom.getBoundingClientRect();
-      const d = y < rect.top ? rect.top - y : y > rect.bottom ? y - rect.bottom : 0;
-      if (d < distance) {
-        distance = d;
-        best = pos;
-      }
-    }
-    pos += node.nodeSize;
-  }
-  return best;
+/** The start of the top-level block a position is in or beside, or null in an empty document. */
+function topLevelAt(doc: ProseMirrorNode, pos: number): number | null {
+  const $pos = doc.resolve(pos);
+  if ($pos.depth > 0) return $pos.before(1);
+  if ($pos.nodeAfter) return pos;
+  return $pos.nodeBefore ? pos - $pos.nodeBefore.nodeSize : null;
 }
 
-/** The first and last top-level blocks a box crosses. */
+/**
+ * The start of the top-level block nearest a point's height, for a press beside the text: found as
+ * prosemirror-view finds a position from a point (`posAtCoords`), across the middle of the editor,
+ * so it reads the layout of the block there, not of every block.
+ */
+function nearestBlock(view: EditorView, y: number): number | null {
+  const rect = view.dom.getBoundingClientRect();
+  const top = Math.min(Math.max(y, rect.top + 1), rect.bottom - 1);
+  const found = view.posAtCoords({ left: rect.left + rect.width / 2, top });
+  return found ? topLevelAt(view.state.doc, found.inside >= 0 ? found.inside : found.pos) : null;
+}
+
+/** A top-level block's box on screen. */
+const boxOf = (view: EditorView, pos: number) => {
+  const dom = view.nodeDOM(pos);
+  return dom instanceof HTMLElement ? dom.getBoundingClientRect() : null;
+};
+
+/**
+ * The first and last top-level blocks a box crosses, from the blocks at its top and bottom edges:
+ * one stepped past when the edge is in the gap after it (or before it), so only the blocks at the
+ * edges are measured.
+ */
 function blocksInBox(view: EditorView, box: { left: number; right: number; top: number; bottom: number }): [number, number] | null {
-  let pos = 0;
-  let first: number | null = null;
-  let last: number | null = null;
-  for (let i = 0; i < view.state.doc.childCount; i++) {
-    const dom = view.nodeDOM(pos);
-    if (dom instanceof HTMLElement) {
-      const rect = dom.getBoundingClientRect();
-      if (rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right) {
-        first ??= pos;
-        last = pos;
-      }
-    }
-    pos += view.state.doc.child(i).nodeSize;
+  const rect = view.dom.getBoundingClientRect();
+  if (box.bottom < rect.top || box.top > rect.bottom || box.right < rect.left || box.left > rect.right) return null;
+  const { doc } = view.state;
+  let first = nearestBlock(view, box.top);
+  let last = nearestBlock(view, box.bottom);
+  if (first === null || last === null) return null;
+  const firstBox = boxOf(view, first);
+  if (firstBox && firstBox.bottom <= box.top) {
+    const next = first + (doc.nodeAt(first)?.nodeSize ?? 0);
+    first = next < doc.content.size ? next : first;
   }
-  return first === null || last === null ? null : [first, last];
+  const lastBox = boxOf(view, last);
+  if (lastBox && lastBox.top >= box.bottom) {
+    const before = doc.resolve(last).nodeBefore;
+    last = before ? last - before.nodeSize : last;
+  }
+  return first <= last ? [first, last] : null;
 }
 
 /** How near the top or bottom of the visible page a box's corner starts scrolling it, in px, and its fastest step per frame. */

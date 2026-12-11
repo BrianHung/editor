@@ -182,3 +182,33 @@ test("Android's typing and deleting through the DOM over selected blocks: a key 
   expect(input("deleteContentBackward")).toBe(true);
   expect(blocks(view)).toEqual(["one"]);
 });
+
+test("a margin drag finds the blocks at the box's edges from a point, measuring only those, not every block", () => {
+  const n = 200;
+  const content = Array.from({ length: n }, (_, i) => `<p>b${i}</p>`).join("");
+  const { view } = (current = setup(union(defineBasicExtension(), defineBlockSelection()), content));
+  const doc = view.dom.ownerDocument;
+  // A layout: each block 20px tall with a 10px gap, the text column from x 100 to 600.
+  const starts: number[] = [];
+  view.state.doc.forEach((_, pos) => void starts.push(pos));
+  let measured = 0;
+  const rectAt = (top: number, height: number) => new DOMRect(100, top, 500, height);
+  view.dom.getBoundingClientRect = () => rectAt(0, n * 30);
+  starts.forEach((pos, i) => {
+    const dom = view.nodeDOM(pos) as HTMLElement;
+    dom.getBoundingClientRect = () => (measured++, rectAt(i * 30, 20));
+  });
+  view.posAtCoords = ({ top }) => {
+    const i = Math.max(0, Math.min(n - 1, Math.round((top - 10) / 30)));
+    return { pos: starts[i]! + 1, inside: starts[i]! };
+  };
+  view.dom.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: 90, clientY: 35, bubbles: true, cancelable: true }));
+  doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 90, clientY: 100, bubbles: true }));
+  expect(blocks(view).length).toBe(n);
+  expect(texts(view.state.selection)).toEqual(["b1", "b2", "b3"]);
+  // Down into the gap under b5: the box takes b1 to b5, not b6.
+  doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 90, clientY: 175, bubbles: true }));
+  expect(texts(view.state.selection)).toEqual(["b1", "b2", "b3", "b4", "b5"]);
+  expect(measured).toBeLessThanOrEqual(8);
+  doc.dispatchEvent(new MouseEvent("mouseup", { clientX: 90, clientY: 175, bubbles: true }));
+});
