@@ -246,6 +246,19 @@ export interface CommandOptions {
   fallback?: Command;
 }
 
+/** Each named command's keys in a state, for `keysOf`. */
+const boundKeys = new WeakMap<Command, (state: EditorState) => readonly string[]>();
+
+/**
+ * The keys bound to a named command in a state, as ProseMirror names them (`Mod-k`), the defaults
+ * or a `bind`'s: none where it is unbound (`bind([])`), or not in the editor at all. For a hint, a
+ * tooltip or `aria-keyshortcuts` that names the key a host chose. A key a keymap above takes with
+ * `null` still counts.
+ */
+export function keysOf(source: StateLike, command: NamedCommand): readonly string[] {
+  return boundKeys.get(command)?.(stateOf(source)) ?? [];
+}
+
 /** A command that extensions add handlers to: `const toggleFold = defineCommand({ name: "toggleFold", keys: ["Mod-."] })`. */
 export function defineCommand({ name, keys = [], priority = Priority.low, fallback }: CommandOptions): NamedCommand {
   const command: Command = (state, dispatch, view) => {
@@ -254,11 +267,17 @@ export function defineCommand({ name, keys = [], priority = Priority.low, fallba
   };
   // Which keys: the highest `bind`'s, else the defaults.
   const bound = defineFacet<readonly string[], readonly string[]>({ static: true, name: `${name} keys`, combine: (inputs) => inputs[0] ?? keys });
+  // Whether its keys are bound at all: its keymap is in the editor.
+  const keyed = defineFacet<true, boolean>({ static: true, name: `${name} keyed`, combine: (inputs) => inputs.length > 0 });
   // The keys run the command itself, which reads the handlers from the state at the key press.
-  const keymap = withPriority(
-    defineKeymap((ctx) => Object.fromEntries(ctx.facet(bound).map((key) => [key, command]))),
-    priority,
+  const keymap = union(
+    withPriority(
+      defineKeymap((ctx) => Object.fromEntries(ctx.facet(bound).map((key) => [key, command]))),
+      priority,
+    ),
+    keyed.of(true),
   );
+  boundKeys.set(command, (state) => (facetValue(state, keyed) ? facetValue(state, bound) : []));
   const handlers = defineFacet<Command>({ name: `${name} handlers`, enables: keys.length ? keymap : undefined });
   Object.defineProperty(command, "name", { value: name });
   return Object.assign(command, {

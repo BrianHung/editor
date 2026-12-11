@@ -1,4 +1,4 @@
-import { defineKeymap, defineMarks, defineNodeAttr, union } from "@editor-components/core";
+import { defineCommand, defineMarks, defineNodeAttr, Priority, union } from "@editor-components/core";
 import { DOMSerializer, type Mark, type MarkType, type Node, type NodeType, type Schema } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 
@@ -265,21 +265,25 @@ export interface ColorOptions {
   paste?: PastedColor;
   /** Block types that take a color and a background of their own too, such as `["paragraph", "heading"]`. Default none. */
   blocks?: readonly string[];
-  /** The key that toggles a background, as ProseMirror names it. Default `Mod-Shift-h`; `null` binds none. */
-  key?: string | null;
-  /** The background `key` gives. Default `"yellow"`. */
+  /** The background `toggleHighlight` (⌘⇧H) gives. Default `"yellow"`. */
   highlight?: string;
 }
 
 /**
+ * Toggle a background on the selection, `defineColor`'s `highlight` (`toggleBackground(highlight)`):
+ * ⌘⇧H. Move it with `toggleHighlight.bind(keys)`, or take it off with `toggleHighlight.bind([])`.
+ */
+export const toggleHighlight = defineCommand({ name: "toggleHighlight", keys: ["Mod-Shift-h"], priority: Priority.default });
+
+/**
  * Text and background colors: a `color` mark with `color` and `background` attributes, each a
  * palette's name or a CSS color, written as `data-color` and `data-background` with the resolved
- * `style`; a span, or a `<mark>` when it has a background. ⌘⇧H toggles a background; `setColor`
+ * `style`; a span, or a `<mark>` when it has a background. ⌘⇧H (`toggleHighlight`) toggles a background; `setColor`
  * and `setBackground` set either. With `blocks`, those blocks take the same two attributes
  * (`setBlockColor`). A pasted `<mark>` is a yellow background; other pasted colors go through
  * `paste`.
  */
-export function defineColor({ resolve = resolveColor, paste = dropPastedColor, blocks = [], key = "Mod-Shift-h", highlight = "yellow" }: ColorOptions = {}) {
+export function defineColor({ resolve = resolveColor, paste = dropPastedColor, blocks = [], highlight = "yellow" }: ColorOptions = {}) {
   const nodeTypes = new Set(blocks);
   // A node attribute's toDOM sees only its value, so each attribute writes its own half of the style.
   const blockAttr = (kind: ColorKind) =>
@@ -322,7 +326,7 @@ export function defineColor({ resolve = resolveColor, paste = dropPastedColor, b
       },
     }),
     nodeTypes.size ? union(blockAttr("color"), blockAttr("background")) : union(),
-    defineKeymap(key ? { [key]: toggleBackground(highlight) } : {}),
+    toggleHighlight.handler(toggleBackground(highlight)),
   );
 }
 

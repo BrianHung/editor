@@ -1,7 +1,7 @@
 import type { Command } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
-import { createState, defineCommand, defineKeymap, defineNodes, type Extension, Priority, union, withPriority } from "../src";
+import { createState, defineCommand, defineKeymap, defineNodes, type Extension, keysOf, Priority, union, withPriority } from "../src";
 
 const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
@@ -70,6 +70,17 @@ describe("keymaps", () => {
     const off = keys(union(send.bind(["Mod-Enter"]), withPriority(send.bind([]), Priority.high)));
     expect(off("Mod-Enter")).toBeNull();
     expect(off("Enter")).toBeNull();
+  });
+
+  test("keysOf names the keys bound to a command: its defaults, a bind's, none when unbound or absent", () => {
+    const find = defineCommand({ name: "find", keys: ["Mod-f", "F3"], fallback: named("find") });
+    const state = (extension: Extension) => createState(union(base, extension));
+    expect(keysOf(state(union()), find)).toEqual([]);
+    expect(keysOf(state(find.keymap), find)).toEqual(["Mod-f", "F3"]);
+    // A handler binds the defaults too.
+    expect(keysOf(state(find.handler(named("other"))), find)).toEqual(["Mod-f", "F3"]);
+    expect(keysOf(state(union(find.keymap, find.bind(["Mod-Shift-f"]))), find)).toEqual(["Mod-Shift-f"]);
+    expect(keysOf(state(union(find.keymap, find.bind([]))), find)).toEqual([]);
   });
 
   test("a command's key priority: one bound high beats a default keymap, one bound low doesn't", () => {

@@ -53,7 +53,7 @@ export function App() {
 
 - **Following the pointer.** The handle shows for the block under the pointer and stays while the pointer moves onto it or a popup it opens: spread `popupProps` on the handle and `partProps` on each popup. Typing hides it. Another peer's edit moves it with its block.
 - **Dragging.** Spread `dragProps` on the button that drags. The block moves where it is dropped; `defineDropIndicator` from `@editor-components/extensions` (in `defineBasicExtension`) shows a line where. A drop just above, below or beside the text lands at the nearest end.
-- **The menu.** `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`. The menu acts on the selection: call `select()` to select the handle's block before it opens. ⌘/ opens it from the text for the block with the cursor; `defineBlockHandle({ key })` sets another key. `openedFromKeyboard` says to return focus to the text when it closes.
+- **The menu.** `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`. The menu acts on the selection: call `select()` to select the handle's block before it opens. ⌘/ opens it from the text for the block with the cursor (the named command `showBlockMenu`); move it with `showBlockMenu.bind(["Mod-j"])`, or take it off with `showBlockMenu.bind([])`. `openedFromKeyboard` says to return focus to the text when it closes.
 
 The state is plain ProseMirror: `blockHandleOf(state)`, `openBlockMenu()`, `closeBlockMenu()`, `hideBlockHandle()` and `dragBlock(view, dataTransfer, block)`.
 

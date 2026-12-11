@@ -84,6 +84,11 @@ A key a higher keymap handles never reaches a lower one.
 - **Bind keys to named commands**, not to functions: a host that sends with ⌘Enter moves `send`'s
   keys, it doesn't write a second send. `command.bind(keys)` binds a named command to other keys in
   place of its defaults (the highest `bind` wins), and `command.bind([])` takes it off them.
+- **A feature's own shortcut is a named command, never a `key` option**: ⌘K is `editLink`, ⌘/
+  `showBlockMenu`, ⌘⌥E `makeInlineMath`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`. A host moves
+  it with `editLink.bind(["Mod-Shift-k"])` and takes it off with `editLink.bind([])`, the one way to
+  rebind every key. What names the key to people (a hint, a tooltip, `aria-keyshortcuts`) reads
+  `keysOf(state, command)`, so it says the key the host chose.
 - **Unbind a key with `null`**: `withPriority(defineKeymap({ Tab: null }), Priority.high)` takes Tab
   from every keymap below it, so the browser has it (focus moves on). Modifier order doesn't matter.
 - **Priority decides who gets a key first**: an open menu's keys are bound at `highest`, a message

@@ -62,7 +62,7 @@ export function App() {
 
 ## The popover
 
-The popover has two modes. In `"view"` mode the cursor rests in a link, focus stays in the text, and Tab moves it into the popover. In `"edit"` mode the field has focus: Enter submits, and Escape returns focus to the text. ⌘K opens edit mode for the link at the cursor or for the selected text; `defineLinkPopover({ key })` sets another key.
+The popover has two modes. In `"view"` mode the cursor rests in a link, focus stays in the text, and Tab moves it into the popover. In `"edit"` mode the field has focus: Enter submits, and Escape returns focus to the text. ⌘K opens edit mode for the link at the cursor or for the selected text (the named command `editLink`); move it with `editLink.bind(["Mod-Shift-k"])`, or take it off with `editLink.bind([])`.
 
 `useLinkPopover()` returns `open`, `mode`, `href`, `link`, `invalid`, `editable`, `anchor`, `setHref`, `submit`, `remove`, `edit`, `close` and `popupProps`. A submitted href is normalized (`example.com` becomes `https://example.com`); one that isn't a link, such as `javascript:`, is refused and sets `invalid`. `LinkPopover.Open` renders nothing for such an href.
 

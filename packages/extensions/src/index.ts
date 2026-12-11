@@ -43,6 +43,7 @@ export {
   setBlockColor,
   setColor,
   toggleBackground,
+  toggleHighlight,
 } from "./color";
 export { defineDoc } from "./doc";
 export { defineDropIndicator } from "./drop-indicator";

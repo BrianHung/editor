@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, isRemoteTransaction, union } from "@editor-components/core";
+import { addEffects, defineCommand, defineEffect, definePlugin, effectOf, isRemoteTransaction, Priority, union } from "@editor-components/core";
 import { linkAt, setLink } from "@editor-components/extensions/link";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -77,19 +77,19 @@ function linkPopoverPlugin() {
   });
 }
 
-/** Options for `defineLinkPopover`. */
-export interface LinkPopoverOptions {
-  /** The key that opens the link editor, as ProseMirror names it. Default `Mod-k`; `null` binds none. */
-  key?: string | null;
-}
+/**
+ * Open the link editor for the link at the cursor or the selected text (`openLinkEditor()`): ⌘K.
+ * Move it with `editLink.bind(keys)`, or take it off with `editLink.bind([])`.
+ */
+export const editLink = defineCommand({ name: "editLink", keys: ["Mod-k"], priority: Priority.default, fallback: openLinkEditor() });
 
 /**
  * The link popover's state: whether the link editor is open (`isLinkEditorOpen`), and whether the
- * popover was closed for the link at the cursor. ⌘K (`key`) opens the editor for a link or the
+ * popover was closed for the link at the cursor. ⌘K (`editLink`) opens the editor for a link or the
  * selected text. Needs `defineLink`. `useLinkPopover` and `useLinkPreview` in `/react` read it.
  */
-export function defineLinkPopover({ key: openKey = "Mod-k" }: LinkPopoverOptions = {}) {
-  return union(definePlugin(linkPopoverPlugin()), defineKeymap(openKey ? { [openKey]: openLinkEditor() } : {}));
+export function defineLinkPopover() {
+  return union(definePlugin(linkPopoverPlugin()), editLink.keymap);
 }
 
 /** A link or a mention that a preview card is for, read from the document. */

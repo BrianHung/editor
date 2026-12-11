@@ -35,7 +35,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `defineEffect`, `addEffects`, `effectOf`, `effectsOf`, `hasEffect` | Typed values a transaction carries to a plugin's state. See [Effects](#effects). |
 | `defineMode`, `setMode`, `modeOf`, `isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `filterDispatch` | The transaction a view dispatches in place of another, through `facets.dispatchFilters`. |
-| `defineCommand`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent` | Commands that extensions add handlers to, with `command.handler(fn)`. |
+| `defineCommand`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `keysOf` | Commands that extensions add handlers to, with `command.handler(fn)`, rebound with `command.bind(keys)`; `keysOf` reads the keys one is bound to. |
 | `createState`, `resolve`, `parseContent` | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
 | `toggleMark`, `setBlockType`, `wrapIn` | prosemirror-commands' own, with its arguments, taking a type's name as well as the type. |
 | `toggleBlockType`, `toggleWrap`, `insertNode` | Commands by type name. Each returns a ProseMirror `Command`. |
@@ -152,6 +152,8 @@ const quoteKeys = enter.handler(leaveQuote);
 // A higher priority runs first.
 const listKeys = withPriority(enter.handler(continueList()), Priority.high);
 ```
+
+Move a command to other keys with `command.bind(keys)` in place of its defaults (the highest `bind` wins), or take it off its keys with `command.bind([])`. Every package's own shortcut is a named command, so this is how any of them is rebound: `union(defineLinkPopover(), editLink.bind(["Mod-Shift-k"]))`. `keysOf(state, command)` reads the keys a command is bound to, for a hint or `aria-keyshortcuts` that names the key the host chose.
 
 `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent` are built in, bound to Enter, Backspace, Delete, Tab and Shift+Tab. The first three fall back to ProseMirror's base keymap commands. A plugin's `handleKeyDown` and a keymap at a priority above low still run before any handler, so an open menu takes Enter first.
 

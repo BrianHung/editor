@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, Priority, union, withPriority } from "@editor-components/core";
+import { addEffects, defineCommand, defineEffect, definePlugin, effectOf, keysOf, Priority, union } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey, type Selection } from "prosemirror-state";
 
 /** What `bubbleMenuOf` reads. */
@@ -47,19 +47,24 @@ function ariaKey(name: string) {
   return [...modifiers.map((m) => MODIFIERS[m] ?? m), key.length === 1 ? key.toUpperCase() : key].join("+");
 }
 
-/** Options for `defineBubbleMenu`. */
-export interface BubbleMenuOptions {
-  /** The key that moves focus from the text into the toolbar, as ProseMirror names it. Default `Alt-F10`, as in most editors; `null` binds none. */
-  key?: string | null;
+/**
+ * Move focus from the text into the toolbar over the selection (`focusBubbleMenu()`): Alt+F10, as in
+ * most editors. Move it with `focusToolbar.bind(keys)`, or take it off with `focusToolbar.bind([])`.
+ */
+export const focusToolbar = defineCommand({ name: "focusToolbar", keys: ["Alt-F10"], priority: Priority.high, fallback: focusBubbleMenu() });
+
+/** The editable's `aria-keyshortcuts` while something is selected: the keys `focusToolbar` is bound to. */
+function shortcuts(state: EditorState): Record<string, string> {
+  const keys = state.selection.empty ? [] : keysOf(state, focusToolbar);
+  return keys.length ? { "aria-keyshortcuts": keys.map(ariaKey).join(" ") } : {};
 }
 
 /**
- * The toolbar over the selected text, from the keyboard: Alt+F10 (`key`) moves focus into it
- * (`focusBubbleMenu`), as the editable's `aria-keyshortcuts` says while something is selected.
- * `useBubbleMenu` in `/react` reads it.
+ * The toolbar over the selected text, from the keyboard: Alt+F10 (`focusToolbar`) moves focus into
+ * it, as the editable's `aria-keyshortcuts` says while something is selected. `useBubbleMenu` in
+ * `/react` reads it.
  */
-export function defineBubbleMenu({ key: focusKey = "Alt-F10" }: BubbleMenuOptions = {}) {
-  const shortcut = focusKey ? { "aria-keyshortcuts": ariaKey(focusKey) } : null;
+export function defineBubbleMenu() {
   return union(
     definePlugin(
       new Plugin<BubbleMenuState>({
@@ -71,9 +76,9 @@ export function defineBubbleMenu({ key: focusKey = "Alt-F10" }: BubbleMenuOption
             return next.dismissed && !tr.selection.eq(next.dismissed) ? { ...next, dismissed: null } : next;
           },
         },
-        props: { attributes: (state) => (shortcut && !state.selection.empty ? shortcut : {}) },
+        props: { attributes: shortcuts },
       }),
     ),
-    withPriority(defineKeymap(focusKey ? { [focusKey]: focusBubbleMenu() } : {}), Priority.high),
+    focusToolbar.keymap,
   );
 }

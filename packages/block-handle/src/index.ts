@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, defineKeymap, definePlugin, effectOf, isRemoteTransaction, Priority, union, withPriority } from "@editor-components/core";
+import { addEffects, defineCommand, defineEffect, definePlugin, effectOf, isRemoteTransaction, Priority, union } from "@editor-components/core";
 import { type BlockRange, blockRangeOf, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { type Command, type EditorState, Plugin, PluginKey, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -37,6 +37,12 @@ export const openBlockMenu =
     dispatch?.(update(state, { menu: from }));
     return true;
   };
+
+/**
+ * Open the menu of the block with the cursor, from the text (`openBlockMenu({ from: "keyboard" })`):
+ * ⌘/. Move it with `showBlockMenu.bind(keys)`, or take it off with `showBlockMenu.bind([])`.
+ */
+export const showBlockMenu = defineCommand({ name: "showBlockMenu", keys: ["Mod-/"], priority: Priority.high, fallback: openBlockMenu({ from: "keyboard" }) });
 
 /** Close the block's menu. */
 export const closeBlockMenu = (): Command => (state, dispatch) => {
@@ -224,19 +230,13 @@ function blockHandleView(view: EditorView) {
   };
 }
 
-/** Options for `defineBlockHandle`. */
-export interface BlockHandleOptions {
-  /** The key that opens the block's menu from the text, as ProseMirror names it. Default `Mod-/`; `null` binds none. */
-  key?: string | null;
-}
-
 /**
  * The handle beside the block under the pointer (`blockHandleOf`): which block it is for, its
  * menu, and dragging. The block is mapped through another peer's edit (`isRemoteTransaction`) and
- * forgotten when you type. ⌘/ (`key`) opens the menu for the block with the cursor. Needs
+ * forgotten when you type. ⌘/ (`showBlockMenu`) opens the menu for the block with the cursor. Needs
  * `defineBlockActions`. `useBlockHandle` in `/react` reads it.
  */
-export function defineBlockHandle({ key: menuKey = "Mod-/" }: BlockHandleOptions = {}) {
+export function defineBlockHandle() {
   const plugin = new Plugin<BlockHandleState>({
     key,
     state: {
@@ -256,5 +256,5 @@ export function defineBlockHandle({ key: menuKey = "Mod-/" }: BlockHandleOptions
     },
     view: blockHandleView,
   });
-  return union(definePlugin(plugin), withPriority(defineKeymap(menuKey ? { [menuKey]: openBlockMenu({ from: "keyboard" }) } : {}), Priority.high));
+  return union(definePlugin(plugin), showBlockMenu.keymap);
 }

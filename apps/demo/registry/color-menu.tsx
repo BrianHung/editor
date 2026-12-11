@@ -1,6 +1,6 @@
 "use client";
 
-import { defineKeymap, Priority, withPriority } from "@editor-components/core";
+import { Priority, withPriority } from "@editor-components/core";
 import {
   backgroundOf,
   colorOf,
@@ -10,6 +10,7 @@ import {
   setBackground,
   setColor,
   toggleBackground,
+  toggleHighlight,
 } from "@editor-components/extensions/color";
 import { shallowEqual, useEditorState, useEditorView } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
@@ -90,8 +91,8 @@ export const applyLastColor: Command = (state, dispatch) => {
   return (last.kind === "text" ? setColor : setBackground)(last.color)(state, dispatch);
 };
 
-/** ⌘⇧H applies the color picked last, ahead of `defineColor`'s background on the same keys. */
-export const defineLastColorKey = () => withPriority(defineKeymap({ "Mod-Shift-h": applyLastColor }), Priority.high);
+/** ⌘⇧H (`toggleHighlight`, wherever it is bound) applies the color picked last, ahead of `defineColor`'s background. */
+export const defineLastColorKey = () => withPriority(toggleHighlight.handler(applyLastColor), Priority.high);
 
 /** A picked color's name: "Red text", "Default background". */
 export const colorName = ({ kind, color }: PickedColor, palette: Palette = defaultPalette) =>

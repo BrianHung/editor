@@ -40,7 +40,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineHardBreak` | Shift+Enter |
 | `defineBold`, `defineItalic`, `defineUnderline`, `defineStrike`, `defineCode` | ⌘B, ⌘I, ⌘U, ⌘⇧S or ⌘⇧X, ⌘E; `**`, `*` or `_`, `~~`, `` ` `` |
 | `defineSubscript`, `defineSuperscript` | ⌘, and ⌘.; each takes the other off |
-| `defineColor` | Text and background colors; ⌘⇧H toggles a background |
+| `defineColor` | Text and background colors; ⌘⇧H (`toggleHighlight`) toggles a background |
 | `defineLink` | Links; a URL pasted over selected text links it; a web address typed and followed by a space becomes one; where the text can't be edited (the `"comment"` and `"view"` modes), a click opens a link in a new tab |
 | `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are prosemirror-history's own commands. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
 | `defineBlockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |

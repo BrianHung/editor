@@ -56,6 +56,7 @@ export {
   insertParagraph,
   isActive,
   isInside,
+  keysOf,
   type NamedCommand,
   outdent,
   type StateLike,

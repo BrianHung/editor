@@ -64,7 +64,7 @@ export function Page() {
 | `$x^2$` or `$$x^2$$`, closed in a line | Inline equation |
 | `$$` and a space, or Enter, on an empty line | Block equation, open for editing |
 | Backspace right after either | The text back, as typed |
-| ⌘⌥E | The selected text as an inline equation, or a new empty one. `defineMath({ key })` binds another key, or none with `null`. |
+| ⌘⌥E | The selected text as an inline equation, or a new empty one: the named command `makeInlineMath`. `makeInlineMath.bind(["Mod-Shift-m"])` moves it, `makeInlineMath.bind([])` takes it off. |
 | Click, Enter on a selected equation, or an arrow key onto an inline one | Opens it, the cursor at the end it came in from (all of it selected on a click, in a popover) |
 
 A dollar sign is a delimiter only where Markdown math reads one, so prose with prices stays prose: the opening `$` has no backslash, letter or digit before it and no space after it, the closing one no space or backslash before it, and neither is in code or after an open backtick. "It costs $5 and $10", `\$x$` and `` `$x$` `` stay text.

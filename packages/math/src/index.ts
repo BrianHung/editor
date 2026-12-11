@@ -1,5 +1,6 @@
 import {
   Priority,
+  defineCommand,
   defineInputRule,
   defineKeymap,
   defineNodes,
@@ -50,14 +51,18 @@ export interface MathOptions {
    * is in it.
    */
   edit?: MathEditMode;
-  /** The key that makes inline math from the selection. Defaults to `"Mod-Alt-e"`; `null` binds none. */
-  key?: string | null;
 }
+
+/**
+ * The selected text as an inline equation, or a new empty one (`insertMathInline()`): ⌘⌥E. Move it
+ * with `makeInlineMath.bind(keys)`, or take it off with `makeInlineMath.bind([])`.
+ */
+export const makeInlineMath = defineCommand({ name: "makeInlineMath", keys: ["Mod-Alt-e"], priority: Priority.high, fallback: insertMathInline() });
 
 /**
  * Math, as nodes whose text is their TeX source: `math_inline` in a line and `math_block` on its
  * own. `$x^2$` or `$$x^2$$` closed in a line makes inline math; `$$` and a space or Enter on an
- * empty line, a block; ⌘⌥E turns selected text into inline math. Backspace right after takes the
+ * empty line, a block; ⌘⌥E (`makeInlineMath`) turns selected text into inline math. Backspace right after takes the
  * conversion back. Clicking an equation, an arrow key onto one, or Enter on a selected one opens it
  * for editing (`mathEditingOf`), in a popover or in place (`edit`); Enter, Escape or an arrow key off
  * either end of its source closes it.
@@ -65,7 +70,7 @@ export interface MathOptions {
  * The nodes render as their source. For rendered equations and the popover's field, add
  * `defineMathViews()` from `@editor-components/math/react`.
  */
-export function defineMath({ edit = "popover", key = "Mod-Alt-e" }: MathOptions = {}) {
+export function defineMath({ edit = "popover" }: MathOptions = {}) {
   return union(
     defineNodes({ math_inline: mathInline, math_block: mathBlock }),
     defineInputRule(({ schema }) => [...inlineMathRules(schema), blockMathRule()]),
@@ -78,11 +83,11 @@ export function defineMath({ edit = "popover", key = "Mod-Alt-e" }: MathOptions 
     // Above the base handlers, so Enter on a selected equation opens it rather than replacing it.
     withPriority(enter.handler(mathEnter()), Priority.high),
     withPriority(enter.handler(blockMathOnEnter()), Priority.high),
+    makeInlineMath.keymap,
     withPriority(
       union(
         definePlugin(mathEditingPlugin(edit)),
         defineKeymap({
-          ...(key ? { [key]: insertMathInline() } : {}),
           "Shift-Enter": mathNewline(),
           Escape: mathEscape(),
           "Mod-a": mathSelectAll(),
