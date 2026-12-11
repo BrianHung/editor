@@ -1,13 +1,14 @@
 import { type Extension, createState, dispatchTransaction } from "@editor-components/core";
 import { type Command, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
+import { stateOf, type Tagged } from "./builders";
 
-/** A plain ProseMirror view of the extension, and a person at its keyboard. */
-export function setup(extension: Extension, content?: string) {
+/** A plain ProseMirror view of the extension, and a person at its keyboard. `content` is HTML, or a tagged document (`tagged`), selected as its tags say. */
+export function setup(extension: Extension, content?: string | Tagged) {
   const place = document.createElement("div");
   document.body.append(place);
   const view: EditorView = new EditorView(place, {
-    state: createState(extension, { content }),
+    state: typeof content === "object" ? stateOf(extension, content) : createState(extension, { content }),
     // As Editor.Root dispatches: through the extensions' dispatch filters, recorded for the listeners.
     dispatchTransaction,
   });
@@ -52,4 +53,5 @@ export function setup(extension: Extension, content?: string) {
 }
 
 export { type CollabPeersOptions, collabPeers, type Peer } from "./peers";
+export { type Builder, selectionOf, stateOf, type Tagged, tagged } from "./builders";
 export { commandsIn, dryRunsThatApply } from "./dry-runs";

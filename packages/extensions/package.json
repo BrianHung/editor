@@ -274,6 +274,7 @@
     "prosemirror-safari-ime-span": "^1.0.4",
     "prosemirror-schema-list": "^1.5.1",
     "prosemirror-state": "^1.4.4",
+    "prosemirror-test-builder": "^1.1.1",
     "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.44.3",
     "tsup": "^8.5.0",

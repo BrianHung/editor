@@ -2,6 +2,7 @@ import { Fragment, Slice } from "prosemirror-model";
 import { InputRule, undoInputRule } from "prosemirror-inputrules";
 import { history, undo } from "prosemirror-history";
 import { type Command, EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
+import { tagged } from "@editor-components/test-utils";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import {
@@ -63,6 +64,9 @@ const heading = () =>
   });
 const bold = () => union(defineMarks({ bold: { parseDOM: [{ tag: "strong" }], toDOM: () => ["strong", 0] } }), defineKeymap({ "Mod-b": toggleMark("bold") }));
 const basics = () => union(doc(), text(), paragraph(), heading(), bold());
+
+/** prosemirror-test-builder's builders for `basics()`: `b.doc(b.p("he<a>llo"))`, its tags read back from `.tag`. */
+const b = tagged(basics());
 
 /** A plain ProseMirror view of the extension's state. */
 const mount = (extension: Extension, content?: Content) => new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
@@ -129,8 +133,9 @@ describe("priority", () => {
 
 describe("commands", () => {
   test("are ProseMirror commands: run them on a view's state and dispatch", () => {
-    const view = mount(basics(), "<p>hello</p>");
-    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
+    const start = b.doc(b.p("<a>hello<b>"));
+    const view = mount(basics(), start);
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, start.tag.a ?? 0, start.tag.b)));
     expect(toggleMark("bold")(view.state)).toBe(true); // can it? (no dispatch)
     expect(isActive(view, "bold")).toBe(false);
     expect(toggleMark("bold")(view.state, view.dispatch)).toBe(true);
@@ -146,9 +151,11 @@ describe("commands", () => {
 });
 
 test("changedRanges: what a group of transactions wrote, in the last one's document", () => {
-  const state = createState(basics(), { content: "<p>hello</p><p>world</p>" });
-  const first = state.tr.insertText("XY", 8); // in "world"
-  const second = state.apply(first).tr.insertText("Z", 1); // before it, which moves it on by one
+  const start = b.doc(b.p("<b>hello"), b.p("<a>world"));
+  const { a = 0, b: before = 0 } = start.tag;
+  const state = createState(basics(), { content: start });
+  const first = state.tr.insertText("XY", a);
+  const second = state.apply(first).tr.insertText("Z", before); // before it, which moves it on by one
   expect(changedRanges([first, second])).toEqual([
     { from: 9, to: 11 },
     { from: 1, to: 2 },
@@ -156,9 +163,11 @@ test("changedRanges: what a group of transactions wrote, in the last one's docum
 });
 
 test("changedRanges: a mark added to or taken from text writes that text, though it moves nothing", () => {
-  const state = createState(basics(), { content: "<p>hello</p><p>world</p>" });
+  const start = b.doc(b.p("hello"), b.p("<a>wor<b>ld"));
+  const { a = 0, b: end = 0 } = start.tag;
+  const state = createState(basics(), { content: start });
   const bold = state.schema.marks.bold!.create();
-  const added = state.tr.addMark(8, 11, bold);
+  const added = state.tr.addMark(a, end, bold);
   expect(changedRanges([added])).toEqual([{ from: 8, to: 11 }]);
   expect(changedRanges([state.apply(added).tr.removeMark(9, 10, bold)])).toEqual([{ from: 9, to: 10 }]);
 });

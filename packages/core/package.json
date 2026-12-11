@@ -49,6 +49,7 @@
     "prosemirror-view": "^1.44.3"
   },
   "devDependencies": {
+    "@editor-components/test-utils": "0.0.0",
     "jsdom": "^26.1.0",
     "prosemirror-commands": "^1.7.1",
     "prosemirror-dropcursor": "^1.8.2",
@@ -60,6 +61,7 @@
     "prosemirror-schema-basic": "^1.2.4",
     "prosemirror-state": "^1.4.4",
     "prosemirror-tables": "^1.8.5",
+    "prosemirror-test-builder": "^1.1.1",
     "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.44.3",
     "tsup": "^8.5.0",

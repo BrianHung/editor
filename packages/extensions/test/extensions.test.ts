@@ -3,7 +3,7 @@ import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { collabPeers, setup } from "@editor-components/test-utils";
+import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { toggleBlockquote } from "../src/blockquote";
 import { defineCallout } from "../src/callout";
 import { defineFocusMode, setFocusMode, toggleFocusMode } from "../src/focus-mode";
@@ -18,7 +18,8 @@ import { defineTypography } from "../src/typography";
 import { defineBasicExtension } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string) => (current = setup(defineBasicExtension(), content));
+const page = (content?: string | Tagged) => (current = setup(defineBasicExtension(), content));
+const { doc: d, p, ul, li } = tagged(defineBasicExtension());
 afterEach(() => current?.destroy());
 
 describe("the basic page", () => {
@@ -129,8 +130,7 @@ describe("Markdown as you type", () => {
 
 describe("keys", () => {
   test("⌘B, ⌘I, ⌘U, ⌘⇧S and ⌘E toggle marks on the selection", () => {
-    const { press, select, view } = page("<p>hello</p>");
-    select(1, 6);
+    const { press, view } = page(d(p("<a>hello<b>")));
     for (const [key, mark] of [
       ["Mod-b", "strong"],
       ["Mod-i", "em"],
@@ -167,8 +167,7 @@ describe("keys", () => {
   });
 
   test("Backspace at a nested item's start makes it text under its parent, then moves it out, then joins it above", () => {
-    const { press, doc, select } = page("<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul><p>c</p>");
-    select(8); // the start of "b"
+    const { press, doc, select } = page(d(ul(li(p("a"), ul(li(p("<a>b"))))), p("c")));
     press("Backspace");
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), paragraph("b"))), paragraph("c"))');
     press("Backspace");
@@ -276,15 +275,13 @@ describe("keys", () => {
   });
 
   test("Enter on an empty last line under a nested item starts the next item out a level", () => {
-    const { press, select, doc } = page("<ul><li><p>a</p><ul><li><p>b</p><p></p></li></ul></li></ul>");
-    select(11);
+    const { press, doc } = page(d(ul(li(p("a"), ul(li(p("b"), p("<a>")))))));
     press("Enter");
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b")))), list_item(paragraph)))');
   });
 
   test("continueOrLeaveList takes an empty nested item out of every list at once", () => {
-    const { run, select, doc } = page("<ul><li><p>a</p><ul><li><p>b</p></li><li><p></p></li></ul></li></ul>");
-    select(13);
+    const { run, doc } = page(d(ul(li(p("a"), ul(li(p("b")), li(p("<a>")))))));
     expect(run(continueOrLeaveList)).toBe(true);
     expect(doc()).toBe('doc(bullet_list(list_item(paragraph("a"), bullet_list(list_item(paragraph("b"))))), paragraph)');
   });
@@ -303,8 +300,7 @@ describe("keys", () => {
   });
 
   test("⌘A selects the block's text, then the page", () => {
-    const { press, view, select } = page("<p>one</p><p>two</p>");
-    select(7);
+    const { press, view } = page(d(p("one"), p("t<a>wo")));
     press("Mod-a");
     expect(view.state.doc.textBetween(view.state.selection.from, view.state.selection.to)).toBe("two");
     press("Mod-a");
