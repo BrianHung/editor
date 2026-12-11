@@ -104,21 +104,18 @@ interface ChatGPTCompletion extends MenuCompletion {
  * `@` offers tools and apps, under headings once there's a query; `/` offers commands, anywhere a
  * word could start. A tool goes to `onTool` (it becomes a pill), an app becomes a chip in the text,
  * and a command goes to `onCommand`; Model opens a submenu of the efforts, `effort()` checked, and
- * one picked goes to `onEffort`. The typed trigger and query go either way. `offers` leaves out a
- * command the box can't run where it is.
+ * one picked goes to `onEffort`. The typed trigger and query go either way.
  */
 export function defineChatGPTMenus({
   onTool,
   onCommand,
   effort,
   onEffort,
-  offers = () => true,
 }: {
   onTool: (tool: Tool) => void;
   onCommand: (command: Command) => void;
   effort: () => number;
   onEffort: (effort: number) => void;
-  offers?: (command: Command) => boolean;
 }) {
   const clear = (view: EditorView, from: number, to: number) => view.dispatch(view.state.tr.delete(from, to).scrollIntoView());
   // One source for both: a second source isn't asked once the first answers nothing (the autocomplete plugin asks one per transaction).
@@ -151,7 +148,7 @@ export function defineChatGPTMenus({
           return {
             from: slash.from,
             queryFrom: slash.queryFrom,
-            options: COMMANDS.filter(offers).map(
+            options: COMMANDS.map(
               (command): ChatGPTCompletion => ({
                 label: command.label,
                 detail: command.model ? `Change from ${EFFORTS[effort()]?.label}` : command.description,

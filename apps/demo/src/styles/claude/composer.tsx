@@ -7,7 +7,18 @@ import { defaultMentionKinds, defineMentions, insertMention } from "@editor-comp
 import { defineNodeComponents, type NodeViewComponentProps, useEditorState, usePortalContainer } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentType, type CSSProperties, forwardRef, type ReactElement, type ReactNode, useEffect, useState } from "react";
+import {
+  type ComponentType,
+  type CSSProperties,
+  createContext,
+  forwardRef,
+  type ReactElement,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
@@ -287,8 +298,11 @@ function ClaudeCompletions() {
   );
 }
 
-/** The `+` menu: files, Drive, then design systems, plugins and devices, then research. */
-function AddMenu({ trigger, side = "bottom" }: { trigger: string; side?: "top" | "bottom" }) {
+/**
+ * The `+` menu: files, Drive, then design systems, plugins and devices, then research. With `phone`,
+ * on a phone it also has what the box's row leaves out there: Dictate.
+ */
+function AddMenu({ trigger, side = "bottom", phone }: { trigger: string; side?: "top" | "bottom"; phone?: boolean }) {
   return (
     <EditorMenu>
       <Tip label="Add files, connectors, and more" keys="/">
@@ -354,6 +368,13 @@ function AddMenu({ trigger, side = "bottom" }: { trigger: string; side?: "top" |
         </EditorSubmenu>
         <EditorMenuSeparator />
         <EditorMenuCheckboxItem icon={<SFMagnifyingglass size={16} />}>Research</EditorMenuCheckboxItem>
+        {/* A media query, not the box's container one: the menu is in a portal, outside the box. */}
+        {phone && (
+          <EditorMenuGroup className="sm:hidden">
+            <EditorMenuSeparator />
+            <EditorMenuItem icon={<SFMicrophone size={16} />}>Dictate</EditorMenuItem>
+          </EditorMenuGroup>
+        )}
       </EditorMenuContent>
     </EditorMenu>
   );
@@ -401,10 +422,29 @@ const MODELS = [
 ];
 const EFFORTS = ["Low", "Medium", "High", "Extra", "Max"];
 
-/** The model and its effort, under the box: a menu of models with their descriptions, effort in a submenu. */
-export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" | "large"; side?: "top" | "bottom" }) {
+interface ModelChoice {
+  model: string;
+  setModel: (model: string) => void;
+  effort: string;
+  setEffort: (effort: string) => void;
+}
+
+const ModelChoice = createContext<ModelChoice | null>(null);
+
+/** One model and effort for every `ModelMenu` inside: the one under the box, and the one a phone moves into it. */
+export function ModelChoiceProvider({ children }: { children: ReactNode }) {
   const [model, setModel] = useState("opus");
   const [effort, setEffort] = useState("High");
+  const value = useMemo(() => ({ model, setModel, effort, setEffort }), [model, effort]);
+  return <ModelChoice.Provider value={value}>{children}</ModelChoice.Provider>;
+}
+
+/** The model and its effort, under the box: a menu of models with their descriptions, effort in a submenu. */
+export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" | "large"; side?: "top" | "bottom" }) {
+  const shared = useContext(ModelChoice);
+  const [ownModel, setOwnModel] = useState("opus");
+  const [ownEffort, setOwnEffort] = useState("High");
+  const { model, setModel, effort, setEffort } = shared ?? { model: ownModel, setModel: setOwnModel, effort: ownEffort, setEffort: setOwnEffort };
   const label = MODELS.find((m) => m.id === model)?.label ?? model;
   const button =
     size === "large"
@@ -576,13 +616,17 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
       <MessageComposer.Content className="pt-[3.3px]" />
       <MessageComposer.Footer>
         <MessageComposer.Start className="gap-2" style={{ color: TEXT }}>
-          <AddMenu trigger={ICON} />
-          <span className="ml-auto flex items-center gap-2">
+          <AddMenu trigger={ICON} phone />
+          {/* On a phone, Dictate goes to the + menu, and the model comes into the row from under the box. */}
+          <span className="ml-auto flex items-center gap-2 @max-[400px]/claude-box:hidden">
             <Dictate />
             <Microphone />
           </span>
         </MessageComposer.Start>
-        <MessageComposer.End>
+        <MessageComposer.End className="gap-1" style={{ color: TEXT }}>
+          <span className="hidden @max-[400px]/claude-box:contents">
+            <ModelMenu />
+          </span>
           <MessageComposer.Send idle={<Voice />}>
             <SFArrowUp size={14} />
           </MessageComposer.Send>

@@ -14,7 +14,7 @@ import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp
 import { ld, SceneFrame } from "../kit";
 import type { StyleComposerProps } from "../style";
 import { TEXT, MUTED, BORDER, HOVER, ACCENT, SERIF } from "./colors";
-import { ClaudeComposer, ClaudeTools, ModelMenu, PermissionMenu } from "./composer";
+import { ClaudeComposer, ClaudeTools, ModelChoiceProvider, ModelMenu, PermissionMenu } from "./composer";
 
 function Spark({ size }: { size: number }) {
   return (
@@ -57,18 +57,23 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
       <ClaudeTools />
     </div>
   ) : (
-    <div className="@container/claude-box flex w-full flex-col gap-2">
-      <ClaudeComposer placeholder="How can I help you today?" onSend={send} />
-      <div className="flex items-center px-1.5 font-[435] text-[14px]">
-        <span aria-hidden className={`flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 ${HOVER}`}>
-          Project <SFChevronDown size={9} style={{ color: MUTED }} />
-        </span>
-        <span className="ml-auto flex items-center gap-0.5">
-          <ModelMenu />
-          <PermissionMenu />
-        </span>
+    <ModelChoiceProvider>
+      <div className="@container/claude-box flex w-full flex-col gap-2">
+        <ClaudeComposer placeholder="How can I help you today?" onSend={send} />
+        <div className="flex items-center px-1.5 font-[435] text-[14px]">
+          <span aria-hidden className={`flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 ${HOVER}`}>
+            Project <SFChevronDown size={9} style={{ color: MUTED }} />
+          </span>
+          <span className="ml-auto flex items-center gap-0.5">
+            {/* On a phone the model is in the box's row. */}
+            <span className="contents @max-[400px]/claude-box:hidden">
+              <ModelMenu />
+            </span>
+            <PermissionMenu />
+          </span>
+        </div>
       </div>
-    </div>
+    </ModelChoiceProvider>
   );
   return (
     <SceneFrame label="Claude" styleId="claude" className="flex-row" style={{ background: ld("#fff", "#191919"), borderColor: BORDER, color: TEXT }}>

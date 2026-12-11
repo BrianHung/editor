@@ -147,3 +147,52 @@ test.describe("attachment tray", () => {
     await expect(tray.getByRole("button", { name: "Remove b.txt" })).toBeAttached();
   });
 });
+
+/** Every edge of `inner` inside `outer`, to the pixel, read in one frame. */
+async function inside(inner: Locator, outer: Locator) {
+  const o = await outer.elementHandle();
+  return inner.evaluate((i, o) => {
+    const [a, b] = [i.getBoundingClientRect(), (o as Element).getBoundingClientRect()];
+    return a.left >= b.left - 1 && a.top >= b.top - 1 && a.right <= b.right + 1 && a.bottom <= b.bottom + 1;
+  }, o);
+}
+
+async function scene(page: Page, style: string) {
+  await page.goto(`/gallery/#${style.toLowerCase()}`);
+  const region = page.getByRole("region", { name: style }).first();
+  const composer = region.locator("[data-slot=message-composer]").first();
+  await composer.scrollIntoViewIfNeeded();
+  return { region, composer };
+}
+
+for (const phone of [true, false])
+  test.describe(phone ? "phone layout, 390px" : "desktop layout", () => {
+    test.use({ viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 900 } });
+
+    test("ChatGPT: on a phone the model button leaves the row, and its efforts are in the + menu", async ({ page }) => {
+      const { region } = await scene(page, "ChatGPT");
+      await expect(region.getByRole("button", { name: "Select ChatGPT model" })).toBeVisible({ visible: !phone });
+      await region.getByRole("button", { name: "Add files and more" }).click();
+      const high = page.getByRole("menuitemradio", { name: /^High/ });
+      await expect(high).toBeVisible({ visible: phone });
+      if (!phone) return;
+      await high.click();
+      await region.getByRole("button", { name: "Add files and more" }).click();
+      await expect(page.getByRole("menuitemradio", { name: /^High/ })).toHaveAttribute("aria-checked", "true");
+    });
+
+    test("Claude: on a phone the model comes into the box's row beside send, and Dictate goes to the + menu", async ({ page }) => {
+      const { region, composer } = await scene(page, "Claude");
+      const model = region.getByRole("button", { name: /^Model:/ });
+      await expect(model).toHaveCount(1);
+      expect(await inside(model, composer)).toBe(phone);
+      await expect(composer.getByRole("button", { name: "Dictate" })).toBeVisible({ visible: !phone });
+      if (phone) {
+        const [m, voice] = await Promise.all([model.boundingBox(), composer.getByRole("button", { name: "Use voice mode" }).boundingBox()]);
+        expect(Math.abs(m!.y + m!.height / 2 - (voice!.y + voice!.height / 2))).toBeLessThan(2);
+        expect(m!.x + m!.width).toBeLessThanOrEqual(voice!.x);
+      }
+      await region.getByRole("button", { name: "Add files, connectors, and more" }).click();
+      await expect(page.getByRole("menuitem", { name: "Dictate" })).toBeVisible({ visible: phone });
+    });
+  });

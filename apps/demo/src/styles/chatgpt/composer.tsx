@@ -16,7 +16,17 @@ import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFWaveform } from "sf-symbols-lib/monochrome/SFWaveform";
 import { SFXmarkCircleFill } from "sf-symbols-lib/monochrome/SFXmarkCircleFill";
-import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
+import {
+  EditorMenu,
+  EditorMenuContent,
+  EditorMenuGroup,
+  EditorMenuItem,
+  EditorMenuLabel,
+  EditorMenuRadioGroup,
+  EditorMenuRadioItem,
+  EditorMenuSeparator,
+  EditorMenuTrigger,
+} from "@/components/ui/editor-menu";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 import type { StyleComposerProps } from "../style";
 import { HOVER } from "./colors";
@@ -38,7 +48,8 @@ const MODELS = [
  * ChatGPT's box: one line, `+` and the text and the model, mic and send in a row, until the text
  * runs past a line (`data-multiline`); then the text gets the top row to itself, and keeps it until
  * the box is emptied. `@` and `+` offer tools and apps, `/` commands, each as wide as the box. In a
- * box as narrow as a phone's the model is left to the header, as in the app, so the text has room.
+ * box as narrow as a phone's the model button leaves the row, so the text has room, and its efforts
+ * are in the `+` menu: CSS, by the box's width and the window's, not a check in script.
  */
 export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide = "top", children }: StyleComposerProps & { menuSide?: "top" | "bottom" }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
@@ -47,12 +58,10 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
   const run = (command: Command) => {
     if (command.tool) setTool(command.tool);
   };
-  // As the picker's @max-[400px]:hidden has it.
-  const narrow = () => !!box && box.clientWidth <= 400;
   // The menus and keys are made once; they read the latest of these.
-  const latest = useRef({ tool, run, narrow, effort });
+  const latest = useRef({ tool, run, effort });
   useEffect(() => {
-    latest.current = { tool, run, narrow, effort };
+    latest.current = { tool, run, effort };
   });
   const [extension] = useState(() => {
     // Backspace in an empty box takes the tool off, as the pill's own button does.
@@ -68,8 +77,6 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
         onCommand: (command) => latest.current.run(command),
         effort: () => latest.current.effort,
         onEffort: setEffort,
-        // /Model sets the model picker's effort, which a box as narrow as a phone's leaves to the header.
-        offers: (command) => !command.model || !latest.current.narrow(),
       }),
       withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
       defineMessage({ mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } } }),
@@ -94,7 +101,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
           className="flex-row flex-wrap items-center border-0"
         >
           <MessageComposer.Start className="contents">
-            <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} />
+            <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} effort={effort} onEffortChange={setEffort} />
             {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}
           </MessageComposer.Start>
           <MessageComposer.Content className={`mx-1 min-w-0 py-[5px] ${twoRows}`} />
@@ -147,17 +154,24 @@ function Hint({ label, keys, children }: { label: string; keys: string; children
   );
 }
 
-/** `+`: everything `@` offers, as wide as the box. An app goes in at the caret. */
+/**
+ * `+`: everything `@` offers, as wide as the box. An app goes in at the caret. On a phone, where the
+ * model button has left the row, the thinking efforts come first.
+ */
 function PlusMenu({
   anchor,
   side,
   finalFocus,
   onTool,
+  effort,
+  onEffortChange,
 }: {
   anchor: Element | null;
   side: "top" | "bottom";
   finalFocus: () => HTMLElement | boolean;
   onTool: (tool: Tool) => void;
+  effort: number;
+  onEffortChange: (effort: number) => void;
 }) {
   const view = useEditorView();
   const pick = (picked: Tool) => {
@@ -178,6 +192,18 @@ function PlusMenu({
         sideOffset={4}
         className="max-h-[min(var(--available-height),378px)] w-(--anchor-width) text-[14px] leading-5"
       >
+        {/* A media query, not the box's container one: the menu is in a portal, outside the box. */}
+        <EditorMenuGroup className="sm:hidden">
+          <EditorMenuLabel>Thinking effort</EditorMenuLabel>
+          <EditorMenuRadioGroup value={effort} onValueChange={(value) => onEffortChange(value as number)}>
+            {EFFORTS.map((e, i) => (
+              <EditorMenuRadioItem key={e.label} value={i} description={e.description}>
+                {e.label}
+              </EditorMenuRadioItem>
+            ))}
+          </EditorMenuRadioGroup>
+          <EditorMenuSeparator />
+        </EditorMenuGroup>
         {TOOLS.map((t) => (
           <EditorMenuItem key={t.id} icon={<t.icon size={18} />} description={t.description} onClick={() => pick(t)}>
             {t.label}
