@@ -1323,17 +1323,19 @@
 :where([data-slot="editor-content"]) :where([data-media][data-resizing]) {
   user-select: none;
 }
-/* Uploading: the file itself, dimmed, here; where another peer uploads it, a box of its shape. */
+/* Uploading: the file itself, dimmed, here; where another peer uploads it, or did and left (stale), a box of its shape. */
 :where([data-slot="editor-content"]) :where([data-media][data-status="uploading"]) :where([data-slot="media-frame"]) > :where(img, video) {
   opacity: 0.5;
 }
 /* With nothing to show yet: its width, else the column's. */
 :where([data-slot="editor-content"])
-  :where([data-media]:not([data-file]):where([data-status="uploading"], [data-status="failed"])):not(:has([data-slot="media-frame"] > :is(img, video))) {
+  :where([data-media]:not([data-file]):where([data-status="uploading"], [data-status="failed"], [data-status="stale"])):not(
+    :has([data-slot="media-frame"] > :is(img, video))
+  ) {
   grid-template-columns: minmax(0, var(--editor-media-width, 100%));
 }
 :where([data-slot="editor-content"])
-  :where([data-media]:not([data-file]):where([data-status="uploading"], [data-status="failed"]))
+  :where([data-media]:not([data-file]):where([data-status="uploading"], [data-status="failed"], [data-status="stale"]))
   :where([data-slot="media-frame"]):not(:has(> img, > video)) {
   display: grid;
   place-items: center;

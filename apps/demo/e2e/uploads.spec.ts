@@ -62,6 +62,9 @@ test("when the uploader drops off mid-upload, the other sees it didn't finish; w
   await adaOnline.click();
   await expect(theirs).toHaveAttribute("data-status", "stale");
   await expect(theirs.getByRole("alert")).toHaveText("Upload didn't finish");
+  // Still the box it was uploading in, not a bare line of text.
+  const frame = await theirs.locator("[data-slot=media-frame]").boundingBox();
+  expect(frame?.height).toBeGreaterThanOrEqual(64);
   await expect(theirs.getByRole("button", { name: "Remove" })).toBeVisible();
 
   // Offline, Ada's own upload went on and finished; back online, Grace gets the file.
