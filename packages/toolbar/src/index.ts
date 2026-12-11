@@ -3,7 +3,7 @@ import { type Command, type EditorState, Plugin, PluginKey, type Selection } fro
 
 /** What `bubbleMenuOf` reads. */
 export interface BubbleMenuState {
-  /** How many times the toolbar was asked to take focus (`focusBubbleMenu`, Alt+F10); a change asks once more. */
+  /** How many times the toolbar was asked to take focus (`focusToolbar`, Alt+F10); a change asks once more. */
   focusRequests: number;
   /** The selection the toolbar was put away for (`dismissBubbleMenu`), until the selection changes. */
   dismissed: Selection | null;
@@ -19,7 +19,7 @@ export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.
  * Move focus from the text into the toolbar over the selection. Applies while something is
  * selected; the toolbar's hook takes the focus.
  */
-export const focusBubbleMenu = (): Command => (state, dispatch) => {
+const focusBubbleMenu = (): Command => (state, dispatch) => {
   const value = key.getState(state);
   if (!value || state.selection.empty) return false;
   dispatch?.(addEffects(state.tr, setState.of({ ...value, focusRequests: value.focusRequests + 1 })).setMeta("addToHistory", false));
@@ -48,7 +48,7 @@ function ariaKey(name: string) {
 }
 
 /**
- * Move focus from the text into the toolbar over the selection (`focusBubbleMenu()`): Alt+F10, as in
+ * Move focus from the text into the toolbar over the selection: Alt+F10, as in
  * most editors. Move it with `focusToolbar.bind(keys)`, or take it off with `focusToolbar.bind([])`.
  */
 export const focusToolbar = defineCommand({ name: "focusToolbar", keys: ["Alt-F10"], priority: Priority.high, fallback: focusBubbleMenu() });

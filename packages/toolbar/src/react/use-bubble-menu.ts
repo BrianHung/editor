@@ -60,7 +60,7 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
  * `popupProps` on it, so moving focus into it doesn't count as leaving. Spread `partProps` on any
  * popup the toolbar opens in its own portal.
  *
- * From the keyboard: `focusBubbleMenu` (Alt+F10) moves focus to the toolbar's first button, and
+ * From the keyboard: `focusToolbar` (Alt+F10) moves focus to the toolbar's first button, and
  * Escape in the toolbar puts it back in the text, with the selection as it was.
  */
 export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOptions = {}): UseBubbleMenu {
@@ -113,7 +113,7 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
     };
   }, [view]);
 
-  // Into the toolbar when asked (`focusBubbleMenu`); Escape back out.
+  // Into the toolbar when asked (`focusToolbar`); Escape back out.
   const element = useRef<HTMLElement | null>(null);
   const ref = useCallback((node: HTMLElement | null) => {
     element.current = node;

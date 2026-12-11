@@ -35,7 +35,7 @@ const randomId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (by
 const idTypes = new WeakMap<Schema, Set<NodeType>>();
 
 /** The block-ids plugin's key. */
-export const blockIdsKey = new PluginKey<boolean>("blockIds");
+const blockIdsKey = new PluginKey<boolean>("blockIds");
 
 /**
  * Ids on blocks, kept in each node's `id` attribute and written to the DOM as `data-block-id`. A

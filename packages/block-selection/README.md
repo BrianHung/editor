@@ -21,16 +21,6 @@ const extension = union(defineBasicExtension(), defineBlockSelection());
 - The text's own selection is hidden while blocks are selected, so a live region says how many are ("3 blocks selected"). Pass `announce: (count) => string` for other words, or `false` to say nothing.
 - Another peer's edit maps the selection: blocks inserted before or after it stay outside, and edits inside it keep its blocks selected.
 
-`BlockSelection` is a ProseMirror `Selection`: `BlockSelection.create(doc, anchor, head)` selects from one block to another, and `selection.blocks` lists them. `keepBlockSelection(command)` runs a command for selected text (a block type, a color) on each selected block and keeps them selected. The command gets no view, since it runs on a state the view doesn't show.
-
-| Command | Does |
-|---|---|
-| `selectBlocks(anchor, head?)` | Selects the blocks from the one starting at `anchor` to the one starting at `head`. |
-| `selectBlockAtCursor()` | Selects the block with the cursor (Escape). |
-| `extendBlockSelection(dir)` | Grows or shrinks the selection at its head, up (`-1`) or down (`1`). |
-| `moveBlockSelection(dir)` | Selects the block above or below. |
-| `selectAllBlocks()` | Selects every block, once the block's text is all selected. |
-| `editBlockSelection()` | Puts the cursor at the end of the last block (Enter). |
-| `deleteBlockSelection()` | Deletes the selected blocks. |
+`isBlockSelection(selection)` tells a block selection apart, and narrows it to a `BlockSelection`, whose `blocks` lists the selected blocks and where each starts; `selectedBlocksOf(state)` gives them as a `BlockRange`, or null. `keepBlockSelection(command)` runs a command for selected text (a block type, a color) on each selected block and keeps them selected. The command gets no view, since it runs on a state the view doesn't show.
 
 `@editor-components/block-selection/react` adds `useSelectedBlocks()`: the selected blocks and their count, or null.

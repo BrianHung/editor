@@ -12,14 +12,11 @@ export {
   type AutocompleteState,
   autocompleteOf,
   closeCompletion,
-  closeCompletionSubmenu,
   type CompletionListOptions,
   completionOptionId,
   highlightCompletion,
-  moveCompletionHighlight,
   openCompletion,
   type OpenCompletionOptions,
-  openCompletionSubmenu,
   setCompletionList,
 } from "./state";
 export type { Completion, CompletionResult, CompletionSection, CompletionSource, Option } from "./types";

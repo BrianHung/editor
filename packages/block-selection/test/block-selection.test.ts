@@ -4,7 +4,8 @@ import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { type Selection, TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { BlockSelection, defineBlockSelection, isBlockSelection, keepBlockSelection } from "../src";
+import { defineBlockSelection, isBlockSelection, keepBlockSelection } from "../src";
+import { BlockSelection } from "../src/selection";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content: string) => (current = setup(union(defineBasicExtension(), defineBlockSelection({ marquee: false })), content));

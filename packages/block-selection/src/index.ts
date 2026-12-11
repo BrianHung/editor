@@ -12,111 +12,12 @@ import {
   withPriority,
 } from "@editor-components/core";
 import { type BlockRange, blockRangeOf, deleteBlock } from "@editor-components/extensions/block-actions";
-import type { Node, ResolvedPos } from "prosemirror-model";
+import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, Selection, type SelectionBookmark, TextSelection } from "prosemirror-state";
-import type { Mappable } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
+import { BlockSelection } from "./selection";
 
-/** Whether two positions bound a run of whole sibling blocks. */
-const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $head.pos && $anchor.sameParent($head) && !$anchor.parent.inlineContent;
-
-/**
- * A run of whole sibling blocks, selected as blocks rather than as their text: what Escape, a drag
- * across the margin and Shift-click make. Copy, cut and Delete act on the blocks, the block
- * actions (⌘D, ⌘⇧↑, ⌘⇧↓) move them, and `data-block-selected` marks each one.
- *
- * Its anchor and head sit between blocks: before the first and after the last when it grew
- * downward, the other way round when it grew upward, so `anchorBlock` is where it started.
- */
-export class BlockSelection extends Selection {
-  constructor($anchor: ResolvedPos, $head: ResolvedPos) {
-    super($anchor, $head);
-  }
-
-  /** Select from the block starting at `anchor` to the one starting at `head`, siblings both. */
-  static create(doc: Node, anchor: number, head = anchor): BlockSelection {
-    const $anchor = doc.resolve(anchor);
-    const $head = doc.resolve(head);
-    const size = (pos: number) => doc.nodeAt(pos)?.nodeSize ?? 0;
-    return head >= anchor ? new BlockSelection($anchor, doc.resolve(head + size(head))) : new BlockSelection(doc.resolve(anchor + size(anchor)), $head);
-  }
-
-  /** The blocks of a `BlockRange` (from `blockRangeOf`), selected. */
-  static fromRange(doc: Node, range: { from: number; to: number }): BlockSelection {
-    return new BlockSelection(doc.resolve(range.from), doc.resolve(range.to));
-  }
-
-  /** Where the block it started from starts. */
-  get anchorBlock(): number {
-    return this.anchor < this.head ? this.anchor : this.anchor - (this.$anchor.nodeBefore?.nodeSize ?? 0);
-  }
-
-  /** Where the block it grew to starts. */
-  get headBlock(): number {
-    return this.head > this.anchor ? this.head - (this.$head.nodeBefore?.nodeSize ?? 0) : this.head;
-  }
-
-  /** The selected blocks and where each starts. */
-  get blocks(): { node: Node; pos: number }[] {
-    const parent = this.$from.parent;
-    const blocks: { node: Node; pos: number }[] = [];
-    let pos = this.from;
-    for (let i = this.$from.index(); i < this.$to.index(); i++) {
-      const node = parent.child(i);
-      blocks.push({ node, pos });
-      pos += node.nodeSize;
-    }
-    return blocks;
-  }
-
-  map(doc: Node, mapping: Mappable): Selection {
-    const down = this.anchor < this.head;
-    // Blocks inserted at either edge stay outside.
-    const $anchor = doc.resolve(mapping.map(this.anchor, down ? 1 : -1));
-    const $head = doc.resolve(mapping.map(this.head, down ? -1 : 1));
-    return bounds($anchor, $head) ? new BlockSelection($anchor, $head) : Selection.near($head, down ? -1 : 1);
-  }
-
-  eq(other: Selection): boolean {
-    return other instanceof BlockSelection && other.anchor === this.anchor && other.head === this.head;
-  }
-
-  toJSON() {
-    return { type: "block", anchor: this.anchor, head: this.head };
-  }
-
-  static fromJSON(doc: Node, json: { anchor: number; head: number }): BlockSelection {
-    return new BlockSelection(doc.resolve(json.anchor), doc.resolve(json.head));
-  }
-
-  getBookmark(): SelectionBookmark {
-    return new BlockBookmark(this.anchor, this.head);
-  }
-}
-
-// The browser's selection is hidden; `data-block-selected` draws it.
-BlockSelection.prototype.visible = false;
-
-try {
-  Selection.jsonID("block", BlockSelection);
-} catch {
-  // Registered by another copy of this module (a bundle with two, a hot reload): theirs serves.
-}
-
-class BlockBookmark implements SelectionBookmark {
-  constructor(
-    readonly anchor: number,
-    readonly head: number,
-  ) {}
-  map(mapping: Mappable) {
-    return new BlockBookmark(mapping.map(this.anchor), mapping.map(this.head));
-  }
-  resolve(doc: Node): Selection {
-    const $anchor = doc.resolve(this.anchor);
-    const $head = doc.resolve(this.head);
-    return bounds($anchor, $head) ? new BlockSelection($anchor, $head) : Selection.near($head);
-  }
-}
+export type { BlockSelection };
 
 /** Whether `selection` is a `BlockSelection`. */
 export const isBlockSelection = (selection: Selection): selection is BlockSelection => selection instanceof BlockSelection;
@@ -126,19 +27,8 @@ export function selectedBlocksOf(state: EditorState): BlockRange | null {
   return isBlockSelection(state.selection) ? blockRangeOf(state) : null;
 }
 
-/** Select the blocks from the one starting at `anchor` to the one starting at `head`. */
-export const selectBlocks =
-  (anchor: number, head = anchor): Command =>
-  (state, dispatch) => {
-    const $anchor = state.doc.resolve(anchor);
-    const $head = state.doc.resolve(head);
-    if (!state.doc.nodeAt(anchor)?.isBlock || !$anchor.sameParent($head)) return false;
-    dispatch?.(state.tr.setSelection(BlockSelection.create(state.doc, anchor, head)));
-    return true;
-  };
-
 /** Select the blocks the selection is in, as Escape does: a list item rather than its paragraph. */
-export const selectBlockAtCursor = (): Command => (state, dispatch) => {
+const selectBlockAtCursor = (): Command => (state, dispatch) => {
   if (isBlockSelection(state.selection)) return false;
   const range = blockRangeOf(state);
   if (!range) return false;
@@ -179,7 +69,7 @@ const ancestorAt = (doc: Node, pos: number, depth: number) => {
  * Grow or shrink the selected blocks by one at their head, as Shift-↑ and Shift-↓ do. Past the edge
  * of a list it takes in the whole list and the block beside it.
  */
-export const extendBlockSelection =
+const extendBlockSelection =
   (dir: -1 | 1): Command =>
   (state, dispatch) => {
     const { selection, doc } = state;
@@ -197,7 +87,7 @@ export const extendBlockSelection =
   };
 
 /** Select the one block above (-1) or below (1) the selected ones, as ↑ and ↓ do. */
-export const moveBlockSelection =
+const moveBlockSelection =
   (dir: -1 | 1): Command =>
   (state, dispatch) => {
     const { selection, doc } = state;
@@ -213,7 +103,7 @@ export const moveBlockSelection =
  * Select every block on the page, the second ⌘A: once the block's text is all selected (or the block
  * is empty), or while blocks are.
  */
-export const selectAllBlocks = (): Command => (state, dispatch) => {
+const selectAllBlocks = (): Command => (state, dispatch) => {
   const { selection, doc } = state;
   const { $from, $to } = selection;
   const wholeText =
@@ -225,7 +115,7 @@ export const selectAllBlocks = (): Command => (state, dispatch) => {
 };
 
 /** Put the cursor at the end of the block the selection grew to, as Enter does. */
-export const editBlockSelection = (): Command => (state, dispatch) => {
+const editBlockSelection = (): Command => (state, dispatch) => {
   const { selection } = state;
   if (!isBlockSelection(selection)) return false;
   const end = selection.headBlock + (state.doc.nodeAt(selection.headBlock)?.nodeSize ?? 0);
@@ -234,7 +124,7 @@ export const editBlockSelection = (): Command => (state, dispatch) => {
 };
 
 /** Delete the selected blocks, putting the cursor in the block that takes their place. */
-export const deleteBlockSelection = (): Command => (state, dispatch) => isBlockSelection(state.selection) && deleteBlock()(state, dispatch);
+const deleteBlockSelection = (): Command => (state, dispatch) => isBlockSelection(state.selection) && deleteBlock()(state, dispatch);
 
 /**
  * Run `command` on the selected blocks and keep them selected after, for an action that selects

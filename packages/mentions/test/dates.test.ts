@@ -14,19 +14,15 @@ import {
   dayAndTime,
   defineMentions,
   firstDayOfWeek,
-  formatDate,
   formatDateRange,
   formatLongDate,
   fromISODate,
-  fromISODateTime,
   insertDateMention,
-  normalizeDate,
-  openDatePicker,
-  parseDate,
   setMentionDate,
   toISODate,
-  toISODateTime,
 } from "../src";
+import { openDatePicker } from "../src/date-picker";
+import { formatDate, fromISODateTime, normalizeDate, parseDate, toISODateTime } from "../src/dates";
 
 // A Wednesday.
 const today = "2026-12-09";

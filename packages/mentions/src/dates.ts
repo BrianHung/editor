@@ -277,7 +277,7 @@ function pointLabel(iso: string): string {
  * A date mention's label, the text it is in plain text and Markdown: "December 25, 2026", with its
  * time at the offset it was written with ("December 25, 2026 3:00 PM UTC-8"), and a range's end after
  * an arrow. Always in English and from this table rather than `Intl`, so the stored text depends on
- * neither the writer's locale nor their browser's version of it. Readers see `formatDate` in their own.
+ * neither the writer's locale nor their browser's version of it. Readers see `formatDateRange` in their own.
  */
 export function dateLabel(value: string | DateValue): string {
   const checked = normalizeDate(value);

@@ -5,7 +5,8 @@ import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineMentions, type LinkMetadata, linkHost, linkMention, mentionAttrsOf, type ResolveLink } from "../src";
+import { defineMentions, type LinkMetadata, linkHost, mentionAttrsOf, type ResolveLink } from "../src";
+import { linkMention } from "../src/links";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());

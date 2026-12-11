@@ -62,13 +62,13 @@ function Bubble() {
 }
 ```
 
-The toolbar shows while text outside code is selected and the editor or the toolbar has focus, once the pointer is up; `shouldShow(state)` decides otherwise. It shows in the `"comment"` mode too, for a Comment button, and never in `"view"`. Spread `popupProps` on the popover, and `partProps` on any popup the toolbar opens in a portal of its own, so focus moving into it doesn't close the toolbar. Alt+F10 in the text moves focus into the toolbar (the named command `focusToolbar`, which runs `focusBubbleMenu()`), and Escape returns it. Move it with `focusToolbar.bind(["Mod-Shift-y"])` in the extension, or take it off with `focusToolbar.bind([])`. While something is selected the editable's `aria-keyshortcuts` names the keys it is bound to (core's `keysOf(state, focusToolbar)`), so a screen reader can tell of them.
+The toolbar shows while text outside code is selected and the editor or the toolbar has focus, once the pointer is up; `shouldShow(state)` decides otherwise. It shows in the `"comment"` mode too, for a Comment button, and never in `"view"`. Spread `popupProps` on the popover, and `partProps` on any popup the toolbar opens in a portal of its own, so focus moving into it doesn't close the toolbar. Alt+F10 in the text moves focus into the toolbar (the named command `focusToolbar`), and Escape returns it. Move it with `focusToolbar.bind(["Mod-Shift-y"])` in the extension, or take it off with `focusToolbar.bind([])`. While something is selected the editable's `aria-keyshortcuts` names the keys it is bound to (core's `keysOf(state, focusToolbar)`), so a screen reader can tell of them.
 
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/toolbar` | `defineBubbleMenu`, `bubbleMenuOf`, `focusBubbleMenu` |
+| `@editor-components/toolbar` | `defineBubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `dismissBubbleMenu` |
 | `@editor-components/toolbar/react` | `Toolbar.*`, `useBubbleMenu` |
 
 ## License

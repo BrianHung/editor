@@ -83,10 +83,7 @@ A list that moves its own highlight, such as a grid of emoji with ←→ as well
 | `openCompletion({ trigger? })` | Asks every source where the cursor is (⌃Space). With a `trigger`, types it first, after a space past a word, as one undo step: `openCompletion({ trigger: "/" })` opens the `/` menu from a button, as typing `/` would. |
 | `closeCompletion()` | Closes the list for the rest of the word (Escape). |
 | `acceptCompletion(index?)` | Picks the highlighted option, or the one at `index`. A completion whose `apply` is a function needs the view. |
-| `moveCompletionHighlight(dir, by?)` | Moves the highlight down (`1`) or up (`-1`), by an option or a `"page"`. |
 | `highlightCompletion(index)` | Highlights an option, as the pointer does. |
-| `openCompletionSubmenu(index?)` | Shows the submenu of the highlighted option, or the one at `index`. |
-| `closeCompletionSubmenu()` | Goes back from a submenu to the list it opened from. |
 | `completionOptionId(id, list, index)` | The id of an option in the listbox `id`: `${id}-${index}`, after the `path` of open submenus. |
 | `setCompletionList(id, { ifCurrent?, ownKeys?, label? })` | Names the listbox on screen, or none (`null`); with `ifCurrent`, only while that is its name. `ownKeys` leaves the list its keys (above). `label` is its `aria-label`, which announcements say. `Autocomplete.List` does this for you, and `useCompletionList({ id, label?, ownKeys? })` from `/react` for a list of your own. |
 

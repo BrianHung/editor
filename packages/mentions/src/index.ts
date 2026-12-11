@@ -7,7 +7,7 @@ import { mentionLocale } from "./locale";
 import { pageLinkRule, type ResolvePage } from "./rules";
 import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
-export { deleteMentionBefore, insertMention, mentionBeforeToText, selectMentionBefore } from "./commands";
+export { insertMention, mentionBeforeToText } from "./commands";
 export {
   changeMentionDate,
   closeDatePicker,
@@ -19,8 +19,6 @@ export {
   hasDatePicker,
   type InsertDateMentionOptions,
   insertDateMention,
-  isDateMention,
-  openDatePicker,
   setMentionDate,
 } from "./date-picker";
 export {
@@ -33,22 +31,16 @@ export {
   dateSuggestions,
   dayAndTime,
   firstDayOfWeek,
-  formatDate,
   formatDateRange,
   formatLongDate,
   fromISODate,
-  fromISODateTime,
   isDateFormat,
-  isTimeZone,
-  normalizeDate,
-  parseDate,
   toISODate,
-  toISODateTime,
   type Weekday,
 } from "./dates";
-export { isLinkMention, type LinkMetadata, linkHost, linkMention, type ResolveLink } from "./links";
+export { type LinkMetadata, linkHost, type ResolveLink } from "./links";
 export { mentionLocaleOf } from "./locale";
-export { pageLinkRule, type ResolvePage } from "./rules";
+export type { ResolvePage } from "./rules";
 export {
   defaultMentionKinds,
   type MentionAttrs,
