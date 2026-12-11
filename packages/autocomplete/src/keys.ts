@@ -83,5 +83,5 @@ export function holdPendingKey(view: EditorView, event: KeyboardEvent): boolean 
   const { open } = value;
   if (!open) return value.active.some((a) => a.state === PENDING) && hold(view, pressed);
   // While the list is waiting with nothing to pick, the key waits for it, rather than breaking the line.
-  return open.pending && !acceptCompletion()(view.state) && hold(view, pressed);
+  return open.pending && !acceptCompletion()(view.state, undefined, view) && hold(view, pressed);
 }

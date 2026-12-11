@@ -74,6 +74,9 @@ test("a caption is the figure's figcaption, with a placeholder while empty, and 
   await act(async () => void toggleCodeCaption(0)(view.state, view.dispatch));
   const caption = document.querySelector("figure[data-node=code_figure] > figcaption");
   expect(caption?.getAttribute("data-placeholder")).toBe("Write a caption…");
+  // Its text is editable in place: the figcaption is the node's content, not a leaf.
+  expect(caption?.getAttribute("contenteditable")).not.toBe("false");
+  expect(view.domAtPos(view.state.selection.from).node.parentElement?.closest("figcaption") ?? view.domAtPos(view.state.selection.from).node).toBe(caption);
   expect(view.state.selection.$from.parent.type.name).toBe("code_caption");
   await act(async () => void view.dispatch(view.state.tr.insertText("Note")));
   expect(document.querySelector("figcaption")?.textContent).toBe("Note");

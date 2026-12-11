@@ -1,5 +1,5 @@
 import type { NodeViewComponentProps } from "@editor-components/react";
-import { forwardRef, useContext } from "react";
+import { forwardRef, useCallback, useContext } from "react";
 import { CodeBlockLabels } from "./labels";
 
 /**
@@ -9,8 +9,19 @@ import { CodeBlockLabels } from "./labels";
 export const CodeCaptionView = forwardRef<HTMLElement, NodeViewComponentProps>(function CodeCaptionView({ nodeProps, children, ...props }, ref) {
   const labels = useContext(CodeBlockLabels);
   const empty = !nodeProps.node.content.size;
+  const { contentDOMRef } = nodeProps;
+  // The figcaption is both the node's element and the one that holds its text.
+  const element = useCallback(
+    (el: HTMLElement | null) => {
+      if (typeof ref === "function") ref(el);
+      else if (ref) ref.current = el;
+      if (typeof contentDOMRef === "function") contentDOMRef(el);
+      else if (contentDOMRef) (contentDOMRef as { current: HTMLElement | null }).current = el;
+    },
+    [ref, contentDOMRef],
+  );
   return (
-    <figcaption {...props} ref={ref} data-placeholder={empty ? labels.captionPlaceholder : undefined}>
+    <figcaption {...props} ref={element} data-placeholder={empty ? labels.captionPlaceholder : undefined}>
       {children}
     </figcaption>
   );

@@ -486,3 +486,25 @@ test("Enter on an open list that is waiting with nothing to pick waits for the a
   await settle();
   expect(text(view)).toBe("Grace");
 });
+
+test("Enter on a waiting list with an option to pick picks it now, also when the option applies itself with the view", async () => {
+  const people = deferred();
+  const applied: string[] = [];
+  const now: CompletionSource = (ctx) => {
+    const t = ctx.trigger("@");
+    return (
+      t && {
+        from: t.from,
+        queryFrom: t.queryFrom,
+        options: [{ label: "Grace", apply: (view, _c, from, to) => (applied.push("Grace"), view.dispatch(view.state.tr.insertText("Grace", from, to))) }],
+      }
+    );
+  };
+  const { view, type, press } = editor(now, people.source);
+  type("@g");
+  await settle();
+  expect(status(view.state)).toBe("pending");
+  expect(press("Enter")).toBe(true);
+  expect(applied).toEqual(["Grace"]);
+  expect(text(view)).toBe("Grace");
+});
