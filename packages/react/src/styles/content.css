@@ -1044,35 +1044,20 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-wrap] > [data-slot="code-gutter"]) {
     display: none;
   }
-  /* A code block's caption: a field under the block, in the text's font, lined up with its box. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-caption"]) {
-    padding: var(--editor-code-caption-padding);
-    user-select: none;
-    -webkit-user-select: none;
+  /* A code block with a caption (`figure[data-node=code_figure]`): spaced as the code alone is, the code
+     in it with no margin of its own, and the caption (its `figcaption`) under it, in the text's font. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="code_figure"]) {
+    margin-block: calc(var(--editor-block-gap) + var(--editor-block-padding-block)) var(--editor-block-padding-block);
   }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:has(+ [data-slot="code-caption"])) {
-    margin-block-end: 0;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-slot="code-caption"]) {
-    margin-inline: var(--editor-box-margin-inline, var(--editor-block-padding-inline));
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-caption"] textarea) {
-    display: block;
-    width: 100%;
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > pre) {
     margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="code_figure"] > figcaption) {
+    padding: var(--editor-code-caption-padding);
     color: var(--editor-code-caption-foreground, var(--editor-muted));
     font-family: var(--editor-font);
     font-size: var(--editor-code-caption-font-size);
     line-height: var(--editor-code-caption-line-height);
-    field-sizing: content;
-    resize: none;
-    outline: none;
-  }
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-caption"] textarea::placeholder) {
-    color: var(--editor-placeholder, var(--editor-muted));
   }
 
   /* What a code block draws under its code (`defineCodeBlockViews({ Preview })`): a Mermaid diagram, in

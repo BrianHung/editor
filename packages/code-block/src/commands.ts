@@ -77,7 +77,7 @@ export const newlineKeepingIndent: Command = (state, dispatch) => {
 
 /**
  * Enter on a second blank line at the end of a code block leaves it: the blank lines go, and a
- * paragraph starts after the block.
+ * paragraph starts after the block (after its figure, when it has a caption).
  */
 export const leaveAfterBlankLines: Command = (state, dispatch, view) => {
   const { $from, empty } = state.selection;
@@ -85,8 +85,11 @@ export const leaveAfterBlankLines: Command = (state, dispatch, view) => {
   if (!empty || !block.type.spec.code || $from.parentOffset !== block.content.size || !block.textContent.endsWith("\n\n")) return false;
   const end = $from.pos;
   const dropBlankLines: Command = (s, d) => (d?.(s.tr.delete(end - 2, end)), true);
-  // After the block, wherever the lines dropped leave its end.
-  const paragraphAfter: Command = (s, d, v) => insertParagraph(s.selection.$from.after())(s, d, v);
+  // After the block, or after its figure when it has a caption, wherever the lines dropped leave its end.
+  const paragraphAfter: Command = (s, d, v) => {
+    const { $from } = s.selection;
+    return insertParagraph($from.depth > 1 && $from.node(-1).type.name === "code_figure" ? $from.after(-1) : $from.after())(s, d, v);
+  };
   return sequence(dropBlankLines, paragraphAfter)(state, dispatch, view);
 };
 

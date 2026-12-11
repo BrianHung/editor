@@ -40,7 +40,6 @@
       "attrs": {
         "language": "bash",
         "wrap": false,
-        "caption": null,
         "layout": null
       },
       "content": [
@@ -67,7 +66,6 @@
       "attrs": {
         "language": "tsx",
         "wrap": false,
-        "caption": null,
         "layout": null
       },
       "content": [

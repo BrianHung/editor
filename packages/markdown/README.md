@@ -63,7 +63,7 @@ Lossless means `fromMarkdown(toMarkdown(doc))` gives `doc` back.
 | to-do (`checklist_item`) | `- [ ] `, `- [x] ` | Nothing. Read back, blocks nested under a task follow it, as a to-do holds only its line |
 | toggle list, toggle heading | `:::toggle` holding the list, or the heading and its blocks | Nothing |
 | callout | `:::callout{icon color}`. GitHub's alerts (`> [!TIP]`) read as callouts | Nothing |
-| code block, Mermaid | A fence with the language: ```` ```ts {wrap caption="…"} ````, ```` ```mermaid {preview="code"} ```` | Nothing |
+| code block, Mermaid | A fence with the language: ```` ```ts {wrap caption="…"} ```` (a caption reads as a `code_figure`), ```` ```mermaid {preview="code"} ```` | Nothing |
 | math | `$x$` and `$$` blocks. A `$` in text is escaped | Spaces at either end of an equation |
 | table | GitHub's table, the first row the header; `<br>` for a line break in a cell | Merged cells, column widths, a header column, alignment. A first row of plain cells becomes the header |
 | image | `![alt](src "title")`; with a caption, width or alignment, in `:::figure{width align}` with the caption | Aspect ratio, an upload in progress. An empty `alt` reads as none |

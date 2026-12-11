@@ -15,17 +15,18 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { exitCode } from "prosemirror-commands";
+import { chainCommands, exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
 import type { Attrs, NodeType } from "prosemirror-model";
 import { codeBlockToParagraph, indentCode, leaveAfterBlankLines, newlineKeepingIndent, outdentCode, setCodeBlock } from "./commands";
 import { normalizeLanguage } from "./languages";
 import { languageMenuPlugin } from "./menu";
-import { captionFocusPlugin, toggleCodeCaption } from "./options";
+import { codeCaption, codeFigure, deleteCodeCaptionBackward, exitCodeFigure, leaveCaptionToCode, leaveCodeCaption, toggleCodeCaption } from "./caption";
 import { vscodePastePlugin } from "./paste";
 import { codeBlock } from "./schema";
 
-export { codeBlock, codeCaptionOf, codeLanguageOf } from "./schema";
+export { codeCaption, codeCaptionOf, codeFigure, setCodeCaption, toggleCodeCaption } from "./caption";
+export { codeBlock, codeLanguageOf } from "./schema";
 
 export {
   codeBlockToParagraph,
@@ -39,7 +40,7 @@ export {
 } from "./commands";
 export { CODE_LANGUAGES, type CodeLanguage, languageLabel, normalizeLanguage } from "./languages";
 export { closeCodeLanguageMenu, codeLanguageMenuOf, openCodeLanguageMenu } from "./menu";
-export { setCodeCaption, setCodeWrap, toggleCodeCaption, toggleCodeWrap } from "./options";
+export { setCodeWrap, toggleCodeWrap } from "./options";
 
 /**
  * The line becomes a code block. It stays the same block: attributes both types have (a block id,
@@ -67,7 +68,9 @@ export interface CodeBlockOptions {
  * Code blocks with a language. ```` ``` ```` makes one, at once, in `defaultLanguage`. Tab and
  * Shift+Tab indent, Enter keeps the line's indent, Backspace at the start makes it a paragraph,
  * ⌘Enter leaves it (and, with `leaveOnBlankLines`, Enter on a second blank line at its end), ⌘⌥C
- * makes one, and ⌘⌥M goes to its caption. Long lines scroll unless the block wraps them
+ * makes one, and ⌘⌥M goes to its caption, starting one: a `code_caption` under the code, the two in
+ * a `code_figure`. In a caption, Enter goes on to a line after the figure, Escape goes back to the
+ * code, and Backspace in an empty one takes it away. Long lines scroll unless the block wraps them
  * (`toggleCodeWrap`). Code pasted from VS Code comes in as a block in its language, and GitHub's,
  * GitLab's and highlighters' HTML keep theirs. No highlighting. On a page, a block can sit wider
  * than the text column (`setBlockWidth("wide" | "full", pos)`).
@@ -75,19 +78,22 @@ export interface CodeBlockOptions {
 export function defineCodeBlock({ defaultLanguage = "", leaveOnBlankLines = false }: CodeBlockOptions = {}) {
   const language = () => normalizeLanguage(typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage);
   return union(
-    defineNodes({ code_block: codeBlock }),
+    defineNodes({ code_block: codeBlock, code_figure: codeFigure, code_caption: codeCaption }),
     defineBlockWidth({ type: "code_block" }),
+    defineBlockWidth({ type: "code_figure" }),
     indent.handler(indentCode),
     outdent.handler(outdentCode),
     leaveOnBlankLines ? enter.handler(leaveAfterBlankLines) : union(),
     enter.handler(newlineKeepingIndent),
+    enter.handler(leaveCodeCaption),
     deleteBackward.handler(codeBlockToParagraph),
+    deleteBackward.handler(deleteCodeCaptionBackward),
     defineKeymap({
-      "Mod-Enter": exitCode,
+      "Mod-Enter": chainCommands(exitCodeFigure, exitCode),
       "Mod-Alt-c": setCodeBlock(),
       "Mod-Alt-m": toggleCodeCaption(),
+      Escape: leaveCaptionToCode,
     }),
-    definePlugin(captionFocusPlugin()),
     definePlugin(languageMenuPlugin()),
     defineInputRule(({ schema }) => {
       const type = schema.nodes.code_block;

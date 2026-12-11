@@ -1,7 +1,6 @@
-import { union } from "@editor-components/core";
 import { defineNodeComponents } from "@editor-components/react";
 import type { ComponentType } from "react";
-import { defineCodeCaptions } from "./caption";
+import { CodeCaptionView } from "./caption";
 import { codeBlockView } from "./view";
 
 export { CodeBlockLabels, defaultCodeBlockLabels } from "./labels";
@@ -24,10 +23,10 @@ export interface CodeBlockViewOptions {
 
 /**
  * Code blocks drawn with a header: the language, which opens the language menu (see
- * `useCodeLanguageMenu`), Copy and Wrap; and a caption field under a block that has one. Pass
+ * `useCodeLanguageMenu`), Copy and Wrap; and a block's caption, showing a placeholder while empty. Pass
  * `Header` to draw your own from `useCodeBlock()`, `Preview` for what shows under the code, and
  * `lineNumbers` for a gutter of line numbers.
  */
 export function defineCodeBlockViews({ Header, Preview, lineNumbers = false }: CodeBlockViewOptions = {}) {
-  return union(defineNodeComponents({ code_block: codeBlockView(Header, Preview, lineNumbers) }), defineCodeCaptions());
+  return defineNodeComponents({ code_block: codeBlockView(Header, Preview, lineNumbers), code_caption: CodeCaptionView });
 }

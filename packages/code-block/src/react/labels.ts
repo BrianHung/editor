@@ -8,7 +8,7 @@ export interface CodeBlockLabels {
   language: string;
   copy: string;
   wrap: string;
-  caption: string;
+  /** What an empty caption shows. */
   captionPlaceholder: string;
 }
 
@@ -18,7 +18,6 @@ export const defaultCodeBlockLabels: CodeBlockLabels = {
   language: "Language",
   copy: "Copy code",
   wrap: "Wrap code",
-  caption: "Caption",
   captionPlaceholder: "Write a caption…",
 };
 

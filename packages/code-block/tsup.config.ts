@@ -1,14 +1,13 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig([
-  // The root entry and `#internal` in one build, so what both use (a plugin key) is one shared chunk.
-  { entry: ["src/index.ts", "src/internal.ts"], format: ["esm"], dts: true, sourcemap: true, splitting: true },
+  { entry: ["src/index.ts"], format: ["esm"], dts: true, sourcemap: true },
   {
     entry: { "react/index": "src/react/index.ts" },
     format: ["esm"],
     dts: true,
     sourcemap: true,
-    external: ["react", "@editor-components/react", "@editor-components/code-block", "#internal"],
+    external: ["react", "@editor-components/react", "@editor-components/code-block"],
     // The view and the menu are client components.
     banner: { js: '"use client";' },
   },
@@ -18,6 +17,6 @@ export default defineConfig([
     format: ["esm"],
     dts: true,
     sourcemap: true,
-    external: ["@editor-components/code-block", "#internal"],
+    external: ["@editor-components/code-block"],
   },
 ]);

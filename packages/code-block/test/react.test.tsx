@@ -4,6 +4,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { undo } from "prosemirror-history";
+import { toggleCodeCaption } from "@editor-components/code-block";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   CodeBlockCopyButton,
@@ -67,43 +68,20 @@ test("the language button opens the menu at itself; pick sets the language and h
   expect(menu.languages[0]!.id).toBe("zig");
 });
 
-test("a caption keeps its field, and focus, when an edit above moves its block", async () => {
-  await mount('<p>x</p><pre data-caption="Note"><code>a</code></pre>');
-  const field = screen.getByRole("textbox", { name: "Caption" });
-  field.focus();
-  await act(async () => void view.dispatch(view.state.tr.insertText("y", 1)));
-  expect(screen.getByRole("textbox", { name: "Caption" })).toBe(field);
-  expect(document.activeElement).toBe(field);
-});
-
-test("a caption typed a key at a time undoes as one step, and a pause longer than history's newGroupDelay starts another, without losing its field", async () => {
-  await mount('<pre data-caption=""><code>a</code></pre>');
-  const field = screen.getByRole("textbox", { name: "Caption" });
-  field.focus();
-  const caption = () => view.state.doc.firstChild!.attrs.caption;
-  let now = 1_000_000;
-  const clock = vi.spyOn(Date, "now").mockImplementation(() => now);
-  const type = async (value: string, after = 50) => {
-    now += after;
-    await act(async () => void fireEvent.change(field, { target: { value } }));
-  };
-  try {
-    for (const value of ["N", "No", "Not", "Note"]) await type(value);
-    await type("Note 2", 2000);
-    expect(caption()).toBe("Note 2");
-    expect(screen.getByRole("textbox", { name: "Caption" })).toBe(field);
-    expect(document.activeElement).toBe(field);
-    // Undone on the state alone: jsdom can't measure the scroll an undo asks for.
-    let state = view.state;
-    const undone = () => {
-      undo(state, (tr) => (state = state.apply(tr)));
-      return state.doc.firstChild!.attrs.caption;
-    };
-    expect(undone()).toBe("Note");
-    expect(undone()).toBe("");
-  } finally {
-    clock.mockRestore();
-  }
+test("a caption is the figure's figcaption, with a placeholder while empty, and the header's toggle goes to it", async () => {
+  await mount('<pre data-language="ts"><code>a</code></pre>');
+  expect(document.querySelector("figcaption")).toBeNull();
+  await act(async () => void toggleCodeCaption(0)(view.state, view.dispatch));
+  const caption = document.querySelector("figure[data-node=code_figure] > figcaption");
+  expect(caption?.getAttribute("data-placeholder")).toBe("Write a caption…");
+  expect(view.state.selection.$from.parent.type.name).toBe("code_caption");
+  await act(async () => void view.dispatch(view.state.tr.insertText("Note")));
+  expect(document.querySelector("figcaption")?.textContent).toBe("Note");
+  expect(document.querySelector("figcaption")?.hasAttribute("data-placeholder")).toBe(false);
+  // Its words are the document's: they undo as any text does.
+  let state = view.state;
+  undo(state, (tr) => (state = state.apply(tr)));
+  expect(state.doc.textContent).toBe("a");
 });
 
 test("in a read-only editor the language button is disabled and opens nothing; Copy still works", async () => {

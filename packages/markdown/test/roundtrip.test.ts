@@ -92,16 +92,17 @@ describe("blocks with attributes", () => {
     expect(fromMarkdown("> [!WARNING]\n> Careful", schema).toJSON()).toEqual(doc(n("callout", { icon: "⚠️", color: "yellow" }, p("Careful"))).toJSON());
   });
 
-  test("code blocks keep their language, wrap and caption, and a fence longer than the code's", () => {
+  test("code blocks keep their language, wrap and caption (a figure, written in the fence's attributes), and a fence longer than the code's", () => {
     const md = roundTrips(
       doc(
         n("code_block", { language: "typescript" }, "const a = 1;\n\nconst b = 2;"),
-        n("code_block", { language: "", wrap: true, caption: 'A "caption"' }, "```\nnested\n```"),
-        n("code_block", "plain"),
+        n("code_figure", n("code_block", { language: "", wrap: true }, "```\nnested\n```"), n("code_caption", 'A "caption"')),
+        n("code_figure", n("code_block", "plain"), n("code_caption")),
       ),
     );
     expect(md).toContain("```typescript\nconst a = 1;\n\nconst b = 2;\n```");
     expect(md).toContain('````{wrap caption="A &quot;caption&quot;"}\n```\nnested\n```\n````');
+    expect(md).toContain('```{caption=""}\nplain\n```');
     expect(fromMarkdown("```ts\nx\n```\n\n    indented", schema).toJSON()).toEqual(
       doc(n("code_block", { language: "typescript" }, "x"), n("code_block", "indented")).toJSON(),
     );

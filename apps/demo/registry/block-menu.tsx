@@ -9,6 +9,7 @@ import { backgroundOf, colorOf, type Palette, setBackground, setColor } from "@e
 import { isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { shallowEqual, useEditorState, useEditorView, useExtension } from "@editor-components/react";
 import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
+import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { createContext, type ReactNode, type RefObject, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ColorItems, rememberColor, useRecentColors } from "@/components/ui/color-menu";
@@ -267,9 +268,8 @@ export function MenuSearch({ placeholder }: { placeholder: string }) {
   );
 }
 
-/** The caption field after the code block at `pos`. */
-const captionField = (view: EditorView | null, pos: number) =>
-  (view?.nodeDOM(pos) as HTMLElement | null)?.nextElementSibling?.querySelector<HTMLElement>("[data-slot=code-caption] textarea") ?? null;
+/** The code in a block: the block itself, or the code of a captioned one's figure. */
+const codeOf = (node: Node | null | undefined) => (node?.type.name === "code_figure" ? node.firstChild : node);
 
 /**
  * A block's actions, in `BlockHandle.MenuContent` or `BlockActionsButton`: a search field, a section
@@ -294,12 +294,14 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
   };
   const schema = useEditorState((state) => state.schema);
   const info = useEditorState((state) => {
-    const node = state.doc.nodeAt(block.from);
+    // A code block with a caption is in a figure, which is the block.
+    const top = state.doc.nodeAt(block.from);
+    const node = codeOf(top);
     const text = state.doc.textBetween(block.from, Math.min(block.to, state.doc.content.size), " ", " ");
     return {
       code: !!node?.type.spec.code,
       wrap: !!node?.attrs.wrap,
-      caption: (node?.attrs.caption as string | null | undefined) ?? null,
+      captioned: top?.type.name === "code_figure",
       language: (node?.attrs.language as string | undefined) ?? "",
       id: idOf(state, block),
       words: text.split(/\s+/).filter(Boolean).length,
@@ -340,15 +342,16 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
             icon={<EditorIcons.caption className="size-4" />}
             shortcut="⌘⌥M"
             onClick={() => {
-              if (info.caption === null) focusAfter.current = () => captionField(view, block.from);
-              run(setCodeCaption(info.caption === null ? "" : null, block.from));
+              // A new caption takes the cursor, so the text takes focus back.
+              if (!info.captioned) focusAfter.current = () => view?.dom ?? null;
+              run(setCodeCaption(info.captioned ? null : "", block.from));
             }}
           >
             Caption
           </EditorMenuItem>
           <EditorMenuItem
             icon={<EditorIcons.copy className="size-4" />}
-            onClick={() => navigator.clipboard?.writeText(view?.state.doc.nodeAt(block.from)?.textContent ?? "").catch(() => {})}
+            onClick={() => navigator.clipboard?.writeText(codeOf(view?.state.doc.nodeAt(block.from))?.textContent ?? "").catch(() => {})}
           >
             Copy code
           </EditorMenuItem>

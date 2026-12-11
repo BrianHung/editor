@@ -14,11 +14,12 @@ import {
   languageLabel,
   normalizeLanguage,
   openCodeLanguageMenu,
+  codeCaptionOf,
+  setCodeCaption,
   setCodeLanguage,
   toggleCodeCaption,
   toggleCodeWrap,
 } from "../src";
-import { codeCaptionFocusOf } from "#internal";
 
 let current: ReturnType<typeof setup> | undefined;
 // The basic set has code blocks, from this package.
@@ -87,21 +88,85 @@ test("commands act on the code block at a position or the selection's, and say n
   expect(view.state.selection.$from.parent.textContent).toBe("b");
 });
 
-test("⌘⌥M starts a caption, which takes focus, and takes an empty one away", () => {
-  const { view, select } = page('<pre data-wrap=""><code>x</code></pre>');
+const figure = '<figure data-node="code_figure"><pre data-wrap=""><code>x</code></pre><figcaption>Setup</figcaption></figure>';
+
+test("⌘⌥M starts a caption, a figure around the code with the cursor in it, and takes an empty one away", () => {
+  const { view, select, doc } = page('<pre data-wrap=""><code>x</code></pre>');
   select(1);
   expect(toggleCodeCaption()(view.state, view.dispatch)).toBe(true);
-  expect(codeCaptionFocusOf(view.state)).toBe(0);
+  expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption))');
+  expect(view.state.selection.$from.parent.type.name).toBe("code_caption");
+  expect(view.state.doc.firstChild!.firstChild!.attrs.wrap).toBe(true);
   toggleCodeCaption()(view.state, view.dispatch);
-  expect(view.state.doc.firstChild!.attrs).toMatchObject({ caption: null, wrap: true });
+  expect(doc()).toBe('doc(code_block("x"))');
+  expect(view.state.doc.firstChild!.attrs.wrap).toBe(true);
+  expect(view.state.selection.$from.parent.type.name).toBe("code_block");
 });
 
-test("⌘⌥M in code that has a caption moves focus to it", () => {
-  const { view, select } = page('<pre data-caption="Setup"><code>x</code></pre>');
-  select(1);
+test("⌘⌥M goes between code and a caption with words, which stays", () => {
+  const { view, select, doc } = page(figure);
+  select(2);
   expect(toggleCodeCaption()(view.state, view.dispatch)).toBe(true);
-  expect(view.state.doc.firstChild!.attrs.caption).toBe("Setup");
-  expect(codeCaptionFocusOf(view.state)).toBe(0);
+  expect(view.state.selection.$from.parent.textContent).toBe("Setup");
+  expect(view.state.selection.$from.parentOffset).toBe(5);
+  toggleCodeCaption()(view.state, view.dispatch);
+  expect(view.state.selection.$from.parent.type.name).toBe("code_block");
+  expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("Setup")))');
+});
+
+test("a caption reads and writes as HTML: a figure with the code and a figcaption, anyone's too", () => {
+  const { view } = page(figure);
+  expect(codeCaptionOf(view.state.doc, 1)).toBe("Setup");
+  expect(codeCaptionOf(view.state.doc, 0)).toBe(null);
+  const html = view.dom.innerHTML;
+  expect(html).toContain('<figure data-node="code_figure"><pre data-wrap="">');
+  expect(html).toContain("<figcaption>Setup</figcaption></figure>");
+  const other = page("<figure><pre><code>y</code></pre><figcaption>From a docs site</figcaption></figure>");
+  expect(other.doc()).toBe('doc(code_figure(code_block("y"), code_caption("From a docs site")))');
+});
+
+test("setCodeCaption writes, replaces and takes away a caption; the width goes with the figure", () => {
+  const { view, doc, run } = page('<pre data-layout="wide"><code>x</code></pre>');
+  expect(run(setCodeCaption("One", 0))).toBe(true);
+  expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("One")))');
+  expect(view.state.doc.firstChild!.attrs.layout).toBe("wide");
+  expect(view.state.doc.firstChild!.firstChild!.attrs.layout).toBe(null);
+  expect(run(setCodeCaption("Two", 1))).toBe(true);
+  expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("Two")))');
+  expect(run(setCodeCaption(null, 1))).toBe(true);
+  expect(doc()).toBe('doc(code_block("x"))');
+  expect(view.state.doc.firstChild!.attrs.layout).toBe("wide");
+});
+
+test("in a caption, Enter goes on to a line after the figure, Escape back to the code, and Backspace in an empty one takes it away", () => {
+  const { view, select, press, doc, run } = page(figure);
+  // In "Setup", after "Set".
+  select(8);
+  press("Enter");
+  expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("Set")), paragraph("up"))');
+  expect(view.state.selection.$from.parent.type.name).toBe("paragraph");
+  select(6);
+  press("Escape");
+  expect(view.state.selection.$from.parent.type.name).toBe("code_block");
+  // Backspace at the start of a caption with words goes to the code and joins nothing.
+  select(5);
+  press("Backspace");
+  expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("Set")), paragraph("up"))');
+  expect(view.state.selection.$from.parent.type.name).toBe("code_block");
+  run(setCodeCaption("", 1));
+  select(5);
+  press("Backspace");
+  expect(doc()).toBe('doc(code_block("x"), paragraph("up"))');
+});
+
+test("Delete at the end of captioned code joins nothing, and ⌘Enter leaves the figure", () => {
+  const { view, select, press, doc } = page(figure);
+  select(2);
+  press("Delete");
+  expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("Setup")))');
+  press("Mod-Enter");
+  expect(doc()).toBe('doc(code_figure(code_block("x"), code_caption("Setup")), paragraph)');
+  expect(view.state.selection.$from.parent.type.name).toBe("paragraph");
 });
 
 test("languageLabel and normalizeLanguage are the package's own, for a header of yours", () => {

@@ -1,7 +1,29 @@
-import type { NodeViewComponentProps } from "@editor-components/react";
-import { type ButtonHTMLAttributes, type ComponentType, forwardRef, type MouseEvent, type MouseEventHandler, useContext } from "react";
+import {
+  closeCodeLanguageMenu,
+  codeCaptionOf,
+  codeLanguageMenuOf,
+  codeLanguageOf,
+  deleteCodeBlock,
+  languageLabel,
+  openCodeLanguageMenu,
+  toggleCodeCaption,
+  toggleCodeWrap,
+} from "@editor-components/code-block";
+import { type NodeViewComponentProps, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
+import {
+  type ButtonHTMLAttributes,
+  type ComponentType,
+  forwardRef,
+  type MouseEvent,
+  type MouseEventHandler,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { CodeBlockLabels } from "./labels";
-import { CodeBlockContext, useCodeBlock, useCodeBlockState } from "./use-code-block";
+import { CodeBlockContext, type UseCodeBlock, useCodeBlock } from "./use-code-block";
 
 type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type">;
 
@@ -131,6 +153,77 @@ export function CodeBlockHeader() {
   );
 }
 
+/** The code block a view draws, from its node props: what it puts in `CodeBlockContext`. */
+function useCodeBlockState(): UseCodeBlock {
+  const { node, getPos } = useNodeProps();
+  const view = useEditorView();
+  const editable = useEditable();
+  const labels = useContext(CodeBlockLabels);
+  const language = codeLanguageOf(node);
+  const wrap = !!node.attrs.wrap;
+  const captioned = useEditorState((state) => {
+    const pos = getPos();
+    return pos !== undefined && codeCaptionOf(state.doc, pos) !== null;
+  });
+  const menuOpen = useEditorState((state) => {
+    const open = codeLanguageMenuOf(state);
+    return open !== null && open === getPos();
+  });
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const setMenuOpen = useCallback(
+    (open: boolean) => {
+      // A read-only editor shows the language but doesn't change it.
+      if (!editable || !view || open === (codeLanguageMenuOf(view.state) === getPos())) return;
+      (open ? openCodeLanguageMenu(getPos()) : closeCodeLanguageMenu)(view.state, view.dispatch);
+    },
+    [view, editable, getPos],
+  );
+  // The block's own text, which a view-less one (`Editor.Static`) has as well as an editor's.
+  const text = node.textContent;
+  const copy = useCallback(() => {
+    navigator.clipboard?.writeText(text).then(
+      () => {
+        setCopied(true);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setCopied(false), 1500);
+      },
+      // Refused (no permission, or the page isn't focused): nothing was copied, so nothing shows.
+      () => {},
+    );
+  }, [text]);
+  const toggleWrap = useCallback(() => {
+    if (editable && view) toggleCodeWrap(getPos())(view.state, view.dispatch);
+  }, [view, editable, getPos]);
+  const toggleCaption = useCallback(() => {
+    if (!editable || !view) return;
+    toggleCodeCaption(getPos())(view.state, view.dispatch);
+    view.focus();
+  }, [view, editable, getPos]);
+  const remove = useCallback(() => {
+    if (!editable || !view) return;
+    deleteCodeBlock(getPos())(view.state, view.dispatch);
+    view.focus();
+  }, [view, editable, getPos]);
+  return {
+    node,
+    language,
+    label: languageLabel(language) || labels.plainText,
+    editable,
+    menuOpen,
+    setMenuOpen,
+    copied,
+    copy,
+    wrap,
+    toggleWrap,
+    captioned,
+    toggleCaption,
+    remove,
+    getPos,
+  };
+}
+
 /** The numbers down a code block's gutter, one a line: "1\n2\n3". */
 const lineNumbers = (text: string) => Array.from({ length: text.split("\n").length }, (_, i) => i + 1).join("\n");
 
@@ -142,14 +235,13 @@ const lineNumbers = (text: string) => Array.from({ length: text.split("\n").leng
 export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?: ComponentType, numbered = false) {
   return forwardRef<HTMLPreElement, NodeViewComponentProps>(function CodeBlockView({ nodeProps, children, ...props }, ref) {
     const value = useCodeBlockState();
-    const { node, language, wrap, caption, menuOpen } = value;
+    const { node, language, wrap, menuOpen } = value;
     return (
       <pre
         {...props}
         ref={ref}
         data-language={language || undefined}
         data-wrap={wrap ? "" : undefined}
-        data-captioned={caption === null ? undefined : ""}
         data-menu-open={menuOpen ? "" : undefined}
         data-line-numbers={numbered ? "" : undefined}
       >

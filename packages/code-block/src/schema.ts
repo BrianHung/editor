@@ -2,28 +2,31 @@ import type { Node, NodeSpec, TagParseRule } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
-/** The code block at `pos` in `doc`, or null when there is none, `pos` past the end included. */
 /** A code block's language, `""` for plain text. */
 export const codeLanguageOf = (node: Node): string => (typeof node.attrs.language === "string" ? node.attrs.language : "");
 
-/** A code block's caption, or `null` when it has none (an empty string is one being written). */
-export const codeCaptionOf = (node: Node): string | null => (typeof node.attrs.caption === "string" ? node.attrs.caption : null);
-
+/** The code block at `pos` in `doc`, or null when there is none, `pos` past the end included. */
 export function codeBlockAt(doc: Node, pos: number): Node | null {
   if (pos < 0 || pos >= doc.content.size) return null;
   const node = doc.nodeAt(pos);
   return node?.type.spec.code && node.isTextblock ? node : null;
 }
 
-/** The code block a command acts on: the one at `pos`, or without `pos` the one the selection is in or has selected. */
+/**
+ * The code block a command acts on: the one at `pos` (or the one in the figure at `pos`), or without
+ * `pos` the one the selection is in or has selected, its caption and its figure (`code_figure`) included.
+ */
 export function targetCodeBlock(state: EditorState, pos?: number): { pos: number; node: Node } | null {
   if (pos !== undefined) {
+    if (pos >= 0 && pos < state.doc.content.size && state.doc.nodeAt(pos)?.type.name === "code_figure") pos++;
     const node = codeBlockAt(state.doc, pos);
     return node ? { pos, node } : null;
   }
   const { $from, from, to } = state.selection;
   for (let depth = $from.depth; depth > 0; depth--) {
-    if ($from.node(depth).type.spec.code) return targetCodeBlock(state, $from.before(depth));
+    const node = $from.node(depth);
+    if (node.type.spec.code) return targetCodeBlock(state, $from.before(depth));
+    if (node.type.name === "code_figure") return targetCodeBlock(state, $from.before(depth) + 1);
   }
   const node = $from.nodeAfter;
   return node && from + node.nodeSize === to ? targetCodeBlock(state, from) : null;
@@ -38,9 +41,8 @@ const code = (attrs: (dom: HTMLElement) => string | undefined | false, rule: Omi
   getAttrs: (dom) => {
     const language = attrs(dom);
     if (language === false) return false;
-    // Ours also keep whether lines wrap and the caption.
-    const caption = dom.getAttribute("data-caption");
-    return { language: normalizeLanguage(language), wrap: dom.hasAttribute("data-wrap"), caption };
+    // Ours also keep whether lines wrap.
+    return { language: normalizeLanguage(language), wrap: dom.hasAttribute("data-wrap") };
   },
 });
 
@@ -59,10 +61,10 @@ const parseDOM: TagParseRule[] = [
 
 /**
  * A block of code in a language (`attrs.language`, '' for plain text), with no marks. `wrap` says
- * whether long lines wrap or scroll; `caption` is the words under it, or null for none.
+ * whether long lines wrap or scroll. A caption puts it in a `code_figure` (see `codeFigure`).
  */
 export const codeBlock: NodeSpec = {
-  attrs: { language: { default: "", validate: "string" }, wrap: { default: false, validate: "boolean" }, caption: { default: null, validate: "string|null" } },
+  attrs: { language: { default: "", validate: "string" }, wrap: { default: false, validate: "boolean" } },
   content: "text*",
   marks: "",
   group: "block",
@@ -70,11 +72,10 @@ export const codeBlock: NodeSpec = {
   defining: true,
   parseDOM,
   toDOM: (node) => {
-    const { language, wrap, caption } = node.attrs;
+    const { language, wrap } = node.attrs;
     const attrs: Record<string, string> = {};
     if (language) attrs["data-language"] = language;
     if (wrap) attrs["data-wrap"] = "";
-    if (caption !== null) attrs["data-caption"] = caption;
     return ["pre", attrs, ["code", 0]];
   },
 };
