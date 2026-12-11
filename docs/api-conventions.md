@@ -186,7 +186,9 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
 - **Why a log, not the state before.** React draws only the newest of several states dispatched in
   one task, so a plugin view's `update(view, prevState)` can skip a state, and the effects of the
   transaction that made it. Every editor `resolve` makes logs its transactions (the `transactions`
-  plugin), and each view tells its listeners of those it hasn't yet, then lets go of them.
+  plugin), beside its states rather than in them, and each view walks back from the state it shows
+  to the last it told of, tells its listeners of each transaction on the way, then lets go of them.
+  A state holds no state before it, and without a view the log keeps only the last hundred.
 - **Where events don't go.** An effect travels with the transaction it was dispatched with, on the
   peer that dispatched it: another peer's edit arrives as a transaction of its own, which that
   peer's listeners hear, without the first peer's effects. A listener that reports changes (comments'

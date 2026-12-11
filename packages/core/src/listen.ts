@@ -50,42 +50,70 @@ export function onEffect<T>(type: EffectType<T>, listener: (value: T, update: Tr
 }
 
 /**
- * A transaction the view's listeners haven't heard of yet, after the one before it. The view drops
- * `prev` once it has told them, so the log holds only what is still to tell, not the whole history.
+ * Where a state is in its editor's run of transactions: the log's plugin value, a new one for each
+ * transaction, carried over when the state is reconfigured. `editor` is the same for every state
+ * of one editor, from the state it starts with on.
  */
-interface Entry {
-  readonly tr: Transaction | null;
-  readonly startState: EditorState;
-  readonly state: EditorState;
-  prev: Entry | null;
+interface Place {
+  readonly editor: object;
 }
 
-const key = new PluginKey<Entry>("transactions");
+/** A transaction applied, from the place it started at to the one it made. */
+interface Entry {
+  readonly tr: Transaction;
+  readonly startState: EditorState;
+  readonly state: EditorState;
+  readonly from: Place;
+  readonly to: Place;
+}
 
-/** The last entry each view told its listeners of. */
-const told = new WeakMap<EditorView, Entry>();
+/** How many of an editor's last transactions its log keeps for its view to tell of. */
+const LOG_LIMIT = 100;
+
+const key = new PluginKey<Place>("transactions");
+
+/**
+ * The last transactions each editor applied, oldest first: beside the states, so that no state
+ * holds the ones before it, and a state made without a view (a server, an agent, a dry run) keeps
+ * at most `LOG_LIMIT` alive. A dry run's transaction is here too, on a branch no view reaches.
+ */
+const logs = new WeakMap<object, Entry[]>();
+/** The place each view last told its listeners of. */
+const told = new WeakMap<EditorView, Place>();
 /** Listeners added to one view while it runs (`addTransactionListener`). */
 const added = new WeakMap<EditorView, Set<TransactionListener>>();
 
 /**
- * Tell the listeners of every transaction since the last entry the view told them of. A view isn't
- * always shown each state in turn (React draws the newest of several dispatched in one task), so
- * the log, not the state before, says what happened.
+ * Tell the listeners of every transaction from the place the view last told of to the state it
+ * shows now. A view isn't always shown each state in turn (React draws the newest of several
+ * dispatched in one task), so the log, not the state before, says what happened.
  */
 function tell(view: EditorView) {
-  const head = key.getState(view.state);
+  const now = key.getState(view.state);
   const last = told.get(view);
-  if (!head || head === last) return;
-  told.set(view, head);
+  if (!now || now === last) return;
+  told.set(view, now);
+  const log = logs.get(now.editor);
+  if (!last || last.editor !== now.editor || !log) return;
+  // Back from here to the place last told of; more than the log keeps are told from its oldest.
   const pending: Entry[] = [];
-  for (let entry: Entry | null = head; entry && entry !== last; entry = entry.prev) if (entry.tr) pending.push(entry);
-  head.prev = null;
+  let oldest = log.length;
+  for (let at: Place = now, i = log.length - 1; at !== last && i >= 0; i--) {
+    const entry = log[i];
+    if (entry?.to !== at) continue;
+    pending.unshift(entry);
+    oldest = i;
+    at = entry.from;
+  }
   if (!pending.length) return;
+  // Told: the log lets go of them, and of everything before them.
+  logs.set(
+    now.editor,
+    log.slice(oldest + 1).filter((e) => !pending.includes(e)),
+  );
   const listeners = [...facetValue(view.state, transactionListeners), ...(added.get(view) ?? [])];
-  for (let i = pending.length - 1; i >= 0; i--) {
-    const entry = pending[i];
-    if (!entry?.tr) continue;
-    const update: TransactionUpdate = { view, tr: entry.tr, startState: entry.startState, state: entry.state };
+  for (const { tr, startState, state } of pending) {
+    const update: TransactionUpdate = { view, tr, startState, state };
     for (const listener of listeners) {
       try {
         listener(update);
@@ -103,16 +131,25 @@ function tell(view: EditorView) {
  * Logs each transaction for `transactionListeners`. `resolve` adds it to every editor, so a listener
  * added while it runs (`addTransactionListener`) has a log to hear from.
  */
-export const transactionLog = new Plugin<Entry>({
+export const transactionLog = new Plugin<Place>({
   key,
   state: {
-    init: (_, state) => ({ tr: null, startState: state, state, prev: null }),
-    apply: (tr, prev, startState, state) => ({ tr, startState, state, prev }),
+    init: () => ({ editor: {} }),
+    // The value is a new place; the transaction goes in the editor's log beside the state, as a
+    // view's side table would, since nothing else sees every state a transaction makes.
+    apply(tr, from, startState, state) {
+      const to: Place = { editor: from.editor };
+      let log = logs.get(from.editor);
+      if (!log) logs.set(from.editor, (log = []));
+      log.push({ tr, startState, state, from, to });
+      if (log.length > LOG_LIMIT) log.splice(0, log.length - LOG_LIMIT);
+      return to;
+    },
   },
   view(view) {
     // A view made afresh starts from its state; one whose plugins were swapped carries on where it was.
-    const head = key.getState(view.state);
-    if (head && !told.has(view)) told.set(view, head);
+    const place = key.getState(view.state);
+    if (place && !told.has(view)) told.set(view, place);
     tell(view);
     return { update: tell };
   },
