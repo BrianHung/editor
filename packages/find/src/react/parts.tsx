@@ -24,8 +24,6 @@ import { focusField, type UseFind } from "./use-find";
 
 interface FindContextValue {
   find: UseFind;
-  replacement: string;
-  setReplacement: (replacement: string) => void;
 }
 
 const FindContext = createContext<FindContextValue | null>(null);
@@ -77,10 +75,9 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
  */
 export function Root({ value: find, children, onKeyDown, ...props }: RootProps & { children?: ReactNode }) {
   const labels = useContext(FindLabels);
-  const [replacement, setReplacement] = useState("");
   const ref = useRef<HTMLDivElement>(null);
   const { landmarkProps } = useLandmark({ role: "search", "aria-label": props["aria-label"] ?? labels.find, "aria-labelledby": props["aria-labelledby"] }, ref);
-  const context = useMemo(() => ({ find, replacement, setReplacement }), [find, replacement]);
+  const context = useMemo(() => ({ find }), [find]);
   // ⌘F in the text, with find already open, takes focus back to the field.
   const field = find.inputRef;
   useExtension(
@@ -196,17 +193,17 @@ export function Input(props: InputProps) {
 
 /** The replacement field. Enter replaces the current match; ⌘Enter replaces them all. */
 export function ReplaceInput(props: InputProps) {
-  const { find, replacement, setReplacement } = useFindContext("ReplaceInput");
+  const { find } = useFindContext("ReplaceInput");
   const view = useEditorView();
-  const handle = keyHandler({ Enter: () => find.replace(replacement), "Mod-Enter": () => find.replaceAll(replacement) });
+  const handle = keyHandler({ Enter: find.replace, "Mod-Enter": find.replaceAll });
   const labels = useContext(FindLabels);
   const ref = useRef<HTMLInputElement>(null);
   const { inputProps } = useTextField(
     {
       "aria-label": props["aria-label"] ?? labels.replace,
       placeholder: props.placeholder ?? labels.replace,
-      value: replacement,
-      onChange: setReplacement,
+      value: find.replacement,
+      onChange: find.setReplacement,
       enterKeyHint: "done",
     },
     ref,
@@ -257,22 +254,14 @@ export function Previous(props: ButtonProps) {
 
 /** Replaces the current match with the replacement text. Disabled while there are no matches. */
 export function Replace(props: ButtonProps) {
-  const { find, replacement } = useFindContext("Replace");
-  return <ActionButton {...props} slot="find-replace" label={useContext(FindLabels).replace} disabled={!find.total} action={() => find.replace(replacement)} />;
+  const { find } = useFindContext("Replace");
+  return <ActionButton {...props} slot="find-replace" label={useContext(FindLabels).replace} disabled={!find.total} action={find.replace} />;
 }
 
 /** Replaces every match, as one undoable change. Disabled while there are no matches. */
 export function ReplaceAll(props: ButtonProps) {
-  const { find, replacement } = useFindContext("ReplaceAll");
-  return (
-    <ActionButton
-      {...props}
-      slot="find-replace-all"
-      label={useContext(FindLabels).replaceAll}
-      disabled={!find.total}
-      action={() => find.replaceAll(replacement)}
-    />
-  );
+  const { find } = useFindContext("ReplaceAll");
+  return <ActionButton {...props} slot="find-replace-all" label={useContext(FindLabels).replaceAll} disabled={!find.total} action={find.replaceAll} />;
 }
 
 /** Closes find and gives the text its focus back, with the current match selected. */

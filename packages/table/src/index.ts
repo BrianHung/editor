@@ -13,6 +13,7 @@ import {
 } from "@editor-components/core";
 import { type Command, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, tableEditing, tableNodes } from "prosemirror-tables";
+import type { EditorView } from "prosemirror-view";
 import { previewPlugin } from "./preview";
 import { TableView } from "./view";
 
@@ -224,8 +225,8 @@ export interface TableOptions {
 export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeader = true }: TableOptions = {}) {
   // Column resizing makes the view as `new View(node, cellMinWidth, view)`.
   class View extends TableView {
-    constructor(node: ConstructorParameters<typeof TableView>[0]) {
-      super(node, stickyHeader);
+    constructor(node: ConstructorParameters<typeof TableView>[0], _cellMinWidth?: number, view?: EditorView) {
+      super(node, stickyHeader, view?.dom.ownerDocument);
     }
   }
   return union(
@@ -236,7 +237,7 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
     defineNodes({ table_cell: nodes.table_cell, table_header: nodes.table_header }),
     // Resizing draws the table with its view, and comes before cell selection so a press on a border
     // resizes; without it, the same view still draws the table.
-    resizable ? union() : defineNodeViews({ table: (node) => new View(node) }),
+    resizable ? union() : defineNodeViews({ table: (node, view) => new View(node, minColumnWidth, view) }),
     withPriority(
       union(
         resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),

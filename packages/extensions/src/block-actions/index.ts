@@ -37,7 +37,7 @@ const isFixed = (node: Node, parent: Node) =>
 export function blockRangeOf(state: EditorState, selection: Selection = state.selection): BlockRange | null {
   const { $from, $to } = selection;
   if (selection instanceof NodeSelection && selection.node.isBlock) {
-    const $start = state.doc.resolve(selection.from);
+    const $start = $from.doc.resolve(selection.from);
     if (isFixed(selection.node, $start.parent)) return null;
     return { from: selection.from, to: selection.to, parent: $start.parent, startIndex: $start.index(), endIndex: $start.index() + 1 };
   }

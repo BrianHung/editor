@@ -1,9 +1,10 @@
 // Fails on an exported command of the wrong shape (docs/api-conventions.md, "Commands"). As in
-// prosemirror-commands and CodeMirror: a command that needs nothing is a `Command` value
-// (`joinBackward`, `undo`, `toggleBold`), and only one that needs arguments is a creator, a function
-// returning a `Command` (`setBlockType(type, attrs?)`). So a function exported from a package entry
-// that returns a `Command` must take at least one argument its caller has to give: one with none, or
-// with only optional ones, is refused. Export the command for the default instead, and a creator
+// prosemirror-commands and CodeMirror, a command that needs nothing is a `Command` value
+// (`joinBackward`, `undo`, `toggleBold`), and one that needs arguments is a creator, a function
+// returning a `Command` (`setBlockType(type, attrs?)`). The house rule goes further than
+// prosemirror-commands, whose `splitBlockAs()` can be called with nothing: a function exported from a
+// package entry that returns a `Command` must take at least one argument its caller has to give, and
+// one with none, or with only optional ones, is refused. Export the command for the default instead, and a creator
 // named for what it takes (`toggleCodeWrap` and `toggleCodeWrapAt(pos)`). A rest parameter counts as
 // given, as `chainCommands(...commands)`'s does.
 // With --list, prints every exported command and its shape instead.
@@ -107,7 +108,7 @@ if (process.argv.includes("--list")) {
 } else {
   for (const line of bad)
     console.error(
-      `${line}\n  A command that needs nothing is the Command itself, as prosemirror-commands' joinBackward is: export it as a value, and a creator with required arguments for any other form (toggleCodeWrap, toggleCodeWrapAt(pos)).`,
+      `${line}\n  A command that needs nothing is the Command itself, as prosemirror-commands' joinBackward is (a house rule: no creator callable with nothing): export it as a value, and a creator with required arguments for any other form (toggleCodeWrap, toggleCodeWrapAt(pos)).`,
     );
   if (bad.length) process.exit(1);
 }

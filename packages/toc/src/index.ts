@@ -169,12 +169,12 @@ const TARGET_ATTR = "data-toc-target";
 
 const setTarget = defineEffect<Target>();
 
-const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = (el: Element) => !!el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** Scroll only the box `el` scrolls in, not the page around it, so `el` sits its `scroll-margin-top` below the box's top. */
 function scrollToTop(el: Element, behavior: ScrollBehavior) {
   const box = scrollerOf(el, true);
-  const margin = Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  const margin = Number.parseFloat(el.ownerDocument.defaultView?.getComputedStyle(el).scrollMarginTop ?? "") || 0;
   const offset = el.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : 0) - margin;
   (box ?? el.ownerDocument.defaultView)?.scrollBy({ top: offset, behavior });
 }
@@ -200,7 +200,7 @@ const targetPlugin = new Plugin<Target | null>({
       const target = targetKey.getState(view.state);
       const dom = target && view.nodeDOM(target.pos);
       if (!target || !(dom instanceof Element)) return false;
-      scrollToTop(dom, target.behavior === "smooth" && reducedMotion() ? "auto" : target.behavior);
+      scrollToTop(dom, target.behavior === "smooth" && reducedMotion(dom) ? "auto" : target.behavior);
       return true;
     },
   },

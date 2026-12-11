@@ -13,7 +13,7 @@ export {
 } from "./builtins";
 export { defineInputRule } from "./input-rules";
 export { type Compartment, defineCompartment } from "./compartment";
-export { addEffects, defineEffect, type Effect, type EffectSpec, type EffectType, effectOf, effectsOf, hasEffect, mapEffects } from "./effect";
+export { addEffects, defineEffect, type Effect, type EffectSpec, type EffectType, effectOf, effectsIn, effectsOf, hasEffect, mapEffects } from "./effect";
 export { addTransactionListener, logTransactions, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./listen";
 export { allowDocChange, asSuggestion, defineMode, type EditorMode, isAllowedDocChange, isAllowedIn, isEditable, modeOf, setMode } from "./mode";
 export {

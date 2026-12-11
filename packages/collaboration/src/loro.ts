@@ -88,5 +88,5 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
     };
   });
 
-  return definePlugin([collaborationPlugin(activity), cursors, presence]);
+  return definePlugin([collaborationPlugin({ activity }), cursors, presence]);
 }

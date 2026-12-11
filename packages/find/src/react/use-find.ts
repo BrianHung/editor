@@ -9,6 +9,7 @@ import {
   replaceAllMatches,
   replaceMatch,
   setFindQuery,
+  setFindReplacement,
 } from "@editor-components/find";
 import { elementAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
@@ -34,10 +35,12 @@ export interface UseFind extends FindState {
   show: () => void;
   next: () => void;
   previous: () => void;
+  /** Replace matches with this from here on. */
+  setReplacement: (replacement: string) => void;
   /** Replace the current match, then move to the next. */
-  replace: (replacement: string) => void;
+  replace: () => void;
   /** Replace every match, as one undoable change. */
-  replaceAll: (replacement: string) => void;
+  replaceAll: () => void;
   /** Close find, leaving the current match selected. By default the text gets its focus back. */
   close: (options?: CloseOptions) => void;
   /** The find field, which `Find.Input` attaches; a field of your own attaches it to take focus from `show`. */
@@ -70,8 +73,9 @@ export function useFind(): UseFind {
       },
       next: () => void run(findNext),
       previous: () => void run(findPrev),
-      replace: (replacement: string) => void run(replaceMatch(replacement)),
-      replaceAll: (replacement: string) => void run(replaceAllMatches(replacement)),
+      setReplacement: (replacement: string) => void run(setFindReplacement(replacement)),
+      replace: () => void run(replaceMatch),
+      replaceAll: () => void run(replaceAllMatches),
       close: ({ focus = true }: CloseOptions = {}) => {
         if (run(closeFind) && focus) view?.focus();
       },

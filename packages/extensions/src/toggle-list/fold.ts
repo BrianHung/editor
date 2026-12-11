@@ -116,7 +116,7 @@ export const defaultToggleLabels: ToggleLabels = { toggle: "Contents" };
 /** The arrow before a summary: a button that says whether its toggle is open, and folds it when pressed. */
 function arrow(folded: boolean, labels: ToggleLabels) {
   return (view: EditorView, getPos: () => number | undefined) => {
-    const button = document.createElement("span");
+    const button = view.dom.ownerDocument.createElement("span");
     button.dataset.slot = "toggle-button";
     button.contentEditable = "false";
     button.setAttribute("role", "button");
@@ -141,7 +141,7 @@ function arrow(folded: boolean, labels: ToggleLabels) {
 
 /** The line in an open toggle with nothing inside: pressed, it starts the first block there. */
 function emptyLine(view: EditorView, getPos: () => number | undefined) {
-  const line = document.createElement("div");
+  const line = view.dom.ownerDocument.createElement("div");
   line.dataset.slot = "toggle-placeholder";
   line.contentEditable = "false";
   line.setAttribute("aria-hidden", "true");

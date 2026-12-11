@@ -194,5 +194,5 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
     if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) publishers.get(view)?.publish(typed);
   });
 
-  return union(definePlugin([collaborationPlugin(activity), listen, publish]), published);
+  return union(definePlugin([collaborationPlugin({ activity }), listen, publish]), published);
 }

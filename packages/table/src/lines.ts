@@ -22,7 +22,7 @@ import {
   toggleHeader,
 } from "prosemirror-tables";
 import { previewKey, setPreview } from "./preview";
-import { resizeIn, type TableAxis, type TableResize, tableAt } from "./resize";
+import { emptyLast, resizeIn, type TableAxis, type TableResize, tableAt } from "./resize";
 
 export type { TableAxis, TableResize };
 
@@ -110,8 +110,12 @@ export const actOnTableLine =
     // The only row or column: prosemirror-tables' delete says yes until it runs.
     const map = TableMap.get(table);
     if (action === "delete" && (line.axis === "row" ? map.height : map.width) === 1) return false;
+    // With the line selected, each of prosemirror-tables' commands applies: asked, that is the answer.
+    if (!selectTableLine(tablePos, line)(state)) return false;
+    if (!dispatch) return true;
     let selected: EditorState | undefined;
-    if (!selectTableLine(tablePos, line)(state, (tr) => (selected = state.apply(tr))) || !selected) return false;
+    selectTableLine(tablePos, line)(state, (tr) => (selected = state.apply(tr)));
+    if (!selected) return false;
     const row = line.axis === "row";
     const commands: Record<TableLineAction, Command> = {
       before: row ? addRowBefore : addColumnBefore,
@@ -121,7 +125,7 @@ export const actOnTableLine =
       delete: row ? deleteRow : deleteColumn,
     };
     // Selecting changed no content, so the action's steps apply to `state`'s document as they are.
-    return commands[action](selected, dispatch && ((tr) => dispatch(closeHistory(tr))));
+    return commands[action](selected, (tr) => dispatch(closeHistory(tr)));
   };
 
 /** Add a row under the table at `tablePos`, or a column at its right. */
@@ -158,13 +162,18 @@ export const moveTableLine =
 export const resizeTable =
   (tablePos: number, { row = 0, column = 0 }: TableResize): Command =>
   (state, dispatch) => {
+    const table = tableAt(state.doc, tablePos);
+    if (!table) return false;
+    // Something is added, or there is an empty line at the end to take away.
+    const changes = (axis: TableAxis, delta: number) => delta > 0 || (delta < 0 && emptyLast(table, axis));
+    if (!changes("row", row) && !changes("column", column)) return false;
+    if (!dispatch) return true;
     const tr = state.tr;
     resizeIn(tr, tablePos, "row", row);
     resizeIn(tr, tablePos, "column", column);
-    if (!tr.docChanged) return false;
     // Made, it is no longer previewed.
     if (previewKey.getState(state)) addEffects(tr, setPreview.of(null));
-    dispatch?.(closeHistory(tr));
+    dispatch(closeHistory(tr));
     return true;
   };
 
@@ -176,7 +185,10 @@ export const resizeTable =
 export const toggleTableHeader =
   (tablePos: number, axis: TableAxis): Command =>
   (state, dispatch) => {
+    // With the first line selected, `toggleHeader` applies: asked, that is the answer.
+    if (!selectTableLine(tablePos, { axis, index: 0 })(state)) return false;
+    if (!dispatch) return true;
     let selected: EditorState | undefined;
-    if (!selectTableLine(tablePos, { axis, index: 0 })(state, (tr) => (selected = state.apply(tr))) || !selected) return false;
-    return toggleHeader(axis)(selected, dispatch && ((tr) => dispatch(tr.setSelection(state.selection.map(tr.doc, tr.mapping)))));
+    selectTableLine(tablePos, { axis, index: 0 })(state, (tr) => (selected = state.apply(tr)));
+    return !!selected && toggleHeader(axis)(selected, (tr) => dispatch(tr.setSelection(state.selection.map(tr.doc, tr.mapping))));
   };

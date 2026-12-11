@@ -32,6 +32,8 @@ export interface FindState {
   current: number;
   /** Why the query doesn't compile, when it is a regular expression that doesn't. */
   error: string | null;
+  /** What a match is replaced with. In a regular expression, `$&` and `$1` stand for the match and its groups. */
+  replacement: string;
 }
 
 interface PluginState {
@@ -39,12 +41,13 @@ interface PluginState {
   query: string;
   options: FindOptions;
   error: string | null;
+  replacement: string;
 }
 
 const key = new PluginKey<PluginState>("find");
 const setFind = defineEffect<PluginState>();
 
-const initial: PluginState = { open: false, query: "", options: { caseSensitive: false, wholeWord: false, regex: false }, error: null };
+const initial: PluginState = { open: false, query: "", options: { caseSensitive: false, wholeWord: false, regex: false }, error: null, replacement: "" };
 
 /** What prosemirror-search looks for while find is closed: nothing. */
 const nothing = new SearchQuery({ search: "" });
@@ -74,18 +77,23 @@ function update(
   if (next.open && options.regex && next.query) next.error = regexError(next.query);
   const tr = addEffects(state.tr, setFind.of(next)).setMeta("addToHistory", false);
   if (!next.open) return setSearchState(tr, nothing);
-  const query = new SearchQuery({
-    search: next.query,
-    caseSensitive: options.caseSensitive,
-    wholeWord: options.wholeWord,
-    regexp: options.regex,
-    literal: true,
-  });
+  const query = searchQuery(next);
   const { from } = state.selection;
   const match = query.findNext(state, from) ?? query.findNext(state, 0);
   if (match) tr.setSelection(TextSelection.create(tr.doc, match.from, match.to)).scrollIntoView();
   return setSearchState(tr, query);
 }
+
+/** prosemirror-search's query for find as it is. */
+const searchQuery = ({ query, options, replacement }: PluginState) =>
+  new SearchQuery({
+    search: query,
+    caseSensitive: options.caseSensitive,
+    wholeWord: options.wholeWord,
+    regexp: options.regex,
+    literal: true,
+    replace: replacement,
+  });
 
 /**
  * Scroll an element into the middle of what scrolls it, unless all of it is already in view there:
@@ -98,7 +106,8 @@ function reveal(element: Element | null) {
   const doc = element.ownerDocument.documentElement;
   const scroller = scrollerOf(element);
   const port = (scroller ?? doc).getBoundingClientRect();
-  const padding = getComputedStyle(scroller ?? doc);
+  const padding = element.ownerDocument.defaultView?.getComputedStyle(scroller ?? doc);
+  if (!padding) return;
   const top = Math.max(scroller ? port.top : 0, 0) + (Number.parseFloat(padding.scrollPaddingTop) || 0);
   const bottom = Math.min(scroller ? port.bottom : doc.clientHeight, doc.clientHeight) - (Number.parseFloat(padding.scrollPaddingBottom) || 0);
   if (box.top >= top && box.bottom <= bottom && box.left >= 0 && box.right <= doc.clientWidth) return;
@@ -151,10 +160,10 @@ function matchesOf(state: EditorState): readonly FindMatch[] {
 
 /** Where find is in `state`: the query, its options, the matches and which is selected. */
 export function findOf(state: EditorState): FindState {
-  const { open, query, options, error } = key.getState(state) ?? initial;
+  const { open, query, options, error, replacement } = key.getState(state) ?? initial;
   const matches = matchesOf(state);
   const { from, to } = state.selection;
-  return { open, query, options, matches, current: matches.findIndex((m) => m.from === from && m.to === to), error };
+  return { open, query, options, matches, current: matches.findIndex((m) => m.from === from && m.to === to), error, replacement };
 }
 
 /** The selected text, when it is short and on one line: what ⌘F starts looking for. */
@@ -196,29 +205,31 @@ export const setFindQuery =
   };
 
 /**
- * Run one of prosemirror-search's replace commands with `replace` as the query's replacement. The
- * replacement belongs to the find bar rather than the document, so it is given to the command in a
- * copy of the state; the transaction it makes applies to the document all the same.
+ * Replace matches with `replacement` from here on: it is the query's replacement, which
+ * prosemirror-search's replace commands read. The selection stays where it is.
  */
-const withReplacement =
-  (command: Command, replace: string): Command =>
-  (state, dispatch, view) => {
-    const search = getSearchState(state);
-    if (!search?.query.valid) return false;
-    const { query, range } = search;
-    const { search: text, caseSensitive, wholeWord, regexp, literal } = query;
-    const replacing = new SearchQuery({ search: text, caseSensitive, wholeWord, regexp, literal, replace });
-    return command(state.apply(setSearchState(state.tr, replacing, range)), dispatch, view);
+export const setFindReplacement =
+  (replacement: string): Command =>
+  (state, dispatch) => {
+    const find = key.getState(state);
+    if (!find) return false;
+    if (dispatch) {
+      const next = { ...find, replacement };
+      const tr = addEffects(state.tr, setFind.of(next)).setMeta("addToHistory", false);
+      const search = getSearchState(state);
+      dispatch(find.open && search ? setSearchState(tr, searchQuery(next), search.range) : tr);
+    }
+    return true;
   };
 
 /**
- * Replace the selected match with `replacement`, then select the next; with no match selected,
- * select the next one. In a regular expression, `$&` and `$1` stand for the match and its groups.
+ * Replace the selected match with find's replacement (`setFindReplacement`), then select the next;
+ * with no match selected, select the next one. prosemirror-search's `replaceNext`.
  */
-export const replaceMatch = (replacement: string): Command => withReplacement(replaceNext, replacement);
+export const replaceMatch: Command = (state, dispatch, view) => !!key.getState(state)?.open && replaceNext(state, dispatch, view);
 
-/** Replace every match with `replacement`, as one change that a single undo takes back. */
-export const replaceAllMatches = (replacement: string): Command => withReplacement(replaceAll, replacement);
+/** Replace every match with find's replacement, as one change that a single undo takes back. prosemirror-search's `replaceAll`. */
+export const replaceAllMatches: Command = (state, dispatch, view) => !!key.getState(state)?.open && replaceAll(state, dispatch, view);
 
 /** Close find (Escape), leaving the current match selected. The query is kept for next time. */
 export const closeFind: Command = (state, dispatch) => {

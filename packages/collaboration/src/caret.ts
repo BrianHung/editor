@@ -30,7 +30,10 @@ export const identify = (id: string, user: { name?: string; color?: string } | u
  * The label has `data-idle` while they haven't moved for a while; the styles hide it then, and show
  * it again on hover.
  */
-export function createCaret({ id, name, color }: CollaboratorIdentity, { idle = false }: { idle?: boolean } = {}): HTMLElement {
+export function createCaret(
+  { id, name, color }: CollaboratorIdentity,
+  { idle = false, document = globalThis.document }: { idle?: boolean; document?: Document } = {},
+): HTMLElement {
   const caret = document.createElement("span");
   caret.setAttribute("data-slot", "collaborator-caret");
   caret.setAttribute("data-collaborator", id);
@@ -58,25 +61,36 @@ export const DEFAULT_IDLE_AFTER = 3000;
  * A caret drawn while they are active shows its name; `idleAfter` ms after their last move, every
  * caret of theirs it drew gets `data-idle`. Drawing a caret only reads it: someone is first seen
  * where the plugins hear of them (`seen`), never while a caret is drawn.
+ *
+ * Each editor has its own, but an adapter's follows the people of one awareness and is shared by
+ * the editors on it: its timers stop when the last of them lets go (`attach`).
  */
 export class Activity {
   readonly #since = new Map<string, number>();
   readonly #timers = new Map<string, ReturnType<typeof setTimeout>>();
   /** The carets drawn for each person, so a change of theirs needs no search of the editor. */
   readonly #carets = new Map<string, Set<HTMLElement>>();
+  #views = 0;
 
   constructor(readonly idleAfter: number = DEFAULT_IDLE_AFTER) {}
 
-  /** Stops every timer. */
-  destroy() {
-    for (const timer of this.#timers.values()) clearTimeout(timer);
-    this.#timers.clear();
-    this.#carets.clear();
+  /** An editor uses it. The function returned lets go; when the last editor has, every timer stops. */
+  attach(): () => void {
+    this.#views++;
+    let attached = true;
+    return () => {
+      if (!attached) return;
+      attached = false;
+      if (--this.#views) return;
+      for (const timer of this.#timers.values()) clearTimeout(timer);
+      this.#timers.clear();
+      this.#carets.clear();
+    };
   }
 
-  /** A caret for them (`createCaret`), idle as they are now, which follows their activity from here on. */
-  caret(identity: CollaboratorIdentity): HTMLElement {
-    const caret = createCaret(identity, { idle: this.isIdle(identity.id) });
+  /** A caret for them (`createCaret`) in `document`, idle as they are now, which follows their activity from here on. */
+  caret(identity: CollaboratorIdentity, document?: Document): HTMLElement {
+    const caret = createCaret(identity, { idle: this.isIdle(identity.id), document });
     let carets = this.#carets.get(identity.id);
     if (!carets) this.#carets.set(identity.id, (carets = new Set()));
     carets.add(caret);

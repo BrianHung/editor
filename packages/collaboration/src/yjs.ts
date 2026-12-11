@@ -82,5 +82,5 @@ export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFT
     };
   });
 
-  return definePlugin([collaborationPlugin(activity), cursors, presence]);
+  return definePlugin([collaborationPlugin({ activity }), cursors, presence]);
 }

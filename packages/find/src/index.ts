@@ -13,6 +13,7 @@ export {
   replaceAllMatches,
   replaceMatch,
   setFindQuery,
+  setFindReplacement,
 } from "./plugin";
 /** Select the next match, wrapping from the last to the first (⌘G), and the previous (⇧⌘G): prosemirror-search's own. */
 export { findNext, findPrev } from "prosemirror-search";

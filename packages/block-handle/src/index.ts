@@ -134,7 +134,7 @@ function blockAtPoint(view: EditorView, x: number, y: number): number | null {
 function dragImage(view: EditorView, block: BlockRange): Element | null {
   const first = view.nodeDOM(block.from);
   if (!(first instanceof HTMLElement) || block.endIndex - block.startIndex < 2) return first instanceof Element ? first : null;
-  const stack = document.createElement("div");
+  const stack = view.dom.ownerDocument.createElement("div");
   stack.style.cssText = `position:fixed;top:-10000px;left:0;width:${first.offsetWidth}px;pointer-events:none`;
   stack.className = view.dom.className;
   stack.setAttribute("data-slot", view.dom.getAttribute("data-slot") ?? "");
@@ -144,7 +144,7 @@ function dragImage(view: EditorView, block: BlockRange): Element | null {
     pos += block.parent.child(i).nodeSize;
   }
   // Inside the editor's parent, so its tokens and styles apply to the copy.
-  (view.dom.parentElement ?? document.body).append(stack);
+  (view.dom.parentElement ?? view.dom.ownerDocument.body).append(stack);
   setTimeout(() => stack.remove());
   return stack;
 }
@@ -173,6 +173,7 @@ function nearestInside(dom: HTMLElement, x: number, y: number): { x: number; y: 
  * ends and passes drops just outside the editor in to it.
  */
 function blockHandleView(view: EditorView) {
+  const win = view.dom.ownerDocument.defaultView ?? window;
   let frame = 0;
   // Nothing is written while a button is down: an editor state written in the middle of a click or
   // a drag of the text would put the selection back where it was before the press. A press ends at
@@ -180,39 +181,39 @@ function blockHandleView(view: EditorView) {
   let pressed = false;
   const hover = blockHoverOf(view);
   const follow = (x: number, y: number) => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
+    win.cancelAnimationFrame(frame);
+    frame = win.requestAnimationFrame(() => {
       if (view.isDestroyed || pressed || view.composing || key.getState(view.state)?.dragging !== false) return;
       hover.set(blockAtPoint(view, x, y));
     });
   };
   const down = () => {
     pressed = true;
-    cancelAnimationFrame(frame);
+    win.cancelAnimationFrame(frame);
   };
   // A finger hovers nothing: the mouse events a tap fires after its pointer events show no handle,
   // as Notion's phone app shows none, and the block's menu is ⌘/ away. Nor does a device whose
   // primary pointer can't hover, whatever pointer the events claim.
   let touch = false;
-  const canHover = view.dom.ownerDocument.defaultView?.matchMedia?.("(hover: hover)");
+  const canHover = win.matchMedia?.("(hover: hover)");
   const hovers = () => !touch && (canHover?.matches ?? true);
   const pointer = (e: PointerEvent) => {
     touch = e.pointerType === "touch";
   };
   const up = (e: MouseEvent) => {
     pressed = false;
-    if (hovers() && e.target instanceof Node && view.dom.contains(e.target)) follow(e.clientX, e.clientY);
+    if (hovers() && e.target instanceof win.Node && view.dom.contains(e.target)) follow(e.clientX, e.clientY);
   };
   const move = (e: MouseEvent) => {
-    if (e.buttons) return cancelAnimationFrame(frame);
+    if (e.buttons) return win.cancelAnimationFrame(frame);
     pressed = false;
     if (hovers()) follow(e.clientX, e.clientY);
   };
   view.dom.addEventListener("mousemove", move);
-  window.addEventListener("pointerdown", pointer, true);
-  window.addEventListener("pointermove", pointer, true);
-  window.addEventListener("mousedown", down, true);
-  window.addEventListener("mouseup", up, true);
+  win.addEventListener("pointerdown", pointer, true);
+  win.addEventListener("pointermove", pointer, true);
+  win.addEventListener("mousedown", down, true);
+  win.addEventListener("mouseup", up, true);
 
   // The handle hides while a block is dragged, so the button that started the drag may be gone when
   // it ends, and its dragend with it. End it after the drop has been handled (bubbling, so ProseMirror
@@ -230,13 +231,13 @@ function blockHandleView(view: EditorView) {
   // window) and leaves alone what something nearer took first: a drop beside a block, which the
   // columns plugin takes past a block's edge, would otherwise be pulled inside and land between blocks.
   const forward = (e: Event) => {
-    if (typeof DragEvent === "undefined" || !(e instanceof DragEvent) || view.isDestroyed || e.defaultPrevented) return;
-    if (e.target instanceof Node && view.dom.contains(e.target)) return;
+    if (typeof win.DragEvent === "undefined" || !(e instanceof win.DragEvent) || view.isDestroyed || e.defaultPrevented) return;
+    if (e.target instanceof win.Node && view.dom.contains(e.target)) return;
     const point = nearestInside(view.dom, e.clientX, e.clientY);
     if (!point) return;
     e.preventDefault();
     e.stopPropagation();
-    view.dom.dispatchEvent(new DragEvent(e.type, { bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, dataTransfer: e.dataTransfer }));
+    view.dom.dispatchEvent(new win.DragEvent(e.type, { bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, dataTransfer: e.dataTransfer }));
   };
   const listeners: [string, EventListener][] = [
     ["dragover", forward],
@@ -249,18 +250,21 @@ function blockHandleView(view: EditorView) {
   const listen = (on: boolean) => {
     if (on === listening) return;
     listening = on;
-    for (const [type, listener] of listeners) (on ? window.addEventListener : window.removeEventListener)(type, listener);
+    for (const [type, listener] of listeners) {
+      if (on) win.addEventListener(type, listener);
+      else win.removeEventListener(type, listener);
+    }
   };
   return {
     update: () => listen(!!key.getState(view.state)?.dragging),
     destroy: () => {
-      cancelAnimationFrame(frame);
+      win.cancelAnimationFrame(frame);
       hover.set(null);
       view.dom.removeEventListener("mousemove", move);
-      window.removeEventListener("pointerdown", pointer, true);
-      window.removeEventListener("pointermove", pointer, true);
-      window.removeEventListener("mousedown", down, true);
-      window.removeEventListener("mouseup", up, true);
+      win.removeEventListener("pointerdown", pointer, true);
+      win.removeEventListener("pointermove", pointer, true);
+      win.removeEventListener("mousedown", down, true);
+      win.removeEventListener("mouseup", up, true);
       listen(false);
     },
   };

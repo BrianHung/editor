@@ -57,8 +57,8 @@ export interface InvisibleCharactersOptions {
   visible?: boolean;
 }
 
-const glyph = (kind: InvisibleCharacter) => () => {
-  const span = document.createElement("span");
+const glyph = (kind: InvisibleCharacter) => (view: EditorView) => {
+  const span = view.dom.ownerDocument.createElement("span");
   span.dataset.slot = "editor-invisible-character";
   span.dataset.kind = kind;
   span.setAttribute("aria-hidden", "true");

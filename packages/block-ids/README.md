@@ -61,12 +61,12 @@ defineBlockIds({
 ```ts
 import { blockIdAt, findBlock } from "@editor-components/block-ids";
 
-findBlock(state.doc, "3f9a0c1e2b4d"); // { node, pos } or null
-blockIdAt(state.selection.$from); // the id of the innermost block around the cursor
+findBlock(state, "3f9a0c1e2b4d"); // { node, pos } or null
+blockIdAt(state); // the id of the innermost block around the cursor
 blockIdAt(state, pos);
 ```
 
-`pos` is the position before the block, the one `tr.setNodeAttribute(pos, …)` and `NodeSelection.create(doc, pos)` take.
+Both read the types that carry ids from the extension's plugin, so an `id` attribute on another node isn't taken for a block id; without the extension they find nothing. `pos` in `findBlock`'s result is the position before the block, the one `tr.setNodeAttribute(pos, …)` and `NodeSelection.create(doc, pos)` take.
 
 ## License
 

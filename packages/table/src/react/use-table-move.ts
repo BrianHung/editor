@@ -96,9 +96,10 @@ export function useTableMove(
       e.stopPropagation();
       finishMove(false);
     };
-    window.addEventListener("keydown", key, true);
-    return () => window.removeEventListener("keydown", key, true);
-  }, [moving, finishMove]);
+    const win = view?.dom.ownerDocument.defaultView;
+    win?.addEventListener("keydown", key, true);
+    return () => win?.removeEventListener("keydown", key, true);
+  }, [view, moving, finishMove]);
 
   return { moving, getMoveProps, finishMove };
 }

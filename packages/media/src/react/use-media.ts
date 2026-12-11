@@ -58,7 +58,7 @@ function useHoveredMedia(view: EditorView | null) {
   }, []);
   useEffect(() => {
     const dom = view?.dom;
-    if (!dom || !window.matchMedia?.("(hover: hover)").matches) return;
+    if (!dom?.ownerDocument.defaultView?.matchMedia?.("(hover: hover)").matches) return;
     const over = (event: PointerEvent) => {
       const block = event.target instanceof Element ? event.target.closest("[data-slot=media-block]") : null;
       if (block && dom.contains(block)) {

@@ -37,28 +37,57 @@ function place(element: HTMLElement, parent: Element, { p1, p2 }: Line) {
  * to show.
  */
 export function defineDropIndicator() {
-  return definePlugin(() => {
-    let line: HTMLElement | null = null;
-    const hide = () => {
-      line?.remove();
-      line = null;
-    };
-    return [
-      createDropIndicatorPlugin({
-        onDrag: ({ view, pos }) => canDrop(view, pos),
-        onShow: ({ view, line: at }) => {
-          const parent = view.dom.offsetParent ?? view.dom.ownerDocument.body;
-          if (line?.parentNode !== parent) {
-            hide();
-            line = parent.appendChild(view.dom.ownerDocument.createElement("div"));
-            line.setAttribute("data-slot", "editor-drop-indicator");
-          }
-          place(line, parent, at);
+  // The plugins are shared by every editor made from the extension, and prosemirror-drop-indicator's
+  // keeps the view it last saw in its closure: each view gets one of its own, and a line of its own.
+  const indicators = new WeakMap<EditorView, Plugin>();
+  const lines = new WeakMap<EditorView, HTMLElement>();
+  const hide = (view: EditorView) => {
+    lines.get(view)?.remove();
+    lines.delete(view);
+  };
+  const indicatorOf = (view: EditorView) => {
+    let indicator = indicators.get(view);
+    if (!indicator)
+      indicators.set(
+        view,
+        (indicator = createDropIndicatorPlugin({
+          onDrag: ({ view, pos }) => canDrop(view, pos),
+          onShow: ({ view, line: at }) => {
+            const parent = view.dom.offsetParent ?? view.dom.ownerDocument.body;
+            let line = lines.get(view);
+            if (line?.parentNode !== parent) {
+              hide(view);
+              line = parent.appendChild(view.dom.ownerDocument.createElement("div"));
+              line.setAttribute("data-slot", "editor-drop-indicator");
+              lines.set(view, line);
+            }
+            place(line, parent, at);
+          },
+          onHide: () => hide(view),
+        })),
+      );
+    return indicator;
+  };
+  return definePlugin([
+    new Plugin({
+      view(view) {
+        const shown = indicatorOf(view).spec.view?.(view);
+        return {
+          update: (view, prev) => shown?.update?.(view, prev),
+          destroy() {
+            shown?.destroy?.();
+            hide(view);
+            indicators.delete(view);
+          },
+        };
+      },
+      props: {
+        handleDrop(view, event, slice, moved) {
+          const indicator = indicatorOf(view);
+          return indicator.props.handleDrop?.call(indicator, view, event, slice, moved) ?? false;
         },
-        onHide: hide,
-      }),
-      new Plugin({ view: () => ({ destroy: hide }) }),
-      dropCursor({ color: false, width: 2, class: "editor-drop-cursor" }),
-    ];
-  });
+      },
+    }),
+    dropCursor({ color: false, width: 2, class: "editor-drop-cursor" }),
+  ]);
 }

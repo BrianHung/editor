@@ -168,7 +168,12 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
 - **Reading state.** A plugin's state, or a value worked out from a state, is `<thing>Of(state)`
   (`findOf`, `modeOf`); a yes or no is `is<Thing>(state)` (`isEditable`); at a position,
   `<thing>At(state, pos)` (`blockIdAt`). A plugin changes its state through effects (`defineEffect`),
-  read with `effectOf(tr, effect)`; never through `tr.setMeta`.
+  every one of a transaction's read in order (`effectsIn(tr)`); never through `tr.setMeta`.
+- **Dry runs.** A command with no `dispatch` only answers, from the state it is given, building no
+  state of its own, as prosemirror-commands' do; a test runs every exported command so.
+- **Per-editor state.** A plugin is made once per schema and shared by every editor from the
+  extension, so what changes per editor lives in plugin state or the plugin's `view()`, never its
+  closure, and DOM comes from the view's own document.
 - **React parts.** A part group's `X.Root` takes its hook's result as `value` (and `onValueChange`
   where the value is the app's). Parts read context, never `nodeProps`: a part inside a node view
   reads it with `useNodeProps()`. A hook is `use<Thing>(options?)`, with `Use<Thing>Options` and an
@@ -212,7 +217,12 @@ is in one helper, so an upgrade that changes it breaks in one place:
   position with two sides, and the view always leans into the node before (`domFromPos(pos, -1)`)
   with no way to ask for the other. So the plugin view's `update`, after the view has drawn the
   selection, collapses the DOM selection onto the side the cursor belongs on, only when it isn't
-  there already; the view reads that back as the same position, so the state doesn't change.
+  there already and never while composing (the IME owns the DOM selection then); the view reads
+  that back as the same position, so the state doesn't change. ProseMirror's one sanctioned hook,
+  a node view's `setSelection`, doesn't reach it: the view calls it only for a selection inside
+  that node view, and the cursor just outside an equation is in the paragraph's view, whose
+  `selectionToDOM` picks the side. The fix belongs upstream, as a side for a cursor selection
+  (prosemirror-view's `domFromPos` already takes one).
 
 ## The docs
 

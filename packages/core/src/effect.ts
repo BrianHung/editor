@@ -25,6 +25,8 @@ export interface Effect<T> {
    * `map`, or undefined when the mapping deletes what it points at.
    */
   map(mapping: Mappable): Effect<T> | undefined;
+  /** Whether this effect is of the given kind. */
+  is<U>(type: EffectType<U>): this is Effect<U>;
 }
 
 /** Options for `defineEffect`. */
@@ -52,6 +54,11 @@ class StateEffect<T> implements Effect<T> {
     if (!map) return this;
     const value = map(this.value, mapping);
     return value === undefined ? undefined : value === this.value ? this : new StateEffect(this.type, value);
+  }
+
+  is<U>(type: EffectType<U>): this is Effect<U> {
+    const own: EffectType<unknown> = this.type;
+    return own === type;
   }
 }
 
@@ -86,7 +93,11 @@ type AnyEffect = Effect<unknown>;
 
 const effectsKey = new PluginKey("effects");
 
-/** The effects a transaction carries, in the order they were added. Internal: `sequence` carries them over. */
+/**
+ * The effects a transaction carries, in the order they were added, as CodeMirror's `tr.effects`.
+ * Read them all in order where one kind can follow another:
+ * `for (const e of effectsIn(tr)) if (e.is(addComment)) …`.
+ */
 export const effectsIn = (tr: Transaction): readonly AnyEffect[] => tr.getMeta(effectsKey) ?? [];
 
 /** Set the effects a transaction carries. Internal. */
@@ -114,4 +125,4 @@ export function effectOf<T>(tr: Transaction, type: EffectType<T>): T | undefined
 /** Whether a transaction carries an effect of `type`: for an effect whose value may be `undefined` or `null`. */
 export const hasEffect = (tr: Transaction, type: EffectType<unknown>): boolean => effectsIn(tr).some((effect) => effect.type === type);
 
-const isEffect = <T>(effect: AnyEffect, type: EffectType<T>): effect is Effect<T> => effect.type === type;
+const isEffect = <T>(effect: AnyEffect, type: EffectType<T>): effect is Effect<T> => effect.is(type);

@@ -14,8 +14,9 @@ export const randomId = (): string => Array.from(crypto.getRandomValues(new Uint
  * it, so one that could scroll but has nothing to scroll is passed over for the page.
  */
 export function scrollerOf(el: Element, scrolling = false): HTMLElement | null {
-  for (let at = el.parentElement; at && at !== at.ownerDocument.documentElement; at = at.parentElement) {
-    const { overflowY } = getComputedStyle(at);
+  const win = el.ownerDocument.defaultView;
+  for (let at = el.parentElement; win && at && at !== at.ownerDocument.documentElement; at = at.parentElement) {
+    const { overflowY } = win.getComputedStyle(at);
     if ((overflowY === "auto" || overflowY === "scroll" || overflowY === "overlay") && (!scrolling || at.scrollHeight > at.clientHeight)) return at;
   }
   return null;

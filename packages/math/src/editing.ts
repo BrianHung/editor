@@ -187,10 +187,11 @@ function removeMath(state: EditorState, pos: number, dispatch?: (tr: Transaction
 
 /** Whether the line at `pos` runs right to left, so the arrow keys swap their sides. */
 function rtl(view: EditorView | undefined, pos: number) {
-  if (!view || typeof getComputedStyle !== "function") return false;
+  const win = view?.dom.ownerDocument.defaultView;
+  if (!view || !win) return false;
   const { node } = view.domAtPos(pos);
-  const element = node instanceof Element ? node : node.parentElement;
-  return !!element && getComputedStyle(element).direction === "rtl";
+  const element = node.nodeType === 1 ? node : node.parentNode;
+  return element instanceof win.Element && win.getComputedStyle(element).direction === "rtl";
 }
 
 /**
@@ -342,7 +343,8 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
     view: () => ({
       update(view, prev) {
         const { selection } = view.state;
-        if (edit !== "in-place" || !selection.empty || !view.hasFocus()) return;
+        // Never while composing: the IME owns the DOM selection then, and moving it ends the composition.
+        if (edit !== "in-place" || !selection.empty || view.composing || !view.hasFocus()) return;
         const now = openOf(view.state)?.pos;
         if (now === openOf(prev)?.pos) return;
         const $head = selection.$head;

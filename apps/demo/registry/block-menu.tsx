@@ -239,7 +239,7 @@ export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
     if (!view) return;
     const go = () => {
       const id = decodeURIComponent(location.hash.slice(1));
-      const found = id ? findBlock(view.state.doc, id) : null;
+      const found = id ? findBlock(view.state, id) : null;
       if (!found) return;
       const tr = view.state.tr.setSelection(Selection.near(view.state.doc.resolve(found.pos + 1)));
       view.dispatch(tr.scrollIntoView());

@@ -12,7 +12,10 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
 
 /** Whether a key pressed here belongs to a field (a link's URL) rather than to the toolbar. */
 const inField = (target: EventTarget) =>
-  target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea, select, [role=combobox], [role=textbox]"));
+  isHTMLElement(target) && (target.isContentEditable || target.matches("input, textarea, select, [role=combobox], [role=textbox]"));
+
+/** An element of any window, as `instanceof HTMLElement` can't tell for one in an iframe. */
+const isHTMLElement = (target: EventTarget): target is HTMLElement => "nodeType" in target && target.nodeType === 1 && "matches" in target;
 
 /**
  * The toolbar pattern from React Aria's `useToolbar`: `role="toolbar"`, the arrow keys move between

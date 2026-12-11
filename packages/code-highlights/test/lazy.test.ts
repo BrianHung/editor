@@ -55,3 +55,32 @@ test("with `loadLanguage`, blocks are highlighted from their language alone; an 
   await vi.waitFor(() => expect([...writer.view.dom.querySelectorAll("span[data-code-token]")].some((span) => span.textContent === "let ")).toBe(true));
   writer.view.destroy();
 });
+
+test("two editors made from one extension each keep their own tokenizers: destroying one leaves the other's", () => {
+  let made = 0;
+  let disposed = 0;
+  class Counting extends highlights.LiveTokenizer {
+    constructor(options: ConstructorParameters<typeof highlights.LiveTokenizer>[0]) {
+      super(options);
+      made++;
+    }
+    dispose() {
+      disposed++;
+      super.dispose();
+    }
+  }
+  const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: { ...highlights, LiveTokenizer: Counting } }));
+  const content = '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>';
+  const open = () => new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
+  const a = open();
+  const b = open();
+  expect([made, disposed]).toEqual([2, 0]);
+  a.destroy();
+  expect(disposed).toBe(1);
+  // The other's tokenizer is still there: an edit is sent to it, not tokenized afresh.
+  b.dispatch(b.state.tr.insertText("let b = 2; ", 8));
+  expect(made).toBe(2);
+  expect([...b.dom.querySelectorAll("span[data-code-token]")].some((span) => span.textContent === "let ")).toBe(true);
+  b.destroy();
+  expect(disposed).toBe(2);
+});

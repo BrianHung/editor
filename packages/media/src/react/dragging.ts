@@ -1,39 +1,53 @@
+import { useEditorView } from "@editor-components/react";
 import { useSyncExternalStore } from "react";
 
-/** Whether something (a block, a file) is being dragged over the page, shared by every block. */
-let dragging = false;
-const listeners = new Set<() => void>();
-const set = (value: boolean) => {
-  if (value === dragging) return;
-  dragging = value;
-  for (const listener of listeners) listener();
-};
-const start = () => set(true);
-const end = () => set(false);
+/** Whether something (a block, a file) is being dragged over one window's page, shared by every block in it. */
+class Dragging {
+  dragging = false;
+  private listeners = new Set<() => void>();
 
-function subscribe(listener: () => void) {
-  if (!listeners.size) {
-    window.addEventListener("dragstart", start);
-    window.addEventListener("dragend", end);
-    window.addEventListener("drop", end);
-    // A drag that ends outside the window sends no dragend here: the next pointer move ends it.
-    window.addEventListener("pointermove", end);
-  }
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-    if (listeners.size) return;
-    window.removeEventListener("dragstart", start);
-    window.removeEventListener("dragend", end);
-    window.removeEventListener("drop", end);
-    window.removeEventListener("pointermove", end);
+  constructor(private readonly win: Window) {}
+
+  private set = (value: boolean) => {
+    if (value === this.dragging) return;
+    this.dragging = value;
+    for (const listener of this.listeners) listener();
+  };
+  private start = () => this.set(true);
+  private end = () => this.set(false);
+
+  subscribe = (listener: () => void) => {
+    const { win } = this;
+    if (!this.listeners.size) {
+      win.addEventListener("dragstart", this.start);
+      win.addEventListener("dragend", this.end);
+      win.addEventListener("drop", this.end);
+      // A drag that ends outside the window sends no dragend here: the next pointer move ends it.
+      win.addEventListener("pointermove", this.end);
+    }
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+      if (this.listeners.size) return;
+      win.removeEventListener("dragstart", this.start);
+      win.removeEventListener("dragend", this.end);
+      win.removeEventListener("drop", this.end);
+      win.removeEventListener("pointermove", this.end);
+    };
   };
 }
 
-/** Whether something is being dragged over the page: frames give up the pointer meanwhile, so a block can be dropped over one. */
-export const useDragging = (): boolean =>
-  useSyncExternalStore(
-    subscribe,
-    () => dragging,
+const byWindow = new WeakMap<Window, Dragging>();
+const nothing = () => () => {};
+
+/** Whether something is being dragged over the editor's page: frames give up the pointer meanwhile, so a block can be dropped over one. */
+export function useDragging(): boolean {
+  const win = useEditorView()?.dom.ownerDocument.defaultView ?? null;
+  let store = win ? byWindow.get(win) : undefined;
+  if (win && !store) byWindow.set(win, (store = new Dragging(win)));
+  return useSyncExternalStore(
+    store?.subscribe ?? nothing,
+    () => store?.dragging ?? false,
     () => false,
   );
+}

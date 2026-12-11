@@ -26,12 +26,12 @@ function writeColumns(node: Node, colgroup: HTMLTableColElement, table: HTMLTabl
     for (let i = 0; i < colspan && at < keep; i++, at++) {
       const width = colwidth?.[i];
       const css = width ? `${width}px` : "";
-      const col = cols[at] ?? colgroup.appendChild(document.createElement("col"));
+      const col = cols[at] ?? colgroup.appendChild(colgroup.ownerDocument.createElement("col"));
       if (col.style.width !== css) col.style.width = css;
     }
   });
   for (let i = 0; i < preview; i++, at++) {
-    const col = cols[at] ?? colgroup.appendChild(document.createElement("col"));
+    const col = cols[at] ?? colgroup.appendChild(colgroup.ownerDocument.createElement("col"));
     if (col.style.width) col.style.width = "";
   }
   for (const col of cols.slice(at)) col.remove();
@@ -71,6 +71,7 @@ export class TableView implements NodeView {
   constructor(
     private node: Node,
     private readonly sticky = false,
+    document: Document = globalThis.document,
   ) {
     this.dom = document.createElement("div");
     this.dom.setAttribute("data-node", "table");
@@ -112,13 +113,14 @@ export class TableView implements NodeView {
     const win = this.dom.ownerDocument.defaultView;
     win?.removeEventListener("scroll", this.schedule, { capture: true });
     win?.removeEventListener("resize", this.schedule);
-    cancelAnimationFrame(this.frame);
+    win?.cancelAnimationFrame(this.frame);
     this.frame = 0;
   }
 
   private schedule = () => {
-    if (this.frame) return;
-    this.frame = requestAnimationFrame(() => {
+    const win = this.dom.ownerDocument.defaultView;
+    if (this.frame || !win) return;
+    this.frame = win.requestAnimationFrame(() => {
       this.frame = 0;
       this.measure();
     });
@@ -128,7 +130,7 @@ export class TableView implements NodeView {
     const row = this.contentDOM.firstElementChild;
     if (!this.listening || !row || !this.dom.isConnected) return this.place(0);
     const box = scrollerOf(this.dom);
-    const inset = Number.parseFloat(getComputedStyle(this.dom).getPropertyValue("--editor-table-sticky-top")) || 0;
+    const inset = Number.parseFloat(this.dom.ownerDocument.defaultView?.getComputedStyle(this.dom).getPropertyValue("--editor-table-sticky-top") ?? "") || 0;
     // The box's top, or the window's when the box itself has scrolled partly out of view.
     const top = Math.max(box ? box.getBoundingClientRect().top : 0, 0) + inset;
     const rect = this.table.getBoundingClientRect();

@@ -94,10 +94,11 @@ defineKeymap({ "Mod-b": toggleBold, "Mod-Alt-2": setHeading({ level: 2 }) });
 acceptChange(id);
 ```
 
-- **A creator's caller always gives it something.** A command whose arguments would all be optional
-  is the command itself, doing what it does with none, and each other form is a creator of its own
-  with required arguments, named for what it takes. prosemirror-commands has no creator that can be
-  called with nothing either: `setBlockType` and `wrapIn` need a type. So:
+- **A creator's caller always gives it something.** This is a house rule, stricter than
+  prosemirror-commands, which has a creator callable with nothing: `splitBlockAs(splitNode?)`. Here a command whose arguments would all be
+  optional is the command itself, doing what it does with none, and each other form is a creator of
+  its own with required arguments, named for what it takes, so there is one way to write each call.
+  So:
   - a command for the selection's block is a value, and the same for another block is `…At(pos)`:
     `toggleCodeWrap` and `toggleCodeWrapAt(pos)`, `removeMedia` and `removeMediaAt(pos)`,
     `acceptCompletion` and `acceptCompletionAt(index)`;
@@ -113,7 +114,10 @@ acceptChange(id);
   creator that can be called with no arguments (`scripts/check-commands.mjs`); a rest parameter, as
   `sequence(...commands)` has, counts as given.
 - Called without `dispatch`, a command only answers whether it applies, and changes nothing. That is
-  how a toolbar disables a button.
+  how a toolbar disables a button. It answers from the state it is given, building no state of its
+  own (no `state.apply`, no `EditorState.create`), as prosemirror-commands' do. `dryRunsThatApply`
+  in `@editor-components/test-utils` runs every exported command on many selections with no
+  `dispatch` and fails on one that does.
 - Commands of several steps compose with `sequence(a, b)`: each runs on the real state the one
   before it left, they go out as one transaction and one undo step, and if one fails none apply.
   Asked without `dispatch`, each is asked of the state as it is, and none runs. A step that only
@@ -181,6 +185,19 @@ and are named for what they return:
 A plugin's state changes through effects: `defineEffect<T>()` makes one, a command adds it with
 `addEffects(tr, effect.of(value))`, and the plugin reads it with `effectOf(tr, effect)`. Never through
 `tr.setMeta`, whose key and value nothing types.
+
+A transaction can carry several effects of one kind (`sequence(addComment(a), addComment(b))`), so
+a plugin whose state an effect changes reads them all, in order, as CodeMirror's `StateField.update`
+loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`. `effectOf` (the
+first) is for an effect only one command adds at a time.
+
+A plugin is made once per schema and shared by every editor made from the extension, so its
+closure holds nothing that changes per editor. What a state needs is plugin state; what a view
+needs (timers, listeners, elements, a parser it frees) is in the plugin's `view()`, or in a
+`WeakMap` keyed by the view, as ProseMirror's plugin views hold DOM and timers. A closure keeps only
+what every editor can share: a loaded module, a cache keyed by an immutable value. DOM is made in
+the view's own document (`view.dom.ownerDocument`, its `defaultView`), never the global `document`
+or `window`, so an editor works in an iframe, as prosemirror-view's own code does.
 
 ## Events
 

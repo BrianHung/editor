@@ -1,9 +1,9 @@
-import { addEffects, remote, union } from "@editor-components/core";
+import { addEffects, defineEffect, effectsOf, remote, union } from "@editor-components/core";
 import { setHeading } from "@editor-components/extensions/heading";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { EditorState, Selection, TextSelection } from "prosemirror-state";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { BlockSelection, defineBlockSelection, isBlockSelection, keepBlockSelection } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -122,6 +122,34 @@ test("an action on their text applies to each and leaves them selected", () => {
   const { view, run } = page("<p>one</p><p>two</p><p>three</p>");
   view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, 0, 5)));
   run(keepBlockSelection(setHeading({ level: 2 })));
+  expect(view.state.doc.content.content.map((b) => b.type.name)).toEqual(["heading", "heading", "paragraph"]);
+  expect(texts(view.state.selection)).toEqual(["one", "two"]);
+});
+
+test("an action on their text goes out as its own transaction, meta and effects kept; asked, it only asks", () => {
+  const { view } = page("<p>one</p><p>two</p><p>three</p>");
+  view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, 0, 5)));
+  const noted = defineEffect<string>();
+  const seen: string[] = [];
+  const heading = setHeading({ level: 2 });
+  const action = keepBlockSelection((state, dispatch) => {
+    seen.push(state.doc.textBetween(state.selection.from, state.selection.to, "|"));
+    return heading(state, dispatch && ((tr) => dispatch(addEffects(tr.setMeta("noted", true), noted.of("turned")))));
+  });
+  const apply = vi.spyOn(EditorState.prototype, "apply");
+  const applyTransaction = vi.spyOn(EditorState.prototype, "applyTransaction");
+  expect(action(view.state)).toBe(true);
+  expect([apply.mock.calls.length, applyTransaction.mock.calls.length]).toEqual([0, 0]);
+  let sent: Parameters<typeof view.dispatch>[0] | undefined;
+  action(view.state, (tr) => {
+    sent = tr;
+    view.dispatch(tr);
+  });
+  apply.mockRestore();
+  applyTransaction.mockRestore();
+  expect(seen).toEqual(["one|two", "one|two"]);
+  expect(sent?.getMeta("noted")).toBe(true);
+  expect(sent && effectsOf(sent, noted)).toEqual(["turned"]);
   expect(view.state.doc.content.content.map((b) => b.type.name)).toEqual(["heading", "heading", "paragraph"]);
   expect(texts(view.state.selection)).toEqual(["one", "two"]);
 });

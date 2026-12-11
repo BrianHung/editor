@@ -3,7 +3,7 @@ import {
   changedMapping,
   defineEffect,
   type Effect,
-  effectOf,
+  effectsIn,
   hasEffect,
   isRemoteTransaction,
   type TransactionUpdate,
@@ -170,26 +170,30 @@ export function commentsPlugin(): Plugin<PluginState> {
         const mapped = tr.docChanged ? mapComments(tr, prev.comments, prev.lost) : { comments: prev.comments, lost: prev.lost, restored: false };
         let { comments, lost } = mapped;
         let active = prev.active;
-        const set = effectOf(tr, setEffect);
-        const add = effectOf(tr, addEffect);
-        const removed = effectOf(tr, removeEffect);
-        const activated = effectOf(tr, activeEffect);
-        if (set) {
-          const loaded = set.map((a) => comment(state.doc, a));
-          if (!same(loaded, comments)) comments = loaded;
-          lost = new Map([...lost].filter(([id]) => comments.some((c) => c.id === id && c.orphaned)));
-        } else if (add) {
-          const added = comment(state.doc, add);
-          comments = comments.some((c) => c.id === added.id) ? comments.map((c) => (c.id === added.id ? added : c)) : [...comments, added];
-        } else if (removed !== undefined) {
-          comments = comments.filter((c) => c.id !== removed);
-        } else if (activated !== undefined) active = activated;
+        // Every effect, in order: `sequence(addComment(a), addComment(b))` adds both.
+        let told = false;
+        for (const effect of effectsIn(tr)) {
+          if (effect.is(setEffect)) {
+            const loaded = effect.value.map((a) => comment(state.doc, a));
+            if (!same(loaded, comments)) comments = loaded;
+            const now = comments;
+            lost = new Map([...lost].filter(([id]) => now.some((c) => c.id === id && c.orphaned)));
+          } else if (effect.is(addEffect)) {
+            const added = comment(state.doc, effect.value);
+            comments = comments.some((c) => c.id === added.id) ? comments.map((c) => (c.id === added.id ? added : c)) : [...comments, added];
+          } else if (effect.is(removeEffect)) {
+            const removed = effect.value;
+            comments = comments.filter((c) => c.id !== removed);
+          } else if (effect.is(activeEffect)) {
+            active = effect.value;
+          } else continue;
+          told = true;
+        }
         if (active && !comments.some((c) => c.id === active)) active = null;
         if (comments === prev.comments && active === prev.active) {
           return tr.docChanged ? { ...prev, lost, decorations: prev.decorations.map(changedMapping(tr), tr.doc) } : prev;
         }
         // An edit only moves the decorations with the text, unless it put an orphaned comment back.
-        const told = set !== undefined || add !== undefined || removed !== undefined || activated !== undefined;
         const decorations =
           !told && tr.docChanged && !mapped.restored ? prev.decorations.map(changedMapping(tr), tr.doc) : decorate(state.doc, comments, active);
         return { comments, active, decorations, lost };

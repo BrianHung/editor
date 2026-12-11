@@ -4,7 +4,19 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { closeFind, defineFind, findNext, findOf, findPrev, openFind, openFindWith, replaceAllMatches, replaceMatch, setFindQuery } from "../src";
+import {
+  closeFind,
+  defineFind,
+  findNext,
+  findOf,
+  findPrev,
+  openFind,
+  openFindWith,
+  replaceAllMatches,
+  replaceMatch,
+  setFindQuery,
+  setFindReplacement,
+} from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 const editor = (content: string) => (current = setup(union(defineBasicExtension(), defineFind()), content));
@@ -57,7 +69,10 @@ test("replace all is one change that one undo takes back, and fills in groups", 
   run(openFind);
   run(setFindQuery("(\\d{4})-(\\d\\d)-(\\d\\d)", { regex: true }));
   expect(findOf(view.state).matches).toHaveLength(2);
-  run(replaceAllMatches("$3/$2/$1"));
+  run(setFindReplacement("$3/$2/$1"));
+  // Choosing the replacement moves nothing.
+  expect(findOf(view.state)).toMatchObject({ replacement: "$3/$2/$1", current: 0 });
+  run(replaceAllMatches);
   expect(view.state.doc.textContent).toBe("05/01/2024 and 31/12/2025");
   expect(findOf(view.state).matches).toHaveLength(0);
   run(undo);
@@ -79,9 +94,10 @@ test("matches follow edits, and replacing selects the next", () => {
   expect(found(view.state).all).toEqual(["fish", "fish", "fish"]);
 
   // With no match selected, Replace selects the next; then it replaces it and selects the one after.
-  run(replaceMatch("cod"));
+  run(setFindReplacement("cod"));
+  run(replaceMatch);
   expect(findOf(view.state).current).toBe(1);
-  run(replaceMatch("cod"));
+  run(replaceMatch);
   expect(view.state.doc.textContent).toBe("fish red codblue fishold fi-sh");
   expect(found(view.state).current).toBe("fish");
   run(closeFind);

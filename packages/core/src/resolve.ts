@@ -61,7 +61,11 @@ export interface ResolveOptions {
   compartments?: ReadonlyMap<CompartmentRef, Extension>;
 }
 
-/** What has been made for one schema, so resolving again hands back the same plugins and they keep their state. */
+/**
+ * What has been made for one schema, so resolving again hands back the same plugins and they keep
+ * their state. Every editor made from the extension with that schema shares them, so a plugin keeps
+ * what changes per editor in its state or its `view()`, never in its closure.
+ */
 interface Made {
   /** What each part made, plugins or input rules. */
   byPart: {

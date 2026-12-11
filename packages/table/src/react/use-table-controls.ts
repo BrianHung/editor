@@ -155,12 +155,13 @@ export function useTableControls(): UseTableControls {
       pointer.current = null;
       if (!menuOpen.current) measure(false);
     };
-    window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("scroll", update, { capture: true, passive: true });
+    const win = view.dom.ownerDocument.defaultView;
+    win?.addEventListener("pointermove", move, { passive: true });
+    win?.addEventListener("scroll", update, { capture: true, passive: true });
     view.dom.addEventListener("keydown", key);
     return () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("scroll", update, { capture: true });
+      win?.removeEventListener("pointermove", move);
+      win?.removeEventListener("scroll", update, { capture: true });
       view.dom.removeEventListener("keydown", key);
     };
   }, [view, measure]);

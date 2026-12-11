@@ -58,13 +58,14 @@ const FOCUS_FRAMES = 30;
  * now, or on a later frame while it is still hidden or being placed. Returns the stop.
  */
 function focusWhenShown(view: EditorView, at: "start" | "end"): () => void {
+  const win = view.dom.ownerDocument.defaultView;
   let frames = 0;
   let id = 0;
   let live = true;
   const attempt = () => {
     if (!live || view.isDestroyed || view.hasFocus()) return;
     view.focus();
-    if (!view.hasFocus() && ++frames < FOCUS_FRAMES && typeof requestAnimationFrame !== "undefined") id = requestAnimationFrame(attempt);
+    if (!view.hasFocus() && ++frames < FOCUS_FRAMES && win) id = win.requestAnimationFrame(attempt);
   };
   // Just after React's commit, which a dispatch (focusing dispatches too) would flush in the middle
   // of, and before any key: keys typed right after what opened the box (↑ to edit) land in it.
@@ -76,7 +77,7 @@ function focusWhenShown(view: EditorView, at: "start" | "end"): () => void {
   });
   return () => {
     live = false;
-    if (id) cancelAnimationFrame(id);
+    if (id) win?.cancelAnimationFrame(id);
   };
 }
 
@@ -87,7 +88,8 @@ function focusWhenShown(view: EditorView, at: "start" | "end"): () => void {
  */
 function spansLines(view: EditorView): boolean {
   if (getText(view.state.doc, "\n").includes("\n")) return true;
-  const style = getComputedStyle(view.dom);
+  const style = view.dom.ownerDocument.defaultView?.getComputedStyle(view.dom);
+  if (!style) return false;
   const line = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.2;
   const text = view.dom.scrollHeight - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom);
   // Half a line over: a chip a little taller than the text doesn't count.

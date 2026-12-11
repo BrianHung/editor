@@ -5,7 +5,8 @@ import {
   changedRanges,
   defineEffect,
   definePlugin,
-  effectOf,
+  effectsIn,
+  hasEffect,
   type Extension,
   isRemoteTransaction,
   parseContent,
@@ -143,17 +144,32 @@ function rediff(prev: Review, tr: Transaction): Rediffed {
 }
 
 function next(prev: Review | null, tr: Transaction, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
-  const base = effectOf(tr, setBase);
-  if (base !== undefined) return { review: base ? { base, changes: diffAll(base, tr.doc), current: null } : null, stale: null };
-  if (!prev) return { review: null, stale: null };
-  const { changes, stale } = tr.docChanged ? rediff(prev, tr) : { changes: prev.changes, stale: new Set<string>() };
-  const chosen = effectOf(tr, setCurrent);
-  let current = chosen === undefined ? prev.current : chosen;
+  const based = hasEffect(tr, setBase);
+  let review = prev;
+  // The ids drawn again, or null to draw every change.
+  let stale: ReadonlySet<string> | null = null;
+  if (prev && !based) {
+    const rediffed = tr.docChanged ? rediff(prev, tr) : { changes: prev.changes, stale: new Set<string>() };
+    review = { ...prev, changes: rediffed.changes };
+    stale = rediffed.stale;
+  }
+  // Every effect, in order: a new base, then a change chosen in it, are both kept.
+  let chosen: string | null | undefined;
+  for (const effect of effectsIn(tr)) {
+    if (effect.is(setBase)) {
+      review = effect.value ? { base: effect.value, changes: diffAll(effect.value, tr.doc), current: null } : null;
+      chosen = undefined;
+    } else if (effect.is(setCurrent)) chosen = effect.value;
+  }
+  if (!review) return { review: null, stale: null };
+  const { changes } = review;
+  let current = chosen === undefined ? review.current : chosen;
   // The cursor moved here into a change makes it current; another peer's edit only maps the cursor.
-  if (chosen === undefined && tr.selectionSet && !isRemoteTransaction(tr, state)) current = changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
+  if (chosen === undefined && !based && tr.selectionSet && !isRemoteTransaction(tr, state))
+    current = changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
   if (current && !changes.some((c) => c.id === current)) current = null;
-  const review = changes === prev.changes && current === prev.current ? prev : { base: prev.base, changes, current };
-  return { review, stale };
+  if (prev && changes === prev.changes && current === prev.current) return { review: prev, stale };
+  return { review: { base: review.base, changes, current }, stale };
 }
 
 /** Removed blocks and words, drawn from the base document with its schema, and not editable. */

@@ -122,9 +122,10 @@ export function useTableResize(
       e.stopPropagation();
       finish(false);
     };
-    window.addEventListener("keydown", key, true);
-    return () => window.removeEventListener("keydown", key, true);
-  }, [dragging, finish]);
+    const win = view?.dom.ownerDocument.defaultView;
+    win?.addEventListener("keydown", key, true);
+    return () => win?.removeEventListener("keydown", key, true);
+  }, [view, dragging, finish]);
 
   return { dragging, getDragProps, finish };
 }

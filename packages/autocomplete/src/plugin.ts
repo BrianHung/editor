@@ -45,7 +45,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
           decorations.push(
             Decoration.widget(
               pos,
-              () => Object.assign(document.createElement("span"), { textContent: open.placeholder, className: "autocomplete-placeholder" }),
+              (view) => Object.assign(view.dom.ownerDocument.createElement("span"), { textContent: open.placeholder, className: "autocomplete-placeholder" }),
               {
                 side: 1,
                 key: `placeholder-${open.placeholder}`,

@@ -11,7 +11,7 @@ import {
   randomId,
   union,
 } from "@editor-components/core";
-import { type Node, type NodeType, ResolvedPos, type Schema } from "prosemirror-model";
+import type { Node, NodeType } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 
 /** Which blocks get ids, and how ids are made. */
@@ -30,11 +30,15 @@ export const BLOCK_ID = "id";
 
 const isDefaultBlock = (type: NodeType) => type.isBlock && !type.isLeaf && type !== type.schema.topNodeType;
 
-/** The types that carry ids, by schema, so the helpers can tell a block id from another `id` attribute. */
-const idTypes = new WeakMap<Schema, Set<NodeType>>();
+interface IdsState {
+  /** Whether the document may hold a block without an id or a repeated one outside the latest edit. */
+  stale: boolean;
+  /** The types that carry ids, so the helpers can tell a block id from another `id` attribute. */
+  carriers: ReadonlySet<NodeType>;
+}
 
 /** The block-ids plugin's key. */
-const blockIdsKey = new PluginKey<boolean>("blockIds");
+const blockIdsKey = new PluginKey<IdsState>("blockIds");
 
 /**
  * Ids on blocks, kept in each node's `id` attribute and written to the DOM as `data-block-id`. A
@@ -52,31 +56,28 @@ export function defineBlockIds({ types, generate = randomId }: BlockIdsOptions =
       default: null,
       toDOM: "data-block-id",
     }),
-    definePlugin(({ schema }) => {
-      const carriers = new Set(Object.values(schema.nodes).filter(test));
-      idTypes.set(schema, carriers);
-      return blockIdsPlugin(carriers, generate);
-    }),
+    definePlugin(({ schema }) => blockIdsPlugin(new Set(Object.values(schema.nodes).filter(test)), generate)),
   );
 }
 
 /** On the transaction that gave every block its id: the document is complete. */
 const assigned = defineEffect<null>();
 
-function blockIdsPlugin(carriers: Set<NodeType>, generate: () => string): Plugin<boolean> {
-  return new Plugin<boolean>({
+function blockIdsPlugin(carriers: ReadonlySet<NodeType>, generate: () => string): Plugin<IdsState> {
+  const clean: IdsState = { stale: false, carriers };
+  const dirty: IdsState = { stale: true, carriers };
+  return new Plugin<IdsState>({
     key: blockIdsKey,
-    // Whether the document may hold a block without an id or a repeated one outside the latest edit.
     state: {
-      init: (_, state) => !complete(state.doc, carriers),
-      apply(tr, stale, _before, state) {
-        if (hasEffect(tr, assigned)) return false;
+      init: (_, state) => (complete(state.doc, carriers) ? clean : dirty),
+      apply(tr, value, _before, state) {
+        if (hasEffect(tr, assigned)) return clean;
         // Another peer's edit carries the ids its writer gave. It can still leave a repeat (two peers
         // moved the same block at once) or a block without one (a peer without block-ids), which the
         // next edit made here repairs.
         if (tr.docChanged && isRemoteTransaction(tr, state) && changedRanges([tr]).some(({ from, to }) => startsBlockIn(state.doc, from, to, carriers)))
-          return !complete(state.doc, carriers);
-        return stale;
+          return complete(state.doc, carriers) ? clean : dirty;
+        return value;
       },
     },
     appendTransaction(trs, before, state) {
@@ -84,7 +85,7 @@ function blockIdsPlugin(carriers: Set<NodeType>, generate: () => string): Plugin
       const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr, state);
       if (!trs.some(local)) return null;
       const changed = changedRanges(trs, local);
-      const stale = blockIdsKey.getState(state);
+      const stale = blockIdsKey.getState(state)?.stale;
       if (!stale && !changed.some(({ from, to }) => startsBlockIn(state.doc, from, to, carriers))) return null;
       const tr = assignIds(state, carriers, changed, generate, (pos) => idBefore(trs, before.doc, pos, carriers));
       return tr.docChanged || stale ? addEffects(tr, assigned.of(null)) : null;
@@ -92,7 +93,7 @@ function blockIdsPlugin(carriers: Set<NodeType>, generate: () => string): Plugin
   });
 }
 
-function startsBlockIn(doc: Node, from: number, to: number, carriers: Set<NodeType>): boolean {
+function startsBlockIn(doc: Node, from: number, to: number, carriers: ReadonlySet<NodeType>): boolean {
   let found = false;
   doc.nodesBetween(from, Math.min(doc.content.size, to), (node, pos) => {
     if (found) return false;
@@ -102,7 +103,7 @@ function startsBlockIn(doc: Node, from: number, to: number, carriers: Set<NodeTy
   return found;
 }
 
-function complete(doc: Node, carriers: Set<NodeType>): boolean {
+function complete(doc: Node, carriers: ReadonlySet<NodeType>): boolean {
   const seen = new Set<string>();
   let ok = true;
   doc.descendants((node) => {
@@ -124,7 +125,7 @@ function complete(doc: Node, carriers: Set<NodeType>): boolean {
  */
 function assignIds(
   state: EditorState,
-  carriers: Set<NodeType>,
+  carriers: ReadonlySet<NodeType>,
   changed: readonly { from: number; to: number }[],
   generate: () => string,
   previous: (pos: number) => string | null,
@@ -162,35 +163,34 @@ function assignIds(
 }
 
 /** The id of the block that was at this position before the transactions. */
-function idBefore(trs: readonly Transaction[], doc: Node, pos: number, carriers: Set<NodeType>): string | null {
+function idBefore(trs: readonly Transaction[], doc: Node, pos: number, carriers: ReadonlySet<NodeType>): string | null {
   const at = trs.reduceRight((at, tr) => changedMapping(tr).invert().map(at, 1), pos);
   const node = doc.nodeAt(at);
   const id = node?.attrs[BLOCK_ID];
   return node && carriers.has(node.type) && typeof id === "string" ? id : null;
 }
 
-/** The block with this id, and the position before it. */
-export function findBlock(doc: Node, id: string): { node: Node; pos: number } | null {
-  const carriers = idTypes.get(doc.type.schema);
+/** The block with this id, and the position before it. Null without the extension. */
+export function findBlock(state: EditorState, id: string): { node: Node; pos: number } | null {
+  const carriers = blockIdsKey.getState(state)?.carriers;
   let found: { node: Node; pos: number } | null = null;
-  doc.descendants((node, pos) => {
-    if (found) return false;
-    if (node.attrs[BLOCK_ID] === id && carriers?.has(node.type)) found = { node, pos };
-    return !node.isTextblock;
-  });
+  if (carriers)
+    state.doc.descendants((node, pos) => {
+      if (found) return false;
+      if (node.attrs[BLOCK_ID] === id && carriers.has(node.type)) found = { node, pos };
+      return !node.isTextblock;
+    });
   return found;
 }
 
-/** The id of the innermost block around a position: `blockIdAt(state.selection.$from)` or `blockIdAt(state, pos)`. */
-export function blockIdAt($pos: ResolvedPos): string | null;
-export function blockIdAt(state: EditorState, pos: number): string | null;
-export function blockIdAt(at: ResolvedPos | EditorState, pos?: number): string | null {
-  const $pos = at instanceof ResolvedPos ? at : at.doc.resolve(pos ?? at.selection.head);
-  const carriers = idTypes.get($pos.doc.type.schema);
-  for (let depth = $pos.depth; depth > 0; depth--) {
+/** The id of the innermost block around `pos`, the selection's head by default. Null without the extension. */
+export function blockIdAt(state: EditorState, pos: number = state.selection.head): string | null {
+  const carriers = blockIdsKey.getState(state)?.carriers;
+  const $pos = state.doc.resolve(pos);
+  for (let depth = $pos.depth; carriers && depth > 0; depth--) {
     const node = $pos.node(depth);
     const id = node.attrs[BLOCK_ID];
-    if (carriers?.has(node.type) && typeof id === "string") return id;
+    if (carriers.has(node.type) && typeof id === "string") return id;
   }
   return null;
 }

@@ -13,7 +13,8 @@ export interface MermaidPreviewProps extends RenderMermaidOptions {
 /** Mermaid's dark theme under light text, its default under dark text. */
 function themeFor(element: Element | null): string {
   if (!element) return "default";
-  const [r = 0, g = 0, b = 0] = (getComputedStyle(element).color.match(/[\d.]+/g) ?? []).map(Number);
+  const color = element.ownerDocument.defaultView?.getComputedStyle(element).color ?? "";
+  const [r = 0, g = 0, b = 0] = (color.match(/[\d.]+/g) ?? []).map(Number);
   return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? "dark" : "default";
 }
 

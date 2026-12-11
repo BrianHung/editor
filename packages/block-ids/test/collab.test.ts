@@ -110,7 +110,7 @@ test("Return at a block's start keeps its id on its text while the other peer ty
   b!.edit((s) => s.tr.insertText("!", 4));
   sync();
   converged(a!, b!);
-  expect(findBlock(b!.state.doc, "x")?.node.textContent).toBe("One!");
+  expect(findBlock(b!.state, "x")?.node.textContent).toBe("One!");
   expect(blocks(b!.state)[0]).toEqual(["a1", ""]);
   expect(minted).toEqual({ a: ["a1"], b: [] });
 });

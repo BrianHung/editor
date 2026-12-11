@@ -18,7 +18,7 @@ const emptyCell = (cell: Node) => {
 };
 
 /** Whether the table's last row (or column) is empty, and not its only one. */
-function emptyLast(table: Node, axis: TableAxis): boolean {
+export function emptyLast(table: Node, axis: TableAxis): boolean {
   const map = TableMap.get(table);
   const line = axis === "row" ? map.height - 1 : map.width - 1;
   if (line < 1) return false;

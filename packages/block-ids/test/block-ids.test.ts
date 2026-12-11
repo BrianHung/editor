@@ -21,7 +21,7 @@ test("ids in a loaded document are kept, written back, and survive a change of b
   let state = load('<p data-block-id="a">One</p><p data-block-id="b">Two</p>');
   expect(ids(state)).toEqual(["a", "b"]);
   expect(getHTML(state.doc)).toContain('data-block-id="a"');
-  expect(findBlock(state.doc, "b")?.pos).toBe(5);
+  expect(findBlock(state, "b")?.pos).toBe(5);
   expect(blockIdAt(state, 7)).toBe("b");
 
   state = apply(state, state.tr.insertText("!", 4));
@@ -41,7 +41,7 @@ test("splitting a block keeps its id on the first half and gives the second a ne
 test("Return at the start of a block keeps its id on its text, and the empty line above gets a new one", () => {
   let state = load('<p data-block-id="a">Hello</p>');
   state = apply(state, state.tr.split(1));
-  expect(findBlock(state.doc, "a")?.node.textContent).toBe("Hello");
+  expect(findBlock(state, "a")?.node.textContent).toBe("Hello");
   expect(ids(state)[0]).toMatch(/^new/);
 });
 
@@ -54,7 +54,7 @@ test("a pasted copy of a block gets a new id, wherever it lands, and the origina
   expect(rest.slice(0, 2)).toEqual(["a", "b"]);
   expect(first).toMatch(/^new/);
   expect(new Set(ids(state)).size).toBe(4);
-  expect(findBlock(state.doc, "a")?.node.textContent).toBe("One");
+  expect(findBlock(state, "a")?.node.textContent).toBe("One");
 });
 
 test("a duplicated list item and its paragraph get new ids", () => {

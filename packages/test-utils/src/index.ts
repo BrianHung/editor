@@ -52,3 +52,4 @@ export function setup(extension: Extension, content?: string) {
 }
 
 export { type CollabPeersOptions, collabPeers, type Peer } from "./peers";
+export { commandsIn, dryRunsThatApply } from "./dry-runs";

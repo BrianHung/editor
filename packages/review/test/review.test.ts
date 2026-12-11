@@ -1,4 +1,4 @@
-import { createState, defineNodeAttr, parseContent, union } from "@editor-components/core";
+import { createState, defineNodeAttr, parseContent, sequence, union } from "@editor-components/core";
 import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
@@ -219,7 +219,7 @@ test("a binding that replaces the whole document (y-prosemirror) keeps the revie
   ).toEqual(before.filter((from) => from < 6));
 });
 
-test("typing in a long reviewed document costs the blocks typed in, not the document", () => {
+test("typing in a long reviewed document diffs the blocks typed in, not the document", () => {
   const blocks = (n: number, edit = -1) =>
     Array.from({ length: n }, (_, i) => `<p>Block ${i} of a long document${i % 50 === edit ? " edited" : ""}</p>`).join("");
   const reviewing = union(extension, defineSuggestions());
@@ -227,15 +227,25 @@ test("typing in a long reviewed document costs the blocks typed in, not the docu
   showReview(blocks(10000))(state, (tr) => (state = state.apply(tr)));
   expect(changesOf(state)).toHaveLength(200);
   const at = state.doc.child(0).nodeSize - 1;
-  const start = performance.now();
+  // A diff compares blocks with `eq`: count the comparisons.
+  const read = vi.spyOn(Object.getPrototypeOf(state.doc), "eq");
   for (let i = 0; i < 50; i++) {
     state = state.apply(state.tr.insertText("x", at + i));
     // What useReview reads for each state.
     changesOf(state);
     currentChangeOf(state);
   }
-  const perKey = (performance.now() - start) / 50;
+  const reads = read.mock.calls.length;
+  read.mockRestore();
   expect(changesOf(state)).toHaveLength(201);
-  // Diffing and walking the whole document took about 14 ms a key on a laptop, and this about 0.3 ms; the budget leaves room for a slow machine.
-  expect(perKey).toBeLessThan(5);
+  // A few blocks a key, never the 10,000.
+  expect(reads / 50).toBeLessThan(10);
+});
+
+test("every effect in a transaction is read, in order: a new base, then a change chosen in it", () => {
+  const { view } = (current = setup(extension, "<p>One!</p><p>Two!</p>"));
+  const ids = () => changesOf(view.state).map((c) => c.id);
+  sequence(showReview("<p>One</p><p>Two</p>"), selectChange(-1))(view.state, view.dispatch);
+  expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
+  expect(currentChangeOf(view.state)?.id).toBe("changed:1:1");
 });

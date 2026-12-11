@@ -28,7 +28,8 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
       const dom = view.nodeDOM(at);
       const first = dom instanceof HTMLElement ? dom : block;
       const rect = first.getBoundingClientRect();
-      const style = getComputedStyle(first);
+      const style = first.ownerDocument.defaultView?.getComputedStyle(first);
+      if (!style) return outer;
       const top = rect.top + (Number.parseFloat(style.borderTopWidth) || 0) + (Number.parseFloat(style.paddingTop) || 0);
       const line = Number.parseFloat(style.lineHeight) || (Number.parseFloat(style.fontSize) || 16) * 1.2;
       return new DOMRect(outer.left, top, outer.width, Math.min(line, rect.bottom - top));
@@ -133,15 +134,19 @@ export function useBlockHandle(): UseBlockHandle {
   // While the handle is pressed it stays on its block: the pointer leaves it before a drag begins,
   // and a handle that followed it away would take the drag's source with it.
   const pressed = useRef(false);
+  /** The window the press is in, listened to for its release. */
+  const pressedIn = useRef<Window | null>(null);
   const release = useCallback(() => {
     pressed.current = false;
-    window.removeEventListener("mouseup", release, true);
+    pressedIn.current?.removeEventListener("mouseup", release, true);
+    pressedIn.current = null;
   }, []);
   const onMouseDown = useCallback(
     (e: ReactMouseEvent<HTMLElement>) => {
       if (e.button !== 0) return;
       pressed.current = true;
-      window.addEventListener("mouseup", release, true);
+      pressedIn.current = e.currentTarget.ownerDocument.defaultView;
+      pressedIn.current?.addEventListener("mouseup", release, true);
     },
     [release],
   );

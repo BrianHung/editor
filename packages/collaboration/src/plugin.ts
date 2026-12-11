@@ -40,14 +40,14 @@ const hasCursor = (c: Collaborator): c is Collaborator & { anchor: number; head:
 /** A position inside the document, for one an app resolved against a document a moment older. */
 const clamp = (doc: Node, pos: number) => Math.max(0, Math.min(pos, doc.content.size));
 
-function decorate(doc: Node, collaborators: readonly Collaborator[], activity: Activity): DecorationSet {
+function decorate(doc: Node, collaborators: readonly Collaborator[], activity: (view: EditorView) => Activity): DecorationSet {
   const decorations: Decoration[] = [];
   for (const c of collaborators) {
     if (!hasCursor(c)) continue;
     const identity = { id: c.id, name: c.name, color: c.color };
     // A new key for each place, so the caret is drawn again where they moved and keeps its element otherwise.
     decorations.push(
-      Decoration.widget(c.head, () => activity.caret(identity), {
+      Decoration.widget(c.head, (view) => activity(view).caret(identity, view.dom.ownerDocument), {
         key: `${c.id}:${c.name}:${c.color}:${c.head}`,
         side: 10,
         ignoreSelection: true,
@@ -75,20 +75,41 @@ function movedBetween(before: readonly Collaborator[], after: readonly Collabora
     .map((c) => c.id);
 }
 
-/** The plugin, with the activity it marks carets idle by: an adapter shares it with the carets it draws itself. */
-export function collaborationPlugin(activity: Activity, initial: readonly Collaborator[] = NONE): Plugin<PluginState> {
+/** Options for `collaborationPlugin`. */
+interface CollaborationPluginOptions {
+  /** The people here when the editor starts. */
+  collaborators?: readonly Collaborator[];
+  /** How long a caret's name stays, for an editor's own `Activity`. */
+  idleAfter?: number;
+  /** An adapter's activity, shared by every editor on its awareness, which also marks the carets it draws itself. */
+  activity?: Activity;
+}
+
+/** The activity of each editor with the plugin. */
+const activities = new WeakMap<EditorView, Activity>();
+
+/**
+ * The plugin. It is made once and shared by every editor made from the extension, so the timers
+ * that mark carets idle are each editor's, made with its first caret or its plugin view.
+ */
+export function collaborationPlugin({ collaborators: initial = NONE, idleAfter, activity: shared }: CollaborationPluginOptions = {}): Plugin<PluginState> {
+  const activityOf = (view: EditorView) => {
+    let activity = activities.get(view);
+    if (!activity) activities.set(view, (activity = shared ?? new Activity(idleAfter)));
+    return activity;
+  };
   return new Plugin<PluginState>({
     key,
     state: {
       init: (_, { doc }) => {
         const collaborators = initial.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(doc, c.anchor), head: clamp(doc, c.head) } : c));
-        return { collaborators, moved: [], decorations: decorate(doc, collaborators, activity) };
+        return { collaborators, moved: [], decorations: decorate(doc, collaborators, activityOf) };
       },
       apply(tr: Transaction, prev: PluginState): PluginState {
         const next = effectOf(tr, replaceCollaborators);
         if (next) {
           const collaborators = next.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(tr.doc, c.anchor), head: clamp(tr.doc, c.head) } : c));
-          return { collaborators, moved: movedBetween(prev.collaborators, collaborators), decorations: decorate(tr.doc, collaborators, activity) };
+          return { collaborators, moved: movedBetween(prev.collaborators, collaborators), decorations: decorate(tr.doc, collaborators, activityOf) };
         }
         if (!tr.docChanged) return prev.moved.length ? { ...prev, moved: [] } : prev;
         // Another edit moves the cursors with the text, as their own editors move them; a binding's
@@ -102,6 +123,8 @@ export function collaborationPlugin(activity: Activity, initial: readonly Collab
       decorations: (state) => key.getState(state)?.decorations,
     },
     view(view: EditorView) {
+      const activity = activityOf(view);
+      const detach = activity.attach();
       for (const c of key.getState(view.state)?.collaborators ?? NONE) activity.seen(c.id);
       return {
         update(view, prevState) {
@@ -114,7 +137,10 @@ export function collaborationPlugin(activity: Activity, initial: readonly Collab
             for (const c of before.collaborators) if (!here.has(c.id)) activity.forget(c.id);
           }
         },
-        destroy: () => activity.destroy(),
+        destroy() {
+          detach();
+          activities.delete(view);
+        },
       };
     },
   });
@@ -132,7 +158,7 @@ export function collaborationPlugin(activity: Activity, initial: readonly Collab
  * ```
  */
 export function defineCollaborationCursors({ collaborators, idleAfter = DEFAULT_IDLE_AFTER }: CollaborationCursorsOptions = {}): Extension {
-  return definePlugin(collaborationPlugin(new Activity(idleAfter), collaborators));
+  return definePlugin(collaborationPlugin({ collaborators, idleAfter }));
 }
 
 /**
