@@ -1,7 +1,7 @@
 import { definePlugin, type Extension } from "@editor-components/core";
 import type { PeerID } from "loro-crdt";
 import { type CursorEphemeralStore, LoroEphemeralCursorPlugin, loroSyncPluginKey } from "loro-prosemirror";
-import { Activity, DEFAULT_IDLE_AFTER, selectionAttrs } from "./caret";
+import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
 import { type Collaborator, collaborationPlugin } from "./plugin";
 import { presencePlugin } from "./presence";
 
@@ -33,7 +33,7 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
   const activity = new Activity(idleAfter);
   const identity = (peer: string) => {
     const who = isPeerID(peer) ? store.getAll()[peer]?.user : undefined;
-    return { id: peer, name: who?.name ?? `User ${peer.slice(0, 6)}`, color: who?.color ?? "#ffa500" };
+    return identify(peer, who);
   };
   const cursors = LoroEphemeralCursorPlugin(store, {
     user,

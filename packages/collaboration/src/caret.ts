@@ -10,6 +10,13 @@ export interface CollaboratorIdentity {
   color: string;
 }
 
+/** `user` as a collaborator with id `id`, named `User <label>` and drawn orange when it says nothing. */
+export const identify = (id: string, user: { name?: string; color?: string } | undefined, label = id.slice(0, 6)): CollaboratorIdentity => ({
+  id,
+  name: user?.name ?? `User ${label}`,
+  color: user?.color ?? "#ffa500",
+});
+
 /**
  * Another person's caret: a line in their color with their name above it. The whole caret is
  * `aria-hidden`, so a screen reader neither reads the name as part of the text nor announces moves.

@@ -2,7 +2,7 @@ import { definePlugin, type Extension } from "@editor-components/core";
 import { yCursorPlugin } from "y-prosemirror";
 import type { Awareness } from "y-protocols/awareness";
 import type * as Y from "yjs";
-import { Activity, DEFAULT_IDLE_AFTER, selectionAttrs } from "./caret";
+import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
 import { type Collaborator, collaborationPlugin } from "./plugin";
 import { presencePlugin } from "./presence";
 
@@ -33,11 +33,7 @@ interface AwarenessUser {
  */
 export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
-  const identity = (u: AwarenessUser | undefined, clientId: number) => ({
-    id: String(clientId),
-    name: u?.name ?? `User ${clientId}`,
-    color: u?.color ?? "#ffa500",
-  });
+  const identity = (u: AwarenessUser | undefined, clientId: number) => identify(String(clientId), u, String(clientId));
   const cursors = yCursorPlugin(awareness, {
     cursorBuilder: (u: AwarenessUser, clientId: number) => {
       return activity.caret(identity(u, clientId));

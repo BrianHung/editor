@@ -65,3 +65,26 @@ test("another person's Automerge cursors are drawn where they point, and this ed
   expect(channel).toBe("cursor");
   expect([A.getCursorPosition(doc, path, cursor.anchor), A.getCursorPosition(doc, path, cursor.head)]).toEqual([0, 5]);
 });
+
+test("a peer with no user or cursor is named by its id, with no position; blur withdraws this editor's cursor", async () => {
+  const { schema } = basicSchemaAdapter;
+  const seed = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("Hi")])]);
+  const doc = A.change(A.from<Text>({ text: "" }), (d) => A.updateSpans(d, path, pmNodeToSpans(basicSchemaAdapter, seed)));
+  const { presence: p, sent, emit } = presence({ "peer-bob-1234": {} });
+  const { nodes, marks } = schema.spec;
+  current = setup(
+    union(defineNodes(nodes), defineMarks(marks), defineAutomergeCursors({ handle: { doc: () => doc }, path, adapter: basicSchemaAdapter, presence: p })),
+    "<p>Hi</p>",
+  );
+  const { view } = current;
+  emit();
+  await Promise.resolve();
+  expect(collaboratorsOf(view.state)).toEqual([{ id: "peer-bob-1234", name: "User peer-b", color: "#ffa500" }]);
+
+  view.focus();
+  current.select(2);
+  expect(sent.at(-1)?.[0]).toBe("cursor");
+  view.dom.blur();
+  view.dom.dispatchEvent(new FocusEvent("focusout"));
+  expect(sent.at(-1)).toEqual(["cursor", null]);
+});
