@@ -10,7 +10,9 @@ import {
   effectsOf,
   defineNodes,
   definePlugin,
+  dispatchTransaction,
   type Extension,
+  logTransactions,
   onEffect,
   remote,
   type TransactionUpdate,
@@ -30,7 +32,7 @@ let view: EditorView | undefined;
 afterEach(() => view?.destroy());
 
 function mount(...extensions: Extension[]) {
-  view = new EditorView(document.createElement("div"), { state: createState(union(nodes, ...extensions), { content: "<p>hello</p>" }) });
+  view = new EditorView(document.createElement("div"), { state: createState(union(nodes, ...extensions), { content: "<p>hello</p>" }), dispatchTransaction });
   return view;
 }
 
@@ -62,34 +64,71 @@ test("a command asked without dispatch, or a state the view never shows, tells n
   expect(listener).not.toHaveBeenCalled();
 });
 
-test("each transaction is heard once, in order, when the view is shown several at once and shown the same state again", () => {
+/** Apply `tr` as a view whose state is kept elsewhere does (React's): recorded, not yet shown. */
+function applyLogged(v: EditorView, state: EditorView["state"], tr: Transaction) {
+  const applied = state.applyTransaction(tr);
+  logTransactions(v, state, applied);
+  return applied.state;
+}
+
+test("each dispatch is heard once, in order, when the view is shown several at once and shown the same state again", () => {
   const updates: TransactionUpdate[] = [];
   const v = mount(transactionListeners.of((update) => updates.push(update)));
   // As React draws only the newest of several states dispatched in one task.
   const start = v.state;
-  const first = start.apply(pinged(start, "a"));
-  const second = first.apply(pinged(first, "b"));
+  const first = applyLogged(v, start, pinged(start, "a"));
+  const second = applyLogged(v, first, pinged(first, "b"));
   v.updateState(second);
   v.updateState(second);
-  expect(updates).toHaveLength(2);
-  expect(updates[0]?.startState).toBe(start);
-  expect(updates[0]?.state).toBe(first);
-  expect(updates[1]?.startState).toBe(first);
-  expect(updates[1]?.state).toBe(second);
+  expect(updates.map(({ startState, state, gap }) => ({ startState, state, gap }))).toEqual([
+    { startState: start, state: first, gap: false },
+    { startState: first, state: second, gap: false },
+  ]);
 });
 
-test("a state made from the shown one but never shown (a dry run) isn't heard of, before or after the one that is", () => {
+test("a state made from the shown one but never dispatched (a dry run) isn't heard of, before or after the one that is", () => {
   const heard: string[] = [];
   const v = mount(onEffect(ping, (value) => heard.push(value)));
   const start = v.state;
   start.apply(pinged(start, "dry run"));
-  const shown = start.apply(pinged(start, "a"));
+  const shown = applyLogged(v, start, pinged(start, "a"));
   shown.apply(pinged(shown, "another dry run"));
-  v.updateState(shown.apply(pinged(shown, "b")));
+  v.updateState(applyLogged(v, shown, pinged(shown, "b")));
   expect(heard).toEqual(["a", "b"]);
 });
 
-test("a transaction a plugin appends is heard on its own, after the one it follows", () => {
+test("a state given the view without being recorded is heard of as a gap, between the two states", () => {
+  const updates: TransactionUpdate[] = [];
+  const v = mount(transactionListeners.of((update) => updates.push(update)));
+  const start = v.state;
+  const skipped = start.apply(start.tr.insertText("!"));
+  const next = applyLogged(v, skipped, pinged(skipped, "a"));
+  v.updateState(next);
+  expect(updates.map(({ startState, state, gap, transactions }) => ({ startState, state, gap, count: transactions.length }))).toEqual([
+    { startState: start, state: skipped, gap: true, count: 0 },
+    { startState: skipped, state: next, gap: false, count: 1 },
+  ]);
+});
+
+test("more dispatches before a draw than the log keeps: the oldest are a gap, never lost silently", () => {
+  const updates: TransactionUpdate[] = [];
+  const heard: string[] = [];
+  const v = mount(
+    transactionListeners.of((update) => updates.push(update)),
+    onEffect(ping, (value) => heard.push(value)),
+  );
+  const start = v.state;
+  let state = start;
+  for (let i = 0; i < 150; i++) state = applyLogged(v, state, pinged(state, String(i)));
+  v.updateState(state);
+  expect(updates[0]?.gap).toBe(true);
+  expect(updates[0]?.startState).toBe(start);
+  expect(updates.slice(1).every((update) => !update.gap)).toBe(true);
+  expect(updates).toHaveLength(101);
+  expect(heard).toEqual(Array.from({ length: 100 }, (_, i) => String(i + 50)));
+});
+
+test("a transaction a plugin appends is heard with the one it follows, after it", () => {
   const order: string[] = [];
   const appender = new Plugin({
     appendTransaction: (trs, _old, state) =>
@@ -97,7 +136,7 @@ test("a transaction a plugin appends is heard on its own, after the one it follo
   });
   const v = mount(
     definePlugin(appender),
-    transactionListeners.of(({ tr }) => order.push(tr.getMeta("appended") ? "appended" : "typed")),
+    transactionListeners.of(({ transactions }) => order.push(...transactions.map((tr) => (tr.getMeta("appended") ? "appended" : "typed")))),
   );
   v.dispatch(v.state.tr.insertText("!"));
   expect(order).toEqual(["typed", "appended"]);
@@ -108,7 +147,7 @@ test("a reconfigured view keeps hearing each transaction once, those dispatched 
   const heard = vi.fn();
   const slot = defineCompartment();
   const v = mount(onEffect(ping, heard), slot.of(union()));
-  const pingedState = v.state.apply(pinged(v.state, "before"));
+  const pingedState = applyLogged(v, v.state, pinged(v.state, "before"));
   // A new plugin: the view makes its plugin views again.
   v.updateState(slot.reconfigure(pingedState, definePlugin(new Plugin({}))));
   v.dispatch(pinged(v.state, "after"));
@@ -119,7 +158,7 @@ test("addTransactionListener hears a running view until removed, with no reconfi
   const v = mount();
   const plugins = v.state.plugins;
   const heard: Transaction[] = [];
-  const remove = addTransactionListener(v, ({ tr }) => heard.push(tr));
+  const remove = addTransactionListener(v, ({ transactions }) => heard.push(...transactions));
   v.dispatch(pinged(v.state, "a"));
   remove();
   v.dispatch(pinged(v.state, "b"));
@@ -132,7 +171,7 @@ test("another peer's transaction is heard once where it arrives, without the eff
   const all: Transaction[] = [];
   const v = mount(
     onEffect(ping, local),
-    transactionListeners.of(({ tr }) => all.push(tr)),
+    transactionListeners.of(({ transactions }) => all.push(...transactions)),
   );
   // As a binding dispatches what another peer sent: the steps and `remote`, not that peer's effects.
   v.dispatch(addEffects(v.state.tr.insertText("!"), remote.of(true)));
@@ -165,7 +204,7 @@ test("a listener that throws doesn't keep the others from hearing", async () => 
 test("a controller outside any view listens through its extension: every view made from it is heard, with no view to attach to", () => {
   // As an app's controller does: one set of its own listeners, fed by a facet input in the editor's extension.
   const heard: string[] = [];
-  const controller = { extension: transactionListeners.of(({ tr }) => heard.push(...effectsOf(tr, ping))) };
+  const controller = { extension: transactionListeners.of(({ transactions }) => heard.push(...transactions.flatMap((tr) => effectsOf(tr, ping)))) };
   const first = mount(controller.extension);
   first.dispatch(pinged(first.state, "one"));
   first.destroy();

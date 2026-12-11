@@ -33,10 +33,10 @@ const ownerAddsPlugins = () => {
  * ```
  */
 export function Provider({ view, state, children }: ProviderProps) {
-  // The state this render draws, as Root's store holds it; subscribers hear of it once committed.
+  // The state is yours, so it is set once a render with it commits, before paint: until then the
+  // parts read the one before, as the view showed it.
   const [store] = useState(() => createEditorStore(state));
-  store.set(state);
-  useIsomorphicLayoutEffect(() => store.notify(), [store, state]);
+  useIsomorphicLayoutEffect(() => store.set(state), [store, state]);
   const context = useMemo(() => ({ store, view, addExtension: ownerAddsPlugins, reconfigure: ownerAddsPlugins }), [store, view]);
   return <EditorContext.Provider value={context}>{children}</EditorContext.Provider>;
 }

@@ -33,15 +33,5 @@
     "file": "packages/core/src/clicks.ts",
     "code": "view as unknown as { input: { lastClick: { time: number } } }",
     "why": "`lastClick`: prosemirror-view has no public way to start its click count again when the browser starts its own; its private `input.lastClick` does (DESIGN.md, ProseMirror internals)."
-  },
-  {
-    "file": "packages/react/src/root/rebase.ts",
-    "code": "tr as unknown as { meta: Record<string, unknown> }",
-    "why": "`metaOf`: a rebased transaction carries the stale one's meta (plugin keys included), which prosemirror-state keeps private with no way to list it."
-  },
-  {
-    "file": "packages/core/src/state.ts",
-    "code": "tr as unknown as { meta: Record<string, unknown> }",
-    "why": "`metaOf`: `sequence` carries each command's meta (plugin keys included) into the one transaction it dispatches, and prosemirror-state keeps meta private with no way to list it."
   }
 ]

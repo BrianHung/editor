@@ -1,10 +1,12 @@
-import { DOMParser, DOMSerializer, type Node, type Schema } from "prosemirror-model";
+import { DOMParser, DOMSerializer, type Fragment, type Node, type Schema } from "prosemirror-model";
 import { type Command, EditorState, Selection, type Transaction } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import { AddMarkStep, AddNodeMarkStep, AttrStep, Mapping, RemoveMarkStep, RemoveNodeMarkStep, ReplaceStep, StepMap } from "prosemirror-transform";
-import { defineEffect, effectOf, effectsIn, setEffects } from "./effect";
+import { defineEffect, effectOf, effectsIn, mapEffects, setEffects } from "./effect";
 import type { Extension } from "./extension";
 import { defineFacet, facets, facetValue } from "./facet";
 import { htmlDocument } from "./html";
+import { logTransactions } from "./listen";
 import { resolve } from "./resolve";
 
 /*
@@ -67,16 +69,9 @@ function emptyDoc(schema: Schema): Node {
 }
 
 /**
- * The transaction a view should dispatch for `tr`: `tr` through every `facets.dispatchFilters`
- * input, highest priority first, or `null` when one drops it. Call it in a plain view's
- * `dispatchTransaction`; `Editor.Root` does:
- *
- * ```ts
- * dispatchTransaction(tr) {
- *   const next = filterDispatch(view.state, tr);
- *   if (next) view.updateState(view.state.apply(next));
- * }
- * ```
+ * The transaction a view should apply for `tr`: `tr` through every `facets.dispatchFilters` input,
+ * highest priority first, or `null` when one drops it. Core's `dispatchTransaction` and `Editor.Root`
+ * call it; so does a view whose state you keep yourself, before it applies the transaction.
  */
 export function filterDispatch(state: EditorState, tr: Transaction): Transaction | null {
   let next: Transaction | null = tr;
@@ -87,23 +82,96 @@ export function filterDispatch(state: EditorState, tr: Transaction): Transaction
   return next;
 }
 
-/** A transaction's meta, by key: prosemirror-state keeps it private, with no way to list it. */
-const metaOf = (tr: Transaction): Readonly<Record<string, unknown>> => (tr as unknown as { meta: Record<string, unknown> }).meta;
+/**
+ * A plain view's `dispatchTransaction`, as `Editor.Root` dispatches: `tr` through the dispatch filters
+ * (`filterDispatch`), applied, and recorded for `transactionListeners` (`logTransactions`), then shown.
+ *
+ * ```ts
+ * new EditorView(place, { state: createState(extension), dispatchTransaction });
+ * ```
+ */
+export function dispatchTransaction(this: EditorView, tr: Transaction): void {
+  const state = this.state;
+  const filtered = filterDispatch(state, tr);
+  if (!filtered) return;
+  const applied = state.applyTransaction(filtered);
+  logTransactions(this, state, applied);
+  this.updateState(applied.state);
+}
+
+/**
+ * The meta ProseMirror's own modules set and read by name, which a transaction made in place of
+ * another keeps: whether undo records it (`addToHistory`), the composition it is part of
+ * (`composition`), and what made it (`pointer`, `paste`, `uiEvent`). Every other key is a plugin's
+ * own, made for the state the transaction was made from.
+ */
+const CARRIED_META = ["addToHistory", "composition", "pointer", "paste", "uiEvent"];
+
+function carryMeta(from: Transaction, to: Transaction) {
+  for (const key of CARRIED_META) {
+    const value = from.getMeta(key);
+    if (value !== undefined) to.setMeta(key, value);
+  }
+}
 
 /**
  * Add what `next` does to `tr`, whose document `next` was made from (an equal one): its steps, the
- * selection and stored marks it set, its scroll, its effects after `tr`'s, and its other meta. So
- * several commands, each run on the state the one before it left, go out as one transaction. Internal:
- * `sequence` and `turnInto`.
+ * selection and stored marks it set, its scroll, and its effects after `tr`'s, which move through its
+ * steps. So several commands, each run on the state the one before it left, go out as one
+ * transaction. Of its meta it carries ProseMirror's own, and that of the plugins of `state` (any
+ * state of the editor), whose keys are known. Internal: `sequence` and `turnInto`.
  */
-export function extendWith(tr: Transaction, next: Transaction): Transaction {
+export function extendWith(tr: Transaction, next: Transaction, state: EditorState): Transaction {
   for (const step of next.steps) tr.step(step);
   if (next.selectionSet) tr.setSelection(next.selection.map(tr.doc, StepMap.empty));
   if (next.storedMarksSet) tr.setStoredMarks(next.storedMarks);
   if (next.scrolledIntoView) tr.scrollIntoView();
-  const effects = effectsIn(tr);
-  for (const [key, value] of Object.entries(metaOf(next))) if (key !== "appendedTransaction") tr.setMeta(key, value);
-  return setEffects(tr, [...effects, ...effectsIn(next)]);
+  carryMeta(next, tr);
+  for (const plugin of state.plugins) {
+    const value = next.getMeta(plugin);
+    if (value !== undefined) tr.setMeta(plugin, value);
+  }
+  return setEffects(tr, [...mapEffects(effectsIn(tr), next.mapping), ...effectsIn(next)]);
+}
+
+/**
+ * `tr`, made from a document the editor has moved past, as a transaction on `state`: what a view whose
+ * state is kept elsewhere (`Editor.Root`'s, in React) does with a transaction dispatched from the
+ * state it last drew. `applied` holds the transactions applied since that document, oldest first,
+ * ending at `state`.
+ *
+ * Its steps are mapped over `applied` as prosemirror-collab's `rebaseSteps` maps a peer's unconfirmed
+ * steps over the ones confirmed before them, and a step whose place is gone (its text deleted
+ * meanwhile) is left out. The selection and effects it carries move with them (`defineEffect`'s
+ * `map`), and its stored marks, scroll, time and ProseMirror's own meta go with it.
+ *
+ * Null when it can't be: when `applied` doesn't reach back to its document, or when it carries a
+ * plugin's own meta. That meta is the plugin's state for the older document (prosemirror-history's
+ * undo carries the whole history it leaves), and a rebased copy would put it back over what was
+ * applied since.
+ */
+export function rebaseTransaction(tr: Transaction, applied: readonly Transaction[], state: EditorState): Transaction | null {
+  const start = applied.findIndex((t) => t.before === tr.before);
+  if (start < 0 || state.plugins.some((plugin) => tr.getMeta(plugin) !== undefined)) return null;
+  const { steps } = tr;
+  // From `tr`'s document back to the one it was made from, then on to `state`'s.
+  const mapping = new Mapping();
+  for (const step of [...steps].reverse()) mapping.appendMap(step.getMap().invert());
+  for (const t of applied.slice(start)) mapping.appendMapping(changedMapping(t));
+  const next = state.tr;
+  steps.forEach((step, i) => {
+    // The step's own inverse is at `inverse`; what follows it is the way to `next.doc`.
+    const inverse = steps.length - 1 - i;
+    const mapped = step.map(mapping.slice(inverse + 1));
+    // A step that applies mirrors its inverse, so the steps after it map through the pair as through nothing.
+    if (mapped && !next.maybeStep(mapped).failed) mapping.appendMap(mapped.getMap(), inverse);
+  });
+  if (tr.selectionSet) next.setSelection(tr.selection.map(next.doc, mapping));
+  if (tr.storedMarksSet) next.setStoredMarks(tr.storedMarks);
+  if (tr.scrolledIntoView) next.scrollIntoView();
+  next.setTime(tr.time);
+  carryMeta(tr, next);
+  return setEffects(next, mapEffects(effectsIn(tr), mapping));
 }
 
 /**
@@ -128,7 +196,7 @@ export function sequence(...commands: Command[]): Command {
       for (const t of made) {
         // What plugins append to it (a normalizer) is in the state the next command is given, so in the transaction too.
         const applied = current.applyTransaction(t);
-        for (const each of applied.transactions) extendWith(tr, each);
+        for (const each of applied.transactions) extendWith(tr, each, state);
         current = applied.state;
       }
     }
@@ -175,18 +243,66 @@ export function getText(doc: Node, separator = "\n\n"): string {
 }
 
 /**
- * Where two documents differ, as a step map from `before` to `after`: empty when they are equal.
- * `findDiffStart` and `findDiffEnd` walk in from either end and pass a node the two share without
- * looking inside it, so this costs about one comparison per unchanged node above the change.
+ * Where two documents differ, as a step map from `before` to `after` with one range for each place
+ * they differ: empty when they are equal. A binding that rebuilds the document from its own (y-prosemirror)
+ * keeps each node it didn't change, the same object, so the children the two share are matched by
+ * identity, and only the runs between them are looked into: a run of one node on each side with the
+ * same markup by its content, any other by `findDiffStart` and `findDiffEnd` from either end. So two
+ * changes far apart are two ranges, and what lies between them stays where it is.
  */
 function diffMap(before: Node, after: Node): StepMap {
-  const start = before.content.findDiffStart(after.content);
-  const end = before.content.findDiffEnd(after.content);
-  if (start == null || !end) return StepMap.empty;
+  const ranges: number[] = [];
+  diffContent(before.content, after.content, 0, ranges);
+  return ranges.length ? new StepMap(ranges) : StepMap.empty;
+}
+
+/** Add the ranges where `a` and `b` differ, `a` starting at `pos` in the old document. */
+function diffContent(a: Fragment, b: Fragment, pos: number, ranges: number[]) {
+  // The children the two share by identity, in order. Most changes touch one place, so first the
+  // children both start and end with, then a lookup for those between.
+  let first = 0;
+  let offset = 0;
+  while (first < a.childCount && first < b.childCount && a.child(first) === b.child(first)) offset += a.child(first++).nodeSize;
+  let endA = a.childCount;
+  let endB = b.childCount;
+  while (endA > first && endB > first && a.child(endA - 1) === b.child(endB - 1)) endA--, endB--;
+  const inB = new Map<Node, number>();
+  for (let j = first; j < endB; j++) inB.set(b.child(j), j);
+  // A run is `a`'s children from `runA` and `b`'s from `j` (at `runB`) up to the next pair they share.
+  let runA = offset;
+  let runB = offset;
+  let i = first;
+  let j = first;
+  for (let k = first, atA = offset; k <= endA; k++) {
+    const match = k < endA ? inB.get(a.child(k)) : endB;
+    const size = k < endA ? a.child(k).nodeSize : 0;
+    if (match === undefined || match < j) {
+      atA += size;
+      continue;
+    }
+    let atB = runB;
+    for (let m = j; m < match; m++) atB += b.child(m).nodeSize;
+    if (k > i || match > j) diffRun(a.cut(runA, atA), b.cut(runB, atB), pos + runA, ranges);
+    atA += size;
+    runA = atA;
+    runB = atB + size;
+    i = k + 1;
+    j = match + 1;
+  }
+}
+
+/** Add the ranges where two runs of children with nothing shared differ, `a` starting at `pos`. */
+function diffRun(a: Fragment, b: Fragment, pos: number, ranges: number[]) {
+  const nodeA = a.childCount === 1 ? a.firstChild : null;
+  const nodeB = b.childCount === 1 ? b.firstChild : null;
+  if (nodeA && nodeB && !nodeA.isText && !nodeA.isLeaf && nodeA.sameMarkup(nodeB)) return diffContent(nodeA.content, nodeB.content, pos + 1, ranges);
+  const start = a.findDiffStart(b);
+  const end = a.findDiffEnd(b);
+  if (start == null || !end) return;
   // Where the change repeats what is beside it ("aa" to "aaa"), the two ends overlap the start:
   // move both on by as much, which keeps what the change adds or removes.
   const overlap = Math.max(0, start - Math.min(end.a, end.b));
-  return new StepMap([start, end.a + overlap - start, end.b + overlap - start]);
+  ranges.push(pos + start, end.a + overlap - start, end.b + overlap - start);
 }
 
 const narrowed = new WeakMap<Transaction, { steps: number; mapping: Mapping }>();
@@ -197,9 +313,9 @@ const narrowed = new WeakMap<Transaction, { steps: number; mapping: Mapping }>()
  * each change another peer makes) replaces it whole, so its own map says everything changed and
  * maps every position to an end of the document. This one moves a position before the change not
  * at all and one after it by what the change added or removed, as a step of that change would:
- * what a plugin maps its decorations or positions through to keep them across such a change. Two
- * changes far apart in one replace count as one, from the first to the last, as a binding that
- * batches keystrokes sends them.
+ * what a plugin maps its decorations or positions through to keep them across such a change. Changes
+ * far apart in one replace (a binding that batches keystrokes, or syncs what a peer wrote offline)
+ * are each a range of their own, so what lies between them stays put.
  */
 export function changedMapping(tr: Transaction): Mapping {
   const known = narrowed.get(tr);

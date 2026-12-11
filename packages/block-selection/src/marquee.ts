@@ -9,7 +9,7 @@ import { BlockSelection, isBlockSelection } from "./selection";
 /** The plugin's state: while a margin drag runs, the selection from before it, kept mapped. */
 export const key = new PluginKey<SelectionBookmark | null>("block-selection");
 /** Remember the selection from before a marquee drag (a bookmark), or forget it (null). */
-export const setBefore = defineEffect<SelectionBookmark | null>();
+export const setBefore = defineEffect<SelectionBookmark | null>({ map: (bookmark, mapping) => bookmark?.map(mapping) ?? null });
 
 /** The start of the top-level block a position is in or beside, or null in an empty document. */
 function topLevelAt(doc: ProseMirrorNode, pos: number): number | null {

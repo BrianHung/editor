@@ -1,6 +1,7 @@
 import { Fragment, Slice } from "prosemirror-model";
 import { InputRule, undoInputRule } from "prosemirror-inputrules";
-import { EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
+import { history, undo } from "prosemirror-history";
+import { type Command, EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import {
@@ -37,7 +38,10 @@ import {
   definePlugin,
   getText,
   isActive,
+  mapEffects,
+  rebaseTransaction,
   resolve,
+  sequence,
   setBlockType,
   toggleMark,
   union,
@@ -183,6 +187,70 @@ test("changedRanges and changedMapping: a step that replaces the whole document,
   const repeat = after.tr.replaceWith(0, doc.content.size, doc.content.replaceChild(1, two.copy(two.content.append(Fragment.from(after.schema.text("o"))))));
   const [range] = changedRanges([repeat]);
   expect(range && range.to - range.from).toBe(1);
+});
+
+test("changedMapping: two changes far apart in one whole-document replace are two ranges, and what lies between them stays", () => {
+  const state = createState(basics(), { content: "<p>one</p><p>two</p><p>three</p><p>four</p>" });
+  const { doc, schema } = state;
+  const edit = (node: (typeof doc)["firstChild"] & {}, text: string) => node.copy(node.content.addToStart(schema.text(text)));
+  // Another peer typed at the start of "one" and of "four", sent as one replace with the nodes it
+  // didn't change kept, as y-prosemirror sends a batch.
+  const content = doc.content.replaceChild(0, edit(doc.child(0), "A")).replaceChild(3, edit(doc.child(3), "BB"));
+  const rewrite = state.tr.replaceWith(0, doc.content.size, content);
+  expect(changedRanges([rewrite])).toEqual([
+    { from: 1, to: 2 },
+    { from: 19, to: 21 },
+  ]);
+  const mapping = changedMapping(rewrite);
+  // "two" and "three" move by the one letter before them, and stay whole.
+  expect([mapping.map(6), mapping.map(9), mapping.map(11), mapping.map(16)]).toEqual([7, 10, 12, 17]);
+  expect(mapping.mapResult(6).deleted || mapping.mapResult(16).deleted).toBe(false);
+  // After both, by all three letters.
+  expect(mapping.map(doc.content.size)).toBe(doc.content.size + 3);
+  // Inside a block both changed nodes share, by its content: a nested change is narrowed too.
+  const blockquote = defineNodes({ blockquote: { content: "block+", group: "block", parseDOM: [{ tag: "blockquote" }], toDOM: () => ["blockquote", 0] } });
+  const nested = createState(union(basics(), blockquote), { content: "<blockquote><p>one</p><p>two</p></blockquote><p>three</p>" });
+  const quote = nested.doc.child(0);
+  const inner = quote.copy(quote.content.replaceChild(1, edit(quote.child(1), "X")));
+  const deep = nested.tr.replaceWith(0, nested.doc.content.size, nested.doc.content.replaceChild(0, inner));
+  expect(changedRanges([deep])).toEqual([{ from: 7, to: 8 }]);
+});
+
+test("an effect with a map moves through the steps after it; one whose place is gone is dropped, one without a map is carried", () => {
+  const state = createState(basics(), { content: "<p>hello world</p>" });
+  const at = defineEffect<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const plain = defineEffect<number>();
+  const tr = state.tr.insertText("Oh, ", 1);
+  expect(mapEffects([at.of(7), plain.of(7)], tr.mapping).map((effect) => effect.value)).toEqual([11, 7]);
+  expect(mapEffects([at.of(3)], state.tr.delete(1, 6).mapping)).toEqual([]);
+  // A sequence moves the effects of each command through the steps of the ones after it.
+  const mark: Command = (s, dispatch) => (dispatch?.(addEffects(s.tr, at.of(7))), true);
+  const type: Command = (s, dispatch) => (dispatch?.(s.tr.insertText("Oh, ", 1)), true);
+  let sent: Transaction | undefined;
+  sequence(mark, type)(state, (t) => (sent = t));
+  expect(sent && effectsOf(sent, at)).toEqual([11]);
+});
+
+test("rebaseTransaction: steps and effects over what was applied since; ProseMirror's meta kept, a plugin's own refused", () => {
+  const extension = union(
+    basics(),
+    definePlugin(() => history()),
+  );
+  const state = createState(extension, { content: "<p>hello world</p>" });
+  const at = defineEffect<number>({ map: (pos, mapping) => mapping.map(pos) });
+  const typed = state.tr.insertText("Oh, ", 1);
+  const { state: now, transactions } = state.applyTransaction(typed);
+  const stale = addEffects(state.tr.insertText("big ", 7), at.of(11)).setMeta("addToHistory", false).setMeta("mine", true);
+  const rebased = rebaseTransaction(stale, transactions, now);
+  expect(rebased && now.apply(rebased).doc.textContent).toBe("Oh, hello big world");
+  expect(rebased && [effectsOf(rebased, at), rebased.getMeta("addToHistory"), rebased.getMeta("mine")]).toEqual([[15], false, undefined]);
+  // Not reached by what was applied since.
+  expect(rebaseTransaction(stale, [], now)).toBeNull();
+  // An undo carries the history it leaves, for the older document: it can't be moved.
+  let undone: Transaction | undefined;
+  undo(now, (t) => (undone = t));
+  const later = now.applyTransaction(now.tr.insertText("!", 1));
+  expect(undone && rebaseTransaction(undone, later.transactions, later.state)).toBeNull();
 });
 
 test("isRemoteTransaction: the remote effect, a binding's own mark through remoteTransactions, and not a local edit kept out of history", () => {

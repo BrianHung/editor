@@ -575,6 +575,22 @@ describe("focus mode", () => {
   });
 });
 
+test("two edits far apart in one whole-document replace keep the toggle between them folded", () => {
+  const { peers, sync } = collabPeers(
+    "<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul><p>outro</p>",
+    { ada: defineBasicExtension(), bo: defineBasicExtension() },
+    { wholeDocument: true },
+  );
+  const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
+  toggleFold(8)(bo.state, (tr) => bo.edit(() => tr));
+  // Before the toggle and after it, delivered to Bo as one replace.
+  ada.edit((s) => s.tr.insertText("x", 1));
+  ada.edit((s) => s.tr.insertText("y", s.doc.content.size - 1));
+  sync();
+  expect(bo.state.doc.textContent).toBe("xintrosummarybodyoutroy");
+  expect(isFolded(bo.state, 9)).toBe(true);
+});
+
 test("a binding that replaces the whole document on a remote keystroke (y-prosemirror) keeps the toggles folded here", () => {
   const { peers, sync } = collabPeers(
     "<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul>",

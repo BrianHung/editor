@@ -274,14 +274,20 @@ function blockHandleView(view: EditorView) {
  * The hovered block follows the document: mapped through another peer's edit
  * (`isRemoteTransaction`), and forgotten when you type, unless a block is being dragged.
  */
-const followEdits = transactionListeners.of(({ view, tr, startState, state }) => {
+const followEdits = transactionListeners.of(({ view, transactions, startState, state }) => {
   const hover = hoverStores.get(view);
   const at = hover?.get();
-  if (!hover || at == null || !tr.docChanged) return;
-  if (isRemoteTransaction(tr, state)) {
-    const mapped = changedMapping(tr).mapResult(at, 1);
-    hover.set(mapped.deletedAfter ? null : mapped.pos);
-  } else if (!key.getState(startState)?.dragging) hover.set(null);
+  if (!hover || at == null || startState.doc === state.doc) return;
+  // A gap can't be followed: what changed is unknown.
+  let pos: number | null = transactions.length ? at : null;
+  for (const tr of transactions) {
+    if (pos === null || !tr.docChanged) continue;
+    if (isRemoteTransaction(tr, state)) {
+      const mapped = changedMapping(tr).mapResult(pos, 1);
+      pos = mapped.deletedAfter ? null : mapped.pos;
+    } else if (!key.getState(startState)?.dragging) pos = null;
+  }
+  if (pos !== at) hover.set(pos);
 });
 
 /**

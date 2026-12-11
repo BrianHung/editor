@@ -1,12 +1,19 @@
-import { addEffects, changedMapping, createState, definePlugin, type Extension, filterDispatch, remote, union } from "@editor-components/core";
+import { addEffects, changedMapping, createState, definePlugin, type Extension, filterDispatch, logTransactions, remote, union } from "@editor-components/core";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import { EditorState, type Transaction } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import { Step } from "prosemirror-transform";
 
 /** One person's copy of a shared document. */
 export interface Peer {
   readonly name: string;
   state: EditorState;
+  /**
+   * The view that shows this peer, if one does: what the peer applies is recorded for its listeners
+   * (core's `logTransactions`), as a view's `dispatchTransaction` records it. Show it each new state
+   * with `view.updateState(peer.state)`.
+   */
+  view?: EditorView;
   /** Make an edit here, as the person would: dispatched as a view does (through the dispatch filters), plugins append to it, and it waits to be sent. */
   edit(make: (state: EditorState) => Transaction): void;
 }
@@ -63,17 +70,21 @@ export function collabPeers(
         const tr = filterDispatch(peer.state, make(peer.state));
         if (!tr) return;
         const applied = peer.state.applyTransaction(tr);
+        if (peer.view) logTransactions(peer.view, peer.state, applied);
         peer.state = applied.state;
         follow(applied.transactions);
       },
     };
     /** The state prosemirror-collab runs in, and taking in what it received. */
     const collabState = () => shadow ?? peer.state;
-    const received = (next: EditorState) => {
+    const received = (incoming: Transaction) => {
       if (!shadow) {
-        peer.state = next;
+        const applied = peer.state.applyTransaction(incoming);
+        if (peer.view) logTransactions(peer.view, peer.state, applied);
+        peer.state = applied.state;
         return;
       }
+      const next = shadow.apply(incoming);
       shadow = next;
       if (next.doc.eq(peer.state.doc)) return;
       // One step from 0 to the end, as y-prosemirror writes another peer's change.
@@ -81,6 +92,7 @@ export function collabPeers(
       const tr = addEffects(before.tr.replaceWith(0, before.doc.content.size, next.doc.content), remote.of(true)).setMeta("addToHistory", false);
       tr.setSelection(before.selection.map(tr.doc, changedMapping(tr)));
       const applied = before.applyTransaction(tr);
+      if (peer.view) logTransactions(peer.view, before, applied);
       peer.state = applied.state;
       // What plugins append to it is this peer's own, to send.
       follow(applied.transactions.slice(1));
@@ -96,15 +108,13 @@ export function collabPeers(
     const steps = missed.map((m) => Step.fromJSON(state.schema, m.step));
     // prosemirror-collab marks its own with a key it doesn't export: mark it as a binding does.
     received(
-      state.apply(
-        addEffects(
-          receiveTransaction(
-            state,
-            steps,
-            missed.map((m) => m.client),
-          ),
-          remote.of(true),
+      addEffects(
+        receiveTransaction(
+          state,
+          steps,
+          missed.map((m) => m.client),
         ),
+        remote.of(true),
       ),
     );
   };

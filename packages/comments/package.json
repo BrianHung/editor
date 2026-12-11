@@ -56,6 +56,7 @@
     "prosemirror-history": "^1.5.0",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.44.3",
     "react": "^18.2.0 || ^19.0.0",
     "react-dom": "^18.2.0 || ^19.0.0"
@@ -83,6 +84,7 @@
     "prosemirror-history": "^1.5.0",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.12.8",
     "prosemirror-view": "^1.44.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

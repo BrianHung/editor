@@ -165,9 +165,9 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
       };
     },
   });
-  const published = transactionListeners.of(({ view, tr, startState, state }) => {
-    const typed = tr.docChanged && tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state);
-    if (typed || tr.docChanged || !state.selection.eq(startState.selection)) publishers.get(view)?.(typed);
+  const published = transactionListeners.of(({ view, transactions, startState, state }) => {
+    const typed = transactions.some((tr) => tr.docChanged && tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state));
+    if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) publishers.get(view)?.(typed);
   });
 
   return union(definePlugin([collaborationPlugin(activity), listen, publish]), published);

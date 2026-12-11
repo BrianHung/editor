@@ -3,11 +3,14 @@ import {
   type Content,
   type EditorMode,
   type Extension,
+  changedMapping,
   createState,
   defineCompartment,
   defineMode,
   filterDispatch,
+  logTransactions,
   parseContent,
+  rebaseTransaction,
   resolve,
   union,
 } from "@editor-components/core";
@@ -18,7 +21,6 @@ import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { EditorContext, createEditorStore } from "../context";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import { rebase } from "./rebase";
 
 /** Props for `Editor.Root`. */
 export interface RootProps {
@@ -53,8 +55,6 @@ export interface RootProps {
 }
 
 const NONE: readonly Extension[] = [];
-/** How many of the last transactions a stale one can be rebased over. */
-const REBASE_LIMIT = 100;
 const NO_CONTENTS: ReadonlyMap<Compartment, Extension> = new Map();
 
 const subscribeNever = () => () => {};
@@ -87,33 +87,33 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   // editor is on the page in a browser, HTML content waits, and the document is empty.
   const onPage = useSyncExternalStore(subscribeNever, onClient, onServer);
   const [waiting] = useState(() => typeof defaultContent === "string" && !onPage);
-  const [state, setState] = useState(() => {
+  // The editor's state lives in this store rather than in React's: a transaction sets it where it is
+  // applied, never while rendering, and the Root, the parts and the node views all read it with
+  // useSyncExternalStore, so one render reads one state throughout (a node view drawn for a pasted
+  // block reads the document it is in).
+  const [store] = useState(() => {
     const made = createState(extension, { schema, content: waiting ? undefined : defaultContent });
-    return made.reconfigure({ plugins: [...made.plugins, keys] });
+    return createEditorStore(made.reconfigure({ plugins: [...made.plugins, keys] }));
   });
-  // The parts and node views read the state from this store. It holds the state this render draws,
-  // set while rendering as react-prosemirror's own selectors are, so a node view drawn for a new
-  // document reads that document and not the one before (a pasted block can be past the old end).
-  // Subscribers hear of it once it is committed.
-  const [store] = useState(() => createEditorStore(state));
-  store.set(state);
-  useIsomorphicLayoutEffect(() => store.notify(), [store, state]);
+  const state = useSyncExternalStore(store.subscribe, store.get, store.get);
   const [view, setView] = useState<EditorView | null>(null);
-  // The newest state, which every transaction applies to: transactions can come several before a
-  // render (a paste, a plugin's follow-up). It is written only where a new state is made, never
-  // while rendering: a render can run with an older state than the newest (React may render an
-  // urgent update before a transition's), and must not take the editor back to it.
-  const latest = useRef(state);
-  // The last transactions applied, oldest first: what one made from an older state (a key pressed
-  // again before React drew the last one, a plugin view dispatching from the view's state) is
-  // rebased over.
+  // What was applied since the state the view last drew, oldest first. A transaction is made from
+  // that state (a plugin view dispatching as the view updates, before React draws the one before it),
+  // so one made from an older document is rebased over these.
   const applied = useRef<readonly Transaction[]>([]);
-  const update = useCallback((next: EditorState, transactions: readonly Transaction[] = []) => {
-    // A state made afresh (content in place of the empty document) has nothing to rebase over.
-    applied.current = transactions.length || next.doc === latest.current.doc ? [...applied.current, ...transactions].slice(-REBASE_LIMIT) : [];
-    latest.current = next;
-    setState(next);
-  }, []);
+  const update = useCallback(
+    (next: EditorState, transactions: readonly Transaction[] = []) => {
+      // A state made afresh (content in place of the empty document) has nothing to rebase over.
+      applied.current = transactions.length || next.doc === store.get().doc ? [...applied.current, ...transactions] : [];
+      store.set(next);
+    },
+    [store],
+  );
+  // Drawn: nothing is made from a state before this one any more.
+  useIsomorphicLayoutEffect(() => {
+    const from = applied.current.findIndex((tr) => tr.before === state.doc);
+    applied.current = from < 0 ? [] : applied.current.slice(from);
+  }, [state]);
   // HTML waiting for a DOM to parse it in.
   const pending = useRef(waiting ? defaultContent : undefined);
   useIsomorphicLayoutEffect(() => {
@@ -121,7 +121,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
     if (content === undefined || !onPage) return;
     pending.current = undefined;
     // A new state rather than a transaction: the content is where the editor starts, not an edit to undo.
-    const { schema, plugins } = latest.current;
+    const { schema, plugins } = store.get();
     update(EditorState.create({ schema, plugins, doc: parseContent(schema, content) }));
   }, [onPage]);
   // The callbacks of the last committed render, so a render that is thrown away never runs its own.
@@ -130,37 +130,43 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
     callbacks.current = { onDocChange, onStateChange };
   });
   const dispatchTransaction = useCallback(
-    (dispatched: Transaction) => {
-      const prev = latest.current;
-      // Made from a document the editor has moved past (a key pressed again before React drew the
-      // last one, a plugin view dispatching from the view's older state): its steps are mapped over
-      // what was applied since, as prosemirror-collab rebases a peer's. One made from a document
-      // older than the last `REBASE_LIMIT` transactions is dropped.
-      const current = dispatched.before === prev.doc || dispatched.before.eq(prev.doc) ? dispatched : rebase(dispatched, applied.current, prev);
-      if (!current) return;
+    function dispatchTransaction(this: EditorView, dispatched: Transaction) {
+      const prev = store.get();
+      // Made from a document the editor has moved past (a plugin view dispatching from the state the
+      // view still shows): its steps are mapped over what was applied since, as prosemirror-collab
+      // rebases a peer's.
+      const current = dispatched.before === prev.doc ? dispatched : rebaseTransaction(dispatched, applied.current, prev);
+      if (!current) {
+        if (process.env.NODE_ENV !== "production")
+          console.warn(
+            "Editor.Root dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows.",
+          );
+        return;
+      }
       // What the extensions dispatch instead (an edit recorded as a suggestion), or nothing when one
       // drops it; then the state's own filter, which refuses what the mode doesn't allow.
       const tr = filterDispatch(prev, current);
       if (!tr) return;
-      // A transaction made from the view's state, which can be older than the newest (a plugin view
-      // dispatching before a render reached it), carries that state's selection. One that leaves the
-      // selection alone keeps the newest instead, so a caret the arrows just moved doesn't go back.
+      // A transaction made from the view's state, which can be older than the newest, carries that
+      // state's selection. One that leaves the selection alone keeps the newest instead, so a caret
+      // the arrows just moved doesn't go back.
       if (!tr.selectionSet) {
-        const selection = prev.selection.map(tr.doc, tr.mapping);
+        const selection = prev.selection.map(tr.doc, changedMapping(tr));
         if (!selection.eq(tr.selection)) {
           // And the newest stored marks, as it would have, unless it set its own or changed the text.
           const marks = tr.storedMarksSet ? tr.storedMarks : tr.docChanged ? null : prev.storedMarks;
           tr.setSelection(selection).setStoredMarks(marks);
         }
       }
-      const { state: next, transactions } = prev.applyTransaction(tr);
+      const result = prev.applyTransaction(tr);
       // Refused (by the mode, or another filter): nothing happened.
-      if (next === prev) return;
-      update(next, transactions);
-      callbacks.current.onStateChange?.(next, tr);
-      if (next.doc !== prev.doc) callbacks.current.onDocChange?.(next.doc, next);
+      if (result.state === prev) return;
+      logTransactions(this, prev, result);
+      update(result.state, result.transactions);
+      callbacks.current.onStateChange?.(result.state, tr);
+      if (result.state.doc !== prev.doc) callbacks.current.onDocChange?.(result.state.doc, result.state);
     },
-    [update],
+    [store, update],
   );
 
   // Extensions added while the editor runs (a menu's keys, from useExtension). Their plugins are
@@ -194,7 +200,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   useIsomorphicLayoutEffect(() => {
     // Nothing added or swapped yet: the state already has the base's plugins.
     if (added === NONE && contents === NO_CONTENTS) return;
-    update(latest.current.reconfigure({ plugins: [...resolved.plugins, keys] }));
+    update(store.get().reconfigure({ plugins: [...resolved.plugins, keys] }));
   }, [added, contents, resolved, keys, update]);
 
   // The tree holds the mode the Root mounted with; another is swapped in, and given back when the

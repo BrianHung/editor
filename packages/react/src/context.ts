@@ -3,21 +3,24 @@ import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, useContext } from "react";
 
-/** The editor state being drawn, and a way to hear when a new one is committed, for `useSyncExternalStore`. */
+/**
+ * The editor's state, and a way to hear when there is a new one, for `useSyncExternalStore`. It is
+ * set where a transaction is applied or in a commit, never while rendering, so every component of
+ * one render reads the same state.
+ */
 export interface EditorStore {
   get(): EditorState;
   subscribe(listener: () => void): () => void;
 }
 
-/** A store holding `state`; `set` replaces it, and `notify` tells subscribers. */
-export function createEditorStore(state: EditorState): EditorStore & { set(state: EditorState): void; notify(): void } {
+/** A store holding `state`; `set` replaces it and tells subscribers. */
+export function createEditorStore(state: EditorState): EditorStore & { set(state: EditorState): void } {
   const listeners = new Set<() => void>();
   return {
     get: () => state,
     set: (next) => {
+      if (next === state) return;
       state = next;
-    },
-    notify: () => {
       for (const listener of listeners) listener();
     },
     subscribe: (listener) => {

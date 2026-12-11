@@ -49,7 +49,13 @@ interface PluginState {
 }
 
 /** Opens an equation in a popover, or with `null` closes it. */
-const setOpen = defineEffect<Open | null>();
+const setOpen = defineEffect<Open | null>({
+  map: (open, mapping) => {
+    if (!open) return null;
+    const moved = mapping.mapResult(open.pos, 1);
+    return moved.deletedAfter ? undefined : { ...open, pos: moved.pos };
+  },
+});
 
 const key = new PluginKey<PluginState>("math-editing");
 

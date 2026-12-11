@@ -187,21 +187,28 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
 
 - **One mechanism, after CodeMirror's.** `transactionListeners` is core's one listener facet, as
   `EditorView.updateListener` is CodeMirror's: each listener gets a `TransactionUpdate`
-  (`{ view, tr, startState, state }`) for every transaction the view applies, appended ones
-  included, once each, in order, after the view has drawn it. `onEffect(type, fn)` is a listener for
-  one kind of effect, and `useEffectListener(type, fn)` in `@editor-components/react` is the same for
-  a component. `addTransactionListener(view, fn)` adds one to a running view, which is how the hook
-  works without reconfiguring the editor (so it works under `Editor.Provider` too).
+  (`{ view, transactions, startState, state, gap }`) for every dispatch the view applies, its
+  appended transactions included, once each, in order, after the view has drawn it. `onEffect(type,
+  fn)` is a listener for one kind of effect, and `useEffectListener(type, fn)` in
+  `@editor-components/react` is the same for a component. `addTransactionListener(view, fn)` adds
+  one to a running view, which is how the hook works without reconfiguring the editor (so it works
+  under `Editor.Provider` too).
 - **Why not a counter.** A counter makes state of something that isn't, every hook that reads it
   keeps a ref of the last value it saw, and a dry run of a command must not bump it. A listener hears
   the transaction itself, so it fires once per transaction, and never for a command asked without
   `dispatch`.
 - **Why a log, not the state before.** React draws only the newest of several states dispatched in
   one task, so a plugin view's `update(view, prevState)` can skip a state, and the effects of the
-  transaction that made it. Every editor `resolve` makes logs its transactions (the `transactions`
-  plugin), beside its states rather than in them, and each view walks back from the state it shows
-  to the last it told of, tells its listeners of each transaction on the way, then lets go of them.
-  A state holds no state before it, and without a view the log keeps only the last hundred.
+  transaction that made it. So the view records what it applies where it applies it (core's
+  `dispatchTransaction` for a plain view, `logTransactions` in one whose state you keep, and
+  `Editor.Root`), never in a plugin's `apply`, and when it draws it tells its listeners of each
+  dispatch since the state it last told of, then lets go of them. A state holds no state before it,
+  nothing is kept without a view, and a state the view was given unrecorded (or more than a hundred
+  dispatches before one draw) is one update with `gap: true` and the two states, never silence.
+- **Effects that hold positions move.** Positions in an effect are in the document its transaction
+  makes. An effect kind that holds one has a `map` (`defineEffect({ map })`, CodeMirror's
+  `StateEffect.define({ map })`), so the effect follows its text when the transaction is applied
+  after other changes (`sequence`, a rebase in `Editor.Root`), and is dropped when its text is gone.
 - **Where events don't go.** An effect travels with the transaction it was dispatched with, on the
   peer that dispatched it: another peer's edit arrives as a transaction of its own, which that
   peer's listeners hear, without the first peer's effects. A listener that reports changes (comments'

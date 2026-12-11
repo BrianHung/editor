@@ -27,7 +27,12 @@ interface Folds {
 }
 const key = new PluginKey<Folds>("toggle-list");
 /** Fold or unfold the toggle at a position. */
-const flipFold = defineEffect<number>();
+const flipFold = defineEffect<number>({
+  map: (pos, mapping) => {
+    const moved = mapping.mapResult(pos, 1);
+    return moved.deletedAfter ? undefined : moved.pos;
+  },
+});
 
 /** Whether `node`, a child of `parent`, is a toggle: an item of a toggle list, a flat list's toggle item, or a toggle heading. */
 const isToggleNode = (node: Node, parent: Node | null) =>

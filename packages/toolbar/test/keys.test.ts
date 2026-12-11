@@ -1,4 +1,4 @@
-import { createState, type Extension, onEffect, union } from "@editor-components/core";
+import { createState, dispatchTransaction, type Extension, onEffect, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -27,7 +27,10 @@ function mount(extension: Extension, html: string, from: number, to = from) {
   requested = 0;
   const heard = onEffect(toolbarFocusRequested, () => requested++);
   const state = createState(union(extension, heard), { content: html });
-  view = new EditorView(document.createElement("div"), { state: state.apply(state.tr.setSelection(TextSelection.create(state.doc, from, to))) });
+  view = new EditorView(document.createElement("div"), {
+    state: state.apply(state.tr.setSelection(TextSelection.create(state.doc, from, to))),
+    dispatchTransaction,
+  });
   return view;
 }
 

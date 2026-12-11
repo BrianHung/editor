@@ -1,4 +1,4 @@
-import { addEffects, createState, type Extension, remote, union } from "@editor-components/core";
+import { addEffects, createState, dispatchTransaction, type Extension, remote, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -23,7 +23,10 @@ let view: EditorView | undefined;
 afterEach(() => view?.destroy());
 function mount(extension: Extension, html: string, from: number, to = from) {
   const state = createState(extension, { content: html });
-  view = new EditorView(document.createElement("div"), { state: state.apply(state.tr.setSelection(TextSelection.create(state.doc, from, to))) });
+  view = new EditorView(document.createElement("div"), {
+    state: state.apply(state.tr.setSelection(TextSelection.create(state.doc, from, to))),
+    dispatchTransaction,
+  });
   return view;
 }
 
@@ -45,7 +48,7 @@ test("the hovered block is kept outside the state: setting it makes no transacti
   view.setProps({
     dispatchTransaction: (tr) => {
       transactions++;
-      view.updateState(view.state.apply(tr));
+      dispatchTransaction.call(view, tr);
     },
   });
   hover.set(5);

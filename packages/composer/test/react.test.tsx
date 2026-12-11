@@ -1,4 +1,4 @@
-import { createState, type EditorMode, type Extension, union } from "@editor-components/core";
+import { createState, dispatchTransaction, type EditorMode, type Extension, union } from "@editor-components/core";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineHistory } from "@editor-components/extensions/history";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
@@ -540,8 +540,8 @@ function OwnedBox({ onSend, editing }: { onSend: (message: Message) => void; edi
   useLayoutEffect(() => {
     const made: EditorView = new EditorView(mount.current, {
       state: initial,
-      dispatchTransaction: (tr) => {
-        made.updateState(made.state.apply(tr));
+      dispatchTransaction(tr) {
+        dispatchTransaction.call(made, tr);
         setCurrent(made.state);
       },
     });

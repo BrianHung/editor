@@ -210,7 +210,7 @@ export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, u
     () =>
       view
         ? addTransactionListener(view, (update) => {
-            for (const value of effectsOf(update.tr, type)) latest.current(value, update);
+            for (const tr of update.transactions) for (const value of effectsOf(tr, type)) latest.current(value, update);
           })
         : undefined,
     [view, type],

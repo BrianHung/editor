@@ -1,4 +1,4 @@
-import { type Extension, createState, filterDispatch } from "@editor-components/core";
+import { type Extension, createState, dispatchTransaction } from "@editor-components/core";
 import { type Command, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 
@@ -8,11 +8,8 @@ export function setup(extension: Extension, content?: string) {
   document.body.append(place);
   const view: EditorView = new EditorView(place, {
     state: createState(extension, { content }),
-    // As Editor.Root dispatches: through the extensions' dispatch filters.
-    dispatchTransaction: (tr) => {
-      const next = filterDispatch(view.state, tr);
-      if (next) view.updateState(view.state.apply(next));
-    },
+    // As Editor.Root dispatches: through the extensions' dispatch filters, recorded for the listeners.
+    dispatchTransaction,
   });
   const doc = () => view.state.doc.toString();
   /** Run a command on the view, as a button would. */

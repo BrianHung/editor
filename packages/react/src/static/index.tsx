@@ -5,7 +5,6 @@ import type { EditorState } from "prosemirror-state";
 import type { DecorationSource } from "prosemirror-view";
 import { type ReactNode, useMemo, useState } from "react";
 import { createEditorStore, EditorContext } from "../context";
-import { useIsomorphicLayoutEffect } from "../layout-effect";
 
 /** Props for `Editor.Static`. */
 export interface StaticProps {
@@ -94,9 +93,9 @@ export function Static({ extension: given, schema: givenSchema, content, decorat
     state = replaced(state, parseContent(schema, content));
     setDrawn({ content, state });
   }
-  const [store] = useState(() => createEditorStore(state));
-  store.set(state);
-  useIsomorphicLayoutEffect(() => store.notify(), [store, state]);
+  // A store for each document, rather than one set while rendering: the node views drawn for a new
+  // document read it, and documents change seldom.
+  const store = useMemo(() => createEditorStore(state), [state]);
   const resolved = useMemo(() => resolve(extension, schema), [extension, schema]);
   // Nothing edits it: `useEditable()` is false and `useMode()` is `"view"` for the parts and node views.
   const context = useMemo(() => ({ store, view: null, addExtension: noPlugins, reconfigure: noPlugins, drawnOnly: true }), [store]);

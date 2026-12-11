@@ -1,4 +1,4 @@
-import { definePlugin, isRemoteTransaction } from "@editor-components/core";
+import { changedMapping, definePlugin, isRemoteTransaction } from "@editor-components/core";
 import { Plugin, PluginKey } from "prosemirror-state";
 import { Mapping } from "prosemirror-transform";
 
@@ -35,7 +35,7 @@ export function defineTrailingNode({ node = "paragraph" }: TrailingNodeOptions =
           if (before && before.type !== type) {
             // The last block is the one that was last before, edited: it never had a paragraph after it.
             const mapping = new Mapping();
-            for (const tr of transactions) mapping.appendMapping(tr.mapping);
+            for (const tr of transactions) mapping.appendMapping(changedMapping(tr));
             const was = mapping.mapResult(old.doc.content.size - before.nodeSize, 1);
             if (!was.deleted && was.pos === doc.content.size - last.nodeSize) return null;
           }

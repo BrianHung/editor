@@ -1,7 +1,18 @@
-import { addEffects, changedMapping, defineEffect, type Effect, effectOf, hasEffect, isRemoteTransaction, transactionListeners } from "@editor-components/core";
+import {
+  addEffects,
+  changedMapping,
+  defineEffect,
+  type Effect,
+  effectOf,
+  hasEffect,
+  isRemoteTransaction,
+  type TransactionUpdate,
+  transactionListeners,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { isHistoryTransaction } from "prosemirror-history";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import type { Mappable } from "prosemirror-transform";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 /** Where a comment is: a range of the document, by the id the app keeps its thread under. */
@@ -38,9 +49,15 @@ interface Lost {
 }
 
 /** Replace every anchor with these. */
-const setEffect = defineEffect<readonly CommentAnchor[]>();
+/** An anchor moved through a mapping as the plugin moves the ones it keeps: its text gone, it collapses where it was. */
+const mapAnchor = (anchor: CommentAnchor, mapping: Mappable): CommentAnchor => ({
+  ...anchor,
+  from: mapping.map(anchor.from, 1),
+  to: Math.max(mapping.map(anchor.from, 1), mapping.map(anchor.to, -1)),
+});
+const setEffect = defineEffect<readonly CommentAnchor[]>({ map: (anchors, mapping) => anchors.map((a) => mapAnchor(a, mapping)) });
 /** Anchor a comment, or move one with the same id. */
-const addEffect = defineEffect<CommentAnchor>();
+const addEffect = defineEffect<CommentAnchor>({ map: mapAnchor });
 /** Remove a comment's anchor, by id. */
 const removeEffect = defineEffect<string>();
 /** Make a comment active, or none (null). */
@@ -193,20 +210,22 @@ export function commentsPlugin(): Plugin<PluginState> {
 }
 
 /**
- * Whether `tr` changed the anchors here, for this peer to report: `addComment`, `removeComment`, or
- * its own edit moving or orphaning one. Not `setComments`, which loads what the app has, and not
- * another peer's edit, which moves the anchors here as it does there but is theirs to report.
+ * Whether a dispatch changed the anchors here, for this peer to report: `addComment`,
+ * `removeComment`, or its own edit moving or orphaning one. Not `setComments`, which loads what the
+ * app has, and not another peer's edit, which moves the anchors here as it does there but is theirs
+ * to report. A gap, which can't say whose it was, is reported when the anchors changed.
  */
-function changedHere(tr: Transaction, startState: EditorState, state: EditorState): boolean {
-  if (hasEffect(tr, setEffect)) return false;
-  if (hasEffect(tr, addEffect) || hasEffect(tr, removeEffect)) return true;
-  return key.getState(state)?.comments !== key.getState(startState)?.comments && !isRemoteTransaction(tr, state);
+function changedHere({ transactions, startState, state }: TransactionUpdate): boolean {
+  if (transactions.some((tr) => hasEffect(tr, setEffect))) return false;
+  if (transactions.some((tr) => hasEffect(tr, addEffect) || hasEffect(tr, removeEffect))) return true;
+  const [root] = transactions;
+  return key.getState(state)?.comments !== key.getState(startState)?.comments && !(root && isRemoteTransaction(root, state));
 }
 
-/** `onChange`, told of each transaction that changed the anchors here. */
+/** `onChange`, told of each dispatch that changed the anchors here. */
 export const commentsListener = ({ onChange }: CommentsOptions = {}) =>
-  transactionListeners.of(({ tr, startState, state }) => {
-    if (onChange && changedHere(tr, startState, state)) onChange(commentsOf(state).comments);
+  transactionListeners.of((update) => {
+    if (onChange && changedHere(update)) onChange(commentsOf(update.state).comments);
   });
 
 const run = <T>(state: EditorState, dispatch: ((tr: Transaction) => void) | undefined, effect: Effect<T>) => {

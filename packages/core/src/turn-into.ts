@@ -110,14 +110,14 @@ export const turnInto =
     if (moved) {
       // With what plugins append to it (a normalizer), as the command will see it.
       const applied = state.applyTransaction(tr);
-      for (const t of applied.transactions.slice(1)) extendWith(tr, t);
+      for (const t of applied.transactions.slice(1)) extendWith(tr, t, state);
       left = applied.state;
     }
     // A block that already is the kind (a quote's paragraph, turned into Text) only leaves its wrapper.
     if (!dispatch) return command(left, undefined, view) || moved;
     const made: Transaction[] = [];
     if (!command(left, (t) => made.push(t), view) && !moved) return false;
-    for (const t of made) extendWith(tr, t);
+    for (const t of made) extendWith(tr, t, state);
     // Back to where the selection was, once the command has wrapped the wider one.
     if (moved && children) tr.setSelection(original.map(tr.mapping).resolve(tr.doc));
     dispatch(tr);

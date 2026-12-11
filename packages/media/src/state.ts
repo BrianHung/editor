@@ -37,7 +37,13 @@ export const uploadDone = defineEffect<{ id: string; settle?: Record<string, unk
 /** What an upload gave its block, to give it again if an undone block comes back (redo). */
 export const uploadSettled = defineEffect<{ id: string; attrs: Record<string, unknown> }>();
 /** Open the picker of the block at a position, or close it (null). */
-export const pickerEffect = defineEffect<number | null>();
+export const pickerEffect = defineEffect<number | null>({
+  map: (pos, mapping) => {
+    if (pos === null) return null;
+    const moved = mapping.mapResult(pos, 1);
+    return moved.deletedAfter ? undefined : moved.pos;
+  },
+});
 /** What other peers' presence says they are uploading, by id. */
 export const peerUploads = defineEffect<ReadonlyMap<string, UploadPresenceStatus>>();
 

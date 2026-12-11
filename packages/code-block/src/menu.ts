@@ -6,7 +6,13 @@ import { targetCodeBlock } from "./schema";
 const key = new PluginKey<number | null>("code-language-menu");
 
 /** Open the language menu of the code block at a position, or close it (null). */
-const setMenu = defineEffect<number | null>();
+const setMenu = defineEffect<number | null>({
+  map: (pos, mapping) => {
+    if (pos === null) return null;
+    const moved = mapping.mapResult(pos, 1);
+    return moved.deletedAfter ? undefined : moved.pos;
+  },
+});
 
 /** The position of the code block whose language menu is open, if any. */
 export const codeLanguageMenuOf = (state: EditorState): number | null => key.getState(state) ?? null;

@@ -25,6 +25,14 @@ CSS tokens for the style, and components you copy into your project and own.
      `EditorState`.
    - A mode (`defineMode`: edit, suggest, comment or view) in a compartment, enforced by one
      `filterTransaction`, as CodeMirror's `readOnly` facet with its transaction filter.
+   - Effects (`defineEffect`) and listeners (`transactionListeners`) as CodeMirror has them. An
+     effect that holds a position has a `map`, as `StateEffect.define({ map })` does, so it moves
+     when its transaction is applied after other changes. Listeners hear what a view applied, which
+     the view records where it dispatches (`dispatchTransaction`, `logTransactions`), so a plugin's
+     `apply` only computes its value, and a state the view was given any other way is heard of as a
+     gap rather than missed.
+   - Positions kept across transactions map through `changedMapping(tr)`, which narrows a
+     whole-document replace (y-prosemirror's) to one range per place it changed.
    - Each facet is one ProseMirror concept, not a new one. If you know ProseMirror, you know the
      core.
 3. **One editor, different extensions.** A page, a message box, a comment and an issue's
@@ -35,6 +43,14 @@ CSS tokens for the style, and components you copy into your project and own.
    - React is only for what draws UI: node views, menus, toolbars, handles. It goes through
      react-prosemirror, which renders the document with React itself, so a React node view isn't a
      portal bolted onto ProseMirror's DOM.
+   - `Editor.Root` keeps the state in a store outside React, set where a transaction is applied and
+     never while rendering; the Root, the parts and the node views read it with
+     `useSyncExternalStore`, so one render reads one state. A transaction made from the state the
+     view last drew (a plugin view dispatching before React draws the one before) is rebased over
+     what was applied since, as prosemirror-collab's `rebaseSteps` rebases a peer's: its steps, its
+     selection and its effects move. A plugin's own meta is its state for the older document (an
+     undo carries the whole history), which can't move, so a transaction carrying one is dropped,
+     with a warning in development.
 5. **Unstyled parts, tokens, copied styles.** As emoji-components does it:
    - The React package ships behaviour, ARIA and `data-*` state, with no classes.
    - The style is CSS variables: `tokens.css` sets each with a light and dark default, `base.css`
@@ -180,7 +196,7 @@ The layers, from the bottom up. The [README](README.md) lists every package.
 
 ## ProseMirror internals we depend on
 
-Everything else uses ProseMirror's public API. These three don't, because nothing public does the job. Each
+Everything else uses ProseMirror's public API. These two don't, because nothing public does the job. Each
 is in one helper, so an upgrade that changes it breaks in one place:
 
 - **`view.input.lastClick`** (prosemirror-view), in `lastClick` in `core`'s click count. The view
@@ -188,10 +204,6 @@ is in one helper, so an upgrade that changes it breaks in one place:
   on the same word, with a click outside the editor between, counts as a triple click and selects
   the paragraph. A press the browser counts as a first click (`detail` 1) starts the view's count
   again.
-- **`plugin.spec.config.newGroupDelay`** (prosemirror-history), in `newGroupDelay` in `code-block`'s
-  caption. The caption groups its keys into undo steps the way the text does, so it reads the
-  history plugin's delay rather than guessing it. Without a history plugin it uses 500ms,
-  prosemirror-history's default.
 - **The side the view draws a cursor on** (prosemirror-view's `selectionToDOM`), in `math`'s
   in-place editing. Beside an inline equation and at the near end of its source are one DOM
   position with two sides, and the view always leans into the node before (`domFromPos(pos, -1)`)

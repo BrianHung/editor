@@ -11,6 +11,7 @@ import { describe, expect, test } from "vitest";
 import {
   addEffects,
   createState,
+  dispatchTransaction,
   defineEffect,
   defineKeymap,
   defineMarks,
@@ -153,6 +154,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
           content: "<p>hello world</p>",
         },
       ),
+      dispatchTransaction,
     });
     const at =
       (pos: number, value: string): Command =>

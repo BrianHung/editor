@@ -6,6 +6,7 @@ import {
   defineFacet,
   defineKeymap,
   type EditorMode,
+  effectOf,
   facets,
   facetValue,
   isActive,
@@ -16,6 +17,7 @@ import {
 } from "@editor-components/core";
 import { toggleBold } from "@editor-components/extensions/bold";
 import { undo } from "@editor-components/extensions/history";
+import { closeHistory } from "prosemirror-history";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
@@ -25,7 +27,7 @@ import { flushSync } from "react-dom";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { type EditorState, TextSelection } from "prosemirror-state";
+import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import {
@@ -390,15 +392,22 @@ test("a transaction made from the view's older state keeps the newest selection:
   expect(view.state.selection.from).toBe(3);
 });
 
-test("two keystrokes inside one React render both land, in order: the second is rebased over the first", async () => {
+/**
+ * `tr`, dispatched without react-prosemirror's flushSync (its `async` meta), so React draws it after
+ * the task, as it draws what a plugin view dispatches while the view updates: what the next dispatch
+ * is made from is the state before it.
+ */
+const later = (tr: Transaction) => tr.setMeta("async", true);
+
+test("two transactions made before React drew the first both land, in order: the second is rebased over the first", async () => {
   const changes: string[] = [];
   render(<App onDocChange={(t) => changes.push(t)} />);
   await act(async () => {});
   await act(async () => {
-    // Two keys pressed before React drew the first: both made from the same older state.
+    // Two keys pressed before React drew the first: both made from the state the view shows.
     const older = view.state;
-    view.dispatch(older.tr.insertText("A", 1));
-    view.dispatch(older.tr.insertText("B", 1).setMeta("typed", "B"));
+    view.dispatch(later(older.tr.insertText("A", 1)));
+    view.dispatch(older.tr.insertText("B", 1));
   });
   expect(view.state.doc.textContent).toBe("ABhello world");
   expect(changes).toEqual(["Ahello world", "ABhello world"]);
@@ -409,10 +418,16 @@ test("two keystrokes inside one React render both land, in order: the second is 
   expect(view.state.doc.textContent).toBe("hello world");
 });
 
-test("a stale change keeps its own selection, mapped, and its meta; one whose text went meanwhile is left out", async () => {
+test("a stale change keeps its own selection and effects, mapped, and ProseMirror's meta; one whose text went meanwhile is left out", async () => {
+  const typed = defineEffect<string>();
+  const marked = defineEffect<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
   const seen: unknown[] = [];
   render(
-    <Editor.Root extension={extension} defaultContent="<p>hello world</p>" onStateChange={(_state, tr) => seen.push(tr.getMeta("typed"))}>
+    <Editor.Root
+      extension={extension}
+      defaultContent="<p>hello world</p>"
+      onStateChange={(_state, tr) => seen.push([effectOf(tr, typed), effectOf(tr, marked), tr.getMeta("addToHistory"), tr.getMeta("other")])}
+    >
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -420,21 +435,62 @@ test("a stale change keeps its own selection, mapped, and its meta; one whose te
   await act(async () => {});
   await act(async () => {
     const older = view.state;
-    view.dispatch(older.tr.insertText("Oh, ", 1));
-    // Made before the first was drawn: types at "world" and puts the cursor after what it typed.
-    const typed = older.tr.insertText("big ", 7).setMeta("typed", "big");
-    view.dispatch(typed.setSelection(TextSelection.create(typed.doc, 11)));
+    view.dispatch(later(older.tr.insertText("Oh, ", 1)));
+    // Made before the first was drawn: types at "world", puts the cursor after what it typed, and
+    // marks "world", whose position moves on by what the first typed. Meta of its own isn't carried.
+    const tr = addEffects(older.tr.insertText("big ", 7), typed.of("big"), marked.of(11)).setMeta("addToHistory", false).setMeta("other", 1);
+    view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 11)));
   });
   expect(view.state.doc.textContent).toBe("Oh, hello big world");
   expect(view.state.selection.from).toBe(15);
-  expect(seen).toEqual([undefined, "big"]);
+  expect(seen).toEqual([
+    [undefined, undefined, undefined, undefined],
+    ["big", 15, false, undefined],
+  ]);
   await act(async () => {
     const older = view.state;
-    view.dispatch(older.tr.delete(1, 5));
-    // Its text deleted by the one before: nothing of it is left to apply.
-    view.dispatch(older.tr.delete(2, 4));
+    view.dispatch(later(older.tr.delete(1, 5)));
+    // Its text deleted by the one before: nothing of it is left to apply, and its mark goes with it.
+    view.dispatch(addEffects(older.tr.delete(2, 4), marked.of(2)));
   });
   expect(view.state.doc.textContent).toBe("hello big world");
+  expect(seen.at(-1)).toEqual([undefined, undefined, undefined, undefined]);
+});
+
+test("Mod-z pressed before React drew what was just typed: the stale undo is dropped, with a warning, and the typing stays in history", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  render(<App />);
+  await act(async () => {});
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("a", 1));
+  });
+  await act(async () => {
+    view.dispatch(later(closeHistory(view.state.tr.insertText("x", 2))));
+    // The undo is made from the state the view still shows, with the history from before "x":
+    // rebased, it would put that history back and lose "x" from it.
+    fireEvent.keyDown(view.dom, { key: "z", ctrlKey: true });
+  });
+  expect(view.state.doc.textContent).toBe("axhello world");
+  expect(warn).toHaveBeenCalledTimes(1);
+  warn.mockRestore();
+  // Undo takes back "x", then "a".
+  await act(async () => void undo(view.state, view.dispatch));
+  expect(view.state.doc.textContent).toBe("ahello world");
+  await act(async () => void undo(view.state, view.dispatch));
+  expect(view.state.doc.textContent).toBe("hello world");
+});
+
+test("a transaction made from a state older than the one the view shows is dropped with a warning, not applied to the wrong text", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  render(<App />);
+  await act(async () => {});
+  const older = view.state;
+  await act(async () => void view.dispatch(older.tr.insertText("A", 1)));
+  await act(async () => void view.dispatch(view.state.tr.insertText("B", 1)));
+  await act(async () => void view.dispatch(older.tr.insertText("C", 1)));
+  expect(view.state.doc.textContent).toBe("BAhello world");
+  expect(warn).toHaveBeenCalledTimes(1);
+  warn.mockRestore();
 });
 
 test("a dispatch filter that returns null drops the transaction: nothing changes, nothing is reported", async () => {

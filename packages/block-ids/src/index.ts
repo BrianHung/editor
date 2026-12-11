@@ -1,5 +1,6 @@
 import {
   addEffects,
+  changedMapping,
   changedRanges,
   defineEffect,
   defineNodeAttr,
@@ -162,7 +163,7 @@ function assignIds(
 
 /** The id of the block that was at this position before the transactions. */
 function idBefore(trs: readonly Transaction[], doc: Node, pos: number, carriers: Set<NodeType>): string | null {
-  const at = trs.reduceRight((at, tr) => tr.mapping.invert().map(at, 1), pos);
+  const at = trs.reduceRight((at, tr) => changedMapping(tr).invert().map(at, 1), pos);
   const node = doc.nodeAt(at);
   const id = node?.attrs[BLOCK_ID];
   return node && carriers.has(node.type) && typeof id === "string" ? id : null;

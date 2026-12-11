@@ -141,9 +141,10 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
  * A source put in here (a link, pasted HTML) without its shape is measured, here only: an event
  * each transaction that brings one in starts, not a queue in the plugin's state.
  */
-export const measureMedia = transactionListeners.of(({ tr, state, view }) => {
-  if (!tr.docChanged || isRemoteTransaction(tr, state)) return;
-  blocksIn(state, changedRanges([tr]), (node, _pos, spec) => {
+export const measureMedia = transactionListeners.of(({ transactions, state, view }) => {
+  const ranges = changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
+  if (!ranges.length) return;
+  blocksIn(state, ranges, (node, _pos, spec) => {
     const src = node.attrs[spec.source ?? "src"];
     if (!spec.measure || node.attrs.aspectRatio !== null || node.attrs.upload || typeof src !== "string" || !src) return;
     spec.measure(src).then(

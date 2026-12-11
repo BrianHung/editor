@@ -19,7 +19,13 @@ export interface TablePreviewSpec {
 
 export const previewKey = new PluginKey<TableResizePreview | null>("tableResizePreview");
 /** Sets the preview, or ends it with null. */
-export const setPreview = defineEffect<TableResizePreview | null>();
+export const setPreview = defineEffect<TableResizePreview | null>({
+  map: (preview, mapping) => {
+    if (!preview) return null;
+    const moved = mapping.mapResult(preview.pos, 1);
+    return moved.deletedAfter ? undefined : { ...preview, pos: moved.pos };
+  },
+});
 
 /**
  * Show what `resizeTable(tablePos, resize)` would do without doing it: rows and columns it adds are
