@@ -49,6 +49,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `sequence` | Several commands as one transaction and one undo step. |
 | `isActive`, `isInside` | Read a state or a view. |
 | `getHTML`, `getText` | A document as HTML or text. `getHTML(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
+| `leafText(leaf)` | A leaf's text, for `textBetween`: its `leafText`, a newline for the schema's line break, else nothing. What `getText` reads leaves as. |
 | `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those; `changedRanges(transactions, include)` counts only the transactions `include` passes. A step that replaces the whole document (y-prosemirror's, for each change another peer makes) counts only where the document differs. |
 | `changedMapping` | `changedMapping(tr)`: `tr.mapping`, with a step that replaces the whole document narrowed to the places it differs, one range each, so decorations and positions mapped through it stay put outside the changes rather than collapsing to the document's ends. The children both documents share (a binding that rebuilds the document, as y-prosemirror does, keeps the nodes it didn't change) are matched by identity, and only the runs between them are diffed, so two changes far apart in one replace leave what lies between them in place. |
 | `isRemoteTransaction` | Whether a transaction brings in another peer's edit. See [Collaboration](#collaboration). |

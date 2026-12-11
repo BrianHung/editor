@@ -206,6 +206,14 @@ test("copy: inside one block its text (a code block's code exactly, not its head
   expect(across.get("text/html")).toContain("<strong>why</strong>");
 });
 
+test("copy: a line break inside one block is a newline in the text, as getText reads it", () => {
+  const { container } = show({ extension, markdown: "first  \nsecond" });
+  const root = content(container);
+  const paragraph = root.querySelector("p");
+  const [first, second] = [textIn(paragraph), paragraph?.lastChild as Node];
+  expect(copy(root, first, 0, second, 6).get("text/plain")).toBe("first\nsecond");
+});
+
 test("copy: a selection that leaves the message is the page's to copy", () => {
   const { container } = show({ extension, markdown: "One\n\nTwo" });
   const root = content(container);

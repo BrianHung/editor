@@ -1,3 +1,4 @@
+import { leafText } from "@editor-components/core";
 import { toMarkdown } from "@editor-components/markdown";
 import { DOMParser, DOMSerializer, Fragment, type Node, type Schema, type Slice } from "prosemirror-model";
 
@@ -8,9 +9,6 @@ export interface Copied {
   /** Its HTML: the selection drawn by the schema's `toDOM`, so it pastes into an editor of the same schema with its marks and mentions. */
   html: string;
 }
-
-/** A leaf's text: a mention's, a line break's. */
-const leafText = (leaf: Node) => leaf.type.spec.leafText?.(leaf) ?? (leaf.isInline ? "" : "\n");
 
 /** The one textblock a fragment holds, through any wrappers around it (a list, its item), or null. */
 function onlyTextblock(content: Fragment): Node | null {
@@ -42,8 +40,12 @@ function plainText(content: Fragment, schema: Schema): string {
   }
 }
 
-/** A part drawn beside a node's content, never part of it: a code block's header, a caret. A node drawn whole (a mention) has `data-node`. */
-const CHROME = '[contenteditable="false"]:not([data-node])';
+/**
+ * A part drawn beside a node's content, never part of it: a code block's header, a caret. A node
+ * drawn whole (a mention) has `data-node`, and a line break is a `<br>`, which the view also makes
+ * uneditable.
+ */
+const CHROME = '[contenteditable="false"]:not([data-node], br)';
 
 /**
  * What `range` of a document drawn in `root` (an `Editor.Content` under `Editor.Static`) reads as,

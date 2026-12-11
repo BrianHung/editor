@@ -1,4 +1,4 @@
-import { defineFacet, definePlugin, type Extension, type Facet, facetValue, isRemoteTransaction } from "@editor-components/core";
+import { defineFacet, definePlugin, type Extension, type Facet, facetValue, isRemoteTransaction, leafText } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 
@@ -15,7 +15,6 @@ export interface CharacterCount {
  * (`leafText`: a mention's "@Ada"), a line break as one character, and other leaves (an image, a
  * divider) as nothing. Blocks don't add characters between them, but do separate words.
  */
-const leafText = (leaf: Node) => leaf.type.spec.leafText?.(leaf) ?? (leaf.type.spec.linebreakReplacement ? "\n" : "");
 
 const segmenter = (granularity: "grapheme" | "word") =>
   typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(undefined, { granularity }) : null;
