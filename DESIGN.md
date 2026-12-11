@@ -112,7 +112,7 @@ is a few lines over ProseMirror.
 | From | Adopted | As |
 |---|---|---|
 | ProseKit | Extensions as values, `union`, priorities, extensions added at runtime | `defineX()`, `union`, `withPriority`, `useExtension` |
-| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `sequence(toggleBold(), setLink(url))`: a command of commands, about 20 lines; if one fails none apply |
+| Tiptap | `editor.chain().focus().toggleBold().run()`: one transaction and one undo step | `sequence(toggleBold(), setLink(url))`: a command of commands, each run on the real state the one before left, with no stand-in state; if one fails none apply |
 | Tiptap | `editor.isActive("heading", { level: 2 })` | `isActive(view, "heading", { level: 2 })`, a function of a view or a state |
 | Tiptap, ProseKit | Content in and out | `createState({ content })`, `setContent` (an undoable command), `getHTML(doc)`, `getText(doc)` |
 | Tiptap | `useEditorState` with a selector, re-rendering only when the selection's value changes | `useEditorState(select, equal?)` over `useSyncExternalStore` |

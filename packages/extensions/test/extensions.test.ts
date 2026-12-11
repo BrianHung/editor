@@ -8,7 +8,7 @@ import { toggleBlockquote } from "../src/blockquote";
 import { defineCallout } from "../src/callout";
 import { defineFocusMode, setFocusMode, toggleFocusMode } from "../src/focus-mode";
 import { linkAt, normalizeHref, removeLink, setLink } from "../src/link";
-import { continueList, toggleOrderedList } from "../src/list";
+import { continueList, toggleBulletList, toggleOrderedList } from "../src/list";
 import { definePlaceholder } from "../src/placeholder";
 import { setToggleHeading } from "../src/toggle-heading";
 import { isFolded, toggleFold } from "../src/toggle-list";
@@ -593,4 +593,11 @@ test("a binding that replaces the whole document on a remote keystroke (y-prosem
   expect(view.dom.querySelector("ul[data-node=toggle_list] > li")?.hasAttribute("data-folded")).toBe(true);
   expect(view.dom.querySelectorAll("[data-slot=toggle-button]")).toHaveLength(1);
   view.destroy();
+});
+
+test("a heading becomes a list item's paragraph: a dry run says so, and running it does it in one step", () => {
+  const { view, run, doc } = (current = setup(defineBasicExtension(), "<h2>Plan</h2>"));
+  expect(toggleBulletList()(view.state)).toBe(true);
+  expect(run(toggleBulletList())).toBe(true);
+  expect(doc()).toBe('doc(bullet_list(list_item(paragraph("Plan"))))');
 });

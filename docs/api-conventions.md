@@ -95,8 +95,11 @@ acceptCompletion(index);
 - Call it even when it takes no arguments: `toggleBold()`, not `toggleBold`.
 - Called without `dispatch`, a command only answers whether it applies, and changes nothing. That is
   how a toolbar disables a button.
-- Commands of several steps compose with `sequence(a, b)`: one transaction and one undo step, and if
-  one fails none apply.
+- Commands of several steps compose with `sequence(a, b)`: each runs on the real state the one
+  before it left, they go out as one transaction and one undo step, and if one fails none apply.
+  Asked without `dispatch`, each is asked of the state as it is, and none runs. A step that only
+  applies after another (a heading made a paragraph, then wrapped in a list) is one transform
+  instead, so its dry run is right.
 - **Named commands** are the exception. Core's `enter`, `deleteBackward`, `deleteForward`, `indent`
   and `outdent`, and those made with `defineCommand({ name, keys, fallback })`, are plain `Command`s that other
   extensions extend with `command.handler(fn)`. Keys bind to the named command, so a key, a button

@@ -28,12 +28,15 @@ type AnyEffect = Effect<unknown>;
 
 const effectsKey = new PluginKey("effects");
 
-/** The effects a transaction carries, in the order they were added. */
-const effectsIn = (tr: Transaction): readonly AnyEffect[] => tr.getMeta(effectsKey) ?? [];
+/** The effects a transaction carries, in the order they were added. Internal: `sequence` carries them over. */
+export const effectsIn = (tr: Transaction): readonly AnyEffect[] => tr.getMeta(effectsKey) ?? [];
+
+/** Set the effects a transaction carries. Internal. */
+export const setEffects = (tr: Transaction, effects: readonly AnyEffect[]): Transaction => (effects.length ? tr.setMeta(effectsKey, effects) : tr);
 
 /** Add effects to a transaction, after any it carries. Returns the transaction. */
 export function addEffects(tr: Transaction, ...effects: AnyEffect[]): Transaction {
-  return tr.setMeta(effectsKey, [...effectsIn(tr), ...effects]);
+  return setEffects(tr, [...effectsIn(tr), ...effects]);
 }
 
 /** The values of the effects of `type` a transaction carries, in order. */

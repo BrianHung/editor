@@ -9,7 +9,9 @@ import { tableEditing, tableNodes } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import {
+  addEffects,
   createState,
+  defineEffect,
   defineKeymap,
   defineMarks,
   defineNodes,
@@ -17,6 +19,7 @@ import {
   getHTML,
   getText,
   isActive,
+  onEffect,
   resolve,
   sequence,
   setContent,
@@ -101,13 +104,67 @@ describe("helpers: sequence, isActive, content in and out", () => {
     view.destroy();
   });
 
-  test("asked without dispatch, sequence asks each command of the state the earlier ones leave", () => {
+  test("run, each command is given the real state the ones before it left; asked without dispatch, none runs", () => {
     const view = make();
-    const insertX: Command = (state, dispatch) => (dispatch?.(state.tr.insertText("x", 1)), true);
-    const needsX: Command = (state) => state.doc.textContent.startsWith("x");
-    expect(needsX(view.state)).toBe(false);
-    expect(sequence(insertX, needsX)(view.state)).toBe(true);
-    expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
+    const ran: string[] = [];
+    const insertX: Command = (state, dispatch) => {
+      if (dispatch) {
+        ran.push("insertX");
+        dispatch(state.tr.insertText("x", 1));
+      }
+      return true;
+    };
+    const seen: string[] = [];
+    const appendY: Command = (state, dispatch) => {
+      seen.push(state.doc.textContent);
+      if (dispatch) dispatch(state.tr.insertText("y", state.doc.content.size - 1));
+      return true;
+    };
+    // A dry run asks each of the state as it is, and runs neither.
+    expect(sequence(insertX, appendY)(view.state)).toBe(true);
+    expect(ran).toEqual([]);
+    expect(seen).toEqual(["hello world"]);
+    // Run, the second sees the first's text in a state of its own, and both go out as one transaction.
+    let dispatched = 0;
+    expect(
+      sequence(insertX, appendY)(view.state, (tr) => {
+        dispatched++;
+        view.dispatch(tr);
+      }),
+    ).toBe(true);
+    expect(seen).toEqual(["hello world", "xhello world"]);
+    expect(dispatched).toBe(1);
+    expect(getHTML(view.state.doc)).toBe("<p>xhello worldy</p>");
+    view.destroy();
+  });
+
+  test("a sequence carries each command's selection, stored marks and effects", () => {
+    const view = make();
+    const ping = defineEffect<string>();
+    const pinged: string[][] = [];
+    const listened = new EditorView(document.createElement("div"), {
+      state: createState(
+        union(
+          defineNodes(nodes),
+          defineMarks(marks),
+          onEffect(ping, (value) => pinged.at(-1)?.push(value)),
+        ),
+        {
+          content: "<p>hello world</p>",
+        },
+      ),
+    });
+    const at =
+      (pos: number, value: string): Command =>
+      (state, dispatch) => {
+        dispatch?.(addEffects(state.tr.setSelection(TextSelection.create(state.doc, pos)), ping.of(value)));
+        return true;
+      };
+    pinged.push([]);
+    sequence(at(3, "a"), at(5, "b"))(listened.state, listened.dispatch);
+    expect(listened.state.selection.from).toBe(5);
+    expect(pinged).toEqual([["a", "b"]]);
+    listened.destroy();
     view.destroy();
   });
 

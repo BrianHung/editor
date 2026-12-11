@@ -1,4 +1,4 @@
-import { sequence } from "./state";
+import { extendWith } from "./state";
 import { type Node, NodeRange } from "prosemirror-model";
 import { type Command, type Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
@@ -102,37 +102,54 @@ export const turnInto =
   (command: Command, { into, children = false }: TurnIntoOptions = {}): Command =>
   (state, dispatch, view) => {
     const original = state.selection.getBookmark();
-    let moved = false;
-    const leave: Command = ({ tr }) => {
-      // A wrapper's first block can be a wrapper too (a quote first in a callout): out of each in turn.
-      // Later passes follow only the blocks already lifted, so the children that came out with them stay.
-      const ends: { end: number; step: number }[] = [];
-      let only: number[] | undefined;
-      for (let pass = 0; pass < 8; pass++) {
-        const spans = spansOf(tr.doc, tr.selection, into, only);
-        if (!spans.length) break;
-        const step = tr.steps.length;
-        const lifted = liftSpans(tr, spans);
-        if (!lifted) return false;
-        moved = true;
-        for (const end of lifted) ends.push({ end, step: tr.steps.length });
-        const mapping = tr.mapping.slice(step);
-        only = spans.flatMap((span) => span.blocks.map((pos) => mapping.map(pos, 1)));
-      }
-      // Select the children too, so the command wraps them along with the block.
-      if (children && ends.length) {
-        const end = Math.max(...ends.map(({ end, step }) => tr.mapping.slice(step).map(end, -1)));
-        const { from, to } = tr.selection;
-        tr.setSelection(TextSelection.between(tr.doc.resolve(from), tr.doc.resolve(Math.max(to, end))));
-      }
-      return true;
-    };
-    // Back to where the selection was, once the command has wrapped the wider one.
-    const restore: Command = ({ tr }) => {
-      if (moved && children) tr.setSelection(original.map(tr.mapping).resolve(tr.doc));
-      return true;
-    };
+    // Out of the wrappers first: a transform of its own, so a dry run can ask the command of the state it leaves.
+    const tr = state.tr;
+    const moved = leave(tr, into, children);
+    if (moved === null) return false;
+    let left = state;
+    if (moved) {
+      // With what plugins append to it (a normalizer), as the command will see it.
+      const applied = state.applyTransaction(tr);
+      for (const t of applied.transactions.slice(1)) extendWith(tr, t);
+      left = applied.state;
+    }
     // A block that already is the kind (a quote's paragraph, turned into Text) only leaves its wrapper.
-    const make: Command = (s, d, v) => command(s, d, v) || moved;
-    return sequence(leave, make, restore)(state, dispatch, view);
+    if (!dispatch) return command(left, undefined, view) || moved;
+    const made: Transaction[] = [];
+    if (!command(left, (t) => made.push(t), view) && !moved) return false;
+    for (const t of made) extendWith(tr, t);
+    // Back to where the selection was, once the command has wrapped the wider one.
+    if (moved && children) tr.setSelection(original.map(tr.mapping).resolve(tr.doc));
+    dispatch(tr);
+    return true;
   };
+
+/**
+ * Lift the selection's blocks out of the wrappers they are in, in `tr`, a wrapper's first block
+ * being a wrapper too (a quote first in a callout) out of each in turn: whether any moved, or null
+ * when one can't. Later passes follow only the blocks already lifted, so the children that came out
+ * with them stay. With `children`, the selection takes in the children too, so the command wraps
+ * them along with the block.
+ */
+function leave(tr: Transaction, into: string | undefined, children: boolean): boolean | null {
+  let moved = false;
+  const ends: { end: number; step: number }[] = [];
+  let only: number[] | undefined;
+  for (let pass = 0; pass < 8; pass++) {
+    const spans = spansOf(tr.doc, tr.selection, into, only);
+    if (!spans.length) break;
+    const step = tr.steps.length;
+    const lifted = liftSpans(tr, spans);
+    if (!lifted) return null;
+    moved = true;
+    for (const end of lifted) ends.push({ end, step: tr.steps.length });
+    const mapping = tr.mapping.slice(step);
+    only = spans.flatMap((span) => span.blocks.map((pos) => mapping.map(pos, 1)));
+  }
+  if (children && ends.length) {
+    const end = Math.max(...ends.map(({ end, step }) => tr.mapping.slice(step).map(end, -1)));
+    const { from, to } = tr.selection;
+    tr.setSelection(TextSelection.between(tr.doc.resolve(from), tr.doc.resolve(Math.max(to, end))));
+  }
+  return moved;
+}

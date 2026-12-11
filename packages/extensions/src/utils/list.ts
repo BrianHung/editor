@@ -1,6 +1,7 @@
-import { isInside, sequence } from "@editor-components/core";
+import { isInside } from "@editor-components/core";
 import { chainCommands } from "prosemirror-commands";
-import { liftListItem, wrapInList } from "prosemirror-schema-list";
+import type { NodeType } from "prosemirror-model";
+import { liftListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
 import type { Command, EditorState } from "prosemirror-state";
 
 /** Whether the selection starts in the line of an item of `list`: a block further down an item is its child. */
@@ -20,14 +21,23 @@ export const forListItem =
 /** Move the list item at the selection one level out, or out of its list. */
 export const liftItem = forListItem(liftListItem);
 
-/** The textblock at the selection's start made a paragraph, as an item starts with one: a heading or a to-do. */
-const paragraphFirst: Command = (state, dispatch) => {
-  const { paragraph } = state.schema.nodes;
-  const { $from } = state.selection;
-  if (!paragraph || !$from.parent.isTextblock || $from.parent.type === paragraph) return false;
-  dispatch?.(state.tr.setBlockType($from.pos, $from.pos, paragraph));
-  return true;
-};
+/**
+ * Wrap the selection in a list of `type`, its first textblock made a paragraph first, as an item
+ * starts with one: a heading or a to-do. One transform, so a dry run asks the wrapping of the
+ * paragraph it would be.
+ */
+const wrapAsParagraph =
+  (type: NodeType): Command =>
+  (state, dispatch) => {
+    const { paragraph } = state.schema.nodes;
+    const { $from, $to } = state.selection;
+    if (!paragraph || !$from.parent.isTextblock || $from.parent.type === paragraph) return false;
+    const tr = state.tr.setBlockType($from.pos, $from.pos, paragraph);
+    const range = tr.doc.resolve(tr.mapping.map($from.pos)).blockRange(tr.doc.resolve(tr.mapping.map($to.pos)));
+    if (!range || !wrapRangeInList(dispatch ? tr : null, range, type)) return false;
+    dispatch?.(tr.scrollIntoView());
+    return true;
+  };
 
 /** The list the selection is in, nearest first: the parent of its nearest list item. */
 const nearestList = (state: EditorState) => {
@@ -51,5 +61,5 @@ export const toggleList =
       return true;
     }
     if (isInside(state, type)) return liftItem(state, dispatch, view);
-    return chainCommands(wrapInList(type), sequence(paragraphFirst, wrapInList(type)))(state, dispatch, view);
+    return chainCommands(wrapInList(type), wrapAsParagraph(type))(state, dispatch, view);
   };

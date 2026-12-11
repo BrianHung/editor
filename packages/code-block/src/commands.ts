@@ -84,11 +84,10 @@ export const leaveAfterBlankLines = (): Command => (state, dispatch, view) => {
   const block = $from.parent;
   if (!empty || !block.type.spec.code || $from.parentOffset !== block.content.size || !block.textContent.endsWith("\n\n")) return false;
   const end = $from.pos;
-  const dropBlankLines: Command = (s) => {
-    s.tr.delete(end - 2, end);
-    return true;
-  };
-  return sequence(dropBlankLines, insertParagraph($from.after() - 2))(state, dispatch, view);
+  const dropBlankLines: Command = (s, d) => (d?.(s.tr.delete(end - 2, end)), true);
+  // After the block, wherever the lines dropped leave its end.
+  const paragraphAfter: Command = (s, d, v) => insertParagraph(s.selection.$from.after())(s, d, v);
+  return sequence(dropBlankLines, paragraphAfter)(state, dispatch, view);
 };
 
 /** Backspace at the very start of a code block turns it into a paragraph, keeping its text. */

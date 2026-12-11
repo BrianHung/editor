@@ -1,7 +1,7 @@
 import { DOMParser, DOMSerializer, type Node, type Schema } from "prosemirror-model";
 import { type Command, EditorState, Selection, type Transaction } from "prosemirror-state";
 import { AttrStep, Mapping, ReplaceStep, StepMap } from "prosemirror-transform";
-import { defineEffect, effectOf } from "./effect";
+import { defineEffect, effectOf, effectsIn, setEffects } from "./effect";
 import type { Extension } from "./extension";
 import { defineFacet, facets, facetValue } from "./facet";
 import { htmlDocument } from "./html";
@@ -87,34 +87,52 @@ export function filterDispatch(state: EditorState, tr: Transaction): Transaction
   return next;
 }
 
+/** A transaction's meta, by key: prosemirror-state keeps it private, with no way to list it. */
+const metaOf = (tr: Transaction): Readonly<Record<string, unknown>> => (tr as unknown as { meta: Record<string, unknown> }).meta;
+
 /**
- * Commands as one: each sees the document and selection the one before left, they make one
- * transaction, so undo takes them back together, and if one doesn't apply, none do.
+ * Add what `next` does to `tr`, whose document `next` was made from (an equal one): its steps, the
+ * selection and stored marks it set, its scroll, its effects after `tr`'s, and its other meta. So
+ * several commands, each run on the state the one before it left, go out as one transaction. Internal:
+ * `sequence` and `turnInto`.
+ */
+export function extendWith(tr: Transaction, next: Transaction): Transaction {
+  for (const step of next.steps) tr.step(step);
+  if (next.selectionSet) tr.setSelection(next.selection.map(tr.doc, StepMap.empty));
+  if (next.storedMarksSet) tr.setStoredMarks(next.storedMarks);
+  if (next.scrolledIntoView) tr.scrollIntoView();
+  const effects = effectsIn(tr);
+  for (const [key, value] of Object.entries(metaOf(next))) if (key !== "appendedTransaction") tr.setMeta(key, value);
+  return setEffects(tr, [...effects, ...effectsIn(next)]);
+}
+
+/**
+ * Commands as one: each runs on the state the ones before it left, what they dispatch goes out as
+ * one transaction, so undo takes them back together, and if one doesn't apply, none do.
  * `sequence(toggleBold(), setLink(url))(view.state, view.dispatch)`.
  *
- * The commands share a transaction through a stand-in state, as Tiptap's chain does, so they must
- * build on `state.tr` and pass it to `dispatch`, as ProseMirror's own commands do. One that reads
- * `view.state` after dispatching, or plugin state changed by an earlier command, won't see it.
- * Asked without `dispatch` (can it run?), the commands still run against the stand-in, so each is
- * asked of the state the earlier ones leave; nothing is dispatched. So a command in a sequence
- * must be free of side effects until it dispatches (no `view.focus()` or prompts in it), as a
- * toolbar asks it on every change.
+ * Each command is given a real state, made with `state.apply` from what the ones before it
+ * dispatched, and dispatches as it would alone. Asked without `dispatch` (can it run?), each
+ * command is asked, without one, of the state as it is, as prosemirror-commands' `chainCommands`
+ * passes `dispatch` through: whether each applies now, nothing run. A command that applies only
+ * after the one before it has run says no then; write that pair against one transaction instead.
  */
 export function sequence(...commands: Command[]): Command {
   return (state, dispatch, view) => {
+    if (!dispatch) return commands.every((command) => command(state, undefined, view));
     const tr = state.tr;
-    // A state that reads from the shared transaction, so later commands see earlier ones' changes.
-    const current = new Proxy(state, {
-      get: (target, key) => {
-        if (key === "tr") return tr;
-        if (key === "doc") return tr.doc;
-        if (key === "selection") return tr.selection;
-        if (key === "storedMarks") return tr.storedMarks ?? (tr.docChanged || tr.selectionSet ? null : state.storedMarks);
-        return Reflect.get(target, key);
-      },
-    });
-    if (!commands.every((command) => command(current, () => {}, view))) return false;
-    if (dispatch && (tr.docChanged || tr.selectionSet || tr.storedMarksSet)) dispatch(tr);
+    let current = state;
+    for (const command of commands) {
+      const made: Transaction[] = [];
+      if (!command(current, (t) => made.push(t), view)) return false;
+      for (const t of made) {
+        // What plugins append to it (a normalizer) is in the state the next command is given, so in the transaction too.
+        const applied = current.applyTransaction(t);
+        for (const each of applied.transactions) extendWith(tr, each);
+        current = applied.state;
+      }
+    }
+    dispatch(tr);
     return true;
   };
 }
