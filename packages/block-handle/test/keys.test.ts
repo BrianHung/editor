@@ -52,7 +52,7 @@ test("the hovered block is kept outside the state: setting it makes no transacti
   expect(transactions).toBe(0);
   expect(blockHoverOf(view)).toBe(hover);
   // Another peer puts a block above it.
-  view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.paragraph.create(null, view.state.schema.text("zero"))), remote.of(true)));
+  view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remote.of(true)));
   expect(hover.get()).toBe(11);
   expect(hideBlockHandle(view.state, undefined, view)).toBe(true);
   expect(hideBlockHandle(view.state)).toBe(false);

@@ -200,7 +200,7 @@ test("a margin drag finds the blocks at the box's edges from a point, measuring 
   });
   view.posAtCoords = ({ top }) => {
     const i = Math.max(0, Math.min(n - 1, Math.round((top - 10) / 30)));
-    return { pos: starts[i]! + 1, inside: starts[i]! };
+    return { pos: starts[i]! + 1, inside: starts[i]!, affinity: 1 as const };
   };
   view.dom.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: 90, clientY: 35, bubbles: true, cancelable: true }));
   doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 90, clientY: 100, bubbles: true }));
