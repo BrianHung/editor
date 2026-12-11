@@ -18,10 +18,11 @@ import { cn } from "@/lib/utils";
  * An option's row: shared with the suggestion menus, so `/`, `@` and `+` line up. The pointer's
  * highlight is --editor-menu-hover, the keys' --editor-menu-highlight (`:focus-visible` in a Base UI
  * menu, `data-keys` on a filtered one, `data-focus-visible` in a completion list); they are the same
- * unless a style tells them apart.
+ * unless a style tells them apart. The keys' row also has --editor-menu-highlight-ring, a box-shadow
+ * (unset, none).
  */
 export const menuItem =
-  "group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding-x) py-[var(--editor-menu-item-padding-y,4px)] text-(length:--editor-menu-font-size) leading-(--editor-menu-line-height) outline-none data-disabled:opacity-50 data-highlighted:bg-editor-menu-hover data-highlighted:text-editor-menu-hover-foreground data-highlighted:focus-visible:bg-editor-menu-highlight data-highlighted:focus-visible:text-editor-menu-highlight-foreground data-highlighted:data-focus-visible:bg-editor-menu-highlight data-highlighted:data-focus-visible:text-editor-menu-highlight-foreground in-data-keys:data-highlighted:bg-editor-menu-highlight in-data-keys:data-highlighted:text-editor-menu-highlight-foreground data-popup-open:bg-editor-menu-hover";
+  "group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding-x) py-[var(--editor-menu-item-padding-y,4px)] text-(length:--editor-menu-font-size) leading-(--editor-menu-line-height) outline-none data-disabled:opacity-50 data-highlighted:bg-editor-menu-hover data-highlighted:text-editor-menu-hover-foreground data-highlighted:focus-visible:bg-editor-menu-highlight data-highlighted:focus-visible:text-editor-menu-highlight-foreground data-highlighted:focus-visible:[box-shadow:var(--editor-menu-highlight-ring,none)] data-highlighted:data-focus-visible:bg-editor-menu-highlight data-highlighted:data-focus-visible:text-editor-menu-highlight-foreground data-highlighted:data-focus-visible:[box-shadow:var(--editor-menu-highlight-ring,none)] in-data-keys:data-highlighted:bg-editor-menu-highlight in-data-keys:data-highlighted:text-editor-menu-highlight-foreground in-data-keys:data-highlighted:[box-shadow:var(--editor-menu-highlight-ring,none)] data-popup-open:bg-editor-menu-hover";
 
 /** A muted part of a row (shortcut, chevron), in --editor-menu-highlight-muted while the keys highlight it. */
 const mutedPart =

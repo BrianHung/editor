@@ -163,9 +163,14 @@
   --editor-list-number-3: lower-roman;
   --editor-list-number-variant: normal;
   /* Above and below each line of a list item, its marker's too; and the room a run of lists and to-dos
-     adds at its ends, past its first and last lines' */
+     adds at its ends, past its first and last lines'. */
   --editor-list-item-padding-block: 0px;
   --editor-list-run-padding: 0px;
+  /* Markers in a box this wide, where --editor-list-markers is `boxed`: each (a to-do's box too)
+     centered in it, --editor-block-padding-inline in from the list's edge. Unset, with fallbacks:
+     --editor-list-markers, the browser's own markers; bullets in --editor-list-bullet-font (the
+     text's), moved --editor-list-bullet-offset-y (0px) down. */
+  --editor-list-marker-width: 24px;
   /* To-dos: the box's size, border and corners, and the room between it and the text; then the check
      on a checked box, its color, the glyph's size in the box, and its display (none draws no check).
      Unset, with fallbacks: a checked box's fill and border, --editor-checklist-checked-background (to
@@ -177,11 +182,15 @@
   --editor-checklist-border: currentColor;
   --editor-checklist-radius: 0.2em;
   --editor-checklist-gap: 0.5rem;
+  /* How far the box is moved down from the middle of the text's first line */
+  --editor-checklist-offset-y: 0.05em;
   --editor-checklist-check: #fff;
   --editor-checklist-check-size: 100%;
   --editor-checklist-check-display: block;
-  /* Toggles: the arrow before a toggle's first line, and the line in an empty one */
+  /* Toggles: the arrow before a toggle's first line, and the line in an empty one; and how much further
+     in than its heading's text a toggle heading's blocks sit */
   --editor-toggle-indent: 1.6em;
+  --editor-toggle-heading-indent: 0px;
   --editor-toggle-size: 1.25rem;
   --editor-toggle-icon-size: 0.75rem;
   --editor-toggle-gap: 0.125rem;
@@ -307,7 +316,8 @@
 
   /* A text background's corners (`defineColor`). Its colors are the app's palette: --editor-color-<name> and --editor-background-<name> */
   --editor-highlight-radius: 3px;
-  /* Selected text while focus is in a popover or menu */
+  /* Selected text while focus is in a popover or menu. Unset, with a fallback: selected text while the
+     editor has focus, --editor-selection-background (the page's own ::selection) */
   --editor-inactive-selection: light-dark(rgb(35 131 226 / 0.18), rgb(35 131 226 / 0.35));
   /* Blocks selected as blocks (`defineBlockSelection`), and the box dragged from the margin to select them */
   --editor-block-selection: rgb(35 131 226 / 0.14);
@@ -340,7 +350,8 @@
   /*
    * Unset unless a style sets them, each falling back where it is used (a default here would be
    * this root's value, not a style's): the pointer's highlight, --editor-menu-hover and
-   * --editor-menu-hover-foreground, to the keys' (--editor-menu-highlight, -foreground).
+   * --editor-menu-hover-foreground, to the keys' (--editor-menu-highlight, -foreground); and the
+   * keys' row's ring, --editor-menu-highlight-ring, a box-shadow (none).
    */
   --editor-menu-radius: 8px;
   --editor-menu-item-radius: 6px;

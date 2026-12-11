@@ -279,17 +279,10 @@
   --editor-tooltip-easing: ease-out;
   --editor-handle-duration: 200ms;
   --editor-handle-easing: ease-out;
+  /* A row the arrow keys reach: a 2px blue ring 2px out from it, measured in Notion (dark). */
+  --editor-menu-highlight-ring: light-dark(#fff, #191919) 0 0 0 2px, #2383e2 0 0 0 4px, light-dark(#fff, #191919) 0 0 0 6px;
   /* Find (⌘F), measured in Notion: its bar 16px in from the page frame's top right, the scrollbar included. */
   --editor-find-inset: 16px;
-}
-
-/* A row the arrow keys reach: a 2px blue ring 2px out from it, measured in Notion (dark). The menus
- * are the registry's, drawn with Tailwind utilities, so their rows read no token for this. */
-.style-notion [data-slot="autocomplete-item"][data-highlighted][data-focus-visible] {
-  box-shadow:
-    light-dark(#fff, #191919) 0 0 0 2px,
-    #2383e2 0 0 0 4px,
-    light-dark(#fff, #191919) 0 0 0 6px;
 }
 
 /* Code colors, read with code-highlights' cssVariablesTheme: Prism's default in light, Tomorrow Night in dark. Names stay the text's color. */
@@ -395,9 +388,21 @@
   --editor-list-item-padding-block: 3px;
   --editor-list-run-padding: 5px;
   --editor-list-bullet-3: notion-square;
+  --editor-list-markers: boxed;
+  --editor-list-bullet-font: 24px / 1 Arial, sans-serif;
+  --editor-list-bullet-offset-y: -0.5px;
   --editor-checklist-padding-block: 3px;
   --editor-checklist-gap: 0px;
+  --editor-checklist-size: 16px;
+  --editor-checklist-border-width: 1.5px;
+  --editor-checklist-border: var(--notion-icon);
+  --editor-checklist-radius: 1.5px;
+  --editor-checklist-offset-y: 0px;
+  --editor-checklist-checked-background: #2783de;
+  --editor-checklist-check-size: 14px;
+  --editor-checklist-check-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.62 3.18a.876.876 0 0 1 1.5.9l-5.244 8.74a.876.876 0 0 1-1.414.12L2.966 8.86a.875.875 0 1 1 1.328-1.138L7 10.879z'/%3E%3C/svg%3E");
   --editor-toggle-indent: 28px;
+  --editor-toggle-heading-indent: 6px;
   --editor-toggle-size: 24px;
   --editor-toggle-icon-size: 12.8px;
   --editor-toggle-gap: 0px;
@@ -443,6 +448,8 @@
   --editor-autocomplete-query-padding: 5.5px;
   --editor-autocomplete-query-radius: 6px;
   --editor-autocomplete-placeholder-color: light-dark(rgb(55 53 47 / 0.5), rgb(125 122 117));
+  /* Selected text, in Notion's blue: in the editor alone, so the page around it keeps its own. */
+  --editor-selection-background: rgb(35 131 226 / 0.28);
 }
 
 /* A toggle heading's heading has its room above outside it, so the arrow inside stays on its line. */
@@ -450,11 +457,6 @@
   --editor-h1-margin-start: var(--notion-h1-space);
   --editor-h2-margin-start: var(--notion-h2-space);
   --editor-h3-margin-start: var(--notion-h3-space);
-}
-
-/* What's inside a toggle heading sits 6px past its heading's text. */
-.style-notion [data-slot="editor-content"] [data-toggle-heading] > :not(:first-child) {
-  margin-inline-start: 6px;
 }
 
 .style-notion [data-slot="editor-content"] [data-toggle-placeholder] {
@@ -465,9 +467,7 @@
  * Markers, measured in Notion: bullets •, ◦ and ▪ by how many bullets an item is under, in 24px
  * Arial (the square is U+25AA, where a browser's own square is larger), and numbers 1., a. and i.,
  * each set repeating; both centered in a 24px box 2px in from the list's edge, on the item's first
- * line. A browser's ::marker can't be given a box or centered in one, so these are ::before, on the
- * look's own counters, inside the item as a flat item's marker is: the item's box, which the block
- * handle and a block's selection follow, starts at its marker, 2px in from the list's edge.
+ * line (content.css's --editor-list-markers: boxed).
  */
 @counter-style notion-square {
   system: cyclic;
@@ -475,182 +475,11 @@
   suffix: "";
 }
 
-.style-notion [data-slot="editor-content"] :is(ul, ol) {
-  padding-inline-start: 0;
-  list-style: none;
-  counter-reset: notion-list;
-}
-
-.style-notion [data-slot="editor-content"] > :is(ul, ol),
-.style-notion [data-slot="editor-content"] li > :is(ul, ol) {
-  padding-inline-start: var(--editor-block-padding-inline);
-}
-
-.style-notion [data-slot="editor-content"] :is(ul, ol) > li {
-  position: relative;
-  padding-inline-start: calc(var(--editor-list-indent) - var(--editor-block-padding-inline));
-  counter-increment: notion-list;
-}
-
-.style-notion [data-slot="editor-content"] :is(ul, ol) > li::before {
-  position: absolute;
-  inset-inline-start: 0;
-  width: 24px;
-  margin-block-start: var(--editor-list-item-padding-block);
-  text-align: center;
-}
-
-.style-notion [data-slot="editor-content"] ol > li::before {
-  content: counter(notion-list, var(--editor-list-number-1)) ".";
-}
-
-.style-notion [data-slot="editor-content"] ol ol > li::before {
-  content: counter(notion-list, var(--editor-list-number-2)) ".";
-}
-
-.style-notion [data-slot="editor-content"] ol ol ol > li::before {
-  content: counter(notion-list, var(--editor-list-number-3)) ".";
-}
-
-.style-notion [data-slot="editor-content"] ol ol ol ol > li::before {
-  content: counter(notion-list, var(--editor-list-number-4, var(--editor-list-number-1))) ".";
-}
-
-.style-notion [data-slot="editor-content"] ul:not([data-toggle-list]) > li::before {
-  content: counter(notion-list, var(--editor-list-bullet-1));
-  margin-block-start: 2.5px;
-  font:
-    24px / 1 Arial,
-    sans-serif;
-}
-
-.style-notion [data-slot="editor-content"] ul ul:not([data-toggle-list]) > li::before {
-  content: counter(notion-list, var(--editor-list-bullet-2));
-}
-
-.style-notion [data-slot="editor-content"] ul ul ul:not([data-toggle-list]) > li::before {
-  content: counter(notion-list, var(--editor-list-bullet-3));
-}
-
-.style-notion [data-slot="editor-content"] ul ul ul ul:not([data-toggle-list]) > li::before {
-  content: counter(notion-list, var(--editor-list-bullet-4, var(--editor-list-bullet-1)));
-}
-
-/* Flat lists drawn the same: a marker in a 24px box 2px in, and a to-do's box in it, so its text is
- * as far in as a bullet's. */
-.style-notion [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="task"] {
-  padding-inline-start: var(--editor-list-indent);
-}
-
-.style-notion [data-slot="editor-content"] .prosemirror-flat-list > .list-marker {
-  inset-inline-start: var(--editor-block-padding-inline);
-  justify-content: center;
-  width: 24px;
-}
-
-.style-notion [data-slot="editor-content"] .prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]) > .list-marker {
-  display: block;
-  list-style: none;
-  text-align: center;
-}
-
-.style-notion [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
-  content: counter(notion-list, var(--editor-list-bullet-1));
-  display: block;
-  margin-block-start: -0.5px;
-  font:
-    24px / 1 Arial,
-    sans-serif;
-}
-
-.style-notion [data-slot="editor-content"] .prosemirror-flat-list[data-list-kind="ordered"] > .list-marker::before {
-  content: counter(editor-list, var(--editor-list-number-1)) ".";
-}
-
-.style-notion [data-slot="editor-content"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
-  content: counter(notion-list, var(--editor-list-bullet-2));
-}
-
-.style-notion [data-slot="editor-content"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"] > .list-marker::before {
-  content: counter(editor-list, var(--editor-list-number-2)) ".";
-}
-
-.style-notion
-  [data-slot="editor-content"]
-  [data-list-kind="bullet"]
-  [data-list-kind="bullet"]
-  .prosemirror-flat-list[data-list-kind="bullet"]
-  > .list-marker::before {
-  content: counter(notion-list, var(--editor-list-bullet-3));
-}
-
-.style-notion
-  [data-slot="editor-content"]
-  [data-list-kind="ordered"]
-  [data-list-kind="ordered"]
-  .prosemirror-flat-list[data-list-kind="ordered"]
-  > .list-marker::before {
-  content: counter(editor-list, var(--editor-list-number-3)) ".";
-}
-
-.style-notion
-  [data-slot="editor-content"]
-  [data-list-kind="bullet"]
-  [data-list-kind="bullet"]
-  [data-list-kind="bullet"]
-  .prosemirror-flat-list[data-list-kind="bullet"]
-  > .list-marker::before {
-  content: counter(notion-list, var(--editor-list-bullet-4, var(--editor-list-bullet-1)));
-}
-
-.style-notion
-  [data-slot="editor-content"]
-  [data-list-kind="ordered"]
-  [data-list-kind="ordered"]
-  [data-list-kind="ordered"]
-  .prosemirror-flat-list[data-list-kind="ordered"]
-  > .list-marker::before {
-  content: counter(editor-list, var(--editor-list-number-4, var(--editor-list-number-1))) ".";
-}
-
-/* Selected text, in Notion's blue. Not a token: content.css leaves the selection to the page's own
- * ::selection, and a default there would replace it. */
-.style-notion [data-slot="editor-content"] ::selection {
-  background: rgb(35 131 226 / 0.28);
-}
-
 /* To-dos, as coauthor's docs/parity/notion-page.notion.json measures Notion's (dark, 2026-12-03): a
  * 16px box with a 1.5px border and corners, 12px in from Notion's 720px column (6px from the text
  * column, 6px narrower each side), its text 38px in (32px), 4px under the top of the line, and rows
- * 30px apart. The page's title text is 8px in (2px). */
-.style-notion [data-slot="editor-content"] [data-checklist-box] {
-  position: relative;
-  width: 16px;
-  height: 16px;
-  margin: 4px 10px 0 4px;
-  border: 1.5px solid var(--notion-icon);
-  border-radius: 1.5px;
-}
-
-.style-notion [data-slot="editor-content"] .prosemirror-flat-list > .list-marker > [data-checklist-box] {
-  margin: 4px 0 0;
-}
-
-.style-notion [data-slot="editor-content"] :is([data-checked="true"], .prosemirror-flat-list[data-list-checked] > .list-marker) [data-checklist-box] {
-  border-color: #2783de;
-  background: #2783de;
-}
-
-.style-notion [data-slot="editor-content"] :is([data-checked="true"], .prosemirror-flat-list[data-list-checked] > .list-marker) [data-checklist-box]::after {
-  content: "";
-  position: absolute;
-  inset: -0.5px;
-  background: #fff;
-  mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M11.62 3.18a.876.876 0 0 1 1.5.9l-5.244 8.74a.876.876 0 0 1-1.414.12L2.966 8.86a.875.875 0 1 1 1.328-1.138L7 10.879z'/%3E%3C/svg%3E")
-    center / 14px 14px no-repeat;
-}
-
+ * 30px apart (the box in a marker's box, by the tokens above). The page's title text is 8px in (2px).
+ * Done, the text fades rather than greys. */
 .style-notion [data-slot="editor-content"] [data-checked="true"] [data-checklist-text],
 .style-notion [data-slot="editor-content"] .prosemirror-flat-list[data-list-checked] > .list-content > :first-child {
   color: inherit;

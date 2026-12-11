@@ -33,8 +33,7 @@
  * area pads itself to the page. Boxes and tables are told by their elements, so a block from another
  * package is drawn by what it is too: a table is one, or the element around one, or around that.
  */
-:where([data-slot="editor-content"])
-  > :where(:not(pre, blockquote, hr, aside, figure, table, :has(> table), :has(> :only-child > table))) {
+:where([data-slot="editor-content"]) > :where(:not(pre, blockquote, hr, aside, figure, table, :has(> table), :has(> :only-child > table))) {
   padding-inline: var(--editor-block-padding-inline);
 }
 :where([data-slot="editor-content"]) > :where(pre, blockquote, hr, aside, figure) {
@@ -340,6 +339,9 @@
    its text as a line block does. */
 :where([data-slot="editor-content"]) :where([data-toggle-heading]) {
   padding-inline-start: var(--editor-toggle-indent);
+}
+:where([data-slot="editor-content"]) :where([data-toggle-heading]) > :where(:not(:first-child)) {
+  margin-inline-start: var(--editor-toggle-heading-indent);
 }
 :where([data-slot="editor-content"]) :where([data-toggle-heading]) > :where(h1, h2, h3, h4, h5, h6) {
   padding-block-end: var(--editor-block-padding-block);
@@ -741,6 +743,12 @@
   background: color-mix(in srgb, var(--editor-collab-color) var(--editor-collab-selection-mix), transparent);
 }
 
+/* Selected text in --editor-selection-background, above a page's own ::selection. Unset, the
+   declaration is invalid, so the highlight inherits the page's, as it does outside the editor. */
+[data-slot="editor-content"] ::selection {
+  background: var(--editor-selection-background);
+}
+
 /* While blocks are selected the browser's selection is hidden; above an app's own ::selection. */
 .ProseMirror-hideselection *::selection {
   background: transparent;
@@ -892,7 +900,7 @@
 :where([data-slot="editor-content"]) :where([data-checklist-box]) {
   position: relative;
   flex: none;
-  margin-block-start: calc((1lh - var(--editor-checklist-size)) / 2 + 0.05em);
+  margin-block-start: calc((1lh - var(--editor-checklist-size)) / 2 + var(--editor-checklist-offset-y));
   width: var(--editor-checklist-size);
   height: var(--editor-checklist-size);
   border: var(--editor-checklist-border-width) solid var(--editor-checklist-border);
@@ -925,6 +933,190 @@
 :where([data-slot="editor-content"]) :where([data-checked="true"] [data-checklist-text]) {
   color: var(--editor-muted);
   text-decoration: line-through;
+}
+
+/*
+ * Markers in a box, where a style sets --editor-list-markers: boxed: each item's bullet, number or
+ * to-do box centered in a box --editor-list-marker-width wide, --editor-block-padding-inline in from
+ * the list's edge, on the item's first line, its text at --editor-list-indent. A browser's ::marker
+ * can't be given a box, so these are ::before (a flat list's, in its marker), and the item's own box
+ * starts at its marker, which the block handle and a block's selection follow. Bullets are drawn in
+ * --editor-list-bullet-font (unset, the text's) and moved --editor-list-bullet-offset-y (0px) from
+ * their line's top. Unset, each list keeps the browser's markers, as above.
+ */
+@container style(--editor-list-markers: boxed) {
+  :where([data-slot="editor-content"]) :where(ul, ol) {
+    padding-inline-start: 0;
+    list-style: none;
+  }
+  :where([data-slot="editor-content"]) > :where(ul, ol),
+  :where([data-slot="editor-content"]) :where(li) > :where(ul, ol) {
+    padding-inline-start: var(--editor-block-padding-inline);
+  }
+  :where([data-slot="editor-content"]) :where(ul, ol) > :where(li) {
+    position: relative;
+    padding-inline-start: calc(var(--editor-list-indent) - var(--editor-block-padding-inline));
+  }
+  :where([data-slot="editor-content"]) :where(ul, ol) > :where(li)::before,
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"])) > :where(.list-marker)::before {
+    display: block;
+    width: var(--editor-list-marker-width);
+    text-align: center;
+  }
+  :where([data-slot="editor-content"]) :where(ul, ol) > :where(li)::before {
+    position: absolute;
+    inset-inline-start: 0;
+    margin-block-start: var(--editor-list-item-padding-block);
+  }
+  :where([data-slot="editor-content"]) :where(ul:not([data-toggle-list]) > li)::before,
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+    font: var(--editor-list-bullet-font, inherit);
+  }
+  :where([data-slot="editor-content"]) :where(ul:not([data-toggle-list]) > li)::before {
+    margin-block-start: calc(var(--editor-list-item-padding-block) + var(--editor-list-bullet-offset-y, 0px));
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+    margin-block-start: var(--editor-list-bullet-offset-y, 0px);
+  }
+  :where([data-slot="editor-content"]) :where(ol > li)::before,
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
+    font-variant-numeric: var(--editor-list-number-variant);
+  }
+
+  /* Each level's marker, as the browser's are above. */
+  :where([data-slot="editor-content"]) :where(ul:not([data-toggle-list]) > li)::before {
+    content: counter(list-item, var(--editor-list-bullet-1));
+  }
+  :where([data-slot="editor-content"]) :where(ul ul:not([data-toggle-list]) > li)::before {
+    content: counter(list-item, var(--editor-list-bullet-2));
+  }
+  :where([data-slot="editor-content"]) :where(ul ul ul:not([data-toggle-list]) > li)::before {
+    content: counter(list-item, var(--editor-list-bullet-3));
+  }
+  :where([data-slot="editor-content"]) :where(ul ul ul ul:not([data-toggle-list]) > li)::before {
+    content: counter(list-item, var(--editor-list-bullet-4, var(--editor-list-bullet-1)));
+  }
+  :where([data-slot="editor-content"]) :where(ul ul ul ul ul:not([data-toggle-list]) > li)::before {
+    content: counter(list-item, var(--editor-list-bullet-5, var(--editor-list-bullet-2)));
+  }
+  :where([data-slot="editor-content"]) :where(ul ul ul ul ul ul:not([data-toggle-list]) > li)::before {
+    content: counter(list-item, var(--editor-list-bullet-6, var(--editor-list-bullet-3)));
+  }
+  :where([data-slot="editor-content"]) :where(ol > li)::before {
+    content: counter(list-item, var(--editor-list-number-1)) ".";
+  }
+  :where([data-slot="editor-content"]) :where(ol ol > li)::before {
+    content: counter(list-item, var(--editor-list-number-2)) ".";
+  }
+  :where([data-slot="editor-content"]) :where(ol ol ol > li)::before {
+    content: counter(list-item, var(--editor-list-number-3)) ".";
+  }
+  :where([data-slot="editor-content"]) :where(ol ol ol ol > li)::before {
+    content: counter(list-item, var(--editor-list-number-4, var(--editor-list-number-1))) ".";
+  }
+  :where([data-slot="editor-content"]) :where(ol ol ol ol ol > li)::before {
+    content: counter(list-item, var(--editor-list-number-5, var(--editor-list-number-2))) ".";
+  }
+  :where([data-slot="editor-content"]) :where(ol ol ol ol ol ol > li)::before {
+    content: counter(list-item, var(--editor-list-number-6, var(--editor-list-number-3))) ".";
+  }
+
+  /* A flat list's marker is the box, and its ::before the bullet or number in it. */
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) {
+    padding-inline-start: var(--editor-list-indent);
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list) > :where(.list-marker) {
+    inset-inline-start: var(--editor-block-padding-inline);
+    justify-content: center;
+    width: var(--editor-list-marker-width);
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"])) > :where(.list-marker) {
+    display: block;
+    list-style: none;
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+    content: counter(list-item, var(--editor-list-bullet-1));
+  }
+  :where([data-slot="editor-content"]) :where([data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
+    content: counter(list-item, var(--editor-list-bullet-2));
+  }
+  :where([data-slot="editor-content"])
+    :where([data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+    > :where(.list-marker)::before {
+    content: counter(list-item, var(--editor-list-bullet-3));
+  }
+  :where([data-slot="editor-content"])
+    :where([data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"])
+    > :where(.list-marker)::before {
+    content: counter(list-item, var(--editor-list-bullet-4, var(--editor-list-bullet-1)));
+  }
+  :where([data-slot="editor-content"])
+    :where(
+      [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] [data-list-kind="bullet"] .prosemirror-flat-list[data-list-kind="bullet"]
+    )
+    > :where(.list-marker)::before {
+    content: counter(list-item, var(--editor-list-bullet-5, var(--editor-list-bullet-2)));
+  }
+  :where([data-slot="editor-content"])
+    :where(
+      [data-list-kind="bullet"]
+        [data-list-kind="bullet"]
+        [data-list-kind="bullet"]
+        [data-list-kind="bullet"]
+        [data-list-kind="bullet"]
+        .prosemirror-flat-list[data-list-kind="bullet"]
+    )
+    > :where(.list-marker)::before {
+    content: counter(list-item, var(--editor-list-bullet-6, var(--editor-list-bullet-3)));
+  }
+  :where([data-slot="editor-content"]) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
+    content: counter(editor-list, var(--editor-list-number-1)) ".";
+  }
+  :where([data-slot="editor-content"]) :where([data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
+    content: counter(editor-list, var(--editor-list-number-2)) ".";
+  }
+  :where([data-slot="editor-content"])
+    :where([data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+    > :where(.list-marker)::before {
+    content: counter(editor-list, var(--editor-list-number-3)) ".";
+  }
+  :where([data-slot="editor-content"])
+    :where([data-list-kind="ordered"] [data-list-kind="ordered"] [data-list-kind="ordered"] .prosemirror-flat-list[data-list-kind="ordered"])
+    > :where(.list-marker)::before {
+    content: counter(editor-list, var(--editor-list-number-4, var(--editor-list-number-1))) ".";
+  }
+  :where([data-slot="editor-content"])
+    :where(
+      [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        .prosemirror-flat-list[data-list-kind="ordered"]
+    )
+    > :where(.list-marker)::before {
+    content: counter(editor-list, var(--editor-list-number-5, var(--editor-list-number-2))) ".";
+  }
+  :where([data-slot="editor-content"])
+    :where(
+      [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        [data-list-kind="ordered"]
+        .prosemirror-flat-list[data-list-kind="ordered"]
+    )
+    > :where(.list-marker)::before {
+    content: counter(editor-list, var(--editor-list-number-6, var(--editor-list-number-3))) ".";
+  }
+
+  /* A to-do block's box sits in a marker's box, its text where an item's is. */
+  :where([data-slot="editor-content"]) :where([data-checklist]) {
+    gap: 0;
+  }
+  :where([data-slot="editor-content"]) :where([data-checklist] > [data-checklist-box]) {
+    margin-inline: calc((var(--editor-list-marker-width) - var(--editor-checklist-size)) / 2)
+      calc(var(--editor-list-indent) - var(--editor-block-padding-inline) - (var(--editor-list-marker-width) + var(--editor-checklist-size)) / 2);
+  }
 }
 
 /* Callouts, from defineCallout: the icon at the top, its glyph centered in its box, then the text in

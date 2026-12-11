@@ -324,7 +324,11 @@ test("h4 to h6 have room of their own above them, not h3's, each set by its own 
   // 1em of each heading's own size (1.125em, 1em, 0.875em of 16px), over the text's padding.
   expect(await headingRoom(page)).toEqual({ h3: "0px 24px", h4: "18px 8px", h5: "16px 8px", h6: "14px 8px" });
   await root.evaluate((el) => {
-    for (const [level, padding] of [["4", "20px"], ["5", "18px"], ["6", "16px"]]) {
+    for (const [level, padding] of [
+      ["4", "20px"],
+      ["5", "18px"],
+      ["6", "16px"],
+    ]) {
       el.style.setProperty(`--editor-h${level}-margin-start`, "0px");
       el.style.setProperty(`--editor-h${level}-padding-start`, padding!);
     }
@@ -344,4 +348,104 @@ test("the text's letter-spacing is --editor-letter-spacing's, and its surroundin
   await root.evaluate((el) => el.style.setProperty("--editor-letter-spacing", "initial"));
   await expect(root).toHaveCSS("letter-spacing", "-0.1px");
   await expect(root.locator("h2")).toHaveCSS("letter-spacing", "-0.1px");
+});
+
+test("--editor-selection-background colors selected text in the editor alone; unset, the page's own selection shows", async ({ page }) => {
+  const root = await blocks(page);
+  const selection = () =>
+    page.evaluate(() => {
+      const editor = document.querySelector("[data-test-blocks] p")!;
+      return [getComputedStyle(editor, "::selection").backgroundColor, getComputedStyle(document.body, "::selection").backgroundColor];
+    });
+  const [inEditor, onPage] = await selection();
+  expect(inEditor).toBe(onPage);
+  await root.evaluate((el) => el.style.setProperty("--editor-selection-background", "rgb(35, 131, 226)"));
+  expect(await selection()).toEqual(["rgb(35, 131, 226)", onPage]);
+});
+
+/** Where a list's markers and text are, and how they are drawn. */
+const markers = (page: Page) =>
+  page.locator("[data-test-blocks]").evaluate((root) => {
+    const edge = root.getBoundingClientRect().left;
+    const x = (el: Element) => el.getBoundingClientRect().left - edge;
+    const before = (el: Element) => getComputedStyle(el, "::before");
+    const bullet = root.querySelector(":scope > ul > li")!;
+    const number = root.querySelector(":scope > ol > li")!;
+    const flat = root.querySelector('.prosemirror-flat-list[data-list-kind="bullet"] > .list-marker')!;
+    const box = root.querySelector("[data-checklist] > [data-checklist-box]")!;
+    return {
+      bullet: `${before(bullet).content} ${before(bullet).width} ${before(bullet).fontSize} ${getComputedStyle(bullet).listStyleType}`,
+      number: before(number).content,
+      flat: `${x(flat)} ${flat.getBoundingClientRect().width} ${before(flat).content}`,
+      text: [":scope > ul > li > p", ":scope > ol > li > p", ".list-content > p", "[data-checklist-text]"].map((s) => x(root.querySelector(s)!)),
+      todo: `${x(box)} ${Math.round((box.getBoundingClientRect().top - root.querySelector("[data-checklist]")!.getBoundingClientRect().top) * 10) / 10}`,
+    };
+  });
+
+const MARKERS = `
+  <ul><li><p>Bullet</p></li></ul>
+  <ol><li><p>Number</p></li></ol>
+  <div class="prosemirror-flat-list" data-list-kind="bullet"><div class="list-marker"></div><div class="list-content"><p>Flat</p></div></div>
+  <div data-checklist data-checked="false"><span data-checklist-box></span><div data-checklist-text><p>To do</p></div></div>
+`;
+
+test("--editor-list-markers: boxed draws each marker, and a to-do's box, centered in a --editor-list-marker-width box; unset, the browser's markers", async ({
+  page,
+}) => {
+  const root = await blocks(page, { "--editor-list-indent": "32px", "--editor-checklist-size": "16px", "--editor-checklist-gap": "10px" });
+  await root.evaluate((el, html) => {
+    el.innerHTML = html;
+  }, MARKERS);
+  // The box 4px down in a 24px line: half the room, then --editor-checklist-offset-y's 0.05em.
+  expect(await markers(page)).toEqual({
+    bullet: "none auto 16px disc",
+    number: "none",
+    flat: "32 0 none",
+    text: [32, 32, 32, 26],
+    todo: "0 4.8",
+  });
+  await root.evaluate((el) => {
+    for (const [name, value] of Object.entries({
+      "--editor-block-padding-inline": "2px",
+      "--editor-list-markers": "boxed",
+      "--editor-list-bullet-font": "24px / 1 Arial, sans-serif",
+      "--editor-list-bullet-offset-y": "-0.5px",
+      "--editor-checklist-offset-y": "0px",
+    }))
+      el.style.setProperty(name, value);
+  });
+  // Each marker in a 24px box 2px in, its text 32px in; the to-do's box centered in one, 4px into its line.
+  expect(await markers(page)).toEqual({
+    bullet: "counter(list-item, disc) 24px 24px none",
+    number: 'counter(list-item) "."',
+    flat: "2 24 counter(list-item, disc)",
+    text: [32, 32, 32, 32],
+    todo: "6 4",
+  });
+});
+
+test("--editor-toggle-heading-indent sets a toggle heading's blocks in from its heading's text", async ({ page }) => {
+  const root = await blocks(page);
+  await root.evaluate((el) => {
+    el.innerHTML = '<div data-toggle-heading><h2><span data-toggle-button aria-expanded="true"></span>Plan</h2><p>Inside</p></div>';
+  });
+  const inside = root.locator("[data-toggle-heading] > p");
+  await expect(inside).toHaveCSS("margin-left", "0px");
+  await root.evaluate((el) => el.style.setProperty("--editor-toggle-heading-indent", "6px"));
+  await expect(inside).toHaveCSS("margin-left", "6px");
+});
+
+test("--editor-menu-highlight-ring rings the row the keys reach; unset, none", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Linear", exact: true }).click();
+  const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
+  await text.locator(":scope > p").first().click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("/");
+  await page.keyboard.press("ArrowDown");
+  const row = page.getByRole("listbox", { name: "Blocks" }).locator("[data-highlighted]");
+  await expect(row).toHaveCSS("box-shadow", "none");
+  await page.evaluate(() => document.documentElement.style.setProperty("--editor-menu-highlight-ring", "rgb(255, 0, 0) 0px 0px 0px 2px"));
+  await expect(row).toHaveCSS("box-shadow", "rgb(255, 0, 0) 0px 0px 0px 2px");
 });
