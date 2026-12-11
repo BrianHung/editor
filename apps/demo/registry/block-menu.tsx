@@ -47,9 +47,20 @@ const selectText =
     return true;
   };
 
+/** The cursor in the block, for a command on the block at the cursor: at its start, unless it is there already. */
+const cursorIn =
+  (block: BlockRange): Command =>
+  (state, dispatch) => {
+    const { selection } = state;
+    if (selection.from < block.from || selection.to > block.to) dispatch?.(state.tr.setSelection(Selection.near(state.doc.resolve(block.from))));
+    return true;
+  };
+
 /**
  * A command for the selection, run on the whole block. On blocks selected as blocks it runs on them as
- * they are; one that acts on their text (`text`, Turn into, Color) leaves them selected after.
+ * they are; one that acts on their text (`text`, Turn into, Color) leaves them selected after. On one
+ * block, one that acts on the block (Move, Duplicate) runs with the cursor in it, so the cursor
+ * someone had there stays.
  */
 export const onBlock =
   (block: BlockRange, command: Command, { text = false } = {}): Command =>
@@ -57,7 +68,8 @@ export const onBlock =
     const { selection } = state;
     if (isBlockSelection(selection) && selection.from === block.from && selection.to === block.to)
       return (text ? keepBlockSelection(command) : command)(state, dispatch, view);
-    return sequence(selectText(block), command)(state, dispatch, view);
+    const one = block.endIndex - block.startIndex === 1;
+    return sequence(text || !one ? selectText(block) : cursorIn(block), command)(state, dispatch, view);
   };
 
 /** What a block's menu is for, from the menu around it: `BlockHandle.Menu` or `BlockActionsButton`. */
