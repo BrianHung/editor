@@ -24,15 +24,35 @@
 :where([data-slot="editor-content"]) :where(li) {
   margin-block-start: var(--editor-list-item-gap, var(--editor-block-gap));
 }
-/* Line blocks at the top level pad their text; a block drawn as a box (code, a callout) has its own. */
-:where([data-slot="editor-content"]) > :where(p, h1, h2, h3, h4, h5, h6, [data-checklist]) {
-  padding-block: var(--editor-block-padding-block);
+/* Top-level blocks keep the text's sides, but a table, whose scroll area pads itself to the page. A
+   block drawn as a box (code, a quote, a callout) pads its own, and keeps these outside it. */
+:where([data-slot="editor-content"]) > :where(:not([data-table], :has(> [data-table]))) {
   padding-inline: var(--editor-block-padding-inline);
+}
+/* Line blocks at the top level pad their text above and below; a heading by its level above it. */
+:where([data-slot="editor-content"]) > :where(p, h1, h2, h3, h4, h5, h6) {
+  padding-block: var(--editor-block-padding-block);
+}
+:where([data-slot="editor-content"]) > :where(h1) {
+  padding-block-start: var(--editor-h1-padding-start, var(--editor-block-padding-block));
+}
+:where([data-slot="editor-content"]) > :where(h2) {
+  padding-block-start: var(--editor-h2-padding-start, var(--editor-block-padding-block));
+}
+:where([data-slot="editor-content"]) > :where(h3, h4, h5, h6) {
+  padding-block-start: var(--editor-h3-padding-start, var(--editor-block-padding-block));
+}
+
+/* A box at the top level (code, a quote, a callout) stands where a line block's text would: as far in
+   from the sides, and as far from the blocks around it as their text is, past the gap between blocks. */
+:where([data-slot="editor-content"]) > :where(pre, blockquote, [data-callout]) {
+  margin-block: calc(var(--editor-block-gap) + var(--editor-block-padding-block)) var(--editor-block-padding-block);
+  margin-inline: var(--editor-block-padding-inline);
 }
 
 :where([data-slot="editor-content"]) :where(h1, h2, h3, h4, h5, h6) {
   font-weight: var(--editor-heading-weight);
-  line-height: 1.25;
+  line-height: var(--editor-heading-line-height);
   letter-spacing: var(--editor-heading-letter-spacing, var(--editor-letter-spacing));
 }
 /* A heading lands this far below the top when scrolled to (`scrollToHeading`), and is marked until the next edit or selection. */
@@ -45,27 +65,26 @@
 }
 :where([data-slot="editor-content"]) :where(h1) {
   font-size: var(--editor-h1-size);
-  margin-block-start: 1.4em;
+  margin-block-start: var(--editor-h1-margin-start);
 }
 :where([data-slot="editor-content"]) :where(h2) {
   font-size: var(--editor-h2-size);
-  margin-block-start: 1.2em;
+  margin-block-start: var(--editor-h2-margin-start);
+}
+:where([data-slot="editor-content"]) :where(h3, h4, h5, h6) {
+  margin-block-start: var(--editor-h3-margin-start);
 }
 :where([data-slot="editor-content"]) :where(h3) {
   font-size: var(--editor-h3-size);
-  margin-block-start: 1em;
 }
 :where([data-slot="editor-content"]) :where(h4) {
   font-size: var(--editor-h4-size);
-  margin-block-start: 1em;
 }
 :where([data-slot="editor-content"]) :where(h5) {
   font-size: var(--editor-h5-size);
-  margin-block-start: 1em;
 }
 :where([data-slot="editor-content"]) :where(h6) {
   font-size: var(--editor-h6-size);
-  margin-block-start: 1em;
 }
 :where([data-slot="editor-content"]) > :where(:first-child) {
   margin-block-start: 0;
@@ -261,12 +280,44 @@
 :where([data-slot="editor-content"]) :where(li > p) {
   margin: 0;
 }
+/* A list item's lines, and a flat item's marker, pad above and below. */
+:where([data-slot="editor-content"]) :where(li, .prosemirror-flat-list > .list-content) > :where(p, h1, h2, h3, h4, h5, h6),
+:where([data-slot="editor-content"]) :where(.prosemirror-flat-list) > :where(.list-marker) {
+  padding-block: var(--editor-list-item-padding-block);
+}
+/* A run of lists, of any kind, and to-dos at the top level reads as one list: --editor-list-run-padding
+   more at its ends. A flat list's run is its items. */
+:where([data-slot="editor-content"]) > :where(ul, ol):where(:not(:is(ul, ol, [data-checklist]) + *)) > :where(li:first-child) {
+  padding-block-start: var(--editor-list-run-padding);
+}
+:where([data-slot="editor-content"]) > :where(ul, ol):where(:not(:has(+ :is(ul, ol, [data-checklist])))) > :where(li:last-child) {
+  padding-block-end: var(--editor-list-run-padding);
+}
+:where([data-slot="editor-content"]) > :where([data-checklist]) {
+  padding-block: var(--editor-checklist-padding-block, var(--editor-block-padding-block));
+}
+:where([data-slot="editor-content"]) > :where([data-checklist]:first-child, :not(ul, ol, [data-checklist]) + [data-checklist]) {
+  padding-block-start: calc(var(--editor-checklist-padding-block, var(--editor-block-padding-block)) + var(--editor-list-run-padding));
+}
+:where([data-slot="editor-content"]) > :where([data-checklist]:not(:has(+ :is(ul, ol, [data-checklist])))) {
+  padding-block-end: calc(var(--editor-checklist-padding-block, var(--editor-block-padding-block)) + var(--editor-list-run-padding));
+}
+:where([data-slot="editor-content"]) > :where(.prosemirror-flat-list:not(.prosemirror-flat-list + *)) {
+  padding-block-start: var(--editor-list-run-padding);
+}
+:where([data-slot="editor-content"]) > :where(.prosemirror-flat-list:not(:has(+ .prosemirror-flat-list))) {
+  padding-block-end: var(--editor-list-run-padding);
+}
 :where([data-slot="editor-content"]) :where([data-toggle-list]) {
   list-style: none;
 }
-/* A toggle heading's blocks sit under its text, as a toggle list item's do. */
+/* A toggle heading's blocks sit under its text, as a toggle list item's do; its heading pads below
+   its text as a line block does. */
 :where([data-slot="editor-content"]) :where([data-toggle-heading]) {
   padding-inline-start: var(--editor-toggle-indent);
+}
+:where([data-slot="editor-content"]) :where([data-toggle-heading]) > :where(h1, h2, h3, h4, h5, h6) {
+  padding-block-end: var(--editor-block-padding-block);
 }
 :where([data-slot="editor-content"]) > :where([data-toggle-heading]:first-child) > :where(:first-child) {
   margin-block-start: 0;
@@ -289,6 +340,13 @@
   cursor: pointer;
   user-select: none;
   transition: background var(--editor-toggle-hover-duration) ease-in;
+}
+/* In a list, on its summary's line, past the line's padding. */
+:where([data-slot="editor-content"])
+  :where([data-toggle-list] > li, .prosemirror-flat-list > .list-content)
+  > :where(:first-child)
+  :where([data-toggle-button]) {
+  top: calc((1lh - var(--editor-toggle-size)) / 2 + var(--editor-toggle-offset-y) + var(--editor-list-item-padding-block));
 }
 :where([data-slot="editor-content"]) :where([data-toggle-button]:hover) {
   background: var(--editor-toggle-hover-background);
@@ -331,29 +389,32 @@
 
 :where([data-slot="editor-content"]) :where(blockquote) {
   border-inline-start: 3px solid currentColor;
-  padding-inline-start: 0.9em;
+  padding: var(--editor-quote-padding);
 }
 
 :where([data-slot="editor-content"]) :where(code) {
-  border-radius: 0.25em;
+  border-radius: var(--editor-code-inline-radius);
   background: var(--editor-code-background);
   color: var(--editor-code-foreground);
-  padding: 0.1em 0.3em;
+  padding: var(--editor-code-inline-padding);
   font-family: var(--editor-font-mono);
   font-size: 0.85em;
+  line-height: var(--editor-code-inline-line-height, inherit);
 }
 :where([data-slot="editor-content"]) :where(pre) {
-  border-radius: var(--editor-radius);
-  background: var(--editor-code-background);
-  padding: 1rem;
+  border-radius: var(--editor-code-block-radius, var(--editor-radius));
+  background: var(--editor-code-block-background, var(--editor-code-background));
+  padding: var(--editor-code-block-padding-block) var(--editor-code-block-padding-inline);
   font-family: var(--editor-font-mono);
   font-size: 0.85em;
+  tab-size: var(--editor-code-tab-size, inherit);
 }
 :where([data-slot="editor-content"]) :where(pre code) {
   background: none;
   color: inherit;
   padding: 0;
   font-size: 1em;
+  line-height: inherit;
 }
 /* Long lines scroll sideways unless the block wraps them (`data-wrap`). */
 :where([data-slot="editor-content"]) :where(pre:not([data-wrap])) {
@@ -393,11 +454,17 @@
 :where([data-slot="editor-content"]) :where(pre[data-wrap] > [data-slot="code-gutter"]) {
   display: none;
 }
-/* A code block's caption: a field under the block, in the text's font. */
+/* A code block's caption: a field under the block, in the text's font, lined up with its box. */
 :where([data-slot="editor-content"]) :where([data-slot="code-caption"]) {
   padding: var(--editor-code-caption-padding);
   user-select: none;
   -webkit-user-select: none;
+}
+:where([data-slot="editor-content"]) > :where(pre:has(+ [data-slot="code-caption"])) {
+  margin-block-end: 0;
+}
+:where([data-slot="editor-content"]) > :where([data-slot="code-caption"]) {
+  margin-inline: var(--editor-block-padding-inline);
 }
 :where([data-slot="editor-content"]) :where([data-slot="code-caption"] textarea) {
   display: block;
@@ -463,14 +530,15 @@
    --editor-code-header-radius (4px). */
 :where([data-slot="editor-content"]) :where(pre:has(> [data-slot="code-header"])) {
   position: relative;
-  padding-block-start: calc(1rem + var(--editor-code-header-height));
+  padding-block-start: calc(var(--editor-code-block-padding-block) + var(--editor-code-header-space, var(--editor-code-header-height)));
 }
 :where([data-slot="editor-content"]) :where([data-slot="code-header"]) {
   position: absolute;
-  inset: 0.375rem 0.375rem auto;
+  inset: var(--editor-code-header-inset);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--editor-code-header-gap);
   pointer-events: none;
   font-family: var(--editor-font);
   font-size: 0.75rem;
@@ -505,7 +573,7 @@
   padding: 0;
 }
 :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
-  color: var(--editor-foreground);
+  color: var(--editor-code-header-active-foreground, var(--editor-foreground));
 }
 :where([data-slot="editor-content"]) :where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="code-header"]) :where(button),
 :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button:focus-visible, [data-copied]) {
@@ -519,7 +587,7 @@
 @media (hover: hover) and (pointer: fine) {
   :where([data-slot="editor-content"]) :where([data-slot="code-header"]) :where(button:hover) {
     background: var(--editor-code-header-hover);
-    color: var(--editor-foreground);
+    color: var(--editor-code-header-active-foreground, var(--editor-foreground));
   }
 }
 /* Delete, after a 1px rule, where a style shows it (--editor-code-delete-display). */
@@ -540,17 +608,50 @@
   }
 }
 
+/* A divider; at the top level, as far in as the text. */
 :where([data-slot="editor-content"]) :where(hr) {
-  margin-block: 0.75rem;
+  margin-block: var(--editor-divider-margin-block);
   border: 0;
   border-block-start: 1px solid var(--editor-divider, var(--editor-border));
+}
+:where([data-slot="editor-content"]) > :where(hr) {
+  margin-inline: var(--editor-block-padding-inline);
 }
 
 :where([data-slot="editor-content"]) :where(a) {
   color: var(--editor-link);
+  opacity: var(--editor-link-opacity);
   text-decoration: underline;
   text-decoration-color: var(--editor-link-underline, var(--editor-muted));
+  text-decoration-thickness: var(--editor-link-underline-thickness);
   text-underline-offset: var(--editor-link-underline-offset);
+}
+
+/* The `/`, `@` or `:` being typed while its menu is open, and the hint after a lone one: one chip,
+   reaching past the text by its padding. Padding on inline text doesn't move the line, and the
+   negative margins keep the text where it was. */
+:where([data-slot="editor-content"]) :where([data-autocomplete-query], .autocomplete-placeholder) {
+  margin-inline: calc(-1 * var(--editor-autocomplete-query-padding));
+  padding: var(--editor-autocomplete-query-padding);
+  border-radius: var(--editor-autocomplete-query-radius);
+  background: var(--editor-autocomplete-query-background);
+  box-decoration-break: clone;
+}
+:where([data-slot="editor-content"]) :where([data-autocomplete-query]:has(+ .autocomplete-placeholder)) {
+  margin-inline-end: 0;
+  padding-inline-end: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+:where([data-slot="editor-content"]) :where([data-autocomplete-query] + .autocomplete-placeholder) {
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+:where([data-slot="editor-content"]) :where(.autocomplete-placeholder) {
+  color: var(--editor-autocomplete-placeholder-color, inherit);
+  pointer-events: none;
 }
 
 /* Mentions, from @editor-components/mentions */
@@ -798,13 +899,31 @@
   text-decoration: line-through;
 }
 
-/* Callouts, from defineCallout */
+/* Callouts, from defineCallout: the icon at the top, its glyph centered in its box, then the text in
+   the rest of the row. */
 :where([data-slot="editor-content"]) :where([data-callout]) {
   display: flex;
-  gap: 0.5rem;
-  border-radius: var(--editor-radius);
-  background: var(--editor-code-background);
-  padding: 1rem;
+  gap: var(--editor-callout-gap);
+  border: var(--editor-callout-border, none);
+  border-radius: var(--editor-callout-radius, var(--editor-radius));
+  background: var(--editor-callout-background, var(--editor-code-background));
+  padding: var(--editor-callout-padding);
+}
+:where([data-slot="editor-content"]) :where([data-callout-icon]) {
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+  align-items: center;
+  justify-content: center;
+  width: var(--editor-callout-icon-size);
+  height: var(--editor-callout-icon-size);
+  margin-block-start: var(--editor-callout-icon-offset-y);
+  font-size: var(--editor-callout-icon-font-size, inherit);
+}
+:where([data-slot="editor-content"]) :where([data-callout-body]) {
+  flex: 1;
+  min-width: 0;
+  padding: var(--editor-callout-body-padding);
 }
 
 /*
@@ -875,6 +994,7 @@
   --editor-font-size: var(--editor-page-small-font-size);
 }
 :where([data-slot="editor-content"]) > :where([data-page-title]) {
+  padding-block-start: 0;
   font-size: var(--editor-page-title-size);
   font-weight: var(--editor-page-title-weight);
   line-height: 1.2;
@@ -892,6 +1012,10 @@
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-color: var(--editor-table-scrollbar-color);
+}
+/* A table's block is as far from the blocks around it as their text is. */
+:where([data-slot="editor-content"]) > :where([data-table], :has(> [data-table])) {
+  padding-block: var(--editor-block-padding-block);
 }
 /* The table's block (the scroll area, or the element a React editor wraps a node view in) spans the lines; the area pads. */
 :where([data-slot="editor-content"][data-page]) > :where([data-table], :has(> [data-table])) {
@@ -1620,6 +1744,7 @@
 /* A table of contents (@editor-components/toc): its links are drawn by its view, not as the text's. */
 :where([data-slot="editor-content"]) :where([data-table-of-contents]) :where(a) {
   color: inherit;
+  opacity: 1;
   text-decoration: none;
 }
 

@@ -13,6 +13,10 @@ const BLOCKS = `
   <ul data-toggle-list><li><p><span data-toggle-button aria-expanded="true"></span>Toggle</p></li></ul>
   <pre><code>${"long line ".repeat(40)}</code></pre>
   <hr>
+  <p>Inline <code>code</code></p>
+  <blockquote><p>Quote</p></blockquote>
+  <aside data-callout><span data-callout-icon>💡</span><div data-callout-body><p>Callout</p></div></aside>
+  <ul><li><p>Item</p></li></ul>
 `;
 
 async function blocks(page: Page, tokens: Record<string, string> = {}) {
@@ -52,8 +56,13 @@ const measure = (page: Page) =>
       toggle: line,
       wraps: code.scrollWidth <= (code.parentElement as HTMLElement).clientWidth,
       whiteSpace: getComputedStyle(code).whiteSpace,
-      link: style("a").textUnderlineOffset,
-      divider: style("hr").borderTopColor,
+      link: `${style("a").textUnderlineOffset} ${style("a").textDecorationThickness} ${style("a").opacity}`,
+      divider: `${style("hr").borderTopColor} ${style("hr").marginTop}`,
+      code: `${style("p code").padding} ${style("p code").borderRadius}`,
+      pre: `${style("pre").padding} ${style("pre").tabSize}`,
+      quote: style("blockquote").padding,
+      callout: `${style("[data-callout]").padding} ${style("[data-callout]").columnGap} ${style("[data-callout-body]").padding}`,
+      item: style("li > p").padding,
     };
   });
 
@@ -70,12 +79,18 @@ test("content.css's new tokens default to what it drew before", async ({ page })
     toggle: 2,
     wraps: false,
     whiteSpace: "pre",
-    link: "3px",
-    divider: "rgb(229, 229, 229)",
+    link: "3px auto 1",
+    divider: "rgb(229, 229, 229) 12px",
+    code: "1.36px 4.08px 3.4px",
+    // The page's tab size: Tailwind's preflight sets 4.
+    pre: "16px 4",
+    quote: "0px 0px 0px 14.4px",
+    callout: "16px 8px 0px",
+    item: "0px",
   });
 });
 
-test("content.css's tokens restyle to-dos, line blocks, toggles, code, links and dividers", async ({ page }) => {
+test("content.css's tokens restyle to-dos, line blocks, lists, toggles, code, quotes, callouts, links and dividers", async ({ page }) => {
   await blocks(page, {
     "--editor-checklist-size": "20px",
     "--editor-checklist-border-width": "2px",
@@ -91,7 +106,20 @@ test("content.css's tokens restyle to-dos, line blocks, toggles, code, links and
     "--editor-toggle-offset-y": "3px",
     "--editor-code-white-space": "pre-wrap",
     "--editor-link-underline-offset": "10%",
+    "--editor-link-underline-thickness": "2px",
+    "--editor-link-opacity": "0.7",
     "--editor-divider": "rgb(0, 0, 255)",
+    "--editor-divider-margin-block": "6px",
+    "--editor-code-inline-padding": "2px 4px",
+    "--editor-code-inline-radius": "4px",
+    "--editor-code-block-padding-block": "36px",
+    "--editor-code-block-padding-inline": "22px",
+    "--editor-code-tab-size": "2",
+    "--editor-quote-padding": "0 0 0 22px",
+    "--editor-callout-padding": "12px",
+    "--editor-callout-gap": "0px",
+    "--editor-callout-body-padding": "8px",
+    "--editor-list-item-padding-block": "3px",
   });
   expect(await measure(page)).toEqual({
     box: "20px 2px rgb(255, 0, 0) 4px",
@@ -100,10 +128,16 @@ test("content.css's tokens restyle to-dos, line blocks, toggles, code, links and
     glyph: "linear-gradient(rgb(255, 0, 0), rgb(255, 0, 0))",
     text: "3px 2px 3px 2px 3px 2px",
     heading: "-0.5px",
-    toggle: 5,
+    // 2px, then the 3px offset and the summary's 3px padding.
+    toggle: 8,
     wraps: true,
     whiteSpace: "pre-wrap",
-    link: "10%",
-    divider: "rgb(0, 0, 255)",
+    link: "10% 2px 0.7",
+    divider: "rgb(0, 0, 255) 6px",
+    code: "2px 4px 4px",
+    pre: "36px 22px 2",
+    quote: "0px 0px 0px 22px",
+    callout: "12px 0px 8px",
+    item: "3px 0px",
   });
 });

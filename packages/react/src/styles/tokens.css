@@ -15,6 +15,9 @@
   /* How far a link's underline is under its text. Unset, with a fallback: the underline's color,
      --editor-link-underline (to --editor-muted) */
   --editor-link-underline-offset: 3px;
+  --editor-link-underline-thickness: auto;
+  /* A link's opacity: a style that fades links rather than colors them */
+  --editor-link-opacity: 1;
   /* Commented text (@editor-components/comments), and the comment that is open */
   --editor-comment-background: light-dark(rgb(234 179 8 / 0.2), rgb(250 204 21 / 0.16));
   --editor-comment-active-background: light-dark(rgb(234 179 8 / 0.42), rgb(250 204 21 / 0.34));
@@ -25,11 +28,24 @@
   --editor-border: light-dark(#e5e5e5, #2e2e2e);
   --editor-code-background: light-dark(#f5f5f5, #262626);
   --editor-code-foreground: currentColor;
+  /* Code in a line: around its text, and its corners. Unset: --editor-code-inline-line-height (inherits the text's) */
+  --editor-code-inline-padding: 0.1em 0.3em;
+  --editor-code-inline-radius: 0.25em;
+  /* A code block: around its code, above and below and at the sides. Unset, with fallbacks:
+     --editor-code-block-background (to --editor-code-background), --editor-code-block-radius (to
+     --editor-radius) and --editor-code-tab-size, a tab's width (the page's) */
+  --editor-code-block-padding-block: 1rem;
+  --editor-code-block-padding-inline: 1rem;
   /* How a code block's lines break until it is set to wrap (Wrap code): pre scrolls them sideways,
      pre-wrap wraps them */
   --editor-code-white-space: pre;
-  /* A code block's header: its row, and so each action's square button */
+  /* A code block's header: its row, and so each action's square button; where it sits in the block,
+     and the room between its buttons. Unset, with fallbacks: --editor-code-header-space, how much it
+     adds above the code's padding (to its height; 0px sets it in the padding), and
+     --editor-code-header-active-foreground, a hovered or pressed button's color (to --editor-foreground) */
   --editor-code-header-height: 1.5rem;
+  --editor-code-header-inset: 0.375rem 0.375rem auto;
+  --editor-code-header-gap: 0px;
   --editor-code-header-hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
   /* A code block's Delete, after a rule, at the end of its header: hidden unless a style shows it (flex) */
   --editor-code-delete-display: none;
@@ -52,6 +68,20 @@
   --editor-code-caption-padding: 0.375rem 0 0.375rem 0.125rem;
   --editor-code-caption-font-size: 0.875em;
   --editor-code-caption-line-height: 1.4;
+  /* A quote: around its text, inside its rule */
+  --editor-quote-padding: 0 0 0 0.9em;
+  /* A divider: the room above and below its line. Unset, with a fallback: the line's color,
+     --editor-divider (to --editor-border) */
+  --editor-divider-margin-block: 0.75rem;
+  /* Callouts, from defineCallout: around the icon and the text, between them, and the text's own room;
+     the icon's box (auto: as its glyph), and how far down it sits. Unset, with fallbacks:
+     --editor-callout-background (to --editor-code-background), --editor-callout-border (none),
+     --editor-callout-radius (to --editor-radius) and --editor-callout-icon-font-size (the text's) */
+  --editor-callout-padding: 1rem;
+  --editor-callout-gap: 0.5rem;
+  --editor-callout-body-padding: 0px;
+  --editor-callout-icon-size: auto;
+  --editor-callout-icon-offset-y: 0px;
   /* Code's colors, with @editor-components/code-highlights' cssVariablesTheme; Pierre Light and Dark */
   --editor-code-text: currentColor;
   --editor-code-comment: #737373;
@@ -77,8 +107,8 @@
   --editor-letter-spacing: normal;
   --editor-block-gap: 0.125rem;
   /* Around a line block's text (a paragraph, a heading, a to-do) at the top level: above and below it,
-     and at its sides. Unset, with a fallback: headings' --editor-heading-letter-spacing (to
-     --editor-letter-spacing) */
+     and at its sides. Every other top-level block but a table takes the sides too, and a box (code, a
+     quote, a callout) keeps both outside it, so its edges line up with the text around it. */
   --editor-block-padding-block: 0px;
   --editor-block-padding-inline: 0px;
   --editor-h1-size: 1.875em;
@@ -88,6 +118,13 @@
   --editor-h5-size: 1em;
   --editor-h6-size: 0.875em;
   --editor-heading-weight: 600;
+  --editor-heading-line-height: 1.25;
+  /* The room above a heading, outside it; h4 to h6 take h3's. Unset, with fallbacks: a top-level
+     heading's room above its text, --editor-h1-padding-start to -h3- (to --editor-block-padding-block),
+     and --editor-heading-letter-spacing (to --editor-letter-spacing) */
+  --editor-h1-margin-start: 1.4em;
+  --editor-h2-margin-start: 1.2em;
+  --editor-h3-margin-start: 1em;
   --editor-radius: 6px;
   /* The gap cursor, between blocks that hold no text. Unset, with a fallback: --editor-gap-cursor-color, to the text's color */
   --editor-gap-cursor-width: 20px;
@@ -118,10 +155,16 @@
   --editor-list-number-2: lower-alpha;
   --editor-list-number-3: lower-roman;
   --editor-list-number-variant: normal;
+  /* Above and below each line of a list item, its marker's too; and the room a run of lists and to-dos
+     adds at its ends, past its first and last lines' */
+  --editor-list-item-padding-block: 0px;
+  --editor-list-run-padding: 0px;
   /* To-dos: the box's size, border and corners, and the room between it and the text; then the check
      on a checked box, its color, the glyph's size in the box, and its display (none draws no check).
      Unset, with fallbacks: a checked box's fill and border, --editor-checklist-checked-background (to
-     --editor-accent), and the glyph, --editor-checklist-check-image (a mask: content.css's tick) */
+     --editor-accent), the glyph, --editor-checklist-check-image (a mask: content.css's tick), and a
+     to-do's room above and below at the top level, --editor-checklist-padding-block (to
+     --editor-block-padding-block) */
   --editor-checklist-size: 1em;
   --editor-checklist-border-width: 1.5px;
   --editor-checklist-border: currentColor;
@@ -363,6 +406,13 @@
      --editor-menu-detail-size, --editor-menu-badge-* (a "New" pill), --editor-menu-skeleton and
      -skeleton-height (rows while a source searches), and --editor-menu-preview-* (display none:
      the card beside the highlighted row, where a style shows one) */
+
+  /* The `/`, `@` or `:` being typed while its menu is open, and the hint after a lone one, drawn as one
+     chip: its fill, how far it reaches past the text, and its corners. Unset, with a fallback: the
+     hint's color, --editor-autocomplete-placeholder-color (the text's) */
+  --editor-autocomplete-query-background: transparent;
+  --editor-autocomplete-query-padding: 0px;
+  --editor-autocomplete-query-radius: 0px;
 
   /* A code block's language menu */
   --editor-language-menu-width: 12rem;
