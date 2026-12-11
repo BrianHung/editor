@@ -15,4 +15,4 @@ An item installs the packages and the other items it uses. The page editor bring
 
 <DefList rows={api.registry} />
 
-The index is at [`/r/registry.json`](/r/registry.json). The same items ship in `@editor-components/react`, so jsDelivr serves them too, pinned to a release: `https://cdn.jsdelivr.net/npm/@editor-components/react@<version>/r/<item>.json`.
+The index is at [`/r/registry.json`](/r/registry.json). This site is the one place the registry is served from: the npm packages don't carry it. Each item names the package versions it was built for in its `dependencies`.
