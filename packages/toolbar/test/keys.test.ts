@@ -68,3 +68,16 @@ test("a dismissed toolbar stays away through another peer's edit above the selec
   v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, v.state.selection.from, v.state.selection.from + 2)));
   expect(bubbleMenuOf(v.state)?.dismissed).toBe(null);
 });
+
+test("two editors from one extension each keep their own toolbar", () => {
+  const extension = union(defineBasicExtension(), defineBubbleMenu());
+  const a = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>hello</p>" }), dispatchTransaction });
+  const b = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>hello</p>" }), dispatchTransaction });
+  a.dispatch(a.state.tr.setSelection(TextSelection.create(a.state.doc, 1, 6)));
+  b.dispatch(b.state.tr.setSelection(TextSelection.create(b.state.doc, 1, 6)));
+  dismissBubbleMenu(a.state, a.dispatch);
+  expect(bubbleMenuOf(a.state)?.dismissed).not.toBe(null);
+  expect(bubbleMenuOf(b.state)?.dismissed).toBe(null);
+  a.destroy();
+  b.destroy();
+});

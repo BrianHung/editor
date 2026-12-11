@@ -145,3 +145,15 @@ test("setCollaborators needs the extension", () => {
   expect(setCollaborators([ada])(plain.view.state)).toBe(false);
   expect(collaboratorsOf(plain.view.state)).toBeNull();
 });
+
+test("two editors from one extension each draw their own people", () => {
+  const extension = union(defineBasicExtension(), defineCollaborationCursors());
+  const a = setup(extension, "<p>Hello world</p>");
+  const b = setup(extension, "<p>Hello world</p>");
+  a.run(setCollaborators([{ ...ada, anchor: 1, head: 6 }]));
+  b.run(setCollaborators([{ ...grace, anchor: 7, head: 7 }]));
+  expect(carets(a.view.dom).map((c) => c.id)).toEqual(["ada"]);
+  expect(carets(b.view.dom).map((c) => c.id)).toEqual(["grace"]);
+  a.destroy();
+  b.destroy();
+});

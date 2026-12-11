@@ -111,3 +111,14 @@ test("a plain view keeps the width a resize draws on a column, until its own wid
   expect(column.getAttribute("data-width")).toBe("0.6");
   expect(column.style.getPropertyValue("--editor-column-width")).toBe("0.6");
 });
+
+test("two editors from one extension each draw their own columns", () => {
+  const extension = union(defineBasicExtension(), defineColumns());
+  const a = setup(extension, row("<p>A</p>", "<p>B</p>"));
+  const b = setup(extension, row("<p>A</p>", "<p>B</p>"));
+  setColumnWidths([0.6, 0.4], at(a.view, "A") - 2)(a.view.state, a.view.dispatch);
+  const width = (view: typeof a.view) => view.dom.querySelector<HTMLElement>("[data-node=column]")!.style.getPropertyValue("--editor-column-width");
+  expect([width(a.view), width(b.view)]).toEqual(["0.6", ""]);
+  a.destroy();
+  b.destroy();
+});
