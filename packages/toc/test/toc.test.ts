@@ -4,7 +4,8 @@ import { defineBasicExtension } from "@editor-components/extensions/basic";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { defineTableOfContents, headingsOf, insertTableOfContents, scrollToHeading, setTableOfContentsColor } from "../src";
+import type { EditorState } from "prosemirror-state";
+import { defineTableOfContents, headingPos, headingsOf, insertTableOfContents, scrollToHeading, setTableOfContentsColor } from "../src";
 
 const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents());
 const page = "<h1>Plan</h1><p>Intro</p><h2>Goals</h2><p>Grow</p><h3>Detail</h3><h2></h2><p>End</p>";
@@ -12,9 +13,15 @@ const page = "<h1>Plan</h1><p>Intro</p><h2>Goals</h2><p>Grow</p><h3>Detail</h3><
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
 
+/** Each heading with its level, words and position. */
+const outline = (state: EditorState) => headingsOf(state).map((h) => [h.level, h.text, headingPos(state, h)]);
+
+/** The outline of a state made afresh from `state`'s document: what keeping it as edits come must equal. */
+const fromScratch = (state: EditorState) => outline(createState(extension, { content: state.doc.toJSON() }));
+
 test("lists the headings with their level, words and place, leaving out empty ones", () => {
   const state = createState(extension, { content: page });
-  expect(headingsOf(state).map(({ level, text, pos }) => [level, text, pos])).toEqual([
+  expect(outline(state)).toEqual([
     [1, "Plan", 0],
     [2, "Goals", 13],
     [3, "Detail", 26],
@@ -37,6 +44,78 @@ test("an edit away from the headings keeps the same list; an edit to one makes a
   const renamed = next.apply(next.tr.insertText("s", 20));
   expect(headingsOf(renamed)).not.toBe(before);
   expect(headingsOf(renamed)[1]).toMatchObject({ text: "Goalss", id: before[1]!.id });
+  // The headings the edit didn't reach are the same objects.
+  expect(headingsOf(renamed)[0]).toBe(before[0]);
+  expect(headingsOf(renamed)[2]).toBe(before[2]);
+});
+
+test("typing above a heading keeps the same list, and its position follows", () => {
+  let state = createState(extension, { content: page });
+  // Ids come with the first edit.
+  state = state.apply(state.tr.insertText("!", 8));
+  const before = headingsOf(state);
+  const goals = before[1]!;
+  expect(headingPos(state, goals)).toBe(14);
+  state = state.apply(state.tr.insertText("more ", 8));
+  expect(headingsOf(state)).toBe(before);
+  expect(headingPos(state, goals)).toBe(19);
+  expect(outline(state)).toEqual(fromScratch(state));
+  // A heading no longer listed has no position.
+  expect(headingPos(state, { id: null, level: 2, text: "Goals" })).toBeNull();
+});
+
+test("kept as edits come, the outline is the one read from scratch: new, gone, joined, split, relevelled and remote", () => {
+  let state = createState(extension, { content: page });
+  const edits: ((s: EditorState) => EditorState)[] = [
+    // A paragraph made a heading, and a heading made a paragraph.
+    (s) => s.apply(s.tr.setBlockType(8, 8, s.schema.nodes.heading!, { level: 2 })),
+    (s) => s.apply(s.tr.setBlockType(2, 2, s.schema.nodes.paragraph!)),
+    // A level changed in place.
+    (s) => s.apply(s.tr.setNodeAttribute(headingPos(s, headingsOf(s)[1]!)!, "level", 4)),
+    // A heading deleted with the paragraph before it.
+    (s) => s.apply(s.tr.delete(0, headingPos(s, headingsOf(s)[1]!)! + 3)),
+    // Text typed into the empty heading, which then lists.
+    (s) => {
+      let empty = -1;
+      s.doc.forEach((node, pos) => {
+        if (node.type.name === "heading" && !node.content.size) empty = pos;
+      });
+      return s.apply(s.tr.insertText("Late", empty + 1));
+    },
+    // A heading split in two, and joined back.
+    (s) => s.apply(s.tr.split(headingPos(s, headingsOf(s)[0]!)! + 2)),
+    (s) => s.apply(s.tr.join(headingPos(s, headingsOf(s)[1]!)!)),
+    // A remote edit as y-prosemirror sends it: one replace of the whole document, two headings apart.
+    (s) => {
+      const html = "<h1>Top</h1><p>Intro</p><h2>Goals, again</h2><p>Grow</p><h3>Detail</h3><h2>Last</h2><p>End</p>";
+      const next = createState(extension, { content: html }).doc;
+      return s.apply(s.tr.replaceWith(0, s.doc.content.size, next.content));
+    },
+  ];
+  for (const edit of edits) {
+    state = edit(state);
+    expect(outline(state)).toEqual(fromScratch(state));
+  }
+});
+
+test("typing in a long document reads only what it touched, within a budget per key", () => {
+  const blocks: string[] = [];
+  for (let i = 0; i < 4000; i++) blocks.push(i % 8 === 0 ? `<h${(i % 3) + 1}>Section ${i}</h${(i % 3) + 1}>` : `<p>Paragraph ${i} of the long page.</p>`);
+  let state = createState(extension, { content: blocks.join("") });
+  // The first paragraph, after the first heading ("Section 0", 11 long) and above every other.
+  state = state.apply(state.tr.insertText("x", 13));
+  const before = headingsOf(state);
+  expect(before).toHaveLength(500);
+  const keys = 200;
+  const start = performance.now();
+  for (let i = 1; i <= keys; i++) state = state.apply(state.tr.insertText("x", 13 + i));
+  const perKey = (performance.now() - start) / keys;
+  console.log(`toc: ${before.length} headings, ${perKey.toFixed(3)} ms a key`);
+  // Typing above all but one heading: the same list, every position after it moved.
+  expect(headingsOf(state)).toBe(before);
+  expect(outline(state)).toEqual(fromScratch(state));
+  // Generous: reading the whole document per key is several times this.
+  expect(perKey).toBeLessThan(2);
 });
 
 test("`heading`, or a node in the heading group with a level, is a heading, including one that holds blocks", () => {
@@ -58,13 +137,14 @@ test("`heading`, or a node in the heading group with a level, is a heading, incl
   ]);
 });
 
-test("scrollToHeading puts the cursor in the heading, scrolls it to the top, and marks it until the next selection", () => {
+test("scrollToHeading puts the cursor in the heading, and the view scrolls it to the top and marks it until the next selection", () => {
   const place = document.body.appendChild(document.createElement("div"));
   view = new EditorView(place, { state: createState(extension, { content: page }) });
   const scroll = vi.fn();
   window.scrollBy = scroll as typeof window.scrollBy;
 
-  expect(scrollToHeading(13)(view.state, view.dispatch, view)).toBe(true);
+  view.focus();
+  expect(scrollToHeading(headingsOf(view.state)[1]!)(view.state, view.dispatch)).toBe(true);
   expect(view.state.selection.from).toBe(14);
   expect(scroll).toHaveBeenCalledWith({ top: expect.any(Number), behavior: "auto" });
   expect(view.dom.querySelector("[data-toc-target]")?.textContent).toBe("Goals");

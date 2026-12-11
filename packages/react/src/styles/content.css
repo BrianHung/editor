@@ -405,11 +405,12 @@
 }
 
 @layer editor-components.toc {
-  /* A heading lands this far below the top when scrolled to (`scrollToHeading`), and is marked until the next edit or selection. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1, h2, h3, h4, h5, h6, [data-toc-target]) {
-    scroll-margin-top: var(--editor-heading-scroll-margin);
-  }
+  /*
+   * The heading gone to (`scrollToHeading`) lands this far below the top, and is marked until the next
+   * edit or selection. Only it: other headings scroll as the page's own CSS says.
+   */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-toc-target]) {
+    scroll-margin-top: var(--editor-heading-scroll-margin);
     border-radius: 4px;
     background: var(--editor-toc-target-background);
   }

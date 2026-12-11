@@ -1,19 +1,20 @@
-import { addEffects, blockTypes, defineEffect, defineFacet, defineNodes, definePlugin, effectOf, facetValue, scrollerOf, union } from "@editor-components/core";
+import { addEffects, blockTypes, changedMapping, changedRanges, defineEffect, defineNodes, definePlugin, effectOf, scrollerOf, union } from "@editor-components/core";
 import { resolveColor } from "@editor-components/extensions/color";
 import type { Node, NodeSpec, NodeType } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
-/** A heading in the document, as a table of contents lists it. */
+/**
+ * A heading in the document, as a table of contents lists it. It holds no position, so typing above
+ * it keeps the same object: `headingPos(state, heading)` is where it is now.
+ */
 export interface Heading {
   /** The heading's block id, from `@editor-components/block-ids`; null until it has one. */
-  id: string | null;
+  readonly id: string | null;
   /** 1 for the largest. */
-  level: number;
+  readonly level: number;
   /** Its words. */
-  text: string;
-  /** The position before it. */
-  pos: number;
+  readonly text: string;
 }
 
 /**
@@ -28,87 +29,134 @@ export function isHeading(type: NodeType): boolean {
 /** A heading's words: its text, or for one that holds blocks (a heading that folds), its first block's. */
 const titleOf = (node: Node) => (node.isTextblock ? node.textContent : (node.firstChild?.textContent ?? "")).trim();
 
-/** The headings in a document, in order. Headings with no words are left out. */
-function listHeadings(doc: Node): readonly Heading[] {
-  const out: Heading[] = [];
-  doc.descendants((node, pos) => {
-    if (isHeading(node.type)) {
-      const text = titleOf(node);
-      const id = node.attrs.id;
-      if (text) out.push({ id: typeof id === "string" ? id : null, level: Number(node.attrs.level) || 1, text, pos });
-    }
+/** The node as a table of contents lists it, or null when it isn't a heading or has no words. */
+function headingOf(node: Node): Heading | null {
+  if (!isHeading(node.type)) return null;
+  const text = titleOf(node);
+  const id = node.attrs.id;
+  return text ? { id: typeof id === "string" ? id : null, level: Number(node.attrs.level) || 1, text } : null;
+}
+
+const sameHeading = (a: Heading, b: Heading) => a.id === b.id && a.level === b.level && a.text === b.text;
+
+/** The headings in a document, in order, with the position before and after each. */
+interface Outline {
+  readonly headings: readonly Heading[];
+  readonly positions: readonly number[];
+  readonly ends: readonly number[];
+}
+
+interface Found {
+  heading: Heading;
+  pos: number;
+  end: number;
+}
+
+/** The headings between `from` and `to` in `doc`, in order. */
+function scan(doc: Node, from = 0, to = doc.content.size): Found[] {
+  const found: Found[] = [];
+  doc.nodesBetween(from, to, (node, pos) => {
+    const heading = headingOf(node);
+    if (heading) found.push({ heading, pos, end: pos + node.nodeSize });
     return !node.isTextblock;
   });
-  return out;
+  return found;
 }
 
-const sameHeadings = (a: readonly Heading[] | null, b: readonly Heading[] | null) =>
-  a === b ||
-  (!!a &&
-    !!b &&
-    a.length === b.length &&
-    a.every((h, i) => {
-      const o = b[i];
-      return !!o && h.id === o.id && h.level === o.level && h.text === o.text && h.pos === o.pos;
-    }));
+function outlineFrom(found: readonly Found[], previous?: Outline): Outline {
+  const headings = found.map((f) => f.heading);
+  const same = !!previous && headings.length === previous.headings.length && headings.every((h, i) => h === previous.headings[i]);
+  return { headings: same ? previous.headings : headings, positions: found.map((f) => f.pos), ends: found.map((f) => f.end) };
+}
 
 /**
- * The document's headings, read again only when the document changes. An edit that changes no
- * heading and moves none keeps the same array, so a view that draws them doesn't redraw.
+ * The outline after `tr`, as prosemirror-search keeps its matches: a heading no change reached keeps
+ * its object and maps its place, and only the ranges the change touched are read again. A heading
+ * read again the same keeps its object too, and with none added, gone, reordered or changed the list
+ * is the same array.
  */
-const headingsFacet = defineFacet<readonly Heading[], readonly Heading[] | null>({
-  name: "headings",
-  combine: (inputs) => inputs[0] ?? null,
-  compare: sameHeadings,
+function updateOutline(outline: Outline, tr: Transaction): Outline {
+  const mapping = changedMapping(tr);
+  const ranges = changedRanges([tr]);
+  // As `nodesBetween` overlaps: a heading that only borders a change is kept, not read again.
+  const touched = (from: number, to: number) => ranges.some((r) => r.from < to && r.to > from);
+  const next: Found[] = [];
+  const reread = new Map<number, Heading>();
+  outline.headings.forEach((heading, i) => {
+    const from = mapping.mapResult(outline.positions[i] ?? 0, 1);
+    const to = mapping.mapResult(outline.ends[i] ?? 0, -1);
+    if (from.deleted || to.deleted || to.pos <= from.pos) return;
+    if (touched(from.pos, to.pos)) reread.set(from.pos, heading);
+    else next.push({ heading, pos: from.pos, end: to.pos });
+  });
+  const kept = new Set(next.map((n) => n.pos));
+  for (const range of ranges)
+    for (const found of scan(tr.doc, range.from, range.to)) {
+      if (kept.has(found.pos)) continue;
+      kept.add(found.pos);
+      const old = reread.get(found.pos);
+      next.push(old && sameHeading(old, found.heading) ? { ...found, heading: old } : found);
+    }
+  next.sort((a, b) => a.pos - b.pos);
+  return outlineFrom(next, outline);
+}
+
+const outlineKey = new PluginKey<Outline>("outline");
+
+const outlinePlugin = new Plugin<Outline>({
+  key: outlineKey,
+  state: {
+    init: (_, state) => outlineFrom(scan(state.doc)),
+    apply: (tr, outline) => (tr.docChanged ? updateOutline(outline, tr) : outline),
+  },
 });
 
-const unconfigured = new WeakMap<Node, readonly Heading[]>();
+const unconfigured = new WeakMap<Node, Outline>();
+
+function outlineIn(state: EditorState): Outline {
+  const kept = outlineKey.getState(state);
+  if (kept) return kept;
+  let outline = unconfigured.get(state.doc);
+  if (!outline) unconfigured.set(state.doc, (outline = outlineFrom(scan(state.doc))));
+  return outline;
+}
 
 /**
- * The headings in a state: `[{ id, level, text, pos }]`. With `defineTableOfContents()` they are
- * worked out once per document; without it, once per document asked about.
+ * The headings in a state, in order: `[{ id, level, text }]`, leaving out those with no words. With
+ * `defineTableOfContents()` they are kept as the document changes, and an edit that changes none of
+ * them, typing above one included, keeps the same array, so a view that draws them doesn't redraw.
+ * Without it they are read once per document asked about.
  */
 export function headingsOf(state: EditorState): readonly Heading[] {
-  const listed = facetValue(state, headingsFacet);
-  if (listed) return listed;
-  let list = unconfigured.get(state.doc);
-  if (!list) unconfigured.set(state.doc, (list = listHeadings(state.doc)));
-  return list;
+  return outlineIn(state).headings;
 }
 
-/** The heading a table of contents last went to, marked until the next edit or selection. */
-const tocKey = new PluginKey<number | null>("tableOfContents");
-
-/** The attribute the heading last gone to has, until the next edit or selection. */
-const TARGET_ATTR = "data-toc-target";
-
-/** Mark the heading at a position as the one last gone to. */
-const setTarget = defineEffect<number>();
-
-const targetPlugin = new Plugin<number | null>({
-  key: tocKey,
-  state: {
-    init: () => null,
-    apply(tr, prev) {
-      const set = effectOf(tr, setTarget);
-      if (set !== undefined) return set;
-      return prev === null || tr.docChanged || tr.selectionSet ? null : prev;
-    },
-  },
-  props: {
-    decorations(state) {
-      const pos = tocKey.getState(state);
-      const node = pos == null ? null : state.doc.nodeAt(pos);
-      return node && pos != null ? DecorationSet.create(state.doc, [Decoration.node(pos, pos + node.nodeSize, { [TARGET_ATTR]: "" })]) : null;
-    },
-  },
-});
+/** The position before `heading` in `state`, or null when it isn't one of `headingsOf(state)`. */
+export function headingPos(state: EditorState, heading: Heading): number | null {
+  const outline = outlineIn(state);
+  const i = outline.headings.indexOf(heading);
+  return i < 0 ? null : (outline.positions[i] ?? null);
+}
 
 /** How `scrollToHeading` moves. */
 export interface ScrollToHeadingOptions {
   /** `"auto"`, a jump, or `"smooth"`; smooth is a jump when the reader prefers reduced motion. Default `"auto"`. */
   behavior?: ScrollBehavior;
 }
+
+/** The heading a table of contents last went to, and how it scrolls there. */
+interface Target {
+  pos: number;
+  behavior: ScrollBehavior;
+}
+
+/** The heading last gone to, marked until the next edit or selection. */
+const targetKey = new PluginKey<Target | null>("tableOfContents");
+
+/** The attribute the heading last gone to has, until the next edit or selection. */
+const TARGET_ATTR = "data-toc-target";
+
+const setTarget = defineEffect<Target>();
 
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -120,26 +168,46 @@ function scrollToTop(el: Element, behavior: ScrollBehavior) {
   (box ?? el.ownerDocument.defaultView)?.scrollBy({ top: offset, behavior });
 }
 
+const targetPlugin = new Plugin<Target | null>({
+  key: targetKey,
+  state: {
+    init: () => null,
+    apply(tr, prev) {
+      const set = effectOf(tr, setTarget);
+      if (set !== undefined) return set;
+      return prev === null || tr.docChanged || tr.selectionSet ? null : prev;
+    },
+  },
+  props: {
+    decorations(state) {
+      const target = targetKey.getState(state);
+      const node = target && state.doc.nodeAt(target.pos);
+      return target && node ? DecorationSet.create(state.doc, [Decoration.node(target.pos, target.pos + node.nodeSize, { [TARGET_ATTR]: "" })]) : null;
+    },
+    // The heading gone to scrolls to the top of its box, where prosemirror-view would only bring the cursor into view.
+    handleScrollToSelection(view) {
+      const target = targetKey.getState(view.state);
+      const dom = target && view.nodeDOM(target.pos);
+      if (!target || !(dom instanceof Element)) return false;
+      scrollToTop(dom, target.behavior === "smooth" && reducedMotion() ? "auto" : target.behavior);
+      return true;
+    },
+  },
+});
+
 /**
- * Scroll to a heading, by its id or the position before it, and put the cursor at its start. The
- * heading is marked with `[data-toc-target]` until the next edit or selection. It lands its
- * `scroll-margin-top` below the top of the box it scrolls in; the page around that box stays put.
- * Without a view it only moves the cursor.
+ * Go to a heading, one of `headingsOf(state)` or the heading with that id: the cursor at its start,
+ * and the view scrolled so it lands its `scroll-margin-top` below the top of the box it scrolls in,
+ * the page around that box staying put. It is marked with `[data-toc-target]` until the next edit or
+ * selection. The view scrolls only with the cursor in it, so focus it first, as a link to it does.
  */
 export const scrollToHeading =
-  (target: string | number, { behavior = "auto" }: ScrollToHeadingOptions = {}): Command =>
-  (state, dispatch, view) => {
-    const heading = headingsOf(state).find((h) => (typeof target === "string" ? h.id === target : h.pos === target));
-    if (!heading) return false;
-    if (dispatch) {
-      const $inside = state.doc.resolve(heading.pos + 1);
-      dispatch(addEffects(state.tr.setSelection(Selection.near($inside)), setTarget.of(heading.pos)));
-      if (view) {
-        view.focus();
-        const dom = view.nodeDOM(heading.pos);
-        if (dom instanceof Element) scrollToTop(dom, behavior === "smooth" && reducedMotion() ? "auto" : behavior);
-      }
-    }
+  (target: Heading | string, { behavior = "auto" }: ScrollToHeadingOptions = {}): Command =>
+  (state, dispatch) => {
+    const heading = typeof target === "string" ? headingsOf(state).find((h) => h.id === target) : target;
+    const pos = heading ? headingPos(state, heading) : null;
+    if (pos === null) return false;
+    dispatch?.(addEffects(state.tr.setSelection(Selection.near(state.doc.resolve(pos + 1))), setTarget.of({ pos, behavior })).scrollIntoView());
     return true;
   };
 
@@ -220,7 +288,7 @@ export const setTableOfContentsColor =
 export function defineTableOfContents() {
   return union(
     defineNodes({ table_of_contents: tableOfContents }),
-    headingsFacet.derive((state) => listHeadings(state.doc)),
+    definePlugin(outlinePlugin),
     definePlugin(targetPlugin),
     blockTypes.of({
       id: "table-of-contents",

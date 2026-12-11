@@ -32,14 +32,16 @@ export function PageOutline({ className, label = "Outline", minHeadings = 2, con
   const min = Math.min(...list.map((h) => h.level));
   const go = (heading: Heading) => (event: MouseEvent) => {
     event.preventDefault();
-    if (view) scrollToHeading(heading.id ?? heading.pos)(view.state, view.dispatch, view);
+    if (!view) return;
+    view.focus();
+    scrollToHeading(heading)(view.state, view.dispatch);
   };
   const outline = (
     <div data-slot="page-outline" className={cn("group/outline absolute top-0 right-0 z-10", className)}>
       <div aria-hidden className="flex w-14 flex-col items-end gap-3 pr-5 pb-3">
-        {list.map((heading) => (
+        {list.map((heading, i) => (
           <span
-            key={heading.id ?? heading.pos}
+            key={heading.id ?? i}
             data-active={heading === active ? "" : undefined}
             className="h-0.5 rounded-full bg-[var(--editor-outline-line,var(--editor-placeholder,var(--editor-muted)))] transition-[background-color,box-shadow] duration-200 data-active:bg-[var(--editor-outline-line-active,var(--editor-foreground))] data-active:shadow-(--editor-outline-line-glow)"
             style={{ width: Math.max(4, 16 - 4 * (heading.level - min)) }}
@@ -56,8 +58,8 @@ export function PageOutline({ className, label = "Outline", minHeadings = 2, con
         )}
       >
         <ol className="m-0 list-none p-0">
-          {list.map((heading) => (
-            <li key={heading.id ?? heading.pos}>
+          {list.map((heading, i) => (
+            <li key={heading.id ?? i}>
               <a
                 href={heading.id ? `#${heading.id}` : "#"}
                 aria-current={heading === active ? "location" : undefined}

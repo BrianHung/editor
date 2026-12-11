@@ -18,9 +18,9 @@ function Probe() {
   return null;
 }
 
-async function mount(content: string) {
+async function mount(content: string, ext = extension) {
   const result = render(
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extension={ext} defaultContent={content}>
       <Probe />
       <Editor.Content />
     </Editor.Root>,
@@ -62,4 +62,16 @@ test("with no headings it says how to make one", async () => {
   const { container } = await mount("<nav data-node='table_of_contents'></nav><p>Body</p>");
   expect(container.querySelector("[data-node=table_of_contents]")?.hasAttribute("data-empty")).toBe(true);
   expect(container.querySelector("[data-slot=toc-empty]")?.textContent).toBe("Add headings to create a table of contents.");
+});
+
+test("a filter leaves headings out of the list, and keeps it the same array while typing", async () => {
+  const titled = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsViews({ filter: (heading) => heading.level > 1 }));
+  const { container } = await mount("<h1>Title</h1><nav data-node='table_of_contents'></nav><h2>Goals</h2><p>Body</p>", titled);
+  expect(links(container).map((a) => [a.textContent, a.style.getPropertyValue("--editor-toc-depth")])).toEqual([["Goals", "0"]]);
+  const before = links(container)[0];
+  await act(async () => view.dispatch(view.state.tr.insertText("My ", 1)));
+  expect(links(container)[0]).toBe(before);
+  await act(async () => view.dispatch(view.state.tr.setNodeAttribute(0, "level", 2)));
+  expect(links(container).map((a) => a.textContent)).toEqual(["My Title", "Goals"]);
+  expect(() => defineTableOfContentsViews({ component: () => null, filter: () => true })).toThrow();
 });

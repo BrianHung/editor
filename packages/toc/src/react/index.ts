@@ -1,19 +1,27 @@
 import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
+import type { Heading } from "@editor-components/toc";
 import type { ComponentType } from "react";
-import { TableOfContentsView } from "./view";
+import { filteredTableOfContentsView, TableOfContentsView } from "./view";
 
 export { type UseActiveHeadingOptions, useActiveHeading } from "./use-active-heading";
 export { defaultTableOfContentsLabels, TableOfContentsLabels } from "./labels";
 export { type UseTableOfContents, type UseTableOfContentsOptions, useHeadings, useTableOfContents } from "./use-table-of-contents";
-export { TableOfContentsView } from "./view";
+export { TableOfContentsView, type TableOfContentsViewProps } from "./view";
 
 /** Options for `defineTableOfContentsViews`. */
 export interface TableOfContentsViewsOptions {
   /** The block's view: a component of your own built on `useTableOfContents`. Default `TableOfContentsView`. */
   component?: ComponentType<NodeViewComponentProps>;
+  /**
+   * Which headings `TableOfContentsView` lists: `(heading) => heading.level > 1` leaves out a page's
+   * title. A view of your own passes its `filter` to `useTableOfContents` instead.
+   */
+  filter?: (heading: Heading) => boolean;
 }
 
 /** Draw the `table_of_contents` block with React. Add with `defineTableOfContents()`. */
-export function defineTableOfContentsViews({ component = TableOfContentsView }: TableOfContentsViewsOptions = {}) {
-  return defineNodeComponents({ table_of_contents: component });
+export function defineTableOfContentsViews({ component, filter }: TableOfContentsViewsOptions = {}) {
+  if (component && filter) throw new Error("defineTableOfContentsViews: a component of your own takes its filter through useTableOfContents.");
+  return defineNodeComponents({ table_of_contents: component ?? (filter ? filteredTableOfContentsView(filter) : TableOfContentsView) });
 }
+

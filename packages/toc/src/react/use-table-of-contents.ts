@@ -1,7 +1,7 @@
 import { type Heading, headingsOf, type ScrollToHeadingOptions, scrollToHeading, tableOfContentsAttrsOf } from "@editor-components/toc";
 import { useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
-import { type CSSProperties, type MouseEvent, useCallback, useContext } from "react";
+import { type CSSProperties, type MouseEvent, useCallback, useContext, useMemo } from "react";
 import { TableOfContentsLabels } from "./labels";
 
 /** How far a link sits in, as `--editor-toc-depth`. */
@@ -12,11 +12,18 @@ export function useHeadings(): readonly Heading[] {
   return useEditorState(headingsOf);
 }
 
-/** Options for `useTableOfContents`: how a link scrolls to its heading. */
-export interface UseTableOfContentsOptions extends ScrollToHeadingOptions {}
+/** Options for `useTableOfContents`: which headings it lists, and how a link scrolls to its heading. */
+export interface UseTableOfContentsOptions extends ScrollToHeadingOptions {
+  /**
+   * Whether to list a heading: `(heading) => heading.id !== titleId` leaves a page's title out. Asked
+   * again only when the headings change, so give it a stable function to keep the list the same.
+   */
+  filter?: (heading: Heading) => boolean;
+}
 
 /** A table of contents block's state, from `useTableOfContents`. */
 export interface UseTableOfContents {
+  /** The headings it lists, `filter`'s only, the same array until one of them changes. */
   headings: readonly Heading[];
   /** The smallest level among them, which is drawn flush: a heading's depth is `level - minLevel`. */
   minLevel: number;
@@ -35,13 +42,16 @@ export interface UseTableOfContents {
 
 /**
  * The state of the table of contents block whose view this is in, for a view of your own: the
- * headings, and props for each one's link. Clicking a link runs `scrollToHeading`. The links take
+ * headings (those `filter` keeps), and props for each one's link. Clicking a link runs
+ * `scrollToHeading` and focuses the text. The links take
  * their own pointer events, so a click on one doesn't select the block.
  */
 export function useTableOfContents(options?: UseTableOfContentsOptions): UseTableOfContents {
   const block = useNodeProps();
   const view = useEditorView();
-  const list = useHeadings();
+  const all = useHeadings();
+  const filter = options?.filter;
+  const list = useMemo(() => (filter ? all.filter((h) => filter(h)) : all), [all, filter]);
   const labels = useContext(TableOfContentsLabels);
   useStopEvent((_view, event) => event.target instanceof Element && !!event.target.closest("[data-slot=toc-link]"));
   const minLevel = list.reduce((min, h) => Math.min(min, h.level), Number.POSITIVE_INFINITY);
@@ -53,7 +63,9 @@ export function useTableOfContents(options?: UseTableOfContentsOptions): UseTabl
       style: depthStyle(heading.level - minLevel),
       onClick: (event: MouseEvent) => {
         event.preventDefault();
-        if (view) scrollToHeading(heading.id ?? heading.pos, options)(view.state, view.dispatch, view);
+        if (!view) return;
+        view.focus();
+        scrollToHeading(heading, options)(view.state, view.dispatch);
       },
     }),
     [view, minLevel, options],

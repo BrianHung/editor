@@ -1,6 +1,6 @@
 import { scrollerOf } from "@editor-components/core";
 import { useEditorView } from "@editor-components/react";
-import type { Heading } from "@editor-components/toc";
+import { type Heading, headingPos } from "@editor-components/toc";
 import { useEffect, useState } from "react";
 
 /** Options for `useActiveHeading`. */
@@ -24,7 +24,12 @@ export function useActiveHeading({ headings: list, line = 1 / 3 }: UseActiveHead
   const [index, setIndex] = useState(-1);
   useEffect(() => {
     if (!view || !list.length || typeof IntersectionObserver === "undefined") return;
-    const targets = list.map((h) => view.nodeDOM(h.pos)).map((dom) => (dom instanceof Element ? dom : null));
+    // Where each heading is now: the list stays the same while typing moves them.
+    const targets = list.map((h) => {
+      const pos = headingPos(view.state, h);
+      const dom = pos === null ? null : view.nodeDOM(pos);
+      return dom instanceof Element ? dom : null;
+    });
     const above = new Set<number>();
     // The band is everything above the line, so a heading that crosses it in one long jump still
     // changes sides: intersecting is above, not intersecting is below.

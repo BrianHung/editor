@@ -35,9 +35,9 @@ export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(f
     >
       {toc.headings.length ? (
         <div data-slot="toc-list">
-          {toc.headings.map((heading) => (
+          {toc.headings.map((heading, i) => (
             <a
-              key={heading.id ?? heading.pos}
+              key={heading.id ?? i}
               {...toc.getLinkProps(heading)}
               className="block cursor-pointer truncate px-0.5 py-1.5 hover:bg-[var(--editor-toc-hover,var(--editor-menu-highlight))]"
             >

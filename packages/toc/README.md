@@ -27,21 +27,22 @@ const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfC
 ```ts
 import { headingsOf, scrollToHeading } from "@editor-components/toc";
 
-headingsOf(state); // [{ id: "3f9a0c1e2b4d", level: 1, text: "Plan", pos: 0 }, …]
-scrollToHeading("3f9a0c1e2b4d")(view.state, view.dispatch, view);
+headingsOf(state); // [{ id: "3f9a0c1e2b4d", level: 1, text: "Plan" }, …]
+view.focus();
+scrollToHeading("3f9a0c1e2b4d")(view.state, view.dispatch);
 ```
 
-`headingsOf(state)` is worked out once per document. An edit that changes no heading and moves none returns the same array, so a view that draws the list redraws only then.
+A heading holds no position, so typing above one changes nothing about it: `headingPos(state, heading)` is where it is now. The list is kept as the document changes, as prosemirror-search keeps its matches: each heading maps through an edit, and only the ranges the edit touched are read again, so typing in a long page costs the same as in a short one. An edit that adds, removes or changes no heading returns the same array, so a view that draws the list redraws only then.
 
 A heading is `heading`, or any node with a `level` attribute in the `heading` group; one that holds blocks is listed by the words of its first block. Headings with no words are left out.
 
-`scrollToHeading` takes an id or the position before a heading. It puts the cursor at the heading's start and scrolls the box the heading is in until the heading sits its `scroll-margin-top` below the top. The page around that box stays where it is. Until the next edit or selection, the heading has `data-toc-target`. Pass `{ behavior: "smooth" }` to scroll rather than jump; it jumps when the reader prefers reduced motion.
+`scrollToHeading` takes one of `headingsOf(state)`, or a heading's id. It puts the cursor at the heading's start, and the view, through `handleScrollToSelection`, scrolls the box the heading is in until it sits its `scroll-margin-top` below the top. The page around that box stays where it is. The view scrolls only with the cursor in it, so focus it first, as the links do. Until the next edit or selection, the heading has `data-toc-target`. Pass `{ behavior: "smooth" }` to scroll rather than jump; it jumps when the reader prefers reduced motion.
 
 ## The block
 
 `table_of_contents` is a block with no content of its own. It is drawn from the headings as they are, so it is always current. `insertTableOfContents` puts one in place of an empty line, and `setTableOfContentsColor("blue", pos?)` gives it, or the selected one, a text color: a palette's name or a CSS color, as `defineColor` resolves them. In HTML it is `<nav data-node="table_of_contents">`. Its spec, `tableOfContents`, is exported for a schema of your own.
 
-`TableOfContentsView` draws a `<nav>` of links, one to each heading, each indented by `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`. Build a view of your own with `useTableOfContents`, and draw the block with it: `defineTableOfContentsViews({ component })`.
+`TableOfContentsView` draws a `<nav>` of links, one to each heading, each indented by `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`. `defineTableOfContentsViews({ filter })` lists only the headings a filter keeps: `(heading) => heading.level > 1` leaves out a page's title. Build a view of your own with `useTableOfContents({ filter })`, and draw the block with it: `defineTableOfContentsViews({ component })`.
 
 ## Styles
 
@@ -63,7 +64,7 @@ Each link is a line of its own, cut short with an ellipsis, shaded on hover; its
 | `--editor-toc-underline` | a faint line | The line under each link's words |
 | `--editor-toc-hover` | `--editor-menu-highlight` | A link's background under the pointer |
 | `--editor-toc-target-background` | a faint blue | The selected block, and the heading a link scrolled to |
-| `--editor-heading-scroll-margin` | `4rem` | How far below the top a heading lands |
+| `--editor-heading-scroll-margin` | `4rem` | How far below the top the heading gone to lands |
 
 Every rule is in the `editor-components.toc` layer, so CSS of your own wins. The registry's `table-of-contents` is the same block as a component to copy in, styled with Tailwind classes over the same tokens.
 

@@ -1,7 +1,14 @@
 import { resolveColor } from "@editor-components/extensions/color";
 import type { NodeViewComponentProps } from "@editor-components/react";
+import type { Heading } from "@editor-components/toc";
 import { forwardRef } from "react";
-import { useTableOfContents } from "./use-table-of-contents";
+import { type UseTableOfContentsOptions, useTableOfContents } from "./use-table-of-contents";
+
+/** `TableOfContentsView`'s props: a node view's, and which headings it lists. */
+export interface TableOfContentsViewProps extends NodeViewComponentProps {
+  /** Passed to `useTableOfContents`: a `filter`, say. `defineTableOfContentsViews({ filter })` gives it. */
+  options?: UseTableOfContentsOptions;
+}
 
 /**
  * A table of contents: a `<nav>` of links, one to each heading, indented by its depth, or a line
@@ -10,11 +17,11 @@ import { useTableOfContents } from "./use-table-of-contents";
  * color as its `style`; inside are `[data-slot=toc-list]`, `[data-slot=toc-link]` with `data-level`
  * and `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`, and `[data-slot=toc-empty]`.
  */
-export const TableOfContentsView = forwardRef<HTMLElement, NodeViewComponentProps>(function TableOfContentsView(
-  { nodeProps: _block, children: _, ...props },
+export const TableOfContentsView = forwardRef<HTMLElement, TableOfContentsViewProps>(function TableOfContentsView(
+  { nodeProps: _block, children: _, options, ...props },
   ref,
 ) {
-  const toc = useTableOfContents();
+  const toc = useTableOfContents(options);
   return (
     <nav
       {...props}
@@ -28,8 +35,8 @@ export const TableOfContentsView = forwardRef<HTMLElement, NodeViewComponentProp
     >
       {toc.headings.length ? (
         <div data-slot="toc-list">
-          {toc.headings.map((heading) => (
-            <a key={heading.id ?? heading.pos} {...toc.getLinkProps(heading)}>
+          {toc.headings.map((heading, i) => (
+            <a key={heading.id ?? i} {...toc.getLinkProps(heading)}>
               <span data-slot="toc-link-text">{heading.text}</span>
             </a>
           ))}
@@ -40,3 +47,11 @@ export const TableOfContentsView = forwardRef<HTMLElement, NodeViewComponentProp
     </nav>
   );
 });
+
+/** `TableOfContentsView` listing only the headings `filter` keeps, its options bound once so they stay the same object. */
+export function filteredTableOfContentsView(filter: (heading: Heading) => boolean) {
+  const options = { filter };
+  return forwardRef<HTMLElement, NodeViewComponentProps>(function FilteredTableOfContentsView(props, ref) {
+    return <TableOfContentsView {...props} ref={ref} options={options} />;
+  });
+}
