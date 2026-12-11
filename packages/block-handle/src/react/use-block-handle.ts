@@ -1,8 +1,8 @@
-import { blockHandleOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenu } from "@editor-components/block-handle";
+import { blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenu } from "@editor-components/block-handle";
 import { type BlockRange, blockRangeOf, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 
 /**
@@ -36,6 +36,9 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
     contextElement: view.dom,
   };
 }
+
+const noStore = () => () => {};
+const nothing = () => null;
 
 /** What `useBlockHandle` returns. */
 export interface UseBlockHandle {
@@ -83,7 +86,10 @@ export interface UseBlockHandle {
 export function useBlockHandle(): UseBlockHandle {
   const view = useEditorView();
   const editable = useEditable();
-  const { hovered, menu, dragging } = useEditorState((state) => {
+  // The hovered block is kept outside the state, so a pointer crossing blocks renders this alone.
+  const hover = view ? blockHoverOf(view) : null;
+  const hovered = useSyncExternalStore(hover?.subscribe ?? noStore, hover?.get ?? nothing, nothing);
+  const { menu, dragging } = useEditorState((state) => {
     const value = blockHandleOf(state);
     if (!value) throw new Error("useBlockHandle needs defineBlockHandle() in the editor's extension.");
     return value;
@@ -163,7 +169,7 @@ export function useBlockHandle(): UseBlockHandle {
     clearTimeout(leaving.current);
     leaving.current = setTimeout(() => {
       if (!view || view.isDestroyed || onPart.current || inText.current || pressed.current || latest.current.menuOpen) return;
-      hideBlockHandle(view.state, view.dispatch);
+      hideBlockHandle(view.state, view.dispatch, view);
     });
   }, [view]);
   useEffect(() => {

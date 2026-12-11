@@ -1,12 +1,21 @@
-import { addEffects, changedMapping, defineCommand, defineEffect, definePlugin, effectOf, isRemoteTransaction, Priority, union } from "@editor-components/core";
+import {
+  addEffects,
+  changedMapping,
+  defineCommand,
+  defineEffect,
+  definePlugin,
+  effectOf,
+  isRemoteTransaction,
+  Priority,
+  transactionListeners,
+  union,
+} from "@editor-components/core";
 import { type BlockRange, blockRangeOf, blockRangeAt } from "@editor-components/extensions/block-actions";
 import { type Command, type EditorState, Plugin, PluginKey, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
-/** What `blockHandleOf` reads. */
+/** What `blockHandleOf` reads: what the handle is doing, which only intent (a press, a key) changes. */
 export interface BlockHandleState {
-  /** Where the block under the pointer starts, or null. Another peer's edit moves it; typing clears it. */
-  hovered: number | null;
   /** The block's menu: closed, or opened from the pointer or from the keyboard (`defineBlockHandle`'s `key`). */
   menu: "pointer" | "keyboard" | null;
   /** A block is being dragged from the handle. */
@@ -17,6 +26,35 @@ const key = new PluginKey<BlockHandleState>("block-handle");
 
 /** The block handle's state, or null in an editor without `defineBlockHandle`. */
 export const blockHandleOf = (state: EditorState): BlockHandleState | null => key.getState(state) ?? null;
+
+/**
+ * Where the block under the pointer starts, or null: kept by the handle's plugin view outside the
+ * editor state, so a pointer crossing blocks makes no transaction. Another peer's edit moves it;
+ * typing clears it. `subscribe` and `get` are `useSyncExternalStore`'s.
+ */
+export class BlockHover {
+  private value: number | null = null;
+  private listeners = new Set<() => void>();
+  get = (): number | null => this.value;
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+  set(value: number | null) {
+    if (value === this.value) return;
+    this.value = value;
+    for (const listener of this.listeners) listener();
+  }
+}
+
+const hoverStores = new WeakMap<EditorView, BlockHover>();
+
+/** The block under the pointer in `view`, one store for the view's life, whatever reconfigures it. */
+export function blockHoverOf(view: EditorView): BlockHover {
+  let hover = hoverStores.get(view);
+  if (!hover) hoverStores.set(view, (hover = new BlockHover()));
+  return hover;
+}
 
 /** A change to the handle's state: any of its fields. */
 const setHandle = defineEffect<Partial<BlockHandleState>>();
@@ -51,10 +89,11 @@ export const closeBlockMenu: Command = (state, dispatch) => {
   return true;
 };
 
-/** Hide the handle until the pointer moves over a block again. */
-export const hideBlockHandle: Command = (state, dispatch) => {
-  if (key.getState(state)?.hovered == null) return false;
-  dispatch?.(update(state, { hovered: null }));
+/** Hide the handle until the pointer moves over a block again. Needs the view, which keeps the hovered block. */
+export const hideBlockHandle: Command = (state, dispatch, view) => {
+  const hover = view && key.getState(state) ? blockHoverOf(view) : null;
+  if (hover?.get() == null) return false;
+  if (dispatch) hover.set(null);
   return true;
 };
 
@@ -143,14 +182,12 @@ function blockHandleView(view: EditorView) {
   // a drag of the text would put the selection back where it was before the press. A press ends at
   // mouseup, or at the first move with no button down (a drag of a block ends without a mouseup).
   let pressed = false;
+  const hover = blockHoverOf(view);
   const follow = (x: number, y: number) => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       if (view.isDestroyed || pressed || view.composing || key.getState(view.state)?.dragging !== false) return;
-      const state = key.getState(view.state);
-      if (!state) return;
-      const hovered = blockAtPoint(view, x, y);
-      if (hovered !== state.hovered) view.dispatch(update(view.state, { hovered }));
+      hover.set(blockAtPoint(view, x, y));
     });
   };
   const down = () => {
@@ -161,8 +198,8 @@ function blockHandleView(view: EditorView) {
   // as Notion's phone app shows none, and the block's menu is ⌘/ away. Nor does a device whose
   // primary pointer can't hover, whatever pointer the events claim.
   let touch = false;
-  const hover = view.dom.ownerDocument.defaultView?.matchMedia?.("(hover: hover)");
-  const hovers = () => !touch && (hover?.matches ?? true);
+  const canHover = view.dom.ownerDocument.defaultView?.matchMedia?.("(hover: hover)");
+  const hovers = () => !touch && (canHover?.matches ?? true);
   const pointer = (e: PointerEvent) => {
     touch = e.pointerType === "touch";
   };
@@ -186,7 +223,9 @@ function blockHandleView(view: EditorView) {
   // still sees what was dragged), or at the first mouse move after a drag that dropped nowhere.
   const end = () => {
     view.dragging = null;
-    if (!view.isDestroyed && key.getState(view.state)?.dragging) view.dispatch(update(view.state, { dragging: false, hovered: null }));
+    if (view.isDestroyed || !key.getState(view.state)?.dragging) return;
+    hover.set(null);
+    view.dispatch(update(view.state, { dragging: false }));
   };
   // A drop just above the first block, below the last, or in the gutter beside them lands outside the
   // editor's element, where ProseMirror never sees it. While a block is dragged, such an event is
@@ -220,6 +259,7 @@ function blockHandleView(view: EditorView) {
     update: () => listen(!!key.getState(view.state)?.dragging),
     destroy: () => {
       cancelAnimationFrame(frame);
+      hover.set(null);
       view.dom.removeEventListener("mousemove", move);
       window.removeEventListener("pointerdown", pointer, true);
       window.removeEventListener("pointermove", pointer, true);
@@ -231,8 +271,22 @@ function blockHandleView(view: EditorView) {
 }
 
 /**
- * The handle beside the block under the pointer (`blockHandleOf`): which block it is for, its
- * menu, and dragging. The block is mapped through another peer's edit (`isRemoteTransaction`) and
+ * The hovered block follows the document: mapped through another peer's edit
+ * (`isRemoteTransaction`), and forgotten when you type, unless a block is being dragged.
+ */
+const followEdits = transactionListeners.of(({ view, tr, startState, state }) => {
+  const hover = hoverStores.get(view);
+  const at = hover?.get();
+  if (!hover || at == null || !tr.docChanged) return;
+  if (isRemoteTransaction(tr, state)) {
+    const mapped = changedMapping(tr).mapResult(at, 1);
+    hover.set(mapped.deletedAfter ? null : mapped.pos);
+  } else if (!key.getState(startState)?.dragging) hover.set(null);
+});
+
+/**
+ * The handle beside the block under the pointer (`blockHoverOf(view)`, outside the state) and its
+ * menu and dragging (`blockHandleOf(state)`). The block is mapped through another peer's edit and
  * forgotten when you type. ⌘/ (`showBlockMenu`) opens the menu for the block with the cursor. Needs
  * `defineBlockActions`. `useBlockHandle` in `/react` reads it.
  */
@@ -240,21 +294,13 @@ export function defineBlockHandle() {
   const plugin = new Plugin<BlockHandleState>({
     key,
     state: {
-      init: () => ({ hovered: null, menu: null, dragging: false }),
-      apply(tr, value, _old, state) {
-        let { hovered } = value;
-        if (hovered !== null && tr.docChanged) {
-          if (isRemoteTransaction(tr, state)) {
-            const mapped = changedMapping(tr).mapResult(hovered, 1);
-            hovered = mapped.deletedAfter ? null : mapped.pos;
-          } else if (!value.dragging) hovered = null;
-        }
+      init: () => ({ menu: null, dragging: false }),
+      apply(tr, value) {
         const change = effectOf(tr, setHandle);
-        if (!change && hovered === value.hovered) return value;
-        return { ...value, hovered, ...change };
+        return change ? { ...value, ...change } : value;
       },
     },
     view: blockHandleView,
   });
-  return union(definePlugin(plugin), showBlockMenu.keymap);
+  return union(definePlugin(plugin), followEdits, showBlockMenu.keymap);
 }
