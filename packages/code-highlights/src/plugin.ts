@@ -139,11 +139,14 @@ class HighlightsView implements PluginView {
   private waiting = false;
   private cancelPreload: (() => void) | null = null;
   private sweep: ReturnType<typeof setTimeout> | null = null;
+  /** The state this view last drew, whose tokenizers it frees when it goes. */
+  private drawn: HighlightState | undefined;
 
   constructor(
     private readonly view: EditorView,
     private readonly loader: Loader,
   ) {
+    this.drawn = this.current;
     this.paintLanguages();
     this.load();
   }
@@ -153,6 +156,7 @@ class HighlightsView implements PluginView {
   }
 
   update(view: EditorView, prev: EditorState) {
+    this.drawn = this.current;
     this.paintLanguages();
     this.load();
     if (view.state.doc === prev.doc || !this.current?.tokenizers.size) return;
@@ -164,11 +168,20 @@ class HighlightsView implements PluginView {
     }, 1000);
   }
 
+  /**
+   * Free this view's tokenizers, those of the state it last drew, not the live state's: prosemirror-view
+   * sets a new state before it destroys the plugin views. A new plugin view made for the same
+   * tokenizers (the plugins reconfigured, this plugin's state kept) goes on with them, so those are
+   * freed only once that turns out not to be so: the editor destroyed, or its state another's.
+   */
   destroy() {
     this.cancelPreload?.();
     if (this.sweep) clearTimeout(this.sweep);
-    const state = this.current;
-    if (state) release(state, true);
+    const { drawn, view } = this;
+    if (!drawn) return;
+    const unused = () => view.isDestroyed || key.getState(view.state)?.tokenizers !== drawn.tokenizers;
+    if (unused()) release(drawn, true);
+    else queueMicrotask(() => unused() && release(drawn, true));
   }
 
   /** Ask for the tokens of each language not asked for yet, and paint its blocks when they come. */

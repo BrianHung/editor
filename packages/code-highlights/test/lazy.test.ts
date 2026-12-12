@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { addEffects, createState, type Effect, effectsIn, union } from "@editor-components/core";
+import { addEffects, createState, definePlugin, type Effect, effectsIn, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
-import type { EditorState, Transaction } from "prosemirror-state";
+import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { defineCodeHighlights } from "../src";
@@ -87,33 +87,64 @@ test("with `loadLanguage`, blocks are highlighted from their language alone; an 
   writer.view.destroy();
 });
 
-test("two editors made from one extension each keep their own tokenizers: destroying one leaves the other's", () => {
-  let made = 0;
-  let disposed = 0;
+/** Pierre with a tokenizer that counts how many are made and freed. */
+function counting() {
+  const count = { made: 0, disposed: 0 };
   class Counting extends highlights.LiveTokenizer {
     constructor(options: ConstructorParameters<typeof highlights.LiveTokenizer>[0]) {
       super(options);
-      made++;
+      count.made++;
     }
     dispose() {
-      disposed++;
+      count.disposed++;
       super.dispose();
     }
   }
-  const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: { ...highlights, LiveTokenizer: Counting } }));
+  return { count, extension: union(defineBasicExtension(), defineCodeHighlights({ highlights: { ...highlights, LiveTokenizer: Counting } })) };
+}
+
+/** Let a microtask run. */
+const tick = () => Promise.resolve();
+
+test("two editors made from one extension each keep their own tokenizers: destroying one leaves the other's", async () => {
+  const { count, extension } = counting();
   const content = '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>';
   const open = () => new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
   const a = open();
   const b = open();
-  expect([made, disposed]).toEqual([2, 0]);
+  expect([count.made, count.disposed]).toEqual([2, 0]);
   a.destroy();
-  expect(disposed).toBe(1);
+  await tick();
+  expect(count.disposed).toBe(1);
   // The other's tokenizer is still there: an edit is sent to it, not tokenized afresh.
   b.dispatch(b.state.tr.insertText("let b = 2; ", 8));
-  expect(made).toBe(2);
+  expect(count.made).toBe(2);
   expect([...b.dom.querySelectorAll("span[data-code-token]")].some((span) => span.textContent === "let ")).toBe(true);
   b.destroy();
-  expect(disposed).toBe(2);
+  await tick();
+  expect(count.disposed).toBe(2);
+});
+
+test("the plugin view going frees the tokenizers of the state it drew, never the live state's", async () => {
+  const { count, extension } = counting();
+  const content = '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>';
+  const view = new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
+  const edited = () => {
+    view.dispatch(view.state.tr.insertText("x", 8));
+    return count.made;
+  };
+  // The plugins reconfigured, this one's state kept: its tokenizer goes on, sent each edit.
+  view.updateState(view.state.reconfigure({ plugins: [...view.state.plugins, new Plugin({})] }));
+  await tick();
+  expect([edited(), count.disposed]).toEqual([1, 0]);
+  // Another state, with its own tokenizers and other plugins: the first one's is freed, the new one's kept.
+  view.updateState(createState(union(extension, definePlugin(new Plugin({}))), { content }));
+  await tick();
+  expect([count.made, count.disposed]).toEqual([2, 1]);
+  expect(edited()).toBe(2);
+  view.destroy();
+  await tick();
+  expect(count.disposed).toBe(2);
 });
 
 test("each of a transaction's effects is read, in order: two languages painted in one transaction both show", async () => {
