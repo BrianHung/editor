@@ -1,5 +1,5 @@
 import { defineMarkdown, type MarkdownSerializerState } from "@editor-components/markdown";
-import type { Node } from "prosemirror-model";
+import { Fragment, type Node } from "prosemirror-model";
 import { TableMap } from "prosemirror-tables";
 
 /**
@@ -16,14 +16,38 @@ function writeRow(state: MarkdownSerializerState, table: Node, map: TableMap, ro
     // `cellsInRect` tells. A hole in a table whose rows are short is 0, where no cell starts.
     const starts = pos && !(column && map.map[i - 1] === pos) && !(row && map.map[i - width] === pos);
     const cell = starts ? table.nodeAt(pos) : null;
-    if (cell) state.renderInline(cell);
+    if (cell) state.renderInline(withPipesEscaped(cell));
   }
   state.write(" |");
 }
 
+/** A `|` escaped for a cell. */
+const escapePipes = (text: string) => text.replace(/\|/g, "\\|");
+
+/**
+ * `node` with a `|` escaped where Markdown writes text as it is: in code, in an inline node (an
+ * equation), and in a mark's attributes (a link's address). Text's own `|` the rule's `escape`
+ * escapes. GFM takes a backslash off every `\|` in a cell before it reads its inlines, so these
+ * come back as they were.
+ */
+function withPipesEscaped(node: Node, raw = false): Node {
+  if (node.isText) {
+    const { text = "" } = node;
+    const marks = node.marks.map((mark) => {
+      const attrs = Object.fromEntries(Object.entries(mark.attrs).map(([name, value]) => [name, typeof value === "string" ? escapePipes(value) : value]));
+      return mark.type.create(attrs);
+    });
+    const code = raw || node.marks.some((mark) => mark.type.spec.code);
+    return node.type.schema.text(code ? escapePipes(text) : text, marks);
+  }
+  const content: Node[] = [];
+  node.forEach((child) => content.push(withPipesEscaped(child, raw || node.isInline)));
+  return node.copy(Fragment.from(content));
+}
+
 /**
  * Tables as GitHub's tables, the first row as the header. A line break in a cell is `<br>`, and a
- * `|` is escaped. What GitHub's tables can't hold is lost: merged cells (written as the first cell
+ * `|` is escaped, in code and links too. What GitHub's tables can't hold is lost: merged cells (written as the first cell
  * and empty ones), column widths, a header column, a table whose first row isn't a header (it
  * becomes one), and columns' alignment.
  */
