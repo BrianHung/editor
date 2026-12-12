@@ -150,3 +150,20 @@ test("a block from a peer without block-ids gets one id, from the next peer to e
   expect(blocks(c!.state)[0]).toEqual(["b1", "Zero"]);
   expect(minted).toEqual({ a: [], b: ["b1"], c: [] });
 });
+
+test("two peers repairing a repeated id at once each mint one, and both keep the later, as the README says", () => {
+  const {
+    peers: [a, b],
+    sync,
+    minted,
+  } = setup(doc);
+  a!.edit((s) => s.tr.delete(10, 17).replace(5, 5, s.doc.slice(10, 17)));
+  b!.edit((s) => s.tr.delete(10, 17).replace(0, 0, s.doc.slice(10, 17)));
+  sync();
+  a!.edit((s) => s.tr.insertText("?", 2));
+  b!.edit((s) => s.tr.insertText("!", 2));
+  sync();
+  converged(a!, b!);
+  expect(minted).toEqual({ a: ["a1"], b: ["b1"] });
+  expect(blocks(a!.state).map(([id]) => id)).toEqual(["z", "x", "b1", "y"]);
+});
