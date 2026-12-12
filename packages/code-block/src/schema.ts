@@ -2,11 +2,17 @@ import type { Node, NodeSpec, TagParseRule } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
+/**
+ * Whether `node` is a code block: `code_block` itself, not any node whose text is code (an equation's
+ * `math_block` is that too, and code-block's commands leave it alone).
+ */
+export const isCodeBlock = (node: Node | null | undefined): node is Node => node?.type.name === "code_block";
+
 /** The code block at `pos` in `doc`, or null when there is none, `pos` past the end included. */
 export function codeBlockAt(doc: Node, pos: number): Node | null {
   if (pos < 0 || pos >= doc.content.size) return null;
   const node = doc.nodeAt(pos);
-  return node?.type.spec.code && node.isTextblock ? node : null;
+  return isCodeBlock(node) ? node : null;
 }
 
 /**
@@ -22,7 +28,7 @@ export function targetCodeBlock(state: EditorState, pos?: number): { pos: number
   const { $from, from, to } = state.selection;
   for (let depth = $from.depth; depth > 0; depth--) {
     const node = $from.node(depth);
-    if (node.type.spec.code) return targetCodeBlock(state, $from.before(depth));
+    if (isCodeBlock(node)) return targetCodeBlock(state, $from.before(depth));
     if (node.type.name === "code_figure") return targetCodeBlock(state, $from.before(depth) + 1);
   }
   const node = $from.nodeAfter;

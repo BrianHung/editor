@@ -1,6 +1,6 @@
 import { addEffects, changedMapping, defineEffect, effectOf } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
-import { targetCodeBlock } from "./schema";
+import { isCodeBlock, targetCodeBlock } from "./schema";
 
 /** Which code block's language menu is open, by position. */
 const key = new PluginKey<number | null>("code-language-menu");
@@ -29,7 +29,7 @@ export const languageMenuPlugin = () =>
         if (set !== undefined) return set;
         if (open === null) return null;
         const mapped = changedMapping(tr).mapResult(open);
-        return mapped.deleted || !state.doc.nodeAt(mapped.pos)?.type.spec.code ? null : mapped.pos;
+        return mapped.deleted || !isCodeBlock(state.doc.nodeAt(mapped.pos)) ? null : mapped.pos;
       },
     },
   });

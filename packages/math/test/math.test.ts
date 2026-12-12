@@ -6,6 +6,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import { closeMath, closeMathTo, defineMath, insertMathInline, mathEditingOf, type MathEditMode, openMath, setMathSource } from "../src";
 import { mathClipboardText } from "../src/editing";
+import { deleteCodeBlock, setCodeLanguage } from "@editor-components/code-block";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string, edit: MathEditMode = "popover") => (current = setup(union(defineBasicExtension(), defineMath({ edit })), content));
@@ -220,4 +221,19 @@ test("each opening in a popover is counted per editor, so a field knows the same
   other.run(openMath(1));
   expect(mathEditingOf(other.view.state)?.opened).toBe(1);
   other.destroy();
+});
+
+describe("code-block's commands leave an equation alone, whichever extension comes first", () => {
+  const orders = {
+    "basic first": () => union(defineBasicExtension(), defineMath({ edit: "in-place" })),
+    "math first": () => union(defineMath({ edit: "in-place" }), defineBasicExtension()),
+  };
+  test.each(Object.entries(orders))("%s", (_, extension) => {
+    const { view, select, press, doc } = (current = setup(extension(), '<div data-node="math_block">x^2</div>'));
+    select(1);
+    press("Backspace");
+    expect(doc()).toBe('doc(math_block("x^2"))');
+    expect(setCodeLanguage("ts")(view.state)).toBe(false);
+    expect(deleteCodeBlock(view.state)).toBe(false);
+  });
 });

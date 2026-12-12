@@ -2,7 +2,7 @@ import { insertParagraph, sequence, setBlockType } from "@editor-components/core
 import type { Command, EditorState } from "prosemirror-state";
 import { Selection, TextSelection } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
-import { targetCodeBlock } from "./schema";
+import { isCodeBlock, targetCodeBlock } from "./schema";
 
 /** One level of indent in code: two spaces. */
 const INDENT = "  ";
@@ -24,7 +24,7 @@ export const setCodeLanguage =
 /** Where each line the selection touches starts, as positions in the document; null outside code. */
 function lineStarts(state: EditorState): number[] | null {
   const { $from, $to, to } = state.selection;
-  if (!$from.parent.type.spec.code || !$from.sameParent($to)) return null;
+  if (!isCodeBlock($from.parent) || !$from.sameParent($to)) return null;
   const text = $from.parent.textContent;
   const start = $from.start();
   const first = $from.parentOffset === 0 ? 0 : text.lastIndexOf("\n", $from.parentOffset - 1) + 1;
@@ -70,7 +70,7 @@ export const outdentCode: Command = (state, dispatch) => {
 /** Enter in code starts the next line at the same indent as the one it leaves. */
 export const newlineKeepingIndent: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
-  if (!$from.parent.type.spec.code || !$from.sameParent($to)) return false;
+  if (!isCodeBlock($from.parent) || !$from.sameParent($to)) return false;
   const before = $from.parent.textBetween(0, $from.parentOffset);
   const indent = /^[ \t]*/.exec(before.slice(before.lastIndexOf("\n") + 1))?.[0] ?? "";
   dispatch?.(state.tr.insertText(`\n${indent}`).scrollIntoView());
@@ -84,7 +84,7 @@ export const newlineKeepingIndent: Command = (state, dispatch) => {
 export const leaveAfterBlankLines: Command = (state, dispatch, view) => {
   const { $from, empty } = state.selection;
   const block = $from.parent;
-  if (!empty || !block.type.spec.code || $from.parentOffset !== block.content.size || !block.textContent.endsWith("\n\n")) return false;
+  if (!empty || !isCodeBlock(block) || $from.parentOffset !== block.content.size || !block.textContent.endsWith("\n\n")) return false;
   const end = $from.pos;
   const dropBlankLines: Command = (s, d) => (d?.(s.tr.delete(end - 2, end)), true);
   // After the block, or after its figure when it has a caption, wherever the lines dropped leave its end.
@@ -99,7 +99,7 @@ export const leaveAfterBlankLines: Command = (state, dispatch, view) => {
 export const codeBlockToParagraph: Command = (state, dispatch) => {
   const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   const paragraph = state.schema.nodes.paragraph;
-  if (!$cursor || $cursor.parentOffset > 0 || !$cursor.parent.type.spec.code || !paragraph) return false;
+  if (!$cursor || $cursor.parentOffset > 0 || !isCodeBlock($cursor.parent) || !paragraph) return false;
   const pos = $cursor.before();
   if (!$cursor.node(-1).canReplaceWith($cursor.index(-1), $cursor.index(-1) + 1, paragraph)) return false;
   if (dispatch) {
