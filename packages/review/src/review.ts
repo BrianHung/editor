@@ -204,7 +204,10 @@ function drawRemoved(base: Node, range: ReviewRange, inline: boolean, attrs: Rec
   };
 }
 
-/** A name for each block a widget draws, so a widget is drawn again only when it shows another block. */
+/**
+ * A name for each of the base's blocks, by identity: the base a change is accepted into shares its
+ * unchanged blocks with the one before, so a removed block keeps its name when its change is renamed.
+ */
 const blockNames = new WeakMap<Node, number>();
 let named = 0;
 function blockName(node: Node): number {
@@ -215,7 +218,8 @@ function blockName(node: Node): number {
 
 /**
  * A removed block, as a widget where it was. Its key names the change and the base's block, since
- * an index-made id moves to another block when one before it is accepted.
+ * an index-made id moves to another block when one before it is accepted: a widget is never kept
+ * for a block it doesn't show.
  */
 function removedBlock(base: Node, change: ReviewChange): Decoration {
   const attrs = { "data-review": "deleted", "data-review-id": change.id };

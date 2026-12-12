@@ -20,8 +20,12 @@ export interface TextChange {
 /** One block added, removed or edited between two documents. */
 export interface ReviewChange {
   /**
-   * Stable for a block and kind, so UI state can key on it: built from the block's `id` attribute
-   * when the documents have one, otherwise from the block's index.
+   * Names the change among the review's others, for `acceptChange(id)` and the like. Made from the
+   * block's `id` attribute when the documents have one, it stays the same while that block is
+   * changed. Otherwise it is made from the block's index (in the base for a removed or changed
+   * block, in the document for an added one), so it holds only while that index does: accepting a
+   * change before it, or adding or removing a block before it, renames it, and its old id may then
+   * name the next change. UI keyed on it is drawn again then.
    */
   id: string;
   kind: "inserted" | "deleted" | "changed";
