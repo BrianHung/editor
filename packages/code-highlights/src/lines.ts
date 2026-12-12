@@ -59,10 +59,13 @@ export function editBetween(before: string, after: string): LiveTextEdit {
   while (start < shorter && before.charCodeAt(start) === after.charCodeAt(start)) start++;
   let end = 0;
   while (end < shorter - start && before.charCodeAt(before.length - 1 - end) === after.charCodeAt(after.length - 1 - end)) end++;
-  // The line `offset` is on, and how far into it: from the text before it.
+  // The line `offset` is on, and how far into it. `lastIndexOf` reads a negative start as 0, so the
+  // first line is asked apart: at offset 0, a newline there is after it.
   const position = (offset: number) => {
-    const head = before.slice(0, offset);
-    return { line: head.split("\n").length - 1, character: offset - head.lastIndexOf("\n") - 1 };
+    const lineStart = offset ? before.lastIndexOf("\n", offset - 1) + 1 : 0;
+    let line = 0;
+    for (let i = before.indexOf("\n"); i !== -1 && i < offset; i = before.indexOf("\n", i + 1)) line++;
+    return { line, character: offset - lineStart };
   };
   return { range: { start: position(start), end: position(before.length - end) }, newText: after.slice(start, after.length - end) };
 }
