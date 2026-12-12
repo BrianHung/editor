@@ -6,10 +6,10 @@ import { defineExtensionsMarkdown } from "../src/markdown";
 
 const markdown = markdownOf(createState(union(defineBasicExtension(), defineExtensionsMarkdown())));
 
-/** The fastest of three runs of `work`, in milliseconds. */
+/** The fastest of five runs of `work`, in milliseconds: the least a busy machine got in its way. */
 function fastest(work: () => void): number {
   let best = Number.POSITIVE_INFINITY;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 5; i++) {
     const start = performance.now();
     work();
     best = Math.min(best, performance.now() - start);
@@ -30,10 +30,11 @@ const growth = (work: (n: number) => void, n: number) =>
 
 test("writing a row of to-dos takes time linear in their number", () => {
   const todos = (n: number) => markdown.parse(Array.from({ length: n }, (_, i) => `- [ ] t${i}`).join("\n"));
-  const small = todos(2000);
-  const large = todos(8000);
-  expect(markdown.serialize(small).split("\n").length).toBe(2001);
-  expect(growth((n) => markdown.serialize(n === 2000 ? small : large), 2000)).toBeLessThan(8);
+  // Large enough that the small run takes several milliseconds, so noise doesn't decide the ratio.
+  const small = todos(4000);
+  const large = todos(16000);
+  expect(markdown.serialize(small).split("\n").length).toBe(4001);
+  expect(growth((n) => markdown.serialize(n === 4000 ? small : large), 4000)).toBeLessThan(8);
 });
 
 test("reading toggle lists takes time linear in their number", () => {
