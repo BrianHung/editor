@@ -17,3 +17,4 @@ Breaking: `keepBlockSelection(command)` dispatches the command's own transaction
 Breaking: `keepBlockSelection(command)` gives `command` the state as it is, the `BlockSelection` selected, rather than a stand-in state with the blocks' text selected. Commands that work through `selection.ranges` (prosemirror-commands' `setBlockType`, `toggleMark`, `wrapIn`, `lift`) run on it as they are; one that reads `selection.$from.parent` as a textblock no longer does.
 
 Breaking: `BlockSelection` registers its JSON id plainly, so a bundle with two copies of the package throws, as prosemirror-state means it to. Its bookmark maps as the selection does, keeping blocks inserted at either edge outside.
+The marquee and the text's box are measured in the editor's own window; an editor in a document with no window draws no marquee.

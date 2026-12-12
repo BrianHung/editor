@@ -153,7 +153,7 @@ function onScreen(view: EditorView): Range | null | undefined {
  * than `FIRST` is ever drawn in part.
  */
 function followScreen(view: EditorView) {
-  const window = view.dom.ownerDocument.defaultView;
+  const win = view.dom.ownerDocument.defaultView;
   let frame = 0;
   const measure = () => {
     frame = 0;
@@ -173,19 +173,19 @@ function followScreen(view: EditorView) {
     }
   };
   const schedule = () => {
-    if (window && !frame) frame = window.requestAnimationFrame(measure);
+    if (win && !frame) frame = win.requestAnimationFrame(measure);
   };
-  window?.addEventListener("scroll", schedule, { capture: true, passive: true });
-  window?.addEventListener("resize", schedule, { passive: true });
+  win?.addEventListener("scroll", schedule, { capture: true, passive: true });
+  win?.addEventListener("resize", schedule, { passive: true });
   schedule();
   return {
     update(view: EditorView, prev: EditorState) {
       if (view.state.doc !== prev.doc || isInvisibleCharacters(view.state) !== isInvisibleCharacters(prev)) schedule();
     },
     destroy() {
-      if (frame) window?.cancelAnimationFrame(frame);
-      window?.removeEventListener("scroll", schedule, { capture: true });
-      window?.removeEventListener("resize", schedule);
+      if (frame) win?.cancelAnimationFrame(frame);
+      win?.removeEventListener("scroll", schedule, { capture: true });
+      win?.removeEventListener("resize", schedule);
     },
   };
 }

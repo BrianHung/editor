@@ -225,8 +225,8 @@ export interface TableOptions {
 export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeader = true }: TableOptions = {}) {
   // Column resizing makes the view as `new View(node, cellMinWidth, view)`.
   class View extends TableView {
-    constructor(node: ConstructorParameters<typeof TableView>[0], _cellMinWidth?: number, view?: EditorView) {
-      super(node, stickyHeader, view?.dom.ownerDocument);
+    constructor(node: ConstructorParameters<typeof TableView>[0], _cellMinWidth: number, view: EditorView) {
+      super(node, stickyHeader, view.dom.ownerDocument);
     }
   }
   return union(

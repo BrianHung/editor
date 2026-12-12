@@ -73,15 +73,15 @@ export class TableView implements NodeView {
 
   constructor(
     private node: Node,
-    private readonly sticky = false,
-    document: Document = globalThis.document,
+    private readonly sticky: boolean,
+    ownerDocument: Document,
   ) {
-    this.dom = document.createElement("div");
+    this.dom = ownerDocument.createElement("div");
     this.dom.setAttribute("data-node", "table");
-    this.table = this.dom.appendChild(document.createElement("table"));
-    this.colgroup = this.table.appendChild(document.createElement("colgroup"));
+    this.table = this.dom.appendChild(ownerDocument.createElement("table"));
+    this.colgroup = this.table.appendChild(ownerDocument.createElement("colgroup"));
     writeColumns(node, this.colgroup, this.table);
-    this.contentDOM = this.table.appendChild(document.createElement("tbody"));
+    this.contentDOM = this.table.appendChild(ownerDocument.createElement("tbody"));
     this.watch();
   }
 

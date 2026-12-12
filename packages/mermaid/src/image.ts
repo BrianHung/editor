@@ -25,7 +25,7 @@ export interface DiagramImageOptions {
  */
 export async function diagramImage(svg: SVGSVGElement, { type = "image/svg+xml", scale = 2, background }: DiagramImageOptions = {}): Promise<Blob> {
   const { width, height } = diagramSize(svg);
-  const document = svg.ownerDocument;
+  const { ownerDocument } = svg;
   const copy = svg.cloneNode(true);
   if (!isSVG(copy)) return new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
   copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
@@ -36,10 +36,10 @@ export async function diagramImage(svg: SVGSVGElement, { type = "image/svg+xml",
   const file = new Blob([text], { type: "image/svg+xml" });
   if (type === "image/svg+xml") return file;
   try {
-    const image = document.createElement("img");
+    const image = ownerDocument.createElement("img");
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
     await image.decode();
-    const canvas = document.createElement("canvas");
+    const canvas = ownerDocument.createElement("canvas");
     canvas.width = Math.ceil(width * scale);
     canvas.height = Math.ceil(height * scale);
     const context = canvas.getContext("2d");

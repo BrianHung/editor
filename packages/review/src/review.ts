@@ -177,10 +177,10 @@ function removed(review: Review, change: { before: ReviewRange }, inline: boolea
   return (view: EditorView) => {
     const { from, to } = change.before;
     // The view's own document, so it works in an iframe.
-    const document = view.dom.ownerDocument;
-    const el = document.createElement(inline ? "span" : "div");
+    const { ownerDocument } = view.dom;
+    const el = ownerDocument.createElement(inline ? "span" : "div");
     const content = review.base.slice(from, to).content;
-    el.append(DOMSerializer.fromSchema(review.base.type.schema).serializeFragment(content, { document }));
+    el.append(DOMSerializer.fromSchema(review.base.type.schema).serializeFragment(content, { document: ownerDocument }));
     el.contentEditable = "false";
     return el;
   };

@@ -35,9 +35,9 @@ export interface UseFileBlock extends FileAttrs {
  * Download a file by its address with `name`, from `document` (the editor's); one on another site
  * opens in a new tab, as browsers only name downloads from their own site.
  */
-function downloadFile(src: string, name: string, document: Document): void {
+function downloadFile(src: string, name: string, ownerDocument: Document): void {
   if (!isSafeMediaSrc(src)) return;
-  const link = document.createElement("a");
+  const link = ownerDocument.createElement("a");
   link.href = src;
   link.download = name;
   link.target = "_blank";

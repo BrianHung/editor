@@ -232,8 +232,8 @@ class HighlightsView implements PluginView {
 }
 
 /**
- * The plugin. It is made once per schema and shared by every editor made from the extension, so
- * what it keeps beside its state is only what loads once for all of them (`Loader`). An editor's
+ * The plugin. Editors whose configuration is the same may share it, so what it keeps beside its
+ * state is only what loads once for all of them (`Loader`). An editor's
  * tokenizers and theme are in its state, its timers in its plugin view.
  */
 export function codeHighlightsPlugin(options: CodeHighlightsOptions): Plugin<HighlightState> {

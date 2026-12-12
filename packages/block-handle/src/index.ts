@@ -202,7 +202,6 @@ function nearestInside(dom: HTMLElement, x: number, y: number): { x: number; y: 
  * mouseup, or at the first move with no button down (a drag of a block ends without a mouseup).
  */
 class HandleView implements PluginView {
-  private readonly win: Window & typeof globalThis;
   private readonly hover: Hover;
   private frame = 0;
   private pressed = false;
@@ -211,8 +210,10 @@ class HandleView implements PluginView {
   private readonly canHover: MediaQueryList | undefined;
   private listening = false;
 
-  constructor(private readonly view: EditorView) {
-    this.win = view.dom.ownerDocument.defaultView ?? window;
+  constructor(
+    private readonly view: EditorView,
+    private readonly win: Window & typeof globalThis,
+  ) {
     this.hover = hoverOf(view);
     // A finger hovers nothing: the mouse events a tap fires after its pointer events show no handle,
     // as Notion's phone app shows none, and the block's menu is ⌘/ away. Nor does a device whose
@@ -357,7 +358,11 @@ export function defineBlockHandle() {
       init: () => ({ menu: null, dragging: false }),
       apply,
     },
-    view: (view) => new HandleView(view),
+    // A view in a document with no window has no pointer to follow.
+    view: (view) => {
+      const win = view.dom.ownerDocument.defaultView;
+      return win ? new HandleView(view, win) : {};
+    },
   });
   return union(definePlugin(plugin), transactionListeners.of(followEdits), showBlockMenu.keymap);
 }

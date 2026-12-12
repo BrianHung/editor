@@ -30,14 +30,17 @@ export const identify = (id: string, user: { name?: string; color?: string } | u
  * The label has `data-idle` while they haven't moved for a while; the styles hide it then, and show
  * it again on hover.
  */
-export function createCaret({ id, name, color }: CollaboratorIdentity, { idle = false, document }: { idle?: boolean; document: Document }): HTMLElement {
-  const caret = document.createElement("span");
+export function createCaret(
+  { id, name, color }: CollaboratorIdentity,
+  { idle = false, ownerDocument }: { idle?: boolean; ownerDocument: Document },
+): HTMLElement {
+  const caret = ownerDocument.createElement("span");
   caret.setAttribute("data-slot", "collaborator-caret");
   caret.setAttribute("data-collaborator", id);
   caret.setAttribute("aria-hidden", "true");
   caret.style.setProperty("--editor-collab-color", color);
   if (idle) caret.setAttribute("data-idle", "");
-  const label = document.createElement("span");
+  const label = ownerDocument.createElement("span");
   label.setAttribute("data-slot", "collaborator-label");
   label.textContent = name;
   // Word joiners keep the caret on the line of the text beside it.
@@ -85,9 +88,9 @@ export class Activity {
     };
   }
 
-  /** A caret for them (`createCaret`) in `document`, idle as they are now, which follows their activity from here on. */
-  caret(identity: CollaboratorIdentity, document: Document): HTMLElement {
-    const caret = createCaret(identity, { idle: this.isIdle(identity.id), document });
+  /** A caret for them (`createCaret`) in `ownerDocument`, idle as they are now, which follows their activity from here on. */
+  caret(identity: CollaboratorIdentity, ownerDocument: Document): HTMLElement {
+    const caret = createCaret(identity, { idle: this.isIdle(identity.id), ownerDocument });
     let carets = this.#carets.get(identity.id);
     if (!carets) this.#carets.set(identity.id, (carets = new Set()));
     carets.add(caret);

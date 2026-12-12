@@ -17,3 +17,5 @@ Asked without `dispatch`, `actOnTableLine`, `toggleTableHeader` and `resizeTable
 Markdown writes each cell in place, a `|` escaped and a line break as `<br>`.
 - Row and column actions, `resizeTable` and the resize preview build no state: `actOnTableLine` runs prosemirror-tables' `addRow`, `addColumn`, `removeRow` and `removeColumn` on one transaction with the line selected, `resizedBy` counts empty lines from the `TableMap`, and `toggleTableHeader` sets the first line's cells itself. Deleting a line whose merged cells span the whole table now answers false when asked, as it did when run.
 An editor in an iframe keeps one `<col>` per column: its `<col>`s are found by name, not by `instanceof`, which is false for an element of another window, so each update no longer adds more.
+
+The table's view is made in its editor's document always: prosemirror-tables' column resizing passes the view, and `TableView` takes the document with no fallback to the page's.

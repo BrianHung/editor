@@ -83,11 +83,13 @@ export function useDatePicker(): UseDatePicker {
 
   // Focus is somewhere new: close unless it is in the text or the popup. Read once the move is
   // over, as `relatedTarget` is null for a move into a portal in some browsers; and kept when the
-  // window lost focus (another app, another tab), which leaves `document.hasFocus()` false.
+  // window lost focus (another app, another tab), which leaves the document's `hasFocus()` false.
   const focusMoved = useCallback(() => {
     setTimeout(() => {
-      if (!view || view.isDestroyed || !document.hasFocus()) return;
-      const at = document.activeElement;
+      if (!view || view.isDestroyed) return;
+      const { ownerDocument } = view.dom;
+      if (!ownerDocument.hasFocus()) return;
+      const at = ownerDocument.activeElement;
       if (at && (view.dom.contains(at) || popup.current?.contains(at) || at.closest("[data-date-picker-part]"))) return;
       close(false);
     });

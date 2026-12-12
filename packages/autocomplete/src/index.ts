@@ -23,7 +23,7 @@ export { completionKeys } from "./keys";
 export { type AutocompleteState, autocompleteOf } from "./state";
 export type { Completion, CompletionResult, CompletionSection, CompletionSource, Option } from "./types";
 
-// The plugin, made once per editor schema, reading its sources and options from the state, and the
+// The plugin, which editors of one configuration may share, reading its sources and options from the state, and the
 // open list's keys. Both go before any other Enter, Tab or arrow, so a source added later (a menu's
 // own, with `useExtension`) still picks with Enter in a box where Enter sends.
 const plugin: Extension = withPriority(

@@ -17,8 +17,8 @@ const listeners = new Set<() => void>();
 const FACES = ["1em KaTeX_Main", "italic 1em KaTeX_Math", "1em KaTeX_Size1", "1em KaTeX_Size2", "1em KaTeX_AMS"];
 
 /** Load `FACES` in `document`, whose stylesheets declare them. Never fails: a face that doesn't load is drawn when it does. */
-const loadFaces = (document: Document): Promise<unknown> =>
-  document.fonts ? Promise.all(FACES.map((face) => document.fonts.load(face))).catch(() => {}) : Promise.resolve();
+const loadFaces = (ownerDocument: Document): Promise<unknown> =>
+  ownerDocument.fonts ? Promise.all(FACES.map((face) => ownerDocument.fonts.load(face))).catch(() => {}) : Promise.resolve();
 
 /** Whether KaTeX is here. */
 export const hasKatex = () => katex !== null;
@@ -27,8 +27,8 @@ export const hasKatex = () => katex !== null;
  * KaTeX, imported the first time an equation is drawn, so it stays out of the page's first chunk,
  * and ready once its common faces have loaded too, so the first equations don't flash in.
  */
-export function loadKatex(document: Document): Promise<Katex> {
-  loading ??= Promise.all([import("katex"), loadFaces(document)]).then(
+export function loadKatex(ownerDocument: Document): Promise<Katex> {
+  loading ??= Promise.all([import("katex"), loadFaces(ownerDocument)]).then(
     ([module]) => {
       katex = module.default;
       for (const listener of listeners) listener();

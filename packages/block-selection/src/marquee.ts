@@ -25,13 +25,13 @@ type Box = { left: number; right: number; top: number; bottom: number };
  */
 function textBox(view: EditorView): Box {
   const rect = view.dom.getBoundingClientRect();
-  const style = (view.dom.ownerDocument.defaultView ?? window).getComputedStyle(view.dom);
-  const px = (value: string) => Number.parseFloat(value) || 0;
+  const style = view.dom.ownerDocument.defaultView?.getComputedStyle(view.dom);
+  const px = (value: string | undefined) => Number.parseFloat(value ?? "") || 0;
   return {
-    left: rect.left + px(style.borderLeftWidth) + px(style.paddingLeft),
-    right: rect.right - px(style.borderRightWidth) - px(style.paddingRight),
-    top: rect.top + px(style.borderTopWidth) + px(style.paddingTop),
-    bottom: rect.bottom - px(style.borderBottomWidth) - px(style.paddingBottom),
+    left: rect.left + px(style?.borderLeftWidth) + px(style?.paddingLeft),
+    right: rect.right - px(style?.borderRightWidth) - px(style?.paddingRight),
+    top: rect.top + px(style?.borderTopWidth) + px(style?.paddingTop),
+    bottom: rect.bottom - px(style?.borderBottomWidth) - px(style?.paddingBottom),
   };
 }
 
@@ -93,7 +93,9 @@ const SPEED = 20;
  */
 export function marquee(view: EditorView, margin: number) {
   const doc = view.dom.ownerDocument;
-  const win = doc.defaultView ?? window;
+  const win = doc.defaultView;
+  // A document with no window has no pointer to drag.
+  if (!win) return null;
   // Where the press was, in the scroller's content: client coordinates plus its scroll when pressed.
   let start: { x: number; y: number } | null = null;
   let pointer = { x: 0, y: 0 };

@@ -12,16 +12,16 @@ export interface ColumnGap {
 
 /** `target` as an element of the view's window, or null. */
 function elementOf(view: EditorView, target: unknown): Element | null {
-  const window = view.dom.ownerDocument.defaultView;
-  return window && target instanceof window.Element ? target : null;
+  const win = view.dom.ownerDocument.defaultView;
+  return win && target instanceof win.Element ? target : null;
 }
 
 /** The elements of the columns of the row at `pos`. */
 function columnsOf(view: EditorView, pos: number): HTMLElement[] {
   const row = elementOf(view, view.nodeDOM(pos));
-  const window = view.dom.ownerDocument.defaultView;
-  if (!row || !window) return [];
-  return [...row.children].filter((el): el is HTMLElement => el instanceof window.HTMLElement && el.getAttribute("data-node") === "column");
+  const win = view.dom.ownerDocument.defaultView;
+  if (!row || !win) return [];
+  return [...row.children].filter((el): el is HTMLElement => el instanceof win.HTMLElement && el.getAttribute("data-node") === "column");
 }
 
 /** The position of the row drawn as `row`, or -1 when it is gone. */
@@ -92,24 +92,24 @@ export function useColumnResize(): UseColumnResize {
   useEffect(() => {
     const dom = view?.dom;
     if (!dom) return;
-    const window = dom.ownerDocument.defaultView;
+    const win = dom.ownerDocument.defaultView;
     let frame = 0;
     const move = (e: MouseEvent) => {
-      if (e.buttons || !window) return;
-      window.cancelAnimationFrame(frame);
+      if (e.buttons || !win) return;
+      win.cancelAnimationFrame(frame);
       const { target, clientX } = e;
-      frame = window.requestAnimationFrame(() => {
+      frame = win.requestAnimationFrame(() => {
         if (!view.isDestroyed) setGap((prev) => (resizingRef.current ? prev : same(prev, gapAt(view, target, clientX))));
       });
     };
     const leave = (e: MouseEvent) => {
-      window?.cancelAnimationFrame(frame);
+      win?.cancelAnimationFrame(frame);
       if (!elementOf(view, e.relatedTarget)?.closest("[data-slot=column-resize]") && !resizingRef.current) setGap(null);
     };
     dom.addEventListener("mousemove", move);
     dom.addEventListener("mouseleave", leave);
     return () => {
-      window?.cancelAnimationFrame(frame);
+      win?.cancelAnimationFrame(frame);
       dom.removeEventListener("mousemove", move);
       dom.removeEventListener("mouseleave", leave);
     };

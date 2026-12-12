@@ -17,8 +17,8 @@ const REACH = 160;
 /** The screen box of the node drawn at `pos`. */
 function rectAt(view: EditorView, pos: number): DOMRect | null {
   const dom = view.nodeDOM(pos);
-  const window = view.dom.ownerDocument.defaultView;
-  return window && dom instanceof window.Element ? dom.getBoundingClientRect() : null;
+  const win = view.dom.ownerDocument.defaultView;
+  return win && dom instanceof win.Element ? dom.getBoundingClientRect() : null;
 }
 
 /** The position of child `index` of the node at `pos`. */
