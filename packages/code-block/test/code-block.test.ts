@@ -5,6 +5,7 @@ import { defineText } from "@editor-components/extensions/text";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
+import type { Command, Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import {
   closeCodeLanguageMenu,
@@ -135,6 +136,30 @@ test("setCodeCaption writes, replaces and takes away a caption; the width goes w
   expect(run(setCodeCaption(null, 1))).toBe(true);
   expect(doc()).toBe('doc(code_block("x"))');
   expect(view.state.doc.firstChild!.attrs.layout).toBe("wide");
+});
+
+test("a caption added or taken away keeps every position in the code: the code is wrapped and lifted, not made again", () => {
+  const { view } = page("<pre><code>abc</code></pre>");
+  const caught = (command: Command) => {
+    let made: Transaction | undefined;
+    command(view.state, (tr) => void (made = tr));
+    view.dispatch(made!);
+    return made!;
+  };
+  // Between "a" and "b", in the code: one on in the figure, and back again once the caption goes.
+  const added = caught(setCodeCaption("Setup", 0));
+  expect(added.mapping.mapResult(2).deleted).toBe(false);
+  expect(added.mapping.map(2)).toBe(3);
+  const taken = caught(setCodeCaption(null, 1));
+  expect(taken.mapping.mapResult(3).deleted).toBe(false);
+  expect(taken.mapping.map(3)).toBe(2);
+  expect(view.state.doc.toString()).toBe('doc(code_block("abc"))');
+});
+
+test("deleting a captioned code block takes its figure with it", () => {
+  const { doc, run } = page('<p>a</p><figure data-node="code_figure"><pre><code>x</code></pre><figcaption>Setup</figcaption></figure>');
+  expect(run(deleteCodeBlockAt(3))).toBe(true);
+  expect(doc()).toBe('doc(paragraph("a"))');
 });
 
 test("in a caption, Enter goes on to a line after the figure, Escape back to the code, and Backspace in an empty one takes it away", () => {

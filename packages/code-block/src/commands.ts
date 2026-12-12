@@ -2,6 +2,7 @@ import { insertParagraph, sequence, setBlockType } from "@editor-components/core
 import type { Command, EditorState } from "prosemirror-state";
 import { Selection, TextSelection } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
+import { figureAround } from "./caption";
 import { isCodeBlock, targetCodeBlock } from "./schema";
 
 /** One level of indent in code: two spaces. */
@@ -109,7 +110,7 @@ export const codeBlockToParagraph: Command = (state, dispatch) => {
   return true;
 };
 
-/** Delete the selection's code block, putting the cursor in the block that takes its place. */
+/** Delete the selection's code block, with its caption, putting the cursor in the block that takes its place. */
 export const deleteCodeBlock: Command = deleteCode();
 
 /** Delete the code block at `pos`, as `deleteCodeBlock` does the selection's. */
@@ -120,8 +121,9 @@ function deleteCode(pos?: number): Command {
     const block = targetCodeBlock(state, pos);
     if (!block) return false;
     if (dispatch) {
-      const at = block.pos;
-      const tr = state.tr.delete(at, at + block.node.nodeSize);
+      // A captioned block goes with its figure, which would otherwise be refilled with an empty one.
+      const { pos: at, node } = figureAround(state.doc, block.pos) ?? block;
+      const tr = state.tr.delete(at, at + node.nodeSize);
       dispatch(tr.setSelection(Selection.near(tr.doc.resolve(Math.min(at, tr.doc.content.size)))).scrollIntoView());
     }
     return true;

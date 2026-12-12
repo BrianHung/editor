@@ -1,5 +1,6 @@
-import type { Node, NodeSpec } from "prosemirror-model";
+import { Fragment, type Node, type NodeSpec, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
+import { ReplaceAroundStep } from "prosemirror-transform";
 import { targetCodeBlock } from "./schema";
 
 /*
@@ -39,7 +40,7 @@ export const codeCaption: NodeSpec = {
 const isFigure = (node: Node | null | undefined): node is Node => node?.type.name === "code_figure";
 
 /** The figure around the code block at `pos`, by its position, or null when the block has no caption. */
-function figureAround(doc: Node, pos: number): { pos: number; node: Node } | null {
+export function figureAround(doc: Node, pos: number): { pos: number; node: Node } | null {
   const $pos = doc.resolve(pos);
   return $pos.depth > 0 && isFigure($pos.parent) ? { pos: $pos.before(), node: $pos.parent } : null;
 }
@@ -59,8 +60,9 @@ const inCode = (doc: Node, figure: number) => {
 /**
  * Give the code block at `pos` (or the selection's) a caption, or take it away with null. A new
  * caption, which wraps the block in a figure, takes the cursor; the figure takes over the block's
- * width, and gives it back when the caption goes. Fails when the caption is already that, or there
- * is none to take away.
+ * width, and gives it back when the caption goes. The code is wrapped and lifted in place, as
+ * prosemirror-transform's `wrap` and `lift` do, so positions in it (a comment, another peer's
+ * cursor) stay. Fails when the caption is already that, or there is none to take away.
  */
 export const setCodeCaption =
   (caption: string | null, pos?: number): Command =>
@@ -73,11 +75,13 @@ export const setCodeCaption =
     if (caption === null) {
       if (!figure) return false;
       if (dispatch) {
+        const end = figure.pos + figure.node.nodeSize;
+        const wasInCaption = state.selection.$from.parent === figure.node.lastChild;
+        // The figure's open and close, and the caption with them, go; the code between stays.
+        const tr = state.tr.step(new ReplaceAroundStep(figure.pos, end, block.pos, block.pos + block.node.nodeSize, Slice.empty, 0));
         const layout = figure.node.attrs.layout ?? null;
-        const code = layout === null ? block.node : block.node.type.create({ ...block.node.attrs, layout }, block.node.content);
-        const tr = state.tr.replaceWith(figure.pos, figure.pos + figure.node.nodeSize, code);
-        if (tr.selection.from >= figure.pos && tr.selection.from <= figure.pos + code.nodeSize)
-          tr.setSelection(Selection.near(tr.doc.resolve(figure.pos + code.nodeSize - 1), -1));
+        if (layout !== null) tr.setNodeAttribute(figure.pos, "layout", layout);
+        if (wasInCaption) tr.setSelection(Selection.near(tr.doc.resolve(figure.pos + block.node.nodeSize - 1), -1));
         dispatch(tr.scrollIntoView());
       }
       return true;
@@ -96,9 +100,12 @@ export const setCodeCaption =
     if (dispatch) {
       // The width goes with the figure, which is what sits on the page.
       const layout = block.node.attrs.layout ?? null;
-      const code = layout === null ? block.node : block.node.type.create({ ...block.node.attrs, layout: null }, block.node.content);
-      const made = figureType.create(layout === null ? null : { layout }, [code, captionType.create(null, words)]);
-      const tr = state.tr.replaceWith(block.pos, block.pos + block.node.nodeSize, made);
+      const tr = state.tr;
+      if (layout !== null) tr.setNodeAttribute(block.pos, "layout", null);
+      // A figure holding only the caption, opened around the code: the code goes in ahead of the caption.
+      const wrapper = new Slice(Fragment.from(figureType.create(layout === null ? null : { layout }, captionType.create(null, words))), 0, 0);
+      const end = block.pos + block.node.nodeSize;
+      tr.step(new ReplaceAroundStep(block.pos, end, block.pos, end, wrapper, 1, true));
       dispatch(tr.setSelection(inCaption(tr.doc, block.pos)).scrollIntoView());
     }
     return true;
