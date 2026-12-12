@@ -37,7 +37,7 @@ A read-only editor doesn't load `highlights` while idle: with `loadLanguage` it 
 
 `pierreLanguage` imports each of Pierre's languages by name, each in its own chunk. Any function from a name to a language module works, such as one that lists only the languages a site uses.
 
-Any node whose spec has `code: true` is highlighted.
+Any textblock whose spec has `code: true` is highlighted in its `language` attribute, so a code node of your own is too; one with no `language` (an equation's `math_block`) stays plain.
 
 ## Themes
 
