@@ -65,3 +65,13 @@ describe("Delete at the title's end", () => {
   test("moves the cursor into a line that holds what a title can't, which stays as it is", () =>
     apply(extension, doc(title("Notes<a>"), p("a", br(), "b")), deleteForward, doc(title("Notes"), p("<a>a", br(), "b"))));
 });
+
+describe("an empty line that is the page's only block", () => {
+  test.each([
+    ["Backspace at its start", doc(title("Notes"), p("<a>")), deleteBackward],
+    ["Delete at the title's end", doc(title("Notes<a>"), p()), deleteForward],
+  ])("%s moves the cursor to the title's end and leaves nothing to undo", (_name, before, command) => {
+    const state = apply(extension, before, command, doc(title("Notes<a>"), p()));
+    expect(undo(state)).toBe(false);
+  });
+});

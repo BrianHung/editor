@@ -47,7 +47,8 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
 /**
  * The block below the title joining it: Backspace at the block's start (`dir` -1), or Delete at the
  * title's end (1). Its text joins the title without its marks (`clearIncompatible`, then `tr.join`),
- * and when it is the page's only block an empty line stays behind it, as the page must have one.
+ * and when it is the page's only block an empty line stays behind it, as the page must have one;
+ * so an empty only block stays as it is, and only the cursor moves, recording no step to undo.
  * Content a title can't hold (a line break, a mention) would turn the join into selecting the title
  * or the block, and the next key would erase it; so the cursor moves across instead.
  */
@@ -66,9 +67,10 @@ const joinTitle =
     block.forEach((child) => {
       if (!child.isText) plain = false;
     });
+    const unchanged = state.doc.childCount === 2 && !block.content.size;
     if (dispatch) {
       const tr = state.tr;
-      if (plain) {
+      if (plain && !unchanged) {
         if (state.doc.childCount === 2) tr.insert(title.nodeSize + block.nodeSize, (state.schema.nodes.paragraph ?? block.type).create());
         tr.clearIncompatible(title.nodeSize, title.type).join(title.nodeSize);
       }
