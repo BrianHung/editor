@@ -69,6 +69,12 @@ function spansOf(doc: Node, selection: Selection, into?: string, only?: number[]
   return found;
 }
 
+/** Whether a span's blocks can leave their wrapper. */
+function canLift(doc: Node, { from, to }: Span): boolean {
+  const $start = doc.resolve(from);
+  return liftTarget(new NodeRange($start, doc.resolve(to), $start.depth)) != null;
+}
+
 /**
  * Lift each span's blocks out of their wrapper (and an item out of its list), the last first so
  * earlier positions hold. Returns where the lifted blocks end, in the transaction's document, or
@@ -101,20 +107,24 @@ function liftSpans(tr: Transaction, spans: Span[]): number[] | null {
 export const turnInto =
   (command: Command, { into, children = false }: TurnIntoOptions = {}): Command =>
   (state, dispatch, view) => {
+    // A block that already is the kind (a quote's paragraph, turned into Text) only leaves its
+    // wrapper, so one that can leave it can be turned; one in none is up to the command.
+    if (!dispatch) {
+      const spans = spansOf(state.doc, state.selection, into);
+      return spans.length ? spans.every((span) => canLift(state.doc, span)) : command(state, undefined, view);
+    }
     const original = state.selection.getBookmark();
-    // Out of the wrappers first: a transform of its own, so a dry run can ask the command of the state it leaves.
+    // Out of the wrappers first, then the command on the state that leaves, with what plugins
+    // append to it (a normalizer), as the command will see it.
     const tr = state.tr;
     const moved = leave(tr, into, children);
     if (moved === null) return false;
     let left = state;
     if (moved) {
-      // With what plugins append to it (a normalizer), as the command will see it.
       const applied = state.applyTransaction(tr);
       for (const t of applied.transactions.slice(1)) extendWith(tr, t, state);
       left = applied.state;
     }
-    // A block that already is the kind (a quote's paragraph, turned into Text) only leaves its wrapper.
-    if (!dispatch) return command(left, undefined, view) || moved;
     const made: Transaction[] = [];
     if (!command(left, (t) => made.push(t), view) && !moved) return false;
     for (const t of made) extendWith(tr, t, state);

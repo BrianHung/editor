@@ -38,6 +38,16 @@ describe("turnInto", () => {
     );
   });
 
+  test("asked without dispatch, it answers as it would run, building no state", () => {
+    const { view } = page("<blockquote><p>q</p></blockquote><p>t</p>", "q");
+    expect(turnInto(setParagraph)(view.state)).toBe(true);
+    expect(turnInto(setHeading({ level: 1 }))(view.state)).toBe(true);
+    view.destroy();
+    const text = page("<p>t</p>", "t");
+    expect(turnInto(setParagraph)(text.view.state)).toBe(setParagraph(text.view.state));
+    expect(turnInto(setHeading({ level: 1 }))(text.view.state)).toBe(true);
+  });
+
   test("one undo puts the item back", () => {
     const { run, doc, view } = page(list, "b");
     const before = doc();

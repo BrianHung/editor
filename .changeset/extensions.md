@@ -33,3 +33,5 @@ Breaking: `bullet_list` and `ordered_list` have a `tight` attribute, true by def
 - The color extension is split into modules of one concern each (commands, paste matching, palette CSS, the serializer); `@editor-components/extensions/color` exports the same names.
 - Breaking: `undo` and `redo` from `@editor-components/extensions/history` are core's named commands, which `defineHistory` gives prosemirror-history's as handlers, rather than prosemirror-history's own functions; with no history in the editor they answer false.
 Shift held for ⌘⇧V is kept per editor, so holding it in one of two editors from one extension no longer makes the other paste Notion's clipboard as plain HTML. Pasted HTML is read in the editor's own window.
+
+`turnInto`, asked without dispatch, answers from the document as `setBlockType` does: blocks that can leave their wrappers can be turned, and a block in none is up to the command. It builds no state.

@@ -146,6 +146,7 @@ const creators: Record<string, () => Command[]> = {
   defineCommand: () => [core.defineCommand({ name: "dryRunCheck" })],
   deleteCodeBlockAt: () => [codeBlock.deleteCodeBlockAt(codePos)],
   editMediaCaptionAt: () => [media.editMediaCaptionAt(0)],
+  goToChange: () => [review.goToChange(1), review.goToChange(-1)],
   highlightCompletion: () => [autocomplete.highlightCompletion(0)],
   insertBookmark: () => [embed.insertBookmark("https://example.com")],
   insertColumns: () => [columns.insertColumns(2)],
@@ -179,7 +180,7 @@ const creators: Record<string, () => Command[]> = {
   retryAttachment: () => [composer.retryAttachment("a")],
   scrollToHeading: () => [toc.scrollToHeading("Title")],
   selectBlock: () => [blockActions.selectBlock(headingPos)],
-  selectChange: () => [review.selectChange(1), review.selectChange(-1), review.selectChange("c")],
+  selectChange: () => [review.selectChange("c")],
   selectTableLine: () => lists.map((line) => table.selectTableLine(tablePos, line)),
   sequence: () => [core.sequence(heading.setHeading({ level: 2 }), core.toggleMark("bold"))],
   setActiveComment: () => [comments.setActiveComment(null)],
@@ -248,9 +249,7 @@ const transformToAnswer: Record<string, string> = {
 };
 
 /** Dry runs still to fix, each in the package named: listed, so the test fails when one is fixed and its entry is left here. */
-const owed: Record<string, string> = {
-  "turnInto #1": "core: lifts the blocks out of their wrappers on a state of its own, to ask the command of it",
-};
+const owed: Record<string, string> = {};
 
 /**
  * A state that counts, on itself alone, what a dry run must not do: read `tr`, or make a state with
