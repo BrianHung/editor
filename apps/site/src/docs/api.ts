@@ -75,9 +75,9 @@ export const helpers: [string, string][] = [
   ["resolve(extension, { schema?, state? })", "ProseMirror's `{ schema, plugins }`; given a `schema`, checked against it; given a `state`, the plugins its configuration made, for `state.reconfigure`."],
   ["createState(extension, { content })", "An `EditorState`, from HTML or JSON content."],
   ["isActive(state, type, attrs?)", "Whether a mark or node type, or its name, is active at the selection."],
-  ["sequence(...commands)", "Several commands as one transaction."],
+  ["sequence(...commands)", "Several commands as one transaction. Asked without `dispatch`, it asks each of the state as it is."],
   ["setContent, getHTML, getText, parseContent", "Reading and writing the document."],
-  ["isElement(value), isNode(value)", "Whether a value is a DOM element or node, by `nodeType`, so one from an iframe counts."],
+  ["isDOMElement(value), isDOMNode(value)", "Whether a value is a DOM element or node, by `nodeType`, so one from an iframe counts."],
   ["isRemoteTransaction(tr)", "Whether a transaction brings in a collaborator's edit, so a plugin that writes in `appendTransaction` can skip it."],
 ];
 
