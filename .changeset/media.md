@@ -19,7 +19,7 @@ Breaking: a media block's `measure(src, document)` gets the editor's document to
 
 The upload state reads every effect of a transaction in order, so an upload retried and then failed in one transaction has failed. A block's per-window drag store is made when it subscribes, not while it renders. `insertImageInline` asks the parent whether an image can replace the selection (`canReplaceWith`), not whether one could start it.
 
-Breaking: the root entry exports what an app or a media block of its own needs, 48 runtime exports down to 38 (68 to 58 across the entries). `isMedia`, `mediaSourceOf`, `mediaWidthCSS`, `spansWidth` and `mediaUploadAt` are the `/react` entry's own plumbing (`#internal`); `useMediaBlock()` gives a block's upload. `isFileURL` and the node specs `imageNode`, `imageInlineNode`, `videoNode` and `fileNode` are no longer exported: `defineImage`, `defineVideo` and `defineFile` add them.
+Breaking: the root entry exports what an app or a media block of its own needs, 48 runtime exports down to 39 (68 to 58 across the entries). `isMedia`, `mediaSourceOf`, `mediaWidthCSS`, `spansWidth` and `mediaUploadAt` are the `/react` entry's own plumbing (`#internal`); `useMediaBlock()` gives a block's upload. `isFileURL` and the node specs `imageNode`, `imageInlineNode`, `videoNode` and `fileNode` are no longer exported: `defineImage`, `defineVideo` and `defineFile` add them.
 
 Media Markdown reads a width or alignment the schema refuses as the default (`parseWidth`, and the new `parseAlign`), so a `:::figure{align="banana"}` makes a valid document.
 

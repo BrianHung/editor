@@ -12,7 +12,7 @@ Breaking: no registry keyed by schema. `toMarkdown(doc)` and `fromMarkdown(text,
 
 Built the way prosemirror-markdown is, with no side tables: lists are written by `renderList` with `tightLists`, an item's later paragraphs staying apart; a stream reads each finished block's own text with `parser.parse`, so a block finishes as written. `defineMarkdownPaste` and `defineMarkdownCopy` use the editor's `markdownOf(state)` rather than building their own.
 
-Breaking: a rule's node writer is prosemirror-markdown's own, `(state, node, parent, index)`; there is no fifth argument, and `renderToString` is gone. `writeContainer(state, node, name, attrs, body?)` finds what to write the body with in the serializer's options, which carry the `Markdown`. Lists are tight or loose by their own `tight` attribute, read from the Markdown, so a loose list stays loose; flat-list items with more than a line are written with `wrapBlock`, a blank line between items. Table cells are written in place, a line break in a cell as `<br>`.
+Breaking: a rule's node writer is prosemirror-markdown's own, `(state, node, parent, index)`; there is no fifth argument, and `renderToString` is gone. Lists are tight or loose by their own `tight` attribute, read from the Markdown, so a loose list stays loose; flat-list items with more than a line are written with `wrapBlock`, a blank line between items. Table cells are written in place, a line break in a cell as `<br>`.
 
 Breaking: rules asking for one container share its markdown-it rules by their names, not through a module registry of plugins.
 

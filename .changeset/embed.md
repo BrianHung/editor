@@ -10,11 +10,9 @@ Breaking: removed `isSafeEmbedSrc`; a frame's address is checked by `parseEmbedU
 
 Breaking: `insertEmbed(url)` needs its link. An empty embed waiting for one, its picker open, is media's `insertMedia("embed")`, what the `/` menu's Embed runs.
 
-Breaking: no providers kept against the schema. The schema's `toDOM` writes an embed's link and box with no frame, and `embedSerializer(schema, providers)` builds the `DOMSerializer` that frames each link as the given providers make it, for saved HTML: `getHTML(doc, { serializer: embedSerializer(state.schema, facetValue(state, embedProviders)) })`. Two editors on one schema each frame with their own providers.
+Breaking: no providers kept against the schema. The schema's `toDOM` writes an embed's link and box with no frame, and `embedSerializer(base, providers)` extends a `DOMSerializer` to frame each link as the given providers make it, for saved HTML: `getHTML(doc, { serializer: embedSerializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProviders)) })`. Two editors on one schema each frame with their own providers.
 
-Breaking: `embedSerializer(base, providers)` extends a given `DOMSerializer` rather than building one from a schema: `embedSerializer(DOMSerializer.fromSchema(schema), providers)`.
-
-Breaking: `resolveIn`, `isBookmarkPending` and `embedFrameAttrs` are no longer exported; the views reach them as `#internal`. `convertBlock(tr, pos, type, attrs)` adds an embed's or bookmark's change to a transaction of your own, and pasting a link as an embed builds its transaction directly.
+Breaking: `resolveIn`, `isBookmarkPending` and `embedFrameAttrs` are no longer exported; the views reach them as `#internal`. Pasting a link as an embed builds its transaction directly.
 
 Embed Markdown reads a width, height or alignment the schema refuses as the default, with media's `parseWidth`, `parseSize` and `parseAlign`.
 
