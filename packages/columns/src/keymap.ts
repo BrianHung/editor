@@ -38,15 +38,15 @@ const arrow =
 /**
  * Backspace at the start of a column's first line joins the line to the end of the column before,
  * as it would join two lines on the page. A column it leaves empty goes; a row left with one
- * column gives way to its blocks. A list item's title with lines under it is the list's to take
- * out first.
+ * column gives way to its blocks. A list item's title is the list's: its Backspace makes the item
+ * text where it is, as it does anywhere else.
  */
 const backspace: Command = (state, dispatch) => {
   const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   if (!$cursor || $cursor.parentOffset > 0) return false;
   const depth = columnDepth($cursor);
   if (!depth || $cursor.index(depth - 1) === 0) return false;
-  for (let d = depth; d < $cursor.depth; d++) if ($cursor.index(d) > 0) return false;
+  for (let d = depth; d < $cursor.depth; d++) if ($cursor.index(d) > 0 || $cursor.node(d).type.name === "list_item") return false;
   // The line goes with each wrapper it is all of. Where that would leave the next one up without
   // the block it must start with (a list item's title, with lines under it), its own Backspace runs.
   let d = $cursor.depth - 1;

@@ -10,6 +10,7 @@
 "@editor-components/embed": patch
 "@editor-components/autocomplete": patch
 "@editor-components/math": patch
+"@editor-components/columns": patch
 ---
 
 Review: accepting a removed block that is the base's only block no longer throws; the base is left an empty paragraph, and the new block shows as changed from it.
@@ -35,3 +36,5 @@ Page: Backspace or Delete over an empty only line below the title no longer reco
 Embed: `bookmarkPicture` is no longer exported from the root (it was marked internal). A bookmark read from HTML resolves its pictures against its page, as one made from a link does.
 
 Docs: autocomplete's held key, math's error part, code-block's `math {}` fence and the review's history of accepts are described as they work.
+
+Columns: Backspace at the start of a list item that begins a column makes the item text where it is, as list Backspace does everywhere else, rather than joining it into the column before.

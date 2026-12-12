@@ -4,6 +4,7 @@ import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import { columnWidthsPreviewOf, defineColumns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns } from "../src";
 import { setup } from "@editor-components/test-utils";
+import { undo } from "@editor-components/extensions/history";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineColumns()), content));
@@ -113,6 +114,23 @@ test("Backspace at the start of a list item with items under it, first in a colu
   select(at(view, "x") + 1);
   press("Backspace");
   expect(doc()).toBe('doc(column_list(column(paragraph("A")), column(paragraph("x"), bullet_list(list_item(paragraph("child"))))))');
+});
+
+test("Backspace at the start of a column's first list item makes it text where it is, as anywhere else", () => {
+  for (const [list, close] of [
+    ["<ol><li><p>t2</p></li><li><p>t3</p></li></ol>", 'column(paragraph("t2"), ordered_list(list_item(paragraph("t3"))))'],
+    ["<ul><li><p>t2</p></li></ul>", 'column(paragraph("t2"))'],
+  ]) {
+    const { view, doc, select, press, run } = page(row("<p>t1</p>", list!));
+    const before = doc();
+    select(at(view, "t2") + 1);
+    press("Backspace");
+    expect(doc()).toBe(`doc(column_list(column(paragraph("t1")), ${close}))`);
+    run(undo);
+    expect(doc()).toBe(before);
+    current!.destroy();
+  }
+  current = undefined;
 });
 
 test("a preview draws shares on a row's columns, leaving the document alone, until it changes", () => {
