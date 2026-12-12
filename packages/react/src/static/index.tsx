@@ -64,19 +64,8 @@ function replaced(state: EditorState, doc: Node): EditorState {
 }
 
 /**
- * A document drawn, not edited: the same node views and styles as an editor of it (mentions, code
- * blocks with Copy, math), with no `EditorView`. react-prosemirror draws it in its static mode, so
- * it renders on a server and costs a React tree, not a view with its observers, per document: one
- * per message in a list of hundreds. Put `Editor.Content` inside for the text; the parts and node
- * views read it as they would an editor in the `"view"` mode (`useEditable()` false), with
- * `useEditorView()` null. Its text
- * can be selected and copied as any page's.
- *
- * ```tsx
- * <Editor.Static extension={extension} content={doc}>
- *   <Editor.Content />
- * </Editor.Static>
- * ```
+ * A document drawn, not edited, with an editor's node views and styles and no `EditorView`; put
+ * `Editor.Content` inside.
  */
 export function Static({ extension: given, schema: givenSchema, content, decorations, children }: StaticProps) {
   const [extension] = useState(() => given);

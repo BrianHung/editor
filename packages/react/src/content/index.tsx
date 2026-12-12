@@ -29,12 +29,8 @@ const english: ModeLabels = {
 export const ModeLabels = createContext<Partial<ModeLabels>>({});
 
 /**
- * The editable text: `role="textbox"` with `aria-multiline`, which lets a menu point its
- * `aria-activedescendant` at an option while focus stays here. Outside the `"edit"` mode it has
- * `aria-readonly` (in `"comment"` and `"view"`), `data-mode`, and the mode's label as its
- * `aria-description`. Style it with `[data-slot=editor-content]`; it has no classes of its own.
- * Under `Editor.Static` it is the text and no more: no role, as any page's. With `unstyled`, the
- * library's stylesheets leave it alone.
+ * The editable text, `role="textbox"` with `aria-multiline` and `[data-slot=editor-content]`,
+ * read-only outside the `"edit"` mode.
  */
 export function Content({ unstyled, ...props }: ContentProps) {
   const mode = useMode();

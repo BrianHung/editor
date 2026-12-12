@@ -97,20 +97,7 @@ export function useCommand(): (command: Command) => boolean {
   );
 }
 
-/**
- * Run the command `make` makes on the view once React has committed, and again whenever `deps`
- * change, without taking focus: `useEffect` for a command, for state that follows a prop (a
- * placeholder, the people `@` offers). As `useMemo`, `make` runs when `deps` change; a null command
- * runs nothing.
- *
- * ```tsx
- * useCommandEffect(() => setPeople(people), [people]);
- * ```
- *
- * A dispatch from a layout effect would flush React in the middle of its commit, so it runs just
- * after, on a view that is still mounted, and before a key can reach it. For a command from an
- * event handler, use `useCommand`.
- */
+/** Run the command `make` makes once React commits, and again when `deps` change, without taking focus. */
 export function useCommandEffect(make: () => Command | null | undefined, deps: DependencyList): void {
   const { view } = useEditorContext("useCommandEffect");
   // biome-ignore lint/correctness/useExhaustiveDependencies: `deps` are the caller's, for `make`, as useMemo's are.
@@ -176,13 +163,8 @@ export function useKeymap(keys: KeyBindings, { priority = Priority.default }: Us
 }
 
 /**
- * While the component is mounted, `compartment` holds `extension`: the React way to call
- * `compartment.reconfigure`. A new `extension` swaps it again; unmounting gives the compartment back
- * what the Root's extension put in it.
- *
- * ```tsx
- * useCompartment(spellcheck, enabled ? defineSpellcheck() : union());
- * ```
+ * Hold `extension` in `compartment` while the component is mounted, giving the compartment back
+ * what the Root put in it when it unmounts.
  */
 export function useCompartment(compartment: Compartment, extension: Extension): void {
   const { reconfigure } = useEditorContext("useCompartment");
@@ -190,15 +172,8 @@ export function useCompartment(compartment: Compartment, extension: Extension): 
 }
 
 /**
- * Run `listener` for each effect of `type` a transaction carries, once per effect, while the
- * component is mounted: the React side of an event, an effect that no state keeps. The listener is
- * the latest render's, so it can close over props; it runs after the view has drawn the transaction.
- *
- * ```tsx
- * useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
- * ```
- *
- * It adds no extension (`addTransactionListener`), so it works under `Editor.Provider` too.
+ * Run `listener` for each effect of `type` a transaction carries while the component is mounted,
+ * with the latest render's closure.
  */
 export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): void {
   const { view } = useEditorContext("useEffectListener");

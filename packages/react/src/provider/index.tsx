@@ -20,17 +20,8 @@ const ownerAddsPlugins = () => {
 };
 
 /**
- * The hooks and parts for a view you own, rather than one `Editor.Root` mounts: a composer's, a
- * field's. Render it with the view's state on every change, and `useEditorState`, `useEditorView`,
- * `useCommand` and the other packages' hooks (`useAutocomplete`, `useLinkPopover`) read it. The
- * plugins are yours to make, so `useExtension` and `useCompartment` aren't available under it, and
- * the mode is your state's (`defineMode`, `setMode`).
- *
- * ```tsx
- * <Editor.Provider view={view} state={state}>
- *   <MentionMenu />
- * </Editor.Provider>
- * ```
+ * The hooks and parts for a view you own rather than one `Editor.Root` mounts; render it with the
+ * view's state on every change.
  */
 export function Provider({ view, state, children }: ProviderProps) {
   // The state is yours, so it is set once a render with it commits, before paint: until then the
