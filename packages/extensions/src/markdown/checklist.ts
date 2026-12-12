@@ -1,13 +1,6 @@
-import { defineMarkdown, type MarkdownItPlugin, type StateCore, type Token } from "@editor-components/markdown";
+import { closingToken, defineMarkdown, type MarkdownItPlugin, type StateCore, type Token } from "@editor-components/markdown";
 import { Schema } from "prosemirror-model";
 import { bulletAt } from "./list";
-
-/** The index of the token closing the one at `open`. */
-function closing(tokens: readonly Token[], open: number): number {
-  const level = tokens[open]?.level;
-  const end = tokens.findIndex((token, i) => i > open && token.level === level && token.nesting === -1);
-  return end < 0 ? tokens.length - 1 : end;
-}
 
 /** The checkbox GitHub's task list syntax (`- [ ] `) put first in the item starting at `item`, if it has one. */
 const checkboxOf = (tokens: readonly Token[], item: number) => {
@@ -31,7 +24,7 @@ function pieceOpen(state: StateCore, open: Token, n: number): Token {
 function rewrite(state: StateCore, tokens: Token[]): Token[] {
   const out: Token[] = [];
   for (let i = 0, token: Token | undefined; (token = tokens[i]); i++) {
-    const end = token.type === "bullet_list_open" || token.type === "ordered_list_open" ? closing(tokens, i) : -1;
+    const end = token.type === "bullet_list_open" || token.type === "ordered_list_open" ? closingToken(tokens, i) : -1;
     const close = tokens[end];
     if (!close) {
       out.push(token);
@@ -39,7 +32,7 @@ function rewrite(state: StateCore, tokens: Token[]): Token[] {
     }
     // Each item: the tokens opening and closing it, with what is between.
     const items: Token[][] = [];
-    for (let k = i + 1, to = closing(tokens, k); k < end; k = to + 1, to = closing(tokens, k)) items.push(tokens.slice(k, to + 1));
+    for (let k = i + 1, to = closingToken(tokens, k); k < end; k = to + 1, to = closingToken(tokens, k)) items.push(tokens.slice(k, to + 1));
     let open: Token[] | null = null;
     let first = 0;
     const flush = () => {

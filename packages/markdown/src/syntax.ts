@@ -54,8 +54,8 @@ export function htmlTag(tag: string, attrs: Readonly<Record<string, AttrValue>> 
 /** A token's attributes as a record: `{ src: "…" }`. */
 export const tokenAttrs = (token: Token): Record<string, string> => Object.fromEntries((token.attrs ?? []).map(([name, value]) => [name, String(value)]));
 
-/** The index of the token that closes the one at `open`. */
-function closing(tokens: readonly Token[], open: number): number {
+/** The index of the token that closes the one at `open` (the last token when none does), for a markdown-it core rule. */
+export function closingToken(tokens: readonly Token[], open: number): number {
   const level = tokens[open]?.level;
   const end = tokens.findIndex((token, i) => i > open && token.level === level && token.nesting === -1);
   return end < 0 ? tokens.length - 1 : end;
@@ -98,7 +98,7 @@ export function leafContainer(name: string, { caption = true }: { caption?: bool
       const { tokens } = state;
       for (let i = 0, token: Token | undefined; (token = tokens[i]); i++) {
         if (token.type !== `container_${name}_open`) continue;
-        const end = closing(tokens, i);
+        const end = closingToken(tokens, i);
         const inlines = tokens.slice(i + 1, end).filter((t) => t.type === "inline");
         if (caption) tokens.splice(i + 1, end - i - 1, joinInline(state, inlines));
         else {

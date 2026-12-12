@@ -1,12 +1,12 @@
 import { defineInputRule, defineKeymap, defineNodes, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
-import { chainCommands, joinTextblockBackward, splitBlock } from "prosemirror-commands";
+import { chainCommands, splitBlock } from "prosemirror-commands";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
 import { type Attrs, type Node, NodeRange, type NodeType } from "prosemirror-model";
 import { splitListItem as pmSplitListItem, sinkListItem } from "prosemirror-schema-list";
-import { type Command, type EditorState, TextSelection } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { forListItem, isItemOf, outdentListItem, toggleList } from "../utils/list";
+import { forListItem, holdsItems, isItemOf, joinAfterList, outdentListItem, toggleList } from "../utils/list";
 import { liftAtLineStart } from "../utils/lift";
 import { isTaskList } from "../utils/task";
 import { nodeType, sharedAttrs } from "../utils/schema";
@@ -75,27 +75,12 @@ const splitItem: Command = (state, dispatch, view) => {
  */
 const liftWholeItem = liftAtLineStart(($cursor) => $cursor.index(-1) === 0 && isItem($cursor.node(-1)) && $cursor.node(-1).childCount > 1);
 
-/** Whether a node is a list of items: bulleted, numbered or a toggle list. */
-const isList = (node: { type: NodeType }) => node.type.spec.content === "list_item+";
-
 /**
  * Backspace at the start of a later block in an item (a line under a bullet, a toggle's body): it
  * moves out of the item to the list's level, with the blocks after it, as in Notion. A second
  * Backspace joins it to the line above.
  */
 const liftItemBody = liftAtLineStart(($cursor) => $cursor.index(-1) > 0 && isItem($cursor.node(-1)));
-
-/**
- * Backspace at the start of a textblock just after a list joins its text to the list's last line,
- * as it does after any text, rather than moving it into the list as an item.
- */
-const joinAfterList: Command = (state, dispatch, view) => {
-  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
-  if (!$cursor || $cursor.parentOffset > 0 || $cursor.depth < 1) return false;
-  const index = $cursor.index(-1);
-  const before = index > 0 ? $cursor.node(-1).child(index - 1) : null;
-  return !!before && isList(before) && joinTextblockBackward(state, dispatch, view);
-};
 
 /**
  * Typing a list's marker at the start of an item of another kind of list turns that list into the
@@ -106,7 +91,7 @@ const convertingInputRule = (regexp: RegExp, type: NodeType, getAttrs?: (match: 
     const $start = state.doc.resolve(start);
     if ($start.depth < 2 || $start.index(-1) !== 0 || $start.node(-1).type !== state.schema.nodes.list_item) return null;
     const list = $start.node(-2);
-    if (list.type === type || !isList(list) || !type.validContent(list.content)) return null;
+    if (list.type === type || !holdsItems(list) || !type.validContent(list.content)) return null;
     return state.tr.delete(start, end).setNodeMarkup($start.before(-2), type, { ...sharedAttrs(list, type), ...getAttrs?.(match) });
   });
 
@@ -160,7 +145,7 @@ export function defineList() {
     enter.handler(continueList),
     deleteBackward.handler(liftWholeItem),
     deleteBackward.handler(liftItemBody),
-    deleteBackward.handler(joinAfterList),
+    deleteBackward.handler(joinAfterList(holdsItems)),
     indent.handler(indentListItem),
     outdent.handler(outdentListItem),
     defineKeymap({ "Mod-Shift-8": toggleBulletList, "Mod-Shift-7": toggleOrderedList }),

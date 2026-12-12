@@ -8,6 +8,7 @@
 "@editor-components/extensions": patch
 "@editor-components/mentions": patch
 "@editor-components/mermaid": patch
+"@editor-components/block-handle": patch
 ---
 
 Table Markdown escapes every `|` in a cell's written Markdown, rather than rebuilding the cell's nodes with escaped text and attributes: a mention's id or label, an image's attributes and an equation's TeX no longer split the row, and an equation's TeX is written as it is, not with `\|` in it. `inlineMarkdown(state, node, escaping)` from `@editor-components/markdown` is what it writes with: a node's inline content as a Markdown string, text's own escape of `escaping` left out.
@@ -23,3 +24,5 @@ Table of contents: inserting with a block selected whole in a quote or a list it
 Mentions: an untitled mention (a link with no title, which shows its address) writes `data-label=""` in its HTML, and HTML with a `data-label` reads that as the label, so it reads back untitled.
 
 Mermaid: `setCodePreview` fails without `defineMermaid`, where the block has no `preview` to set, rather than dispatching a step that changes nothing.
+
+One helper for each of: the token closing an open one (`closingToken`, exported from markdown beside `tokenAttrs`), Backspace after a list, whether a node holds list items, whether a table has a header row or column (`hasTableHeader`, exported from table; the sticky header row now reads it as prosemirror-tables does, merged cells included), and selecting a block from its handle (block-handle uses `selectBlock` from block-actions).

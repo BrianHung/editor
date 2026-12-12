@@ -1,6 +1,7 @@
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import type { Node } from "prosemirror-model";
 import type { Decoration, NodeView, ViewMutationRecord } from "prosemirror-view";
+import { hasTableHeader } from "./lines";
 import type { TablePreviewSpec } from "./preview";
 
 /** Whether an element is a `<col>`, by its name, as `instanceof` can't tell one made in another window (an editor in an iframe). */
@@ -43,17 +44,6 @@ function writeColumns(node: Node, colgroup: HTMLTableColElement, table: HTMLTabl
   table.style.minWidth = "";
 }
 
-/** Whether the table's first row is prosemirror-tables' header row: every cell in it a header cell. */
-const hasHeaderRow = (node: Node) => {
-  const row = node.firstChild;
-  if (!row?.childCount) return false;
-  let header = true;
-  row.forEach((cell) => {
-    if (cell.type.spec.tableRole !== "header_cell") header = false;
-  });
-  return header;
-};
-
 /**
  * A table in its scroll area, `<div data-node="table">`, whose header row, with `sticky`, stays at
  * the top as the table scrolls under it.
@@ -92,7 +82,7 @@ export class TableView implements NodeView {
 
   /** Follow scrolling while the table has a header row to keep in view. */
   private watch() {
-    const on = this.sticky && hasHeaderRow(this.node);
+    const on = this.sticky && hasTableHeader(this.node, "row");
     if (on === this.listening) return;
     this.listening = on;
     const win = this.dom.ownerDocument.defaultView;

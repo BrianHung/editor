@@ -2,6 +2,7 @@ import { defineKeymap, insertParagraph } from "@editor-components/core";
 import { type Attrs, Fragment, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
+import { holdsItems } from "../utils/list";
 import { titled } from "../utils/titled";
 
 /** A run of sibling blocks: what a block's handle, its menu and the move keys act on. */
@@ -160,12 +161,6 @@ const splittableAttrs = (node: Node): Attrs =>
       return !!spec && "splittable" in spec && !!spec.splittable;
     }),
   );
-
-/** Whether a node holds list items: bullets, numbers, a toggle list. */
-const holdsItems = (node: Node) => {
-  const item = node.type.schema.nodes.list_item;
-  return !!item && node.type.contentMatch.defaultType === item;
-};
 
 /**
  * The empty block that goes at `$at` beside `node`: another item of the list there, another to-do or

@@ -141,7 +141,7 @@ The syntax helpers the packages use are exported:
 - `htmlElement(name, match, { atom? })` reads inline HTML elements as tokens.
 - `writeContainer(state, node, name, attrs, body?)` writes a container, its fence longer than any inside it.
 - `inlineMarkdown(state, node, escaping)` is a node's inline content as a Markdown string, for a writer that escapes `escaping` in all of it (a table's cell escapes every `|`); text's own escape of it is left out. It is null where the serializer isn't a `Markdown`'s.
-- `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs` and `tokenAttrs` cover the rest.
+- `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs`, `tokenAttrs` and `closingToken` (the index of the token closing an open one, for a core rule) cover the rest.
 
 ## Why prosemirror-markdown
 

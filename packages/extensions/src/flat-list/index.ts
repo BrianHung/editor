@@ -1,6 +1,5 @@
 import { defineInputRule, defineKeymap, defineNodes, definePlugin, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
 import { type BlockType, blockTypes, turnInto } from "../block-types";
-import { joinTextblockBackward } from "prosemirror-commands";
 import type { DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
 import {
   createDedentListCommand,
@@ -16,8 +15,9 @@ import {
   type ListInputRuleAttributesGetter,
   listToDOM,
 } from "prosemirror-flat-list";
+import { joinAfterList } from "../utils/list";
 import { InputRule } from "prosemirror-inputrules";
-import { type Command, type EditorState, TextSelection } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
 import type { ChecklistLabels } from "../checklist";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
 import { englishCheckbox, isTaskChecked, isTaskItem, toggleChecked } from "../utils/task";
@@ -62,17 +62,6 @@ export function listKindOf(state: EditorState): ListKind | null {
   const item = $from.depth >= 2 && $from.index(-1) === 0 ? $from.node(-1) : null;
   return item && isListNode(item) ? item.attrs.kind : null;
 }
-
-/**
- * Backspace at the start of a textblock just after a list joins its text to the list's last line,
- * as it does after any text, rather than moving it into the list as an item.
- */
-const joinAfterList: Command = (state, dispatch, view) => {
-  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
-  if (!$cursor || $cursor.parentOffset > 0) return false;
-  const before = $cursor.index(-1) > 0 ? $cursor.node(-1).child($cursor.index(-1) - 1) : null;
-  return !!before && isListNode(before) && joinTextblockBackward(state, dispatch, view);
-};
 
 /**
  * What an item's marker holds: a to-do's box, which the list's own mousedown ticks. Other kinds'
@@ -153,7 +142,7 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
     defineFolding(labels),
     enter.handler(createSplitListCommand({ strict: true })),
     deleteBackward.handler(joinListUp),
-    deleteBackward.handler(joinAfterList),
+    deleteBackward.handler(joinAfterList(isListNode)),
     indent.handler(indentList),
     outdent.handler(outdentList),
     defineKeymap({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }), "Mod-Enter": toggleChecked }),

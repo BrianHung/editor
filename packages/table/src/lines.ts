@@ -30,8 +30,8 @@ export interface TableLine {
 /** What a row's or column's menu does: insert one before or after it, duplicate it, clear its cells, delete it. */
 export type TableLineAction = "before" | "after" | "duplicate" | "clear" | "delete";
 
-/** Whether the table's first row (or column) is a header: prosemirror-tables' `table_header` cells. */
-export function hasHeader(table: Node, axis: TableAxis): boolean {
+/** Whether `table`'s first row (or column) is a header: prosemirror-tables' `table_header` cells, as its `rowIsHeader` reads them. */
+export function hasTableHeader(table: Node, axis: TableAxis): boolean {
   const map = TableMap.get(table);
   return axis === "row" ? rowIsHeader(map, table, 0) : columnIsHeader(map, table, 0);
 }
@@ -144,7 +144,7 @@ export const actOnTableLine =
   (state, dispatch) => {
     const selection = lineSelection(state.doc, tablePos, line);
     const rect = selection && lineRect(selection, tablePos);
-    if (!selection || !rect || (action === "before" && line.index === 0 && hasHeader(rect.table, line.axis))) return false;
+    if (!selection || !rect || (action === "before" && line.index === 0 && hasTableHeader(rect.table, line.axis))) return false;
     const row = line.axis === "row";
     const whole = row ? rect.top === 0 && rect.bottom === rect.map.height : rect.left === 0 && rect.right === rect.map.width;
     if (action === "delete" && whole) return false;
@@ -181,7 +181,7 @@ export const moveTableLine =
   (state, dispatch) => {
     const table = tableNodeAt(state.doc, tablePos);
     if (!table || index === to) return false;
-    if ((index === 0 || to === 0) && hasHeader(table, axis)) return false;
+    if ((index === 0 || to === 0) && hasTableHeader(table, axis)) return false;
     const move = axis === "row" ? moveTableRow : moveTableColumn;
     // Its own undo step, as the line's other actions are, not part of the typing before it.
     return move({ from: index, to, pos: tablePos + 1 })(state, dispatch && ((tr) => dispatch(closeHistory(tr))));
@@ -219,8 +219,8 @@ export const toggleTableHeader =
     if (dispatch) {
       const map = TableMap.get(table);
       const types = tableNodeTypes(state.schema);
-      const type = hasHeader(table, axis) ? types.cell : types.header_cell;
-      const corner = hasHeader(table, axis === "row" ? "column" : "row") ? 1 : 0;
+      const type = hasTableHeader(table, axis) ? types.cell : types.header_cell;
+      const corner = hasTableHeader(table, axis === "row" ? "column" : "row") ? 1 : 0;
       const line = axis === "row" ? { left: corner, top: 0, right: map.width, bottom: 1 } : { left: 0, top: corner, right: 1, bottom: map.height };
       const tr = state.tr;
       for (const pos of map.cellsInRect(line)) {

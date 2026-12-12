@@ -2,6 +2,7 @@ import { elementAnchor, useEditorState, useEditorView, useExtension, type Virtua
 import {
   actOnTableLine,
   appendTableLine,
+  hasTableHeader,
   selectTableLine,
   type TableAxis,
   type TableLine,
@@ -9,7 +10,6 @@ import {
   toggleTableHeader,
 } from "@editor-components/table";
 import type { Node } from "prosemirror-model";
-import { columnIsHeader, rowIsHeader, TableMap } from "prosemirror-tables";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Drag, Move, TableDragProps, TableMove } from "./drag";
 import { type HoveredTable, measureTable, reaches, same, tableAtPoint, tableElement, tablePos } from "./measure";
@@ -22,12 +22,6 @@ export { type HoveredTable, type TableAnchor, tableAnchor } from "./measure";
 
 /** The preview's widgets as React elements, one extension for every hook. */
 const previewViews = defineTablePreviewViews();
-
-/** Whether a table's first row and first column are prosemirror-tables' header cells. */
-function headersOf(table: Node) {
-  const map = TableMap.get(table);
-  return { row: rowIsHeader(map, table, 0), column: columnIsHeader(map, table, 0) };
-}
 
 /**
  * A row's or column's menu, open: which line, and the grip it hangs from. The hook keeps its table's
@@ -237,7 +231,7 @@ export function useTableControls(): UseTableControls {
 
   const pos = view && menu && menuTable.current ? tablePos(view, menuTable.current) : (hovered?.pos ?? -1);
   const table = view && doc && pos >= 0 ? doc.nodeAt(pos) : null;
-  const header = useMemo(() => (table?.type.spec.tableRole === "table" ? headersOf(table) : null), [table]);
+  const header = useMemo(() => (table?.type.spec.tableRole === "table" ? { row: hasTableHeader(table, "row"), column: hasTableHeader(table, "column") } : null), [table]);
 
   return { hovered, header, menu, menuOpen: menu !== null, setMenuOpen, can, act, toggleHeader, append, dragging, getDragProps, moving, getMoveProps };
 }

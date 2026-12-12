@@ -11,6 +11,7 @@ export {
 } from "./rules";
 export {
   type AttrValue,
+  closingToken,
   container,
   formatAttrs,
   type HtmlElementOptions,

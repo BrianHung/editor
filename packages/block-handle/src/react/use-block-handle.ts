@@ -1,8 +1,8 @@
 import { blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenu } from "@editor-components/block-handle";
 import { sequence, isDOMElement, isDOMNode } from "@editor-components/core";
-import { type BlockRange, blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
+import { type BlockRange, blockRangeAt, blockRangeOf, selectBlock } from "@editor-components/extensions/block-actions";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
+import { type Command, type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
@@ -51,16 +51,11 @@ function blockFor(state: EditorState, pos: number, whole = wholeOf(state)): Bloc
   return one && whole && whole.from <= one.from && one.to <= whole.to ? whole : one;
 }
 
-/** Select `block` as a node, so the menu's actions and a drag act on it; blocks already selected whole stay so. */
-const selectBlock =
+/** Select `block` as a node (`selectBlock`), so the menu's actions and a drag act on it; blocks already selected whole stay so. */
+const selectHandleBlock =
   (block: BlockRange): Command =>
-  (state, dispatch) => {
-    if (sameRange(block, wholeOf(state))) return true;
-    const node = state.doc.nodeAt(block.from);
-    if (!node || !NodeSelection.isSelectable(node)) return false;
-    dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, block.from)));
-    return true;
-  };
+  (state, dispatch, view) =>
+    sameRange(block, wholeOf(state)) || selectBlock(block.from)(state, dispatch, view);
 
 /** Whether `target` is the handle or a popup it opened (`popupProps`, `partProps`). */
 const isPart = (target: EventTarget | null) => isDOMElement(target) && !!target.closest("[data-block-handle-part]");
@@ -122,17 +117,17 @@ export function useBlockHandle(): UseBlockHandle {
   const setMenuOpen = useCallback(
     (open: boolean) => {
       if (!view) return;
-      const command = !open ? closeBlockMenu : block ? sequence(selectBlock(block), openBlockMenu) : openBlockMenu;
+      const command = !open ? closeBlockMenu : block ? sequence(selectHandleBlock(block), openBlockMenu) : openBlockMenu;
       command(view.state, view.dispatch);
     },
     [view, block],
   );
 
-  const select = useCallback(() => !!view && !!block && selectBlock(block)(view.state, view.dispatch), [view, block]);
+  const select = useCallback(() => !!view && !!block && selectHandleBlock(block)(view.state, view.dispatch), [view, block]);
 
   const onDragStart = useCallback(
     (e: DragEvent<HTMLElement>) => {
-      if (!view || !block || !selectBlock(block)(view.state, view.dispatch)) return e.preventDefault();
+      if (!view || !block || !selectHandleBlock(block)(view.state, view.dispatch)) return e.preventDefault();
       dragBlock(view, e.dataTransfer, blockFor(view.state, block.from) ?? block);
     },
     [view, block],

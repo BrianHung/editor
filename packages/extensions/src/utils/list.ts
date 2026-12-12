@@ -1,9 +1,15 @@
-import { chainCommands } from "prosemirror-commands";
-import { NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
+import { chainCommands, joinTextblockBackward } from "prosemirror-commands";
+import { type Node, NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
 import { findWrapping } from "prosemirror-transform";
 import { liftListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
-import type { Command, EditorState } from "prosemirror-state";
+import { type Command, type EditorState, TextSelection } from "prosemirror-state";
 import { sharedAttrs } from "./schema";
+
+/** Whether `node` is a list that holds `list_item`s: bullets, numbers, a toggle list. */
+export const holdsItems = (node: Node): boolean => {
+  const item = node.type.schema.nodes.list_item;
+  return !!item && node.type.contentMatch.defaultType === item;
+};
 
 /**
  * The list whose item the selection starts the line of. A block further down an item is its child,
@@ -11,7 +17,7 @@ import { sharedAttrs } from "./schema";
  */
 const lineList = (state: EditorState) => {
   const { $from } = state.selection;
-  if ($from.depth < 2 || $from.index(-1) !== 0 || $from.node(-1).type !== state.schema.nodes.list_item) return null;
+  if ($from.depth < 2 || $from.index(-1) !== 0 || !holdsItems($from.node(-2))) return null;
   return { node: $from.node(-2), pos: $from.before(-2) };
 };
 
@@ -77,4 +83,18 @@ export const toggleList =
     }
     if (list?.node.type === type) return outdentListItem(state, dispatch, view);
     return chainCommands(wrapInList(type), wrapAsParagraph(type))(state, dispatch, view);
+  };
+
+/**
+ * Backspace at the start of a textblock just after a list (`isList`, the list model's own test)
+ * joins its text to the list's last line, as it does after any text, rather than moving it into the
+ * list as an item.
+ */
+export const joinAfterList =
+  (isList: (node: Node) => boolean): Command =>
+  (state, dispatch, view) => {
+    const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
+    if (!$cursor || $cursor.parentOffset > 0) return false;
+    const before = $cursor.node(-1).maybeChild($cursor.index(-1) - 1);
+    return !!before && isList(before) && joinTextblockBackward(state, dispatch, view);
   };
