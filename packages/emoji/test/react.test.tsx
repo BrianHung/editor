@@ -1,4 +1,4 @@
-import { autocompleteOf } from "@editor-components/autocomplete";
+import { autocompleteOf, type CompletionSource, completionSources, defineAutocomplete } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { createState, type Extension, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
@@ -223,6 +223,87 @@ test("useEmojiMenu's insert puts a picker's emoji in place of the query", async 
     }),
   );
   expect(view.state.doc.textContent).toBe("go 🎉");
+});
+
+test("useEmojiMenu's query and insert are the : query's, though another source's list starts before it", async () => {
+  // An @ source for full names, as a people menu has: single spaces allowed in the query.
+  const people: CompletionSource = (ctx) => {
+    const t = ctx.trigger("@", { spaced: true });
+    return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Ada Lovelace" }] };
+  };
+  render(
+    <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
+      <OwnedView completions={union(defineEmojiCompletions({ limit: 3 }), completionSources.of(people))}>
+        <SuggestionMenu />
+      </OwnedView>
+    </EmojiProvider>,
+  );
+  await act(async () => {});
+  await act(async () => type("hi @Ada :ta"));
+  expect(menu.open).toBe(true);
+  expect(menu.query).toBe("ta");
+  await act(async () =>
+    menu.insert({
+      emoji: "🎉",
+      unified: "1f389",
+      baseUnified: "1f389",
+      name: "party popper",
+      shortcode: "tada",
+      shortcodes: ["tada"],
+      skinTone: 0,
+      isCustom: false,
+    }),
+  );
+  expect(view.state.doc.textContent).toBe("hi @Ada 🎉");
+});
+
+/** The / menu, drawn only while it has the list, as an app's block menu is. */
+function SlashMenu() {
+  const list = useAutocomplete<EmojiCompletion>();
+  if (!list.open || list.options.some((o) => o.completion.emoji)) return null;
+  return (
+    <Autocomplete.Root value={list}>
+      <Autocomplete.List aria-label="Blocks">
+        {list.options.map((o, i) => (
+          <Autocomplete.Item key={o.completion.label} index={i}>
+            {o.completion.label}
+          </Autocomplete.Item>
+        ))}
+      </Autocomplete.List>
+    </Autocomplete.Root>
+  );
+}
+function Grid() {
+  useEmojiMenu({ ownKeys: true });
+  return null;
+}
+test("a grid kept mounted keeps its keys after another list has come and gone", async () => {
+  const slash: CompletionSource = (ctx) => {
+    const t = ctx.trigger("/");
+    return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Heading 1" }, { label: "Quote" }], validFor: /^\w*$/ };
+  };
+  render(
+    <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
+      <Editor.Root extension={union(extension, defineAutocomplete({ sources: [slash] }), defineEmojiCompletions())}>
+        <Probe />
+        <Editor.Content />
+        <SlashMenu />
+        <Grid />
+      </Editor.Root>
+    </EmojiProvider>,
+  );
+  const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve))));
+  await settle();
+  await act(async () => type(" /"));
+  await settle();
+  expect(document.querySelector("[aria-label=Blocks]")).not.toBeNull();
+  await act(async () => void press("Escape"));
+  await settle();
+  await act(async () => type(" :smi"));
+  await settle();
+  // The grid's keys: ↓ leaves the autocomplete's highlight, for the grid to move its own.
+  await act(async () => void press("ArrowDown"));
+  expect(autocompleteOf(view.state)?.highlighted).toBe(0);
 });
 
 /** A Notion-style `:` menu: emoji-components' grid, searching names and keywords, moving its own highlight with the editor's keys. */

@@ -1,6 +1,6 @@
-import { addEffects, defineCompartment, defineMode, keysOf, remote, sequence, setMode, union } from "@editor-components/core";
+import { addEffects, defineCompartment, defineMode, defineNodes, keysOf, remote, sequence, setMode, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
-import { setup } from "@editor-components/test-utils";
+import { setup, tagged } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { afterEach, expect, test, vi } from "vitest";
 import {
@@ -12,8 +12,10 @@ import {
   type CompletionContext,
   completionKeys,
   type CompletionSource,
+  CompletionContext as Context,
   completionSources,
   defineAutocomplete,
+  match,
   openCompletion,
   openCompletionWith,
   setCompletionList,
@@ -653,4 +655,74 @@ test("validFor is anchored at each end it leaves open, as CodeMirror's ensureAnc
   expect(valid({ ...result, validFor: /\w*$/ }, state, 5)).toBe(false);
   expect(valid({ ...result, validFor: /^\w*$/ }, state, 3)).toBe(true);
   expect(valid({ ...result, validFor: /[\w ]*/ }, state, 5)).toBe(true);
+});
+
+test("typing whose transaction also marks the text (the suggest mode's insertion) keeps a list going", async () => {
+  const { view } = editor(slash);
+  const typeMarked = (text: string) => {
+    const { from } = view.state.selection;
+    view.dispatch(view.state.tr.insertText(text, from).addMark(from, from + text.length, view.state.schema.mark("strong")));
+  };
+  typeMarked("/");
+  await settle();
+  expect(labels(view.state)).toContain("Heading 1");
+  typeMarked("h1");
+  expect(labels(view.state)).toEqual(["Heading 1"]);
+});
+
+test("a trigger at the start of a line after a hard break opens the list", async () => {
+  const ext = union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }));
+  const { doc, p, br } = tagged(ext);
+  const { view, type } = (current = setup(ext, doc(p("hi", br(), "<a>"))));
+  type("/h");
+  await settle();
+  expect(labels(view.state)).toEqual(["Heading 1", "Heading 2"]);
+  expect(autocompleteOf(view.state)?.from).toBe(4);
+});
+
+test("an inline node's content is no text: a trigger in an equation's source opens nothing", async () => {
+  const equation = defineNodes({ equation: { group: "inline", inline: true, content: "text*", atom: true, toDOM: () => ["span", 0] } });
+  const { view, type } = (current = setup(union(defineBasicExtension(), equation, defineAutocomplete({ sources: [slash] }))));
+  const { schema } = view.state;
+  view.dispatch(view.state.tr.insert(1, schema.node("equation", null, schema.text("x /"))));
+  expect(new Context(view.state, 6, false).textBefore()).toBe("￼".repeat(5));
+  type("b");
+  await settle();
+  expect(autocompleteOf(view.state)).toBeNull();
+});
+
+test("trigger is null in inline code, and matchBefore reads an escaped $ ending a pattern as the character", () => {
+  const { doc, p, schema } = tagged(defineBasicExtension());
+  const { view } = (current = setup(defineBasicExtension(), doc(p("x ", schema.text("a :sm", [schema.mark("code")])))));
+  expect(new Context(view.state, 8, false).trigger(":")).toBeNull();
+  const other = setup(defineBasicExtension(), doc(p("US$ 5<a>")));
+  expect(new Context(other.view.state, other.view.state.selection.from, false).matchBefore(/US\$/)).toBeNull();
+  expect(new Context(other.view.state, other.view.state.selection.from, false).matchBefore(/US\$ \d/)?.text).toBe("US$ 5");
+  other.destroy();
+});
+
+test("match ranges index the label, whose letters may lower-case to more than one", () => {
+  const found = match("İstanbul", "stan");
+  const [from, to] = found?.ranges[0] ?? [0, 0];
+  expect("İstanbul".slice(from, to)).toBe("stan");
+  expect(match("İstanbul", "ist")?.ranges).toEqual([[0, 3]]);
+});
+
+test("a list that goes brings back the one it was mounted over, so a grid kept mounted keeps its keys", async () => {
+  const { view, type, run } = editor(slash);
+  const key = (name: string) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: name })));
+  run(setCompletionList("grid", { ownKeys: true }));
+  run(setCompletionList("menu"));
+  run(setCompletionList(null, { ifCurrent: "menu" }));
+  type("/");
+  await settle();
+  // The grid's again: the plugin leaves it the arrows.
+  key("ArrowDown");
+  expect(autocompleteOf(view.state)?.highlighted).toBe(0);
+  // A list under another goes without showing.
+  run(setCompletionList("menu"));
+  expect(run(setCompletionList(null, { ifCurrent: "grid" }))).toBe(true);
+  expect(run(setCompletionList(null, { ifCurrent: "grid" }))).toBe(false);
+  run(setCompletionList(null, { ifCurrent: "menu" }));
+  expect(view.dom.hasAttribute("aria-controls")).toBe(false);
 });

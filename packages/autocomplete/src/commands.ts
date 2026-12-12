@@ -1,6 +1,6 @@
 import { addEffects, type Effect, isEditable } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
-import { type AutocompleteState, closeEffect, cursor, highlightEffect, key, listEffect, startEffect, submenuEffect } from "./state";
+import { type AutocompleteState, closeEffect, cursor, highlightEffect, key, listEffect, listGoneEffect, startEffect, submenuEffect } from "./state";
 
 const ui = <T>(state: EditorState, effect: Effect<T>) => addEffects(state.tr, effect).setMeta("addToHistory", false);
 
@@ -129,7 +129,10 @@ export const completionOptionId = (id: string, list: Pick<AutocompleteState, "pa
 
 /** Options for `setCompletionList`. */
 export interface CompletionListOptions {
-  /** Only while this is still the list's id: a list going away leaves one that came after it. */
+  /**
+   * With a null id, the list of this id goes, wherever it is: one mounted after it stays on screen,
+   * and when it was the one on screen, the list mounted before it comes back.
+   */
   ifCurrent?: string;
   /**
    * Whether the list takes ↑ ↓, Page Up and Down, Enter and Tab itself, listening on the editor's
@@ -143,14 +146,17 @@ export interface CompletionListOptions {
 
 /**
  * Name the listbox on screen, for the text's `aria-controls` and `aria-activedescendant`
- * (`${id}-${index}` names each option), or null when it goes. `Autocomplete.List` does this; a
- * list of your own calls it.
+ * (`${id}-${index}` names each option), or null when it goes, bringing back the one it was
+ * mounted over. `Autocomplete.List` does this; a list of your own calls it.
  */
 export const setCompletionList =
   (id: string | null, { ifCurrent, ownKeys = false, label }: CompletionListOptions = {}): Command =>
   (state, dispatch) => {
     const value = key.getState(state);
-    if (!value || (ifCurrent !== undefined && value.list?.id !== ifCurrent)) return false;
-    dispatch?.(ui(state, listEffect.of(id === null ? null : { id, ownKeys, label })));
+    if (!value) return false;
+    if (id !== null) dispatch?.(ui(state, listEffect.of({ id, ownKeys, label })));
+    else if (ifCurrent === undefined ? value.list : value.list?.id === ifCurrent || value.under.some((l) => l.id === ifCurrent))
+      dispatch?.(ui(state, listGoneEffect.of(ifCurrent ?? null)));
+    else return false;
     return true;
   };

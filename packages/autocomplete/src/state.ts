@@ -1,7 +1,8 @@
 import { changedMapping, defineEffect, effectsIn } from "@editor-components/core";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
-import { AttrStep, ReplaceStep, type StepMap } from "prosemirror-transform";
+import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import type { AutocompleteOptions } from "./config";
+import { anchoredAtEnd, lineText } from "./context";
 import { match } from "./match";
 import type { Completion, CompletionResult, CompletionSection, CompletionSource, Option } from "./types";
 
@@ -72,6 +73,8 @@ export interface PluginState {
   held: boolean;
   /** The list on screen; set by the React parts. */
   list: List | null;
+  /** The lists mounted before it, oldest first: the last comes back when it goes. */
+  under: readonly List[];
   /** The lists the open submenus opened from, outermost first. */
   outer: readonly AutocompleteState[];
 }
@@ -91,8 +94,10 @@ export const closeEffect = defineEffect<boolean>();
 export const highlightEffect = defineEffect<number>();
 /** Show the submenu of the option at an index, or go back from one (null). */
 export const submenuEffect = defineEffect<number | null>();
-/** Name the list on screen, or none (null). */
-export const listEffect = defineEffect<List | null>();
+/** Name the list on screen. */
+export const listEffect = defineEffect<List>();
+/** The list of this id went, or the one on screen (null): the one under it comes back. */
+export const listGoneEffect = defineEffect<string | null>();
 /** Hold Enter or Tab until the sources answer (true), or let it go (false). */
 export const holdEffect = defineEffect<boolean>();
 /** Sources' answers to their requests. */
@@ -117,11 +122,13 @@ export const cursor = (state: EditorState) => (state.selection.empty ? state.sel
  * mapped. Anything else that moves the cursor closes it.
  */
 function changeKind(tr: Transaction, before: EditorState): "typing" | "backspace" | "mapped" | "other" | "none" {
-  // An edit that only sets attributes (a block's id, written after typing) moves no text, so it is no edit here.
-  if (!tr.docChanged || tr.steps.every((step) => step instanceof AttrStep)) return tr.selectionSet && !tr.selection.eq(before.selection) ? "other" : "none";
+  // Steps that only set attributes or marks (a block's id written after typing, the suggest mode's
+  // insertion mark on what was typed) move no text, so they are no edit here.
+  const steps = tr.steps.filter((step) => !(step instanceof AttrStep || step instanceof AddMarkStep || step instanceof RemoveMarkStep));
+  if (!steps.length) return tr.selectionSet && !tr.selection.eq(before.selection) ? "other" : "none";
   if (!tr.selection.empty) return "other";
   const { from, to, empty, head } = before.selection;
-  const step = tr.steps.length === 1 ? tr.steps[0] : undefined;
+  const step = steps.length === 1 ? steps[0] : undefined;
   if (step instanceof ReplaceStep) {
     const text = step.slice.size > 0 && step.slice.content.childCount <= 1 && step.slice.content.firstChild?.isText;
     const atCursor = (step.from === from && step.to === to) || (empty && step.from < from && step.to === from);
@@ -148,7 +155,7 @@ export function valid(result: CompletionResult, state: EditorState, pos: number)
   const { validFor } = result;
   if (!validFor) return false;
   const from = result.queryFrom ?? result.from;
-  const query = state.doc.textBetween(from, pos, "\n", "￼");
+  const query = lineText(state.doc, from, pos);
   return typeof validFor === "function" ? validFor(query, from, pos, state) : anchored(validFor).test(query);
 }
 
@@ -156,7 +163,7 @@ export function valid(result: CompletionResult, state: EditorState, pos: number)
 function anchored(expr: RegExp): RegExp {
   const { source } = expr;
   const start = !source.startsWith("^");
-  const end = !source.endsWith("$");
+  const end = !anchoredAtEnd(source);
   return start || end ? new RegExp(`${start ? "^" : ""}(?:${source})${end ? "$" : ""}`, expr.flags) : expr;
 }
 
@@ -200,7 +207,7 @@ function sortOptions(active: readonly Active[], state: EditorState): Option[] {
   active.forEach((a, source) => {
     const result = a.result;
     if (!result) return;
-    const query = state.doc.textBetween(Math.min(result.queryFrom ?? result.from, pos), pos, "\n", "￼");
+    const query = lineText(state.doc, Math.min(result.queryFrom ?? result.from, pos), pos);
     result.options.forEach((completion: Completion, index) => {
       let score: number;
       let ranges: Option["match"] = [];
@@ -329,6 +336,7 @@ export const initAutocomplete = (state: EditorState, read: (state: EditorState) 
   dismissed: null,
   held: false,
   list: null,
+  under: [],
   outer: [],
 });
 
@@ -338,11 +346,12 @@ interface Settings {
   dismissed: number | null;
   held: boolean;
   list: List | null;
+  under: readonly List[];
 }
 
 /** The sources, the dismissal, the held key and the list on screen after `tr`'s effects, in order. */
 function takeEffects(tr: Transaction, settings: Settings, open: AutocompleteState | null, state: EditorState): Settings {
-  let { active, dismissed, held, list } = settings;
+  let { active, dismissed, held, list, under } = settings;
   for (const effect of effectsIn(tr)) {
     if (effect.is(startEffect)) {
       active = active.map(() => pending(true));
@@ -352,10 +361,19 @@ function takeEffects(tr: Transaction, settings: Settings, open: AutocompleteStat
       active = active.map(() => inactive);
       held = false;
     } else if (effect.is(holdEffect)) held = effect.value;
-    else if (effect.is(listEffect)) list = effect.value;
-    else if (effect.is(answerEffect)) active = takeAnswers(active, effect.value, state, dismissed);
+    else if (effect.is(listEffect)) {
+      const { id } = effect.value;
+      under = under.filter((l) => l.id !== id).concat(list && list.id !== id ? [list] : []);
+      list = effect.value;
+    } else if (effect.is(listGoneEffect)) {
+      const id = effect.value ?? list?.id;
+      if (list && list.id === id) {
+        list = under[under.length - 1] ?? null;
+        under = under.slice(0, -1);
+      } else under = under.filter((l) => l.id !== id);
+    } else if (effect.is(answerEffect)) active = takeAnswers(active, effect.value, state, dismissed);
   }
-  return { active, dismissed, held, list };
+  return { active, dismissed, held, list, under };
 }
 
 /** The highlight and the open submenus after `tr`'s effects on the list. */
@@ -418,6 +436,7 @@ export function applyAutocomplete(
       // A held key is for the text it was pressed on: an edit or a move lets it go.
       held: (kind === "none" || kind === "mapped") && value.held,
       list: value.list,
+      under: value.under,
     },
     value.open,
     state,
@@ -426,9 +445,18 @@ export function applyAutocomplete(
   let { open, outer } = value;
   if (changed || (open && tr.docChanged)) ({ open, outer } = reopen(buildOpen(settings.active, state, outer[0] ?? open), open, outer));
   ({ open, outer } = navigate(tr, open, outer));
-  const { active, dismissed, held, list } = settings;
-  if (!changed && open === value.open && outer === value.outer && dismissed === value.dismissed && held === value.held && list === value.list) return value;
-  return { ...value, active, open, outer, dismissed, held, list };
+  const { active, dismissed, held, list, under } = settings;
+  if (
+    !changed &&
+    open === value.open &&
+    outer === value.outer &&
+    dismissed === value.dismissed &&
+    held === value.held &&
+    list === value.list &&
+    under === value.under
+  )
+    return value;
+  return { ...value, active, open, outer, dismissed, held, list, under };
 }
 
 /** The open list, or null while it is closed: its options, the highlighted one, and the range they replace. */

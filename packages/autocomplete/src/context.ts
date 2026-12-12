@@ -1,4 +1,27 @@
+import type { Node } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
+
+/**
+ * The text of the block `from` is in, from `from` to `to`, one character a position: a line break as
+ * `\n` and any other inline node as `￼`s, its content included, so an equation's TeX is no text.
+ */
+export function lineText(doc: Node, from: number, to: number): string {
+  const $from = doc.resolve(from);
+  if (!$from.parent.isTextblock || to > $from.end()) return doc.textBetween(from, to, "\n", "￼");
+  const start = $from.start();
+  let text = "";
+  $from.parent.forEach((node, offset) => {
+    const a = Math.max(from - start, offset);
+    const b = Math.min(to - start, offset + node.nodeSize);
+    if (a >= b) return;
+    if (node.isText) text += node.textContent.slice(a - offset, b - offset);
+    else text += node.type.spec.linebreakReplacement ? "\n" : "￼".repeat(b - a);
+  });
+  return text;
+}
+
+/** Whether a pattern's source ends in an anchoring `$`, not an escaped `\$`. */
+export const anchoredAtEnd = (source: string) => /(?:^|[^\\])(?:\\\\)*\$$/.test(source);
 
 /** What a source is asked about: the state, where the cursor is, and whether a key asked for it. */
 export class CompletionContext {
@@ -13,17 +36,17 @@ export class CompletionContext {
     readonly explicit: boolean,
   ) {}
 
-  /** The text of the cursor's block before the cursor, with any inline node as `￼`. */
+  /** The text of the cursor's block before the cursor, with a line break as `\n` and any other inline node as `￼`s. */
   textBefore(): string {
     const $pos = this.state.doc.resolve(this.pos);
     if (!$pos.parent.isTextblock) return "";
-    return $pos.parent.textBetween(0, $pos.parentOffset, undefined, "￼");
+    return lineText(this.state.doc, $pos.start(), this.pos);
   }
 
   /** The match of `expr` that ends at the cursor, in the cursor's block, or null. */
   matchBefore(expr: RegExp): { from: number; to: number; text: string } | null {
     const text = this.textBefore();
-    const source = expr.source.endsWith("$") ? expr.source : `(?:${expr.source})$`;
+    const source = anchoredAtEnd(expr.source) ? expr.source : `(?:${expr.source})$`;
     const found = new RegExp(source, expr.flags.replace("g", "")).exec(text);
     if (!found) return null;
     return { from: this.pos - found[0].length, to: this.pos, text: found[0] };
@@ -33,11 +56,11 @@ export class CompletionContext {
    * The trigger (`/`, `@`, `[[`) the cursor is after, at the start of its block or after a space or
    * `(`, and the query typed since: `from` is the trigger's position, `queryFrom` where the query
    * starts. A query is at most 32 characters with no space; with `spaced`, single spaces too (a
-   * full name). Null in code.
+   * full name). Null in code, a code block's or an inline code mark's.
    */
   trigger(chars: string, { spaced = false }: { spaced?: boolean } = {}): { from: number; queryFrom: number; to: number; query: string } | null {
     const $pos = this.state.doc.resolve(this.pos);
-    if ($pos.parent.type.spec.code) return null;
+    if ($pos.parent.type.spec.code || $pos.marks().some((mark) => mark.type.spec.code)) return null;
     const text = this.textBefore();
     const at = text.lastIndexOf(chars);
     if (at < 0 || (at > 0 && !/[\s(]/.test(text.charAt(at - 1)))) return null;

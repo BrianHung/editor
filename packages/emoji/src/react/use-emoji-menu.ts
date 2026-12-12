@@ -1,11 +1,15 @@
-import { autocompleteOf } from "@editor-components/autocomplete";
+import { CompletionContext } from "@editor-components/autocomplete";
 import { useAutocomplete, useCompletionList } from "@editor-components/autocomplete/react";
-import { useEditorView } from "@editor-components/react";
+import { useEditorState, useEditorView } from "@editor-components/react";
 import type { ShortcodeCompletion } from "@emoji-components/core";
 import { useEmojiLabels, type EmojiSuggestionsAnchor, type UseEmojiSuggestionsReturnValue } from "emoji-components";
+import type { EditorState } from "prosemirror-state";
 import { type MouseEvent, type PointerEvent, useCallback, useId, useMemo } from "react";
 import { type EmojiCompletion, emojiStoreOf, insertEmoji } from "@editor-components/emoji";
 import { useEditorEmojiStore } from "./use-editor-emoji-store";
+
+/** The `:` the cursor is after and the query typed since, as the emoji source reads them: another source's list may start earlier. */
+const colonAt = (state: EditorState) => new CompletionContext(state, state.selection.head, false).trigger(":");
 
 const nowhere: EmojiSuggestionsAnchor = { getBoundingClientRect: () => new DOMRect(), contextElement: undefined };
 const noRef = () => {};
@@ -49,6 +53,7 @@ export interface UseEmojiMenu extends UseEmojiSuggestionsReturnValue {}
 export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): UseEmojiMenu {
   const view = useEditorView();
   const list = useAutocomplete<EmojiCompletion>();
+  const query = useEditorState((state) => colonAt(state)?.query ?? "");
   const labels = useEmojiLabels();
   useEditorEmojiStore();
   // The listbox the text's `aria-controls` and `aria-activedescendant` name, as `Autocomplete.Root` does.
@@ -89,9 +94,9 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
   const insert = useCallback<UseEmojiMenu["insert"]>(
     (selection) => {
       if (!view || view.isDestroyed) return;
-      const from = autocompleteOf(view.state)?.from;
+      const at = colonAt(view.state);
       emojiStoreOf(view.state)?.select(selection.unified);
-      insertEmoji(selection.emoji, from == null ? undefined : { from, to: view.state.selection.to })(view.state, view.dispatch);
+      insertEmoji(selection.emoji, at ? { from: at.from, to: view.state.selection.to } : undefined)(view.state, view.dispatch);
       view.focus();
     },
     [view],
@@ -113,7 +118,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
 
   return {
     open,
-    query: list.query,
+    query,
     suggestions,
     highlightedIndex,
     anchor,
