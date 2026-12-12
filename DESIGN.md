@@ -171,9 +171,14 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   every one of a transaction's read in order (`effectsIn(tr)`); never through `tr.setMeta`.
 - **Dry runs.** A command with no `dispatch` only answers, from the state it is given, building no
   state of its own, as prosemirror-commands' do; a test runs every exported command so.
-- **Per-editor state.** A plugin is made once per schema and shared by every editor from the
-  extension, so what changes per editor lives in plugin state or the plugin's `view()`, never its
-  closure, and DOM comes from the view's own document.
+- **Per-editor state.** A plugin factory (`definePlugin(() => …)`) runs once per editor, and
+  `resolve(extension, schema, { state })` hands the editor's own plugins back when it is
+  reconfigured, as CodeMirror's `Configuration.resolve` reuses the old state's configuration; no
+  table keyed by schema shares them between editors. A plugin given as an object is in every editor
+  made from the extension, so what changes per editor lives in plugin state or the plugin's
+  `view()`, never a module or a closure, and DOM comes from the view's own document.
+  `scripts/check-per-view.mjs` flags module-level mutable state that a plugin reads, and the global
+  `document` and `window`.
 - **React parts.** A part group's `X.Root` takes its hook's result as `value` (and `onValueChange`
   where the value is the app's). Parts read context, never `nodeProps`: a part inside a node view
   reads it with `useNodeProps()`. A hook is `use<Thing>(options?)`, with `Use<Thing>Options` and an

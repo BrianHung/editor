@@ -55,7 +55,7 @@ export function defineCompartment(name = `compartment${++count}`): Compartment {
       const built = locate(state);
       if (!built) throw new Error(`"${name}" can't be reconfigured: this state wasn't made from an extension (createState or resolve).`);
       const contents = new Map(built.contents).set(compartment, extension);
-      const { plugins } = resolve(built.root, state.schema, { compartments: contents });
+      const { plugins } = resolve(built.root, state.schema, { compartments: contents, state });
       const outside = state.plugins.filter((p) => !built.plugins.includes(p));
       return state.reconfigure({ plugins: [...plugins, ...outside] });
     },

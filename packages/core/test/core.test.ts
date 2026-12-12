@@ -331,11 +331,17 @@ describe("node attributes", () => {
 describe("resolving again", () => {
   const rule = () => defineInputRule(new InputRule(/->$/, "→"));
 
-  test("hands back the same plugins for the same schema, the input rules' and node views' included", () => {
-    const ext = union(basics(), rule(), defineNodeViews({ heading: () => ({ dom: document.createElement("h1") }) }));
-    const first = resolve(ext);
-    expect(resolve(ext, first.schema).plugins).toEqual(first.plugins);
-    expect(resolve(ext, first.schema).plugins.every((p, i) => p === first.plugins[i])).toBe(true);
+  test("hands back a state's plugins, the input rules' and node views' included, and makes another editor its own", () => {
+    const plugins: Plugin[] = [];
+    const made = definePlugin(() => plugins[plugins.push(new Plugin({})) - 1] ?? []);
+    const ext = union(basics(), made, rule(), defineNodeViews({ heading: () => ({ dom: document.createElement("h1") }) }));
+    const state = createState(ext);
+    const again = resolve(ext, state.schema, { state }).plugins;
+    expect(again.every((p, i) => p === state.plugins[i])).toBe(true);
+    const other = createState(ext, { schema: state.schema });
+    expect(plugins).toHaveLength(2);
+    expect(state.plugins).toContain(plugins[0]);
+    expect(other.plugins).toContain(plugins[1]);
   });
 
   test("of plugins with one key, the first is kept, so a later extension can override an earlier one's options", () => {

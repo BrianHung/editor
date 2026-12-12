@@ -192,9 +192,12 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
         return next;
       });
   }, []);
-  // What the base and the added extensions resolve to. Resolving is cached per schema, so the
-  // plugins and components are the same objects until an extension comes or goes.
-  const resolved = useMemo(() => resolve(union(extension, ...added), state.schema, { compartments: contents }), [extension, added, contents, state.schema]);
+  // What the base and the added extensions resolve to, reusing the editor's plugins and components
+  // until an extension comes or goes.
+  const resolved = useMemo(
+    () => resolve(union(extension, ...added), state.schema, { compartments: contents, state: store.get() }),
+    [extension, added, contents, state.schema, store],
+  );
   // Before paint, as useExtension adds them, so a menu's keys are in the state before a key can come.
   useIsomorphicLayoutEffect(() => {
     // Nothing added or swapped yet: the state already has the base's plugins.

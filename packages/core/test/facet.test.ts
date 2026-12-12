@@ -77,7 +77,7 @@ describe("facets", () => {
     const a = union(base, names.of("a"));
     const state = createState(a);
     // The same configuration resolves to the same plugins, so they keep their state.
-    expect(resolve(a, state.schema).plugins).toEqual(state.plugins);
+    expect(resolve(a, state.schema, { state }).plugins).toEqual(state.plugins);
     const other = state.reconfigure({ plugins: resolve(union(base, names.of("b"), names.of("c")), state.schema).plugins });
     expect(facetValue(other, names)).toEqual(["b", "c"]);
     expect(facetValue(state, names)).toEqual(["a"]);

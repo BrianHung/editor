@@ -1,7 +1,7 @@
 import { inputRules, type InputRule } from "prosemirror-inputrules";
 import { keymap } from "prosemirror-keymap";
 import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, Schema, type TagParseRule } from "prosemirror-model";
-import { type Command, Plugin, type PluginKey } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, type PluginKey } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
 import { clickCount } from "./clicks";
@@ -17,7 +17,7 @@ import {
   Priority,
 } from "./extension";
 import { transactionLog } from "./listen";
-import { type Built, byFacet, type Facet, facets, facetsPlugin, type MarkComponent, type NodeComponent, outputOf, sameItems } from "./facet";
+import { type Built, byFacet, type Facet, facets, facetsPlugin, locate, type MarkComponent, type NodeComponent, outputOf, sameItems } from "./facet";
 
 /**
  * Every part in an extension tree, highest priority first, in the order given within a priority.
@@ -57,16 +57,14 @@ export interface Resolved<Nodes extends string = string, Marks extends string = 
 
 /** Options for `resolve`. */
 export interface ResolveOptions {
-  /** What each compartment holds, where it isn't what the tree gives it (`compartment.reconfigure`). */
+  /** What each compartment holds, where it isn't what the tree gives it. */
   compartments?: ReadonlyMap<CompartmentRef, Extension>;
+  /** A state of the editor being reconfigured, whose plugins are reused where their parts are unchanged. */
+  state?: EditorState;
 }
 
-/**
- * What has been made for one schema, so resolving again hands back the same plugins and they keep
- * their state. Every editor made from the extension with that schema shares them, so a plugin keeps
- * what changes per editor in its state or its `view()`, never in its closure.
- */
-interface Made {
+/** What one editor's configurations have made, by part, for its next configuration to reuse. */
+export interface Made {
   /** What each part made, plugins or input rules. */
   byPart: {
     plugins: WeakMap<Part, PartMade<Plugin>>;
@@ -87,7 +85,8 @@ interface PartMade<T> {
   out: readonly T[];
   read: Map<AnyFacet, readonly Part[]>;
 }
-const madeFor = new WeakMap<Schema, Made>();
+
+const newMade = (): Made => ({ byPart: { plugins: new WeakMap(), rules: new WeakMap(), keymaps: new WeakMap() }, keymaps: new WeakMap() });
 
 const MODIFIERS: Record<string, string> = {
   a: "Alt",
@@ -118,27 +117,20 @@ const NONE: Readonly<Record<string, never>> = Object.freeze({});
 const NO_CONTENTS: ReadonlyMap<CompartmentRef, Extension> = new Map();
 
 /**
- * The schema and plugins an extension tree makes, for `EditorState.create` or any ProseMirror
- * setup. Given the schema of a running editor, the tree's nodes and marks must already be in it
- * (a state's schema never changes), and `resolve(more, state.schema).plugins` with
- * `state.reconfigure` changes a running editor's plugins. `reconfigure` carries a plugin's state
- * over by its key, and plugins are made once per schema, so resolving again hands back the same
- * plugin objects and even unkeyed plugins keep their state.
- *
- * As with nodes, the first (highest) definition wins: of two plugins with one key (two
- * `defineHistory()`s), the later is left out, so `union(defineHistory({ depth: 50 }), basic)` overrides.
+ * The schema and plugins an extension tree makes, for `EditorState.create`. Given a schema, the
+ * tree's nodes and marks must already be in it. Given a `state`, the plugins its configuration made
+ * are handed back where their parts are unchanged, so `state.reconfigure` keeps their state.
  */
 export function resolve<E extends Extension>(
   extension: E,
   existing?: Schema,
-  { compartments = NO_CONTENTS }: ResolveOptions = {},
+  { compartments = NO_CONTENTS, state }: ResolveOptions = {},
 ): Resolved<NodesOf<E>, MarksOf<E>> {
   const parts = flatten(extension, compartments);
   const groups = byFacet(parts);
   const schema = existing ?? schemaOf(groups);
   if (existing) assertIn(existing, groups);
-  let made = madeFor.get(schema);
-  if (!made) madeFor.set(schema, (made = { byPart: { plugins: new WeakMap(), rules: new WeakMap(), keymaps: new WeakMap() }, keymaps: new WeakMap() }));
+  const made = (state?.schema === schema && locate(state)?.made) || newMade();
   // Static values, for plugins to read as they are made, and for `facetValue` to hand back as they are.
   const statics = new Map<AnyFacet, unknown>();
   for (const [facet, list] of groups) if (!list.some((p) => p.get)) statics.set(facet, facet.combine(list.map((p) => p.value)));
@@ -222,7 +214,7 @@ export function resolve<E extends Extension>(
   plugins.push(clickCount, transactionLog);
   // Last, so a derived input can read every other plugin's state.
   if (!made.facets || !sameItems(made.facets.from, parts) || made.facets.root !== extension || !sameMap(made.facets.contents, compartments))
-    made.facets = { from: parts, root: extension, contents: compartments, built: facetsPlugin(groups, statics, extension, compartments) };
+    made.facets = { from: parts, root: extension, contents: compartments, built: facetsPlugin(groups, statics, extension, compartments, made) };
   const { built } = made.facets;
   plugins.push(built.plugin);
   const out = firstOfEachKey(plugins);

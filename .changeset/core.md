@@ -37,3 +37,4 @@ A plugin is made once per schema and shared by every editor from the extension, 
 
 - Breaking: `setCursor` and `mapEffects` are no longer exported. `sequence` and `extendWith` map effects for you.
 - `isActive(state, type, attrs?)` takes a `NodeType` or `MarkType` as well as a name, as the commands do.
+- Breaking: plugins are no longer shared by schema. A plugin factory runs once per editor, and `resolve(extension, schema, { state })` hands back the plugins `state`'s configuration made, as CodeMirror's `Configuration.resolve` reuses the old state's. Reconfiguring a running editor by hand passes its state: `state.reconfigure({ plugins: resolve(more, state.schema, { state }).plugins })`.

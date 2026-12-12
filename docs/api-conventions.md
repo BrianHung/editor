@@ -191,8 +191,8 @@ a plugin whose state an effect changes reads them all, in order, as CodeMirror's
 loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`. `effectOf` (the
 last) is for an effect that sets one value, where the last one set wins.
 
-A plugin is made once per schema and shared by every editor made from the extension, so its
-closure holds nothing that changes per editor. What a state needs is plugin state; what a view
+A plugin given as an object is shared by every editor made from the extension, and a factory's
+plugin is the editor's own, so neither keeps what changes per editor in a module's variables. What a state needs is plugin state; what a view
 needs (timers, listeners, elements, a parser it frees) is in the plugin's `view()`, or in a
 `WeakMap` keyed by the view, as ProseMirror's plugin views hold DOM and timers. A closure keeps only
 what every editor can share: a loaded module, a cache keyed by an immutable value. DOM is made in

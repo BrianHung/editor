@@ -3,6 +3,7 @@ import type { MarkSpec, NodeSpec } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
+import type { Made } from "./resolve";
 import { type AnyFacet, type CompartmentRef, type Extension, type ExtensionContext, leaf, makeExtension, type Part, type PluginSource } from "./extension";
 
 /** How a facet's inputs become its value. */
@@ -145,6 +146,8 @@ export interface Built {
   root: Extension;
   contents: ReadonlyMap<CompartmentRef, Extension>;
   plugins: readonly Plugin[];
+  /** What the editor's configurations have made, which its next configuration reuses. */
+  made: Made;
 }
 
 /** A facet with a derived input, and what its inputs were in a state. */
@@ -204,6 +207,7 @@ export function facetsPlugin(
   statics: Map<AnyFacet, unknown>,
   root: Extension,
   contents: ReadonlyMap<CompartmentRef, Extension>,
+  made: Made,
 ): Built {
   const dynamic = new Map<AnyFacet, readonly Part[]>();
   for (const [facet, list] of groups) if (list.some((i) => i.get)) dynamic.set(facet, list);
@@ -236,7 +240,7 @@ export function facetsPlugin(
       },
     },
   });
-  const built: Built = { plugin, statics, dynamic, root, contents, plugins: [] };
+  const built: Built = { plugin, statics, dynamic, root, contents, plugins: [], made };
   builtOf.set(plugin, built);
   return built;
 }
