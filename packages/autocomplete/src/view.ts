@@ -75,33 +75,36 @@ export class CompletionView implements PluginView {
     }
   }
 
-  /** Ask every source the state waits on that hasn't been asked: those that answer now, in one transaction. */
+  /**
+   * Ask every source the state waits on that hasn't been asked: those that answer now, in one
+   * transaction. The sources are the state's own, which its `active` lines up with, not the
+   * configuration's, which may have changed since the state last took them in.
+   */
   private ask() {
     this.drop();
     const { state } = this.view;
     const value = key.getState(state);
     if (!value) return;
-    const { sources } = this.read(state);
     const now: Answer[] = [];
-    value.active.forEach((a, source) => {
+    value.active.forEach((a, i) => {
       const { request } = a;
-      const ask = sources[source];
+      const ask = value.sources[i];
       if (a.state !== PENDING || !request || !ask || this.asked.has(request)) return;
       this.asked.add(request);
       const context = new CompletionContext(state, cursor(state) ?? state.selection.head, a.explicit);
       const at = a.maps.length;
       const answer = ask(context);
       if (!isPromise(answer)) {
-        now.push({ source, request, at, result: answer });
+        now.push({ request, at, result: answer });
         return;
       }
       const query: Query = { request, context };
       this.queries.add(query);
       answer.then(
-        (result) => this.answered(query, [{ source, request, at, result }]),
+        (result) => this.answered(query, [{ request, at, result }]),
         (error) => {
           console.error(error);
-          this.answered(query, [{ source, request, at, result: null }]);
+          this.answered(query, [{ request, at, result: null }]);
         },
       );
     });

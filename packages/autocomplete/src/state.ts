@@ -78,7 +78,6 @@ export interface PluginState {
 
 /** A source's answer to a request, made when the document had `at` of the request's `maps`. */
 export interface Answer {
-  source: number;
   request: Request;
   at: number;
   result: CompletionResult | null;
@@ -297,12 +296,17 @@ export function reopen(
   return { open, outer: stack };
 }
 
-/** The sources' states with `answers` taken in, each mapped to this document; stale answers are dropped. */
+/**
+ * The sources' states with `answers` taken in, each mapped to this document. An answer goes to the
+ * source still waiting on its request, wherever that source now is, as CodeMirror's `RunningQuery`
+ * finds its own; an answer no source waits on is stale and dropped.
+ */
 function takeAnswers(active: readonly Active[], answers: readonly Answer[], state: EditorState, dismissed: number | null): readonly Active[] {
   let next: Active[] | null = null;
   for (const answer of answers) {
-    const a = (next ?? active)[answer.source];
-    if (!a || a.state !== PENDING || a.request !== answer.request) continue;
+    const index = (next ?? active).findIndex((a) => a.state === PENDING && a.request === answer.request);
+    const a = (next ?? active)[index];
+    if (!a) continue;
     // The changes made since the source was asked.
     const since = a.maps.slice(answer.at);
     let result = answer.result;
@@ -310,9 +314,9 @@ function takeAnswers(active: readonly Active[], answers: readonly Answer[], stat
     if (result && dismissed !== null && result.from === dismissed) result = null;
     const pos = cursor(state);
     next ??= [...active];
-    if (!result || pos === null || !stillIn(result, pos)) next[answer.source] = inactive;
-    else if (since.length && !valid(result, state, pos)) next[answer.source] = pending(a.explicit, result);
-    else next[answer.source] = { state: RESULT, explicit: a.explicit, result, request: null, maps: [] };
+    if (!result || pos === null || !stillIn(result, pos)) next[index] = inactive;
+    else if (since.length && !valid(result, state, pos)) next[index] = pending(a.explicit, result);
+    else next[index] = { state: RESULT, explicit: a.explicit, result, request: null, maps: [] };
   }
   return next ?? active;
 }

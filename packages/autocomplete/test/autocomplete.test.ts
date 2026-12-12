@@ -484,6 +484,45 @@ test("sources are matched by identity: one swapped for another closes the list a
   expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
 
+test("a source moved while its query is in flight takes its answer where it now is", async () => {
+  const people = deferred();
+  const slot = defineCompartment();
+  const { view, type } = (current = setup(union(defineBasicExtension(), defineAutocomplete(), slot.of(completionSources.of(people.source)))));
+  type("@");
+  await settle();
+  // Another source added ahead of it, which moves it from first to second.
+  view.updateState(slot.reconfigure(view.state, union(completionSources.of(() => null), completionSources.of(people.source))));
+  view.dispatch(view.state.tr);
+  people.answer(0, ["Ada"]);
+  await settle();
+  expect(labels(view.state)).toEqual(["Ada"]);
+  expect(status(view.state)).toBe("active");
+});
+
+test("a source is asked from the state's own list, even when the configuration changed before the state took it in", async () => {
+  const people = deferred();
+  let other = 0;
+  const slot = defineCompartment();
+  const { view, type } = (current = setup(union(defineBasicExtension(), defineAutocomplete(), slot.of(completionSources.of(people.source)))));
+  type("@");
+  // Reconfigured with no transaction, before the view asks: the state still lists only the first source.
+  view.updateState(
+    slot.reconfigure(
+      view.state,
+      union(
+        completionSources.of(() => {
+          other++;
+          return null;
+        }),
+        completionSources.of(people.source),
+      ),
+    ),
+  );
+  await settle();
+  expect(other).toBe(0);
+  expect(people.asked).toEqual([""]);
+});
+
 test("openCompletionWith(trigger) types the trigger, after a space past a word, and opens the list its sources answer", async () => {
   const people: CompletionSource = (ctx) => {
     const t = ctx.trigger("@");
