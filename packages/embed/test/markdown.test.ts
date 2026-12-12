@@ -18,3 +18,9 @@ test("a bookmark's image and icon are taken only as safe links, as its HTML and 
   const doc = markdown.parse(':::bookmark{url="https://example.com" image="javascript:alert(1)" icon="https://example.com/i.png"}\n:::\n');
   expect(doc.child(0).attrs).toMatchObject({ image: null, icon: "https://example.com/i.png" });
 });
+
+test("a bookmark's picture at a path is on the page's own host, and a path with no page is dropped", () => {
+  const doc = markdown.parse(':::bookmark{url="https://example.com/post" image="/logo.png" icon="./i.png"}\n:::\n\n:::bookmark{image="/logo.png"}\n:::\n');
+  expect(doc.child(0).attrs).toMatchObject({ image: "https://example.com/logo.png", icon: "https://example.com/i.png" });
+  expect(doc.child(1).attrs).toMatchObject({ image: null });
+});

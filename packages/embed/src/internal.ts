@@ -2,4 +2,4 @@
 // there as `#internal` (package.json `imports`). It isn't an export, so it isn't API.
 export { resolveIn } from "./commands";
 export { isBookmarkPending } from "./plugin";
-export { embedFrameAttrs } from "./providers";
+export { embedFrameAttrs, isSafeEmbedSrc } from "./providers";

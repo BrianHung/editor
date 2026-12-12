@@ -1,6 +1,6 @@
 import { facetValue } from "@editor-components/core";
 import { bookmarkAttrsOf, embedAttrsOf, embedProviders, parseEmbedURL, resolveEmbed } from "@editor-components/embed";
-import { embedFrameAttrs, isBookmarkPending } from "#internal";
+import { embedFrameAttrs, isBookmarkPending, isSafeEmbedSrc } from "#internal";
 import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { type CSSProperties, createContext, forwardRef, useContext, useMemo, useState } from "react";
@@ -144,6 +144,8 @@ function Card() {
   // Each picture that failed, by address: one for the icon and one for the image, so neither's failure draws the other again.
   const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set());
   const fail = (src: string) => setBroken((prev) => new Set(prev).add(src));
+  // A picture from a document or a peer is drawn only from an `https:` address, as `toDOM` draws it.
+  const shown = (src: string | null): src is string => !!src && isSafeEmbedSrc(src) && !broken.has(src);
   return (
     <a
       data-slot="bookmark-card"
@@ -162,11 +164,11 @@ function Card() {
         <span data-slot="bookmark-title">{title || host}</span>
         {description && <span data-slot="bookmark-description">{description}</span>}
         <span data-slot="bookmark-url">
-          {icon && !broken.has(icon) && <img data-slot="bookmark-icon" src={icon} alt="" onError={() => fail(icon)} />}
+          {shown(icon) && <img data-slot="bookmark-icon" src={icon} alt="" onError={() => fail(icon)} />}
           <span>{href ?? url}</span>
         </span>
       </span>
-      {image && !broken.has(image) && <img data-slot="bookmark-image" src={image} alt="" loading="lazy" onError={() => fail(image)} />}
+      {shown(image) && <img data-slot="bookmark-image" src={image} alt="" loading="lazy" onError={() => fail(image)} />}
     </a>
   );
 }

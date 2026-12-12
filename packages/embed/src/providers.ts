@@ -32,14 +32,15 @@ export const embedProviders = defineFacet<EmbedProvider>({ name: "embedProviders
 const HTTPS = { schemes: ["https"], relative: false };
 
 /**
- * A link as an `https:` URL to embed, or null. A bare domain gets `https://`; other schemes and
- * credentials are refused.
+ * A link as an `https:` URL to embed, or null. A bare domain gets `https://`; other schemes,
+ * credentials and relative paths (`/logo.png`, which isn't the domain `logo.png`) are refused.
  */
 export function parseEmbedURL(input: string): URL | null {
   const text = input.trim();
   // One token: a space or control character inside isn't a link (and can hide a scheme, `java\tscript:`).
   // biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are the point.
   if (!text || /[\s\u0000-\u001f\u007f]/.test(text)) return null;
+  if (/^(?:\/(?!\/)|\.|\?|#)/.test(text)) return null;
   const withScheme = /^[a-z][a-z\d+.-]*:/i.test(text) && !/^[a-z\d.-]+:\d+(\/|$)/i.test(text) ? text : `https://${text}`;
   if (!isSafeURL(withScheme, HTTPS)) return null;
   let url: URL;
