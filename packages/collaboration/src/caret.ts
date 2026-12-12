@@ -74,10 +74,18 @@ export class Activity {
   /** A caret for them (`createCaret`) in `ownerDocument`, idle as they are now, which follows their activity from here on. */
   caret(identity: CollaboratorIdentity, ownerDocument: Document): HTMLElement {
     const caret = createCaret(identity, { idle: this.isIdle(identity.id), ownerDocument });
-    let carets = this.#carets.get(identity.id);
-    if (!carets) this.#carets.set(identity.id, (carets = new Set()));
-    carets.add(caret);
+    this.hold(caret);
     return caret;
+  }
+
+  /** Have a caret drawn elsewhere (by `createCaret`) follow its person's activity. */
+  hold(caret: HTMLElement) {
+    const id = caret.getAttribute("data-collaborator");
+    if (id === null) return;
+    let carets = this.#carets.get(id);
+    if (!carets) this.#carets.set(id, (carets = new Set()));
+    carets.add(caret);
+    caret.toggleAttribute("data-idle", this.isIdle(id));
   }
 
   /** They moved: show their name, and hide it `idleAfter` ms from now. */

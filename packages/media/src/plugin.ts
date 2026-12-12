@@ -6,14 +6,16 @@ import {
   effectsIn,
   facetValue,
   isRemoteTransaction,
+  pluginViewOf,
   transactionListeners,
+  ViewPlugin,
 } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import { type EditorState, NodeSelection, Plugin, type Transaction } from "prosemirror-state";
+import { type EditorState, NodeSelection, Plugin, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { isMedia, type MediaBlockSpec, mediaSpec } from "./blocks";
 import { isCopiedImage, pastedURL, pasteURL } from "./paste";
-import { type UploadPresenceStatus, uploadPresence } from "./presence";
+import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./presence";
 import { optionalTextAttr } from "./schema";
 import {
   addUploads,
@@ -30,7 +32,7 @@ import {
   uploadSettled,
 } from "./state";
 import { runUpload } from "./upload";
-import { SETTLED, sizeAttrs, uploadsOf } from "./uploads";
+import { SETTLED, sizeAttrs, Uploads } from "./uploads";
 
 /** The most uploads remembered for redo. */
 const FINISHED_LIMIT = 200;
@@ -181,6 +183,84 @@ const sameUploads = (a: ReadonlyMap<string, UploadPresenceStatus> | null | undef
 const droppedFrom = (before: MediaState, now: MediaState) =>
   [...before.stopped.values()].filter((u) => !now.stopped.has(u.id) && !now.uploads.some((n) => n.id === u.id));
 
+/**
+ * The uploads an editor runs, started from its state, and what other peers' presence says they
+ * upload. Kept through a reconfigure, so a compartment drawn again finds its uploads still going.
+ */
+class MediaView implements PluginView {
+  readonly uploads: Uploads;
+  private readonly presence: UploadPresence | undefined;
+  private readonly unsubscribe: (() => void) | undefined;
+  private queued = false;
+
+  constructor(private readonly view: EditorView) {
+    this.uploads = new Uploads(view);
+    this.presence = facetValue(view.state, uploadPresence);
+    this.unsubscribe = this.presence?.subscribe(this.heard);
+    this.heard();
+    const initial = mediaKey.getState(view.state);
+    if (initial) this.start(initial);
+    this.uploads.publish();
+  }
+
+  update(view: EditorView, prevState: EditorState) {
+    const before = mediaKey.getState(prevState);
+    const now = mediaKey.getState(view.state);
+    if (!before || !now) return;
+    const { uploads } = this;
+    if (before.uploads !== now.uploads) {
+      for (const upload of before.uploads) {
+        if (now.uploads.some((u) => u.id === upload.id)) continue;
+        uploads.stop(upload.id);
+        // Kept for redo, it keeps its preview; else the block draws from its own source by now.
+        if (!now.stopped.has(upload.id)) setTimeout(() => URL.revokeObjectURL(upload.preview), 1000);
+      }
+      this.start(now);
+      uploads.publish();
+    }
+    if (before.stopped !== now.stopped) for (const upload of droppedFrom(before, now)) URL.revokeObjectURL(upload.preview);
+    // A file is kept while its upload is in the state, running, failed or stopped for redo.
+    if (before.uploads !== now.uploads || before.stopped !== now.stopped)
+      for (const id of uploads.files.keys()) if (!now.stopped.has(id) && !now.uploads.some((u) => u.id === id)) uploads.files.delete(id);
+  }
+
+  /** The editor is gone: its uploads stop and leave presence. */
+  destroy() {
+    this.unsubscribe?.();
+    const media = mediaKey.getState(this.view.state);
+    this.uploads.destroy(this.presence);
+    for (const upload of [...(media?.uploads ?? []), ...(media?.stopped.values() ?? [])]) URL.revokeObjectURL(upload.preview);
+  }
+
+  /** Start each upload the state has that isn't running: new, retried, or back with its block. */
+  private start(state: MediaState) {
+    for (const upload of state.uploads) if (!upload.failed && !this.uploads.running.has(upload.id)) void runUpload(this.view, upload);
+  }
+
+  /** Other peers' uploads, read again after each change their presence says, once the current update is done. */
+  private readonly heard = () => {
+    const { presence, view } = this;
+    if (this.queued || !presence) return;
+    this.queued = true;
+    queueMicrotask(() => {
+      this.queued = false;
+      if (view.isDestroyed || !pluginViewOf(view, mediaViews)) return;
+      const read = presence.read();
+      // Offline: keep what was last known, rather than take every peer as gone.
+      if (!read) return;
+      const next = new Map<string, UploadPresenceStatus>();
+      for (const { id, status } of read) next.set(id, status);
+      if (!sameUploads(mediaKey.getState(view.state)?.peers, next))
+        view.dispatch(addEffects(view.state.tr, peerUploads.of(next)).setMeta("addToHistory", false));
+    });
+  };
+}
+
+const mediaViews = new ViewPlugin((view) => new MediaView(view));
+
+/** The uploads `view` runs, or null in an editor without media blocks. */
+export const uploadsOf = (view: EditorView): Uploads | null => pluginViewOf(view, mediaViews)?.uploads ?? null;
+
 /** The shared plugin of media blocks: uploads, links pasted and the picker's state. */
 export function mediaPlugin(): Plugin<MediaState> {
   const plugin: Plugin<MediaState> = new Plugin<MediaState>({
@@ -205,73 +285,7 @@ export function mediaPlugin(): Plugin<MediaState> {
       });
       return tr.docChanged ? allowDocChange(tr).setMeta("addToHistory", false) : null;
     },
-    view(view) {
-      const uploads = uploadsOf(view);
-      const presence = facetValue(view.state, uploadPresence);
-      let gone = false;
-
-      /** Start each upload the state has that isn't running: new, retried, or back with its block. */
-      const start = (state: MediaState) => {
-        for (const upload of state.uploads) if (!upload.failed && !uploads.running.has(upload.id)) void runUpload(view, upload);
-      };
-
-      // Other peers' uploads, read again after each change their presence says, once the current update is done.
-      let queued = false;
-      const heard = () => {
-        if (queued || !presence) return;
-        queued = true;
-        queueMicrotask(() => {
-          queued = false;
-          if (gone || view.isDestroyed) return;
-          const read = presence.read();
-          // Offline: keep what was last known, rather than take every peer as gone.
-          if (!read) return;
-          const next = new Map<string, UploadPresenceStatus>();
-          for (const { id, status } of read) next.set(id, status);
-          if (!sameUploads(mediaKey.getState(view.state)?.peers, next))
-            view.dispatch(addEffects(view.state.tr, peerUploads.of(next)).setMeta("addToHistory", false));
-        });
-      };
-      const unsubscribe = presence?.subscribe(heard);
-      heard();
-      const initial = mediaKey.getState(view.state);
-      if (initial) start(initial);
-      uploads.publish();
-
-      return {
-        update(view, prevState) {
-          const before = mediaKey.getState(prevState);
-          const now = mediaKey.getState(view.state);
-          if (!before || !now) return;
-          if (before.uploads !== now.uploads) {
-            for (const upload of before.uploads) {
-              if (now.uploads.some((u) => u.id === upload.id)) continue;
-              uploads.stop(upload.id);
-              // Kept for redo, it keeps its preview; else the block draws from its own source by now.
-              if (!now.stopped.has(upload.id)) setTimeout(() => URL.revokeObjectURL(upload.preview), 1000);
-            }
-            start(now);
-            uploads.publish();
-          }
-          if (before.stopped !== now.stopped) for (const upload of droppedFrom(before, now)) URL.revokeObjectURL(upload.preview);
-          // A file is kept while its upload is in the state, running, failed or stopped for redo.
-          if (before.uploads !== now.uploads || before.stopped !== now.stopped)
-            for (const id of uploads.files.keys()) if (!now.stopped.has(id) && !now.uploads.some((u) => u.id === id)) uploads.files.delete(id);
-        },
-        destroy() {
-          gone = true;
-          unsubscribe?.();
-          // A view whose plugins change (a compartment reconfigured) draws them again at once, and
-          // its uploads go on; only a view that is gone stops them, and takes them out of presence.
-          const media = mediaKey.getState(view.state);
-          queueMicrotask(() => {
-            if (!view.isDestroyed) return;
-            uploads.destroy(presence);
-            for (const upload of [...(media?.uploads ?? []), ...(media?.stopped.values() ?? [])]) URL.revokeObjectURL(upload.preview);
-          });
-        },
-      };
-    },
+    view: mediaViews.view,
     props: {
       handlePaste(view, event) {
         // Files a block takes went to `mediaFiles`, through core's file handlers; a lone link comes here.

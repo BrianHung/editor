@@ -5,7 +5,8 @@ import type { EditorView } from "prosemirror-view";
 import { type MediaBlockSpec, type MediaSize, mediaBlocks, mediaSpec } from "./blocks";
 import { addUploads, mediaKey, type Upload, uploadAt, uploadDone, uploadRetried } from "./state";
 import { type MediaUploadProgress, uploaderOf } from "./uploader";
-import { bookkeeping, marker, setAttrs, uploadsOf } from "./uploads";
+import { uploadsOf } from "./plugin";
+import { bookkeeping, marker, setAttrs } from "./uploads";
 
 /** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
 const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -51,6 +52,7 @@ function whenAborted(signal: AbortSignal): { promise: Promise<never>; dispose: (
  */
 export async function runUpload(view: EditorView, upload: Upload): Promise<void> {
   const uploads = uploadsOf(view);
+  if (!uploads) return;
   const node = view.state.doc.nodeAt(upload.pos);
   const spec = node && mediaSpec(view.state, node.type.name);
   const file = uploads.files.get(upload.id);
@@ -133,8 +135,8 @@ export async function uploadMedia(
     taken.set(id, file);
     started.push({ id, pos: at, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before: null });
   }
-  if (!started.length) return false;
   const uploads = uploadsOf(view);
+  if (!started.length || !uploads) return false;
   for (const [id, file] of taken) uploads.files.set(id, file);
   const outcomes = started.map((upload) => uploads.outcome(upload.id));
   uploads.publish(started);
@@ -164,8 +166,9 @@ export function replaceMedia(view: EditorView, file: File, pos?: number): Promis
   const { node, spec } = block;
   const fileAttrs = spec.fileAttrs?.(file) ?? {};
   const before = Object.fromEntries(Object.keys(fileAttrs).map((name) => [name, node.attrs[name]]));
-  const upload: Upload = { id: randomId(), pos: block.pos, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before };
   const uploads = uploadsOf(view);
+  if (!uploads) return Promise.resolve(false);
+  const upload: Upload = { id: randomId(), pos: block.pos, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before };
   uploads.files.set(upload.id, file);
   const outcome = uploads.outcome(upload.id);
   uploads.publish([upload]);
@@ -181,8 +184,8 @@ export function replaceMedia(view: EditorView, file: File, pos?: number): Promis
 export function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean> {
   const block = blockAt(view.state, pos);
   const failed = block && uploadAt(view.state, block.pos);
-  if (!block || !failed?.failed) return Promise.resolve(false);
   const uploads = uploadsOf(view);
+  if (!block || !failed?.failed || !uploads) return Promise.resolve(false);
   const outcome = uploads.outcome(failed.id);
   // A block it put in is still marked; one that was there took back what it had, and takes the file again.
   const tr = failed.before

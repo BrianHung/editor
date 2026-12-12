@@ -14,11 +14,13 @@ afterEach(cleanup);
 const extension = union(defineBasicExtension(), defineBlockHandle());
 let view: EditorView;
 let handle: UseBlockHandle;
+let renders = 0;
 
 function Probe() {
   const mounted = useEditorView();
   if (mounted) view = mounted;
   handle = useBlockHandle();
+  renders++;
   return null;
 }
 
@@ -46,6 +48,14 @@ test("⌘/ opens the block's menu from the text for the block with the cursor; s
   expect((view.state.selection as NodeSelection).node.type.name).toBe("list_item");
   await act(async () => handle.setMenuOpen(false));
   expect(handle.open).toBe(false);
+});
+
+test("typing renders the handle no more: it reads only the block it is on", async () => {
+  await mount();
+  await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2))));
+  const before = renders;
+  for (const ch of "hello") await act(async () => void view.dispatch(view.state.tr.insertText(ch)));
+  expect(renders).toBe(before);
 });
 
 test("a drag ends even when the button that started it is gone, so the handle comes back", async () => {

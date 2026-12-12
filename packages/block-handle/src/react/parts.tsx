@@ -65,7 +65,7 @@ export function Add({ insertText, onMouseDown, onClick, ...props }: AddProps) {
         const { block } = handle;
         if (!view || !block) return;
         if (!addBlock(block.from, { above: e.altKey })(view.state, view.dispatch)) return;
-        // Typed in a transaction of its own, as a key would be, so input rules and menus see it.
+        // Typed in a transaction of its own: autocomplete opens a list only on text typed at the cursor.
         if (insertText) view.dispatch(view.state.tr.insertText(insertText));
         view.focus();
       }}

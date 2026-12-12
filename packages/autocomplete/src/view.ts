@@ -1,68 +1,93 @@
 import { addEffects } from "@editor-components/core";
 import type { EditorState, PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { announcerOf, dropAnnouncer } from "./announce";
+import { Announcer } from "./announce";
 import { acceptCompletion, closeCompletion } from "./commands";
 import type { AutocompleteOptions } from "./config";
 import { CompletionContext } from "./context";
 import { type Answer, answerEffect, closeEffect, cursor, type HeldKey, holdEffect, key, PENDING, type Request } from "./state";
 
-/*
- * The plugin view: asking the sources the state waits on, taking in their answers, saying what the
- * list on screen is, and the keys held until the answers are in.
- */
-
-const blurTimers = new WeakMap<EditorView, ReturnType<typeof setTimeout>>();
-
-/** A request the plugin view has sent to a source that answers later. */
+/** A request sent to a source that answers later. */
 interface Query {
   request: Request;
   context: CompletionContext;
 }
 
-/** Per editor rather than per plugin view: reconfiguring the editor remakes its plugin views, and queries carry over. */
-const inFlight = new WeakMap<EditorView, { asked: WeakSet<Request>; queries: Set<Query> }>();
+/**
+ * An editor's completions: it asks the sources the state waits on, takes in their answers, says
+ * what the list on screen is, and lets a held key go once they answer, as CodeMirror's completion
+ * plugin does. It asks in a microtask, never while the view updates.
+ */
+export class CompletionView implements PluginView {
+  private readonly asked = new WeakSet<Request>();
+  private readonly queries = new Set<Query>();
+  private due = false;
+  private blurTimer: ReturnType<typeof setTimeout> | undefined;
+  private readonly announcer: Announcer;
 
-/** The view that asks the sources a state names, in a microtask after the dispatch that named them. */
-export function completionView(view: EditorView, read: (state: EditorState) => Required<AutocompleteOptions>): PluginView {
-  const flight = inFlight.get(view) ?? { asked: new WeakSet<Request>(), queries: new Set<Query>() };
-  inFlight.set(view, flight);
-  const { asked, queries } = flight;
-  let due = false;
-  let destroyed = false;
-  /** Abort what the state no longer asks: everything, once the editor is gone or has no autocomplete. */
-  const drop = () => {
-    const value = view.isDestroyed ? undefined : key.getState(view.state);
+  constructor(
+    private readonly view: EditorView,
+    private readonly read: (state: EditorState) => Required<AutocompleteOptions>,
+  ) {
+    this.announcer = new Announcer(view.dom.ownerDocument);
+    this.update();
+  }
+
+  update() {
+    this.drop();
+    const value = key.getState(this.view.state);
+    if (!this.due && value?.active.some((a) => a.state === PENDING && a.request && !this.asked.has(a.request))) {
+      this.due = true;
+      queueMicrotask(() => {
+        this.due = false;
+        if (!this.view.isDestroyed) this.ask();
+      });
+    }
+    const say = this.read(this.view.state).announce;
+    if (say) this.announcer.update(value?.list && value.open ? { label: value.list.label, state: value.open } : null, say);
+  }
+
+  /** The text lost focus: close the list once focus has settled, unless it moved into the list. */
+  blurred() {
+    clearTimeout(this.blurTimer);
+    this.blurTimer = setTimeout(() => {
+      const { view } = this;
+      if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open) view.dispatch(addEffects(view.state.tr, closeEffect.of(false)));
+    }, 10);
+  }
+
+  destroy() {
+    clearTimeout(this.blurTimer);
+    this.drop(true);
+    this.announcer.destroy();
+  }
+
+  /** Abort what the state no longer asks, or everything. */
+  private drop(all = false) {
+    const value = all || this.view.isDestroyed ? undefined : key.getState(this.view.state);
     const current = new Set(value?.active.map((a) => a.request));
-    for (const query of queries) {
+    for (const query of this.queries) {
       if (current.has(query.request)) continue;
-      queries.delete(query);
+      this.queries.delete(query);
       const listeners = query.context.abortListeners;
       query.context.abortListeners = null;
       for (const listener of listeners ?? []) listener();
     }
-  };
-  const answered = (query: Query | null, answers: Answer[]) => {
-    if (query) {
-      if (view.isDestroyed || query.context.aborted || !queries.has(query)) return;
-      queries.delete(query);
-    }
-    view.dispatch(addEffects(view.state.tr, answerEffect.of(answers)));
-    release(view);
-  };
+  }
+
   /** Ask every source the state waits on that hasn't been asked: those that answer now, in one transaction. */
-  const ask = () => {
-    drop();
-    const value = key.getState(view.state);
+  private ask() {
+    this.drop();
+    const { state } = this.view;
+    const value = key.getState(state);
     if (!value) return;
-    const { state } = view;
-    const { sources } = read(state);
+    const { sources } = this.read(state);
     const now: Answer[] = [];
     value.active.forEach((a, source) => {
       const { request } = a;
       const ask = sources[source];
-      if (a.state !== PENDING || !request || !ask || asked.has(request)) return;
-      asked.add(request);
+      if (a.state !== PENDING || !request || !ask || this.asked.has(request)) return;
+      this.asked.add(request);
       const context = new CompletionContext(state, cursor(state) ?? state.selection.head, a.explicit);
       const at = a.maps.length;
       const answer = ask(context);
@@ -71,80 +96,43 @@ export function completionView(view: EditorView, read: (state: EditorState) => R
         return;
       }
       const query: Query = { request, context };
-      queries.add(query);
+      this.queries.add(query);
       answer.then(
-        (result) => answered(query, [{ source, request, at, result }]),
+        (result) => this.answered(query, [{ source, request, at, result }]),
         (error) => {
           console.error(error);
-          answered(query, [{ source, request, at, result: null }]);
+          this.answered(query, [{ source, request, at, result: null }]);
         },
       );
     });
-    if (now.length) answered(null, now);
-  };
-  /** Abort what the state dropped now; ask what it waits on once the current dispatch is over. */
-  const update = () => {
-    drop();
+    if (now.length) this.answered(null, now);
+  }
+
+  private answered(query: Query | null, answers: Answer[]) {
+    const { view } = this;
+    if (query) {
+      if (view.isDestroyed || query.context.aborted || !this.queries.has(query)) return;
+      this.queries.delete(query);
+    }
+    view.dispatch(addEffects(view.state.tr, answerEffect.of(answers)));
+    this.release();
+  }
+
+  /** Once no source is answering, act on a held key: pick from the list, or dismiss an empty one. */
+  private release() {
+    const { view } = this;
     const value = key.getState(view.state);
-    if (due || !value?.active.some((a) => a.state === PENDING && a.request && !asked.has(a.request))) return;
-    due = true;
-    queueMicrotask(() => {
-      due = false;
-      if (!destroyed && !view.isDestroyed) ask();
-    });
-  };
-  /** Say what changed in the list on screen. */
-  const announce = () => {
-    const say = read(view.state).announce;
-    const value = key.getState(view.state);
-    if (say) announcerOf(view).update(value?.list && value.open ? { label: value.list.label, state: value.open } : null, say);
-  };
-  const changed = () => {
-    update();
-    announce();
-  };
-  changed();
-  return {
-    update: changed,
-    // Destroyed for a reconfigure as well as with the editor: which one shows once it is over.
-    destroy: () => {
-      destroyed = true;
-      clearTimeout(blurTimers.get(view));
-      queueMicrotask(() => {
-        drop();
-        dropAnnouncer(view);
-      });
-    },
-  };
+    if (!value?.held || value.active.some((a) => a.state === PENDING)) return;
+    view.dispatch(addEffects(view.state.tr, holdEffect.of(null)));
+    if (!acceptCompletion(view.state, view.dispatch, view)) closeCompletion(view.state, view.dispatch, view);
+  }
 }
 
 const isPromise = <T>(value: T | Promise<T>): value is Promise<T> =>
   typeof value === "object" && value !== null && "then" in value && typeof value.then === "function";
 
-/** Keep Enter or Tab until the sources have answered (`release`). */
+/** Keep Enter or Tab until the sources have answered. */
 export function hold(view: EditorView, pressed: HeldKey): true {
   view.dispatch(addEffects(view.state.tr, holdEffect.of(pressed)));
   return true;
-}
-
-/** Once no source is answering, act on a held key: pick from the list, or dismiss an empty one. */
-function release(view: EditorView) {
-  const value = key.getState(view.state);
-  const held = value?.held;
-  if (!held || value.active.some((a) => a.state === PENDING)) return;
-  view.dispatch(addEffects(view.state.tr, holdEffect.of(null)));
-  if (!acceptCompletion(view.state, view.dispatch, view)) closeCompletion(view.state, view.dispatch, view);
-}
-
-/** The text lost focus: close the list once focus has settled, unless it moved into the list. */
-export function closeOnBlur(view: EditorView): false {
-  // Focus may be passing to the list itself; look once it has settled.
-  clearTimeout(blurTimers.get(view));
-  blurTimers.set(
-    view,
-    setTimeout(() => {
-      if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open) view.dispatch(addEffects(view.state.tr, closeEffect.of(false)));
-    }, 10),
-  );
-  return false;
 }

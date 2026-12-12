@@ -14,4 +14,4 @@ Each editor has its own idle timers and carets, so destroying one of two editors
 
 A caret is made in the editor's document; y-prosemirror and loro-prosemirror build theirs with no view, so in the page's, as their own are.
 
-Which carets to show the names of is worked out in the plugin view, from the people `setCollaborators` gave, rather than kept as a per-transaction `moved` list in plugin state.
+Each editor's caret activity is its plugin view's. Who moved is worked out by `setCollaborators` and carried on its effect, rather than kept as a per-transaction `moved` list in plugin state, so an edit that moves a cursor along doesn't show the name.

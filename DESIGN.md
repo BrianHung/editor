@@ -176,12 +176,15 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   `resolve(extension, schema, { state })` hands the editor's own plugins back when it is
   reconfigured, as CodeMirror's `Configuration.resolve` reads the old state's configuration and
   builds a new one, leaving the old as it was; no table keyed by schema shares them between editors. A plugin given as an object is in every editor
-  made from the extension, so what changes per editor lives in plugin state or the plugin's
-  `view()`, never a module or a closure, and DOM comes from the view's own document.
-  A node is told by `nodeType` (core's `isElement`, `isNode`), as prosemirror-view does, since
-  `instanceof Element` is false for one of another window. `scripts/check-per-view.mjs` flags
-  module-level mutable state that a plugin reads, the global `document` and `window`, `instanceof` a
-  DOM constructor, and `new` one from the globals.
+  made from the extension, so what changes per editor lives in plugin state or the plugin's view,
+  never a module or a closure. A plugin view that a command, a listener or a hook reaches is a
+  `ViewPlugin`, and `pluginViewOf(view, plugin)` reaches it, as CodeMirror's `view.plugin(p)` does.
+  A map keyed by a state (a cache of what it works out) or by a window (a drag over the page) is not
+  an editor's, and is allowed. DOM comes from the view's own document, and a node is told by
+  `nodeType` (core's `isElement`, `isNode`), as prosemirror-view does, since `instanceof Element` is
+  false for one of another window. `scripts/check-per-view.mjs` flags module-level mutable state
+  that a plugin reads, a map or set keyed by an `EditorView` anywhere, the global `document` and
+  `window`, `instanceof` a DOM constructor, and `new` one from the globals.
 - **React parts.** A part group's `X.Root` takes its hook's result as `value` (and `onValueChange`
   where the value is the app's). Parts read context, never `nodeProps`: a part inside a node view
   reads it with `useNodeProps()`. A hook is `use<Thing>(options?)`, with `Use<Thing>Options` and an
@@ -208,6 +211,15 @@ reasons live here.
   its own view applies: another peer's effects don't travel with its edit. Dispatching from a
   listener what could be part of the transaction itself makes a second transaction, which the
   listener hears too.
+- **Plugin views.** ProseMirror gives a command or a hook no way to reach a plugin's view, so
+  core's `ViewPlugin` keeps each editor's instance and `pluginViewOf` finds it, one mechanism in
+  place of a map per package. prosemirror-view destroys and remakes every plugin view when an
+  editor's plugins change; a `ViewPlugin` keeps its instance through that, as CodeMirror keeps a
+  plugin whose spec stays, and shows it the state it missed. The view's own `destroy` can't tell a
+  reconfigure from the editor going, so the instance is destroyed a microtask later, once nothing
+  has made it again. A held key is never pressed again: a synthetic `KeyboardEvent` would be the
+  page's, not the editor's window's, and CodeMirror never replays one either, so autocomplete holds
+  Enter or Tab only on a list that waits for a source, then picks or dismisses it.
 - **Rebasing.** `rebaseTransaction` maps a transaction made from a document the editor has moved
   past over the transactions applied since, as prosemirror-collab's `rebaseSteps` maps a peer's
   unconfirmed steps. A step whose place is gone is left out; the selection and effects move with

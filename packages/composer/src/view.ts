@@ -1,12 +1,11 @@
-import { addEffects, effectsIn, effectsOf, type TransactionUpdate, transactionListeners } from "@editor-components/core";
+import { addEffects, effectsIn, effectsOf, pluginViewOf, type TransactionUpdate, transactionListeners, ViewPlugin } from "@editor-components/core";
 import type { MediaUploadProgress } from "@editor-components/media";
 import { Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { filesOf } from "./files";
-import { handlersOf } from "./handlers";
-import { progressOf } from "./progress";
+import { FileStore } from "./files";
+import { ProgressStore } from "./progress";
 import { attached, attachmentsOf, configured, detached, key, none, type PluginState, type Sent, sending, settled, textOf, ui, uploaded } from "./state";
-import type { Attachment, SentAttachment } from "./types";
+import type { Attachment, AttachmentFiles, ComposerHandlers, SentAttachment, UploadProgress } from "./types";
 
 /**
  * Calls `onSend` for each message that goes out, after the transaction that sent it is applied:
@@ -16,20 +15,16 @@ import type { Attachment, SentAttachment } from "./types";
  * (`heard`), as the files come in on the transactions that attach them.
  */
 class ComposerView {
+  /** What the app connected (`connectComposer`). */
+  handlers: ComposerHandlers | null = null;
+  /** The tray's files, beside the view, never in its state, which holds only plain data. */
+  readonly files = new FileStore();
+  /** How far the uploads have got: a tick redraws the bar that shows it, not the editor. */
+  readonly progress = new ProgressStore();
   /** Each upload running, by its file's id. */
   private readonly running = new Map<string, AbortController>();
 
-  constructor(private readonly view: EditorView) {
-    views.set(view, this);
-  }
-
-  private get handlers() {
-    return handlersOf(this.view);
-  }
-
-  private get files() {
-    return filesOf(this.view);
-  }
+  constructor(private readonly view: EditorView) {}
 
   heard({ transactions, startState, state }: TransactionUpdate) {
     for (const tr of transactions) for (const added of effectsOf(tr, attached)) for (const { id, file } of added) this.files.add(id, file);
@@ -41,16 +36,10 @@ class ComposerView {
   }
 
   destroy() {
-    views.delete(this.view);
     for (const controller of this.running.values()) controller.abort();
     this.running.clear();
     const sent = new Set(key.getState(this.view.state)?.pending?.attachments.map((a) => a.id));
     for (const id of this.files.ids()) this.files.delete(id, !sent.has(id));
-  }
-
-  /** How far the uploads have got: the store beside the view, the same for its life. */
-  private get progress() {
-    return progressOf(this.view);
   }
 
   /**
@@ -75,7 +64,7 @@ class ComposerView {
 
   private upload(attachment: Attachment) {
     const { id } = attachment;
-    const { upload } = this.handlers;
+    const upload = this.handlers?.upload;
     const report = (news: Omit<Parameters<typeof uploaded.of>[0], "id">) => {
       const { view } = this;
       if (view.isDestroyed || !attachmentsOf(view.state).some((a) => a.id === id)) return;
@@ -136,7 +125,7 @@ class ComposerView {
       view.dispatch(tr);
     };
     Promise.resolve()
-      .then(() => this.handlers.onSend?.(message))
+      .then(() => this.handlers?.onSend?.(message))
       .then(
         () => settle(false),
         () => settle(true),
@@ -144,10 +133,18 @@ class ComposerView {
   }
 }
 
-const views = new WeakMap<EditorView, ComposerView>();
+const composers = new ViewPlugin((view) => new ComposerView(view));
+
+export const composerViewOf = (view: EditorView): ComposerView | null => pluginViewOf(view, composers);
 
 /** Each view's `ComposerView` hears what its view applies. */
-export const composerListener = transactionListeners.of((update) => views.get(update.view)?.heard(update));
+export const composerListener = transactionListeners.of((update) => composerViewOf(update.view)?.heard(update));
+
+/** The files of the tray of the box in `view`, with their previews: a store to subscribe to; null without a composer. */
+export const attachmentFilesOf = (view: EditorView): AttachmentFiles | null => composerViewOf(view)?.files ?? null;
+
+/** How far each upload in the tray of the box in `view` has got: a store to subscribe to; null without a composer. */
+export const uploadProgressOf = (view: EditorView): UploadProgress | null => composerViewOf(view)?.progress ?? null;
 
 /** The tray after `tr`: emptied by a send, given back by one that failed, and changed by its own effects, in order. */
 function trayAfter(tr: Transaction, tray: readonly Attachment[], sent: boolean): readonly Attachment[] {
@@ -197,6 +194,6 @@ export function composerPlugin(attachments: boolean) {
         return { ...value, pending, attachments: tray, editing, placeholder };
       },
     },
-    view: (view) => new ComposerView(view),
+    view: composers.view,
   });
 }

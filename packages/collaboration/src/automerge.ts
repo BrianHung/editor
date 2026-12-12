@@ -1,11 +1,11 @@
 import * as A from "@automerge/automerge/slim";
 import type { SchemaAdapter } from "@automerge/prosemirror";
-import { definePlugin, type Extension, isRemoteTransaction, transactionListeners, union } from "@editor-components/core";
+import { definePlugin, type Extension, isRemoteTransaction, pluginViewOf, transactionListeners, union, ViewPlugin } from "@editor-components/core";
 import { Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { editorPosAt, textIndexAt } from "./automerge-positions";
 import { Activity, DEFAULT_IDLE_AFTER, identify } from "./caret";
-import { type Collaborator, collaborationPlugin } from "./plugin";
+import { type Collaborator, collaborationCursors } from "./plugin";
 import { presencePlugin } from "./presence";
 
 /** Where a person's cursor is, as Automerge cursors into the text: what travels in presence. */
@@ -171,20 +171,14 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
     },
   );
 
-  const publishers = new WeakMap<EditorView, CursorPublisher>();
-  const publish = new Plugin({
-    view(view) {
-      const publisher = new CursorPublisher(view, text, presence);
-      publishers.set(view, publisher);
-      return publisher;
-    },
-  });
+  const publishers = new ViewPlugin((view) => new CursorPublisher(view, text, presence));
+  const publish = new Plugin({ view: publishers.view });
   // Sent again after each edit made here, though an Automerge cursor doesn't move as text is typed
   // before it, so others see this person typing. Another peer's edits only move it.
   const published = transactionListeners.of(({ view, transactions, startState, state }) => {
     const typed = transactions.some((tr) => tr.docChanged && tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state));
-    if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) publishers.get(view)?.publish(typed);
+    if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) pluginViewOf(view, publishers)?.publish(typed);
   });
 
-  return union(definePlugin([collaborationPlugin({ activity }), listen, publish]), published);
+  return union(collaborationCursors({ activity }), definePlugin([listen, publish]), published);
 }

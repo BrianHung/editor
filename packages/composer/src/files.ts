@@ -1,4 +1,3 @@
-import type { EditorView } from "prosemirror-view";
 import type { AttachmentFile, AttachmentFiles } from "./types";
 
 /**
@@ -36,14 +35,3 @@ export class FileStore implements AttachmentFiles {
     for (const listener of this.listeners) listener();
   }
 }
-
-const stores = new WeakMap<EditorView, FileStore>();
-
-export function filesOf(view: EditorView): FileStore {
-  let store = stores.get(view);
-  if (!store) stores.set(view, (store = new FileStore()));
-  return store;
-}
-
-/** The files of the tray of the box in `view`, with their previews: a store to subscribe to, the same one for the view's life. */
-export const attachmentFilesOf = (view: EditorView): AttachmentFiles => filesOf(view);

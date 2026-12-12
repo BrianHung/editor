@@ -162,7 +162,7 @@ Files are the box's state, not its text: they never become nodes, and undo doesn
 
 The placeholder is the text's `aria-placeholder` and, by default, `data-placeholder` on its empty block, which `base.css` draws. A box that draws its own (from `[data-slot=composer][data-empty]`, say) leaves the second out with `defineComposer({ placeholderDecoration: false })`.
 
-Without React: `defineComposer({ attachments: true })`, `connectComposer(view, { onSend, onRefused, upload })` for what the box calls (`Composer.Root` does this from its props), `configureComposer({ editing, placeholder })`, `addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)` and `attachmentsOf(state)`. How far each upload has got is not in the editor's state, so a tick never redraws the editor: `uploadProgressOf(view)` is a store beside the view to subscribe to (`get(id)`, `subscribe(listener)`).
+Without React: `defineComposer({ attachments: true })`, `connectComposer(view, { onSend, onRefused, upload })` for what the box calls (`Composer.Root` does this from its props), `configureComposer({ editing, placeholder })`, `addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)` and `attachmentsOf(state)`. How far each upload has got is not in the editor's state, so a tick never redraws the editor: `uploadProgressOf(view)` is a store in the composer's plugin view to subscribe to (`get(id)`, `subscribe(listener)`), null in an editor without a composer.
 
 ### On a phone
 

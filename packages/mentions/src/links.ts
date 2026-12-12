@@ -1,8 +1,17 @@
-import { changedRanges, definePlugin, type Extension, isRemoteTransaction, transactionListeners, union } from "@editor-components/core";
+import {
+  changedRanges,
+  definePlugin,
+  type Extension,
+  isRemoteTransaction,
+  pluginViewOf,
+  transactionListeners,
+  union,
+  ViewPlugin,
+} from "@editor-components/core";
 import { isSafeURL } from "@editor-components/extensions/link";
 import type { PasteLinkChoice } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
-import { Plugin, TextSelection } from "prosemirror-state";
+import { Plugin, type PluginView, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type MentionAttrs, mentionAttrsOf, mentionTypeFor } from "./schema";
 
@@ -84,10 +93,35 @@ function fill(view: EditorView, url: string, meta: LinkMetadata | null) {
   if (tr.docChanged) view.dispatch(tr.setMeta("addToHistory", false));
 }
 
-/** What one view asked `resolveLink`, by address, and what aborts its lookups when it goes. */
-interface Lookups {
-  readonly asked: Map<string, Promise<LinkMetadata | null>>;
-  readonly controller: AbortController;
+/** What one editor asked `resolveLink`, by address, and what aborts its lookups when it goes. */
+class Lookups implements PluginView {
+  private readonly asked = new Map<string, Promise<LinkMetadata | null>>();
+  private readonly controller = new AbortController();
+
+  constructor(
+    private readonly view: EditorView,
+    private readonly resolveLink: ResolveLink,
+  ) {
+    // A document saved before a title came: those it opens with.
+    this.look(waiting(view.state.doc, [{ from: 0, to: view.state.doc.content.size }]));
+  }
+
+  /** Fill in the mentions of `urls`, each asked about once. */
+  look(urls: Iterable<string>) {
+    const { view, asked, controller } = this;
+    for (const url of urls) {
+      let answer = asked.get(url);
+      if (!answer) {
+        answer = (async () => this.resolveLink(url, controller.signal))().catch(() => null);
+        asked.set(url, answer);
+      }
+      answer.then((meta) => !view.isDestroyed && !controller.signal.aborted && fill(view, url, meta));
+    }
+  }
+
+  destroy() {
+    this.controller.abort();
+  }
 }
 
 /**
@@ -98,41 +132,14 @@ interface Lookups {
  * counted or dropped however many mentions a paste brings.
  */
 export function defineLinkLookups(resolveLink: ResolveLink): Extension {
-  const views = new WeakMap<EditorView, Lookups>();
-  const look = (view: EditorView, url: string) => {
-    const lookups = views.get(view);
-    if (!lookups) return;
-    const { asked, controller } = lookups;
-    let answer = asked.get(url);
-    if (!answer) {
-      answer = (async () => resolveLink(url, controller.signal))().catch(() => null);
-      asked.set(url, answer);
-    }
-    answer.then((meta) => !view.isDestroyed && !controller.signal.aborted && fill(view, url, meta));
-  };
+  const lookups = new ViewPlugin((view) => new Lookups(view, resolveLink));
   return union(
-    definePlugin(
-      () =>
-        new Plugin({
-          view(view) {
-            const lookups: Lookups = { asked: new Map(), controller: new AbortController() };
-            views.set(view, lookups);
-            // A document saved before a title came: those it opens with.
-            for (const url of waiting(view.state.doc, [{ from: 0, to: view.state.doc.content.size }])) look(view, url);
-            return {
-              destroy() {
-                lookups.controller.abort();
-                if (views.get(view) === lookups) views.delete(view);
-              },
-            };
-          },
-        }),
-    ),
+    definePlugin(new Plugin({ view: lookups.view })),
     // What this editor's own transactions wrote, never another peer's. Across a gap, whose changes
     // are unknown, every mention still without a title.
     transactionListeners.of(({ view, transactions, state, gap }) => {
       const ranges = gap ? [{ from: 0, to: state.doc.content.size }] : changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
-      if (ranges.length) for (const url of waiting(state.doc, ranges)) look(view, url);
+      if (ranges.length) pluginViewOf(view, lookups)?.look(waiting(state.doc, ranges));
     }),
   );
 }

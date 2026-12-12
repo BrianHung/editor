@@ -1,4 +1,3 @@
-import type { EditorView } from "prosemirror-view";
 import type { AutocompleteState } from "./state";
 import type { Option } from "./types";
 
@@ -88,20 +87,4 @@ export class Announcer {
     clearTimeout(this.timer);
     this.region.remove();
   }
-}
-
-/** Per editor rather than per plugin view: reconfiguring the editor remakes its plugin views, and the region stays. */
-const announcers = new WeakMap<EditorView, Announcer>();
-
-export function announcerOf(view: EditorView): Announcer {
-  let announcer = announcers.get(view);
-  if (!announcer) announcers.set(view, (announcer = new Announcer(view.dom.ownerDocument)));
-  return announcer;
-}
-
-/** Take the region off the page once its editor is gone. */
-export function dropAnnouncer(view: EditorView) {
-  if (!view.isDestroyed) return;
-  announcers.get(view)?.destroy();
-  announcers.delete(view);
 }

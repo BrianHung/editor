@@ -17,3 +17,5 @@ The tray reads every effect of a transaction in order, so `sequence(addAttachmen
 Breaking: `defaultComposerLabels` is no longer exported. `ComposerLabels` takes any of its words and keeps English for the rest: `<ComposerLabels.Provider value={{ send: "…" }}>`, with no spread of the defaults.
 
 Breaking: `useAttachmentProgress` is no longer exported; `Composer.AttachmentProgress` draws the bar.
+
+Breaking: `attachmentFilesOf(view)` and `uploadProgressOf(view)` are the composer's plugin view's stores, null in an editor without `defineComposer`.

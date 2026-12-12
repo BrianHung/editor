@@ -259,7 +259,11 @@ describe("Notion", () => {
     const ed = editor();
     ed.select(1);
     ed.view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift", shiftKey: true, bubbles: true }));
-    paste(ed.view, { "text/html": read("notion/page.html"), "text/_notion-blocks-v3-production": read("notion/page.notion-blocks.json") });
+    paste(ed.view, {
+      "text/html": read("notion/page.html"),
+      "text/plain": read("notion/page.txt"),
+      "text/_notion-blocks-v3-production": read("notion/page.notion-blocks.json"),
+    });
     expect(blocks(ed.view.state.doc)).not.toContain('toggle_list(list_item(paragraph("Why now"), paragraph("Because the audit is Friday")))');
   });
 

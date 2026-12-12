@@ -43,3 +43,5 @@ A plugin is made once per schema and shared by every editor from the extension, 
 - `isElement(value)` and `isNode(value)` tell a DOM node by its `nodeType`, as prosemirror-view does, so a check holds for an editor in an iframe, whose nodes `instanceof Element` calls foreign. Every package uses them.
 
 `addAttrs(spec, attrs)` puts attributes on a `DOMOutputSpec`'s outer element, a style after the one it has: what node attributes and a color serializer write with. Building a schema is its own module, and a reconfiguration builds a new record of what it made, reading the old state's and leaving it as it was.
+
+- `ViewPlugin` and `pluginViewOf(view, plugin)`: a plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`. `new Plugin({ view: plugin.view })`; the instance is kept through a reconfigure, shown the state it missed, and destroyed a microtask after its editor or plugin is gone. Every package keeps an editor's own state in one, where it kept a map by view.

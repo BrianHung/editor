@@ -53,12 +53,8 @@ interface Pending {
   done: Map<string, { src: string; size: MediaSize | null }>;
 }
 
-/**
- * The uploads a view runs: their aborts, who waits for each, what they said and haven't written
- * yet, and what its presence lists. One per view, so a plugin drawn again (a
- * compartment reconfigured) finds its uploads still going.
- */
-class Uploads {
+/** The uploads a view runs: their aborts, who waits for each, what they said and haven't written yet, and what its presence lists. */
+export class Uploads {
   readonly running = new Map<string, AbortController>();
   /**
    * The file of each upload this peer has, running, failed or stopped (kept for redo), by id: beside
@@ -247,10 +243,3 @@ class Uploads {
     this.sent = "[]";
   }
 }
-
-const views = new WeakMap<EditorView, Uploads>();
-export const uploadsOf = (view: EditorView): Uploads => {
-  let uploads = views.get(view);
-  if (!uploads) views.set(view, (uploads = new Uploads(view)));
-  return uploads;
-};

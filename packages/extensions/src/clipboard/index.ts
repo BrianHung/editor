@@ -1,14 +1,13 @@
 import { definePlugin, Priority, union, withPriority } from "@editor-components/core";
-import type { Schema } from "prosemirror-model";
+import type { Schema, Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
 import type { ColorResolver, Palette } from "../color";
 import { clipboardSerializer, clipboardText } from "./copy";
 import { NOTION_BLOCKS, notionBlocksToHTML } from "./notion";
 import { normalizePastedHTML } from "./paste";
 
-/** Whether Shift is held in a view, for ⌘⇧V, which pastes plain text: per view, as the view's own input state is. */
-const shiftHeld = new WeakMap<EditorView, boolean>();
+/** Slices ProseMirror read from a paste's plain text (⌘⇧V pastes it so), which Notion's blocks stay out of. */
+const plainPastes = new WeakSet<Slice>();
 /** Notion's blocks handed back to the view as HTML, which comes back through `handlePaste` with the same event. */
 const pasting = new WeakSet<Event>();
 
@@ -41,19 +40,9 @@ export function defineClipboard({ colors }: ClipboardOptions = {}) {
         props: {
           transformPastedHTML: (html, view) => normalizePastedHTML(html, view.dom.ownerDocument, { lists: listsOf(view.state.schema) }),
           clipboardSerializer: clipboardSerializer(schema, colors),
-          handleDOMEvents: {
-            keydown: (view, event) => {
-              shiftHeld.set(view, event.shiftKey);
-              return false;
-            },
-            keyup: (view, event) => {
-              shiftHeld.set(view, event.shiftKey);
-              return false;
-            },
-          },
-          handlePaste(view, event) {
+          handlePaste(view, event, slice) {
             const json = event.clipboardData?.getData(NOTION_BLOCKS);
-            if (!json || shiftHeld.get(view) || pasting.has(event) || view.state.selection.$from.parent.type.spec.code) return false;
+            if (!json || plainPastes.has(slice) || pasting.has(event) || view.state.selection.$from.parent.type.spec.code) return false;
             const html = notionBlocksToHTML(json, view.dom.ownerDocument, { lists: listsOf(view.state.schema) });
             if (!html) return false;
             pasting.add(event);
@@ -62,5 +51,19 @@ export function defineClipboard({ colors }: ClipboardOptions = {}) {
         },
       }),
   );
-  return union(html, text);
+  // Last of the paste's transforms, so the slice marked is the one `handlePaste` is given.
+  const plain = withPriority(
+    definePlugin(
+      new Plugin({
+        props: {
+          transformPasted(slice, _view, plain) {
+            if (plain) plainPastes.add(slice);
+            return slice;
+          },
+        },
+      }),
+    ),
+    Priority.lowest,
+  );
+  return union(html, text, plain);
 }

@@ -202,8 +202,8 @@ test("files go in the tray, not the text, and upload as they go: progress, then 
   const [a, b] = attachmentsOf(view.state);
   expect(b).toMatchObject({ name: "b.png", type: "image/png", size: 5 });
   expect(Object.values(b ?? {}).some((v) => v instanceof File)).toBe(false);
-  expect(attachmentFilesOf(view).get(b?.id ?? "")?.preview).toBe("blob:b.png");
-  expect(attachmentFilesOf(view).get(a?.id ?? "")).toMatchObject({ preview: null, file: { name: "a.txt" } });
+  expect(attachmentFilesOf(view)?.get(b?.id ?? "")?.preview).toBe("blob:b.png");
+  expect(attachmentFilesOf(view)?.get(a?.id ?? "")).toMatchObject({ preview: null, file: { name: "a.txt" } });
   expect(isEmpty(view.state)).toBe(false);
   await settle();
   expect(calls.map((c) => c.file.name)).toEqual(["a.txt", "b.png"]);
@@ -211,7 +211,7 @@ test("files go in the tray, not the text, and upload as they go: progress, then 
   const before = view.state;
   calls[0]?.progress(42.4);
   expect(view.state).toBe(before);
-  expect(uploadProgressOf(view).get(attachmentsOf(view.state)[0]?.id ?? "")).toBe(0.42);
+  expect(uploadProgressOf(view)?.get(attachmentsOf(view.state)[0]?.id ?? "")).toBe(0.42);
   // Nothing of it is in the editor's state: no plugin's state is a store to subscribe to.
   expect(view.state.plugins.some((p) => Object.values(p.getState(view.state) ?? {}).some((v) => typeof v === "object" && v !== null && "subscribe" in v))).toBe(
     false,
@@ -242,7 +242,7 @@ test("send waits for every upload, then carries the files and empties the tray",
   expect(attachmentsOf(view.state)).toEqual([]);
   // Sent, the file leaves the view: it is the app's now.
   await settle();
-  expect(attachmentFilesOf(view).get(message?.attachments[0]?.id ?? "")).toBeNull();
+  expect(attachmentFilesOf(view)?.get(message?.attachments[0]?.id ?? "")).toBeNull();
   expect(isEmpty(view.state)).toBe(true);
 });
 
@@ -615,5 +615,5 @@ test("a transaction's tray effects apply in order: two attaches add both, attach
   const [a, b] = attachmentsOf(view.state);
   expect(run(sequence(removeAttachment(a?.id ?? ""), removeAttachment(b?.id ?? "")))).toBe(true);
   expect(attachmentsOf(view.state)).toEqual([]);
-  expect(attachmentFilesOf(view).get(a?.id ?? "")).toBeNull();
+  expect(attachmentFilesOf(view)?.get(a?.id ?? "")).toBeNull();
 });

@@ -1,8 +1,19 @@
-import { addEffects, changedMapping, defineEffect, definePlugin, effectOf, type Extension } from "@editor-components/core";
+import {
+  addEffects,
+  changedMapping,
+  defineEffect,
+  definePlugin,
+  effectOf,
+  type Extension,
+  onEffect,
+  pluginViewOf,
+  union,
+  ViewPlugin,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { Activity, type CollaboratorIdentity, DEFAULT_IDLE_AFTER, selectionAttrs } from "./caret";
+import { Activity, type CollaboratorIdentity, createCaret, DEFAULT_IDLE_AFTER, selectionAttrs } from "./caret";
 
 /**
  * Another person in the document. `anchor` and `head` are positions in this editor's document,
@@ -24,30 +35,28 @@ export interface CollaborationCursorsOptions {
 
 interface PluginState {
   collaborators: readonly Collaborator[];
-  /** The people as `setCollaborators` last gave them: when it changes, those whose cursors moved show their names. */
-  given: readonly Collaborator[];
   decorations: DecorationSet;
 }
 
 const key = new PluginKey<PluginState>("collaboration-cursors");
 const NONE: readonly Collaborator[] = [];
 
-/** Replaces who is here, with positions in the document of the transaction it is on. */
-const replaceCollaborators = defineEffect<readonly Collaborator[]>({ set: true });
+/** Replaces who is here, with positions in the document of the transaction it is on, and says who moved. */
+const replaceCollaborators = defineEffect<{ collaborators: readonly Collaborator[]; moved: readonly string[] }>({ set: true });
 
 const hasCursor = (c: Collaborator): c is Collaborator & { anchor: number; head: number } => c.anchor != null && c.head != null;
 
 /** A position inside the document, for one an app resolved against a document a moment older. */
 const clamp = (doc: Node, pos: number) => Math.max(0, Math.min(pos, doc.content.size));
 
-function decorate(doc: Node, collaborators: readonly Collaborator[], activity: (view: EditorView) => Activity): DecorationSet {
+function decorate(doc: Node, collaborators: readonly Collaborator[], caret: (view: EditorView, identity: CollaboratorIdentity) => HTMLElement): DecorationSet {
   const decorations: Decoration[] = [];
   for (const c of collaborators) {
     if (!hasCursor(c)) continue;
     const identity = { id: c.id, name: c.name, color: c.color };
     // A new key for each place, so the caret is drawn again where they moved and keeps its element otherwise.
     decorations.push(
-      Decoration.widget(c.head, (view) => activity(view).caret(identity, view.dom.ownerDocument), {
+      Decoration.widget(c.head, (view) => caret(view, identity), {
         key: `${c.id}:${c.name}:${c.color}:${c.head}`,
         side: 10,
         ignoreSelection: true,
@@ -75,8 +84,8 @@ function movedBetween(before: readonly Collaborator[], after: readonly Collabora
     .map((c) => c.id);
 }
 
-/** Options for `collaborationPlugin`. */
-interface CollaborationPluginOptions {
+/** Options for `collaborationCursors`. */
+interface CollaborationCursorsPluginOptions {
   /** The people here when the editor starts. */
   collaborators?: readonly Collaborator[];
   /** How long a caret's name stays, for an editor's own `Activity`. */
@@ -85,65 +94,68 @@ interface CollaborationPluginOptions {
   activity?: Activity;
 }
 
-/** The activity of each editor with the plugin. */
-const activities = new WeakMap<EditorView, Activity>();
+/** An editor's carets: whose names show, by who has moved lately. */
+class Cursors implements PluginView {
+  private readonly detach: () => void;
 
-/**
- * The plugin. It is made once and shared by every editor made from the extension, so the timers
- * that mark carets idle are each editor's, made with its first caret or its plugin view.
- */
-export function collaborationPlugin({ collaborators: initial = NONE, idleAfter, activity: shared }: CollaborationPluginOptions = {}): Plugin<PluginState> {
-  const activityOf = (view: EditorView) => {
-    let activity = activities.get(view);
-    if (!activity) activities.set(view, (activity = shared ?? new Activity(idleAfter)));
-    return activity;
-  };
-  return new Plugin<PluginState>({
+  constructor(
+    view: EditorView,
+    readonly activity: Activity,
+  ) {
+    this.detach = activity.attach();
+    for (const c of key.getState(view.state)?.collaborators ?? NONE) activity.seen(c.id);
+    // Carets drawn with the editor, before it had this.
+    for (const caret of view.dom.querySelectorAll<HTMLElement>("[data-slot=collaborator-caret]")) activity.hold(caret);
+  }
+
+  update(view: EditorView, prevState: EditorState) {
+    const now = key.getState(view.state);
+    const before = key.getState(prevState);
+    if (!now || !before || now.collaborators === before.collaborators) return;
+    const here = new Set(now.collaborators.map((c) => c.id));
+    for (const c of before.collaborators) if (!here.has(c.id)) this.activity.forget(c.id);
+  }
+
+  destroy() {
+    this.detach();
+  }
+}
+
+/** The cursors plugin, and what tells each editor's carets who moved. */
+export function collaborationCursors({ collaborators: initial = NONE, idleAfter, activity }: CollaborationCursorsPluginOptions = {}): Extension {
+  const cursors = new ViewPlugin((view) => new Cursors(view, activity ?? new Activity(idleAfter)));
+  const caret = (view: EditorView, identity: CollaboratorIdentity) =>
+    pluginViewOf(view, cursors)?.activity.caret(identity, view.dom.ownerDocument) ?? createCaret(identity, { ownerDocument: view.dom.ownerDocument });
+  const plugin = new Plugin<PluginState>({
     key,
     state: {
       init: (_, { doc }) => {
         const collaborators = initial.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(doc, c.anchor), head: clamp(doc, c.head) } : c));
-        return { collaborators, given: initial, decorations: decorate(doc, collaborators, activityOf) };
+        return { collaborators, decorations: decorate(doc, collaborators, caret) };
       },
       apply(tr: Transaction, prev: PluginState): PluginState {
         const next = effectOf(tr, replaceCollaborators);
-        if (next) {
-          const collaborators = next.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(tr.doc, c.anchor), head: clamp(tr.doc, c.head) } : c));
-          return { collaborators, given: next, decorations: decorate(tr.doc, collaborators, activityOf) };
-        }
+        if (next) return { collaborators: next.collaborators, decorations: decorate(tr.doc, next.collaborators, caret) };
         if (!tr.docChanged) return prev;
         // Another edit moves the cursors with the text, as their own editors move them; a binding's
         // whole-document replace only where it changed something.
         const mapping = changedMapping(tr);
         const collaborators = prev.collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: mapping.map(c.anchor), head: mapping.map(c.head) } : c));
-        return { collaborators, given: prev.given, decorations: prev.decorations.map(mapping, tr.doc) };
+        return { collaborators, decorations: prev.decorations.map(mapping, tr.doc) };
       },
     },
     props: {
       decorations: (state) => key.getState(state)?.decorations,
     },
-    view(view: EditorView) {
-      const activity = activityOf(view);
-      const detach = activity.attach();
-      for (const c of key.getState(view.state)?.collaborators ?? NONE) activity.seen(c.id);
-      return {
-        update(view, prevState) {
-          const now = key.getState(view.state);
-          const before = key.getState(prevState);
-          if (!now || now === before) return;
-          if (before && now.given !== before.given) for (const id of movedBetween(before.collaborators, now.collaborators)) activity.touch(id);
-          if (before && before.collaborators !== now.collaborators) {
-            const here = new Set(now.collaborators.map((c) => c.id));
-            for (const c of before.collaborators) if (!here.has(c.id)) activity.forget(c.id);
-          }
-        },
-        destroy() {
-          detach();
-          activities.delete(view);
-        },
-      };
-    },
+    view: cursors.view,
   });
+  return union(
+    definePlugin(plugin),
+    onEffect(replaceCollaborators, ({ moved }, { view }) => {
+      const activity = pluginViewOf(view, cursors)?.activity;
+      for (const id of moved) activity?.touch(id);
+    }),
+  );
 }
 
 /**
@@ -151,7 +163,7 @@ export function collaborationPlugin({ collaborators: initial = NONE, idleAfter, 
  * (`/yjs`, `/loro`, `/automerge`).
  */
 export function defineCollaborationCursors({ collaborators, idleAfter = DEFAULT_IDLE_AFTER }: CollaborationCursorsOptions = {}): Extension {
-  return definePlugin(collaborationPlugin({ collaborators, idleAfter }));
+  return collaborationCursors({ collaborators, idleAfter });
 }
 
 /**
@@ -160,8 +172,14 @@ export function defineCollaborationCursors({ collaborators, idleAfter = DEFAULT_
  */
 export function setCollaborators(collaborators: readonly Collaborator[]): Command {
   return (state, dispatch) => {
-    if (!key.getState(state)) return false;
-    dispatch?.(addEffects(state.tr, replaceCollaborators.of(collaborators)).setMeta("addToHistory", false));
+    const before = key.getState(state);
+    if (!before) return false;
+    if (dispatch) {
+      const { doc } = state;
+      const placed = collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(doc, c.anchor), head: clamp(doc, c.head) } : c));
+      const moved = movedBetween(before.collaborators, placed);
+      dispatch(addEffects(state.tr, replaceCollaborators.of({ collaborators: placed, moved })).setMeta("addToHistory", false));
+    }
     return true;
   };
 }

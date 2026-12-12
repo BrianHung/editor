@@ -1,9 +1,9 @@
-import { definePlugin, type Extension } from "@editor-components/core";
+import { definePlugin, type Extension, union } from "@editor-components/core";
 import { yCursorPlugin } from "y-prosemirror";
 import type { Awareness } from "y-protocols/awareness";
 import type * as Y from "yjs";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
-import { type Collaborator, collaborationPlugin } from "./plugin";
+import { type Collaborator, collaborationCursors } from "./plugin";
 import { presencePlugin } from "./presence";
 
 /** Options for `defineYjsCursors`. */
@@ -75,5 +75,5 @@ export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFT
     };
   });
 
-  return definePlugin([collaborationPlugin({ activity }), cursors, presence]);
+  return union(collaborationCursors({ activity }), definePlugin([cursors, presence]));
 }

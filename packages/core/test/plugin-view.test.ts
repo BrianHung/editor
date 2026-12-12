@@ -1,0 +1,70 @@
+import { type EditorState, Plugin } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+import { expect, test } from "vitest";
+import { createState, defineNodes, definePlugin, pluginViewOf, union, ViewPlugin } from "../src";
+
+const nodes = defineNodes({
+  doc: { content: "paragraph+" },
+  paragraph: { content: "text*", toDOM: () => ["p", 0], parseDOM: [{ tag: "p" }] },
+  text: {},
+});
+
+/** A plugin view that counts what it saw. */
+class Counter {
+  updates: EditorState[] = [];
+  destroyed = false;
+  update(_view: EditorView, prev: EditorState) {
+    this.updates.push(prev);
+  }
+  destroy() {
+    this.destroyed = true;
+  }
+}
+
+const counter = new ViewPlugin(() => new Counter());
+const plugin = new Plugin({ view: counter.view });
+const tick = () => new Promise<void>((resolve) => queueMicrotask(resolve));
+
+function view() {
+  return new EditorView(document.createElement("div"), { state: createState(union(nodes, definePlugin(plugin))) });
+}
+
+test("each editor has its own instance, reached from its view", () => {
+  const a = view();
+  const b = view();
+  const ofA = pluginViewOf(a, counter);
+  expect(ofA).toBeInstanceOf(Counter);
+  expect(pluginViewOf(b, counter)).not.toBe(ofA);
+  a.destroy();
+  b.destroy();
+});
+
+test("the instance is kept through a reconfigure, and shown the state it missed", async () => {
+  const v = view();
+  const before = pluginViewOf(v, counter);
+  const start = v.state;
+  v.updateState(v.state.reconfigure({ plugins: [...v.state.plugins, new Plugin({})] }));
+  await tick();
+  expect(pluginViewOf(v, counter)).toBe(before);
+  expect(before?.destroyed).toBe(false);
+  expect(before?.updates).toEqual([start]);
+  v.dispatch(v.state.tr.insertText("a"));
+  expect(before?.updates).toHaveLength(2);
+  v.destroy();
+});
+
+test("it is destroyed once the editor is gone, or the plugin taken out", async () => {
+  const v = view();
+  const first = pluginViewOf(v, counter);
+  v.updateState(v.state.reconfigure({ plugins: [] }));
+  expect(pluginViewOf(v, counter)).toBeNull();
+  await tick();
+  expect(first?.destroyed).toBe(true);
+
+  const w = view();
+  const second = pluginViewOf(w, counter);
+  w.destroy();
+  expect(pluginViewOf(w, counter)).toBeNull();
+  await tick();
+  expect(second?.destroyed).toBe(true);
+});

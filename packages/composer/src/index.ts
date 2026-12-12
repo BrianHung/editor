@@ -10,7 +10,7 @@ import type { ComposerOptions } from "./types";
 import { composerListener, composerPlugin } from "./view";
 
 export { addAttachments, canSend, configureComposer, removeAttachment, retryAttachment } from "./commands";
-export { attachmentFilesOf } from "./files";
+export { attachmentFilesOf, uploadProgressOf } from "./view";
 export { connectComposer } from "./handlers";
 export {
   cancelEdit,
@@ -26,7 +26,6 @@ export {
   sendOnEnter,
   sendOnModEnter,
 } from "./keys";
-export { uploadProgressOf } from "./progress";
 export { attachmentsOf, composerOf, isEmpty, isPending, refuseSend, sendRefusalOf, trayFocusRequested } from "./state";
 export type {
   Attachment,

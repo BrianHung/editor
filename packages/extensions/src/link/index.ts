@@ -1,7 +1,7 @@
-import { defineInputRule, defineMarks, definePlugin, union, isElement } from "@editor-components/core";
+import { defineInputRule, defineMarks, definePlugin, isElement, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import type { MarkType, Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { markType } from "../utils/schema";
 import { isSafeURL } from "./url";
@@ -129,27 +129,41 @@ const pasteOverSelection = () =>
     },
   });
 
+/** Where an editor's last press went down, to tell a click from a drag that selects. */
+class Press implements PluginView {
+  at: { x: number; y: number } | null = null;
+
+  constructor(private readonly view: EditorView) {
+    view.dom.addEventListener("mousedown", this.down);
+  }
+
+  private readonly down = (event: MouseEvent) => {
+    this.at = { x: event.clientX, y: event.clientY };
+  };
+
+  destroy() {
+    this.view.dom.removeEventListener("mousedown", this.down);
+  }
+}
+
+const presses = new ViewPlugin((view) => new Press(view));
+
 /**
  * Where the text can't be edited (the `"comment"` and `"view"` modes), a click on a link opens it in
  * a new tab, as on a page; a press dragged into a selection doesn't. Where it can, a click places
  * the cursor in the link, and the link popover offers to open it.
  */
-const openOnClick = () => {
-  // Where each view's last press went down, to tell a click from a drag that selects.
-  const pressed = new WeakMap<EditorView, { x: number; y: number }>();
-  return new Plugin({
+const openOnClick = () =>
+  new Plugin({
+    view: presses.view,
     props: {
       handleDOMEvents: {
-        mousedown(view, event) {
-          pressed.set(view, { x: event.clientX, y: event.clientY });
-          return false;
-        },
         click(view, event) {
           if (view.editable || event.button !== 0 || !isElement(event.target)) return false;
           const link = event.target.closest("a[href]");
           const href = link?.getAttribute("href");
           if (!link || !href || !view.dom.contains(link) || !isSafeURL(href)) return false;
-          const from = pressed.get(view);
+          const from = pluginViewOf(view, presses)?.at;
           if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > 4) return false;
           event.preventDefault();
           view.dom.ownerDocument.defaultView?.open(href, "_blank", "noopener,noreferrer");
@@ -158,7 +172,6 @@ const openOnClick = () => {
       },
     },
   });
-};
 
 /** Punctuation that ends a sentence rather than a URL typed before it: `see example.com.` */
 const TRAILING_PUNCTUATION = /[.,;:!?'")\]]+$/;

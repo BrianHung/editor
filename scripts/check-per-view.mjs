@@ -1,7 +1,9 @@
 // Warns about state one editor could leak into another made from the same extension:
 // - a module's `let`, its `Map` or `Set`, or an array or object it changes, read inside a plugin:
-//   an argument of `definePlugin(…)` or of `new Plugin(…)`. A `WeakMap` or `WeakSet` is allowed,
-//   keyed by a view or a state.
+//   an argument of `definePlugin(…)` or of `new Plugin(…)`.
+// - a map or set keyed by an `EditorView`, in a module or a closure: an editor's own state is its
+//   plugin view's (core's `ViewPlugin`, reached with `pluginViewOf`). One keyed by a state (a cache
+//   of what a state works out) or a window (what a page shares) is allowed.
 // - the global `document` or `window`, which aren't a view's own in an iframe: use
 //   `view.dom.ownerDocument` and its `defaultView`. `typeof document` guards are allowed.
 // - `instanceof` a DOM constructor (`Element`, `KeyboardEvent`), false for a node or an event of
@@ -44,6 +46,11 @@ function declared(source) {
   visit(source);
   return names;
 }
+
+const COLLECTIONS = /^(Weak)?(Map|Set)$/;
+
+/** Whether a collection's key type is `EditorView`. */
+const byView = (type) => !!type && ts.isTypeReferenceNode(type) && ts.isIdentifier(type.typeName) && type.typeName.text === "EditorView";
 
 const MUTATORS = new Set(["push", "pop", "shift", "unshift", "splice", "sort", "set", "add", "delete", "clear"]);
 
@@ -128,11 +135,15 @@ for (const file of files) {
         node.right.text,
         `\`instanceof ${node.right.text}\` is false for one of another window: check \`nodeType\` (core's \`isElement\`, \`isNode\`).`,
       );
+    if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && COLLECTIONS.test(node.expression.text) && byView(node.typeArguments?.[0]))
+      report(node, node.expression.text, "a map by editor view: keep an editor's own state in its plugin view (`ViewPlugin`, `pluginViewOf`).");
+    if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName) && COLLECTIONS.test(node.typeName.text) && byView(node.typeArguments?.[0]))
+      report(node, node.typeName.text, "a map by editor view: keep an editor's own state in its plugin view (`ViewPlugin`, `pluginViewOf`).");
     if (ts.isNewExpression(node) && isDOM(node.expression))
       report(node, node.expression.text, `the global \`${node.expression.text}\`: take it from the view's window (\`view.dom.ownerDocument.defaultView\`).`);
     if (ts.isIdentifier(node) && isReference(node)) {
       if (mutable.has(node.text) && inPlugin(node))
-        report(node, node.text, "a module's mutable state, read by a plugin: keep it in plugin state, its view, or a WeakMap by view.");
+        report(node, node.text, "a module's mutable state, read by a plugin: keep it in plugin state or its plugin view (`ViewPlugin`).");
       if ((node.text === "document" || node.text === "window") && !ts.isTypeOfExpression(node.parent))
         report(node, node.text, `the global \`${node.text}\`: use the view's own (\`view.dom.ownerDocument\`, its \`defaultView\`).`);
     }

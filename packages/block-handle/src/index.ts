@@ -13,6 +13,8 @@ import {
   union,
   isElement,
   isNode,
+  pluginViewOf,
+  ViewPlugin,
 } from "@editor-components/core";
 import { type BlockRange, blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
 import { type Command, type EditorState, Plugin, PluginKey, type PluginView, Selection, type Transaction } from "prosemirror-state";
@@ -33,8 +35,6 @@ export const blockHandleOf = (state: EditorState): BlockHandleState | null => ke
 
 const setMenu = defineEffect<BlockHandleState["menu"]>();
 const setDragging = defineEffect<boolean>();
-/** Hide the handle until the pointer moves over a block again. */
-const hide = defineEffect<null>();
 
 function apply(tr: Transaction, value: BlockHandleState): BlockHandleState {
   let { menu, dragging } = value;
@@ -73,11 +73,9 @@ export const closeBlockMenu: Command = (state, dispatch) => {
 };
 
 /** Hide the handle until the pointer moves over a block again. */
-export const hideBlockHandle: Command = (state, dispatch) => {
-  if (!key.getState(state)) return false;
-  dispatch?.(handleTr(state, hide.of(null)));
-  return true;
-};
+export function hideBlockHandle(view: EditorView): void {
+  pluginViewOf(view, handles)?.hover.set(null);
+}
 
 /**
  * Start dragging `block` from the handle: put the selected blocks on `dataTransfer` and in
@@ -102,7 +100,7 @@ export interface BlockHover {
   subscribe(listener: () => void): () => void;
 }
 
-/** The block under the pointer, written only by the handle's plugin view and its edit listener. */
+/** The block under the pointer, written only by the handle's plugin view. */
 class Hover implements BlockHover {
   private value: number | null = null;
   private listeners = new Set<() => void>();
@@ -118,20 +116,12 @@ class Hover implements BlockHover {
   }
 }
 
-/** Each view's hovered block, kept for the view's life, whatever reconfigures it, as the view's own input state is. */
-const hovers = new WeakMap<EditorView, Hover>();
-
-function hoverOf(view: EditorView): Hover {
-  let hover = hovers.get(view);
-  if (!hover) hovers.set(view, (hover = new Hover()));
-  return hover;
-}
-
 /**
  * The block under the pointer in `view`, kept outside the editor state so a pointer crossing blocks
- * makes no transaction. Another peer's edit moves it; typing and `hideBlockHandle` clear it.
+ * makes no transaction. Another peer's edit moves it; typing and `hideBlockHandle` clear it. Null
+ * in an editor without `defineBlockHandle`.
  */
-export const blockHoverOf = (view: EditorView): BlockHover => hoverOf(view);
+export const blockHoverOf = (view: EditorView): BlockHover | null => pluginViewOf(view, handles)?.hover ?? null;
 
 /** The block under the pointer: a list item rather than its paragraph, and one block of several selected. */
 function blockAtPoint(view: EditorView, x: number, y: number): number | null {
@@ -193,7 +183,7 @@ function nearestInside(dom: HTMLElement, x: number, y: number): { x: number; y: 
 
 /** The plugin view that follows the pointer to the block under it and ends a block's drag however it ends. */
 class HandleView implements PluginView {
-  private readonly hover: Hover;
+  readonly hover = new Hover();
   private frame = 0;
   private pressed = false;
   /** The last pointer was a finger, which hovers nothing. */
@@ -205,7 +195,6 @@ class HandleView implements PluginView {
     private readonly view: EditorView,
     private readonly win: Window & typeof globalThis,
   ) {
-    this.hover = hoverOf(view);
     // A finger hovers nothing: the mouse events a tap fires after its pointer events show no handle,
     // as Notion's phone app shows none, and the block's menu is ⌘/ away. Nor does a device whose
     // primary pointer can't hover, whatever pointer the events claim.
@@ -272,7 +261,8 @@ class HandleView implements PluginView {
     const { view } = this;
     view.dragging = null;
     if (view.isDestroyed || !key.getState(view.state)?.dragging) return;
-    view.dispatch(handleTr(view.state, setDragging.of(false), hide.of(null)));
+    view.dispatch(handleTr(view.state, setDragging.of(false)));
+    this.hover.set(null);
   };
 
   // A drop just above the first block, below the last, or in the gutter beside them lands outside the
@@ -292,6 +282,28 @@ class HandleView implements PluginView {
     view.dom.dispatchEvent(new win.DragEvent(e.type, { bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, dataTransfer: e.dataTransfer }));
   };
 
+  /**
+   * The hovered block follows the document: mapped through another peer's edit
+   * (`isRemoteTransaction`), and forgotten when you type, unless a block is being dragged.
+   */
+  followEdits({ transactions, startState, state }: TransactionUpdate) {
+    const at = this.hover.get();
+    if (at === null) return;
+    // A gap can't be followed: what changed is unknown.
+    let pos: number | null = transactions.length || startState.doc === state.doc ? at : null;
+    let dragging = !!key.getState(startState)?.dragging;
+    for (const tr of transactions) {
+      if (pos !== null && tr.docChanged) {
+        if (isRemoteTransaction(tr, state)) {
+          const mapped = changedMapping(tr).mapResult(pos, 1);
+          pos = mapped.deletedAfter ? null : mapped.pos;
+        } else if (!dragging) pos = null;
+      }
+      for (const effect of effectsIn(tr)) if (effect.is(setDragging)) dragging = effect.value;
+    }
+    this.hover.set(pos);
+  }
+
   private listenWhileDragging(on: boolean) {
     if (on === this.listening) return;
     this.listening = on;
@@ -309,32 +321,19 @@ class HandleView implements PluginView {
   }
 }
 
-/**
- * The hovered block follows the document: mapped through another peer's edit
- * (`isRemoteTransaction`), forgotten when you type, unless a block is being dragged, and hidden by
- * `hideBlockHandle`, each transaction's effects read in order.
- */
-function followEdits({ view, transactions, startState, state }: TransactionUpdate) {
-  const hover = hovers.get(view);
-  const at = hover?.get();
-  if (!hover || at == null) return;
-  // A gap can't be followed: what changed is unknown.
-  let pos: number | null = transactions.length || startState.doc === state.doc ? at : null;
-  let dragging = !!key.getState(startState)?.dragging;
-  for (const tr of transactions) {
-    if (pos !== null && tr.docChanged) {
-      if (isRemoteTransaction(tr, state)) {
-        const mapped = changedMapping(tr).mapResult(pos, 1);
-        pos = mapped.deletedAfter ? null : mapped.pos;
-      } else if (!dragging) pos = null;
-    }
-    for (const effect of effectsIn(tr)) {
-      if (effect.is(hide)) pos = null;
-      else if (effect.is(setDragging)) dragging = effect.value;
-    }
-  }
-  hover.set(pos);
-}
+// The view's window, or the page's for a document with none, as CodeMirror's `view.win`.
+const handles = new ViewPlugin((view) => new HandleView(view, view.dom.ownerDocument.defaultView ?? globalThis.window));
+
+const plugin = new Plugin<BlockHandleState>({
+  key,
+  state: {
+    init: () => ({ menu: null, dragging: false }),
+    apply,
+  },
+  view: handles.view,
+});
+
+const followEdits = (update: TransactionUpdate) => pluginViewOf(update.view, handles)?.followEdits(update);
 
 /**
  * The handle beside the block under the pointer (`blockHoverOf(view)`, outside the state) and its
@@ -343,17 +342,5 @@ function followEdits({ view, transactions, startState, state }: TransactionUpdat
  * `defineBlockActions`. `useBlockHandle` in `/react` reads it.
  */
 export function defineBlockHandle() {
-  const plugin = new Plugin<BlockHandleState>({
-    key,
-    state: {
-      init: () => ({ menu: null, dragging: false }),
-      apply,
-    },
-    // A view in a document with no window has no pointer to follow.
-    view: (view) => {
-      const win = view.dom.ownerDocument.defaultView;
-      return win ? new HandleView(view, win) : {};
-    },
-  });
   return union(definePlugin(plugin), transactionListeners.of(followEdits), showBlockMenu.keymap);
 }

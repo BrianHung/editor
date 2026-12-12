@@ -1,8 +1,8 @@
-import { definePlugin, type Extension } from "@editor-components/core";
+import { definePlugin, type Extension, union } from "@editor-components/core";
 import type { PeerID } from "loro-crdt";
 import { type CursorEphemeralStore, LoroEphemeralCursorPlugin, loroSyncPluginKey } from "loro-prosemirror";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
-import { type Collaborator, collaborationPlugin } from "./plugin";
+import { type Collaborator, collaborationCursors } from "./plugin";
 import { presencePlugin } from "./presence";
 
 /** Options for `defineLoroCursors`. */
@@ -82,5 +82,5 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
     };
   });
 
-  return definePlugin([collaborationPlugin({ activity }), cursors, presence]);
+  return union(collaborationCursors({ activity }), definePlugin([cursors, presence]));
 }

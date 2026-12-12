@@ -9,7 +9,7 @@ export interface Upload {
   id: string;
   /** Where its block is. */
   pos: number;
-  /** The file's name. The file itself is beside the view (`uploadsOf(view).files`), not in the state. */
+  /** The file's name. The file itself is beside the view (`uploadsOf(view)?.files`), not in the state. */
   name: string;
   /** The file's object URL, which the block shows until its own source is in. */
   preview: string;

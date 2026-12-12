@@ -197,11 +197,24 @@ part of a value can't lose one of two.
 
 A plugin given as an object is shared by every editor made from the extension, and a factory's
 plugin is the editor's own, so neither keeps what changes per editor in a module's variables. What a state needs is plugin state; what a view
-needs (timers, listeners, elements, a parser it frees) is in the plugin's `view()`, or in a
-`WeakMap` keyed by the view, as ProseMirror's plugin views hold DOM and timers. A closure keeps only
-what every editor can share: a loaded module, a cache keyed by an immutable value. DOM is made in
-the view's own document (`view.dom.ownerDocument`, its `defaultView`), never the global `document`
-or `window`, so an editor works in an iframe, as prosemirror-view's own code does.
+needs (timers, listeners, elements, a parser it frees) is in the plugin's view, as ProseMirror's
+plugin views hold DOM and timers. One that a command, a listener or a hook reaches is a
+`ViewPlugin`, found with `pluginViewOf(view, plugin)`, as CodeMirror's `view.plugin(p)`:
+
+```ts
+class Press implements PluginView {
+  at: { x: number; y: number } | null = null;
+  // …listens on view.dom, and stops in destroy()
+}
+const presses = new ViewPlugin((view) => new Press(view));
+const plugin = new Plugin({ view: presses.view, props: { handleScrollToSelection: (view) => !!pluginViewOf(view, presses)?.at } });
+```
+
+No map is keyed by a view. A closure keeps only what every editor can share: a loaded module, a
+cache keyed by an immutable value. DOM is made in the view's own document (`view.dom.ownerDocument`,
+its `defaultView`), never the global `document` or `window`, and a node is told by `nodeType`
+(`isElement`, `isNode`), never `instanceof Element`, so an editor works in an iframe, as
+prosemirror-view's own code does.
 
 ## Events
 

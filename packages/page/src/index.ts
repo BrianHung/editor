@@ -1,5 +1,5 @@
-import { defineNodeAttr, definePlugin, union, isNode } from "@editor-components/core";
-import { type Command, type EditorState, Plugin } from "prosemirror-state";
+import { defineNodeAttr, definePlugin, isNode, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
+import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES, type PageAttrs } from "./attrs";
 
@@ -80,12 +80,43 @@ export function definePageAttrs() {
       }),
     ),
     definePlugin(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
-    definePlugin(pressKeepsPageStill()),
+    definePlugin(pressKeepsPageStill),
   );
 }
 
-/** The views where a mouse button is down and the pointer hasn't moved since, and where it went down. */
-const pressed = new WeakMap<EditorView, { x: number; y: number }>();
+/** Where the mouse button went down in an editor, while the pointer hasn't moved since. */
+class Press implements PluginView {
+  at: { x: number; y: number } | null = null;
+  private readonly win: Window | null;
+
+  constructor(private readonly view: EditorView) {
+    this.win = view.dom.ownerDocument.defaultView;
+    this.win?.addEventListener("mousedown", this.down, true);
+    this.win?.addEventListener("mousemove", this.move, true);
+    this.win?.addEventListener("mouseup", this.up, true);
+  }
+
+  private readonly down = (e: MouseEvent) => {
+    if (e.button === 0 && isNode(e.target) && this.view.dom.contains(e.target)) this.at = { x: e.clientX, y: e.clientY };
+  };
+
+  // ProseMirror's own distance for a press that moved.
+  private readonly move = (e: MouseEvent) => {
+    if (this.at && Math.max(Math.abs(e.clientX - this.at.x), Math.abs(e.clientY - this.at.y)) > 8) this.at = null;
+  };
+
+  private readonly up = () => {
+    this.at = null;
+  };
+
+  destroy() {
+    this.win?.removeEventListener("mousedown", this.down, true);
+    this.win?.removeEventListener("mousemove", this.move, true);
+    this.win?.removeEventListener("mouseup", this.up, true);
+  }
+}
+
+const presses = new ViewPlugin((view) => new Press(view));
 
 /**
  * A press holds the page still until the pointer drags. prosemirror-view, since 1.43, sets the
@@ -93,30 +124,7 @@ const pressed = new WeakMap<EditorView, { x: number; y: number }>();
  * a line near the bottom would scroll the page under the pointer, and the release would land on
  * another block. Dragging scrolls as before, so a selection dragged past an edge brings the page.
  */
-const pressKeepsPageStill = () =>
-  new Plugin({
-    view(view) {
-      const win = view.dom.ownerDocument.defaultView;
-      const down = (e: MouseEvent) => {
-        if (e.button === 0 && isNode(e.target) && view.dom.contains(e.target)) pressed.set(view, { x: e.clientX, y: e.clientY });
-      };
-      // ProseMirror's own distance for a press that moved.
-      const move = (e: MouseEvent) => {
-        const at = pressed.get(view);
-        if (at && Math.max(Math.abs(e.clientX - at.x), Math.abs(e.clientY - at.y)) > 8) pressed.delete(view);
-      };
-      const up = () => pressed.delete(view);
-      win?.addEventListener("mousedown", down, true);
-      win?.addEventListener("mousemove", move, true);
-      win?.addEventListener("mouseup", up, true);
-      return {
-        destroy() {
-          win?.removeEventListener("mousedown", down, true);
-          win?.removeEventListener("mousemove", move, true);
-          win?.removeEventListener("mouseup", up, true);
-          pressed.delete(view);
-        },
-      };
-    },
-    props: { handleScrollToSelection: (view) => pressed.has(view) },
-  });
+const pressKeepsPageStill = new Plugin({
+  view: presses.view,
+  props: { handleScrollToSelection: (view) => !!pluginViewOf(view, presses)?.at },
+});

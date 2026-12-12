@@ -114,11 +114,10 @@ export function useBlockHandle(): UseBlockHandle {
   const menuOpen = menu !== null;
   // While the menu is open it acts on the selection, so the handle stays on the selection's block.
   const pos = useEditorState((state) => (menuOpen ? (blockRangeOf(state)?.from ?? null) : hovered));
-  // The handle's blocks are found again when the document's size or the selected blocks change, not
-  // on every keystroke: typing hides the handle anyway.
-  const size = useEditorState((state) => state.doc.content.size);
+  // The handle's blocks are found again when the block at `pos` or the selected blocks change.
+  const node = useEditorState((state) => (pos !== null && pos < state.doc.content.size ? state.doc.nodeAt(pos) : null));
   const whole = useEditorState(wholeOf, sameRange);
-  const block = useMemo(() => (view && pos !== null && pos <= size ? blockFor(view.state, pos, whole) : null), [view, pos, size, whole]);
+  const block = useMemo(() => (view && node && pos !== null ? blockFor(view.state, pos, whole) : null), [view, pos, node, whole]);
 
   const setMenuOpen = useCallback(
     (open: boolean) => {
@@ -146,7 +145,7 @@ export function useBlockHandle(): UseBlockHandle {
     (e: { relatedTarget: EventTarget | null; buttons: number }) => {
       const to = e.relatedTarget;
       if (!view || view.isDestroyed || e.buttons || isPart(to) || (isNode(to) && view.dom.contains(to))) return;
-      if (!blockHandleOf(view.state)?.menu) hideBlockHandle(view.state, view.dispatch);
+      if (!blockHandleOf(view.state)?.menu) hideBlockHandle(view);
     },
     [view],
   );

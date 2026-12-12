@@ -1,24 +1,27 @@
+import { pluginViewOf, ViewPlugin } from "@editor-components/core";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { completionOptionId } from "./commands";
 import type { AutocompleteOptions } from "./config";
 import { holdPendingKey } from "./keys";
 import { applyAutocomplete, cursor, initAutocomplete, key, type PluginState } from "./state";
-import { closeOnBlur, completionView } from "./view";
+import { CompletionView } from "./view";
 
 /** The plugin, reading its sources and options from each state (from facets). */
 export function autocompletePlugin(read: (state: EditorState) => Required<AutocompleteOptions>): Plugin<PluginState> {
+  const completions = new ViewPlugin((view) => new CompletionView(view, read));
   return new Plugin<PluginState>({
     key,
     state: {
       init: (_, state) => initAutocomplete(state, read),
       apply: (tr, value, before, state) => applyAutocomplete(tr, value, before, state, read),
     },
-    view: (view) => completionView(view, read),
+    view: completions.view,
     props: {
       handleKeyDown: holdPendingKey,
       handleDOMEvents: {
-        blur: (view) => read(view.state).closeOnBlur && closeOnBlur(view),
+        // Focus may be passing to the list itself: the view looks once it has settled.
+        blur: (view) => void (read(view.state).closeOnBlur && pluginViewOf(view, completions)?.blurred()),
       },
       attributes(state): Record<string, string> {
         const value = key.getState(state);

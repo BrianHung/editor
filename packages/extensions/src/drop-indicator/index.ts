@@ -1,8 +1,8 @@
-import { definePlugin } from "@editor-components/core";
+import { definePlugin, pluginViewOf, ViewPlugin } from "@editor-components/core";
 import type { Slice } from "prosemirror-model";
 import { createDropIndicatorPlugin, type Line } from "prosemirror-drop-indicator";
 import { dropCursor } from "prosemirror-dropcursor";
-import { Plugin } from "prosemirror-state";
+import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import { dropPoint } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 
@@ -28,58 +28,62 @@ function place(element: HTMLElement, parent: Element, { p1, p2 }: Line) {
 }
 
 /**
+ * An editor's own prosemirror-drop-indicator, which keeps the view it last saw in its closure, and
+ * the line it shows.
+ */
+class DropIndicator implements PluginView {
+  readonly plugin: Plugin;
+  private readonly shown: PluginView | undefined;
+  private line: HTMLElement | null = null;
+
+  constructor(view: EditorView) {
+    this.plugin = createDropIndicatorPlugin({
+      onDrag: ({ view, pos }) => canDrop(view, pos),
+      onShow: ({ view, line }) => this.show(view, line),
+      onHide: () => this.hide(),
+    });
+    this.shown = this.plugin.spec.view?.(view);
+  }
+
+  update(view: EditorView, prev: EditorState) {
+    this.shown?.update?.(view, prev);
+  }
+
+  destroy() {
+    this.shown?.destroy?.();
+    this.hide();
+  }
+
+  private show(view: EditorView, at: Line) {
+    const parent = view.dom.offsetParent ?? view.dom.ownerDocument.body;
+    if (this.line?.parentNode !== parent) {
+      this.hide();
+      this.line = parent.appendChild(view.dom.ownerDocument.createElement("div"));
+      this.line.setAttribute("data-slot", "editor-drop-indicator");
+    }
+    place(this.line, parent, at);
+  }
+
+  private hide() {
+    this.line?.remove();
+    this.line = null;
+  }
+}
+
+const indicators = new ViewPlugin((view) => new DropIndicator(view));
+
+/**
  * Where a drag will drop: a line between blocks for whole blocks, from prosemirror-drop-indicator,
  * and ProseMirror's drop cursor for text and files.
  */
 export function defineDropIndicator() {
-  // The plugins are shared by every editor made from the extension, and prosemirror-drop-indicator's
-  // keeps the view it last saw in its closure: each view gets one of its own, and a line of its own.
-  const indicators = new WeakMap<EditorView, Plugin>();
-  const lines = new WeakMap<EditorView, HTMLElement>();
-  const hide = (view: EditorView) => {
-    lines.get(view)?.remove();
-    lines.delete(view);
-  };
-  const indicatorOf = (view: EditorView) => {
-    let indicator = indicators.get(view);
-    if (!indicator)
-      indicators.set(
-        view,
-        (indicator = createDropIndicatorPlugin({
-          onDrag: ({ view, pos }) => canDrop(view, pos),
-          onShow: ({ view, line: at }) => {
-            const parent = view.dom.offsetParent ?? view.dom.ownerDocument.body;
-            let line = lines.get(view);
-            if (line?.parentNode !== parent) {
-              hide(view);
-              line = parent.appendChild(view.dom.ownerDocument.createElement("div"));
-              line.setAttribute("data-slot", "editor-drop-indicator");
-              lines.set(view, line);
-            }
-            place(line, parent, at);
-          },
-          onHide: () => hide(view),
-        })),
-      );
-    return indicator;
-  };
   return definePlugin([
     new Plugin({
-      view(view) {
-        const shown = indicatorOf(view).spec.view?.(view);
-        return {
-          update: (view, prev) => shown?.update?.(view, prev),
-          destroy() {
-            shown?.destroy?.();
-            hide(view);
-            indicators.delete(view);
-          },
-        };
-      },
+      view: indicators.view,
       props: {
         handleDrop(view, event, slice, moved) {
-          const indicator = indicatorOf(view);
-          return indicator.props.handleDrop?.call(indicator, view, event, slice, moved) ?? false;
+          const indicator = pluginViewOf(view, indicators)?.plugin;
+          return indicator?.props.handleDrop?.call(indicator, view, event, slice, moved) ?? false;
         },
       },
     }),

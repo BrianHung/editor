@@ -32,7 +32,7 @@ Breaking: `bullet_list` and `ordered_list` have a `tight` attribute, true by def
 - Dry runs build no transaction: `setBlockColor`, `setTextAlign` and `setToggleHeading` answer from the document, and the list's Enter on an empty item lifts with prosemirror-transform's `liftTarget`, a level at a time, rather than a copy of it. The flat list's `toggleList`, `indentList` and `outdentList` answer false in an editor without `defineFlatList`, where prosemirror-flat-list's throw.
 - The color extension is split into modules of one concern each (commands, paste matching, palette CSS, the serializer); `@editor-components/extensions/color` exports the same names.
 - Breaking: `undo` and `redo` from `@editor-components/extensions/history` are core's named commands, which `defineHistory` gives prosemirror-history's as handlers, rather than prosemirror-history's own functions; with no history in the editor they answer false.
-Shift held for ⌘⇧V is kept per editor, so holding it in one of two editors from one extension no longer makes the other paste Notion's clipboard as plain HTML. Pasted HTML is read in the editor's own window.
+Pasted HTML is read in the editor's own window.
 
 `turnInto`, asked without dispatch, answers with the lift it would make, every pass of it, on a `Transform` of the document: blocks that can leave their wrappers can be turned, and a block in none is up to the command. Run, it is `sequence` of the leaving and the command, so the command is asked of the state the leaving makes there, in core, rather than in a state `turnInto` makes itself.
 
@@ -48,3 +48,5 @@ The Markdown rule says which nodes it writes as containers (`containers`), so a 
 Breaking: `defaultChecklistLabels`, `defaultToggleLabels`, `fileDropHandlers` and `filePasteHandlers` are no longer exported: the `labels` options already keep English for what they leave out, and `defineFileDropHandler` and `defineFilePasteHandler` add handlers. `indentListItem` and `outdentListItem` are the list's own commands, not aliases.
 
 `colorSerializer` adds its attributes with core's `addAttrs`.
+
+Pasted as plain text (⌘⇧V) is read from ProseMirror's own paste (`transformPasted`'s `plain`), no longer from a Shift key the plugin tracks itself.
