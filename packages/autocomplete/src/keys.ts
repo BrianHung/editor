@@ -31,17 +31,9 @@ const withSubmenuKeys =
 const command = (name: string, keys: readonly string[], fallback: Command): NamedCommand => defineCommand({ name, keys, priority: Priority.highest, fallback });
 
 /**
- * The open list's keys, as named commands bound above the editor's own keys, as CodeMirror's
- * `completionKeymap` is: rebind one with `completionKeys.pick.bind(["Enter"])`, or take it off with
- * `bind([])`.
- *
- * - `start`, ⌃Space: ask for completions where the cursor is (`openCompletion`).
- * - `next`, `previous` (↓ ↑) and `nextPage`, `previousPage` (Page Down, Page Up): move the highlight.
- * - `pick`, Enter and Tab: pick the highlighted option, or dismiss an empty list.
- * - `close`, Escape: back out of a submenu (with `submenuKeys`), or close the list.
- * - `openSubmenu`, `closeSubmenu` (→ ←, with `submenuKeys`): into the highlighted option's submenu, and back.
- * - `keepCaret`, Home and End: in a menu (a list that ends with a close option), they stay with it
- *   rather than move the caret out of the query.
+ * The open list's keys as named commands, bound above the editor's own as CodeMirror's
+ * `completionKeymap` is: `start`, `next`, `previous`, `nextPage`, `previousPage`, `pick`, `close`,
+ * `openSubmenu`, `closeSubmenu` and `keepCaret`.
  */
 export const completionKeys = {
   start: command("startCompletion", ["Ctrl-Space"], (state, dispatch, view) => !openList(state) && openCompletion(state, dispatch, view)),

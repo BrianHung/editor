@@ -132,12 +132,9 @@ export interface CompletionListOptions {
   /** Only while this is still the list's id: a list going away leaves one that came after it. */
   ifCurrent?: string;
   /**
-   * The list moves its own highlight and picks with its own keys, as a grid does, listening for
-   * them on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the
-   * plugin leaves it ↑ ↓, Page Up and Down, Enter and Tab, and keeps them from the editor's other
-   * bindings, so Enter neither sends nor splits a block. Escape and closing stay with the plugin.
-   * The list sets the text's `aria-controls` and `aria-activedescendant` itself, and picks with
-   * `acceptCompletionAt(index)` or a command of its own.
+   * Whether the list takes ↑ ↓, Page Up and Down, Enter and Tab itself, listening on the editor's
+   * DOM as a grid does; it then sets the text's `aria-controls` and `aria-activedescendant` and
+   * picks with `acceptCompletionAt(index)`.
    */
   ownKeys?: boolean;
   /** The listbox's accessible name, its `aria-label`, for announcements to say: "Blocks, 12 results". */

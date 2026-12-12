@@ -23,18 +23,7 @@ interface Query {
 /** Per editor rather than per plugin view: reconfiguring the editor remakes its plugin views, and queries carry over. */
 const inFlight = new WeakMap<EditorView, { asked: WeakSet<Request>; queries: Set<Query> }>();
 
-/**
- * The state only says which sources are to be asked; asking them (user code, a fetch) is an
- * effect, so the view does it, as CodeMirror's completion plugin does. A state applied and
- * thrown away (a command asked whether it applies) asks nothing.
- *
- * The view never dispatches while it updates: an update is part of another dispatch, which a
- * host may be rendering (react-prosemirror updates plugin views in a layout effect, where a
- * dispatch would flush a render inside its own). It notes that a query is due and asks in a
- * microtask, after that dispatch and before the browser paints, so a list from a source that
- * answers at once shows in the same frame as the key that opened it. An answer to a request
- * the state has since dropped is ignored when it is applied.
- */
+/** The view that asks the sources a state names, in a microtask after the dispatch that named them. */
 export function completionView(view: EditorView, read: (state: EditorState) => Required<AutocompleteOptions>): PluginView {
   const flight = inFlight.get(view) ?? { asked: new WeakSet<Request>(), queries: new Set<Query>() };
   inFlight.set(view, flight);
