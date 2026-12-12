@@ -1,55 +1,16 @@
 import { changedMapping, defineEffect, effectsIn } from "@editor-components/core";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
-import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep, type StepMap } from "prosemirror-transform";
+import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
 import type { AutocompleteOptions } from "./config";
+import { type Active, type AutocompleteState, cursor, INACTIVE, PENDING, RESULT, type Request } from "./active";
 import { anchoredAtEnd, lineText } from "./context";
 import { buildOpen, reopen, submenuOf } from "./list";
-import type { CompletionResult, CompletionSource, Option } from "./types";
+import type { CompletionResult, CompletionSource } from "./types";
 
 /*
  * The plugin's state: where each source is, the list built from their answers, and how a
  * transaction moves them on. Pure: asking the sources is the view's (`./view`).
  */
-
-export const INACTIVE = 0;
-export const PENDING = 1;
-export const RESULT = 2;
-
-/** One request for completions from one source: a new one each time the source is to be asked again. */
-export type Request = { readonly explicit: boolean };
-
-/** Where one source is: asked nothing, waiting on an answer, or answered. */
-export interface Active {
-  state: typeof INACTIVE | typeof PENDING | typeof RESULT;
-  explicit: boolean;
-  /** Its answer; while pending, the last one, still shown until the new one comes. */
-  result: CompletionResult | null;
-  /** While pending, the request the plugin view asks the source for; an answer to any other is stale. */
-  request: Request | null;
-  /** While pending, the changes since the request was made, to map its answer to this document. */
-  maps: readonly StepMap[];
-}
-
-/** The open list: what `autocompleteOf` returns. */
-export interface AutocompleteState {
-  options: readonly Option[];
-  /** The highlighted option's index, or -1. `options.length` is the close option, where the list has one. */
-  highlighted: number;
-  /** Whether a source is still answering; the options shown are its last answer. */
-  pending: boolean;
-  /** The start of the replaced range (the trigger), for the list to line up with; null until a source answers. */
-  from: number | null;
-  queryFrom: number | null;
-  placeholder: string | undefined;
-  /** Whether the list ends with an option that closes it; its index is `options.length`. */
-  closeOption: boolean;
-  /** @internal How long the query was when options last matched it, for `keepEmpty` given as a number. */
-  matched: number;
-  /** The option whose submenu this is, or null for the list itself. */
-  parent: Option | null;
-  /** The index of each open submenu's option in the list it opened from, outermost first: empty for the list itself. */
-  path: readonly number[];
-}
 
 /** The list on screen, as `setCompletionList` names it. */
 export interface List {
@@ -117,9 +78,6 @@ export const pending = (explicit: boolean, result: CompletionResult | null = nul
   request: { explicit },
   maps: [],
 });
-
-/** The cursor, or null for a selection that isn't empty: completions are asked at a cursor only. */
-export const cursor = (state: EditorState) => (state.selection.empty ? state.selection.head : null);
 
 /**
  * Typing (text in at an empty cursor, or an input method rewriting the text before it) and Backspace

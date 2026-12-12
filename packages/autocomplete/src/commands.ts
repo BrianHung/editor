@@ -1,6 +1,7 @@
 import { addEffects, type Effect, isEditable } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
-import { type AutocompleteState, closeEffect, cursor, highlightEffect, key, listEffect, listGoneEffect, startEffect, submenuEffect } from "./state";
+import { type AutocompleteState, cursor } from "./active";
+import { closeEffect, highlightEffect, key, listEffect, listGoneEffect, startEffect, submenuEffect } from "./state";
 
 const ui = <T>(state: EditorState, effect: Effect<T>) => addEffects(state.tr, effect).setMeta("addToHistory", false);
 

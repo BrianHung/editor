@@ -1,7 +1,7 @@
 import type { EditorState } from "prosemirror-state";
 import { lineText } from "./context";
 import { match } from "./match";
-import { type Active, type AutocompleteState, cursor, PENDING } from "./state";
+import { type Active, type AutocompleteState, cursor, PENDING } from "./active";
 import type { Completion, CompletionSection, Option } from "./types";
 
 /* The list the sources' answers make: their options matched and ranked, and its submenus. */

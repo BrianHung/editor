@@ -5,7 +5,8 @@ import { Announcer } from "./announce";
 import { acceptCompletion, closeCompletion } from "./commands";
 import type { AutocompleteOptions } from "./config";
 import { CompletionContext } from "./context";
-import { type Answer, answerEffect, closeEffect, cursor, holdEffect, key, PENDING, type Request } from "./state";
+import { cursor, PENDING, type Request } from "./active";
+import { type Answer, answerEffect, closeEffect, holdEffect, key } from "./state";
 
 /** A request sent to a source that answers later. */
 interface Query {

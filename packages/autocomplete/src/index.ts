@@ -20,7 +20,8 @@ export {
 } from "./commands";
 export type { AutocompleteOptions } from "./config";
 export { completionKeys } from "./keys";
-export { type AutocompleteState, autocompleteOf } from "./state";
+export type { AutocompleteState } from "./active";
+export { autocompleteOf } from "./state";
 export type { Completion, CompletionResult, CompletionSection, CompletionSource, Option } from "./types";
 
 // The plugin, which editors of one configuration may share, reading its sources and options from the state, and the

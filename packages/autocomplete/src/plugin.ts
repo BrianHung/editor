@@ -4,7 +4,8 @@ import { Decoration, DecorationSet } from "prosemirror-view";
 import { completionOptionId } from "./commands";
 import type { AutocompleteOptions } from "./config";
 import { holdPendingKey } from "./keys";
-import { applyAutocomplete, cursor, initAutocomplete, key, type PluginState } from "./state";
+import { cursor } from "./active";
+import { applyAutocomplete, initAutocomplete, key, type PluginState } from "./state";
 import { CompletionView } from "./view";
 
 /** The plugin, reading its sources and options from each state (from facets). */

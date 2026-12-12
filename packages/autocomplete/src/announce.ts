@@ -1,4 +1,4 @@
-import type { AutocompleteState } from "./state";
+import type { AutocompleteState } from "./active";
 import type { Option } from "./types";
 
 /** The list an announcement is about: its name, and what it shows. */
