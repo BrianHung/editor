@@ -19,13 +19,8 @@ function themeFor(element: Element | null): string {
 }
 
 /**
- * The diagram of a Mermaid code block, under its code: for `defineCodeBlockViews({ Preview })`.
- * Draws nothing for other languages, or while the block shows only its code. Mermaid loads the first
- * time a diagram draws, and the diagram redraws once typing pauses; while it can't be drawn, the
- * error shows in its place.
- *
- * Unstyled: `[data-slot=mermaid]` holds `[data-slot=mermaid-diagram]` (the SVG) or `[data-slot=mermaid-error]`, and
- * `data-mode` is `"preview"` or `"split"`.
+ * The diagram of a Mermaid code block, for `defineCodeBlockViews({ Preview })`, redrawn once typing
+ * pauses and showing its error while it can't be drawn.
  */
 export function MermaidPreview({ load, theme, delay = 300, label = "Diagram" }: MermaidPreviewProps) {
   const { node } = useCodeBlock();
