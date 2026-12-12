@@ -50,11 +50,11 @@ export const bookkeeping = (tr: Transaction) => allowDocChange(tr).setMeta("addT
 interface Said {
   progress: Map<string, number>;
   shapes: Map<string, MediaSize>;
-  failed: Map<string, null>;
+  failed: Set<string>;
   done: Map<string, { src: string; size: MediaSize | null }>;
 }
 
-const nothingSaid = (): Said => ({ progress: new Map(), shapes: new Map(), failed: new Map(), done: new Map() });
+const nothingSaid = (): Said => ({ progress: new Map(), shapes: new Map(), failed: new Set(), done: new Map() });
 
 /**
  * What a flush writes: one transaction of the uploads' own, with their effects; and the new sources
@@ -73,14 +73,12 @@ interface Found {
   spec: MediaBlockSpec;
 }
 
-/** Each upload of `said` still in the state with its block, and what it said. */
-function found<T>(state: EditorState, tr: Transaction, said: Map<string, T>): [Found, T][] {
-  return [...said].flatMap(([id, value]): [Found, T][] => {
-    const upload = findUpload(state, id);
-    const node = upload && tr.doc.nodeAt(upload.pos);
-    const spec = node && mediaSpec(state, node.type.name);
-    return upload && node && spec ? [[{ upload, node, spec }, value]] : [];
-  });
+/** The upload `id`, if it is still in the state, with its block in `tr`. */
+function found(state: EditorState, tr: Transaction, id: string): Found | null {
+  const upload = findUpload(state, id);
+  const node = upload && tr.doc.nodeAt(upload.pos);
+  const spec = node && mediaSpec(state, node.type.name);
+  return upload && node && spec ? { upload, node, spec } : null;
 }
 
 /** A block the upload put in takes its shape at once, for every peer; one that was there takes it with its source. */
@@ -160,7 +158,7 @@ export class Uploads {
     this.schedule(true);
   }
   fail(id: string) {
-    this.said.failed.set(id, null);
+    this.said.failed.add(id);
     this.schedule(true);
   }
   finish(id: string, src: string, size: MediaSize | null) {
@@ -193,12 +191,22 @@ export class Uploads {
     if (view.isDestroyed) return;
     const { state } = view;
     const batch: Batch = { tr: state.tr, effects: [], replaced: [] };
-    for (const [upload, size] of found(state, batch.tr, said.shapes)) writeShape(batch, upload, size);
-    for (const [{ upload }, share] of found(state, batch.tr, said.progress)) batch.effects.push(uploadProgress.of({ id: upload.id, progress: share }));
-    for (const [upload] of found(state, batch.tr, said.failed)) writeFailure(batch, upload);
-    for (const [upload, result] of found(state, batch.tr, said.done)) writeDone(batch, upload, result, this.fileAttrs(upload.spec, upload.upload.id));
+    const find = (id: string) => found(state, batch.tr, id);
+    for (const [id, size] of said.shapes) {
+      const at = find(id);
+      if (at) writeShape(batch, at, size);
+    }
+    for (const [id, share] of said.progress) if (find(id)) batch.effects.push(uploadProgress.of({ id, progress: share }));
+    for (const id of said.failed) {
+      const at = find(id);
+      if (at) writeFailure(batch, at);
+    }
+    for (const [id, result] of said.done) {
+      const at = find(id);
+      if (at) writeDone(batch, at, result, this.fileAttrs(at.spec, id));
+    }
     // Over before the state says so, so the view taking them out of its uploads stops nothing.
-    for (const id of said.failed.keys()) this.over(id, false);
+    for (const id of said.failed) this.over(id, false);
     for (const id of said.done.keys()) this.over(id, true);
     this.dispatch(batch);
   }
