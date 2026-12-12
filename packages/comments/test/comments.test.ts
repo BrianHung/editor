@@ -235,3 +235,19 @@ test("every effect in a transaction is read, in order: two comments added in one
   run(sequence(addComment("c", { from: 2, to: 4 }), removeComment("a")));
   expect(ranges().map((c) => c.id)).toEqual(["b", "c"]);
 });
+
+test("text typed where one overlapping comment starts inside another is drawn as the outer one's", () => {
+  const run = setup();
+  // "hello world": a over "hello wo", b over "o world".
+  run(addComment("a", { from: 1, to: 9 }));
+  run(addComment("b", { from: 5, to: 12 }));
+  view.dispatch(view.state.tr.insertText("X", 5));
+  view.dispatch(view.state.tr.insertText("Y", 10));
+  expect(commentsAt(view.state, 5).map((c) => c.id)).toEqual(["a"]);
+  const drawn = [...view.dom.querySelectorAll("[data-comment]")].map((el) => [el.textContent, el.getAttribute("data-comment-ids")]);
+  expect(drawn).toEqual([
+    ["hellX", "a"],
+    ["o wo", "a b"],
+    ["Yrld", "b"],
+  ]);
+});

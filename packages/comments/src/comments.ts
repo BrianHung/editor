@@ -111,6 +111,18 @@ function decorate(doc: Node, comments: readonly Comment[], active: string | null
 }
 
 /**
+ * Whether `tr` put text at an edge between two stretches inside a comment: text there is that
+ * comment's, but a mapped decoration on either side leaves it out, so they are drawn again.
+ */
+function wroteAtInnerEdge(tr: Transaction, comments: readonly Comment[]): boolean {
+  const live = comments.filter((c) => !c.orphaned);
+  const mapping = changedMapping(tr);
+  return live.some((c) =>
+    [c.from, c.to].some((edge) => mapping.map(edge, -1) !== mapping.map(edge, 1) && live.some((other) => other.from < edge && edge < other.to)),
+  );
+}
+
+/**
  * Map each anchor through a change (`changedMapping`, so a binding that replaces the whole document,
  * as y-prosemirror does, moves it as an edit would): text typed at either edge stays outside it. A comment whose
  * text is deleted is orphaned at the point where the text was, and remembers its place in it; an
@@ -193,9 +205,12 @@ export function commentsPlugin(): Plugin<PluginState> {
         if (comments === prev.comments && active === prev.active) {
           return tr.docChanged ? { ...prev, lost, decorations: prev.decorations.map(changedMapping(tr), tr.doc) } : prev;
         }
-        // An edit only moves the decorations with the text, unless it put an orphaned comment back.
+        // An edit only moves the decorations with the text, unless it put an orphaned comment back
+        // or wrote where one comment's stretch meets another's inside a comment.
         const decorations =
-          !told && tr.docChanged && !mapped.restored ? prev.decorations.map(changedMapping(tr), tr.doc) : decorate(state.doc, comments, active);
+          !told && tr.docChanged && !mapped.restored && !wroteAtInnerEdge(tr, prev.comments)
+            ? prev.decorations.map(changedMapping(tr), tr.doc)
+            : decorate(state.doc, comments, active);
         return { comments, active, decorations, lost };
       },
     },
