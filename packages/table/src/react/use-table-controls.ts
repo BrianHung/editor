@@ -69,7 +69,7 @@ export interface UseTableControls {
   can: (action: TableLineAction) => boolean;
   /** Run an action on the open menu's line, close the menu, and give the text its focus back. */
   act: (action: TableLineAction) => void;
-  /** Turn the hovered table's header row or header column on or off. */
+  /** Turn the header row or header column on or off: of the open menu's table, or else the hovered one. */
   toggleHeader: (axis: TableAxis) => void;
   /** Add a row under the hovered table, or a column at its right. */
   append: (axis: TableAxis) => void;
@@ -176,6 +176,7 @@ export function useTableControls(): UseTableControls {
     (focusText: boolean) => {
       if (!menuOpen.current) return;
       menuOpen.current = false;
+      menuTable.current = null;
       setMenu(null);
       if (focusText) view?.focus();
     },
@@ -205,8 +206,8 @@ export function useTableControls(): UseTableControls {
   const act = useCallback(
     (action: TableLineAction) => {
       if (!view || !menu) return;
-      closeMenu(false);
       const pos = menuTable.current ? tablePos(view, menuTable.current) : -1;
+      closeMenu(false);
       if (pos >= 0) actOnTableLine(pos, menu.line, action)(view.state, view.dispatch);
       view.focus();
     },

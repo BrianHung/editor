@@ -75,6 +75,36 @@ const pointer = (target: Element | Window, type: string, clientY: number) =>
       void target.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX: 0, clientY }), { pointerId: 1, pointerType: "mouse" })),
   );
 
+test("once a table's menu closes, the header switches act on the table under the pointer", async () => {
+  // Laid out by hand: two tables of one 20px row, the second 100px down.
+  const original = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    const table = this.closest("table");
+    if (!table) return original.call(this);
+    return new DOMRect(0, [...view.dom.querySelectorAll("table")].indexOf(table) * 100, 100, 20);
+  };
+  try {
+    render(
+      <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr></table><table><tr><td>b</td></tr></table>">
+        <Probe />
+        <Editor.Content />
+        <Controls />
+      </Editor.Root>,
+    );
+    await act(async () => {});
+    const headed = () => [...view.dom.querySelectorAll("table")].map((table) => table.querySelector("th") !== null);
+    await pointer(window, "pointermove", 10);
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Row 1 options" })));
+    expect(controls.menu).not.toBeNull();
+    await act(async () => controls.setMenuOpen(false));
+    await pointer(window, "pointermove", 110);
+    await act(async () => controls.toggleHeader("row"));
+    expect(headed()).toEqual([false, true]);
+  } finally {
+    Element.prototype.getBoundingClientRect = original;
+  }
+});
+
 test("dragging the row bar previews rows in this editor alone, then adds them in one transaction and one undo step; the bar still clicks after", async () => {
   render(
     <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr></table>">
