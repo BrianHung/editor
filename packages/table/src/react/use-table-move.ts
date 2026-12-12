@@ -18,12 +18,7 @@ export interface TableLineMove {
  * Dragging a grip to move its row or column, as Notion's do: the line goes where it is dropped,
  * never before a header, as one undo step; Escape drops the move.
  */
-export function useTableMove(
-  view: EditorView | null,
-  hovered: HoveredTable | null,
-  move: RefObject<Move | null>,
-  justDragged: RefObject<boolean>,
-): TableLineMove {
+export function useTableMove(view: EditorView | null, hovered: HoveredTable | null, move: RefObject<Move | null>): TableLineMove {
   const [target, setTarget] = useState<TableMove | null>(null);
   const follow = useCallback((m: Move, e: { clientX: number; clientY: number }, view: EditorView) => {
     const pos = tablePos(view, m.table);
@@ -40,7 +35,7 @@ export function useTableMove(
     if (commit && pos >= 0) moveTableLine(pos, { axis: m.axis, index: m.from }, m.to)(view.state, view.dispatch);
     view.focus();
   }, []);
-  const { active, propsFor, finish } = usePointerDrag(view, move, justDragged, { follow, end });
+  const { active, propsFor, finish } = usePointerDrag(view, move, { follow, end });
 
   const getMoveProps = useCallback(
     (axis: TableAxis) =>

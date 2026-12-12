@@ -27,12 +27,7 @@ function preview(view: EditorView, d: Drag, target: Lines | null) {
  * Dragging a "+" bar or the corner to add or remove lines: a preview in this editor alone while it
  * runs, made on release as one transaction and one undo step; Escape drops it.
  */
-export function useTableResize(
-  view: EditorView | null,
-  hovered: HoveredTable | null,
-  drag: RefObject<Drag | null>,
-  justDragged: RefObject<boolean>,
-): TableResize {
+export function useTableResize(view: EditorView | null, hovered: HoveredTable | null, drag: RefObject<Drag | null>): TableResize {
   const [axes, setAxes] = useState<readonly TableAxis[]>([]);
   const follow = useCallback((d: Drag, e: { clientX: number; clientY: number }, view: EditorView) => {
     const target = { row: 0, column: 0 };
@@ -44,7 +39,7 @@ export function useTableResize(
     // Making the change ends the preview in the same transaction; with nothing to make, it just ends.
     if (!(commit && at && resizeTable(at.pos, at.added)(view.state, view.dispatch))) preview(view, d, null);
   }, []);
-  const { active, propsFor, finish } = usePointerDrag(view, drag, justDragged, { follow, end });
+  const { active, propsFor, finish } = usePointerDrag(view, drag, { follow, end });
 
   const getDragProps = useCallback(
     (axes: readonly TableAxis[]) =>

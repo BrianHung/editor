@@ -113,10 +113,8 @@ export function useTableControls(): UseTableControls {
 
   const drag = useRef<Drag | null>(null);
   const move = useRef<Move | null>(null);
-  // A drag just ended, so the click its release makes isn't one.
-  const justDragged = useRef(false);
-  const { dragging, getDragProps, finish } = useTableResize(view, hovered, drag, justDragged);
-  const { moving, getMoveProps, finishMove } = useTableMove(view, hovered, move, justDragged);
+  const { dragging, getDragProps, finish } = useTableResize(view, hovered, drag);
+  const { moving, getMoveProps, finishMove } = useTableMove(view, hovered, move);
   // The document only while a table is hovered or dragged, so typing elsewhere renders nothing.
   const doc = useEditorState((state) => (hovered || dragging ? state.doc : null));
 

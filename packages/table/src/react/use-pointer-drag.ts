@@ -1,5 +1,5 @@
 import type { EditorView } from "prosemirror-view";
-import { type PointerEvent as ReactPointerEvent, type RefObject, useCallback, useEffect, useState } from "react";
+import { type PointerEvent as ReactPointerEvent, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { DRAG_SLOP, type TableDragProps } from "./drag";
 
 /** A drag on one of a table's controls, from the press to the release. */
@@ -33,16 +33,17 @@ export interface PointerDragControls<D extends PointerDrag> {
 /**
  * A drag on a table's controls: pointer capture, a slop before it is a drag, the release or a
  * cancel ending it, the click its release makes swallowed, and Escape dropping it. Only a mouse or
- * pen drags: touch scrolls the page, and a tap is still a click. `current` and `justDragged` are
- * `useTableControls`' own, which its pointer tracking reads too.
+ * pen drags: touch scrolls the page, and a tap is still a click. `current` is `useTableControls`'
+ * own, which its pointer tracking reads too.
  */
 export function usePointerDrag<D extends PointerDrag>(
   view: EditorView | null,
   current: RefObject<D | null>,
-  justDragged: RefObject<boolean>,
   { follow, end }: DragStages<D>,
 ): PointerDragControls<D> {
   const [active, setActive] = useState(false);
+  // A drag just ended, so the click its release makes isn't one.
+  const justDragged = useRef(false);
 
   const finish = useCallback(
     (commit: boolean) => {
@@ -54,7 +55,7 @@ export function usePointerDrag<D extends PointerDrag>(
       justDragged.current = true;
       if (view && !view.isDestroyed) end(drag, commit, view);
     },
-    [view, current, justDragged, end],
+    [view, current, end],
   );
 
   const propsFor = useCallback(
@@ -97,7 +98,7 @@ export function usePointerDrag<D extends PointerDrag>(
         },
       };
     },
-    [view, current, justDragged, follow, finish],
+    [view, current, follow, finish],
   );
 
   useEffect(() => {
