@@ -25,7 +25,9 @@ function writeFence(state: MarkdownSerializerState, node: Node, caption: string 
   const attrs = formatAttrs({ wrap, caption, preview });
   state.write(`${fence}${[language, attrs].filter(Boolean).join(" ")}\n`);
   state.text(code, false);
-  state.ensureNewLine();
+  // A newline before the closing fence, as prosemirror-markdown's `code_block`: the parser drops one,
+  // so code ending in a newline keeps it.
+  state.write("\n");
   state.write(fence);
   state.closeBlock(closing);
 }

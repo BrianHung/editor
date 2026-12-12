@@ -1,4 +1,4 @@
-import type { Node, NodeSpec, TagParseRule } from "prosemirror-model";
+import { Fragment, type Node, type NodeSpec, type Schema, type TagParseRule } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
@@ -38,6 +38,40 @@ export function targetCodeBlock(state: EditorState, pos?: number): { pos: number
 /** The language a class names: `language-ts`, `lang-ts`, or GitHub's `highlight-source-ts`. */
 const languageInClass = (className: string) => /(?:^|\s)(?:language-|lang-|highlight-source-)([\w+#.-]+)/.exec(className)?.[1];
 
+/**
+ * The code in a `<pre>`: its text, a line break for each `<br>`, and one between block elements,
+ * which some sites draw each line in (`<div>a</div><div>b</div>`).
+ */
+function codeText(pre: globalThis.Node): string {
+  let text = "";
+  // A block element ended: text after it starts a line.
+  let ended = false;
+  const read = (parent: globalThis.Node) => {
+    for (let child = parent.firstChild; child; child = child.nextSibling) {
+      if (child.nodeType === 3) {
+        if (ended && text && !text.endsWith("\n")) text += "\n";
+        ended = false;
+        text += child.nodeValue ?? "";
+      } else if (child.nodeName === "BR") {
+        text += "\n";
+        ended = false;
+      } else {
+        const block = /^(?:DIV|P|LI|TR)$/.test(child.nodeName);
+        if (block && text && !text.endsWith("\n")) text += "\n";
+        read(child);
+        if (block) ended = true;
+      }
+    }
+  };
+  read(pre);
+  return text;
+}
+
+const codeContent = (dom: globalThis.Node, schema: Schema) => {
+  const text = codeText(dom);
+  return text ? Fragment.from(schema.text(text)) : Fragment.empty;
+};
+
 const code = (attrs: (dom: HTMLElement) => string | undefined | false, rule: Omit<TagParseRule, "getAttrs">): TagParseRule => ({
   preserveWhitespace: "full",
   ...rule,
@@ -51,14 +85,15 @@ const code = (attrs: (dom: HTMLElement) => string | undefined | false, rule: Omi
 
 /** Code from the places people copy it, its language kept: ours, GitLab, GitHub, and any `language-*` class. */
 const parseDOM: TagParseRule[] = [
-  code((dom) => dom.dataset.language, { tag: "pre[data-language]" }),
+  code((dom) => dom.dataset.language, { tag: "pre[data-language]", getContent: codeContent }),
   // GitLab: <pre class="code highlight" lang="ts">
-  code((dom) => dom.getAttribute("lang") ?? undefined, { tag: "pre.code.highlight[lang]" }),
+  code((dom) => dom.getAttribute("lang") ?? undefined, { tag: "pre.code.highlight[lang]", getContent: codeContent }),
   // GitHub: <div class="highlight highlight-source-ts"><pre>
   code((dom) => languageInClass(dom.className) ?? false, { tag: "div.highlight", contentElement: "pre" }),
   // Prism, highlight.js, Shiki, Markdown renderers: <pre><code class="language-ts">
   code((dom) => languageInClass(dom.querySelector("[class*=lang-], [class*=language-]")?.className ?? "") ?? languageInClass(dom.className) ?? "", {
     tag: "pre",
+    getContent: codeContent,
   }),
 ];
 

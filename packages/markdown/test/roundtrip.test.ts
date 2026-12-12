@@ -144,6 +144,8 @@ describe("blocks with attributes", () => {
     expect(markdown.parse("```ts\nx\n```\n\n    indented").toJSON()).toEqual(
       doc(n("code_block", { language: "typescript" }, "x"), n("code_block", "indented")).toJSON(),
     );
+    // Code ending in a newline, or holding only one, keeps it; an empty block stays empty.
+    roundTrips(doc(n("code_block", { language: "typescript" }, "a\n"), n("code_block", "\n"), n("code_block"), n("blockquote", n("code_block", "b\n"))));
   });
 
   test("Mermaid is a code block in mermaid, its preview kept", () => {

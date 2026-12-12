@@ -74,6 +74,11 @@ test("code from GitHub, GitLab, highlighters and VS Code keeps its language", ()
   expect(view.state.doc.lastChild!.attrs.language).toBe("tsx");
 });
 
+test("pasted code drawn one element a line is one block, its lines kept", () => {
+  const { doc } = page("<pre><code><div>a</div><div><br></div><div>  b</div></code></pre><pre>x<br>y</pre>");
+  expect(doc()).toBe('doc(code_block("a\\n\\n  b"), code_block("x\\ny"))');
+});
+
 test("commands act on the code block at a position or the selection's, and say no to a position that is gone", () => {
   const { view, run, select } = page("<p>a</p><pre><code>x</code></pre><p>b</p>");
   select(4);
