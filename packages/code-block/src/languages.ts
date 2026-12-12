@@ -38,35 +38,35 @@ export const CODE_LANGUAGES: readonly CodeLanguage[] = [
 ];
 
 /** Short names people write after ``` (```ts, ```sh), and VS Code's mode names. */
-const ALIASES: Record<string, string> = {
-  ts: "typescript",
-  typescriptreact: "tsx",
-  js: "javascript",
-  javascriptreact: "jsx",
-  sh: "bash",
-  shell: "bash",
-  shellscript: "bash",
-  zsh: "bash",
-  py: "python",
-  rb: "ruby",
-  yml: "yaml",
-  md: "markdown",
-  "c++": "cpp",
-  "c#": "csharp",
-  cs: "csharp",
-  golang: "go",
-  rs: "rust",
-  kt: "kotlin",
-  tex: "latex",
-  plaintext: "",
-  text: "",
-  txt: "",
-};
+const ALIASES = new Map<string, string>([
+  ["ts", "typescript"],
+  ["typescriptreact", "tsx"],
+  ["js", "javascript"],
+  ["javascriptreact", "jsx"],
+  ["sh", "bash"],
+  ["shell", "bash"],
+  ["shellscript", "bash"],
+  ["zsh", "bash"],
+  ["py", "python"],
+  ["rb", "ruby"],
+  ["yml", "yaml"],
+  ["md", "markdown"],
+  ["c++", "cpp"],
+  ["c#", "csharp"],
+  ["cs", "csharp"],
+  ["golang", "go"],
+  ["rs", "rust"],
+  ["kt", "kotlin"],
+  ["tex", "latex"],
+  ["plaintext", ""],
+  ["text", ""],
+  ["txt", ""],
+]);
 
 /** A language as stored: lower case, with its alias resolved ("TS" is "typescript"). */
 export const normalizeLanguage = (language: string | null | undefined): string => {
   const id = (language ?? "").trim().toLowerCase();
-  return ALIASES[id] ?? id;
+  return ALIASES.get(id) ?? id;
 };
 
 /** What a header shows for a language: its label, or the id itself for one not in the list. */

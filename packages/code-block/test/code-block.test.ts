@@ -177,6 +177,12 @@ test("languageLabel and normalizeLanguage are the package's own, for a header of
   expect(languageLabel("zig-ish")).toBe("zig-ish");
 });
 
+test("a language named like an Object member is a language like any other", () => {
+  for (const name of ["constructor", "__proto__", "toString"]) expect(normalizeLanguage(name)).toBe(name.toLowerCase());
+  const { doc } = page('<pre data-language="constructor"><code>x</code></pre><pre data-language="__proto__"><code>y</code></pre>');
+  expect(doc()).toBe('doc(code_block("x"), code_block("y"))');
+});
+
 test("with captions: false the schema has no caption nodes, ⌘⌥M does nothing, and ⌘Enter still leaves the code", () => {
   const plain = union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ captions: false }));
   const { view, select, press, doc, run } = (current = setup(plain, "<pre><code>x</code></pre>"));

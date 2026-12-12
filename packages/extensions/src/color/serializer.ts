@@ -8,7 +8,7 @@ const paletteResolver =
   (palette: Palette, scheme: "light" | "dark"): ColorResolver =>
   (value, kind) => {
     if (isCSSColor(value)) return value;
-    const entry = palette[value]?.[kind];
+    const entry = Object.hasOwn(palette, value) ? palette[value]?.[kind] : undefined;
     return entry === undefined ? undefined : typeof entry === "string" ? entry : entry[scheme];
   };
 

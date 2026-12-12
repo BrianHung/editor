@@ -82,13 +82,15 @@ export const defaultMentionKinds: Record<string, MentionKind> = {
 /** The words a mention shows: its label, or its `url` while it has none (a page's title not yet known). */
 export const mentionLabel = (attrs: MentionAttrs): string => attrs.label || attrs.url || "";
 
+/** What a mention of `kind` starts with (`@`), or nothing for a kind `kinds` doesn't have. */
+const prefixOf = (kinds: Record<string, MentionKind>, kind: string) => (Object.hasOwn(kinds, kind) ? (kinds[kind]?.prefix ?? "") : "");
+
 /**
  * A mention's plain text: its kind's prefix, its identifier if it has one, and its label, or its
  * `url` without one (`@Ada`, `#general`, `ENG-123 Menus open at the caret`).
  */
 export function mentionText(attrs: MentionAttrs, kinds: Record<string, MentionKind> = defaultMentionKinds): string {
-  const prefix = kinds[attrs.kind ?? "person"]?.prefix ?? "";
-  return `${prefix}${attrs.identifier ? `${attrs.identifier} ` : ""}${mentionLabel(attrs)}`;
+  return `${prefixOf(kinds, attrs.kind ?? "person")}${attrs.identifier ? `${attrs.identifier} ` : ""}${mentionLabel(attrs)}`;
 }
 
 /** Options for `mentionSpec`. */
@@ -126,7 +128,7 @@ export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: 
           if (id === null) return false;
           const kind = dom.getAttribute("data-kind") || "person";
           const optional = Object.fromEntries(OPTIONAL.map((name) => [name, dom.getAttribute(dataAttr(name))]));
-          const before = `${kinds[kind]?.prefix ?? ""}${optional.identifier ? `${optional.identifier} ` : ""}`;
+          const before = `${prefixOf(kinds, kind)}${optional.identifier ? `${optional.identifier} ` : ""}`;
           const shown = dom.textContent ?? "";
           return { id, kind, label: before && shown.startsWith(before) ? shown.slice(before.length) : shown, ...optional };
         },
