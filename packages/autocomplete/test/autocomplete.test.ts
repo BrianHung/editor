@@ -10,6 +10,7 @@ import {
   closeCompletion,
   type Completion,
   type CompletionContext,
+  type CompletionResult,
   completionKeys,
   type CompletionSource,
   CompletionContext as Context,
@@ -334,7 +335,7 @@ test("Enter pressed before any list shows is the text's: no key is held, so none
   expect(status(view.state)).toBeNull();
 });
 
-test("Enter held on a waiting list that answers with nothing dismisses it, and stays out of the text", async () => {
+test("Enter held on a waiting list that answers with nothing closes it and goes on to the text, as it would have with no source", async () => {
   const people = deferred();
   const { view, type, press } = editor(people.source);
   type("@");
@@ -348,11 +349,52 @@ test("Enter held on a waiting list that answers with nothing dismisses it, and s
   type("r");
   await settle();
   expect(press("Enter")).toBe(true);
+  // Held: nothing happens until the answer.
+  expect(view.state.doc.childCount).toBe(1);
   people.answer(2, []);
   await settle();
   expect(status(view.state)).toBeNull();
   expect(text(view)).toBe("@gr");
-  expect(view.state.doc.childCount).toBe(1);
+  expect(view.state.doc.childCount).toBe(2);
+});
+
+test("Enter held on a waiting list whose source answers null goes on to the text too; a list kept open empty is dismissed", async () => {
+  let answer: ((result: CompletionResult | null) => void) | undefined;
+  const later: CompletionSource = (ctx) => {
+    const t = ctx.trigger("@");
+    if (!t) return null;
+    return new Promise((resolve) => {
+      answer = resolve;
+    });
+  };
+  const first = editor(later);
+  first.type("@");
+  await settle();
+  answer!({ from: 1, queryFrom: 2, options: [], keepEmpty: true });
+  await settle();
+  first.type("x");
+  await settle();
+  expect(first.press("Enter")).toBe(true);
+  answer!(null);
+  await settle();
+  expect(first.view.state.doc.childCount).toBe(2);
+  expect(status(first.view.state)).toBeNull();
+  first.destroy();
+
+  const second = editor(later);
+  current = second;
+  second.type("@");
+  await settle();
+  answer!({ from: 1, queryFrom: 2, options: [], keepEmpty: true });
+  await settle();
+  second.type("x");
+  await settle();
+  expect(second.press("Enter")).toBe(true);
+  answer!({ from: 1, queryFrom: 2, options: [], keepEmpty: true });
+  await settle();
+  // The empty list was there for the key: it goes, and the key with it.
+  expect(status(second.view.state)).toBeNull();
+  expect(second.view.state.doc.childCount).toBe(1);
 });
 
 test("a query in flight survives the editor being reconfigured, and destroying the editor aborts it", async () => {
@@ -725,4 +767,26 @@ test("a list that goes brings back the one it was mounted over, so a grid kept m
   expect(run(setCompletionList(null, { ifCurrent: "grid" }))).toBe(false);
   run(setCompletionList(null, { ifCurrent: "menu" }));
   expect(view.dom.hasAttribute("aria-controls")).toBe(false);
+});
+
+test("textBefore reads at most 250 characters back, as CodeMirror's matchBefore; a trigger and a match near the cursor are found as before", () => {
+  const { doc, p } = tagged(defineBasicExtension());
+  const long = "x".repeat(1000);
+  const { view } = (current = setup(defineBasicExtension(), doc(p(`${long} @ad<a>`))));
+  const at = view.state.selection.from;
+  const context = new Context(view.state, at, false);
+  expect(context.textBefore()).toHaveLength(250);
+  expect(context.textBefore().endsWith(" @ad")).toBe(true);
+  expect(context.trigger("@")).toEqual({ from: at - 3, queryFrom: at - 2, to: at, query: "ad" });
+  expect(context.matchBefore(/@\w*/)).toEqual({ from: at - 3, to: at, text: "@ad" });
+});
+
+test("a spaced query stops at a line break", () => {
+  const { doc, p, br } = tagged(defineBasicExtension());
+  const { view } = (current = setup(defineBasicExtension(), doc(p("@Ada", br(), "Love<a>"))));
+  const context = new Context(view.state, view.state.selection.from, false);
+  expect(context.trigger("@", { spaced: true })).toBeNull();
+  const same = setup(defineBasicExtension(), doc(p("@Ada Love<a>")));
+  expect(new Context(same.view.state, same.view.state.selection.from, false).trigger("@", { spaced: true })?.query).toBe("Ada Love");
+  same.destroy();
 });

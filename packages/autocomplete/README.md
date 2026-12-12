@@ -53,11 +53,11 @@ A completion has a `label`, and optionally `displayLabel`, `detail`, `keywords` 
 
 A completion with a `submenu` (completions of its own) opens it rather than applying: Enter, Tab or a click shows its options in the list's place, named by its label, as ChatGPT's `/` Model does. Picking one of them applies it with the range of the list it came from. The option has `aria-haspopup="listbox"`, and the text's `aria-activedescendant` moves into the submenu, so focus stays in the text. Escape closes the whole list and ← → move the caret, unless `submenuKeys` is on: then → opens the highlighted option's submenu, and ← or Escape goes back to the list it opened from, with that option highlighted. An edit elsewhere keeps a submenu open; a new answer from its source goes back to the top.
 
-The context gives `state`, `pos`, `explicit`, `textBefore()`, `matchBefore(regex)`, `trigger(chars, { spaced })`, and `aborted`, `addEventListener("abort", …)` and `signal` for cancelling.
+The context gives `state`, `pos`, `explicit`, `textBefore()` (the cursor's block before it, at most 250 characters back, as CodeMirror's `matchBefore` reads), `matchBefore(regex)`, `trigger(chars, { spaced })` (a spaced query takes single spaces, not a line break), and `aborted`, `addEventListener("abort", …)` and `signal` for cancelling.
 
 ## Async
 
-One query per source is in flight at a time. While it is, the last options stay up, marked pending, and typing doesn't start more. When it answers, the answer is mapped to the text typed since; if the query no longer fits `validFor`, the source is asked again. Moving the cursor out of the query aborts it and drops its answer. Enter (or Tab) pressed while a source is still answering, with nothing yet to pick, is held until the answers are in: it then picks the highlighted option, or, if no list opens, goes on to the text. Typing or moving the cursor lets it go. Reconfiguring the editor keeps the queries in flight; destroying it aborts them.
+One query per source is in flight at a time. While it is, the last options stay up, marked pending, and typing doesn't start more. When it answers, the answer is mapped to the text typed since; if the query no longer fits `validFor`, the source is asked again. Moving the cursor out of the query aborts it and drops its answer. Enter (or Tab) pressed while a source is still answering, with nothing yet to pick, is held until the answers are in: it then picks the highlighted option, dismisses a list kept open with nothing in it (`keepEmpty`), or, if no list opens, goes on to the text, pressed again as it was. Typing or moving the cursor lets it go. Reconfiguring the editor keeps the queries in flight; destroying it aborts them.
 
 ## Keys
 

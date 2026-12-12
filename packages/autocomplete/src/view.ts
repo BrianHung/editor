@@ -127,21 +127,33 @@ export class CompletionView implements PluginView {
     this.release();
   }
 
-  /** Once no source is answering, act on a held key: pick from the list, or dismiss an empty one. */
+  /**
+   * Once no source is answering, act on a held key: pick from the list, dismiss a list kept open
+   * with nothing in it, or, where no list opened, let the key go on to the text, as it would have
+   * gone with no source to wait for.
+   */
   private release() {
     const { view } = this;
     const value = key.getState(view.state);
     if (!value?.held || value.active.some((a) => a.state === PENDING)) return;
+    const event = heldKeys.get(view);
+    heldKeys.delete(view);
     view.dispatch(addEffects(view.state.tr, holdEffect.of(false)));
-    if (!acceptCompletion(view.state, view.dispatch, view)) closeCompletion(view.state, view.dispatch, view);
+    if (acceptCompletion(view.state, view.dispatch, view)) return;
+    if (key.getState(view.state)?.open || !event) closeCompletion(view.state, view.dispatch, view);
+    else view.someProp("handleKeyDown", (f) => f(view, event));
   }
 }
+
+/** The key each view holds, the event itself: the view's, not the state's, as it is pressed again there. */
+const heldKeys = new WeakMap<EditorView, KeyboardEvent>();
 
 const isPromise = <T>(value: T | Promise<T>): value is Promise<T> =>
   typeof value === "object" && value !== null && "then" in value && typeof value.then === "function";
 
-/** Keep Enter or Tab until the sources have answered. */
-export function hold(view: EditorView): true {
+/** Keep Enter or Tab, the key `event` pressed, until the sources have answered. */
+export function hold(view: EditorView, event: KeyboardEvent): true {
+  heldKeys.set(view, event);
   view.dispatch(addEffects(view.state.tr, holdEffect.of(true)));
   return true;
 }

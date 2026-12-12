@@ -62,13 +62,13 @@ export const completionKeys = {
 
 /**
  * Enter or Tab pressed on a list that is waiting for a source with nothing yet to pick: held until
- * the answer comes, then it picks from the list, or dismisses an empty one. Before a list shows, the
- * key is the text's, as in CodeMirror.
+ * the answer comes, then it picks from the list, dismisses one kept open empty, or, where no list
+ * opens, goes on to the text. Before a list shows, the key is the text's, as in CodeMirror.
  */
 export function holdPendingKey(view: EditorView, event: KeyboardEvent): boolean {
   const value = key.getState(view.state);
   if (event.isComposing || !value?.open || value.list?.ownKeys) return false;
   if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return false;
   const pressed = event.key === "Enter" || event.key === "Tab";
-  return pressed && value.open.pending && !acceptCompletion(view.state, undefined, view) && hold(view);
+  return pressed && value.open.pending && !acceptCompletion(view.state, undefined, view) && hold(view, event);
 }
