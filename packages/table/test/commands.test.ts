@@ -1,0 +1,66 @@
+import { defineBasicExtension } from "@editor-components/basic";
+import { union } from "@editor-components/core";
+import { apply, type Builder, tagged } from "@editor-components/test-utils";
+import { describe, test } from "vitest";
+import { actOnTableLine, defineTable, resizeTable, toggleTableHeader } from "../src";
+
+const extension = union(defineBasicExtension(), defineTable());
+const builders = tagged(extension);
+const { doc, p } = builders;
+/** A builder the extension's schema has, by name. */
+const node = (name: string): Builder => {
+  const builder = builders[name];
+  if (!builder) throw new Error(`No ${name} in the schema`);
+  return builder;
+};
+const table = node("table");
+const tr = node("table_row");
+const td = node("table_cell");
+const th = node("table_header");
+// A cell holds inline content.
+const c = (text: string) => (text ? td(text) : td());
+const h = (text: string) => (text ? th(text) : th());
+/** A table of one row per array, a cell per string, and a paragraph after it. */
+const grid = (...rows: string[][]) => doc(table(...rows.map((row) => tr(...row.map(c)))), p());
+
+describe("actOnTableLine", () => {
+  test("inserts a row after", () =>
+    apply(extension, grid(["a", "b"], ["c", "d"]), actOnTableLine(0, { axis: "row", index: 0 }, "after"), grid(["a", "b"], ["", ""], ["c", "d"])));
+
+  test("inserts a column before", () =>
+    apply(extension, grid(["a", "b"], ["c", "d"]), actOnTableLine(0, { axis: "column", index: 1 }, "before"), grid(["a", "", "b"], ["c", "", "d"])));
+
+  test("duplicates a row", () =>
+    apply(extension, grid(["a", "b"], ["c", "d"]), actOnTableLine(0, { axis: "row", index: 0 }, "duplicate"), grid(["a", "b"], ["a", "b"], ["c", "d"])));
+
+  test("clears a column", () =>
+    apply(extension, grid(["a", "b"], ["c", "d"]), actOnTableLine(0, { axis: "column", index: 0 }, "clear"), grid(["", "b"], ["", "d"])));
+
+  test("deletes a row", () => apply(extension, grid(["a", "b"], ["c", "d"]), actOnTableLine(0, { axis: "row", index: 1 }, "delete"), grid(["a", "b"])));
+
+  test("won't delete the only column", () => apply(extension, grid(["a"], ["b"]), actOnTableLine(0, { axis: "column", index: 0 }, "delete"), null));
+
+  test("inserts nothing above a header row", () =>
+    apply(extension, doc(table(tr(h("a")), tr(c("b"))), p()), actOnTableLine(0, { axis: "row", index: 0 }, "before"), null));
+});
+
+describe("resizeTable", () => {
+  test("adds rows and columns at the end", () => apply(extension, grid(["a"]), resizeTable(0, { row: 1, column: 1 }), grid(["a", ""], ["", ""])));
+
+  test("removes only empty lines from the end", () => apply(extension, grid(["a", ""], ["", ""]), resizeTable(0, { row: -5, column: -5 }), grid(["a"])));
+
+  test("fails when there is nothing it may remove", () => apply(extension, grid(["a", "b"]), resizeTable(0, { column: -1 }), null));
+});
+
+describe("toggleTableHeader", () => {
+  test("makes the first row header cells", () =>
+    apply(extension, grid(["a", "b"], ["c", "d"]), toggleTableHeader(0, "row"), doc(table(tr(h("a"), h("b")), tr(c("c"), c("d"))), p())));
+
+  test("turning the column off keeps the corner while the row is a header", () =>
+    apply(
+      extension,
+      doc(table(tr(h("a"), h("b")), tr(h("c"), c("d"))), p()),
+      toggleTableHeader(0, "column"),
+      doc(table(tr(h("a"), h("b")), tr(c("c"), c("d"))), p()),
+    ));
+});

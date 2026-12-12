@@ -1,6 +1,6 @@
 import { createState, type Extension } from "@editor-components/core";
 import type { Attrs, Node, Schema } from "prosemirror-model";
-import { type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { builders } from "prosemirror-test-builder";
 
 /** A node built with its tags: where each `<name>` in its text was, as prosemirror-test-builder makes it. */
@@ -64,4 +64,25 @@ export function stateOf(extension: Extension, doc: Tagged): EditorState {
   const state = createState(extension, { schema: doc.type.schema, content: doc });
   // A node in the schema is used as it is, tags and all.
   return state.apply(state.tr.setSelection(selectionOf(doc)));
+}
+
+/**
+ * Run `command` on `doc`, selected as its tags say, and check what it made, as prosemirror-commands'
+ * tests do: the document `result` is, with its selection where it has tags; or, for `null`, that the
+ * command fails and changes nothing. Its dry run must give the same answer. Throws on a difference.
+ */
+export function apply(extension: Extension, doc: Tagged, command: Command, result: Tagged | null): EditorState {
+  let state = stateOf(extension, doc);
+  const answer = command(state);
+  const ran = command(state, (tr) => {
+    state = state.apply(tr);
+  });
+  if (answer !== ran) throw new Error(`The dry run said ${answer}, the run ${ran}`);
+  if (ran !== (result !== null)) throw new Error(ran ? `Expected it to fail; it made ${state.doc}` : "Expected it to run; it failed");
+  const want = result ?? doc;
+  if (!state.doc.eq(want)) throw new Error(`Expected ${want}, got ${state.doc}`);
+  if (result && result.tag.a !== undefined && !state.selection.eq(selectionOf(result))) {
+    throw new Error(`Expected the selection ${JSON.stringify(selectionOf(result).toJSON())}, got ${JSON.stringify(state.selection.toJSON())}`);
+  }
+  return state;
 }
