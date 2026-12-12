@@ -22,7 +22,6 @@ import { TableView } from "./view";
 export {
   appendTableLine,
   hasTableHeader,
-  moveTableLine,
   resizeTable,
   selectTableLine,
   type TableAxis,
@@ -32,6 +31,7 @@ export {
   actOnTableLine,
   toggleTableHeader,
 } from "./lines";
+export { moveTableLine } from "./move";
 export {
   previewTableResize,
   type TableCellTag,
