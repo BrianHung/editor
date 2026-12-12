@@ -29,10 +29,11 @@ function headersOf(table: Node) {
   return { row: rowIsHeader(map, table, 0), column: columnIsHeader(map, table, 0) };
 }
 
-/** A row's or column's menu, open: which line of which table, and the grip it hangs from. */
+/**
+ * A row's or column's menu, open: which line, and the grip it hangs from. The hook keeps its table's
+ * element, so `act` finds the table wherever edits meanwhile have moved it.
+ */
 export interface OpenTableMenu {
-  /** The table's position when the menu opened; `act` finds it again, so edits meanwhile don't matter. */
-  pos: number;
   line: TableLine;
   /** The grip it hangs from, to position the menu against. */
   anchor: VirtualAnchor;
@@ -190,7 +191,7 @@ export function useTableControls(): UseTableControls {
       if (!selectTableLine(hovered.pos, line)(view.state, view.dispatch)) return;
       menuOpen.current = true;
       menuTable.current = tableElement(view, hovered.pos);
-      setMenu({ pos: hovered.pos, line, anchor: elementAnchor(() => trigger) });
+      setMenu({ line, anchor: elementAnchor(() => trigger) });
     },
     [view, hovered, closeMenu],
   );

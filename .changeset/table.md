@@ -23,3 +23,5 @@ The table's view is made in its editor's document always: prosemirror-tables' co
 Breaking: `tableResizePreviewOf` is no longer exported; the resize handles read it.
 
 `toggleHeader` from `useTableControls` acts on the open menu's table, or else the hovered one; it used to act on the last table whose menu had been open.
+
+Breaking: `OpenTableMenu` has no `pos`: nothing read it, and the menu acts on its table wherever edits have moved it.

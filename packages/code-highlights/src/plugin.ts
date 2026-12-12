@@ -96,7 +96,10 @@ function release(state: HighlightState, all = false) {
   state.tokenizers.release(keep);
 }
 
-/** What loads once for every editor made from the extension, and again after a failed load: Pierre, and each language's painter. */
+/**
+ * What loads once for every editor made from the extension: Pierre, again after a failed load, and
+ * each language's painter, whose failure stands, its blocks staying plain until Pierre loads.
+ */
 class Loader {
   private pierre: Promise<Highlights> | null = null;
   private painters = new Map<string, ReturnType<typeof painter>>();

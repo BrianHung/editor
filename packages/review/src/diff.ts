@@ -22,10 +22,12 @@ export interface ReviewChange {
   /**
    * Names the change among the review's others, for `acceptChange(id)` and the like. Made from the
    * block's `id` attribute when the documents have one, it stays the same while that block is
-   * changed. Otherwise it is made from the block's index (in the base for a removed or changed
-   * block, in the document for an added one), so it holds only while that index does: accepting a
-   * change before it, or adding or removing a block before it, renames it, and its old id may then
-   * name the next change. UI keyed on it is drawn again then.
+   * changed. Otherwise it is made from the block's index: a removed block's in the base, an added
+   * block's in the document, a changed block's in both. It holds only while those do: a block before
+   * it added to or removed from the base (accepting a change there) renames a removed or changed
+   * block's, and one added to or removed from the document (an edit, or rejecting a change there)
+   * an added or changed block's. Its old id may then name another change; UI keyed on it is drawn
+   * again then.
    */
   id: string;
   kind: "inserted" | "deleted" | "changed";
