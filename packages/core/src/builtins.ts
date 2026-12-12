@@ -1,7 +1,7 @@
 import type { AttributeSpec, MarkSpec, NodeSpec, NodeType } from "prosemirror-model";
-import type { Command, Plugin } from "prosemirror-state";
+import type { Command } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
-import { type Extension, type ExtensionContext, makeExtension, nodeOf } from "./extension";
+import { type Extension, type ExtensionContext, makeExtension, nodeOf, type PluginSource } from "./extension";
 import { facets } from "./facet";
 
 /* The `define*` functions: shorthand for the built-in facets' `of` (`facets` in `./facet`). */
@@ -56,7 +56,7 @@ export function defineNodeAttr(spec: NodeAttrSpec & { type: NodeAttrTarget; attr
 }
 
 /** Plugins, or a function making them from the editor's context: `facets.plugins.of`. */
-export function definePlugin(plugin: Plugin | Plugin[] | ((ctx: ExtensionContext) => Plugin | Plugin[])): Extension<never, never> {
+export function definePlugin(plugin: PluginSource): Extension<never, never> {
   return facets.plugins.of(plugin);
 }
 

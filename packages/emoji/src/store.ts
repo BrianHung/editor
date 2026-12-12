@@ -14,7 +14,6 @@ export interface EmojiConfig {
  * that sets it gives, as CodeMirror's `combineConfig` merges.
  */
 export const emojiConfig = defineFacet<{ store: EmojiStore | undefined; lazy: boolean | undefined }, EmojiConfig>({
-  static: true,
   name: "emojiConfig",
   combine: (inputs) => ({
     store: inputs.find((input) => input.store)?.store ?? null,

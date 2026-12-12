@@ -25,7 +25,7 @@ export type TransactionListener = (update: TransactionUpdate) => void;
  * The listeners a view tells of each dispatch it shows, in order, after drawing it: CodeMirror's
  * `EditorView.updateListener`.
  */
-export const transactionListeners = defineFacet<TransactionListener>({ static: true, name: "transactionListeners" });
+export const transactionListeners = defineFacet<TransactionListener>({ name: "transactionListeners" });
 
 /**
  * A listener for each value of an effect type that a view's transactions carry:

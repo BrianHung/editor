@@ -26,7 +26,7 @@ export {
   type SetEffectType,
 } from "./effect";
 export { addTransactionListener, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./listen";
-export { allowDocChange, asSuggestion, defineMode, type EditorMode, isAllowedDocChange, isAllowedIn, isEditable, modeOf, setMode } from "./mode";
+export { allowDocChange, asSuggestion, defineMode, type EditorMode, isAllowedDocChange, isEditable, modeOf, setMode } from "./mode";
 export {
   type ComponentTypes,
   defineFacet,
@@ -40,7 +40,7 @@ export {
 export { type Content, getHTML, type GetHTMLOptions, getText, parseContent } from "./content";
 export { type CreateStateOptions, createState, setContent } from "./state";
 export { dispatchTransaction, filterDispatch } from "./dispatch";
-export { extendWith, sequence } from "./transaction";
+export { sequence } from "./transaction";
 export { changedMapping, changedRanges } from "./changes";
 export { isRemoteTransaction, remote, remoteTransactions } from "./remote";
 export { type Components, resolve, type ResolveOptions, type Resolved } from "./resolve";

@@ -95,10 +95,8 @@ const lowest = (values: (number | undefined)[]) => {
 
 /** The limits from every `defineCharacterCount`: the lowest of each holds. */
 const limitsFacet: Facet<CharacterCountOptions, Limits> = defineFacet<CharacterCountOptions, Limits>({
-  static: true,
   name: "characterCount",
   combine: (options) => ({ maxCharacters: lowest(options.map((o) => o.maxCharacters)), maxWords: lowest(options.map((o) => o.maxWords)) }),
-  compare: (a, b) => a.maxCharacters === b.maxCharacters && a.maxWords === b.maxWords,
   enables: definePlugin((ctx) => limitPlugin(ctx.facet(limitsFacet))),
 });
 

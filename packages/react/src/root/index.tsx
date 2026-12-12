@@ -195,7 +195,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   // What the base and the added extensions resolve to, reusing the editor's plugins and components
   // until an extension comes or goes.
   const resolved = useMemo(
-    () => resolve(union(extension, ...added), state.schema, { compartments: contents, state: store.get() }),
+    () => resolve(union(extension, ...added), { schema: state.schema, compartments: contents, state: store.get() }),
     [extension, added, contents, state.schema, store],
   );
   // Before paint, as useExtension adds them, so a menu's keys are in the state before a key can come.

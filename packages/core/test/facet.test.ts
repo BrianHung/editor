@@ -1,5 +1,5 @@
 import type { Schema } from "prosemirror-model";
-import { EditorState, Plugin, PluginKey } from "prosemirror-state";
+import { EditorState, Plugin } from "prosemirror-state";
 import { describe, expect, expectTypeOf, test } from "vitest";
 import {
   createState,
@@ -32,33 +32,6 @@ describe("facets", () => {
     expect(facetValue(createState(base), first)).toBe("none");
   });
 
-  test("a derived input is read again on each transaction, and an equal output keeps the old value", () => {
-    let combined = 0;
-    const size = defineFacet<number, { size: number }>({
-      combine: (inputs) => {
-        combined++;
-        return { size: inputs[0] ?? 0 };
-      },
-      compare: (a, b) => a.size === b.size,
-    });
-    let state = createState(
-      union(
-        base,
-        size.derive((s) => s.doc.content.size),
-      ),
-    );
-    const before = facetValue(state, size);
-    expect(before.size).toBe(2);
-    state = state.apply(state.tr.setMeta("x", 1));
-    expect(facetValue(state, size)).toBe(before);
-    state = state.apply(state.tr.insertText("hi", 1));
-    expect(facetValue(state, size).size).toBe(4);
-    // A transaction that changes no input doesn't combine again.
-    const runs = combined;
-    state = state.apply(state.tr.setMeta("x", 2));
-    expect(combined).toBe(runs);
-  });
-
   test("enables adds its extension once, however many inputs there are", () => {
     let made = 0;
     const plugin = definePlugin(() => {
@@ -68,7 +41,7 @@ describe("facets", () => {
     const items = defineFacet<string>({ enables: plugin });
     const { plugins } = resolve(union(base, items.of("a"), items.of("b"), withPriority(items.of("c"), Priority.high)));
     expect(made).toBe(1);
-    // That plugin, the click count, the transaction log and the facets plugin.
+    // That plugin, the click count, the transaction log and the configuration's own.
     expect(plugins).toHaveLength(4);
   });
 
@@ -77,8 +50,8 @@ describe("facets", () => {
     const a = union(base, names.of("a"));
     const state = createState(a);
     // The same configuration resolves to the same plugins, so they keep their state.
-    expect(resolve(a, state.schema, { state }).plugins).toEqual(state.plugins);
-    const other = state.reconfigure({ plugins: resolve(union(base, names.of("b"), names.of("c")), state.schema).plugins });
+    expect(resolve(a, { schema: state.schema, state }).plugins).toEqual(state.plugins);
+    const other = state.reconfigure({ plugins: resolve(union(base, names.of("b"), names.of("c")), { schema: state.schema }).plugins });
     expect(facetValue(other, names)).toEqual(["b", "c"]);
     expect(facetValue(state, names)).toEqual(["a"]);
     const none = state.reconfigure({ plugins: [] });
@@ -87,53 +60,7 @@ describe("facets", () => {
   });
 });
 
-describe("derive", () => {
-  test("reads again only when something it read changed", () => {
-    const key = new PluginKey<number>("count");
-    const counter = definePlugin(new Plugin({ key, state: { init: () => 0, apply: (tr, n) => (tr.getMeta(key) ? n + 1 : n) } }));
-    let reads = 0;
-    const count = defineFacet<number, number>({ combine: (inputs) => inputs[0] ?? 0 });
-    let state = createState(
-      union(
-        base,
-        counter,
-        count.derive((s) => (reads++, key.getState(s) ?? 0)),
-      ),
-    );
-    const start = reads;
-    state = state.apply(state.tr.insertText("typing", 1));
-    expect(reads).toBe(start);
-    state = state.apply(state.tr.setMeta(key, true));
-    expect(reads).toBe(start + 1);
-    expect(facetValue(state, count)).toBe(1);
-  });
-  test("plugins asking while a state is made read its derived inputs once between them, besides the facet's own read", () => {
-    let reads = 0;
-    const size = defineFacet<number, number>({ combine: (inputs) => inputs[0] ?? 0 });
-    const asking = () =>
-      definePlugin(
-        new Plugin({
-          state: { init: (_, state) => facetValue(state, size), apply: (_tr, _v, _old, state) => facetValue(state, size) },
-        }),
-      );
-    let state = createState(
-      union(
-        asking(),
-        asking(),
-        asking(),
-        base,
-        size.derive((s) => (reads++, s.doc.content.size)),
-      ),
-    );
-    expect(reads).toBe(2);
-    reads = 0;
-    state = state.apply(state.tr.insertText("x", 1));
-    expect(reads).toBe(2);
-    expect(facetValue(state, size)).toBe(state.doc.content.size);
-  });
-});
-
-describe("static facets", () => {
+describe("reading facets while plugins are made", () => {
   test("a plugin reads them while it is made", () => {
     let bound: string[] = [];
     const help = definePlugin((ctx) => {
@@ -142,7 +69,6 @@ describe("static facets", () => {
     });
     resolve(union(base, help, defineKeymap({ "Mod-b": () => true }), defineKeymap({ "Mod-i": () => true })));
     expect(bound).toEqual(["Mod-b", "Mod-i"]);
-    expect(() => defineFacet({ static: true }).derive(() => 1)).toThrow(/static/);
   });
 });
 
@@ -160,8 +86,8 @@ describe("compartments", () => {
     expect(facetValue(mode.reconfigure(next, label.of("edit")), label)).toBe("edit");
   });
 
-  test("a plugin that read a static facet is made again when a compartment changes it", () => {
-    const names = defineFacet<string>({ static: true });
+  test("a plugin that read a facet is made again when a compartment changes it", () => {
+    const names = defineFacet<string>();
     const slot = defineCompartment();
     const seen: (readonly string[])[] = [];
     const reader = definePlugin((ctx) => {
@@ -216,10 +142,10 @@ describe("named commands", () => {
         go.handler(() => false),
       ),
     );
-    // The keymap, the click count, the transaction log and the facets plugin.
+    // The keymap, the click count, the transaction log and the configuration's own.
     expect(plugins).toHaveLength(4);
     // Every editor has the click count, the transaction log (for listeners added while it runs), and
-    // the facets plugin, so compartments can find their configuration.
+    // a plugin that marks its configuration, so facets and compartments can find it.
     expect(resolve(base).plugins).toHaveLength(3);
   });
 });

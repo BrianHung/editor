@@ -58,7 +58,7 @@ export interface SuggestionsOptions {
 }
 
 /** How the editor's suggestions get their ids: the first `defineSuggestions`'s. */
-const suggestionIds = defineFacet<() => string, () => string>({ combine: (ids) => ids[0] ?? randomId, static: true, name: "suggestionIds" });
+const suggestionIds = defineFacet<() => string, () => string>({ combine: (ids) => ids[0] ?? randomId, name: "suggestionIds" });
 
 /** A transaction already rewritten as suggestions, or an accept or reject: prosemirror-suggest-changes marks it to skip. */
 const isSkipped = (tr: Transaction) => "skip" in (tr.getMeta(suggestChangesKey) ?? {});

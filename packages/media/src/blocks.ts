@@ -125,7 +125,6 @@ const mediaFiles: Extension<never, never> = union(
 
 /** The media blocks an editor has. `defineMediaBlock` adds to it, and brings the shared plugin and keys once. */
 export const mediaBlocks: Facet<MediaBlockSpec> = defineFacet<MediaBlockSpec>({
-  static: true,
   name: "mediaBlocks",
   // Above the base keys, so Enter in a caption and the arrows around a block come here first.
   enables: withPriority(

@@ -21,7 +21,7 @@ const suggested = defineEffect<true>();
 export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode === "suggest";
 
 /** Whether the mode of `state` lets `tr` through. */
-export function isAllowedIn(state: EditorState, tr: Transaction): boolean {
+function allows(state: EditorState, tr: Transaction): boolean {
   const mode = modeOf(state);
   if (mode === "edit" || isAllowedDocChange(tr) || isRemoteTransaction(tr, state)) return true;
   // ProseMirror's own meta on what a plugin appends.
@@ -44,7 +44,7 @@ export function asSuggestion(tr: Transaction): Transaction {
 
 /** The filter that keeps each mode's changes, and the view's editable and ARIA attributes. */
 const guard = new Plugin({
-  filterTransaction: (tr, state) => isAllowedIn(state, tr),
+  filterTransaction: (tr, state) => allows(state, tr),
   props: {
     editable: (state) => canEditIn(modeOf(state)),
     attributes: (state): Record<string, string> => {
@@ -57,7 +57,6 @@ const guard = new Plugin({
 /** The mode; the first by priority wins, and with none it is `"edit"`. */
 const modeFacet = defineFacet<EditorMode, EditorMode>({
   combine: (modes) => modes[0] ?? "edit",
-  static: true,
   enables: definePlugin(guard),
   name: "mode",
 });

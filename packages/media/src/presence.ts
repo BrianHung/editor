@@ -29,7 +29,6 @@ export interface UploadPresence {
 
 /** The app's upload presence. The last one added wins. */
 export const uploadPresence: Facet<UploadPresence, UploadPresence | undefined> = defineFacet<UploadPresence, UploadPresence | undefined>({
-  static: true,
   name: "uploadPresence",
   combine: (inputs) => inputs[inputs.length - 1],
 });

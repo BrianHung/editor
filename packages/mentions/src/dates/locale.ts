@@ -7,7 +7,6 @@ import type { EditorState } from "prosemirror-state";
  * picker) takes it from the one place.
  */
 export const mentionLocale: Facet<Intl.LocalesArgument, Intl.LocalesArgument> = defineFacet<Intl.LocalesArgument, Intl.LocalesArgument>({
-  static: true,
   name: "mentionLocale",
   combine: (inputs) => inputs[inputs.length - 1],
 });

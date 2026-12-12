@@ -350,7 +350,7 @@ describe("resolving again", () => {
     const made = definePlugin(() => plugins[plugins.push(new Plugin({})) - 1] ?? []);
     const ext = union(basics(), made, rule(), defineNodeViews({ heading: () => ({ dom: document.createElement("h1") }) }));
     const state = createState(ext);
-    const again = resolve(ext, state.schema, { state }).plugins;
+    const again = resolve(ext, { schema: state.schema, state }).plugins;
     expect(again.every((p, i) => p === state.plugins[i])).toBe(true);
     const other = createState(ext, { schema: state.schema });
     expect(plugins).toHaveLength(2);
@@ -372,8 +372,8 @@ describe("resolving again", () => {
 
   test("against a running editor's schema, a node or mark it lacks is refused, not left out", () => {
     const { schema } = resolve(basics());
-    expect(() => resolve(union(basics(), defineMarks({ italic: {} })), schema)).toThrow(/"italic" isn't in this editor's schema/);
-    expect(() => resolve(union(basics(), defineKeymap({ F2: () => true })), schema)).not.toThrow();
+    expect(() => resolve(union(basics(), defineMarks({ italic: {} })), { schema: schema })).toThrow(/"italic" isn't in this editor's schema/);
+    expect(() => resolve(union(basics(), defineKeymap({ F2: () => true })), { schema: schema })).not.toThrow();
   });
 });
 

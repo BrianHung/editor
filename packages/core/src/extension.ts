@@ -1,4 +1,4 @@
-import type { EditorState, Plugin } from "prosemirror-state";
+import type { Plugin } from "prosemirror-state";
 import type { Schema } from "prosemirror-model";
 import type { Facet } from "./facet";
 
@@ -7,23 +7,20 @@ export const Priority = { lowest: 0, low: 1, default: 2, high: 3, highest: 4 } a
 /** One of `Priority`'s levels. */
 export type Priority = (typeof Priority)[keyof typeof Priority];
 
-/** What a plugin or rule is made with: the editor's schema and its static facets' values. */
+/** What a plugin or rule is made with: the editor's schema and its facets' values. */
 export interface ExtensionContext {
   schema: Schema;
   facet<I, O>(facet: Facet<I, O>): O;
 }
 
 /** An input to a facet, the unit an extension is made of. */
-export type Part = { facet: AnyFacet; value: unknown; get?: (state: EditorState) => unknown };
+export type Part = { facet: AnyFacet; value: unknown };
 
 /** A facet with its types erased, as the extension tree holds it. */
 export interface AnyFacet {
   readonly name: string;
   readonly enables: Extension | undefined;
-  /** Only `of` inputs: it is known when plugins are made, and the same in every state. */
-  readonly static: boolean;
   combine(inputs: readonly unknown[]): unknown;
-  compare(a: unknown, b: unknown): boolean;
   /** `combine([])`, the value when nothing adds to it. */
   readonly default: unknown;
 }

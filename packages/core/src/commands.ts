@@ -225,9 +225,9 @@ export function defineCommand({ name, keys = [], priority = Priority.low, fallba
     return fallback ? fallback(state, dispatch, view) : false;
   };
   // Which keys: the highest `bind`'s, else the defaults.
-  const bound = defineFacet<readonly string[], readonly string[]>({ static: true, name: `${name} keys`, combine: (inputs) => inputs[0] ?? keys });
+  const bound = defineFacet<readonly string[], readonly string[]>({ name: `${name} keys`, combine: (inputs) => inputs[0] ?? keys });
   // Whether its keys are bound at all: its keymap is in the editor.
-  const keyed = defineFacet<true, boolean>({ static: true, name: `${name} keyed`, combine: (inputs) => inputs.length > 0 });
+  const keyed = defineFacet<true, boolean>({ name: `${name} keyed`, combine: (inputs) => inputs.length > 0 });
   // A key runs the key handlers, then the command itself; both read their handlers from the state at the key press.
   const pressed: Command = (state, dispatch, view) => {
     for (const handler of facetValue(state, keyHandlers)) if (handler(state, dispatch, view)) return true;

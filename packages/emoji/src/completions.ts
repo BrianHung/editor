@@ -25,7 +25,7 @@ export interface EmojiCompletionsOptions {
 }
 
 /** Whether the editor has `defineEmojiCompletions`, so `useEmojiCompletions` adds no source of its own. */
-export const definedEmojiCompletions = defineFacet<true, boolean>({ static: true, name: "definedEmojiCompletions", combine: (inputs) => inputs.length > 0 });
+export const definedEmojiCompletions = defineFacet<true, boolean>({ name: "definedEmojiCompletions", combine: (inputs) => inputs.length > 0 });
 
 /** What a shortcode can hold; anything else after the colon (`:)`, `:-/`) is an emoticon, and offers nothing. */
 const SHORTCODE_TEXT = /^[\p{L}\p{M}\p{N}_+\-']*$/u;

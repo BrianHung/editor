@@ -26,7 +26,7 @@ export interface EmbedProvider {
 }
 
 /** The providers an editor embeds links from, highest priority first. */
-export const embedProviders = defineFacet<EmbedProvider>({ static: true, name: "embedProviders" });
+export const embedProviders = defineFacet<EmbedProvider>({ name: "embedProviders" });
 
 /** Only `https:`, never a relative address: a frame loads another site. */
 const HTTPS = { schemes: ["https"], relative: false };

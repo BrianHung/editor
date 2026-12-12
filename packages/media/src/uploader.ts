@@ -26,7 +26,6 @@ export type MediaUpload = (file: File, options: MediaUploadOptions) => Promise<{
 
 /** The app's upload for every media block without one of its own. The last one added wins. */
 const mediaUpload: Facet<MediaUpload, MediaUpload | undefined> = defineFacet<MediaUpload, MediaUpload | undefined>({
-  static: true,
   name: "mediaUpload",
   combine: (inputs) => inputs[inputs.length - 1],
 });

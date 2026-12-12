@@ -23,7 +23,6 @@ const blockWidthAttrs = (width: unknown): Record<string, string> => (isBlockWidt
 /** The node types that take a width, and which widths each takes. */
 type WidthInput = { type: string; widths: readonly BlockWidth[] };
 const widthTypes: Facet<WidthInput> = defineFacet<WidthInput>({
-  static: true,
   name: "blockWidths",
   enables: definePlugin((ctx) => {
     const types = new Set(ctx.facet(widthTypes).map((w) => w.type));

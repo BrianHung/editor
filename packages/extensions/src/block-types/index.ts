@@ -53,7 +53,7 @@ export interface BlockType {
 }
 
 /** The kinds of block an editor offers, from its extensions, highest priority first. */
-export const blockTypes: Facet<BlockType> = defineFacet<BlockType>({ static: true, name: "blockTypes" });
+export const blockTypes: Facet<BlockType> = defineFacet<BlockType>({ name: "blockTypes" });
 
 /**
  * Text, the plain paragraph: what `blockTypesOf` reports for a schema with a `paragraph` node that no

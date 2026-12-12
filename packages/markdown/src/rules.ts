@@ -45,7 +45,7 @@ export interface MarkdownRule {
 }
 
 /** Markdown rules, highest priority first. The first rule for a node, mark or token is the one used. */
-export const markdownRules = defineFacet<MarkdownRule>({ static: true, name: "markdownRules" });
+export const markdownRules = defineFacet<MarkdownRule>({ name: "markdownRules" });
 
 /** An extension that adds a Markdown rule: `defineMarkdown({ nodes: { callout: … }, tokens: { … } })`. */
 export const defineMarkdown = (rule: MarkdownRule): Extension<never, never> => markdownRules.of(rule);

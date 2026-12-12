@@ -19,7 +19,7 @@ function carryMeta(from: Transaction, to: Transaction) {
  * Add `next`, made from `tr`'s document, to `tr`: its steps, selection, stored marks, scroll, meta
  * and effects.
  */
-export function extendWith(tr: Transaction, next: Transaction, state: EditorState): Transaction {
+function extendWith(tr: Transaction, next: Transaction, state: EditorState): Transaction {
   for (const step of next.steps) tr.step(step);
   if (next.selectionSet) tr.setSelection(next.selection.map(tr.doc, StepMap.empty));
   if (next.storedMarksSet) tr.setStoredMarks(next.storedMarks);

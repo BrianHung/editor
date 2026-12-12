@@ -73,9 +73,9 @@ describe("adding an extension to a running editor", () => {
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2, 4)));
     const seen: string[] = [];
     const more = union(extension, defineKeymap({ F2: () => (seen.push("F2"), true) }));
-    view.updateState(view.state.reconfigure({ plugins: resolve(more, view.state.schema).plugins }));
+    view.updateState(view.state.reconfigure({ plugins: resolve(more, { schema: view.state.schema }).plugins }));
     expect(press(view)).toBe(true);
-    view.updateState(view.state.reconfigure({ plugins: resolve(extension, view.state.schema).plugins }));
+    view.updateState(view.state.reconfigure({ plugins: resolve(extension, { schema: view.state.schema }).plugins }));
     expect(press(view)).toBeFalsy();
     expect(seen).toEqual(["F2"]);
     expect([view.state.selection.from, view.state.selection.to]).toEqual([2, 4]);
@@ -192,6 +192,14 @@ describe("helpers: sequence, isActive, content in and out", () => {
     expect(getText(view.state.doc)).toBe("a\n\n");
     undo(view.state, view.dispatch);
     expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
+    view.destroy();
+  });
+
+  test("setContent parses only when it dispatches: asked whether it applies, it reads nothing", () => {
+    const view = make();
+    const bad = setContent({ type: "doc", content: [{ type: "no_such_node" }] });
+    expect(bad(view.state)).toBe(true);
+    expect(() => bad(view.state, view.dispatch)).toThrow();
     view.destroy();
   });
 });

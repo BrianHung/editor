@@ -16,7 +16,7 @@ import {
   Priority,
 } from "./extension";
 import { transactionLog } from "./listen";
-import { byFacet, type Facet, facets, facetsPlugin, isInput, locate, type MarkComponent, type NodeComponent, outputOf, sameItems } from "./facet";
+import { byFacet, configuration, type Facet, facets, isInput, locate, type MarkComponent, type NodeComponent, outputOf, sameItems } from "./facet";
 import { assertIn, schemaOf } from "./schema";
 
 /**
@@ -56,6 +56,8 @@ export interface Resolved<Nodes extends string = string, Marks extends string = 
 
 /** Options for `resolve`. */
 export interface ResolveOptions {
+  /** The schema to use, which must hold the tree's nodes and marks. Made from them by default. */
+  schema?: Schema;
   /** What each compartment holds, where it isn't what the tree gives it. */
   compartments?: ReadonlyMap<CompartmentRef, Extension>;
   /** A state of the editor being reconfigured, whose plugins are reused where their parts are unchanged. */
@@ -68,7 +70,7 @@ type Bindings = Readonly<Record<string, Command | null>>;
 export interface Made {
   /** The parts it was made from, highest priority first. */
   parts: readonly Part[];
-  /** What each part made, with the static facets it read. */
+  /** What each part made, with the facets it read. */
   plugins: ReadonlyMap<Part, PartMade<Plugin>>;
   rules: ReadonlyMap<Part, PartMade<InputRule>>;
   bindings: ReadonlyMap<Part, PartMade<Bindings>>;
@@ -80,7 +82,7 @@ export interface Made {
   components: Components;
 }
 
-/** What a part made, with the inputs of the static facets it read while making it. */
+/** What a part made, with the inputs of the facets it read while making it. */
 interface PartMade<T> {
   out: readonly T[];
   read: ReadonlyMap<AnyFacet, readonly Part[]>;
@@ -115,41 +117,38 @@ const NONE: Readonly<Record<string, never>> = Object.freeze({});
 const NO_CONTENTS: ReadonlyMap<CompartmentRef, Extension> = new Map();
 
 /**
- * The schema and plugins an extension tree makes, for `EditorState.create`. Given a schema, the
+ * The schema and plugins an extension tree makes, for `EditorState.create`. Given a `schema`, the
  * tree's nodes and marks must already be in it. Given a `state`, the plugins its configuration made
  * are handed back where their parts are unchanged, so `state.reconfigure` keeps their state.
  */
 export function resolve<E extends Extension>(
   extension: E,
-  existing?: Schema,
-  { compartments = NO_CONTENTS, state }: ResolveOptions = {},
+  { schema: existing, compartments = NO_CONTENTS, state }: ResolveOptions = {},
 ): Resolved<NodesOf<E>, MarksOf<E>> {
   const parts = flatten(extension, compartments);
   const groups = byFacet(parts);
   const schema = existing ?? schemaOf(groups);
   if (existing) assertIn(existing, groups);
   const before = (state?.schema === schema && locate(state)) || null;
-  // The same configuration again: its plugins, facets plugin and all, keep their state.
+  // The same configuration again: its plugins, the one that marks it and all, keep their state.
   if (before && before.root === extension && sameItems(before.made.parts, parts) && sameMap(before.contents, compartments))
     return { schema: typed<E>(schema), plugins: [...before.plugins], components: before.made.components };
   const old = before?.made;
-  // Static values, for plugins to read as they are made, and for `facetValue` to hand back as they are.
-  const statics = new Map<AnyFacet, unknown>();
-  for (const [facet, list] of groups) if (!list.some((p) => p.get)) statics.set(facet, facet.combine(list.map((p) => p.value)));
-  // The static facets read by the part being made, so it is made again when their inputs change
-  // (a compartment's `reconfigure`), and handed back as it was otherwise.
+  // Each facet's value, for plugins to read as they are made, and for `facetValue` to hand back.
+  const values = new Map<AnyFacet, unknown>();
+  for (const [facet, list] of groups) values.set(facet, facet.combine(list.map((p) => p.value)));
+  // The facets read by the part being made, so it is made again when their inputs change (a
+  // compartment's `reconfigure`), and handed back as it was otherwise.
   let reading: Map<AnyFacet, readonly Part[]> | null = null;
   const ctx: ExtensionContext = {
     schema,
     facet: <I, O>(facet: Facet<I, O>): O => {
       const f: AnyFacet = facet;
       reading?.set(f, groups.get(f) ?? []);
-      if (statics.has(f)) return outputOf(facet, statics.get(f));
-      if (groups.has(f)) throw new Error(`"${f.name}" has derived inputs, which need a state: read it with facetValue(state, …).`);
-      return facet.default;
+      return values.has(f) ? outputOf(facet, values.get(f)) : facet.default;
     },
   };
-  /** What `part` makes: what it made last time while the static facets it read are unchanged, recorded in `into`. */
+  /** What `part` makes: what it made last time while the facets it read are unchanged, recorded in `into`. */
   const once = <T>(had: PartMade<T> | undefined, into: Map<Part, PartMade<T>>, part: Part, make: () => T[]): readonly T[] => {
     if (!had || ![...had.read].every(([f, inputs]) => sameItems(inputs, groups.get(f) ?? []))) {
       const read = new Map<AnyFacet, readonly Part[]>();
@@ -219,9 +218,8 @@ export function resolve<E extends Extension>(
   const nodes = Object.keys(nodeComponents).length ? nodeComponents : NONE;
   const marks = Object.keys(markComponents).length ? markComponents : NONE;
   const components = old && sameRecord(old.components.nodes, nodes) && sameRecord(old.components.marks, marks) ? old.components : { nodes, marks };
-  // A new configuration gets a new facets plugin, with fresh values. It goes last, so a derived
-  // input can read every other plugin's state.
-  const built = facetsPlugin(groups, statics, extension, compartments, { parts, ...made, keymaps, rulesPlugin, viewsPlugin, components });
+  // A new configuration gets a new plugin to mark it, so its states are found to have its values.
+  const built = configuration(values, extension, compartments, { parts, ...made, keymaps, rulesPlugin, viewsPlugin, components });
   plugins.push(built.plugin);
   const out = firstOfEachKey(plugins);
   built.plugins = out;

@@ -85,7 +85,7 @@ export function Static({ extension: given, schema: givenSchema, content, decorat
   // A store for each document, rather than one set while rendering: the node views drawn for a new
   // document read it, and documents change seldom.
   const store = useMemo(() => createEditorStore(state), [state]);
-  const resolved = useMemo(() => resolve(extension, schema), [extension, schema]);
+  const resolved = useMemo(() => resolve(extension, { schema }), [extension, schema]);
   // Nothing edits it: `useEditable()` is false and `useMode()` is `"view"` for the parts and node views.
   const context = useMemo(() => ({ store, view: null, addExtension: noPlugins, reconfigure: noPlugins, drawnOnly: true }), [store]);
   return (

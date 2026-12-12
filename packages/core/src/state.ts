@@ -21,7 +21,7 @@ export interface CreateStateOptions {
 
 /** An `EditorState` with the schema and plugins `extension` makes. */
 export function createState(extension: Extension, { schema: given, content, selection }: CreateStateOptions = {}): EditorState {
-  const { schema, plugins } = resolve(extension, given);
+  const { schema, plugins } = resolve(extension, { schema: given });
   const doc = content === undefined ? emptyDoc(schema) : parseContent(schema, content);
   const at = selection === "end" ? Selection.atEnd(doc) : selection === "start" ? Selection.atStart(doc) : undefined;
   return EditorState.create({ schema, plugins, doc, selection: at });
@@ -36,8 +36,7 @@ function emptyDoc(schema: Schema): Node {
 /** Replace the whole document, in one undoable step. */
 export function setContent(content: Content): Command {
   return (state, dispatch) => {
-    const doc = parseContent(state.schema, content);
-    dispatch?.(state.tr.replaceWith(0, state.doc.content.size, doc.content));
+    if (dispatch) dispatch(state.tr.replaceWith(0, state.doc.content.size, parseContent(state.schema, content).content));
     return true;
   };
 }
