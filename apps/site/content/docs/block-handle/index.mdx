@@ -144,7 +144,7 @@ const extension = union(defineBasicExtension(), defineBlockSelection());
 
 <AttrTable head={["Keys", "Action"]} rows={api.blockSelectionKeys} />
 
-`useSelectedBlocks()` from `@editor-components/block-selection/react` gives the selected blocks and their count, or null while the selection is text.
+`useSelectedBlocks()` from `@editor-components/block-selection/react` gives the selected blocks and their count, or null while the selection is text. They are the selection's own: both items of a list are two blocks, not the list.
 
 Input the keys don't see can't erase selected blocks: an IME composition starts after them (a desktop IME's keydown, or Safari's `compositionstart`, which comes first there), and Android's Backspace, whose keydown is 229 for every key, deletes them through `beforeinput`.
 

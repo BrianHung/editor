@@ -92,7 +92,7 @@ const palette: Palette = {
 const css = paletteCSS(palette); // :where(:root) { --editor-color-red: …; --editor-background-red: light-dark(…) }
 ```
 
-Pass `resolve` to `defineColor` to turn values into CSS your own way, and `blocks` (`["paragraph", "heading"]`) for blocks with colors of their own, set with `setBlockColor({ background: "gray" })`. The `color-menu` component lists a palette's colors; `color-palette` is one to start from.
+Pass `resolve` to `defineColor` to turn values into CSS your own way, and `blocks` (`["paragraph", "heading"]`) for blocks with colors of their own, set with `setBlockColor({ background: "gray" })` on the innermost block that takes them, the one `blockColorOf` reads. `setColor`, `setBackground` and `setBlockColor` fail when nothing would change. The `color-menu` component lists a palette's colors; `color-palette` is one to start from.
 
 `getHTML(doc)` writes a document as HTML from its schema, with or without a DOM, so a server can render a page read-only: `<div data-slot="editor-content" dangerouslySetInnerHTML={{ __html: getHTML(doc) }} />` is styled by `base.css` and the packages' `styles.css` (or `content.css`). Nodes drawn by React components show their `toDOM` there. For HTML read outside the editor, such as an email, write colors out for one scheme: `getHTML(doc, { serializer: colorSerializer(doc.type.schema, { palette, scheme: "light" }) })`.
 

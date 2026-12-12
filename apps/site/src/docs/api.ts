@@ -1086,12 +1086,12 @@ export const markdownEntries: string[][] = [
 
 export const markdownNodes: string[][] = [
   ["Paragraph, heading, quote, divider", "`#`, `>`, `---`", "An empty paragraph"],
-  ["Bullet and numbered lists", "`- `, `1. `", "Nothing"],
-  ["To-do", "`- [ ] `, `- [x] `", "Nothing; blocks nested under a to-do follow it"],
+  ["Bullet and numbered lists", "`- `, `1. `", "A tight list with a to-do under one of its items reads back loose"],
+  ["To-do", "`- [ ] `, `- [x] `", "Nothing; blocks nested under a to-do follow it, and a to-do in a numbered list splits it, the items after it keeping their numbers"],
   ["Toggle list, toggle heading", "`:::toggle`", "Nothing"],
   ["Callout", "`:::callout{icon color}`; `> [!TIP]` reads as one", "Nothing"],
   ["Code block, Mermaid", "A fence with its language, then `{wrap caption}`; a caption reads as a `code_figure`", "Nothing"],
-  ["Math", "`$x$`, `$$` blocks", "Spaces at either end"],
+  ["Math", "`$x$`, `$$` blocks, in a quote or list too", "Spaces at either end; an empty equation in a line; one in a line right next to a letter or digit (`a$x$`) reads back as text"],
   ["Table", "GitHub's table, `<br>` for a line break", "Merged cells, widths, a header column, alignment"],
   ["Image", "`![alt](src)`; `:::figure{width align}` with a caption", "Aspect ratio"],
   ["Video, file", "`:::video{src}`, `:::file{src name}`", "Aspect ratio"],
