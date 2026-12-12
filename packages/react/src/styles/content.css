@@ -2080,13 +2080,14 @@
 }
 
 @layer editor-components.columns {
-  /* Columns, from @editor-components/columns: shares of the row in --editor-column-width, the gaps between. */
+  /* Columns, from @editor-components/columns: shares of the row in --editor-column-width (or, while a
+     resize moves, --editor-column-preview-width), the gaps between. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column_list"]) {
     display: flex;
     gap: var(--editor-column-gap);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="column"]) {
-    flex: var(--editor-column-width, 1) 1 0;
+    flex: var(--editor-column-preview-width, var(--editor-column-width, 1)) 1 0;
     min-width: 0;
     padding-block: var(--editor-column-padding-block);
   }

@@ -170,6 +170,7 @@ const creators: Record<string, () => Command[]> = {
   pasteAs: () => [embed.pasteAs("embed", pasted)],
   pasteLinkAs: () => [link.pasteLinkAs("url", pasted)],
   placeBeside: () => [columns.placeBeside({ from: headingPos, to: headingPos + base.doc.child(0).nodeSize, target: codePos, side: "right" })],
+  previewColumnWidths: () => [columns.previewColumnWidths(0, [0.5, 0.5]), columns.previewColumnWidths(0, null)],
   previewTableResize: () => [table.previewTableResize(tablePos, { row: 1, column: -1 }), table.previewTableResize(tablePos, null)],
   proposeEdit: () => [review.proposeEdit(heading.setHeading({ level: 2 }))],
   rejectChange: () => [review.rejectChange("c")],

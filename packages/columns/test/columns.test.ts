@@ -2,7 +2,7 @@ import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { NodeSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { defineColumns, insertColumns, placeBeside, setColumnWidths, wrapInColumns } from "../src";
+import { columnWidthsPreviewOf, defineColumns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns } from "../src";
 import { setup } from "@editor-components/test-utils";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -98,18 +98,28 @@ test("Backspace at a column's start joins it to the column before, which then gi
   expect(view.state.selection.from).toBe(at(view, "A2B") + 3);
 });
 
-test("a plain view keeps the width a resize draws on a column, until its own width changes", async () => {
+test("a preview draws shares on a row's columns, leaving the document alone, until it changes", () => {
   const { view } = page(row("<p>A</p>", "<p>B</p>"));
-  const column = view.dom.querySelector<HTMLElement>("[data-node=column]")!;
-  column.style.setProperty("--editor-column-width", "0.3");
-  // The view's DOM observer runs on the mutation, after a microtask.
-  await new Promise((resolve) => setTimeout(resolve));
-  expect(view.dom.querySelector("[data-node=column]")).toBe(column);
-  expect(column.style.getPropertyValue("--editor-column-width")).toBe("0.3");
-  setColumnWidths([0.6, 0.4], at(view, "A") - 2)(view.state, view.dispatch);
-  expect(view.dom.querySelector("[data-node=column]")).toBe(column);
-  expect(column.getAttribute("data-width")).toBe("0.6");
-  expect(column.style.getPropertyValue("--editor-column-width")).toBe("0.6");
+  const pos = at(view, "A") - 2;
+  const width = () =>
+    [...view.dom.querySelectorAll<HTMLElement>("[data-node=column]")].map(
+      (c) => c.style.getPropertyValue("--editor-column-preview-width") || c.style.getPropertyValue("--editor-column-width"),
+    );
+  const before = view.state.doc;
+  expect(previewColumnWidths(pos, [0.3])(view.state)).toBe(false);
+  expect(previewColumnWidths(pos + 1, [0.3, 0.7])(view.state)).toBe(false);
+  expect(previewColumnWidths(pos, [0.3, 0.7])(view.state, view.dispatch)).toBe(true);
+  expect(width()).toEqual(["0.3", "0.7"]);
+  expect(view.state.doc).toBe(before);
+  expect(columnWidthsPreviewOf(view.state)).toEqual({ pos, widths: [0.3, 0.7] });
+  // Storing widths ends it: the columns draw their own.
+  setColumnWidths([0.6, 0.4], pos)(view.state, view.dispatch);
+  expect(columnWidthsPreviewOf(view.state)).toBeNull();
+  expect(width()).toEqual(["0.6", "0.4"]);
+  previewColumnWidths(pos, [0.2, 0.8])(view.state, view.dispatch);
+  expect(width()).toEqual(["0.2", "0.8"]);
+  previewColumnWidths(pos, null)(view.state, view.dispatch);
+  expect(width()).toEqual(["0.6", "0.4"]);
 });
 
 test("two editors from one extension each draw their own columns", () => {

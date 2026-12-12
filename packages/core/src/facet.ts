@@ -310,9 +310,12 @@ export const facets = {
     static: true,
     name: "inputRules",
   }),
-  /** Node views by node name. The first (highest) of a name wins. */
+  /**
+   * Node views by node name. A node has one view: the first (highest) of its views and its
+   * components (`nodeComponents`), so a component draws a node only above every view of it.
+   */
   nodeViews: defineFacet<{ name: string; view: NodeViewConstructor }>({ static: true, name: "nodeViews" }),
-  /** A UI framework's components that draw nodes, by node name. */
+  /** A UI framework's components that draw nodes, by node name. Ranked with `nodeViews`. */
   nodeComponents: defineFacet<{ name: string; component: NodeComponent }>({ static: true, name: "nodeComponents" }),
   /** A UI framework's components that draw marks, by mark name. */
   markComponents: defineFacet<{ name: string; component: MarkComponent }>({ static: true, name: "markComponents" }),

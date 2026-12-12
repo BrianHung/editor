@@ -123,6 +123,20 @@ describe("priority", () => {
     expect(seen).toEqual(["high"]);
     view.destroy();
   });
+
+  test("a node's view and its component are one rank: the higher draws it", () => {
+    const view = defineNodeViews({ heading: () => ({ dom: document.createElement("h1") }) });
+    const component = facets.nodeComponents.of({ name: "heading", component: "heading component" });
+    const drawn = (ext: Extension) => {
+      const { plugins, components } = resolve(union(basics(), ext));
+      const views = plugins.flatMap((p) => Object.keys(p.props.nodeViews ?? {}));
+      return { views, components: Object.keys(components.nodes) };
+    };
+    expect(drawn(union(view, component))).toEqual({ views: ["heading"], components: [] });
+    expect(drawn(union(component, view))).toEqual({ views: [], components: ["heading"] });
+    expect(drawn(union(component, withPriority(view, Priority.high)))).toEqual({ views: ["heading"], components: [] });
+    expect(drawn(union(view, withPriority(component, Priority.high)))).toEqual({ views: [], components: ["heading"] });
+  });
 });
 
 describe("commands", () => {

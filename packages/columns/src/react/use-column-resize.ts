@@ -1,7 +1,6 @@
-import { columnWidthsOf, MIN_COLUMN_WIDTH, setColumnWidths } from "@editor-components/columns";
-import { useEditable, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
+import { columnWidthsOf, MIN_COLUMN_WIDTH, previewColumnWidths, setColumnWidths } from "@editor-components/columns";
+import { useEditable, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { columnComponents } from "./column";
 import { type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** The gap between two columns of a row: after column `index` of the row at `pos`. */
@@ -65,24 +64,16 @@ function gapAnchor(view: EditorView, gap: ColumnGap): VirtualAnchor {
   };
 }
 
-/** Draw `width` (a share, or "" for the column's own) on a column. Not a change to the document. */
-function showWidth(column: HTMLElement | undefined, width: string) {
-  if (width) column?.style.setProperty("--editor-column-width", width);
-  else column?.style.removeProperty("--editor-column-width");
-}
-
 /**
  * The handle that resizes two columns, shown while the pointer is in the gap between them. Put it
  * in a popover of your own, open while `open`, over `anchor` (the gap, as tall as the row), and
  * spread `handleProps` on it. Dragging it moves the share of the row between the two columns,
  * neither going under `MIN_COLUMN_WIDTH`. The widths are drawn as it moves, the handle moving with
- * the gap, and stored as one change when it ends. `resizing` is true meanwhile.
+ * the gap (`previewColumnWidths`), and stored as one change when it ends. `resizing` is true meanwhile.
  *
  * The handle is for a pointer; it is hidden from screen readers, as columns' widths are layout.
- * While mounted it draws columns with a view that leaves the widths it draws alone.
  */
 export function useColumnResize(): UseColumnResize {
-  useExtension(columnComponents);
   const view = useEditorView();
   const editable = useEditable();
   const [gap, setGap] = useState<ColumnGap | null>(null);
@@ -136,20 +127,15 @@ export function useColumnResize(): UseColumnResize {
       const pair = first + second;
       const x = event.clientX;
       let widths = start;
-      const own = [index, index + 1].map((i) => columns[i]?.style.getPropertyValue("--editor-column-width") ?? "");
       resizingRef.current = true;
       setResizing(true);
-      // Drawn in the DOM as the pointer moves, as prosemirror-tables' column resizing does; the
-      // column's view (`ColumnView`, or `columnComponents` here) ignores changes to its style. The
-      // row is found again each time, as another peer's edit can move it.
+      // The row is found again each time, as another peer's edit can move it.
       const move = (e: PointerEvent) => {
         const pos = rowPos(view, row);
         if (pos < 0) return;
         const left = Math.min(pair - MIN_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, first + (free ? (e.clientX - x) / free : 0)));
         widths = start.map((w, i) => (i === index ? left : i === index + 1 ? pair - left : w));
-        const shown = columnsOf(view, pos);
-        showWidth(shown[index], String(left));
-        showWidth(shown[index + 1], String(pair - left));
+        previewColumnWidths(pos, widths)(view.state, view.dispatch);
         // The gap moves by the share it took, so the handle does.
         handle.style.translate = `${(left - first) * free}px 0`;
       };
@@ -165,10 +151,7 @@ export function useColumnResize(): UseColumnResize {
         if (view.isDestroyed) return;
         const pos = rowPos(view, row);
         if (pos < 0) return;
-        const shown = columnsOf(view, pos);
-        own.forEach((width, i) => {
-          showWidth(shown[index + i], width);
-        });
+        // Storing the widths ends the preview, as any change to the document does.
         if (widths !== start) setColumnWidths(widths, pos)(view.state, view.dispatch);
         // Anchored again, where the gap now is.
         setGap({ pos, index });

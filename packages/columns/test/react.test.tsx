@@ -66,7 +66,6 @@ async function handleAt(place: HTMLElement, x: number) {
 test("a resize draws its widths in the DOM as it moves, and stores them as one change when it ends", async () => {
   const { place, unmount } = await mount();
   const [a, b] = layOut();
-  // The resize's own column view draws the columns as the row's children, with nothing around them.
   expect([...a.parentElement!.children]).toEqual([a, b]);
   const handle = await handleAt(place, 200);
   const transactions: Transaction[] = [];
@@ -81,10 +80,10 @@ test("a resize draws its widths in the DOM as it moves, and stores them as one c
   await act(async () => void pointer(handle, "pointermove", 278.4));
   // A redraw of the editor leaves the widths drawn.
   await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 0))));
-  expect(Number(a.style.getPropertyValue("--editor-column-width"))).toBeCloseTo(0.7);
-  expect(Number(b.style.getPropertyValue("--editor-column-width"))).toBeCloseTo(0.3);
+  expect(Number(a.style.getPropertyValue("--editor-column-preview-width"))).toBeCloseTo(0.7);
+  expect(Number(b.style.getPropertyValue("--editor-column-preview-width"))).toBeCloseTo(0.3);
   expect(view.state.doc.lastChild!.firstChild!.attrs.width).toBeNull();
-  expect(transactions).toHaveLength(0);
+  expect(transactions.filter((tr) => tr.docChanged)).toHaveLength(0);
   await act(async () => void pointer(handle, "pointerup", 278.4));
   expect(transactions.filter((tr) => tr.docChanged)).toHaveLength(1);
   const widths = view.state.doc.lastChild!.content.content.map((column) => column.attrs.width);

@@ -191,10 +191,12 @@ export function resolve<E extends Extension>(
       const source = part.value;
       rules.push(...once(made.byPart.rules, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
     } else if (isInput(part, facets.nodeViews)) {
+      // A node has one view: the highest of its views and components.
       const { name, view } = part.value;
-      views[name] ??= view;
+      if (!(name in nodeComponents)) views[name] ??= view;
     } else if (isInput(part, facets.nodeComponents)) {
-      nodeComponents[part.value.name] ??= part.value.component;
+      const { name, component } = part.value;
+      if (!(name in views)) nodeComponents[name] ??= component;
     } else if (isInput(part, facets.markComponents)) {
       markComponents[part.value.name] ??= part.value.component;
     }
@@ -203,8 +205,6 @@ export function resolve<E extends Extension>(
     if (!made.rules || !sameItems(made.rules.from, rules)) made.rules = { from: rules, plugin: inputRules({ rules }) };
     plugins.splice(rulesAt, 0, made.rules.plugin);
   }
-  // A framework's component for a node draws it in place of the node's view.
-  for (const name of Object.keys(nodeComponents)) delete views[name];
   const names = Object.keys(views);
   if (names.length) {
     let v = made.views;

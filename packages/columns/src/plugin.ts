@@ -1,5 +1,5 @@
 import { addEffects, changedRanges, defineEffect, effectOf, hasEffect, isRemoteTransaction } from "@editor-components/core";
-import { type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { placeBeside } from "./commands";
 import { type ColumnDrop, findColumnDrop } from "./drop";
@@ -8,11 +8,20 @@ import { repairRows, touchesRow } from "./repair";
 interface ColumnsState {
   /** Where the block being dragged would drop beside another. */
   drop: ColumnDrop | null;
+  /** Shares drawn on a row's columns in place of their own, while a resize moves. */
+  preview: ColumnWidthsPreview | null;
   /** Another peer's edit touched a row, which the next edit made here repairs. */
   stale: boolean;
 }
 
+/** Shares drawn on the columns of the row at `pos`, in order. */
+export interface ColumnWidthsPreview {
+  pos: number;
+  widths: readonly number[];
+}
+
 const setDrop = defineEffect<ColumnDrop | null>({ set: true });
+const setPreview = defineEffect<ColumnWidthsPreview | null>({ set: true });
 /** On the transaction that repaired every row. */
 const repaired = defineEffect<null>();
 
@@ -20,6 +29,22 @@ export const columnsKey = new PluginKey<ColumnsState>("columns");
 
 /** Where the block being dragged would drop beside another, if anywhere. */
 export const columnDrop = (state: EditorState) => columnsKey.getState(state)?.drop ?? null;
+
+/** The shares drawn on a row in place of its own, if any. */
+export const columnWidthsPreviewOf = (state: EditorState) => columnsKey.getState(state)?.preview ?? null;
+
+/**
+ * Draw `widths` on the columns of the row at `pos` without changing the document, as a resize does
+ * while it moves; null draws the row's own again. The next change to the document ends it.
+ */
+export const previewColumnWidths =
+  (pos: number, widths: readonly number[] | null): Command =>
+  (state, dispatch) => {
+    const list = state.doc.nodeAt(pos);
+    if (list?.type.name !== "column_list" || (widths && widths.length !== list.childCount)) return false;
+    dispatch?.(addEffects(state.tr, setPreview.of(widths && { pos, widths })).setMeta("addToHistory", false));
+    return true;
+  };
 
 /** The block being dragged by its handle, selected whole. */
 function draggedBlock(view: EditorView): { from: number; to: number } | null {
@@ -86,24 +111,27 @@ class DropBeside implements PluginView {
 
 /**
  * Keeps rows whole, and takes a block dropped beside another, marking where it will go with
- * `data-column-drop="left|right"` on that block.
+ * `data-column-drop="left|right"` on that block. Draws a resize's shares as it moves.
  */
 export function columnsPlugin() {
   return new Plugin<ColumnsState>({
     key: columnsKey,
     state: {
-      init: () => ({ drop: null, stale: false }),
+      init: () => ({ drop: null, preview: null, stale: false }),
       apply(tr, prev, _before, state) {
-        let { drop, stale } = prev;
+        let { drop, preview, stale } = prev;
         if (tr.docChanged) {
           drop = null;
+          preview = null;
           // A peer repairs only its own edits, but two edits that meet can leave a row to repair.
           if (isRemoteTransaction(tr, state) && changedRanges([tr]).some(({ from, to }) => touchesRow(state.doc, from, to))) stale = true;
         }
         const dropped = effectOf(tr, setDrop);
         if (dropped !== undefined) drop = dropped;
+        const previewed = effectOf(tr, setPreview);
+        if (previewed !== undefined) preview = previewed;
         if (hasEffect(tr, repaired)) stale = false;
-        return drop === prev.drop && stale === prev.stale ? prev : { drop, stale };
+        return drop === prev.drop && preview === prev.preview && stale === prev.stale ? prev : { drop, preview, stale };
       },
     },
     appendTransaction(transactions, _old, state) {
@@ -118,9 +146,20 @@ export function columnsPlugin() {
     props: {
       handleDOMEvents: { drop: (_view, event) => event.defaultPrevented },
       decorations(state) {
+        const decorations: Decoration[] = [];
         const drop = columnDrop(state);
         const node = drop && state.doc.nodeAt(drop.pos);
-        return drop && node ? DecorationSet.create(state.doc, [Decoration.node(drop.pos, drop.pos + node.nodeSize, { "data-column-drop": drop.side })]) : null;
+        if (drop && node) decorations.push(Decoration.node(drop.pos, drop.pos + node.nodeSize, { "data-column-drop": drop.side }));
+        const preview = columnWidthsPreviewOf(state);
+        const list = preview && state.doc.nodeAt(preview.pos);
+        if (preview && list) {
+          // A property of its own, which the column's stored share falls back to when it goes.
+          list.forEach((column, offset, i) => {
+            const from = preview.pos + 1 + offset;
+            decorations.push(Decoration.node(from, from + column.nodeSize, { style: `--editor-column-preview-width: ${preview.widths[i]}` }));
+          });
+        }
+        return decorations.length ? DecorationSet.create(state.doc, decorations) : null;
       },
     },
   });
