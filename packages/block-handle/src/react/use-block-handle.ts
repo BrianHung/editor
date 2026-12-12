@@ -97,21 +97,8 @@ export interface UseBlockHandle {
 }
 
 /**
- * The handle beside a block (`⋮⋮`): which block the pointer is on, a way to drag it, and its menu.
- * Needs `defineBlockHandle`.
- *
- * The handle shows for the block under the pointer and hides while you type; another peer's edit
- * moves it with its block. Put it in a popover of your own, open while `open` and anchored to
- * `anchor` (to the block's left), spread `popupProps` on it and `partProps` on every popup it
- * opens: the pointer leaving the text, the handle or a popup for another of them keeps the handle,
- * and leaving for anywhere else, with no button down, hides it. Spread `dragProps` on the button
- * that drags. Dragging moves the block where it's dropped; `defineDropIndicator` (in
- * `defineBasicExtension`) shows where.
- *
- * Its menu acts on the selection: opening it from the handle (`setMenuOpen(true)`) selects the
- * block, and ⌘/ opens it from the text for the block with the cursor, so a keyboard reaches every
- * action the handle has. `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`.
- * `openedFromKeyboard` says to put focus back in the text when it closes.
+ * The handle beside the block under the pointer (`⋮⋮`), with props for its popover, its popups and
+ * its drag button, and its menu, for `defineBlockHandle`.
  */
 export function useBlockHandle(): UseBlockHandle {
   const view = useEditorView();

@@ -191,14 +191,7 @@ function nearestInside(dom: HTMLElement, x: number, y: number): { x: number; y: 
   return { x: inside, y };
 }
 
-/**
- * Follows the pointer to the block under it, and while a block is dragged, ends the drag however it
- * ends and passes drops just outside the editor in to it.
- *
- * Nothing is written while a button is down: an editor state written in the middle of a click or a
- * drag of the text would put the selection back where it was before the press. A press ends at
- * mouseup, or at the first move with no button down (a drag of a block ends without a mouseup).
- */
+/** The plugin view that follows the pointer to the block under it and ends a block's drag however it ends. */
 class HandleView implements PluginView {
   private readonly hover: Hover;
   private frame = 0;
