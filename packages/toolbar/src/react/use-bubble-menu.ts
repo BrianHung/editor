@@ -1,3 +1,4 @@
+import { isNode } from "@editor-components/core";
 import { bubbleMenuOf, toolbarFocusRequested } from "@editor-components/toolbar";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -9,9 +10,6 @@ export interface UseBubbleMenuOptions {
   /** Whether to show for this selection. By default: some text is selected, outside code. */
   shouldShow?: (state: EditorState) => boolean;
 }
-
-/** Whether an event's target is a node, by its type, as `instanceof` can't tell for one from another window. */
-const isNode = (target: EventTarget | null): target is Node => !!target && "nodeType" in target;
 
 const textSelected = (state: EditorState) => {
   const { selection } = state;

@@ -6,10 +6,11 @@
 //   of what a state works out) or a window (what a page shares) is allowed.
 // - the global `document` or `window`, which aren't a view's own in an iframe: use
 //   `view.dom.ownerDocument` and its `defaultView`. `typeof document` guards are allowed.
-// - `instanceof` a DOM constructor (`Element`, `KeyboardEvent`), false for a node or an event of
-//   another window: check `nodeType`, as core's `isElement` does.
-// - `new` a DOM constructor from the globals (`new KeyboardEvent`, `new ResizeObserver`): take it from
-//   the view's window, or don't make one.
+// - `instanceof` a DOM constructor (`Element`, `win.Element`, `globalThis.Node`): a global's is false
+//   for a node or an event of another window, and a window's is for one of any other. Check
+//   `nodeType`, as core's `isElement` and `isNode` do.
+// - `new` a DOM constructor from the globals (`new KeyboardEvent`, `new globalThis.ResizeObserver`):
+//   take it from the view's window, or don't make one.
 // It reads each file alone, by name, so a plugin that reaches a module's state through a helper is
 // not seen. scripts/per-view-allowed.json lists the exceptions, each with why. With --strict it
 // fails on any other; without, it only warns.
@@ -124,23 +125,27 @@ for (const file of files) {
   const mutable = mutableNames(source);
   const own = declared(source);
   const isDOM = (node) => ts.isIdentifier(node) && DOM.test(node.text) && !own.has(node.text);
+  /** A DOM constructor of some window: `win.Element`, `window.Node`, `globalThis.KeyboardEvent`. */
+  const isWindowDOM = (node) => ts.isPropertyAccessExpression(node) && DOM.test(node.name.text);
+  /** The same, of the globals: `globalThis.Node`, `window.Node`, `self.Node`. */
+  const isGlobalDOM = (node) => isWindowDOM(node) && ts.isIdentifier(node.expression) && /^(globalThis|window|self)$/.test(node.expression.text);
   const report = (node, name, why) => {
     if (allowed.has(`${file}: ${name}`)) return;
     found.push(`${file}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}: ${name}: ${why}`);
   };
   const visit = (node) => {
-    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword && isDOM(node.right))
-      report(
-        node,
-        node.right.text,
-        `\`instanceof ${node.right.text}\` is false for one of another window: check \`nodeType\` (core's \`isElement\`, \`isNode\`).`,
-      );
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword && (isDOM(node.right) || isWindowDOM(node.right))) {
+      const name = node.right.getText(source);
+      report(node, name, `\`instanceof ${name}\` is false for one of another window: check \`nodeType\` (core's \`isElement\`, \`isNode\`).`);
+    }
     if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && COLLECTIONS.test(node.expression.text) && byView(node.typeArguments?.[0]))
       report(node, node.expression.text, "a map by editor view: keep an editor's own state in its plugin view (`ViewPlugin`, `pluginViewOf`).");
     if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName) && COLLECTIONS.test(node.typeName.text) && byView(node.typeArguments?.[0]))
       report(node, node.typeName.text, "a map by editor view: keep an editor's own state in its plugin view (`ViewPlugin`, `pluginViewOf`).");
-    if (ts.isNewExpression(node) && isDOM(node.expression))
-      report(node, node.expression.text, `the global \`${node.expression.text}\`: take it from the view's window (\`view.dom.ownerDocument.defaultView\`).`);
+    if (ts.isNewExpression(node) && (isDOM(node.expression) || isGlobalDOM(node.expression))) {
+      const name = node.expression.getText(source);
+      report(node, name, `the global \`${name}\`: take it from the view's window (\`view.dom.ownerDocument.defaultView\`).`);
+    }
     if (ts.isIdentifier(node) && isReference(node)) {
       if (mutable.has(node.text) && inPlugin(node))
         report(node, node.text, "a module's mutable state, read by a plugin: keep it in plugin state or its plugin view (`ViewPlugin`).");

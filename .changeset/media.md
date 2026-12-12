@@ -28,3 +28,5 @@ The Markdown rule says which nodes it writes as containers (`containers`), so a 
 Breaking: `defaultMediaLabels` is no longer exported. `MediaLabels` takes any of its words and keeps English for the rest: `<MediaLabels.Provider value={{ caption: "…" }}>`, with no spread of the defaults.
 
 Markdown reads a block's width with `parseWidth`, as its HTML does: a width that isn't a number or a percentage is left out.
+
+A key or a press in a control inside an image, video or file block in an editor in an iframe is the control's: the block's `stopEvent` told the target's node by `nodeType` (core's `isNode`), where `instanceof Node` was false for every node of the frame.

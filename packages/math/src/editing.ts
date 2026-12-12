@@ -1,4 +1,4 @@
-import { addEffects, changedMapping, defineEffect, effectOf, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, changedMapping, defineEffect, effectOf, isElement, isNode, isRemoteTransaction } from "@editor-components/core";
 import type { Fragment, Node as PMNode, Slice } from "prosemirror-model";
 import { isHistoryTransaction } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
@@ -60,9 +60,6 @@ const setOpen = defineEffect<Omit<Open, "opened"> | null>({
 });
 
 const key = new PluginKey<PluginState>("math-editing");
-
-/** Whether an event's target is a node, by its type, as `instanceof` can't tell for one from another window. */
-const isNode = (target: EventTarget | null): target is Node => !!target && "nodeType" in target;
 
 /** An equation node, inline or block. */
 export const isMath = (node: PMNode | null | undefined): node is PMNode => node?.type.name === "math_inline" || node?.type.name === "math_block";
@@ -192,8 +189,8 @@ function rtl(view: EditorView | undefined, pos: number) {
   const win = view?.dom.ownerDocument.defaultView;
   if (!view || !win) return false;
   const { node } = view.domAtPos(pos);
-  const element = node.nodeType === 1 ? node : node.parentNode;
-  return element instanceof win.Element && win.getComputedStyle(element).direction === "rtl";
+  const element = isElement(node) ? node : node.parentNode;
+  return isElement(element) && win.getComputedStyle(element).direction === "rtl";
 }
 
 /**

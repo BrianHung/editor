@@ -141,6 +141,17 @@ test("media: a button in the frame's image doesn't select it; a press on the ima
   expect(toolbar.open).toBe(true);
 });
 
+test("media: a key pressed in a control in the frame's image is the control's, not the editor's", async () => {
+  const { container } = await image('<figure><img src="/a.png"><figcaption></figcaption></figure>');
+  fireEvent.mouseDown(container.querySelector("img")!, { button: 0 });
+  const frameDiv = container.querySelector("[data-slot=media-frame]");
+  const input = frameDiv?.ownerDocument.createElement("input");
+  if (!frameDiv || !input) throw new Error("No frame");
+  frameDiv.append(input);
+  fireEvent.keyDown(input, { key: "Backspace", keyCode: 8 });
+  expect(view.state.doc.firstChild?.type.name).toBe("image");
+});
+
 test("media: hovering the frame's image shows its toolbar, and a size is a share of its column", async () => {
   const win = frame();
   win.matchMedia = ((query: string) => ({ matches: query === "(hover: hover)" })) as typeof win.matchMedia;

@@ -1,4 +1,4 @@
-import { indent, Priority, withPriority } from "@editor-components/core";
+import { indent, isNode, Priority, withPriority } from "@editor-components/core";
 import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/extensions/link";
 import { closeLinkEditor, closeLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import type { EditorState } from "prosemirror-state";
@@ -65,9 +65,6 @@ const select = (state: EditorState) => {
   const { from, to, empty } = state.selection;
   return { ...popover, empty, from, to, linkFrom: link?.from ?? -1, linkTo: link?.to ?? -1, linkHref: link?.href ?? null };
 };
-
-// By node type, as `instanceof` can't tell a node of another window (an editor in an iframe).
-const isNode = (target: EventTarget | null): target is Node => !!target && "nodeType" in target;
 
 const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex='-1'])";
 

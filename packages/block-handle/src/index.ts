@@ -123,6 +123,9 @@ class Hover implements BlockHover {
  */
 export const blockHoverOf = (view: EditorView): BlockHover | null => pluginViewOf(view, handles)?.hover ?? null;
 
+/** Whether an event is a drag's, from any window. */
+const isDragEvent = (event: Event): event is DragEvent => "dataTransfer" in event;
+
 /** The block under the pointer: a list item rather than its paragraph, and one block of several selected. */
 function blockAtPoint(view: EditorView, x: number, y: number): number | null {
   const box = view.dom.getBoundingClientRect();
@@ -273,7 +276,7 @@ class HandleView implements PluginView {
   // columns plugin takes past a block's edge, would otherwise be pulled inside and land between blocks.
   private forward = (e: Event) => {
     const { view, win } = this;
-    if (typeof win.DragEvent === "undefined" || !(e instanceof win.DragEvent) || view.isDestroyed || e.defaultPrevented) return;
+    if (typeof win.DragEvent === "undefined" || !isDragEvent(e) || view.isDestroyed || e.defaultPrevented) return;
     if (isNode(e.target) && view.dom.contains(e.target)) return;
     const point = nearestInside(view.dom, e.clientX, e.clientY);
     if (!point) return;
