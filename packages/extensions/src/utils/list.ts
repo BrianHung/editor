@@ -19,8 +19,8 @@ export const forListItem =
     return !!item && make(item)(state, dispatch, view);
   };
 
-/** Move the list item at the selection one level out, or out of its list. */
-export const liftItem = forListItem(liftListItem);
+/** Move the list item at the selection one level out, or out of its list (Shift+Tab). */
+export const outdentListItem: Command = forListItem(liftListItem);
 
 /**
  * Whether the blocks from `$from` to `$to` can be wrapped in a list of `type` with the textblock at
@@ -74,6 +74,6 @@ export const toggleList =
       dispatch?.(state.tr.setNodeMarkup(list.pos, type));
       return true;
     }
-    if (isInside(state, type)) return liftItem(state, dispatch, view);
+    if (isInside(state, type)) return outdentListItem(state, dispatch, view);
     return chainCommands(wrapInList(type), wrapAsParagraph(type))(state, dispatch, view);
   };

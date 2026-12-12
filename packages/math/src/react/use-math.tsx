@@ -1,9 +1,9 @@
 import type { MathEditMode } from "@editor-components/math";
 import type { NodeViewComponentProps } from "@editor-components/react";
-import { type ReactNode, useContext, useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { renderMath } from "./render";
 import { useKatex } from "./use-katex";
-import { MathLabels } from "./labels";
+import { useMathLabels } from "./labels";
 
 /** A node view's props, with the open equation's node decoration (`data-editing`) merged in. */
 export type MathViewProps = Omit<NodeViewComponentProps, "ref"> & { "data-editing"?: MathEditMode };
@@ -16,7 +16,7 @@ export type MathViewProps = Omit<NodeViewComponentProps, "ref"> & { "data-editin
  */
 /** @internal */
 export function useMath({ nodeProps, children, ...props }: MathViewProps, block: boolean) {
-  const labels = useContext(MathLabels);
+  const labels = useMathLabels();
   const latex = nodeProps.node.textContent;
   const inPlace = props["data-editing"] === "in-place";
   const ready = useKatex();

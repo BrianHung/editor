@@ -1,12 +1,7 @@
-import { type BlockRange, blockRangeOf, deleteBlock } from "@editor-components/extensions/block-actions";
+import { blockRangeOf, deleteBlock } from "@editor-components/extensions/block-actions";
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
+import { type Command, Selection, TextSelection } from "prosemirror-state";
 import { BlockSelection, isBlockSelection } from "./selection";
-
-/** The blocks a state has selected as blocks, as a `BlockRange`, or null. */
-export function selectedBlocksOf(state: EditorState): BlockRange | null {
-  return isBlockSelection(state.selection) ? blockRangeOf(state) : null;
-}
 
 /** Select the blocks the selection is in, as Escape does: a list item rather than its paragraph. */
 export const selectBlockAtCursor: Command = (state, dispatch) => {

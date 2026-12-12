@@ -1,4 +1,5 @@
-import { type TableAxis, tableResizePreviewOf } from "@editor-components/table";
+import type { TableAxis } from "@editor-components/table";
+import { tableResizePreviewOf } from "#internal";
 import type { EditorView } from "prosemirror-view";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { cellsOf, rowsOf, type TableAnchor, tablePos, visibleRect } from "./measure";

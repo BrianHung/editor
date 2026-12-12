@@ -1,6 +1,6 @@
-import { createContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 
-/** Words the parts say: `<ComposerLabels.Provider value={{ ...defaultComposerLabels, send: "Envoyer" }}>`. */
+/** Words the parts say. */
 export interface ComposerLabels {
   /** The send button's name. */
   send: string;
@@ -20,7 +20,8 @@ export interface ComposerLabels {
   failed: string;
 }
 
-export const defaultComposerLabels: ComposerLabels = {
+/** The English words. */
+const english: ComposerLabels = {
   send: "Send",
   save: "Save",
   cancel: "Cancel",
@@ -31,4 +32,11 @@ export const defaultComposerLabels: ComposerLabels = {
   failed: "Upload failed",
 };
 
-export const ComposerLabels = createContext<ComposerLabels>(defaultComposerLabels);
+/** Other words for any of them: `<ComposerLabels.Provider value={{ … }}>`; the rest stay English. */
+export const ComposerLabels = createContext<Partial<ComposerLabels>>({});
+
+/** The words in use: the provider's, and English for the rest. */
+export function useComposerLabels(): ComposerLabels {
+  const words = useContext(ComposerLabels);
+  return useMemo(() => ({ ...english, ...words }), [words]);
+}

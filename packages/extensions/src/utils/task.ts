@@ -9,6 +9,9 @@ import type { Command } from "prosemirror-state";
 /** The item's checkbox input: its first child, or first in its first paragraph or label. */
 const boxOf = (li: Element) => li.querySelector(":scope > input[type=checkbox], :scope > :is(p, label, span):first-child > input[type=checkbox]:first-child");
 
+/** What a to-do's box is called in English, for people who can't see it. */
+export const englishCheckbox = "Done";
+
 /** Whether a list item is a to-do. */
 export const isTaskItem = (li: Element): boolean => li.getAttribute("role") === "checkbox" || boxOf(li) !== null;
 

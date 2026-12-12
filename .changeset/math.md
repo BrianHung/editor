@@ -21,3 +21,7 @@ Breaking: `MathEditor.Error` is `MathEditor.ErrorMessage`, so the module no long
 The equation field runs the editor's `undo`, `redo` and `deleteBackward` commands for ⌘Z, ⌘⇧Z, ⌘Y and Backspace in an empty field, rather than replaying the key event into the editor's key handlers.
 
 KaTeX starts loading in an effect, not while a view renders, and its faces load in each document an equation is drawn in (an iframe's too), not only the first.
+
+Breaking: `defaultMathLabels` is no longer exported. `MathLabels` takes any of its words and keeps English for the rest: `<MathLabels.Provider value={{ emptyBlock: "…" }}>`, with no spread of the defaults.
+
+Breaking: `mathEditModeOf` is no longer exported.

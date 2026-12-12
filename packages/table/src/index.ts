@@ -37,7 +37,6 @@ export {
   type TablePreviewWidget,
   type TableResizePreview,
   tablePreviewWidget,
-  tableResizePreviewOf,
 } from "./preview";
 
 /** Elements that lay out as blocks, which an inline cell can't hold. */

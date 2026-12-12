@@ -327,9 +327,10 @@ One convention, in parts, node views, `toDOM` and CSS alike, so a style selects 
 
 `npm run check` fails on a bare flag (`data-x=""`) in the packages or the registry that isn't a known
 state (`scripts/check-data-attrs.mjs`): a new element is named with `data-node` or `data-slot`.
-- Words a part shows have English defaults that an app replaces with a `<Feature>Labels` context:
-  an interface and a context of the same name, plus `default<Feature>Labels`:
-  `<MediaLabels.Provider value={{ ...defaultMediaLabels, caption: "Légende" }}>`.
+- Words a part shows are English unless an app gives others in a `<Feature>Labels` context, an
+  interface and a context of the same name. The context takes any of them, and the rest stay
+  English: `<MediaLabels.Provider value={{ caption: "Légende" }}>`. The English words aren't
+  exported, as prosemirror-menu exports none of its titles.
 
 ## Options and names
 

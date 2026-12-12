@@ -219,9 +219,6 @@ export interface TableOfContentsAttrs {
   color: string | null;
 }
 
-/** A table of contents' attributes, typed. */
-export const tableOfContentsAttrsOf = (node: Node): TableOfContentsAttrs => ({ color: typeof node.attrs.color === "string" ? node.attrs.color : null });
-
 /**
  * A block that lists the document's headings: an atom, so it holds nothing of its own and is drawn
  * from the headings as they are. In HTML it is an empty `<nav data-node="table_of_contents">`; its view
@@ -235,7 +232,7 @@ export const tableOfContents: NodeSpec = {
   attrs: { color: { default: null, validate: "string|null" } },
   parseDOM: [{ tag: "nav[data-node=table_of_contents]", getAttrs: (dom) => ({ color: dom.getAttribute("data-color") }) }],
   toDOM: (node) => {
-    const { color } = tableOfContentsAttrsOf(node);
+    const color: string | null = node.attrs.color;
     const css = color ? resolveColor(color, "color") : undefined;
     return ["nav", { "data-node": "table_of_contents", ...(color ? { "data-color": color } : {}), ...(css ? { style: `color: ${css}` } : {}) }];
   },

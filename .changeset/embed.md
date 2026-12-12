@@ -19,3 +19,7 @@ Breaking: `resolveIn`, `isBookmarkPending` and `embedFrameAttrs` are no longer e
 Embed Markdown reads a width, height or alignment the schema refuses as the default, with media's `parseWidth`, `parseSize` and `parseAlign`.
 
 The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.
+
+Breaking: `defaultEmbedLabels` is no longer exported. `EmbedLabels` takes any of its words and keeps English for the rest: `<EmbedLabels.Provider value={{ addEmbed: "…" }}>`, with no spread of the defaults.
+
+Breaking: `convertBlock` is no longer exported; `convertEmbed(to, pos)` is the command.

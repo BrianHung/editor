@@ -15,15 +15,21 @@ export interface EmbedLabels {
   loading: string;
 }
 
-/** The English labels. */
-export const defaultEmbedLabels: EmbedLabels = {
+/** The English words. */
+const english: EmbedLabels = {
   addEmbed: "Embed a link",
   unsupported: "This link can't be embedded",
   loading: "Loading embed",
 };
 
-/** Other words for embeds: wrap the editor in `<EmbedLabels.Provider value={…}>`. */
-export const EmbedLabels = createContext<EmbedLabels>(defaultEmbedLabels);
+/** Other words for any of them: `<EmbedLabels.Provider value={{ … }}>`; the rest stay English. */
+export const EmbedLabels = createContext<Partial<EmbedLabels>>({});
+
+/** The words in use: the provider's, and English for the rest. */
+export function useEmbedLabels(): EmbedLabels {
+  const words = useContext(EmbedLabels);
+  return useMemo(() => ({ ...english, ...words }), [words]);
+}
 
 /** The narrowest and shortest a dragged frame gets, in CSS pixels. */
 const MIN_EMBED_WIDTH = 160;
@@ -34,7 +40,7 @@ type Props = NodeViewComponentProps & { "data-placeholder"?: string };
 /** The frame of a link a provider takes, or the link alone when none does. */
 function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrameAttrs> | null; loading: boolean; onLoad: (src: string) => void }) {
   const block = useMediaBlock();
-  const labels = useContext(EmbedLabels);
+  const labels = useEmbedLabels();
   const url = block.src;
   if (!frame) {
     const href = parseEmbedURL(url)?.href;
@@ -88,7 +94,7 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
  * `[data-slot=embed-unsupported]` and the `figcaption`.
  */
 export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nodeProps, children, ...props }, ref) {
-  const labels = useContext(EmbedLabels);
+  const labels = useEmbedLabels();
   const { url, aspectRatio } = embedAttrsOf(nodeProps.node);
   const providers = useEditorState((state) => facetValue(state, embedProviders));
   const resolved = useMemo(() => (url ? resolveEmbed(url, providers) : null), [url, providers]);

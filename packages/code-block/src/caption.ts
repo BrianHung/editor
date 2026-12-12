@@ -44,12 +44,6 @@ function figureAround(doc: Node, pos: number): { pos: number; node: Node } | nul
   return $pos.depth > 0 && isFigure($pos.parent) ? { pos: $pos.before(), node: $pos.parent } : null;
 }
 
-/** The caption of the code block at `pos`, or null when it has none ("" for an empty one). */
-export function codeCaptionOf(doc: Node, pos: number): string | null {
-  const figure = figureAround(doc, pos);
-  return figure ? (figure.node.lastChild?.textContent ?? "") : null;
-}
-
 /** The cursor at the end of the caption of the figure at `figure`. */
 const inCaption = (doc: Node, figure: number) => {
   const node = doc.nodeAt(figure);

@@ -15,3 +15,5 @@ A transaction's review effects are all read, in order, so `sequence(showReview(b
 Breaking: `selectChange(id)` selects a change by id, and `goToChange(direction)` the next (`1`) or previous (`-1`), as prosemirror-tables' `goToNextCell(direction)`; `selectChange` no longer takes a direction. Inside, the plugin's steps have exact names (`reviewAfter`, `applyTransaction`, `diffChangeById`, `changeById`).
 
 `acceptChange`, `rejectChange`, `acceptAllChanges` and `rejectAllChanges` on a suggestion answer a dry run from the suggestions the plugin found, building no transaction: prosemirror-suggest-changes' commands make their change to answer, so they run only to dispatch.
+
+Breaking: `reviewBaseOf` is no longer exported; `useReview()` says whether a review is shown.

@@ -8,7 +8,7 @@ import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } fro
 import { type EmbedProvider, embedProviders, genericProvider } from "./providers";
 import { bookmark, embed } from "./schema";
 
-export { convertBlock, convertEmbed, insertBookmark, insertEmbed, type PasteAs, pasteAs, setEmbedAttrs } from "./commands";
+export { convertEmbed, insertBookmark, insertEmbed, type PasteAs, pasteAs, setEmbedAttrs } from "./commands";
 export type { BookmarkMetadata, EmbedPaste, FetchBookmark } from "./plugin";
 export {
   type EmbedMatch,

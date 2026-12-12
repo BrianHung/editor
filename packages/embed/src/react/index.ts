@@ -3,7 +3,7 @@ import type { ComponentType } from "react";
 import { BookmarkView, EmbedView } from "./view";
 
 export { type UseEmbedPicker, type UseEmbedToolbar, useEmbedPicker, useEmbedToolbar } from "./use-embed";
-export { BookmarkView, defaultEmbedLabels, EmbedLabels, EmbedView } from "./view";
+export { BookmarkView, EmbedLabels, EmbedView } from "./view";
 
 type View = ComponentType<NodeViewComponentProps>;
 

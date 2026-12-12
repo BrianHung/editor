@@ -17,11 +17,11 @@ import {
   proposeEdit,
   rejectAllChanges,
   rejectChange,
-  reviewBaseOf,
   goToChange,
   selectChange,
   showReview,
 } from "../src";
+import { reviewBaseOf } from "../src/review";
 
 const extension = union(defineBasicExtension(), defineReview());
 const schema = createState(extension).schema;

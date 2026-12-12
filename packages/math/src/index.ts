@@ -38,7 +38,6 @@ export {
   type MathExit,
   type MathSelect,
   mathEditingOf,
-  mathEditModeOf,
   openMath,
   setMathSource,
 } from "./editing";

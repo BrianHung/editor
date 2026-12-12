@@ -6,7 +6,7 @@
 export * as MediaBlock from "./parts";
 export { defineFileViews, FileRow, FileView } from "./file";
 export { defineImageViews, ImageView } from "./image";
-export { defaultMediaLabels, MediaLabels } from "./labels";
+export { MediaLabels } from "./labels";
 export { type UseFileBlock, type UseFilePicker, useFileBlock, useFilePicker } from "./use-file";
 export { type UseImagePicker, type UseImageToolbar, useImagePicker, useImageToolbar } from "./use-image";
 export { type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "./use-media";

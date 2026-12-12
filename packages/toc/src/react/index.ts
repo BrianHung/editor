@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
 import { filteredTableOfContentsView, TableOfContentsView } from "./view";
 
 export { type UseActiveHeadingOptions, useActiveHeading } from "./use-active-heading";
-export { defaultTableOfContentsLabels, TableOfContentsLabels } from "./labels";
+export { TableOfContentsLabels } from "./labels";
 export { type UseTableOfContents, type UseTableOfContentsOptions, useHeadings, useTableOfContents } from "./use-table-of-contents";
 export { TableOfContentsView, type TableOfContentsViewProps } from "./view";
 

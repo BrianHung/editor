@@ -24,8 +24,8 @@ import { codeCaption, codeFigure, deleteCodeCaptionBackward, exitCodeFigure, lea
 import { vscodePastePlugin } from "./paste";
 import { codeBlock } from "./schema";
 
-export { codeCaption, codeCaptionOf, codeFigure, setCodeCaption, toggleCodeCaption, toggleCodeCaptionAt } from "./caption";
-export { codeBlock, codeLanguageOf } from "./schema";
+export { codeCaption, codeFigure, setCodeCaption, toggleCodeCaption, toggleCodeCaptionAt } from "./caption";
+export { codeBlock } from "./schema";
 
 export {
   codeBlockToParagraph,

@@ -9,10 +9,10 @@ import {
   currentChangeOf,
   rejectAllChanges,
   rejectChange,
-  reviewBaseOf,
   goToChange,
   selectChange,
 } from "@editor-components/review";
+import { reviewBaseOf } from "#internal";
 
 /** A change, with where it is on screen. */
 export interface ReviewItem extends Change {

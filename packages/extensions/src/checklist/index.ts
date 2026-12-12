@@ -3,7 +3,7 @@ import { blockTypes, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
-import { isTaskChecked, isTaskItem, taskText, toggleChecked } from "../utils/task";
+import { englishCheckbox, isTaskChecked, isTaskItem, taskText, toggleChecked } from "../utils/task";
 import { nodeType } from "../utils/schema";
 
 /** Enter in a to-do starts the next one, unticked; on an empty to-do, ends the list (a paragraph). */
@@ -53,8 +53,6 @@ export interface ChecklistLabels {
   checkbox: string;
 }
 
-export const defaultChecklistLabels: ChecklistLabels = { checkbox: "Done" };
-
 /** Options for `defineChecklist`. */
 export interface ChecklistOptions {
   labels?: Partial<ChecklistLabels>;
@@ -65,7 +63,7 @@ export interface ChecklistOptions {
  * empty one, ⌘Enter ticks, and a click on the box ticks. Each is a block of its own, not a list.
  */
 export function defineChecklist({ labels }: ChecklistOptions = {}) {
-  const { checkbox } = { ...defaultChecklistLabels, ...labels };
+  const checkbox = labels?.checkbox ?? englishCheckbox;
   return union(
     defineNodes({
       checklist_item: {

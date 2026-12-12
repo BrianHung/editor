@@ -6,7 +6,7 @@ import { type Attrs, type Node, NodeRange, type NodeType } from "prosemirror-mod
 import { splitListItem as pmSplitListItem, sinkListItem } from "prosemirror-schema-list";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { forListItem, isItemOf, liftItem, toggleList } from "../utils/list";
+import { forListItem, isItemOf, outdentListItem, toggleList } from "../utils/list";
 import { isTaskList } from "../utils/task";
 import { nodeType } from "../utils/schema";
 
@@ -17,7 +17,7 @@ const inEmptyItem = (state: EditorState) => {
   return empty && !$from.parent.content.size && $from.depth >= 2 && $from.node(-1).type === state.schema.nodes.list_item && $from.index(-1) === 0;
 };
 /** An empty item's line lifted out a level: out of the list from a top-level item. */
-const liftEmpty: Command = (state, dispatch, view) => inEmptyItem(state) && liftItem(state, dispatch, view);
+const liftEmpty: Command = (state, dispatch, view) => inEmptyItem(state) && outdentListItem(state, dispatch, view);
 /** The lines from the cursor's to its item's end, when the cursor is in a list item. */
 function itemRest(doc: Node, pos: number): NodeRange | null {
   const $pos = doc.resolve(pos);
@@ -53,7 +53,6 @@ const inItemBody = (state: EditorState) => {
 // command whole, for a key of its own (Shift+Enter in a message box). In an item's body it splits
 // only the line, as in Notion, leaving the item whole: only an item's first line starts the next.
 const splitItem: Command = (state, dispatch, view) => !inItemBody(state) && forListItem(pmSplitListItem)(state, dispatch, view);
-const sink = forListItem(sinkListItem);
 
 /**
  * Backspace at the start of an item with more than its first line (a toggle and its body): the
@@ -129,9 +128,9 @@ export const continueList: Command = chainCommands(splitItem, liftEmpty);
 /** Start the next list item at the selection, or take an empty one out of the whole list, as a chat box's Enter does. */
 export const continueOrLeaveList: Command = chainCommands(leaveEmpty, splitItem);
 /** Nest the list item at the selection one level deeper (Tab). */
-export const indentListItem: Command = sink;
-/** Move the list item at the selection one level out, or out of its list (Shift+Tab). */
-export const outdentListItem: Command = liftItem;
+export const indentListItem: Command = forListItem(sinkListItem);
+
+export { outdentListItem };
 
 /**
  * Bulleted and numbered lists: `- `, `* ` or `1. ` as you type (in an item of the other kind, turning
@@ -167,8 +166,8 @@ export function defineList() {
     deleteBackward.handler(liftWholeItem),
     deleteBackward.handler(liftItemBody),
     deleteBackward.handler(joinAfterList),
-    indent.handler(sink),
-    outdent.handler(liftItem),
+    indent.handler(indentListItem),
+    outdent.handler(outdentListItem),
     defineKeymap({ "Mod-Shift-8": toggleBulletList, "Mod-Shift-7": toggleOrderedList }),
     defineInputRule(({ schema }) => [
       convertingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),

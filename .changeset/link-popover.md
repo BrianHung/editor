@@ -9,3 +9,7 @@ Breaking: commands that take no arguments are the command itself, as prosemirror
 The popover's state reads every effect of a transaction in order, so opening and closing the editor in one `sequence` leaves it closed and the link no longer dismissed. A mention is found by the schema's `mention` type, and its element is matched to its node through the view rather than by moving a position. `useLinkPreview` is a reducer over what shows and what rests: the link or mention under the pointer is read from the document as the pointer arrives, and its delays are effects of that state. Focus leaving both the text and the link editor closes the editor as it leaves.
 
 Breaking: `useLinkPreview().popupProps.onPointerLeave` takes the pointer event: leaving the card for the text is the editor's to judge, leaving for anywhere else closes it after `closeDelay`.
+
+Breaking: `defaultLinkPopoverLabels` is no longer exported. `LinkPopoverLabels` takes any of its words and keeps English for the rest: `<LinkPopoverLabels.Provider value={{ edit: "…" }}>`, with no spread of the defaults.
+
+Breaking: `previewTargetOf` is no longer exported; `useLinkPreview` reads it, and `previewTargetAt(view, element)` stays.

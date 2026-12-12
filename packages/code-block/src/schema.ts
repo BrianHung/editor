@@ -2,9 +2,6 @@ import type { Node, NodeSpec, TagParseRule } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
-/** A code block's language, `""` for plain text. */
-export const codeLanguageOf = (node: Node): string => (typeof node.attrs.language === "string" ? node.attrs.language : "");
-
 /** The code block at `pos` in `doc`, or null when there is none, `pos` past the end included. */
 export function codeBlockAt(doc: Node, pos: number): Node | null {
   if (pos < 0 || pos >= doc.content.size) return null;

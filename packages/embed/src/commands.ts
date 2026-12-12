@@ -40,7 +40,7 @@ export const setEmbedAttrs =
   };
 
 /** `tr` with the block at `pos` turned into `type` with `attrs`, its caption kept. */
-export function convertBlock(tr: Transaction, pos: number, type: NodeType, attrs: Attrs): Transaction {
+function convertBlock(tr: Transaction, pos: number, type: NodeType, attrs: Attrs): Transaction {
   const node = tr.doc.nodeAt(pos);
   if (!node) throw new RangeError(`No block at ${pos} to make into ${type.name}`);
   const content = isCaptioned(node) ? node.content : undefined;

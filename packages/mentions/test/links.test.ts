@@ -5,7 +5,8 @@ import { setup } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineMentions, type LinkMetadata, linkHost, mentionAttrsOf, type ResolveLink } from "../src";
+import { defineMentions, type LinkMetadata, mentionAttrsOf, type ResolveLink } from "../src";
+import { linkHost } from "../src/links";
 import { linkMention } from "../src/links";
 
 let current: ReturnType<typeof setup> | undefined;

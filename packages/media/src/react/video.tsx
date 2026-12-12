@@ -1,9 +1,9 @@
 import { isSafeMediaSrc, videoAttrsOf } from "@editor-components/media";
 import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
-import { type ComponentType, forwardRef, useContext } from "react";
+import { type ComponentType, forwardRef } from "react";
 import { Caption, Frame, Placeholder, Resize, Root, Shield, Status } from "./block";
 import { useMediaBlock } from "./use-media-block";
-import { MediaLabels } from "./labels";
+import { useMediaLabels } from "./labels";
 
 /** The narrowest a dragged video gets, in CSS pixels. */
 const MIN_VIDEO_WIDTH = 160;
@@ -11,7 +11,7 @@ const MIN_VIDEO_WIDTH = 160;
 /** The player, or the file uploading into it, with its handles; while another peer uploads it, only its status. */
 function Player() {
   const block = useMediaBlock();
-  const labels = useContext(MediaLabels);
+  const labels = useMediaLabels();
   const { poster, title } = videoAttrsOf(block.node);
   if (block.status === "empty") return <Placeholder>{labels.addVideo}</Placeholder>;
   return (

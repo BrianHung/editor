@@ -19,3 +19,5 @@ Markdown writes each cell in place, a `|` escaped and a line break as `<br>`.
 An editor in an iframe keeps one `<col>` per column: its `<col>`s are found by name, not by `instanceof`, which is false for an element of another window, so each update no longer adds more.
 
 The table's view is made in its editor's document always: prosemirror-tables' column resizing passes the view, and `TableView` takes the document with no fallback to the page's.
+
+Breaking: `tableResizePreviewOf` is no longer exported; the resize handles read it.

@@ -15,3 +15,5 @@ The handle's state reads every effect of a transaction in order, so a menu opene
 Breaking: `hideBlockHandle` is a plain command that hides the handle through an effect, needing no view; it applies wherever `defineBlockHandle` is. `blockHoverOf(view)` returns a read-only `BlockHover` (`get`, `subscribe`), which only the handle writes; `BlockHover` is an interface, no longer a class.
 
 Breaking: `useBlockHandle()`'s `setMenuOpen(true)` selects the handle's blocks too, so call it alone, not after `select()`. `popupProps` and `partProps` are `data-block-handle-part` and `onPointerLeave` (no `onPointerEnter`): leaving the text, the handle or a popup for another of them keeps the handle, with no timer. `dragProps` has no `onMouseDown`: a button held down keeps the handle on its block by itself.
+
+Breaking: `defaultBlockHandleLabels` is no longer exported. `BlockHandleLabels` takes any of its words and keeps English for the rest: `<BlockHandleLabels.Provider value={{ add: "…" }}>`, with no spread of the defaults.

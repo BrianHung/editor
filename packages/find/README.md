@@ -105,7 +105,7 @@ The `Find` parts are built on React Aria and render no classes. Style them by `d
 | `Find.Toggle` | Toggle button for `option`, with `aria-pressed` | `data-option`, `data-selected` |
 | `Find.Close` | Button | |
 
-The parts' words are in English. For others, wrap the bar in `<FindLabels.Provider value={{ ...defaultFindLabels, find: "Rechercher" }}>`; `count(current, total)` sets how the count reads and is announced.
+The parts' words are in English. For others, wrap the bar in `<FindLabels.Provider value={{ find: "Rechercher" }}>`; `count(current, total)` sets how the count reads and is announced.
 
 ## License
 

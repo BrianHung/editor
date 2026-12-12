@@ -19,7 +19,7 @@ import {
 } from "react";
 import { mergeProps, useButton, useLandmark, useSearchField, useTextField, useToggleButton } from "react-aria";
 import { useSearchFieldState, useToggleState } from "react-stately";
-import { FindLabels } from "./labels";
+import { type FindLabels, useFindLabels } from "./labels";
 import { focusField, type UseFind } from "./use-find";
 
 interface FindContextValue {
@@ -74,7 +74,7 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
  * while a regular expression doesn't compile.
  */
 export function Root({ value: find, children, onKeyDown, ...props }: RootProps & { children?: ReactNode }) {
-  const labels = useContext(FindLabels);
+  const labels = useFindLabels();
   const ref = useRef<HTMLDivElement>(null);
   const { landmarkProps } = useLandmark({ role: "search", "aria-label": props["aria-label"] ?? labels.find, "aria-labelledby": props["aria-labelledby"] }, ref);
   const context = useMemo(() => ({ find }), [find]);
@@ -145,7 +145,7 @@ type InputProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValu
  */
 export function Input(props: InputProps) {
   const { find } = useFindContext("Input");
-  const labels = useContext(FindLabels);
+  const labels = useFindLabels();
   const ref = find.inputRef;
   // The field keeps its own text, so typing never waits on the editor; the editor's query wins
   // when it changes from elsewhere (⌘F with text selected).
@@ -196,7 +196,7 @@ export function ReplaceInput(props: InputProps) {
   const { find } = useFindContext("ReplaceInput");
   const view = useEditorView();
   const handle = keyHandler({ Enter: find.replace, "Mod-Enter": find.replaceAll });
-  const labels = useContext(FindLabels);
+  const labels = useFindLabels();
   const ref = useRef<HTMLInputElement>(null);
   const { inputProps } = useTextField(
     {
@@ -224,7 +224,7 @@ export function ReplaceInput(props: InputProps) {
  */
 export function Count(props: ComponentPropsWithoutRef<"span">) {
   const { find } = useFindContext("Count");
-  const labels = useContext(FindLabels);
+  const labels = useFindLabels();
   return (
     <span data-slot="find-count" data-empty={(find.query && !find.total) || undefined} {...props}>
       {countText(find, labels)}
@@ -243,31 +243,31 @@ function ActionButton({ slot, label, disabled, action, ...props }: ButtonProps &
 /** Goes to the next match, wrapping around. Disabled while there are none. */
 export function Next(props: ButtonProps) {
   const { find } = useFindContext("Next");
-  return <ActionButton {...props} slot="find-next" label={useContext(FindLabels).next} disabled={!find.total} action={find.next} />;
+  return <ActionButton {...props} slot="find-next" label={useFindLabels().next} disabled={!find.total} action={find.next} />;
 }
 
 /** Goes to the previous match, wrapping around. Disabled while there are none. */
 export function Previous(props: ButtonProps) {
   const { find } = useFindContext("Previous");
-  return <ActionButton {...props} slot="find-previous" label={useContext(FindLabels).previous} disabled={!find.total} action={find.previous} />;
+  return <ActionButton {...props} slot="find-previous" label={useFindLabels().previous} disabled={!find.total} action={find.previous} />;
 }
 
 /** Replaces the current match with the replacement text. Disabled while there are no matches. */
 export function Replace(props: ButtonProps) {
   const { find } = useFindContext("Replace");
-  return <ActionButton {...props} slot="find-replace" label={useContext(FindLabels).replace} disabled={!find.total} action={find.replace} />;
+  return <ActionButton {...props} slot="find-replace" label={useFindLabels().replace} disabled={!find.total} action={find.replace} />;
 }
 
 /** Replaces every match, as one undoable change. Disabled while there are no matches. */
 export function ReplaceAll(props: ButtonProps) {
   const { find } = useFindContext("ReplaceAll");
-  return <ActionButton {...props} slot="find-replace-all" label={useContext(FindLabels).replaceAll} disabled={!find.total} action={find.replaceAll} />;
+  return <ActionButton {...props} slot="find-replace-all" label={useFindLabels().replaceAll} disabled={!find.total} action={find.replaceAll} />;
 }
 
 /** Closes find and gives the text its focus back, with the current match selected. */
 export function Close(props: ButtonProps) {
   const { find } = useFindContext("Close");
-  return <ActionButton {...props} slot="find-close" label={useContext(FindLabels).close} disabled={false} action={() => find.close()} />;
+  return <ActionButton {...props} slot="find-close" label={useFindLabels().close} disabled={false} action={() => find.close()} />;
 }
 
 /** Props for `Find.Toggle`. */
@@ -279,7 +279,7 @@ export interface ToggleProps extends ButtonProps {
 /** Turns an option on and off: a toggle button, with `aria-pressed` and `data-selected` while on. */
 export function Toggle({ option, ...props }: ToggleProps) {
   const { find } = useFindContext("Toggle");
-  const labels = useContext(FindLabels);
+  const labels = useFindLabels();
   const ref = useRef<HTMLButtonElement>(null);
   const on = find.options[option];
   const state = useToggleState({ isSelected: on, onChange: (next) => find.setOption(option, next) });

@@ -31,7 +31,6 @@ import { type EditorState, TextSelection, type Transaction } from "prosemirror-s
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import {
-  defaultModeLabels,
   defineNodeComponents,
   Editor,
   type NodeViewComponentProps,
@@ -635,7 +634,7 @@ test("the mode prop: view and comment are read-only and say so, a remote edit st
   expect(shownMode).toBe("view");
   expect(content.getAttribute("contenteditable")).toBe("false");
   expect(content.getAttribute("aria-readonly")).toBe("true");
-  expect(content.getAttribute("aria-description")).toBe(defaultModeLabels.view);
+  expect(content.getAttribute("aria-description")).toBe("Viewing only");
   await act(async () => {
     view.dispatch(view.state.tr.insertText("!", 6));
   });
@@ -649,7 +648,7 @@ test("the mode prop: view and comment are read-only and say so, a remote edit st
   rerender(page("comment"));
   await act(async () => {});
   expect(shownMode).toBe("comment");
-  expect(content.getAttribute("aria-description")).toBe(defaultModeLabels.comment);
+  expect(content.getAttribute("aria-description")).toBe("Commenting: select text to comment on it");
 
   rerender(page("edit"));
   await act(async () => {});

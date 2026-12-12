@@ -12,7 +12,7 @@ import { Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { addAttachments, continueListOnSend, defineComposer, type Message, refuseSend, sendMessage } from "../src";
-import { Composer, ComposerLabels, defaultComposerLabels, useComposer } from "../src/react";
+import { Composer, ComposerLabels, useComposer } from "../src/react";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
@@ -297,7 +297,7 @@ test("editing: it starts with the message, Save keeps it, and Cancel or Escape l
 
 test("Cancel is drawn only while editing; labels come from ComposerLabels", () => {
   render(
-    <ComposerLabels.Provider value={{ ...defaultComposerLabels, send: "Envoyer" }}>
+    <ComposerLabels.Provider value={{ send: "Envoyer" }}>
       <Box />
     </ComposerLabels.Provider>,
   );

@@ -2,7 +2,7 @@ import { defineNodeComponents } from "@editor-components/react";
 import { MathBlockView, MathInlineView } from "./views";
 
 export * as MathEditor from "./editor";
-export { defaultMathLabels, MathLabels } from "./labels";
+export { MathLabels } from "./labels";
 export { type UseMathEditor, useMathEditor } from "./use-math-editor";
 export { MathBlockView, MathInlineView } from "./views";
 

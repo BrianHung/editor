@@ -54,7 +54,7 @@ These act on a table by its position, as a table's controls do:
 | `toggleTableHeader(tablePos, axis)` | Turns the header row or column on or off |
 | `exitTable` | Leaves the table the cursor is in |
 
-`tableResizePreviewOf(state)` reads the preview: the table's position and the lines it adds (negative: removes), counting only the empty lines that can go. The rows and cells it adds are widgets with `data-table-preview`; the ones it removes stay in the document, hidden.
+The preview counts only the empty lines that can go. The rows and cells it adds are widgets with `data-table-preview`; the ones it removes stay in the document, hidden.
 
 ## Width and scrolling
 

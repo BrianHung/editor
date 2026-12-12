@@ -113,7 +113,8 @@ export interface ToggleLabels {
   toggle: string;
 }
 
-export const defaultToggleLabels: ToggleLabels = { toggle: "Contents" };
+/** The English words. */
+const english: ToggleLabels = { toggle: "Contents" };
 
 /** The arrow before a summary: a button that says whether its toggle is open, and folds it when pressed. */
 function arrow(folded: boolean, labels: ToggleLabels) {
@@ -251,4 +252,4 @@ const foldPlugin = (labels: ToggleLabels) =>
 
 /** Folding, its arrows and ⌘Enter, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
 export const defineFolding = (labels: Partial<ToggleLabels> = {}) =>
-  withPriority(union(definePlugin(foldPlugin({ ...defaultToggleLabels, ...labels })), defineKeymap({ "Mod-Enter": foldAtCursor })), Priority.high);
+  withPriority(union(definePlugin(foldPlugin({ ...english, ...labels })), defineKeymap({ "Mod-Enter": foldAtCursor })), Priority.high);

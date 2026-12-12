@@ -2,8 +2,8 @@ import { isElement } from "@editor-components/core";
 import { mediaWidthCSS } from "#internal";
 import { blockWidthOf } from "@editor-components/extensions/block-width";
 import { type NodeViewComponentProps, useNodeProps } from "@editor-components/react";
-import { type ComponentPropsWithoutRef, forwardRef, type MouseEvent as ReactMouseEvent, type ReactNode, useContext } from "react";
-import { MediaLabels } from "./labels";
+import { type ComponentPropsWithoutRef, forwardRef, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useMediaLabels } from "./labels";
 
 import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMediaBlock, useMediaBlockState } from "./use-media-block";
 
@@ -93,7 +93,7 @@ export const Frame = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div"> 
  */
 export function Resize({ side, ...props }: ComponentPropsWithoutRef<"div"> & { side: MediaResizeSide }) {
   const block = useMediaBlock();
-  const labels = useContext(MediaLabels);
+  const labels = useMediaLabels();
   if (!block.editable || block.status !== "ready" || (side !== "bottom" && block.spans)) return null;
   const vertical = side !== "bottom";
   return (
@@ -154,7 +154,7 @@ export function Placeholder({ children, ...props }: ComponentPropsWithoutRef<"bu
  */
 export function Status({ children, ...props }: ComponentPropsWithoutRef<"div">) {
   const block = useMediaBlock();
-  const labels = useContext(MediaLabels);
+  const labels = useMediaLabels();
   const name = block.uploadName && <span data-slot="media-upload-name">{block.uploadName}</span>;
   if (block.status === "uploading")
     return (
@@ -198,7 +198,7 @@ export function Status({ children, ...props }: ComponentPropsWithoutRef<"div">) 
 export function Caption({ placeholder, children }: { placeholder?: string; children?: ReactNode }) {
   const block = useMediaBlock();
   const { contentDOMRef } = useNodeProps();
-  const labels = useContext(MediaLabels);
+  const labels = useMediaLabels();
   return (
     <figcaption ref={contentDOMRef} data-placeholder={block.inCaption && !block.node.content.size ? (placeholder ?? labels.caption) : undefined}>
       {children}

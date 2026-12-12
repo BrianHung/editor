@@ -9,3 +9,5 @@ Breaking: commands that take no arguments are the command itself, as prosemirror
 Breaking: `openFind` is a `Command` value (⌘F), and `openFindWith(query)` opens find on a query (was `openFind(query?)`).
 
 Breaking: the replacement is find's state, set with `setFindReplacement(text)` (`findOf(state).replacement`), and `replaceMatch` and `replaceAllMatches` are `Command` values that replace with it (were `replaceMatch(text)` and `replaceAllMatches(text)`). A dry run of either only answers. `useFind()`'s `setReplacement(text)` sets it, and its `replace()` and `replaceAll()` take nothing.
+
+Breaking: `defaultFindLabels` is no longer exported. `FindLabels` takes any of its words and keeps English for the rest: `<FindLabels.Provider value={{ find: "…" }}>`, with no spread of the defaults.

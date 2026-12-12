@@ -87,7 +87,7 @@ Accepting and rejecting suggestions are edits, so they work in the `"edit"` mode
 
 ## The review
 
-`defineReview()` adds a plugin that keeps a base document and shows the current document against it, updating as you edit. `showReview(before)` starts it, with the base as a node, its JSON or HTML; `hideReview` stops it, and `reviewBaseOf(state)` returns the base, or null.
+`defineReview()` adds a plugin that keeps a base document and shows the current document against it, updating as you edit. `showReview(before)` starts it, with the base as a node, its JSON or HTML; `hideReview` stops it.
 
 | Shown | As |
 |---|---|

@@ -9,3 +9,5 @@ Breaking: `DEFAULT_PAGE_ATTRS` and `PAGE_ATTR_NAMES` are no longer exported; `pa
 Reading Markdown front matter checks each setting on the smallest page that has it, not the whole document, so a long file's settings cost the same as a short one's.
 
 Front matter a page's setting can't take is left at its default, checked by the same test as the schema's.
+
+Breaking: `defaultPageHeaderLabels` is no longer exported. `PageHeaderLabels` takes any of its words and keeps English for the rest: `<PageHeaderLabels.Provider value={{ coverPosition: "…" }}>`, with no spread of the defaults.

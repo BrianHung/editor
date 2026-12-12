@@ -18,9 +18,9 @@ import {
 } from "prosemirror-flat-list";
 import { InputRule } from "prosemirror-inputrules";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
-import { type ChecklistLabels, defaultChecklistLabels } from "../checklist";
+import type { ChecklistLabels } from "../checklist";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
-import { isTaskChecked, isTaskItem, toggleChecked } from "../utils/task";
+import { englishCheckbox, isTaskChecked, isTaskItem, toggleChecked } from "../utils/task";
 
 export { toggleChecked };
 export { isFolded, toggleFold } from "../toggle-list/fold";
@@ -142,7 +142,7 @@ export interface FlatListOptions {
  * un-nest every selected item; ⌘⇧8 and ⌘⇧7; ⌘Enter ticks a to-do or folds a toggle.
  */
 export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions = {}) {
-  const checkbox = { ...defaultChecklistLabels, ...labels };
+  const checkbox = { checkbox: labels?.checkbox ?? englishCheckbox };
   const spec = createListSpec();
   return union(
     defineNodes({

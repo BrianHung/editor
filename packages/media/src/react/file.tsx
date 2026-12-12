@@ -1,7 +1,7 @@
 import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
-import { type ComponentType, forwardRef, type ReactNode, useContext } from "react";
+import { type ComponentType, forwardRef, type ReactNode } from "react";
 import { Frame, Placeholder, Root } from "./block";
-import { MediaLabels } from "./labels";
+import { useMediaLabels } from "./labels";
 import { useFileBlock } from "./use-file";
 
 /**
@@ -14,7 +14,7 @@ import { useFileBlock } from "./use-file";
  */
 export function FileRow({ children }: { children?: ReactNode }) {
   const file = useFileBlock();
-  const labels = useContext(MediaLabels);
+  const labels = useMediaLabels();
   const name = <span data-slot="file-name">{file.name}</span>;
   if (file.status === "empty") return <Placeholder>{labels.addFile}</Placeholder>;
   if (file.status === "uploading")

@@ -6,7 +6,7 @@ import { pageLinkRule, type ResolvePage } from "./rules";
 import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
 
 export { insertMention, mentionBeforeToText } from "./commands";
-export { type LinkMetadata, linkHost, type ResolveLink } from "./links";
+export type { LinkMetadata, ResolveLink } from "./links";
 export type { ResolvePage } from "./rules";
 export {
   defaultMentionKinds,

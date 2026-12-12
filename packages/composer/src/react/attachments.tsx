@@ -24,7 +24,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import { ComposerLabels } from "./labels";
+import { useComposerLabels } from "./labels";
 
 const items = (tray: HTMLElement | null) => [...(tray?.querySelectorAll<HTMLElement>("[data-slot=composer-attachment]") ?? [])];
 
@@ -48,7 +48,7 @@ export interface AttachmentsProps extends Omit<ComponentPropsWithoutRef<"div">, 
  */
 export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function Attachments({ children, onKeyDown, ...props }, ref) {
   const view = useEditorView();
-  const labels = useContext(ComposerLabels);
+  const labels = useComposerLabels();
   const attachments = useEditorState(attachmentsOf);
   const tray = useRef<HTMLDivElement | null>(null);
   const trayRef = useCallback(
@@ -246,7 +246,7 @@ const noSubscribe = () => () => {};
  * How far this file's upload has got, 0 to 1, or null until it says. It reads the composer's
  * progress store beside the view (`uploadProgressOf`), not the editor's state: a tick redraws only what calls this.
  */
-export function useAttachmentProgress(): number | null {
+function useAttachmentProgress(): number | null {
   const { attachment } = useAttachment();
   const view = useEditorView();
   const store = view ? uploadProgressOf(view) : null;
@@ -261,7 +261,7 @@ export function useAttachmentProgress(): number | null {
 export const AttachmentProgress = forwardRef<HTMLProgressElement, ComponentPropsWithoutRef<"progress">>(function AttachmentProgress(props, ref) {
   const { attachment, name } = useAttachment();
   const progress = useAttachmentProgress();
-  const labels = useContext(ComposerLabels);
+  const labels = useComposerLabels();
   if (attachment.status !== "uploading") return null;
   return (
     <progress data-slot="composer-attachment-progress" aria-label={`${labels.uploading} ${name}`} max={1} value={progress ?? undefined} {...props} ref={ref} />
@@ -271,7 +271,7 @@ export const AttachmentProgress = forwardRef<HTMLProgressElement, ComponentProps
 /** Says the upload failed, as an alert; drawn only then. */
 export const AttachmentError = forwardRef<HTMLSpanElement, ComponentPropsWithoutRef<"span">>(function AttachmentError({ children, ...props }, ref) {
   const { attachment } = useAttachment();
-  const labels = useContext(ComposerLabels);
+  const labels = useComposerLabels();
   if (attachment.status !== "failed") return null;
   return (
     <span role="alert" data-slot="composer-attachment-error" {...props} ref={ref}>
@@ -286,7 +286,7 @@ export const AttachmentRetry = forwardRef<HTMLButtonElement, ComponentPropsWitho
   ref,
 ) {
   const { attachment, name, retry } = useAttachment();
-  const labels = useContext(ComposerLabels);
+  const labels = useComposerLabels();
   if (attachment.status !== "failed") return null;
   return (
     <button
@@ -311,7 +311,7 @@ export const AttachmentRemove = forwardRef<HTMLButtonElement, ComponentPropsWith
   ref,
 ) {
   const { name, remove } = useAttachment();
-  const labels = useContext(ComposerLabels);
+  const labels = useComposerLabels();
   return (
     <button
       type="button"

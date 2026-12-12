@@ -46,14 +46,14 @@ const filesPlugin: Extension<never, never> = definePlugin(
 );
 
 /** The handlers of pasted files, highest priority first. */
-export const filePasteHandlers: Facet<FileHandler<FilePasteOptions>> = defineFacet<FileHandler<FilePasteOptions>>({
+const filePasteHandlers: Facet<FileHandler<FilePasteOptions>> = defineFacet<FileHandler<FilePasteOptions>>({
   static: true,
   name: "filePasteHandlers",
   enables: filesPlugin,
 });
 
 /** The handlers of dropped files, highest priority first. */
-export const fileDropHandlers: Facet<FileHandler<FileDropOptions>> = defineFacet<FileHandler<FileDropOptions>>({
+const fileDropHandlers: Facet<FileHandler<FileDropOptions>> = defineFacet<FileHandler<FileDropOptions>>({
   static: true,
   name: "fileDropHandlers",
   enables: filesPlugin,

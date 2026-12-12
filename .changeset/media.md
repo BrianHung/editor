@@ -24,3 +24,5 @@ Breaking: the root entry exports what an app or a media block of its own needs, 
 Media Markdown reads a width or alignment the schema refuses as the default (`parseWidth`, and the new `parseAlign`), so a `:::figure{align="banana"}` makes a valid document.
 
 The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.
+
+Breaking: `defaultMediaLabels` is no longer exported. `MediaLabels` takes any of its words and keeps English for the rest: `<MediaLabels.Provider value={{ caption: "…" }}>`, with no spread of the defaults.

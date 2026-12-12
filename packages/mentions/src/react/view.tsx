@@ -1,4 +1,5 @@
-import { linkHost, mentionAttrsOf, mentionLabel } from "@editor-components/mentions";
+import { mentionAttrsOf, mentionLabel } from "@editor-components/mentions";
+import { linkHost } from "#internal";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { useIsNodeSelected } from "@handlewithcare/react-prosemirror";
 import { forwardRef, type ReactNode } from "react";

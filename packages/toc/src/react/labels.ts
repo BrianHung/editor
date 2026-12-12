@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 
 /** The words a table of contents says. */
 export interface TableOfContentsLabels {
@@ -8,11 +8,17 @@ export interface TableOfContentsLabels {
   empty: string;
 }
 
-/** The English labels. */
-export const defaultTableOfContentsLabels: TableOfContentsLabels = {
+/** The English words. */
+const english: TableOfContentsLabels = {
   label: "Table of contents",
   empty: "Add headings to create a table of contents.",
 };
 
-/** Other words for a table of contents: wrap the editor in `<TableOfContentsLabels.Provider value={…}>`. */
-export const TableOfContentsLabels = createContext<TableOfContentsLabels>(defaultTableOfContentsLabels);
+/** Other words for any of them: `<TableOfContentsLabels.Provider value={{ … }}>`; the rest stay English. */
+export const TableOfContentsLabels = createContext<Partial<TableOfContentsLabels>>({});
+
+/** The words in use: the provider's, and English for the rest. */
+export function useTableOfContentsLabels(): TableOfContentsLabels {
+  const words = useContext(TableOfContentsLabels);
+  return useMemo(() => ({ ...english, ...words }), [words]);
+}

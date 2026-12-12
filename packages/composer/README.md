@@ -86,7 +86,7 @@ Under `Editor.Provider`, the box serves a view the app made and keeps, such as a
 | `Composer.Send` | `button` | Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. Runs `sendMessage`, as the send key does, so its handlers apply. Keeps focus in the text. |
 | `Composer.Cancel` | `button` | Rendered only while editing; runs `onCancel`. |
 | `Composer.Attachments` | `div role="list"` | The tray, drawn while it has files. Children: a function of each attachment; a `Composer.Attachment` by default. |
-| `Composer.Attachment` | `div role="listitem"` | One file, named by it, with `data-status` (`uploading`, `failed`, `done`) and `data-image`. Inside: `AttachmentPreview`, `AttachmentName`, `AttachmentSize`, `AttachmentProgress` (a `<progress>`, from `useAttachmentProgress()`), `AttachmentError` (an alert), `AttachmentRetry` and `AttachmentRemove` (named "Remove" and the file). `useAttachment()` reads it. |
+| `Composer.Attachment` | `div role="listitem"` | One file, named by it, with `data-status` (`uploading`, `failed`, `done`) and `data-image`. Inside: `AttachmentPreview`, `AttachmentName`, `AttachmentSize`, `AttachmentProgress` (a `<progress>`), `AttachmentError` (an alert), `AttachmentRetry` and `AttachmentRemove` (named "Remove" and the file). `useAttachment()` reads it. |
 
 `useComposer()`, anywhere in the editor, gives `isEmpty`, `isMultiline`, `isPending`, `isEditing`, `isFocused`, `isDisabled`, `canSend`, `refusal` (a `refuseSend` rule's reason, or null), `menuAnchor`, `attachments`, and `send()` (`sendMessage`, as the key and `Composer.Send` run it; it returns whether the message went), `cancel()`, `clear()`, `focus()`, `setContent(content)`, `addFiles(files)`, `removeAttachment(id)` and `retry(id)`. `ComposerLabels` names the buttons and the tray in another language.
 
@@ -173,7 +173,7 @@ No part checks the viewport. Put the controls in `Start` and `End`, and move the
 | Import | Contents |
 |---|---|
 | `@editor-components/composer` | `defineComposer`, `connectComposer`, `configureComposer`, `refuseSend`, `sendRefusalOf`, `SendRule`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `trayFocusRequested`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `addAttachments`, `removeAttachment`, `retryAttachment` |
-| `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `useAttachmentProgress`, `ComposerLabels` |
+| `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `ComposerLabels` |
 
 ## License
 

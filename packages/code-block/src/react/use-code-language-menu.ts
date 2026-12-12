@@ -1,13 +1,5 @@
 import { isElement } from "@editor-components/core";
-import {
-  CODE_LANGUAGES,
-  type CodeLanguage,
-  closeCodeLanguageMenu,
-  codeLanguageMenuOf,
-  codeLanguageOf,
-  languageLabel,
-  setCodeLanguage,
-} from "@editor-components/code-block";
+import { CODE_LANGUAGES, type CodeLanguage, closeCodeLanguageMenu, codeLanguageMenuOf, languageLabel, setCodeLanguage } from "@editor-components/code-block";
 import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 
@@ -45,7 +37,7 @@ export function useCodeLanguageMenu({ languages = CODE_LANGUAGES, onPick }: UseC
     (state) => {
       const pos = codeLanguageMenuOf(state);
       const node = pos === null ? null : state.doc.nodeAt(pos);
-      return pos === null || !node ? null : { pos, language: codeLanguageOf(node) };
+      return pos === null || !node ? null : { pos, language: node.attrs.language };
     },
     (a, b) => a?.pos === b?.pos && a?.language === b?.language,
   );

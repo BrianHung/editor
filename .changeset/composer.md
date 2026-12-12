@@ -13,3 +13,7 @@ Breaking: `send` is no longer exported: `sendMessage` is the one command that se
 Breaking: an `Attachment` in the tray's state is plain data, `{ id, name, size, type, status, src }`: the `File` and an image's object URL are the view's, read with `attachmentFilesOf(view).get(id)` (a store to subscribe to, as `uploadProgressOf` is). `onSend`'s `Message.attachments` are `SentAttachment`s, which carry `file` and `preview` as before. `useAttachment()` gives `preview`.
 
 The tray reads every effect of a transaction in order, so `sequence(addAttachments(a), addAttachments(b))` keeps both.
+
+Breaking: `defaultComposerLabels` is no longer exported. `ComposerLabels` takes any of its words and keeps English for the rest: `<ComposerLabels.Provider value={{ send: "…" }}>`, with no spread of the defaults.
+
+Breaking: `useAttachmentProgress` is no longer exported; `Composer.AttachmentProgress` draws the bar.

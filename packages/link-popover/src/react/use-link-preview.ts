@@ -1,4 +1,5 @@
-import { type LinkPreviewTarget, previewTargetAt, previewTargetOf } from "@editor-components/link-popover";
+import { type LinkPreviewTarget, previewTargetAt } from "@editor-components/link-popover";
+import { previewTargetOf } from "#internal";
 import { elementAnchor, rangeAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";

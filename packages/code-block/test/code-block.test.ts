@@ -8,7 +8,6 @@ import { Slice } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
 import {
   closeCodeLanguageMenu,
-  codeCaptionOf,
   codeLanguageMenuOf,
   defineCodeBlock,
   deleteCodeBlockAt,
@@ -117,8 +116,7 @@ test("⌘⌥M goes between code and a caption with words, which stays", () => {
 
 test("a caption reads and writes as HTML: a figure with the code and a figcaption, anyone's too", () => {
   const { view } = page(figure);
-  expect(codeCaptionOf(view.state.doc, 1)).toBe("Setup");
-  expect(codeCaptionOf(view.state.doc, 0)).toBe(null);
+  expect(view.state.doc.firstChild?.lastChild?.textContent).toBe("Setup");
   const html = view.dom.innerHTML;
   expect(html).toContain('<figure data-node="code_figure"><pre data-wrap="">');
   expect(html).toContain("<figcaption>Setup</figcaption></figure>");
@@ -188,7 +186,7 @@ test("with captions: false the schema has no caption nodes, ⌘⌥M does nothing
   press("Mod-Alt-m");
   expect(run(toggleCodeCaption)).toBe(false);
   expect(run(setCodeCaption("Setup"))).toBe(false);
-  expect(codeCaptionOf(view.state.doc, 0)).toBeNull();
+  expect(view.state.doc.toString()).not.toContain("code_caption");
   press("Mod-Enter");
   expect(doc()).toBe('doc(code_block("x"), paragraph)');
   // A figure in pasted HTML comes in as its code.

@@ -7,7 +7,7 @@ import { forwardRef } from "react";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
 import { defineBlockHandle } from "../src";
-import { BlockHandle, BlockHandleLabels, defaultBlockHandleLabels, type UseBlockHandle, useBlockHandle } from "../src/react";
+import { BlockHandle, BlockHandleLabels, type UseBlockHandle, useBlockHandle } from "../src/react";
 
 afterEach(cleanup);
 // jsdom lays out no text: the view, scrolling to a cursor in text, measures a range.
@@ -104,7 +104,7 @@ test("Drag renders the app's element with its props over it; a click selects the
 
 test("the parts' words come from BlockHandleLabels", async () => {
   render(
-    <BlockHandleLabels.Provider value={{ ...defaultBlockHandleLabels, add: "Ajouter un bloc", drag: "Options du bloc" }}>
+    <BlockHandleLabels.Provider value={{ add: "Ajouter un bloc", drag: "Options du bloc" }}>
       <Editor.Root extension={extension} defaultContent="<p>un</p>">
         <Editor.Content />
         <Handle />

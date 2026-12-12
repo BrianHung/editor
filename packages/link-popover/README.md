@@ -66,7 +66,7 @@ The popover has two modes. In `"view"` mode the cursor rests in a link, focus st
 
 `useLinkPopover()` returns `open`, `mode`, `href`, `link`, `invalid`, `editable`, `anchor`, `setHref`, `submit`, `remove`, `edit`, `close` and `popupProps`. A submitted href is normalized (`example.com` becomes `https://example.com`); one that isn't a link, such as `javascript:`, is refused and sets `invalid`. `LinkPopover.Open` renders nothing for such an href.
 
-The parts are `LinkPopover.Root`, `.Input`, `.Open`, `.Copy`, `.Edit` and `.Remove`. They're built on React Aria's `useTextField`, `useLink` and `useButton`, and render no styles. Replace their words with `<LinkPopoverLabels.Provider value={{ ...defaultLinkPopoverLabels, edit: "Modifier" }}>`.
+The parts are `LinkPopover.Root`, `.Input`, `.Open`, `.Copy`, `.Edit` and `.Remove`. They're built on React Aria's `useTextField`, `useLink` and `useButton`, and render no styles. Replace their words with `<LinkPopoverLabels.Provider value={{ edit: "Modifier" }}>`.
 
 The editor's state is plain ProseMirror: `isLinkEditorOpen(state)`, `openLinkEditor`, `closeLinkEditor` and `closeLinkPopover`. The editor closes when the selection moves or the text is edited here; another peer's edit keeps it open. A closed popover stays closed until the cursor moves to another link.
 
@@ -83,14 +83,14 @@ const { open, target, pending, anchor, popupProps, close } = useLinkPreview();
 - The card opens after the pointer rests on a link or mention for `delay` (500 ms), or the selection does: a selected mention, or the cursor in a link when the editor has no link popover. It switches at once between targets, and closes `closeDelay` (150 ms) after the pointer leaves. Typing closes a card the pointer opened; a card the selection opened follows the selection. Escape or `close()` closes either.
 - Spread `popupProps` on the card, so the pointer can move onto it.
 
-`previewTargetAt(view, element)` and `previewTargetOf(state)` read targets without React.
+`previewTargetAt(view, element)` reads the target an element draws, without React.
 
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/link-popover` | `defineLinkPopover`, `linkPopoverOf`, `isLinkEditorOpen`, `openLinkEditor`, `closeLinkEditor`, `closeLinkPopover`, `previewTargetAt`, `previewTargetOf` |
-| `@editor-components/link-popover/react` | `LinkPopover.*`, `useLinkPopover`, `useLinkPreview`, `LinkPopoverLabels`, `defaultLinkPopoverLabels` |
+| `@editor-components/link-popover` | `defineLinkPopover`, `linkPopoverOf`, `isLinkEditorOpen`, `openLinkEditor`, `closeLinkEditor`, `closeLinkPopover`, `editLink`, `previewTargetAt` |
+| `@editor-components/link-popover/react` | `LinkPopover.*`, `useLinkPopover`, `useLinkPreview`, `LinkPopoverLabels` |
 
 ## License
 

@@ -6,7 +6,8 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
-import { defineLinkPopover, isLinkEditorOpen, previewTargetAt, previewTargetOf } from "../src";
+import { defineLinkPopover, isLinkEditorOpen, previewTargetAt } from "../src";
+import { previewTargetOf } from "../src/preview";
 import { LinkPopover, type UseLinkPreview, useLinkPopover, useLinkPreview } from "../src/react";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.

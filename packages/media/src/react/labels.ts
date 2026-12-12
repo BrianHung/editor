@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 
 /** The words media blocks show. */
 export interface MediaLabels {
@@ -23,8 +23,8 @@ export interface MediaLabels {
   addFile: string;
 }
 
-/** The English labels. */
-export const defaultMediaLabels: MediaLabels = {
+/** The English words. */
+const english: MediaLabels = {
   caption: "Write a caption…",
   uploading: "Uploading…",
   failed: "Upload failed",
@@ -38,5 +38,11 @@ export const defaultMediaLabels: MediaLabels = {
   addFile: "Upload or embed a file",
 };
 
-/** Other words for media blocks: wrap the editor in `<MediaLabels.Provider value={{ ...defaultMediaLabels, … }}>`. */
-export const MediaLabels = createContext<MediaLabels>(defaultMediaLabels);
+/** Other words for any of them: `<MediaLabels.Provider value={{ … }}>`; the rest stay English. */
+export const MediaLabels = createContext<Partial<MediaLabels>>({});
+
+/** The words in use: the provider's, and English for the rest. */
+export function useMediaLabels(): MediaLabels {
+  const words = useContext(MediaLabels);
+  return useMemo(() => ({ ...english, ...words }), [words]);
+}

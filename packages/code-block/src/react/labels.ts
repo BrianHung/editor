@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 
 /** The words a code block's header and caption say. */
 export interface CodeBlockLabels {
@@ -12,8 +12,8 @@ export interface CodeBlockLabels {
   captionPlaceholder: string;
 }
 
-/** The English labels. */
-export const defaultCodeBlockLabels: CodeBlockLabels = {
+/** The English words. */
+const english: CodeBlockLabels = {
   plainText: "Plain text",
   language: "Language",
   copy: "Copy code",
@@ -21,5 +21,11 @@ export const defaultCodeBlockLabels: CodeBlockLabels = {
   captionPlaceholder: "Write a caption…",
 };
 
-/** Other words for code blocks: wrap the editor in `<CodeBlockLabels.Provider value={…}>`. */
-export const CodeBlockLabels = createContext<CodeBlockLabels>(defaultCodeBlockLabels);
+/** Other words for any of them: `<CodeBlockLabels.Provider value={{ … }}>`; the rest stay English. */
+export const CodeBlockLabels = createContext<Partial<CodeBlockLabels>>({});
+
+/** The words in use: the provider's, and English for the rest. */
+export function useCodeBlockLabels(): CodeBlockLabels {
+  const words = useContext(CodeBlockLabels);
+  return useMemo(() => ({ ...english, ...words }), [words]);
+}

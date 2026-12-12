@@ -3,7 +3,7 @@ import { isSafeURL } from "@editor-components/extensions/link";
 import { useCopy } from "@editor-components/react";
 import { normalizeHref } from "@editor-components/extensions/link";
 import { mergeProps, useButton, useLink, useTextField } from "react-aria";
-import { LinkPopoverLabels } from "./labels";
+import { useLinkPopoverLabels } from "./labels";
 import type { UseLinkPopover } from "./use-link-popover";
 
 const PopoverContext = createContext<UseLinkPopover | null>(null);
@@ -31,7 +31,7 @@ type InputProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValu
  */
 export function Input({ "aria-label": label, placeholder, enterHref, ...props }: InputProps) {
   const popover = usePopover("Input");
-  const labels = useContext(LinkPopoverLabels);
+  const labels = useLinkPopoverLabels();
   const ref = useRef<HTMLInputElement>(null);
   const { inputProps } = useTextField(
     {
@@ -104,21 +104,21 @@ function Action({ slot, onPress, disabled, label, children, ...props }: ButtonPr
 /** Switches to edit mode. Disabled in an editor that can't be changed. */
 export function Edit({ disabled, ...props }: ButtonProps) {
   const popover = usePopover("Edit");
-  const labels = useContext(LinkPopoverLabels);
+  const labels = useLinkPopoverLabels();
   return <Action {...props} slot="link-popover-edit" label={labels.edit} onPress={popover.edit} disabled={disabled || !popover.editable} />;
 }
 
 /** Takes the link off, all of it. Disabled in an editor that can't be changed. */
 export function Remove({ disabled, ...props }: ButtonProps) {
   const popover = usePopover("Remove");
-  const labels = useContext(LinkPopoverLabels);
+  const labels = useLinkPopoverLabels();
   return <Action {...props} slot="link-popover-remove" label={labels.remove} onPress={popover.remove} disabled={disabled || !popover.editable} />;
 }
 
 /** Copies the href. `data-copied` for two seconds after. */
 export function Copy({ disabled, ...props }: ButtonProps) {
   const popover = usePopover("Copy");
-  const labels = useContext(LinkPopoverLabels);
+  const labels = useLinkPopoverLabels();
   const href = popover.link?.href ?? popover.href;
   const { copied, copy } = useCopy(2000);
   return (

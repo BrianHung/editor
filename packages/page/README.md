@@ -81,7 +81,7 @@ function Header() {
 | `PageHeader.Icon`    | The icon, an emoji or an image, hidden from assistive technology: put it in a button that says what it does.          |
 | `usePageHeader()`    | The header's state: the settings, `set`, and `reposition`, `savePosition` and `cancelReposition` for the cover.        |
 | `usePageAttrs()`     | The settings and `set`, anywhere in `Editor.Root`: for a settings menu.                                               |
-| `PageHeaderLabels`   | The cover slider's name and value text, for another language: a context, `defaultPageHeaderLabels` in English.       |
+| `PageHeaderLabels`   | The cover slider's name and value text, for another language: a context; the words it leaves out stay English.       |
 
 Saving a new position is one undoable step, however long the drag. The parts are unstyled but for what they need to work: `styles.css` gives the cover (`[data-slot=page-cover]`) and an image icon `object-fit: cover`.
 

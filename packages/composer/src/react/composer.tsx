@@ -14,7 +14,7 @@ import type { Node } from "prosemirror-model";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ComponentPropsWithoutRef, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { ComposerLabels } from "./labels";
+import { useComposerLabels } from "./labels";
 
 export {
   Attachment,
@@ -255,7 +255,7 @@ export const End = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(f
  */
 export const Send = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Send({ disabled, onMouseDown, onClick, ...props }, ref) {
   const composer = useComposer();
-  const labels = useContext(ComposerLabels);
+  const labels = useComposerLabels();
   return (
     <button
       type="button"
@@ -281,7 +281,7 @@ export const Send = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"butt
 /** Leaves the edit without saving: `onCancel`, as Escape does. Drawn only while editing. */
 export const Cancel = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Cancel({ onClick, children, ...props }, ref) {
   const composer = useComposer();
-  const labels = useContext(ComposerLabels);
+  const labels = useComposerLabels();
   if (!composer.isEditing) return null;
   return (
     <button

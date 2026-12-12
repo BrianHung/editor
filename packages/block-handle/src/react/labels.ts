@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 
 /** The words the block handle's parts say. */
 export interface BlockHandleLabels {
@@ -8,11 +8,17 @@ export interface BlockHandleLabels {
   drag: string;
 }
 
-/** The English labels. */
-export const defaultBlockHandleLabels: BlockHandleLabels = {
+/** The English words. */
+const english: BlockHandleLabels = {
   add: "Add a block below",
   drag: "Block options",
 };
 
-/** Other words for the block handle: `<BlockHandleLabels.Provider value={{ ...defaultBlockHandleLabels, … }}>`. */
-export const BlockHandleLabels = createContext<BlockHandleLabels>(defaultBlockHandleLabels);
+/** Other words for any of them: `<BlockHandleLabels.Provider value={{ … }}>`; the rest stay English. */
+export const BlockHandleLabels = createContext<Partial<BlockHandleLabels>>({});
+
+/** The words in use: the provider's, and English for the rest. */
+export function useBlockHandleLabels(): BlockHandleLabels {
+  const words = useContext(BlockHandleLabels);
+  return useMemo(() => ({ ...english, ...words }), [words]);
+}

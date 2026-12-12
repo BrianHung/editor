@@ -33,7 +33,7 @@ export default function Page() {
 }
 ```
 
-`mode` says what the person may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"` (see [Modes](../core/README.md#modes)). It can change while the editor runs. `useMode()` reads it, and `useEditable()` says whether the person can change the document (in `"edit"` or `"suggest"`), for a part that hides or disables what would edit. `Editor.Content` gives each mode an `aria-description`, from `ModeLabels` (`defaultModeLabels` in English).
+`mode` says what the person may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"` (see [Modes](../core/README.md#modes)). It can change while the editor runs. `useMode()` reads it, and `useEditable()` says whether the person can change the document (in `"edit"` or `"suggest"`), for a part that hides or disables what would edit. `Editor.Content` gives each mode an `aria-description`, from `ModeLabels`, English for any it leaves out.
 
 For a view you own (a composer's or a field's, mounted by your own code), `<Editor.Provider view={view} state={state}>` gives the hooks and parts under it that view: render it with `view.state` after every `updateState`, which is newer than the state you passed it when a plugin view dispatched as the view updated. Its plugins are yours to make, so `useExtension` and `useCompartment` aren't available under it, and its mode is your state's (`defineMode`, `setMode`).
 
@@ -47,7 +47,7 @@ For a view you own (a composer's or a field's, mounted by your own code), `<Edit
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `defaultModeLabels`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `shallowEqual` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/base.css` | The text: paragraphs, headings, lists, quotes, code, dividers, links, tables (prosemirror-tables' nodes) and the selection, at zero specificity |
 | `/content.css` | `base.css` and every package's `styles.css` in one file |

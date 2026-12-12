@@ -6,7 +6,8 @@ import { undo } from "prosemirror-history";
 import { Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineTable, tableResizePreviewOf } from "../src";
+import { defineTable } from "../src";
+import { tableResizePreviewOf } from "../src/preview";
 import { TableControls, type UseTableControls, useTableControls } from "../src/react";
 
 afterEach(cleanup);

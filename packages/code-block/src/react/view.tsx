@@ -1,8 +1,6 @@
 import {
   closeCodeLanguageMenu,
-  codeCaptionOf,
   codeLanguageMenuOf,
-  codeLanguageOf,
   deleteCodeBlockAt,
   languageLabel,
   openCodeLanguageMenuAt,
@@ -10,8 +8,8 @@ import {
   toggleCodeWrapAt,
 } from "@editor-components/code-block";
 import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
-import { type ButtonHTMLAttributes, type ComponentType, forwardRef, type MouseEvent, type MouseEventHandler, useCallback, useContext } from "react";
-import { CodeBlockLabels } from "./labels";
+import { type ButtonHTMLAttributes, type ComponentType, forwardRef, type MouseEvent, type MouseEventHandler, useCallback } from "react";
+import { useCodeBlockLabels } from "./labels";
 import { CodeBlockContext, type UseCodeBlock, useCodeBlock } from "./use-code-block";
 
 type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type">;
@@ -36,7 +34,7 @@ export const CodeBlockLanguageButton = forwardRef<HTMLButtonElement, ButtonProps
   ref,
 ) {
   const { label, editable, menuOpen, setMenuOpen } = useCodeBlock();
-  const labels = useContext(CodeBlockLabels);
+  const labels = useCodeBlockLabels();
   return (
     <button
       type="button"
@@ -61,7 +59,7 @@ export const CodeBlockLanguageButton = forwardRef<HTMLButtonElement, ButtonProps
  */
 export const CodeBlockCopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function CodeBlockCopyButton({ children, onMouseDown, onClick, ...props }, ref) {
   const { copied, copy } = useCodeBlock();
-  const labels = useContext(CodeBlockLabels);
+  const labels = useCodeBlockLabels();
   return (
     <button
       type="button"
@@ -84,7 +82,7 @@ export const CodeBlockCopyButton = forwardRef<HTMLButtonElement, ButtonProps>(fu
  */
 export const CodeBlockWrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function CodeBlockWrapButton({ children, onMouseDown, onClick, ...props }, ref) {
   const { editable, wrap, toggleWrap } = useCodeBlock();
-  const labels = useContext(CodeBlockLabels);
+  const labels = useCodeBlockLabels();
   if (!editable) return null;
   return (
     <button
@@ -147,12 +145,12 @@ function useCodeBlockState(): UseCodeBlock {
   const { node, getPos } = useNodeProps();
   const view = useEditorView();
   const editable = useEditable();
-  const labels = useContext(CodeBlockLabels);
-  const language = codeLanguageOf(node);
+  const labels = useCodeBlockLabels();
+  const language: string = node.attrs.language;
   const wrap = !!node.attrs.wrap;
   const captioned = useEditorState((state) => {
     const pos = getPos();
-    return pos !== undefined && codeCaptionOf(state.doc, pos) !== null;
+    return pos !== undefined && state.doc.resolve(pos).parent.type.name === "code_figure";
   });
   const menuOpen = useEditorState((state) => {
     const open = codeLanguageMenuOf(state);

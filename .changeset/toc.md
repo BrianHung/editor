@@ -23,3 +23,7 @@ Breaking: `scrollToHeading(heading | id)` takes one of `headingsOf(state)` or an
 Breaking: `--editor-heading-scroll-margin` applies only to the heading gone to (`[data-toc-target]`), not to every `h1`–`h6` in the editor.
 
 The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.
+
+Breaking: `defaultTableOfContentsLabels` is no longer exported. `TableOfContentsLabels` takes any of its words and keeps English for the rest: `<TableOfContentsLabels.Provider value={{ label: "…" }}>`, with no spread of the defaults.
+
+Breaking: `tableOfContentsAttrsOf` is gone: read `node.attrs.color`.

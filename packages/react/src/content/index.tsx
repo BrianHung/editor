@@ -17,15 +17,16 @@ export type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
 /** What the text says, to assistive technology, about each mode (its `aria-description`); empty says nothing. */
 export type ModeLabels = Record<EditorMode, string>;
 
-export const defaultModeLabels: ModeLabels = {
+/** The English words. */
+const english: ModeLabels = {
   edit: "",
   suggest: "Suggesting: edits are kept as suggestions",
   comment: "Commenting: select text to comment on it",
   view: "Viewing only",
 };
 
-/** The words for each mode: `<ModeLabels.Provider value={{ ...defaultModeLabels, view: "Lecture seule" }}>`. */
-export const ModeLabels = createContext<ModeLabels>(defaultModeLabels);
+/** Other words for any of the modes: `<ModeLabels.Provider value={{ view: "Lecture seule" }}>`; the rest stay English. */
+export const ModeLabels = createContext<Partial<ModeLabels>>({});
 
 /**
  * The editable text: `role="textbox"` with `aria-multiline`, which lets a menu point its
@@ -36,7 +37,8 @@ export const ModeLabels = createContext<ModeLabels>(defaultModeLabels);
  * library's stylesheets leave it alone.
  */
 export function Content({ unstyled, ...props }: ContentProps) {
-  const description = useContext(ModeLabels)[useMode()] || undefined;
+  const mode = useMode();
+  const description = (useContext(ModeLabels)[mode] ?? english[mode]) || undefined;
   const unstyledAttr = unstyled || undefined;
   if (useIsEditorStatic()) return <ProseMirrorDoc data-slot="editor-content" data-unstyled={unstyledAttr} {...props} />;
   return (

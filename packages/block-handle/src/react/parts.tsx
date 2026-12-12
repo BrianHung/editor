@@ -1,7 +1,7 @@
 import { addBlock } from "@editor-components/extensions/block-actions";
 import { useEditorView } from "@editor-components/react";
 import { type ComponentPropsWithRef, cloneElement, createContext, type ReactElement, type ReactNode, useContext, useRef } from "react";
-import { BlockHandleLabels } from "./labels";
+import { useBlockHandleLabels } from "./labels";
 import type { UseBlockHandle } from "./use-block-handle";
 
 const HandleContext = createContext<UseBlockHandle | null>(null);
@@ -49,7 +49,7 @@ export interface AddProps extends ButtonProps {
  */
 export function Add({ insertText, onMouseDown, onClick, ...props }: AddProps) {
   const handle = useHandle("Add");
-  const labels = useContext(BlockHandleLabels);
+  const labels = useBlockHandleLabels();
   const view = useEditorView();
   return (
     <Button
@@ -90,7 +90,7 @@ export interface DragProps extends ButtonProps {
  */
 export function Drag({ onMouseDown, onDragStart, onClick, ...props }: DragProps) {
   const handle = useHandle("Drag");
-  const labels = useContext(BlockHandleLabels);
+  const labels = useBlockHandleLabels();
   // Whether the menu was open when the handle was pressed, so the click that ends the press toggles it.
   const openAtPress = useRef(false);
   return (

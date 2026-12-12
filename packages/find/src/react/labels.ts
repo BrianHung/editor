@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 
 /** The words the find bar's parts show and announce. Replace them with `<FindLabels.Provider>`. */
 export interface FindLabels {
@@ -17,8 +17,8 @@ export interface FindLabels {
   count: (current: number, total: number) => string;
 }
 
-/** The labels in English. */
-export const defaultFindLabels: FindLabels = {
+/** The English words. */
+const english: FindLabels = {
   find: "Find",
   replace: "Replace",
   replaceAll: "Replace all",
@@ -31,5 +31,11 @@ export const defaultFindLabels: FindLabels = {
   count: (current, total) => (total ? `${current} of ${total}` : "No results"),
 };
 
-/** The labels the find bar uses; English by default. */
-export const FindLabels = createContext<FindLabels>(defaultFindLabels);
+/** Other words for any of them: `<FindLabels.Provider value={{ … }}>`; the rest stay English. */
+export const FindLabels = createContext<Partial<FindLabels>>({});
+
+/** The words in use: the provider's, and English for the rest. */
+export function useFindLabels(): FindLabels {
+  const words = useContext(FindLabels);
+  return useMemo(() => ({ ...english, ...words }), [words]);
+}

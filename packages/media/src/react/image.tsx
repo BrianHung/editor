@@ -1,9 +1,9 @@
 import { imageAttrsOf } from "@editor-components/media";
 import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
-import { type ComponentType, forwardRef, useContext } from "react";
+import { type ComponentType, forwardRef } from "react";
 import { Caption, Frame, Placeholder, Resize, Root, Status } from "./block";
 import { useMediaBlock } from "./use-media-block";
-import { MediaLabels } from "./labels";
+import { useMediaLabels } from "./labels";
 
 /** The narrowest a dragged image gets, in CSS pixels. */
 const MIN_IMAGE_WIDTH = 64;
@@ -11,7 +11,7 @@ const MIN_IMAGE_WIDTH = 64;
 /** The picture, or the file uploading into it, with its handles; while another peer uploads it, only its status. */
 function Picture() {
   const block = useMediaBlock();
-  const labels = useContext(MediaLabels);
+  const labels = useMediaLabels();
   const { alt, title } = imageAttrsOf(block.node);
   if (block.status === "empty") return <Placeholder>{labels.addImage}</Placeholder>;
   return (

@@ -29,3 +29,5 @@ Breaking: `useCommandEffect(make, deps)` takes a function that makes the command
 
 `Editor.Root` imports `rebaseTransaction` and `logTransactions` from `@editor-components/core/binding`.
 - Breaking: `useBlockTypes`, `BlockTypeLabels` and `defaultBlockTypeLabels` moved to the registry's `block-types`, beside the looks they serve, since block types are `@editor-components/extensions/block-types` now.
+
+Breaking: `defaultModeLabels` is no longer exported. `ModeLabels` takes any of the modes' words and keeps English for the rest: `<ModeLabels.Provider value={{ view: "Lecture seule" }}>`.

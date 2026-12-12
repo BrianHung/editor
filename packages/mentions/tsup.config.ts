@@ -10,7 +10,7 @@ export default defineConfig([
     format: ["esm"],
     dts: true,
     sourcemap: true,
-    external: ["react", "@editor-components/react", "@editor-components/mentions", "@editor-components/mentions/dates"],
+    external: ["react", "@editor-components/react", "@editor-components/mentions", "@editor-components/mentions/dates", "#internal"],
     // The views and the editor are client components.
     banner: { js: '"use client";' },
   },

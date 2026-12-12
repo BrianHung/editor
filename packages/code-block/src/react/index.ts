@@ -3,7 +3,7 @@ import type { ComponentType } from "react";
 import { CodeCaptionView } from "./caption";
 import { codeBlockView } from "./view";
 
-export { CodeBlockLabels, defaultCodeBlockLabels } from "./labels";
+export { CodeBlockLabels } from "./labels";
 export { type UseCodeBlock, useCodeBlock } from "./use-code-block";
 export { type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, useCodeLanguageMenu } from "./use-code-language-menu";
 export { CodeBlockCopyButton, CodeBlockHeader, CodeBlockLanguageButton, CodeBlockWrapButton } from "./view";

@@ -12,7 +12,6 @@ import { afterEach, expect, test } from "vitest";
 import {
   CodeBlockCopyButton,
   CodeBlockLabels,
-  defaultCodeBlockLabels,
   CodeBlockLanguageButton,
   CodeBlockWrapButton,
   defineCodeBlockViews,
@@ -131,7 +130,7 @@ function Header() {
 test("a header's parts take a button's props, children and labels, and run handlers given to them", async () => {
   clicks.length = 0;
   render(
-    <CodeBlockLabels.Provider value={{ ...defaultCodeBlockLabels, language: "Langue", wrap: "Retour à la ligne" }}>
+    <CodeBlockLabels.Provider value={{ language: "Langue", wrap: "Retour à la ligne" }}>
       <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockViews({ Header }))} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
         <Probe />
         <Editor.Content />

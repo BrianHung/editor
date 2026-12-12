@@ -19,3 +19,7 @@ Breaking: a command creator always takes an argument, and a command whose only a
 `defineCodeBlock({ captions: false })` leaves out the `code_figure` and `code_caption` nodes, ⌘⌥M and the caption's Enter, Backspace and Escape, for a schema without them; `defineCodeBlockMarkdown({ captions: false })` reads a fence's caption as the code alone. Captions stay on by default.
 
 `outdentCode` asked without `dispatch` builds no transaction.
+
+Breaking: `defaultCodeBlockLabels` is no longer exported. `CodeBlockLabels` takes any of its words and keeps English for the rest: `<CodeBlockLabels.Provider value={{ copy: "…" }}>`, with no spread of the defaults.
+
+Breaking: `codeLanguageOf` and `codeCaptionOf` are gone: read `node.attrs.language`, and a code block's caption from its `code_figure`'s last child.

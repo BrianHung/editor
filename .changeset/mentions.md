@@ -22,3 +22,5 @@ The date picker follows its mention by the change's mapping alone: an edit deliv
 The date picker reads focus from the editor's own document.
 
 The date picker maps its mention with one association: a replace keeps the start of what it replaced either way.
+
+Breaking: `linkHost` is no longer exported.

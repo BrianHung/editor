@@ -19,7 +19,7 @@ import { marquee, shiftClick } from "./marquee";
 import { isBlockSelection } from "./selection";
 import { key, setBefore } from "./state";
 
-export { keepBlockSelection, selectedBlocksOf } from "./commands";
+export { keepBlockSelection } from "./commands";
 export { BlockSelection, isBlockSelection } from "./selection";
 
 /** Options for `defineBlockSelection`. */

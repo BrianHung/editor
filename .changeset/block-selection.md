@@ -18,3 +18,5 @@ Breaking: `keepBlockSelection(command)` gives `command` the state as it is, the 
 
 Breaking: `BlockSelection` registers its JSON id plainly, so a bundle with two copies of the package throws, as prosemirror-state means it to. Its bookmark maps as the selection does, keeping blocks inserted at either edge outside.
 The marquee and the text's box are measured in the editor's own window; an editor in a document with no window draws no marquee.
+
+Breaking: `selectedBlocksOf` is gone: `isBlockSelection(state.selection) ? blockRangeOf(state) : null`, or `useSelectedBlocks()`.

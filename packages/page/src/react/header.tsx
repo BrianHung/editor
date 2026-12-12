@@ -1,5 +1,5 @@
 import { isImageIcon } from "@editor-components/page";
-import { type ComponentPropsWithoutRef, createContext, type KeyboardEvent, type ReactNode, type RefObject, useContext, useRef } from "react";
+import { type ComponentPropsWithoutRef, createContext, type KeyboardEvent, type ReactNode, type RefObject, useContext, useMemo, useRef } from "react";
 import { mergeProps, useMove } from "react-aria";
 import type { UsePageHeader } from "./use-page-header";
 
@@ -11,14 +11,20 @@ export interface PageHeaderLabels {
   coverPositionValue: (percent: number) => string;
 }
 
-/** The header's labels in English. */
-export const defaultPageHeaderLabels: PageHeaderLabels = {
+/** The English words. */
+const english: PageHeaderLabels = {
   coverPosition: "Cover position",
   coverPositionValue: (percent) => `${percent}% from the top`,
 };
 
-/** Other words for the header's parts. */
-export const PageHeaderLabels = createContext<PageHeaderLabels>(defaultPageHeaderLabels);
+/** Other words for any of them: `<PageHeaderLabels.Provider value={{ … }}>`; the rest stay English. */
+export const PageHeaderLabels = createContext<Partial<PageHeaderLabels>>({});
+
+/** The words in use: the provider's, and English for the rest. */
+export function usePageHeaderLabels(): PageHeaderLabels {
+  const words = useContext(PageHeaderLabels);
+  return useMemo(() => ({ ...english, ...words }), [words]);
+}
 
 /** Props for `PageHeader.Root`. */
 export type PageHeaderRootProps = ComponentPropsWithoutRef<"div"> & {
@@ -73,7 +79,7 @@ const KEY_STEP = 5;
  */
 export function Cover({ style, alt = "", ...props }: PageCoverProps) {
   const header = useHeader("Cover");
-  const labels = useContext(PageHeaderLabels);
+  const labels = usePageHeaderLabels();
   const img = useRef<HTMLImageElement>(null);
   const { moveProps } = useMove({
     onMove: ({ deltaY, pointerType }) => {
