@@ -1,6 +1,8 @@
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
-import { NodeSelection } from "prosemirror-state";
+import { NodeSelection, TextSelection } from "prosemirror-state";
+import { blockTypesOf } from "@editor-components/extensions/block-types";
+import { defineCallout } from "@editor-components/extensions/callout";
 import { afterEach, expect, test } from "vitest";
 import { columnWidthsPreviewOf, defineColumns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns } from "../src";
 import { setup } from "@editor-components/test-utils";
@@ -129,6 +131,25 @@ test("Backspace at the start of a column's first list item makes it text where i
     run(undo);
     expect(doc()).toBe(before);
     current!.destroy();
+  }
+  current = undefined;
+});
+
+test("Quote or Callout over blocks before a row and in its columns keeps the columns: each column's blocks are wrapped in it", () => {
+  for (const [id, open, close] of [
+    ["quote", "<blockquote>", "</blockquote>"],
+    ["callout", "<aside data-node='callout'><div data-slot='callout-body'>", "</div></aside>"],
+  ]) {
+    current = setup(union(defineBasicExtension(), defineCallout(), defineColumns()), `${open}<p>a</p>${close}${row("<p>b</p>", "<p>c</p>")}`);
+    const { view, run } = current;
+    const before = view.state.doc;
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, at(view, "a") + 1, at(view, "c") + 2)));
+    run(blockTypesOf(view.state).find((type) => type.id === id)!.turnInto!);
+    const node = id === "quote" ? "blockquote" : id;
+    expect(current.doc()).toBe(`doc(${node}(paragraph("a")), column_list(column(${node}(paragraph("b"))), column(${node}(paragraph("c")))))`);
+    run(undo);
+    expect(view.state.doc.eq(before), id).toBe(true);
+    current.destroy();
   }
   current = undefined;
 });

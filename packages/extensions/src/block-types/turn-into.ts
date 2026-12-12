@@ -39,32 +39,57 @@ interface Selected {
 }
 
 /**
+ * The node `$pos` is in that blocks can't leave: the nearest isolating one (a table cell, a column),
+ * or the document. Blocks in different ones are never wrapped together.
+ */
+function boxOf($pos: ResolvedPos): Node {
+  for (let d = $pos.depth; d > 0; d--) if ($pos.node(d).type.spec.isolating) return $pos.node(d);
+  return $pos.node(0);
+}
+
+/**
+ * Whether `$pos` is in an `into` node already, however far up, as `toggleWrap` reads it: up through
+ * quotes, callouts and the items it is the title of, but not past an item it is a child of (it is a
+ * level of its own there) or out of its box (`boxOf`).
+ */
+function inside($pos: ResolvedPos, into: string): boolean {
+  for (let d = $pos.depth; d > 0; d--) {
+    const node = $pos.node(d);
+    if (node.type.name === into) return true;
+    if (node.type.spec.isolating || (titled(node) && $pos.index(d) !== 0)) return false;
+  }
+  return false;
+}
+
+/**
  * The blocks to lift for the selection: a textblock that is a list item's or toggle heading's title
  * brings the whole item, so its children follow it out; one in a quote or callout comes out alone,
  * with the selected blocks next to it. A block further down an item is its child and stays, and so
- * does one in an `into` node already. Tables and columns are isolating, so their cells keep their
- * blocks.
+ * does one in an `into` node already, however far up. Tables and columns are isolating, so their
+ * cells keep their blocks, and a run of blocks ends at a cell's edge.
  */
 function selected(doc: Node, from: number, to: number, into?: string): Selected {
   const ranges: NodeRange[] = [];
   const runs: Span[] = [];
   let loose = false;
   let kept = false;
-  let inRun = false;
+  // The box (`boxOf`) of the run being added to, or null when the last block ended it.
+  let runBox: Node | null = null;
   doc.nodesBetween(from, to, (node, pos, parent, index) => {
     if (!node.isTextblock || !parent) return true;
     const $pos = doc.resolve(pos);
-    if (into && (parent.type.name === into || ($pos.depth > 0 && $pos.node(-1).type.name === into))) {
+    if (into && inside($pos, into)) {
       kept = true;
-      inRun = false;
+      runBox = null;
       return false;
     }
     const item = titled(parent);
     if (item && index !== 0) return false;
+    const box = boxOf($pos);
     const run = runs.at(-1);
-    if (inRun && run) run.to = pos + node.nodeSize - 1;
+    if (runBox === box && run) run.to = pos + node.nodeSize - 1;
     else runs.push({ from: pos + 1, to: pos + node.nodeSize - 1 });
-    inRun = true;
+    runBox = box;
     if (parent === doc || parent.type.spec.isolating) {
       loose = true;
       return false;

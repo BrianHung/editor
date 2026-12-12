@@ -57,6 +57,21 @@ describe("turnInto", () => {
     apply(extension, doc(toggleHeading(h1("<a>a")), p("b<b>")), blockType("toggle-heading-1"), doc(toggleHeading(h1("<a>a")), toggleHeading(h1("b<b>"))));
   });
 
+  test("blocks in a quote or callout further up stay in it, and the blocks after them join it", () => {
+    apply(
+      extension,
+      doc(quote(callout(callout(h2("<a>t0"), h2("t1")), todo("t2"))), p("t3<b>")),
+      blockType("quote"),
+      doc(quote(callout(callout(h2("<a>t0"), h2("t1")), todo("t2")), p("t3<b>"))),
+    );
+    apply(
+      extension,
+      doc(callout(quote(toggleHeading(h1("<a>t0")), code("t1"))), code("t2"), h2("t3<b>")),
+      blockType("callout"),
+      doc(callout(quote(toggleHeading(h1("<a>t0")), code("t1")), code("t2"), h2("t3<b>"))),
+    );
+  });
+
   test("an item made the kind it is, with the paragraph after it, undoes in one step", () => {
     const before = doc(ul(li(p("<a>a"), ul(li(p("a1"))))), p("b<b>"));
     let state = apply(extension, before, blockType("bulleted-list"), doc(ul(li(p("<a>a"), ul(li(p("a1")))), li(p("b<b>")))));
