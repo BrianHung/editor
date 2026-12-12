@@ -34,7 +34,7 @@ export const entryPoints: string[][] = [
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
   ["`@editor-components/link-popover`", "`defineLinkPopover`, `openLinkEditor`, `closeLinkEditor`, `isLinkEditorOpen`, `previewTargetAt`"],
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`, `useLinkPreview`"],
-  ["`@editor-components/block-handle`", "`defineBlockHandle`, `blockHandleOf`, `blockHoverOf`, `openBlockMenu`, `closeBlockMenu`, `hideBlockHandle` (a plain command), `dragBlock`"],
+  ["`@editor-components/block-handle`", "`defineBlockHandle`, `blockHandleOf`, `blockHoverOf`, `openBlockMenu`, `closeBlockMenu`, `hideBlockHandle(view)`, `dragBlock`"],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
   ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
   ["`@editor-components/mermaid/react`", "`MermaidPreview`, `useMermaidDiagram`"],
@@ -62,6 +62,7 @@ export const extensionPoints: [string, string][] = [
   ["defineCommand({ name, keys, fallback })", "A ProseMirror `Command` whose handlers extensions add with `command.handler(fn)`; they run by priority. `command.keyHandler(fn)` runs only from its keys, never from a button that runs the command."],
   ["enter, deleteBackward, deleteForward, indent, outdent", "Enter, Backspace, Delete, Tab and Shift+Tab, as named commands."],
   ["transactionListeners", "Listeners told of each dispatch a view applies, once, after it is drawn: `transactionListeners.of(({ transactions, startState, state, view }) => …)`. A state the view was given unrecorded is one update with `gap: true`."],
+  ["ViewPlugin, pluginViewOf(view, plugin)", "A plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`: `new Plugin({ view: plugin.view })`. One instance per editor, kept through a reconfigure."],
   ["onEffect(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   ["facets.dispatchFilters", "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)` runs them."],
   ["dispatchTransaction", "A plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `logTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep."],
@@ -76,6 +77,7 @@ export const helpers: [string, string][] = [
   ["isActive(state, type, attrs?)", "Whether a mark or node type, or its name, is active at the selection."],
   ["sequence(...commands)", "Several commands as one transaction."],
   ["setContent, getHTML, getText, parseContent", "Reading and writing the document."],
+  ["isElement(value), isNode(value)", "Whether a value is a DOM element or node, by `nodeType`, so one from an iframe counts."],
   ["isRemoteTransaction(tr)", "Whether a transaction brings in a collaborator's edit, so a plugin that writes in `appendTransaction` can skip it."],
 ];
 
@@ -294,7 +296,7 @@ export const useComposerFields: string[][] = [
 ];
 
 export const attachmentHooks: string[][] = [
-  ["`useAttachment()`", "Inside a `MessageComposer.Attachment`: its name, size and image preview, and `remove()` and `retry()`, for a part of your own. Outside React, `attachmentFilesOf(view)` gives each file and preview by id."]
+  ["`useAttachment()`", "Inside a `MessageComposer.Attachment`: its name, size and image preview, and `remove()` and `retry()`, for a part of your own. Outside React, `attachmentFilesOf(view)` gives each file and preview by id (null without a composer)."]
 ];
 
 export const composerCommands: string[][] = [

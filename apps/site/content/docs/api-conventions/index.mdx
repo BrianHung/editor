@@ -59,7 +59,7 @@ A plugin's state changes through effects, made with `defineEffect<T>()`, never t
 
 ## Per-editor state
 
-A plugin given as an object is shared by every editor made from the extension, and a factory's plugin (`definePlugin(() => …)`) is each editor's own; `resolve(extension, schema, { state })` hands an editor's plugins back when it is reconfigured. Neither keeps what changes per editor in a module's variables. What a state needs is plugin state; what a view needs (timers, listeners, elements, a parser it frees) is in the plugin's `view()` or a `WeakMap` keyed by the view, as ProseMirror's plugin views hold DOM and timers. DOM is made in the view's own document (`view.dom.ownerDocument` and its `defaultView`), so an editor works in an iframe.
+A plugin given as an object is shared by every editor made from the extension, and a factory's plugin (`definePlugin(() => …)`) is each editor's own; `resolve(extension, schema, { state })` hands an editor's plugins back when it is reconfigured. Neither keeps what changes per editor in a module's variables. What a state needs is plugin state; what a view needs (timers, listeners, elements, a parser it frees) is in the plugin's view, as ProseMirror's plugin views hold DOM and timers. One that a command, a listener or a hook reaches is a `ViewPlugin`, found with `pluginViewOf(view, plugin)`, as CodeMirror's `view.plugin(p)`; no map is keyed by a view. DOM is made in the view's own document (`view.dom.ownerDocument` and its `defaultView`), and a node is told by `nodeType` (`isElement`, `isNode`), never `instanceof Element`, so an editor works in an iframe.
 
 ## Events
 
