@@ -28,6 +28,33 @@ export function shown<T extends Element>(parent: Element, selector: string, owne
 export const rowsOf = (table: HTMLTableElement) => shown<HTMLTableRowElement>(table, "tr", "table");
 export const cellsOf = (row: HTMLTableRowElement) => shown<HTMLTableCellElement>(row, "td, th", "tr");
 
+/**
+ * A drawn table's columns, left to right, each as tall as the table. The cells are laid out on a
+ * grid as `TableMap` lays out the table's (a cell spanning rows from above takes its columns in the
+ * rows below), so the indexes are the table's columns; each column is measured on the narrowest
+ * cell over it, a merged cell's width shared between the columns it spans.
+ */
+export function columnsOf(table: HTMLTableElement): DOMRect[] {
+  const { top, height } = table.getBoundingClientRect();
+  const columns: { rect: DOMRect; span: number }[] = [];
+  // For each column, the first row a cell from above no longer covers.
+  const free: number[] = [];
+  rowsOf(table).forEach((row, r) => {
+    let col = 0;
+    for (const cell of cellsOf(row)) {
+      while ((free[col] ?? 0) > r) col++;
+      const box = cell.getBoundingClientRect();
+      const span = Math.max(1, cell.colSpan);
+      for (let i = 0; i < span; i++, col++) {
+        free[col] = r + Math.max(1, cell.rowSpan);
+        const width = box.width / span;
+        if ((columns[col]?.span ?? Number.POSITIVE_INFINITY) > span) columns[col] = { rect: new DOMRect(box.left + i * width, top, width, height), span };
+      }
+    }
+  });
+  return columns.map((c) => c.rect);
+}
+
 /** Whether a point is on a table, or just beside it. */
 export function reaches(table: HTMLTableElement, x: number, y: number): boolean {
   const rect = visibleRect(table);
@@ -78,27 +105,26 @@ export function measureTable(view: EditorView, table: HTMLTableElement, x: numbe
   const rect = table.getBoundingClientRect();
   const visible = visibleRect(table);
   const rows = rowsOf(table);
-  const cells = rows[0] ? cellsOf(rows[0]) : [];
-  if (!rows.length || !cells.length) return null;
+  const columns = columnsOf(table);
+  if (!rows.length || !columns.length) return null;
   // The first line the point is before the end of; past the last, the last.
   const nearest = (rects: DOMRect[], at: number, end: "bottom" | "right") => {
     const i = rects.findIndex((r) => at < r[end]);
     return i === -1 ? rects.length - 1 : i;
   };
   const rowRects = rows.map((r) => r.getBoundingClientRect());
-  const cellRects = cells.map((c) => c.getBoundingClientRect());
   const row = nearest(rowRects, y, "bottom");
-  const column = nearest(cellRects, x, "right");
+  const column = nearest(columns, x, "right");
   const pos = tablePos(view, table);
   const rowRect = rowRects[row];
-  const columnRect = cellRects[column];
+  const columnRect = columns[column];
   if (pos < 0 || !rowRect || !columnRect) return null;
   return {
     pos,
     rect,
     visible,
     row: { index: row, count: rows.length, rect: rowRect },
-    column: { index: column, count: cells.length, rect: columnRect },
+    column: { index: column, count: columns.length, rect: columnRect },
   };
 }
 

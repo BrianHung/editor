@@ -9,6 +9,8 @@ import { afterEach, expect, test } from "vitest";
 import { defineTable } from "../src";
 import { tableResizePreviewOf } from "../src/preview";
 import { TableControls, type UseTableControls, useTableControls } from "../src/react";
+import { moveTarget } from "../src/react/drag";
+import { measureTable } from "../src/react/measure";
 
 afterEach(cleanup);
 
@@ -203,6 +205,43 @@ test("dragging a row's grip moves the row where it's dropped, in one undo step; 
     await act(async () => void fireEvent.click(again));
     expect(controls.menu?.line).toEqual({ axis: "row", index: 0 });
     expect(text()).toBe("abc");
+  } finally {
+    Element.prototype.getBoundingClientRect = original;
+  }
+});
+
+test("with a merged cell in the first row, the column under the pointer is the table's column, as TableMap counts them", async () => {
+  // Three columns 100px wide; the first row's first cell spans two of them.
+  const box = (el: Element) => {
+    if (el.nodeName === "TD") {
+      const cell = el as HTMLTableCellElement;
+      let left = 0;
+      for (let prev = cell.previousElementSibling; prev; prev = prev.previousElementSibling) left += (prev as HTMLTableCellElement).colSpan;
+      const row = cell.closest("tr");
+      return new DOMRect(left * 100, (row?.rowIndex ?? 0) * 20, cell.colSpan * 100, 20);
+    }
+    const row = el.closest("tr");
+    return new DOMRect(0, row ? row.rowIndex * 20 : 0, 300, row ? 20 : 40);
+  };
+  const original = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    return this.closest("table") ? box(this) : original.call(this);
+  };
+  try {
+    render(
+      <Editor.Root extension={extension} defaultContent={'<table><tr><td colspan="2">a</td><td>b</td></tr><tr><td>c</td><td>d</td><td>e</td></tr></table>'}>
+        <Probe />
+        <Editor.Content />
+        <Controls />
+      </Editor.Root>,
+    );
+    await act(async () => {});
+    const table = view.dom.querySelector("table");
+    if (!table) throw new Error("No table");
+    const hovered = measureTable(view, table, 250, 30);
+    expect(hovered?.column).toMatchObject({ index: 2, count: 3 });
+    expect(hovered?.column.rect.left).toBe(200);
+    expect(moveTarget(table, "column", 0, 150, 30)?.to).toBe(1);
   } finally {
     Element.prototype.getBoundingClientRect = original;
   }

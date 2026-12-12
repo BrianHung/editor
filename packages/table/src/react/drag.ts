@@ -2,7 +2,7 @@ import type { TableAxis } from "@editor-components/table";
 import { tableResizePreviewOf } from "#internal";
 import type { EditorView } from "prosemirror-view";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
-import { cellsOf, rowsOf, type TableAnchor, tablePos, visibleRect } from "./measure";
+import { columnsOf, rowsOf, type TableAnchor, tablePos, visibleRect } from "./measure";
 import type { PointerDrag } from "./use-pointer-drag";
 
 /* What a drag on a table's controls is: a "+" bar adding lines, or a grip moving one. */
@@ -59,8 +59,7 @@ export interface Move extends PointerDrag {
  * it goes to, the far one of that line when it moves down (or right).
  */
 export function moveTarget(table: HTMLTableElement, axis: TableAxis, from: number, x: number, y: number): TableMove | null {
-  const rows = rowsOf(table);
-  const lines = (axis === "row" ? rows : rows[0] ? cellsOf(rows[0]) : []).map((el) => el.getBoundingClientRect());
+  const lines = axis === "row" ? rowsOf(table).map((el) => el.getBoundingClientRect()) : columnsOf(table);
   const end = axis === "row" ? "bottom" : "right";
   const found = lines.findIndex((r) => (axis === "row" ? y : x) < r[end]);
   const to = found === -1 ? lines.length - 1 : found;
