@@ -57,11 +57,17 @@ export function htmlTag(tag: string, attrs: Readonly<Record<string, AttrValue>> 
 /** A token's attributes as a record: `{ src: "…" }`. */
 export const tokenAttrs = (token: Token): Record<string, string> => Object.fromEntries((token.attrs ?? []).map(([name, value]) => [name, String(value)]));
 
-/** The index of the token that closes the one at `open` (the last token when none does), for a markdown-it core rule. */
+/**
+ * The index of the token that closes the one at `open` (the last token when none does), for a
+ * markdown-it core rule. Tokens are paired by counting opens and closes, not by `level`, which
+ * tokens another rule made may not set.
+ */
 export function closingToken(tokens: readonly Token[], open: number): number {
-  const level = tokens[open]?.level;
   // From `open` on, not from the start: a rule asking this of each item in turn stays linear.
-  for (let i = open + 1; i < tokens.length; i++) if (tokens[i]?.level === level && tokens[i]?.nesting === -1) return i;
+  for (let i = open + 1, depth = 1; i < tokens.length; i++) {
+    depth += tokens[i]?.nesting ?? 0;
+    if (depth === 0) return i;
+  }
   return tokens.length - 1;
 }
 

@@ -48,7 +48,7 @@ function rewrite(state: StateCore, tokens: Token[]): Token[] {
         continue;
       }
       flush();
-      // The to-do takes the list's place, and its level, so a later rule's `closingToken` still pairs tokens.
+      // The to-do takes the list's place, and its level, as markdown-it's own tokens have one.
       const todo = new state.Token("checklist_item_open", "div", 1);
       const done = new state.Token("checklist_item_close", "div", -1);
       todo.level = done.level = token.level;

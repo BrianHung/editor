@@ -40,3 +40,5 @@ Docs: autocomplete's held key, math's error part, code-block's `math {}` fence a
 Columns: Backspace at the start of a list item that begins a column makes the item text where it is, as list Backspace does everywhere else, rather than joining it into the column before.
 
 Table: a row or column dragged over lines merged together draws its drop line where it will land, past them. `hasTableHeader` is no longer exported from the root (it was marked internal).
+
+Markdown: `closingToken` pairs tokens by counting opens and closes rather than by `level`, so a toggle holding a captioned code block or an image reads back whatever order the Markdown extensions are added in, and a list holding a captioned code block before a to-do no longer throws.
