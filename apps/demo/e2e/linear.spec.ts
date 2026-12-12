@@ -10,6 +10,9 @@ async function comment(page: Page) {
   const scene = page.getByRole("region", { name: "Linear" });
   const box = scene.getByRole("textbox").last();
   await box.click();
+  // Measured once the click's scroll and the fonts have settled, so the lines above stay put.
+  await focusSettled(page);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   return { scene, box };
 }
 

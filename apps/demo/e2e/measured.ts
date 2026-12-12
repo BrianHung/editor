@@ -53,25 +53,31 @@ export function listLayout(editor: Locator) {
   });
 }
 
-/** `a`'s box from inside `b`'s border: where a style's padding puts it. */
+/**
+ * `a`'s box from inside `b`'s border: where a style's padding puts it. Both are read in one frame,
+ * so a layout shift between two reads (a scroll into view, a font loading) can't split them.
+ */
 export async function inside(a: Locator, b: Locator) {
-  const [inner, outer, border] = await Promise.all([
-    a.boundingBox(),
-    b.boundingBox(),
-    b.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return {
+  const outerHandle = await b.elementHandle();
+  if (!outerHandle) throw new Error("No element for the outer box");
+  const { inner, outer, border } = await a.evaluate((el, other) => {
+    const s = getComputedStyle(other);
+    return {
+      inner: el.getBoundingClientRect().toJSON() as DOMRect,
+      outer: other.getBoundingClientRect().toJSON() as DOMRect,
+      border: {
         top: Number.parseFloat(s.borderTopWidth),
         right: Number.parseFloat(s.borderRightWidth),
         bottom: Number.parseFloat(s.borderBottomWidth),
         left: Number.parseFloat(s.borderLeftWidth),
-      };
-    }),
-  ]);
+      },
+    };
+  }, outerHandle);
+  await outerHandle.dispose();
   return {
-    top: round(inner!.y - outer!.y - border.top),
-    right: round(outer!.x + outer!.width - border.right - (inner!.x + inner!.width)),
-    bottom: round(outer!.y + outer!.height - border.bottom - (inner!.y + inner!.height)),
-    left: round(inner!.x - outer!.x - border.left),
+    top: round(inner.y - outer.y - border.top),
+    right: round(outer.x + outer.width - border.right - (inner.x + inner.width)),
+    bottom: round(outer.y + outer.height - border.bottom - (inner.y + inner.height)),
+    left: round(inner.x - outer.x - border.left),
   };
 }
