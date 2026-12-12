@@ -33,7 +33,7 @@ The table's keys run before other extensions' Tab, wherever it comes in the unio
 
 ## Headers
 
-A header row is a first row of `table_header` cells, and a header column a first column of them. `toggleTableHeader(tablePos, "row" | "column")` turns one on or off for the table at a position, with prosemirror-tables' `toggleHeader`, so a header column's corner cell stays a header when the header row goes.
+A header row is a first row of `table_header` cells, and a header column a first column of them. `toggleTableHeader(tablePos, "row" | "column")` turns one on or off for the table at a position: the line's cells become `table_header` cells, or `table_cell`s again, and a header column's corner cell stays a header when the header row goes.
 
 A header row stays first. `actOnTableLine` inserts nothing before it, and `moveTableLine` moves nothing above it and doesn't move it. A row added below it is a body row.
 
@@ -116,7 +116,7 @@ The menu is yours to draw. Give `controls.menuOpen` and `controls.setMenuOpen` t
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), add `defineTableMarkdown()` from `@editor-components/table/markdown`: a table is GitHub's table, its first row the header, with `<br>` for a line break in a cell. Merged cells, column widths, a header column and alignment are lost, and a first row of plain cells becomes the header.
+With [`@editor-components/markdown`](../markdown/README.md), add `defineTableMarkdown()` from `@editor-components/table/markdown`: a table is GitHub's table, its first row the header, with `<br>` for a line break in a cell and `\|` for a `|`, in code and links too. Merged cells, column widths, a header column and alignment are lost, and a first row of plain cells becomes the header.
 
 ## License
 

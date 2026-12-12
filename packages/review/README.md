@@ -83,7 +83,7 @@ proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in a
 | `goToChange(direction)` | Selects the next (`1`) or previous (`-1`) change from the current one or the cursor, wrapping around. |
 | `proposeEdit(command)` | Runs `command` with its edit recorded as a suggestion, in any mode: an agent's or an inline prompt's edit, for someone to accept. Needs `defineSuggestions`. |
 
-Accepting and rejecting suggestions are edits, so they work in the `"edit"` mode, not in `"suggest"`.
+Accepting and rejecting suggestions are edits, so they work only in the `"edit"` mode; elsewhere they answer false. Accepting a reviewed block changes only the base, so it works in any mode, and undo takes it back.
 
 ## The review
 
