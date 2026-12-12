@@ -45,12 +45,17 @@ describe("text blocks", () => {
       doc(n("horizontal_rule"), n("bullet_list", n("list_item", p("a")), n("list_item", p("b"))), n("horizontal_rule"), p("End")).toJSON(),
     );
     expect(markdown.parse("---\ntitle: x\ntags: [a]\n---\n\nEnd").toJSON()).toEqual(doc(p("End")).toJSON());
+    // A first line that looks like a key, then prose no mapping holds: a rule and paragraphs.
+    expect(markdown.parse("---\nNote: read this\n\nPara\n\n---\n\nEnd").toJSON()).toEqual(
+      doc(n("horizontal_rule"), p("Note: read this"), p("Para"), n("horizontal_rule"), p("End")).toJSON(),
+    );
   });
 
   test("YAML front matter of any shape is front matter: lists, mappings, comments, folded text, dotted keys, closed by --- or ...", () => {
     const end = doc(p("Body")).toJSON();
     for (const yaml of [
       "title: Hello\ntags:\n  - a\n  - b",
+      "title: Hello\ntags:\n- a\n- b",
       "# A comment first\ntitle: Hello",
       "author:\n  name: A\n  email: a@b.c\nsummary: >\n  Folded\n  text",
       'site.url: https://e.com\n"quoted key": 1',

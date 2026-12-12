@@ -134,7 +134,7 @@ export const genericProvider: EmbedProvider = {
 /**
  * A bookmark's picture (`og:image`, an icon) as a bookmark keeps it: a path resolved against the
  * page it is of (`/logo.png` on that page's host), then taken as `parseEmbedURL` takes a link; null
- * for none or an unsafe one.
+ * for none or an unsafe one. @internal For the package's own entry points (its Markdown).
  */
 export function bookmarkPicture(src: string | null | undefined, page: string): string | null {
   if (!src?.trim()) return null;

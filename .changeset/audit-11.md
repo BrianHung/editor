@@ -30,7 +30,7 @@ Mentions: an untitled mention (a link with no title, which shows its address) wr
 
 Mermaid: `setCodePreview` fails without `defineMermaid`, where the block has no `preview` to set, rather than dispatching a step that changes nothing.
 
-One helper for each of: the token closing an open one (`closingToken`, exported from markdown beside `tokenAttrs`), Backspace after a list, whether a node holds list items, whether a table has a header row or column (`hasTableHeader`, exported from table; the sticky header row now reads it as prosemirror-tables does, merged cells included), and selecting a block from its handle (block-handle uses `selectBlock` from block-actions).
+One helper for each of: the token closing an open one (`closingToken`, exported from markdown beside `tokenAttrs`), Backspace after a list, whether a node holds list items, whether a table has a header row or column (the sticky header row now reads it as prosemirror-tables does, merged cells included), and selecting a block from its handle (block-handle uses `selectBlock` from block-actions).
 
 Emoji: `:smile:` typed at the start of a line after a hard break becomes 😄, as at a block's start.
 
@@ -42,7 +42,7 @@ To-dos: Enter over a selection in a ticked to-do starts the next one unticked, a
 
 Markdown: `closingToken` reads on from the token asked about rather than from the start, so the to-do and container rules, which ask it of each item in turn, read a long list in linear time (8,000 to-dos took half a second).
 
-Embed: a looked-up bookmark picture or icon given as a path is resolved against the bookmark's link, as the Markdown reader already did; `bookmarkPicture(src, page)` is exported, the one helper both use.
+Embed: a looked-up bookmark picture or icon given as a path is resolved against the bookmark's link, as the Markdown reader already did, through one helper.
 
 Media: files uploaded at the selection on an empty line go in place of the line, as `insertMedia` puts a block, rather than above it.
 
@@ -51,3 +51,5 @@ Link popover: the open link editor stays open through an edit kept out of the un
 Code block: adding a caption is undoable; the figure goes in with a plain gap replace rather than a structure one, which history couldn't invert.
 
 Turn into a list: a selection of list items and loose blocks wraps the loose blocks too, rather than changing the items' lists and dropping the rest; only a selection of items alone is changed in place.
+
+Markdown front matter: every unindented line after the first must be a key, a comment or a key's `- ` item, as in a YAML mapping, so a rule, a line that looks like a key and then prose is no longer swallowed up to a later `---`.

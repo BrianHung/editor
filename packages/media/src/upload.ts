@@ -40,8 +40,10 @@ export async function uploadMedia(
     if (at === null) continue;
     const id = randomId();
     const block = type.create({ ...attrs, ...spec.fileAttrs?.(file), ...marker(id, file.name) });
-    // The first goes in place of the empty line it was asked for on, as insertMedia's block does.
-    placeMedia(tr, at, next === null && pos === undefined ? tr.mapping.map(givingWay(state, point ?? at)) : at, block);
+    // The first (nothing is placed yet, so `at` is `state`'s) goes in place of the empty line it was
+    // asked for on, as insertMedia's block does.
+    const to = next === null && pos === undefined ? givingWay(state, at) : at;
+    placeMedia(tr, at, to, block);
     next = at + block.nodeSize;
     taken.set(id, file);
     started.push({ id, pos: at, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before: null });

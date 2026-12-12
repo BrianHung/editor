@@ -52,7 +52,6 @@ These act on a table by its position, as a table's controls do:
 | `resizeTable(tablePos, { row, column })` | Adds lines at the end, or removes empty ones from it, as one undo step |
 | `previewTableResize(tablePos, { row, column } \| null)` | Shows what `resizeTable` would do, in this editor only, without changing the document; `null` stops |
 | `toggleTableHeader(tablePos, axis)` | Turns the header row or column on or off |
-| `hasTableHeader(table, axis)` | Whether a table node's first row or column is a header |
 | `exitTable` | Leaves the table the cursor is in |
 
 The preview counts only the empty lines that can go. The rows and cells it adds are widgets with `data-table-preview`; the ones it removes stay in the document, hidden.
@@ -117,7 +116,7 @@ The menu is yours to draw. Give `controls.menuOpen` and `controls.setMenuOpen` t
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), add `defineTableMarkdown()` from `@editor-components/table/markdown`: a table is GitHub's table, its first row the header, with `<br>` for a line break in a cell and `\|` for every `|` in a cell's Markdown: in text, code, a link's address, an equation and a mention's or image's attributes. markdown-it reads each back as it was. Code that holds a `\|` itself is written `\\|`, which GitHub reads as the cell's end. Merged cells, column widths, a header column and alignment are lost, and a first row of plain cells becomes the header.
+With [`@editor-components/markdown`](../markdown/README.md), add `defineTableMarkdown()` from `@editor-components/table/markdown`: a table is GitHub's table, its first row the header, with `<br>` for a line break in a cell and `\|` for every `|` in a cell's Markdown: in text, code, a link's address, an equation and a mention's or image's attributes. markdown-it reads each back as it was. Code that holds a `\|` itself is written `\\|`, which markdown-it and GitHub both read back as `\|`. Merged cells, column widths, a header column and alignment are lost, and a first row of plain cells becomes the header.
 
 ## License
 

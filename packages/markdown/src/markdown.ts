@@ -111,13 +111,16 @@ export function contentRead(doc: Node): Fragment {
 const CLOSE = /^(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/m;
 /** Front matter's first line: a key (`title:`, `"a b":`) or a comment, not a list's `- `. */
 const FIRST = /^(?:#|(?!-\s)\S.*?:(?:\s|$))/;
+/** Any later unindented line of a mapping: a key, a comment, or an item of a key's list (`- a`, as YAML lets it go unindented). */
+const LINE = /^(?:#|-(?:\s|$)|\S.*?:(?:\s|$))/;
 /** A top-level `key: value` line. */
 const KEY_VALUE = /^([\w-]+)[ \t]*:[ \t]*(.*?)\s*$/;
 
 /**
  * The front matter `text` opens with, as YAML front matter is found: `---` on the first line, to the
- * next line of `---` or `...`. Its first line is a key or a comment (or there is none), so a rule
- * followed by a blank line or by a list isn't taken for it. Returns the YAML between, and where the
+ * next line of `---` or `...`. Its first line is a key or a comment (or there is none), and every
+ * other unindented line a key, a comment or a key's list item, as in a YAML mapping, so a rule
+ * followed by a blank line, a list or prose isn't taken for it. Returns the YAML between, and where the
  * Markdown after it starts.
  */
 function frontMatterOf(text: string): { yaml: string; end: number } | null {
@@ -128,6 +131,8 @@ function frontMatterOf(text: string): { yaml: string; end: number } | null {
   if (!close) return null;
   const yaml = rest.slice(0, close.index);
   if (yaml && !FIRST.test(yaml)) return null;
+  // A block mapping: what isn't indented is a key, so prose between two rules isn't taken for it.
+  if (yaml.split(/\r?\n/).some((line) => /^\S/.test(line) && !LINE.test(line))) return null;
   return { yaml, end: open[0].length + close.index + close[0].length };
 }
 

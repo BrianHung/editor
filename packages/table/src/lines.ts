@@ -30,7 +30,7 @@ export interface TableLine {
 /** What a row's or column's menu does: insert one before or after it, duplicate it, clear its cells, delete it. */
 export type TableLineAction = "before" | "after" | "duplicate" | "clear" | "delete";
 
-/** Whether `table`'s first row (or column) is a header: prosemirror-tables' `table_header` cells, as its `rowIsHeader` reads them. */
+/** Whether `table`'s first row (or column) is a header: prosemirror-tables' `table_header` cells, as its `rowIsHeader` reads them. @internal For the package's own entry points. */
 export function hasTableHeader(table: Node, axis: TableAxis): boolean {
   const map = TableMap.get(table);
   return axis === "row" ? rowIsHeader(map, table, 0) : columnIsHeader(map, table, 0);
