@@ -254,6 +254,17 @@ test("a bookmark is pending only while fetchBookmark looks it up; one it found n
   expect(isBookmarkPending(other.view.state, "https://prosemirror.net/")).toBe(false);
 });
 
+test("a looked-up picture given as a path is resolved against the bookmark's page, as its Markdown reads one; an unsafe one is dropped", async () => {
+  let answer!: (meta: BookmarkMetadata | null) => void;
+  const { view } = page("<p></p>", { fetchBookmark: () => new Promise((resolve) => (answer = resolve)) });
+  insertBookmark("https://example.com/post/1")(view.state, view.dispatch);
+  answer({ title: "Post", image: "/og.png", icon: "javascript:alert(1)" });
+  await Promise.resolve();
+  await Promise.resolve();
+  const bookmark = view.state.doc.children.find((n) => n.type.name === "bookmark");
+  expect(bookmark?.attrs).toMatchObject({ title: "Post", image: "https://example.com/og.png", icon: null });
+});
+
 test("a bookmark of a link already looked up, put in later, gets its card; a lookup that failed is tried again by the next one", async () => {
   const answers: ((meta: BookmarkMetadata | null) => void)[] = [];
   const failures: (() => void)[] = [];

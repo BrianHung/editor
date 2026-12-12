@@ -3,7 +3,7 @@ import type { PastedLink } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { embedProviders, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
+import { bookmarkPicture, embedProviders, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
 import { type BookmarkAttrs, bookmarkAttrsOf } from "./schema";
 
 /** What a page says about itself, for a bookmark's card. Any of it may be missing. */
@@ -141,18 +141,17 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
 
 /** Every bookmark of `url` still without a title gets what was found, outside the undo history. */
 function fill(tr: Transaction, url: string, meta: BookmarkMetadata) {
-  const clean = (value: unknown, link = false) => {
-    if (typeof value !== "string" || !value.trim()) return null;
-    return link ? (parseEmbedURL(value)?.href ?? null) : value.trim();
-  };
+  const clean = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
+  // A picture's path, as a page's `og:image` often is, resolved against the bookmark's page.
+  const picture = (value: unknown) => (typeof value === "string" ? bookmarkPicture(value, url) : null);
   tr.doc.descendants((node, pos) => {
     if (node.type.name === "bookmark" && node.attrs.url === url && node.attrs.title === null) {
       tr.setNodeMarkup(pos, undefined, {
         ...node.attrs,
         title: clean(meta.title) ?? "",
         description: clean(meta.description),
-        image: clean(meta.image, true),
-        icon: clean(meta.icon, true),
+        image: picture(meta.image),
+        icon: picture(meta.icon),
       });
     }
     return node.isBlock && !node.isTextblock;

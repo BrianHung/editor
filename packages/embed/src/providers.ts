@@ -130,3 +130,17 @@ export const genericProvider: EmbedProvider = {
   match: (url) => ({ src: url.href, height: DEFAULT_HEIGHT }),
   sandbox: PAGE_SANDBOX,
 };
+
+/**
+ * A bookmark's picture (`og:image`, an icon) as a bookmark keeps it: a path resolved against the
+ * page it is of (`/logo.png` on that page's host), then taken as `parseEmbedURL` takes a link; null
+ * for none or an unsafe one.
+ */
+export function bookmarkPicture(src: string | null | undefined, page: string): string | null {
+  if (!src?.trim()) return null;
+  let resolved = src.trim();
+  try {
+    if (page) resolved = new URL(resolved, page).href;
+  } catch {}
+  return parseEmbedURL(resolved)?.href ?? null;
+}
