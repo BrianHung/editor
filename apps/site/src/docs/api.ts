@@ -676,7 +676,7 @@ export const tableKeys: string[][] = [
 export const mathCommands: [string, string][] = [
   ["insertMathInline, insertMathBlock", "Inserts an equation and opens it."],
   ["openMath(pos, select?)", "Opens the equation at a position, the cursor at its TeX's start or end, or all of it selected."],
-  ["setMathSource(latex)", "Changes the open equation's TeX, only the characters that differ."],
+  ["setMathSource(latex)", "Changes the open equation's TeX, only the characters that differ; fails on the TeX it has."],
   ["closeMath, closeMathTo(exit)", "Closes it as Escape does (after an inline equation, a block selected), or with the cursor `\"before\"` or `\"after\"` it, or the equation `\"select\"`ed."],
   ["mathEditingOf(state)", "The open equation: its position, TeX and edit mode."],
 ];
@@ -728,7 +728,7 @@ export const embedCommands: [string, string][] = [
 /** The commands every media block shares, from `@editor-components/media`. */
 export const mediaCommands: [string, string][] = [
   ["setMediaLink(url, attrs?, pos?)", "Gives a block a link from its picker; a link another kind claims (a YouTube link to a video) turns it into that kind."],
-  ["setMediaAttrs(attrs, pos?), setMediaAlign(align, pos?)", "Changes a block's width (pixels, or `\"100%\"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected. `setBlockWidth(pos, \"wide\" | \"full\" | null)` from core sets its `layout` past the text column."],
+  ["setMediaAttrs(attrs, pos?), setMediaAlign(align, pos?)", "Changes a block's width (pixels, or `\"100%\"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected; it fails when the block has every attribute given. `setBlockWidth(\"wide\" | \"full\" | null, pos)` from `@editor-components/extensions/block-width` sets its `layout` past the text column."],
   ["openMediaPicker, openMediaPickerAt(pos), closeMediaPicker", "Opens the selected block's picker, or the one at `pos`, selecting it; closes it."],
   ["editMediaCaption, editMediaCaptionAt(pos), toggleMediaCaption", "Goes to the selected block's caption, or that of the block at `pos`; ⌘⌥M, to it and back."],
   ["removeMedia, removeMediaAt(pos)", "Removes the selected block, or the one at `pos`."],
@@ -814,7 +814,7 @@ export const columnsCommands: [string, string][] = [
   ["insertColumns(count)", "Inserts a row of `count` empty columns, with the cursor in the first."],
   ["wrapInColumns(count)", "Puts the selected blocks in the first of `count` columns. Not inside columns."],
   ["placeBeside({ from, to, target, side })", "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`. Fails where the target's parent can't hold a row in its place, such as a captioned code block's figure."],
-  ["setColumnWidths(widths, listPos)", "Sets the shares of the row at `listPos`'s columns, scaled to sum to 1."],
+  ["setColumnWidths(widths, listPos)", "Sets the shares of the row at `listPos`'s columns, scaled to sum to 1; fails when they are those already."],
   ["previewColumnWidths(listPos, widths | null)", "Shows the row at `listPos` at `widths` while a resize is dragged, as a decoration that edits nothing; `null`, or any edit, clears it, and widths already shown dispatch nothing. `useColumnResize` previews at most once a frame, drops the preview on a cancelled drag, and stores nothing for a drag released where it started. `columnWidthsPreviewOf(state)` reads it."],
 ];
 
@@ -837,12 +837,12 @@ export const codeKeys: string[][] = [
 ];
 
 export const codeCommands: [string, string][] = [
-  ["setCodeBlock, setCodeLanguage(language, pos?)", "Makes the block code, or sets a block's language: the one at `pos`, or the cursor's."],
+  ["setCodeBlock, setCodeLanguage(language, pos?)", "Makes the block code, or sets a block's language: the one at `pos`, or the cursor's. Fails on the language the block has."],
   ["indentCode, outdentCode, newlineKeepingIndent", "Tab, Shift+Tab and Enter inside a block."],
   ["codeBlockToParagraph", "Turns the block back into paragraphs."],
   ["deleteCodeBlock, deleteCodeBlockAt(pos)", "Deletes the cursor's block, or the one at `pos`, the cursor going to the one that takes its place."],
   ["openCodeLanguageMenu, openCodeLanguageMenuAt(pos), closeCodeLanguageMenu", "Opens the cursor's block's language menu, or that of the block at `pos`, or closes it."],
-  ["setCodeCaption(caption, pos?), toggleCodeCaption, toggleCodeCaptionAt(pos)", "Sets a block's caption (`\"\"` for an empty one, `null` to take it away), or does what ⌘⌥M does. `defineCodeBlock({ captions: false })` leaves captions out, for a schema without their nodes. A caption is a node: a `code_figure` holds the `code_block` and its `code_caption`, written as `<figure>` with a `<figcaption>`, so its words undo and sync as text. `codeCaptionOf(doc, pos)` reads it."],
+  ["setCodeCaption(caption, pos?), toggleCodeCaption, toggleCodeCaptionAt(pos)", "Sets a block's caption (`\"\"` for an empty one, `null` to take it away), or does what ⌘⌥M does. `defineCodeBlock({ captions: false })` leaves captions out, for a schema without their nodes. A caption is a node: a `code_figure` holds the `code_block` and its `code_caption`, written as `<figure>` with a `<figcaption>`, so its words undo and sync as text. It fails when the caption is already that, or there is none to take away."],
   ["CODE_LANGUAGES", "The languages a menu offers, each `{ id, label }`. A language is stored in lower case with its alias resolved (`ts` is `typescript`)."],
   ["normalizeLanguage(text), languageLabel(id)", "For a header of your own, without React: what to store for a typed or pasted language (`\" TS \"` is `\"typescript\"`), and its name (`\"TypeScript\"`)."],
   [
@@ -988,7 +988,7 @@ export const tocFunctions: [string, string][] = [
     "Puts the cursor at a heading's start, and the view scrolls it to the top, marked with `data-toc-target` until the next edit or selection. Focus the view first.",
   ],
   ["insertTableOfContents", "Puts a table of contents in place of the empty line, or after the block."],
-  ["setTableOfContentsColor(color, pos?)", "Gives a table of contents, or the selected one, a text color: a palette's name or a CSS color, or `null` for the default."],
+  ["setTableOfContentsColor(color, pos?)", "Gives a table of contents, or the selected one, a text color: a palette's name or a CSS color, or `null` for the default. Fails on the color it has."],
   ["isHeading(type)", "Whether a node type is a heading: `heading`, or a node with a `level` in the `heading` group."],
 ];
 

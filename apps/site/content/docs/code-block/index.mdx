@@ -88,7 +88,7 @@ const extension = union(
 </Editor.Root>
 ```
 
-`defineBasicExtension()` includes code blocks. `defineCodeBlockViews()` gives each block a header: its language at the start, which opens the language menu, and Copy and Wrap at the end. `CodeHeader` draws them as icon buttons with tooltips; compose its parts (`CodeHeaderLanguage`, `CodeHeaderCopy`, `CodeHeaderWrap`) for a header of your own. Code is plain until its language loads (about 20 KB each), then highlighted once. Pierre's live tokenizer loads next, while the browser is idle or as soon as the cursor is in code, and from then on an edit re-highlights only the lines it changed. A read-only editor never loads it.
+`defineBasicExtension()` includes code blocks. `defineCodeBlockViews()` gives each block a header: its language at the start, which opens the language menu, and Copy and Wrap at the end. `CodeHeader` draws them as icon buttons with tooltips; compose its parts (`CodeHeaderLanguage`, `CodeHeaderCopy`, `CodeHeaderWrap`) for a header of your own. Code is plain until its language loads (about 20 KB each), then highlighted once. Pierre's live tokenizer loads next, while the browser is idle or as soon as the cursor is in code, and from then on an edit re-highlights only the lines it changed. A read-only editor doesn't load it while idle, only once its code changes (a collaborator's edit); every editor made from one `defineCodeHighlights` shares what it loads.
 
 `defineCodeBlockViews({ lineNumbers: true })` adds a gutter of line numbers before the code, which `PageEditor` turns on. It shows where a style sets `--editor-code-line-numbers-display: block`, and hides while lines wrap; `--editor-code-line-number-foreground` and `--editor-code-gutter-gap` set its color and the room after it.
 
