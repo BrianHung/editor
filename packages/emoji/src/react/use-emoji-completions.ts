@@ -17,13 +17,8 @@ const addedCompletions = completionSources.of(added);
 const ownedByEditor = (state: EditorState) => facetValue(state, definedEmojiCompletions);
 
 /**
- * The `:` completions while the component is mounted, ready from the first `:xx`: emoji-components'
- * store is supplied to the editor as the component mounts (with `defineEmoji({ lazy: true })` too,
- * whose data then loads on that first query), and `options` say how the list offers emoji
- * (`configureEmojiCompletions`), again whenever they change. Under `Editor.Root` it adds
- * the `:` source to the editor's autocomplete; under `Editor.Provider`, put `defineEmojiCompletions()`
- * in the view's state, and the hook supplies and configures that one. Show the list with
- * `useEmojiMenu()` or autocomplete's `useAutocomplete()`.
+ * Offer the `:` completions while the component is mounted, supplying emoji-components' store to
+ * the editor and configuring the list with `options`.
  */
 export function useEmojiCompletions({ limit, minQuery, matchBy }: UseEmojiCompletionsOptions = {}): void {
   useEditorEmojiStore();

@@ -31,12 +31,8 @@ export const definedEmojiCompletions = defineFacet<true, boolean>({ static: true
 const SHORTCODE_TEXT = /^[\p{L}\p{M}\p{N}_+\-']*$/u;
 
 /**
- * The `:` completions, for `@editor-components/autocomplete`: emoji whose shortcodes (or, by
- * search, names and keywords) match what follows the colon, best first. Picking one counts it as
- * used and inserts it. Offers nothing for an emoticon (`:)`), so the keys after one reach the
- * editor, and loads the data, then answers, when it hasn't loaded yet. `options` are its defaults:
- * what `configureEmojiCompletions` (`useEmojiCompletions(options)` in React) sets while the editor
- * runs wins over them, option by option.
+ * The `:` completions for `@editor-components/autocomplete`, emoji matching what follows the colon,
+ * best first; `options` are defaults that `configureEmojiCompletions` overrides.
  */
 export function emojiCompletions(options: EmojiCompletionsOptions = {}): CompletionSource<EmojiCompletion> {
   const source = (ctx: CompletionContext) => {
