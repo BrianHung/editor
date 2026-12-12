@@ -74,6 +74,33 @@ describe("turnInto with quotes, callouts and columns", () => {
     }
   });
 
+  test("a mixed Quote or Callout puts every selected block in one, each stretch where it is, and moves nothing it didn't select", () => {
+    const h1 = (s: string) => nodes.heading!.create({ level: 1 }, t(s));
+    for (const [name, before, from, to, id] of [
+      [
+        "S1",
+        doc!(ul!(li(p("t0"), quote!(row!(column!(todo("t1")), column!(p("t2"), h1("t3"))), code("t4")))), todo("t5"), quote!(callout!(todo("t6")), code("t7"))),
+        22,
+        46,
+        "callout",
+      ],
+      ["KQ2", doc!(ol!(li(p("t0"), ol!(li(p("t1"), quote!(h("t2"))), li(p("t3"))))), todo("t4")), 11, 31, "quote"],
+    ] as const) {
+      let state = stateOf(before, from, to);
+      const chosen = new Set<string>();
+      before.nodesBetween(from, to, (node) => void (node.isTextblock && chosen.add(node.textContent)));
+      expect(
+        turn(id)(state, (tr) => (state = state.apply(tr))),
+        name,
+      ).toBe(true);
+      const was = ancestors(before);
+      const is = ancestors(state.doc);
+      const wrapper = id === "quote" ? "blockquote" : id;
+      for (const text of chosen) expect(is.get(text), `${name}: ${text} in ${state.doc}`).toContain(wrapper);
+      for (const [text, chain] of was) if (!chosen.has(text)) expect(is.get(text), `${name}: ${text} in ${state.doc}`).toEqual(chain);
+    }
+  });
+
   test("Quote or Callout over blocks in two columns quotes each in its column, and refuses where they are all quoted", () => {
     const th = (...c: Node[]) => nodes.toggle_heading!.create(null, c);
     const h1 = (s: string) => nodes.heading!.create({ level: 1 }, t(s));
@@ -145,6 +172,32 @@ describe("turnInto with quotes, callouts and columns", () => {
         undo(state, (tr) => (state = state.apply(tr)));
         expect(state.doc.eq(before), `${where}, undone`).toBe(true);
       }
+    }
+  });
+
+  test("with flat lists, a list across two columns makes each column's block an item where it is", () => {
+    const flat = union(defineBasicExtension({ lists: "flat" }), defineCallout(), defineColumns());
+    const start = createState(flat);
+    const types = blockTypesOf(start).filter((type) => type.turnInto);
+    const n = start.schema.nodes as Record<string, NonNullable<Schema["nodes"][string]>>;
+    const para = (text: string) => n.paragraph!.create(null, start.schema.text(text));
+    const before = n.doc!.create(null, [n.column_list!.create(null, [n.column!.create(null, [para("t0")]), n.column!.create(null, [para("t1")])])]);
+    for (const [id, kind] of [
+      ["bulleted-list", "bullet"],
+      ["numbered-list", "ordered"],
+      ["to-do-list", "task"],
+      ["toggle-list", "toggle"],
+    ] as const) {
+      const type = types.find((each) => each.id === id);
+      if (!type) throw new Error(`No block type ${id}`);
+      let state = EditorState.create({ schema: start.schema, doc: before, plugins: start.plugins });
+      state = state.apply(state.tr.setSelection(TextSelection.create(before, 3, 10)));
+      expect(type.turnInto!(state), id).toBe(true);
+      type.turnInto!(state, (tr) => (state = state.apply(tr)));
+      const lists: string[] = [];
+      state.doc.descendants((node) => void (node.type === n.list && lists.push(node.attrs.kind)));
+      expect(lists, `${id}: ${state.doc}`).toEqual([kind, kind]);
+      expect(state.doc.firstChild!.type, id).toBe(n.column_list);
     }
   });
 });

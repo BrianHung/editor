@@ -1,7 +1,7 @@
 import { sequence } from "@editor-components/core";
 import { type Node, NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
-import { canJoin, liftTarget } from "prosemirror-transform";
+import { canJoin, findWrapping, liftTarget } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { holdsItems } from "../utils/list";
 import { sharedAttrs } from "../utils/schema";
@@ -31,18 +31,18 @@ interface Span {
 interface Selected {
   /** The blocks to lift out of their wrappers. */
   ranges: NodeRange[];
-  /** Whether a selected block is in no wrapper: the document's own, or a cell's. */
-  loose: boolean;
+  /** The selected blocks in no wrapper (the document's own, or a column's), from before each to after it. */
+  loose: Span[];
   /** The selected blocks not in an `into` already, a span for each run of them; `kept` says whether any is. */
   runs: Span[];
   kept: boolean;
-  /** Whether the selected blocks are in more than one box (`boxOf`): columns or cells. */
+  /** Whether the selected blocks are in more than one box (`boxOf`): more than one column. */
   split: boolean;
 }
 
 /**
- * The node `$pos` is in that blocks can't leave: the nearest isolating one (a table cell, a column),
- * or the document. Blocks in different ones are never wrapped together.
+ * The node `$pos` is in that blocks can't leave: the nearest isolating one (a column), or the
+ * document. Blocks in different ones are never wrapped together.
  */
 function boxOf($pos: ResolvedPos): Node {
   for (let d = $pos.depth; d > 0; d--) if ($pos.node(d).type.spec.isolating) return $pos.node(d);
@@ -76,13 +76,13 @@ function inside($pos: ResolvedPos, into: NodeType, wrap: boolean): boolean {
  * The blocks to lift for the selection: a textblock that is a list item's or toggle heading's title
  * brings the whole item, so its children follow it out; one in a quote or callout comes out alone,
  * with the selected blocks next to it. A block further down an item is its child and stays, and so
- * does one in an `into` node already (`inside`). Tables and columns are isolating, so their
- * cells keep their blocks, and a run of blocks ends at a cell's edge.
+ * does one in an `into` node already (`inside`). Columns are isolating, so they keep their blocks,
+ * and a run of blocks ends at a column's edge.
  */
 function selected(doc: Node, from: number, to: number, into?: string): Selected {
   const ranges: NodeRange[] = [];
   const runs: Span[] = [];
-  let loose = false;
+  const loose: Span[] = [];
   let kept = false;
   // The box (`boxOf`) of the run being added to, or null when the last block ended it.
   let runBox: Node | null = null;
@@ -108,7 +108,7 @@ function selected(doc: Node, from: number, to: number, into?: string): Selected 
     else runs.push({ from: pos + 1, to: pos + node.nodeSize - 1 });
     runBox = box;
     if (parent === doc || parent.type.spec.isolating) {
-      loose = true;
+      loose.push({ from: pos, to: pos + node.nodeSize });
       return false;
     }
     const [start, end] = item ? [$pos.start(), $pos.end()] : [pos, pos + node.nodeSize];
@@ -124,7 +124,7 @@ function selected(doc: Node, from: number, to: number, into?: string): Selected 
 }
 
 /**
- * Whether blocks lifted to `depth` of `$pos` stop there: at the top, in a cell, in an item as its
+ * Whether blocks lifted to `depth` of `$pos` stop there: at the top, in a column, in an item as its
  * child, or in `into`.
  */
 function stops($pos: ResolvedPos, depth: number, into?: string): boolean {
@@ -251,6 +251,27 @@ function joinAdjacent(tr: Transaction, type: NodeType, from: number, to: number)
   for (const pos of joins.reverse()) tr.join(pos);
 }
 
+/**
+ * Wrap each run's blocks in `type`, in `tr`, where they are once they have left their wrappers: each
+ * stretch of siblings on its own, so no block outside the run is taken in, and none is lifted out of
+ * a wrapper made for an earlier one, as running `toggleWrap` again would. The last first, so the
+ * positions before it hold. False when a stretch can't be wrapped.
+ */
+function wrapRuns(tr: Transaction, runs: readonly Span[], type: NodeType): boolean {
+  for (const run of [...runs].reverse()) {
+    const { ranges, loose } = selected(tr.doc, run.from, run.to, type.name);
+    const stretches = [...ranges, ...loose].sort((a, b) => ("start" in b ? b.start : b.from) - ("start" in a ? a.start : a.from));
+    for (const stretch of stretches) {
+      const { from, to } = "start" in stretch ? leave(tr, stretch, type.name) : stretch;
+      const range = tr.doc.resolve(from).blockRange(tr.doc.resolve(to));
+      const wrapping = range && findWrapping(range, type);
+      if (!wrapping) return false;
+      tr.wrap(range, wrapping);
+    }
+  }
+  return true;
+}
+
 /** The transaction `commands` make run in turn (`sequence`), not dispatched; null when one fails. */
 function made(state: EditorState, view: EditorView | undefined, ...commands: Command[]): Transaction | null {
   let tr: Transaction | null = null;
@@ -277,8 +298,9 @@ const select =
  *   are, their list changed around them (`changeLists`), so they and their ids are kept.
  * - A selection with blocks in an `into` already and others (a bullet and the paragraph after it,
  *   made bulleted) leaves the first as they are and makes the others `into` beside them, joined to
- *   them unless `into` is a titled one (a toggle heading). A flat list's own command does this.
- * - Blocks in different columns or cells are made `into` each in their own, so the row stays.
+ *   them unless `into` is a titled one (a toggle heading). A flat list's own command does this. A
+ *   quote or callout wraps each stretch directly (`wrapRuns`); a list runs its command on each.
+ * - Blocks in different columns are made `into` each in their own column, so the row stays.
  * - Anything else leaves and is wrapped again, and where a list command made each block an item of
  *   its own, `joinChildren` puts the children back in their item. The blocks leave only when the
  *   command can then take them in; when it can't, it fails and nothing changes.
@@ -295,17 +317,22 @@ export const turnInto =
     const { from, to } = state.selection;
     const type = children && into ? state.schema.nodes[into] : undefined;
     const { ranges, loose, runs, kept, split } = selected(state.doc, from, to, into);
-    const lists = type && !loose ? listRuns(ranges, type) : null;
+    const lists = type && !loose.length ? listRuns(ranges, type) : null;
     const original = state.selection.getBookmark();
     let tr: Transaction | null;
-    // Runs apart (blocks already `into` between them, or in different columns or cells) go one at a time.
+    // Runs apart (blocks already `into` between them, or in different columns) go one at a time.
     if (type && (kept || split) && runs.length && !type.isInGroup("flatList")) {
-      // From the last run, so the runs before it stay where they are.
-      tr = made(state, view, ...[...runs].reverse().map((run) => sequence(select(run), self)));
+      if (isWrap(type)) {
+        tr = state.tr;
+        if (!wrapRuns(tr, runs, type)) return false;
+      } else {
+        // From the last run, so the runs before it stay where they are.
+        tr = made(state, view, ...[...runs].reverse().map((run) => sequence(select(run), self)));
+      }
       if (tr) joinAdjacent(tr, type, tr.mapping.map(from), tr.mapping.map(to));
     } else if (!ranges.length) {
-      // A wrapper over blocks in several columns or cells would take the row in: nothing to do there.
-      return !(type && split) && command(state, dispatch, view);
+      // A wrapper over blocks in several columns would take the row in.
+      return !(type && split && isWrap(type)) && command(state, dispatch, view);
     } else if (ranges.some((range) => liftTarget(range) === null)) {
       return false;
     } else if (type && lists) {
