@@ -1,7 +1,7 @@
 import { defineNodeAttr, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { blockTypesOf, turnInto } from "@editor-components/extensions/block-types";
-import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
+import { apply, type Builder, stateOf, type Tagged, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
 import { defineCallout } from "../src/callout";
 import { toggleBlockquote } from "../src/blockquote";
@@ -149,7 +149,7 @@ describe("turnInto", () => {
   test("items turned into another list stay where they are, their list changed around them, so their ids are kept", () => {
     const withIds = union(extension, defineNodeAttr({ type: "list_item", attr: "id", default: null, toDOM: "data-id" }));
     const { doc, p, ul, ol, li } = tagged(withIds);
-    const item = (id: string, ...content: Parameters<typeof li>) => li({ id }, ...content);
+    const item = (id: string, ...content: Tagged[]) => li({ id }, ...content);
     const turned = apply(
       withIds,
       doc(ul(item("a", p("a")), item("b", p("<a>b"), ul(item("b1", p("b1")))), item("c", p("c<b>")), item("d", p("d")))),

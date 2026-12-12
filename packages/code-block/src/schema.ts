@@ -6,7 +6,7 @@ import { normalizeLanguage } from "./languages";
  * Whether `node` is a code block: `code_block` itself, not any node whose text is code (an equation's
  * `math_block` is that too, and code-block's commands leave it alone).
  */
-export const isCodeBlock = (node: Node | null | undefined): node is Node => node?.type.name === "code_block";
+export const isCodeBlock = (node: Node | null | undefined): boolean => node?.type.name === "code_block";
 
 /** The code block at `pos` in `doc`, or null when there is none, `pos` past the end included. */
 export function codeBlockAt(doc: Node, pos: number): Node | null {
