@@ -147,15 +147,8 @@ export function collaborationPlugin({ collaborators: initial = NONE, idleAfter, 
 }
 
 /**
- * Other people's cursors and selections, drawn as decorations: a caret in each person's color with
- * their name, and their selection highlighted. Give it people with positions in this document
- * (`setCollaborators`), or use an adapter that does: `@editor-components/collaboration/yjs`,
- * `/loro` or `/automerge`. It never changes the document.
- *
- * ```ts
- * union(defineBasicExtension(), defineCollaborationCursors());
- * setCollaborators([{ id: "ada", name: "Ada", color: "#2383e2", anchor: 5, head: 5 }])(view.state, view.dispatch);
- * ```
+ * Other people's cursors and selections as decorations, from `setCollaborators` or an adapter
+ * (`/yjs`, `/loro`, `/automerge`).
  */
 export function defineCollaborationCursors({ collaborators, idleAfter = DEFAULT_IDLE_AFTER }: CollaborationCursorsOptions = {}): Extension {
   return definePlugin(collaborationPlugin({ collaborators, idleAfter }));

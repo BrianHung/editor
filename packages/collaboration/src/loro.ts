@@ -19,15 +19,8 @@ export interface LoroCursorsOptions {
 const isPeerID = (peer: string): peer is PeerID => /^\d+$/.test(peer);
 
 /**
- * Other people's cursors from a Loro `CursorEphemeralStore`, beside loro-prosemirror's
- * `LoroSyncPlugin`. It is loro-prosemirror's own `LoroEphemeralCursorPlugin`, drawing this package's
- * caret and selection, so it publishes this editor's cursor while it has focus and places others' by
- * Loro's cursors. `collaboratorsOf(state)` lists who is here (without positions; the carets are
- * loro-prosemirror's).
- *
- * ```ts
- * union(defineBasicExtension(), definePlugin(LoroSyncPlugin({ doc })), defineLoroCursors({ store, user: { name: "Ada", color: "#2383e2" } }));
- * ```
+ * Other people's cursors from a Loro `CursorEphemeralStore`, through loro-prosemirror's
+ * `LoroEphemeralCursorPlugin` drawing this package's carets.
  */
 export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
   const activity = new Activity(idleAfter);

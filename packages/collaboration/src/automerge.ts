@@ -145,16 +145,8 @@ class CursorPublisher implements PluginView {
 const PRESENCE_EVENTS = ["snapshot", "goodbye", "pruning"] as const;
 
 /**
- * Other people's cursors from automerge-repo's `Presence`, beside @automerge/prosemirror's
- * `syncPlugin`. While this editor has focus its selection goes out on the `cursor` channel as
- * Automerge cursors, which stay with the text through others' edits; everyone else's are read back
- * and drawn by `defineCollaborationCursors`. On blur the cursor is withdrawn.
- *
- * ```ts
- * const presence = new Presence({ handle });
- * presence.start({ initialState: { user: { name: "Ada", color: "#2383e2" } } });
- * union(definePlugin(syncPlugin({ adapter, handle, path })), defineAutomergeCursors({ handle, path, adapter, presence }));
- * ```
+ * Other people's cursors from automerge-repo's `Presence`, this editor's sent as Automerge cursors
+ * on the `cursor` channel while it has focus.
  */
 export function defineAutomergeCursors({ handle, path, adapter, presence, user, idleAfter = DEFAULT_IDLE_AFTER }: AutomergeCursorsOptions): Extension {
   const activity = new Activity(idleAfter);

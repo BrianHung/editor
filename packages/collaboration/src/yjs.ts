@@ -22,14 +22,8 @@ interface AwarenessUser {
 }
 
 /**
- * Other people's cursors from a Yjs awareness, beside y-prosemirror's `ySyncPlugin`. It is
- * y-prosemirror's own `yCursorPlugin`, drawing this package's caret and selection, so it publishes
- * this editor's cursor while it has focus and places others' by Yjs's relative positions.
- * `collaboratorsOf(state)` lists who is here (without positions; the carets are y-prosemirror's).
- *
- * ```ts
- * union(defineBasicExtension(), definePlugin(ySyncPlugin(fragment)), defineYjsCursors({ awareness, user: { name: "Ada", color: "#2383e2" } }));
- * ```
+ * Other people's cursors from a Yjs awareness, through y-prosemirror's `yCursorPlugin` drawing this
+ * package's carets.
  */
 export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
