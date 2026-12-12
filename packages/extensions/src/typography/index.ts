@@ -178,12 +178,8 @@ const groups: [Exclude<keyof TypographyOptions, "dashes">, boolean, InputRule[]]
 ];
 
 /**
- * Typography as you type: smart quotes and apostrophes, `--` —, `...` …, `->` →, `<-` ←, `>=` ≥,
- * `<=` ≤, `!=` ≠, `+/-` ±, `(c)` ©, `(r)` ®, `(tm)` ™, and `1/2` ½, `1/4` ¼, `3/4` ¾. Turn a group
- * off with its option: `defineTypography({ quotes: false })`. Guillemets (`<<` «), multiplication
- * (`2x3` 2×3) and superscripts (`^2` ²) are on with theirs: `defineTypography({ guillemets: true })`.
- * Never in inline code or a code block, nor while an IME composes. Backspace right after a
- * conversion takes it back, as it does any input rule (`defineInputRule`).
+ * Typography as you type: smart quotes, dashes, ellipses, arrows, symbols and fractions, each group
+ * on or off by its option, and never in code.
  */
 export function defineTypography(options: TypographyOptions = {}) {
   const on = groups.filter(([group, byDefault]) => options[group] ?? byDefault).flatMap(([, , group]) => group);

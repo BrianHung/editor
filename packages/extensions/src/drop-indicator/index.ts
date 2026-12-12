@@ -28,13 +28,8 @@ function place(element: HTMLElement, parent: Element, { p1, p2 }: Line) {
 }
 
 /**
- * Where a drag will drop. Whole blocks (dragged by the block handle, or a selected image) show a line
- * between blocks, from prosemirror-drop-indicator, which also places the drop: at any depth, and
- * only where the blocks fit. Text and files show ProseMirror's drop cursor instead. The line is a
- * `[data-slot="editor-drop-indicator"]` element and the drop cursor `.editor-drop-cursor`, both put
- * in the editor's offset parent and drawn by `@editor-components/react`'s content styles with the
- * `--editor-drop-indicator-*` tokens. A block dropped beside another is `@editor-components/columns`'
- * to show.
+ * Where a drag will drop: a line between blocks for whole blocks, from prosemirror-drop-indicator,
+ * and ProseMirror's drop cursor for text and files.
  */
 export function defineDropIndicator() {
   // The plugins are shared by every editor made from the extension, and prosemirror-drop-indicator's

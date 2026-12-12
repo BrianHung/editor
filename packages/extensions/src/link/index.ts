@@ -192,12 +192,8 @@ export interface LinkOptions {
 }
 
 /**
- * Links: `setLink(href)`, `removeLink` and `linkAt(state)`. A URL pasted over selected text links
- * it, and a web address typed and followed by a space becomes one. Where the text can't be edited,
- * a click on a link opens it in a new tab. Only web, mail, phone and relative links are kept
- * (`isSafeURL`). Editing a link in a popover, with ⌘K, is `@editor-components/link-popover`.
- * A web address pasted over no selection can become a mention, a bookmark or an embed: see
- * `pasteLinkChoices`.
+ * Links, with `setLink(href)`, `removeLink` and `linkAt(state)`: a URL pasted over selected text
+ * links it, and with `autolink` a typed web address becomes one.
  */
 export function defineLink({ autolink = true }: LinkOptions = {}) {
   return union(

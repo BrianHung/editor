@@ -14,19 +14,8 @@ export interface SafeURLOptions {
 const LINK_SCHEMES = ["http", "https", "mailto", "tel"];
 
 /**
- * Whether a URL is safe to keep in a document and hand to a browser: one of `schemes`, a `data:`
- * URL of an allowed type, or a relative one. Anything else (`javascript:`, `vbscript:`, a `data:`
- * page) is refused, as is an empty URL. Every URL the packages write into the DOM (a link's
- * `href`, a picture's `src`, a frame's `src`) passes this first:
- *
- * ```ts
- * isSafeURL(href); // a link
- * isSafeURL(src, { schemes: ["http", "https", "blob"], data: ["image/"] }); // a picture
- * isSafeURL(src, { schemes: ["https"], relative: false }); // a frame
- * ```
- *
- * The scheme is read as a browser reads it: browsers drop tabs and newlines anywhere in a URL, and
- * spaces and control characters at its ends, so `java\tscript:` is `javascript:`.
+ * Whether a URL is safe to keep and hand to a browser: one of `schemes`, a `data:` URL of an
+ * allowed type, or a relative one, its scheme read as a browser reads it.
  */
 export function isSafeURL(url: string, { schemes = LINK_SCHEMES, data, relative = true }: SafeURLOptions = {}): boolean {
   // biome-ignore lint/suspicious/noControlCharactersInRegex: the control characters are the point.

@@ -116,14 +116,8 @@ const leaveWrappers =
   };
 
 /**
- * Make `command` work from any block, as "Turn into" does: a block whose text is in a list item, a
- * quote, a callout or a toggle heading leaves it first, then `command` makes it the new kind, in one
- * undoable step. The block's children follow it one level out, or go inside with `children`; the
- * items around it stay in their list. A dry run (`command(state)`) says whether it can run.
- *
- * `turnInto(setHeading({ level: 1 }))` makes a bulleted item a top-level heading;
- * `turnInto(toggleOrderedList, { into: "ordered_list", children: true })` makes it a numbered item
- * with its nested items still under it.
+ * Make `command` work from any block, as "Turn into" does: the block leaves a list item, quote,
+ * callout or toggle heading first, its children following it or, with `children`, going inside.
  */
 export const turnInto =
   (command: Command, { into, children = false }: TurnIntoOptions = {}): Command =>

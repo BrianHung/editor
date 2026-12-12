@@ -26,16 +26,8 @@ export interface ClipboardOptions {
 }
 
 /**
- * Copy and paste with other apps.
- *
- * - Pasted from Word (desktop and web), Google Docs and Notion, content comes in as those apps show
- *   it: Word's list paragraphs as nested lists, Google Docs' styled runs as marks with its wrapper
- *   gone, and Notion's blocks (read from its own clipboard data when it is there) as to-dos, toggles,
- *   callouts, colors, code with its language and tables. `<details>` is a toggle list.
- * - Copied, HTML has to-dos as checkbox lists, code with a `language-*` class and tables with borders,
- *   and plain text is the words, unless another extension writes it (Markdown's `defineMarkdownCopy`).
- *
- * Pasted colors are kept as `defineColor({ paste })` says; by default they are dropped.
+ * Copy and paste with Word, Google Docs and Notion, keeping their lists, marks, to-dos, toggles,
+ * callouts, code and tables; pasted colors go through `colors`.
  */
 export function defineClipboard({ colors }: ClipboardOptions = {}) {
   // Plain text at the lowest priority, so any other extension's (Markdown's `defineMarkdownCopy`, math's) is used instead.

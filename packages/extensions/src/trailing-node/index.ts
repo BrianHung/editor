@@ -11,14 +11,8 @@ export interface TrailingNodeOptions {
 const key = new PluginKey("trailing-node");
 
 /**
- * Keeps an empty paragraph after a last block that isn't one (a table, a code block, an image), so
- * there is always somewhere to click or arrow to below it and keep writing.
- *
- * The paragraph is added by the edit that makes the last block something else: one that inserts a
- * block at the end, or turns or deletes the paragraph that was there. It is part of that edit, so
- * undoing the edit removes it too. Editing inside a last block that was already there adds nothing,
- * and neither does another peer's edit (`isRemoteTransaction`), whose own paragraph arrives with it;
- * so two people editing the end of a document at once don't each add one.
+ * Keep an empty paragraph after a last block that isn't one, added by the edit that made the last
+ * block something else.
  */
 export function defineTrailingNode({ node = "paragraph" }: TrailingNodeOptions = {}) {
   return definePlugin(

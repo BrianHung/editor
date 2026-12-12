@@ -44,11 +44,7 @@ export interface ColorOptions {
 
 /**
  * Text and background colors: a `color` mark with `color` and `background` attributes, each a
- * palette's name or a CSS color, written as `data-color` and `data-background` with the resolved
- * `style`; a span, or a `<mark>` when it has a background. ⌘⇧H (`toggleHighlight`) toggles a background; `setColor`
- * and `setBackground` set either. With `blocks`, those blocks take the same two attributes
- * (`setBlockColor`). A pasted `<mark>` is a `highlight` background; other pasted colors go
- * through `paste`.
+ * palette's name or a CSS color, and the same attributes on `blocks`.
  */
 export function defineColor({ resolve = resolveColor, paste = dropPastedColor, blocks = [], highlight = "yellow" }: ColorOptions = {}) {
   const nodeTypes = new Set(blocks);

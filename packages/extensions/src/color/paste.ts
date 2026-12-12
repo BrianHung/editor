@@ -52,13 +52,8 @@ const GRAY = 0.12;
 const GRAY_TEXT = 0.15;
 
 /**
- * Pasted colors as the nearest of `palette`'s names, by hue, using each entry's light value: Google
- * Docs' `#ff0000` is `red`, a pale yellow highlight is the `yellow` background. What reads as no
- * color at all is dropped: black, white or dark gray text, a white, black or transparent
- * background (black and white from a page in dark mode), and a hue further than `maxHueDistance`
- * degrees (default 40) from every entry's.
- *
- * `defineColor({ paste: matchPalette(palette) })`
+ * Pasted colors as the nearest of `palette`'s names by hue, dropping what reads as no color and any
+ * hue further than `maxHueDistance` degrees (40) from every entry's.
  */
 export function matchPalette(palette: Palette, { maxHueDistance = 40 }: { maxHueDistance?: number } = {}): PastedColor {
   const entries = (kind: ColorKind) =>

@@ -132,14 +132,8 @@ export interface FlatListOptions {
 }
 
 /**
- * Lists with one `list` node per item, from prosemirror-flat-list: each item has a kind (bullet,
- * ordered, task or toggle) and holds any blocks, its first one its line and the rest nested under
- * it. Items of different kinds sit side by side, and any item nests under any other.
- *
- * `- `, `1. `, `[] ` and `> ` as you type, at the start of a line or an item (which turns that item
- * into the kind); Enter starts the next item, and on an empty one moves it out a level; Backspace at
- * an item's start makes it text, then moves it out, then joins it; Tab and Shift+Tab nest and
- * un-nest every selected item; ⌘⇧8 and ⌘⇧7; ⌘Enter ticks a to-do or folds a toggle.
+ * Lists with one `list` node per item, from prosemirror-flat-list: each item a bullet, ordered,
+ * task or toggle, holding any blocks, its first one its line.
  */
 export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions = {}) {
   const checkbox = { checkbox: labels?.checkbox ?? englishCheckbox };
