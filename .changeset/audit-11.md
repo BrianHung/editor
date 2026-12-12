@@ -7,6 +7,7 @@
 "@editor-components/review": patch
 "@editor-components/extensions": patch
 "@editor-components/mentions": patch
+"@editor-components/mermaid": patch
 ---
 
 Table Markdown escapes every `|` in a cell's written Markdown, rather than rebuilding the cell's nodes with escaped text and attributes: a mention's id or label, an image's attributes and an equation's TeX no longer split the row, and an equation's TeX is written as it is, not with `\|` in it. `inlineMarkdown(state, node, escaping)` from `@editor-components/markdown` is what it writes with: a node's inline content as a Markdown string, text's own escape of `escaping` left out.
@@ -20,3 +21,5 @@ Autocomplete: Enter or Tab held on a waiting list goes on to the text when the s
 Table of contents: inserting with a block selected whole in a quote or a list item puts it right after that block, not after the quote or item.
 
 Mentions: an untitled mention (a link with no title, which shows its address) writes `data-label=""` in its HTML, and HTML with a `data-label` reads that as the label, so it reads back untitled.
+
+Mermaid: `setCodePreview` fails without `defineMermaid`, where the block has no `preview` to set, rather than dispatching a step that changes nothing.

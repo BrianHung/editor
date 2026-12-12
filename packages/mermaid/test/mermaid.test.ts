@@ -91,6 +91,11 @@ describe("a Mermaid code block", () => {
     expect(current.run(setCodePreview("code", 0))).toBe(false);
   });
 
+  test("without defineMermaid, a Mermaid code block has no preview to set: setting one fails and dispatches nothing", () => {
+    current = setup(defineBasicExtension(), '<pre data-language="mermaid"><code>graph TD</code></pre>');
+    expect(setCodePreview("code", 0)(current.view.state, () => expect.unreachable())).toBe(false);
+  });
+
   test("an expanded diagram zooms by halves from 50% to 400%, and saves as its SVG at its own size", async () => {
     expect([zoomDiagram(1, 1), zoomDiagram(1, -1), zoomDiagram(0.5, -1), zoomDiagram(4, 1)]).toEqual([1.5, 0.5, 0.5, 4]);
     const host = document.createElement("div");
