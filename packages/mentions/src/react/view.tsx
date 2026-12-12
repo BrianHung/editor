@@ -40,7 +40,7 @@ export const MentionChip = forwardRef<HTMLSpanElement, MentionChipProps>(functio
       )}
       {prefix && <span data-slot="mention-prefix">{prefix}</span>}
       {identifier && <span data-slot="mention-identifier">{identifier} </span>}
-      {labelElement ?? <span data-slot="mention-label">{loading ? linkHost(url) : label}</span>}
+      {labelElement ?? <span data-slot="mention-label">{loading ? linkHost(url) : shown}</span>}
     </span>
   );
 });

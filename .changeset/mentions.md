@@ -26,3 +26,5 @@ The date picker maps its mention with one association: a replace keeps the start
 Breaking: `linkHost` is no longer exported.
 
 Breaking: `setMentionDate` and `changeMentionDate` fail on the date the mention has.
+
+`MentionView` shows a mention with no label by its `url` (`mentionLabel`), as its HTML and plain text do, where a page mention without one drew an empty chip.

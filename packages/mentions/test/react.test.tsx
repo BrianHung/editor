@@ -43,6 +43,19 @@ test("MentionView shows the prefix and label, its state as data-*, and data-sele
   expect(chip.hasAttribute("data-selected")).toBe(true);
 });
 
+test("a page mention with no label yet shows its url, as its HTML and plain text do", async () => {
+  render(
+    <Editor.Root
+      extension={union(defineBasicExtension(), defineMentions(), defineMentionViews())}
+      defaultContent='<p><span data-node="mention" data-kind="page" data-id="p1" data-url="https://example.com/plan"></span></p>'
+    >
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(document.querySelector("[data-node=mention] [data-slot=mention-label]")?.textContent).toBe("https://example.com/plan");
+});
+
 test("a date mention shows its day relative to today, in the locale, and changes at midnight", async () => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
   vi.setSystemTime(new Date(2026, 11, 9, 23, 59, 30));
