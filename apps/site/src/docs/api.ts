@@ -817,6 +817,7 @@ export const columnsCommands: [string, string][] = [
   ["wrapInColumns(count)", "Puts the selected blocks in the first of `count` columns. Not inside columns."],
   ["placeBeside({ from, to, target, side })", "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`."],
   ["setColumnWidths(widths, listPos)", "Sets the shares of the row at `listPos`'s columns, scaled to sum to 1."],
+  ["previewColumnWidths(listPos, widths | null)", "Shows the row at `listPos` at `widths` while a resize is dragged, as a decoration that edits nothing; `null`, or any edit, clears it. `columnWidthsPreviewOf(state)` reads it."],
 ];
 
 export const imageCommands: [string, string][] = [
