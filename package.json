@@ -18,7 +18,7 @@
     "test:e2e": "npm run test:e2e -w demo",
     "typecheck": "npm run typecheck --workspaces",
     "format": "biome format --write .",
-    "check": "biome check . && node scripts/check-casts.mjs && node scripts/check-mapping.mjs && node scripts/check-commands.mjs && node scripts/check-deps.mjs && node scripts/check-data-attrs.mjs && node scripts/check-css.mjs",
+    "check": "biome check . && node scripts/check-casts.mjs && node scripts/check-mapping.mjs && node scripts/check-commands.mjs && node scripts/check-deps.mjs && node scripts/check-data-attrs.mjs && node scripts/check-css.mjs && node scripts/check-per-view.mjs",
     "build:css": "node scripts/build-css.mjs",
     "check:registry": "npm run build:registry -w demo && git diff --exit-code -- apps/demo/public/r",
     "changeset": "changeset",

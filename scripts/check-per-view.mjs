@@ -1,0 +1,100 @@
+// Warns about state one editor could leak into another made from the same extension:
+// - a module's `let`, its `Map` or `Set`, or an array or object it changes, read inside a plugin:
+//   an argument of `definePlugin(…)` or of `new Plugin(…)`. A `WeakMap` or `WeakSet` is allowed,
+//   keyed by a view or a state.
+// - the global `document` or `window`, which aren't a view's own in an iframe: use
+//   `view.dom.ownerDocument` and its `defaultView`. `typeof document` guards are allowed.
+// It reads each file alone, by name, so a plugin that reaches a module's state through a helper is
+// not seen. scripts/per-view-allowed.json lists the exceptions, each with why. With --strict it
+// fails on any other; without, it only warns.
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+
+const files = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages/*/src/**.tsx"], { encoding: "utf8" })
+  .split("\n")
+  .filter((f) => /\.tsx?$/.test(f) && !f.startsWith("packages/test-utils/"));
+const allowed = new Set(JSON.parse(readFileSync(new URL("./per-view-allowed.json", import.meta.url), "utf8")).map((a) => `${a.file}: ${a.name}`));
+const strict = process.argv.includes("--strict");
+
+const MUTATORS = new Set(["push", "pop", "shift", "unshift", "splice", "sort", "set", "add", "delete", "clear"]);
+
+/** The names `source` changes the contents of: `name.x = …`, `name[i] = …`, `name.push(…)`. */
+function changed(source) {
+  const names = new Set();
+  const visit = (node) => {
+    const target =
+      ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken
+        ? node.left
+        : ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && MUTATORS.has(node.expression.name.text)
+          ? node.expression
+          : null;
+    if (target && (ts.isPropertyAccessExpression(target) || ts.isElementAccessExpression(target)) && ts.isIdentifier(target.expression))
+      names.add(target.expression.text);
+    if (ts.isDeleteExpression(node) && ts.isPropertyAccessExpression(node.expression) && ts.isIdentifier(node.expression.expression))
+      names.add(node.expression.expression.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return names;
+}
+
+/** The names a file's top level holds mutable state in. */
+function mutableNames(source) {
+  const names = new Set();
+  const changes = changed(source);
+  for (const statement of source.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    const { flags } = statement.declarationList;
+    for (const decl of statement.declarationList.declarations) {
+      if (!ts.isIdentifier(decl.name)) continue;
+      const init = decl.initializer;
+      const collection = init && ts.isNewExpression(init) && ts.isIdentifier(init.expression) && /^(Map|Set)$/.test(init.expression.text);
+      const literal = init && (ts.isArrayLiteralExpression(init) || ts.isObjectLiteralExpression(init)) && changes.has(decl.name.text);
+      if (!(flags & ts.NodeFlags.Const) || collection || literal) names.add(decl.name.text);
+    }
+  }
+  return names;
+}
+
+/** Whether `node` is a reference, not a declaration's name or a property's. */
+function isReference(node) {
+  const { parent } = node;
+  if (ts.isPropertyAccessExpression(parent) && parent.name === node) return false;
+  if ((ts.isPropertyAssignment(parent) || ts.isMethodDeclaration(parent) || ts.isPropertyDeclaration(parent)) && parent.name === node) return false;
+  if ((ts.isVariableDeclaration(parent) || ts.isParameter(parent) || ts.isFunctionDeclaration(parent) || ts.isBindingElement(parent)) && parent.name === node) return false;
+  if (ts.isQualifiedName(parent) || ts.isTypeReferenceNode(parent) || ts.isImportSpecifier(parent) || ts.isExportSpecifier(parent)) return false;
+  return true;
+}
+
+/** Whether `node` is in what a plugin runs: `definePlugin(…)`'s or `new Plugin(…)`'s arguments. */
+function inPlugin(node) {
+  for (let at = node.parent; at; at = at.parent) {
+    if (ts.isCallExpression(at) && ts.isIdentifier(at.expression) && at.expression.text === "definePlugin") return true;
+    if (ts.isNewExpression(at) && ts.isIdentifier(at.expression) && at.expression.text === "Plugin") return true;
+  }
+  return false;
+}
+
+const found = [];
+for (const file of files) {
+  const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const mutable = mutableNames(source);
+  const report = (node, name, why) => {
+    if (allowed.has(`${file}: ${name}`)) return;
+    found.push(`${file}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}: ${name}: ${why}`);
+  };
+  const visit = (node) => {
+    if (ts.isIdentifier(node) && isReference(node)) {
+      if (mutable.has(node.text) && inPlugin(node)) report(node, node.text, "a module's mutable state, read by a plugin: keep it in plugin state, its view, or a WeakMap by view.");
+      if ((node.text === "document" || node.text === "window") && !ts.isTypeOfExpression(node.parent))
+        report(node, node.text, `the global \`${node.text}\`: use the view's own (\`view.dom.ownerDocument\`, its \`defaultView\`).`);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+}
+
+for (const line of found) console[strict ? "error" : "warn"](line);
+if (found.length) console[strict ? "error" : "warn"](`${found.length} places may share one editor's state with another${strict ? "" : " (a warning until --strict)"}.`);
+if (strict && found.length) process.exit(1);

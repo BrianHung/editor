@@ -1,0 +1,7 @@
+[
+  {
+    "file": "packages/core/src/content.ts",
+    "name": "document",
+    "why": "`parseContent` and `getHTML` take no view: they parse and write HTML in the page's own document, or without one on a server."
+  }
+]
