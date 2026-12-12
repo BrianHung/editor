@@ -10,10 +10,17 @@ export const defineMathMarkdown = () =>
   defineMarkdown({
     nodes: {
       math_inline: (state, node) => {
-        state.text(`$${node.textContent.trim()}$`, false);
+        // An empty equation has nothing to write: `$$` would read back as text.
+        const tex = node.textContent.trim();
+        if (tex) state.text(`$${tex}$`, false);
       },
+      // The fences with `write` and the source with `text`, as prosemirror-markdown's `code_block`:
+      // inside a quote or a list, each line of the source gets the quote's `> ` or the item's indent.
       math_block: (state, node) => {
-        state.write(`$$\n${node.textContent.trim()}\n$$`);
+        state.write("$$\n");
+        state.text(node.textContent.trim(), false);
+        state.write("\n");
+        state.write("$$");
         state.closeBlock(node);
       },
     },

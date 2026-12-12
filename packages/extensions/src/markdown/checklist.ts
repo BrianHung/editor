@@ -14,9 +14,18 @@ const checkboxOf = (tokens: readonly Token[], item: number) => {
   return tokens[item + 1]?.type === "paragraph_open" && first?.type === "checkbox_input" ? first : null;
 };
 
+/** `open`, a list's opening token, for the piece of the list that starts at its `n`th item: numbered from there. */
+function pieceOpen(state: StateCore, open: Token, n: number): Token {
+  if (open.type !== "ordered_list_open" || n === 0) return open;
+  const piece = Object.assign(new state.Token(open.type, open.tag, open.nesting), open, { attrs: open.attrs && [...open.attrs] });
+  piece.attrSet("start", String((Number(open.attrGet("start")) || 1) + n));
+  return piece;
+}
+
 /**
  * A to-do is a block, not a list item: task list items come out of their list as to-dos, the list
- * split around them, and what was nested under one follows it.
+ * split around them, and what was nested under one follows it. A numbered list's pieces keep their
+ * numbers, the to-dos between them counted.
  */
 function rewrite(state: StateCore, tokens: Token[]): Token[] {
   const out: Token[] = [];
@@ -31,14 +40,16 @@ function rewrite(state: StateCore, tokens: Token[]): Token[] {
     const items: Token[][] = [];
     for (let k = i + 1, to = closing(tokens, k); k < end; k = to + 1, to = closing(tokens, k)) items.push(tokens.slice(k, to + 1));
     let open: Token[] | null = null;
+    let first = 0;
     const flush = () => {
-      if (open) out.push(token, ...open, close);
+      if (open) out.push(pieceOpen(state, token, first), ...open, close);
       open = null;
     };
-    for (const item of items) {
+    for (const [n, item] of items.entries()) {
       const box = checkboxOf(item, 0);
       const inline = item[2];
       if (!box || !inline?.children) {
+        if (!open) first = n;
         (open ??= []).push(...item.slice(0, 1), ...rewrite(state, item.slice(1, -1)), ...item.slice(-1));
         continue;
       }

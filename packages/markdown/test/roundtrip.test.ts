@@ -71,6 +71,17 @@ describe("lists", () => {
     );
   });
 
+  test("a to-do in a numbered list leaves the items after it numbered on", () => {
+    const read = markdown.parse("3. a\n4. [ ] t\n5. b\n6. c");
+    expect(read.toJSON()).toEqual(
+      doc(
+        n("ordered_list", { order: 3, tight: true }, n("list_item", p("a"))),
+        n("checklist_item", "t"),
+        n("ordered_list", { order: 5, tight: true }, n("list_item", p("b")), n("list_item", p("c"))),
+      ).toJSON(),
+    );
+  });
+
   test("toggle lists and toggle headings", () => {
     const md = roundTrips(
       doc(
@@ -114,6 +125,20 @@ describe("blocks with attributes", () => {
   test("math inline and displayed, and dollars in text stay text", () => {
     const md = roundTrips(doc(p("Euler: ", n("math_inline", "e^{i\\pi} = -1"), " costs $5"), n("math_block", "\\int_0^1 x\\,dx")));
     expect(md).toBe("Euler: $e^{i\\pi} = -1$ costs \\$5\n\n$$\n\\int_0^1 x\\,dx\n$$\n");
+  });
+
+  test("an equation in a quote or a list keeps each line of its source inside it", () => {
+    const md = roundTrips(
+      doc(
+        n("blockquote", n("math_block", "a\\\\\nb")),
+        n("bullet_list", { tight: false }, n("list_item", p("item"), n("math_block", "x^2"))),
+      ),
+    );
+    expect(md).toBe("> $$\n> a\\\\\n> b\n> $$\n\n- item\n\n  $$\n  x^2\n  $$\n");
+  });
+
+  test("an empty equation in a line writes nothing", () => {
+    expect(markdown.serialize(doc(p("a", n("math_inline"), "b")))).toBe("ab\n");
   });
 
   test("columns, with their widths, nest their containers", () => {
