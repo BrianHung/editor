@@ -42,12 +42,8 @@ function useHeader(part: string): UsePageHeader {
 }
 
 /**
- * The page's header, above its title: the cover, the icon, and buttons that add them, from
- * `usePageHeader()`. Put it inside `Editor.Root`, just before `Editor.Content`, so it shares the
- * page's grid (`data-slot="page-header"`).
- *
- * `data-cover` and `data-icon` while the page has them, `data-repositioning` while the cover is
- * being dragged, and `data-full-width` as the page has it.
+ * The page's header above its title, with its cover, its icon and the buttons that add them; put it
+ * just before `Editor.Content`.
  */
 export function Root({ value, children, ...props }: PageHeaderRootProps) {
   return (
