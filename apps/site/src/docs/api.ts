@@ -721,7 +721,7 @@ export const embedCommands: [string, string][] = [
   ["insertEmbed(url)", "Inserts an embed of a link. `insertMedia(\"embed\")` inserts an empty one with its picker open, as `/embed` does."],
   ["insertBookmark(url)", "Inserts a bookmark card."],
   ["setEmbedAttrs(attrs, pos?)", "Changes an embed's width, height or alignment (`start`, `center`, `end`), or a bookmark's card; never its link."],
-  ["pasteAs(kind)", "Turns the link just pasted into an embed or a bookmark, or keeps it."],
+  ["pasteAs(kind, link)", "Turns a link pasted alone on its line (`{ from, to, url }`, as `pastedLinkOf` gives it) into an embed or a bookmark: what the paste menu's Embed and Bookmark run."],
   ["convertEmbed(to, pos)", "Shows an embed as a bookmark, or a bookmark as an embed."],
 ];
 
@@ -813,9 +813,9 @@ export const columnsKeys: string[][] = [
 export const columnsCommands: [string, string][] = [
   ["insertColumns(count)", "Inserts a row of `count` empty columns, with the cursor in the first."],
   ["wrapInColumns(count)", "Puts the selected blocks in the first of `count` columns. Not inside columns."],
-  ["placeBeside({ from, to, target, side })", "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`."],
+  ["placeBeside({ from, to, target, side })", "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`. Fails where the target's parent can't hold a row in its place, such as a captioned code block's figure."],
   ["setColumnWidths(widths, listPos)", "Sets the shares of the row at `listPos`'s columns, scaled to sum to 1."],
-  ["previewColumnWidths(listPos, widths | null)", "Shows the row at `listPos` at `widths` while a resize is dragged, as a decoration that edits nothing; `null`, or any edit, clears it. `columnWidthsPreviewOf(state)` reads it."],
+  ["previewColumnWidths(listPos, widths | null)", "Shows the row at `listPos` at `widths` while a resize is dragged, as a decoration that edits nothing; `null`, or any edit, clears it, and widths already shown dispatch nothing. `useColumnResize` previews at most once a frame, drops the preview on a cancelled drag, and stores nothing for a drag released where it started. `columnWidthsPreviewOf(state)` reads it."],
 ];
 
 export const imageCommands: [string, string][] = [
