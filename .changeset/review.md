@@ -17,3 +17,5 @@ Breaking: `selectChange(id)` selects a change by id, and `goToChange(direction)`
 `acceptChange`, `rejectChange`, `acceptAllChanges` and `rejectAllChanges` on a suggestion answer a dry run from the suggestions the plugin found, building no transaction: prosemirror-suggest-changes' commands make their change to answer, so they run only to dispatch.
 
 Breaking: `reviewBaseOf` is no longer exported; `useReview()` says whether a review is shown.
+
+`acceptDiff(id)` asked without `dispatch` only answers: it builds the new base only when it runs.

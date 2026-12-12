@@ -30,19 +30,21 @@ import * as media from "@editor-components/media";
 import * as mentions from "@editor-components/mentions";
 import * as dates from "@editor-components/mentions/dates";
 import * as mermaid from "@editor-components/mermaid";
-import * as page from "@editor-components/page";
+import * as pageAttrs from "@editor-components/page";
 import * as review from "@editor-components/review";
 import * as table from "@editor-components/table";
 import * as toc from "@editor-components/toc";
-import { AllSelection, type Command, EditorState, NodeSelection, Selection } from "prosemirror-state";
+import type { Node } from "prosemirror-model";
+import { AllSelection, type Command, EditorState, NodeSelection, Selection, Transaction } from "prosemirror-state";
 import { CellSelection } from "prosemirror-tables";
 import { expect, test, vi } from "vitest";
 
 /*
  * Every exported command, asked without `dispatch` (can it run?), only answers, from the state it
- * is given: it makes no state and doesn't throw, and reads no `state.tr` unless its answer is the
- * change itself (`transformToAnswer`). The commands are those `scripts/check-commands.mjs` lists; a
- * creator is given its arguments here, and a new one fails the test until it is.
+ * is given: it makes no state, doesn't throw, reads no `state.tr` and steps no transform, unless an
+ * upstream command it calls answers so (`transformToAnswer`). It runs on a page with nested lists and
+ * one with flat lists. The commands are those `scripts/check-commands.mjs` lists; a creator is given
+ * its arguments here, and a new one fails the test until it is.
  */
 
 interface Listed {
@@ -55,30 +57,44 @@ interface Listed {
 const script = join(import.meta.dirname, "../scripts/check-commands.mjs");
 const listed: Listed[] = JSON.parse(execFileSync(process.execPath, [script, "--json"], { encoding: "utf8" }));
 
-const extension = core.union(
-  defineBasicExtension(),
-  autocomplete.defineAutocomplete(),
-  blockSelection.defineBlockSelection({ marquee: false }),
-  callout.defineCallout(),
-  codeBlock.defineCodeBlock(),
-  columns.defineColumns(),
-  comments.defineComments(),
-  composer.defineComposer({ attachments: true }),
-  embed.defineEmbed(),
-  emoji.defineEmoji(),
-  find.defineFind(),
-  math.defineMath(),
-  media.defineImage(),
-  media.defineVideo(),
-  media.defineFile(),
-  mentions.defineMentions(),
-  dates.defineDateMentions(),
-  mermaid.defineMermaid(),
-  review.defineReview(),
-  review.defineSuggestions(),
-  table.defineTable(),
-  toc.defineTableOfContents(),
-);
+/** An app's own embed provider, as the package has none: `https://video.example/v/<id>`. */
+const player: embed.EmbedProvider = {
+  name: "player",
+  title: "Player",
+  match: (url) => (url.hostname === "video.example" ? { src: `https://player.example${url.pathname}`, aspectRatio: 16 / 9 } : null),
+  sandbox: ["allow-scripts"],
+};
+const VIDEO = "https://video.example/v/abc";
+
+/** Every package's extension, with nested or flat lists. */
+const extensionWith = (lists: "nested" | "flat") =>
+  core.union(
+    defineBasicExtension({ lists }),
+    autocomplete.defineAutocomplete(),
+    blockSelection.defineBlockSelection({ marquee: false }),
+    callout.defineCallout(),
+    codeBlock.defineCodeBlock(),
+    columns.defineColumns(),
+    comments.defineComments(),
+    composer.defineComposer({ attachments: true }),
+    embed.defineEmbed({ providers: [player] }),
+    emoji.defineEmoji(),
+    find.defineFind(),
+    focusMode.defineFocusMode(),
+    invisibleCharacters.defineInvisibleCharacters(),
+    math.defineMath(),
+    media.defineImage(),
+    media.defineVideo(),
+    media.defineFile(),
+    mentions.defineMentions(),
+    dates.defineDateMentions(),
+    mermaid.defineMermaid(),
+    pageAttrs.definePageAttrs(),
+    review.defineReview(),
+    review.defineSuggestions(),
+    table.defineTable(),
+    toc.defineTableOfContents(),
+  );
 
 /** A page with every node type in it, so each command meets each node it acts on. */
 const content = [
@@ -96,20 +112,34 @@ const content = [
   "<pre><code>const a = 1;\n  b();</code></pre>",
   "<figure data-node='code_figure'><pre data-language='mermaid'><code>graph TD</code></pre><figcaption>flow</figcaption></figure>",
   "<div data-node='math_block'>E = mc^2</div>",
+  // Enter at its end makes a block equation.
+  "<p>$$</p>",
   "<table><tr><th>a</th><th>b</th></tr><tr><td>c</td><td>d</td></tr></table>",
   "<div data-node='column_list'><div data-node='column'><p>left</p></div><div data-node='column'><p>right</p></div></div>",
   "<figure><img src='https://example.com/a.png'><figcaption>image</figcaption></figure>",
   "<figure data-node='video'><video src='https://example.com/a.mp4'></video></figure>",
   "<div data-node='file'><a href='https://example.com/a.pdf'>a.pdf</a></div>",
-  "<figure data-node='embed' data-url='https://www.youtube.com/watch?v=dQw4w9WgXcQ'></figure>",
+  `<figure data-node='embed' data-url='${VIDEO}'></figure>`,
   "<figure data-node='bookmark'><a href='https://example.com'>Example</a></figure>",
+  // A link pasted alone on its line, which can become an embed or a bookmark.
+  `<p>${VIDEO}</p>`,
   "<nav data-node='table_of_contents'></nav>",
   "<hr>",
   "<p></p>",
 ].join("");
 
-/** The page with a comment, a suggestion and a file in the tray, so commands that take their ids have real ones. */
-const base = (() => {
+/** Where the first node passing `test` starts in `doc`, or -1. */
+function where(doc: Node, test: (node: Node, parent: Node | null) => boolean): number {
+  let found = -1;
+  doc.descendants((node, pos, parent) => {
+    if (found < 0 && test(node, parent)) found = pos;
+    return found < 0;
+  });
+  return found;
+}
+
+/** The page in an editor of `extension`, with a comment, a suggestion and a file in the tray, so commands that take their ids have real ones. */
+function pageOf(name: string, extension: core.Extension) {
   let state = core.createState(extension, { content });
   // Through the dispatch filters, as a view dispatches, which record the suggestion.
   const run = (command: Command) =>
@@ -120,21 +150,38 @@ const base = (() => {
   run(comments.addComment("comment", { from: 1, to: 6 }));
   run(review.proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)));
   run(composer.addAttachments([new File(["a"], "a.txt")]));
-  return state.apply(state.tr.setSelection(Selection.atStart(state.doc)));
-})();
-
-/** Where the first node of a type (in a parent of type `parent`) starts in the page, or -1. */
-function first(type: string, parent?: string): number {
-  let found = -1;
-  base.doc.descendants((node, pos, inside) => {
-    if (found < 0 && node.type.name === type && (!parent || inside?.type.name === parent)) found = pos;
-    return found < 0;
-  });
-  return found;
+  const base = state.apply(state.tr.setSelection(Selection.atStart(state.doc)));
+  const first = (type: string) => where(base.doc, (node) => node.type.name === type);
+  const link = where(base.doc, (node) => node.type.name === "paragraph" && node.textContent === VIDEO) + 1;
+  return {
+    name,
+    base,
+    first,
+    tablePos: first("table"),
+    codePos: first("code_block"),
+    headingPos: first("heading"),
+    imagePos: first("image"),
+    embedPos: first("embed"),
+    bookmarkPos: first("bookmark"),
+    columnsPos: first("column_list"),
+    mathPos: first("math_inline"),
+    datePos: where(base.doc, (node) => node.type.name === "mention" && node.attrs.kind === "date"),
+    // A toggle list's item: the nested schema's `list_item` in a `toggle_list`, the flat one's `list` of kind `toggle`.
+    togglePos: where(base.doc, (node, parent) => (node.type.name === "list_item" && parent?.type.name === "toggle_list") || node.attrs.kind === "toggle"),
+    toggleHeadingPos: first("toggle_heading"),
+    commentId: comments.commentsOf(base).comments[0]?.id ?? "",
+    suggestionId: review.changesOf(base)[0]?.id ?? "",
+    attachmentId: composer.attachmentsOf(base)[0]?.id ?? "",
+    pasted: { from: link, to: link + VIDEO.length, url: VIDEO },
+  };
 }
+type Page = ReturnType<typeof pageOf>;
+
+const nested = pageOf("nested lists", extensionWith("nested"));
+const pages = [nested, pageOf("flat lists", extensionWith("flat"))];
 
 /** The page with the selection in every place it can be, and over blocks, a table's cells, everything; then with find and a review open. */
-function states(): [string, EditorState][] {
+function states({ base }: Page): [string, EditorState][] {
   const { doc } = base;
   const out: [string, EditorState][] = [];
   const at = (name: string, selection: Selection) => out.push([name, base.apply(base.tr.setSelection(selection))]);
@@ -156,41 +203,38 @@ function states(): [string, EditorState][] {
   return [...out, ...opened];
 }
 
-const tablePos = first("table");
-const codePos = first("code_block");
-const headingPos = first("heading");
-const imagePos = first("image");
-const embedPos = first("embed");
-const bookmarkPos = first("bookmark");
-const columnsPos = first("column_list");
-const mathPos = first("math_inline");
-const datePos = (() => {
-  let found = -1;
-  base.doc.descendants((node, pos) => {
-    if (found < 0 && node.type.name === "mention" && node.attrs.kind === "date") found = pos;
-    return found < 0;
-  });
-  return found;
-})();
-const togglePos = first("list_item", "toggle_list");
-const toggleHeadingPos = first("toggle_heading");
-// The ids the page holds: its comment, its suggestion, the file in its tray.
-const commentId = comments.commentsOf(base).comments[0]?.id ?? "";
-const suggestionId = review.changesOf(base)[0]?.id ?? "";
-const attachmentId = composer.attachmentsOf(base)[0]?.id ?? "";
 const lists = (["row", "column"] as const).flatMap((axis) => [0, 1].map((index) => ({ axis, index })));
-const pasted = { from: 0, to: 0, url: "https://example.com" };
 
-test("the page holds every node type, a comment, a suggestion and a file", () => {
+test.each(pages)("the page with $name holds every node type, a comment, a suggestion, a file and a pasted link", (page) => {
   const seen = new Set<string>();
-  base.doc.descendants((node) => void seen.add(node.type.name));
-  expect(Object.keys(base.schema.nodes).filter((name) => name !== "doc" && !seen.has(name))).toEqual([]);
-  expect([commentId, suggestionId, attachmentId].every(Boolean)).toBe(true);
+  page.base.doc.descendants((node) => void seen.add(node.type.name));
+  expect(Object.keys(page.base.schema.nodes).filter((name) => name !== "doc" && !seen.has(name))).toEqual([]);
+  expect([page.commentId, page.suggestionId, page.attachmentId].every(Boolean)).toBe(true);
+  const { imagePos, embedPos, bookmarkPos, columnsPos, mathPos, datePos, togglePos, toggleHeadingPos } = page;
   expect([imagePos, embedPos, bookmarkPos, columnsPos, mathPos, datePos, togglePos, toggleHeadingPos].every((pos) => pos >= 0)).toBe(true);
+  expect(page.base.doc.textBetween(page.pasted.from, page.pasted.to)).toBe(VIDEO);
 });
 
-/** Each creator's arguments: the commands made with them, by name. */
-const creators: Record<string, () => Command[]> = {
+/** Each creator's arguments on a page: the commands made with them, by name. */
+const creatorsOn = ({
+  first,
+  tablePos,
+  codePos,
+  headingPos,
+  imagePos,
+  embedPos,
+  bookmarkPos,
+  columnsPos,
+  mathPos,
+  datePos,
+  togglePos,
+  toggleHeadingPos,
+  commentId,
+  suggestionId,
+  attachmentId,
+  pasted,
+  base,
+}: Page): Record<string, () => Command[]> => ({
   acceptChange: () => [review.acceptChange(suggestionId)],
   acceptCompletionAt: () => [autocomplete.acceptCompletionAt(0)],
   actOnTableLine: () =>
@@ -212,7 +256,7 @@ const creators: Record<string, () => Command[]> = {
   insertBookmark: () => [embed.insertBookmark("https://example.com")],
   insertColumns: () => [columns.insertColumns(2)],
   insertDateMention: () => [dates.insertDateMention("2026-01-01")],
-  insertEmbed: () => [embed.insertEmbed("https://www.youtube.com/watch?v=dQw4w9WgXcQ")],
+  insertEmbed: () => [embed.insertEmbed(VIDEO)],
   insertEmoji: () => [emoji.insertEmoji("😀")],
   insertImageInline: () => [media.insertImageInline({ src: "https://example.com/a.png" })],
   insertMedia: () => [media.insertMedia("image", { src: "https://example.com/a.png" })],
@@ -228,8 +272,8 @@ const creators: Record<string, () => Command[]> = {
   openFindWith: () => [find.openFindWith("one")],
   openMath: () => [math.openMath(mathPos)],
   openMediaPickerAt: () => [media.openMediaPickerAt(imagePos)],
-  pasteAs: () => [embed.pasteAs("embed", pasted)],
-  pasteLinkAs: () => [link.pasteLinkAs("url", pasted)],
+  pasteAs: () => [embed.pasteAs("embed", pasted), embed.pasteAs("bookmark", pasted)],
+  pasteLinkAs: () => [link.pasteLinkAs("embed", pasted), link.pasteLinkAs("link", pasted)],
   placeBeside: () => [columns.placeBeside({ from: headingPos, to: headingPos + base.doc.child(0).nodeSize, target: codePos, side: "right" })],
   previewColumnWidths: () => [columns.previewColumnWidths(columnsPos, [0.4, 0.6]), columns.previewColumnWidths(columnsPos, null)],
   previewTableResize: () => [table.previewTableResize(tablePos, { row: 1, column: -1 }), table.previewTableResize(tablePos, null)],
@@ -272,7 +316,7 @@ const creators: Record<string, () => Command[]> = {
   setMediaAttrs: () => [media.setMediaAttrs({ align: "end" }, imagePos)],
   setMediaLink: () => [media.setMediaLink("https://example.com/a.png")],
   setMentionDate: () => [dates.setMentionDate(datePos, "2026-01-02")],
-  setPageAttrs: () => [page.setPageAttrs({})],
+  setPageAttrs: () => [pageAttrs.setPageAttrs({ fullWidth: true }), pageAttrs.setPageAttrs({})],
   setTableOfContentsColor: () => [toc.setTableOfContentsColor("red", first("table_of_contents"))],
   setTextAlign: () => [textAlign.setTextAlign("center"), textAlign.setTextAlign(null)],
   setToggleHeading: () => [toggleHeading.setToggleHeading({ level: 2 })],
@@ -291,94 +335,118 @@ const creators: Record<string, () => Command[]> = {
   turnInto: () => [blockTypes.turnInto(heading.setHeading({ level: 2 }))],
   wrapIn: () => [core.wrapIn("blockquote")],
   wrapInColumns: () => [columns.wrapInColumns(2)],
-};
+});
 
 /**
- * Commands whose answer is whether a change can be made, so they make it on a transaction to see,
- * as prosemirror-commands' `splitBlock` and prosemirror-schema-list's `splitListItem` do. They
- * still make no state. An entry no command needs fails the test.
+ * Upstream commands whose answer is whether a change can be made, so they make it on a transaction
+ * to see: a read of `tr` made in their own code is theirs. Our code's reads are never excused,
+ * whatever command they are under. An entry no read needs fails the test.
  */
 const transformToAnswer: Record<string, string> = {
-  enter: "prosemirror-commands' splitBlock",
-  newLine: "prosemirror-commands' splitBlock",
-  continueList: "prosemirror-schema-list's splitListItem",
-  continueOrLeaveList: "prosemirror-schema-list's splitListItem",
-  "moveTableLine #2": "prosemirror-tables' moveTableColumn",
+  "prosemirror-commands": "splitBlock",
+  "prosemirror-schema-list": "splitListItem",
+  "prosemirror-tables": "moveTableColumn",
+  "prosemirror-flat-list": "createIndentListCommand, createDedentListCommand, createSplitListCommand",
 };
 
 /** Dry runs still to fix, each in the package named: listed, so the test fails when one is fixed and its entry is left here. */
 const owed: Record<string, string> = {};
 
-/**
- * A state that counts, on itself alone, what a dry run must not do: read `tr`, or make a state with
- * `apply`, `applyTransaction` or `reconfigure`.
- */
-/** The `transformToAnswer` entries a command needed. */
+/** The `transformToAnswer` entries a read needed. */
 const excused = new Set<string>();
 
+/** ProseMirror's own building blocks, whose frames say nothing of who is building. */
+const library = /\/node_modules\/prosemirror-(state|transform|model)\//;
+
+/**
+ * Whether the code doing what the caller watches for, the first frame past the watcher and
+ * ProseMirror's building blocks, is an upstream command's in `transformToAnswer`.
+ */
+function upstream(): boolean {
+  const frames = new Error().stack?.split("\n").slice(3) ?? [];
+  const frame = frames.find((line) => !library.test(line)) ?? "";
+  const name = Object.keys(transformToAnswer).find((name) => frame.includes(`/node_modules/${name}/`));
+  if (name) excused.add(name);
+  return !!name;
+}
+
+/** Counts, while on, what a dry run must not do anywhere: read `tr`, or step a transform (`new Transform(state.doc)` too). */
+const watch = { on: false, reads: 0, steps: 0 };
+const { step } = Object.getPrototypeOf(Transaction.prototype);
+Object.getPrototypeOf(Transaction.prototype).step = function (this: unknown, ...args: unknown[]) {
+  if (watch.on && !upstream()) watch.steps++;
+  return step.apply(this, args);
+};
+Error.stackTraceLimit = 50;
+
+/** A state that counts, on itself alone, the dry run's reads of its `tr` and the states it makes with `apply`, `applyTransaction` or `reconfigure`. */
 function watched(state: EditorState) {
-  let reads = 0;
   const tr = Object.getOwnPropertyDescriptor(EditorState.prototype, "tr")?.get;
   Object.defineProperty(state, "tr", {
     get() {
-      reads++;
+      if (watch.on && !upstream()) watch.reads++;
       return tr?.call(state);
     },
   });
   const made = [vi.spyOn(state, "apply"), vi.spyOn(state, "applyTransaction"), vi.spyOn(state, "reconfigure")];
   return {
     state,
-    /** What it did since it was last asked that `command` mustn't, or null when nothing. */
-    done(command: string): string | null {
+    /** Run `command` without `dispatch`: what it did that it mustn't, or null when nothing. */
+    run(command: Command): string | null {
+      watch.on = true;
+      try {
+        command(state);
+      } catch (error) {
+        return `threw ${error}`;
+      } finally {
+        watch.on = false;
+      }
       const states = made.reduce((n, spy) => n + spy.mock.calls.length, 0);
       for (const spy of made) spy.mockClear();
-      if (reads && command in transformToAnswer) excused.add(command);
-      const read = reads && !(command in transformToAnswer) ? reads : 0;
-      reads = 0;
-      return read || states ? `read tr ${read} times, made ${states} states` : null;
+      const { reads, steps } = watch;
+      watch.reads = watch.steps = 0;
+      return reads || steps || states ? `read tr ${reads} times, stepped ${steps} times, made ${states} states` : null;
     },
   };
 }
 
 test("every command the repo exports, asked without dispatch, only answers", async () => {
-  const commands: [string, Command][] = [];
+  const values: [string, Command][] = [];
+  const creators: string[] = [];
   const missing: string[] = [];
   for (const { kind, name, entry } of listed) {
     if (kind === "creator") {
-      const make = creators[name];
-      if (make) commands.push(...make().map((command, i): [string, Command] => [`${name} #${i + 1}`, command]));
+      if (name in creatorsOn(nested)) creators.push(name);
       else missing.push(name);
       continue;
     }
     const module: Record<string, unknown> = await import(entry);
     const command = module[name];
-    if (typeof command === "function") commands.push([name, (state, dispatch, view) => command(state, dispatch, view)]);
+    if (typeof command === "function") values.push([name, (state, dispatch, view) => command(state, dispatch, view)]);
     else missing.push(name);
   }
   expect(missing).toEqual([]);
-  expect(commands.length).toBeGreaterThan(200);
 
   const create = vi.spyOn(EditorState, "create");
-  const all = states().map(([name, state]) => [name, watched(state)] as const);
-  const failed: string[] = [];
-  for (const [command, run] of commands) {
-    for (const [where, { state, done }] of all) {
-      create.mockClear();
-      let threw: unknown = null;
-      try {
-        run(state);
-      } catch (error) {
-        threw = error;
-      }
-      const did = done(command);
-      if (threw || did || create.mock.calls.length) {
-        failed.push(command);
-        if (!(command in owed)) console.error(`${command} in ${where}: ${threw ? `threw ${threw}` : (did ?? "created a state")}`);
-        break;
+  const failed = new Set<string>();
+  for (const page of pages) {
+    const made = creatorsOn(page);
+    const commands = [...values, ...creators.flatMap((name) => (made[name]?.() ?? []).map((command, i): [string, Command] => [`${name} #${i + 1}`, command]))];
+    expect(commands.length).toBeGreaterThan(200);
+    const all = states(page).map(([name, state]) => [name, watched(state)] as const);
+    for (const [command, run] of commands) {
+      for (const [where, { run: dryRun }] of all) {
+        create.mockClear();
+        const did = dryRun(run) ?? (create.mock.calls.length ? "created a state" : null);
+        if (did) {
+          failed.add(command);
+          if (!(command in owed)) console.error(`${command} with ${page.name}, ${where}: ${did}`);
+          break;
+        }
       }
     }
   }
   create.mockRestore();
-  expect(failed).toEqual(Object.keys(owed));
-  expect(Object.keys(transformToAnswer).filter((command) => !excused.has(command))).toEqual([]);
+  expect([...failed]).toEqual(Object.keys(owed));
+  expect(Object.keys(transformToAnswer).filter((name) => !excused.has(name))).toEqual([]);
 }, 300_000);

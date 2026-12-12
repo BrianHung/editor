@@ -54,23 +54,17 @@ export type PasteAs = "embed" | "bookmark";
 export const pasteAs =
   (kind: PasteAs, link: PastedLink): Command =>
   (state, dispatch) => {
-    const tr = pastedAs(state, kind, link);
-    if (tr) dispatch?.(tr);
-    return !!tr;
+    const $line = state.doc.resolve(link.from);
+    const line = $line.parent;
+    if ($line.depth === 0 || !line.isTextblock || link.from !== $line.start() || link.to !== $line.end()) return false;
+    const type = state.schema.nodes[kind];
+    const resolved = kind === "embed" ? resolveIn(state, link.url) : null;
+    if (!type || (kind === "embed" && (!resolved || resolved.provider.name === genericProvider.name))) return false;
+    const url = parseEmbedURL(link.url)?.href;
+    if (!url || !$line.node(-1).canReplaceWith($line.index(-1), $line.index(-1) + 1, type)) return false;
+    dispatch?.(convertBlock(closeHistory(state.tr), $line.before(), type, resolved ? frameAttrs(resolved) : { url }).scrollIntoView());
+    return true;
   };
-
-/** The transaction `pasteAs` dispatches, or null where it doesn't apply. */
-export function pastedAs(state: EditorState, kind: PasteAs, link: PastedLink): Transaction | null {
-  const $line = state.doc.resolve(link.from);
-  const line = $line.parent;
-  if ($line.depth === 0 || !line.isTextblock || link.from !== $line.start() || link.to !== $line.end()) return null;
-  const type = state.schema.nodes[kind];
-  const resolved = kind === "embed" ? resolveIn(state, link.url) : null;
-  if (!type || (kind === "embed" && (!resolved || resolved.provider.name === genericProvider.name))) return null;
-  const url = parseEmbedURL(link.url)?.href;
-  if (!url || !$line.node(-1).canReplaceWith($line.index(-1), $line.index(-1) + 1, type)) return null;
-  return convertBlock(closeHistory(state.tr), $line.before(), type, resolved ? frameAttrs(resolved) : { url }).scrollIntoView();
-}
 
 /** A command that turns the embed or bookmark at `pos` into the other kind. */
 export const convertEmbed =

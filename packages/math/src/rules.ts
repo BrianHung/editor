@@ -51,28 +51,39 @@ export const inlineMathRules = (schema: Schema) => {
   return type ? [inlineRule(double, type), inlineRule(single, type)] : [];
 };
 
-/** Replace the line the cursor is in, if it holds just `$$`, with an open block equation. */
-function blockFromLine(state: EditorState) {
+/** The line the cursor is in, where it starts, if it holds just `$$` and can become a block equation. */
+function mathLine(state: EditorState): { from: number; type: NodeType } | null {
   const type = state.schema.nodes.math_block;
   const { $from, empty } = state.selection;
   if (!type || !empty || $from.depth === 0 || $from.parent.type.spec.code || !$from.parent.isTextblock) return null;
   if ($from.parent.textContent !== "$$" || $from.parentOffset !== $from.parent.content.size) return null;
-  const from = $from.before();
-  const $line = state.doc.resolve(from);
-  if (!$line.parent.canReplaceWith($line.index(), $line.index() + 1, type)) return null;
+  const $line = state.doc.resolve($from.before());
+  return $line.parent.canReplaceWith($line.index(), $line.index() + 1, type) ? { from: $from.before(), type } : null;
+}
+
+/** Replace the `$$` line with an open block equation. */
+function blockFromLine(state: EditorState, { from, type }: { from: number; type: NodeType }) {
   // The `$$` goes, then the line changes type, so Backspace right after (undoing these steps) leaves
   // the cursor after the `$$` it puts back.
-  const tr = state.tr.delete($from.start(), $from.pos).setBlockType(from + 1, from + 1, type);
+  const tr = state.tr.delete(from + 1, state.selection.from).setBlockType(from + 1, from + 1, type);
   return enterMathIn(tr, from, "start", mathEditModeOf(state));
 }
 
 /** `$$` and a space on an empty line becomes a block equation, open for editing. */
-export const blockMathRule = () => new InputRule(/^\$\$\s$/, (state) => blockFromLine(state), { inCode: false, inCodeMark: false });
+export const blockMathRule = () =>
+  new InputRule(
+    /^\$\$\s$/,
+    (state) => {
+      const line = mathLine(state);
+      return line && blockFromLine(state, line);
+    },
+    { inCode: false, inCodeMark: false },
+  );
 
 /** Enter on a line of just `$$` makes it a block equation, open for editing. */
 export const blockMathOnEnter: Command = (state, dispatch) => {
-  const tr = blockFromLine(state);
-  if (!tr) return false;
-  dispatch?.(tr.scrollIntoView());
+  const line = mathLine(state);
+  if (!line) return false;
+  dispatch?.(blockFromLine(state, line).scrollIntoView());
   return true;
 };

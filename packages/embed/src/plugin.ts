@@ -1,7 +1,7 @@
 import { addEffects, changedRanges, defineEffect, effectsOf, facetValue, isRemoteTransaction } from "@editor-components/core";
 import type { PastedLink } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
-import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { embedProviders, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
 import { type BookmarkAttrs, bookmarkAttrsOf } from "./schema";
@@ -34,8 +34,8 @@ function insertLink(state: EditorState, href: string): Transaction {
   return tr.setSelection(TextSelection.create(tr.doc, from + href.length));
 }
 
-/** A media paste handler that embeds a link pasted alone on an empty line, through `toEmbed`. */
-export function pasteEmbedLink(toEmbed: (state: EditorState, link: PastedLink) => Transaction | null): (view: EditorView, url: string) => boolean {
+/** A media paste handler that embeds a link pasted alone on an empty line, with `toEmbed`. */
+export function pasteEmbedLink(toEmbed: (link: PastedLink) => Command): (view: EditorView, url: string) => boolean {
   return (view, text) => {
     const url = lonePastedURL(text);
     if (!url) return false;
@@ -45,8 +45,7 @@ export function pasteEmbedLink(toEmbed: (state: EditorState, link: PastedLink) =
     if (!resolveEmbed(url.href, providers)) return false;
     // The link goes in first, so undo gives it back as text.
     view.dispatch(insertLink(view.state, text));
-    const tr = toEmbed(view.state, link);
-    if (tr) view.dispatch(tr);
+    toEmbed(link)(view.state, view.dispatch);
     return true;
   };
 }

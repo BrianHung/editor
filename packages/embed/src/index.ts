@@ -3,7 +3,7 @@ import { blockTypes } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { pasteLinkChoices } from "@editor-components/extensions/link";
 import { defineMediaBlock, insertMedia } from "@editor-components/media";
-import { frameAttrs, pasteAs, pastedAs, resolveIn } from "./commands";
+import { frameAttrs, pasteAs, resolveIn } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
 import { type EmbedProvider, embedProviders, genericProvider } from "./providers";
 import { bookmark, embed } from "./schema";
@@ -64,7 +64,7 @@ export function defineEmbed({ providers: given = [], generic = false, paste = "m
       },
       claimLinks: true,
       ...(paste === "embed" && {
-        pasteLink: pasteEmbedLink((state, link) => pastedAs(state, "embed", link)),
+        pasteLink: pasteEmbedLink((link) => pasteAs("embed", link)),
       }),
     }),
     defineMediaBlock({ name: "bookmark", source: "url" }),

@@ -50,3 +50,5 @@ Breaking: `defaultChecklistLabels`, `defaultToggleLabels`, `fileDropHandlers` an
 `colorSerializer` adds its attributes with core's `addAttrs`.
 
 Pasted as plain text (⌘⇧V) is read from ProseMirror's own paste (`transformPasted`'s `plain`), no longer from a Shift key the plugin tracks itself.
+
+`turnInto` asked without `dispatch` answers from `liftTarget`, as `lift` does, building no transform, and lifts out of any depth of wrappers, not eight at most.

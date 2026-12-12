@@ -25,3 +25,5 @@ KaTeX starts loading in an effect, not while a view renders, and its faces load 
 Breaking: `defaultMathLabels` is no longer exported. `MathLabels` takes any of its words and keeps English for the rest: `<MathLabels.Provider value={{ emptyBlock: "…" }}>`, with no spread of the defaults.
 
 Breaking: `mathEditModeOf` is no longer exported.
+
+Enter on a `$$` line (`blockMathOnEnter`) asked without `dispatch` only answers: it builds the equation only when it runs.

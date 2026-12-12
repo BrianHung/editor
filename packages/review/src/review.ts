@@ -309,9 +309,11 @@ export function acceptDiff(id: string): Command {
   return (state, dispatch) => {
     const found = diffChangeById(state, id);
     if (!found) return false;
-    const { review, change } = found;
-    const base = review.base.replace(change.before.from, change.before.to, state.doc.slice(change.after.from, change.after.to));
-    dispatch?.(addEffects(state.tr, setBase.of(base)));
+    if (dispatch) {
+      const { review, change } = found;
+      const base = review.base.replace(change.before.from, change.before.to, state.doc.slice(change.after.from, change.after.to));
+      dispatch(addEffects(state.tr, setBase.of(base)));
+    }
     return true;
   };
 }

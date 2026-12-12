@@ -77,7 +77,17 @@ export function Root({ value: find, children, onKeyDown, ...props }: RootProps &
   const field = find.inputRef;
   useExtension(
     useMemo(
-      () => withPriority(defineKeymap({ "Mod-f": (state, dispatch) => openFind(state, dispatch) && (focusField(field.current), true) }), Priority.high),
+      () =>
+        withPriority(
+          defineKeymap({
+            "Mod-f": (state, dispatch) => {
+              if (!openFind(state, dispatch)) return false;
+              if (dispatch) focusField(field.current);
+              return true;
+            },
+          }),
+          Priority.high,
+        ),
       [field],
     ),
   );

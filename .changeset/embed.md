@@ -25,3 +25,5 @@ Breaking: `defaultEmbedLabels` is no longer exported. `EmbedLabels` takes any of
 Breaking: `convertBlock` is no longer exported; `convertEmbed(to, pos)` is the command.
 
 Markdown reads an embed's width and height as its HTML does, with media's `parseWidth` and `parseSize`: a width that isn't a number or a percentage is left out.
+
+`pasteAs(kind, link)` asked without `dispatch` only answers, building the block only when it runs.

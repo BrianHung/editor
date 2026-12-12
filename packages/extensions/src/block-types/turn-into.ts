@@ -1,7 +1,7 @@
 import { sequence } from "@editor-components/core";
 import { type Node, NodeRange } from "prosemirror-model";
 import { type Command, TextSelection, type Transaction } from "prosemirror-state";
-import { liftTarget, Transform } from "prosemirror-transform";
+import { liftTarget, type Transform } from "prosemirror-transform";
 import { titled } from "../utils/titled";
 
 /** Options for `turnInto`. */
@@ -84,7 +84,8 @@ function liftSpans(tr: Transform, spans: Span[]): number[] | null {
 function leave(tr: Transform, from: number, to: number, into: string | undefined): number | null {
   const ends: { end: number; step: number }[] = [];
   let only: number[] | undefined;
-  for (let pass = 0; pass < 8; pass++) {
+  // Each pass takes the blocks a level out, so the passes end at the top.
+  for (;;) {
     const spans = spansOf(tr.doc, tr.mapping.map(from), tr.mapping.map(to), into, only);
     if (!spans.length) break;
     const step = tr.steps.length;
@@ -96,6 +97,13 @@ function leave(tr: Transform, from: number, to: number, into: string | undefined
   }
   return Math.max(-1, ...ends.map(({ end, step }) => tr.mapping.slice(step).map(end, -1)));
 }
+
+/** Whether each of the spans can be lifted, as `lift` answers with `liftTarget`. */
+const canLift = (doc: Node, spans: readonly Span[]) =>
+  spans.every(({ from, to }) => {
+    const $start = doc.resolve(from);
+    return liftTarget(new NodeRange($start, doc.resolve(to), $start.depth)) != null;
+  });
 
 /**
  * Lift the selection's blocks out of their wrappers; with `children`, select their children too,
@@ -123,11 +131,12 @@ export const turnInto =
   (command: Command, { into, children = false }: TurnIntoOptions = {}): Command =>
   (state, dispatch, view) => {
     const { from, to } = state.selection;
+    const spans = spansOf(state.doc, from, to, into);
     // A block in no wrapper is up to the command.
-    if (!spansOf(state.doc, from, to, into).length) return command(state, dispatch, view);
-    // One that can leave its wrappers can be turned: one that already is the kind (a quote's
+    if (!spans.length) return command(state, dispatch, view);
+    // One that can leave its wrapper can be turned: one that already is the kind (a quote's
     // paragraph, turned into Text) only leaves.
-    if (!dispatch) return leave(new Transform(state.doc), from, to, into) !== null;
+    if (!dispatch) return canLift(state.doc, spans);
     const original = state.selection.getBookmark();
     // The command is asked of the state the leaving makes, as `sequence` makes it.
     const turned: Command = (left, next) => (command(left, next, view), true);
