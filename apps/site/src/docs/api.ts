@@ -34,7 +34,7 @@ export const entryPoints: string[][] = [
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
   ["`@editor-components/link-popover`", "`defineLinkPopover`, `openLinkEditor`, `closeLinkEditor`, `isLinkEditorOpen`, `previewTargetAt`, `previewTargetOf`"],
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`, `useLinkPreview`"],
-  ["`@editor-components/block-handle`", "`defineBlockHandle`, `blockHandleOf`, `blockHoverOf`, `openBlockMenu`, `closeBlockMenu`, `hideBlockHandle`, `dragBlock`"],
+  ["`@editor-components/block-handle`", "`defineBlockHandle`, `blockHandleOf`, `blockHoverOf`, `openBlockMenu`, `closeBlockMenu`, `hideBlockHandle` (a plain command), `dragBlock`"],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
   ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
   ["`@editor-components/mermaid/react`", "`MermaidPreview`, `useMermaidDiagram`"],
@@ -736,7 +736,6 @@ export const mediaCommands: [string, string][] = [
   ["removeMedia, removeMediaAt(pos)", "Removes the selected block, or the one at `pos`."],
   ["uploadMedia(view, files, options?), replaceMedia(view, file, pos?)", "Uploads files as the blocks that take them, each in at once, or as a block's new source in one undo step."],
   ["retryMediaUpload(view, pos?)", "Uploads a failed block's file again."],
-  ["mediaUploadAt(state, pos)", "A block's upload: `uploading` or `failed`, whether this peer runs it, and here its preview and progress."],
 ];
 
 export const videoOptions: PropRow[] = [
@@ -1149,7 +1148,8 @@ export const modeApi: string[][] = [
   ["`defineSuggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],
   ["`proposeEdit(command)`", "Runs a command with its edit recorded as a suggestion, in any mode: an agent's edit."],
   ["`changesOf(state)`, `currentChangeOf(state)`", "The changes, suggestions and a review's alike, `{ id, kind, from, to, source }`; the one moved to."],
-  ["`acceptChange(id)`, `rejectChange(id)`, `selectChange(id | 1 | -1)`", "Commands on one change, from either source."],
+  ["`acceptChange(id)`, `rejectChange(id)`, `selectChange(id)`", "Commands on one change, from either source."],
+  ["`goToChange(direction)`", "Selects the next (`1`) or previous (`-1`) change from the current one or the cursor, wrapping around."],
   ["`acceptAllChanges`, `rejectAllChanges`", "Every change at once, suggestions and a review's alike."],
 ];
 
