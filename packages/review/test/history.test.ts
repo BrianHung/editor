@@ -50,7 +50,7 @@ test("accepts and edits undo and redo in the order they were made", () => {
   expect(ids()).toEqual(["changed:1:1"]);
 });
 
-test("an edit made right after an accept is its own undo step; ⌘Z takes back the edits, then, with the document's history done, the accept", () => {
+test("edit, accept, edit: ⌘Z takes back the last edit, the accept, then the first edit, and ⌘⇧Z makes them again in order", () => {
   current = setup(extension, "<p>Hello brave world</p><p>Other</p>");
   const { run, view, doc } = current;
   run(showReview("<p>Hello world</p><p>Other</p>"));
@@ -61,18 +61,38 @@ test("an edit made right after an accept is its own undo step; ⌘Z takes back t
   run(undo);
   expect(doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Other a"))');
   expect(ids()).toEqual([]);
-  // The edit before the accept isn't next to it, so the document's history goes first.
+  // The document is back where the accept was made, so the accept is next.
+  run(undo);
+  expect(doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Other a"))');
+  expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
   run(undo);
   expect(doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Other"))');
-  expect(ids()).toEqual(["changed:1:1"]);
-  run(undo);
   expect(ids()).toEqual(["changed:0:0"]);
-  // Redo the other way: the accept, then the edits.
   run(redo);
-  expect(ids()).toEqual(["changed:1:1"]);
+  expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
   run(redo);
+  expect(ids()).toEqual([]);
   run(redo);
   expect(doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Other a b"))');
+  expect(ids()).toEqual(["changed:1:1"]);
+});
+
+test("acceptAllChanges making suggestions right after an accept: ⌘Z takes back its accept, the suggestions, then the accept before", () => {
+  current = setup(union(extension, defineSuggestions()), "<p>Hello brave world</p><p>Other</p><p>Third x</p>");
+  const { run, view, doc } = current;
+  run(showReview("<p>Hello world</p><p>Other</p><p>Third</p>"));
+  run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", 13)), true)));
+  run(acceptChange("changed:2:2"));
+  run(acceptAllChanges);
+  const accepted = view.state.doc;
+  run(undo);
+  expect(view.state.doc.eq(accepted)).toBe(true);
+  // The suggestions' edit came after the first accept, so it goes before it.
+  run(undo);
+  expect(doc()).toContain("insertion");
+  expect(reviewBaseOf(view.state)!.lastChild!.textContent).toBe("Third x");
+  run(undo);
+  expect(reviewBaseOf(view.state)!.lastChild!.textContent).toBe("Third");
 });
 
 test("an accept taken back, then an edit made before it: redo makes the edit again first, then the accept", () => {
@@ -360,4 +380,53 @@ test("acceptAllChanges with suggestions and reviewed blocks: undo takes the bloc
   expect(kinds()).toEqual(["diff", "diff"]);
   run(undo);
   expect(kinds()).toEqual(start);
+});
+
+test("random accepts, edits, suggestions, undos and redos: undoing everything passes only through states that were", () => {
+  let seed = 99;
+  const random = (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return seed % n;
+  };
+  for (const suggesting of [false, true]) {
+    for (let round = 0; round < 200; round++) {
+      current = setup(union(extension, ...(suggesting ? [defineSuggestions()] : [])), "<p>one</p><p>two</p><p>three</p><p>four</p>");
+      const { run, view } = current;
+      const place = () => `${view.state.doc} against ${reviewBaseOf(view.state)}`;
+      const before = view.state.doc;
+      view.dispatch(view.state.tr.insertText("x", 2).insertText("y", 8).insertText("z", 14).setMeta("addToHistory", false));
+      run(showReview(before));
+      const start = place();
+      const seen = new Set([start]);
+      const log: string[] = [];
+      const inline = () => {
+        const at = 1 + random(view.state.doc.content.size - 1);
+        return view.state.doc.resolve(at).parent.inlineContent ? at : null;
+      };
+      for (let i = 0; i < 12; i++) {
+        const changes = changesOf(view.state);
+        const choice = random(suggesting ? 6 : 5);
+        if (choice === 0 && changes.length) run(acceptChange(changes[random(changes.length)]!.id));
+        else if (choice === 1 && changes.length) {
+          // Accepting every change at once takes back the blocks, then the suggestions: the state between is new.
+          const base = reviewBaseOf(view.state);
+          run(acceptAllChanges);
+          seen.add(`${view.state.doc} against ${base}`);
+        } else if (choice === 2) {
+          const at = inline();
+          if (at) view.dispatch(view.state.tr.insertText(String(i % 10), at));
+        } else if (choice === 3) run(undo);
+        else if (choice === 4) run(redo);
+        else {
+          const at = inline();
+          if (at) run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("S", at)), true)));
+        }
+        log.push(`${choice}`);
+        seen.add(place());
+      }
+      for (let n = 0; n < 100 && run(undo); n++) expect(seen.has(place()), `${suggesting ? "suggesting, " : ""}round ${round}: ${log.join(" ")}`).toBe(true);
+      expect(place()).toBe(start);
+      current.destroy();
+    }
+  }
 });

@@ -92,12 +92,12 @@ Accepting a reviewed block moves the base, which is the review's own state, not 
 | `undoAccept` | Takes back the last accept of the review shown: its change shows again. |
 | `redoAccept` | Accepts again what `undoAccept` took back. An edit ends it, as an edit ends the document's redo. |
 
-⌘Z (core's `undo`) goes to `undoAccept` when an accept is the last thing done: right after accepting, or after taking back an accept that was made right after the one before it. Otherwise it undoes the document's last edit, and goes on to the accepts once the document's history has nothing left. ⌘⇧Z goes to `redoAccept` the same way. So an accept is never taken back ahead of an edit made after it, nor made again ahead of an edit undone before it, and undoing everything gives back the base the review began with. What this doesn't cover:
+⌘Z (core's `undo`) goes to `undoAccept` when an accept is next: right after accepting, after taking back an accept made right after the one before it, or once the document's own undo has brought it back to where it was when the accept was made (the same document, its history as deep). Otherwise it undoes the document's last edit, and goes on to the accepts once the document's history has nothing left. ⌘⇧Z goes to `redoAccept` the same way. So edit, accept, edit undoes as the second edit, the accept, then the first edit, and redoes in the order it was made; an accept is never taken back ahead of an edit made after it, nor made again ahead of an edit undone before it, and undoing everything gives back the base the review began with. What this doesn't cover:
 
-- Once an edit is made after an accept, an edit made before the accept is undone before it rather than after it: after edit, accept, edit, ⌘Z takes back both edits, then the accept. Bind `undoAccept` to a button to take an accept back first.
 - Showing a new review, or hiding it, starts the history of accepts again: what was accepted in an earlier review isn't undone.
+- Taking an accept back (`undoAccept`), then accepting again, ends the accept taken back, as an edit ends the document's redo; undoing past it doesn't bring it back.
 - An accept doesn't end the document's redo, as prosemirror-history has no way to: ⌘⇧Z after an accept can still redo an edit undone before it.
-- The review reads only whether the document's history has anything left (`undoDepth`, `redoDepth`), so the order of the plugins doesn't matter. With another history (y-prosemirror's), which these read as empty, ⌘Z takes back accepts before edits.
+- The review reads the document's history only through `undoDepth` and `redoDepth`, in its commands, so the order of the plugins doesn't matter. Another peer's edit moves the document away from where an accept was made, so ⌘Z then reaches that accept only once the document's history is done. With another history (y-prosemirror's), which these read as empty, ⌘Z takes back accepts before edits.
 
 `acceptAllChanges` with both suggestions and reviewed blocks is one transaction: the suggestions' edit, and the blocks' accept on top of it. ⌘Z takes back the blocks first, then the suggestions.
 
