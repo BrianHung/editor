@@ -1,11 +1,11 @@
 import { defineMarkdown } from "@editor-components/markdown";
 
-/** Dividers as `---`. */
+/** Dividers as `---`, and as `***` where one opens the document: `---` there would open front matter. */
 export const defineHorizontalRuleMarkdown = () =>
   defineMarkdown({
     nodes: {
-      horizontal_rule: (state, node) => {
-        state.write("---");
+      horizontal_rule: (state, node, parent, index) => {
+        state.write(index === 0 && parent.type === parent.type.schema.topNodeType ? "***" : "---");
         state.closeBlock(node);
       },
     },

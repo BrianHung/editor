@@ -51,7 +51,7 @@ const doc = markdown.parse("# Plan\n\n- [ ] Ship");
 - A block is a container, the generic directive syntax that remark-directive and markdown-it's containers read: `:::callout{icon="💡" color="gray"}`, its blocks, then `:::`. A container holding another has a longer fence, so they nest.
 - Inline content is the HTML the node already writes: `<u>`, `<sub>`, `<span data-color="red">`, a mention's `<span data-node="mention">`. GitHub shows it as HTML.
 
-`markdown.parse(text)` reads GitHub's Markdown (tables, task lists, strikethrough, alerts, bare links), inline HTML, containers and front matter. What no rule reads is kept as text, not refused: a block of HTML becomes a code block in `html` (a paragraph if there are no code blocks), inline HTML no rule knows, such as `<kbd>`, stays as its text, and inline syntax whose node the schema lacks stays as its source, delimiters and all (`$x^2$` with block equations only). HTML comments are dropped. Front matter, a leading `---` block of `key: value` lines, goes to the rules that read it and is dropped otherwise; any other `---` is a rule, and a rule that opens a document is written `***`.
+`markdown.parse(text)` reads GitHub's Markdown (tables, task lists, strikethrough, alerts, bare links), inline HTML, containers and front matter. What no rule reads is kept as text, not refused: a block of HTML becomes a code block in `html` (a paragraph if there are no code blocks), inline HTML no rule knows, such as `<kbd>`, stays as its text, and inline syntax whose node the schema lacks stays as its source, delimiters and all (`$x^2$` with block equations only). HTML comments are dropped. Front matter is found as YAML front matter is: `---` on the first line, to the next line of `---` or `...`, its first line a key or a `#` comment. It goes to the rules that read it (its top-level `key: value` lines, each value JSON or text; nested lists and mappings aren't read) and is dropped otherwise. A `---` anywhere else, or one followed by a blank line or a list, is a rule, and a rule that opens a document is written `***`.
 
 ### Per node
 
@@ -132,7 +132,7 @@ defineMarkdown({
 | `tokens` | How each markdown-it token is read: prosemirror-markdown's `ParseSpec` |
 | `plugins` | markdown-it plugins the tokens need. A core rule can read the schema from `state.env.schema` |
 | `escape` | Characters to escape in text, so they aren't read back as syntax: `/\$/` |
-| `frontMatter` | `write(doc)` returns keys for the front matter; `read(doc, data)` applies them |
+| `frontMatter` | `write(doc)` returns keys for the front matter; `read(doc, data)` applies them, `data` being its top-level `key: value` lines |
 
 The syntax helpers the packages use are exported:
 

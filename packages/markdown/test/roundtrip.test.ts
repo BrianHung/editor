@@ -35,11 +35,30 @@ describe("text blocks", () => {
       "***\n\n## Intro\n\n---\n\nafter\n",
     );
     roundTrips(doc(n("horizontal_rule"), p("a: b"), n("horizontal_rule")));
-    // Written by another tool: only `key: value` lines are front matter.
+    // Written by another tool: a rule and then a blank line, or a list, is no front matter.
     expect(markdown.parse("---\n\n## Notes\n\n---\n\nEnd").toJSON()).toEqual(
       doc(n("horizontal_rule"), n("heading", { level: 2 }, "Notes"), n("horizontal_rule"), p("End")).toJSON(),
     );
+    expect(markdown.parse("---\n- a\n- b\n\n---\n\nEnd").toJSON()).toEqual(
+      doc(n("horizontal_rule"), n("bullet_list", n("list_item", p("a")), n("list_item", p("b"))), n("horizontal_rule"), p("End")).toJSON(),
+    );
     expect(markdown.parse("---\ntitle: x\ntags: [a]\n---\n\nEnd").toJSON()).toEqual(doc(p("End")).toJSON());
+  });
+
+  test("YAML front matter of any shape is front matter: lists, mappings, comments, folded text, dotted keys, closed by --- or ...", () => {
+    const end = doc(p("Body")).toJSON();
+    for (const yaml of [
+      "title: Hello\ntags:\n  - a\n  - b",
+      "# A comment first\ntitle: Hello",
+      "author:\n  name: A\n  email: a@b.c\nsummary: >\n  Folded\n  text",
+      "site.url: https://e.com\n\"quoted key\": 1",
+      "",
+    ]) {
+      expect(markdown.parse(`---\n${yaml}${yaml ? "\n" : ""}---\n\nBody`).toJSON(), yaml).toEqual(end);
+      expect(markdown.parse(`---\n${yaml}${yaml ? "\n" : ""}...\n\nBody`).toJSON(), yaml).toEqual(end);
+    }
+    // Only at the very start: a block lower down is a rule and text.
+    expect(markdown.parse("Body\n\n---\ntitle: x\n---\n").toJSON().content[0]).toEqual(p("Body").toJSON());
   });
 
   test("hard breaks", () => {

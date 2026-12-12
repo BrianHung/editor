@@ -8,7 +8,7 @@
 "@editor-components/mentions": patch
 ---
 
-Markdown: a document that opens with a horizontal rule no longer loses everything up to the next `---`. Front matter is a leading `---` block of `key: value` lines only, and a rule that opens a document is written `***`. Text that would read as syntax is escaped where it was not: `1)` and `:::` at a line's start, a character reference (`&copy;`), a bare URL's `:`, and leading whitespace, which is written `&#32;` or `&#9;` rather than becoming code. Copying part of one block puts its words on the plain-text clipboard without the block's syntax (`## `, a fence). A streamed `$$` equation stays an equation while it is open, a blank line in it included.
+Markdown: a document that opens with a horizontal rule no longer loses everything up to the next `---`. Front matter is found as YAML front matter is (`---` on the first line to a line of `---` or `...`, its first line a key or a comment), lists and mappings in it included, and a rule that opens a document is written `***` by the rule's own writer. Text that would read as syntax is escaped where it was not: `1)` and `:::` at a line's start, a character reference (`&copy;`), a bare URL's `:`, and leading whitespace, which is written `&#32;` or `&#9;` rather than becoming code. Copying part of one block puts its words on the plain-text clipboard without the block's syntax (`## `, a fence). A streamed `$$` equation stays an equation while it is open, a blank line in it included.
 
 Code block: code ending in a newline keeps it through Markdown (the closing fence follows a newline, as prosemirror-markdown writes it). Pasted code drawn one `<div>` a line is one block.
 

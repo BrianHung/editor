@@ -99,21 +99,40 @@ export function contentRead(doc: Node): Fragment {
   return doc.content;
 }
 
-const FRONT_MATTER = /^---[ \t]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/;
-const KEY_VALUE = /^([\w-]+)\s*:\s*(.*?)\s*$/;
+/** A line that ends front matter. */
+const CLOSE = /^(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/m;
+/** Front matter's first line: a key (`title:`, `"a b":`) or a comment, not a list's `- `. */
+const FIRST = /^(?:#|(?!-\s)\S.*?:(?:\s|$))/;
+/** A top-level `key: value` line. */
+const KEY_VALUE = /^([\w-]+)[ \t]*:[ \t]*(.*?)\s*$/;
 
-/** Whether a leading `---` block is front matter: `key: value` lines, and no others. */
-const isFrontMatter = (text: string) => {
-  const lines = text.split(/\r?\n/).filter((line) => line.trim());
-  return lines.length > 0 && lines.every((line) => KEY_VALUE.test(line));
-};
+/**
+ * The front matter `text` opens with, as YAML front matter is found: `---` on the first line, to the
+ * next line of `---` or `...`. Its first line is a key or a comment (or there is none), so a rule
+ * followed by a blank line or by a list isn't taken for it. Returns the YAML between, and where the
+ * Markdown after it starts.
+ */
+function frontMatterOf(text: string): { yaml: string; end: number } | null {
+  const open = /^---[ \t]*\r?\n/.exec(text);
+  if (!open) return null;
+  const rest = text.slice(open[0].length);
+  const close = CLOSE.exec(rest);
+  if (!close) return null;
+  const yaml = rest.slice(0, close.index);
+  if (yaml && !FIRST.test(yaml)) return null;
+  return { yaml, end: open[0].length + close.index + close[0].length };
+}
 
-/** Front matter's `key: value` lines; a value that is JSON is read as JSON, anything else as text. */
-function readFrontMatter(text: string): Record<string, unknown> {
+/**
+ * Front matter's top-level `key: value` lines; a value that is JSON is read as JSON, anything else
+ * as text. A key with nothing after it, a list or a mapping under it, is left out: this isn't a
+ * YAML reader, and the rules read scalars.
+ */
+function readFrontMatter(yaml: string): Record<string, unknown> {
   const data: Record<string, unknown> = {};
-  for (const line of text.split(/\r?\n/)) {
+  for (const line of yaml.split(/\r?\n/)) {
     const [, key, value] = KEY_VALUE.exec(line) ?? [];
-    if (key === undefined || value === undefined) continue;
+    if (key === undefined || !value) continue;
     try {
       data[key] = JSON.parse(value);
     } catch {
@@ -182,22 +201,20 @@ export class Markdown {
     const data: Record<string, unknown> = Object.assign({}, ...this.frontMatter.map((r) => r.write?.(doc) ?? {}));
     const keys = Object.entries(data).filter(([, value]) => value !== undefined);
     const head = keys.length ? `---\n${keys.map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join("\n")}\n---\n\n` : "";
-    // A rule that opens the document is written `***`: `---` there would open front matter.
-    const body = this.serializer.serialize(doc, { tightLists: true }).replace(/^---(?=\n|$)/, "***");
+    const body = this.serializer.serialize(doc, { tightLists: true });
     return head + body + (body ? "\n" : "");
   }
 
   /**
    * Markdown as a document. Anything no rule reads is kept as text: an unknown block of HTML as a
-   * code block, inline HTML as its text. Front matter, a leading `---` block of `key: value` lines,
-   * goes to the rules that read it and is dropped otherwise; any other `---` is a rule.
+   * code block, inline HTML as its text. Front matter (`frontMatterOf`) goes to the rules that read
+   * it and is dropped otherwise.
    */
   parse(text: string): Node {
-    const found = FRONT_MATTER.exec(text);
-    const head = found && isFrontMatter(found[1] ?? "") ? found : null;
+    const head = frontMatterOf(text);
     // A core rule can read the schema from `state.env.schema`.
-    let doc = this.parser.parse(head ? text.slice(head[0].length) : text, { schema: this.schema });
-    const data = readFrontMatter(head?.[1] ?? "");
+    let doc = this.parser.parse(head ? text.slice(head.end) : text, { schema: this.schema });
+    const data = readFrontMatter(head?.yaml ?? "");
     for (const rule of this.frontMatter) if (rule.read) doc = rule.read(doc, data);
     return doc;
   }
