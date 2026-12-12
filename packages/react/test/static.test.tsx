@@ -53,12 +53,13 @@ test("Editor.Static draws a new document as the difference: unchanged blocks kee
   expect(after[1]?.textContent).toBe("Two, longer");
 });
 
+function Wide() {
+  return <output>{String(useEditorState((state) => state.doc.attrs.wide))}</output>;
+}
+
 test("Editor.Static draws a new document whose only change is the document's own attributes, as with its content too", () => {
   // A page's settings are the doc node's attributes.
   const page = union(withPriority(defineNodes({ doc: { content: "block+", attrs: { wide: { default: false } } } }), Priority.high), defineBasicExtension());
-  function Wide() {
-    return <output>{String(useEditorState((state) => state.doc.attrs.wide))}</output>;
-  }
   const draw = (content: Record<string, unknown>) => (
     <Editor.Static extension={page} content={content}>
       <Wide />
