@@ -1,6 +1,6 @@
 import { union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { defineDoc } from "../src/doc";
 import { insertHardBreak } from "../src/hard-break";
 import { defineParagraph } from "../src/paragraph";
@@ -9,7 +9,10 @@ import { type TypographyOptions, defineTypography } from "../src/typography";
 import { defineBasicExtension } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
-afterEach(() => current?.destroy());
+afterEach(() => {
+  current?.destroy();
+  vi.useRealTimers();
+});
 const page = (options?: TypographyOptions, content = "<p></p>") => (current = setup(union(defineBasicExtension(), defineTypography(options)), content));
 const typed = (text: string, options?: TypographyOptions) => {
   const { type, view } = page(options);
@@ -61,7 +64,8 @@ describe("typography", () => {
     expect(typed("'90s")).toBe("’90s");
   });
 
-  test("no rule runs while an IME composes; they run on what it gave once it ends", async () => {
+  test("no rule runs while an IME composes; they run on what it gave once it ends", () => {
+    vi.useFakeTimers();
     const { type, view } = page();
     view.dom.dispatchEvent(new CompositionEvent("compositionstart", { data: "" }));
     expect(view.composing).toBe(true);
@@ -69,7 +73,7 @@ describe("typography", () => {
     expect(view.state.doc.textContent).toBe(`他说"`);
     view.dom.dispatchEvent(new CompositionEvent("compositionend", { data: "" }));
     // prosemirror-inputrules runs its rules a moment after the composition ends.
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    vi.runAllTimers();
     expect(view.composing).toBe(false);
     expect(view.state.doc.textContent).toBe("他说“");
   });
@@ -135,13 +139,14 @@ describe("typography", () => {
     expect(view.state.doc.textContent).toBe("<< 2x3 m^2");
   });
 
-  test("none of them while an IME composes; they run on what it gave once it ends", async () => {
+  test("none of them while an IME composes; they run on what it gave once it ends", () => {
+    vi.useFakeTimers();
     const { type, view } = page({ guillemets: true, multiplication: true, superscripts: true });
     view.dom.dispatchEvent(new CompositionEvent("compositionstart", { data: "" }));
     type("2x3");
     expect(view.state.doc.textContent).toBe("2x3");
     view.dom.dispatchEvent(new CompositionEvent("compositionend", { data: "" }));
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    vi.runAllTimers();
     expect(view.state.doc.textContent).toBe("2×3");
   });
 

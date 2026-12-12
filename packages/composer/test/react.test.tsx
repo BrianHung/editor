@@ -260,14 +260,19 @@ test("autoFocus tries again on later frames while the text can't take focus yet 
     }
     focus.call(this, options);
   });
+  vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
   try {
     render(<Box autoFocus />);
     await commit();
     expect(document.activeElement).not.toBe(view.dom);
-    await act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    act(() => vi.advanceTimersToNextFrame());
+    act(() => vi.advanceTimersToNextFrame());
+    expect(document.activeElement).not.toBe(view.dom);
+    act(() => vi.advanceTimersToNextFrame());
     expect(refused).toBe(3);
     expect(document.activeElement).toBe(view.dom);
   } finally {
+    vi.useRealTimers();
     spy.mockRestore();
   }
 });

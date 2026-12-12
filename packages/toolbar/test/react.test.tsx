@@ -6,7 +6,7 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
 import { createPortal } from "react-dom";
-import { defineBubbleMenu, dismissBubbleMenu } from "../src";
+import { defineBubbleMenu, dismissBubbleMenu, focusToolbar } from "../src";
 import { Toolbar, useBubbleMenu } from "../src/react";
 
 afterEach(cleanup);
@@ -192,4 +192,50 @@ test("a button whose command doesn't apply, or in an editor that can't be edited
   await act(async () => void fireEvent.click(selectAll));
   expect(calls.dispatched).toBe(1);
   expect(view.state.selection instanceof AllSelection).toBe(true);
+});
+
+/** Put the editor's view in `views`. */
+function Grab({ views }: { views: EditorView[] }) {
+  const mounted = useEditorView();
+  if (mounted && !views.includes(mounted)) views.push(mounted);
+  return null;
+}
+
+/** A bubble menu that stays mounted while closed, its one button named `name`. */
+function Mounted({ name }: { name: string }) {
+  const { open, popupProps } = useBubbleMenu({ shouldShow: (s) => !s.selection.empty });
+  return (
+    <div {...popupProps} hidden={!open}>
+      <button type="button">{name}</button>
+    </div>
+  );
+}
+
+function Named({ name, views }: { name: string; views: EditorView[] }) {
+  return (
+    <Editor.Root extension={extension} defaultContent="<p>hello</p>">
+      <Grab views={views} />
+      <Editor.Content />
+      <Mounted name={name} />
+    </Editor.Root>
+  );
+}
+
+test("two editors from one extension each take focus into their own bubble menu", async () => {
+  const views: EditorView[] = [];
+  render(
+    <>
+      <Named name="A's" views={views} />
+      <Named name="B's" views={views} />
+    </>,
+  );
+  await act(async () => {});
+  for (const v of views) {
+    await act(async () => {
+      v.focus();
+      v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 1, 6)));
+    });
+    await act(async () => void focusToolbar(v.state, v.dispatch));
+    expect(document.activeElement?.textContent).toBe(v === views[0] ? "A's" : "B's");
+  }
 });

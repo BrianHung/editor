@@ -5,7 +5,7 @@ import { closeHistory, redo, undo } from "prosemirror-history";
 import { Slice } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { mediaUploadAt } from "../src/placeholder";
 import { uploadFailed, uploadProgress, uploadRetried } from "../src/state";
 import {
@@ -24,9 +24,12 @@ import {
 } from "../src";
 
 let current: { destroy(): void } | undefined;
+// Time is the test's: a frame, a grace period or ten minutes pass when it says.
+beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame"] }));
 afterEach(() => {
   current?.destroy();
   current = undefined;
+  vi.useRealTimers();
 });
 beforeAll(() => {
   URL.createObjectURL = () => "blob:preview";
@@ -49,8 +52,8 @@ const page = (upload: MediaUpload, content = "<p></p>", extra?: Extension) => {
   current = editor;
   return editor;
 };
-/** Let the uploads' batch write: what they said in this task, and progress by the next frame. */
-const written = () => new Promise((resolve) => requestAnimationFrame(resolve));
+/** Let pending promises settle and the uploads' batch write, which it does by the next frame. */
+const settled = () => vi.advanceTimersByTimeAsync(16);
 
 /**
  * Presence in memory, as a Yjs awareness keeps it: each peer's own list of uploads, which the
@@ -130,10 +133,11 @@ test("pasted files go in at once, in order, as the block that takes each; each s
   expect(mediaUploadAt(view.state, 7)).toEqual({ status: "uploading", local: true, name: "chart.png", preview: "blob:preview", progress: null });
 
   calls[0]!.onProgress({ loaded: 1, total: 2 });
-  await written();
+  await settled();
   expect(mediaUploadAt(view.state, 7)?.progress).toBe(0.5);
   calls[0]!.finish("https://cdn.example/chart.png");
-  await vi.waitFor(() => expect(view.state.doc.child(1).attrs).toMatchObject({ src: "https://cdn.example/chart.png", upload: null, uploadName: null }));
+  await settled();
+  expect(view.state.doc.child(1).attrs).toMatchObject({ src: "https://cdn.example/chart.png", upload: null, uploadName: null });
   expect(mediaUploadAt(view.state, 7)).toBeNull();
   // The others are still on their way.
   expect(view.state.doc.child(2).attrs.upload).toBeTruthy();
@@ -146,11 +150,9 @@ test("while files upload, the document doesn't change: nothing is written until 
   void uploadMedia(view, [png()]);
   const doc = view.state.doc;
   calls[0]!.onProgress({ loaded: 1, total: 4 });
-  await written();
+  await settled();
   expect(mediaUploadAt(view.state, 0)?.progress).toBe(0.25);
-  vi.useFakeTimers();
   vi.advanceTimersByTime(10 * 60_000);
-  vi.useRealTimers();
   expect(view.state.doc).toBe(doc);
 });
 
@@ -168,7 +170,8 @@ test("a failed upload keeps its block, still marked, with Retry on its uploader'
   expect(mediaUploadAt(view.state, 0)).toMatchObject({ status: "failed", local: true, preview: "blob:preview" });
 
   const retry = retryMediaUpload(view, 0);
-  await vi.waitFor(() => expect(calls[1]?.file).toBe(calls[0]!.file));
+  await settled();
+  expect(calls[1]?.file).toBe(calls[0]!.file);
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
   calls[1]!.finish("https://cdn.example/report.pdf");
   expect(await retry).toBe(true);
@@ -180,7 +183,8 @@ test("replacing a block's file is one undo step that gives back the old file, na
   const { view, run } = page(upload, '<div data-node="file"><a href="https://cdn.example/old.pdf" download="old.pdf">old.pdf</a></div><p>hi</p>');
   view.dispatch(closeHistory(view.state.tr));
   const done = replaceMedia(view, pdf(), 0);
-  await vi.waitFor(() => expect(calls).toHaveLength(1));
+  await settled();
+  expect(calls).toHaveLength(1);
   calls[0]!.finish("https://cdn.example/report.pdf");
   expect(await done).toBe(true);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/report.pdf", name: "report.pdf", upload: null });
@@ -193,7 +197,8 @@ test("a replacement that fails gives the block back what it had", async () => {
   const { view } = page(upload, '<div data-node="file"><a href="https://cdn.example/old.pdf" download="old.pdf">old.pdf</a></div><p>hi</p>');
   const done = replaceMedia(view, pdf(), 0);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ name: "report.pdf", upload: expect.any(String) });
-  await vi.waitFor(() => expect(calls).toHaveLength(1));
+  await settled();
+  expect(calls).toHaveLength(1);
   calls[0]!.fail();
   expect(await done).toBe(false);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/old.pdf", name: "old.pdf", upload: null, uploadName: null });
@@ -206,12 +211,13 @@ test("two drops at once upload side by side, and what they say lands in one tran
   select(1);
   const a = uploadMedia(view, [png("a.png")], { pos: 1 });
   const b = uploadMedia(view, [png("b.png")], { pos: view.state.doc.content.size });
-  await vi.waitFor(() => expect(calls).toHaveLength(2));
+  await settled();
+  expect(calls).toHaveLength(2);
   expect(doc()).toBe("doc(image, paragraph, image)");
   const dispatch = vi.spyOn(view, "dispatch");
   calls[0]!.onProgress({ loaded: 1, total: 2 });
   calls[1]!.onProgress({ loaded: 1, total: 4 });
-  await written();
+  await settled();
   expect(dispatch).toHaveBeenCalledTimes(1);
   calls[0]!.finish("https://cdn.example/a.png");
   calls[1]!.finish("https://cdn.example/b.png");
@@ -234,17 +240,20 @@ test("undo takes out a block still uploading and stops it; redo brings it back u
   const { view, doc, run, select } = page(upload);
   select(1);
   void uploadMedia(view, [png("a.png")]);
-  await vi.waitFor(() => expect(calls).toHaveLength(1));
+  await settled();
+  expect(calls).toHaveLength(1);
   run(undo);
   expect(doc()).toBe("doc(paragraph)");
   expect(calls[0]!.signal.aborted).toBe(true);
 
   run(redo);
   expect(mediaUploadAt(view.state, 0)).toMatchObject({ status: "uploading", local: true, name: "a.png" });
-  await vi.waitFor(() => expect(calls).toHaveLength(2));
+  await settled();
+  expect(calls).toHaveLength(2);
   expect(calls[1]!.file).toBe(calls[0]!.file);
   calls[1]!.finish("https://cdn.example/a.png");
-  await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/a.png", upload: null }));
+  await settled();
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/a.png", upload: null });
 });
 
 /** Whether any plugin's state holds a `File`, however deep: a state is data, and files are the view's. */
@@ -265,16 +274,18 @@ test("no file is in the editor's state: uploading, failed, or stopped for redo, 
   const { view, run, select } = page(upload);
   select(1);
   void uploadMedia(view, [png("a.png"), pdf()]);
-  await vi.waitFor(() => expect(calls).toHaveLength(2));
+  await settled();
+  expect(calls).toHaveLength(2);
   expect(holdsFile(view.state)).toBe(false);
   calls[1]!.fail();
-  await written();
+  await settled();
   expect(holdsFile(view.state)).toBe(false);
   run(undo);
   expect(holdsFile(view.state)).toBe(false);
   // Stopped for redo, it still has its file: redo uploads the same one.
   run(redo);
-  await vi.waitFor(() => expect(calls.length).toBeGreaterThan(2));
+  await settled();
+  expect(calls.length).toBeGreaterThan(2);
   expect(calls[2]!.file).toBe(calls[0]!.file);
   expect(holdsFile(view.state)).toBe(false);
 });
@@ -284,7 +295,8 @@ test("a finished upload's block, undone and redone, comes back with its address"
   const { view, doc, run, select } = page(upload);
   select(1);
   const done = uploadMedia(view, [png("a.png")]);
-  await vi.waitFor(() => expect(calls).toHaveLength(1));
+  await settled();
+  expect(calls).toHaveLength(1);
   calls[0]!.finish("https://cdn.example/a.png");
   await done;
   run(undo);
@@ -298,11 +310,13 @@ test("a block brought back by the binding (y-prosemirror's own undo and redo) is
   const { view, select } = page(upload);
   select(1);
   void uploadMedia(view, [png("a.png"), png("b.png")]);
-  await vi.waitFor(() => expect(calls).toHaveLength(2));
+  await settled();
+  expect(calls).toHaveLength(2);
   // The blocks as they went in: what the binding's redo brings back, keeping nothing set outside its history.
   const wentIn = [view.state.doc.child(0), view.state.doc.child(1)];
   calls[1]!.finish("https://cdn.example/b.png");
-  await vi.waitFor(() => expect(view.state.doc.child(1).attrs.src).toBe("https://cdn.example/b.png"));
+  await settled();
+  expect(view.state.doc.child(1).attrs.src).toBe("https://cdn.example/b.png");
 
   const fromBinding = (tr: Transaction) => view.dispatch(addEffects(tr, remote.of(true)));
   fromBinding(view.state.tr.delete(0, view.state.doc.child(0).nodeSize + view.state.doc.child(1).nodeSize));
@@ -311,10 +325,12 @@ test("a block brought back by the binding (y-prosemirror's own undo and redo) is
   // b had finished: it takes its address again. a starts over with its file.
   expect(view.state.doc.child(1).attrs).toMatchObject({ src: "https://cdn.example/b.png", upload: null });
   expect(mediaUploadAt(view.state, 0)).toMatchObject({ status: "uploading", local: true, name: "a.png" });
-  await vi.waitFor(() => expect(calls).toHaveLength(3));
+  await settled();
+  expect(calls).toHaveLength(3);
   expect(calls[2]!.file).toBe(calls[0]!.file);
   calls[2]!.finish("https://cdn.example/a.png");
-  await vi.waitFor(() => expect(view.state.doc.child(0).attrs).toMatchObject({ src: "https://cdn.example/a.png", upload: null }));
+  await settled();
+  expect(view.state.doc.child(0).attrs).toMatchObject({ src: "https://cdn.example/a.png", upload: null });
 });
 
 test("in every mode, an upload under way still puts its address in, and never as a suggestion", async () => {
@@ -323,7 +339,8 @@ test("in every mode, an upload under way still puts its address in, and never as
     const { view, select, destroy } = setup(union(kinds(upload), defineMode("edit")), "<p></p>");
     select(1);
     const done = uploadMedia(view, [png()]);
-    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    await settled();
+    expect(calls).toHaveLength(1);
     view.updateState(setMode(view.state, mode));
     calls[0]!.finish("https://cdn.example/chart.png");
     expect(await done).toBe(true);
@@ -344,31 +361,26 @@ test("in the comment and view modes, nothing uploads", async () => {
 });
 
 test("an upload is in its uploader's presence before its block reaches anyone, and leaves it a moment after it is over", async () => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "setInterval"] });
-  try {
-    const { upload, calls } = controlled();
-    const room = presenceRoom();
-    const sent: string[] = [];
-    const ada = room.peer("ada");
-    const { view, select } = page(
-      upload,
-      "<p></p>",
-      defineUploadPresence({ ...ada, publish: (uploads) => (sent.push(view.state.doc.toString()), ada.publish(uploads)) }),
-    );
-    select(1);
-    const done = uploadMedia(view, [png()]);
-    // Sent while the document was as it was before the block.
-    expect(sent).toEqual(["doc(paragraph)"]);
-    const id = view.state.doc.firstChild!.attrs.upload;
-    expect(room.lists.get("ada")).toEqual([{ id, status: "uploading" }]);
-    calls[0]!.finish("https://cdn.example/chart.png");
-    await done;
-    expect(room.lists.get("ada")).toEqual([{ id, status: "uploading" }]);
-    vi.advanceTimersByTime(5_000);
-    expect(room.lists.get("ada")).toEqual([]);
-  } finally {
-    vi.useRealTimers();
-  }
+  const { upload, calls } = controlled();
+  const room = presenceRoom();
+  const sent: string[] = [];
+  const ada = room.peer("ada");
+  const { view, select } = page(
+    upload,
+    "<p></p>",
+    defineUploadPresence({ ...ada, publish: (uploads) => (sent.push(view.state.doc.toString()), ada.publish(uploads)) }),
+  );
+  select(1);
+  const done = uploadMedia(view, [png()]);
+  // Sent while the document was as it was before the block.
+  expect(sent).toEqual(["doc(paragraph)"]);
+  const id = view.state.doc.firstChild!.attrs.upload;
+  expect(room.lists.get("ada")).toEqual([{ id, status: "uploading" }]);
+  calls[0]!.finish("https://cdn.example/chart.png");
+  await done;
+  expect(room.lists.get("ada")).toEqual([{ id, status: "uploading" }]);
+  vi.advanceTimersByTime(5_000);
+  expect(room.lists.get("ada")).toEqual([]);
 });
 
 test("another peer sees a block that is uploading as uploading, with the file's name, and then its address", async () => {
@@ -376,7 +388,8 @@ test("another peer sees a block that is uploading as uploading, with the file's 
   const { ada, ben, sync } = twoEditors(upload);
   const done = uploadMedia(ada, [pdf()]);
   sync();
-  await vi.waitFor(() => expect(mediaUploadAt(ben.state, 0)).toEqual({ status: "uploading", local: false, name: "report.pdf", preview: null, progress: null }));
+  await settled();
+  expect(mediaUploadAt(ben.state, 0)).toEqual({ status: "uploading", local: false, name: "report.pdf", preview: null, progress: null });
   expect(ben.state.doc.firstChild!.attrs).toMatchObject({ name: "report.pdf", src: "" });
 
   calls[0]!.finish("https://cdn.example/report.pdf");
@@ -393,7 +406,8 @@ test("another peer sees that an upload failed, with Remove rather than Retry", a
   sync();
   calls[0]!.fail();
   await done;
-  await vi.waitFor(() => expect(mediaUploadAt(ben.state, 0)).toMatchObject({ status: "failed", local: false, name: "photo.png" }));
+  await settled();
+  expect(mediaUploadAt(ben.state, 0)).toMatchObject({ status: "failed", local: false, name: "photo.png" });
   expect(mediaUploadAt(ada.state, 0)).toMatchObject({ status: "failed", local: true });
   removeMediaAt(0)(ben.state, ben.dispatch);
   sync();
@@ -405,61 +419,57 @@ test("an upload whose uploader leaves (its presence ends) shows the others it di
   const { ada, ben, sync, room } = twoEditors(upload);
   void uploadMedia(ada, [png("photo.png")]);
   sync();
-  await vi.waitFor(() => expect(mediaUploadAt(ben.state, 0)?.status).toBe("uploading"));
+  await settled();
+  expect(mediaUploadAt(ben.state, 0)?.status).toBe("uploading");
   ada.destroy();
-  await vi.waitFor(() => expect(room.lists.get("ada")).toEqual([]));
-  await vi.waitFor(() => expect(mediaUploadAt(ben.state, 0)).toMatchObject({ status: "stale", name: "photo.png" }));
+  await settled();
+  expect(room.lists.get("ada")).toEqual([]);
+  await settled();
+  expect(mediaUploadAt(ben.state, 0)).toMatchObject({ status: "stale", name: "photo.png" });
   removeMediaAt(0)(ben.state, ben.dispatch);
   expect(ben.state.doc.toString()).toBe("doc(paragraph)");
 });
 
 test("a peer offline keeps what it knew: no false 'didn't finish' while it can't see the others, and the file once it's back", async () => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "setInterval"] });
-  try {
-    const { upload, calls } = controlled();
-    const { ada, ben, sync, room } = twoEditors(upload);
-    const done = uploadMedia(ada, [png("photo.png")]);
-    sync();
-    await vi.waitFor(() => expect(mediaUploadAt(ben.state, 0)?.status).toBe("uploading"));
-    room.online("ben", false);
-    vi.advanceTimersByTime(10 * 60_000);
-    await Promise.resolve();
-    expect(mediaUploadAt(ben.state, 0)?.status).toBe("uploading");
+  const { upload, calls } = controlled();
+  const { ada, ben, sync, room } = twoEditors(upload);
+  const done = uploadMedia(ada, [png("photo.png")]);
+  sync();
+  await settled();
+  expect(mediaUploadAt(ben.state, 0)?.status).toBe("uploading");
+  room.online("ben", false);
+  vi.advanceTimersByTime(10 * 60_000);
+  await Promise.resolve();
+  expect(mediaUploadAt(ben.state, 0)?.status).toBe("uploading");
 
-    calls[0]!.finish("https://cdn.example/photo.png");
-    await done;
-    // Back: presence (which no longer lists it, past the grace) and the document arrive in either order.
-    vi.advanceTimersByTime(10_000);
-    room.online("ben", true);
-    await vi.waitFor(() => expect(mediaUploadAt(ben.state, 0)?.status).toBe("stale"));
-    sync();
-    expect(mediaUploadAt(ben.state, 0)).toBeNull();
-    expect(ben.state.doc.firstChild!.attrs.src).toBe("https://cdn.example/photo.png");
-  } finally {
-    vi.useRealTimers();
-  }
+  calls[0]!.finish("https://cdn.example/photo.png");
+  await done;
+  // Back: presence (which no longer lists it, past the grace) and the document arrive in either order.
+  vi.advanceTimersByTime(10_000);
+  room.online("ben", true);
+  await settled();
+  expect(mediaUploadAt(ben.state, 0)?.status).toBe("stale");
+  sync();
+  expect(mediaUploadAt(ben.state, 0)).toBeNull();
+  expect(ben.state.doc.firstChild!.attrs.src).toBe("https://cdn.example/photo.png");
 });
 
 test("a finished upload stays in presence a moment, so a peer that gets presence before the document never sees it unfinished", async () => {
-  vi.useFakeTimers({ toFake: ["setTimeout", "setInterval"] });
-  try {
-    const { upload, calls } = controlled();
-    const { ada, ben, sync, room } = twoEditors(upload);
-    const done = uploadMedia(ada, [png("photo.png")]);
-    sync();
-    calls[0]!.finish("https://cdn.example/photo.png");
-    await done;
-    await Promise.resolve();
-    // Presence went out; the document hasn't yet.
-    expect(room.lists.get("ada")).toEqual([{ id: ben.state.doc.firstChild!.attrs.upload, status: "uploading" }]);
-    expect(mediaUploadAt(ben.state, 0)?.status).toBe("uploading");
-    sync();
-    expect(mediaUploadAt(ben.state, 0)).toBeNull();
-    vi.advanceTimersByTime(5_000);
-    await vi.waitFor(() => expect(room.lists.get("ada")).toEqual([]));
-  } finally {
-    vi.useRealTimers();
-  }
+  const { upload, calls } = controlled();
+  const { ada, ben, sync, room } = twoEditors(upload);
+  const done = uploadMedia(ada, [png("photo.png")]);
+  sync();
+  calls[0]!.finish("https://cdn.example/photo.png");
+  await done;
+  await Promise.resolve();
+  // Presence went out; the document hasn't yet.
+  expect(room.lists.get("ada")).toEqual([{ id: ben.state.doc.firstChild!.attrs.upload, status: "uploading" }]);
+  expect(mediaUploadAt(ben.state, 0)?.status).toBe("uploading");
+  sync();
+  expect(mediaUploadAt(ben.state, 0)).toBeNull();
+  vi.advanceTimersByTime(5_000);
+  await settled();
+  expect(room.lists.get("ada")).toEqual([]);
 });
 
 test("a page opened on a document with an upload nobody runs (closed mid-upload, then reloaded) shows it unfinished", async () => {
@@ -480,7 +490,8 @@ test("a page opened on a document with an upload nobody runs (closed mid-upload,
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
   ready = true;
   room.online("me", true);
-  await vi.waitFor(() => expect(mediaUploadAt(view.state, 0)?.status).toBe("stale"));
+  await settled();
+  expect(mediaUploadAt(view.state, 0)?.status).toBe("stale");
 });
 
 test("an upload goes on when the editor's plugins change (a compartment reconfigured), and stops when it closes", async () => {
@@ -488,16 +499,19 @@ test("an upload goes on when the editor's plugins change (a compartment reconfig
   const { view, select } = page(upload);
   select(1);
   void uploadMedia(view, [pdf()]);
-  await vi.waitFor(() => expect(calls).toHaveLength(1));
+  await settled();
+  expect(calls).toHaveLength(1);
   view.updateState(view.state.reconfigure({ plugins: [...view.state.plugins] }));
   await Promise.resolve();
   expect(calls).toHaveLength(1);
   expect(calls[0]!.signal.aborted).toBe(false);
   calls[0]!.finish("https://cdn.example/report.pdf");
-  await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs.src).toBe("https://cdn.example/report.pdf"));
+  await settled();
+  expect(view.state.doc.firstChild!.attrs.src).toBe("https://cdn.example/report.pdf");
 
   void uploadMedia(view, [pdf()], { pos: view.state.doc.content.size });
-  await vi.waitFor(() => expect(calls).toHaveLength(2));
+  await settled();
+  expect(calls).toHaveLength(2);
   view.destroy();
   await Promise.resolve();
   expect(calls[1]!.signal.aborted).toBe(true);
@@ -529,7 +543,8 @@ test("two editors from one extension each keep their own uploads", async () => {
   expect(mediaUploadAt(a.view.state, 0)?.status).toBe("uploading");
   expect(b.view.state.doc.firstChild!.type.name).toBe("paragraph");
   calls[0]!.finish("https://cdn.example/chart.png");
-  await vi.waitFor(() => expect(a.view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/chart.png", upload: null }));
+  await settled();
+  expect(a.view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/chart.png", upload: null });
   expect(mediaUploadAt(b.view.state, 0)).toBeNull();
   a.view.destroy();
   b.view.destroy();
@@ -540,7 +555,8 @@ test("two progress effects for one upload in one transaction: the later one hold
   const { view, select } = page(upload);
   select(1);
   void uploadMedia(view, [pdf()]);
-  await vi.waitFor(() => expect(calls.length).toBe(1));
+  await settled();
+  expect(calls.length).toBe(1);
   const id = view.state.doc.firstChild!.attrs.upload as string;
   view.dispatch(addEffects(view.state.tr, uploadProgress.of({ id, progress: 0.25 }), uploadProgress.of({ id, progress: 0.5 })));
   expect(mediaUploadAt(view.state, 0)?.progress).toBe(0.5);

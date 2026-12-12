@@ -2,10 +2,37 @@
 import { addEffects, createState, type Effect, effectsIn, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
+import type { EditorState, Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { defineCodeHighlights } from "../src";
 import { pierreLanguage } from "../src/languages";
+
+// Time is the test's: a load settles, and an idle moment comes, when it says.
+beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestIdleCallback", "cancelIdleCallback"] }));
+afterEach(() => vi.useRealTimers());
+/** Let pending promises settle and what waits for an idle moment run. */
+const settled = () => vi.runAllTimersAsync();
+
+/**
+ * A view whose next transaction can be waited for: what a load dispatches when it arrives. A lexer
+ * and a highlighter are built by Pierre's own asynchronous work, which no clock of the test's runs.
+ * `hold` keeps a transaction from the view when it returns true.
+ */
+function watched(state: EditorState, editable: boolean, hold?: (tr: Transaction) => boolean) {
+  let waiting: (() => void)[] = [];
+  const view: EditorView = new EditorView(document.createElement("div"), {
+    state,
+    editable: () => editable,
+    dispatchTransaction(tr) {
+      if (!hold?.(tr)) view.updateState(view.state.apply(tr));
+      const woken = waiting;
+      waiting = [];
+      for (const wake of woken) wake();
+    },
+  });
+  return { view, next: () => new Promise<void>((resolve) => waiting.push(resolve)) };
+}
 
 test("Pierre loads the first time a block has a language, once, and again after a failed load", async () => {
   let fail = true;
@@ -20,12 +47,14 @@ test("Pierre loads the first time a block has a language, once, and again after 
   expect(load).not.toHaveBeenCalled();
 
   view.dispatch(view.state.tr.setNodeAttribute(7, "language", "typescript"));
-  await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(1));
+  await settled();
+  expect(load).toHaveBeenCalledTimes(1);
   expect(spans()).toBe(0);
 
   fail = false;
   view.dispatch(view.state.tr.insertText("const a = 1; ", 8));
-  await vi.waitFor(() => expect(spans()).toBeGreaterThan(3));
+  await settled();
+  expect(spans()).toBeGreaterThan(3);
   view.dispatch(view.state.tr.insertText("let b = 2;", 8));
   expect(load).toHaveBeenCalledTimes(2);
   view.destroy();
@@ -36,23 +65,25 @@ test("with `loadLanguage`, blocks are highlighted from their language alone; an 
   const open = (editable: boolean) => {
     const load = vi.fn(async () => highlights);
     const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: load, loadLanguage: pierreLanguage }));
-    const view = new EditorView(document.createElement("div"), { state: createState(extension, { content }), editable: () => editable });
-    return { load, view, spans: () => view.dom.querySelectorAll("span[data-code-token]").length };
+    const { view, next } = watched(createState(extension, { content }), editable);
+    return { load, view, next, spans: () => view.dom.querySelectorAll("span[data-code-token]").length };
   };
 
   const reader = open(false);
-  await vi.waitFor(() => expect(reader.spans()).toBeGreaterThan(3));
+  await reader.next();
+  expect(reader.spans()).toBeGreaterThan(3);
   // Whatever would load it while idle has had its turn.
-  vi.useFakeTimers({ toFake: ["setTimeout", "requestIdleCallback"] });
-  vi.runAllTimers();
-  vi.useRealTimers();
+  await settled();
   expect(reader.load).not.toHaveBeenCalled();
   reader.view.destroy();
 
   const writer = open(true);
-  await vi.waitFor(() => expect(writer.load).toHaveBeenCalledTimes(1));
+  await writer.next();
+  await settled();
+  expect(writer.load).toHaveBeenCalledTimes(1);
+  // Pierre is here: an edit is highlighted as it is made.
   writer.view.dispatch(writer.view.state.tr.insertText("let b = 2; ", 8));
-  await vi.waitFor(() => expect([...writer.view.dom.querySelectorAll("span[data-code-token]")].some((span) => span.textContent === "let ")).toBe(true));
+  expect([...writer.view.dom.querySelectorAll("span[data-code-token]")].some((span) => span.textContent === "let ")).toBe(true);
   writer.view.destroy();
 });
 
@@ -89,13 +120,11 @@ test("each of a transaction's effects is read, in order: two languages painted i
   const content = '<pre><code class="language-ts">const a = 1;</code></pre><pre><code class="language-css">a { color: red }</code></pre>';
   const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: () => new Promise(() => {}), loadLanguage: pierreLanguage }));
   const effects: Effect<unknown>[] = [];
-  const view = new EditorView(document.createElement("div"), {
-    state: createState(extension, { content }),
-    editable: () => false,
-    // Each language's paint, held back, to come in one transaction.
-    dispatchTransaction: (tr) => effects.push(...effectsIn(tr)),
-  });
-  await vi.waitFor(() => expect(effects.length).toBe(2));
+  // Each language's paint, held back, to come in one transaction.
+  const { view, next } = watched(createState(extension, { content }), false, (tr) => (effects.push(...effectsIn(tr)), true));
+  await next();
+  await next();
+  expect(effects.length).toBe(2);
   view.updateState(view.state.apply(addEffects(view.state.tr, ...effects)));
   const painted = [...view.dom.querySelectorAll("pre")].map((pre) => pre.querySelectorAll("span[data-code-token]").length > 0);
   expect(painted).toEqual([true, true]);

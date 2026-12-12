@@ -1,0 +1,43 @@
+import { defineBasicExtension } from "@editor-components/basic";
+import { union } from "@editor-components/core";
+import { apply, type Builder, tagged } from "@editor-components/test-utils";
+import { describe, test } from "vitest";
+import { closeMath, defineMath, insertMathBlock, insertMathInline, openMath, setMathSource } from "../src";
+
+const extension = union(defineBasicExtension(), defineMath());
+const builders = tagged(extension);
+const { doc, p, pre } = builders;
+const need = (name: string): Builder => {
+  const builder = (builders as unknown as Record<string, Builder | undefined>)[name];
+  if (!builder) throw new Error(`No ${name} in the schema`);
+  return builder;
+};
+const math = need("math_inline");
+const block = need("math_block");
+
+describe("insertMathInline", () => {
+  test("makes the selected text an equation's source", () => apply(extension, doc(p("a <a>x^2<b> b")), insertMathInline, doc(p("a ", math("x^2"), " b"))));
+
+  test("puts an empty equation in at the cursor", () => apply(extension, doc(p("a<a>b")), insertMathInline, doc(p("a", math(), "b"))));
+
+  test("fails in code, and across lines", () => {
+    apply(extension, doc(pre("x<a>")), insertMathInline, null);
+    apply(extension, doc(p("a<a>b"), p("c<b>d")), insertMathInline, null);
+  });
+});
+
+describe("insertMathBlock", () => {
+  test("takes an empty line's place, selected", () => apply(extension, doc(p("Intro"), p("<a>")), insertMathBlock, doc(p("Intro"), "<a>", block())));
+
+  test("goes after the line the selection ends in", () =>
+    apply(extension, doc(p("on<a>e"), p("two")), insertMathBlock, doc(p("one"), "<a>", block(), p("two"))));
+});
+
+describe("open equations", () => {
+  test("openMath fails where there is no equation", () => apply(extension, doc(p("x<a>")), openMath(1), null));
+
+  test("closeMath and setMathSource fail with no equation open", () => {
+    apply(extension, doc(p("a", math("x"), "<a>")), closeMath, null);
+    apply(extension, doc(p("a", math("x"), "<a>")), setMathSource("y"), null);
+  });
+});
