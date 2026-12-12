@@ -36,10 +36,11 @@ function layOut() {
   return [a!, b!] as const;
 }
 
-async function mount() {
+async function mount(
+  content = "<p>x</p><div data-node='column_list'><div data-node='column'><p>A</p></div><div data-node='column'><p>B</p></div></div>",
+) {
   const place = document.body.appendChild(document.createElement("div"));
   const root = createRoot(place);
-  const content = "<p>x</p><div data-node='column_list'><div data-node='column'><p>A</p></div><div data-node='column'><p>B</p></div></div>";
   await act(async () =>
     root.render(
       <Editor.Root extension={union(defineBasicExtension(), defineColumns())} defaultContent={content}>
@@ -131,6 +132,24 @@ test("a cancelled resize draws the row's own widths again and stores nothing", a
   await frame();
   expect(widthsOf(a)).toBeCloseTo(0.6);
   await act(async () => void pointer(handle, "pointercancel", 240));
+  expect(view.state.doc).toBe(before);
+  expect(a.style.getPropertyValue("--editor-column-preview-width")).toBe("");
+  await unmount();
+});
+
+test("a resize released at widths that store as the row's own ends its preview", async () => {
+  const { place, unmount } = await mount(
+    "<p>x</p><div data-node='column_list'><div data-node='column' data-width='0.5'><p>A</p></div><div data-node='column' data-width='0.5'><p>B</p></div></div>",
+  );
+  const [a] = layOut();
+  const handle = await handleAt(place, 200);
+  const before = view.state.doc;
+  await act(async () => void pointer(handle, "pointerdown", 200));
+  // Far less than the share widths are stored to.
+  await act(async () => void pointer(handle, "pointermove", 200.01));
+  await frame();
+  expect(widthsOf(a)).toBeGreaterThan(0.5);
+  await act(async () => void pointer(handle, "pointerup", 200.01));
   expect(view.state.doc).toBe(before);
   expect(a.style.getPropertyValue("--editor-column-preview-width")).toBe("");
   await unmount();

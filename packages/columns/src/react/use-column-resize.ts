@@ -154,10 +154,10 @@ export function useColumnResize(): UseColumnResize {
         if (view.isDestroyed) return;
         const pos = rowPos(view, row);
         if (pos < 0) return;
-        // Storing the widths ends the preview, as any change to the document does; a drag back to
-        // where it started stores nothing.
+        // The preview ends, and on release the widths are stored; a drag back to where it started
+        // stores nothing, nor one to widths that round to the row's own.
+        previewColumnWidths(pos, null)(view.state, view.dispatch);
         if (e.type === "pointerup" && widths[index] !== first) setColumnWidths(widths, pos)(view.state, view.dispatch);
-        else previewColumnWidths(pos, null)(view.state, view.dispatch);
         // Anchored again, where the gap now is.
         setGap({ pos, index });
       };
