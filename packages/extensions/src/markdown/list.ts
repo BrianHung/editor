@@ -15,6 +15,22 @@ function runBefore(node: Node, parent: Node, index: number): number {
 }
 
 /**
+ * The marker of the bulleted list or to-do at `index`. To-dos are written as bulleted items, so a
+ * run of bulleted lists and to-dos alternates `-` and `*` from list to list, a row of to-dos being
+ * one list, or they would read back as one loose list.
+ */
+export function bulletAt(parent: Node, index: number): "- " | "* " {
+  let lists = 0;
+  for (let i = index - 1; i >= 0; i--) {
+    const name = parent.child(i).type.name;
+    if (name === "bullet_list") lists++;
+    else if (name !== "checklist_item") break;
+    else if (parent.child(i + 1).type.name !== "checklist_item") lists++;
+  }
+  return lists % 2 ? "* " : "- ";
+}
+
+/**
  * Bulleted lists as `- `, numbered lists from their first number (`3. `), tight or loose as the
  * list's `tight` says. A list right after one of its kind takes the other marker (`*`, `1)`), so the
  * two stay apart.
@@ -23,7 +39,7 @@ export const defineListMarkdown = () =>
   defineMarkdown({
     nodes: {
       bullet_list: (state, node, parent, index) => {
-        const bullet = runBefore(node, parent, index) % 2 ? "* " : "- ";
+        const bullet = bulletAt(parent, index);
         state.renderList(node, "  ", () => bullet);
       },
       ordered_list: (state, node, parent, index) => {

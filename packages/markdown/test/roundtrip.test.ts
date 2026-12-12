@@ -71,6 +71,18 @@ describe("lists", () => {
     );
   });
 
+  test("to-dos next to a bulleted list take the other marker, so a tight list stays tight", () => {
+    const md = roundTrips(
+      doc(
+        n("bullet_list", { tight: true }, n("list_item", p("a"))),
+        n("checklist_item", "t"),
+        n("checklist_item", "u"),
+        n("bullet_list", { tight: true }, n("list_item", p("b"))),
+      ),
+    );
+    expect(md).toBe("- a\n\n* [ ] t\n* [ ] u\n\n- b\n");
+  });
+
   test("a to-do in a numbered list leaves the items after it numbered on", () => {
     const read = markdown.parse("3. a\n4. [ ] t\n5. b\n6. c");
     expect(read.toJSON()).toEqual(

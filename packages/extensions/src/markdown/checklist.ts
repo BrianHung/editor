@@ -1,5 +1,6 @@
 import { defineMarkdown, type MarkdownItPlugin, type StateCore, type Token } from "@editor-components/markdown";
 import { Schema } from "prosemirror-model";
+import { bulletAt } from "./list";
 
 /** The index of the token closing the one at `open`. */
 function closing(tokens: readonly Token[], open: number): number {
@@ -79,7 +80,7 @@ export const defineChecklistMarkdown = () =>
   defineMarkdown({
     nodes: {
       checklist_item: (state, node, parent, index) => {
-        state.write(`- [${node.attrs.checked ? "x" : " "}] `);
+        state.write(`${bulletAt(parent, index)}[${node.attrs.checked ? "x" : " "}] `);
         state.renderInline(node);
         // To-dos in a row are one list, without blank lines between them.
         if (parent.maybeChild(index + 1)?.type === node.type) state.ensureNewLine();
