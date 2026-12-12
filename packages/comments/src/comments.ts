@@ -12,7 +12,7 @@ import {
 import type { Node } from "prosemirror-model";
 import { isHistoryTransaction } from "prosemirror-history";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
-import type { Mappable } from "prosemirror-transform";
+import type { Mappable, StepMap } from "prosemirror-transform";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 /** Where a comment is: a range of the document, by the id the app keeps its thread under. */
@@ -38,15 +38,28 @@ export interface CommentsState {
 
 interface PluginState extends CommentsState {
   decorations: DecorationSet;
-  /** Where each orphaned comment sat in the text that went, so undo can put it back. */
+  /** Where each comment's ends sat in text deleted under them, so undo can put them back. */
   lost: ReadonlyMap<string, Lost>;
 }
 
-/** An orphaned comment's place in the deleted text: its offset from where that text started, and its length. */
-interface Lost {
+/**
+ * An edit a step made at an end of a comment: it replaced text the end was in or next to. `offset`
+ * is where the end was in the text replaced, `deleted` that text, and `inserted` how much went in.
+ */
+interface Edit {
   offset: number;
-  length: number;
+  deleted: string;
+  inserted: number;
 }
+
+/** The edits made at a comment's ends, each end's latest last, so undo can take them back. */
+interface Lost {
+  from: readonly Edit[];
+  to: readonly Edit[];
+}
+
+/** At most this many edits are kept for each end, as prosemirror-history keeps 100 events. */
+const MAX_EDITS = 100;
 
 /** An anchor moved through a mapping as the plugin moves the ones it keeps: its text gone, it collapses where it was. */
 const mapAnchor = (anchor: CommentAnchor, mapping: Mappable): CommentAnchor => ({
@@ -123,39 +136,93 @@ function wroteAtInnerEdge(tr: Transaction, comments: readonly Comment[]): boolea
 }
 
 /**
+ * How many of `edits`, the latest, a step undoes, putting back `inserted` where it took out
+ * `deleted` characters, and where in what it put back the end goes. One edit is undone by its
+ * inverse: the very text it deleted put back. prosemirror-history merges adjacent steps, so one
+ * step also undoes a run of deletions (backspacing) or of insertions (typing) at an end.
+ */
+function undone(edits: readonly Edit[], deleted: number, inserted: string): { count: number; offset: number } | null {
+  let text = "";
+  let offset = 0;
+  let typed = 0;
+  for (let count = 1; count <= edits.length; count++) {
+    const edit = edits[edits.length - count];
+    if (!edit) break;
+    if (count > 1 && (edit.inserted ? edit.deleted || !typed : !edit.deleted || typed)) break;
+    // Put back what each deleted, latest first, at the end as it then was.
+    text = text.slice(0, offset) + edit.deleted + text.slice(offset);
+    offset += edit.offset;
+    typed += edit.inserted;
+    if (text === inserted && typed === deleted) return { count, offset };
+    if (text.length > inserted.length || typed > deleted) break;
+  }
+  return null;
+}
+
+/**
+ * An end of a comment (`side` -1 for its start, 1 for its end) mapped through one step, from
+ * `before` to `after`. A range the step replaced that the end is in or next to is an edit there,
+ * added to `edits`; in undo and redo (`history`), one that undoes the latest edits takes them off
+ * and puts the end back where it was in the text put back.
+ */
+function mapEnd(
+  map: StepMap,
+  [before, after]: [Node, Node],
+  end: { pos: number; edits: readonly Edit[] },
+  side: -1 | 1,
+  history: boolean,
+): { pos: number; edits: readonly Edit[]; back: boolean } {
+  const { pos, edits } = end;
+  let mapped: { pos: number; edits: readonly Edit[]; back: boolean } | null = null;
+  map.forEach((oldStart, oldEnd, newStart, newEnd) => {
+    if (mapped || pos < oldStart || pos > oldEnd) return;
+    const deleted = before.textBetween(oldStart, oldEnd);
+    const back = history ? undone(edits, deleted.length, after.textBetween(newStart, newEnd)) : null;
+    if (back) mapped = { pos: newStart + back.offset, edits: edits.slice(0, -back.count), back: true };
+    else {
+      const edit = { offset: pos - oldStart, deleted, inserted: newEnd - newStart };
+      mapped = { pos: map.map(pos, -side), edits: [...edits, edit].slice(-MAX_EDITS), back: false };
+    }
+  });
+  return mapped ?? { pos: map.map(pos, -side), edits, back: false };
+}
+
+/**
  * Map each anchor through a change (`changedMapping`, so a binding that replaces the whole document,
- * as y-prosemirror does, moves it as an edit would): text typed at either edge stays outside it. A comment whose
- * text is deleted is orphaned at the point where the text was, and remembers its place in it; an
- * undo or redo that puts that text back puts the comment back on it (`restored`).
+ * as y-prosemirror does, moves it as an edit would), a step at a time: text typed at either edge
+ * stays outside it. A comment whose text is deleted is orphaned at the point where the text was.
+ * An undo or redo that puts back text deleted from under an end puts the end back (`mapEnd`), so a
+ * comment comes back whole, orphaned or only cut short.
  */
 function mapComments(tr: Transaction, comments: readonly Comment[], lost: ReadonlyMap<string, Lost>) {
   const history = isHistoryTransaction(tr);
-  const mapping = changedMapping(tr);
-  const inverse = mapping.invert();
+  const { maps } = changedMapping(tr);
   const nextLost = new Map(lost);
   let changed = false;
   let restored = false;
   const next = comments.map((c) => {
-    let from = mapping.map(c.from, 1);
-    let to = Math.max(from, mapping.map(c.to, -1));
-    const place = lost.get(c.id);
-    if (c.orphaned && place && history) {
-      const start = mapping.map(c.from, -1);
-      if (mapping.map(c.from, 1) - start >= place.offset + place.length) {
-        from = start + place.offset;
-        to = from + place.length;
-      }
-    }
-    const orphaned = from === to;
-    if (orphaned && !c.orphaned) nextLost.set(c.id, { offset: c.from - inverse.map(from, -1), length: c.to - c.from });
-    if (!orphaned) nextLost.delete(c.id);
-    if (c.orphaned && !orphaned) restored = true;
-    if (from === c.from && to === c.to) return c;
+    let from = { pos: c.from, edits: lost.get(c.id)?.from ?? [] };
+    let to = { pos: c.to, edits: lost.get(c.id)?.to ?? [] };
+    maps.forEach((map, i) => {
+      const docs: [Node, Node] = [tr.docs[i] ?? tr.before, tr.docs[i + 1] ?? tr.doc];
+      const start = mapEnd(map, docs, from, -1, history);
+      const end = mapEnd(map, docs, to, 1, history);
+      if (start.back || end.back) restored = true;
+      // Text replaced under the whole comment leaves its start after its end: it collapses.
+      [from, to] = [start, { ...end, pos: Math.max(start.pos, end.pos) }];
+    });
+    if (from.edits.length || to.edits.length) nextLost.set(c.id, { from: from.edits, to: to.edits });
+    else nextLost.delete(c.id);
+    if (from.pos === c.from && to.pos === c.to) return c;
     changed = true;
-    return { id: c.id, from, to, orphaned };
+    return { id: c.id, from: from.pos, to: to.pos, orphaned: from.pos === to.pos };
   });
   return { comments: changed ? next : comments, lost: nextLost, restored };
 }
+
+/** `lost` less `id`'s cuts. */
+const without = (lost: ReadonlyMap<string, Lost>, id: string): ReadonlyMap<string, Lost> =>
+  lost.has(id) ? new Map([...lost].filter(([other]) => other !== id)) : lost;
 
 /** Options for `defineComments`. */
 export interface CommentsOptions {
@@ -186,16 +253,23 @@ export function commentsPlugin(): Plugin<PluginState> {
         let told = false;
         for (const effect of effectsIn(tr)) {
           if (effect.is(setEffect)) {
+            const held = comments;
             const loaded = effect.value.map(comment);
-            if (!same(loaded, comments)) comments = loaded;
-            const now = comments;
-            lost = new Map([...lost].filter(([id]) => now.some((c) => c.id === id && c.orphaned)));
+            if (!same(loaded, held)) comments = loaded;
+            // An anchor loaded where it already was keeps its cuts; a moved or new one has none.
+            const kept = (id: string) => {
+              const [was, now] = [held, loaded].map((list) => list.find((c) => c.id === id));
+              return !!was && !!now && was.from === now.from && was.to === now.to;
+            };
+            lost = new Map([...lost].filter(([id]) => kept(id)));
           } else if (effect.is(addEffect)) {
             const added = comment(effect.value);
             comments = comments.some((c) => c.id === added.id) ? comments.map((c) => (c.id === added.id ? added : c)) : [...comments, added];
+            lost = without(lost, added.id);
           } else if (effect.is(removeEffect)) {
             const removed = effect.value;
             comments = comments.filter((c) => c.id !== removed);
+            lost = without(lost, removed);
           } else if (effect.is(activeEffect)) {
             active = effect.value;
           } else continue;
