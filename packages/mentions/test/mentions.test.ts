@@ -76,6 +76,13 @@ test("[[Title]] becomes a page mention when the title resolves", () => {
   expect(view.state.doc.firstChild!.child(1).attrs).toMatchObject({ id: "p1", kind: "page", label: "Roadmap" });
 });
 
+test("[[Title]] typed in inline code stays text", () => {
+  const { type, press, doc } = page();
+  press("Mod-e");
+  type("[[Roadmap]]");
+  expect(doc()).toBe('doc(paragraph(code("[[Roadmap]]")))');
+});
+
 test('Backspace after a mention deletes it whole, or with backspace: "text" turns it back into its text less a letter', () => {
   const content = '<p>hi <span data-node="mention" data-kind="person" data-id="u1">@Ada Lovelace</span></p>';
   const whole = page(content);
