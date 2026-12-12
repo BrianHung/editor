@@ -66,8 +66,19 @@ function unknownTokens(schema: Schema, tokens: Readonly<Record<string, ParseSpec
 
 /** Characters every rule asks to escape, as one pattern. */
 function escapes(rules: readonly MarkdownRule[]): RegExp {
-  // Inline HTML is read, so a `<` that would start a tag is escaped.
-  const sources = ["<(?=[A-Za-z/!?])", ...rules.flatMap((r) => (r.escape ? [r.escape.source] : []))];
+  const sources = [
+    // Inline HTML and character references are read: a `<` that would start a tag, and an `&` that
+    // would start a reference.
+    "<(?=[A-Za-z/!?])",
+    "&(?=#|[A-Za-z][A-Za-z0-9]*;)",
+    // A bare URL is read as a link: its scheme's `:`.
+    "(?<=\\b(?:https?|ftp)):(?=//)",
+    // At the start of a line, `1)` starts a list as `1.` does (prosemirror-markdown escapes that one),
+    // and `:::` a container. Escaped elsewhere in a line too, where it reads the same.
+    "(?<=^\\d+)\\)(?=\\s|$)",
+    "^:(?=::)",
+    ...rules.flatMap((r) => (r.escape ? [r.escape.source] : [])),
+  ];
   return new RegExp(sources.map((s) => `(?:${s})`).join("|"), "g");
 }
 
@@ -89,12 +100,19 @@ export function contentRead(doc: Node): Fragment {
 }
 
 const FRONT_MATTER = /^---[ \t]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/;
+const KEY_VALUE = /^([\w-]+)\s*:\s*(.*?)\s*$/;
+
+/** Whether a leading `---` block is front matter: `key: value` lines, and no others. */
+const isFrontMatter = (text: string) => {
+  const lines = text.split(/\r?\n/).filter((line) => line.trim());
+  return lines.length > 0 && lines.every((line) => KEY_VALUE.test(line));
+};
 
 /** Front matter's `key: value` lines; a value that is JSON is read as JSON, anything else as text. */
 function readFrontMatter(text: string): Record<string, unknown> {
   const data: Record<string, unknown> = {};
   for (const line of text.split(/\r?\n/)) {
-    const [, key, value] = /^([\w-]+)\s*:\s*(.*?)\s*$/.exec(line) ?? [];
+    const [, key, value] = KEY_VALUE.exec(line) ?? [];
     if (key === undefined || value === undefined) continue;
     try {
       data[key] = JSON.parse(value);
@@ -103,6 +121,19 @@ function readFrontMatter(text: string): Record<string, unknown> {
     }
   }
   return data;
+}
+
+/**
+ * `write`, writing whitespace that starts a textblock as a reference: Markdown drops it, or reads
+ * four spaces as code.
+ */
+function keepingIndent(write: NodeSerializer): NodeSerializer {
+  return (state, node, parent, index) => {
+    const text = node.text ?? "";
+    if (index > 0 || !/^[ \t]/.test(text) || !parent.isTextblock) return write(state, node, parent, index);
+    state.text(text.startsWith("\t") ? "&#9;" : "&#32;", false);
+    if (text.length > 1) write(state, node.type.schema.text(text.slice(1), node.marks), parent, index);
+  };
 }
 
 /** A schema's Markdown: a `MarkdownSerializer` and a `MarkdownParser` built from rules. */
@@ -138,6 +169,7 @@ export class Markdown {
       const is = containers[node.type.name];
       return is === true || is?.(node) === true;
     };
+    if (nodes.text) nodes.text = keepingIndent(nodes.text);
     // prosemirror-markdown hands its options to the writers as they are: `writeContainer` reads `containers`.
     const options = { escapeExtraCharacters: escapes(rules), strict: false, containers: isContainer };
     this.serializer = new MarkdownSerializer(nodes, marks, options);
@@ -150,17 +182,19 @@ export class Markdown {
     const data: Record<string, unknown> = Object.assign({}, ...this.frontMatter.map((r) => r.write?.(doc) ?? {}));
     const keys = Object.entries(data).filter(([, value]) => value !== undefined);
     const head = keys.length ? `---\n${keys.map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join("\n")}\n---\n\n` : "";
-    const body = this.serializer.serialize(doc, { tightLists: true });
+    // A rule that opens the document is written `***`: `---` there would open front matter.
+    const body = this.serializer.serialize(doc, { tightLists: true }).replace(/^---(?=\n|$)/, "***");
     return head + body + (body ? "\n" : "");
   }
 
   /**
    * Markdown as a document. Anything no rule reads is kept as text: an unknown block of HTML as a
-   * code block, inline HTML as its text. Front matter goes to the rules that read it and is dropped
-   * otherwise.
+   * code block, inline HTML as its text. Front matter, a leading `---` block of `key: value` lines,
+   * goes to the rules that read it and is dropped otherwise; any other `---` is a rule.
    */
   parse(text: string): Node {
-    const head = FRONT_MATTER.exec(text);
+    const found = FRONT_MATTER.exec(text);
+    const head = found && isFrontMatter(found[1] ?? "") ? found : null;
     // A core rule can read the schema from `state.env.schema`.
     let doc = this.parser.parse(head ? text.slice(head[0].length) : text, { schema: this.schema });
     const data = readFrontMatter(head?.[1] ?? "");

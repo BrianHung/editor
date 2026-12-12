@@ -24,6 +24,24 @@ describe("text blocks", () => {
     roundTrips(doc(p("# not a heading"), p("1. not a list, *not em*, <u>not html</u>, a_b_c and [not](a link)"), p("- not a bullet")));
   });
 
+  test("text that reads as syntax only at a line's start or as a reference is escaped: 1), :::, indents, entities, bare URLs", () => {
+    for (const s of ["1) x", "    lead", "\ttab", " one space", ":::callout", "&copy; and &amp;", "&nbsp;", "&#32;", "see https://e.com now"])
+      roundTrips(doc(p(s)));
+    roundTrips(doc(n("heading", { level: 2 }, "  indented")));
+  });
+
+  test("a document that opens with a rule is no front matter", () => {
+    expect(roundTrips(doc(n("horizontal_rule"), n("heading", { level: 2 }, "Intro"), n("horizontal_rule"), p("after")))).toBe(
+      "***\n\n## Intro\n\n---\n\nafter\n",
+    );
+    roundTrips(doc(n("horizontal_rule"), p("a: b"), n("horizontal_rule")));
+    // Written by another tool: only `key: value` lines are front matter.
+    expect(markdown.parse("---\n\n## Notes\n\n---\n\nEnd").toJSON()).toEqual(
+      doc(n("horizontal_rule"), n("heading", { level: 2 }, "Notes"), n("horizontal_rule"), p("End")).toJSON(),
+    );
+    expect(markdown.parse("---\ntitle: x\ntags: [a]\n---\n\nEnd").toJSON()).toEqual(doc(p("End")).toJSON());
+  });
+
   test("hard breaks", () => {
     expect(roundTrips(doc(p("one", n("hard_break"), "two")))).toBe("one\\\ntwo\n");
     expect(markdown.parse("one<br>two\n\nthree  \nfour").toJSON()).toEqual(doc(p("one", n("hard_break"), "two"), p("three", n("hard_break"), "four")).toJSON());

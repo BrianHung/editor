@@ -90,6 +90,19 @@ describe("copying as Markdown", () => {
     expect(copied(view)).toBe("## Plan\n\n- **One**\n- Two\n\n$$\nx^2\n$$");
   });
 
+  test("part of one block is its words, without the block's fence or heading marker", () => {
+    const code = editor('<pre data-language="ts"><code>const answer = 42;</code></pre>');
+    code.view.dispatch(code.view.state.tr.setSelection(TextSelection.create(code.view.state.doc, 7, 13)));
+    expect(copied(code.view)).toBe("answer");
+    const heading = editor("<h2>hello world</h2>");
+    heading.view.dispatch(heading.view.state.tr.setSelection(TextSelection.create(heading.view.state.doc, 7, 12)));
+    expect(copied(heading.view)).toBe("world");
+    // Within a list item, still the line's text.
+    const item = editor("<ul><li><p>one two</p></li></ul>");
+    item.view.dispatch(item.view.state.tr.setSelection(TextSelection.create(item.view.state.doc, 7, 10)));
+    expect(copied(item.view)).toBe("two");
+  });
+
   test("lists with their markers and nesting, to-dos, quotes and tables", () => {
     const { view } = editor(
       [

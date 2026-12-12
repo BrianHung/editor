@@ -100,6 +100,17 @@ describe("the block being written reads as it will once finished", () => {
     );
   });
 
+  test("an open equation is an equation of what has come, a blank line in it included", () => {
+    const math = (tex: string) => ({ type: "math_block", content: [text(tex)] });
+    expect(sofar("$$\nx^2")).toEqual(doc(math("x^2")));
+    expect(sofar("$$\nx^2\n\ny")).toEqual(doc(math("x^2\n\ny")));
+    const source = "$$\nx^2\n\ny\n$$\n\nafter\n";
+    const stream = streamMarkdown(markdown);
+    // Never its dollars as text in a paragraph.
+    for (const char of source) expect(stream.push(char).firstChild?.textContent).not.toContain("$");
+    expect(stream.doc.toJSON()).toEqual(doc(math("x^2\n\ny"), p(text("after"))));
+  });
+
   test("a line that is only a marker so far waits for its text", () => {
     const one = { type: "ordered_list" };
     expect(sofar("1. One\n2")).toMatchObject({ content: [{ ...one, content: [{ content: [p(text("One"))] }] }] });

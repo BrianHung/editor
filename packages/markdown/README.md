@@ -51,7 +51,7 @@ const doc = markdown.parse("# Plan\n\n- [ ] Ship");
 - A block is a container, the generic directive syntax that remark-directive and markdown-it's containers read: `:::callout{icon="💡" color="gray"}`, its blocks, then `:::`. A container holding another has a longer fence, so they nest.
 - Inline content is the HTML the node already writes: `<u>`, `<sub>`, `<span data-color="red">`, a mention's `<span data-node="mention">`. GitHub shows it as HTML.
 
-`markdown.parse(text)` reads GitHub's Markdown (tables, task lists, strikethrough, alerts, bare links), inline HTML, containers and front matter. What no rule reads is kept as text, not refused: a block of HTML becomes a code block in `html` (a paragraph if there are no code blocks), inline HTML no rule knows, such as `<kbd>`, stays as its text, and inline syntax whose node the schema lacks stays as its source, delimiters and all (`$x^2$` with block equations only). HTML comments are dropped. Front matter goes to the rules that read it and is dropped otherwise.
+`markdown.parse(text)` reads GitHub's Markdown (tables, task lists, strikethrough, alerts, bare links), inline HTML, containers and front matter. What no rule reads is kept as text, not refused: a block of HTML becomes a code block in `html` (a paragraph if there are no code blocks), inline HTML no rule knows, such as `<kbd>`, stays as its text, and inline syntax whose node the schema lacks stays as its source, delimiters and all (`$x^2$` with block equations only). HTML comments are dropped. Front matter, a leading `---` block of `key: value` lines, goes to the rules that read it and is dropped otherwise; any other `---` is a rule, and a rule that opens a document is written `***`.
 
 ### Per node
 
@@ -59,7 +59,7 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 
 | Node or mark | Markdown | Lost |
 |---|---|---|
-| paragraph, heading 1–6, blockquote, horizontal rule | `#`, `>`, `---` | An empty paragraph |
+| paragraph, heading 1–6, blockquote, horizontal rule | `#`, `>`, `---`. Text that would read as syntax is escaped, and a line's leading space is `&#32;` | An empty paragraph. Whitespace at the end of a line |
 | bullet and numbered lists | `- `, `3. `, tight or loose as the list's `tight` says (read from the Markdown, tight for a list made in the editor); a list right after one of its kind (to-dos counting as bulleted) takes `*` or `1)` | A tight list with a to-do under one of its items reads back loose |
 | to-do (`checklist_item`) | `- [ ] `, `- [x] ` | Nothing. Read back, blocks nested under a task follow it, as a to-do holds only its line, and a task in a numbered list splits it, the items after it keeping their numbers |
 | toggle list, toggle heading | `:::toggle` holding the list, or the heading and its blocks | Nothing |
@@ -93,7 +93,7 @@ for await (const chunk of reply) render(stream.push(chunk));
 render(stream.done());
 ```
 
-`streamMarkdown(markdown)` reads Markdown as it arrives, for an AI reply. `push(chunk)` adds text and gives the document so far. Only the blocks still being written are parsed again, so each push costs about as much as the last block, and the blocks before it are the same nodes as before. The block being written reads as it will once finished: an open `**`, `` ` `` or link is closed, and a line that is only a marker (`-`, `1.`, `#`) waits for its text. `done()` gives the document exactly as `markdown.parse` reads the whole text, keeping the nodes that read the same. `@editor-components/message` draws it.
+`streamMarkdown(markdown)` reads Markdown as it arrives, for an AI reply. `push(chunk)` adds text and gives the document so far. Only the blocks still being written are parsed again, so each push costs about as much as the last block, and the blocks before it are the same nodes as before. The block being written reads as it will once finished: an open `**`, `` ` ``, link or `$$` equation is closed, and a line that is only a marker (`-`, `1.`, `#`) waits for its text. `done()` gives the document exactly as `markdown.parse` reads the whole text, keeping the nodes that read the same. `@editor-components/message` draws it.
 
 ## The clipboard
 
@@ -104,7 +104,7 @@ union(extension, defineMarkdownPaste(), defineMarkdownCopy());
 ```
 
 - `defineMarkdownPaste({ test? })`: pasted plain text that reads as Markdown (`looksLikeMarkdown`) becomes blocks, read by the same rules. HTML on the clipboard is pasted as it is, and so is text pasted as plain text (⌘⇧V) or into code.
-- `defineMarkdownCopy()`: the clipboard's plain text is what was copied, as Markdown. The HTML on the clipboard is unchanged. Opt-in: without it, plain text is the text alone.
+- `defineMarkdownCopy()`: the clipboard's plain text is what was copied, as Markdown; part of one block is its words, with their marks, without the block's syntax (`## `, a fence). The HTML on the clipboard is unchanged. Opt-in: without it, plain text is the text alone.
 
 ## A rule of your own
 

@@ -10,8 +10,8 @@ export interface MarkdownStream {
   readonly doc: Node;
   /**
    * Add text and get the document so far. Finished blocks keep their nodes. The block being written
-   * reads as it will once finished: an open `**` or `` ` `` is closed, a link shows its text, and a
-   * line that is only a marker so far is left out.
+   * reads as it will once finished: an open `**`, `` ` `` or `$$` equation is closed, a link shows
+   * its text, and a line that is only a marker so far is left out.
    */
   push(chunk: string): Node;
   /** End the text: the document as `Markdown.parse` reads it, finished blocks keeping their nodes. */
@@ -45,25 +45,33 @@ function lineStart(text: string, line: number): number {
 
 /**
  * A last line that so far is only a block's marker (`-`, `1.`, `#`, `>`), the start of a fence
- * (`` ` ``, `~~`), or a run that could underline the line above into a heading (`--`, `==`): shown,
+ * (`` ` ``, `~~`, `$`), or a run that could underline the line above into a heading (`--`, `==`): shown,
  * it would draw a block that the next characters take back.
  */
-const UNFINISHED_LINE = /^[ \t]*(?:[-+*]|\d{1,9}[.)]?|#{1,6}|>|`{1,2}|~{1,2}|[-*_=](?:[ \t]*[-*_=])*)?[ \t]*$/;
+const UNFINISHED_LINE = /^[ \t]*(?:[-+*]|\$|\d{1,9}[.)]?|#{1,6}|>|`{1,2}|~{1,2}|[-*_=](?:[ \t]*[-*_=])*)?[ \t]*$/;
 
-const FENCE = /^[ \t]*(`{3,}|~{3,})(.*)$/;
+const FENCE = /^[ \t]*(`{3,}|~{3,}|\$\$)(.*)$/;
 
-/** Whether the last of `lines` is inside a fenced code block that hasn't closed. */
-function inOpenFence(lines: readonly string[]): boolean {
+/**
+ * The fence of the code block or equation the last of `lines` is inside, which hasn't closed, or
+ * null. An equation (`$$`) closes on a line ending in `$$`, as @mdit/plugin-tex reads it.
+ */
+function openFence(lines: readonly string[]): string | null {
   let open: string | null = null;
   for (const line of lines) {
+    if (open === "$$") {
+      if (line.trimEnd().endsWith("$$")) open = null;
+      continue;
+    }
     const [, run = "", rest = ""] = FENCE.exec(line) ?? [];
     if (!run) continue;
     if (open === null) {
-      // A backtick fence's info string can't have a backtick: that line is inline code.
-      if (!(run[0] === "`" && rest.includes("`"))) open = run;
+      // A backtick fence's info string can't have a backtick: that line is inline code. `$$x$$` is closed.
+      if (run === "$$") open = rest.trimEnd().endsWith("$$") ? null : run;
+      else if (!(run[0] === "`" && rest.includes("`"))) open = run;
     } else if (run[0] === open[0] && run.length >= open.length && !rest.trim()) open = null;
   }
-  return open !== null;
+  return open;
 }
 
 const isSpace = (char: string | undefined) => char === undefined || /\s/.test(char);
@@ -137,7 +145,10 @@ function closeInline(text: string): string {
 function finishing(text: string): string {
   const lines = text.split("\n");
   if (UNFINISHED_LINE.test(lines[lines.length - 1] ?? "")) lines.pop();
-  if (!lines.length || inOpenFence(lines)) return lines.join("\n");
+  const fence = lines.length ? openFence(lines) : null;
+  // markdown-it closes a code block at the end of the text, but an equation only on its `$$`.
+  if (fence === "$$") return [...lines, "$$"].join("\n");
+  if (!lines.length || fence) return lines.join("\n");
   // The paragraph being written: the lines after the last blank one.
   let start = lines.length;
   while (start > 0 && (lines[start - 1] ?? "").trim()) start--;

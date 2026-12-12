@@ -1,5 +1,5 @@
 import { definePlugin, facetValue } from "@editor-components/core";
-import { Slice } from "prosemirror-model";
+import { Fragment, type Node, Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import { contentRead, markdownOf } from "./markdown";
 import { markdownRules } from "./rules";
@@ -35,7 +35,22 @@ export function defineMarkdownPaste({ test = looksLikeMarkdown }: MarkdownPasteO
   );
 }
 
-/** Copied content on the clipboard's plain text as Markdown, written by the editor's Markdown. */
+/** The one textblock `slice` holds part of, open at both ends, or null. */
+function partOfOne(slice: Slice): Node | null {
+  let { content } = slice;
+  for (let depth = 0; depth < Math.min(slice.openStart, slice.openEnd); depth++) {
+    const only = content.childCount === 1 ? content.firstChild : null;
+    if (!only || only.isTextblock) return only;
+    content = only.content;
+  }
+  return null;
+}
+
+/**
+ * Copied content on the clipboard's plain text as Markdown, written by the editor's Markdown. Part
+ * of one block is its words with their marks, or a code block's or an equation's text, without the
+ * block's syntax (`## `, a fence).
+ */
 export function defineMarkdownCopy() {
   return definePlugin(
     new Plugin({
@@ -44,7 +59,13 @@ export function defineMarkdownCopy() {
           // An empty string leaves the text to ProseMirror.
           if (!facetValue(view.state, markdownRules).length) return "";
           const markdown = markdownOf(view.state);
-          return markdown.serialize(markdown.schema.topNodeType.create(null, slice.content)).replace(/\n$/, "");
+          const { schema } = markdown;
+          const part = partOfOne(slice);
+          let content = slice.content;
+          if (part?.type.spec.code) return part.textContent;
+          // Its words with their marks, as a paragraph's.
+          if (part && schema.nodes.paragraph?.validContent(part.content)) content = Fragment.from(schema.nodes.paragraph.create(null, part.content));
+          return markdown.serialize(schema.topNodeType.create(null, content)).replace(/\n$/, "");
         },
       },
     }),
