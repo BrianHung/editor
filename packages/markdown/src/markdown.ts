@@ -22,11 +22,7 @@ function handledTypes(tokens: Readonly<Record<string, ParseSpec>>): Set<string> 
   return handled;
 }
 
-/**
- * Keep what no rule reads as text: an unknown element's content, a block of HTML as a code block
- * (or a paragraph), inline source as its text, delimiters and all. HTML comments are dropped, and
- * inline content where a block must be goes in a paragraph.
- */
+/** A markdown-it plugin that keeps what no rule reads as text, and drops HTML comments. */
 function unknownTokens(schema: Schema, tokens: Readonly<Record<string, ParseSpec>>): MarkdownItPlugin {
   const handled = handledTypes(tokens);
   const textblockOpens = new Set(
@@ -109,11 +105,7 @@ function readFrontMatter(text: string): Record<string, unknown> {
   return data;
 }
 
-/**
- * A schema's Markdown: a `MarkdownSerializer` and a `MarkdownParser` built from rules, highest
- * priority first. GitHub's Markdown where it has the syntax; containers (`:::callout`) and inline
- * HTML (`<u>`) where it has none. An editor's is `markdownOf(state)`.
- */
+/** A schema's Markdown: a `MarkdownSerializer` and a `MarkdownParser` built from rules. */
 export class Markdown {
   /** Writes documents, by the rules' `nodes` and `marks`. Attributes no rule writes are left out. */
   readonly serializer: MarkdownSerializer;

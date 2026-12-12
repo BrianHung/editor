@@ -34,12 +34,7 @@ function insertLink(state: EditorState, href: string): Transaction {
   return tr.setSelection(TextSelection.create(tr.doc, from + href.length));
 }
 
-/**
- * What embeds do with a link pasted alone on an empty line, as media's `pasteURL` asks them (after
- * image and video files): with `"embed"` one a provider (other than the generic one) takes is
- * embedded, and undo gives the link back. Otherwise it is left to the text, where the paste menu
- * (`pasteLinkChoices`) offers to make it a bookmark or an embed.
- */
+/** A media paste handler that embeds a link pasted alone on an empty line, through `toEmbed`. */
 export function pasteEmbedLink(toEmbed: (state: EditorState, link: PastedLink) => Transaction | null): (view: EditorView, url: string) => boolean {
   return (view, text) => {
     const url = lonePastedURL(text);
@@ -81,11 +76,7 @@ const bookmarkLookups = new PluginKey<Lookups>("embed-bookmarks");
 /** A link's lookup settled, with a card or without one. */
 const bookmarkSettled = defineEffect<string>();
 
-/**
- * Whether `fetchBookmark` is still looking up `url` for a bookmark put in here. A bookmark with no
- * title that nobody is looking up (none was asked for, it found nothing, or another peer put it in)
- * isn't loading: it shows its link.
- */
+/** Whether `fetchBookmark` is still looking up `url` for a bookmark put in here. */
 export function isBookmarkPending(state: EditorState, url: string): boolean {
   return bookmarkLookups.getState(state)?.pending.has(url) ?? false;
 }
@@ -95,12 +86,7 @@ export function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark |
   return fetchBookmark ? [bookmarkPlugin(fetchBookmark)] : [];
 }
 
-/**
- * Fills in the cards of bookmarks put in here without a title, asking `fetchBookmark` once per link.
- * Only the peer that put a bookmark in looks it up; the others get its card with the edit. A lookup
- * is pending from the edit that asks for it to the one that says it settled (`bookmarkSettled`), and
- * the plugin's view starts one for each link that became pending.
- */
+/** The plugin that fills in the cards of bookmarks put in here without a title, once per link. */
 function bookmarkPlugin(fetchBookmark: FetchBookmark) {
   return new Plugin<Lookups>({
     key: bookmarkLookups,

@@ -4,11 +4,7 @@ import { defineMarkdown, leafContainer, tokenAttrs, writeContainer } from "@edit
 const urlOf = (url: string | undefined) => (url ? (parseEmbedURL(url)?.href ?? "") : "");
 const sizeOf = (value: string | undefined) => (value === undefined ? null : /%$/.test(value) ? value : Number(value) || null);
 
-/**
- * Embeds and bookmarks have no Markdown, so each is a container with its link and the caption as its
- * body: `:::embed{url="…" width="640"}`, `:::bookmark{url="…" title="…"}`. An embed's aspect ratio is
- * left out; the link is all a reader needs to see what it was.
- */
+/** Embeds and bookmarks as containers with their link and their caption: `:::embed{url="…"}`. */
 export const defineEmbedMarkdown = () =>
   defineMarkdown({
     nodes: {

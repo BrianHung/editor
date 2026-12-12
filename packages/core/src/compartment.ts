@@ -4,26 +4,13 @@ import { locate } from "./facet";
 import { resolve } from "./resolve";
 
 /**
- * A part of the configuration that can be swapped while the editor runs, as CodeMirror's
- * `Compartment`: editable or read-only, a placeholder, collaboration on or off.
- *
- * ```ts
- * const readOnly = defineCompartment();
- * const state = createState(union(page, readOnly.of(editable(true))));
- * view.updateState(readOnly.reconfigure(view.state, editable(false)));
- * ```
- *
- * The schema is fixed when the state is made, so what a compartment holds can change plugins, keys,
- * rules and facet values, not nodes or marks.
+ * A part of the configuration that can be swapped while the editor runs: CodeMirror's
+ * `Compartment`. It can hold plugins, keys, rules and facet values, not nodes or marks.
  */
 export interface Compartment extends CompartmentRef {
   /** The compartment in an extension tree, holding `extension` until it is reconfigured. */
   of<Nodes extends string, Marks extends string>(extension: Extension<Nodes, Marks>): Extension<Nodes, Marks>;
-  /**
-   * `state` with the compartment holding `extension` instead: ProseMirror's own `state.reconfigure`
-   * with the plugins the new configuration makes. Plugins in both keep their state. Plugins added to
-   * the state outside its extension (by a framework) stay, after the rest.
-   */
+  /** `state` with the compartment holding `extension`, plugins in both keeping their state. */
   reconfigure(state: EditorState, extension: Extension): EditorState;
   /** What the compartment holds in `state`, or undefined when it isn't in it. */
   get(state: EditorState): Extension | undefined;

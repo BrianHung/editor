@@ -7,12 +7,7 @@ export { BookmarkView, defaultEmbedLabels, EmbedLabels, EmbedView } from "./view
 
 type View = ComponentType<NodeViewComponentProps>;
 
-/**
- * Embeds and bookmarks drawn with React, on `@editor-components/media/react`: the frame with its
- * provider's sandbox and handles to resize it, the bookmark's card, and the caption's placeholder.
- * Pass views of your own (`component`, `bookmark`) built on `MediaBlock`'s parts to draw them your
- * way. Add with `defineEmbed()`; build a toolbar and the link picker from `useEmbedToolbar` and `useEmbedPicker`.
- */
+/** Embeds and bookmarks drawn with React, by `EmbedView` and `BookmarkView` or views of your own. */
 export function defineEmbedViews({ component = EmbedView, bookmark = BookmarkView }: { component?: View; bookmark?: View } = {}) {
   return defineNodeComponents({ embed: component, bookmark });
 }

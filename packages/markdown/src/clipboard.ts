@@ -19,11 +19,7 @@ export const looksLikeMarkdown = (text: string): boolean => BLOCK.test(text) || 
 // ProseMirror tries the next parser, then its own, when one returns nothing, though the prop's type says a Slice.
 const passOn = undefined as unknown as Slice;
 
-/**
- * Pasted Markdown becomes blocks, read by the editor's Markdown (`markdownOf`). Only plain text is read
- * as Markdown (a page's HTML is pasted as it is), not in code, not when pasted as plain text (⌘⇧V),
- * and not in an editor without Markdown rules.
- */
+/** Pasted plain text that reads as Markdown, read into blocks by the editor's Markdown. */
 export function defineMarkdownPaste({ test = looksLikeMarkdown }: MarkdownPasteOptions = {}) {
   return definePlugin(
     new Plugin({
@@ -39,12 +35,7 @@ export function defineMarkdownPaste({ test = looksLikeMarkdown }: MarkdownPasteO
   );
 }
 
-/**
- * What is copied goes on the clipboard's plain text as Markdown, written by the editor's Markdown
- * (`markdownOf`), so it pastes into a Markdown file, a chat or a model with its formatting. The HTML
- * on the clipboard is unchanged. Opt-in: without it, or without Markdown rules, plain text is the text
- * alone.
- */
+/** Copied content on the clipboard's plain text as Markdown, written by the editor's Markdown. */
 export function defineMarkdownCopy() {
   return definePlugin(
     new Plugin({

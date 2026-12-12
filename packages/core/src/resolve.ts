@@ -20,9 +20,8 @@ import { transactionLog } from "./listen";
 import { type Built, byFacet, type Facet, facets, facetsPlugin, locate, type MarkComponent, type NodeComponent, outputOf, sameItems } from "./facet";
 
 /**
- * Every part in an extension tree, highest priority first, in the order given within a priority.
- * A part that is in the tree more than once (the same extension added twice, or a facet's `enables`)
- * is kept once, where it is highest. A compartment holds what `contents` says it does now.
+ * Every part in an extension tree, highest priority first, each once, where it is highest. A
+ * compartment holds what `contents` gives it.
  */
 export function flatten(extension: Extension, contents: ReadonlyMap<CompartmentRef, Extension> = new Map()): Part[] {
   const out: { part: Part; priority: Priority; order: number }[] = [];

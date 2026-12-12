@@ -2,10 +2,7 @@ import { Fragment, type Node } from "prosemirror-model";
 import type { Transaction } from "prosemirror-state";
 import { AddMarkStep, AddNodeMarkStep, AttrStep, Mapping, RemoveMarkStep, RemoveNodeMarkStep, ReplaceStep, StepMap } from "prosemirror-transform";
 
-/*
- * What a transaction changed: its mapping with a whole-document replace narrowed to where the
- * document differs, and the ranges a group of transactions wrote.
- */
+// What a transaction changed: its mapping with whole-document replaces narrowed, and the ranges it wrote.
 
 /**
  * A step map from `before` to `after` with one range for each place they differ. Children the two
@@ -78,16 +75,7 @@ function diffRun(a: Fragment, b: Fragment, pos: number, ranges: number[]) {
 
 const narrowed = new WeakMap<Transaction, { steps: number; mapping: Mapping }>();
 
-/**
- * `tr.mapping`, with each step that replaces the whole document narrowed to where the document
- * changed. A binding that rewrites the document rather than stepping through it (y-prosemirror, on
- * each change another peer makes) replaces it whole, so its own map says everything changed and
- * maps every position to an end of the document. This one moves a position before the change not
- * at all and one after it by what the change added or removed, as a step of that change would:
- * what a plugin maps its decorations or positions through to keep them across such a change. Changes
- * far apart in one replace (a binding that batches keystrokes, or syncs what a peer wrote offline)
- * are each a range of their own, so what lies between them stays put.
- */
+/** `tr.mapping`, with each step that replaces the whole document narrowed to where it differs. */
 export function changedMapping(tr: Transaction): Mapping {
   const known = narrowed.get(tr);
   if (known?.steps === tr.steps.length) return known.mapping;
@@ -103,12 +91,8 @@ export function changedMapping(tr: Transaction): Mapping {
 }
 
 /**
- * The ranges of the last transaction's document that a group of transactions wrote: what an
- * `appendTransaction` looks at to normalize only what changed. A node whose attributes or marks
- * changed (`setNodeAttribute`, `addNodeMark`, which move nothing) is written whole, and so is the
- * text a mark was added to or taken from. A step that replaces the whole
- * document writes only where it differs (`changedMapping`). With `include`, only the transactions
- * it passes count as writing; the rest still move the ranges.
+ * The ranges of the last document that `transactions` wrote. With `include`, only the transactions
+ * it passes write; the rest still move the ranges.
  */
 export function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): { from: number; to: number }[] {
   let ranges: { from: number; to: number }[] = [];

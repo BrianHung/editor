@@ -63,11 +63,7 @@ const taskItems: MarkdownItPlugin = (md) => {
   });
 };
 
-/**
- * To-dos as GitHub's task list items, `- [ ] ` and `- [x] `, one per line. A task list item read
- * from Markdown leaves its list as a to-do; what was nested under it follows it, as a to-do holds
- * only its line.
- */
+/** To-dos as GitHub's task list items, `- [ ] ` and `- [x] `, one per line. */
 export const defineChecklistMarkdown = () =>
   defineMarkdown({
     nodes: {

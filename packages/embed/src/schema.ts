@@ -11,10 +11,7 @@ import {
 import { type DOMOutputSpec, DOMSerializer, type Node, type NodeSpec } from "prosemirror-model";
 import { EMBED_REFERRER_POLICY, type EmbedProvider, frameSandbox, isSafeEmbedSrc, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
 
-/**
- * An embed's attributes, as they are in its JSON: the link, and its box. What the frame loads, and
- * under which sandbox, is never stored: it is what a provider makes of the link each time it is drawn.
- */
+/** An embed's attributes: its link and its box. The frame is made from the link each time it is drawn. */
 export interface EmbedAttrs extends MediaAttrs {
   /** The link as given. Empty while it waits for one. */
   url: string;
@@ -65,11 +62,7 @@ export const bookmarkAttrsOf = (node: Node): BookmarkAttrs => ({
 
 const safe = (value: string | null): string | null => (value && isSafeEmbedSrc(value) ? value : null);
 
-/**
- * A page from another site in a frame, with an optional caption: `<figure data-node="embed"><iframe>
- * <figcaption>…</figcaption></figure>`. The caption is the node's inline content. A bare `https:`
- * `<iframe>` reads as one too; the editor keeps its frame only when a provider takes its address.
- */
+/** A page from another site in a frame, with its caption as content: `<figure data-node="embed">`. */
 export const embed: NodeSpec = {
   group: "block",
   content: "inline*",
@@ -143,11 +136,7 @@ export function embedSerializer(base: DOMSerializer, providers: readonly EmbedPr
   return new DOMSerializer({ ...base.nodes, embed: (node) => embedDOM(node, resolveEmbed(embedAttrsOf(node).url, providers)) }, base.marks);
 }
 
-/**
- * A link as a card, with an optional caption: `<figure data-node="bookmark"><a href>…</a><figcaption>`.
- * The card's title, description, picture and icon come from your `fetchBookmark`; until they do,
- * or without one, it shows the link.
- */
+/** A link as a card, with its caption as content: `<figure data-node="bookmark">`. */
 export const bookmark: NodeSpec = {
   group: "block",
   content: "inline*",

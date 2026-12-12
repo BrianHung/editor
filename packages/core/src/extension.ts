@@ -2,28 +2,18 @@ import type { EditorState, Plugin } from "prosemirror-state";
 import type { Schema } from "prosemirror-model";
 import type { Facet } from "./facet";
 
-/**
- * Where an extension's plugins, keys and rules run relative to others: higher runs first, and a
- * higher node comes first in the schema (so the default block is the highest one in its group).
- * Inside one priority, extensions run in the order they were given.
- */
+/** Extension priorities: a higher one's plugins, keys and nodes come first. */
 export const Priority = { lowest: 0, low: 1, default: 2, high: 3, highest: 4 } as const;
 /** One of `Priority`'s levels. */
 export type Priority = (typeof Priority)[keyof typeof Priority];
 
-/**
- * What a plugin or rule is made with: the schema the editor ended up with, and `facet(f)`, a facet's
- * value from the inputs added with `of` (a derived input has no value until there is a state).
- */
+/** What a plugin or rule is made with: the editor's schema and its static facets' values. */
 export interface ExtensionContext {
   schema: Schema;
   facet<I, O>(facet: Facet<I, O>): O;
 }
 
-/**
- * One piece of an extension: an input to a facet. Everything an editor is made of is one, the nodes,
- * marks, plugins and keys (inputs to the built-in facets) as much as your own.
- */
+/** An input to a facet, the unit an extension is made of. */
 export type Part = { facet: AnyFacet; value: unknown; get?: (state: EditorState) => unknown };
 
 /** A facet with its types erased, as the extension tree holds it. */
@@ -46,12 +36,8 @@ export interface CompartmentRef {
 declare const names: unique symbol;
 
 /**
- * A piece of an editor: nodes, marks, keys, rules, plugins or facet inputs, or a union of those.
- * Build one with the `define*` functions and `facet.of`, and combine them with `union`. It is an
- * opaque value, as CodeMirror's is: what it holds is read only by `resolve`.
- *
- * Its type carries the names of the nodes and marks it defines, so `resolve(extension).schema` is a
- * `Schema<"doc" | "paragraph" | …, "strong" | …>`. Nothing at runtime reads them.
+ * An opaque piece of an editor's configuration, as CodeMirror's: facet inputs, or a union of
+ * extensions. Its type carries the names of the nodes and marks it defines.
  */
 export interface Extension<Nodes extends string = string, Marks extends string = string> {
   /** Types only: the names of the nodes and marks it defines. */
@@ -96,10 +82,10 @@ export function union<const E extends readonly Extension[]>(...extensions: E): E
   return makeExtension({ parts: null, children: extensions, priority: undefined });
 }
 
-/** The same extension at another priority (and everything in it that sets none of its own). */
+/** `extension` at another priority, for the parts in it that set none of their own. */
 export function withPriority<E extends Extension>(extension: E, priority: Priority): Extension<NodesOf<E>, MarksOf<E>> {
   return makeExtension({ ...nodeOf(extension), priority });
 }
 
-/** What a plugin source is: a plugin, several, or a function that makes them once the schema is known. */
+/** Plugins, or a function making them from the editor's context. */
 export type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);

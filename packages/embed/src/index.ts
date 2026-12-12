@@ -47,17 +47,8 @@ export interface EmbedOptions {
 }
 
 /**
- * Embeds and bookmarks. `embed` frames a page from one of the `providers` you pass in a sandboxed
- * iframe; it stores only the link and its box, and the frame is what a provider makes of the link
- * each time, in the editor and in its HTML. `bookmark` shows a link as a card. Both
- * take a caption. A link pasted on an empty line can become either; arrows select them whole,
- * Enter in a caption starts the next line, ⌘⌥M goes to and from the caption: what every media
- * block shares, from `@editor-components/media`; the paste menu offers both for it
- * (`pasteLinkChoices`). A link a provider takes, given to another media
- * block's picker (a video site's link to a video's), makes an embed.
- *
- * The nodes render as plain `<figure>`s. For the frame with its provider's sandbox, resizing, the
- * card and the caption's placeholder, add `defineEmbedViews()` from `@editor-components/embed/react`.
+ * Embeds, pages from the `providers` in sandboxed frames, and bookmarks, links as cards: media
+ * blocks with captions. The nodes render as plain `<figure>`s; `defineEmbedViews()` draws them.
  */
 export function defineEmbed({ providers: given = [], generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}) {
   return union(

@@ -3,16 +3,9 @@ import type { EditorView } from "prosemirror-view";
 import { facets, facetValue } from "./facet";
 import { logTransactions } from "./listen";
 
-/*
- * How a view applies a transaction: through the extensions' dispatch filters, recorded for the
- * listeners, then shown.
- */
+// How a view applies a transaction: through the dispatch filters, recorded for the listeners, then shown.
 
-/**
- * The transaction a view should apply for `tr`: `tr` through every `facets.dispatchFilters` input,
- * highest priority first, or `null` when one drops it. Core's `dispatchTransaction` and `Editor.Root`
- * call it; so does a view whose state you keep yourself, before it applies the transaction.
- */
+/** `tr` through each dispatch filter, highest priority first, or null when one drops it. */
 export function filterDispatch(state: EditorState, tr: Transaction): Transaction | null {
   let next: Transaction | null = tr;
   for (const filter of facetValue(state, facets.dispatchFilters)) {
@@ -22,14 +15,7 @@ export function filterDispatch(state: EditorState, tr: Transaction): Transaction
   return next;
 }
 
-/**
- * A plain view's `dispatchTransaction`, as `Editor.Root` dispatches: `tr` through the dispatch filters
- * (`filterDispatch`), applied, and recorded for `transactionListeners` (`logTransactions`), then shown.
- *
- * ```ts
- * new EditorView(place, { state: createState(extension), dispatchTransaction });
- * ```
- */
+/** A view's `dispatchTransaction`: filter the transaction, apply it, log it for the listeners, show it. */
 export function dispatchTransaction(this: EditorView, tr: Transaction): void {
   const state = this.state;
   const filtered = filterDispatch(state, tr);

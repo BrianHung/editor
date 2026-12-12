@@ -21,10 +21,8 @@ export interface FrontMatterRule {
 }
 
 /**
- * How some nodes and marks are written as Markdown and read back. Each package contributes the
- * rules for its own nodes with `defineMarkdown`, and a node of your own adds its rule the same way.
- * Names are node and mark names for `nodes` and `marks`, and markdown-it token names for `tokens`;
- * entries for a node or mark the schema doesn't have are left out.
+ * How some nodes and marks are written as Markdown and read back. A rule for a node or mark the
+ * schema doesn't have is left out.
  */
 export interface MarkdownRule {
   /** How nodes are written, by node name. */

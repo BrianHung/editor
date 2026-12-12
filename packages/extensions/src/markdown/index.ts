@@ -43,11 +43,7 @@ export {
   defineUnderlineMarkdown,
 };
 
-/**
- * Markdown for every node and mark in this package, for `markdownOf(state)` from
- * `@editor-components/markdown`. A rule for a node the editor doesn't have is left out, so this
- * goes beside any set of extensions. Each feature's rule is exported on its own too (`defineListMarkdown()`).
- */
+/** Markdown rules for every node and mark in this package. */
 export const defineExtensionsMarkdown = () =>
   union(
     defineParagraphMarkdown(),

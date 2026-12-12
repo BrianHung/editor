@@ -11,21 +11,15 @@ import { resolve } from "./resolve";
 
 /** Options for `createState`. */
 export interface CreateStateOptions {
-  /**
-   * A schema to use rather than one made from the extension's nodes and marks, which must all be
-   * in it: one a CRDT binding's document is in, so its node types are the editor's own.
-   */
+  /** The schema, which must hold the extension's nodes and marks. Made from them by default. */
   schema?: Schema;
-  /** What it holds. An empty document by default. A node in `schema` is used as it is. */
+  /** The document. Defaults to an empty one. */
   content?: Content;
   /** Where the cursor starts. */
   selection?: "start" | "end";
 }
 
-/**
- * An `EditorState` with the schema and plugins the extension makes:
- * `new EditorView(place, { state: createState(extension, { content: "<p>Hi</p>" }) })`.
- */
+/** An `EditorState` with the schema and plugins `extension` makes. */
 export function createState(extension: Extension, { schema: given, content, selection }: CreateStateOptions = {}): EditorState {
   const { schema, plugins } = resolve(extension, given);
   const doc = content === undefined ? emptyDoc(schema) : parseContent(schema, content);

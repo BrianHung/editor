@@ -12,9 +12,7 @@ export interface EmbedMatch {
 }
 
 /**
- * A site whose links can be embedded: how a link becomes a frame, and what that frame may do. The
- * package names no site: the app passes its own (`defineEmbed({ providers })`), written by hand or
- * copied from the registry's `embed-provider-*` recipes. The first provider that matches a link wins.
+ * A site whose links can be embedded: how a link becomes a frame, and what that frame may do.
  *
  * ```ts
  * const loom: EmbedProvider = {
@@ -34,38 +32,23 @@ export interface EmbedProvider {
   name: string;
   /** Its name for people: `"YouTube"`. */
   title: string;
-  /**
-   * The frame for a link, or null when the link isn't this provider's. Only `https:` links without
-   * credentials reach it, and a `src` that isn't one too is refused: the link then doesn't embed.
-   */
+  /** The frame for an `https:` link, or null when the link isn't this provider's. */
   match(url: URL): EmbedMatch | null;
-  /**
-   * The iframe's `sandbox` allowances, as few as the content needs: `["allow-scripts",
-   * "allow-same-origin"]`. `allow-top-navigation` (in any form), `allow-modals` and `allow-downloads`
-   * are dropped: an embed may never navigate your page, block it with a dialog or start a download.
-   */
+  /** The iframe's `sandbox` allowances, less any that would navigate the page, open dialogs or download. */
   sandbox: readonly string[];
-  /**
-   * Features the frame may use (its `allow` attribute), by name: `["fullscreen", "picture-in-picture"]`.
-   * Each is granted to the frame's own origin only. None by default.
-   */
+  /** Features the frame may use on its own origin, by name: its `allow` attribute. */
   allow?: readonly string[];
 }
 
-/**
- * The providers an editor embeds links from, highest priority first. None by default:
- * `defineEmbed({ providers })` adds the app's, and `embedProviders.of(provider)` adds one from
- * anywhere else in the editor's extensions.
- */
+/** The providers an editor embeds links from, highest priority first. */
 export const embedProviders = defineFacet<EmbedProvider>({ static: true, name: "embedProviders" });
 
 /** Only `https:`, never a relative address: a frame loads another site. */
 const HTTPS = { schemes: ["https"], relative: false };
 
 /**
- * A link someone pasted or typed, as a URL to embed, or null when it can't be one. Only `https:`
- * links are taken; a bare domain (`youtu.be/…`) gets `https://`. `http:`, `javascript:`, `data:`
- * and links carrying a user name or password are refused.
+ * A link as an `https:` URL to embed, or null. A bare domain gets `https://`; other schemes and
+ * credentials are refused.
  */
 export function parseEmbedURL(input: string): URL | null {
   const text = input.trim();
@@ -99,10 +82,7 @@ export interface ResolvedEmbed {
   height: number | null;
 }
 
-/**
- * The frame for a link: the first provider that matches it, or null when none does or the link or
- * the provider's frame isn't `https:`.
- */
+/** The frame the first matching provider makes for a link, or null. */
 export function resolveEmbed(input: string, providers: readonly EmbedProvider[]): ResolvedEmbed | null {
   const url = parseEmbedURL(input);
   if (!url) return null;
@@ -130,19 +110,14 @@ export const EMBED_REFERRER_POLICY = "strict-origin-when-cross-origin";
 const NEVER = /^allow-(top-navigation(-.*)?|modals|downloads)$/;
 
 /**
- * A provider's `sandbox`, as a frame gets it: well-formed allowances only, never those that would
- * let it navigate the page, open dialogs or download, and without `allow-same-origin` when
- * `sameOrigin`, which together with `allow-scripts` would let it lift its own sandbox.
+ * A provider's `sandbox` as a frame gets it, without `allow-same-origin` when `sameOrigin`: with
+ * `allow-scripts`, it would let the frame lift its own sandbox.
  */
 export function frameSandbox(provider: EmbedProvider, { sameOrigin }: { sameOrigin: boolean }): string {
   return provider.sandbox.filter((token) => /^allow-[a-z-]+$/.test(token) && !NEVER.test(token) && !(sameOrigin && token === "allow-same-origin")).join(" ");
 }
 
-/**
- * The attributes of a frame for a resolved link: its `sandbox` and `allow` from its provider,
- * lazy loading and a strict referrer policy. A frame on the page's own origin never gets
- * `allow-same-origin` (see `frameSandbox`).
- */
+/** The attributes of a frame for a resolved link, with its sandbox, `allow`, lazy loading and referrer policy. */
 export function embedFrameAttrs(
   embed: Pick<ResolvedEmbed, "src" | "provider">,
   pageOrigin: string | null = typeof location === "undefined" ? null : location.origin,
@@ -162,11 +137,7 @@ export function embedFrameAttrs(
 /** What a page's frame may do: run its scripts, keep its own site's storage and open links in new tabs. */
 const PAGE_SANDBOX = ["allow-scripts", "allow-same-origin", "allow-popups"] as const;
 
-/**
- * Any `https:` page, framed as it is. Opt-in: pass `defineEmbed({ generic: true })` to embed links no
- * other provider takes, after them. Its frame may run scripts, keep its own site's
- * storage and open links in new tabs, and nothing else.
- */
+/** A provider that frames any `https:` page, with scripts, its own storage and popups only. */
 export const genericProvider: EmbedProvider = {
   name: "iframe",
   title: "Embed",

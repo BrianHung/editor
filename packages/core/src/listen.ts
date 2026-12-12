@@ -4,27 +4,16 @@ import { type EffectType, effectsOf } from "./effect";
 import type { Extension } from "./extension";
 import { defineFacet, facetValue } from "./facet";
 
-/**
- * What a view was shown, as a listener hears of it: CodeMirror's `ViewUpdate`, one per dispatch. A
- * view isn't always shown each state in turn (React draws the newest of several dispatched in one
- * task), but each dispatch is heard of on its own, in order.
- */
+/** One dispatch a view showed, as a listener hears it: CodeMirror's `ViewUpdate`. */
 export interface TransactionUpdate {
   readonly view: EditorView;
-  /**
-   * The transactions applied, in order: the one dispatched, and any a plugin appended to it
-   * (`appendTransaction`). Empty when `gap` is.
-   */
+  /** The transactions applied, the dispatched one and those appended to it. Empty in a gap. */
   readonly transactions: readonly Transaction[];
   /** The state before them. */
   readonly startState: EditorState;
   /** The state they made. */
   readonly state: EditorState;
-  /**
-   * The view went from `startState` to `state` by transactions that weren't recorded: a state given
-   * it with `updateState` rather than through `dispatchTransaction`, or more dispatches before it drew
-   * than are kept. What changed is only in the two states.
-   */
+  /** Whether the view reached `state` by transactions that weren't recorded. */
   readonly gap: boolean;
 }
 
@@ -32,32 +21,14 @@ export interface TransactionUpdate {
 export type TransactionListener = (update: TransactionUpdate) => void;
 
 /**
- * Listeners told of every transaction a view applies, as CodeMirror's `EditorView.updateListener`:
- * once for each dispatch, in order, after the view has drawn the state it made. They are how
- * something happens because of a transaction (a callback runs, focus moves) without the state
- * counting requests for a view to compare: `transactionListeners.of(({ transactions, state, view }) => …)`.
- *
- * The view records what it applies where it applies it, in its `dispatchTransaction`: give a plain
- * view core's (`new EditorView(place, { state, dispatchTransaction })`), and a view whose state you
- * keep yourself calls `logTransactions`. `Editor.Root` does. A state given to the view any other way is
- * heard of as a `gap`.
- *
- * A listener runs where the view is, never for a state made without one, and hears only what its
- * own view applies: a transaction that brings in another peer's edit is heard of on this peer, but
- * the effects it was dispatched with on the other peer travel with none of it. Don't dispatch from a
- * listener what could be part of the transaction itself; a listener that does gets that transaction
- * too.
+ * The listeners a view tells of each dispatch it shows, in order, after drawing it: CodeMirror's
+ * `EditorView.updateListener`.
  */
 export const transactionListeners = defineFacet<TransactionListener>({ static: true, name: "transactionListeners" });
 
 /**
- * A listener for one kind of effect: `listener` gets each value of `type` that a transaction carries,
- * once per effect. An effect that no plugin state reads is an event:
- *
- * ```ts
- * const cancelled = defineEffect<null>();
- * onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.());
- * ```
+ * A listener for each value of an effect type that a view's transactions carry:
+ * `onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.())`.
  */
 export function onEffect<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): Extension<never, never> {
   return transactionListeners.of((update) => {
@@ -65,11 +36,7 @@ export function onEffect<T>(type: EffectType<T>, listener: (value: T, update: Tr
   });
 }
 
-/**
- * Where a state is in its editor's run of transactions: the log's plugin value, a new one for each
- * transaction, carried over when the state is reconfigured. `editor` is the same for every state
- * of one editor, from the state it starts with on.
- */
+/** A state's place in its editor's run of transactions; `editor` is shared by the run. */
 interface Place {
   readonly editor: object;
 }
@@ -96,18 +63,8 @@ const told = new WeakMap<EditorView, EditorState>();
 const added = new WeakMap<EditorView, Set<TransactionListener>>();
 
 /**
- * Record that `view` applied `transactions` to `startState`, making `state`, for its listeners to hear
- * once it shows that state: `applied` is what `startState.applyTransaction(tr)` returns. Core's
- * `dispatchTransaction` and `Editor.Root` call it; call it in the `dispatchTransaction` of a view whose
- * state you keep yourself (react-prosemirror's `ProseMirror`):
- *
- * ```ts
- * function dispatchTransaction(this: EditorView, tr: Transaction) {
- *   const applied = state.applyTransaction(tr);
- *   logTransactions(this, state, applied);
- *   setState(applied.state);
- * }
- * ```
+ * Record that `view` applied `transactions` to `startState`, for its listeners to hear once it
+ * shows the result. A view whose state is kept elsewhere calls it from its `dispatchTransaction`.
  */
 export function logTransactions(view: EditorView, startState: EditorState, applied: { state: EditorState; transactions: readonly Transaction[] }) {
   const from = key.getState(startState);
@@ -119,10 +76,7 @@ export function logTransactions(view: EditorView, startState: EditorState, appli
   if (log.length > LOG_LIMIT) log.splice(0, log.length - LOG_LIMIT);
 }
 
-/**
- * Tell the listeners of every dispatch from the state the view last told of to the one it shows now,
- * and of a gap where the log doesn't reach back that far.
- */
+/** Tell `view`'s listeners of each dispatch since the state they last heard of. */
 function tell(view: EditorView) {
   const now = view.state;
   const last = told.get(view);
@@ -161,11 +115,7 @@ function tell(view: EditorView) {
     }
 }
 
-/**
- * Tells each view's listeners what it applied. `resolve` adds it to every editor, so a listener
- * added while it runs (`addTransactionListener`) has a log to hear from. Its state is only where a
- * state is in its editor's run; the transactions are recorded where they are dispatched.
- */
+/** The plugin that tells each view's listeners what it applied; `resolve` adds it to every editor. */
 export const transactionLog = new Plugin<Place>({
   key,
   state: {
@@ -180,11 +130,7 @@ export const transactionLog = new Plugin<Place>({
   },
 });
 
-/**
- * Add a listener to a running view, without reconfiguring its state: for something that comes and
- * goes while the editor runs (a component). Returns the removal. `useEffectListener` in React is
- * built on it. The state must come from `resolve` (or `createState`), whose editors log their transactions.
- */
+/** Add a listener to a running view, returning its removal. */
 export function addTransactionListener(view: EditorView, listener: TransactionListener): () => void {
   if (!key.getState(view.state))
     throw new Error("addTransactionListener needs a state made with resolve() or createState(), whose views tell of their transactions.");

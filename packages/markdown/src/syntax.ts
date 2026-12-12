@@ -91,9 +91,8 @@ function joinInline(state: StateCore, inlines: readonly Token[]): Token {
 }
 
 /**
- * A container for a block whose content is a caption, or nothing (`caption: false`): `:::video{src="…"}`,
- * its caption as the body, then `:::`. It reads as `container_<name>_open`, one inline token with the
- * caption's words, and `container_<name>_close`, or with no caption as one `container_<name>` token.
+ * A markdown-it plugin reading a container whose body is a caption as `container_<name>_open`, one
+ * inline token and `container_<name>_close`. With `caption: false` it is one `container_<name>` token.
  */
 export function leafContainer(name: string, { caption = true }: { caption?: boolean } = {}): MarkdownItPlugin {
   return (md) => {
@@ -139,9 +138,8 @@ export interface HtmlElementOptions {
 }
 
 /**
- * A markdown-it plugin reading inline HTML elements that `match` as tokens: `<u>…</u>` as
- * `<name>_open` and `<name>_close`, an empty element (`<br>`, `<img>`) or an atom as one `<name>`
- * token. The element's attributes are on the token. An element left open stays HTML.
+ * A markdown-it plugin reading inline HTML elements that `match` as `<name>_open` and
+ * `<name>_close` tokens, or one `<name>` token for an empty element, with the element's attributes.
  */
 export function htmlElement(
   name: string,

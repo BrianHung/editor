@@ -192,6 +192,106 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   cast is in one small named helper that says why, listed in `scripts/casts-allowed.json`;
   `npm run verify` fails on any other.
 
+## Why the code does what it does
+
+Doc comments say what a thing is, in a sentence or two, as ProseMirror's and CodeMirror's do. The
+reasons live here.
+
+- **Transaction listeners.** A view isn't always shown each state in turn: React draws the newest of
+  several dispatched in one task. So the view records each dispatch where it applies it, in its
+  `dispatchTransaction` (core's, `Editor.Root`'s, or `logTransactions` in your own), and tells its
+  listeners of each, in order, once it draws. A state given to the view any other way, or more
+  dispatches before a draw than the log keeps, is heard of as a `gap`. A listener hears only what
+  its own view applies: another peer's effects don't travel with its edit. Dispatching from a
+  listener what could be part of the transaction itself makes a second transaction, which the
+  listener hears too.
+- **Rebasing.** `rebaseTransaction` maps a transaction made from a document the editor has moved
+  past over the transactions applied since, as prosemirror-collab's `rebaseSteps` maps a peer's
+  unconfirmed steps. A step whose place is gone is left out; the selection and effects move with
+  the steps. A transaction carrying a plugin's own meta isn't rebased: that meta is the plugin's
+  state for the older document (undo carries the whole history), and a copy would put it back over
+  what was applied since.
+- **Sequences.** `sequence` gives each command a real state, made with `state.apply` from what the
+  ones before it dispatched, so each dispatches as it would alone. Asked without `dispatch`, each is
+  asked of the state as it is, as `chainCommands` passes `dispatch` through: a command that applies
+  only after the one before it has run says no then, so write that pair against one transaction.
+- **Modes.** The modes are a shared document's access levels. One `filterTransaction` enforces
+  them, whatever dispatched the change: a key, a paste, a drop, a menu, a command run from code.
+  Every mode lets through another peer's edit, so the documents never part, and a change marked
+  with `allowDocChange`: the app's own (loading a newer version, an upload putting its address in),
+  which a suggest mode makes as it is. `"suggest"` lets through what leaves the document alone, a
+  change marked `asSuggestion` (a package that records suggestions rewrites each local change in a
+  dispatch filter), and what plugins append to those. `"comment"` and `"view"` let through what
+  leaves the document and the stored marks alone. A read-only mode isn't editable and says so to
+  assistive technology; it can still take focus, so its text can be selected and copied.
+- **Derived facet inputs.** A `derive` input is read again only when something it read through the
+  state it was given changed: the document, the selection, the stored marks, a plugin's state
+  (through its key's `getState`) or another derived facet. There is no list of dependencies to keep
+  up to date. What it reads otherwise (a closure, a ref, another state) isn't tracked; put such a
+  value in a plugin's state or a compartment. While a state is being made, a plugin's `init` or
+  `apply` that asks for a derived value gets it worked out once, from the plugin states set so far.
+- **Dispatch filters.** `facets.dispatchFilters` is the one place a transaction can be replaced or
+  dropped before it applies: recording an edit as a suggestion replaces one. Unlike ProseMirror's
+  `filterTransaction`, a filter runs once per dispatch, not on appended transactions.
+  `filterDispatch(state, tr)` applies them; `Editor.Root` does on every dispatch.
+- **Remote transactions.** A plugin that writes in `appendTransaction` (an id, a normalized
+  attribute) skips another peer's edits (`isRemoteTransaction`): the peer that made the edit
+  already wrote what it needed, and writing it again would make every peer write it differently.
+  `addToHistory: false` doesn't tell them apart, since local edits kept out of undo carry it too.
+  A binding is recognised by its own plugin key through `remoteTransactions`, never its name, so
+  core depends on no binding.
+- **Click counts.** prosemirror-view counts clicks itself, by time and distance only, so a press
+  soon after a double click on the same word counts as its third even when a click outside the
+  editor (on a toolbar's button) came between. Since 1.43, which selects as the button goes down,
+  that press would select the paragraph. `clickCount` resets the view's count, through its internal
+  `input.lastClick`, when the browser's `detail` says the press is a first click.
+- **Named commands.** Keys bind to the command, not to a handler, so a key, a toolbar button and a
+  mobile return key run the same handlers, and moving the command to other keys is
+  `command.bind(keys)`. A handler is asked without `dispatch` whenever something wants to know
+  whether the command applies (a button enabling itself), so it acts only when given `dispatch`. A
+  key handler is for what a key means besides the command, as Enter in a list starts an item where
+  it would send: `sendMessage.keyHandler(continueList)`, while the Send button still sends. The
+  command's keys are bound at low priority, so a key bound anywhere else wins; `keysOf` reports the
+  defaults or a `bind`'s, for a hint or `aria-keyshortcuts`.
+- **Narrowed mappings.** A binding that rewrites the document rather than stepping through it
+  (y-prosemirror, on each change another peer makes) replaces it whole, so its own map sends every
+  position to an end of the document. `changedMapping` narrows such a step to where the documents
+  differ, by `diffMap`: the binding keeps each node it didn't change as the same object, so the
+  children two documents share are matched by identity, and only the runs between them are diffed,
+  a run of one node of the same markup on each side by its content and any other by
+  `findDiffStart` and `findDiffEnd`. Changes far apart in one replace are ranges of their own, and
+  what lies between stays put. `changedRanges` counts a node whose attributes or node marks changed
+  as written whole, and the text a mark was added to or taken from.
+- **Markdown on the clipboard.** Paste reads only plain text as Markdown: a page's HTML is pasted
+  as it is, and so is text pasted as plain text (⌘⇧V), into code, or into an editor without
+  Markdown rules. Copy is opt-in: it writes the clipboard's plain text as Markdown, so a copy pastes
+  into a Markdown file, a chat or a model with its formatting, and leaves the HTML alone.
+- **Unknown Markdown.** What no rule reads is kept as text, not dropped: an unknown element's
+  content, a block of HTML as a code block, inline source with its delimiters. Inline content where
+  a block must be goes in a paragraph.
+- **Containers.** Markdown writes a block GitHub has no syntax for as a container, the generic
+  directive syntax (`:::name{attrs}`, the body, `:::`) that remark-directive and markdown-it's
+  container plugins read. A container's body is written apart and fenced with more colons than any
+  fence inside it, so containers nest; prosemirror-markdown's state has no public way to close a
+  block without a blank line, so this is the one place a body is written apart, by the `Markdown`
+  the serializer's options carry.
+- **Markdown's line breaks.** prosemirror-markdown's own writer for a hard break calls `write`,
+  which in 1.14 puts the blank line closing the block before into the paragraph, and a quote's `>`
+  twice. Ours writes it as `text(…, false)`, as the text node's writer does, and leaves out breaks
+  at the end of a paragraph. A table's cell is one line, so a break there is `<br>`.
+- **Markdown's lists.** A nested list is tight or loose by its `tight` attribute, read from the
+  Markdown as prosemirror-markdown's schema reads it. A flat list's run is written a line per item
+  when every item is one line with only tight items under it; otherwise each item is a block,
+  indented by `wrapBlock`, with a blank line between items. A to-do read from Markdown leaves its
+  list, and what was nested under it follows it, since a to-do holds only its line.
+- **Embeds.** An embed stores only its link and its box; what the frame loads, and under which
+  sandbox, is what a provider makes of the link each time it is drawn, in the editor and in saved
+  HTML. The package names no site: the app passes its providers. A frame never gets
+  `allow-top-navigation`, `allow-modals` or `allow-downloads`, and never `allow-same-origin` on the
+  page's own origin, where with `allow-scripts` it could lift its sandbox. Only the peer that puts
+  a bookmark in looks it up; the others get its card with the edit, and a bookmark with no title
+  that nobody is looking up shows its link.
+
 ## Packages
 
 The layers, from the bottom up. A package depends only on those below it (features also on other

@@ -79,9 +79,8 @@ function writeRun(state: MarkdownSerializerState, items: readonly Node[]) {
 }
 
 /**
- * Each item's kind, order and tick as attributes on its own token, from the list around it,
- * GitHub's `[ ]` and a `:::toggle` container around it. markdown-it's lists and toggle containers
- * are only wrappers for a flat list's items, so their tokens go.
+ * A markdown-it core rule that puts each item's kind, order and tick on its own token, dropping the
+ * list and toggle-container tokens around it.
  */
 function readItems(state: StateCore) {
   const schema: unknown = state.env.schema;

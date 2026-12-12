@@ -8,35 +8,24 @@ import { type AnyFacet, type CompartmentRef, type Extension, type ExtensionConte
 
 /** How a facet's inputs become its value. */
 export interface FacetConfig<I, O> {
-  /** Its inputs, highest priority first, as one value. By default, the array of inputs. `combine([])` is the value when nothing adds to it. */
+  /** The facet's value from its inputs, highest priority first. Defaults to the array of inputs. */
   combine?: (inputs: readonly I[]) => O;
-  /** Whether two outputs are the same; a recomputed one that is keeps the old value. By default `===`, or the same items for the default `combine`. */
+  /** Whether two values are the same, so that a recomputed one keeps the old. */
   compare?: (a: O, b: O) => boolean;
   /** An extension added, once, to any editor that has an input to this facet. */
   enables?: Extension;
-  /** Only `of` inputs, no `derive`: its value is known while plugins are made (`ctx.facet(f)`). */
+  /** Whether it takes only `of` inputs, so that its value is known while plugins are made. */
   static?: boolean;
   /** A name for debugging. */
   name?: string;
 }
 
-/**
- * An extension point: extensions add inputs with `of` (a value) or `derive` (a value read from each
- * state), and `facetValue(state, facet)` reads them combined, as CodeMirror's and Wordgard's facets.
- */
+/** An extension point, as CodeMirror's facets: inputs from extensions, combined into one value per state. */
 export interface Facet<I, O = readonly I[]> {
   readonly name: string;
   /** An extension that adds `value` to the facet. */
   of(value: I): Extension<never, never>;
-  /**
-   * An extension that adds a value read from the state. It is read again only when something it
-   * read last time changed: the document, the selection, the stored marks, a plugin's state (through
-   * its key's `getState`) or another facet's value. No list of dependencies to keep up to date.
-   *
-   * Only reads through the state it is given are tracked. What `get` reads through a closure (a
-   * variable outside it, a ref, another state) is not, and a change to it alone doesn't read it
-   * again: put such a value in a plugin's state, or in a compartment, and read it from there.
-   */
+  /** An extension that adds a value read from each state, read again when what it read changed. */
   derive(get: (state: EditorState) => I): Extension<never, never>;
   /** Inputs as one value; `combine([])` is the default. */
   combine(inputs: readonly I[]): O;
@@ -264,21 +253,10 @@ export function locate(state: EditorState): Built | null {
   return built;
 }
 
-/**
- * Values worked out for a state still being made, so every plugin asking while it is made reads
- * the derived inputs once. Its plugins' states are set in order, so a value is of the states set
- * when it was first asked for, as one plugin reading another's state in `init` or `apply` gets.
- */
+/** Derived values worked out for a state still being made, read once per state. */
 const making = new WeakMap<EditorState, Map<AnyFacet, unknown>>();
 
-/**
- * A facet's value in a state, as CodeMirror's `state.facet(f)`: `facetValue(state, completionSources)`.
- *
- * A derived input is read again when something it read changed: the states, facets and parts of
- * the document it read through the state it was given. What it reads otherwise (a closure, a
- * module's variable, another state) isn't tracked, so changing it changes nothing until something
- * tracked changes too.
- */
+/** A facet's value in a state: CodeMirror's `state.facet(f)`. */
 export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
   const f: AnyFacet = facet;
   const built = locate(state);
@@ -296,16 +274,7 @@ export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
   return outputOf(facet, made.get(f));
 }
 
-/**
- * The component types of the UI framework that draws nodes and marks, which its package declares:
- * `@editor-components/react` makes them React components. Without one they are `unknown`.
- *
- * ```ts
- * declare module "@editor-components/core" {
- *   interface ComponentTypes { node: MyNodeComponent; mark: MyMarkComponent }
- * }
- * ```
- */
+/** The component types a UI framework's package declares, by declaration merging, for `NodeComponent` and `MarkComponent`. */
 // biome-ignore lint/suspicious/noEmptyInterface: a framework's package fills it in, by declaration merging.
 export interface ComponentTypes {}
 /** What draws a node, as the framework declares it in `ComponentTypes`. */
@@ -313,13 +282,7 @@ export type NodeComponent = ComponentTypes extends { node: infer C } ? C : unkno
 /** What draws a mark, as the framework declares it in `ComponentTypes`. */
 export type MarkComponent = ComponentTypes extends { mark: infer C } ? C : unknown;
 
-/**
- * The built-in facets. Everything an editor is made of is an input to one of
- * these: the schema's nodes and marks, plugins, keys, input rules, node views. The `define*`
- * functions are shorthand for their `of`, and a plugin can read any of them with
- * `ctx.facet(facets.keymaps)` while it is made (all the keys bound, say, for a help panel). They are
- * static: the schema and plugins are fixed per configuration.
- */
+/** The built-in facets, whose inputs make the schema, the plugins and the node views. */
 export const facets = {
   /** Node types by name. The first (highest) of a name is the one in the schema; `doc` is the top node. */
   nodes: defineFacet<{ name: string; spec: NodeSpec }>({ static: true, name: "nodes" }),
@@ -327,31 +290,17 @@ export const facets = {
   marks: defineFacet<{ name: string; spec: MarkSpec }>({ static: true, name: "marks" }),
   /** Attributes added to node types defined elsewhere. */
   nodeAttrs: defineFacet<{ type: NodeAttrTarget; attr: string; spec: NodeAttrSpec }>({ static: true, name: "nodeAttrs" }),
-  /**
-   * Marks, by name, that every node holding blocks (the document, a list item, a quote) allows on the
-   * blocks in it, as node marks: a suggestion's insertion and deletion marks on a whole block. Nodes
-   * of inline content allow every mark already.
-   */
+  /** Marks, by name, that every node holding blocks allows on them as node marks. */
   blockMarks: defineFacet<readonly string[], readonly string[]>({
     static: true,
     combine: (lists) => [...new Set(lists.flat())],
     name: "blockMarks",
   }),
-  /**
-   * What a view dispatches in place of a transaction, applied in priority order: the one place a
-   * transaction can be replaced, or dropped, before it applies. Recording an edit as a suggestion
-   * replaces one; returning `null` drops it, and the filters after never see it. Unlike ProseMirror's
-   * `filterTransaction`, a filter here runs once per dispatch, not on appended transactions.
-   * `filterDispatch(state, tr)` applies them; `Editor.Root` does on every dispatch, and a plain view
-   * calls it in its `dispatchTransaction`.
-   */
+  /** Filters that replace or drop a dispatched transaction before it applies, in priority order. */
   dispatchFilters: defineFacet<(tr: Transaction, state: EditorState) => Transaction | null>({ static: true, name: "dispatchFilters" }),
   /** ProseMirror plugins, highest priority first. */
   plugins: defineFacet<PluginSource>({ static: true, name: "plugins" }),
-  /**
-   * Keymaps, highest priority first: a key one handles never reaches a lower one, and a key one binds
-   * to `null` is left out of every lower one. A function of the context is called as the editor is made.
-   */
+  /** Keymaps, highest priority first. A key bound to `null` is left out of every lower one. */
   keymaps: defineFacet<Readonly<Record<string, Command | null>> | ((ctx: ExtensionContext) => Readonly<Record<string, Command | null>>)>({
     static: true,
     name: "keymaps",
@@ -363,7 +312,7 @@ export const facets = {
   }),
   /** Node views by node name. The first (highest) of a name wins. */
   nodeViews: defineFacet<{ name: string; view: NodeViewConstructor }>({ static: true, name: "nodeViews" }),
-  /** A UI framework's components that draw nodes, by node name, handed back by `resolve` for the framework to render. */
+  /** A UI framework's components that draw nodes, by node name. */
   nodeComponents: defineFacet<{ name: string; component: NodeComponent }>({ static: true, name: "nodeComponents" }),
   /** A UI framework's components that draw marks, by mark name. */
   markComponents: defineFacet<{ name: string; component: MarkComponent }>({ static: true, name: "markComponents" }),

@@ -2,13 +2,8 @@ import { PluginKey, type Transaction } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
 
 /**
- * A kind of typed value a transaction can carry to a plugin's state, as CodeMirror's
- * `StateEffectType`: opening a menu, an answer arriving, a comment removed. Make one with
- * `defineEffect<T>()`, add it to a transaction with `addEffects(tr, kind.of(value))`, and read it in
- * the plugin's `apply` with `effectOf(tr, kind)`.
- *
- * Positions in an effect are in the document the transaction makes, after its steps, as in
- * CodeMirror.
+ * A type of value a transaction carries to a plugin's state: CodeMirror's `StateEffectType`.
+ * Positions in an effect are in the document the transaction makes.
  */
 export interface EffectType<T> {
   /** An effect of this kind with `value`. */
@@ -19,11 +14,7 @@ export interface EffectType<T> {
 export interface Effect<T> {
   readonly type: EffectType<T>;
   readonly value: T;
-  /**
-   * This effect moved through `mapping`, for a transaction that now applies after other changes (one
-   * `Editor.Root` rebases, or a command `sequence` adds steps after): the same effect when its kind has no
-   * `map`, or undefined when the mapping deletes what it points at.
-   */
+  /** This effect mapped through `mapping`, or undefined when what it points at is gone. */
   map(mapping: Mappable): Effect<T> | undefined;
   /** Whether this effect is of the given kind. */
   is<U>(type: EffectType<U>): this is Effect<U>;
@@ -32,13 +23,8 @@ export interface Effect<T> {
 /** Options for `defineEffect`. */
 export interface EffectSpec<T> {
   /**
-   * How a value of this kind moves when the document changes under it, for a value that holds
-   * positions, as CodeMirror's `StateEffect.define({ map })`. Return undefined when what it points at
-   * is gone, which drops the effect. Without it, the value is carried as it is.
-   *
-   * ```ts
-   * const openMenu = defineEffect<number>({ map: (pos, mapping) => mapping.mapResult(pos).deleted ? undefined : mapping.map(pos) });
-   * ```
+   * How a value moves through a mapping, returning undefined when what it points at is gone: CodeMirror's
+   * `StateEffect.define({ map })`. Without it, the value is carried as it is.
    */
   map?: (value: T, mapping: Mappable) => T | undefined;
 }
@@ -70,10 +56,7 @@ class EffectKind<T> implements EffectType<T> {
   }
 }
 
-/**
- * A new kind of effect: `const setDismissed = defineEffect<number | null>()`. Give one that holds
- * positions a `map`, so it stays on its text when it applies after other changes.
- */
+/** Define an effect type: `const setDismissed = defineEffect<number | null>()`. */
 export function defineEffect<T>(spec: EffectSpec<T> = {}): EffectType<T> {
   return new EffectKind(spec);
 }
@@ -93,11 +76,7 @@ type AnyEffect = Effect<unknown>;
 
 const effectsKey = new PluginKey("effects");
 
-/**
- * The effects a transaction carries, in the order they were added, as CodeMirror's `tr.effects`.
- * Read them all in order where one kind can follow another:
- * `for (const e of effectsIn(tr)) if (e.is(addComment)) …`.
- */
+/** The effects a transaction carries, in the order they were added: CodeMirror's `tr.effects`. */
 export const effectsIn = (tr: Transaction): readonly AnyEffect[] => tr.getMeta(effectsKey) ?? [];
 
 /** Set the effects a transaction carries. Internal. */
@@ -122,7 +101,7 @@ export function effectOf<T>(tr: Transaction, type: EffectType<T>): T | undefined
   return value;
 }
 
-/** Whether a transaction carries an effect of `type`: for an effect whose value may be `undefined` or `null`. */
+/** Whether a transaction carries an effect of `type`. */
 export const hasEffect = (tr: Transaction, type: EffectType<unknown>): boolean => effectsIn(tr).some((effect) => effect.type === type);
 
 const isEffect = <T>(effect: AnyEffect, type: EffectType<T>): effect is Effect<T> => effect.is(type);

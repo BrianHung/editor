@@ -178,40 +178,23 @@ export function isActive(source: StateLike, type: NodeType | MarkType | string, 
 }
 
 /**
- * A ProseMirror `Command` that extensions extend, as Wordgard's commands are: run, it asks each
- * handler in priority order until one applies, then its fallback. Keys bind to the command, so a
- * key, a toolbar button and a mobile return key all run the same handlers, and moving the command to
- * other keys is `command.bind(keys)`, not a new handler.
+ * A command that extensions add handlers to, as Wordgard's commands: run, it asks each handler in
+ * priority order until one applies, then its fallback.
  */
 export interface NamedCommand extends Command {
   /** Its name, for debugging. */
   readonly name: string;
   /** The handlers, highest priority first. */
   readonly handlers: Facet<Command>;
-  /**
-   * An extension that adds a handler. Several in one priority run in the order given. A handler is a
-   * command, asked without `dispatch` whenever something wants to know whether the command applies
-   * (a button enabling itself), so it acts only when given `dispatch`.
-   */
+  /** An extension that adds a handler, a command that acts only when given `dispatch`. */
   handler(handler: Command): Extension<never, never>;
   /** The key handlers, highest priority first. */
   readonly keyHandlers: Facet<Command>;
-  /**
-   * An extension that adds a handler for the command's keys only: pressed, a key bound to the command
-   * asks these first, then the command; run any other way (a button), the command skips them. For
-   * what a key means besides the command, as Enter in a list starts an item where it would send:
-   * `sendMessage.keyHandler(continueList)`, while the Send button still sends.
-   */
+  /** An extension that adds a handler asked only when one of the command's keys is pressed. */
   keyHandler(handler: Command): Extension<never, never>;
-  /**
-   * Its keys bound to it, at its key priority (low by default). Any handler adds it; add it alone to
-   * bind the keys with only the fallback.
-   */
+  /** The extension binding the command's keys at its key priority. Any handler adds it. */
   readonly keymap: Extension;
-  /**
-   * Bind it to `keys` in place of its defaults: `send.bind(["Mod-Enter"])`. The highest `bind` wins;
-   * `bind([])` unbinds it, so its keys reach whatever is bound below.
-   */
+  /** An extension binding the command to `keys` in place of its defaults. The highest `bind` wins. */
   bind(keys: readonly string[]): Extension<never, never>;
 }
 
@@ -221,7 +204,7 @@ export interface CommandOptions {
   name: string;
   /** Keys bound to the command, once any extension adds a handler or binds it: `["Enter"]`. */
   keys?: readonly string[];
-  /** The priority its keys are bound at: low by default, so a key bound anywhere else wins. */
+  /** The priority its keys are bound at. Defaults to low. */
   priority?: Priority;
   /** What runs when no handler applies. */
   fallback?: Command;
@@ -230,17 +213,12 @@ export interface CommandOptions {
 /** Each named command's keys in a state, for `keysOf`. */
 const boundKeys = new WeakMap<Command, (state: EditorState) => readonly string[]>();
 
-/**
- * The keys bound to a named command in a state, as ProseMirror names them (`Mod-k`), the defaults
- * or a `bind`'s: none where it is unbound (`bind([])`), or not in the editor at all. For a hint, a
- * tooltip or `aria-keyshortcuts` that names the key a host chose. A key a keymap above takes with
- * `null` still counts.
- */
+/** The keys bound to a named command in a state, as ProseMirror names them (`Mod-k`). */
 export function keysOf(source: StateLike, command: NamedCommand): readonly string[] {
   return boundKeys.get(command)?.(stateOf(source)) ?? [];
 }
 
-/** A command that extensions add handlers to: `const toggleFold = defineCommand({ name: "toggleFold", keys: ["Mod-."] })`. */
+/** Define a named command: `defineCommand({ name: "toggleFold", keys: ["Mod-."] })`. */
 export function defineCommand({ name, keys = [], priority = Priority.low, fallback }: CommandOptions): NamedCommand {
   const command: Command = (state, dispatch, view) => {
     for (const handler of facetValue(state, handlers)) if (handler(state, dispatch, view)) return true;
@@ -276,13 +254,13 @@ export function defineCommand({ name, keys = [], priority = Priority.low, fallba
   });
 }
 
-/** Enter: handlers, then ProseMirror's own (a new line in code, split the block, lift an empty one). */
+/** The Enter command, falling back to ProseMirror's `baseKeymap.Enter`. */
 export const enter = defineCommand({ name: "enter", keys: ["Enter"], fallback: baseKeymap.Enter });
-/** Backspace: handlers, then ProseMirror's own (delete the selection, join backward, select the node before). */
+/** The Backspace command, falling back to ProseMirror's `baseKeymap.Backspace`. */
 export const deleteBackward = defineCommand({ name: "deleteBackward", keys: ["Backspace"], fallback: baseKeymap.Backspace });
-/** Delete: handlers, then ProseMirror's own (delete the selection, join forward, select the node after). */
+/** The Delete command, falling back to ProseMirror's `baseKeymap.Delete`. */
 export const deleteForward = defineCommand({ name: "deleteForward", keys: ["Delete"], fallback: baseKeymap.Delete });
-/** Tab: handlers only. */
+/** The Tab command, with no fallback. */
 export const indent = defineCommand({ name: "indent", keys: ["Tab"] });
-/** Shift+Tab: handlers only. */
+/** The Shift-Tab command, with no fallback. */
 export const outdent = defineCommand({ name: "outdent", keys: ["Shift-Tab"] });

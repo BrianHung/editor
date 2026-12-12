@@ -14,11 +14,7 @@ export const resolveIn = (state: EditorState, url: string): ResolvedEmbed | null
 /** An embed's attributes for a resolved link: a new frame starts at its provider's size and shape. */
 export const frameAttrs = (resolved: ResolvedEmbed): Partial<EmbedAttrs> => ({ url: resolved.url, aspectRatio: resolved.aspectRatio, height: null });
 
-/**
- * An embed of `url`, selected, in place of an empty line or after the block the selection ends in.
- * Fails unless a provider takes the link. An empty embed waiting for a link, its picker open, is
- * media's `insertMedia("embed")`: the `/` menu's "Embed".
- */
+/** A command that inserts an embed of `url`, if a provider takes it, and selects it. */
 export const insertEmbed =
   (url: string): Command =>
   (state, dispatch) => {
@@ -26,7 +22,7 @@ export const insertEmbed =
     return !!resolved && insertMedia("embed", frameAttrs(resolved))(state, dispatch);
   };
 
-/** A bookmark of `url`, selected, in place of an empty line or after the block the selection ends in. */
+/** A command that inserts a bookmark of `url` and selects it. */
 export const insertBookmark =
   (url: string): Command =>
   (state, dispatch) => {
@@ -34,10 +30,7 @@ export const insertBookmark =
     return !!href && insertMedia("bookmark", { url: href })(state, dispatch);
   };
 
-/**
- * Change an embed's size or alignment, or a bookmark's card, not its `url` (the selected block's by
- * default); the block stays selected if it was. `setMediaLink` gives it another link.
- */
+/** A command that sets an embed's or bookmark's attributes, other than its `url`. */
 export const setEmbedAttrs =
   (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number): Command =>
   (state, dispatch) => {
@@ -57,12 +50,7 @@ export function convertBlock(tr: Transaction, pos: number, type: NodeType, attrs
 /** What a pasted link can become here. */
 export type PasteAs = "embed" | "bookmark";
 
-/**
- * Turn a link just pasted alone on its line (the paste menu's `PastedLink`) into an embed or a
- * bookmark, in place of the line, keeping its caption empty. Fails when the link isn't the whole
- * line, and for an embed when no provider but the generic one takes it: the paste menu offers only
- * what applies. `pasteLinkAs` from `@editor-components/extensions/link` runs it as an undo step of its own.
- */
+/** A command that turns a link pasted alone on its line into an embed or a bookmark. */
 export const pasteAs =
   (kind: PasteAs, link: PastedLink): Command =>
   (state, dispatch) => {
@@ -84,7 +72,7 @@ export function pastedAs(state: EditorState, kind: PasteAs, link: PastedLink): T
   return convertBlock(closeHistory(state.tr), $line.before(), type, resolved ? frameAttrs(resolved) : { url }).scrollIntoView();
 }
 
-/** Turn the embed or bookmark at `pos` into the other kind, keeping its link and caption. */
+/** A command that turns the embed or bookmark at `pos` into the other kind. */
 export const convertEmbed =
   (to: "embed" | "bookmark", pos: number): Command =>
   (state, dispatch) => {
