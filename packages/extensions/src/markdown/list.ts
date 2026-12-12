@@ -7,28 +7,38 @@ function listIsTight(tokens: readonly Token[], i: number): boolean {
   return false;
 }
 
-/** How many lists of `node`'s type come just before it: two lists in a row alternate their markers, or they read back as one. */
-function runBefore(node: Node, parent: Node, index: number): number {
-  let n = 0;
-  while (index - n - 1 >= 0 && parent.child(index - n - 1).type === node.type) n++;
-  return n;
+/** Each list's and to-do's marker among `parent`'s children, by index, worked out once per parent (`markers`). */
+const known = new WeakMap<Node, readonly string[]>();
+
+/**
+ * The markers of `parent`'s lists and to-dos, in one pass. Two lists in a row would read back as
+ * one, so a run of them alternates: bulleted lists and to-dos `-` and `*` (to-dos are written as
+ * bulleted items, a row of them one list), numbered lists `.` and `)`.
+ */
+function markers(parent: Node): readonly string[] {
+  let list = known.get(parent);
+  if (list) return list;
+  const out: string[] = [];
+  // How many bulleted lists (a row of to-dos one) and numbered lists come right before.
+  let bullets = 0;
+  let numbered = 0;
+  parent.forEach((child, _, i) => {
+    const name = child.type.name;
+    const next = parent.maybeChild(i + 1)?.type.name;
+    out.push(name === "ordered_list" ? (numbered % 2 ? ") " : ". ") : bullets % 2 ? "* " : "- ");
+    numbered = name === "ordered_list" ? numbered + 1 : 0;
+    if (name === "bullet_list" || (name === "checklist_item" && next !== "checklist_item")) bullets++;
+    else if (name !== "checklist_item") bullets = 0;
+  });
+  known.set(parent, (list = out));
+  return list;
 }
 
 /**
- * The marker of the bulleted list or to-do at `index`. To-dos are written as bulleted items, so a
- * run of bulleted lists and to-dos alternates `-` and `*` from list to list, a row of to-dos being
- * one list, or they would read back as one loose list.
+ * The marker of the bulleted list or to-do at `index`: `-`, or `*` where it would otherwise run on
+ * from the list before it (`markers`).
  */
-export function bulletAt(parent: Node, index: number): "- " | "* " {
-  let lists = 0;
-  for (let i = index - 1; i >= 0; i--) {
-    const name = parent.child(i).type.name;
-    if (name === "bullet_list") lists++;
-    else if (name !== "checklist_item") break;
-    else if (parent.child(i + 1).type.name !== "checklist_item") lists++;
-  }
-  return lists % 2 ? "* " : "- ";
-}
+export const bulletAt = (parent: Node, index: number): "- " | "* " => (markers(parent)[index] === "* " ? "* " : "- ");
 
 /**
  * Bulleted lists as `- `, numbered lists from their first number (`3. `), tight or loose as the
@@ -44,7 +54,7 @@ export const defineListMarkdown = () =>
       },
       ordered_list: (state, node, parent, index) => {
         const start: number = node.attrs.order ?? 1;
-        const end = runBefore(node, parent, index) % 2 ? ") " : ". ";
+        const end = markers(parent)[index] ?? ". ";
         const width = String(start + node.childCount - 1).length;
         state.renderList(node, " ".repeat(width + 2), (i) => `${String(start + i).padStart(width, " ")}${end}`);
       },
