@@ -42,6 +42,15 @@ test("anchors map through edits with typing at either edge outside, and deleted 
   expect(() => run(addComment("past", { from: 3, to: view.state.doc.content.size + 1 }))).toThrow(RangeError);
 });
 
+test("setComments throws a RangeError for an anchor outside the document, as addComment does, rather than clamping it", () => {
+  const run = setup();
+  const size = view.state.doc.content.size;
+  expect(() => run(setComments([{ id: "past", from: 3, to: size + 1 }]))).toThrow(RangeError);
+  expect(() => setComments([{ id: "backwards", from: 5, to: 3 }])(view.state)).toThrow(RangeError);
+  expect(run(setComments([{ id: "whole", from: 0, to: size }]))).toBe(true);
+  expect(ranges()).toEqual([{ id: "whole", from: 0, to: size, orphaned: false }]);
+});
+
 test("undoing the delete puts an orphaned comment back on its text; redoing orphans it again", () => {
   const run = setup();
   run(addComment("a", { from: 8, to: 10 })); // "or" in "world"

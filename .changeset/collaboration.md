@@ -13,3 +13,5 @@ The Automerge adapter reads the text once per update of who is here, not twice p
 Each editor has its own idle timers and carets, so destroying one of two editors made from one extension leaves the other's; an adapter's are shared by the editors on its awareness, and cleared when the last of them is destroyed.
 
 A caret is made in the editor's document; y-prosemirror and loro-prosemirror build theirs with no view, so in the page's, as their own are.
+
+Which carets to show the names of is worked out in the plugin view, from the people `setCollaborators` gave, rather than kept as a per-transaction `moved` list in plugin state.

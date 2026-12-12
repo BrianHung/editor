@@ -146,6 +146,31 @@ test("setCollaborators needs the extension", () => {
   expect(collaboratorsOf(plain.view.state)).toBeNull();
 });
 
+test("an edit that moves a cursor along doesn't show the name: only a cursor its person moves does", () => {
+  const { view, run, select, type } = editor("<p>Hello world</p>", 1000);
+  run(setCollaborators([{ ...ada, anchor: 7, head: 7 }]));
+  vi.advanceTimersByTime(1000);
+  expect(carets(view.dom)[0]!.idle).toBe(true);
+  select(1);
+  type("Oh, ");
+  expect(carets(view.dom)[0]!.idle).toBe(true);
+  run(setCollaborators([{ ...ada, anchor: 12, head: 12 }]));
+  expect(carets(view.dom)[0]!.idle).toBe(false);
+});
+
+test("two editors from one extension each have their own activity: a person moving in one shows their name there alone", () => {
+  const extension = union(defineBasicExtension(), defineCollaborationCursors({ idleAfter: 1000 }));
+  const a = setup(extension, "<p>Hello world</p>");
+  const b = (current = setup(extension, "<p>Hello world</p>"));
+  a.run(setCollaborators([{ ...ada, anchor: 2, head: 2 }]));
+  b.run(setCollaborators([{ ...ada, anchor: 2, head: 2 }]));
+  vi.advanceTimersByTime(1000);
+  a.run(setCollaborators([{ ...ada, anchor: 3, head: 3 }]));
+  expect(carets(a.view.dom)[0]!.idle).toBe(false);
+  expect(carets(b.view.dom)[0]!.idle).toBe(true);
+  a.destroy();
+});
+
 test("two editors from one extension each draw their own people", () => {
   const extension = union(defineBasicExtension(), defineCollaborationCursors());
   const a = setup(extension, "<p>Hello world</p>");

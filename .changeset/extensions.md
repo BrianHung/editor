@@ -37,3 +37,6 @@ Shift held for ⌘⇧V is kept per editor, so holding it in one of two editors f
 `turnInto`, asked without dispatch, answers with the lift it would make, every pass of it, on a `Transform` of the document: blocks that can leave their wrappers can be turned, and a block in none is up to the command. Run, it is `sequence` of the leaving and the command, so the command is asked of the state the leaving makes there, in core, rather than in a state `turnInto` makes itself.
 
 `toggleFold` and `unsetToggleHeading` build their transaction only to dispatch it. `toggleBulletList`, `toggleOrderedList` and `toggleToggleList` on a heading or a to-do answer a dry run with `findWrapping`, asked of the blocks with the first made a paragraph, rather than by making the change.
+
+- `setColor` and `setBackground` answer false where the color mark can't go (code), as prosemirror-commands' `toggleMark` does with `markApplies`, rather than running and changing nothing.
+- A pasted `<mark>` takes `defineColor`'s `highlight`, not always yellow; `defineColorMarkdown({ highlight })` reads a `<mark>` in Markdown the same way.

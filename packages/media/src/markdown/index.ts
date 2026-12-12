@@ -1,4 +1,4 @@
-import { isSafeMediaSrc } from "@editor-components/media";
+import { isSafeMediaSrc, parseAlign, parseWidth } from "@editor-components/media";
 import {
   container,
   defineMarkdown,
@@ -21,8 +21,6 @@ function imageMarkdown(state: MarkdownSerializerState, { src, alt, title }: Node
   return `![${state.esc(alt ?? "")}](${destination(src)}${title ? ` "${title.replace(/"/g, '\\"')}"` : ""})`;
 }
 
-/** A width as written, `320` or `"50%"`, read back as pixels or the percentage. */
-const widthOf = (value: string | undefined) => (value === undefined ? null : /%$/.test(value) ? value : Number(value) || null);
 /** An alignment other than the default, which is left out. */
 const alignOf = (align: string) => (align === "center" ? null : align);
 /** An address with no scheme (relative), or one a media block may load. */
@@ -62,7 +60,7 @@ const imageBlocks: MarkdownItPlugin = (md) => {
         if (!image) continue;
         const { width, align } = tokenAttrs(token);
         const caption = inlines.slice(1).flatMap((t, k) => [...(k ? [new state.Token("softbreak", "br", 0)] : []), ...(t.children ?? [])]);
-        tokens.splice(i, end - i + 1, ...block({ ...imageAttrs(image), width: widthOf(width), align: align ?? "center" }, caption));
+        tokens.splice(i, end - i + 1, ...block({ ...imageAttrs(image), width: parseWidth(width ?? null), align: parseAlign(align ?? null) }, caption));
       } else if (token?.type === "paragraph_open" && tokens[i + 2]?.type === "paragraph_close") {
         const image = lone(tokens[i + 1]);
         if (image) tokens.splice(i, 3, ...block(imageAttrs(image), []));
@@ -126,8 +124,8 @@ export const defineMediaMarkdown = () =>
             src: safeSrc(src, video),
             poster: safeSrc(poster, (url) => isSafeMediaSrc(url, "image")) || null,
             title: title ?? null,
-            width: widthOf(width),
-            align: align ?? "center",
+            width: parseWidth(width ?? null),
+            align: parseAlign(align ?? null),
           };
         },
       },

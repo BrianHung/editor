@@ -4,7 +4,7 @@ import { defineBoldMarkdown } from "./bold";
 import { defineCalloutMarkdown } from "./callout";
 import { defineChecklistMarkdown } from "./checklist";
 import { defineCodeMarkdown } from "./code";
-import { defineColorMarkdown } from "./color";
+import { type ColorMarkdownOptions, defineColorMarkdown } from "./color";
 import { defineFlatListMarkdown } from "./flat-list";
 import { defineHardBreakMarkdown } from "./hard-break";
 import { defineHeadingMarkdown } from "./heading";
@@ -21,6 +21,7 @@ import { defineToggleListMarkdown } from "./toggle-list";
 import { defineUnderlineMarkdown } from "./underline";
 
 export {
+  type ColorMarkdownOptions,
   defineBlockquoteMarkdown,
   defineBoldMarkdown,
   defineCalloutMarkdown,

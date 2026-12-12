@@ -1,8 +1,8 @@
 import { parseEmbedURL } from "@editor-components/embed";
 import { defineMarkdown, leafContainer, tokenAttrs, writeContainer } from "@editor-components/markdown";
+import { parseAlign, parseSize, parseWidth } from "@editor-components/media";
 
 const urlOf = (url: string | undefined) => (url ? (parseEmbedURL(url)?.href ?? "") : "");
-const sizeOf = (value: string | undefined) => (value === undefined ? null : /%$/.test(value) ? value : Number(value) || null);
 
 /** Embeds and bookmarks as containers with their link and their caption: `:::embed{url="…"}`. */
 export const defineEmbedMarkdown = () =>
@@ -22,7 +22,7 @@ export const defineEmbedMarkdown = () =>
         block: "embed",
         getAttrs: (token) => {
           const { url, width, height, align } = tokenAttrs(token);
-          return { url: urlOf(url), width: sizeOf(width), height: height ? Number(height) || null : null, align: align ?? "center" };
+          return { url: urlOf(url), width: parseWidth(width ?? null), height: parseSize(height ?? null), align: parseAlign(align ?? null) };
         },
       },
       container_bookmark: {

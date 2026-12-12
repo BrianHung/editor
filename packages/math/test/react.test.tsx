@@ -7,7 +7,7 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { defineMath, type MathEditMode, mathEditingOf, openMath } from "../src";
 import { defineMathViews, MathEditor, useMathEditor } from "../src/react";
-import { loadKatex } from "../src/react/render";
+import { hasKatex, loadKatex } from "../src/react/render";
 
 afterEach(cleanup);
 
@@ -124,4 +124,13 @@ test("in place, the open equation shows its source where it was, and a block its
   expect(part(block, "source").hidden).toBe(false);
   expect(part(block, "render").hidden).toBe(false);
   expect(part(inline(), "source").hidden).toBe(true);
+});
+
+test("KaTeX's faces load in each document an equation is drawn in, not only the first", async () => {
+  await loadKatex(document);
+  const frame = document.implementation.createHTMLDocument("frame");
+  expect(hasKatex(document)).toBe(true);
+  expect(hasKatex(frame)).toBe(false);
+  await loadKatex(frame);
+  expect(hasKatex(frame)).toBe(true);
 });

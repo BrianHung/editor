@@ -9,11 +9,17 @@ export interface EmojiConfig {
   lazy: boolean;
 }
 
-/** The editor's emoji configuration, fixed for its life: the first `defineEmoji`'s. */
-export const emojiConfig = defineFacet<EmojiConfig, EmojiConfig>({
+/**
+ * The editor's emoji configuration, fixed for its life: each field the first (highest) `defineEmoji`
+ * that sets it gives, as CodeMirror's `combineConfig` merges.
+ */
+export const emojiConfig = defineFacet<{ store: EmojiStore | undefined; lazy: boolean | undefined }, EmojiConfig>({
   static: true,
   name: "emojiConfig",
-  combine: (inputs) => inputs[0] ?? { store: null, lazy: false },
+  combine: (inputs) => ({
+    store: inputs.find((input) => input.store)?.store ?? null,
+    lazy: inputs.find((input) => input.lazy !== undefined)?.lazy ?? false,
+  }),
 });
 
 /** What changes while the editor runs: a store supplied since it was made, and how the `:` list offers emoji. */

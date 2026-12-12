@@ -90,6 +90,16 @@ test("a block dropped beside another makes a row; beside a column, a new column;
   expect(doc()).toBe('doc(paragraph("C"), column_list(column(paragraph("A")), column(paragraph("B")), column(paragraph("D"))))');
 });
 
+test("placeBeside says no, dry or run alike, beside a block that holds what is dragged", () => {
+  const { view, doc } = page("<blockquote><p>A</p></blockquote><p>B</p>");
+  const quote = 0;
+  const a = at(view, "A");
+  const command = placeBeside({ from: a, to: a + view.state.doc.nodeAt(a)!.nodeSize, target: quote, side: "right" });
+  expect(command(view.state)).toBe(false);
+  expect(command(view.state, view.dispatch)).toBe(false);
+  expect(doc()).toBe('doc(blockquote(paragraph("A")), paragraph("B"))');
+});
+
 test("Backspace at a column's start joins it to the column before, which then gives way", () => {
   const { view, doc, select, press } = page(`${row("<p>A</p><p>A2</p>", "<p>B</p>")}<p>After</p>`);
   select(at(view, "B") + 1);

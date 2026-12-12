@@ -41,6 +41,7 @@ export {
   mediaAttrs,
   mediaAttrsOf,
   mediaFigureAttrs,
+  parseAlign,
   parseMediaFigure,
   parseSize,
   parseWidth,

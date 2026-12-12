@@ -24,8 +24,8 @@ export interface CollaborationCursorsOptions {
 
 interface PluginState {
   collaborators: readonly Collaborator[];
-  /** Who moved in this transaction, for the view to show their names. */
-  moved: readonly string[];
+  /** The people as `setCollaborators` last gave them: when it changes, those whose cursors moved show their names. */
+  given: readonly Collaborator[];
   decorations: DecorationSet;
 }
 
@@ -103,20 +103,20 @@ export function collaborationPlugin({ collaborators: initial = NONE, idleAfter, 
     state: {
       init: (_, { doc }) => {
         const collaborators = initial.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(doc, c.anchor), head: clamp(doc, c.head) } : c));
-        return { collaborators, moved: [], decorations: decorate(doc, collaborators, activityOf) };
+        return { collaborators, given: initial, decorations: decorate(doc, collaborators, activityOf) };
       },
       apply(tr: Transaction, prev: PluginState): PluginState {
         const next = effectOf(tr, replaceCollaborators);
         if (next) {
           const collaborators = next.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(tr.doc, c.anchor), head: clamp(tr.doc, c.head) } : c));
-          return { collaborators, moved: movedBetween(prev.collaborators, collaborators), decorations: decorate(tr.doc, collaborators, activityOf) };
+          return { collaborators, given: next, decorations: decorate(tr.doc, collaborators, activityOf) };
         }
-        if (!tr.docChanged) return prev.moved.length ? { ...prev, moved: [] } : prev;
+        if (!tr.docChanged) return prev;
         // Another edit moves the cursors with the text, as their own editors move them; a binding's
         // whole-document replace only where it changed something.
         const mapping = changedMapping(tr);
         const collaborators = prev.collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: mapping.map(c.anchor), head: mapping.map(c.head) } : c));
-        return { collaborators, moved: [], decorations: prev.decorations.map(mapping, tr.doc) };
+        return { collaborators, given: prev.given, decorations: prev.decorations.map(mapping, tr.doc) };
       },
     },
     props: {
@@ -131,7 +131,7 @@ export function collaborationPlugin({ collaborators: initial = NONE, idleAfter, 
           const now = key.getState(view.state);
           const before = key.getState(prevState);
           if (!now || now === before) return;
-          for (const id of now.moved) activity.touch(id);
+          if (before && now.given !== before.given) for (const id of movedBetween(before.collaborators, now.collaborators)) activity.touch(id);
           if (before && before.collaborators !== now.collaborators) {
             const here = new Set(now.collaborators.map((c) => c.id));
             for (const c of before.collaborators) if (!here.has(c.id)) activity.forget(c.id);

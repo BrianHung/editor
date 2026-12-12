@@ -19,3 +19,5 @@ Breaking: `MathEditor.Error` is `MathEditor.ErrorMessage`, so the module no long
 `setMathSource` asked without `dispatch` builds no transaction.
 
 The equation field runs the editor's `undo`, `redo` and `deleteBackward` commands for ⌘Z, ⌘⇧Z, ⌘Y and Backspace in an empty field, rather than replaying the key event into the editor's key handlers.
+
+KaTeX starts loading in an effect, not while a view renders, and its faces load in each document an equation is drawn in (an iframe's too), not only the first.

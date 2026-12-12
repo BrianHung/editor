@@ -8,7 +8,14 @@ export type ColumnSide = "left" | "right";
 /** The least share of its row a column is dragged down to: 1/24. */
 export const MIN_COLUMN_WIDTH = 1 / 24;
 
-function types(state: EditorState) {
+/** The schema's column types. */
+interface Types {
+  list: NodeType;
+  column: NodeType;
+  paragraph: NodeType | undefined;
+}
+
+function types(state: EditorState): Types | null {
   const { column_list: list, column, paragraph } = state.schema.nodes;
   return list && column ? { list, column, paragraph } : null;
 }
@@ -149,8 +156,8 @@ function canPlace(state: EditorState, from: number, to: number, target: number):
   const t = types(state);
   const node = state.doc.nodeAt(target);
   if (!t || !node) return false;
-  // Onto itself.
-  if (target >= from && target < to) return false;
+  // Onto itself, or beside a block holding it, which goes when they leave it.
+  if (target < to && target + node.nodeSize > from) return false;
   const content = state.doc.slice(from, to).content;
   let nested = false;
   content.descendants((n) => {
@@ -185,25 +192,21 @@ export interface PlaceBesideOptions {
 export const placeBeside =
   ({ from, to, target, side }: PlaceBesideOptions): Command =>
   (state, dispatch) => {
-    if (!canPlace(state, from, to, target)) return false;
-    if (dispatch) {
-      const tr = placeBesideTr(state, from, to, target, side);
-      if (!tr) return false;
-      dispatch(tr.scrollIntoView());
-    }
+    const t = types(state);
+    if (!t || !canPlace(state, from, to, target)) return false;
+    if (dispatch) dispatch(placeBesideTr(state, t, from, to, target, side).scrollIntoView());
     return true;
   };
 
-function placeBesideTr(state: EditorState, from: number, to: number, target: number, side: ColumnSide): Transaction | null {
-  const t = types(state);
-  if (!t) return null;
+/** `placeBeside`'s change, which `canPlace` has said can be made. */
+function placeBesideTr(state: EditorState, t: Types, from: number, to: number, target: number, side: ColumnSide): Transaction {
   const content = state.doc.slice(from, to).content;
-  // Clear the blocks' old place first: their column goes with them if they were all it held.
+  // Clear the blocks' old place first: their column goes with them if they were all it held. The
+  // target lies outside what goes, so it stays.
   const tr = removeBlocks(state.tr, from, to);
-  const mapped = tr.mapping.mapResult(target, 1);
-  const at = mapped.pos;
+  const at = tr.mapping.map(target, 1);
   const node = tr.doc.nodeAt(at);
-  if (mapped.deleted || !node) return null;
+  if (!node) throw new RangeError(`No block at ${at} to place beside`);
   let start: number;
   if (node.type === t.column) {
     const $at = tr.doc.resolve(at);

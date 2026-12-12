@@ -1,8 +1,8 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { union } from "@editor-components/core";
+import { createState, union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
-import { describe, test } from "vitest";
-import { setBlockColor } from "../src/color";
+import { describe, expect, test } from "vitest";
+import { setBackground, setBlockColor, setColor } from "../src/color";
 import { continueOrLeaveList } from "../src/list";
 import { defineTextAlign, setTextAlign } from "../src/text-align";
 import { setToggleHeading, unsetToggleHeading } from "../src/toggle-heading";
@@ -67,4 +67,23 @@ describe("continueOrLeaveList", () => {
 
   test("Enter in an item with text splits it", () =>
     apply(extension, doc(ul(li(p("one<a>two")))), continueOrLeaveList, doc(ul(li(p("one")), li(p("<a>two"))))));
+});
+
+describe("setColor and setBackground", () => {
+  const color =
+    builders.color ??
+    (() => {
+      throw new Error("No color in the schema");
+    })();
+  test("color the selected text", () => apply(extension, doc(p("o<a>ne<b>")), setColor("red"), doc(p("o", color({ color: "red" }, "ne")))));
+
+  test("fail where the mark can't go: in code, as toggleMark does", () => {
+    apply(extension, doc(pre("co<a>de<b>")), setColor("red"), null);
+    apply(extension, doc(pre("co<a>de")), setBackground("yellow"), null);
+  });
+});
+
+test("a pasted <mark> is defineColor's highlight", () => {
+  const state = createState(defineBasicExtension({ color: { highlight: "green" } }), { content: "<p><mark>hi</mark></p>" });
+  expect(state.doc.firstChild?.firstChild?.marks[0]?.attrs).toEqual({ color: null, background: "green" });
 });

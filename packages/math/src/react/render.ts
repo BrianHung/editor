@@ -7,7 +7,10 @@ interface Rendered {
 }
 
 let katex: Katex | null = null;
-let loading: Promise<Katex> | null = null;
+let importing: Promise<Katex> | null = null;
+/** The documents KaTeX's faces have loaded in, and those they are loading in. */
+const faced = new WeakSet<Document>();
+const loading = new WeakMap<Document, Promise<Katex>>();
 const listeners = new Set<() => void>();
 
 /**
@@ -20,27 +23,38 @@ const FACES = ["1em KaTeX_Main", "italic 1em KaTeX_Math", "1em KaTeX_Size1", "1e
 const loadFaces = (ownerDocument: Document): Promise<unknown> =>
   ownerDocument.fonts ? Promise.all(FACES.map((face) => ownerDocument.fonts.load(face))).catch(() => {}) : Promise.resolve();
 
-/** Whether KaTeX is here. */
-export const hasKatex = () => katex !== null;
+/** Whether KaTeX is here, with its faces loaded in `ownerDocument`. */
+export const hasKatex = (ownerDocument: Document) => katex !== null && faced.has(ownerDocument);
 
 /**
  * KaTeX, imported the first time an equation is drawn, so it stays out of the page's first chunk,
- * and ready once its common faces have loaded too, so the first equations don't flash in.
+ * and ready in a document once its common faces have loaded there too, so the first equations
+ * don't flash in. Each document (a page, an iframe) loads its own faces.
  */
 export function loadKatex(ownerDocument: Document): Promise<Katex> {
-  loading ??= Promise.all([import("katex"), loadFaces(ownerDocument)]).then(
-    ([module]) => {
-      katex = module.default;
-      for (const listener of listeners) listener();
-      return katex;
-    },
+  let ready = loading.get(ownerDocument);
+  if (ready) return ready;
+  importing ??= import("katex").then(
+    (module) => (katex = module.default),
     (error) => {
       // Tried again by the next equation drawn.
-      loading = null;
+      importing = null;
       throw error;
     },
   );
-  return loading;
+  ready = Promise.all([importing, loadFaces(ownerDocument)]).then(
+    ([module]) => {
+      faced.add(ownerDocument);
+      for (const listener of listeners) listener();
+      return module;
+    },
+    (error) => {
+      loading.delete(ownerDocument);
+      throw error;
+    },
+  );
+  loading.set(ownerDocument, ready);
+  return ready;
 }
 
 /** Hear when KaTeX arrives. */

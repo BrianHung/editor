@@ -20,3 +20,5 @@ A link mention pasted while the editor was behind its log (a gap, whose changes 
 
 The date picker follows its mention by the change's mapping alone: an edit delivered as one replace that spans the mention (another peer typing on both sides of it at once) closes the picker, rather than guessing which of the day's mentions it was.
 The date picker reads focus from the editor's own document.
+
+The date picker maps its mention with one association: a replace keeps the start of what it replaced either way.

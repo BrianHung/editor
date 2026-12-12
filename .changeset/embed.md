@@ -15,3 +15,5 @@ Breaking: no providers kept against the schema. The schema's `toDOM` writes an e
 Breaking: `embedSerializer(base, providers)` extends a given `DOMSerializer` rather than building one from a schema: `embedSerializer(DOMSerializer.fromSchema(schema), providers)`.
 
 Breaking: `resolveIn`, `isBookmarkPending` and `embedFrameAttrs` are no longer exported; the views reach them as `#internal`. `convertBlock(tr, pos, type, attrs)` adds an embed's or bookmark's change to a transaction of your own, and pasting a link as an embed builds its transaction directly.
+
+Embed Markdown reads a width, height or alignment the schema refuses as the default, with media's `parseWidth`, `parseSize` and `parseAlign`.

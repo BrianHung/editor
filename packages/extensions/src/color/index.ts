@@ -38,7 +38,7 @@ export interface ColorOptions {
   paste?: PastedColor;
   /** Block types that take a color and a background of their own too, such as `["paragraph", "heading"]`. Default none. */
   blocks?: readonly string[];
-  /** The background `toggleHighlight` (⌘⇧H) gives. Default `"yellow"`. */
+  /** The background `toggleHighlight` (⌘⇧H) gives, and a pasted `<mark>` has. Default `"yellow"`. */
   highlight?: string;
 }
 
@@ -47,8 +47,8 @@ export interface ColorOptions {
  * palette's name or a CSS color, written as `data-color` and `data-background` with the resolved
  * `style`; a span, or a `<mark>` when it has a background. ⌘⇧H (`toggleHighlight`) toggles a background; `setColor`
  * and `setBackground` set either. With `blocks`, those blocks take the same two attributes
- * (`setBlockColor`). A pasted `<mark>` is a yellow background; other pasted colors go through
- * `paste`.
+ * (`setBlockColor`). A pasted `<mark>` is a `highlight` background; other pasted colors go
+ * through `paste`.
  */
 export function defineColor({ resolve = resolveColor, paste = dropPastedColor, blocks = [], highlight = "yellow" }: ColorOptions = {}) {
   const nodeTypes = new Set(blocks);
@@ -71,8 +71,8 @@ export function defineColor({ resolve = resolveColor, paste = dropPastedColor, b
             tag: "span[data-color], span[data-background]",
             getAttrs: (dom) => ({ color: attrOf(dom, "data-color"), background: attrOf(dom, "data-background") }),
           },
-          // A `<mark>` from elsewhere is a yellow background.
-          { tag: "mark", getAttrs: (dom) => ({ color: attrOf(dom, "data-color"), background: attrOf(dom, "data-background") ?? "yellow" }) },
+          // A `<mark>` from elsewhere is a highlight.
+          { tag: "mark", getAttrs: (dom) => ({ color: attrOf(dom, "data-color"), background: attrOf(dom, "data-background") ?? highlight }) },
           // Inline styles from other apps, as `paste` maps them; before the rules for the element itself.
           {
             tag: "[style]",

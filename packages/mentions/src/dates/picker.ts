@@ -203,15 +203,12 @@ function dateMentionAtCursor(state: EditorState): number | null {
 
 /**
  * Where the open mention at `pos` is after `tr`, or null when it went: by the steps' mapping (core's
- * `changedMapping`, which maps a whole-document replace by where the documents differ).
+ * `changedMapping`, which maps a whole-document replace by where the documents differ). Text typed
+ * just before it moves it on; a new day for it, replacing it, keeps the start of what it replaced.
  */
 function follow(pos: number, tr: Transaction): number | null {
-  // Text typed just before it moves it on (1); a new day for it replaces it, which keeps its start (-1).
-  for (const assoc of [1, -1]) {
-    const mapped = changedMapping(tr).map(pos, assoc);
-    if (isDateMention(tr.doc.nodeAt(mapped))) return mapped;
-  }
-  return null;
+  const mapped = changedMapping(tr).map(pos, 1);
+  return isDateMention(tr.doc.nodeAt(mapped)) ? mapped : null;
 }
 
 /**

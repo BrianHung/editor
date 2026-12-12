@@ -29,7 +29,7 @@ export interface EmojiOptions {
  */
 export function defineEmoji({ store, lazy }: EmojiOptions = {}) {
   return union(
-    emojiConfig.of({ store: store ?? null, lazy: !!lazy }),
+    emojiConfig.of({ store, lazy }),
     definePlugin(emojiPlugin),
     defineInputRule(() => emojiShortcodeRule(emojiStoreOf)),
     recordTypedEmoji,

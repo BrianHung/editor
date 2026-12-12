@@ -121,11 +121,13 @@ export const parseWidth = (value: string | null): MediaWidth => {
   return isPercent(trimmed) ? trimmed : parseSize(trimmed);
 };
 
+/** An alignment from an attribute, or `"center"` for anything else. */
+export const parseAlign = (value: string | null): MediaAlign => (isMediaAlign(value) ? value : "center");
+
 /** A block's `align` and `aspectRatio` from its figure's `data-align` and `data-aspect-ratio`. */
 export function parseMediaFigure(dom: Element): Pick<MediaAttrs, "align" | "aspectRatio"> {
-  const align = dom.getAttribute("data-align");
   const ratio = Number.parseFloat(dom.getAttribute("data-aspect-ratio") ?? "");
-  return { align: isMediaAlign(align) ? align : "center", aspectRatio: ratio > 0 ? ratio : null };
+  return { align: parseAlign(dom.getAttribute("data-align")), aspectRatio: ratio > 0 ? ratio : null };
 }
 
 /** A block's `align` and `aspectRatio` as its figure's `data-align` and `data-aspect-ratio`. */

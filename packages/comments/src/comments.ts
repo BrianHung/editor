@@ -75,12 +75,12 @@ export function commentsOf(state: EditorState): CommentsState {
 /** The comments whose text covers `pos`, its ends included; orphaned ones have no text, so never. */
 export const commentsAt = (state: EditorState, pos: number): Comment[] => commentsOf(state).comments.filter((c) => !c.orphaned && c.from <= pos && pos <= c.to);
 
-const comment = (doc: Node, { id, from, to }: CommentAnchor): Comment => {
-  const size = doc.content.size;
-  const a = Math.max(0, Math.min(from, size));
-  const b = Math.max(a, Math.min(to, size));
-  return { id, from: a, to: b, orphaned: a === b };
-};
+const comment = ({ id, from, to }: CommentAnchor): Comment => ({ id, from, to, orphaned: from === to });
+
+/** Throw a `RangeError` for an anchor outside `doc`, or one that ends before it starts. */
+function checkAnchor(doc: Node, { from, to }: CommentAnchor) {
+  if (from < 0 || to > doc.content.size || from > to) throw new RangeError(`Comment range ${from}-${to} is outside the document`);
+}
 
 const same = (a: readonly Comment[], b: readonly Comment[]) =>
   a.length === b.length &&
@@ -174,12 +174,12 @@ export function commentsPlugin(): Plugin<PluginState> {
         let told = false;
         for (const effect of effectsIn(tr)) {
           if (effect.is(setEffect)) {
-            const loaded = effect.value.map((a) => comment(state.doc, a));
+            const loaded = effect.value.map(comment);
             if (!same(loaded, comments)) comments = loaded;
             const now = comments;
             lost = new Map([...lost].filter(([id]) => now.some((c) => c.id === id && c.orphaned)));
           } else if (effect.is(addEffect)) {
-            const added = comment(state.doc, effect.value);
+            const added = comment(effect.value);
             comments = comments.some((c) => c.id === added.id) ? comments.map((c) => (c.id === added.id ? added : c)) : [...comments, added];
           } else if (effect.is(removeEffect)) {
             const removed = effect.value;
@@ -240,14 +240,14 @@ const run = <T>(state: EditorState, dispatch: ((tr: Transaction) => void) | unde
 
 /**
  * Anchor a comment to `range`, the selection by default. An id already used moves to the new range.
- * Fails on an empty range; throws a `RangeError` for one outside the document.
+ * Fails on an empty range; throws a `RangeError` for one outside the document or backwards.
  */
 export const addComment =
   (id: string, range?: { from: number; to: number }): Command =>
   (state, dispatch) => {
     const { from, to } = range ?? state.selection;
-    if (from < 0 || to > state.doc.content.size) throw new RangeError(`Comment range ${from}-${to} is outside the document`);
-    if (from >= to) return false;
+    checkAnchor(state.doc, { id, from, to });
+    if (from === to) return false;
     return run(state, dispatch, addEffect.of({ id, from, to }));
   };
 
@@ -260,11 +260,14 @@ export const removeComment =
 /**
  * Replace every anchor with the app's, as its storage has them now. `onChange` isn't called for
  * these. Anchors equal to the ones held keep them, so loading after every change costs nothing.
+ * Throws a `RangeError` for an anchor outside the document.
  */
 export const setComments =
   (anchors: readonly CommentAnchor[]): Command =>
-  (state, dispatch) =>
-    run(state, dispatch, setEffect.of(anchors));
+  (state, dispatch) => {
+    for (const anchor of anchors) checkAnchor(state.doc, anchor);
+    return run(state, dispatch, setEffect.of(anchors));
+  };
 
 /** Make a comment active (its text gets `data-active`), or none with null. */
 export const setActiveComment =

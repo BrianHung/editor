@@ -1,11 +1,18 @@
 import { useEditorView } from "@editor-components/react";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { hasKatex, loadKatex, subscribeKatex } from "./render";
 
-/** Whether KaTeX is here; starts loading it, with its faces in the editor's document, when it isn't. */
+/** Whether KaTeX is here, with its faces in the editor's document; starts loading them once drawn, when they aren't. */
 export function useKatex(): boolean {
-  const ready = useSyncExternalStore(subscribeKatex, hasKatex, () => false);
   const view = useEditorView();
-  if (!ready && view) loadKatex(view.dom.ownerDocument).catch(() => {});
+  const ownerDocument = view?.dom.ownerDocument ?? null;
+  const ready = useSyncExternalStore(
+    subscribeKatex,
+    () => !!ownerDocument && hasKatex(ownerDocument),
+    () => false,
+  );
+  useEffect(() => {
+    if (!ready && ownerDocument) loadKatex(ownerDocument).catch(() => {});
+  }, [ready, ownerDocument]);
   return ready;
 }

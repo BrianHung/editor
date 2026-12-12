@@ -2,7 +2,7 @@ import { autocompleteOf } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { configureEmojiCompletions, defineEmoji, defineEmojiCompletions, searchEmoji } from "../src";
+import { configureEmojiCompletions, defineEmoji, defineEmojiCompletions, emojiStoreOf, searchEmoji } from "../src";
 import { createEmojiStore } from "@emoji-components/core";
 import data from "@emoji-components/data/en/iamcal.json";
 import { emojiStore } from "./data";
@@ -84,6 +84,13 @@ test("defineEmojiCompletions by search offers names and keywords, and waits for 
   expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["tada", "partying_face"]);
   press("Enter");
   expect(view.state.doc.textContent).toBe("hi 🎉");
+});
+
+test("two defineEmoji merge field by field, the higher's first: one's store and another's laziness", () => {
+  store = createEmojiStore({ data: () => Promise.resolve(data), defaultFrequents: {}, deferStorage: true });
+  const { view } = (current = setup(union(defineBasicExtension(), defineEmoji({ lazy: true }), defineEmoji({ store }))));
+  expect(emojiStoreOf(view.state)).toBe(store);
+  expect(store.status()).toBe("idle");
 });
 
 test("a lazy editor loads its data on the first `:` query, not when it mounts", async () => {
