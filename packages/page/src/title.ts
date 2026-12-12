@@ -67,7 +67,8 @@ const joinTitle =
     block.forEach((child) => {
       if (!child.isText) plain = false;
     });
-    const unchanged = state.doc.childCount === 2 && !block.content.size;
+    // An empty paragraph as the only block is what a join would leave: there is nothing to do.
+    const unchanged = state.doc.childCount === 2 && !block.content.size && block.type === (state.schema.nodes.paragraph ?? block.type);
     if (dispatch) {
       const tr = state.tr;
       if (plain && !unchanged) {

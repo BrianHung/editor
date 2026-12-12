@@ -75,3 +75,14 @@ describe("an empty line that is the page's only block", () => {
     expect(undo(state)).toBe(false);
   });
 });
+
+describe("an empty heading or code block that is the page's only block", () => {
+  const { h2, code_block } = builders as unknown as Record<string, Builder>;
+  test.each([
+    ["Backspace at a heading's start", doc(title("Notes"), h2!("<a>")), deleteBackward],
+    ["Delete at the title's end, a code block below", doc(title("Notes<a>"), code_block!()), deleteForward],
+  ])("%s makes it a paragraph again, one undo putting it back", (_name, before, command) => {
+    const state = apply(extension, before, command, doc(title("Notes<a>"), p()));
+    expect(undo(state, (tr) => expect(state.apply(tr).doc.eq(before)).toBe(true))).toBe(true);
+  });
+});

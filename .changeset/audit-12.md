@@ -31,7 +31,7 @@ Lists: Backspace at the start of any item makes it text where it is, as its doc 
 
 Code block: Backspace at the start of captioned code takes it out of its figure and makes it a paragraph, its caption the paragraph after; it did nothing.
 
-Page: Backspace or Delete over an empty only line below the title no longer records an empty undo step.
+Page: Backspace or Delete over an empty paragraph that is the only line below the title no longer records an empty undo step; an empty heading or code block there still becomes a paragraph.
 
 Embed: `bookmarkPicture` is no longer exported from the root (it was marked internal). A bookmark read from HTML resolves its pictures against its page, as one made from a link does.
 
