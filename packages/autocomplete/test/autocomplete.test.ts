@@ -473,7 +473,12 @@ test("sources are matched by identity: one swapped for another closes the list a
   press("ArrowRight");
   expect(labels(view.state)).toEqual(["Instant"]);
   // Another source in its place, the count the same.
-  view.updateState(swapped.reconfigure(view.state, completionSources.of(() => null)));
+  view.updateState(
+    swapped.reconfigure(
+      view.state,
+      completionSources.of(() => null),
+    ),
+  );
   view.dispatch(view.state.tr);
   expect(autocompleteOf(view.state)).toBeNull();
   expect(closeCompletionSubmenu(view.state)).toBe(false);
