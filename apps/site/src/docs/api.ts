@@ -71,9 +71,9 @@ export const extensionPoints: [string, string][] = [
 export const helpers: [string, string][] = [
   ["union(...extensions)", "One extension from several."],
   ["withPriority(extension, Priority.high)", "Orders an extension's keys and plugins before or after others."],
-  ["resolve(extension)", "ProseMirror's `{ schema, plugins }`."],
+  ["resolve(extension, schema?, { state? })", "ProseMirror's `{ schema, plugins }`; given a `state`, the plugins its configuration made, for `state.reconfigure`."],
   ["createState(extension, { content })", "An `EditorState`, from HTML or JSON content."],
-  ["isActive(state, name, attrs?)", "Whether a mark or node is active at the selection."],
+  ["isActive(state, type, attrs?)", "Whether a mark or node type, or its name, is active at the selection."],
   ["sequence(...commands)", "Several commands as one transaction."],
   ["setContent, getHTML, getText, parseContent", "Reading and writing the document."],
   ["isRemoteTransaction(tr)", "Whether a transaction brings in a collaborator's edit, so a plugin that writes in `appendTransaction` can skip it."],
@@ -415,7 +415,7 @@ export const blockType: PropRow[] = [
   { name: "keys", type: "string", description: "The keys that do the same, as ProseMirror writes them, such as `Mod-Alt-1`." },
   { name: "node", type: "string", description: "The node it makes." },
   { name: "insert", type: "Command", description: "What `/` runs; without it, `turnInto`." },
-  { name: "turnInto", type: "Command", description: "What Turn into runs, from any block (`turnInto` from core); without it, Turn into doesn't offer it." },
+  { name: "turnInto", type: "Command", description: "What Turn into runs, from any block (`turnInto` from `@editor-components/extensions/block-types`); without it, Turn into doesn't offer it." },
   { name: "isActive", type: "(state) => boolean", description: "Whether the selection is in one." },
 ];
 
@@ -1053,7 +1053,7 @@ export const fileInput: string[][] = [
 export const fileCommands: [string, string][] = [
   ["insertMedia(\"file\", attrs?)", "An empty file block, selected, with its picker open; with `attrs`, that file."],
   ["setMediaAttrs(attrs, pos?, \"file\")", "Changes a file block's attributes: `{ name }` renames it."],
-  ["formatFileSize(bytes)", "From `@editor-components/core`: a size as people read it, `18 B`, `24.5 KB`."],
+  ["formatFileSize(bytes)", "From `@editor-components/extensions/files`: a size as people read it, `18 B`, `24.5 KB`."],
 ];
 
 export const characterCountOptions: PropRow[] = [
@@ -1117,12 +1117,11 @@ export const markdownFunctions: [string, string][] = [
   ["container(name)", "A markdown-it plugin reading `:::name{attrs}` as `container_<name>_open` and `_close` tokens."],
   ["leafContainer(name, { caption? })", "The same for a block whose content is a caption, or none."],
   ["htmlElement(name, match, { atom? })", "Reads inline HTML elements as tokens."],
-  ["writeContainer(state, serializer, node, name, attrs, body?)", "Writes a container, with a fence longer than any inside it."],
-  ["renderToString(state, serializer, node, write)", "What `write` writes for `node`, as a string: `node` alone, written by `serializer`."],
+  ["writeContainer(state, node, name, attrs, body?)", "Writes a container, with a fence longer than any inside it."],
 ];
 
 export const markdownRule: [string, string][] = [
-  ["nodes, marks", "How each is written: prosemirror-markdown's `(state, node, parent, index)`, given the serializer as a fifth argument, and `{ open, close }`."],
+  ["nodes, marks", "How each is written: prosemirror-markdown's `(state, node, parent, index)` and `{ open, close }`."],
   ["tokens", "How each markdown-it token is read: prosemirror-markdown's `ParseSpec`."],
   ["plugins", "markdown-it plugins the tokens need. A core rule reads the schema from `state.env.schema`."],
   ["escape", "Characters to escape in text so they aren't read back as syntax."],

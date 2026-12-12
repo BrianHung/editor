@@ -72,7 +72,7 @@ const extension = defineBasicExtension();
 </Editor.Root>
 ```
 
-The arrow keys move through the items while focus stays in the text. Enter picks one; Escape closes the menu and keeps what you typed. The menu offers the editor's block types: each extension adds its own to core's `blockTypes` facet (`defineHeading` a heading of each level, `defineTable` a table, `defineColumns` two to five columns), so it offers what the editor has and nothing else. With the basic extension that is text, headings 1 to 4, toggle headings, lists, to-dos, toggle lists, quote, code and divider, in Notion's order, each with the Markdown that makes it as you type (`##`, `[]`) at its row's end. The menu closes two characters past the last match. A block's Turn into and the toolbar's block menu read the same block types. Each names the node it makes and the attributes that tell it apart (`node: "heading", attrs: { level: 1 }`), so an app with its own names maps from the schema rather than from ids, and Text is always first when the schema has a `paragraph`, a CRDT binding's too.
+The arrow keys move through the items while focus stays in the text. Enter picks one; Escape closes the menu and keeps what you typed. The menu offers the editor's block types: each extension adds its own to the `blockTypes` facet from `@editor-components/extensions/block-types` (`defineHeading` a heading of each level, `defineTable` a table, `defineColumns` two to five columns), so it offers what the editor has and nothing else. With the basic extension that is text, headings 1 to 4, toggle headings, lists, to-dos, toggle lists, quote, code and divider, in Notion's order, each with the Markdown that makes it as you type (`##`, `[]`) at its row's end. The menu closes two characters past the last match. A block's Turn into and the toolbar's block menu read the same block types. Each names the node it makes and the attributes that tell it apart (`node: "heading", attrs: { level: 1 }`), so an app with its own names maps from the schema rather than from ids, and Text is always first when the schema has a `paragraph`, a CRDT binding's too.
 
 ## Anatomy
 
@@ -124,7 +124,8 @@ import { BlockRow, useSlashCompletions } from "@/components/ui/slash-menu";
 A block of your own is a block type that your extension adds; the `/` menu, Turn into and the toolbar offer it wherever the extension is. Its `icon` names one in `editor-icons`:
 
 ```tsx
-import { blockTypes, union } from "@editor-components/core";
+import { union } from "@editor-components/core";
+import { blockTypes } from "@editor-components/extensions/block-types";
 
 const extension = union(
   defineBasicExtension(),
@@ -138,7 +139,7 @@ const extension = union(
 `filter` offers some of them, and `BlockTypeLabels` says them in other words:
 
 ```tsx
-import { BlockTypeLabels } from "@editor-components/react";
+import { BlockTypeLabels } from "@/components/ui/block-types";
 
 const noMath = (type: BlockType) => type.group !== "math";
 
