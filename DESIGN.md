@@ -307,9 +307,13 @@ reasons live here.
   written, as prosemirror-markdown sizes a code fence from `node.textContent`, because each rule
   says which of its nodes it writes as containers (`containers`); `Markdown` hands that to
   `writeContainer` in the serializer's options, which prosemirror-markdown passes to writers as they
-  are. The body is written in place, on the one state. prosemirror-markdown's state has no public
-  way to close a block without a blank line, so a closing fence after a block body follows one, as
-  Docusaurus writes its admonitions.
+  are. The options are the only thing a writer, `(state, node, parent, index)`, is handed besides
+  the node, so they stay the channel: a table kept by the module or the state is the same channel
+  hidden, and sizing the fence from the body once it is written would mean rewriting `state.out`
+  under an enclosing list's or quote's prefixes. The body is written in place, on the one state.
+  prosemirror-markdown's state has no public way to close a block without a blank line (`closed`
+  and `flushClose` are internal), so a closing fence after a block body follows one, as Docusaurus
+  writes its admonitions; both forms read the same.
 - **Markdown's line breaks.** prosemirror-markdown's own writer for a hard break calls `write`,
   which in 1.14 puts the blank line closing the block before into the paragraph, and a quote's `>`
   twice. Ours writes it as `text(…, false)`, as the text node's writer does, and leaves out breaks

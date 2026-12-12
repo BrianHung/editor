@@ -24,14 +24,16 @@ const escapeValue = (value: string) => util().escapeHtml(value).replace(/}/g, "&
 /** A value an attribute is written with: a string or number as it is, `true` as the bare name, and `false`, `null` and `undefined` left out. */
 export type AttrValue = string | number | boolean | null | undefined;
 
+/** Each attribute written: `name="value"`, or the bare name for `true`. */
+const writtenAttrs = (attrs: Readonly<Record<string, AttrValue>>): string[] =>
+  Object.entries(attrs).flatMap(([name, value]) =>
+    value === true ? [name] : value === false || value === null || value === undefined ? [] : [`${name}="${escapeValue(String(value))}"`],
+  );
+
 /** Attributes as a container writes them after its name: `{icon="💡" wrap}`, or "" for none. */
 export function formatAttrs(attrs: Readonly<Record<string, AttrValue>>): string {
-  const parts: string[] = [];
-  for (const [name, value] of Object.entries(attrs)) {
-    if (value === true) parts.push(name);
-    else if (value !== false && value !== null && value !== undefined) parts.push(`${name}="${escapeValue(String(value))}"`);
-  }
-  return parts.length ? `{${parts.join(" ")}}` : "";
+  const written = writtenAttrs(attrs);
+  return written.length ? `{${written.join(" ")}}` : "";
 }
 
 const ATTR = /([\w-]+)(?:="([^"]*)"|=([^\s"}]+))?/g;
@@ -46,12 +48,7 @@ export function parseAttrs(text: string): Record<string, string> {
 
 /** An HTML start tag: `htmlTag("span", { "data-node": "mention", "data-id": "u1" })` is `<span data-node="mention" data-id="u1">`. */
 export function htmlTag(tag: string, attrs: Readonly<Record<string, AttrValue>> = {}): string {
-  let out = `<${tag}`;
-  for (const [name, value] of Object.entries(attrs)) {
-    if (value === true) out += ` ${name}`;
-    else if (value !== false && value !== null && value !== undefined) out += ` ${name}="${escapeValue(String(value))}"`;
-  }
-  return `${out}>`;
+  return `<${[tag, ...writtenAttrs(attrs)].join(" ")}>`;
 }
 
 /** A token's attributes as a record: `{ src: "…" }`. */
@@ -193,13 +190,20 @@ function isContainerFor(state: MarkdownSerializerState): (node: Node) => boolean
   return typeof containers === "function" ? (node) => containers(node) === true : () => false;
 }
 
-/** The fence's length for `node`: longer than any run of colons in its text and any container's fence inside it. */
+/**
+ * The fence's length for `node`: longer than any run of colons in its textblocks and any container's
+ * fence inside it. Each node inside is looked at once.
+ */
 function fenceLength(node: Node, isContainer: (node: Node) => boolean): number {
   let length = 3;
-  for (const [colons] of node.textContent.matchAll(/:{3,}/g)) length = Math.max(length, colons.length + 1);
+  const colons = (text: string) => {
+    for (const [run] of text.matchAll(/:{3,}/g)) length = Math.max(length, run.length + 1);
+  };
+  if (node.isTextblock) colons(node.textContent);
   node.descendants((child) => {
-    if (!isContainer(child)) return true;
-    length = Math.max(length, fenceLength(child, isContainer) + 1);
+    if (isContainer(child)) length = Math.max(length, fenceLength(child, isContainer) + 1);
+    else if (child.isTextblock) colons(child.textContent);
+    else return true;
     return false;
   });
   return length;
