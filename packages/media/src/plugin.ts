@@ -10,6 +10,7 @@ import {
   transactionListeners,
   ViewPlugin,
 } from "@editor-components/core";
+import { changedNodes } from "@editor-components/extensions/changes";
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -38,19 +39,12 @@ const FINISHED_LIMIT = 200;
 /** The most stopped uploads kept for redo: each keeps its file beside the view. */
 const STOPPED_LIMIT = 20;
 
-/** Each media block (or block holding one) in `ranges` of `doc`, once. */
+/** Each media block in `ranges` of the state's document, once. */
 function blocksIn(state: EditorState, ranges: { from: number; to: number }[], visit: (node: Node, pos: number, spec: MediaBlockSpec) => void) {
-  const seen = new Set<number>();
-  const { doc } = state;
-  for (const { from, to } of ranges)
-    doc.nodesBetween(Math.max(0, from - 1), Math.min(doc.content.size, to + 1), (node, pos) => {
-      const spec = mediaSpec(state, node.type.name);
-      if (spec && !seen.has(pos)) {
-        seen.add(pos);
-        visit(node, pos, spec);
-      }
-      return node.isBlock && !node.isTextblock;
-    });
+  for (const { node, pos } of changedNodes(state.doc, ranges, (node) => !!mediaSpec(state, node.type.name))) {
+    const spec = mediaSpec(state, node.type.name);
+    if (spec) visit(node, pos, spec);
+  }
 }
 
 /**

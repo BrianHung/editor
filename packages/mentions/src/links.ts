@@ -8,6 +8,7 @@ import {
   union,
   ViewPlugin,
 } from "@editor-components/core";
+import { changedNodes } from "@editor-components/extensions/changes";
 import { isSafeURL } from "@editor-components/extensions/link";
 import type { PasteLinkChoice } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
@@ -67,11 +68,10 @@ export function linkHost(url: string): string {
 /** Every mention of a page in the ranges still without a title, once each. */
 function waiting(doc: Node, ranges: { from: number; to: number }[]): string[] {
   const urls = new Set<string>();
-  for (const { from, to } of ranges)
-    doc.nodesBetween(Math.max(0, from - 1), Math.min(doc.content.size, to + 1), (node) => {
-      const { label, url } = isLinkMention(node) ? mentionAttrsOf(node) : { label: "", url: null };
-      if (!label && url) urls.add(url);
-    });
+  for (const { node } of changedNodes(doc, ranges, isLinkMention)) {
+    const { label, url } = mentionAttrsOf(node);
+    if (!label && url) urls.add(url);
+  }
   return [...urls];
 }
 

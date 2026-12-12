@@ -67,6 +67,11 @@
       "types": "./dist/callout/index.d.ts",
       "default": "./dist/callout/index.js"
     },
+    "./changes": {
+      "@editor-components/source": "./src/changes/index.ts",
+      "types": "./dist/changes/index.d.ts",
+      "default": "./dist/changes/index.js"
+    },
     "./checklist": {
       "@editor-components/source": "./src/checklist/index.ts",
       "types": "./dist/checklist/index.d.ts",

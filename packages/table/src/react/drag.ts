@@ -3,6 +3,7 @@ import { tableResizePreviewOf } from "#internal";
 import type { EditorView } from "prosemirror-view";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { cellsOf, rowsOf, type TableAnchor, tablePos, visibleRect } from "./measure";
+import type { PointerDrag } from "./use-pointer-drag";
 
 /* What a drag on a table's controls is: a "+" bar adding lines, or a grip moving one. */
 
@@ -37,28 +38,20 @@ export interface TableMove {
 export type Lines = Record<TableAxis, number>;
 
 /** A drag on a "+" bar or the corner, from the press to the release. */
-export interface Drag {
-  pointerId: number;
-  x: number;
-  y: number;
+export interface Drag extends PointerDrag {
   /** The table's element, to find its node however the document around it changes. */
   table: HTMLTableElement;
   axes: readonly TableAxis[];
   /** How far the pointer goes per line. */
   step: Lines;
-  moved: boolean;
 }
 
 /** A grip's drag, from the press to the release. */
-export interface Move {
-  pointerId: number;
-  x: number;
-  y: number;
+export interface Move extends PointerDrag {
   table: HTMLTableElement;
   axis: TableAxis;
   from: number;
   to: number;
-  moved: boolean;
 }
 
 /**
