@@ -1,5 +1,6 @@
 import {
   addEffects,
+  allowDocChange,
   type Content,
   changedMapping,
   changedRanges,
@@ -11,8 +12,10 @@ import {
   isRemoteTransaction,
   parseContent,
 } from "@editor-components/core";
-import { DOMSerializer, type Node } from "prosemirror-model";
+import { closeHistory } from "prosemirror-history";
+import { DOMSerializer, type Node, type Schema } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { Step, StepMap, StepResult } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { changeId, diffRegion, type IndexedChange, type ReviewChange, type ReviewRange, type TextChange } from "./diff";
 
@@ -24,6 +27,8 @@ export interface Review {
   changes: readonly IndexedChange[];
   /** The change last moved to with `selectChange`, or the one the cursor is in. */
   current: string | null;
+  /** Whether `current` was moved to, and the cursor hasn't moved since: then it wins over a suggestion at the cursor. */
+  chosen: boolean;
 }
 
 /** Compare against this document, or stop the review (null). */
@@ -32,6 +37,52 @@ const setBase = defineEffect<Node | null>();
 const setCurrent = defineEffect<string | null>();
 
 const key = new PluginKey<Shown | null>("review");
+
+/**
+ * A change of the base, as a step, so history takes an accepted block back: the document stays as
+ * it is. It applies only to the base it replaces, so undone after another review began it does nothing.
+ */
+class BaseStep extends Step {
+  constructor(
+    readonly from: Node,
+    readonly to: Node,
+  ) {
+    super();
+  }
+
+  apply(doc: Node) {
+    return StepResult.ok(doc);
+  }
+
+  getMap() {
+    return StepMap.empty;
+  }
+
+  invert() {
+    return new BaseStep(this.to, this.from);
+  }
+
+  map() {
+    return this;
+  }
+
+  toJSON() {
+    return { stepType: "reviewBase", from: this.from.toJSON(), to: this.to.toJSON() };
+  }
+
+  static fromJSON(schema: Schema, json: { from: unknown; to: unknown }) {
+    return new BaseStep(schema.nodeFromJSON(json.from), schema.nodeFromJSON(json.to));
+  }
+}
+
+Step.jsonID("reviewBase", BaseStep);
+
+/** The base `tr`'s base steps move `base` to, or null when none does. */
+function steppedBase(base: Node, tr: Transaction): Node | null {
+  let moved: Node | null = null;
+  for (const step of tr.steps) if (step instanceof BaseStep && step.from === (moved ?? base)) moved = step.to;
+  return moved;
+}
 
 /** The review shown in `state`, or null when there is none. */
 export function reviewOf(state: EditorState): Review | null {
@@ -42,6 +93,9 @@ const contains = (change: ReviewChange, pos: number) => pos >= change.after.from
 
 /** Every change from `base` to `doc`. */
 const diffAll = (base: Node, doc: Node) => diffRegion(base, doc, { a: [0, base.childCount], b: [0, doc.childCount], aPos: 0, bPos: 0 });
+
+/** The review of `base` against `doc`, from scratch. */
+const reviewFrom = (base: Node, doc: Node): Review => ({ base, changes: diffAll(base, doc), current: null, chosen: false });
 
 /** The changes after an edit, and which of the old ones it touched (by id): those to draw again. */
 interface Rediffed {
@@ -158,7 +212,7 @@ function afterEffects(review: Review | null, tr: Transaction): { review: Review 
   let chosen: string | null | undefined;
   for (const effect of effectsIn(tr)) {
     if (effect.is(setBase)) {
-      review = effect.value ? { base: effect.value, changes: diffAll(effect.value, tr.doc), current: null } : null;
+      review = effect.value ? reviewFrom(effect.value, tr.doc) : null;
       chosen = undefined;
     } else if (effect.is(setCurrent)) chosen = effect.value;
   }
@@ -166,14 +220,18 @@ function afterEffects(review: Review | null, tr: Transaction): { review: Review 
 }
 
 /**
- * The current change after `tr`: the one chosen, else the one the cursor moved into here (another
- * peer's edit only maps the cursor), else the one before, while it is still a change.
+ * The current change after `tr`, and whether it was chosen: the one chosen, else the one the cursor
+ * moved into here (another peer's edit only maps the cursor), else the one before, while it is
+ * still a change.
  */
-function currentAfter(review: Review, chosen: string | null | undefined, tr: Transaction, state: EditorState): string | null {
+function currentAfter(review: Review, chosen: string | null | undefined, tr: Transaction, state: EditorState): Pick<Review, "current" | "chosen"> {
   let current = chosen === undefined ? review.current : chosen;
-  if (chosen === undefined && !hasEffect(tr, setBase) && tr.selectionSet && !isRemoteTransaction(tr, state))
+  let wasChosen = chosen === undefined ? review.chosen : chosen !== null;
+  if (chosen === undefined && !hasEffect(tr, setBase) && tr.selectionSet && !isRemoteTransaction(tr, state)) {
     current = review.changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
-  return current && review.changes.some((c) => c.id === current) ? current : null;
+    wasChosen = false;
+  }
+  return current && review.changes.some((c) => c.id === current) ? { current, chosen: wasChosen } : { current: null, chosen: false };
 }
 
 /**
@@ -181,13 +239,15 @@ function currentAfter(review: Review, chosen: string | null | undefined, tr: Tra
  * the review is new.
  */
 function reviewAfter(prev: Review | null, tr: Transaction, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
-  const kept = prev && !hasEffect(tr, setBase) ? afterEdit(prev, tr) : null;
-  const { review, chosen } = afterEffects(kept?.review ?? null, tr);
+  // An accepted block, or its undo, moves the base: the review starts again from it.
+  const stepped = prev && steppedBase(prev.base, tr);
+  const kept = prev && !stepped && !hasEffect(tr, setBase) ? afterEdit(prev, tr) : null;
+  const { review, chosen } = afterEffects(stepped ? reviewFrom(stepped, tr.doc) : (kept?.review ?? null), tr);
   if (!review) return { review: null, stale: null };
   const stale = kept?.stale ?? null;
   const current = currentAfter(review, chosen, tr, state);
-  if (prev && review.changes === prev.changes && current === prev.current) return { review: prev, stale };
-  return { review: { base: review.base, changes: review.changes, current }, stale };
+  if (prev && review.changes === prev.changes && current.current === prev.current && current.chosen === prev.chosen) return { review: prev, stale };
+  return { review: { base: review.base, changes: review.changes, ...current }, stale };
 }
 
 /** A widget's `toDOM`: `base`'s content over `range`, drawn with its schema and not editable, with `attrs`. */
@@ -336,7 +396,13 @@ export function rejectDiff(id: string): Command {
   };
 }
 
-/** Accept a block's change: take it into the base, so it no longer shows. The document doesn't change. */
+/**
+ * A transaction moving the review's base from `from` to `to`, as one undoable step. The document
+ * doesn't change, so every mode lets it through.
+ */
+const moveBase = (state: EditorState, from: Node, to: Node) => closeHistory(allowDocChange(state.tr.step(new BaseStep(from, to))));
+
+/** Accept a block's change: take it into the base, so it no longer shows. The document doesn't change. One undoable step. */
 export function acceptDiff(id: string): Command {
   return (state, dispatch) => {
     const found = diffChangeById(state, id);
@@ -344,7 +410,7 @@ export function acceptDiff(id: string): Command {
     if (dispatch) {
       const { review, change } = found;
       const base = review.base.replace(change.before.from, change.before.to, state.doc.slice(change.after.from, change.after.to));
-      dispatch(addEffects(state.tr, setBase.of(base)));
+      dispatch(moveBase(state, review.base, base));
     }
     return true;
   };
@@ -355,20 +421,26 @@ export const rejectDiffs: Command = (state, dispatch) => {
   const review = reviewOf(state);
   if (!review?.changes.length) return false;
   if (dispatch) {
+    // Changes that touch (a block deleted where one was added) go back in one replace, so none
+    // empties a node the next refills.
+    const runs: { before: ReviewRange; after: ReviewRange }[] = [];
+    for (const { before, after } of review.changes) {
+      const last = runs[runs.length - 1];
+      if (last && after.from <= last.after.to) runs[runs.length - 1] = { before: { ...last.before, to: before.to }, after: { ...last.after, to: after.to } };
+      else runs.push({ before, after });
+    }
     const tr = state.tr;
     // From the end, so the positions of the changes before each are untouched.
-    for (const change of [...review.changes].reverse()) {
-      tr.replace(change.after.from, change.after.to, review.base.slice(change.before.from, change.before.to));
-    }
+    for (const { before, after } of runs.reverse()) tr.replace(after.from, after.to, review.base.slice(before.from, before.to));
     dispatch(tr);
   }
   return true;
 };
 
-/** Accept every block's change: the current document becomes the base. */
+/** Accept every block's change: the current document becomes the base. One undoable step. */
 export const acceptDiffs: Command = (state, dispatch) => {
   const review = reviewOf(state);
   if (!review?.changes.length) return false;
-  dispatch?.(addEffects(state.tr, setBase.of(state.doc)));
+  dispatch?.(moveBase(state, review.base, state.doc));
   return true;
 };

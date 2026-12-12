@@ -40,14 +40,17 @@ export function changesOf(state: EditorState): readonly Change[] {
   return changes;
 }
 
-/** The change last moved to with `selectChange`, or the one the cursor is in: a suggestion around it, then a reviewed block. */
+/**
+ * The change last moved to with `selectChange`, while the cursor stays there, or the one the cursor
+ * is in: a suggestion around it, then a reviewed block.
+ */
 export function currentChangeOf(state: EditorState): Change | null {
   const changes = changesOf(state);
-  const current = reviewOf(state)?.current;
+  const review = reviewOf(state);
+  const diff = review?.current ? changes.find((c) => c.source === "diff" && c.id === review.current) : undefined;
+  if (diff && review?.chosen) return diff;
   const head = state.selection.head;
-  return (
-    changes.find((c) => c.source === "suggestion" && head >= c.from && head <= c.to) ?? changes.find((c) => c.source === "diff" && c.id === current) ?? null
-  );
+  return changes.find((c) => c.source === "suggestion" && head >= c.from && head <= c.to) ?? diff ?? null;
 }
 
 /** `command` where it applies, and nothing where it doesn't: a step of a `sequence` that may have nothing to do. */
@@ -75,8 +78,8 @@ const changeById = (state: EditorState, id: string) => changesOf(state).find((c)
 
 /**
  * Accept a change: a suggestion is made (its insertion stays, its deletion goes), and a reviewed
- * block's change is taken into the base, so it no longer shows. One undoable step. Accepting edits
- * the document, so it works in the `"edit"` mode, not in `"suggest"`.
+ * block's change is taken into the base, so it no longer shows. One undoable step. Accepting a
+ * suggestion edits the document, so it applies only in the `"edit"` mode.
  */
 export const acceptChange =
   (id: string): Command =>
@@ -88,7 +91,8 @@ export const acceptChange =
 
 /**
  * Reject a change: a suggestion is dropped (its insertion goes, its deletion stays, its format is
- * undone), and a reviewed block goes back to how it was in the base. One undoable step.
+ * undone), and a reviewed block goes back to how it was in the base. One undoable step. A
+ * suggestion is rejected only in the `"edit"` mode.
  */
 export const rejectChange =
   (id: string): Command =>

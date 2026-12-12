@@ -1,5 +1,5 @@
 import { createState, defineNodeAttr, parseContent, sequence, union } from "@editor-components/core";
-import { undo } from "@editor-components/extensions/history";
+import { redo, undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
@@ -282,4 +282,47 @@ test("rejecting every change answers a dry run as it runs, when rejecting the su
   expect(rejectAllChanges(view.state, view.dispatch)).toBe(true);
   expect(view.state.doc.textContent).toBe("Keep it");
   expect(changesOf(view.state)).toEqual([]);
+});
+
+test("Previous steps past a suggestion where a reviewed block starts, through every change", () => {
+  current = setup(union(defineBasicExtension(), defineReview(), defineSuggestions({ generateId: () => "s1" })), "<p>One</p><p>Two!</p><p>Three!</p>");
+  const { run, view } = current;
+  run(showReview("<p>One</p><p>Two</p><p>Three</p>"));
+  run(proposeEdit((s, d) => (d?.(s.tr.insertText("X", 6)), true)));
+  const seen: (string | undefined)[] = [];
+  for (let i = 0; i < 6; i++) {
+    run(goToChange(-1));
+    seen.push(currentChangeOf(view.state)?.id);
+  }
+  expect(seen).toEqual(["changed:2:2", "s1", "inserted:1", "deleted:1", "changed:2:2", "s1"]);
+});
+
+test("rejecting every change when every block is new puts the base back alone", () => {
+  current = setup(extension, "<p>new words</p>");
+  current.run(showReview("<p>old text</p>"));
+  current.run(rejectAllChanges);
+  expect(current.doc()).toBe('doc(paragraph("old text"))');
+  current.run(undo);
+  expect(current.doc()).toBe('doc(paragraph("new words"))');
+});
+
+test("accepting a reviewed block is one undoable step, and redo accepts it again", () => {
+  current = setup(extension, "<p>Hello brave world</p><p>Other words</p>");
+  const { run, view } = current;
+  run(showReview("<p>Hello world</p><p>Other words</p>"));
+  view.dispatch(view.state.tr.insertText(" too", 31));
+  const ids = () => changesOf(view.state).map((c) => c.id);
+  expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
+  run(acceptChange("changed:0:0"));
+  expect(ids()).toEqual(["changed:1:1"]);
+  run(undo);
+  expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
+  expect(current.doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Other words too"))');
+  run(redo);
+  expect(ids()).toEqual(["changed:1:1"]);
+  run(undo);
+  run(acceptAllChanges);
+  expect(ids()).toEqual([]);
+  run(undo);
+  expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
 });

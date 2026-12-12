@@ -80,7 +80,10 @@ test("in the suggest mode, accepting is refused; undo takes a suggestion back", 
   const { view, type, select, run } = suggesting("<p>Hello</p>");
   select(6);
   type("!");
-  expect(run(acceptAllChanges)).toBe(true);
+  expect(run(acceptAllChanges)).toBe(false);
+  const [change] = changesOf(view.state);
+  expect(change && run(acceptChange(change.id))).toBe(false);
+  expect(change && run(rejectChange(change.id))).toBe(false);
   expect(kinds(view.state)).toEqual(["insert"]);
   undo(view.state, view.dispatch);
   expect(view.state.doc.textContent).toBe("Hello");
