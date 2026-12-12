@@ -135,7 +135,7 @@ export interface Built {
   root: Extension;
   contents: ReadonlyMap<CompartmentRef, Extension>;
   plugins: readonly Plugin[];
-  /** What the editor's configurations have made, which its next configuration reuses. */
+  /** What this configuration made, which the editor's next configuration reuses. */
   made: Made;
 }
 
@@ -175,6 +175,9 @@ function readSlot(facet: AnyFacet, inputs: readonly Part[], state: EditorState, 
   });
   return { facet, inputs, values, reads };
 }
+
+/** Whether a part is an input to `facet`, and so holds a value of its input type. */
+export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part & { value: I } => part.facet === facet;
 
 /** Facet inputs grouped by facet, in the order given. */
 export function byFacet(parts: readonly Part[]): Map<AnyFacet, Part[]> {

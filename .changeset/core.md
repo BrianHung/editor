@@ -41,3 +41,5 @@ A plugin is made once per schema and shared by every editor from the extension, 
 - `undo` (⌘Z) and `redo` (⌘⇧Z, ⌘Y) are named commands, run by whichever history the editor has: `defineHistory` adds prosemirror-history's as their handlers, and a collaboration binding can add its own.
 - A node has one view: the highest of its node views and its framework components (`defineNodeComponents`) draws it, by priority as any facet's inputs are ranked, and `resolve` leaves the others out.
 - `isElement(value)` and `isNode(value)` tell a DOM node by its `nodeType`, as prosemirror-view does, so a check holds for an editor in an iframe, whose nodes `instanceof Element` calls foreign. Every package uses them.
+
+`addAttrs(spec, attrs)` puts attributes on a `DOMOutputSpec`'s outer element, a style after the one it has: what node attributes and a color serializer write with. Building a schema is its own module, and a reconfiguration builds a new record of what it made, reading the old state's and leaving it as it was.

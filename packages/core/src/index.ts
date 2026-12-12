@@ -70,4 +70,5 @@ export {
   wrapIn,
 } from "./commands";
 export { isElement, isNode } from "./dom";
+export { addAttrs } from "./schema";
 export { leafText } from "./text";

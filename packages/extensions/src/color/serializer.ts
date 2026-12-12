@@ -1,5 +1,5 @@
-import { isElement } from "@editor-components/core";
-import { type DOMOutputSpec, DOMSerializer, type Schema } from "prosemirror-model";
+import { addAttrs } from "@editor-components/core";
+import { DOMSerializer, type Schema } from "prosemirror-model";
 import type { Palette } from "./palette";
 import { type ColorResolver, colorDOMAttrs, isCSSColor, KINDS } from "./resolve";
 
@@ -30,29 +30,10 @@ export function colorSerializer(schema: Schema, colors: ColorResolver | { palett
     nodes[name] = (node) => {
       if (!node.attrs.color && !node.attrs.background) return write(node);
       const plain = node.type.create({ ...node.attrs, color: null, background: null }, node.content, node.marks);
-      return withAttrs(write(plain), colorDOMAttrs(node.attrs, resolve));
+      return addAttrs(write(plain), colorDOMAttrs(node.attrs, resolve));
     };
   }
   const marks = { ...base.marks };
   if (schema.marks.color) marks.color = (mark) => [mark.attrs.background ? "mark" : "span", colorDOMAttrs(mark.attrs, resolve), 0];
   return new DOMSerializer(nodes, marks);
-}
-
-/** A DOMOutputSpec array's attributes object, second in it: not a child spec or a DOM node. */
-const isAttrs = (value: unknown): value is Record<string, string> =>
-  typeof value === "object" && value !== null && !Array.isArray(value) && !("nodeType" in value);
-
-/** `spec` with `attrs` on its outer element, a style after the one it has. */
-function withAttrs(spec: DOMOutputSpec, attrs: Record<string, string>): DOMOutputSpec {
-  const join = (key: string, before: string | null | undefined, value: string) => (key === "style" && before ? `${before}; ${value}` : value);
-  if (Array.isArray(spec)) {
-    const [tag, second, ...rest] = spec;
-    const own = isAttrs(second) ? second : null;
-    const merged: Record<string, string> = { ...own };
-    for (const [key, value] of Object.entries(attrs)) merged[key] = join(key, merged[key], value);
-    return own ? [tag, merged, ...rest] : [tag, merged, ...(second === undefined ? [] : [second]), ...rest];
-  }
-  const dom = typeof spec === "object" && spec !== null && "dom" in spec ? spec.dom : spec;
-  if (isElement(dom)) for (const [key, value] of Object.entries(attrs)) dom.setAttribute(key, join(key, dom.getAttribute(key), value));
-  return spec;
 }

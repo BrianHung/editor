@@ -46,3 +46,5 @@ Shift held for ⌘⇧V is kept per editor, so holding it in one of two editors f
 The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.
 
 Breaking: `defaultChecklistLabels`, `defaultToggleLabels`, `fileDropHandlers` and `filePasteHandlers` are no longer exported: the `labels` options already keep English for what they leave out, and `defineFileDropHandler` and `defineFilePasteHandler` add handlers. `indentListItem` and `outdentListItem` are the list's own commands, not aliases.
+
+`colorSerializer` adds its attributes with core's `addAttrs`.

@@ -174,8 +174,8 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   state of its own, as prosemirror-commands' do; a test runs every exported command so.
 - **Per-editor state.** A plugin factory (`definePlugin(() => …)`) runs once per editor, and
   `resolve(extension, schema, { state })` hands the editor's own plugins back when it is
-  reconfigured, as CodeMirror's `Configuration.resolve` reuses the old state's configuration; no
-  table keyed by schema shares them between editors. A plugin given as an object is in every editor
+  reconfigured, as CodeMirror's `Configuration.resolve` reads the old state's configuration and
+  builds a new one, leaving the old as it was; no table keyed by schema shares them between editors. A plugin given as an object is in every editor
   made from the extension, so what changes per editor lives in plugin state or the plugin's
   `view()`, never a module or a closure, and DOM comes from the view's own document.
   A node is told by `nodeType` (core's `isElement`, `isNode`), as prosemirror-view does, since
