@@ -34,8 +34,43 @@ const blockType = (id: string) => {
 
 describe("turnInto", () => {
   test("into a list, a range from a nested item out to a loose block that the list can't wrap does nothing, dry run and run alike", () => {
-    for (const id of ["bulleted-list", "numbered-list", "toggle-list"])
-      apply(extension, doc(ul(li(p("t0"), ol(li(p("<a>t1"))))), p("t2<b>")), blockType(id), null);
+    for (const id of ["bulleted-list", "toggle-list"]) apply(extension, doc(ul(li(p("t0"), ol(li(p("<a>t1"))))), p("t2<b>")), blockType(id), null);
+    // Numbered: the nested item is numbered already, so it stays, and the paragraph is numbered beside it.
+    apply(
+      extension,
+      doc(ul(li(p("t0"), ol(li(p("<a>t1"))))), p("t2<b>")),
+      blockType("numbered-list"),
+      doc(ul(li(p("t0"), ol(li(p("<a>t1"))))), ol(li(p("t2<b>")))),
+    );
+  });
+
+  test("an item with the paragraph after it, made the item's own kind, makes the paragraph one too, in the same list", () => {
+    apply(extension, doc(ul(li(p("<a>a"))), p("b<b>")), blockType("bulleted-list"), doc(ul(li(p("<a>a")), li(p("b<b>")))));
+    apply(extension, doc(ol(li(p("<a>a"))), p("b<b>")), blockType("numbered-list"), doc(ol(li(p("<a>a")), li(p("b<b>")))));
+    apply(extension, doc(toggleList(li(p("<a>a"))), p("b<b>")), blockType("toggle-list"), doc(toggleList(li(p("<a>a")), li(p("b<b>")))));
+    apply(extension, doc(quote(p("<a>a")), p("b<b>")), blockType("quote"), doc(quote(p("<a>a"), p("b<b>"))));
+    apply(extension, doc(callout(p("<a>a")), p("b<b>")), blockType("callout"), doc(callout(p("<a>a"), p("b<b>"))));
+    // Before it too, and on both sides; a quote isn't nested in a quote.
+    apply(extension, doc(p("<a>a"), ul(li(p("b"))), p("c<b>")), blockType("bulleted-list"), doc(ul(li(p("<a>a")), li(p("b")), li(p("c<b>")))));
+    apply(extension, doc(p("<a>a"), quote(p("b<b>"))), blockType("quote"), doc(quote(p("<a>a"), p("b<b>"))));
+    // A toggle heading is titled: the paragraph becomes one of its own, not the first's child.
+    apply(extension, doc(toggleHeading(h1("<a>a")), p("b<b>")), blockType("toggle-heading-1"), doc(toggleHeading(h1("<a>a")), toggleHeading(h1("b<b>"))));
+  });
+
+  test("an item made the kind it is, with the paragraph after it, undoes in one step", () => {
+    const before = doc(ul(li(p("<a>a"), ul(li(p("a1"))))), p("b<b>"));
+    let state = apply(extension, before, blockType("bulleted-list"), doc(ul(li(p("<a>a"), ul(li(p("a1")))), li(p("b<b>")))));
+    undo(state, (tr) => (state = state.apply(tr)));
+    expect(state.doc.eq(before)).toBe(true);
+  });
+
+  test("a toggle heading in a list item, made a quote or a callout, isn't taken for a list item: the heading leaves it for one, under the item", () => {
+    for (const [id, wrap] of [
+      ["quote", quote],
+      ["callout", callout],
+    ] as const) {
+      apply(extension, doc(ul(li(p("a"), toggleHeading(h1("<a>b"))))), blockType(id), doc(ul(li(p("a"), wrap(h1("<a>b"))))));
+    }
   });
 
   test("a bulleted item becomes a top-level heading; its children follow it out and its neighbours stay listed", () =>

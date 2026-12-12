@@ -1,7 +1,9 @@
 import { sequence } from "@editor-components/core";
 import { type Node, NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
-import { type Command, TextSelection, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { canJoin, liftTarget } from "prosemirror-transform";
+import type { EditorView } from "prosemirror-view";
+import { holdsItems } from "../utils/list";
 import { sharedAttrs } from "../utils/schema";
 import { titled } from "../utils/titled";
 
@@ -19,6 +21,23 @@ export interface TurnIntoOptions {
   children?: boolean;
 }
 
+/** A span of text positions, from the start of one textblock to the end of another. */
+interface Span {
+  from: number;
+  to: number;
+}
+
+/** What a selection holds, for `turnInto`. */
+interface Selected {
+  /** The blocks to lift out of their wrappers. */
+  ranges: NodeRange[];
+  /** Whether a selected block is in no wrapper: the document's own, or a cell's. */
+  loose: boolean;
+  /** The selected blocks not in an `into` already, a span for each run of them; `kept` says whether any is. */
+  runs: Span[];
+  kept: boolean;
+}
+
 /**
  * The blocks to lift for the selection: a textblock that is a list item's or toggle heading's title
  * brings the whole item, so its children follow it out; one in a quote or callout comes out alone,
@@ -26,29 +45,40 @@ export interface TurnIntoOptions {
  * does one in an `into` node already. Tables and columns are isolating, so their cells keep their
  * blocks.
  */
-function rangesOf(doc: Node, from: number, to: number, into?: string): { ranges: NodeRange[]; loose: boolean } {
-  const found: NodeRange[] = [];
+function selected(doc: Node, from: number, to: number, into?: string): Selected {
+  const ranges: NodeRange[] = [];
+  const runs: Span[] = [];
   let loose = false;
+  let kept = false;
+  let inRun = false;
   doc.nodesBetween(from, to, (node, pos, parent, index) => {
-    if (!node.isTextblock) return true;
-    if (!parent || parent === doc || parent.type.spec.isolating) {
+    if (!node.isTextblock || !parent) return true;
+    const $pos = doc.resolve(pos);
+    if (into && (parent.type.name === into || ($pos.depth > 0 && $pos.node(-1).type.name === into))) {
+      kept = true;
+      inRun = false;
+      return false;
+    }
+    const item = titled(parent);
+    if (item && index !== 0) return false;
+    const run = runs.at(-1);
+    if (inRun && run) run.to = pos + node.nodeSize - 1;
+    else runs.push({ from: pos + 1, to: pos + node.nodeSize - 1 });
+    inRun = true;
+    if (parent === doc || parent.type.spec.isolating) {
       loose = true;
       return false;
     }
-    const $pos = doc.resolve(pos);
-    if (into && (parent.type.name === into || $pos.node(-1).type.name === into)) return false;
-    const item = titled(parent);
-    if (item && index !== 0) return false;
     const [start, end] = item ? [$pos.start(), $pos.end()] : [pos, pos + node.nodeSize];
-    const last = found.at(-1);
+    const last = ranges.at(-1);
     // Inside an item already lifted: one of its children.
     if (last && start < last.end) return false;
     // The next block in the same quote joins the blocks lifted with it.
-    if (!item && last?.end === start && last.parent === parent) found[found.length - 1] = new NodeRange(last.$from, doc.resolve(end), last.depth);
-    else found.push(new NodeRange(doc.resolve(start), doc.resolve(end), $pos.depth));
+    if (!item && last?.end === start && last.parent === parent) ranges[ranges.length - 1] = new NodeRange(last.$from, doc.resolve(end), last.depth);
+    else ranges.push(new NodeRange(doc.resolve(start), doc.resolve(end), $pos.depth));
     return false;
   });
-  return { ranges: found, loose };
+  return { ranges, loose, runs, kept };
 }
 
 /**
@@ -66,19 +96,19 @@ function stops($pos: ResolvedPos, depth: number, into?: string): boolean {
  * it stops (`stops`). `liftTarget` gives the nearest depth the blocks fit; the loop is how they go
  * further. Returns where the blocks are now.
  */
-function leave(tr: Transaction, range: NodeRange, into?: string) {
+function leave(tr: Transaction, range: NodeRange, into?: string): Span {
   let { start, end, depth } = range;
   for (;;) {
     const here = new NodeRange(tr.doc.resolve(start), tr.doc.resolve(end), depth);
     const target = liftTarget(here);
-    if (target === null) return { start, end };
+    if (target === null) return { from: start, to: end };
     const steps = tr.steps.length;
     tr.lift(here, target);
     const map = tr.mapping.slice(steps);
     start = map.map(start, 1);
     end = map.map(end, -1);
     depth = target;
-    if (stops(tr.doc.resolve(start), depth, into)) return { start, end };
+    if (stops(tr.doc.resolve(start), depth, into)) return { from: start, to: end };
   }
 }
 
@@ -88,14 +118,14 @@ function leave(tr: Transaction, range: NodeRange, into?: string) {
  * blocks. Returns, with `children`, where each item's title ends and each of its children after the
  * first: the places `joinChildren` looks.
  */
-function leaveAll(tr: Transaction, ranges: NodeRange[], into: string | undefined, children: boolean): number[] {
+function leaveAll(tr: Transaction, ranges: readonly NodeRange[], into: string | undefined, children: boolean): number[] {
   const bounds: { pos: number; steps: number }[] = [];
-  // Each is read again where the ranges after it have left: what follows it may have gone.
   for (const range of [...ranges].reverse()) {
-    const { start, end } = leave(tr, range, into);
+    const { from, to } = leave(tr, range, into);
     if (!children || !titled(range.parent)) continue;
-    const $start = tr.doc.resolve(start);
-    for (let i = $start.index(), pos = start + $start.parent.child(i).nodeSize; pos < end; pos += $start.parent.child(++i).nodeSize) {
+    // Read again where the ranges after it have left: what follows it may have gone.
+    const $from = tr.doc.resolve(from);
+    for (let i = $from.index(), pos = from + $from.parent.child(i).nodeSize; pos < to; pos += $from.parent.child(++i).nodeSize) {
       bounds.push({ pos, steps: tr.steps.length });
     }
   }
@@ -112,9 +142,8 @@ function leaveAll(tr: Transaction, ranges: NodeRange[], into: string | undefined
  * `wrapRangeInList` splits between them), join each of an item's children back into the item it
  * came from, so they go inside it. `bounds` are `leaveAll`'s, `steps` the steps before the command.
  */
-function joinChildren(tr: Transaction, bounds: number[], steps: number) {
+function joinChildren(tr: Transaction, bounds: readonly number[], steps: number) {
   const map = tr.mapping.slice(steps);
-  // The last first, so the positions before it hold.
   for (const bound of [...bounds].reverse()) {
     const $end = tr.doc.resolve(map.map(bound, -1));
     if ($end.depth && $end.pos === $end.end() && titled($end.parent) && canJoin(tr.doc, $end.after())) tr.join($end.after());
@@ -130,15 +159,15 @@ interface ListRun {
 }
 
 /**
- * The runs of items the ranges select, when every range is an item of a list that can hold them as
- * a list of `type`: a bulleted list numbered, or a toggle list bulleted. Null when any isn't, as a
- * toggle heading, a quote or an item turned into a quote isn't.
+ * The runs of items the ranges select, when `type` is a list of items and every range is an item of
+ * a list that can hold them as one of `type`: a bulleted list numbered, or a toggle list bulleted.
+ * Null when any isn't, as a toggle heading's title or a flat list's item isn't.
  */
 function listRuns(ranges: readonly NodeRange[], type: NodeType): ListRun[] | null {
+  if (type.contentMatch.defaultType !== type.schema.nodes.list_item) return null;
   const runs: ListRun[] = [];
-  for (const { $from, depth, parent } of ranges) {
-    // An item's list is its parent, never the document.
-    if (depth < 2 || !titled(parent)) return null;
+  for (const { $from, depth } of ranges) {
+    if (depth < 2 || !holdsItems($from.node(depth - 1))) return null;
     const pos = $from.before(depth - 1);
     const start = $from.before(depth);
     const end = $from.after(depth);
@@ -165,68 +194,93 @@ function changeLists(tr: Transaction, runs: readonly ListRun[], type: NodeType) 
 }
 
 /**
+ * Join each two `type` nodes side by side from `from` to `to`, as a list or a quote that blocks went
+ * into joins the one beside them. A titled one (a toggle heading) isn't joined: the second's title
+ * would become the first's child.
+ */
+function joinAdjacent(tr: Transaction, type: NodeType, from: number, to: number) {
+  const joins: number[] = [];
+  tr.doc.nodesBetween(from, to, (node, pos, parent, index) => {
+    if (node.type !== type) return true;
+    if (titled(node)) return false;
+    if (index > 0 && pos > from && parent?.child(index - 1).type === type && canJoin(tr.doc, pos)) joins.push(pos);
+    return false;
+  });
+  for (const pos of joins.reverse()) tr.join(pos);
+}
+
+/** The transaction `commands` make run in turn (`sequence`), not dispatched; null when one fails. */
+function made(state: EditorState, view: EditorView | undefined, ...commands: Command[]): Transaction | null {
+  let tr: Transaction | null = null;
+  sequence(...commands)(state, (t) => void (tr = t), view);
+  return tr;
+}
+
+/** Select `span` of the state the command is given. */
+const select =
+  ({ from, to }: Span): Command =>
+  (state, dispatch) => {
+    dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, from, to)));
+    return true;
+  };
+
+/**
  * Make `command` work from any block, as "Turn into" does: the selected blocks leave a list item,
  * quote, callout or toggle heading, then `command` runs on them where they are. A title's children
  * follow it one level out or, with `children`, go inside what the command makes. When the command
  * doesn't apply there, as Text doesn't to a paragraph, the blocks only leave.
  *
- * When every selected block is an item, items turned into another list with `children` (bulleted
- * to numbered, or to a toggle list) stay where they are, their list changed around them
- * (`changeLists`), so they and their ids are kept.
- * Anything else leaves and is wrapped again, and where a list command made each block an item of
- * its own, `joinChildren` puts the children back in their item.
+ * With `into` and `children`:
+ * - Items all turned into another list (bulleted to numbered, or to a toggle list) stay where they
+ *   are, their list changed around them (`changeLists`), so they and their ids are kept.
+ * - A selection with blocks in an `into` already and others (a bullet and the paragraph after it,
+ *   made bulleted) leaves the first as they are and makes the others `into` beside them, joined to
+ *   them unless `into` is a titled one (a toggle heading). A flat list's own command does this.
+ * - Anything else leaves and is wrapped again, and where a list command made each block an item of
+ *   its own, `joinChildren` puts the children back in their item. The blocks leave only when the
+ *   command can then take them in; when it can't, it fails and nothing changes.
  *
- * With `children`, the blocks leave only when the command can then take them in; when it can't, it
- * fails and nothing changes.
- *
- * So, asked without `dispatch`, it answers what the run does: whether every block can leave
- * (`liftTarget`, as `lift` asks) and, with `children`, whether the command then applies; for
- * blocks in no wrapper, the command's own answer.
+ * Asked without `dispatch`, it makes the transaction it would dispatch, so it answers what the run
+ * does. For blocks in no wrapper it is the command's own answer.
  */
 export const turnInto =
   (command: Command, { into, children = false }: TurnIntoOptions = {}): Command =>
   (state, dispatch, view) => {
-    const { ranges, loose } = rangesOf(state.doc, state.selection.from, state.selection.to, into);
-    // A block in no wrapper is up to the command.
-    if (!ranges.length) return command(state, dispatch, view);
-    if (ranges.some((range) => liftTarget(range) === null)) return false;
+    const self = turnInto(command, { into, children });
+    const { from, to } = state.selection;
     const type = children && into ? state.schema.nodes[into] : undefined;
-    // In place only when every selected block is an item: a block in no wrapper is the command's to wrap.
-    const runs = type && !loose ? listRuns(ranges, type) : null;
-    if (type && runs) {
-      if (dispatch) {
-        const tr = state.tr;
-        changeLists(tr, runs, type);
-        dispatch(tr.scrollIntoView());
-      }
-      return true;
-    }
-    // With `children`, the blocks leave only to go into what the command makes: where it can't
-    // (a range from inside an item out to the top), nothing happens, dry run and run alike.
-    if (children) {
-      const tr = state.tr;
-      leaveAll(tr, ranges, into, children);
-      if (!command(state.apply(tr), undefined, view)) return false;
-    }
-    if (!dispatch) return true;
-    let bounds: number[] = [];
-    let steps = 0;
-    const leaving: Command = (state, dispatch) => {
-      const tr = state.tr;
-      bounds = leaveAll(tr, ranges, into, children);
-      steps = tr.steps.length;
-      dispatch?.(tr);
-      return true;
-    };
+    const { ranges, loose, runs, kept } = selected(state.doc, from, to, into);
+    const lists = type && !loose ? listRuns(ranges, type) : null;
     const original = state.selection.getBookmark();
-    return sequence(leaving, (state, dispatch, view) => command(state, dispatch, view) || true)(
-      state,
-      (tr) => {
-        if (!children) return dispatch(tr);
-        joinChildren(tr, bounds, steps);
-        // Back to where the selection was, once the command has wrapped the wider one.
-        dispatch(tr.setSelection(original.map(tr.mapping).resolve(tr.doc)));
-      },
-      view,
-    );
+    let tr: Transaction | null;
+    if (type && kept && runs.length && !type.isInGroup("flatList")) {
+      // From the last run, so the runs before it stay where they are.
+      tr = made(state, view, ...[...runs].reverse().map((run) => sequence(select(run), self)));
+      if (tr) joinAdjacent(tr, type, tr.mapping.map(from), tr.mapping.map(to));
+    } else if (!ranges.length) {
+      return command(state, dispatch, view);
+    } else if (ranges.some((range) => liftTarget(range) === null)) {
+      return false;
+    } else if (type && lists) {
+      tr = state.tr;
+      changeLists(tr, lists, type);
+    } else {
+      let bounds: number[] = [];
+      let steps = 0;
+      const leaving: Command = (state, dispatch) => {
+        const tr = state.tr;
+        bounds = leaveAll(tr, ranges, into, children);
+        steps = tr.steps.length;
+        dispatch?.(tr);
+        return true;
+      };
+      // Without `children`, the blocks leave whether or not the command applies.
+      tr = made(state, view, leaving, children ? command : (state, dispatch, view) => command(state, dispatch, view) || true);
+      if (tr && children) joinChildren(tr, bounds, steps);
+    }
+    if (!tr) return false;
+    // Back to where the selection was, once the command has wrapped the wider one.
+    if (children) tr.setSelection(original.map(tr.mapping).resolve(tr.doc));
+    dispatch?.(tr.scrollIntoView());
+    return true;
   };
