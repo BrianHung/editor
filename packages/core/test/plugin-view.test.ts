@@ -83,3 +83,42 @@ test("asked for before its plugin's view is made, as a React part's effect asks,
   expect(early!.updates).toHaveLength(1);
   v.destroy();
 });
+
+test("after its editor is destroyed, asking gives null, not a new instance", async () => {
+  const v = view();
+  const first = pluginViewOf(v, counter);
+  v.destroy();
+  await tick();
+  expect(first?.destroyed).toBe(true);
+  expect(pluginViewOf(v, counter)).toBeNull();
+  expect(pluginViewOf(v, counter)).toBeNull();
+});
+
+test("a view that makes the plugin's view again after being destroyed, as react-prosemirror's remount does, gets a new instance", async () => {
+  const v = view();
+  const first = pluginViewOf(v, counter);
+  v.destroy();
+  await tick();
+  expect(pluginViewOf(v, counter)).toBeNull();
+  // What a view does when it makes its plugin views (react-prosemirror's, reused after a StrictMode unmount).
+  const held = counter.view(v);
+  const second = pluginViewOf(v, counter);
+  expect(second).toBeInstanceOf(Counter);
+  expect(second).not.toBe(first);
+  held.destroy?.();
+  await tick();
+  expect(second?.destroyed).toBe(true);
+});
+
+test("a plugin passed to the view itself, not through the state, is found too", async () => {
+  const v = new EditorView(document.createElement("div"), { state: createState(nodes), plugins: [plugin] });
+  const own = pluginViewOf(v, counter);
+  expect(own).toBeInstanceOf(Counter);
+  v.dispatch(v.state.tr.insertText("a"));
+  expect(own?.updates).toHaveLength(1);
+  v.setProps({ plugins: [] });
+  expect(pluginViewOf(v, counter)).toBeNull();
+  await tick();
+  expect(own?.destroyed).toBe(true);
+  v.destroy();
+});
