@@ -1,4 +1,5 @@
-import { bookmarkPicture, parseEmbedURL } from "@editor-components/embed";
+import { parseEmbedURL } from "@editor-components/embed";
+import { bookmarkPicture } from "#internal";
 import { defineMarkdown, leafContainer, tokenAttrs, writeContainer } from "@editor-components/markdown";
 import { parseAlign, parseSize, parseWidth } from "@editor-components/media";
 

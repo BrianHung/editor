@@ -9,7 +9,16 @@ import {
   parseWidth,
 } from "@editor-components/media";
 import { type DOMOutputSpec, DOMSerializer, type Node, type NodeSpec } from "prosemirror-model";
-import { EMBED_REFERRER_POLICY, type EmbedProvider, frameSandbox, isSafeEmbedSrc, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
+import {
+  bookmarkPicture,
+  EMBED_REFERRER_POLICY,
+  type EmbedProvider,
+  frameSandbox,
+  isSafeEmbedSrc,
+  parseEmbedURL,
+  type ResolvedEmbed,
+  resolveEmbed,
+} from "./providers";
 
 /** An embed's attributes: its link and its box. The frame is made from the link each time it is drawn. */
 export interface EmbedAttrs extends MediaAttrs {
@@ -166,8 +175,8 @@ export const bookmark: NodeSpec = {
           url,
           title: title ? (title.textContent?.trim() ?? "") : null,
           description: text("bookmark-description"),
-          image: safe(dom.querySelector("[data-slot=bookmark-image]")?.getAttribute("src") ?? null),
-          icon: safe(dom.querySelector("[data-slot=bookmark-icon]")?.getAttribute("src") ?? null),
+          image: bookmarkPicture(dom.querySelector("[data-slot=bookmark-image]")?.getAttribute("src"), url),
+          icon: bookmarkPicture(dom.querySelector("[data-slot=bookmark-icon]")?.getAttribute("src"), url),
         };
       },
       contentElement: (dom) => dom.querySelector("figcaption") ?? dom.ownerDocument.createElement("figcaption"),

@@ -11,7 +11,6 @@ import { bookmark, embed } from "./schema";
 export { convertEmbed, insertBookmark, insertEmbed, type PasteAs, pasteAs, setEmbedAttrs } from "./commands";
 export type { BookmarkMetadata, EmbedPaste, FetchBookmark } from "./plugin";
 export {
-  bookmarkPicture,
   type EmbedMatch,
   type EmbedProvider,
   embedProviders,

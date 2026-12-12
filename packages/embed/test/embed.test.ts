@@ -352,3 +352,17 @@ test("a bookmark's title survives its HTML: none stays none, so a pasted card is
     expect(parseContent(schema, html).firstChild!.attrs.title).toBe(title);
   }
 });
+
+test("a bookmark read from HTML takes its pictures as one made from a link does: paths against its page, unsafe ones dropped", () => {
+  const state = createState(union(defineBasicExtension(), defineEmbed()));
+  const div = document.createElement("div");
+  div.innerHTML =
+    '<figure data-node="bookmark" data-url="https://site.example/a/page"><a href="https://site.example/a/page"><span data-slot="bookmark-title">T</span>' +
+    '<img data-slot="bookmark-icon" src="/favicon.ico"><img data-slot="bookmark-image" src="javascript:alert(1)"></a><figcaption></figcaption></figure>';
+  const bookmark = DOMParser.fromSchema(state.schema).parse(div).firstChild;
+  expect(bookmark?.attrs).toMatchObject({ url: "https://site.example/a/page", icon: "https://site.example/favicon.ico", image: null });
+});
+
+test("bookmarkPicture is the package's own, not an export", async () => {
+  expect(Object.keys(await import("../src"))).not.toContain("bookmarkPicture");
+});
