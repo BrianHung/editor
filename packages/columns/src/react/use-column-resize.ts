@@ -81,7 +81,10 @@ export function useColumnResize(): UseColumnResize {
       win.cancelAnimationFrame(frame);
       const { target, clientX } = e;
       frame = win.requestAnimationFrame(() => {
-        if (!view.isDestroyed) setGap((prev) => (resizingRef.current ? prev : same(prev, gapAt(view, target, clientX))));
+        if (view.isDestroyed || resizingRef.current) return;
+        // Measured here, not in the updater, which React may call more than once.
+        const next = gapAt(view, target, clientX);
+        setGap((prev) => same(prev, next));
       });
     };
     const leave = (e: MouseEvent) => {

@@ -215,7 +215,7 @@ function placeBesideTr(state: EditorState, t: Types, from: number, to: number, t
     const $at = tr.doc.resolve(at);
     const list = $at.parent;
     const n = list.childCount;
-    const set = list.content.content.some((c) => c.attrs.width !== null);
+    const set = list.children.some((c) => c.attrs.width !== null);
     // The new column takes an equal share; the others give it up in proportion.
     const widths = columnWidthsOf(list).map((w) => round((w * n) / (n + 1)));
     start = side === "left" ? at : at + node.nodeSize;

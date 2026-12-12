@@ -7,7 +7,7 @@ import { columnWidthOf } from "./schema";
 /** What a row needs: unwrapping (one column, or inside a column), its widths filled in, or nothing. */
 function repairOf(doc: Node, row: Node, pos: number): "unwrap" | "widths" | null {
   if (row.childCount < 2 || columnListDepth(doc.resolve(pos))) return "unwrap";
-  const widths = row.content.content.map(columnWidthOf);
+  const widths = row.children.map(columnWidthOf);
   if (widths.every((w) => w === null)) return null;
   const sum = widths.reduce<number>((a, w) => a + (w ?? 0), 0);
   return widths.includes(null) || Math.abs(sum - 1) > 1e-3 ? "widths" : null;
@@ -15,7 +15,7 @@ function repairOf(doc: Node, row: Node, pos: number): "unwrap" | "widths" | null
 
 /** Shares summing to 1: each column's `width`, the rest of the row split among those with none. */
 function filledWidths(row: Node): number[] {
-  const widths = row.content.content.map(columnWidthOf);
+  const widths = row.children.map(columnWidthOf);
   const given = widths.reduce<number>((a, w) => a + (w ?? 0), 0);
   const missing = widths.filter((w) => w === null).length;
   const share = missing && given < 1 ? (1 - given) / missing : 1 / widths.length;
