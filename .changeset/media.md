@@ -6,7 +6,7 @@ First release. Images, videos and files, and the layer every media block shares,
 
 Breaking: removed `fileNameOf`, `fileAttrsFrom`, `pastedURL`, `MEDIA_ALIGNS` and the `uploadPresence` facet (use `defineUploadPresence`) from the root, and `downloadFile`, `MIN_MEDIA_WIDTH` and `MIN_MEDIA_HEIGHT` from `/react`; they were internals.
 
-`defineImage()`, `defineVideo()` and `defineFile()` add the `"image"`, `"video"` and `"file"` block types to core's `blockTypes`, for `/` menus.
+`defineImage()`, `defineVideo()` and `defineFile()` add the `"image"`, `"video"` and `"file"` block types to the `blockTypes` facet (`@editor-components/extensions/block-types`), for `/` menus.
 A block spec's `naturalWidth` (`defineImage({ naturalWidth: true })`, `defineVideo`) leaves `width` unset as a file or link goes in, so the block shows at its file's own width, no wider than its column; by default the measured width is stored.
 
 The media keys (the arrows, Escape, ⌘⌥M) are a keymap in core's keymap facet at `Priority.high`, so an app can unbind or rebind them from a higher one.
@@ -15,9 +15,9 @@ Breaking: commands that take no arguments are the command itself, as prosemirror
 
 Breaking: a command whose only argument was the block is the command for the selected block, with an `…At(pos)` creator for another: `removeMedia` and `removeMediaAt(pos)`, `editMediaCaption` and `editMediaCaptionAt(pos)`, `openMediaPicker` and `openMediaPickerAt(pos)`.
 
-Breaking: a media block's `measure(src, document)` gets the editor's document to load the source in, and `measureImage` and `measureVideo` take it too; uploads draw their progress by the editor's window's frames, and a file downloads from the editor's document, so an editor in an iframe works as one in the page.
+Breaking: a media block's `measure(src, document)` gets the editor's document to load the source in, as the image's and the video's own measures do; uploads draw their progress by the editor's window's frames, and a file downloads from the editor's document, so an editor in an iframe works as one in the page.
 
-The upload state reads every effect of a transaction in order, so an upload retried and then failed in one transaction has failed. `useDragging`'s per-window store is made when a block subscribes, not while it renders. `insertImageInline` asks the parent whether an image can replace the selection (`canReplaceWith`), not whether one could start it.
+The upload state reads every effect of a transaction in order, so an upload retried and then failed in one transaction has failed. A block's per-window drag store is made when it subscribes, not while it renders. `insertImageInline` asks the parent whether an image can replace the selection (`canReplaceWith`), not whether one could start it.
 
 Breaking: the root entry exports what an app or a media block of its own needs, 48 runtime exports down to 38 (68 to 58 across the entries). `isMedia`, `mediaSourceOf`, `mediaWidthCSS`, `spansWidth` and `mediaUploadAt` are the `/react` entry's own plumbing (`#internal`); `useMediaBlock()` gives a block's upload. `isFileURL` and the node specs `imageNode`, `imageInlineNode`, `videoNode` and `fileNode` are no longer exported: `defineImage`, `defineVideo` and `defineFile` add them.
 

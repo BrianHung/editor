@@ -6,13 +6,13 @@ First release. Code blocks with a language, indenting, soft wrap and a caption, 
 
 Breaking: `codeCaptionFocusOf` and `clearCodeCaptionFocus` are no longer exported. `languageLabel(id)` and `normalizeLanguage(text)` are, from the root entry, for a header of your own without React; `useCodeBlock().label` is the header's label in React, and commands store a language normalized.
 
-`defineCodeBlock()` adds the `"code"` block type to core's `blockTypes`, so `/` menus, "Turn into" and toolbars offer code blocks wherever the extension is.
+`defineCodeBlock()` adds the `"code"` block type to the `blockTypes` facet (`@editor-components/extensions/block-types`), so `/` menus, "Turn into" and toolbars offer code blocks wherever the extension is.
 
 `useCodeBlock().copy` copies the block's own text, so Copy works in a block drawn without a view (`Editor.Static`).
 
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `closeCodeLanguageMenu`, `codeBlockToParagraph`, `indentCode`, `leaveAfterBlankLines`, `newlineKeepingIndent`, `outdentCode` are now `Command` values, so write `closeCodeLanguageMenu(state, dispatch)` and bind `closeCodeLanguageMenu` in a keymap, not `closeCodeLanguageMenu()`.
 
-Breaking: a caption is a node, not an attribute. A captioned code block is a `code_figure` holding the `code_block` and a `code_caption` (plain text), written as `<figure data-node="code_figure"><pre>…</pre><figcaption>…</figcaption></figure>`, so its words undo, sync and select as text. `code_block` has no `caption` attribute and no `data-caption`; `codeCaptionOf(node)` is `codeCaptionOf(doc, pos)`; `codeFigure` and `codeCaption` are exported for a schema of your own. The figure takes the block's width while the caption is there. In a caption, Enter goes on past the figure, Escape goes back to the code, and Backspace takes an empty one away. `useCodeBlock().caption` is `captioned`, the `<textarea>` and `[data-slot=code-caption]` are gone (the caption is `figure[data-node=code_figure] > figcaption`), and `CodeBlockLabels.caption` is gone. Markdown keeps `caption="…"` in the fence's attributes, and reads it as a figure. Documents with the old attribute are not read into figures.
+Breaking: a caption is a node, not an attribute. A captioned code block is a `code_figure` holding the `code_block` and a `code_caption` (plain text), written as `<figure data-node="code_figure"><pre>…</pre><figcaption>…</figcaption></figure>`, so its words undo, sync and select as text. `code_block` has no `caption` attribute and no `data-caption`; `codeFigure` and `codeCaption` are exported for a schema of your own. The figure takes the block's width while the caption is there. In a caption, Enter goes on past the figure, Escape goes back to the code, and Backspace takes an empty one away. `useCodeBlock().caption` is `captioned`, the `<textarea>` and `[data-slot=code-caption]` are gone (the caption is `figure[data-node=code_figure] > figcaption`), and `CodeBlockLabels.caption` is gone. Markdown keeps `caption="…"` in the fence's attributes, and reads it as a figure. Documents with the old attribute are not read into figures.
 
 Breaking: a command creator always takes an argument, and a command whose only argument was the block is the command for the selection's block, with an `…At(pos)` creator for another: `toggleCodeWrap` and `toggleCodeWrapAt(pos)`, `toggleCodeCaption` and `toggleCodeCaptionAt(pos)`, `deleteCodeBlock` and `deleteCodeBlockAt(pos)`, `openCodeLanguageMenu` and `openCodeLanguageMenuAt(pos)`. `setCodeBlock` is a `Command` value with no language; set one with `setCodeLanguage(language)`.
 
@@ -23,3 +23,5 @@ Breaking: a command creator always takes an argument, and a command whose only a
 Breaking: `defaultCodeBlockLabels` is no longer exported. `CodeBlockLabels` takes any of its words and keeps English for the rest: `<CodeBlockLabels.Provider value={{ copy: "…" }}>`, with no spread of the defaults.
 
 Breaking: `codeLanguageOf` and `codeCaptionOf` are gone: read `node.attrs.language`, and a code block's caption from its `code_figure`'s last child.
+
+A language named like an `Object` member (`constructor`, `__proto__`, `toString`), from a fence, a paste or `setCodeLanguage`, is a language like any other; it used to throw while the block was made.

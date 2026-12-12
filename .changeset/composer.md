@@ -6,8 +6,6 @@ First release. A message box as a behaviour and parts, in any editor. `defineCom
 
 Breaking: `autoFocus` is `Composer.Content`'s, not `Composer.Root`'s: the text is what takes focus, and it focuses as it mounts, inside a part of yours or after the box. A send-blocking `sendMessage.handler` (`overLimit`) is `refuseSend(rule)` with `onRefused`, so a dry run never fires it. `ComposerState.trayFocusRequests` is gone. ← or ↑ into the tray (`focusAttachments`) is the event `trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener(trayFocusRequested, …)`. `onCancel` and `onEditLast` are called once for each `cancelEdit` and `editLastMessage`, even when the view is shown several states at once. `uploadProgressOf` takes the view, not a state: the progress store lives beside the view, as its handlers do, and the plugin's state holds no mutable store.
 
-Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `send` is now `Command` values, so write `send(state, dispatch)` and bind `send` in a keymap, not `send()`.
-
 Breaking: `send` is no longer exported: `sendMessage` is the one command that sends, as the key and the Send button do, and `canSend(state)` says whether the message can go now (what `send(state)` answered).
 
 Breaking: an `Attachment` in the tray's state is plain data, `{ id, name, size, type, status, src }`: the `File` and an image's object URL are the view's, read with `attachmentFilesOf(view).get(id)` (a store to subscribe to, as `uploadProgressOf` is). `onSend`'s `Message.attachments` are `SentAttachment`s, which carry `file` and `preview` as before. `useAttachment()` gives `preview`.

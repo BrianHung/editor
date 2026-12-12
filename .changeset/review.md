@@ -18,7 +18,7 @@ Breaking: `selectChange(id)` selects a change by id, and `goToChange(direction)`
 
 Breaking: `reviewBaseOf` is no longer exported; `useReview()` says whether a review is shown.
 
-`acceptDiff(id)` asked without `dispatch` only answers: it builds the new base only when it runs.
+`acceptChange(id)` on a reviewed block, asked without `dispatch`, only answers: it builds the new base only when it runs.
 
 A removed block's widget is keyed by its change and the base's block, so accepting one removed block no longer leaves the others showing the text of the block their index named before.
 

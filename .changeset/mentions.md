@@ -8,7 +8,7 @@ Breaking: dates moved from the root entry to `@editor-components/mentions/dates`
 
 Breaking: `deleteMentionBefore` and `selectMentionBefore` (use `defineMentions({ backspace })`), `pageLinkRule` (use `defineMentions({ resolvePage })`), `openDatePicker` (use `insertToday`), `isDateMention`, `isLinkMention`, `linkMention`, `formatDate` (use `formatDateRange`), `parseDate`, `normalizeDate`, `toISODateTime`, `fromISODateTime` and `isTimeZone`, and `useToday` from `/react`, are no longer exported.
 
-`defineDateMentions()` adds the `"date"` block type to core's `blockTypes`, so a `/` menu offers a date only where dates are.
+`defineDateMentions()` adds the `"date"` block type to the `blockTypes` facet (`@editor-components/extensions/block-types`), so a `/` menu offers a date only where dates are.
 
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `closeDatePicker`, `mentionBeforeToText` are now `Command` values, so write `closeDatePicker(state, dispatch)` and bind `closeDatePicker` in a keymap, not `closeDatePicker()`.
 

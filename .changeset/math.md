@@ -6,7 +6,7 @@ First release. Inline and block equations in TeX, rendered with KaTeX. An equati
 
 Breaking: removed `mathClipboardText`; copying an equation as plain text is built in.
 
-`defineMath()` adds the `"math-block"` and `"math-inline"` block types to core's `blockTypes`, for `/` menus.
+`defineMath()` adds the `"math-block"` and `"math-inline"` block types to the `blockTypes` facet (`@editor-components/extensions/block-types`), for `/` menus.
 
 `defineMath({ inline: false })` has block equations only: no `math_inline` node, `$x^2$` rules, ⌘⌥E or "Inline equation" block type, for a host that can't store an inline node with text (a CRDT that keeps a line as marked text).
 
@@ -26,4 +26,4 @@ Breaking: `defaultMathLabels` is no longer exported. `MathLabels` takes any of i
 
 Breaking: `mathEditModeOf` is no longer exported.
 
-Enter on a `$$` line (`blockMathOnEnter`) asked without `dispatch` only answers: it builds the equation only when it runs.
+Enter on a `$$` line, asked without `dispatch`, only answers: it builds the equation only when it runs.
