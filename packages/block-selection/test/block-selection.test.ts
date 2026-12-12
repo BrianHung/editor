@@ -382,3 +382,21 @@ test("a bookmark keeps blocks inserted at either edge outside, as the selection'
   expect(texts(bookmarked)).toEqual(["two"]);
   expect(texts(tr.selection)).toEqual(["two"]);
 });
+
+test("deleting selected blocks deletes those blocks alone: an item's title and a child leave the other children", () => {
+  const { view, press } = page(doc(ul(li(p("title"), p("x<a>"), p("y"))), p("after")));
+  press("Escape");
+  press("Shift-ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["title", "x"]);
+  press("Backspace");
+  expect(current?.doc()).toBe('doc(bullet_list(list_item(paragraph("y"))), paragraph("after"))');
+});
+
+test("deleting an item's title selected alone keeps the blocks under it", () => {
+  const again = page(doc(p("before"), ul(li(p("title"), p("x<a>"))), p("after")));
+  again.press("Escape");
+  again.press("ArrowUp");
+  expect(texts(again.view.state.selection)).toEqual(["title"]);
+  again.press("Backspace");
+  expect(again.doc()).toBe('doc(paragraph("before"), bullet_list(list_item(paragraph("x"))), paragraph("after"))');
+});

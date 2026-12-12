@@ -1,4 +1,4 @@
-import { blockRangeOf, deleteBlock } from "@editor-components/extensions/block-actions";
+import { blockRangeOf } from "@editor-components/extensions/block-actions";
 import type { Node } from "prosemirror-model";
 import { type Command, Selection, TextSelection } from "prosemirror-state";
 import { BlockSelection, isBlockSelection } from "./selection";
@@ -99,8 +99,20 @@ export const editBlockSelection: Command = (state, dispatch) => {
   return true;
 };
 
-/** Delete the selected blocks, putting the cursor in the block that takes their place. */
-export const deleteBlockSelection: Command = (state, dispatch) => isBlockSelection(state.selection) && deleteBlock(state, dispatch);
+/**
+ * Delete the selected blocks and only them, putting the cursor in the block that takes their place.
+ * An item's title goes without the blocks under it, which the replace fits into the item.
+ */
+export const deleteBlockSelection: Command = (state, dispatch) => {
+  const { selection } = state;
+  if (!isBlockSelection(selection)) return false;
+  if (dispatch) {
+    const tr = state.tr.deleteSelection();
+    const pos = Math.min(tr.mapping.map(selection.from), tr.doc.content.size);
+    dispatch(tr.setSelection(Selection.near(tr.doc.resolve(pos))).scrollIntoView());
+  }
+  return true;
+};
 
 /**
  * Run `command` on the selected blocks and keep them selected after, for an action on their text
