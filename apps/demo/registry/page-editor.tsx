@@ -1,0 +1,415 @@
+"use client";
+
+import { defineBlockIds } from "@editor-components/block-ids";
+import { defineBlockSelection } from "@editor-components/block-selection";
+import type { CodeBlockOptions } from "@editor-components/code-block";
+import { defineCodeBlockViews, useCodeBlock } from "@editor-components/code-block/react";
+import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+import { defineColumns } from "@editor-components/columns";
+import { pierreLanguage } from "@editor-components/code-highlights/languages";
+import { type Content as DocContent, type EditorMode, type Extension, union } from "@editor-components/core";
+import type { BlockKeysOptions } from "@editor-components/extensions/block-keys";
+import { defineCallout } from "@editor-components/extensions/callout";
+import { matchPalette } from "@editor-components/extensions/color";
+import { definePlaceholder } from "@editor-components/extensions/placeholder";
+import { defineTypography } from "@editor-components/extensions/typography";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
+import { defineMarkdownCopy, defineMarkdownPaste } from "@editor-components/markdown";
+import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
+import { defineEmbedMarkdown } from "@editor-components/embed/markdown";
+import { defineColumnsMarkdown } from "@editor-components/columns/markdown";
+import { defineMathMarkdown } from "@editor-components/math/markdown";
+import { defineMediaMarkdown } from "@editor-components/media/markdown";
+import { defineMentionsMarkdown } from "@editor-components/mentions/markdown";
+import { definePageMarkdown } from "@editor-components/page/markdown";
+import { defineTableMarkdown } from "@editor-components/table/markdown";
+import { defineTableOfContentsMarkdown } from "@editor-components/toc/markdown";
+import type { Palette } from "@editor-components/extensions/color";
+import { openLinkEditor } from "@editor-components/link-popover";
+import { defineEmbed, type EmbedOptions } from "@editor-components/embed";
+import { defineEmbedViews } from "@editor-components/embed/react";
+import { defineEmoji } from "@editor-components/emoji";
+import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
+import { type CodePreview, codePreviewOf, defineMermaid, setCodePreview } from "@editor-components/mermaid";
+import { MermaidPreview } from "@editor-components/mermaid/react";
+import { defineDateMentions } from "@editor-components/mentions/dates";
+import { defineDateMentionViews } from "@editor-components/mentions/react";
+import { defineFind } from "@editor-components/find";
+import { defineFile, defineImage, defineVideo, type MediaFileOptions } from "@editor-components/media";
+import { defineImageViews, defineVideoViews } from "@editor-components/media/react";
+import { Editor, useEditorView } from "@editor-components/react";
+import { defineMath, type MathOptions } from "@editor-components/math";
+import { definePageAttrs, definePageTitle } from "@editor-components/page";
+import { defineMathViews } from "@editor-components/math/react";
+import { defineTable } from "@editor-components/table";
+import { defineTableOfContents, isHeading } from "@editor-components/toc";
+import type { BlockRange } from "@editor-components/extensions/block-actions";
+import type { Node } from "prosemirror-model";
+import { TextSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import type { ComponentProps, ReactNode } from "react";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { BlockActionsButton } from "@/components/ui/block-menu";
+import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { CodeHeaderCopy, CodeHeaderLanguage, CodeHeaderWrap, CodeLanguageMenu, codeHeaderButton } from "@/components/ui/code-language-menu";
+import { DiagramActions } from "@/components/ui/diagram-viewer";
+import { EmbedControls } from "@/components/ui/embed-controls";
+import { defineLastColorKey } from "@/components/ui/color-menu";
+import { palette as defaultPalette } from "@/components/ui/color-palette";
+import { ColumnControls } from "@/components/ui/column-controls";
+import { DatePicker } from "@/components/ui/date-picker";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
+import { FindBar, findHighlights } from "@/components/ui/find-bar";
+import { defineFileBlock, FilePicker } from "@/components/ui/file-block";
+import { ImageControls } from "@/components/ui/image-controls";
+import { PasteMenu } from "@/components/ui/paste-menu";
+import { cn } from "@/lib/utils";
+import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+import { LinkPopover, type LinkSuggestion } from "@/components/ui/link-popover";
+import { MentionMenu, type MentionSection } from "@/components/ui/mention-menu";
+import { MathEditor } from "@/components/ui/math-editor";
+import { SlashMenu } from "@/components/ui/slash-menu";
+import { defineTableOfContentsBlock } from "@/components/ui/table-of-contents";
+import { TableControls } from "@/components/ui/table-controls";
+import { VideoControls } from "@/components/ui/video-controls";
+
+export interface PageOptions {
+  placeholder?: string;
+  /** Options for `defineMentions`: whether a mention can be selected, what Backspace after one does. */
+  mentions?: MentionsOptions;
+  /** Options for `defineImage`: where pasted, dropped and chosen image files are uploaded. */
+  images?: MediaFileOptions;
+  /** Options for `defineVideo`: where pasted, dropped and chosen video files are uploaded. */
+  videos?: MediaFileOptions;
+  /**
+   * Options for `defineEmbed`: the sites whose links embed (`providers`, such as Embed Providers'
+   * list), and `fetchBookmark` for a bookmark's card. No site embeds when unset: a pasted link offers a bookmark.
+   */
+  embeds?: EmbedOptions;
+  /** Ids on every block, for links to a block (Copy link). Default true; false gives only headings ids, for the table of contents. */
+  blockIds?: boolean;
+  /** Blocks selected as blocks: Escape, Shift-↑ and ↓, and a box dragged from the margin. Default true. */
+  blockSelection?: boolean;
+  /** A title as the page's first node (`definePageTitle`), with this placeholder; none when unset. */
+  title?: string;
+  /** What typing makes a quote: `" ` (the default, `> ` making a toggle list) or `> `. */
+  quoteTrigger?: '"' | ">";
+  /** Which lists the page has: `"nested"` (the default), lists of list items, or `"flat"`, one node per item, of any kind. */
+  lists?: "nested" | "flat";
+  /** Options for code blocks (`defineCodeBlock`): `leaveOnBlankLines` for Enter on two blank lines at the end to leave one. */
+  codeBlock?: CodeBlockOptions;
+  /** Options for equations (`defineMath`): `edit` for where their TeX is edited, `inline: false` for block equations only. */
+  math?: MathOptions;
+  /** Options for the page's keys (`defineBlockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests` for Tab to nest a block in the one above. */
+  blockKeys?: BlockKeysOptions;
+  /** The colors pasted ones become the nearest of, and copied ones are written as. Default `palette` from color-palette. */
+  palette?: Palette;
+}
+
+const PREVIEW_MODES = [
+  { mode: "code", label: "Code", icon: EditorIcons.showCode },
+  { mode: "preview", label: "Preview", icon: EditorIcons.showPreview },
+  { mode: "split", label: "Split", icon: EditorIcons.showSplit },
+] as const;
+
+/** For a diagram's code block (Mermaid): show its code, its diagram, or both. */
+function CodePreviewMenu() {
+  const { node, getPos } = useCodeBlock();
+  const view = useEditorView();
+  const mode = codePreviewOf(node);
+  const current = PREVIEW_MODES.find((m) => m.mode === mode);
+  if (!current) return null;
+  return (
+    <EditorMenu>
+      <EditorTooltip label="Code, preview or both">
+        <EditorMenuTrigger aria-label={`Show: ${current.label}`} className={codeHeaderButton} onMouseDown={(e) => e.preventDefault()}>
+          <current.icon aria-hidden className="size-4" />
+        </EditorMenuTrigger>
+      </EditorTooltip>
+      <EditorMenuContent align="end" finalFocus={() => view?.dom ?? true}>
+        <EditorMenuRadioGroup value={mode} onValueChange={(next: CodePreview) => view && setCodePreview(next, getPos())(view.state, view.dispatch)}>
+          {PREVIEW_MODES.map((m) => (
+            <EditorMenuRadioItem key={m.mode} value={m.mode} closeOnClick icon={<m.icon className="size-4" />}>
+              {m.label}
+            </EditorMenuRadioItem>
+          ))}
+        </EditorMenuRadioGroup>
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+
+/**
+ * A code block's header: its language, which opens the language menu, and Copy, Wrap, the
+ * block's menu (⋯) and Delete where a style shows it, shown while the block is hovered or focused.
+ * A diagram's block adds Code, Preview or Split, Expand and Download.
+ */
+function CodeHeader() {
+  const { editable, remove, getPos } = useCodeBlock();
+  return (
+    <>
+      <CodeHeaderLanguage />
+      <span data-slot="code-actions" className="flex">
+        {editable && <CodePreviewMenu />}
+        <DiagramActions className={codeHeaderButton} />
+        <CodeHeaderCopy />
+        {editable && (
+          <>
+            <CodeHeaderWrap />
+            <BlockActionsButton getPos={getPos} className={codeHeaderButton} />
+            {/* Shown where a style sets --editor-code-delete-display. */}
+            <span data-slot="code-delete">
+              <EditorTooltip label="Delete">
+                <button type="button" aria-label="Delete code block" className={codeHeaderButton} onMouseDown={(e) => e.preventDefault()} onClick={remove}>
+                  <EditorIcons.trash aria-hidden className="size-4" />
+                </button>
+              </EditorTooltip>
+            </span>
+          </>
+        )}
+      </span>
+    </>
+  );
+}
+
+/**
+ * A page's extensions: copy and paste with other apps, a page's layout and settings (full width, cover, icon, font), a title with `title`, every block, blocks selected as blocks, highlighted code with a language menu and Mermaid diagrams, Markdown pasted in and copied out, arrows as you type, tables, equations, callouts,
+ * images, videos, files, embeds (a pasted link offers one, or a mention of its page with `mentions.resolveLink`), columns, a table of contents, find and replace, `:shortcode:` emoji, mentions and a placeholder;
+ * ⌘⇧H applies the color picked last. The `/`, `@` and `:` menus add their own completions.
+ */
+export function definePage({
+  placeholder = "Write, or type '/' for commands…",
+  mentions,
+  images,
+  videos,
+  embeds,
+  blockIds = true,
+  blockSelection = true,
+  title,
+  quoteTrigger,
+  lists,
+  codeBlock,
+  blockKeys,
+  math,
+  palette = defaultPalette,
+}: PageOptions = {}) {
+  return union(
+    // Colors pasted from other apps become the palette's nearest; copied, they're written out for apps without its CSS.
+    defineBasicExtension({
+      quoteTrigger,
+      lists,
+      codeBlock,
+      blockKeys,
+      color: { paste: matchPalette(palette) },
+      clipboard: { colors: { palette, scheme: "light" } },
+    }),
+    // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
+    definePageAttrs(),
+    defineCallout(),
+    title === undefined ? union() : definePageTitle({ placeholder: title }),
+    defineLastColorKey(),
+    blockSelection ? defineBlockSelection() : union(),
+    // Each block's Markdown: pasted Markdown becomes blocks, and what is copied is Markdown as plain text.
+    defineExtensionsMarkdown(),
+    defineCodeBlockMarkdown(),
+    defineTableMarkdown(),
+    defineMathMarkdown(),
+    defineMediaMarkdown(),
+    defineEmbedMarkdown(),
+    defineColumnsMarkdown(),
+    defineMentionsMarkdown({ kinds: mentions?.kinds }),
+    defineTableOfContentsMarkdown(),
+    definePageMarkdown(),
+    defineMarkdownPaste(),
+    defineMarkdownCopy(),
+    // -> becomes →.
+    defineTypography(),
+    // Line numbers show where a style sets --editor-code-line-numbers-display.
+    defineCodeBlockViews({ Header: CodeHeader, Preview: MermaidPreview, lineNumbers: true }),
+    // A Mermaid code block draws its diagram; Mermaid loads with the first one.
+    defineMermaid(),
+    // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
+    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),
+    defineTable(),
+    defineFind(),
+    defineMath(math),
+    defineMathViews(),
+    defineImage(images),
+    defineImageViews(),
+    defineVideo(videos),
+    defineVideoViews(),
+    // Any other file pasted or dropped is a file block, after images.
+    defineFile(),
+    defineFileBlock(),
+    // A link given to a video's picker, or pasted on its own line, can become an embed, from the sites `embeds.providers` names.
+    defineEmbed(embeds),
+    defineEmbedViews(),
+    defineColumns(),
+    defineEmoji(),
+    defineMentions(mentions),
+    // Dates: the @ list's days, /date, and the picker a date mention opens.
+    defineDateMentions(),
+    defineDateMentionViews(),
+    // Each block's id, for links to it; at least each heading's, for the table of contents' links.
+    defineBlockIds(blockIds ? {} : { types: isHeading }),
+    defineTableOfContents(),
+    defineTableOfContentsBlock(),
+    // The title shows its own placeholder, and a table's cells, as in Notion, none.
+    definePlaceholder({
+      text: (block, state) => {
+        if (block.type === "title" || state.schema.nodes[block.type]?.spec.tableRole) return null;
+        return block.type === "heading" ? `Heading ${block.attrs.level}` : placeholder;
+      },
+    }),
+  );
+}
+
+const page = definePage();
+
+/** A block menu's Comment from a selection's: the block's text selected, then commented on. */
+const commentOnBlock = (onComment: (view: EditorView) => void) => (block: BlockRange, view: EditorView) => {
+  const { doc } = view.state;
+  view.dispatch(view.state.tr.setSelection(TextSelection.between(doc.resolve(block.from), doc.resolve(block.to))));
+  onComment(view);
+};
+
+/** The link popover's field, for the selection: a toolbar's Link button. */
+export const openLink = (view: EditorView) => openLinkEditor(view.state, view.dispatch, view);
+
+/** Props for `PageEditor.Root`. */
+export interface PageEditorRootProps {
+  defaultContent?: DocContent;
+  /** Your own extensions instead of `definePage()`. Read once. */
+  extension?: Extension;
+  onDocChange?: (doc: Node) => void;
+  /**
+   * What the person may do: `"edit"` (the default), `"suggest"` (needs `defineSuggestions` from
+   * @editor-components/review in `extension`), `"comment"` (select and comment, through the
+   * toolbar's `actions`) or `"view"`. Read-only modes hide the handle, the menus and the formatting.
+   */
+  mode?: EditorMode;
+  /** The page's parts, in the order they render: a header, `PageEditor.Content`, the menus and `PageEditor.Controls`. */
+  children?: ReactNode;
+}
+
+/**
+ * The page's editor, `definePage()`'s by default. It renders only its children: lay the page out
+ * with them, a `<PageHeader />` or a title of your own before `PageEditor.Content`, and the menus
+ * you want after it.
+ */
+function Root({ extension = page, defaultContent, onDocChange, mode, children }: PageEditorRootProps) {
+  return (
+    <Editor.Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
+      {children}
+    </Editor.Root>
+  );
+}
+
+/** The page's text, "Page text" to a screen reader unless labelled, with find's matches highlighted. */
+function Content({ className, "aria-label": label = "Page text", ...props }: ComponentProps<typeof Editor.Content>) {
+  return <Editor.Content {...props} className={cn(findHighlights, className)} aria-label={label} />;
+}
+
+/** Props for `PageEditor.Controls`. */
+export interface PageEditorControlsProps {
+  /** Pages offered under the link field (⌘K), "Recents"; none when unset. */
+  linkSuggestions?: LinkSuggestion[];
+  /** An image's, video's and embed's placements include Wide and Full width, past the text column (its `layout`). Default true. */
+  mediaBreakout?: boolean;
+}
+
+/**
+ * What the page's own blocks open: the link at the cursor (⌘K), an equation's editor, a date
+ * mention's picker, the image, video and embed toolbars, a pasted link's choices, the file picker,
+ * column, code language and table controls, and find and replace (⌘F).
+ */
+function Controls({ linkSuggestions, mediaBreakout = true }: PageEditorControlsProps) {
+  return (
+    <>
+      <LinkPopover suggestions={linkSuggestions} />
+      <MathEditor />
+      <DatePicker />
+      <ImageControls breakout={mediaBreakout} />
+      <VideoControls breakout={mediaBreakout} />
+      <EmbedControls breakout={mediaBreakout} />
+      <PasteMenu />
+      <FilePicker />
+      <ColumnControls />
+      <CodeLanguageMenu />
+      <TableControls />
+      <FindBar />
+    </>
+  );
+}
+
+export interface PageEditorProps extends Omit<PageEditorRootProps, "children">, PageEditorControlsProps {
+  className?: string;
+  /** The text's accessible name. */
+  label?: string;
+  /**
+   * What the `@` menu offers after the days: people and pages, each a section listed or searched
+   * for (`MentionSection`), as Notion's offers. Only days when unset.
+   */
+  mentions?: MentionSection[];
+  /**
+   * Comment on the selection, as Notion's toolbar and block menu do: anchor a thread to it
+   * (`addComment` from `@editor-components/comments`) and open your composer. Shows Comment in the
+   * toolbar and in each block's menu, where the block's text is selected first.
+   */
+  onComment?: (view: EditorView) => void;
+  /** The colors the toolbar's and the block menu's Color offer. Default `palette` from color-palette. */
+  palette?: Palette;
+  /** More parts inside the editor: an `EmojiPickerButton`, a page outline. */
+  children?: ReactNode;
+}
+
+/**
+ * A page, its parts arranged as most pages have them: the text, the `/`, `@` and `:` menus, a
+ * toolbar after the selection, a handle beside each block (⌘/ for its menu) and the page's
+ * `Controls`. For a header, a title of your own, or menus of your own, arrange the parts:
+ *
+ * ```tsx
+ * <PageEditor.Root extension={page}>
+ *   <PageHeader />
+ *   <PageEditor.Content />
+ *   <MyMenus />
+ *   <BlockHandle />
+ *   <BubbleToolbar />
+ *   <PageEditor.Controls />
+ * </PageEditor.Root>
+ * ```
+ */
+function Page({
+  defaultContent,
+  extension,
+  onDocChange,
+  mode,
+  className,
+  label,
+  mentions,
+  onComment,
+  palette,
+  linkSuggestions,
+  mediaBreakout,
+  children,
+}: PageEditorProps) {
+  return (
+    <Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
+      <Content className={className} aria-label={label} />
+      <SlashMenu />
+      {/* Days first, then the people and pages given, as Notion's @ offers. */}
+      <MentionMenu sections={mentions} dates />
+      <BlockHandle palette={palette} onComment={onComment && commentOnBlock(onComment)} />
+      <EmojiMenu />
+      <BubbleToolbar onLink={openLink} onComment={onComment} palette={palette} />
+      <Controls linkSuggestions={linkSuggestions} mediaBreakout={mediaBreakout} />
+      {children}
+    </Root>
+  );
+}
+
+/** The page editor, ready-made (`<PageEditor defaultContent={…} />`), and its parts. */
+export const PageEditor = Object.assign(Page, { Root, Content, Controls });

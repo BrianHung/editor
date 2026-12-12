@@ -1,0 +1,68 @@
+/*
+ * @editor-components/mentions's styles: mentions, their icons and identifiers, from the tokens in
+ * @editor-components/react/tokens.css. Every rule is in the `editor-components.mentions` layer, so
+ * any CSS of yours wins. Import it with tokens.css and @editor-components/react/base.css, in any
+ * order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.message,
+  editor-components.styles;
+
+@layer editor-components.mentions {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]) {
+    border-radius: var(--editor-mention-radius);
+    padding: var(--editor-mention-padding);
+    background: var(--editor-mention-background);
+    color: var(--editor-mention-foreground);
+    font-weight: var(--editor-mention-font-weight);
+    white-space: nowrap;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-prefix"]) {
+    opacity: var(--editor-mention-prefix-opacity);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"]) {
+    display: inline-block;
+    width: var(--editor-mention-icon-size);
+    margin-right: var(--editor-mention-icon-gap);
+    line-height: 1;
+    text-align: center;
+    vertical-align: -0.125em;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-icon"] img) {
+    width: var(--editor-mention-icon-size);
+    height: var(--editor-mention-icon-size);
+    border-radius: var(--editor-avatar-radius);
+    object-fit: cover;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mention-identifier"]) {
+    color: var(--editor-mention-identifier-color, var(--editor-muted));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"]):where([data-selected], .ProseMirror-selectednode) {
+    background: var(--editor-mention-selected-background);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-loading]) {
+    color: var(--editor-muted);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="link"]) {
+    cursor: pointer;
+  }
+}

@@ -1,0 +1,103 @@
+import { defineEffect, defineFacet, getText, isEditable, type Extension, facetValue } from "@editor-components/core";
+import type { Node } from "prosemirror-model";
+import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
+import type { Attachment, ComposerConfig, ComposerState, SendRule } from "./types";
+
+/* The box's plugin state, the effects that change it, and what reads it. */
+
+/** A message on its way out. */
+export interface Sent {
+  doc: Node;
+  attachments: readonly Attachment[];
+}
+
+export interface PluginState {
+  /** The message sent, while its `onSend` is unsettled. */
+  pending: Sent | null;
+  /** The tray, or null with no `attachments` option. */
+  attachments: readonly Attachment[] | null;
+  editing: boolean;
+  placeholder: string | null;
+}
+
+export const key = new PluginKey<PluginState>("composer");
+
+/** The message going out. */
+export const sending = defineEffect<Sent>();
+/** Its `onSend` settled; with the message, when it failed and comes back. */
+export const settled = defineEffect<Sent | null>();
+/** Leave without saving: an event, which `onCancel` hears. */
+export const cancelled = defineEffect<null>();
+/** Open the last message sent, to edit: an event, which `onEditLast` hears. */
+export const editingLast = defineEffect<null>();
+/** A send was refused, for this reason: an event, which `onRefused` hears. */
+export const refused = defineEffect<string>();
+
+export const sendRules = defineFacet<SendRule>({ name: "sendRules" });
+
+/**
+ * The tray was asked to take focus (`focusAttachments`, ← or ↑ from the start of the text): an event,
+ * not state. `Composer.Attachments` hears it and focuses its last file; a tray of your own listens
+ * with `useEffectListener(trayFocusRequested, …)`.
+ */
+export const trayFocusRequested = defineEffect<null>();
+/** What the app shows the box as. */
+export const configured = defineEffect<ComposerConfig>();
+/** Files into the tray, each with its new id. The files go to the view; the state keeps what describes them. */
+export const attached = defineEffect<readonly { id: string; file: File }[]>();
+/** A file out of it. */
+export const detached = defineEffect<string>();
+/** An upload's news: that it is in (with its `src`), that it failed, or that it starts again. */
+export const uploaded = defineEffect<{ id: string } & Partial<Pick<Attachment, "status" | "src">>>();
+
+/** A transaction that only changes the box's own state: not an edit, so not an undo step. */
+export const ui = (tr: Transaction) => tr.setMeta("addToHistory", false);
+
+export const none: readonly Attachment[] = [];
+
+/** The composer's state, or null in an editor without `defineComposer`. */
+export function composerOf(state: EditorState): ComposerState | null {
+  const value = key.getState(state);
+  if (!value) return null;
+  const { pending, attachments, editing, placeholder } = value;
+  return { pending: !!pending, attachments: attachments ?? none, editing, placeholder };
+}
+
+/** The files in the tray: none without `defineComposer`'s `attachments`. */
+export const attachmentsOf = (state: EditorState): readonly Attachment[] => key.getState(state)?.attachments ?? none;
+
+/** The text that would be sent: mentions as their text, trimmed. */
+export const textOf = (doc: Node) => getText(doc, "\n").trim();
+
+/** Whether there is nothing to send: no text (a mention counts) and no files attached. */
+export function isEmpty(state: EditorState): boolean {
+  return !textOf(state.doc) && !attachmentsOf(state).length;
+}
+
+/** Whether a message was sent and its `onSend` hasn't settled. */
+export const isPending = (state: EditorState): boolean => !!key.getState(state)?.pending;
+
+/** Whether a message would go but for the rules: there is something to send, every file is in, nothing is pending, and the editor can edit. */
+export function ready(state: EditorState): boolean {
+  const value = key.getState(state);
+  return !!value && !value.pending && !isEmpty(state) && isEditable(state) && (value.attachments ?? none).every((a) => a.status === "done");
+}
+
+/**
+ * Why the message can't go, from the first `refuseSend` rule that says, or null. Null too while
+ * there is nothing to send: a rule is asked only about a message that would otherwise go.
+ */
+export function sendRefusalOf(state: EditorState): string | null {
+  if (!ready(state)) return null;
+  for (const rule of facetValue(state, sendRules)) {
+    const reason = rule(state);
+    if (reason) return reason;
+  }
+  return null;
+}
+
+/**
+ * A rule that holds a message back, giving the reason it can't go or null; the first reason, in
+ * priority order, wins.
+ */
+export const refuseSend = (rule: SendRule): Extension<never, never> => sendRules.of(rule);

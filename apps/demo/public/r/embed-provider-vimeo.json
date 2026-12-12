@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "embed-provider-vimeo",
+  "title": "Embed Provider: Vimeo",
+  "description": "An EmbedProvider recipe: Vimeo links, unlisted ones included, as the player asked not to track. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+  "dependencies": [
+    "@editor-components/embed@1.0.0-alpha.0"
+  ],
+  "files": [
+    {
+      "path": "registry/embed-provider-vimeo.ts",
+      "content": "import type { EmbedProvider } from \"@editor-components/embed\";\n\n/**\n * Vimeo: `vimeo.com/<id>`, unlisted `vimeo.com/<id>/<hash>`, channel and player links, played with\n * `dnt=1`, which asks Vimeo not to track the viewer. 16:9. Pass it to `defineEmbed({ providers: [vimeo] })`.\n */\nexport const vimeo: EmbedProvider = {\n  name: \"vimeo\",\n  title: \"Vimeo\",\n  match(url) {\n    const host = url.hostname.toLowerCase().replace(/^www\\./, \"\");\n    if (host !== \"vimeo.com\" && host !== \"player.vimeo.com\") return null;\n    const parts = url.pathname.split(\"/\").filter(Boolean);\n    // The video's id is the first number in the path: `/channels/staffpicks/76979871` too.\n    const at = parts.findIndex((part) => /^\\d+$/.test(part));\n    if (at < 0) return null;\n    const src = new URL(`https://player.vimeo.com/video/${parts[at]}`);\n    // An unlisted video needs its hash, from `?h=` or the part after the id.\n    const next = parts[at + 1];\n    const hash = url.searchParams.get(\"h\") ?? (next && /^[\\da-f]+$/i.test(next) ? next : null);\n    if (hash) src.searchParams.set(\"h\", hash);\n    src.searchParams.set(\"dnt\", \"1\");\n    return { src: src.href, aspectRatio: 16 / 9 };\n  },\n  sandbox: [\n    // The player is a page of scripts.\n    \"allow-scripts\",\n    // It keeps Vimeo's own storage (quality, a private video's access); without it the player refuses to load.\n    \"allow-same-origin\",\n    // The title and \"Watch on Vimeo\" open in a new tab.\n    \"allow-popups\",\n    // Casting to a TV, through the Presentation API.\n    \"allow-presentation\",\n  ],\n  allow: [\n    // The player's full-screen button.\n    \"fullscreen\",\n    // Popping the video out over other windows.\n    \"picture-in-picture\",\n    // Videos with protected (DRM) content.\n    \"encrypted-media\",\n  ],\n};\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

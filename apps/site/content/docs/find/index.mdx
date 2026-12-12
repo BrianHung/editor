@@ -1,0 +1,97 @@
+---
+title: Find and Replace
+description: Find in the text with ⌘F, with options for case, whole words and regular expressions.
+---
+
+import * as api from "@/docs/api";
+import { FindDemo } from "@/pages/examples/find/demo";
+import demo from "@/pages/examples/find/demo.tsx?raw";
+import source from "@/registry/find-bar.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <FindDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/find-bar.json" />
+
+Adds `components/ui/find-bar.tsx` and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/find@alpha @base-ui/react sf-symbols-lib react-aria react-stately @react-aria/live-announcer" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/find-bar.tsx" label="find-bar.tsx" code={source} />
+</CodeTabs>
+
+It uses `editor-icons`; add it the same way.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="-E @editor-components/find@alpha" />
+
+`@editor-components/find/react` has `useFind()` and the unstyled `Find` parts, on React Aria, for a bar of your own: `<Find.Root value={useFind()}>`. Their words come from `FindLabels`, in English by default.
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineFind } from "@editor-components/find";
+import { FindBar, findHighlights } from "@/components/ui/find-bar";
+
+const extension = union(defineBasicExtension(), defineFind());
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content className={findHighlights} />
+  <FindBar />
+</Editor.Root>
+```
+
+`findHighlights` colors the matches. prosemirror-search marks each with the class `ProseMirror-search-match`, and the selected one with `ProseMirror-active-search-match`.
+
+<AttrTable head={["Keys", "Action"]} rows={api.findKeys} />
+
+Next and previous wrap around, and the current match scrolls into view. Matches stay within a block. In regular expression mode, a replacement can use `$&`, `$1` and `$<name>`.
+
+## API Reference
+
+### FindBar
+
+<PropsTable rows={api.findBarProps} />
+
+### Commands
+
+<DefList rows={api.findCommands} />

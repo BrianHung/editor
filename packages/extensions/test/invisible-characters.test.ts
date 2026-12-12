@@ -1,0 +1,156 @@
+import { getHTML, union } from "@editor-components/core";
+import { setup } from "@editor-components/test-utils";
+import { Fragment } from "prosemirror-model";
+import type { EditorView } from "prosemirror-view";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { insertHardBreak } from "../src/hard-break";
+import {
+  defineInvisibleCharacters,
+  type InvisibleCharactersOptions,
+  isInvisibleCharacters,
+  setInvisibleCharacters,
+  toggleInvisibleCharacters,
+} from "../src/invisible-characters";
+import { defineBasicExtension } from "@editor-components/basic";
+
+let current: ReturnType<typeof setup> | undefined;
+afterEach(() => {
+  current?.destroy();
+  vi.useRealTimers();
+});
+const page = (content: string, options?: InvisibleCharactersOptions) =>
+  (current = setup(union(defineBasicExtension(), defineInvisibleCharacters(options)), content));
+
+/** The indexes of the paragraphs whose ¶ is drawn. */
+const drawn = (view: EditorView) => [...view.dom.querySelectorAll("p")].flatMap((p, i) => (p.querySelector('[data-kind="paragraph"]') ? [i] : []));
+
+/** Each drawn invisible character's kind, in document order. */
+const kinds = (view: EditorView) => [...view.dom.querySelectorAll<HTMLElement>('[data-slot="editor-invisible-character"]')].map((el) => el.dataset.kind);
+
+describe("invisible characters", () => {
+  test("a space's ·, a line break's ¬ and a paragraph's ¶, as decorations", () => {
+    const { view, run, select } = page("<p>a b c</p><p></p>");
+    expect(kinds(view)).toEqual(["space", "space", "paragraph", "paragraph"]);
+    select(4);
+    run(insertHardBreak);
+    expect(kinds(view)).toEqual(["space", "break", "space", "paragraph", "paragraph"]);
+    expect(view.state.doc.textContent).toBe("a b c");
+    expect(view.dom.querySelector('[data-kind="space"]')?.textContent).toBe(" ");
+  });
+
+  test("each block's ¶ is at its end, in headings and code too", () => {
+    const { view } = page("<h1>T</h1><pre><code>x y</code></pre><ul><li><p>i</p></li></ul>");
+    expect(kinds(view)).toEqual(["paragraph", "space", "paragraph", "paragraph"]);
+  });
+
+  test("edits redraw the blocks they touch and map the rest", () => {
+    const { view, type, press, select } = page("<p>one</p><p>two three</p>");
+    const second = view.dom.querySelectorAll('[data-kind="paragraph"]')[1];
+    select(4);
+    type(" more words");
+    expect(kinds(view)).toEqual(["space", "space", "paragraph", "space", "paragraph"]);
+    // The untouched block's ¶ is the same element: its decoration was mapped, not made again.
+    expect(view.dom.querySelectorAll('[data-kind="paragraph"]')[1]).toBe(second);
+    press("Enter");
+    expect(kinds(view)).toEqual(["space", "space", "paragraph", "paragraph", "space", "paragraph"]);
+    press("Backspace");
+    expect(kinds(view)).toEqual(["space", "space", "paragraph", "space", "paragraph"]);
+  });
+
+  test("the decorations after a run of edits match a fresh draw", () => {
+    const { view, type, press, select } = page("<p>a b</p><p>c</p>");
+    select(2);
+    type(" x y");
+    press("Enter");
+    type("z ");
+    select(1, view.state.doc.content.size - 1);
+    type("q r");
+    const fresh = setup(union(defineBasicExtension(), defineInvisibleCharacters()), getHTML(view.state.doc));
+    expect(kinds(view)).toEqual(kinds(fresh.view));
+    fresh.destroy();
+  });
+
+  test("a command shows and hides them, and the option sets where they start", () => {
+    const { view, run } = page("<p>a b</p>", { visible: false });
+    expect(isInvisibleCharacters(view.state)).toBe(false);
+    expect(kinds(view)).toEqual([]);
+    run(toggleInvisibleCharacters);
+    expect(isInvisibleCharacters(view.state)).toBe(true);
+    expect(kinds(view)).toEqual(["space", "paragraph"]);
+    run(setInvisibleCharacters(false));
+    expect(kinds(view)).toEqual([]);
+  });
+
+  test("another peer's edit that rewrites the whole document, as y-prosemirror's do, redraws only the block it changed", () => {
+    const { view } = page("<p>a b</p><p>c d</p>");
+    const [first] = view.dom.querySelectorAll('[data-kind="paragraph"]');
+    const { doc, schema } = view.state;
+    const second = doc.child(1);
+    view.dispatch(
+      view.state.tr.replaceWith(0, doc.content.size, doc.content.replaceChild(1, second.copy(second.content.append(Fragment.from(schema.text(" e")))))),
+    );
+    expect(kinds(view)).toEqual(["space", "paragraph", "space", "space", "paragraph"]);
+    expect(view.dom.querySelectorAll('[data-kind="paragraph"]')[0]).toBe(first);
+  });
+
+  test("a change of marks only maps them", () => {
+    const { view } = page("<p>a b c</p>");
+    const end = view.dom.querySelector('[data-kind="paragraph"]');
+    const { strong } = view.state.schema.marks;
+    if (!strong) throw new Error("The basic extension has no strong mark");
+    view.dispatch(view.state.tr.addMark(1, 4, strong.create()));
+    expect(kinds(view)).toEqual(["space", "space", "paragraph"]);
+    expect(view.dom.querySelector('[data-kind="paragraph"]')).toBe(end);
+  });
+
+  describe("a long document", () => {
+    // 300 paragraphs of 48 characters, 10 of them spaces, each 50 positions long: 15,000 in all, past the few
+    // screens drawn before the editor measures.
+    const line = (i: number) => `line ${String(i).padStart(3, "0")} of a long document, in a few more words`;
+    const long = Array.from({ length: 300 }, (_, i) => `<p>${line(i)}</p>`).join("");
+    const frame = () => vi.advanceTimersToNextFrame();
+    beforeEach(() => void vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] }));
+
+    test("draws its start at once, and all of it once a frame shows it can't measure what is on screen", async () => {
+      const { view } = page(long);
+      expect(line(0)).toHaveLength(48);
+      const total = 300 * 11;
+      expect(kinds(view).length).toBeLessThan(total);
+      frame();
+      expect(kinds(view)).toHaveLength(total);
+    });
+
+    test("laid out, draws what is on screen and a screen either side, following a scroll", async () => {
+      const { view } = page(long);
+      const size = view.state.doc.content.size;
+      // A window 500px tall over an editor 15,000px tall, with 1px of it a position.
+      Object.defineProperty(window, "innerHeight", { value: 500, configurable: true });
+      let scrolled = 0;
+      view.dom.getBoundingClientRect = () => {
+        const top = -scrolled;
+        return { x: 0, y: top, top, left: 0, width: 600, height: 15_000, right: 600, bottom: top + 15_000, toJSON: () => ({}) };
+      };
+      view.posAtCoords = ({ top }) => ({ pos: Math.min(size, Math.round(scrolled + top)), inside: -1, affinity: 0 });
+      const paragraphs = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+      // On screen are positions 1 to 499, inside the first 10,000 drawn before measuring: no redraw.
+      frame();
+      expect(drawn(view)).toEqual(paragraphs(0, 199));
+      // Then 12,001 to 12,499 (paragraphs 240 to 249), past them: 2,000 more either side are drawn.
+      scrolled = 12_000;
+      window.dispatchEvent(new Event("scroll"));
+      frame();
+      expect(drawn(view)).toEqual(paragraphs(200, 289));
+      // Back up a little, still inside what is drawn: nothing moves.
+      scrolled = 11_000;
+      window.dispatchEvent(new Event("scroll"));
+      frame();
+      expect(drawn(view)).toEqual(paragraphs(200, 289));
+    });
+  });
+
+  test("the commands don't apply without the extension", () => {
+    const { view } = (current = setup(defineBasicExtension(), "<p>a</p>"));
+    expect(toggleInvisibleCharacters(view.state)).toBe(false);
+    expect(isInvisibleCharacters(view.state)).toBe(false);
+  });
+});

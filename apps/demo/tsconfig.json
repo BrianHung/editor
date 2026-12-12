@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "resolveJsonModule": true,
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@/registry/*": ["./registry/*"],
+      "@/components/ui/*": ["./registry/*", "./src/components/ui/*"],
+      "@/components/*": ["./registry/*", "./src/components/*"],
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "registry", "e2e", "vite.config.ts", "playwright.config.ts"]
+}

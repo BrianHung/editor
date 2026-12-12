@@ -1,0 +1,114 @@
+---
+title: Page Header
+description: A cover, an icon and a title at the top of a page, and the page's typeface and text size.
+---
+
+import * as api from "@/docs/api";
+import { PageHeaderDemo } from "@/pages/examples/page-header/demo";
+import demo from "@/pages/examples/page-header/demo.tsx?raw";
+import source from "@/registry/page-header.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <PageHeaderDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-header.json" />
+
+Adds `components/ui/page-header.tsx` and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/page@alpha @base-ui/react sf-symbols-lib react-aria" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/page-header.tsx" label="page-header.tsx" code={source} />
+</CodeTabs>
+
+It uses `editor-icons`, `editor-menu`, `emoji-picker` and `media-controls`; add them the same way.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="-E @editor-components/page@alpha" />
+
+`@editor-components/page/react` has the unstyled `PageHeader` parts and the `usePageHeader()` and `usePageAttrs()` hooks, for a header of your own.
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+The title is the page's first node, and the cover, icon, typeface and text size are the `doc` node's attributes. Give the editor both:
+
+```tsx
+import { definePage, PageEditor } from "@/components/page-editor";
+import { PageHeader, PageSettingsMenu } from "@/components/ui/page-header";
+
+const extension = definePage({ title: "Untitled" });
+```
+
+```tsx
+<PageEditor.Root extension={extension} defaultContent='<h1 data-node="title">Field notes</h1><p></p>'>
+  <PageHeader />
+  <PageEditor.Content />
+  {/* the menus: <SlashMenu />, <BlockHandle />, <BubbleToolbar />, <PageEditor.Controls /> */}
+  <PageSettingsMenu />
+</PageEditor.Root>
+```
+
+Without `PageEditor`, add `definePageAttrs()` and `definePageTitle()` from `@editor-components/page`, and put `PageHeader` inside `Editor.Root`, just before `Editor.Content`.
+
+Add icon and Add cover show while the pointer is on the header or the title, and pick an emoji and a cover from the gallery. The icon opens a picker of emoji or an image link. The cover has Change cover and Reposition: drag the image, or press ↑ and ↓, then Save position. `PageSettingsMenu` sets the typeface (Default, Serif or Mono), Small text and Full width; `PageAppearanceItems` puts the same items in a menu of your own.
+
+## Settings
+
+The settings are attributes of the `doc` node, so they save with the document's JSON, undo like any edit, and merge one by one in collaboration. `setPageAttrs` changes any of them in one step:
+
+```ts
+import { pageAttrsOf, setPageAttrs } from "@editor-components/page";
+
+setPageAttrs({ cover: "/covers/lake.jpg", font: "serif" })(view.state, view.dispatch);
+pageAttrsOf(view.state).font; // "serif"
+```
+
+<AttrTable head={["Setting", "Default", "What it does"]} rows={api.pageAttrs} />
+
+The editor's element gets `data-font` and `data-small-text`, which the stylesheet reads. The title is a mark-free `<h1 data-node="title">`; HTML without one puts its first line of text in the title.
+
+<AttrTable head={["Token", "Default", "What it is"]} rows={api.pageHeaderTokens} />
+
+## API Reference
+
+### PageHeader
+
+<PropsTable rows={api.pageHeaderProps} />
+
+### Parts
+
+<DefList rows={api.pageHeaderParts} />

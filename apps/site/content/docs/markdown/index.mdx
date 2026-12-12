@@ -1,0 +1,98 @@
+---
+title: Markdown
+description: Read and write Markdown with each package's rules, paste Markdown as blocks, and copy as Markdown.
+---
+
+import * as api from "@/docs/api";
+import { MarkdownDemo } from "@/pages/examples/markdown/demo";
+import demo from "@/pages/examples/markdown/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <MarkdownDemo />
+</ComponentPreview>
+
+## Installation
+
+<PackageManagers install="-E @editor-components/markdown@alpha prosemirror-markdown" />
+
+## Usage
+
+Each package has its Markdown rules in a `/markdown` entry. Add the rules for the packages you use:
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
+import { defineMarkdownCopy, defineMarkdownPaste, markdownOf } from "@editor-components/markdown";
+import { defineTable } from "@editor-components/table";
+import { defineTableMarkdown } from "@editor-components/table/markdown";
+
+const extension = union(
+  defineBasicExtension(),
+  defineTable(),
+  defineExtensionsMarkdown(),
+  defineTableMarkdown(),
+  defineMarkdownPaste(),
+  defineMarkdownCopy(),
+);
+
+const markdown = markdownOf(view.state);
+const text = markdown.serialize(view.state.doc);
+const doc = markdown.parse("# Plan\n\n- [ ] Ship");
+```
+
+`markdownOf(state)` is the editor's `Markdown`: a prosemirror-markdown `MarkdownSerializer` and `MarkdownParser` (its `serializer` and `parser`), built from the rules its extension has, as prosemirror-markdown builds them from node and mark specs, and made once per configuration. Nothing is kept against the schema, so two editors on one schema with different rules each write their own. `new Markdown(schema, rules)` builds one without an editor. A rule for a node the schema doesn't have is skipped.
+
+<AttrTable head={["Entry", "Rules for"]} rows={api.markdownEntries} />
+
+`defineMarkdownPaste()` reads pasted plain text as Markdown when it looks like Markdown. HTML on the clipboard is pasted as it is, and so is text pasted with ⌘⇧V or into code. `defineMarkdownCopy()` puts what was copied on the clipboard's plain text as Markdown.
+
+## Syntax
+
+`serialize` writes GitHub's Markdown where it has the syntax. A block it has none for is a container, `:::name{attrs}`, its blocks, then `:::`; its fence is longer than any container or run of colons inside it, and a blank line comes before the closing fence. Inline content it has none for is the HTML the node writes, such as `<u>` or `<span data-color="red">`. The page's title and settings are front matter.
+
+`parse` reads GitHub's Markdown, including tables, task lists, alerts and bare links, plus inline HTML, containers and front matter. What no rule reads is kept as text.
+
+<AttrTable head={["Node or mark", "Markdown", "Lost"]} rows={api.markdownNodes} />
+
+## Streaming
+
+An AI reply comes as Markdown a few characters at a time. `streamMarkdown(markdown)` reads it as it arrives: `push(chunk)` gives the document so far, reading only the blocks still being written, so the finished blocks stay the same nodes. The block being written reads as it will once finished: an open `**` or link is closed, and a line that is only `-` or `#` waits for its text. `done()` gives the document exactly as `markdown.parse` reads the whole text. Into a page, whose title comes first, each document so far is a valid page.
+
+```ts
+import { streamMarkdown } from "@editor-components/markdown";
+
+const stream = streamMarkdown(markdownOf(view.state));
+for await (const chunk of reply) show(stream.push(chunk));
+show(stream.done());
+```
+
+[Message](/docs/message/) draws it.
+
+## A rule of your own
+
+`defineMarkdown(rule)` adds a rule for your own node. The first rule for a name wins, so a rule with a higher priority replaces a package's.
+
+```ts
+import { container, defineMarkdown, tokenAttrs, writeContainer } from "@editor-components/markdown";
+
+defineMarkdown({
+  nodes: {
+    spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
+  },
+  tokens: {
+    container_spoiler: { block: "spoiler", getAttrs: (token) => ({ reason: tokenAttrs(token).reason ?? "" }) },
+  },
+  plugins: [container("spoiler")],
+});
+```
+
+## API Reference
+
+### Functions
+
+<DefList rows={api.markdownFunctions} />
+
+### MarkdownRule
+
+<DefList rows={api.markdownRule} />

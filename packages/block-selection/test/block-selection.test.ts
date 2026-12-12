@@ -1,0 +1,415 @@
+import { addEffects, defineEffect, effectsOf, remote, union } from "@editor-components/core";
+import { defineColor, setColor } from "@editor-components/extensions/color";
+import { setHeading } from "@editor-components/extensions/heading";
+import { toggleBulletList } from "@editor-components/extensions/list";
+import { defineBasicExtension } from "@editor-components/basic";
+import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
+import { EditorState, Selection, TextSelection } from "prosemirror-state";
+import { afterEach, expect, test, vi } from "vitest";
+import { BlockSelection, defineBlockSelection, isBlockSelection, keepBlockSelection } from "../src";
+
+const extension = union(defineBasicExtension(), defineBlockSelection({ marquee: false }));
+const replacing = union(defineBasicExtension(), defineBlockSelection({ marquee: false, typingReplaces: true }));
+const { doc, p, ul, li } = tagged(extension);
+
+let current: ReturnType<typeof setup> | undefined;
+const page = (content: string | Tagged, ext = extension) => (current = setup(ext, content));
+/** The blocks from the one at `<a>` to the one at `<b>`. */
+const blocksTagged = (doc: Tagged) => BlockSelection.create(doc, doc.tag.a ?? 0, doc.tag.b);
+afterEach(() => {
+  current?.destroy();
+  vi.useRealTimers();
+});
+
+const texts = (sel: Selection) => (isBlockSelection(sel) ? sel.blocks.map((b) => b.node.textContent) : null);
+const blocks = (view: ReturnType<typeof setup>["view"]) => view.state.doc.content.content.map((b) => b.textContent);
+const status = () => document.querySelector("[data-slot=block-selection-announcer]")?.textContent;
+
+test("from the keyboard: Escape selects the block, Shift-arrows grow and shrink it, arrows move it, Enter edits, ⌘A twice selects all", () => {
+  const { view, press } = page(doc(p("one"), p("tw<a>o"), p("three"), p("four")));
+  expect(press("Escape")).toBe(true);
+  expect(texts(view.state.selection)).toEqual(["two"]);
+  press("Shift-ArrowDown");
+  press("Shift-ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["two", "three", "four"]);
+  expect(status()).toBe("3 blocks selected");
+  press("Shift-ArrowUp");
+  press("Shift-ArrowUp");
+  press("Shift-ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["one", "two"]);
+  press("ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["three"]);
+  expect(status()).toBe("1 block selected");
+  press("Enter");
+  expect(view.state.selection).toBeInstanceOf(TextSelection);
+  expect(view.state.selection.$from.parent.textContent).toBe("three");
+  expect(status()).toBe("");
+
+  press("Mod-a");
+  expect(view.state.selection).toBeInstanceOf(TextSelection);
+  press("Mod-a");
+  expect(texts(view.state.selection)).toEqual(["one", "two", "three", "four"]);
+});
+
+test("an app makes one with BlockSelection.create, reads it back from JSON, and it maps past edits around it", () => {
+  const { view } = page("<p>one</p><p>two</p><p>three</p>");
+  const { doc } = view.state;
+  // Up from "three" (at 10) to "two" (at 5): the anchor after "three", the head before "two".
+  const selection = BlockSelection.create(doc, 10, 5);
+  expect(texts(selection)).toEqual(["two", "three"]);
+  expect([selection.anchorBlock, selection.headBlock]).toEqual([10, 5]);
+  expect(selection.toJSON()).toEqual({ type: "block", anchor: 17, head: 5 });
+  expect(Selection.fromJSON(doc, selection.toJSON()).eq(selection)).toBe(true);
+
+  view.dispatch(view.state.tr.setSelection(selection));
+  const state = EditorState.fromJSON({ schema: view.state.schema, plugins: view.state.plugins }, view.state.toJSON());
+  expect(texts(state.selection)).toEqual(["two", "three"]);
+
+  // A block inserted at either edge stays outside; text typed in one keeps it selected.
+  const paragraph = (text: string) => view.state.schema.nodes.paragraph!.create(null, view.state.schema.text(text));
+  view.dispatch(view.state.tr.insert(17, paragraph("after")).insert(5, paragraph("before")).insertText("!", 17));
+  expect(blocks(view)).toEqual(["one", "before", "two!", "three", "after"]);
+  expect(texts(view.state.selection)).toEqual(["two!", "three"]);
+  // Its blocks deleted, it becomes a cursor nearby.
+  view.dispatch(view.state.tr.delete(view.state.selection.from, view.state.selection.to));
+  expect(view.state.selection).toBeInstanceOf(TextSelection);
+});
+
+test("BlockSelection refuses positions that don't bound blocks", () => {
+  const { doc } = page("<p>one</p><p>two</p>").view.state;
+  expect(() => BlockSelection.create(doc, 2)).toThrow(RangeError);
+  expect(() => Selection.fromJSON(doc, { type: "block", anchor: 0, head: 0 })).toThrow(RangeError);
+  expect(() => Selection.fromJSON(doc, { type: "block", anchor: "0" })).toThrow(RangeError);
+});
+
+test("BlockSelection.between takes positions anywhere and selects the blocks they are in, keeping the direction", () => {
+  // one: 0–5, the list: 5–22 (its items 6–13 and 13–21), three: 22–29.
+  const { doc } = page("<p>one</p><ul><li><p>two</p></li><li><p>four</p></li></ul><p>three</p>").view.state;
+  const between = (anchor: number, head: number) => {
+    const sel = BlockSelection.between(doc.resolve(anchor), doc.resolve(head));
+    return sel && [sel.anchor, sel.head, texts(sel)];
+  };
+  // Inside one paragraph, or at one position in it: that paragraph.
+  expect(between(2, 2)).toEqual([0, 5, ["one"]]);
+  // From a paragraph into the list: the paragraph and the whole list, at the top level.
+  expect(between(2, 9)).toEqual([0, 22, ["one", "twofour"]]);
+  // Two list items: the items, not the list.
+  expect(between(9, 16)).toEqual([6, 21, ["two", "four"]]);
+  // Upward, the anchor stays after the block it started from.
+  expect(between(25, 2)).toEqual([29, 0, ["one", "twofour", "three"]]);
+  // Already between blocks, it is what create makes.
+  expect(BlockSelection.between(doc.resolve(0), doc.resolve(5))?.eq(BlockSelection.create(doc, 0))).toBe(true);
+  // One position between blocks has nothing between.
+  expect(between(5, 5)).toBeNull();
+});
+
+test("a list item is selected whole, grows among its siblings, then past the list", () => {
+  const { view, press } = page(doc(ul(li(p("a<a>")), li(p("b"))), p("c")));
+  press("Escape");
+  expect(texts(view.state.selection)).toEqual(["a"]);
+  press("Shift-ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["a", "b"]);
+  press("Shift-ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["ab", "c"]);
+});
+
+test("selected blocks copy whole, move and duplicate staying selected, and delete", () => {
+  const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
+  const { view, press } = page(start);
+  view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
+  expect(view.state.selection.content().content.childCount).toBe(2);
+  press("Mod-Shift-ArrowDown");
+  expect(blocks(view)).toEqual(["three", "one", "two"]);
+  expect(texts(view.state.selection)).toEqual(["one", "two"]);
+  press("Mod-d");
+  expect(blocks(view)).toEqual(["three", "one", "two", "one", "two"]);
+  expect(texts(view.state.selection)).toEqual(["one", "two"]);
+  press("Backspace");
+  expect(blocks(view)).toEqual(["three", "one", "two"]);
+});
+
+test("an action on their text applies to each and leaves them selected", () => {
+  const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
+  const { view, run } = page(start);
+  view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
+  run(keepBlockSelection(setHeading({ level: 2 })));
+  expect(view.state.doc.content.content.map((b) => b.type.name)).toEqual(["heading", "heading", "paragraph"]);
+  expect(texts(view.state.selection)).toEqual(["one", "two"]);
+});
+
+test("prosemirror-commands' range commands run on selected blocks as they are: a mark over their text, a list around them, still selected", () => {
+  const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
+  const { view, run } = page(start, union(extension, defineColor()));
+  view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
+  expect(run(keepBlockSelection(setColor("red")))).toBe(true);
+  expect(view.state.doc.firstChild?.firstChild?.marks.map((m) => m.attrs.color)).toEqual(["red"]);
+  expect(texts(view.state.selection)).toEqual(["one", "two"]);
+  expect(run(keepBlockSelection(toggleBulletList))).toBe(true);
+  expect(view.state.doc.firstChild?.type.name).toBe("bullet_list");
+  // The list that now holds them is the block selected.
+  expect(texts(view.state.selection)).toEqual(["onetwo"]);
+});
+
+test("an action on their text goes out as its own transaction, meta and effects kept; asked, it only asks", () => {
+  const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
+  const { view } = page(start);
+  view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
+  const noted = defineEffect<string>();
+  const seen: string[] = [];
+  const heading = setHeading({ level: 2 });
+  const action = keepBlockSelection((state, dispatch) => {
+    seen.push(state.doc.textBetween(state.selection.from, state.selection.to, "|"));
+    return heading(state, dispatch && ((tr) => dispatch(addEffects(tr.setMeta("noted", true), noted.of("turned")))));
+  });
+  const apply = vi.spyOn(EditorState.prototype, "apply");
+  const applyTransaction = vi.spyOn(EditorState.prototype, "applyTransaction");
+  expect(action(view.state)).toBe(true);
+  expect([apply.mock.calls.length, applyTransaction.mock.calls.length]).toEqual([0, 0]);
+  let sent: Parameters<typeof view.dispatch>[0] | undefined;
+  action(view.state, (tr) => {
+    sent = tr;
+    view.dispatch(tr);
+  });
+  apply.mockRestore();
+  applyTransaction.mockRestore();
+  expect(seen).toEqual(["one|two", "one|two"]);
+  expect(sent?.getMeta("noted")).toBe(true);
+  expect(sent && effectsOf(sent, noted)).toEqual(["turned"]);
+  expect(view.state.doc.content.content.map((b) => b.type.name)).toEqual(["heading", "heading", "paragraph"]);
+  expect(texts(view.state.selection)).toEqual(["one", "two"]);
+});
+
+test("another peer's edits, a block before them and text inside one, keep the same blocks selected", () => {
+  const { peers, sync } = collabPeers("<p>one</p><p>two</p><p>three</p>", { ada: extension, bob: extension });
+  const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];
+  ada.edit((state) => state.tr.setSelection(BlockSelection.create(state.doc, 5, 10)));
+  bob.edit((state) => state.tr.insert(0, state.schema.nodes.paragraph!.create(null, state.schema.text("zero"))).insertText("!", 15));
+  sync();
+  expect(texts(ada.state.selection)).toEqual(["two!", "three"]);
+});
+
+test("a margin drag survives another peer shortening the document under it", () => {
+  const { view, select } = (current = setup(union(defineBasicExtension(), defineBlockSelection()), "<p>one</p><p>two two two</p>"));
+  select(view.state.doc.content.size - 1);
+  const doc = view.dom.ownerDocument;
+  // jsdom lays nothing out: every rect is 0, so the box crosses no block and restores the selection from before it.
+  view.dom.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: 0, clientY: 0, bubbles: true, cancelable: true }));
+  doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 10, bubbles: true }));
+  view.dispatch(addEffects(view.state.tr.delete(5, view.state.doc.content.size), remote.of(true)));
+  expect(() => doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 20, bubbles: true }))).not.toThrow();
+  expect(view.state.selection.from).toBeLessThanOrEqual(view.state.doc.content.size);
+});
+
+test("a margin drag starts a box in an editor inside a dialog", () => {
+  const { view } = (current = setup(union(defineBasicExtension(), defineBlockSelection()), "<p>one</p><p>two</p>"));
+  const page = view.dom.parentElement!;
+  page.setAttribute("role", "dialog");
+  const doc = view.dom.ownerDocument;
+  page.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: 0, clientY: 0, bubbles: true, cancelable: true }));
+  doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 10, bubbles: true }));
+  expect(doc.querySelector("[data-slot=block-selection-band]")).not.toBeNull();
+  doc.dispatchEvent(new MouseEvent("mouseup", { clientX: 0, clientY: 10, bubbles: true }));
+});
+
+test("typing over selected blocks does nothing, as in Notion; with typingReplaces it replaces them", () => {
+  const start = doc(p("one"), p("tw<a>o"));
+  const { view, press, type, destroy } = page(start);
+  press("Escape");
+  type("x");
+  expect(blocks(view)).toEqual(["one", "two"]);
+  expect(texts(view.state.selection)).toEqual(["two"]);
+  press("Backspace");
+  expect(blocks(view)).not.toContain("two");
+  destroy();
+
+  current = page(start, replacing);
+  current.press("Escape");
+  current.type("x");
+  expect(blocks(current.view)).toEqual(["one", "x"]);
+});
+
+/**
+ * An IME composition as a browser makes it: its key, compositionstart, then the composed text written over
+ * the DOM selection, then compositionend, which prosemirror-view reads back as a change.
+ */
+function compose(view: ReturnType<typeof setup>["view"], text: string, { keydown = true } = {}) {
+  // Chrome and Firefox send the IME's key (229) first; Safari starts the composition first.
+  if (keydown) view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Process", keyCode: 229, bubbles: true, cancelable: true }));
+  view.dom.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+  const selection = document.getSelection();
+  const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+  if (!selection || !range) throw new Error("No DOM selection to compose over");
+  range.deleteContents();
+  const node = document.createTextNode(text);
+  range.insertNode(node);
+  selection.collapse(node, text.length);
+  view.dom.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: text }));
+  // prosemirror-view reads the change a moment after the composition ends.
+  vi.advanceTimersByTime(50);
+}
+
+test("an IME composition over selected blocks can't erase their text: it goes after them, or in their place with typingReplaces", async () => {
+  // jsdom's ranges have no rects; scrolling the cursor into view asks for them.
+  Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
+  Range.prototype.getBoundingClientRect = () => new DOMRect();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const start = doc(p("one"), p("<a>two"), p("three"));
+  const { view, press, destroy } = page(start);
+  view.focus();
+  press("Escape");
+  press("Shift-ArrowDown");
+  compose(view, "か");
+  expect(blocks(view)).toEqual(["one", "two", "threeか"]);
+  destroy();
+
+  current = page(start, replacing);
+  current.view.focus();
+  current.press("Escape");
+  current.press("Shift-ArrowDown");
+  compose(current.view, "か", { keydown: false });
+  expect(blocks(current.view)).toEqual(["one", "か"]);
+});
+
+test("Android's typing and deleting through the DOM over selected blocks: a key does nothing, a deletion deletes them", () => {
+  const { view, press } = page(doc(p("one"), p("<a>two")));
+  press("Escape");
+  const input = (inputType: string) => {
+    const event = new InputEvent("beforeinput", { inputType, data: inputType === "insertText" ? "x" : null, bubbles: true, cancelable: true });
+    view.dom.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  expect(input("insertText")).toBe(true);
+  expect(blocks(view)).toEqual(["one", "two"]);
+  expect(input("deleteContentBackward")).toBe(true);
+  expect(blocks(view)).toEqual(["one"]);
+});
+
+test("Android's Backspace over selected blocks deletes them: its keydown (229 for every key) leaves the selection to beforeinput", () => {
+  const { view, press, select } = page(doc(p("one"), p("<a>two"), p("three")));
+  press("Escape");
+  press("Shift-ArrowDown");
+  const key = (keyCode: number, key: string) => view.dom.dispatchEvent(new KeyboardEvent("keydown", { key, keyCode, bubbles: true, cancelable: true }));
+  // As Gboard sends Backspace: keydown 229 with no key it names, then the deletion through beforeinput.
+  key(229, "Unidentified");
+  expect(isBlockSelection(view.state.selection)).toBe(true);
+  const deletion = new InputEvent("beforeinput", { inputType: "deleteContentBackward", bubbles: true, cancelable: true });
+  view.dom.dispatchEvent(deletion);
+  expect(deletion.defaultPrevented).toBe(true);
+  expect(blocks(view)).toEqual(["one"]);
+  // And a letter: keydown 229, then beforeinput insertText, refused.
+  select(2); // in "one", all that is left
+  press("Escape");
+  key(229, "Unidentified");
+  const letter = new InputEvent("beforeinput", { inputType: "insertText", data: "x", bubbles: true, cancelable: true });
+  view.dom.dispatchEvent(letter);
+  expect(letter.defaultPrevented).toBe(true);
+  expect(blocks(view)).toEqual(["one"]);
+});
+
+test("a margin drag finds the blocks at the box's edges from a point, measuring only those, not every block", () => {
+  const n = 200;
+  const content = Array.from({ length: n }, (_, i) => `<p>b${i}</p>`).join("");
+  const { view } = (current = setup(union(defineBasicExtension(), defineBlockSelection()), content));
+  const doc = view.dom.ownerDocument;
+  // A layout: each block 20px tall with a 10px gap, the text column from x 100 to 600.
+  const starts: number[] = [];
+  view.state.doc.forEach((_, pos) => void starts.push(pos));
+  let measured = 0;
+  const rectAt = (top: number, height: number) => new DOMRect(100, top, 500, height);
+  view.dom.getBoundingClientRect = () => rectAt(0, n * 30);
+  starts.forEach((pos, i) => {
+    const dom = view.nodeDOM(pos) as HTMLElement;
+    dom.getBoundingClientRect = () => (measured++, rectAt(i * 30, 20));
+  });
+  view.posAtCoords = ({ top }) => {
+    const i = Math.max(0, Math.min(n - 1, Math.round((top - 10) / 30)));
+    return { pos: starts[i]! + 1, inside: starts[i]!, affinity: 1 as const };
+  };
+  view.dom.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: 90, clientY: 35, bubbles: true, cancelable: true }));
+  doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 90, clientY: 100, bubbles: true }));
+  expect(blocks(view).length).toBe(n);
+  expect(texts(view.state.selection)).toEqual(["b1", "b2", "b3"]);
+  // Down into the gap under b5: the box takes b1 to b5, not b6.
+  doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 90, clientY: 175, bubbles: true }));
+  expect(texts(view.state.selection)).toEqual(["b1", "b2", "b3", "b4", "b5"]);
+  expect(measured).toBeLessThanOrEqual(8);
+  doc.dispatchEvent(new MouseEvent("mouseup", { clientX: 90, clientY: 175, bubbles: true }));
+});
+
+test("in a padded editor, a margin drag measures the blocks inside the padding, and a box in the padding alone selects none", () => {
+  const { view, select } = (current = setup(union(defineBasicExtension(), defineBlockSelection()), "<p>b0</p><p>b1</p><p>b2</p>"));
+  const doc = view.dom.ownerDocument;
+  select(2);
+  // The editor from x 0 to 700 and y 0 to 170, padded 40px above and below and 100px beside: its
+  // blocks 20px tall with a 10px gap, from y 40, across x 100 to 600.
+  view.dom.style.padding = "40px 100px";
+  view.dom.getBoundingClientRect = () => new DOMRect(0, 0, 700, 170);
+  const starts: number[] = [];
+  view.state.doc.forEach((_, pos) => void starts.push(pos));
+  starts.forEach((pos, i) => {
+    (view.nodeDOM(pos) as HTMLElement).getBoundingClientRect = () => new DOMRect(100, 40 + i * 30, 500, 20);
+  });
+  const asked: number[] = [];
+  view.posAtCoords = ({ left, top }) => {
+    asked.push(left);
+    const i = Math.max(0, Math.min(starts.length - 1, Math.round((top - 50) / 30)));
+    return { pos: starts[i]! + 1, inside: starts[i]!, affinity: 1 as const };
+  };
+  const drag = (from: [number, number], to: [number, number]) => {
+    view.dom.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: from[0], clientY: from[1], bubbles: true, cancelable: true }));
+    doc.dispatchEvent(new MouseEvent("mousemove", { clientX: to[0], clientY: to[1], bubbles: true }));
+    const selected = texts(view.state.selection);
+    doc.dispatchEvent(new MouseEvent("mouseup", { clientX: to[0], clientY: to[1], bubbles: true }));
+    return selected;
+  };
+
+  // In the left padding, from beside b0 down to beside b1.
+  expect(drag([20, 45], [60, 75])).toEqual(["b0", "b1"]);
+  expect(asked.every((left) => left === 350)).toBe(true);
+  // Only in the padding above the first block, or below the last: no block.
+  select(2);
+  expect(drag([20, 5], [60, 30])).toBeNull();
+  expect(drag([20, 140], [60, 165])).toBeNull();
+});
+
+test("a bookmark keeps blocks inserted at either edge outside, as the selection's own map does", () => {
+  const start = doc(p("one"), "<a>", p("two"), "<b>", p("three"));
+  const { view } = page(start);
+  const selection = BlockSelection.create(view.state.doc, start.tag.a ?? 0);
+  const paragraph = () => view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("new"));
+  const tr = view.state.tr.setSelection(selection).insert(selection.to, paragraph()).insert(selection.from, paragraph());
+  const bookmarked = selection.getBookmark().map(tr.mapping).resolve(tr.doc);
+  expect(texts(bookmarked)).toEqual(["two"]);
+  expect(texts(tr.selection)).toEqual(["two"]);
+});
+
+test("up from an item's child selects the item, title and children, and Delete takes what is selected", () => {
+  const { view, press } = page(doc(p("before"), ul(li(p("title"), p("x"), p("y<a>"))), p("after")));
+  press("Escape");
+  press("ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["x"]);
+  press("ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["titlexy"]);
+  press("ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["before"]);
+  press("ArrowDown");
+  press("Shift-ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["titlexy", "after"]);
+});
+
+test("Shift-↑ from an item's child takes in the whole item, and Delete deletes it", () => {
+  const { view, press } = page(doc(p("before"), ul(li(p("title"), p("x<a>"), p("y"))), p("after")));
+  press("Escape");
+  press("Shift-ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["titlexy"]);
+  press("Backspace");
+  expect(blocks(view)).toEqual(["before", "after"]);
+});
+
+test("Delete over blocks selected as such takes those blocks alone: an item's title, made with create, leaves its children", () => {
+  const start = doc(p("before"), ul(li("<a>", p("title"), p("x"))), p("after"));
+  const { view, press } = page(start);
+  view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, start.tag.a ?? 0)));
+  press("Backspace");
+  expect(current?.doc()).toBe('doc(paragraph("before"), bullet_list(list_item(paragraph("x"))), paragraph("after"))');
+});

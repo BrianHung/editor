@@ -1,0 +1,95 @@
+---
+title: Comment Composer
+description: A comment box for an issue or a page, from the message composer's parts. ⌘Enter or Enter sends, and a comment opens for editing with Cancel and Save.
+---
+
+import * as api from "@/docs/api";
+import { LinearCommentDemo, NotionCommentDemo } from "@/pages/examples/comment-composer/demo";
+import demo from "@/pages/examples/comment-composer/demo.tsx?raw";
+import comment from "@/registry/comment-composer.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <LinearCommentDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/comment-composer.json" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Add the message composer.">
+
+As in [Message Composer](/docs/message-composer/).
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/comment-composer.tsx" label="comment-composer.tsx" code={comment} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { CommentComposer } from "@/components/comment-composer";
+```
+
+```tsx
+<CommentComposer placeholder="Leave a comment…" onSend={({ doc }) => addComment(doc)}>
+  <MentionMenu entities={people} />
+</CommentComposer>
+```
+
+It is `MessageComposer`'s parts in a comment's arrangement: the text, then your actions, Cancel while editing, and send. ⌘Enter sends and Enter starts a line, as in Linear (`sendOnModEnter()` and `newLineOnEnter()`), and menus open under the line.
+
+## Examples
+
+### Notion
+
+Notion's page and block comments send with Enter and hold no blocks, only text, marks and mentions. Its `extension` sends with Enter and narrows the schema; an extension of your own starts with `defineComposer()`:
+
+<ComponentPreview code={demo}>
+  <NotionCommentDemo />
+</ComponentPreview>
+
+```tsx
+<CommentComposer extension={union(defineComposer(), sendOnEnter(), defineMessage({ blocks: [] }))} placeholder="Add a comment…" autoFocus onSend={reply}>
+  <MentionMenu entities={[...people, ...pages]} />
+</CommentComposer>
+```
+
+See [Keymap](/docs/keymap/) for the keys each behaviour binds.
+
+### Editing a comment
+
+```tsx
+<CommentComposer editing autoFocus defaultContent={comment.doc} onSend={({ doc }) => save(doc)} onCancel={stopEditing} />
+```
+
+Send becomes Save, Cancel shows, and Escape cancels.
+
+## API Reference
+
+### CommentComposer
+
+<PropsTable rows={api.commentComposerProps} />

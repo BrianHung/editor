@@ -1,0 +1,152 @@
+---
+title: Table of Contents
+description: A block that lists the page's headings and an outline at its right edge, both drawn from the headings as they are.
+---
+
+import * as api from "@/docs/api";
+import { TableOfContentsDemo } from "@/pages/examples/table-of-contents/demo";
+import demo from "@/pages/examples/table-of-contents/demo.tsx?raw";
+import block from "@/registry/table-of-contents.tsx?raw";
+import outline from "@/registry/page-outline.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <TableOfContentsDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/table-of-contents.json https://editor-components.brianhung.me/r/page-outline.json" />
+
+Adds `components/ui/table-of-contents.tsx` and `components/ui/page-outline.tsx`, and installs the packages they use.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/toc@alpha @editor-components/block-ids@alpha" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/table-of-contents.tsx" label="table-of-contents.tsx" code={block} />
+  <Code title="components/ui/page-outline.tsx" label="page-outline.tsx" code={outline} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="-E @editor-components/toc@alpha" />
+
+The package alone is the block, the headings and the commands, with no React. `@editor-components/toc/react` adds a view of the block, `TableOfContentsView`, and the `useTableOfContents`, `useHeadings` and `useActiveHeading` hooks. `@editor-components/toc/styles.css` draws the view, so it needs no CSS of yours (see [The package's own block](#the-packages-own-block)).
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { defineBlockIds } from "@editor-components/block-ids";
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineTableOfContents } from "@editor-components/toc";
+import { PageOutline } from "@/components/ui/page-outline";
+import { defineTableOfContentsBlock } from "@/components/ui/table-of-contents";
+
+const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents(), defineTableOfContentsBlock());
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <div ref={setBox} className="relative">
+    <div className="h-screen overflow-y-auto">
+      <Editor.Content />
+    </div>
+  </div>
+  <PageOutline container={box} />
+</Editor.Root>
+```
+
+`defineBlockIds()` gives each heading a stable id. The block is `table_of_contents`, with no content of its own: it is drawn from the document's headings, so it is always current. Type `/` and choose Table of contents, or run `insertTableOfContents`.
+
+Clicking a heading in the block or the outline puts the cursor at its start and scrolls it into view, `--editor-heading-scroll-margin` below the top of the box it scrolls in. Until the next edit or selection, the heading has `data-toc-target`.
+
+`PageOutline` shows a short line for each heading, longer for larger ones, with the heading being read lit: the last one above a line a third of the way down. Pointing at the lines opens the list of headings. The list is a `<nav>` of links in the tab order, so tabbing to it opens it too.
+
+A heading is any node with a `level` attribute that is in the `heading` group or has "heading" in its name. A heading that holds blocks is listed by the words of its first block.
+
+## Examples
+
+### The package's own block
+
+Without the registry's component, `defineTableOfContentsViews()` draws the block with the package's `TableOfContentsView`, and `@editor-components/toc/styles.css` (or `content.css`) styles it as the registry's is styled: each link on a line of its own, cut short with an ellipsis and shaded on hover, its words underlined and indented by depth. Copy no CSS from the registry; set the tokens.
+
+```tsx
+import { defineTableOfContentsViews } from "@editor-components/toc/react";
+
+const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents(), defineTableOfContentsViews());
+```
+
+```css
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/base.css";
+@import "@editor-components/toc/styles.css";
+```
+
+<AttrTable head={["Token", "Default", "What"]} rows={api.tocTokens} />
+
+The view is `[data-node=table_of_contents]`, with `data-empty`; inside are `[data-slot=toc-link]` with `data-level` and `--editor-toc-depth`, its words in `[data-slot=toc-link-text]`, and `[data-slot=toc-empty]`. Every rule is in the `editor-components.toc` layer, so CSS of your own wins.
+
+### Your own block
+
+`useTableOfContents()` reads the block its view draws, and gives the headings, the block's color and `getLinkProps(heading)` for each link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. `useTableOfContents({ filter })` lists only the headings a filter keeps, and `defineTableOfContentsViews({ filter })` does the same for the package's own view: `(heading) => heading.level > 1` leaves out a page's title. The headings are kept as the document changes, mapped through each edit, with only what it touched read again, so typing anywhere keeps the same list until a heading changes. A heading holds no position; `headingPos(state, heading)` is where it is now.
+
+```tsx
+import { defineTableOfContentsViews, useTableOfContents } from "@editor-components/toc/react";
+
+const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: _block, children: _, ...props }, ref) => {
+  const toc = useTableOfContents();
+  return (
+    <nav {...props} ref={ref} aria-label="Table of contents" contentEditable={false}>
+      {toc.headings.map((heading, i) => (
+        <a key={heading.id ?? i} {...toc.getLinkProps(heading)}>
+          {heading.text}
+        </a>
+      ))}
+    </nav>
+  );
+});
+
+const extension = union(defineBasicExtension(), defineTableOfContents(), defineTableOfContentsViews({ component: TableOfContents }));
+```
+
+## API Reference
+
+### Functions
+
+<DefList rows={api.tocFunctions} />
+
+### React
+
+<DefList rows={api.tocReact} />
+
+### PageOutline
+
+<PropsTable rows={api.pageOutlineProps} />

@@ -1,0 +1,65 @@
+import { defineCommand, enter, type Extension, Priority, union } from "@editor-components/core";
+import { continueOrLeaveList } from "@editor-components/extensions/list";
+import { cancel, editLast, intoTray, refuse, send } from "./commands";
+import { key } from "./state";
+
+/*
+ * The box's keys, as named commands bound at high priority: above the text's Enter, Escape and
+ * arrows, below an open menu's.
+ */
+
+/** Send the message, or tell `onRefused` why a `refuseSend` rule holds it back; the Send button runs it too. */
+export const sendMessage = defineCommand({
+  name: "sendMessage",
+  keys: ["Enter", "Mod-Enter"],
+  priority: Priority.high,
+  fallback: (state, dispatch, view) => !view?.composing && (send(state, dispatch) || refuse(state, dispatch) || !!key.getState(state)),
+});
+
+/** A new line: what Enter is in a page (`enter`), the next list item, a line in code, else a new paragraph. */
+export const newLine = defineCommand({ name: "newLine", keys: ["Shift-Enter"], priority: Priority.high, fallback: enter });
+
+/** Leave the edit without saving (`onCancel`). Applies only while editing. */
+export const cancelEdit = defineCommand({ name: "cancelEdit", keys: ["Escape"], priority: Priority.high, fallback: cancel });
+
+/**
+ * Open your last message to edit (`onEditLast`), from an empty box whose app has an `onEditLast`.
+ * Bound only by `editLastOnArrowUp()`.
+ */
+export const editLastMessage = defineCommand({ name: "editLastMessage", keys: ["ArrowUp"], priority: Priority.high, fallback: editLast });
+
+/**
+ * Move focus from the start of the text into the tray, to its last file (`Composer.Attachments`
+ * takes it). Bound to ← and ↑ in a box with `attachments`.
+ */
+export const focusAttachments = defineCommand({ name: "focusAttachments", keys: ["ArrowLeft", "ArrowUp"], priority: Priority.high, fallback: intoTray });
+
+/*
+ * Key behaviours, each binding one of the box's commands; with none, Enter sends, Shift+Enter
+ * starts a line and Escape cancels an edit.
+ */
+
+/** Enter sends, and ⌘Enter (Ctrl+Enter) too. The default. */
+export const sendOnEnter = (): Extension => sendMessage.bind(["Enter", "Mod-Enter"]);
+
+/** ⌘Enter (Ctrl+Enter) sends, and Enter is the text's: pair it with `newLineOnEnter()`. */
+export const sendOnModEnter = (): Extension => sendMessage.bind(["Mod-Enter"]);
+
+/** Shift+Enter starts a line: the next list item, a line in code, else a new paragraph. The default. */
+export const newLineOnShiftEnter = (): Extension => newLine.bind(["Shift-Enter"]);
+
+/** Enter starts a line, and Shift+Enter too, for a box that sends on ⌘Enter (`sendOnModEnter()`). */
+export const newLineOnEnter = (): Extension => newLine.bind(["Enter", "Shift-Enter"]);
+
+/** Escape leaves an edit without saving (`onCancel`), and is the editor's own otherwise. The default. */
+export const cancelOnEscape = (): Extension => cancelEdit.bind(["Escape"]);
+
+/** ↑ in an empty box opens your last message to edit (`onEditLast`); with text, or without `onEditLast`, it moves the caret. */
+export const editLastOnArrowUp = (): Extension => editLastMessage.bind(["ArrowUp"]);
+
+/**
+ * In a list, the keys that send and start a line both start the next item, and on an empty item
+ * leave the whole list; out of a list, they send and start a line as ever. The Send button still
+ * sends: it is the send key's only (`sendMessage.keyHandler`).
+ */
+export const continueListOnSend = (): Extension => union(sendMessage.keyHandler(continueOrLeaveList), newLine.handler(continueOrLeaveList));

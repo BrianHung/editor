@@ -1,0 +1,739 @@
+import {
+  addEffects,
+  defineCommand,
+  defineCompartment,
+  defineEffect,
+  defineFacet,
+  defineKeymap,
+  type EditorMode,
+  effectOf,
+  facets,
+  facetValue,
+  isActive,
+  Priority,
+  remote,
+  union,
+  withPriority,
+} from "@editor-components/core";
+import { toggleBold } from "@editor-components/extensions/bold";
+import { undo } from "@editor-components/extensions/history";
+import { closeHistory } from "prosemirror-history";
+import { defineDoc } from "@editor-components/extensions/doc";
+import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { defineText } from "@editor-components/extensions/text";
+import { defineBasicExtension } from "@editor-components/basic";
+import { StrictMode, startTransition, useState } from "react";
+import { flushSync } from "react-dom";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { afterEach, expect, test, vi } from "vitest";
+import {
+  defineNodeComponents,
+  Editor,
+  type NodeViewComponentProps,
+  useCommand,
+  useCommandEffect,
+  useCompartment,
+  useEditorState,
+  useEditorView,
+  useEffectListener,
+  useExtension,
+  useKeymap,
+  useMode,
+} from "../src";
+
+afterEach(cleanup);
+
+const extension = defineBasicExtension();
+
+/** A toolbar button as an app would write one: state in, command out. */
+function BoldButton() {
+  const on = useEditorState((state) => isActive(state, "strong"));
+  const run = useCommand();
+  return (
+    <button type="button" aria-pressed={on} onClick={() => run(toggleBold)}>
+      Bold
+    </button>
+  );
+}
+
+let view: EditorView;
+function Probe() {
+  const mounted = useEditorView();
+  if (mounted) view = mounted;
+  return null;
+}
+
+function App({ onDocChange }: { onDocChange?: (text: string) => void }) {
+  return (
+    <Editor.Root extension={extension} defaultContent="<p>hello world</p>" onDocChange={(doc) => onDocChange?.(doc.textContent)}>
+      <Probe />
+      <BoldButton />
+      <Editor.Content />
+    </Editor.Root>
+  );
+}
+
+test("Root and Content render the document, editable, and hooks hand out ProseMirror's view", async () => {
+  render(<App />);
+  await act(async () => {});
+  const content = document.querySelector("[data-slot=editor-content]")!;
+  expect(content.textContent).toBe("hello world");
+  expect(content.getAttribute("contenteditable")).toBe("true");
+  expect(view.dom).toBe(content);
+  expect(view.state.doc.textContent).toBe("hello world");
+});
+
+test("a button reads the state with useEditorState and runs a command with useCommand; changes are reported", async () => {
+  const changes: string[] = [];
+  render(<App onDocChange={(t) => changes.push(t)} />);
+  await act(async () => {});
+  const button = screen.getByRole("button", { name: "Bold" });
+  expect(button.getAttribute("aria-pressed")).toBe("false");
+
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
+  });
+  await act(async () => {
+    fireEvent.click(button);
+  });
+  expect(button.getAttribute("aria-pressed")).toBe("true");
+  expect(view.state.doc.toString()).toBe('doc(paragraph(strong("hello"), " world"))');
+  // A mark is a change to the document; moving the selection was not.
+  expect(changes).toEqual(["hello world"]);
+
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("!", 12));
+  });
+  expect(changes).toEqual(["hello world", "hello world!"]);
+  expect(document.querySelector("[data-slot=editor-content]")!.textContent).toBe("hello world!");
+});
+
+test("a part outside Root says where it belongs", () => {
+  const spy = console.error;
+  console.error = () => {};
+  expect(() => render(<BoldButton />)).toThrow(/inside <Editor.Root>/);
+  console.error = spy;
+});
+
+const f2Seen: string[] = [];
+const f2 = defineKeymap({ F2: () => (f2Seen.push("F2"), true) });
+
+function Menu() {
+  useExtension(f2);
+  return null;
+}
+
+function Host({ open, also = false }: { open: boolean; also?: boolean }) {
+  return (
+    <Editor.Root extension={extension} defaultContent="<p>hi</p>">
+      <Probe />
+      {open && <Menu />}
+      {also && <Menu />}
+      <Editor.Content />
+    </Editor.Root>
+  );
+}
+
+test("useExtension adds an extension while a component is mounted, and takes it away when the last one that added it goes", async () => {
+  const press = () => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })));
+  const { rerender } = render(<Host open={true} also={true} />);
+  await act(async () => {});
+  expect(press()).toBe(true);
+  // Another component added the same extension, so it stays.
+  rerender(<Host open={true} />);
+  await act(async () => {});
+  expect(press()).toBe(true);
+  rerender(<Host open={false} />);
+  await act(async () => {});
+  expect(press()).toBeFalsy();
+  expect(f2Seen).toEqual(["F2", "F2"]);
+  // Typing still works after the plugins changed under React.
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("!", 3));
+  });
+  expect(document.querySelector("[data-slot=editor-content]")!.textContent).toBe("hi!");
+});
+
+/** A control of the app's own with a shortcut while it is mounted: the latest `label` is what runs. */
+function Shortcut({ label, ran, priority }: { label: string; ran: string[]; priority?: Priority }) {
+  useKeymap({ Enter: () => (ran.push(label), true), "Mod-m": () => (ran.push(`${label} ⌘M`), true) }, { priority });
+  return null;
+}
+
+/** A preset's send, on Enter at its command's priority (low), and a menu's Enter at the highest, open or not. */
+const keymapRan: string[] = [];
+const sendCommand = defineCommand({ name: "send", keys: ["Enter"], fallback: () => (keymapRan.push("send"), true) });
+const menuOpen = { current: false };
+const menuKeys = withPriority(defineKeymap({ Enter: () => menuOpen.current && (keymapRan.push("menu"), true) }), Priority.highest);
+const keymapExtension = union(defineDoc(), defineParagraph(), defineText(), sendCommand.keymap, menuKeys);
+
+function KeymapHost({ shortcut, label = "picker" }: { shortcut: boolean; label?: string }) {
+  return (
+    <Editor.Root extension={keymapExtension}>
+      <Probe />
+      <Editor.Content />
+      {shortcut && <Shortcut label={label} ran={keymapRan} />}
+    </Editor.Root>
+  );
+}
+
+test("useKeymap binds keys while mounted, runs the latest commands, and sits between a preset's command and a menu", async () => {
+  const ran = keymapRan;
+  const press = (key: string, ctrlKey = false) => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key, ctrlKey })));
+  const { rerender } = render(<KeymapHost shortcut={false} />);
+  await act(async () => {});
+  press("Enter");
+  expect(ran).toEqual(["send"]);
+  rerender(<KeymapHost shortcut={true} />);
+  await act(async () => {});
+  press("Enter");
+  press("m", true);
+  // A new label is a new command, not a new keymap: the latest runs.
+  rerender(<KeymapHost shortcut={true} label="model" />);
+  await act(async () => {});
+  press("m", true);
+  menuOpen.current = true;
+  press("Enter");
+  menuOpen.current = false;
+  rerender(<KeymapHost shortcut={false} />);
+  await act(async () => {});
+  press("Enter");
+  expect(press("m", true)).toBeFalsy();
+  expect(ran).toEqual(["send", "picker", "picker ⌘M", "model ⌘M", "menu", "send"]);
+});
+
+/** Enter taken from the keymaps below while `blocked`, and run here otherwise. */
+function Blocker({ blocked, ran }: { blocked: boolean; ran: string[] }) {
+  useKeymap({ Enter: blocked ? null : () => (ran.push("own"), true) });
+  return null;
+}
+
+function BlockerHost({ blocked, ran }: { blocked: boolean; ran: string[] }) {
+  return (
+    <Editor.Root extension={keymapExtension}>
+      <Probe />
+      <Editor.Content />
+      <Blocker blocked={blocked} ran={ran} />
+    </Editor.Root>
+  );
+}
+
+test("useKeymap follows a key that switches between null and a command", async () => {
+  const ran = keymapRan;
+  ran.length = 0;
+  const press = () => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Enter" })));
+  const { rerender } = render(<BlockerHost blocked={true} ran={ran} />);
+  await act(async () => {});
+  press();
+  rerender(<BlockerHost blocked={false} ran={ran} />);
+  await act(async () => {});
+  press();
+  rerender(<BlockerHost blocked={true} ran={ran} />);
+  await act(async () => {});
+  press();
+  expect(ran).toEqual(["own"]);
+});
+
+let renders = 0;
+function Counted() {
+  renders++;
+  const on = useEditorState((state) => isActive(state, "strong"));
+  return <span>{String(on)}</span>;
+}
+
+test("a part re-renders only when what it reads changes, not on every keystroke", async () => {
+  render(
+    <Editor.Root extension={extension} defaultContent="<p>hi</p>">
+      <Probe />
+      <Counted />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const before = renders;
+  for (const ch of "abc") {
+    await act(async () => {
+      view.dispatch(view.state.tr.insertText(ch, 3));
+    });
+  }
+  expect(renders).toBe(before);
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 3)));
+  });
+  await act(async () => {
+    toggleBold(view.state, view.dispatch);
+  });
+  expect(renders).toBe(before + 1);
+});
+
+const other = union(defineDoc(), defineText(), defineParagraph());
+function Swap({ ext, open }: { ext: typeof extension; open: boolean }) {
+  return (
+    <Editor.Root extension={ext} defaultContent="<p>hi</p>">
+      <Probe />
+      {open && <Menu />}
+      <Editor.Content />
+    </Editor.Root>
+  );
+}
+
+test("a new extension prop is not read (the editor keeps its schema and history); useExtension still works", async () => {
+  const { rerender } = render(<Swap ext={extension} open={false} />);
+  await act(async () => {});
+  const first = view;
+  rerender(<Swap ext={other} open={true} />);
+  await act(async () => {});
+  expect(view).toBe(first);
+  expect(view.state.schema.nodes.heading).toBeDefined();
+  // The basic set's keys are still there alongside the menu's: the base is the one first given.
+  expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "b", ctrlKey: true })))).toBe(true);
+  expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })))).toBe(true);
+});
+
+test("in StrictMode, typing, commands and useExtension work", async () => {
+  render(
+    <StrictMode>
+      <Host open={true} />
+    </StrictMode>,
+  );
+  await act(async () => {});
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("!", 3));
+  });
+  expect(document.querySelector("[data-slot=editor-content]")!.textContent).toBe("hi!");
+  expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })))).toBe(true);
+});
+
+const mode = defineCompartment();
+const label = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+
+function Mode({ value }: { value: string }) {
+  useCompartment(mode, label.of(value));
+  return null;
+}
+
+test("useCompartment swaps what a compartment holds, and unmounting gives back the tree's", async () => {
+  const { rerender } = render(
+    <Editor.Root extension={union(extension, mode.of(label.of("tree")))} defaultContent="<p>hi</p>">
+      <Probe />
+      <Mode value="view" />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(facetValue(view.state, label)).toBe("view");
+  rerender(
+    <Editor.Root extension={union(extension, mode.of(label.of("tree")))} defaultContent="<p>hi</p>">
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(facetValue(view.state, label)).toBe("tree");
+});
+
+test("hydrating a server render of HTML content matches it, then fills in the content, outside the undo history", async () => {
+  const app = (
+    <Editor.Root extension={extension} defaultContent="<p>hello</p>">
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>
+  );
+  const container = document.createElement("div");
+  document.body.append(container);
+  // As on a server, with no DOM to parse the HTML with.
+  const dom = Object.getOwnPropertyDescriptor(globalThis, "document")!;
+  Object.defineProperty(globalThis, "document", { value: undefined, configurable: true });
+  try {
+    container.innerHTML = renderToString(app);
+  } finally {
+    Object.defineProperty(globalThis, "document", dom);
+  }
+  const errors: unknown[] = [];
+  await act(async () => {
+    hydrateRoot(container, app, { onRecoverableError: (error) => errors.push(error) });
+  });
+  expect(errors).toEqual([]);
+  expect(container.querySelector("[data-slot=editor-content]")!.textContent).toBe("hello");
+  expect(view.state.doc.textContent).toBe("hello");
+  expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "z", ctrlKey: true })))).toBeFalsy();
+  container.remove();
+});
+
+let rerender: (n: number) => void = () => {};
+let newest: EditorState | null = null;
+const ab = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "ab" }] }] };
+
+/** A Root whose parent re-renders it on demand, reporting its newest state. */
+function TransitionHost() {
+  const [n, setN] = useState(0);
+  rerender = setN;
+  return (
+    <Editor.Root
+      extension={extension}
+      defaultContent={ab}
+      onStateChange={(state) => {
+        newest = state;
+      }}
+    >
+      <Probe />
+      <span data-n={n} />
+      <Editor.Content />
+    </Editor.Root>
+  );
+}
+
+test("a render that skips a transition's update doesn't lose the transaction: the next applies after it", async () => {
+  render(<TransitionHost />);
+  await act(async () => {});
+  await act(async () => {
+    // A transaction in a transition (react-prosemirror leaves an `async` one to React's scheduling),
+    // then an urgent render of the Root before the transition's, which sees the older state. The next
+    // transaction, made from the newest state, must apply to it rather than to what that render saw.
+    startTransition(() => view.dispatch(view.state.tr.insertText("1", 3).setMeta("async", true)));
+    flushSync(() => rerender(1));
+    flushSync(() => view.dispatch(newest!.tr.insertText("2", 1)));
+  });
+  expect(view.state.doc.textContent).toBe("2ab1");
+});
+
+test("a transaction made from the view's older state keeps the newest selection: a caret just moved doesn't go back", async () => {
+  render(<App />);
+  await act(async () => {});
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 5)));
+  });
+  await act(async () => {
+    // The arrows move the caret (read from the DOM, dispatched), then, before a render, a plugin view
+    // dispatches a change of its own state from the state the view still has: the older one.
+    const older = view.state;
+    view.dispatch(older.tr.setSelection(TextSelection.create(older.doc, 1)));
+    view.dispatch(older.tr.setMeta("upload progress", 0.5));
+  });
+  expect(view.state.selection.from).toBe(1);
+  // One that sets the selection itself still does.
+  await act(async () => {
+    const older = view.state;
+    view.dispatch(older.tr.setSelection(TextSelection.create(older.doc, 3)));
+  });
+  expect(view.state.selection.from).toBe(3);
+});
+
+/**
+ * `tr`, dispatched without react-prosemirror's flushSync (its `async` meta), so React draws it after
+ * the task, as it draws what a plugin view dispatches while the view updates: what the next dispatch
+ * is made from is the state before it.
+ */
+const later = (tr: Transaction) => tr.setMeta("async", true);
+
+test("two transactions made before React drew the first both land, in order: the second is rebased over the first", async () => {
+  const changes: string[] = [];
+  render(<App onDocChange={(t) => changes.push(t)} />);
+  await act(async () => {});
+  await act(async () => {
+    // Two keys pressed before React drew the first: both made from the state the view shows.
+    const older = view.state;
+    view.dispatch(later(older.tr.insertText("A", 1)));
+    view.dispatch(older.tr.insertText("B", 1));
+  });
+  expect(view.state.doc.textContent).toBe("ABhello world");
+  expect(changes).toEqual(["Ahello world", "ABhello world"]);
+  // Both are in the history, as one run of typing.
+  await act(async () => {
+    undo(view.state, view.dispatch);
+  });
+  expect(view.state.doc.textContent).toBe("hello world");
+});
+
+test("a stale change keeps its own selection and effects, mapped, and ProseMirror's meta; one whose text went meanwhile is left out", async () => {
+  const typed = defineEffect<string>({ set: true });
+  const marked = defineEffect<number>({ set: true, map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const seen: unknown[] = [];
+  render(
+    <Editor.Root
+      extension={extension}
+      defaultContent="<p>hello world</p>"
+      onStateChange={(_state, tr) => seen.push([effectOf(tr, typed), effectOf(tr, marked), tr.getMeta("addToHistory"), tr.getMeta("other")])}
+    >
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  await act(async () => {
+    const older = view.state;
+    view.dispatch(later(older.tr.insertText("Oh, ", 1)));
+    // Made before the first was drawn: types at "world", puts the cursor after what it typed, and
+    // marks "world", whose position moves on by what the first typed. Meta of its own isn't carried.
+    const tr = addEffects(older.tr.insertText("big ", 7), typed.of("big"), marked.of(11)).setMeta("addToHistory", false).setMeta("other", 1);
+    view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 11)));
+  });
+  expect(view.state.doc.textContent).toBe("Oh, hello big world");
+  expect(view.state.selection.from).toBe(15);
+  expect(seen).toEqual([
+    [undefined, undefined, undefined, undefined],
+    ["big", 15, false, undefined],
+  ]);
+  await act(async () => {
+    const older = view.state;
+    view.dispatch(later(older.tr.delete(1, 5)));
+    // Its text deleted by the one before: nothing of it is left to apply, and its mark goes with it.
+    view.dispatch(addEffects(older.tr.delete(2, 4), marked.of(2)));
+  });
+  expect(view.state.doc.textContent).toBe("hello big world");
+  expect(seen.at(-1)).toEqual([undefined, undefined, undefined, undefined]);
+});
+
+test("Mod-z pressed before React drew what was just typed: the stale undo is dropped, with a warning, and the typing stays in history", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  render(<App />);
+  await act(async () => {});
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("a", 1));
+  });
+  await act(async () => {
+    view.dispatch(later(closeHistory(view.state.tr.insertText("x", 2))));
+    // The undo is made from the state the view still shows, with the history from before "x":
+    // rebased, it would put that history back and lose "x" from it.
+    fireEvent.keyDown(view.dom, { key: "z", ctrlKey: true });
+  });
+  expect(view.state.doc.textContent).toBe("axhello world");
+  expect(warn).toHaveBeenCalledTimes(1);
+  warn.mockRestore();
+  // Undo takes back "x", then "a".
+  await act(async () => void undo(view.state, view.dispatch));
+  expect(view.state.doc.textContent).toBe("ahello world");
+  await act(async () => void undo(view.state, view.dispatch));
+  expect(view.state.doc.textContent).toBe("hello world");
+});
+
+test("a transaction made from a state older than the one the view shows is dropped with a warning, not applied to the wrong text", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  render(<App />);
+  await act(async () => {});
+  const older = view.state;
+  await act(async () => void view.dispatch(older.tr.insertText("A", 1)));
+  await act(async () => void view.dispatch(view.state.tr.insertText("B", 1)));
+  await act(async () => void view.dispatch(older.tr.insertText("C", 1)));
+  expect(view.state.doc.textContent).toBe("BAhello world");
+  expect(warn).toHaveBeenCalledTimes(1);
+  warn.mockRestore();
+});
+
+test("a dispatch filter that returns null drops the transaction: nothing changes, nothing is reported", async () => {
+  const states: EditorState[] = [];
+  const dropping = union(
+    extension,
+    facets.dispatchFilters.of((tr) => (tr.getMeta("drop") ? null : tr)),
+  );
+  render(
+    <Editor.Root extension={dropping} defaultContent="<p>hi</p>" onStateChange={(state) => states.push(state)}>
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("x", 1).setMeta("drop", true));
+  });
+  expect(view.state.doc.textContent).toBe("hi");
+  expect(states).toEqual([]);
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("x", 1));
+  });
+  expect(view.state.doc.textContent).toBe("xhi");
+});
+
+const labelled = defineEffect<string>();
+
+/** Labels the editor with `text`, after each commit that changes it, and notes each label heard. */
+function Labelled({ text, heard }: { text: string; heard: string[] }) {
+  useCommandEffect(
+    () => (state, dispatch) => {
+      dispatch?.(addEffects(state.tr, labelled.of(text)));
+      return true;
+    },
+    [text],
+  );
+  useEffectListener(labelled, (value) => heard.push(value));
+  return null;
+}
+
+test("useCommandEffect runs the latest command after React commits, again when its deps change, and leaves focus where it is", async () => {
+  const heard: string[] = [];
+  const outside = document.createElement("input");
+  document.body.append(outside);
+  outside.focus();
+  const box = (text: string) => (
+    <Editor.Root extension={extension}>
+      <Labelled text={text} heard={heard} />
+      <Editor.Content />
+    </Editor.Root>
+  );
+  const { rerender } = render(box("one"));
+  await act(async () => {});
+  // A render with the same deps makes and runs nothing.
+  rerender(box("one"));
+  await act(async () => {});
+  rerender(box("two"));
+  await act(async () => {});
+  expect(heard).toEqual(["one", "two"]);
+  expect(document.activeElement).toBe(outside);
+  outside.remove();
+});
+
+/** Runs `run` when `on`, nothing otherwise. */
+function Runs({ on, run }: { on: boolean; run: () => boolean }) {
+  useCommandEffect(() => (on ? run : null), [on, run]);
+  return null;
+}
+
+test("useCommandEffect runs nothing for null, and nothing once the editor is gone", async () => {
+  const run = vi.fn(() => true);
+  const { rerender, unmount } = render(
+    <Editor.Root extension={extension}>
+      <Runs on={false} run={run} />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(run).not.toHaveBeenCalled();
+  rerender(
+    <Editor.Root extension={extension}>
+      <Runs on run={run} />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  unmount();
+  await act(async () => {});
+  expect(run).not.toHaveBeenCalled();
+});
+
+test("Content's unstyled marks the text for the library's stylesheets to leave alone", async () => {
+  render(
+    <Editor.Root extension={extension}>
+      <Editor.Content unstyled />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const content = document.querySelector("[data-slot=editor-content]");
+  expect(content?.getAttribute("data-unstyled")).toBe("true");
+});
+
+/** A rule drawn by React that reads its own node from the editor's state by its position. */
+function Rule({ nodeProps, ...props }: NodeViewComponentProps) {
+  const name = useEditorState((state) => state.doc.nodeAt(nodeProps.getPos())?.type.name);
+  return <hr {...props} data-name={name} />;
+}
+
+test("a node view reads the state it is drawn for: a block added past the old document's end finds itself", async () => {
+  render(
+    <Editor.Root extension={union(extension, defineNodeComponents({ horizontal_rule: Rule }))} defaultContent="<p>a</p>">
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  const { schema } = view.state;
+  // A paste of a line and a rule: the rule's position is past the end of the document before it.
+  const pasted = [schema.nodes.paragraph!.create(null, schema.text("bc")), schema.nodes.horizontal_rule!.create()];
+  await act(async () => void view.dispatch(view.state.tr.insert(view.state.doc.content.size, pasted)));
+  expect(document.querySelector("hr")?.getAttribute("data-name")).toBe("horizontal_rule");
+});
+
+let shownMode = "";
+function ModeProbe() {
+  shownMode = useMode();
+  return null;
+}
+
+test("the mode prop: view and comment are read-only and say so, a remote edit still arrives, and the mode changes while it runs", async () => {
+  const changes: string[] = [];
+  const page = (m: EditorMode) => (
+    <Editor.Root extension={extension} defaultContent="<p>hello</p>" mode={m} onDocChange={(doc) => changes.push(doc.textContent)}>
+      <Probe />
+      <ModeProbe />
+      <Editor.Content />
+    </Editor.Root>
+  );
+  const { rerender } = render(page("view"));
+  await act(async () => {});
+  const content = document.querySelector("[data-slot=editor-content]")!;
+  expect(shownMode).toBe("view");
+  expect(content.getAttribute("contenteditable")).toBe("false");
+  expect(content.getAttribute("aria-readonly")).toBe("true");
+  expect(content.getAttribute("aria-description")).toBe("Viewing only");
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("!", 6));
+  });
+  expect(view.state.doc.textContent).toBe("hello");
+  expect(changes).toEqual([]);
+  await act(async () => {
+    view.dispatch(addEffects(view.state.tr.insertText("!", 6), remote.of(true)));
+  });
+  expect(changes).toEqual(["hello!"]);
+
+  rerender(page("comment"));
+  await act(async () => {});
+  expect(shownMode).toBe("comment");
+  expect(content.getAttribute("aria-description")).toBe("Commenting: select text to comment on it");
+
+  rerender(page("edit"));
+  await act(async () => {});
+  expect(shownMode).toBe("edit");
+  expect(content.getAttribute("contenteditable")).toBe("true");
+  expect(content.hasAttribute("aria-readonly")).toBe(false);
+  expect(content.hasAttribute("aria-description")).toBe(false);
+  await act(async () => {
+    view.dispatch(view.state.tr.insertText("?", 7));
+  });
+  expect(changes).toEqual(["hello!", "hello!?"]);
+
+  // Back to the mode it mounted with.
+  rerender(page("view"));
+  await act(async () => {});
+  expect(shownMode).toBe("view");
+  expect(content.getAttribute("contenteditable")).toBe("false");
+});
+
+/** An event for `useEffectListener`, and what its listeners heard. */
+const ping = defineEffect<number>();
+const heard: string[] = [];
+function Listener({ name }: { name: string }) {
+  useEffectListener(ping, (value) => heard.push(`${name} ${value}`));
+  return null;
+}
+function ListeningHost({ name, listening }: { name: string; listening: boolean }) {
+  return (
+    <StrictMode>
+      <Editor.Root extension={extension} defaultContent="<p>hello</p>">
+        <Probe />
+        {listening && <Listener name={name} />}
+        <Editor.Content />
+      </Editor.Root>
+    </StrictMode>
+  );
+}
+
+test("useEffectListener hears each effect once with the latest render's listener, several dispatched in one task included, and stops on unmount", async () => {
+  const { rerender } = render(<ListeningHost name="a" listening />);
+  await act(async () => {});
+  await act(async () => {
+    view.dispatch(addEffects(view.state.tr, ping.of(1)));
+    // A second in the same task: React draws only the newest state.
+    view.dispatch(addEffects(view.state.tr, ping.of(2)));
+  });
+  rerender(<ListeningHost name="b" listening />);
+  await act(async () => {
+    view.dispatch(addEffects(view.state.tr.insertText("!"), ping.of(3)));
+  });
+  rerender(<ListeningHost name="b" listening={false} />);
+  await act(async () => {
+    view.dispatch(addEffects(view.state.tr, ping.of(4)));
+  });
+  expect(heard).toEqual(["a 1", "a 2", "b 3"]);
+});

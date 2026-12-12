@@ -1,0 +1,77 @@
+---
+title: Installation
+description: Add the editor to a React app, with the shadcn/ui CLI or by hand.
+---
+
+import * as api from "@/docs/api";
+
+**Alpha.** The packages are at `1.0.0-alpha`, and APIs may change between alphas. Pin exact versions: the commands here install the `alpha` tag with `-E`, so your `package.json` names the version you tested.
+
+## Requirements
+
+React 18 or 19. The styled components use Tailwind CSS v4 and shadcn/ui's conventions: its color variables, such as `--primary`, and `cn` from `@/lib/utils`. The headless parts need neither.
+
+## Components
+
+Each component is a shadcn/ui registry item. The CLI copies its source into your project (the page editor and the composers into `components`, the parts they use into `components/ui`) and installs the packages it uses, pinned to the release it was built for. Run `npx shadcn@latest init` first if your project doesn't use shadcn/ui yet; it needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up for each framework (Next.js, Vite, React Router and more).
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-editor.json" />
+
+Then add the tokens and the document's typography to your CSS (`app/globals.css` in Next.js, `src/index.css` in Vite), below shadcn/ui's own imports:
+
+```css title="app/globals.css"
+@import "@editor-components/react/tokens.css";
+@import "@editor-components/react/theme.css";
+@import "@editor-components/react/shadcn.css";
+@import "@editor-components/react/content.css";
+@import "@editor-components/math/katex.css";
+```
+
+`shadcn.css` points the tokens at your shadcn/ui theme, so the editor follows its light and dark colors. `content.css` is every package's styles in one file, which suits the page editor, as it uses most of them; with fewer packages, import only theirs (below). `katex.css` is for equations; leave it out if you don't use them. Import the editor's stylesheets after `tailwindcss`. [Styling](/docs/styling/) describes each file, and how to style the editor with plain CSS or StyleX instead.
+
+```tsx title="app/page.tsx"
+import { PageEditor } from "@/components/page-editor";
+
+export default function Page() {
+  return <PageEditor defaultContent="<h1>Launch plan</h1><p></p>" />;
+}
+```
+
+## Headless parts
+
+Without Tailwind or shadcn/ui, install the packages and compose the parts yourself. They render no styles; their state is in ARIA and `data-*` attributes.
+
+<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/basic@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha" />
+
+```tsx title="app/page.tsx"
+"use client";
+
+import { defineBasicExtension } from "@editor-components/basic";
+import { Editor } from "@editor-components/react";
+import "@editor-components/react/tokens.css";
+import "@editor-components/react/base.css";
+import "@editor-components/extensions/styles.css";
+import "@editor-components/code-block/styles.css";
+
+const extension = defineBasicExtension();
+
+export default function Page() {
+  return (
+    <Editor.Root extension={extension} defaultContent="<p>Hello</p>">
+      <Editor.Content aria-label="Page text" />
+    </Editor.Root>
+  );
+}
+```
+
+Import only the CSS you use: `tokens.css`, `base.css` for the text, and the `styles.css` of each package you install that draws something (here `extensions` and `code-block`, which `defineBasicExtension` uses). Add a package, add its stylesheet: `@editor-components/table/styles.css` with `@editor-components/table`. [Styling](/docs/styling/#import-only-what-you-use) lists them.
+
+`prosemirror-model`, `prosemirror-state` and `prosemirror-view` are peer dependencies; npm, pnpm and Yarn install them for you.
+
+On a server, HTML content can't be parsed, so the page is rendered with the editor empty and the browser fills it in as it hydrates. To render the content on the server too, pass it as ProseMirror JSON (`doc.toJSON()`).
+
+## Packages
+
+Each feature is its own package. Install only the ones you use; each brings what it needs, KaTeX included.
+
+<AttrTable head={["Package", "Contents"]} rows={api.packages} />

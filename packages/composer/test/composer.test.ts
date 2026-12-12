@@ -1,0 +1,623 @@
+import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
+import { addTransactionListener, defineKeymap, effectsOf, type Extension, Priority, sequence, union, withPriority } from "@editor-components/core";
+import { logTransactions } from "@editor-components/core/binding";
+import { defineBasicExtension } from "@editor-components/basic";
+import { setup } from "@editor-components/test-utils";
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import type { MediaUpload } from "@editor-components/media";
+import {
+  addAttachments,
+  attachmentFilesOf,
+  attachmentsOf,
+  type ComposerHandlers,
+  cancelEdit,
+  cancelOnEscape,
+  composerOf,
+  configureComposer,
+  connectComposer,
+  continueListOnSend,
+  defineComposer,
+  editLastMessage,
+  editLastOnArrowUp,
+  focusAttachments,
+  isEmpty,
+  isPending,
+  type Message,
+  removeAttachment,
+  retryAttachment,
+  newLine,
+  newLineOnEnter,
+  newLineOnShiftEnter,
+  refuseSend,
+  canSend,
+  sendMessage,
+  sendRefusalOf,
+  sendOnEnter,
+  sendOnModEnter,
+  trayFocusRequested,
+  uploadProgressOf,
+} from "../src";
+
+let current: ReturnType<typeof setup> | undefined;
+beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] }));
+afterEach(() => {
+  current?.destroy();
+  vi.useRealTimers();
+});
+
+// jsdom has no object URLs: a preview is a name, and letting one go is counted.
+const revoked: string[] = [];
+beforeAll(() => {
+  URL.createObjectURL = (file: Blob) => `blob:${file instanceof File ? file.name : ""}`;
+  URL.revokeObjectURL = (url: string) => void revoked.push(url);
+});
+
+/** What a test's box is: its tray and edit mode, and what it calls. */
+type BoxOptions = ComposerHandlers & { attachments?: boolean; editing?: boolean };
+
+/** A box in an editor of its own: `defineComposer` beside the text's extensions, connected to `handlers`. */
+function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
+  current = setup(union(defineComposer({ attachments }), defineBasicExtension(), ...more), editing ? "<p>first draft</p>" : undefined);
+  connectComposer(current.view, handlers);
+  if (editing) current.run(configureComposer({ editing }));
+  return current;
+}
+
+/** Let a send's promise, and the plugin view hearing of it, settle. */
+const settle = () => vi.runAllTimersAsync();
+
+const sender = () => vi.fn((_: Message): unknown => undefined);
+const texts = (onSend: ReturnType<typeof sender>) => onSend.mock.calls.map(([message]) => message.text);
+
+test("Enter sends the text and empties the box; Shift+Enter starts a line; Enter in an empty box does nothing", async () => {
+  const onSend = sender();
+  const { view, type, press } = box({ onSend });
+  expect(press("Enter")).toBe(true);
+  type("hello");
+  press("Shift-Enter");
+  type("world");
+  expect(view.state.doc.childCount).toBe(2);
+  press("Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["hello\nworld"]);
+  expect(onSend.mock.calls[0]?.[0].doc.childCount).toBe(2);
+  expect(isEmpty(view.state)).toBe(true);
+  expect(view.state.doc.textContent).toBe("");
+});
+
+test("⌘Enter sends too by default", async () => {
+  const onSend = sender();
+  const { type, press } = box({ onSend });
+  type("one");
+  press("Mod-Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["one"]);
+});
+
+test("Enter while an IME composes never sends: the key is the IME's", async () => {
+  const onSend = sender();
+  const { view, type, press } = box({ onSend });
+  type("にほん");
+  view.dom.dispatchEvent(new CompositionEvent("compositionstart", { data: "" }));
+  expect(view.composing).toBe(true);
+  press("Enter");
+  press("Mod-Enter");
+  await settle();
+  expect(onSend).not.toHaveBeenCalled();
+  expect(view.state.doc.textContent).toBe("にほん");
+  view.dom.dispatchEvent(new CompositionEvent("compositionend", { data: "" }));
+  expect(view.composing).toBe(false);
+  press("Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["にほん"]);
+});
+
+test("a send whose promise is unsettled is pending: nothing else sends until it lands", async () => {
+  let land = () => {};
+  const onSend = sender().mockImplementation(() => new Promise<void>((resolve) => (land = resolve)));
+  const { view, type, press } = box({ onSend });
+  type("first");
+  press("Enter");
+  await settle();
+  expect(isPending(view.state)).toBe(true);
+  // The box is free to type in, but the next message waits.
+  type("second");
+  expect(canSend(view.state)).toBe(false);
+  press("Enter");
+  await settle();
+  expect(onSend).toHaveBeenCalledTimes(1);
+  expect(view.state.doc.textContent).toBe("second");
+  land();
+  await settle();
+  expect(isPending(view.state)).toBe(false);
+  press("Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["first", "second"]);
+});
+
+test("a send that fails comes back into the box, unless something was typed since", async () => {
+  const onSend = sender().mockImplementation(() => Promise.reject(new Error("offline")));
+  const { view, type, press } = box({ onSend });
+  type("lost");
+  press("Enter");
+  expect(view.state.doc.textContent).toBe("");
+  await settle();
+  expect(view.state.doc.textContent).toBe("lost");
+  expect(isPending(view.state)).toBe(false);
+
+  let fail = () => {};
+  onSend.mockImplementation(() => new Promise((_, reject) => (fail = () => reject(new Error("offline")))));
+  press("Enter");
+  type("newer");
+  fail();
+  await settle();
+  expect(view.state.doc.textContent).toBe("newer");
+});
+
+test("editing: send saves and keeps the text; Escape cancels", async () => {
+  const onSend = sender();
+  const onCancel = vi.fn();
+  const { view, press } = box({ onSend, onCancel, editing: true });
+  expect(composerOf(view.state)?.editing).toBe(true);
+  press("Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["first draft"]);
+  expect(view.state.doc.textContent).toBe("first draft");
+  press("Escape");
+  expect(onCancel).toHaveBeenCalledTimes(1);
+});
+
+test("Escape is the editor's own outside an edit", () => {
+  const onCancel = vi.fn();
+  const { press } = box({ onCancel });
+  expect(press("Escape")).toBe(false);
+  expect(onCancel).not.toHaveBeenCalled();
+});
+
+/** An upload the test drives: each call waits until `land` or `fail` settles it, and says its progress meanwhile. */
+function uploads() {
+  const calls: { file: File; signal: AbortSignal; progress: (loaded: number) => void; land: (src: string) => void; fail: () => void }[] = [];
+  const upload = vi.fn<MediaUpload>(
+    (file, { onProgress, signal }) =>
+      new Promise((resolve, reject) =>
+        calls.push({
+          file,
+          signal,
+          progress: (loaded) => onProgress({ loaded, total: 100 }),
+          land: (src) => resolve({ src }),
+          fail: () => reject(new Error("offline")),
+        }),
+      ),
+  );
+  return { upload, calls };
+}
+
+const file = (name: string, type = "text/plain") => new File(["hello"], name, { type });
+const statuses = (state: Parameters<typeof attachmentsOf>[0]) => attachmentsOf(state).map((a) => `${a.name} ${a.status}`);
+
+test("files go in the tray, not the text, and upload as they go: progress, then where they went", async () => {
+  const { upload, calls } = uploads();
+  const { view, run } = box({ attachments: true, upload });
+  expect(composerOf(view.state)?.attachments).toEqual([]);
+  expect(run(addAttachments([file("a.txt"), file("b.png", "image/png")]))).toBe(true);
+  expect(view.state.doc.textContent).toBe("");
+  expect(statuses(view.state)).toEqual(["a.txt uploading", "b.png uploading"]);
+  // The state holds what describes each file; the file and an image's preview are the view's.
+  const [a, b] = attachmentsOf(view.state);
+  expect(b).toMatchObject({ name: "b.png", type: "image/png", size: 5 });
+  expect(Object.values(b ?? {}).some((v) => v instanceof File)).toBe(false);
+  expect(attachmentFilesOf(view)?.get(b?.id ?? "")?.preview).toBe("blob:b.png");
+  expect(attachmentFilesOf(view)?.get(a?.id ?? "")).toMatchObject({ preview: null, file: { name: "a.txt" } });
+  expect(isEmpty(view.state)).toBe(false);
+  await settle();
+  expect(calls.map((c) => c.file.name)).toEqual(["a.txt", "b.png"]);
+  // Progress is not state: a tick makes no transaction, and the store beside the view has it.
+  const before = view.state;
+  calls[0]?.progress(42.4);
+  expect(view.state).toBe(before);
+  expect(uploadProgressOf(view)?.get(attachmentsOf(view.state)[0]?.id ?? "")).toBe(0.42);
+  // Nothing of it is in the editor's state: no plugin's state is a store to subscribe to.
+  expect(view.state.plugins.some((p) => Object.values(p.getState(view.state) ?? {}).some((v) => typeof v === "object" && v !== null && "subscribe" in v))).toBe(
+    false,
+  );
+  calls[0]?.land("https://files/a");
+  await settle();
+  expect(statuses(view.state)).toEqual(["a.txt done", "b.png uploading"]);
+  expect(attachmentsOf(view.state)[0]?.src).toBe("https://files/a");
+});
+
+test("send waits for every upload, then carries the files and empties the tray", async () => {
+  const { upload, calls } = uploads();
+  const onSend = sender();
+  const { view, run, press } = box({ onSend, attachments: true, upload });
+  run(addAttachments([file("notes.txt")]));
+  await settle();
+  // A file alone is a message, but not until it is in.
+  expect(canSend(view.state)).toBe(false);
+  press("Enter");
+  expect(onSend).not.toHaveBeenCalled();
+  calls[0]?.land("https://files/notes");
+  await settle();
+  press("Enter");
+  await settle();
+  const message = onSend.mock.calls[0]?.[0];
+  expect(message?.text).toBe("");
+  expect(message?.attachments.map((a) => [a.file.name, a.src])).toEqual([["notes.txt", "https://files/notes"]]);
+  expect(attachmentsOf(view.state)).toEqual([]);
+  // Sent, the file leaves the view: it is the app's now.
+  await settle();
+  expect(attachmentFilesOf(view)?.get(message?.attachments[0]?.id ?? "")).toBeNull();
+  expect(isEmpty(view.state)).toBe(true);
+});
+
+test("a send that fails brings its files back with its text", async () => {
+  const onSend = sender().mockImplementation(() => Promise.reject(new Error("offline")));
+  const { view, run, type, press } = box({ onSend, attachments: true });
+  run(addAttachments([file("a.txt")]));
+  await settle();
+  // With no upload, a file is ready as it goes in.
+  expect(statuses(view.state)).toEqual(["a.txt done"]);
+  type("see attached");
+  press("Enter");
+  expect(attachmentsOf(view.state)).toEqual([]);
+  await settle();
+  expect(view.state.doc.textContent).toBe("see attached");
+  expect(statuses(view.state)).toEqual(["a.txt done"]);
+});
+
+test("removing a file stops its upload; a failed one uploads again on retry", async () => {
+  const { upload, calls } = uploads();
+  const { view, run } = box({ attachments: true, upload });
+  run(addAttachments([file("a.png", "image/png"), file("b.txt")]));
+  await settle();
+  const [a, b] = attachmentsOf(view.state);
+  expect(run(removeAttachment(a?.id ?? ""))).toBe(true);
+  expect(calls[0]?.signal.aborted).toBe(true);
+  expect(revoked).toContain("blob:a.png");
+  expect(statuses(view.state)).toEqual(["b.txt uploading"]);
+  // Only a failed upload can be retried.
+  expect(retryAttachment(b?.id ?? "")(view.state)).toBe(false);
+  calls[1]?.fail();
+  await settle();
+  expect(statuses(view.state)).toEqual(["b.txt failed"]);
+  expect(canSend(view.state)).toBe(false);
+  expect(run(retryAttachment(b?.id ?? ""))).toBe(true);
+  await settle();
+  expect(calls.length).toBe(3);
+  calls[2]?.land("https://files/b");
+  await settle();
+  expect(statuses(view.state)).toEqual(["b.txt done"]);
+  expect(removeAttachment("gone")(view.state)).toBe(false);
+});
+
+test("without a tray, files can't be attached", () => {
+  const { view, run } = box();
+  expect(run(addAttachments([file("a.txt")]))).toBe(false);
+  expect(attachmentsOf(view.state)).toEqual([]);
+});
+
+test("a menu takes Enter first: it picks, and nothing is sent", async () => {
+  const onSend = sender();
+  const people: CompletionSource = (ctx) => {
+    const at = ctx.trigger("@");
+    return at && { from: at.from, queryFrom: at.queryFrom, options: [{ label: "Ada", apply: "Ada " }] };
+  };
+  const { view, type, press } = box({ onSend }, defineAutocomplete({ sources: [people] }));
+  type("hi @a");
+  await settle();
+  press("Enter");
+  await settle();
+  expect(view.state.doc.textContent).toBe("hi Ada ");
+  expect(onSend).not.toHaveBeenCalled();
+  press("Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["hi Ada"]);
+});
+
+test("sendOnEnter: Enter and ⌘Enter send, as with no behaviour", async () => {
+  const onSend = sender();
+  const { type, press } = box({ onSend }, sendOnEnter());
+  type("a");
+  press("Enter");
+  await settle();
+  type("b");
+  press("Mod-Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["a", "b"]);
+});
+
+test("sendOnModEnter: ⌘Enter sends, and Enter is the text's", async () => {
+  const onSend = sender();
+  const { view, type, press } = box({ onSend }, sendOnModEnter());
+  type("one");
+  press("Enter");
+  type("two");
+  expect(view.state.doc.childCount).toBe(2);
+  expect(onSend).not.toHaveBeenCalled();
+  press("Mod-Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["one\ntwo"]);
+});
+
+test("newLineOnShiftEnter: Shift+Enter starts a line, and in a list the next item", () => {
+  const onSend = sender();
+  const { view, type, press } = box({ onSend }, newLineOnShiftEnter());
+  type("a");
+  press("Shift-Enter");
+  expect(view.state.doc.childCount).toBe(2);
+  type("- one");
+  press("Shift-Enter");
+  type("two");
+  expect(view.state.doc.lastChild?.type.name).toBe("bullet_list");
+  expect(view.state.doc.lastChild?.childCount).toBe(2);
+  expect(onSend).not.toHaveBeenCalled();
+});
+
+test("sendOnModEnter with newLineOnEnter: Enter and Shift+Enter start a line, in a list the next item", async () => {
+  const onSend = sender();
+  const { view, type, press } = box({ onSend }, sendOnModEnter(), newLineOnEnter());
+  type("one");
+  press("Enter");
+  type("two");
+  press("Shift-Enter");
+  expect(view.state.doc.childCount).toBe(3);
+  type("- x");
+  press("Enter");
+  type("y");
+  expect(view.state.doc.lastChild?.type.name).toBe("bullet_list");
+  expect(view.state.doc.lastChild?.childCount).toBe(2);
+  expect(onSend).not.toHaveBeenCalled();
+  press("Mod-Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["one\ntwo\nx\ny"]);
+});
+
+test("cancelOnEscape: Escape cancels an edit", () => {
+  const onCancel = vi.fn();
+  const { press } = box({ onCancel, editing: true }, cancelOnEscape());
+  expect(press("Escape")).toBe(true);
+  expect(onCancel).toHaveBeenCalledTimes(1);
+});
+
+test("continueListOnSend: in a list Enter starts the next item and leaves the list from an empty one; out of one it sends", async () => {
+  const onSend = sender();
+  const { view, type, press } = box({ onSend }, continueListOnSend());
+  type("- one");
+  press("Enter");
+  type("two");
+  press("Shift-Enter");
+  press("Enter");
+  expect(view.state.doc.child(0).childCount).toBe(2);
+  expect(view.state.doc.lastChild?.type.name).toBe("paragraph");
+  expect(onSend).not.toHaveBeenCalled();
+  type("after");
+  press("Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["one\ntwo\nafter"]);
+});
+
+test("editLastOnArrowUp: ↑ in an empty box edits the last message; with text it is the caret's", async () => {
+  const onEditLast = vi.fn();
+  const { view, type, press } = box({ onEditLast }, editLastOnArrowUp());
+  type("draft");
+  // With text, editLast doesn't apply, so ↑ goes on to the caret.
+  expect(editLastMessage(view.state, undefined, view)).toBe(false);
+  view.dispatch(view.state.tr.delete(0, view.state.doc.content.size));
+  expect(press("ArrowUp")).toBe(true);
+  await settle();
+  expect(onEditLast).toHaveBeenCalledTimes(1);
+});
+
+test("without editLastOnArrowUp, or without onEditLast, ↑ is the caret's", () => {
+  const plain = box({ onEditLast: vi.fn() });
+  expect(plain.press("ArrowUp")).toBe(false);
+  plain.destroy();
+  const { press } = box({}, editLastOnArrowUp());
+  expect(press("ArrowUp")).toBe(false);
+});
+
+test("a behaviour's key is moved with bind above it, unbound with bind([]), or taken with a null key", async () => {
+  const onSend = sender();
+  // ⌘Enter and Alt+Enter send: a bind above sendOnModEnter's wins.
+  const moved = box({ onSend }, sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high));
+  moved.type("a");
+  moved.press("Enter");
+  expect(moved.view.state.doc.childCount).toBe(2);
+  moved.press("Alt-Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["a"]);
+  moved.destroy();
+  // Shift+Enter is no new line: the hard break below it gets the key.
+  const off = box({}, newLineOnShiftEnter(), withPriority(newLine.bind([]), Priority.high));
+  off.type("a");
+  off.press("Shift-Enter");
+  expect(off.view.state.doc.childCount).toBe(1);
+  expect(off.view.state.doc.firstChild?.lastChild?.type.name).toBe("hard_break");
+  off.destroy();
+  // Null takes Enter from everything below: neither send nor a new paragraph.
+  const taken = box({ onSend }, withPriority(defineKeymap({ Enter: null }), Priority.highest));
+  taken.type("b");
+  expect(taken.press("Enter")).toBe(false);
+  await settle();
+  expect(texts(onSend)).toEqual(["a"]);
+  expect(taken.view.state.doc.childCount).toBe(1);
+});
+
+test("what the box calls is read when it is needed: connecting again changes it, and a box with none still sends", async () => {
+  const first = sender();
+  const second = sender();
+  const { view, type, press } = box({ onSend: first });
+  type("one");
+  // Connected again before the send lands: the second gets it.
+  press("Enter");
+  const disconnect = connectComposer(view, { onSend: second });
+  await settle();
+  expect(texts(first)).toEqual([]);
+  expect(texts(second)).toEqual(["one"]);
+  disconnect();
+  type("two");
+  press("Enter");
+  await settle();
+  expect(texts(second)).toEqual(["one"]);
+  expect(view.state.doc.textContent).toBe("");
+});
+
+test("configureComposer sets the edit mode and the placeholder, live, and neither is an edit", () => {
+  const { view, run } = box();
+  const placeholder = () => view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder") ?? null;
+  expect(placeholder()).toBeNull();
+  expect(run(configureComposer({ placeholder: "Message #general" }))).toBe(true);
+  expect(placeholder()).toBe("Message #general");
+  expect(view.dom.getAttribute("aria-placeholder")).toBe("Message #general");
+  // The same again changes nothing, so it doesn't apply.
+  expect(configureComposer({ placeholder: "Message #general" })(view.state)).toBe(false);
+  run(configureComposer({ editing: true }));
+  expect(composerOf(view.state)).toMatchObject({ editing: true, placeholder: "Message #general" });
+  run(configureComposer({ placeholder: null }));
+  expect(placeholder()).toBeNull();
+  // Not an undo step: undo has nothing to take back.
+  expect(view.state.doc.textContent).toBe("");
+  expect(composerOf(view.state)?.editing).toBe(true);
+});
+
+test("placeholderDecoration: false keeps the placeholder as the text's aria-placeholder only, for a box that draws its own", () => {
+  current = setup(union(defineComposer({ placeholderDecoration: false }), defineBasicExtension()));
+  const { view, run } = current;
+  run(configureComposer({ placeholder: "Message #general" }));
+  expect(view.dom.getAttribute("aria-placeholder")).toBe("Message #general");
+  expect(view.dom.querySelector("[data-placeholder]")).toBeNull();
+});
+
+test("continueListOnSend is the keys' only: sendMessage run another way (a button) sends from a list", async () => {
+  const onSend = sender();
+  const { view, type, press, run } = box({ onSend }, continueListOnSend());
+  type("- one");
+  press("Enter");
+  expect(view.state.doc.child(0).childCount).toBe(2);
+  type("two");
+  run(sendMessage);
+  await settle();
+  expect(texts(onSend)).toEqual(["one\ntwo"]);
+});
+
+test("refuseSend holds a message back from every send: a dry run only answers, and a refused send tells onRefused why, once", async () => {
+  const onSend = sender();
+  const onRefused = vi.fn();
+  const rule = vi.fn((state: import("prosemirror-state").EditorState) => (state.doc.textContent.length > 5 ? "Too long" : null));
+  const { view, type, press, run } = box(
+    { onSend, onRefused },
+    refuseSend(rule),
+    refuseSend((state) => (state.doc.textContent.length > 5 ? "Second" : null)),
+  );
+  // Nothing to send: no rule is asked, and nothing is refused.
+  expect(sendRefusalOf(view.state)).toBeNull();
+  type("far too long");
+  // The first rule that gives a reason wins.
+  expect(sendRefusalOf(view.state)).toBe("Too long");
+  // Asked without dispatch, as a Send button asks, nothing sends and nothing is said.
+  expect(canSend(view.state)).toBe(false);
+  expect(sendMessage(view.state, undefined, view)).toBe(true);
+  await settle();
+  expect(onRefused).not.toHaveBeenCalled();
+  press("Enter");
+  run(sendMessage);
+  await settle();
+  expect(onRefused.mock.calls).toEqual([["Too long"], ["Too long"]]);
+  expect(onSend).not.toHaveBeenCalled();
+  expect(view.state.doc.textContent).toBe("far too long");
+  view.dispatch(view.state.tr.delete(4, view.state.doc.content.size));
+  expect(sendRefusalOf(view.state)).toBeNull();
+  press("Enter");
+  await settle();
+  expect(texts(onSend)).toEqual(["far"]);
+  expect(onRefused).toHaveBeenCalledTimes(2);
+});
+
+test("cancelEdit runs onCancel only while editing", async () => {
+  const onCancel = vi.fn();
+  const { view, run } = box({ onCancel });
+  expect(cancelEdit(view.state, undefined, view)).toBe(false);
+  run(configureComposer({ editing: true }));
+  expect(run(cancelEdit)).toBe(true);
+  await settle();
+  expect(onCancel).toHaveBeenCalledTimes(1);
+});
+
+test("each cancelEdit runs onCancel once, when the view is shown several states at once, and a dry run never", () => {
+  const onCancel = vi.fn();
+  const { view, run } = box({ onCancel });
+  run(configureComposer({ editing: true }));
+  let state = view.state;
+  expect(cancelEdit(state, undefined, view)).toBe(true);
+  // Two Escapes before the view is drawn again, as React draws only the newest state.
+  for (let i = 0; i < 2; i++)
+    cancelEdit(
+      state,
+      (tr) => {
+        const applied = state.applyTransaction(tr);
+        logTransactions(view, state, applied);
+        state = applied.state;
+      },
+      view,
+    );
+  view.updateState(state);
+  view.updateState(state);
+  expect(onCancel).toHaveBeenCalledTimes(2);
+});
+
+test("focusAttachments: ← or ↑ from the start of the text, with files, asks the tray for focus; bind moves it", async () => {
+  const { view, run, press, type } = box({ attachments: true });
+  let requested = 0;
+  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => effectsOf(tr, trayFocusRequested)).length));
+  const requests = () => requested;
+  // No files: the arrows are the caret's.
+  expect(press("ArrowLeft")).toBe(false);
+  run(addAttachments([file("a.txt")]));
+  await settle();
+  expect(press("ArrowLeft")).toBe(true);
+  expect(press("ArrowUp")).toBe(true);
+  expect(requests()).toBe(2);
+  // Past the start, they move the caret.
+  type("hi");
+  expect(press("ArrowLeft")).toBe(false);
+  current?.destroy();
+  const moved = box({ attachments: true }, withPriority(focusAttachments.bind(["Mod-ArrowUp"]), Priority.high));
+  moved.run(addAttachments([file("a.txt")]));
+  await settle();
+  expect(moved.press("ArrowLeft")).toBe(false);
+  expect(moved.press("Mod-ArrowUp")).toBe(true);
+});
+
+test("without a tray, the arrows never go to one", () => {
+  const { press } = box();
+  expect(press("ArrowLeft")).toBe(false);
+  expect(press("ArrowUp")).toBe(false);
+});
+
+test("files pasted or dropped go to onFiles when the app keeps them, else to the tray", () => {
+  const onFiles = vi.fn();
+  const { view } = box({ attachments: true, onFiles });
+  const paste = (files: File[]) => {
+    const event = new Event("paste", { bubbles: true, cancelable: true }) as ClipboardEvent;
+    Object.defineProperty(event, "clipboardData", { value: { files, getData: () => "", types: ["Files"], items: [] } });
+    view.dom.dispatchEvent(event);
+  };
+  paste([file("a.txt")]);
+  expect(onFiles).toHaveBeenCalledWith([expect.objectContaining({ name: "a.txt" })]);
+  expect(attachmentsOf(view.state)).toEqual([]);
+  connectComposer(view, {});
+  paste([file("b.txt")]);
+  // With no upload, a file is ready as it goes in.
+  expect(statuses(view.state)).toEqual(["b.txt done"]);
+});
+
+test("a transaction's tray effects apply in order: two attaches add both, attaching then removing leaves none", async () => {
+  const { view, run } = box({ attachments: true });
+  expect(run(sequence(addAttachments([file("a.txt")]), addAttachments([file("b.txt")])))).toBe(true);
+  // With no upload, each is ready as it goes in.
+  expect(statuses(view.state)).toEqual(["a.txt done", "b.txt done"]);
+  const [a, b] = attachmentsOf(view.state);
+  expect(run(sequence(removeAttachment(a?.id ?? ""), removeAttachment(b?.id ?? "")))).toBe(true);
+  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(attachmentFilesOf(view)?.get(a?.id ?? "")).toBeNull();
+});

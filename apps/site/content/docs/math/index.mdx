@@ -1,0 +1,152 @@
+---
+title: Math
+description: Inline and block equations in TeX, rendered with KaTeX and edited in a popover or in place.
+---
+
+import * as api from "@/docs/api";
+import { MathBlockDemo, MathDemo, MathInPlaceDemo } from "@/pages/examples/math/demo";
+import demo from "@/pages/examples/math/demo.tsx?raw";
+import source from "@/registry/math-editor.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <MathDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/math-editor.json" />
+
+Adds `components/ui/math-editor.tsx` and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/math@alpha @base-ui/react sf-symbols-lib" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/math-editor.tsx" label="math-editor.tsx" code={source} />
+</CodeTabs>
+
+It uses `editor-icons`; add it the same way.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="-E @editor-components/math@alpha" />
+
+The package alone is the nodes, input rules and commands, with no React. `@editor-components/math/react` adds the KaTeX views and the unstyled `MathEditor` parts.
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/), with `@import "@editor-components/math/katex.css";` for equations. KaTeX comes with `@editor-components/math`, and loads with the first equation drawn, in a chunk of its own; until then an equation shows its TeX.
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineMath } from "@editor-components/math";
+import { defineMathViews } from "@editor-components/math/react";
+import { MathEditor } from "@/components/ui/math-editor";
+
+const extension = union(defineBasicExtension(), defineMath(), defineMathViews());
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <MathEditor />
+</Editor.Root>
+```
+
+<AttrTable head={["Input", "Result"]} rows={api.math} />
+
+A dollar sign is a delimiter only where Markdown math reads one, so prose with prices stays prose: the opening `$` has no backslash, letter or digit before it and no space after it, the closing one no space or backslash before it, and neither is in code. "It costs $5 and $10", `\$x$` and `` `$x$` `` stay text.
+
+While an equation is open, each change to its TeX is an edit of the document: the equation previews it, and ⌘Z undoes it in the editor's history. TeX that doesn't parse marks the equation invalid, with KaTeX's message.
+
+<AttrTable head={["Key", "Inline", "Block"]} rows={api.mathKeys} />
+
+The nodes are `math_inline` and `math_block`, and their text is the TeX, so two people editing one equation merge character by character. In HTML they are `<span data-node="math_inline">…</span>` and `<div data-node="math_block">…</div>` holding the TeX. Plain text on the clipboard has each equation in dollar signs. The rendered equation carries KaTeX's MathML, which names it for screen readers.
+
+## Examples
+
+### Edited in place
+
+`defineMath({ edit: "in-place" })` edits an equation's TeX in the line: its source stands where it was while the cursor is in it, and a block equation previews under its source. No popover is needed.
+
+<ComponentPreview code={demo}>
+  <MathInPlaceDemo />
+</ComponentPreview>
+
+```tsx
+const extension = union(defineBasicExtension(), defineMath({ edit: "in-place" }), defineMathViews());
+```
+
+### Block equations only
+
+`defineMath({ inline: false })` has block equations only: no `math_inline` node, no `$x^2$` rules, no ⌘⌥E and no Inline equation in the `/` menu. It is for documents that can't hold an inline node with text of its own, such as a CRDT that stores a line as text with marks. Dollars in a line stay text, pasted inline math comes in as its TeX, and Markdown's `$x^2$` reads back as that text, dollars and all.
+
+<ComponentPreview code={demo}>
+  <MathBlockDemo />
+</ComponentPreview>
+
+```tsx
+const extension = union(defineBasicExtension(), defineMath({ inline: false }), defineMathViews());
+```
+
+The two kinds of equation are one feature, opened, edited and closed by one plugin and its keys, so leaving one out is an option of `defineMath` rather than a second extension to combine. `defineMathViews()` draws whichever nodes the schema has.
+
+### Your own popover
+
+`useMathEditor()` gives `open` and an `anchor` for a popover of your own; put the parts inside it.
+
+```tsx
+import { MathEditor, useMathEditor } from "@editor-components/math/react";
+
+function EquationPopover() {
+  const { open, anchor, close } = useMathEditor();
+  // Show a popover at `anchor` while `open`, containing:
+  return (
+    <>
+      <MathEditor.Input />
+      <MathEditor.ErrorMessage />
+      <MathEditor.Done />
+    </>
+  );
+}
+```
+
+The views are `[data-node=math_inline]` and `[data-node=math_block]`, with `data-empty`, `data-editing` (`"popover"` or `"in-place"`) and `data-invalid`. Inside, `[data-slot=math-render]` is the rendered equation and `[data-slot=math-source]` its TeX, shown only while edited in place.
+
+## API Reference
+
+### MathEditor
+
+<PropsTable rows={api.classNameOnly} />
+
+### Commands
+
+<DefList rows={api.mathCommands} />

@@ -1,0 +1,40 @@
+/*
+ * @editor-components/review's styles: suggested edits: inserted and deleted text, from the tokens
+ * in @editor-components/react/tokens.css. Every rule is in the `editor-components.review` layer, so
+ * any CSS of yours wins. Import it with tokens.css and @editor-components/react/base.css, in any
+ * order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.message,
+  editor-components.styles;
+
+@layer editor-components.review {
+  /* Suggested edits, from @editor-components/review's defineSuggestions: inserted text underlined in
+     one color, deleted text struck through in another, and a whole block the same. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ins[data-id]) {
+    color: var(--editor-suggestion-inserted);
+    background: var(--editor-suggestion-inserted-background);
+    text-decoration: underline;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(del[data-id]) {
+    color: var(--editor-suggestion-deleted);
+    text-decoration: line-through;
+  }
+}

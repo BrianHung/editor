@@ -1,0 +1,50 @@
+/*
+ * @editor-components/mermaid's styles: a Mermaid diagram under its code block, from the tokens in
+ * @editor-components/react/tokens.css. Every rule is in the `editor-components.mermaid` layer, so
+ * any CSS of yours wins. Import it with tokens.css and @editor-components/react/base.css, in any
+ * order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.message,
+  editor-components.styles;
+
+@layer editor-components.mermaid {
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid"]) {
+    display: flex;
+    justify-content: center;
+    min-height: 2rem;
+    padding-block-start: 1rem;
+    overflow-x: auto;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid"][data-mode="preview"]) {
+    padding-block-start: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid-diagram"] > svg) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="mermaid-error"]) {
+    margin: 0;
+    color: var(--editor-error);
+    font-size: 0.875em;
+    white-space: pre-wrap;
+  }
+}

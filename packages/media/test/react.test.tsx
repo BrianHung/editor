@@ -1,0 +1,168 @@
+import { addEffects, remote, union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { Editor, useEditorView } from "@editor-components/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import type { EditorView } from "prosemirror-view";
+import { afterEach, expect, test } from "vitest";
+import { defineImage, defineUploadPresence, type UploadPresenceEntry } from "../src";
+import { defineImageViews, useImageToolbar } from "../src/react";
+import { useDragging } from "../src/react/dragging";
+
+afterEach(cleanup);
+
+/** What other peers' presence says they upload, as the test sets it. */
+let heard: UploadPresenceEntry[] = [];
+const listeners = new Set<() => void>();
+const hear = (entries: UploadPresenceEntry[]) =>
+  act(async () => {
+    heard = entries;
+    for (const listener of listeners) listener();
+  });
+const presence = defineUploadPresence({
+  publish: () => {},
+  read: () => heard,
+  subscribe: (changed) => {
+    listeners.add(changed);
+    return () => listeners.delete(changed);
+  },
+});
+
+const extension = union(defineBasicExtension(), defineImage(), defineImageViews(), presence);
+
+let view: EditorView;
+let toolbar: ReturnType<typeof useImageToolbar>;
+function Probe() {
+  const mounted = useEditorView();
+  if (mounted) view = mounted;
+  toolbar = useImageToolbar();
+  return null;
+}
+
+async function mount(content: string) {
+  const result = render(
+    <Editor.Root extension={extension} defaultContent={content}>
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  return result;
+}
+
+/** jsdom lays nothing out: give the image a width and its column room. */
+function layout(container: HTMLElement, { image, column }: { image: number; column: number }) {
+  const frame = container.querySelector<HTMLElement>("[data-slot=media-frame]")!;
+  frame.getBoundingClientRect = () => ({ width: image }) as DOMRect;
+  Object.defineProperty(container.querySelector("figure")!, "clientWidth", { value: column, configurable: true });
+  for (const handle of container.querySelectorAll<HTMLElement>("[data-slot=media-resize]")) handle.setPointerCapture = () => {};
+}
+
+test("a side handle is a separator the arrow keys and a drag move; a drag stores the width once, within the column", async () => {
+  const { container } = await mount('<figure><img src="/a.png" alt="A chart"><figcaption></figcaption></figure>');
+  layout(container, { image: 400, column: 700 });
+  const right = container.querySelector<HTMLElement>("[data-slot=media-resize][data-side=right]")!;
+  expect(right.getAttribute("role")).toBe("separator");
+  expect(right.tabIndex).toBe(0);
+  expect(right.getAttribute("aria-label")).toBeTruthy();
+  // Centered, it grows on both sides: a 10px step is 20px wider.
+  fireEvent.keyDown(right, { key: "ArrowRight" });
+  expect(view.state.doc.firstChild!.attrs.width).toBe(420);
+  fireEvent.keyDown(right, { key: "ArrowLeft" });
+  expect(right.getAttribute("aria-valuenow")).toBe("400");
+
+  const steps = view.state.doc;
+  fireEvent.pointerDown(right, { button: 0, clientX: 500, pointerId: 1 });
+  fireEvent.pointerMove(right, { clientX: 550, pointerId: 1 });
+  expect(container.querySelector("figure")!.style.getPropertyValue("--editor-media-width")).toBe("500px");
+  expect(view.state.doc).toBe(steps);
+  fireEvent.pointerUp(right, { clientX: 550, pointerId: 1 });
+  expect(view.state.doc.firstChild!.attrs.width).toBe(500);
+
+  fireEvent.pointerDown(right, { button: 0, clientX: 500, pointerId: 1 });
+  fireEvent.pointerMove(right, { clientX: 2000, pointerId: 1 });
+  fireEvent.pointerUp(right, { pointerId: 1 });
+  expect(view.state.doc.firstChild!.attrs.width).toBe(700);
+
+  // Cancelled: nothing stored, and the stored width drawn again.
+  const stored = view.state.doc;
+  fireEvent.pointerDown(right, { button: 0, clientX: 500, pointerId: 1 });
+  fireEvent.pointerMove(right, { clientX: 400, pointerId: 1 });
+  fireEvent.pointerCancel(right, { pointerId: 1 });
+  expect(view.state.doc).toBe(stored);
+});
+
+test("the toolbar sets a share of the column, the alignment and alt text, and keeps the image selected", async () => {
+  const { container } = await mount('<figure><img src="/a.png"><figcaption></figcaption></figure>');
+  layout(container, { image: 400, column: 700 });
+  fireEvent.mouseDown(container.querySelector("img")!, { button: 0 });
+  expect(toolbar.open).toBe(true);
+  expect(toolbar.alt).toBeNull();
+
+  act(() => toolbar.setSize(0.5));
+  act(() => toolbar.setAlign("start"));
+  act(() => toolbar.setAlt("Quarterly sales"));
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ width: 350, align: "start", alt: "Quarterly sales" });
+  expect(toolbar.open).toBe(true);
+});
+
+/** An image another peer put in and is uploading into, as it arrives here. */
+const remoteUpload = (attrs: Record<string, unknown>) =>
+  act(() => view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.image!.create(attrs)), remote.of(true))));
+
+test("an image another peer is uploading keeps its box and says it is uploading, with no button to pick one", async () => {
+  const { container } = await mount("<p></p>");
+  await hear([{ id: "u1", status: "uploading" }]);
+  remoteUpload({ upload: "u1", uploadName: "photo.png", aspectRatio: 1.5, width: 300 });
+  const figure = container.querySelector<HTMLElement>("figure[data-node=image]")!;
+  expect(figure.dataset.status).toBe("uploading");
+  expect(figure.getAttribute("aria-busy")).toBe("true");
+  expect(figure.style.getPropertyValue("--editor-media-aspect")).toBe("1.5");
+  expect(figure.querySelector("[data-slot=media-status]")?.getAttribute("role")).toBe("status");
+  expect(figure.querySelector("[data-slot=media-placeholder]")).toBeNull();
+  expect(figure.querySelector("[data-slot=media-upload-name]")?.textContent).toBe("photo.png");
+});
+
+test("an image whose upload failed on another peer says so, with Remove rather than Retry", async () => {
+  const { container } = await mount("<p></p>");
+  await hear([{ id: "u1", status: "failed" }]);
+  remoteUpload({ upload: "u1", uploadName: "photo.png" });
+  const figure = container.querySelector<HTMLElement>("figure[data-node=image]")!;
+  expect(figure.dataset.status).toBe("failed");
+  expect(figure.querySelector("[role=alert]")?.textContent).toBe("Upload failed");
+  expect(figure.querySelector("[data-slot=media-retry]")).toBeNull();
+  act(() => fireEvent.click(figure.querySelector("[data-slot=media-remove]")!));
+  expect(view.state.doc.toString()).toBe("doc(paragraph)");
+});
+
+test("an image whose uploader went away says it didn't finish, with Remove", async () => {
+  const { container } = await mount("<p></p>");
+  await hear([{ id: "u1", status: "uploading" }]);
+  remoteUpload({ upload: "u1", uploadName: "photo.png" });
+  const figure = container.querySelector<HTMLElement>("figure[data-node=image]")!;
+  expect(figure.dataset.status).toBe("uploading");
+  await hear([]);
+  expect(figure.dataset.status).toBe("stale");
+  expect(figure.querySelector("[role=alert]")?.textContent).toBe("Upload didn't finish");
+  expect(figure.querySelector("[data-slot=media-remove]")).not.toBeNull();
+});
+
+let dragging = false;
+function DragProbe() {
+  dragging = useDragging();
+  return null;
+}
+
+test("a file dragged in from the desktop, which starts no drag in the page, raises the frames' shield until the pointer moves again", async () => {
+  render(
+    <Editor.Root extension={extension} defaultContent="<p></p>">
+      <DragProbe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(dragging).toBe(false);
+  await act(async () => void window.dispatchEvent(new Event("dragenter")));
+  expect(dragging).toBe(true);
+  await act(async () => void window.dispatchEvent(new Event("pointermove")));
+  expect(dragging).toBe(false);
+});

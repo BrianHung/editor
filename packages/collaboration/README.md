@@ -1,0 +1,131 @@
+# @editor-components/collaboration
+
+Other people's cursors in a ProseMirror editor: a caret in each person's color with their name above it, their selection tinted in the same color, and who is in the document. It draws decorations only and never changes the document.
+
+The core takes people with positions in this document. Adapters for Yjs, Loro and Automerge publish this editor's cursor and resolve everyone else's, each on its own entry, so only the binding you use is imported.
+
+## Installation
+
+```bash
+npm i -E @editor-components/collaboration@alpha
+```
+
+Each adapter's libraries are optional peer dependencies: install the ones for your binding.
+
+## Yjs
+
+`defineYjsCursors` is y-prosemirror's `yCursorPlugin`, drawing this package's caret and selection. Add it beside `ySyncPlugin`:
+
+```ts
+import { defineYjsCursors } from "@editor-components/collaboration/yjs";
+import { definePlugin, union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { ySyncPlugin } from "y-prosemirror";
+
+const extension = union(
+  defineBasicExtension(),
+  definePlugin(ySyncPlugin(fragment)),
+  defineYjsCursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
+);
+```
+
+`user` is written to the awareness's `user` field; leave it out if your provider sets it.
+
+## Loro
+
+`defineLoroCursors` is loro-prosemirror's `LoroEphemeralCursorPlugin`, drawing this package's caret and selection. Add it beside `LoroSyncPlugin`, with the `CursorEphemeralStore` your network syncs:
+
+```ts
+import { defineLoroCursors } from "@editor-components/collaboration/loro";
+import { CursorEphemeralStore, LoroSyncPlugin } from "loro-prosemirror";
+
+const store = new CursorEphemeralStore(doc.peerIdStr);
+const extension = union(
+  defineBasicExtension(),
+  definePlugin(LoroSyncPlugin({ doc })),
+  defineLoroCursors({ store, user: { name: "Ada", color: "#2383e2" } }),
+);
+```
+
+## Automerge
+
+`defineAutomergeCursors` sends this editor's selection over automerge-repo's `Presence` as Automerge cursors, which stay with the text through other people's edits, and draws everyone else's. Add it beside @automerge/prosemirror's `syncPlugin`, with the same handle, path and schema adapter:
+
+```ts
+import { Presence } from "@automerge/automerge-repo";
+import { defineAutomergeCursors } from "@editor-components/collaboration/automerge";
+
+const presence = new Presence({ handle });
+presence.start({ initialState: { user: { name: "Ada", color: "#2383e2" } } });
+
+const extension = union(
+  definePlugin(syncPlugin({ adapter, handle, path })),
+  defineAutomergeCursors({ handle, path, adapter, presence }),
+);
+```
+
+It reads the `user` and `cursor` channels of each peer's state, and writes this editor's `cursor` while it has focus (`null` once it loses it). `presence` may be anything with `Presence`'s `broadcast`, `getLocalState`, `getPeerStates`, `on` and `off`.
+
+## Positions of your own
+
+With another binding, or your own presence, give the core people with positions in the current document:
+
+```ts
+import { defineCollaborationCursors, setCollaborators } from "@editor-components/collaboration";
+
+const extension = union(defineBasicExtension(), defineCollaborationCursors());
+
+setCollaborators([
+  { id: "ada", name: "Ada", color: "#2383e2", anchor: 12, head: 12 },
+  { id: "grace", name: "Grace", color: "#d44c47", anchor: 20, head: 31 },
+])(view.state, view.dispatch);
+```
+
+`setCollaborators(list)` replaces everyone, with no document change and nothing for undo. Between updates, cursors move with every edit. A person without `anchor` and `head` is here without a cursor in this document.
+
+## Presence
+
+`collaboratorsOf(state)` lists the other people, `{ id, name, color, anchor?, head? }`, or is null without the extension. With an adapter, it lists everyone in the awareness, store or presence; the Yjs and Loro adapters leave positions out, since their plugins place the carets.
+
+`useCollaborators()`, from `@editor-components/collaboration/react`, gives the same list in a component and re-renders only when someone arrives, leaves or changes their name or color:
+
+```tsx
+function Avatars() {
+  return useCollaborators().map((c) => <span key={c.id} title={c.name} style={{ background: c.color }} />);
+}
+```
+
+## Options
+
+Every `define*` takes `idleAfter`: how long, in ms, a name stays after its person last moved or typed. Default 3000. Each editor keeps its own timers, cleared when it is destroyed. Each adapter counts typing too, though typing at a caret leaves the binding's cursor where it was: Yjs and Loro by who wrote what arrives, Automerge by sending the cursor again after each edit.
+
+## Styling
+
+`@editor-components/collaboration/styles.css` styles the carets with these tokens, from `tokens.css`:
+
+| Token | Default |
+|---|---|
+| `--editor-collab-caret-width` | `2px` |
+| `--editor-collab-label-foreground` | `#ffffff` |
+| `--editor-collab-label-font-size` | `11px` |
+| `--editor-collab-label-font-weight` | `500` |
+| `--editor-collab-label-line-height` | `16px` |
+| `--editor-collab-label-padding` | `0 4px` |
+| `--editor-collab-label-radius` | `3px 3px 3px 0` |
+| `--editor-collab-label-transition` | `opacity 150ms ease` |
+| `--editor-collab-selection-mix` | `25%` (how much of the color tints a selection) |
+
+Each caret and selection sets `--editor-collab-color` to its person's color. To style them yourself, select the attributes:
+
+```html
+<span data-slot="collaborator-caret" data-collaborator="ada" aria-hidden="true">
+  <span data-slot="collaborator-label">Ada</span>
+</span>
+<span data-collaborator-selection data-collaborator="ada">selected text</span>
+```
+
+The caret has `data-idle` once its person has neither moved nor typed for `idleAfter`; the default styles fade the name then and show it on hover.
+
+## Accessibility
+
+Carets are `aria-hidden`, so names aren't read as part of the text, and nothing is announced when someone moves. Show who is here elsewhere, as text, with `useCollaborators()`.

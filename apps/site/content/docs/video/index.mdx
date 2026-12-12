@@ -1,0 +1,110 @@
+---
+title: Video
+description: Video files in the browser's own player, uploaded or linked, with a caption, alignment and a width. Links to video sites become embeds.
+---
+
+import * as api from "@/docs/api";
+import { VideoDemo } from "@/pages/examples/video/demo";
+import demo from "@/pages/examples/video/demo.tsx?raw";
+import source from "@/registry/video-controls.tsx?raw";
+import media from "@/registry/media-controls.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <VideoDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/video-controls.json" />
+
+Adds `components/ui/video-controls.tsx` and `media-controls.tsx`, and installs the packages they use.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/media@alpha @editor-components/toolbar@alpha @base-ui/react sf-symbols-lib react-aria" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/video-controls.tsx" label="video-controls.tsx" code={source} />
+  <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+It uses `editor-menu`, `editor-tooltip` and `editor-icons`; add them the same way.
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="-E @editor-components/media@alpha" />
+
+The package alone is the image, video and file nodes, their uploads and commands, with no React. `@editor-components/media/react` adds their views and the `useVideoToolbar` and `useVideoPicker` hooks.
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineVideo } from "@editor-components/media";
+import { defineVideoViews } from "@editor-components/media/react";
+import { VideoControls } from "@/components/ui/video-controls";
+
+const extension = union(
+  defineBasicExtension(),
+  defineVideo({ upload: async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) }) }),
+  defineVideoViews(),
+);
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <VideoControls />
+</Editor.Root>
+```
+
+Without `upload`, files become `data:` URLs, so the document holds the video itself. Videos are large: pass your own.
+
+<AttrTable head={["Input", "Result"]} rows={api.videoInput} />
+
+The node is `video`. Its caption is its inline content; its attributes are `src`, `poster`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`), `aspectRatio`, `layout` (`null`, or on a page `wide` or `full`) and `upload`. In HTML it is `<figure data-node="video" data-align="…" data-aspect-ratio="…"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`, and a bare `<video>` reads as one. Only `http(s)`, `blob:` and `data:video` sources play.
+
+A link to a video site isn't a file the browser can play. Given to a video's picker, it becomes an embed when the editor has [Embed](/docs/embed/), which plays it in the site's own player.
+
+## Media blocks
+
+Images, videos, files and embeds are media blocks, from `@editor-components/media`: each is selected whole, has a picker for its source and the same keys, and all but files have a caption, a width and an alignment.
+
+A media block's place is three attributes, each about one thing. `align` is where a block narrower than its column sits: `start`, `center` (the default) or `end`, logical sides that mirror on a right-to-left page. `width` is how wide it is: CSS pixels, a percentage of the column (`"100%"` fills it), or `null` for its natural width. `layout` is how far past the text column it reaches on a page, `wide` or `full`, set with `setBlockWidth` as for code blocks and columns. `aspectRatio` is its shape, width over height, so it keeps its box before its file loads: taken from the file as its upload starts, or from a link's source, by the peer that put it in.
+
+A file uploads into a block that is already in the document. Its `upload` attribute holds the upload's id until it is done, so every peer sees it uploading rather than empty; the peer uploading it also shows the file and its progress. Deleting or undoing the block aborts the upload's `signal`. A failed upload leaves the block as it was, with Retry on that peer. `useMediaToolbar` and `useMediaPicker` work for any of them, and `MediaBlock`'s headless parts draw a block of your own.
+
+<DefList rows={api.mediaCommands} />
+
+## API Reference
+
+### defineVideo
+
+<PropsTable rows={api.videoOptions} />

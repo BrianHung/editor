@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "customConditions": ["@editor-components/source"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "incremental": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node", "mdx", "@brianhung/docs-ui/env"],
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "collections/*": ["./.source/*"],
+      "@/registry/*": ["../demo/registry/*"],
+      "@/styles": ["../demo/src/styles"],
+      "@/styles/*": ["../demo/src/styles/*"],
+      "@/components/ui/*": ["../demo/registry/*", "../../node_modules/@brianhung/docs-ui/src/ui/*"],
+      "@/pages/*": ["../demo/src/pages/*"],
+      "@/lib/*": ["./src/lib/*", "../demo/src/lib/*"],
+      "@/components/*": ["../demo/registry/*", "./src/components/*"],
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["next-env.d.ts", "src", "content", "*.ts", ".next/types/**/*.ts", ".source/**/*.ts", "src/raw.d.ts", ".next/dev/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}

@@ -1,0 +1,69 @@
+import { definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import type { Schema, Slice } from "prosemirror-model";
+import { Plugin } from "prosemirror-state";
+import type { ColorResolver, Palette } from "../color";
+import { clipboardSerializer, clipboardText } from "./copy";
+import { NOTION_BLOCKS, notionBlocksToHTML } from "./notion";
+import { normalizePastedHTML } from "./paste";
+
+/** Slices ProseMirror read from a paste's plain text (⌘⇧V pastes it so), which Notion's blocks stay out of. */
+const plainPastes = new WeakSet<Slice>();
+/** Notion's blocks handed back to the view as HTML, which comes back through `handlePaste` with the same event. */
+const pasting = new WeakSet<Event>();
+
+/** Which lists a schema has: flat ones when it has a node of prosemirror-flat-list's group. */
+const listsOf = (schema: Schema) => (Object.values(schema.nodes).some((type) => type.isInGroup("flatList")) ? "flat" : "nested");
+
+/** Options for `defineClipboard`. */
+export interface ClipboardOptions {
+  /**
+   * How copied HTML writes colors, for apps that don't have your palette's CSS: a resolver, or a
+   * palette and the scheme to write (`{ palette, scheme: "light" }`), as `colorSerializer` takes them.
+   * Default: as the editor draws them, which is `var(--editor-color-…)` for a palette's names.
+   */
+  colors?: ColorResolver | { palette: Palette; scheme: "light" | "dark" };
+}
+
+/**
+ * Copy and paste with Word, Google Docs and Notion, keeping their lists, marks, to-dos, toggles,
+ * callouts, code and tables; pasted colors go through `colors`.
+ */
+export function defineClipboard({ colors }: ClipboardOptions = {}) {
+  // Plain text at the lowest priority, so any other extension's (Markdown's `defineMarkdownCopy`, math's) is used instead.
+  const text = withPriority(
+    definePlugin(() => new Plugin({ props: { clipboardTextSerializer: (slice) => clipboardText(slice) } })),
+    Priority.lowest,
+  );
+  const html = definePlugin(
+    ({ schema }) =>
+      new Plugin({
+        props: {
+          transformPastedHTML: (html, view) => normalizePastedHTML(html, view.dom.ownerDocument, { lists: listsOf(view.state.schema) }),
+          clipboardSerializer: clipboardSerializer(schema, colors),
+          handlePaste(view, event, slice) {
+            const json = event.clipboardData?.getData(NOTION_BLOCKS);
+            if (!json || plainPastes.has(slice) || pasting.has(event) || view.state.selection.$from.parent.type.spec.code) return false;
+            const html = notionBlocksToHTML(json, view.dom.ownerDocument, { lists: listsOf(view.state.schema) });
+            if (!html) return false;
+            pasting.add(event);
+            return view.pasteHTML(html, event);
+          },
+        },
+      }),
+  );
+  // Last of the paste's transforms, so the slice marked is the one `handlePaste` is given.
+  const plain = withPriority(
+    definePlugin(
+      new Plugin({
+        props: {
+          transformPasted(slice, _view, plain) {
+            if (plain) plainPastes.add(slice);
+            return slice;
+          },
+        },
+      }),
+    ),
+    Priority.lowest,
+  );
+  return union(html, text, plain);
+}

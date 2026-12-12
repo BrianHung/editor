@@ -1,0 +1,135 @@
+---
+title: Message
+description: A message shown, finished or streaming in as Markdown, with the same schema and node views as the composer that wrote it, and no editor view.
+---
+
+import * as api from "@/docs/api";
+import { MessageDemo } from "@/pages/examples/message/demo";
+import demo from "@/pages/examples/message/demo.tsx?raw";
+import message from "@/registry/message.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <MessageDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/message.json" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Add the message composer.">
+
+As in [Message Composer](/docs/message-composer/): a message is drawn with the same nodes and marks the box writes.
+
+</Step>
+
+<Step title="Install the following dependencies:">
+
+<PackageManagers install="-E @editor-components/message@alpha @editor-components/markdown@alpha @editor-components/code-block@alpha" />
+
+</Step>
+
+<Step title="Import its styles.">
+
+```css
+@import "@editor-components/message/styles.css";
+```
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/message.tsx" label="message.tsx" code={message} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { defineMessageView, Message } from "@/components/message";
+
+// Once, outside the component: every message drawn with it shares one schema.
+const view = defineMessageView();
+```
+
+```tsx
+<Message variant="bubble" extension={view} content={sent.doc} />
+<Message extension={view} markdown={reply.text} streaming={!reply.finished} />
+```
+
+A message takes what it shows as `content`, a ProseMirror document (the composer's `onSend` gives one) or its JSON, or as `markdown`. Either way it is drawn with the extension's node views: mentions, emoji, links, lists, and code blocks with their language and Copy. Give `defineMessageView` the same options as the box's `defineMessage`, so a sent message holds what the box could write.
+
+There is no `EditorView`. The message is drawn by `Editor.Static`, react-prosemirror's static mode, so a conversation of hundreds of messages costs a React tree each, and a server renders it to HTML.
+
+## Streaming
+
+While `streaming`, give `markdown` the whole reply so far each time, with more on the end:
+
+- Only the block being written is read again. Finished blocks are the same nodes, so React keeps their elements and nothing flashes.
+- The block being written reads as it will once finished. An open `**`, `*`, `` ` `` or link is closed as it is drawn. A line that is only `-`, `1.` or `#` so far waits for its text. An open code fence shows its code as it comes.
+- The root has `data-streaming`, and a caret, `[data-slot=message-caret]`, follows the last character.
+
+When `streaming` turns false, the reply is read exactly as `Markdown.parse` reads it. In a 5,000-token stream, reading each token takes about 0.02ms, and reading and drawing it about 2ms.
+
+## Copying
+
+The text selects as any page's does. A copy from inside one block gives that block's text: a code block's code, exactly, with none of its header. A copy across blocks gives Markdown, with mentions as their text. The HTML goes beside it, for an editor to paste with its marks and mentions.
+
+## Anatomy
+
+`Message` is the registry's arrangement of the package's headless parts. For your own, put a name, a time or actions around the text:
+
+```tsx
+import { Message, useMessage } from "@editor-components/message/react";
+
+<Message.Root extension={view} markdown={reply} streaming={streaming}>
+  <Author />
+  <Message.Content />
+  <CopyReply />
+</Message.Root>;
+
+/** Copies the whole reply as Markdown, once it has all come. */
+function CopyReply() {
+  const { doc, markdown, streaming } = useMessage();
+  return (
+    <button type="button" disabled={streaming || !markdown} onClick={() => markdown && navigator.clipboard.writeText(markdown.serialize(doc))}>
+      Copy
+    </button>
+  );
+}
+```
+
+`Message.Content` is `[data-slot=editor-content]`, drawn by the same styles as the composer's text. The `--editor-message-*` tokens set a message's font, size, weight, line height and block gap (each the editor's own when unset), the caret, and the bubble.
+
+## API Reference
+
+### Message
+
+<PropsTable rows={api.messageProps} />
+
+### Message.Root
+
+<PropsTable rows={api.messageRootProps} />
+
+### useMessage
+
+<PropsTable rows={api.useMessageResult} />

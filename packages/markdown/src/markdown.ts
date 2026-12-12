@@ -1,0 +1,275 @@
+import { alert } from "@mdit/plugin-alert";
+import { tasklist } from "@mdit/plugin-tasklist";
+import { facetValue } from "@editor-components/core";
+import MarkdownIt, { type StateCore, type Token } from "markdown-it";
+import { MarkdownParser, MarkdownSerializer, type ParseSpec } from "prosemirror-markdown";
+import type { Fragment, Node, Schema } from "prosemirror-model";
+import type { EditorState } from "prosemirror-state";
+import { type FrontMatterRule, type MarkdownItPlugin, type MarkdownRule, type MarkSerializerSpec, markdownRules, type NodeSerializer } from "./rules";
+
+/** Whether a parse spec's node or mark is in the schema. */
+const inSchema = (schema: Schema, spec: ParseSpec) =>
+  (!spec.block || !!schema.nodes[spec.block]) && (!spec.node || !!schema.nodes[spec.node]) && (!spec.mark || !!schema.marks[spec.mark]);
+
+/** The token types prosemirror-markdown handles for `tokens`, as it names them. */
+function handledTypes(tokens: Readonly<Record<string, ParseSpec>>): Set<string> {
+  const handled = new Set(["text", "inline", "softbreak"]);
+  for (const [type, spec] of Object.entries(tokens)) {
+    const single = spec.noCloseToken || type === "code_inline" || type === "code_block" || type === "fence";
+    if ((spec.block || spec.mark || spec.ignore) && !single) handled.add(`${type}_open`).add(`${type}_close`);
+    else handled.add(type);
+  }
+  return handled;
+}
+
+/** A markdown-it plugin that keeps what no rule reads as text, and drops HTML comments. */
+function unknownTokens(schema: Schema, tokens: Readonly<Record<string, ParseSpec>>): MarkdownItPlugin {
+  const handled = handledTypes(tokens);
+  const textblockOpens = new Set(
+    Object.entries(tokens)
+      .filter(([, spec]) => spec.block && schema.nodes[spec.block]?.isTextblock)
+      .map(([type]) => `${type}_open`),
+  );
+  const make = (state: StateCore, type: string, tag: string, nesting: -1 | 0 | 1, content = "") => {
+    const token = new state.Token(type, tag, nesting);
+    token.content = content;
+    return token;
+  };
+  const text = (state: StateCore, content: string) => make(state, "text", "", 0, content);
+  const paragraph = (state: StateCore, inline: Token) => [make(state, "paragraph_open", "p", 1), inline, make(state, "paragraph_close", "p", -1)];
+  const inlineChildren = (state: StateCore, children: Token[]) =>
+    children.flatMap((t) => (handled.has(t.type) ? [t] : t.nesting === 0 && t.content ? [text(state, t.markup + t.content + t.markup)] : []));
+  return (md) => {
+    md.core.ruler.push("unknown_tokens", (state) => {
+      const out: Token[] = [];
+      for (const token of state.tokens) {
+        if (token.type === "inline") {
+          token.children = inlineChildren(state, token.children ?? []);
+          const before = out[out.length - 1];
+          out.push(...(before && textblockOpens.has(before.type) ? [token] : paragraph(state, token)));
+        } else if (handled.has(token.type)) out.push(token);
+        else if (token.nesting !== 0 || !token.content.trim() || /^\s*<!--[\s\S]*-->\s*$/.test(token.content)) continue;
+        else if (handled.has("fence")) {
+          const fence = make(state, "fence", "code", 0, token.content);
+          fence.info = token.type === "html_block" ? "html" : token.info;
+          out.push(fence);
+        } else {
+          const inline = make(state, "inline", "", 0, token.content);
+          inline.children = [text(state, token.content.replace(/\n$/, ""))];
+          out.push(...paragraph(state, inline));
+        }
+      }
+      state.tokens = out;
+    });
+  };
+}
+
+/** A pattern for `word` in either case, a letter at a time: `[hH][tT][tT][pP]`. */
+const anyCase = (word: string) => [...word].map((c) => `[${c}${c.toUpperCase()}]`).join("");
+
+/** Characters every rule asks to escape, as one pattern. */
+function escapes(rules: readonly MarkdownRule[]): RegExp {
+  const sources = [
+    // Inline HTML and character references are read: a `<` that would start a tag, and an `&` that
+    // would start a reference.
+    "<(?=[A-Za-z/!?])",
+    "&(?=#|[A-Za-z][A-Za-z0-9]*;)",
+    // A bare URL or email is read as a link (markdown-it's linkify, in any case): a scheme's `:`, and
+    // the `@` of an address.
+    `(?<=\\b(?:${anyCase("http")}${anyCase("s")}?|${anyCase("ftp")})):(?=//)`,
+    `(?<=\\b${anyCase("mailto")}):`,
+    "(?<=[\\w.+-])@(?=[\\w-]+(?:\\.[\\w-]+)+)",
+    // At the start of a line, `1)` starts a list as `1.` does (prosemirror-markdown escapes that one),
+    // and `:::` a container. Escaped elsewhere in a line too, where it reads the same.
+    "(?<=^\\d+)\\)(?=\\s|$)",
+    "^:(?=::)",
+    // A line of `=` under a line is a heading's underline: after a hard break, it would be.
+    "^=(?==*[ \\t]*$)",
+    ...rules.flatMap((r) => (r.escape ? [r.escape.source] : [])),
+  ];
+  return new RegExp(sources.map((s) => `(?:${s})`).join("|"), "g");
+}
+
+/**
+ * What a parsed document's text read as: its content, less the nodes the schema puts before any
+ * content (a page's empty title).
+ */
+export function contentRead(doc: Node): Fragment {
+  // The shortest run of leading children, each as the schema fills it in, that it puts before the rest.
+  for (let i = 0, offset = 0; i < doc.childCount - 1; i++) {
+    const child = doc.child(i);
+    const filled = child.type.createAndFill();
+    if (!filled || !child.eq(filled)) break;
+    offset += child.nodeSize;
+    const rest = doc.content.cut(offset);
+    if (doc.type.contentMatch.fillBefore(rest)?.eq(doc.content.cut(0, offset))) return rest;
+  }
+  return doc.content;
+}
+
+/** A line that ends front matter. */
+const CLOSE = /^(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/m;
+/** Front matter's first line: a key (`title:`, `"a b":`) or a comment, not a list's `- `. */
+const FIRST = /^(?:#|(?!-\s)\S.*?:(?:\s|$))/;
+/** Any later unindented line of a mapping: a key, a comment, or an item of a key's list (`- a`, as YAML lets it go unindented). */
+const LINE = /^(?:#|-(?:\s|$)|\S.*?:(?:\s|$))/;
+/** A top-level `key: value` line. */
+const KEY_VALUE = /^([\w-]+)[ \t]*:[ \t]*(.*?)\s*$/;
+
+/**
+ * The front matter `text` opens with, as YAML front matter is found: `---` on the first line, to the
+ * next line of `---` or `...`. Its first line is a key or a comment (or there is none), and every
+ * other unindented line a key, a comment or a key's list item, as in a YAML mapping, so a rule
+ * followed by a blank line, a list or prose isn't taken for it. Returns the YAML between, and where the
+ * Markdown after it starts.
+ */
+function frontMatterOf(text: string): { yaml: string; end: number } | null {
+  const open = /^---[ \t]*\r?\n/.exec(text);
+  if (!open) return null;
+  const rest = text.slice(open[0].length);
+  const close = CLOSE.exec(rest);
+  if (!close) return null;
+  const yaml = rest.slice(0, close.index);
+  if (yaml && !FIRST.test(yaml)) return null;
+  // A block mapping: what isn't indented is a key, so prose between two rules isn't taken for it.
+  if (yaml.split(/\r?\n/).some((line) => /^\S/.test(line) && !LINE.test(line))) return null;
+  return { yaml, end: open[0].length + close.index + close[0].length };
+}
+
+/**
+ * Front matter's top-level `key: value` lines; a value that is JSON is read as JSON, anything else
+ * as text. A key with nothing after it, a list or a mapping under it, is left out: this isn't a
+ * YAML reader, and the rules read scalars.
+ */
+function readFrontMatter(yaml: string): Record<string, unknown> {
+  const data: Record<string, unknown> = {};
+  for (const line of yaml.split(/\r?\n/)) {
+    const [, key, value] = KEY_VALUE.exec(line) ?? [];
+    if (key === undefined || !value) continue;
+    try {
+      data[key] = JSON.parse(value);
+    } catch {
+      data[key] = value.replace(/^'(.*)'$/, "$1");
+    }
+  }
+  return data;
+}
+
+/**
+ * `write`, for text that starts a line: a textblock's first, or the first after a hard break, which
+ * Markdown reads as a line's start too, though prosemirror-markdown escapes only a block's. Leading
+ * whitespace is written as a reference (Markdown drops it, or reads four spaces as code), and after
+ * a break, what would start a block (`- `, `# `, `1. `, `> `) is escaped.
+ */
+function atLineStart(write: NodeSerializer): NodeSerializer {
+  return (state, node, parent, index) => {
+    const afterBreak = parent.maybeChild(index - 1)?.type.name === (state.options.hardBreakNodeName ?? "hard_break");
+    const text = node.text ?? "";
+    if (!parent.isTextblock || (index > 0 && !afterBreak)) return write(state, node, parent, index);
+    if (/^[ \t]/.test(text)) {
+      state.text(text.startsWith("\t") ? "&#9;" : "&#32;", false);
+      if (text.length > 1) write(state, node.type.schema.text(text.slice(1), node.marks), parent, index);
+      return;
+    }
+    const escaped = afterBreak ? state.esc(text, true) : null;
+    if (escaped !== null && escaped !== state.esc(text)) state.text(escaped, false);
+    else write(state, node, parent, index);
+  };
+}
+
+/** A schema's Markdown: a `MarkdownSerializer` and a `MarkdownParser` built from rules. */
+export class Markdown {
+  /** Writes documents, by the rules' `nodes` and `marks`. Attributes no rule writes are left out. */
+  readonly serializer: MarkdownSerializer;
+  /** Reads documents, by the rules' `tokens`, over markdown-it with the rules' `plugins`. */
+  readonly parser: MarkdownParser;
+  private readonly frontMatter: readonly FrontMatterRule[];
+
+  constructor(
+    readonly schema: Schema,
+    rules: readonly MarkdownRule[],
+  ) {
+    const nodes: Record<string, NodeSerializer> = {};
+    const containers: Record<string, true | ((node: Node) => boolean)> = {};
+    const marks: Record<string, MarkSerializerSpec> = {};
+    const tokens: Record<string, ParseSpec> = {};
+    const plugins: MarkdownItPlugin[] = [];
+    // Highest priority first: the first rule for a name is the one kept.
+    for (const rule of rules) {
+      for (const [name, write] of Object.entries(rule.nodes ?? {})) if (schema.nodes[name]) nodes[name] ??= write;
+      for (const [name, is] of Object.entries(rule.containers ?? {})) containers[name] ??= is;
+      for (const [name, spec] of Object.entries(rule.marks ?? {})) if (schema.marks[name]) marks[name] ??= spec;
+      for (const [type, spec] of Object.entries(rule.tokens ?? {})) if (inSchema(schema, spec)) tokens[type] ??= spec;
+      for (const plugin of rule.plugins ?? []) if (!plugins.includes(plugin)) plugins.push(plugin);
+    }
+    // GitHub's Markdown: tables, strikethrough, autolinks, task lists and alerts, and inline HTML.
+    const md = MarkdownIt({ html: true, linkify: true }).use(tasklist, { label: false }).use(alert);
+    for (const plugin of plugins) md.use(plugin);
+    md.use(unknownTokens(schema, tokens));
+    const isContainer = (node: Node) => {
+      const is = containers[node.type.name];
+      return is === true || is?.(node) === true;
+    };
+    if (nodes.text) nodes.text = atLineStart(nodes.text);
+    const escapeExtraCharacters = escapes(rules);
+    // A node's inline content as a string, for `inlineMarkdown`: written by a serializer whose writer
+    // for the node's type renders its inline content, given the node in a document of its own.
+    const inlineWriters = new Map<string, MarkdownSerializer>();
+    const inline = (node: Node, escaping: string): string => {
+      const id = `${node.type.name} ${escaping}`;
+      let writer = inlineWriters.get(id);
+      if (!writer) {
+        // The escapes, less those that start at `escaping`: the caller escapes it in the output.
+        const unescaped = escaping.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+        const extra = new RegExp(`(?!${unescaped})(?:${escapeExtraCharacters.source})`, "g");
+        const write: NodeSerializer = (state, node) => state.renderInline(node);
+        writer = new MarkdownSerializer({ ...nodes, [node.type.name]: write }, marks, { ...options, escapeExtraCharacters: extra });
+        inlineWriters.set(id, writer);
+      }
+      return writer.serialize(node.type.schema.topNodeType.create(null, node));
+    };
+    // prosemirror-markdown hands its options to the writers as they are: `writeContainer` reads
+    // `containers`, and `inlineMarkdown` reads `inline`.
+    const options = { escapeExtraCharacters, strict: false, containers: isContainer, inline };
+    this.serializer = new MarkdownSerializer(nodes, marks, options);
+    this.parser = new MarkdownParser(schema, md, tokens);
+    this.frontMatter = rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : []));
+  }
+
+  /** `doc` as Markdown, front matter first when a rule writes some. */
+  serialize(doc: Node): string {
+    const data: Record<string, unknown> = Object.assign({}, ...this.frontMatter.map((r) => r.write?.(doc) ?? {}));
+    const keys = Object.entries(data).filter(([, value]) => value !== undefined);
+    const head = keys.length ? `---\n${keys.map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join("\n")}\n---\n\n` : "";
+    const body = this.serializer.serialize(doc, { tightLists: true });
+    return head + body + (body ? "\n" : "");
+  }
+
+  /**
+   * Markdown as a document. Anything no rule reads is kept as text: an unknown block of HTML as a
+   * code block, inline HTML as its text. Front matter (`frontMatterOf`) goes to the rules that read
+   * it and is dropped otherwise.
+   */
+  parse(text: string): Node {
+    const head = frontMatterOf(text);
+    // A core rule can read the schema from `state.env.schema`.
+    let doc = this.parser.parse(head ? text.slice(head.end) : text, { schema: this.schema });
+    const data = readFrontMatter(head?.yaml ?? "");
+    for (const rule of this.frontMatter) if (rule.read) doc = rule.read(doc, data);
+    return doc;
+  }
+}
+
+const built = new WeakMap<readonly MarkdownRule[], Markdown>();
+
+/**
+ * The editor's Markdown, from the rules its extension added (`markdownRules`), built once for its
+ * configuration: `markdownOf(view.state).serialize(view.state.doc)`.
+ */
+export function markdownOf(state: EditorState): Markdown {
+  const rules = facetValue(state, markdownRules);
+  if (!rules.length) throw new Error("This editor has no Markdown rules. Add each package's define*Markdown() to its extension.");
+  let markdown = built.get(rules);
+  if (!markdown || markdown.schema !== state.schema) built.set(rules, (markdown = new Markdown(state.schema, rules)));
+  return markdown;
+}

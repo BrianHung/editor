@@ -1,0 +1,42 @@
+import { createContext, useContext, useMemo } from "react";
+
+/** Words the parts say. */
+export interface ComposerLabels {
+  /** The send button's name. */
+  send: string;
+  /** The send button's name while editing. */
+  save: string;
+  /** The cancel button's name, and its text when it has none of its own. */
+  cancel: string;
+  /** The tray's name. */
+  attachments: string;
+  /** Before a file's name: its remove button's name. */
+  remove: string;
+  /** Before a file's name: its retry button's name. */
+  retry: string;
+  /** Before a file's name: its progress bar's name. */
+  uploading: string;
+  /** A file that didn't upload. */
+  failed: string;
+}
+
+/** The English words. */
+const english: ComposerLabels = {
+  send: "Send",
+  save: "Save",
+  cancel: "Cancel",
+  attachments: "Attachments",
+  remove: "Remove",
+  retry: "Retry",
+  uploading: "Uploading",
+  failed: "Upload failed",
+};
+
+/** Other words for any of them: `<ComposerLabels.Provider value={{ … }}>`; the rest stay English. */
+export const ComposerLabels = createContext<Partial<ComposerLabels>>({});
+
+/** The words in use: the provider's, and English for the rest. */
+export function useComposerLabels(): ComposerLabels {
+  const words = useContext(ComposerLabels);
+  return useMemo(() => ({ ...english, ...words }), [words]);
+}

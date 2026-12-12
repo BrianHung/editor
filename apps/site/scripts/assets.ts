@@ -1,0 +1,124 @@
+// Writes public/ before `next dev` and `next build`: editor-components' static files (the shadcn
+// registry at /r/, the favicon, the demos' images), copied from apps/demo so they have one
+// source, and the site as text: every page as Markdown (/docs/<id>.md…), llms.txt, robots.txt and
+// sitemap.xml. Text files rather than route handlers, so /docs/<id>.md can sit beside /docs/<id>/.
+import { cpSync, readFileSync, rmSync } from "node:fs";
+import { join, posix } from "node:path";
+import { fileURLToPath } from "node:url";
+import { type MarkdownRules, mdxPage, pageMarkdown, robotsTxt, sitemapXml, writeFiles } from "@brianhung/docs-ui/markdown";
+import * as api from "../src/docs/api.ts";
+
+const SITE = "https://editor-components.brianhung.me";
+const NAME = "Editor Components";
+const REPO = "https://github.com/BrianHung/editor";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const demo = join(root, "../demo");
+const content = join(root, "content");
+const out = join(root, "public");
+
+rmSync(out, { recursive: true, force: true });
+cpSync(join(demo, "public"), out, { recursive: true });
+
+// --- Pages, in the sidebar's order (content/meta.json) ---
+
+type Link = { id: string; title: string; href: string };
+
+const read = (path: string) => readFileSync(path, "utf8");
+const meta: string[] = JSON.parse(read(join(content, "meta.json"))).pages;
+
+const rules: MarkdownRules = {
+  site: SITE,
+  tables: api as unknown as MarkdownRules["tables"],
+  // `@/registry/x.tsx` is editor-components' registry, `@/pages/examples/<id>/x.tsx` a component's
+  // demo and `@/styles/<host>/x.tsx` a gallery host's code; anything else is beside the page
+  resolve: (dir, path) =>
+    path.startsWith("@/registry/")
+      ? join(demo, path.slice(2))
+      : path.startsWith("@/pages/") || path.startsWith("@/styles/")
+        ? join(demo, "src", path.slice(2))
+        : posix.join(dir, path),
+  blocks: { ComponentLinks: () => docIndex(group("Components")), ComponentGrid: () => docIndex(group("Components")) },
+};
+
+const page = (path: string) => mdxPage(join(content, path), rules);
+
+function group(label: string): Link[] {
+  const start = meta.indexOf(`---${label}---`);
+  const links: Link[] = [];
+  for (const item of meta.slice(start + 1)) {
+    if (item.startsWith("---")) break;
+    if (item.startsWith("[")) continue;
+    links.push({ id: posix.basename(item), title: frontmatter(item).title, href: `/${item}/` });
+  }
+  return links;
+}
+
+function frontmatter(path: string) {
+  const yaml = read(join(content, path, "index.mdx")).match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? "";
+  const fm = Object.fromEntries(yaml.split("\n").map((line) => line.split(/:\s*(.*)/s).slice(0, 2)));
+  return { title: fm.title ?? path, description: fm.description ?? "" };
+}
+
+const docIndex = (links: Link[]) =>
+  links
+    .filter((l) => l.href.startsWith("/docs/"))
+    .map((l) => `- [${l.title}](${SITE}/docs/${l.id}.md): ${frontmatter(`docs/${l.id}`).description}`)
+    .join("\n");
+
+// In the sidebar's order
+const DOCS = meta.filter((item) => item.startsWith("docs/")).map((item) => posix.basename(item));
+
+const home = page(".");
+
+// The pages, for the sitemap: the home page, the gallery and each doc
+const PAGES = ["/", "/gallery/", ...DOCS.map((id) => `/docs/${id}/`)];
+
+const files: Record<string, string> = {
+  "docs.md": pageMarkdown(home, `Live docs: ${SITE}/`),
+  ...Object.fromEntries(DOCS.map((id) => [`docs/${id}.md`, pageMarkdown(page(`docs/${id}`), `Live docs: ${SITE}/docs/${id}/`)])),
+  "llms.txt": `# ${NAME}
+
+> ${home.description.replace(/\.$/, "")} (@editor-components/react).
+
+## Quick start
+
+\`npm i @editor-components/react @editor-components/core @editor-components/extensions\`
+
+\`\`\`tsx
+"use client";
+
+import { defineBasicExtension } from "@editor-components/basic";
+import { Editor } from "@editor-components/react";
+
+const extension = defineBasicExtension();
+
+export default function Page() {
+  return (
+    <Editor.Root extension={extension} defaultContent="<p>Hello</p>">
+      <Editor.Content />
+    </Editor.Root>
+  );
+}
+\`\`\`
+
+## Docs
+
+- [${NAME}](${SITE}/docs.md): an overview: getting started, the components, and the packages.
+${docIndex(group("Sections"))}
+
+## Components
+
+${docIndex(group("Components"))}
+- [Registry index](${SITE}/r/registry.json): every shadcn/ui item; add one with \`npx shadcn@latest add ${SITE}/r/<item>.json\`.
+
+## Source
+
+- [Source](${REPO}): the packages and this site.
+`,
+  "robots.txt": robotsTxt(SITE),
+  "sitemap.xml": sitemapXml(SITE, PAGES),
+};
+
+writeFiles(out, files);
+console.log(`public/: ${Object.keys(files).length} text files, and editor-components' registry`);

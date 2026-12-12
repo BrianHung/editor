@@ -1,0 +1,271 @@
+"use client";
+
+import { Menu } from "@base-ui/react/menu";
+import { Popover } from "@base-ui/react/popover";
+import { blockHandleOf, defineBlockHandle } from "@editor-components/block-handle";
+import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
+import { useEditorState, useExtension, usePortalContainer } from "@editor-components/react";
+import { createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
+import {
+  BlockMenuItems,
+  BlockMenuContent,
+  type BlockMenuKeysOptions,
+  type BlockMenuItemsProps,
+  BlockMenuProvider,
+  useBlockMenuKeys,
+  useBlockMenuState,
+} from "@/components/ui/block-menu";
+import { EditorMenu, type EditorMenuContentProps, EditorMenuTrigger } from "@/components/ui/editor-menu";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { EditorIcons } from "@/components/ui/editor-icons";
+import { cn } from "@/lib/utils";
+
+const blockHandle = defineBlockHandle();
+
+const handleButton =
+  "flex h-[var(--editor-handle-height,1.5rem)] items-center justify-center rounded-[var(--editor-handle-radius,var(--editor-toolbar-button-radius))] text-[var(--editor-handle-foreground,var(--editor-muted))] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-toolbar-hover";
+
+const HandleContext = createContext<UseBlockHandle | null>(null);
+
+function useHandle(part: string): UseBlockHandle {
+  const value = useContext(HandleContext);
+  if (!value) throw new Error(`<BlockHandle.${part}> must be inside <BlockHandle.Root>.`);
+  return value;
+}
+
+/**
+ * The handle's state, for the parts inside: the block under the pointer, its drag and its menu
+ * (`useBlockHandle`). Adds `defineBlockHandle` while mounted, and renders its parts once it is in.
+ */
+function Root({ children }: { children?: ReactNode }) {
+  useExtension(blockHandle);
+  const ready = useEditorState((state) => blockHandleOf(state) !== null);
+  return ready ? <Ready>{children}</Ready> : null;
+}
+
+function Ready({ children }: { children?: ReactNode }) {
+  const handle = useBlockHandle();
+  return (
+    <HandleContext.Provider value={handle}>
+      <Headless.Root value={handle}>{children}</Headless.Root>
+    </HandleContext.Provider>
+  );
+}
+
+/**
+ * The handle in a Base UI popover at the left of the block under the pointer, centred on its first
+ * line, never flipped to its right. It fades in and out by --editor-handle-duration and -easing (at
+ * once by default); moving to another block it fades out where it was, then shows at the new block
+ * at once. The gap to the text (--editor-handle-offset) is its own padding, so the pointer crossing
+ * it stays on the handle. `data-slot="block-handle"`.
+ */
+function Positioner({ className, children }: { className?: string; children?: ReactNode }) {
+  const handle = useHandle("Positioner");
+  const popup = useRef<HTMLDivElement>(null);
+  const moving = useHandleMove(handle, popup);
+  const container = usePortalContainer();
+  return (
+    <Popover.Root open={handle.open}>
+      <Popover.Portal container={container}>
+        <Popover.Positioner
+          anchor={moving.anchor}
+          side="left"
+          align="center"
+          collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
+          className="z-30"
+        >
+          <Popover.Popup
+            {...handle.popupProps}
+            ref={popup}
+            data-leaving={moving.leaving || undefined}
+            data-arrived={moving.arrived || undefined}
+            initialFocus={false}
+            finalFocus={false}
+            role="presentation"
+            className={cn(
+              "flex items-center pr-[var(--editor-handle-offset,4px)] font-editor outline-none",
+              "transition-opacity duration-(--editor-handle-duration) ease-(--editor-handle-easing) data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
+              className,
+            )}
+          >
+            {children}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+/**
+ * Where the handle shows. When the pointer moves to another block while it shows, and the style
+ * fades it (--editor-handle-duration), it fades out where it was (`leaving`) and then shows beside the
+ * new block at once (`arrived`, for a frame), so it doesn't slide or blink between blocks.
+ */
+function useHandleMove(handle: UseBlockHandle, popup: RefObject<HTMLDivElement | null>) {
+  const { anchor, block, open, menuOpen } = handle;
+  const [shown, setShown] = useState(anchor);
+  const [leaving, setLeaving] = useState(false);
+  const [arrived, setArrived] = useState(false);
+  const from = block?.from ?? null;
+  const shownFrom = useRef(from);
+  useEffect(() => {
+    const el = popup.current;
+    const style = el ? getComputedStyle(el) : null;
+    const fade = style && style.transitionProperty !== "none" ? Number.parseFloat(style.transitionDuration) * 1000 : 0;
+    const moved = shownFrom.current !== null && from !== null && shownFrom.current !== from;
+    if (!moved || !open || menuOpen || !(fade > 0)) {
+      shownFrom.current = from;
+      setShown(anchor);
+      setLeaving(false);
+      return;
+    }
+    setLeaving(true);
+    const timer = setTimeout(() => {
+      shownFrom.current = from;
+      setShown(anchor);
+      setLeaving(false);
+      setArrived(true);
+    }, fade);
+    return () => clearTimeout(timer);
+  }, [anchor, from, open, menuOpen, popup]);
+  useEffect(() => {
+    if (!arrived) return;
+    // Two frames: the new place is painted at full opacity before the fade comes back.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setArrived(false));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [arrived]);
+  return { anchor: shown, leaving, arrived };
+}
+
+/** + with its tooltip: adds a block below (⌥ above), and with `slash` types `/` in it, to open a slash menu. */
+function Add({ slash = true, className }: { slash?: boolean; className?: string }) {
+  return (
+    <EditorTooltip
+      label={
+        <>
+          <b>Click</b> to add below{"\n"}
+          <b>Option-click</b> to add above
+        </>
+      }
+    >
+      <Headless.Add insertText={slash ? "/" : undefined} className={cn(handleButton, "w-[var(--editor-handle-add-width,1.25rem)]", className)}>
+        <EditorIcons.plus aria-hidden className="size-[var(--editor-handle-add-icon-size,var(--editor-handle-icon-size,1rem))] flex-none" />
+      </Headless.Add>
+    </EditorTooltip>
+  );
+}
+
+/**
+ * The block's menu, open while the handle's is: put `Drag` in it, its trigger, and `MenuContent`.
+ * A press on the handle opens nothing (it may start a drag); the click that ends it does, and
+ * selects the block, as a drag does. ⌘/ opens it from the text for the block with the cursor, and
+ * Escape then puts focus back there.
+ */
+function HandleMenu({ children }: { children?: ReactNode }) {
+  const handle = useHandle("Menu");
+  const { focus, filter, state } = useBlockMenuState({ block: handle.block, open: handle.menuOpen, submenuProps: handle.partProps });
+  return (
+    <Menu.FilterProvider {...filter.provider}>
+      <MenuParts.Provider value={{ focus, filter }}>
+        <EditorMenu
+          {...filter.root}
+          open={handle.menuOpen}
+          onOpenChange={(open: boolean, details: Menu.Root.ChangeEventDetails) => {
+            // The handle is also what drags, so a press opens nothing: the click that ends it does.
+            if (open && details.event.type === "mousedown") return;
+            focus.onOpenChange(open, details);
+            // From the handle the block is selected as the menu opens, as a drag selects it.
+            if (!(open && handle.openedFromKeyboard)) handle.setMenuOpen(open);
+          }}
+        >
+          <BlockMenuProvider value={state}>{children}</BlockMenuProvider>
+        </EditorMenu>
+      </MenuParts.Provider>
+    </Menu.FilterProvider>
+  );
+}
+
+const MenuParts = createContext<Pick<ReturnType<typeof useBlockMenuState>, "focus" | "filter"> | null>(null);
+
+/** ⋮⋮ with its tooltip: drags the block, and is the trigger of `Menu`. */
+function Drag({ className }: { className?: string }) {
+  return (
+    <EditorTooltip
+      label={
+        <>
+          <b>Drag</b> to move{"\n"}
+          <b>Click</b> or ⌘/ to open menu
+        </>
+      }
+    >
+      <Headless.Drag render={<EditorMenuTrigger className={cn(handleButton, "w-[var(--editor-handle-drag-width,1.25rem)] cursor-grab", className)} />}>
+        <EditorIcons.gripVertical aria-hidden className="size-[var(--editor-handle-drag-icon-size,var(--editor-handle-icon-size,1rem))] flex-none" />
+      </Headless.Drag>
+    </EditorTooltip>
+  );
+}
+
+/**
+ * The menu's popup, to the handle's left, filtered by its search field: put `BlockMenuItems` in it, or
+ * items of your own (`EditorMenuItem`s; `useBlockMenu().block` is the block). Moving the pointer
+ * onto it, or a submenu, keeps the handle.
+ */
+function MenuContent(props: EditorMenuContentProps) {
+  const handle = useHandle("MenuContent");
+  const parts = useContext(MenuParts);
+  if (!parts) throw new Error("<BlockHandle.MenuContent> must be inside <BlockHandle.Menu>.");
+  return <BlockMenuContent {...handle.partProps} side="left" align="start" {...props} focus={parts.focus} filter={parts.filter} />;
+}
+
+export interface BlockHandleProps extends BlockMenuItemsProps {
+  className?: string;
+  /** Whether + types `/` in the new block, to open a slash menu. Default true. */
+  slash?: boolean;
+}
+
+/** The block menu's keys (`useBlockMenuKeys`), bound while the handle is. */
+function Keys(options: BlockMenuKeysOptions) {
+  useBlockMenuKeys(options);
+  return null;
+}
+
+/**
+ * The handle beside the block under the pointer, its parts arranged as most pages have them: + adds
+ * a block below (⌥ above), another item beside a list item, and ⋮⋮ drags the block or, clicked,
+ * opens its menu, `BlockMenuItems` with the props given and `children` as more actions. ⌘/ opens the same
+ * menu from the text for the block with the cursor, and its keys (⌘D, ⌘⇧↑, ⌘⇧↓, ⌘⌃L) work without
+ * it. For a menu of your own, arrange the parts:
+ *
+ * ```tsx
+ * <BlockHandle.Root>
+ *   <BlockHandle.Positioner>
+ *     <BlockHandle.Add />
+ *     <BlockHandle.Menu>
+ *       <BlockHandle.Drag />
+ *       <BlockHandle.MenuContent>{yourItems}</BlockHandle.MenuContent>
+ *     </BlockHandle.Menu>
+ *   </BlockHandle.Positioner>
+ * </BlockHandle.Root>
+ * ```
+ */
+function Handle({ className, slash, linkTo, onComment, onSuggestEdits, ...menu }: BlockHandleProps) {
+  return (
+    <Root>
+      <Keys linkTo={linkTo} onComment={onComment} onSuggestEdits={onSuggestEdits} />
+      <Positioner className={className}>
+        <Add slash={slash} />
+        <HandleMenu>
+          <Drag />
+          <MenuContent>
+            <BlockMenuItems linkTo={linkTo} onComment={onComment} onSuggestEdits={onSuggestEdits} {...menu} />
+          </MenuContent>
+        </HandleMenu>
+      </Positioner>
+    </Root>
+  );
+}
+
+/** The block handle, ready-made (`<BlockHandle />`), and its parts. */
+export const BlockHandle = Object.assign(Handle, { Root, Positioner, Add, Menu: HandleMenu, Drag, MenuContent });

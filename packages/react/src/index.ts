@@ -1,8 +1,28 @@
-/**
- * Documentation:
- * https://github.com/nytimes/react-prosemirror
- *
- * Former code:
- * https://github.com/BrianHung/editor-dev/commit/68b1dc3b4c6d373d752181ac4e0571dcda97e6e7
- */
-export * from '@nytimes/react-prosemirror';
+export * as Editor from "./index.parts";
+export {
+  shallowEqual,
+  type UseKeymapOptions,
+  useCommand,
+  useCommandEffect,
+  useCompartment,
+  useEditable,
+  useEditorState,
+  useEditorView,
+  useEffectListener,
+  useExtension,
+  useFocusChange,
+  useKeymap,
+  useMode,
+} from "./hooks";
+export {
+  defineMarkComponents,
+  defineNodeComponents,
+  type MarkViewComponentProps,
+  type NodeProps,
+  type NodeViewComponentProps,
+  useNodeProps,
+} from "./components";
+export { elementAnchor, lineAnchor, rangeAnchor, rectOf, type VirtualAnchor } from "./anchor";
+export { type UseCopy, useCopy } from "./copy";
+export { PortalContainerProvider, type PortalContainerProviderProps, usePortalContainer } from "./portal";
+export { ModeLabels } from "./content";

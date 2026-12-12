@@ -1,3 +1,115 @@
-import { MermaidNodeView, MermaidNodeViewPlugin } from './mermaid-nodeview.js';
-import { Mermaid } from './mermaid.js';
-export { Mermaid, MermaidNodeView, MermaidNodeViewPlugin };
+import { targetCodeBlock } from "@editor-components/code-block";
+import { defineNodeAttr } from "@editor-components/core";
+import type { Node } from "prosemirror-model";
+import type { Command } from "prosemirror-state";
+
+/** Renders so far, for each diagram's element id. */
+let renders = 0;
+
+export { type DiagramImageOptions, diagramSize, downloadDiagram } from "./image";
+
+/** How a diagram's code block shows: its code, the diagram, or both, the diagram under the code. */
+export type CodePreview = "code" | "preview" | "split";
+
+const MODES: readonly CodePreview[] = ["code", "preview", "split"];
+
+const isMode = (value: unknown): value is CodePreview => MODES.some((mode) => mode === value);
+
+/** Whether `node` is a code block in Mermaid: a `code_block`, the node `defineMermaid` gives a `preview`. */
+const isMermaid = (node: Node | null | undefined): node is Node => node?.type.name === "code_block" && node.attrs.language === "mermaid";
+
+/** How a code block shows, or null when it draws no diagram (it isn't in Mermaid). */
+export function codePreviewOf(node: Node | null | undefined): CodePreview | null {
+  if (!isMermaid(node)) return null;
+  return isMode(node.attrs.preview) ? node.attrs.preview : "split";
+}
+
+/**
+ * Show the code, the diagram or both for the Mermaid code block at `pos` (or in the figure there), or
+ * the selection's (`targetCodeBlock`). Fails when it shows that already, or the schema has no
+ * `preview` to set (no `defineMermaid`).
+ */
+export const setCodePreview =
+  (mode: CodePreview, pos?: number): Command =>
+  (state, dispatch) => {
+    const block = targetCodeBlock(state, pos);
+    const shown = codePreviewOf(block?.node);
+    // Without defineMermaid the block has no `preview` to set, and the step would change nothing.
+    if (!block || !shown || shown === mode || !("preview" in block.node.attrs)) return false;
+    dispatch?.(state.tr.setNodeAttribute(block.pos, "preview", mode));
+    return true;
+  };
+
+/**
+ * Code blocks in Mermaid draw their diagram: `attrs.preview` says whether the block shows its code,
+ * the diagram or both (`"split"`, what `null` means), kept in the document as `data-preview`. Draw
+ * the diagram with `MermaidPreview` from `@editor-components/mermaid/react`, passed to
+ * `defineCodeBlockViews({ Preview })`.
+ */
+export function defineMermaid() {
+  return defineNodeAttr({
+    type: "code_block",
+    attr: "preview",
+    default: null,
+    validate: "string|null",
+    toDOM: (value) => (isMode(value) && value !== "split" ? { "data-preview": value } : null),
+    parseDOM: (dom) => {
+      const mode = dom.getAttribute("data-preview");
+      return isMode(mode) && mode !== "split" ? mode : null;
+    },
+  });
+}
+
+/** What `renderMermaid` gives: the diagram's SVG, or why it couldn't be drawn. */
+export type MermaidResult = { svg: string; error?: undefined } | { svg?: undefined; error: string };
+
+/** Options for `renderMermaid`. */
+export interface RenderMermaidOptions {
+  /** Loads Mermaid, so it is fetched only when a diagram first draws. Default `() => import("mermaid")`. */
+  load?: () => Promise<{ default: MermaidApi }>;
+  /** Mermaid's theme: `"default"`, `"dark"`, `"neutral"`. Default `"default"`. */
+  theme?: string;
+}
+
+/** The part of Mermaid's API this package uses. */
+export interface MermaidApi {
+  initialize(config: Record<string, unknown>): void;
+  render(id: string, text: string): Promise<{ svg: string }>;
+}
+
+// One render at a time: Mermaid's configuration is global, and each render sets the theme.
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Draw Mermaid `code` as SVG, loading Mermaid the first time. Mermaid runs at its `strict` security
+ * level, so a diagram's labels can't hold script or links that run it.
+ */
+export function renderMermaid(code: string, { load = () => import("mermaid"), theme = "default" }: RenderMermaidOptions = {}): Promise<MermaidResult> {
+  const run = async (): Promise<MermaidResult> => {
+    if (!code.trim()) return { error: "Empty diagram" };
+    const id = `editor-mermaid-${++renders}`;
+    try {
+      const { default: mermaid } = await load();
+      mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme });
+      const { svg } = await mermaid.render(id, code);
+      return { svg };
+    } catch (error) {
+      return { error: error instanceof Error ? error.message : String(error) };
+    } finally {
+      // Mermaid leaves the element it measured in, `d` and the id, when a diagram fails.
+      document.getElementById(`d${id}`)?.remove();
+    }
+  };
+  const result = queue.then(run, run);
+  queue = result;
+  return result;
+}
+
+/** How far a diagram zooms when expanded: from half to four times the size that fits, a half at a time. */
+export const DIAGRAM_ZOOM = { min: 0.5, max: 4, step: 0.5 } as const;
+
+/** The zoom one step in (`1`) or out (`-1`) from `zoom`, within `DIAGRAM_ZOOM`. */
+export function zoomDiagram(zoom: number, dir: -1 | 1): number {
+  const { min, max, step } = DIAGRAM_ZOOM;
+  return Math.min(max, Math.max(min, Math.round((zoom + dir * step) / step) * step));
+}

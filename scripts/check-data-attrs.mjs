@@ -1,0 +1,77 @@
+// Fails on a `data-*` attribute that breaks the convention in docs/api-conventions.md ("data-*
+// attributes"): an element that draws a node says so with `data-node="<node name>"`, a part with
+// `data-slot="<feature>-<part>"`, and every other `data-*` is a state or a value. So a bare flag
+// (`data-x=""`) set in the packages or the registry must be a state this list names; a new one that
+// names an element instead belongs in `data-node` or `data-slot`.
+import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+
+const STATES = new Set(
+  [
+    "active",
+    "block-selected",
+    "copied",
+    "cover",
+    "dragging",
+    "empty",
+    "fill",
+    "focus-mode",
+    "focused",
+    "folded",
+    "full-width",
+    "highlighted",
+    "icon",
+    "idle",
+    "image",
+    "line-numbers",
+    "list-checked",
+    "list-collapsed",
+    "loading",
+    "menu-open",
+    "near",
+    "page",
+    "repositioning",
+    "resizing",
+    "selected",
+    "small-text",
+    "streaming",
+    "stuck",
+    "submenu",
+    "unsupported",
+    "wrap",
+    // Decorations, which mark a range of the text rather than draw an element of their own.
+    "code-token",
+    "collaborator-selection",
+    "comment",
+    "inactive-selection",
+    "table-preview",
+    // A popup part's membership, beside its own `data-slot`.
+    "date-picker-part",
+    "block-handle-part",
+  ].map((name) => `data-${name}`),
+);
+
+const FLAG = [
+  /(data-[a-z-]+)=""/g,
+  /"(data-[a-z-]+)": ""/g,
+  /setAttribute\("(data-[a-z-]+)", ""\)/g,
+  /toggleAttribute\("(data-[a-z-]+)"/g,
+  /(data-[a-z-]+)=\{[^}]*\? "" : undefined\}/g,
+];
+
+const files = execFileSync("git", ["ls-files", "packages/*/src/**", "apps/demo/registry/**"], { encoding: "utf8" })
+  .split("\n")
+  .filter((f) => /\.tsx?$/.test(f));
+const bad = [];
+for (const file of files) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  lines.forEach((line, i) => {
+    for (const pattern of FLAG) for (const [, name] of line.matchAll(pattern)) if (!STATES.has(name)) bad.push(`${file}:${i + 1}: ${name}`);
+  });
+}
+if (bad.length) {
+  console.error(
+    `A bare data-* flag that isn't a known state. An element that draws a node takes data-node="<node name>", a part data-slot="<feature>-<part>"; a new state goes in scripts/check-data-attrs.mjs.\n${bad.join("\n")}`,
+  );
+  process.exit(1);
+}

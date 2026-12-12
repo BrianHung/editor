@@ -1,0 +1,125 @@
+---
+title: Collaboration
+description: Several people in one document with Yjs, Automerge or Loro, with each person's cursor and name. Each binding is a set of ProseMirror plugins, added with definePlugin.
+---
+
+import { CollaborationDemo } from "./demo";
+import yjs from "@/pages/examples/collaboration/yjs.tsx?raw";
+import automerge from "@/pages/examples/collaboration/automerge.tsx?raw";
+import loro from "@/pages/examples/collaboration/loro.tsx?raw";
+import peers from "@/pages/examples/collaboration/shared/peers.tsx?raw";
+
+Each CRDT library ships its own ProseMirror binding, and a binding is plugins: `definePlugin` puts them in an editor, and a [compartment](/docs/extensions/) turns part of it on and off while the editor runs. `@editor-components/collaboration` adds other people's cursors: a caret in each person's color with their name, their selection tinted, and who is in the document.
+
+The examples below run two editors on one page, each on its own copy of the document, joined by a network in memory; in an app, the network is your provider (a WebSocket, WebRTC or a sync server). Type in one to see your caret in the other. Turn one offline, edit both, and turn it back on: the copies merge.
+
+## Installation
+
+<PackageManagers install="-E @editor-components/collaboration@alpha" />
+
+The adapters are entries of their own (`/yjs`, `/loro`, `/automerge`), and each binding's libraries are optional peer dependencies, so only the one you use is installed and imported.
+
+## Yjs
+
+[y-prosemirror](https://github.com/yjs/y-prosemirror) keeps the document in a `Y.XmlFragment`. Cursors travel in an `Awareness` (y-protocols): `defineYjsCursors` is y-prosemirror's own `yCursorPlugin`, drawing this package's caret. Its undo manager takes back only this person's changes.
+
+<ComponentPreview code={yjs}>
+  <CollaborationDemo binding="yjs" />
+</ComponentPreview>
+
+```ts
+union(
+  defineBasicExtension(),
+  definePlugin([ySyncPlugin(fragment), yUndoPlugin()]),
+  remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
+  defineYjsCursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
+  withPriority(defineKeymap({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand }), Priority.high),
+);
+```
+
+The binding's undo keys go in at a high priority, so they come before the editor's own history. `remoteTransactions` says which transactions bring in another peer's edit (see [Plugins that write](#plugins-that-write)). y-prosemirror writes each change another peer makes as one step replacing the whole document, keeping the nodes it didn't change; every package maps what it keeps (comments, folds, open menus) through core's `changedMapping(tr)`, which matches those nodes by identity and narrows the step to one range per place that changed, so a batch or a reconnect with edits far apart leaves everything between them where it is.
+
+## Automerge
+
+[@automerge/prosemirror](https://github.com/automerge/prosemirror) keeps the document as text with block markers in an Automerge document, and reads and changes it through a handle (a `DocHandle` from automerge-repo, or the small one in this example). Cursors travel in automerge-repo's `Presence`: `defineAutomergeCursors` sends this editor's selection as Automerge cursors, which stay with the text through others' edits, and draws everyone else's.
+
+<ComponentPreview code={automerge}>
+  <CollaborationDemo binding="automerge" />
+</ComponentPreview>
+
+```ts
+const presence = new Presence({ handle });
+presence.start({ initialState: { user: { name: "Ada", color: "#2383e2" } } });
+
+union(
+  definePlugin(syncPlugin({ adapter, handle, path })),
+  defineAutomergeCursors({ handle, path, adapter, presence }),
+);
+```
+
+Its blocks map to a schema it describes, so the editor takes that schema's nodes and marks (`defineNodes(adapter.schema.spec.nodes)`), and the adapter is pointed at the editor's own node types before the plugin is made.
+
+## Loro
+
+[loro-prosemirror](https://github.com/loro-dev/loro-prosemirror) keeps the document in a `LoroDoc`. Cursors travel in a `CursorEphemeralStore`: `defineLoroCursors` is loro-prosemirror's own cursor plugin, drawing this package's caret. `LoroUndoPlugin` takes back only this person's changes. It turns each edit into a diff of the text, so a letter typed beside the same letter ("o" before "one") may be recorded on either side of it, and words two people type offline at the same place can interleave.
+
+<ComponentPreview code={loro}>
+  <CollaborationDemo binding="loro" />
+</ComponentPreview>
+
+```ts
+union(
+  defineBasicExtension(),
+  definePlugin([LoroSyncPlugin({ doc }), LoroUndoPlugin({ doc })]),
+  remoteTransactions.of((tr) => {
+    const type = tr.getMeta(loroSyncPluginKey)?.type;
+    return type === "non-local-updates" || type === "update-state";
+  }),
+  defineLoroCursors({ store, user: { name: "Ada", color: "#2383e2" } }),
+);
+```
+
+## Cursors of your own
+
+With another binding, give `defineCollaborationCursors` people with positions in the current document. Between updates, their cursors move with every edit:
+
+```ts
+const extension = union(defineBasicExtension(), defineCollaborationCursors());
+
+setCollaborators([{ id: "grace", name: "Grace", color: "#d44c47", anchor: 20, head: 31 }])(view.state, view.dispatch);
+```
+
+## Presence
+
+`useCollaborators()` (from `@editor-components/collaboration/react`) lists who else is in the document, `{ id, name, color }`, and re-renders only when someone arrives, leaves or changes name or color. The examples show a dot for each beside the editor's name.
+
+## Styling and accessibility
+
+A name fades a few seconds after its person stops moving or typing (`idleAfter`, 3000 ms by default) and shows again on hover. `@editor-components/collaboration/styles.css` draws the carets from `--editor-collab-*` tokens (`--editor-collab-caret-width`, `--editor-collab-label-font-size`, `--editor-collab-selection-mix` and others), with each person's color in `--editor-collab-color`. Carets are `aria-hidden` and nothing is announced when someone moves; say who is here as text, from `useCollaborators()`.
+
+## Plugins that write
+
+A plugin that writes in `appendTransaction` (an id, a normalized attribute) runs on every peer, so it skips a collaborator's edits and leaves the writing to the peer that made them. `isRemoteTransaction(tr, state)` from `@editor-components/core` tells them apart. A binding that dispatches another peer's edits itself adds the `remote` effect to them (`addEffects(tr, remote.of(true))`); one that marks them its own way is recognised by its own plugin key through the `remoteTransactions` facet, as the Yjs and Loro examples above do. @automerge/prosemirror marks its transactions only with `addToHistory: false`, which local edits kept out of undo carry too, so they aren't told apart.
+
+## Turning it on and off
+
+Each editor's binding is in it from the start; what the switch changes is a compartment holding the connection, a plugin (`definePlugin`) whose view joins the replica to the network and leaves when it is destroyed:
+
+```tsx
+const network = defineCompartment();
+const extension = union(binding, network.of(union()));
+
+// In the editor while the switch is on.
+function Online() {
+  useCompartment(network, connection);
+  return null;
+}
+```
+
+Leaving the binding in place while offline is what lets the copies merge: the CRDT records every edit, and joining exchanges what each side is missing. Taking the binding itself out would leave edits made meanwhile outside the CRDT, so when it came back the CRDT's document would replace them.
+
+The plugins are made once and kept (`plugins ??= [...]` in `definePlugin`), so a reconfigured editor holds the same plugin objects and they keep their state.
+
+<CodeTabs collapse={10}>
+  <Code title="peers.tsx" label="peers.tsx" code={peers} />
+</CodeTabs>

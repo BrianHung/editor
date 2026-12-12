@@ -1,0 +1,81 @@
+import { leafText, isDOMElement } from "@editor-components/core";
+import type { Markdown } from "@editor-components/markdown";
+import { DOMParser, DOMSerializer, Fragment, type Node, type Schema, type Slice } from "prosemirror-model";
+
+/** What copying puts on the clipboard: `copyOf`. */
+export interface Copied {
+  /** The clipboard's plain text: the text alone from inside one block, Markdown across blocks, a mention as its text. */
+  text: string;
+  /** Its HTML: the selection drawn by the schema's `toDOM`, so it pastes into an editor of the same schema with its marks and mentions. */
+  html: string;
+}
+
+/** The one textblock a fragment holds, through any wrappers around it (a list, its item), or null. */
+function onlyTextblock(content: Fragment): Node | null {
+  let node = content.childCount === 1 ? content.firstChild : null;
+  while (node && !node.isTextblock) node = node.childCount === 1 ? node.firstChild : null;
+  return node;
+}
+
+/** `content` with each inline node that reads as text (a mention) as that text, marks and all: in Markdown, it reads as it does on the page, not as HTML. */
+function asText(content: Fragment): Fragment {
+  const nodes: Node[] = [];
+  content.forEach((node) => {
+    const text = node.isInline && node.isLeaf && !node.isText ? leafText(node) : "";
+    if (text && !text.includes("\n")) nodes.push(node.type.schema.text(text, node.marks));
+    else nodes.push(node.isLeaf ? node : node.copy(asText(node.content)));
+  });
+  return Fragment.fromArray(nodes);
+}
+
+/** The plain text for `content`: see `Copied.text`. */
+function plainText(content: Fragment, schema: Schema, markdown: Markdown | null): string {
+  const block = onlyTextblock(content);
+  if (block) return block.textBetween(0, block.content.size, "\n", leafText);
+  const doc = markdown && schema.topNodeType.createAndFill(null, asText(content));
+  // Without Markdown, or with nodes that don't make a document, the blocks' text.
+  return doc ? markdown.serialize(doc).replace(/\n$/, "") : content.textBetween(0, content.size, "\n\n", leafText);
+}
+
+/**
+ * A part drawn beside a node's content, never part of it: a code block's header, a caret. A node
+ * drawn whole (a mention) has `data-node`, and a line break is a `<br>`, which the view also makes
+ * uneditable.
+ */
+const CHROME = '[contenteditable="false"]:not([data-node], br)';
+
+/**
+ * What `range` of a document drawn in `root` (an `Editor.Content` under `Editor.Static`) reads as,
+ * back in `schema`: its DOM, in copies of the elements it is inside, parsed by the schema's rules.
+ * Parts that aren't content (a code block's header) are left out. Null when `range` isn't inside `root`.
+ */
+function sliceOf(range: Range, root: Element, schema: Schema): Slice | null {
+  const inside = range.commonAncestorContainer;
+  if (range.collapsed || !root.contains(inside)) return null;
+  let held: globalThis.Node = range.cloneContents();
+  // The elements around the selection, without their other children: in a code block, the code
+  // keeps its block; in a list, the item keeps its list.
+  for (let at = isDOMElement(inside) ? inside : inside.parentElement; at && at !== root; at = at.parentElement) {
+    const copy = at.cloneNode(false);
+    copy.appendChild(held);
+    held = copy;
+  }
+  const holder = root.ownerDocument.createElement("div");
+  holder.appendChild(held);
+  for (const chrome of holder.querySelectorAll(CHROME)) chrome.remove();
+  return DOMParser.fromSchema(schema).parseSlice(holder);
+}
+
+/**
+ * What copying `range` of a document drawn in `root` puts on the clipboard, or null when `range`
+ * isn't inside it (a selection across several messages copies as the page's). Within one block the
+ * plain text is its text, a code block's code exactly; across blocks it is written by `markdown`
+ * (`@editor-components/markdown`'s `markdownOf`), or is the blocks' text a blank line apart without it.
+ */
+export function copyOf(range: Range, root: Element, schema: Schema, markdown: Markdown | null = null): Copied | null {
+  const slice = sliceOf(range, root, schema);
+  if (!slice?.content.size) return null;
+  const holder = root.ownerDocument.createElement("div");
+  holder.appendChild(DOMSerializer.fromSchema(schema).serializeFragment(slice.content, { document: root.ownerDocument }));
+  return { text: plainText(slice.content, schema, markdown), html: holder.innerHTML };
+}

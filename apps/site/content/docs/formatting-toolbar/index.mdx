@@ -1,0 +1,95 @@
+---
+title: Formatting Toolbar
+description: Buttons for bold, italic and the other marks, as a row or over the selected text.
+---
+
+import * as api from "@/docs/api";
+import { FormattingToolbarDemo } from "@/pages/examples/formatting-toolbar/demo";
+import demo from "@/pages/examples/formatting-toolbar/demo.tsx?raw";
+import source from "@/registry/formatting-toolbar.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <FormattingToolbarDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/formatting-toolbar.json" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/toolbar@alpha @base-ui/react sf-symbols-lib react-aria" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/formatting-toolbar.tsx" label="formatting-toolbar.tsx" code={source} />
+</CodeTabs>
+
+It uses `editor-menu`, `color-menu`, `editor-tooltip` and `editor-icons`; add them the same way.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+```tsx
+import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-toolbar";
+```
+
+`FormattingToolbar` is a row of mark buttons. `BubbleToolbar` shows after selected text, a card below and right of where the selection ends, as Notion's does (`placement="above"` centres a bar over it, as Linear's): turn into, the marks, link, equation, color and clear formatting, then quote, code block, lists and, with `onComment`, Comment. Turn into and the other menus that open beside their row open on hover.
+
+```tsx
+<Editor.Root extension={extension}>
+  <FormattingToolbar />
+  <Editor.Content />
+  <BubbleToolbar />
+</Editor.Root>
+```
+
+Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar (the named command `focusToolbar`, which `focusToolbar.bind(keys)` moves, and the editable's `aria-keyshortcuts` names); Escape returns it. The command asks with the event `toolbarFocusRequested`, which `useBubbleMenu` hears; a toolbar of your own listens with `useEffectListener(toolbarFocusRequested, …)`. Escape in one of its menus goes back to the text, so a second Escape selects the block, as in Notion. A button for a mark the schema lacks is left out.
+
+## Examples
+
+### Your own buttons
+
+Compose the parts in any order, and add your actions after them:
+
+```tsx
+<BubbleToolbar onLink={openLink} actions={<button type="button">Comment</button>}>
+  <BlockMenu />
+  <MarkButtons marks={["strong", "em", "code"]} />
+  <LinkButton onLink={openLink} />
+</BubbleToolbar>
+```
+
+## API Reference
+
+### FormattingToolbar
+
+<PropsTable rows={api.formattingToolbarProps} />
+
+### BubbleToolbar
+
+<PropsTable rows={api.bubbleToolbarProps} />

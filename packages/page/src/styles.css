@@ -1,0 +1,102 @@
+/*
+ * @editor-components/page's styles: a page's grid of named lines, its header, typeface, small text
+ * and title, from the tokens in @editor-components/react/tokens.css. Every rule is in the
+ * `editor-components.page` layer, so any CSS of yours wins. Import it with tokens.css and
+ * @editor-components/react/base.css, in any order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.message,
+  editor-components.styles;
+
+@layer editor-components.page {
+  /*
+   * A page, from @editor-components/page's `data-page`: its blocks on a grid of named lines, a text
+   * column (content) with room either side of it (wide), then the gutters to the page's edges (full).
+   *
+   *   [full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]
+   *
+   * Every block sits in the text column; one with `data-layout="wide"` or `"full"` (`defineBlockWidth`:
+   * code blocks, rows of columns, media) spans to those lines. The tracks are the --editor-page-* tokens; their
+   * defaults make the text column the whole element, so a page is laid out as before until a style
+   * sets them. Full width (`data-full-width`) widens the text column to the gutters. A page's header
+   * (`data-slot="page-header"`, from @editor-components/page/react), just before the editor, is laid out on
+   * the same lines.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) {
+    /* How far the text column is from the page's edge: a full-width block pads by it to line up with the text. */
+    --editor-page-inset: max(var(--editor-page-gutter), (100% - var(--editor-page-content-width)) / 2);
+    display: grid;
+    grid-template-columns:
+      [full-start] minmax(var(--editor-page-gutter), 1fr)
+      [wide-start] minmax(0, calc((var(--editor-page-wide-width, var(--editor-page-content-width)) - var(--editor-page-content-width)) / 2))
+      [content-start] min(var(--editor-page-content-width), 100% - 2 * var(--editor-page-gutter))
+      [content-end] minmax(0, calc((var(--editor-page-wide-width, var(--editor-page-content-width)) - var(--editor-page-content-width)) / 2))
+      [wide-end] minmax(var(--editor-page-gutter), 1fr) [full-end];
+    align-content: start;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-full-width], [data-slot="page-header"][data-full-width]) {
+    --editor-page-content-width: 100%;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) > :where(*) {
+    grid-column: content;
+    min-width: 0;
+  }
+  /* A grid's blocks keep their children's margins inside them, where a page laid out in a column let the
+     two meet: a list's first item adds no gap to the list's own, so a list starts where a flat one does. */
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where(ul, ol) > :where(li:first-child) {
+    margin-block-start: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) > :where([data-layout="wide"]) {
+    grid-column: wide;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page], [data-slot="page-header"]) > :where([data-layout="full"]) {
+    grid-column: full;
+  }
+  /* The header's cover fills its band, cut to its `coverPosition`; an image icon fills its box. */
+  :where([data-slot="page-cover"]) {
+    object-fit: cover;
+  }
+  :where([data-slot="page-icon"]) > :where(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /*
+   * A page's settings, from @editor-components/page: its typeface (`data-font`, serif or mono) and
+   * small text (`data-small-text`), from the --editor-page-font-* tokens. The title
+   * (`definePageTitle`, `[data-node="title"]`) is --editor-page-title-size, whatever the text's size.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="serif"]) {
+    --editor-font: var(--editor-page-font-serif);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-font="mono"]) {
+    --editor-font: var(--editor-page-font-mono, var(--editor-font-mono));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page][data-small-text]) {
+    --editor-font-size: var(--editor-page-small-font-size);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="title"]) {
+    padding-block-start: 0;
+    font-size: var(--editor-page-title-size);
+    font-weight: var(--editor-page-title-weight);
+    line-height: 1.2;
+  }
+}

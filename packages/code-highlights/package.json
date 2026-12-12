@@ -1,0 +1,78 @@
+{
+  "name": "@editor-components/code-highlights",
+  "version": "1.0.0-alpha.0",
+  "description": "Syntax highlighting for @editor-components code blocks with @pierre/highlights: each block highlighted once its language loads, then only the lines an edit changes.",
+  "keywords": [
+    "prosemirror",
+    "editor",
+    "rich-text",
+    "code-block",
+    "syntax-highlighting",
+    "highlights"
+  ],
+  "license": "MIT",
+  "author": "Brian Hung",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrianHung/editor.git",
+    "directory": "packages/code-highlights"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@editor-components/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./languages": {
+      "@editor-components/source": "./src/languages.ts",
+      "types": "./dist/languages.d.ts",
+      "default": "./dist/languages.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build",
+    "gen:languages": "node scripts/gen-languages.mjs"
+  },
+  "peerDependencies": {
+    "@editor-components/core": "^1.0.0-alpha.0",
+    "@pierre/highlights": "^0.6.0",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.44.3"
+  },
+  "devDependencies": {
+    "@editor-components/basic": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/extensions": "^1.0.0-alpha.0",
+    "@pierre/highlights": "^0.6.0",
+    "jsdom": "^26.1.0",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.44.3",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "homepage": "https://editor-components.brianhung.me/docs/code-block",
+  "bugs": {
+    "url": "https://github.com/BrianHung/editor/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

@@ -1,0 +1,117 @@
+import type { Node } from "prosemirror-model";
+import { type Command, Plugin, PluginKey } from "prosemirror-state";
+import { Decoration, DecorationSet } from "prosemirror-view";
+import { changedMapping, changedRanges, defineFacet, defineNodeAttr, definePlugin, type Extension, type Facet, union } from "@editor-components/core";
+
+/**
+ * How wide a block sits on a page, past its text column: `"wide"`, a little wider than the text, or
+ * `"full"`, across the page. A block in the column has none. The DOM gets it as `data-layout`, which a
+ * page's layout reads (a block outside a page stays in its column).
+ */
+export type BlockWidth = "wide" | "full";
+
+const widthsAll: readonly BlockWidth[] = ["wide", "full"];
+
+const isBlockWidth = (value: unknown): value is BlockWidth => value === "wide" || value === "full";
+
+/** How wide a block sits past the text column, or null in the column (or for a block that takes no width). */
+export const blockWidthOf = (node: Node): BlockWidth | null => (isBlockWidth(node.attrs.layout) ? node.attrs.layout : null);
+
+/** `data-layout` for a block's DOM, or nothing in the column. */
+const blockWidthAttrs = (width: unknown): Record<string, string> => (isBlockWidth(width) ? { "data-layout": width } : {});
+
+/** The node types that take a width, and which widths each takes. */
+type WidthInput = { type: string; widths: readonly BlockWidth[] };
+const widthTypes: Facet<WidthInput> = defineFacet<WidthInput>({
+  name: "blockWidths",
+  enables: definePlugin((ctx) => {
+    const types = new Set(ctx.facet(widthTypes).map((w) => w.type));
+    // The attribute goes on the node view's own element too, whatever draws it: a decoration.
+    const decoration = (node: Node, pos: number) =>
+      types.has(node.type.name) && isBlockWidth(node.attrs.layout) ? Decoration.node(pos, pos + node.nodeSize, { "data-layout": node.attrs.layout }) : null;
+    const decorate = (doc: Node) => {
+      const decorations: Decoration[] = [];
+      doc.forEach((node, pos) => {
+        const found = decoration(node, pos);
+        if (found) decorations.push(found);
+      });
+      return DecorationSet.create(doc, decorations);
+    };
+    const key = new PluginKey<DecorationSet>("blockWidths");
+    return new Plugin<DecorationSet>({
+      key,
+      state: {
+        init: (_, state) => decorate(state.doc),
+        // Mapped (through `changedMapping`, so a whole-document replace keeps the rest), and the
+        // top-level blocks the edit wrote decorated again.
+        apply(tr, set) {
+          if (!tr.docChanged) return set;
+          set = set.map(changedMapping(tr), tr.doc);
+          for (const { from, to } of changedRanges([tr])) {
+            const add: Decoration[] = [];
+            let start = from;
+            let end = to;
+            tr.doc.nodesBetween(from, to, (node, pos) => {
+              start = Math.min(start, pos);
+              end = Math.max(end, pos + node.nodeSize);
+              const found = decoration(node, pos);
+              if (found) add.push(found);
+              return false;
+            });
+            set = set.remove(set.find(start, end).filter((d) => d.from >= start && d.to <= end)).add(tr.doc, add);
+          }
+          return set;
+        },
+      },
+      props: { decorations: (state) => key.getState(state) },
+    });
+  }),
+});
+
+/** Options for `defineBlockWidth`. */
+export interface BlockWidthOptions {
+  /** The node type that takes a width. */
+  type: string;
+  /** The widths it takes. Default both. */
+  widths?: readonly BlockWidth[];
+}
+
+/**
+ * Lets a top-level block of `type` sit wider than the page's text column: a `layout` attribute,
+ * `null` (the column), `"wide"` or `"full"`, written and read as `data-layout`. Each package declares
+ * its own blocks' widths; `setBlockWidth` changes one.
+ */
+export function defineBlockWidth({ type, widths = widthsAll }: BlockWidthOptions): Extension<never, never> {
+  return union(
+    widthTypes.of({ type, widths }),
+    defineNodeAttr({
+      type,
+      attr: "layout",
+      default: null,
+      validate: (value: unknown) => {
+        if (value !== null && !(isBlockWidth(value) && widths.includes(value))) throw new RangeError(`A ${type} can't be ${String(value)} wide`);
+      },
+      toDOM: (value) => blockWidthAttrs(value),
+      parseDOM: (dom) => {
+        const value = dom.getAttribute("data-layout");
+        return isBlockWidth(value) && widths.includes(value) ? value : null;
+      },
+    }),
+  );
+}
+
+/** Set the width of the top-level block at `pos`, or put it back in the column with null. Fails where the block takes no such width or has it already. */
+export const setBlockWidth =
+  (width: BlockWidth | null, pos: number): Command =>
+  (state, dispatch) => {
+    const node = state.doc.nodeAt(pos);
+    if (!node || !("layout" in node.attrs) || state.doc.resolve(pos).depth !== 0) return false;
+    if (node.attrs.layout === width) return false;
+    try {
+      node.type.create({ ...node.attrs, layout: width });
+    } catch {
+      return false;
+    }
+    dispatch?.(state.tr.setNodeAttribute(pos, "layout", width));
+    return true;
+  };

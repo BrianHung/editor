@@ -1,0 +1,151 @@
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { NodeSelection } from "prosemirror-state";
+import { afterEach, expect, test } from "vitest";
+import { columnWidthsPreviewOf, defineColumns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns } from "../src";
+import { setup } from "@editor-components/test-utils";
+
+let current: ReturnType<typeof setup> | undefined;
+const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineColumns()), content));
+afterEach(() => current?.destroy());
+
+const row = (...columns: string[]) => `<div data-node="column_list">${columns.map((c) => `<div data-node="column">${c}</div>`).join("")}</div>`;
+/** The position of the block whose text is `text`. */
+const at = (view: ReturnType<typeof setup>["view"], text: string) => {
+  let found = -1;
+  view.state.doc.descendants((node, pos) => {
+    if (node.isTextblock && node.textContent === text) found = pos;
+  });
+  return found;
+};
+
+test("a row left with one column gives way to its blocks, the cursor staying in them", () => {
+  const { view, doc, select } = page(row("<p>A</p><p>A2</p>", "<p>B</p>"));
+  select(at(view, "A2") + 2);
+  // B's column goes: the row unwraps, and the cursor is still after the A2's "A".
+  const b = at(view, "B");
+  view.dispatch(view.state.tr.delete(b - 1, b + 4));
+  expect(doc()).toBe('doc(paragraph("A"), paragraph("A2"))');
+  expect(view.state.selection.from).toBe(at(view, "A2") + 2);
+});
+
+test("a row pasted into a column is flattened into it; a column with no width in a sized row gets an equal share", () => {
+  const { view, doc } = page(row("<p>A</p>", "<p>B</p>"));
+  const nested = view.state.schema.nodeFromJSON({
+    type: "column_list",
+    content: [
+      { type: "column", content: [{ type: "paragraph", content: [{ type: "text", text: "x" }] }] },
+      { type: "column", content: [{ type: "paragraph", content: [{ type: "text", text: "y" }] }] },
+    ],
+  });
+  view.dispatch(view.state.tr.insert(at(view, "A") + 3, nested));
+  expect(doc()).toBe('doc(column_list(column(paragraph("A"), paragraph("x"), paragraph("y")), column(paragraph("B"))))');
+
+  setColumnWidths([0.3, 0.7], 0)(view.state, view.dispatch);
+  const col = view.state.schema.nodes.column!.create(null, view.state.schema.nodes.paragraph!.create());
+  view.dispatch(view.state.tr.insert(view.state.doc.firstChild!.nodeSize - 1, col));
+  expect(view.state.doc.firstChild!.content.content.map((c) => c.attrs.width)).toEqual([0.225, 0.525, 0.25]);
+});
+
+test("/3 columns takes an empty line's place, with the cursor in the first; Turn into keeps the text", () => {
+  const { view, doc, select, type } = page("<p>Intro</p><p></p>");
+  select(at(view, "") + 1);
+  view.dispatch(view.state.tr);
+  insertColumns(3)(view.state, view.dispatch);
+  type("One");
+  expect(doc()).toBe('doc(paragraph("Intro"), column_list(column(paragraph("One")), column(paragraph), column(paragraph)))');
+
+  // Not inside a column: they never nest.
+  expect(wrapInColumns(2)(view.state)).toBe(false);
+  select(3);
+  wrapInColumns(2)(view.state, view.dispatch);
+  expect(doc()).toBe(
+    'doc(column_list(column(paragraph("Intro")), column(paragraph)), column_list(column(paragraph("One")), column(paragraph), column(paragraph)))',
+  );
+  expect(view.state.selection.$from.parent.textContent).toBe("Intro");
+});
+
+test("a block dropped beside another makes a row; beside a column, a new column; leaving one column unwraps it", () => {
+  const { view, doc } = page("<p>A</p><p>B</p><p>C</p>");
+  const move = (text: string, target: number, side: "left" | "right") => {
+    const pos = at(view, text);
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
+    return placeBeside({ from: pos, to: pos + view.state.doc.nodeAt(pos)!.nodeSize, target, side })(view.state, view.dispatch);
+  };
+  expect(move("B", at(view, "A"), "right")).toBe(true);
+  expect(doc()).toBe('doc(column_list(column(paragraph("A")), column(paragraph("B"))), paragraph("C"))');
+  expect(view.state.selection).toBeInstanceOf(NodeSelection);
+
+  // C to the left of A's column: three columns.
+  expect(move("C", at(view, "A") - 1, "left")).toBe(true);
+  expect(doc()).toBe('doc(column_list(column(paragraph("C")), column(paragraph("A")), column(paragraph("B"))))');
+
+  // Beside its own column it stays put.
+  expect(move("C", at(view, "C") - 1, "right")).toBe(false);
+
+  // A and B out to a new row with D: the row they leave has one column, and gives way to C.
+  view.dispatch(view.state.tr.insert(view.state.doc.content.size, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("D"))));
+  move("A", at(view, "D"), "left");
+  move("B", at(view, "D") - 1, "left");
+  expect(doc()).toBe('doc(paragraph("C"), column_list(column(paragraph("A")), column(paragraph("B")), column(paragraph("D"))))');
+});
+
+test("placeBeside says no, dry or run alike, beside a block that holds what is dragged", () => {
+  const { view, doc } = page("<blockquote><p>A</p></blockquote><p>B</p>");
+  const quote = 0;
+  const a = at(view, "A");
+  const command = placeBeside({ from: a, to: a + view.state.doc.nodeAt(a)!.nodeSize, target: quote, side: "right" });
+  expect(command(view.state)).toBe(false);
+  expect(command(view.state, view.dispatch)).toBe(false);
+  expect(doc()).toBe('doc(blockquote(paragraph("A")), paragraph("B"))');
+});
+
+test("Backspace at a column's start joins it to the column before, which then gives way", () => {
+  const { view, doc, select, press } = page(`${row("<p>A</p><p>A2</p>", "<p>B</p>")}<p>After</p>`);
+  select(at(view, "B") + 1);
+  press("Backspace");
+  expect(doc()).toBe('doc(paragraph("A"), paragraph("A2B"), paragraph("After"))');
+  expect(view.state.selection.from).toBe(at(view, "A2B") + 3);
+});
+
+test("Backspace at the start of a list item with items under it, first in a column, takes the item out of the list, its children kept", () => {
+  const { view, doc, select, press } = page(row("<p>A</p>", "<ul><li><p>x</p><ul><li><p>child</p></li></ul></li></ul>"));
+  select(at(view, "x") + 1);
+  press("Backspace");
+  expect(doc()).toBe('doc(column_list(column(paragraph("A")), column(paragraph("x"), bullet_list(list_item(paragraph("child"))))))');
+});
+
+test("a preview draws shares on a row's columns, leaving the document alone, until it changes", () => {
+  const { view } = page(row("<p>A</p>", "<p>B</p>"));
+  const pos = at(view, "A") - 2;
+  const width = () =>
+    [...view.dom.querySelectorAll<HTMLElement>("[data-node=column]")].map(
+      (c) => c.style.getPropertyValue("--editor-column-preview-width") || c.style.getPropertyValue("--editor-column-width"),
+    );
+  const before = view.state.doc;
+  expect(previewColumnWidths(pos, [0.3])(view.state)).toBe(false);
+  expect(previewColumnWidths(pos + 1, [0.3, 0.7])(view.state)).toBe(false);
+  expect(previewColumnWidths(pos, [0.3, 0.7])(view.state, view.dispatch)).toBe(true);
+  expect(width()).toEqual(["0.3", "0.7"]);
+  expect(view.state.doc).toBe(before);
+  expect(columnWidthsPreviewOf(view.state)).toEqual({ pos, widths: [0.3, 0.7] });
+  // Storing widths ends it: the columns draw their own.
+  setColumnWidths([0.6, 0.4], pos)(view.state, view.dispatch);
+  expect(columnWidthsPreviewOf(view.state)).toBeNull();
+  expect(width()).toEqual(["0.6", "0.4"]);
+  previewColumnWidths(pos, [0.2, 0.8])(view.state, view.dispatch);
+  expect(width()).toEqual(["0.2", "0.8"]);
+  previewColumnWidths(pos, null)(view.state, view.dispatch);
+  expect(width()).toEqual(["0.6", "0.4"]);
+});
+
+test("two editors from one extension each draw their own columns", () => {
+  const extension = union(defineBasicExtension(), defineColumns());
+  const a = setup(extension, row("<p>A</p>", "<p>B</p>"));
+  const b = setup(extension, row("<p>A</p>", "<p>B</p>"));
+  setColumnWidths([0.6, 0.4], at(a.view, "A") - 2)(a.view.state, a.view.dispatch);
+  const width = (view: typeof a.view) => view.dom.querySelector<HTMLElement>("[data-node=column]")!.style.getPropertyValue("--editor-column-width");
+  expect([width(a.view), width(b.view)]).toEqual(["0.6", ""]);
+  a.destroy();
+  b.destroy();
+});

@@ -1,0 +1,112 @@
+import { defineNodes, union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { getHTML } from "@editor-components/core";
+import { setup } from "@editor-components/test-utils";
+import { afterEach, describe, expect, test } from "vitest";
+import { codePreviewOf, defineMermaid, renderMermaid, setCodePreview, zoomDiagram } from "../src";
+import { diagramImage } from "../src/image";
+
+let current: ReturnType<typeof setup> | undefined;
+afterEach(() => current?.destroy());
+
+describe("a Mermaid code block", () => {
+  test("shows code and diagram by default, keeps the mode it is set to in its HTML, and only Mermaid blocks have one", () => {
+    current = setup(
+      union(defineBasicExtension(), defineMermaid()),
+      '<pre data-language="mermaid"><code>graph TD; A--&gt;B</code></pre><pre data-language="ts"><code>x</code></pre>',
+    );
+    const { view, run } = current;
+    expect(codePreviewOf(view.state.doc.child(0))).toBe("split");
+    expect(codePreviewOf(view.state.doc.child(1))).toBeNull();
+    expect(run(setCodePreview("preview", 0))).toBe(true);
+    expect(codePreviewOf(view.state.doc.child(0))).toBe("preview");
+    expect(getHTML(view.state.doc)).toContain('data-preview="preview"');
+    expect(run(setCodePreview("preview", view.state.doc.child(0).nodeSize))).toBe(false);
+    expect(view.state.doc.child(1).attrs.preview).toBeNull();
+    // Without a position, the block the cursor is in.
+    current.select(3);
+    expect(run(setCodePreview("code"))).toBe(true);
+    expect(codePreviewOf(view.state.doc.child(0))).toBe("code");
+  });
+
+  test("a captioned diagram takes a mode from its caption or its figure's position; one it shows already fails, dispatching nothing", () => {
+    current = setup(
+      union(defineBasicExtension(), defineMermaid()),
+      '<figure data-node="code_figure"><pre data-language="mermaid"><code>graph TD</code></pre><figcaption>Flow</figcaption></figure>',
+    );
+    const { view, run } = current;
+    const diagram = () => codePreviewOf(view.state.doc.child(0).child(0));
+    expect(run(setCodePreview("preview", 0))).toBe(true);
+    expect(diagram()).toBe("preview");
+    // In the caption, after "Fl".
+    current.select(view.state.doc.child(0).child(0).nodeSize + 4);
+    expect(run(setCodePreview("code"))).toBe(true);
+    expect(diagram()).toBe("code");
+    const before = view.state;
+    expect(run(setCodePreview("code"))).toBe(false);
+    expect(view.state).toBe(before);
+  });
+
+  test("an empty diagram or one Mermaid can't read gives an error, not a throw", async () => {
+    expect(await renderMermaid("  ")).toEqual({ error: "Empty diagram" });
+    const failing = { default: { initialize() {}, render: () => Promise.reject(new Error("Parse error on line 1")) } };
+    expect(await renderMermaid("graph ???", { load: async () => failing })).toEqual({ error: "Parse error on line 1" });
+  });
+
+  test("each diagram renders under an id of its own, and the element a failed one leaves behind is removed, after an empty one too", async () => {
+    const ids: string[] = [];
+    const failing = {
+      default: {
+        initialize() {},
+        render(id: string) {
+          ids.push(id);
+          // As Mermaid does: it measures in an element `d` + id, and leaves it when the diagram fails.
+          const left = document.createElement("div");
+          left.id = `d${id}`;
+          document.body.append(left);
+          return Promise.reject(new Error("Parse error"));
+        },
+      },
+    };
+    await renderMermaid("graph A", { load: async () => failing });
+    await renderMermaid("");
+    await renderMermaid("graph B", { load: async () => failing });
+    expect(new Set(ids).size).toBe(2);
+    for (const id of ids) expect(document.getElementById(`d${id}`)).toBeNull();
+  });
+
+  test("only a code_block, the node that has a preview, takes one", () => {
+    const snippet = defineNodes({
+      snippet: {
+        content: "text*",
+        group: "block",
+        code: true,
+        attrs: { language: { default: "mermaid" } },
+        parseDOM: [{ tag: "samp" }],
+        toDOM: () => ["samp", 0],
+      },
+    });
+    current = setup(union(defineBasicExtension(), defineMermaid(), snippet), "<samp>graph TD</samp>");
+    expect(codePreviewOf(current.view.state.doc.child(0))).toBeNull();
+    expect(current.run(setCodePreview("code", 0))).toBe(false);
+  });
+
+  test("without defineMermaid, a Mermaid code block has no preview to set: setting one fails and dispatches nothing", () => {
+    current = setup(defineBasicExtension(), '<pre data-language="mermaid"><code>graph TD</code></pre>');
+    expect(setCodePreview("code", 0)(current.view.state, () => expect.unreachable())).toBe(false);
+  });
+
+  test("an expanded diagram zooms by halves from 50% to 400%, and saves as its SVG at its own size", async () => {
+    expect([zoomDiagram(1, 1), zoomDiagram(1, -1), zoomDiagram(0.5, -1), zoomDiagram(4, 1)]).toEqual([1.5, 0.5, 0.5, 4]);
+    const host = document.createElement("div");
+    host.innerHTML = '<svg viewBox="0 0 120 40" style="max-width: 120px"><text>A</text></svg>';
+    const file = await diagramImage(host.querySelector("svg")!);
+    expect(file.type).toBe("image/svg+xml");
+    const text = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.readAsText(file);
+    });
+    expect(text).toMatch(/^<svg[^>]* width="120" height="40"/);
+  });
+});

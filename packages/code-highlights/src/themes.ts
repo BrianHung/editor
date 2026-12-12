@@ -1,0 +1,125 @@
+import type * as Pierre from "@pierre/highlights";
+import type { Theme } from "@pierre/highlights";
+import { type CodeHighlightsOptions, type Highlights, type HighlightsOptions, withLanguage } from "./options";
+
+/* The themes: Pierre's two by default, or every color a `--editor-code-*` variable. */
+
+/** What `codeToTokens` gives for one language before the live tokenizer is here. */
+export type Tokens = (code: string, language: string) => Pierre.TokensResult;
+
+/** Pierre's whole-block highlighter for one language, and the options it highlights with. */
+export async function painter(
+  name: string,
+  load: NonNullable<CodeHighlightsOptions["loadLanguage"]>,
+  given: HighlightsOptions | undefined,
+): Promise<{ tokens: Tokens; options: HighlightsOptions }> {
+  const [core, module, options] = await Promise.all([import("@pierre/highlights/core"), load(name), given ?? pierreThemes()]);
+  const language = "default" in module ? module.default : module;
+  const themes = options.theme ? [options.theme] : Object.values(options.themes);
+  const highlighter = await core.createHighlighter({ langs: [language], themes });
+  return {
+    options,
+    tokens: (code, lang) => highlighter.codeToTokens(code, withLanguage(options, lang)),
+  };
+}
+
+/** The default themes on their own, for highlighting before the module that has them loads. */
+async function pierreThemes(): Promise<HighlightsOptions> {
+  const [light, dark] = await Promise.all([import("@pierre/highlights/themes/pierre-light"), import("@pierre/highlights/themes/pierre-dark")]);
+  return defaultOptions({ pierreLight: light.default, pierreDark: dark.default });
+}
+
+/** Pierre Light and Pierre Dark in one `light-dark()` color, or the CSS variables for a module without them. */
+export function defaultOptions({ pierreLight, pierreDark }: Pick<Highlights, "pierreLight" | "pierreDark">): HighlightsOptions {
+  if (!pierreLight || !pierreDark) return { theme: cssVariablesTheme };
+  return { themes: { light: pierreLight, dark: pierreDark }, defaultColor: "light-dark()" };
+}
+
+/**
+ * Each token's color, as the `--editor-code-*` variable it reads, and the color it falls back to
+ * without one: Pierre Light's and Pierre Dark's, in `light-dark()`. `text` is code no token matched.
+ */
+const codeTokens = {
+  text: "currentColor",
+  comment: "#737373",
+  keyword: "light-dark(#d32a61, #ff678d)",
+  operator: "#08c0ef",
+  punctuation: "#636363",
+  string: "light-dark(#199f43, #5ecc71)",
+  regex: "light-dark(#17a5af, #64d1db)",
+  number: "light-dark(#1ca1c7, #68cdf2)",
+  constant: "light-dark(#d5a910, #ffd452)",
+  function: "light-dark(#693acf, #9d6afb)",
+  type: "light-dark(#a631be, #d568ea)",
+  variable: "light-dark(#d47628, #ffa359)",
+  property: "light-dark(#d47628, #ffa359)",
+  attribute: "light-dark(#18a46c, #60d199)",
+  tag: "light-dark(#d5512f, #ff855e)",
+} as const;
+
+/** A token in `codeTokens`. */
+export type CodeToken = keyof typeof codeTokens;
+
+// Pierre's scopes to tokens. A dotted scope not listed takes its parent's (`keyword.control`, `keyword`);
+// the rest are listed as `text`, since Pierre gives an unlisted one `--editor-code-foreground`.
+type Scope = CodeToken | { color: CodeToken; font_style?: string; font_weight?: number };
+const scopes: [scope: string, token: Scope][] = [
+  ["attribute", "attribute"],
+  ["boolean", "number"],
+  ["comment", "comment"],
+  ["constant", "constant"],
+  ["constructor", "type"],
+  ["diff.minus", "keyword"],
+  ["diff.plus", "string"],
+  ["embedded", "text"],
+  ["emphasis", { color: "text", font_style: "italic" }],
+  ["emphasis.strong", { color: "text", font_weight: 700 }],
+  ["emphasis.strong.italic", { color: "text", font_style: "italic", font_weight: 700 }],
+  ["enum", "type"],
+  ["function", "function"],
+  ["hint", "comment"],
+  ["keyword", "keyword"],
+  ["keyword.operator", "operator"],
+  ["label", "constant"],
+  ["link_text", "text"],
+  ["link_uri", "string"],
+  ["markup", "text"],
+  ["namespace", "type"],
+  ["number", "number"],
+  ["operator", "operator"],
+  ["predictive", "comment"],
+  ["preproc", "keyword"],
+  ["primary", "text"],
+  ["property", "property"],
+  ["punctuation", "punctuation"],
+  ["selector", "tag"],
+  ["string", "string"],
+  ["string.escape", "regex"],
+  ["string.regex", "regex"],
+  ["string.special.symbol", "constant"],
+  ["tag", "tag"],
+  ["tag.component.jsx", "type"],
+  ["text", "text"],
+  ["title", { color: "keyword", font_weight: 700 }],
+  ["type", "type"],
+  ["variable", "variable"],
+  ["variable.special", "keyword"],
+  ["variant", "constant"],
+];
+
+/**
+ * A theme whose every color is a CSS variable, `var(--editor-code-keyword, …)`, falling back to
+ * `codeTokens`. Set the variables on any ancestor of the editor to restyle its code, per editor or
+ * per color scheme, with no re-highlight.
+ */
+export const cssVariablesTheme: Theme = {
+  name: "Editor code tokens",
+  appearance: "light",
+  cssVariables: { prefix: "--editor-code-", defaults: codeTokens },
+  // Code that no scope matched reads `text`; `background` is the code block's own token.
+  style: {
+    foreground: "text",
+    background: "background",
+    syntax: Object.fromEntries(scopes.map(([scope, token]) => [scope, typeof token === "string" ? { color: token } : token])),
+  },
+};

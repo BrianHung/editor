@@ -1,0 +1,87 @@
+import { expect, test } from "@playwright/test";
+
+test("⌘/ opens the block's menu on its search; typing filters; an action keeps the text focused; Escape goes back", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("first");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("second");
+
+  await page.keyboard.press("ControlOrMeta+/");
+  const menu = page.getByRole("menu", { name: "Block" });
+  await expect(menu).toBeVisible();
+  // The field is beside the menu, not in it, and keeps focus while the arrows move the highlight.
+  await expect(page.getByRole("searchbox", { name: "Search actions" })).toBeFocused();
+  await page.keyboard.type("dupl");
+  await expect(menu.getByRole("menuitem")).toHaveText([/^Duplicate/]);
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(text).toBeFocused();
+
+  await page.keyboard.press("ControlOrMeta+/");
+  await menu.getByRole("menuitem", { name: /move up/i }).click();
+  const paragraphs = text.locator(":scope > p");
+  await expect(paragraphs.filter({ hasText: "second" })).toHaveCount(1);
+  const order = await paragraphs.allTextContents();
+  expect(order.indexOf("second")).toBe(order.indexOf("first") - 1);
+  await expect(text).toBeFocused();
+  await page.keyboard.type("!");
+  await expect(paragraphs.filter({ hasText: /^second!$/ })).toHaveCount(1);
+});
+
+test("the block menu's search keeps focus: ↓ moves the highlight, Enter turns the block into a heading, and the text has focus again", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("a title");
+  await page.keyboard.press("ControlOrMeta+/");
+  const search = page.getByRole("searchbox", { name: "Search actions" });
+  await expect(search).toBeFocused();
+  await page.keyboard.type("head");
+  // The kinds Turn into offers are rows of their own while searching; the first match is highlighted.
+  const menu = page.getByRole("menu", { name: "Block" });
+  await expect(menu.getByRole("menuitemradio", { name: "Heading 1", exact: true })).toHaveAttribute("data-highlighted", "");
+  await page.keyboard.press("ArrowDown");
+  const second = menu.getByRole("menuitemradio", { name: "Heading 2", exact: true });
+  await expect(second).toHaveAttribute("data-highlighted", "");
+  await expect(search).toBeFocused();
+  await expect(search).toHaveAttribute("aria-activedescendant", (await second.getAttribute("id")) ?? "");
+  await page.keyboard.press("Enter");
+  await expect(menu).toHaveCount(0);
+  await expect(text.locator(":scope > h2").filter({ hasText: "a title" })).toHaveCount(1);
+  await expect(text).toBeFocused();
+});
+
+test("text color from the toolbar applies to the selection and the menu shows it checked", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("paint me");
+  await expect(text.locator("p").last()).toHaveText("paint me");
+  for (let i = 0; i < 2; i++) await page.keyboard.press("Shift+ArrowLeft");
+  const toolbar = page.locator("[data-slot=bubble-menu]");
+  await toolbar.getByRole("button", { name: /^Color/ }).click();
+  const red = page.getByRole("menuitemradio", { name: /^Red/ }).first();
+  await red.click();
+  await expect(text.locator("p").last().locator("[data-color]")).toHaveText("me");
+  await expect(text).toBeFocused();
+  // ⌘⇧H applies the color picked last.
+  for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowLeft");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("ControlOrMeta+Shift+h");
+  await expect(text.locator("p").last().locator("[data-color]").first()).toHaveText("paint");
+  await toolbar.getByRole("button", { name: /^Color/ }).click();
+  await expect(page.getByRole("menuitemradio", { name: /^Red/ }).first()).toHaveAttribute("aria-checked", "true");
+});
+
+test("a list item's Turn into says it is a list, as the toolbar does", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("- groceries");
+  await page.keyboard.press("ControlOrMeta+/");
+  await page.getByRole("menuitem", { name: "Turn into" }).click();
+  await expect(page.getByRole("menuitemradio", { name: "Bulleted list" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("menuitemradio", { name: "Text" })).toHaveAttribute("aria-checked", "false");
+});

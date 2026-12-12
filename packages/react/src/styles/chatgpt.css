@@ -1,0 +1,231 @@
+/*
+ * ChatGPT's prompt box, as measured: tokens and rules under `.style-chatgpt`, so the look applies
+ * only inside an element with that class. Its rules are in the `editor-components.styles` layer,
+ * above the content's in whatever order the files are imported. Put the class on an ancestor of the
+ * editor and on the portal its menus render in (`PortalContainerProvider`). Light and dark follow
+ * `color-scheme`; a `.dark` ancestor takes the shadows measured in dark.
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.message,
+  editor-components.styles;
+
+@layer editor-components.styles {
+  .style-chatgpt {
+    /* Motion, measured in ChatGPT: its menus, `/` and +, open and close at once. */
+    --editor-menu-duration: 0ms;
+    --editor-menu-exit-duration: 0ms;
+    /* A long menu's edges fade over 16px, trading off as it scrolls from top to bottom. */
+    --editor-menu-scroll-fade: 16px;
+    --editor-menu-scroll-fade-mode: progress;
+    --editor-font: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+    --editor-foreground: light-dark(#0d0d0d, #ededed);
+    --editor-font-size: 16px;
+    --editor-line-height: 26px;
+    /* Messages, as ChatGPT shows them: a reply's 16/26px text, its blocks 8px apart; your own in a
+     * blue bubble at the end of its row, 16/24px, 22px corners, 10px by 16px in, at most 70% wide. */
+    --editor-message-block-gap: 8px;
+    --editor-message-bubble-background: light-dark(#e8f3fe, #173e76);
+    --editor-message-bubble-foreground: light-dark(#0c274a, #f6fafe);
+    --editor-message-bubble-radius: 22px;
+    --editor-message-bubble-padding: 10px 16px;
+    --editor-message-bubble-max-width: 70%;
+    --editor-message-bubble-line-height: 24px;
+    /* Lists, measured in ChatGPT: each level 32px in, a disc or a number at every level, in tabular figures. */
+    --editor-list-indent: 32px;
+    --editor-list-bullet-2: disc;
+    --editor-list-bullet-3: disc;
+    --editor-list-number-2: decimal;
+    --editor-list-number-3: decimal;
+    --editor-list-number-variant: tabular-nums;
+    --editor-muted: light-dark(#8f8f8f, #afafaf);
+    --editor-code-caption-foreground: light-dark(#737373, #a3a3a3);
+    --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
+    --editor-code-background: light-dark(#ececec, #424242);
+    --editor-math-hover-background: light-dark(#f5f5f5, #262626);
+    --editor-code-foreground: inherit;
+    --editor-accent: light-dark(#0169cc, #339cff);
+    /* A link in the box is the accent, as ChatGPT draws one: medium, underlined only under the pointer. */
+    --editor-link: var(--editor-accent);
+    --editor-drop-indicator-color: light-dark(#2563eb, #60a5fa);
+    --editor-file-progress-fill: light-dark(#2563eb, #60a5fa);
+    --editor-table-resize-color: light-dark(#2563eb, #60a5fa);
+    --editor-column-drop-color: light-dark(#2563eb, #60a5fa);
+    --editor-switch-checked-background: light-dark(#2563eb, #60a5fa);
+    --editor-mention-background: transparent;
+    --editor-mention-foreground: var(--editor-accent);
+    --editor-mention-selected-background: transparent;
+    --editor-mention-radius: 0;
+    --editor-mention-padding: 0;
+    --editor-mention-font-weight: 500;
+    --editor-menu-background: light-dark(#fff, #212121);
+    --editor-menu-border: transparent;
+    --editor-menu-border-width: 0px;
+    --editor-menu-foreground: light-dark(#0d0d0d, #ededed);
+    /* ChatGPT's #8f8f8f, a step darker in light for 4.5:1 on the menu and its highlight */
+    --editor-menu-muted: light-dark(#6e6e6e, #afafaf);
+    --editor-menu-enter-foreground: light-dark(#737373, #a3a3a3);
+    --editor-menu-radius: 20px;
+    --editor-menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    --editor-menu-highlight: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    --editor-language-search-background: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
+    --editor-menu-item-radius: 12px;
+    --editor-language-search-radius: 6px;
+    --editor-menu-padding-block: 8px;
+    --editor-menu-padding-inline: 8px;
+    --editor-language-search-margin: 0.25rem 0.25rem 0;
+    --editor-block-menu-search-margin: 0 0 0.25rem;
+    --editor-toolbar-padding: 0.25rem;
+    --editor-menu-font-size: 14px;
+    --editor-menu-width: 48rem;
+    --editor-menu-icon-size: 20px;
+    --editor-menu-icon-background: transparent;
+    --editor-menu-icon-border: transparent;
+    --editor-menu-description-display: inline;
+    --editor-menu-description-gap: 8px;
+    --editor-menu-icon-foreground: var(--editor-menu-foreground);
+    --editor-menu-match-color: var(--editor-menu-foreground);
+    --editor-toolbar-background: light-dark(#fff, #212121);
+    --editor-toolbar-border: transparent;
+    --editor-toolbar-radius: 20px;
+    --editor-toolbar-shadow: 0 4px 16px rgb(0 0 0 / 0.08), 0 0 1px rgb(0 0 0 / 0.62);
+    --editor-toolbar-button-size: 36px;
+    --editor-toolbar-button-radius: 9999px;
+    --editor-link-input-radius: 4px;
+    --editor-toolbar-foreground: light-dark(#5d5d5d, #afafaf);
+    --editor-toolbar-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    --editor-toolbar-active: light-dark(#0d0d0d, #fff);
+    --editor-toolbar-active-background: transparent;
+    --editor-composer-background: light-dark(#fff, #212121);
+    --editor-composer-border: transparent;
+    --editor-composer-focus-border: transparent;
+    --editor-composer-radius: 26px;
+    --editor-composer-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04), 0 4px 80px 8px rgb(0 0 0 / 0.024);
+    --editor-composer-padding: 8px;
+    --editor-composer-gap: 0 4px;
+    --editor-composer-text-inset: 0;
+    --editor-send-background: #2c67c5;
+    --editor-send-foreground: #fff;
+    --editor-send-radius: 9999px;
+    --editor-send-size: 36px;
+    --editor-send-width: 2rem;
+    --editor-send-disabled-background: #2c67c5;
+    --editor-send-disabled-foreground: var(--editor-send-foreground);
+    --editor-menu-item-height: 36px;
+    --editor-menu-item-padding-x: 8px;
+    --editor-menu-item-gap: 12px;
+    --editor-menu-icon-glyph-size: 20px;
+    --editor-menu-group-label-size: 14px;
+    --editor-menu-separator-margin: 0px;
+    --editor-composer-max-height: 286px;
+    /* The model's panel: lighter than the menus, and a little less round. */
+    --chatgpt-panel-background: light-dark(rgb(255 255 255 / 0.9), #303030);
+    --chatgpt-panel-shadow: var(--editor-composer-shadow);
+  }
+
+  .dark .style-chatgpt {
+    --editor-menu-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    --editor-toolbar-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    --editor-composer-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    --chatgpt-panel-shadow: inset 0 0 1px rgb(255 255 255 / 0.25), 0 8px 16px -4px rgb(0 0 0 / 0.12);
+  }
+
+  /* With a query, `@` sorts its results under headings that stay at the top as the list scrolls. */
+  .style-chatgpt [data-slot="autocomplete-group-label"] {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 8px 8px 4px;
+    line-height: 20px;
+    background: var(--editor-menu-background);
+  }
+
+  .style-chatgpt [data-slot="autocomplete-group"]:first-child > [data-slot="autocomplete-group-label"] {
+    padding-top: 4px;
+  }
+
+  /* Once the text has the top row to itself, the box rounds a little more. */
+  .style-chatgpt [data-slot="message-composer"][data-multiline] {
+    --editor-composer-radius: 28px;
+  }
+
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) :where(a) {
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) :where(a):hover {
+    text-decoration: underline;
+  }
+
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) strong {
+    font-weight: 600;
+  }
+
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) :not(pre) > code {
+    border-radius: 4px;
+    padding: 2px 4px;
+    font-size: 14px;
+  }
+
+  /* A message's code in a line, as ChatGPT's replies draw it: rounder and wider than the page's, and a
+   * shade over the page in dark mode. */
+  .style-chatgpt [data-slot="message"] [data-slot="editor-content"]:where(:not([data-unstyled])) :not(pre) > code {
+    border-radius: 6px;
+    padding: 1px 6px;
+    background: light-dark(#ececec, rgb(246 246 246 / 0.12));
+    font-size: 0.92em;
+  }
+
+  /* To-dos, measured in ChatGPT's replies: the browser's own 13px box, 0.25em past the text's edge and
+   * 8px before the text; checked, in the browser's blue with its check, the text left as it is. */
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) {
+    --editor-checklist-checked-background: light-dark(#0075ff, #99c8ff);
+    --editor-checklist-check: light-dark(#fff, #3b3b3b);
+  }
+
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="checklist_item"] {
+    gap: 8px;
+    padding-inline-start: 0.25em;
+  }
+
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] {
+    padding-inline-start: calc(0.25em + 21px);
+  }
+
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
+    inset-inline-start: 0.25em;
+  }
+
+  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="checklist-box"] {
+    box-sizing: border-box;
+    width: 13px;
+    height: 13px;
+    margin-block-start: calc((1lh - 13px) / 2);
+    border: 1px solid var(--editor-muted);
+    border-radius: 2px;
+  }
+
+  .style-chatgpt
+    [data-slot="editor-content"]:where(:not([data-unstyled]))
+    :is([data-checked="true"] [data-slot="checklist-text"], .prosemirror-flat-list[data-list-checked] > .list-content > :first-child) {
+    color: inherit;
+    text-decoration: none;
+  }
+}

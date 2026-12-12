@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "embed-provider-figma",
+  "title": "Embed Provider: Figma",
+  "description": "An EmbedProvider recipe: Figma design, prototype, FigJam and slides links, through Figma's embed page. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
+  "dependencies": [
+    "@editor-components/embed@1.0.0-alpha.0"
+  ],
+  "files": [
+    {
+      "path": "registry/embed-provider-figma.ts",
+      "content": "import type { EmbedProvider } from \"@editor-components/embed\";\n\n/**\n * Figma: design, prototype, FigJam and slides links, through Figma's embed page, 450px tall (drag\n * it taller). Pass it to `defineEmbed({ providers: [figma] })`.\n */\nexport const figma: EmbedProvider = {\n  name: \"figma\",\n  title: \"Figma\",\n  match(url) {\n    if (url.hostname.toLowerCase().replace(/^www\\./, \"\") !== \"figma.com\") return null;\n    const [, kind, key] = url.pathname.split(\"/\");\n    if (!kind || ![\"file\", \"design\", \"proto\", \"board\", \"slides\"].includes(kind) || !key || !/^[\\w-]+$/.test(key)) return null;\n    // Figma's embed page takes the file's own link.\n    const src = new URL(\"https://www.figma.com/embed\");\n    src.searchParams.set(\"embed_host\", \"share\");\n    src.searchParams.set(\"url\", url.href);\n    return { src: src.href, height: 450 };\n  },\n  sandbox: [\n    // The canvas is a page of scripts.\n    \"allow-scripts\",\n    // It keeps Figma's own storage, so a file shared only with your team shows to someone signed in.\n    \"allow-same-origin\",\n    // \"Open in Figma\" opens a new tab.\n    \"allow-popups\",\n  ],\n  allow: [\n    // Presenting a prototype full screen.\n    \"fullscreen\",\n    // Copying a link or a layer's properties from the frame.\n    \"clipboard-write\",\n  ],\n};\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

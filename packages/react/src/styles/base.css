@@ -1,0 +1,407 @@
+/*
+ * The text, from the tokens: the editor's element (`[data-slot=editor-content]`), paragraphs,
+ * headings, lists, quotes, code, dividers, links, tables and the selection. Every rule is in the
+ * `editor-components.base` layer and in :where(), so any CSS of yours wins. An editor whose text
+ * draws itself (`<Editor.Content unstyled>`, `data-unstyled`) takes none of it, nor any package's. Import it with
+ * tokens.css, in any order (after tailwindcss, with Tailwind); each package that draws more ships
+ * its own `styles.css`.
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.message,
+  editor-components.styles;
+
+@layer editor-components.base {
+  :where([data-slot="editor-content"]:not([data-unstyled])) {
+    min-height: 1lh;
+    outline: none;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    font-family: var(--editor-font);
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
+    font-weight: var(--editor-font-weight);
+    /* Unset (`--editor-letter-spacing: initial`), the text has its surroundings' spacing. */
+    letter-spacing: var(--editor-letter-spacing, inherit);
+    color: var(--editor-foreground);
+  }
+
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(*) {
+    margin: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
+    margin-block-start: var(--editor-block-gap);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) {
+    margin-block-start: var(--editor-list-item-gap, var(--editor-block-gap));
+  }
+  /*
+   * Top-level blocks stand --editor-block-padding-inline in from the sides, as Notion's do, each as what
+   * it is: a line of text (a paragraph, a heading, a list) pads its text by it; a box, which draws its
+   * own edges (code, a quote, a callout, a divider, a picture, an embed), keeps
+   * --editor-box-margin-inline outside them, to the text's; and a table takes neither, since its scroll
+   * area pads itself to the page. Boxes and tables are told by their elements, so a block from another
+   * package is drawn by what it is too: a table is one, or the element around one, or around that.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(:not(pre, blockquote, hr, aside, figure, table, :has(> table), :has(> :only-child > table))) {
+    padding-inline: var(--editor-block-padding-inline);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre, blockquote, hr, aside, figure) {
+    margin-inline: var(--editor-box-margin-inline, var(--editor-block-padding-inline));
+  }
+  /* A list's lines run to the column's end, as Notion's do: its inset is only the room before its markers. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"], .prosemirror-flat-list) {
+    padding-inline-end: 0;
+  }
+  /* Line blocks at the top level pad their text above and below; a heading by its level above it. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p, h1, h2, h3, h4, h5, h6) {
+    padding-block: var(--editor-block-padding-block);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h1) {
+    padding-block-start: var(--editor-h1-padding-start, var(--editor-block-padding-block));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h2) {
+    padding-block-start: var(--editor-h2-padding-start, var(--editor-block-padding-block));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) {
+    padding-block-start: var(--editor-h3-padding-start, var(--editor-block-padding-block));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h4) {
+    padding-block-start: var(--editor-h4-padding-start, var(--editor-block-padding-block));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h5) {
+    padding-block-start: var(--editor-h5-padding-start, var(--editor-block-padding-block));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h6) {
+    padding-block-start: var(--editor-h6-padding-start, var(--editor-block-padding-block));
+  }
+
+  /* A box of text at the top level (code, a quote, a callout) is as far from the blocks around it as their
+     text is, past the gap between blocks. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre, blockquote, aside) {
+    margin-block: calc(var(--editor-block-gap) + var(--editor-block-padding-block)) var(--editor-block-padding-block);
+  }
+
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1, h2, h3, h4, h5, h6) {
+    font-weight: var(--editor-heading-weight);
+    line-height: var(--editor-heading-line-height);
+    /* Unset, a heading has its parent's spacing, the text's however that was set: a class of yours too. */
+    letter-spacing: var(--editor-heading-letter-spacing, inherit);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
+    font-size: var(--editor-h1-size);
+    margin-block-start: var(--editor-h1-margin-start);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
+    font-size: var(--editor-h2-size);
+    margin-block-start: var(--editor-h2-margin-start);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
+    font-size: var(--editor-h3-size);
+    margin-block-start: var(--editor-h3-margin-start);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4) {
+    font-size: var(--editor-h4-size);
+    margin-block-start: var(--editor-h4-margin-start);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5) {
+    font-size: var(--editor-h5-size);
+    margin-block-start: var(--editor-h5-margin-start);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
+    font-size: var(--editor-h6-size);
+    margin-block-start: var(--editor-h6-margin-start);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child) {
+    margin-block-start: 0;
+  }
+
+  /* Nested lists: each level's marker by the lists of its kind it is in. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) {
+    padding-inline-start: var(--editor-list-indent);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
+    list-style-type: var(--editor-list-bullet-1);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul) {
+    list-style-type: var(--editor-list-bullet-2);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul) {
+    list-style-type: var(--editor-list-bullet-3);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul) {
+    list-style-type: var(--editor-list-bullet-4, var(--editor-list-bullet-1));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul) {
+    list-style-type: var(--editor-list-bullet-5, var(--editor-list-bullet-2));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul) {
+    list-style-type: var(--editor-list-bullet-6, var(--editor-list-bullet-3));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
+    list-style-type: var(--editor-list-number-1);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol) {
+    list-style-type: var(--editor-list-number-2);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol) {
+    list-style-type: var(--editor-list-number-3);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol) {
+    list-style-type: var(--editor-list-number-4, var(--editor-list-number-1));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol) {
+    list-style-type: var(--editor-list-number-5, var(--editor-list-number-2));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol) {
+    list-style-type: var(--editor-list-number-6, var(--editor-list-number-3));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::marker {
+    font-variant-numeric: var(--editor-list-number-variant);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(li > p) {
+    margin: 0;
+  }
+  /* A run of lists, of any kind, and to-dos at the top level reads as one list: --editor-list-run-padding
+     more at its ends. A flat list's run is its items. */
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol):where(:not(:is(ul, ol, [data-node="checklist_item"]) + *))
+    > :where(li:first-child) {
+    padding-block-start: var(--editor-list-run-padding);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol):where(:not(:has(+ :is(ul, ol, [data-node="checklist_item"]))))
+    > :where(li:last-child) {
+    padding-block-end: var(--editor-list-run-padding);
+  }
+
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote) {
+    border-inline-start: 3px solid currentColor;
+    padding: var(--editor-quote-padding);
+  }
+
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
+    border-radius: var(--editor-code-inline-radius);
+    background: var(--editor-code-background);
+    color: var(--editor-code-foreground);
+    padding: var(--editor-code-inline-padding);
+    font-family: var(--editor-font-mono);
+    font-size: 0.85em;
+    line-height: var(--editor-code-inline-line-height, inherit);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
+    border-radius: var(--editor-code-block-radius, var(--editor-radius));
+    background: var(--editor-code-block-background, var(--editor-code-background));
+    padding: var(--editor-code-block-padding-block) var(--editor-code-block-padding-inline);
+    font-family: var(--editor-font-mono);
+    font-size: 0.85em;
+    tab-size: var(--editor-code-tab-size, inherit);
+    /* Its lines don't size the column: where the editor is sized by its content (a flex or grid item, as
+       on a phone), a long line would widen the column past the screen. The block takes the column's
+       width and scrolls, or wraps, inside it. */
+    contain: inline-size;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
+    background: none;
+    color: inherit;
+    padding: 0;
+    font-size: 1em;
+    line-height: inherit;
+  }
+  /* Long lines scroll sideways unless the block wraps them (`data-wrap`). */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not([data-wrap])) {
+    overflow-x: auto;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not([data-wrap]) > code) {
+    display: block;
+    /* As wide as its longest line when lines don't break (pre), else as the block: a word may break
+       anywhere, so a name longer than the block wraps rather than widening the code past it. */
+    width: fit-content;
+    min-width: 100%;
+    white-space: var(--editor-code-white-space);
+    overflow-wrap: anywhere;
+  }
+
+  /* A divider; at the top level, a box (above). */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(hr) {
+    margin-block: var(--editor-divider-margin-block);
+    border: 0;
+    border-block-start: 1px solid var(--editor-divider, var(--editor-border));
+  }
+
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
+    color: var(--editor-link);
+    opacity: var(--editor-link-opacity);
+    text-decoration: underline;
+    text-decoration-color: var(--editor-link-underline, var(--editor-muted));
+    text-decoration-thickness: var(--editor-link-underline-thickness);
+    text-underline-offset: var(--editor-link-underline-offset);
+  }
+
+  /*
+   * Selected text in --editor-selection-background. Unset, the rule is off, so the page's highlight
+   * shows, or the browser's: a background whose var() is unset is invalid,
+   * and an invalid one is transparent, not the page's. The query asks the editor by name, since
+   * Chromium keeps a selection's highlight from before the token was set when it asks the nearest
+   * element instead; a container-name of your own on the editor turns the rule off, and so does an
+   * unlayered ::selection of yours, which wins over this layer. Put a page-wide one in a layer (such
+   * as Tailwind's `base`) to let the token show in the editor.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])) {
+    container-name: editor-content;
+  }
+  @container editor-content not style(--editor-selection-background: initial) {
+    [data-slot="editor-content"]:where(:not([data-unstyled])) ::selection {
+      background: var(--editor-selection-background);
+    }
+  }
+
+  /* While a node is selected the browser's selection is hidden, unless an unlayered ::selection of
+     yours says otherwise. */
+  .ProseMirror-hideselection *::selection {
+    background: transparent;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]).ProseMirror-hideselection) {
+    caret-color: transparent;
+  }
+
+  /*
+   * Markers in a box, where a style sets --editor-list-markers: boxed: each item's bullet, number or
+   * to-do box centered in a box --editor-list-marker-width wide, --editor-block-padding-inline in from
+   * the list's edge, on the item's first line, its text at --editor-list-indent. A browser's ::marker
+   * can't be given a box, so these are ::before (a flat list's, in its marker), and the item's own box
+   * starts at its marker, which the block handle and a block's selection follow. Bullets are drawn in
+   * --editor-list-bullet-font (unset, the text's) and moved --editor-list-bullet-offset-y (0px) from
+   * their line's top. Unset, each list keeps the browser's markers, as above.
+   */
+  @container style(--editor-list-markers: boxed) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) {
+      padding-inline-start: 0;
+      list-style: none;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ul, ol) {
+      padding-inline-start: var(--editor-block-padding-inline);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) > :where(li) {
+      position: relative;
+      padding-inline-start: calc(var(--editor-list-indent) - var(--editor-block-padding-inline));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) > :where(li)::before {
+      display: block;
+      width: var(--editor-list-marker-width);
+      text-align: center;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) > :where(li)::before {
+      position: absolute;
+      inset-inline-start: 0;
+      margin-block-start: var(--editor-list-item-padding-block);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
+      font: var(--editor-list-bullet-font, inherit);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
+      margin-block-start: calc(var(--editor-list-item-padding-block) + var(--editor-list-bullet-offset-y, 0px));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::before {
+      font-variant-numeric: var(--editor-list-number-variant);
+    }
+
+    /* Each level's marker, as the browser's are above. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
+      content: counter(list-item, var(--editor-list-bullet-1));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul:not([data-node="toggle_list"]) > li)::before {
+      content: counter(list-item, var(--editor-list-bullet-2));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul:not([data-node="toggle_list"]) > li)::before {
+      content: counter(list-item, var(--editor-list-bullet-3));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
+      content: counter(list-item, var(--editor-list-bullet-4, var(--editor-list-bullet-1)));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
+      content: counter(list-item, var(--editor-list-bullet-5, var(--editor-list-bullet-2)));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
+      content: counter(list-item, var(--editor-list-bullet-6, var(--editor-list-bullet-3)));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::before {
+      content: counter(list-item, var(--editor-list-number-1)) ".";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol > li)::before {
+      content: counter(list-item, var(--editor-list-number-2)) ".";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol > li)::before {
+      content: counter(list-item, var(--editor-list-number-3)) ".";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol > li)::before {
+      content: counter(list-item, var(--editor-list-number-4, var(--editor-list-number-1))) ".";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol > li)::before {
+      content: counter(list-item, var(--editor-list-number-5, var(--editor-list-number-2))) ".";
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol ol ol ol ol ol > li)::before {
+      content: counter(list-item, var(--editor-list-number-6, var(--editor-list-number-3))) ".";
+    }
+  }
+
+  /*
+   * Tables, as prosemirror-tables' schema has them (`table`, `table_row`, `table_cell`, `table_header`),
+   * with or without @editor-components/table, which adds the scroll area and the sticky header row:
+   * as wide as --editor-table-width, each column --editor-table-column-width until dragged, and
+   * prosemirror-tables' column resize handle.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) {
+    width: var(--editor-table-width);
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(col) {
+    width: var(--editor-table-column-width);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(td, th) {
+    position: relative;
+    border: 1px solid var(--editor-border);
+    padding: var(--editor-table-cell-padding);
+    vertical-align: top;
+    text-align: start;
+  }
+  /* Header cells (prosemirror-tables' table_header): the header row and the header column. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(th) {
+    background: var(--editor-table-header-background);
+    color: var(--editor-table-header-foreground);
+    font-weight: var(--editor-table-header-font-weight);
+  }
+  /* A column's border while the pointer is on it, to drag it wider or narrower (prosemirror-tables' handle). */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    right: calc(var(--editor-table-resize-width) / -2 - 0.5px);
+    z-index: 1;
+    width: var(--editor-table-resize-width);
+    background: var(--editor-table-resize-color, var(--editor-accent));
+    pointer-events: none;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]).resize-cursor) {
+    cursor: col-resize;
+  }
+}

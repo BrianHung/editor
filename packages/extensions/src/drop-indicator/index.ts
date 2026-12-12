@@ -1,0 +1,92 @@
+import { definePlugin, pluginViewOf, ViewPlugin } from "@editor-components/core";
+import type { Slice } from "prosemirror-model";
+import { createDropIndicatorPlugin, type Line } from "prosemirror-drop-indicator";
+import { dropCursor } from "prosemirror-dropcursor";
+import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
+import { dropPoint } from "prosemirror-transform";
+import type { EditorView } from "prosemirror-view";
+
+/** Whether `slice` holds whole blocks, as a drag of the block handle or of a selected node does, rather than text. */
+function wholeBlocks(slice: Slice): boolean {
+  let node = slice.content.firstChild;
+  for (let depth = 0; node && depth < slice.openStart; depth++) node = node.firstChild;
+  return !!node?.isBlock;
+}
+
+/** Whether the blocks dragged in `view` can be dropped right at `pos`. */
+function canDrop(view: EditorView, pos: number): boolean {
+  const slice = view.dragging?.slice;
+  return !!slice && wholeBlocks(slice) && dropPoint(view.state.doc, pos, slice) === pos;
+}
+
+/** Put `line` (in window coordinates) where `element` draws it, inside `parent`. */
+function place(element: HTMLElement, parent: Element, { p1, p2 }: Line) {
+  const box = parent.getBoundingClientRect();
+  element.style.left = `${p1.x - box.left - parent.clientLeft + parent.scrollLeft}px`;
+  element.style.top = `${p1.y - box.top - parent.clientTop + parent.scrollTop}px`;
+  element.style.width = `${p2.x - p1.x}px`;
+}
+
+/**
+ * An editor's own prosemirror-drop-indicator, which keeps the view it last saw in its closure, and
+ * the line it shows.
+ */
+class DropIndicator implements PluginView {
+  readonly plugin: Plugin;
+  private readonly shown: PluginView | undefined;
+  private line: HTMLElement | null = null;
+
+  constructor(view: EditorView) {
+    this.plugin = createDropIndicatorPlugin({
+      onDrag: ({ view, pos }) => canDrop(view, pos),
+      onShow: ({ view, line }) => this.show(view, line),
+      onHide: () => this.hide(),
+    });
+    this.shown = this.plugin.spec.view?.(view);
+  }
+
+  update(view: EditorView, prev: EditorState) {
+    this.shown?.update?.(view, prev);
+  }
+
+  destroy() {
+    this.shown?.destroy?.();
+    this.hide();
+  }
+
+  private show(view: EditorView, at: Line) {
+    const parent = view.dom.offsetParent ?? view.dom.ownerDocument.body;
+    if (this.line?.parentNode !== parent) {
+      this.hide();
+      this.line = parent.appendChild(view.dom.ownerDocument.createElement("div"));
+      this.line.setAttribute("data-slot", "editor-drop-indicator");
+    }
+    place(this.line, parent, at);
+  }
+
+  private hide() {
+    this.line?.remove();
+    this.line = null;
+  }
+}
+
+const indicators = new ViewPlugin((view) => new DropIndicator(view));
+
+/**
+ * Where a drag will drop: a line between blocks for whole blocks, from prosemirror-drop-indicator,
+ * and ProseMirror's drop cursor for text and files.
+ */
+export function defineDropIndicator() {
+  return definePlugin([
+    new Plugin({
+      view: indicators.view,
+      props: {
+        handleDrop(view, event, slice, moved) {
+          const indicator = pluginViewOf(view, indicators)?.plugin;
+          return indicator?.props.handleDrop?.call(indicator, view, event, slice, moved) ?? false;
+        },
+      },
+    }),
+    dropCursor({ color: false, width: 2, class: "editor-drop-cursor" }),
+  ]);
+}

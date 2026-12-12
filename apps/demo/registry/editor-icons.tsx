@@ -1,0 +1,355 @@
+import type { ComponentType, CSSProperties } from "react";
+import { SF1Square } from "sf-symbols-lib/monochrome/SF1Square";
+import { SF1SquareFill } from "sf-symbols-lib/monochrome/SF1SquareFill";
+import { SF2Square } from "sf-symbols-lib/monochrome/SF2Square";
+import { SF2SquareFill } from "sf-symbols-lib/monochrome/SF2SquareFill";
+import { SF3Square } from "sf-symbols-lib/monochrome/SF3Square";
+import { SF3SquareFill } from "sf-symbols-lib/monochrome/SF3SquareFill";
+import { SF4Square } from "sf-symbols-lib/monochrome/SF4Square";
+import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
+import { SFArrowDown } from "sf-symbols-lib/monochrome/SFArrowDown";
+import { SFArrowLeft } from "sf-symbols-lib/monochrome/SFArrowLeft";
+import { SFArrowLeftAndRight } from "sf-symbols-lib/monochrome/SFArrowLeftAndRight";
+import { SFArrowRight } from "sf-symbols-lib/monochrome/SFArrowRight";
+import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
+import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
+import { SFArrowDownRightAndArrowUpLeft } from "sf-symbols-lib/monochrome/SFArrowDownRightAndArrowUpLeft";
+import { SFArrowDownToLine } from "sf-symbols-lib/monochrome/SFArrowDownToLine";
+import { SFArrowUpLeftAndArrowDownRight } from "sf-symbols-lib/monochrome/SFArrowUpLeftAndArrowDownRight";
+import { SFArrowUpDocument } from "sf-symbols-lib/monochrome/SFArrowUpDocument";
+import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
+import { SFAsterisk } from "sf-symbols-lib/monochrome/SFAsterisk";
+import { SFAt } from "sf-symbols-lib/monochrome/SFAt";
+import { SFBold } from "sf-symbols-lib/monochrome/SFBold";
+import { SFCalendar } from "sf-symbols-lib/monochrome/SFCalendar";
+import { SFChecklist } from "sf-symbols-lib/monochrome/SFChecklist";
+import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
+import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
+import { SFChevronLeftForwardslashChevronRight } from "sf-symbols-lib/monochrome/SFChevronLeftForwardslashChevronRight";
+import { SFChevronLeft } from "sf-symbols-lib/monochrome/SFChevronLeft";
+import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
+import { SFChevronUp } from "sf-symbols-lib/monochrome/SFChevronUp";
+import { SFCircleDashed } from "sf-symbols-lib/monochrome/SFCircleDashed";
+import { SFCube } from "sf-symbols-lib/monochrome/SFCube";
+import { SFCurlybraces } from "sf-symbols-lib/monochrome/SFCurlybraces";
+import { SFCurlybracesSquare } from "sf-symbols-lib/monochrome/SFCurlybracesSquare";
+import { SFDocument } from "sf-symbols-lib/monochrome/SFDocument";
+import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
+import { SFEllipsis } from "sf-symbols-lib/monochrome/SFEllipsis";
+import { SFEraser } from "sf-symbols-lib/monochrome/SFEraser";
+import { SFFaceSmiling } from "sf-symbols-lib/monochrome/SFFaceSmiling";
+import { SFGlobe } from "sf-symbols-lib/monochrome/SFGlobe";
+import { SFItalic } from "sf-symbols-lib/monochrome/SFItalic";
+import { SFLightbulb } from "sf-symbols-lib/monochrome/SFLightbulb";
+import { SFLink } from "sf-symbols-lib/monochrome/SFLink";
+import { SFListBullet } from "sf-symbols-lib/monochrome/SFListBullet";
+import { SFListBulletIndent } from "sf-symbols-lib/monochrome/SFListBulletIndent";
+import { SFListNumber } from "sf-symbols-lib/monochrome/SFListNumber";
+import { SFListTriangle } from "sf-symbols-lib/monochrome/SFListTriangle";
+import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
+import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
+import { SFMinus } from "sf-symbols-lib/monochrome/SFMinus";
+import { SFMinusMagnifyingglass } from "sf-symbols-lib/monochrome/SFMinusMagnifyingglass";
+import { SFNumber } from "sf-symbols-lib/monochrome/SFNumber";
+import { SFPaintbrush } from "sf-symbols-lib/monochrome/SFPaintbrush";
+import { SFPaperplaneFill } from "sf-symbols-lib/monochrome/SFPaperplaneFill";
+import { SFParagraphsign } from "sf-symbols-lib/monochrome/SFParagraphsign";
+import { SFPencil } from "sf-symbols-lib/monochrome/SFPencil";
+import { SFPencilLine } from "sf-symbols-lib/monochrome/SFPencilLine";
+import { SFPerson } from "sf-symbols-lib/monochrome/SFPerson";
+import { SFPerson2 } from "sf-symbols-lib/monochrome/SFPerson2";
+import { SFPhoto } from "sf-symbols-lib/monochrome/SFPhoto";
+import { SFPlayRectangle } from "sf-symbols-lib/monochrome/SFPlayRectangle";
+import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
+import { SFPlusMagnifyingglass } from "sf-symbols-lib/monochrome/SFPlusMagnifyingglass";
+import { SFRadicandSquareroot } from "sf-symbols-lib/monochrome/SFRadicandSquareroot";
+import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
+import { SFRectangleSplit1x2 } from "sf-symbols-lib/monochrome/SFRectangleSplit1x2";
+import { SFRectangleSplit2x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit2x1";
+import { SFRectangleSplit3x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit3x1";
+import { SFRepeat } from "sf-symbols-lib/monochrome/SFRepeat";
+import { SFScissors } from "sf-symbols-lib/monochrome/SFScissors";
+import { SFSquareSlash } from "sf-symbols-lib/monochrome/SFSquareSlash";
+import { SFStrikethrough } from "sf-symbols-lib/monochrome/SFStrikethrough";
+import { SFSum } from "sf-symbols-lib/monochrome/SFSum";
+import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
+import { SFTextAligncenter } from "sf-symbols-lib/monochrome/SFTextAligncenter";
+import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
+import { SFTextAlignright } from "sf-symbols-lib/monochrome/SFTextAlignright";
+import { SFTextBelowPhoto } from "sf-symbols-lib/monochrome/SFTextBelowPhoto";
+import { SFTextBubble } from "sf-symbols-lib/monochrome/SFTextBubble";
+import { SFTextQuote } from "sf-symbols-lib/monochrome/SFTextQuote";
+import { SFTextformat } from "sf-symbols-lib/monochrome/SFTextformat";
+import { SFTextformatCharactersDottedunderline } from "sf-symbols-lib/monochrome/SFTextformatCharactersDottedunderline";
+import { SFTrash } from "sf-symbols-lib/monochrome/SFTrash";
+import { SFUnderline } from "sf-symbols-lib/monochrome/SFUnderline";
+import { SFVideo } from "sf-symbols-lib/monochrome/SFVideo";
+import { SFXmark } from "sf-symbols-lib/monochrome/SFXmark";
+import { cn } from "@/lib/utils";
+
+/**
+ * Every icon the editor's components draw, by what it means. The components import their icons
+ * from here and nowhere else, so this file is the one place to change them: point an entry at
+ * another component (`bold: Bold` from lucide-react) and every toolbar, menu and handle follows.
+ * An icon takes a `className` (its size, a color) and is `aria-hidden` unless told otherwise.
+ */
+export interface EditorIconProps {
+  className?: string;
+  "aria-hidden"?: boolean | "true" | "false";
+}
+
+export type EditorIcon = ComponentType<EditorIconProps>;
+
+type Glyph = typeof SFBold;
+
+/** Each path in full ink (the artwork's own 85% reads grey beside text), outlined by `--sf-weight` to embolden it. */
+const ink =
+  "shrink-0 [&_path]:[fill-opacity:1] [&_path]:stroke-current [&_path]:[stroke-width:var(--sf-weight)] [&_path]:[stroke-linejoin:round] [&_path]:[vector-effect:non-scaling-stroke]";
+
+/** Each symbol's artwork, in its own units: the box it is cropped to. */
+const ARTWORK: Record<string, [width: number, height: number]> = {
+  SF1Square: [23.32, 22.96],
+  SF1SquareFill: [23.32, 22.96],
+  SF2Square: [23.32, 22.96],
+  SF2SquareFill: [23.32, 22.96],
+  SF3Square: [23.32, 22.96],
+  SF3SquareFill: [23.32, 22.96],
+  SF4Square: [23.32, 22.96],
+  SFArrowClockwise: [22.42, 30.01],
+  SFArrowDown: [19.27, 23.68],
+  SFArrowLeft: [23.76, 18.92],
+  SFArrowLeftAndRight: [24.83, 15.38],
+  SFArrowRight: [23.76, 18.92],
+  SFArrowTurnDownLeft: [23.96, 20.69],
+  SFArrowUp: [19.27, 23.68],
+  SFArrowDownRightAndArrowUpLeft: [24.97, 25.26],
+  SFArrowDownToLine: [19.27, 25.63],
+  SFArrowUpLeftAndArrowDownRight: [24.24, 23.9],
+  SFArrowUpDocument: [21.33, 26.92],
+  SFArrowUpRight: [18.86, 18.47],
+  SFAsterisk: [22.89, 26.08],
+  SFAt: [26.46, 27.74],
+  SFBold: [15.05, 18.06],
+  SFCalendar: [25.38, 22.98],
+  SFChecklist: [28.35, 25.44],
+  SFCheckmark: [21.68, 21.83],
+  SFChevronDown: [21.69, 12.96],
+  SFChevronLeft: [14.87, 21.32],
+  SFChevronLeftForwardslashChevronRight: [35.08, 23.75],
+  SFChevronRight: [14.87, 21.32],
+  SFChevronUp: [21.69, 12.86],
+  SFCircleDashed: [25.8, 25.46],
+  SFCube: [25.23, 27.92],
+  SFCurlybraces: [23.37, 26.1],
+  SFCurlybracesSquare: [23.32, 22.96],
+  SFEllipsis: [23.16, 4.58],
+  SFDocument: [21.33, 26.92],
+  SFDocumentOnDocument: [25.95, 31.51],
+  SFEraser: [25.11, 24.94],
+  SFFaceSmiling: [25.8, 25.46],
+  SFGlobe: [25.8, 25.46],
+  SFItalic: [13.29, 18.08],
+  SFLightbulb: [17.01, 29.91],
+  SFLink: [26.69, 26.59],
+  SFPencilLine: [27.08, 23.1],
+  SFListBullet: [25.48, 18.19],
+  SFListBulletIndent: [31.66, 18.19],
+  SFListNumber: [25.48, 21.34],
+  SFListTriangle: [25.48, 18.99],
+  SFMagnifyingglass: [24.77, 24.64],
+  SFMicrophone: [17.96, 28.66],
+  SFMinus: [20.92, 1.94],
+  SFMinusMagnifyingglass: [24.77, 24.64],
+  SFNumber: [22.88, 24.72],
+  SFPaintbrush: [26.75, 29.63],
+  SFPaperplaneFill: [27.75, 27.37],
+  SFParagraphsign: [20.17, 23.68],
+  SFPencil: [20.39, 19.98],
+  SFPerson: [22.19, 23.13],
+  SFPerson2: [37.67, 26.22],
+  SFPhoto: [29.95, 22.96],
+  SFPlayRectangle: [29.95, 22.96],
+  SFPlus: [20.92, 20.58],
+  SFPlusMagnifyingglass: [24.77, 24.64],
+  SFRadicandSquareroot: [26.16, 21.88],
+  SFRectangleOnRectangle: [31.43, 25.09],
+  SFRectangleSplit1x2: [29.95, 22.96],
+  SFRectangleSplit2x1: [29.95, 22.96],
+  SFRectangleSplit3x1: [29.95, 22.96],
+  SFRepeat: [26.51, 22.04],
+  SFScissors: [34.38, 27.18],
+  SFSquareSlash: [28.24, 27.87],
+  SFStrikethrough: [20.68, 18.7],
+  SFSum: [14.87, 23.21],
+  SFTablecells: [29.95, 22.96],
+  SFTextAligncenter: [25.48, 21.53],
+  SFTextAlignleft: [25.48, 21.53],
+  SFTextAlignright: [25.48, 21.53],
+  SFTextBelowPhoto: [26.24, 31.9],
+  SFTextBubble: [27.87, 27.28],
+  SFTextQuote: [25.48, 21.53],
+  SFTextformat: [28.96, 18.62],
+  SFTextformatCharactersDottedunderline: [42.25, 26.28],
+  SFTrash: [24.57, 30.03],
+  SFUnderline: [14.8, 26.18],
+  SFVideo: [32.5, 20.63],
+  SFXmark: [20.12, 19.78],
+};
+
+/**
+ * How much of its box a symbol fills: its longer side, as a share of the box. Every symbol is
+ * fitted to the same square, as icon sets drawn on one grid are, so a B stands as tall as a list
+ * is wide: 18px icons whose glyphs span about 15px.
+ */
+const FILL = 0.84;
+
+/**
+ * An SF symbol in a box its `className` sizes, fitted to `FILL` of it and centred: each symbol's
+ * artwork is cropped to itself, so drawn edge to edge every one would be a different size. Its
+ * strokes are thinner than Lucide's, so it is outlined `weight` pixels wider, to sit like the text
+ * beside it; 0 for a glyph that is bold already. A tall, narrow glyph can ask for more `fill`.
+ */
+function sf(Glyph: Glyph, { weight = 0.5, fill = FILL, className: own }: { weight?: number; fill?: number; className?: string } = {}): EditorIcon {
+  const name = Glyph.displayName ?? "";
+  const [width, height] = ARTWORK[name] ?? [24, 24];
+  const side = Math.max(width, height) / fill;
+  const viewBox = `${(width - side) / 2} ${(height - side) / 2} ${side} ${side}`;
+  const style = { "--sf-weight": `${weight}px` } as CSSProperties;
+  const Icon = ({ className, "aria-hidden": hidden = true }: EditorIconProps) => (
+    <Glyph aria-hidden={hidden} viewBox={viewBox} className={cn(ink, own, className)} style={style} />
+  );
+  Icon.displayName = name;
+  return Icon;
+}
+
+const dots = (vertical: boolean) => [-6, 0, 6].flatMap((along) => [-2.5, 2.5].map((across) => (vertical ? [across, along] : [along, across])));
+
+/**
+ * Six dots in two rows of three, the handle people know for dragging: 2.5 units wide, 5 apart across
+ * and 6 along. SF Symbols has no such glyph (its ellipsis is three), so it is drawn here; `vertical`
+ * stands the rows upright.
+ */
+function Grip({ vertical, className, "aria-hidden": hidden = true }: EditorIconProps & { vertical: boolean }) {
+  return (
+    // biome-ignore lint/a11y/noSvgWithoutTitle: an icon beside a labelled control, hidden from assistive tech by default
+    <svg aria-hidden={hidden} viewBox="-12 -12 24 24" fill="currentColor" className={cn(ink, className)}>
+      {dots(vertical).map(([x, y]) => (
+        <circle key={`${x},${y}`} cx={x} cy={y} r={1.25} />
+      ))}
+    </svg>
+  );
+}
+const GripVertical = (props: EditorIconProps) => <Grip vertical {...props} />;
+const GripHorizontal = (props: EditorIconProps) => <Grip vertical={false} {...props} />;
+
+export const EditorIcons = {
+  // Marks
+  bold: sf(SFBold, { weight: 0 }),
+  italic: sf(SFItalic),
+  // Its line under the letter makes it tall and narrow; a little more of the box keeps the U the size of a B.
+  underline: sf(SFUnderline, { fill: 0.96 }),
+  strikethrough: sf(SFStrikethrough),
+  code: sf(SFChevronLeftForwardslashChevronRight),
+  link: sf(SFLink),
+  unlink: sf(SFScissors),
+  clearFormatting: sf(SFEraser),
+  // Blocks
+  text: sf(SFTextformat),
+  heading1: sf(SF1Square),
+  heading2: sf(SF2Square),
+  heading3: sf(SF3Square),
+  heading4: sf(SF4Square),
+  bulletList: sf(SFListBullet),
+  orderedList: sf(SFListNumber),
+  todoList: sf(SFChecklist),
+  toggleList: sf(SFListTriangle),
+  toggleHeading1: sf(SF1SquareFill, { weight: 0 }),
+  toggleHeading2: sf(SF2SquareFill, { weight: 0 }),
+  toggleHeading3: sf(SF3SquareFill, { weight: 0 }),
+  quote: sf(SFTextQuote),
+  codeBlock: sf(SFCurlybracesSquare),
+  callout: sf(SFLightbulb),
+  divider: sf(SFMinus),
+  mathBlock: sf(SFSum),
+  mathInline: sf(SFRadicandSquareroot),
+  table: sf(SFTablecells),
+  image: sf(SFPhoto),
+  embed: sf(SFGlobe, { weight: 0 }),
+  videoEmbed: sf(SFPlayRectangle),
+  bookmark: sf(SFGlobe, { weight: 0 }),
+  viewOriginal: sf(SFArrowUpRight),
+  convert: sf(SFRectangleOnRectangle),
+  columns2: sf(SFRectangleSplit2x1),
+  columns3: sf(SFRectangleSplit3x1),
+  tableOfContents: sf(SFListBulletIndent),
+  // Actions
+  plus: sf(SFPlus),
+  gripVertical: GripVertical,
+  gripHorizontal: GripHorizontal,
+  turnInto: sf(SFRepeat),
+  color: sf(SFPaintbrush),
+  copy: sf(SFDocumentOnDocument),
+  edit: sf(SFPencil),
+  trash: sf(SFTrash),
+  comment: sf(SFTextBubble),
+  suggest: sf(SFPencilLine),
+  more: sf(SFEllipsis),
+  moveUp: sf(SFArrowUp),
+  moveDown: sf(SFArrowDown),
+  moveLeft: sf(SFArrowLeft),
+  moveRight: sf(SFArrowRight),
+  // Images
+  alignLeft: sf(SFTextAlignleft),
+  alignCenter: sf(SFTextAligncenter),
+  alignRight: sf(SFTextAlignright),
+  fullWidth: sf(SFArrowLeftAndRight),
+  caption: sf(SFTextBelowPhoto),
+  // Code blocks
+  wrap: sf(SFArrowTurnDownLeft),
+  language: sf(SFCurlybraces),
+  // A diagram's code block: its code, its diagram, or both
+  showCode: sf(SFChevronLeftForwardslashChevronRight),
+  showPreview: sf(SFPhoto),
+  showSplit: sf(SFRectangleSplit1x2),
+  // An expanded diagram
+  expand: sf(SFArrowUpLeftAndArrowDownRight),
+  collapse: sf(SFArrowDownRightAndArrowUpLeft),
+  zoomIn: sf(SFPlusMagnifyingglass),
+  zoomOut: sf(SFMinusMagnifyingglass),
+  download: sf(SFArrowDownToLine),
+  replace: sf(SFArrowClockwise),
+  // Files
+  file: sf(SFArrowUpDocument),
+  send: sf(SFArrowUp, { weight: 1 }),
+  enter: sf(SFArrowTurnDownLeft),
+  open: sf(SFGlobe, { weight: 0 }),
+  search: sf(SFMagnifyingglass),
+  emoji: sf(SFFaceSmiling),
+  close: sf(SFXmark),
+  // Find options
+  matchCase: sf(SFTextformat),
+  wholeWord: sf(SFTextformatCharactersDottedunderline),
+  regex: sf(SFAsterisk),
+  // Indicators
+  check: sf(SFCheckmark),
+  chevronLeft: sf(SFChevronLeft),
+  chevronRight: sf(SFChevronRight),
+  chevronDown: sf(SFChevronDown),
+  chevronUp: sf(SFChevronUp),
+  // Message boxes
+  at: sf(SFAt),
+  videoClip: sf(SFVideo),
+  microphone: sf(SFMicrophone),
+  shortcuts: sf(SFSquareSlash),
+  sendPlane: sf(SFPaperplaneFill, { weight: 0 }),
+  paragraph: sf(SFParagraphsign),
+  horizontalRule: sf(SFRectangleSplit1x2),
+  // What a mention points at, by kind
+  person: sf(SFPerson),
+  group: sf(SFPerson2),
+  page: sf(SFDocument),
+  issue: sf(SFCircleDashed),
+  project: sf(SFCube),
+  channel: sf(SFNumber),
+  date: sf(SFCalendar),
+} satisfies Record<string, EditorIcon>;

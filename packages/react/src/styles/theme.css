@@ -1,0 +1,108 @@
+/*
+ * Tailwind v4 utilities for the tokens: `bg-editor-menu-background`, `rounded-editor-menu`,
+ * `shadow-editor-menu`, `font-editor`. Import after tailwindcss and tokens.css.
+ */
+@theme inline {
+  --color-editor-foreground: var(--editor-foreground);
+  --color-editor-muted: var(--editor-muted);
+  --color-editor-accent: var(--editor-accent);
+  --color-editor-link: var(--editor-link);
+  --color-editor-border: var(--editor-border);
+  --color-editor-code-background: var(--editor-code-background);
+  --color-editor-code-foreground: var(--editor-code-foreground);
+  --font-editor: var(--editor-font);
+  --font-editor-mono: var(--editor-font-mono);
+  --radius-editor: var(--editor-radius);
+  --color-editor-menu-background: var(--editor-menu-background);
+  --color-editor-menu-foreground: var(--editor-menu-foreground);
+  --color-editor-menu-muted: var(--editor-menu-muted);
+  --color-editor-menu-border: var(--editor-menu-border);
+  --color-editor-menu-highlight: var(--editor-menu-highlight);
+  --color-editor-menu-highlight-foreground: var(--editor-menu-highlight-foreground);
+  --color-editor-menu-hover: var(--editor-menu-hover, var(--editor-menu-highlight));
+  --color-editor-menu-hover-foreground: var(--editor-menu-hover-foreground, var(--editor-menu-highlight-foreground));
+  --color-editor-menu-highlight-muted: var(--editor-menu-highlight-muted, var(--editor-menu-muted));
+  --color-editor-menu-icon-foreground: var(--editor-menu-icon-foreground, var(--editor-menu-muted));
+  --color-editor-menu-separator: var(--editor-menu-separator-color, var(--editor-menu-border));
+  --radius-editor-menu: var(--editor-menu-radius);
+  --radius-editor-menu-item: var(--editor-menu-item-radius);
+  --color-editor-menu-enter-background: var(--editor-menu-enter-background);
+  --color-editor-menu-enter-foreground: var(--editor-menu-enter-foreground, var(--editor-menu-muted));
+  --shadow-editor-menu: var(--editor-menu-shadow);
+  --color-editor-menu-icon-background: var(--editor-menu-icon-background);
+  --color-editor-menu-icon-border: var(--editor-menu-icon-border);
+  --radius-editor-menu-icon: var(--editor-menu-icon-radius);
+  --color-editor-toolbar-background: var(--editor-toolbar-background, var(--editor-menu-background));
+  --color-editor-toolbar-border: var(--editor-toolbar-border, var(--editor-menu-border));
+  --radius-editor-toolbar: var(--editor-toolbar-radius, var(--editor-menu-radius));
+  --shadow-editor-toolbar: var(--editor-toolbar-shadow, var(--editor-menu-shadow));
+  --color-editor-toolbar-foreground: var(--editor-toolbar-foreground);
+  --color-editor-toolbar-hover: var(--editor-toolbar-hover);
+  --color-editor-toolbar-active: var(--editor-toolbar-active);
+  --radius-editor-toolbar-button: var(--editor-toolbar-button-radius);
+  --color-editor-composer-background: var(--editor-composer-background);
+  --color-editor-composer-border: var(--editor-composer-border);
+  --color-editor-composer-focus-border: var(--editor-composer-focus-border);
+  --radius-editor-composer: var(--editor-composer-radius);
+  --shadow-editor-composer: var(--editor-composer-shadow);
+  --shadow-editor-composer-focus: var(--editor-composer-focus-shadow, var(--editor-composer-shadow));
+  --color-editor-attachment-background: var(--editor-attachment-background);
+  --color-editor-attachment-border: var(--editor-attachment-border);
+  --radius-editor-attachment: var(--editor-attachment-radius);
+  --color-editor-send-background: var(--editor-send-background);
+  --color-editor-send-foreground: var(--editor-send-foreground);
+  --color-editor-send-disabled-background: var(--editor-send-disabled-background);
+  --color-editor-send-disabled-foreground: var(--editor-send-disabled-foreground);
+  --radius-editor-send: var(--editor-send-radius);
+  --color-editor-message-bubble-background: var(--editor-message-bubble-background);
+  --color-editor-message-bubble-foreground: var(--editor-message-bubble-foreground);
+  --radius-editor-message-bubble: var(--editor-message-bubble-radius);
+  --color-editor-mention-background: var(--editor-mention-background);
+  --color-editor-mention-foreground: var(--editor-mention-foreground);
+  --radius-editor-mention: var(--editor-mention-radius);
+  --color-editor-avatar-background: var(--editor-avatar-background);
+  --color-editor-avatar-foreground: var(--editor-avatar-foreground);
+  --radius-editor-avatar: var(--editor-avatar-radius);
+}
+
+/*
+ * `editor-scroll-fade`: a row that scrolls sideways (a toolbar on a phone) fades out at each end it
+ * can still scroll toward, so a button cut by the edge reads as more to scroll to. The mask is the
+ * animation's, so a row with nothing to scroll keeps its shadow; where scroll-driven animations
+ * aren't supported the row only scrolls.
+ */
+@property --editor-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --editor-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes editor-scroll-fade {
+  from {
+    --editor-fade-start: 0px;
+    --editor-fade-end: 24px;
+    mask-image: var(--editor-fade);
+  }
+  10% {
+    --editor-fade-start: 24px;
+  }
+  90% {
+    --editor-fade-end: 24px;
+  }
+  to {
+    --editor-fade-start: 24px;
+    --editor-fade-end: 0px;
+    mask-image: var(--editor-fade);
+  }
+}
+@utility editor-scroll-fade {
+  @supports (animation-timeline: scroll()) {
+    --editor-fade: linear-gradient(to right, transparent, #000 var(--editor-fade-start), #000 calc(100% - var(--editor-fade-end)), transparent);
+    animation: editor-scroll-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}

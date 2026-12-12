@@ -1,0 +1,32 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+/** What `useCopy` gives: `copy(text)` puts text on the clipboard, and `copied` is true for a moment after. */
+export interface UseCopy {
+  copied: boolean;
+  copy: (text: string) => void;
+}
+
+/**
+ * Copy text to the clipboard, with `copied` true for `duration` ms after (for a "Copied" label or a
+ * check), from the last copy. A refused copy (no permission, or the page isn't focused) copied
+ * nothing, so nothing shows.
+ */
+export function useCopy(duration = 1500): UseCopy {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = useCallback(
+    (text: string) => {
+      navigator.clipboard?.writeText(text).then(
+        () => {
+          setCopied(true);
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => setCopied(false), duration);
+        },
+        () => {},
+      );
+    },
+    [duration],
+  );
+  return { copied, copy };
+}

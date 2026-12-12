@@ -1,0 +1,243 @@
+import { inputRules, type InputRule } from "prosemirror-inputrules";
+import { keymap } from "prosemirror-keymap";
+import type { Schema } from "prosemirror-model";
+import { type Command, type EditorState, Plugin, type PluginKey } from "prosemirror-state";
+import type { NodeViewConstructor } from "prosemirror-view";
+import { clickCount } from "./clicks";
+import {
+  type AnyFacet,
+  type CompartmentRef,
+  type Extension,
+  type ExtensionContext,
+  type MarksOf,
+  type NodesOf,
+  nodeOf,
+  type Part,
+  Priority,
+} from "./extension";
+import { transactionLog } from "./listen";
+import { byFacet, configuration, type Facet, facets, isInput, locate, type MarkComponent, type NodeComponent, outputOf, sameItems } from "./facet";
+import { assertIn, schemaOf } from "./schema";
+
+/**
+ * Every part in an extension tree, highest priority first, each once, where it is highest. A
+ * compartment holds what `contents` gives it.
+ */
+export function flatten(extension: Extension, contents: ReadonlyMap<CompartmentRef, Extension> = new Map()): Part[] {
+  const out: { part: Part; priority: Priority; order: number }[] = [];
+  const walk = (ext: Extension, inherited: Priority) => {
+    const node = nodeOf(ext);
+    const priority = node.priority ?? inherited;
+    for (const part of node.parts ?? []) out.push({ part, priority, order: out.length });
+    const held = node.compartment && contents.get(node.compartment);
+    for (const child of held ? [held] : (node.children ?? [])) walk(child, priority);
+  };
+  walk(extension, Priority.default);
+  const seen = new Set<Part>();
+  return out
+    .sort((a, b) => b.priority - a.priority || a.order - b.order)
+    .filter(({ part }) => !seen.has(part) && !!seen.add(part))
+    .map((x) => x.part);
+}
+
+/** A UI framework's components that draw nodes and marks, by type name (`facets.nodeComponents`). */
+export interface Components {
+  nodes: Readonly<Record<string, NodeComponent>>;
+  marks: Readonly<Record<string, MarkComponent>>;
+}
+
+/** What an editor is made of, resolved from its extensions: ProseMirror's own schema and plugins. */
+export interface Resolved<Nodes extends string = string, Marks extends string = string> {
+  schema: Schema<Nodes, Marks>;
+  plugins: Plugin[];
+  /** Framework components that draw nodes and marks; the same objects while their contents are the same. */
+  components: Components;
+}
+
+/** Options for `resolve`. */
+export interface ResolveOptions {
+  /** The schema to use, which must hold the tree's nodes and marks. Made from them by default. */
+  schema?: Schema;
+  /** What each compartment holds, where it isn't what the tree gives it. */
+  compartments?: ReadonlyMap<CompartmentRef, Extension>;
+  /** A state of the editor being reconfigured, whose plugins are reused where their parts are unchanged. */
+  state?: EditorState;
+}
+
+type Bindings = Readonly<Record<string, Command | null>>;
+
+/** What one configuration made, by part, for the next configuration of its editor to reuse. */
+export interface Made {
+  /** The parts it was made from, highest priority first. */
+  parts: readonly Part[];
+  /** What each part made, with the facets it read. */
+  plugins: ReadonlyMap<Part, PartMade<Plugin>>;
+  rules: ReadonlyMap<Part, PartMade<InputRule>>;
+  bindings: ReadonlyMap<Part, PartMade<Bindings>>;
+  /** Each keymap's plugin, with the bindings and the keys it kept. */
+  keymaps: ReadonlyMap<Part, { from: Bindings; left: string | null; plugin: Plugin }>;
+  /** The one input-rules plugin and the one node-views plugin, with what each was made from. */
+  rulesPlugin: { from: readonly InputRule[]; plugin: Plugin } | null;
+  viewsPlugin: { from: Readonly<Record<string, NodeViewConstructor>>; plugin: Plugin } | null;
+  components: Components;
+}
+
+/** What a part made, with the inputs of the facets it read while making it. */
+interface PartMade<T> {
+  out: readonly T[];
+  read: ReadonlyMap<AnyFacet, readonly Part[]>;
+}
+
+const MODIFIERS: Record<string, string> = {
+  a: "Alt",
+  alt: "Alt",
+  c: "Ctrl",
+  ctrl: "Ctrl",
+  control: "Ctrl",
+  m: "Meta",
+  cmd: "Meta",
+  meta: "Meta",
+  s: "Shift",
+  shift: "Shift",
+  mod: "Mod",
+};
+
+/** A key's name as prosemirror-keymap reads it, modifiers in one order: `Shift-Mod-Enter` and `Mod-Shift-Enter` are one key. */
+function normalizeKey(name: string): string {
+  const parts = name.split(/-(?!$)/);
+  const key = parts.pop() ?? name;
+  const mods = new Set(parts.map((p) => MODIFIERS[p.toLowerCase()] ?? p));
+  return [...["Alt", "Ctrl", "Meta", "Mod", "Shift"].filter((m) => mods.has(m)), key === "Space" ? " " : key].join("-");
+}
+
+const sameRecord = <T>(a: Readonly<Record<string, T>>, b: Readonly<Record<string, T>>) =>
+  sameItems(Object.keys(a), Object.keys(b)) && Object.keys(a).every((k) => a[k] === b[k]);
+const sameMap = <K, V>(a: ReadonlyMap<K, V>, b: ReadonlyMap<K, V>) => a.size === b.size && [...a].every(([k, v]) => b.get(k) === v);
+const NONE: Readonly<Record<string, never>> = Object.freeze({});
+const NO_CONTENTS: ReadonlyMap<CompartmentRef, Extension> = new Map();
+
+/**
+ * The schema and plugins an extension tree makes, for `EditorState.create`. Given a `schema`, the
+ * tree's nodes and marks must already be in it. Given a `state`, the plugins its configuration made
+ * are handed back where their parts are unchanged, so `state.reconfigure` keeps their state.
+ */
+export function resolve<E extends Extension>(
+  extension: E,
+  { schema: existing, compartments = NO_CONTENTS, state }: ResolveOptions = {},
+): Resolved<NodesOf<E>, MarksOf<E>> {
+  const parts = flatten(extension, compartments);
+  const groups = byFacet(parts);
+  const schema = existing ?? schemaOf(groups);
+  if (existing) assertIn(existing, groups);
+  const before = (state?.schema === schema && locate(state)) || null;
+  // The same configuration again: its plugins, the one that marks it and all, keep their state.
+  if (before && before.root === extension && sameItems(before.made.parts, parts) && sameMap(before.contents, compartments))
+    return { schema: typed<E>(schema), plugins: [...before.plugins], components: before.made.components };
+  const old = before?.made;
+  // Each facet's value, for plugins to read as they are made, and for `facetValue` to hand back.
+  const values = new Map<AnyFacet, unknown>();
+  for (const [facet, list] of groups) values.set(facet, facet.combine(list.map((p) => p.value)));
+  // The facets read by the part being made, so it is made again when their inputs change (a
+  // compartment's `reconfigure`), and handed back as it was otherwise.
+  let reading: Map<AnyFacet, readonly Part[]> | null = null;
+  const ctx: ExtensionContext = {
+    schema,
+    facet: <I, O>(facet: Facet<I, O>): O => {
+      const f: AnyFacet = facet;
+      reading?.set(f, groups.get(f) ?? []);
+      return values.has(f) ? outputOf(facet, values.get(f)) : facet.default;
+    },
+  };
+  /** What `part` makes: what it made last time while the facets it read are unchanged, recorded in `into`. */
+  const once = <T>(had: PartMade<T> | undefined, into: Map<Part, PartMade<T>>, part: Part, make: () => T[]): readonly T[] => {
+    if (!had || ![...had.read].every(([f, inputs]) => sameItems(inputs, groups.get(f) ?? []))) {
+      const read = new Map<AnyFacet, readonly Part[]>();
+      reading = read;
+      try {
+        had = { out: make(), read };
+      } finally {
+        reading = null;
+      }
+    }
+    into.set(part, had);
+    return had.out;
+  };
+  const made = { plugins: new Map<Part, PartMade<Plugin>>(), rules: new Map<Part, PartMade<InputRule>>(), bindings: new Map<Part, PartMade<Bindings>>() };
+  const keymaps = new Map<Part, { from: Bindings; left: string | null; plugin: Plugin }>();
+  const plugins: Plugin[] = [];
+  const rules: InputRule[] = [];
+  const views: Record<string, NodeViewConstructor> = {};
+  const nodeComponents: Record<string, NodeComponent> = {};
+  const markComponents: Record<string, MarkComponent> = {};
+  // The one input-rules plugin goes where the highest rule is, so rules keep their place among plugins.
+  let rulesAt = -1;
+  // Keys a keymap bound to `null`, which no lower keymap gets.
+  const unbound = new Set<string>();
+  for (const part of parts) {
+    if (isInput(part, facets.plugins)) {
+      const source = part.value;
+      plugins.push(...once(old?.plugins.get(part), made.plugins, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
+    } else if (isInput(part, facets.keymaps)) {
+      const source = part.value;
+      const [bindings = NONE] = once(old?.bindings.get(part), made.bindings, part, () => [typeof source === "function" ? source(ctx) : source]);
+      // A higher keymap's `null` takes its key from this one: the same plugin while what it leaves out is.
+      const kept = Object.entries(bindings).filter(([key, command]) => command && !unbound.has(normalizeKey(key)));
+      // The keys a higher keymap left it, or null for all of them.
+      const left = kept.length === Object.keys(bindings).length ? null : kept.map(([key]) => key).join(" ");
+      let had = old?.keymaps.get(part);
+      if (!had || had.from !== bindings || had.left !== left)
+        had = { from: bindings, left, plugin: keymap(Object.fromEntries(kept.filter((entry): entry is [string, Command] => !!entry[1]))) };
+      keymaps.set(part, had);
+      plugins.push(had.plugin);
+      for (const [key, command] of Object.entries(bindings)) if (command === null) unbound.add(normalizeKey(key));
+    } else if (isInput(part, facets.inputRules)) {
+      if (rulesAt < 0) rulesAt = plugins.length;
+      const source = part.value;
+      rules.push(...once(old?.rules.get(part), made.rules, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
+    } else if (isInput(part, facets.nodeViews)) {
+      // A node has one view: the highest of its views and components.
+      const { name, view } = part.value;
+      if (!(name in nodeComponents)) views[name] ??= view;
+    } else if (isInput(part, facets.nodeComponents)) {
+      const { name, component } = part.value;
+      if (!(name in views)) nodeComponents[name] ??= component;
+    } else if (isInput(part, facets.markComponents)) {
+      markComponents[part.value.name] ??= part.value.component;
+    }
+  }
+  let rulesPlugin = old?.rulesPlugin ?? null;
+  if (!rules.length) rulesPlugin = null;
+  else if (!rulesPlugin || !sameItems(rulesPlugin.from, rules)) rulesPlugin = { from: rules, plugin: inputRules({ rules }) };
+  if (rulesPlugin) plugins.splice(rulesAt, 0, rulesPlugin.plugin);
+  const names = Object.keys(views);
+  let viewsPlugin = old?.viewsPlugin ?? null;
+  if (!names.length) viewsPlugin = null;
+  else if (!viewsPlugin || !sameRecord(viewsPlugin.from, views)) viewsPlugin = { from: views, plugin: new Plugin({ props: { nodeViews: views } }) };
+  if (viewsPlugin) plugins.push(viewsPlugin.plugin);
+  plugins.push(clickCount, transactionLog);
+  // The same objects while nothing changed, so a framework doesn't redraw its node views.
+  const nodes = Object.keys(nodeComponents).length ? nodeComponents : NONE;
+  const marks = Object.keys(markComponents).length ? markComponents : NONE;
+  const components = old && sameRecord(old.components.nodes, nodes) && sameRecord(old.components.marks, marks) ? old.components : { nodes, marks };
+  // A new configuration gets a new plugin to mark it, so its states are found to have its values.
+  const built = configuration(values, extension, compartments, { parts, ...made, keymaps, rulesPlugin, viewsPlugin, components });
+  plugins.push(built.plugin);
+  const out = firstOfEachKey(plugins);
+  built.plugins = out;
+  return { schema: typed<E>(schema), plugins: out, components };
+}
+
+// An extension's node and mark names are in its type only, so the schema made from them can't be shown to have them.
+const typed = <E extends Extension>(schema: Schema): Schema<NodesOf<E>, MarksOf<E>> => schema as Schema<NodesOf<E>, MarksOf<E>>;
+
+/** A plugin with a `PluginKey` (history's) may be in a state once: keep the first of each. */
+function firstOfEachKey(plugins: Plugin[]): Plugin[] {
+  const seen = new Set<PluginKey>();
+  return plugins.filter((p) => {
+    const key = p.spec.key;
+    if (!key) return true;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}

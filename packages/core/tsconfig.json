@@ -1,0 +1,1 @@
+{ "extends": "../../tsconfig.base.json", "compilerOptions": { "stripInternal": true }, "include": ["src", "test"] }

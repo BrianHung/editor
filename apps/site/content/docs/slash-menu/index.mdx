@@ -1,0 +1,159 @@
+---
+title: Slash Menu
+description: A menu of blocks, opened by typing / and filtered as you type.
+---
+
+import * as api from "@/docs/api";
+import { SlashMenuDemo } from "@/pages/examples/slash-menu/demo";
+import demo from "@/pages/examples/slash-menu/demo.tsx?raw";
+import slashMenu from "@/registry/slash-menu.tsx?raw";
+import { SlashMenuInPopover } from "@/pages/examples/composition/slash-menu-popover";
+import popoverDemo from "@/pages/examples/composition/slash-menu-popover.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <SlashMenuDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/slash-menu.json" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/autocomplete@alpha @editor-components/table@alpha @editor-components/math@alpha @base-ui/react sf-symbols-lib" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/slash-menu.tsx" label="slash-menu.tsx" code={slashMenu} />
+</CodeTabs>
+
+It uses `autocomplete-menu`, `block-types`, `editor-menu` and `editor-icons`; add them the same way.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+The menu opens on `/`. While it is mounted, it adds its completion source to the editor, which turns on `@editor-components/autocomplete`; the editor needs nothing more.
+
+```tsx
+import { defineBasicExtension } from "@editor-components/basic";
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+const extension = defineBasicExtension();
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <SlashMenu />
+</Editor.Root>
+```
+
+The arrow keys move through the items while focus stays in the text. Enter picks one; Escape closes the menu and keeps what you typed. The menu offers the editor's block types: each extension adds its own to the `blockTypes` facet from `@editor-components/extensions/block-types` (`defineHeading` a heading of each level, `defineTable` a table, `defineColumns` two to five columns), so it offers what the editor has and nothing else. With the basic extension that is text, headings 1 to 4, toggle headings, lists, to-dos, toggle lists, quote, code and divider, in Notion's order, each with the Markdown that makes it as you type (`##`, `[]`) at its row's end. The menu closes two characters past the last match. A block's Turn into and the toolbar's block menu read the same block types. Each names the node it makes and the attributes that tell it apart (`node: "heading", attrs: { level: 1 }`), so an app with its own names maps from the schema rather than from ids, and Text is always first when the schema has a `paragraph`, a CRDT binding's too.
+
+## Anatomy
+
+`SlashMenu` is `useSlashCompletions()` and an arrangement of `AutocompleteMenu`'s parts, as are the `@` and `:` menus. Arrange them yourself for another look, another popover or another place:
+
+```tsx
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { BlockRow, useSlashCompletions } from "@/components/ui/slash-menu";
+```
+
+```tsx
+<AutocompleteMenu.Root trigger="/" openWhenEmpty>
+  <AutocompleteMenu.Positioner>
+    <AutocompleteMenu.Popup menu="blocks">
+      <AutocompleteMenu.List aria-label="Blocks">
+        {(option) => (
+          <AutocompleteMenu.Item>
+            <BlockRow option={option} />
+          </AutocompleteMenu.Item>
+        )}
+      </AutocompleteMenu.List>
+      <AutocompleteMenu.Empty>No results</AutocompleteMenu.Empty>
+      <AutocompleteMenu.Pending />
+      <AutocompleteMenu.Footer>
+        <AutocompleteMenu.CloseItem hint="esc">Close menu</AutocompleteMenu.CloseItem>
+      </AutocompleteMenu.Footer>
+    </AutocompleteMenu.Popup>
+    <AutocompleteMenu.Preview />
+  </AutocompleteMenu.Positioner>
+</AutocompleteMenu.Root>
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.autocompleteMenuParts} />
+
+`AutocompleteMenu` on its own is the common arrangement, a card of rows that closes when nothing matches: `<AutocompleteMenu aria-label="Commands" trigger="!" />`, with a row of your own as `children`. `MenuPlacement` sets where every menu inside it opens: a message box opens its menus above itself with it.
+
+## Examples
+
+### In a popover of your own
+
+`useAutocompleteMenu()` gives a popover of yours what the `Positioner` reads: `open`, the query's `anchor`, `popupProps` and `close`. Here the slash menu's rows open to the right of the query, under the app's heading, in a Base UI `Popover`:
+
+<ComponentPreview code={popoverDemo}>
+  <SlashMenuInPopover />
+</ComponentPreview>
+
+### Your own blocks
+
+A block of your own is a block type that your extension adds; the `/` menu, Turn into and the toolbar offer it wherever the extension is. Its `icon` names one in `editor-icons`:
+
+```tsx
+import { union } from "@editor-components/core";
+import { blockTypes } from "@editor-components/extensions/block-types";
+
+const extension = union(
+  defineBasicExtension(),
+  defineChart(),
+  blockTypes.of({ id: "chart", title: "Chart", group: "media", icon: "chart", keywords: ["graph"], node: "chart", insert: insertChart() }),
+);
+```
+
+### Fewer blocks
+
+`filter` offers some of them, and `BlockTypeLabels` says them in other words:
+
+```tsx
+import { BlockTypeLabels } from "@/components/ui/block-types";
+
+const noMath = (type: BlockType) => type.group !== "math";
+
+<BlockTypeLabels.Provider value={{ "heading-1": { title: "Titre 1" } }}>
+  <SlashMenu filter={noMath} />
+</BlockTypeLabels.Provider>;
+```
+
+## API Reference
+
+### SlashMenu
+
+<PropsTable rows={api.slashMenuProps} />
+
+### BlockType
+
+<PropsTable rows={api.blockType} />

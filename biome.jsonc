@@ -1,0 +1,53 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!**/package-lock.json", "!apps/demo/public/r", "!packages/react/r", "!**/test/fixtures/paste"] },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 160 },
+  "javascript": {
+    "formatter": { "quoteStyle": "double", "semicolons": "always", "trailingCommas": "all", "arrowParentheses": "always" }
+  },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "assist": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": { "noNonNullAssertion": "error" },
+      "suspicious": { "noAssignInExpressions": "off", "noExplicitAny": "error" },
+      "complexity": { "noCommaOperator": "off" },
+      // `useCommandEffect(make, deps)` is `useMemo(make, deps)` and an effect: check its deps as React's.
+      "correctness": {
+        "useExhaustiveDependencies": {
+          "level": "error",
+          "options": { "hooks": [{ "name": "useCommandEffect", "closureIndex": 0, "dependenciesIndex": 1 }] }
+        }
+      },
+      "a11y": { "useSemanticElements": "off", "useFocusableInteractive": "off", "useKeyWithClickEvents": "off" }
+    }
+  },
+  "overrides": [
+    { "includes": ["**/*.md"], "formatter": { "enabled": false } },
+    {
+      // A test asserts what it expects to be there: `!` reads as that assertion, and a wrong one fails the test.
+      "includes": ["**/test/**", "apps/demo/e2e/**", "apps/site/e2e/**", "packages/*/scripts/**"],
+      "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } }
+    },
+    {
+      // A React or Markdown entry (or mentions' /dates) is built on its own: a relative import of the root entry's modules bundles a second copy of them,
+      // with a second plugin key. Import the root entry by its name, and a helper that isn't API from `#internal`.
+      "includes": ["packages/*/src/react/**", "packages/*/src/markdown/**", "packages/mentions/src/dates/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [{ "group": ["../*"], "message": "Import the package's root entry by its name, or a helper that isn't API from #internal." }]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

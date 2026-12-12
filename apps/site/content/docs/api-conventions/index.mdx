@@ -1,0 +1,112 @@
+---
+title: API conventions
+description: How the packages name and shape their API, so a function you haven't used yet works the way you expect.
+---
+
+import * as api from "@/docs/api";
+
+Every `@editor-components/*` package follows the same rules. Once you know one package, the others read the same way.
+
+## Entries
+
+A package's root entry is plain TypeScript over ProseMirror and never imports React. A `/react` entry adds node views, hooks and headless parts. A `/markdown` entry adds the package's Markdown rules. `@editor-components/extensions` has one entry per feature, such as `/bold` and `/list`. A part some apps leave out is an entry of its own, so the others don't load it: date mentions are `@editor-components/mentions/dates`. What a package's entries share but isn't API stays private to it (`#internal`), so every name you can import is one you can use.
+
+## Extensions
+
+An extension comes from a function named `define<Feature>`. It takes one optional options object, never positional arguments, and returns an `Extension` you combine with `union`.
+
+```ts
+union(defineHeading({ levels: 4 }), defineMath(), defineMathViews());
+```
+
+Where what it defines is keyed by node or mark name, the one argument is that map, as ProseMirror's `nodeViews` prop is:
+
+```ts
+defineNodeViews({ table: (node) => new TableView(node) });
+defineNodeComponents({ image: ImageView });
+```
+
+React node views come from `define<Feature>Views()` in the `/react` entry, plural even for one node.
+
+## Commands
+
+Commands follow ProseMirror's own packages: a command with no arguments is a `Command` value, as `joinBackward` and `undo` are, and one with arguments is a creator that returns one. A house rule goes further than prosemirror-commands, whose `splitBlockAs(splitNode?)` can be called with nothing: a creator's caller always gives it something, a command whose arguments would all be optional is the value, acting on the selection or with its defaults, and the configured form is a creator of its own with the argument required. `…At(pos)` names one for an explicit target (`toggleCodeWrap` and `toggleCodeWrapAt(pos)`), and `…With` or `…To` one for a configured form (`openFind` and `openFindWith(query)`, `closeMath` and `closeMathTo(exit)`). A setter may keep an optional trailing position: `setCodeLanguage(language, pos?)`. `scripts/check-commands.mjs` holds every package to it.
+
+```ts
+toggleBold(view.state, view.dispatch);
+setHeading({ level: 2 })(state, dispatch);
+```
+
+Called without `dispatch`, a command only answers whether it applies, from the state it is given, building no state of its own, as prosemirror-commands' commands do; the repo's `test/dry-runs.test.ts` asks every exported command so on many selections, and fails on one that throws, makes a state, or builds a transaction it doesn't need for its answer. Several commands compose into one transaction and one undo step with `sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, not of the state the ones before it would leave, and none runs: where one applies only after another, or no longer does, the answer and the run differ, so a step that may have nothing left to do returns true either way.
+
+Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `defineCommand({ name, keys, fallback })` (`toggleHighlight`, `editLink`, `sendMessage`, autocomplete's `completionKeys`), are `Command` values that other extensions extend with `command.handler(fn)`.
+
+A pair of commands shares one verb pair: review's are `accept` and `reject`, as `acceptChange(id)` and `rejectAllChanges`.
+
+A command keeps a ProseMirror package's name only with that package's signature. `findNext` and `findPrev` are prosemirror-search's. `undo` and `redo` are core's named commands, run by whichever history the editor has: `defineHistory` gives them prosemirror-history's, and a collaboration binding can give them its own. A command of ours that does something else has a name of its own: `continueList`, `replaceMatch`, `proposeEdit`, `actOnTableLine`.
+
+## Keys
+
+Keys bind to named commands, not to functions, so a key, a button and a phone's return key run the same handlers. `command.bind(keys)` moves a command to other keys, a key bound to `null` reaches no keymap below it, and priority decides who gets a key first. A key behaviour, such as `sendOnModEnter()`, is a small extension that binds one command, named `<command>On<Key>()` for what it does. See [Keymap](/docs/keymap/). A feature's own shortcut is a named command too, never a `key` option: ⌘K is `editLink`, ⌘/ `showBlockMenu`, ⌘⌥E `makeInlineMath`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`, each moved with `bind` and read back with `keysOf(state, command)`.
+
+## Reading state
+
+Functions that read take a state and are named for what they return.
+
+<AttrTable head={["Shape", "Returns", "Examples"]} rows={api.stateReaders} />
+
+A plugin's state changes through effects, made with `defineEffect<T>()`, never through `tr.setMeta`. A transaction can carry several of one kind (`sequence(addComment(a), addComment(b))`), so a state they change reads every one in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`. Positions in an effect are in the document its transaction makes, and a kind that holds one has a `map` (`defineEffect({ map })`, as CodeMirror's `StateEffect.define({ map })`), so it follows its text when the transaction applies after other changes: in a `sequence`, or rebased by `Editor.Root`. Only a kind whose every effect sets the whole value is declared `defineEffect<T>({ set: true })`, and only it can be read last-wins, with `effectOf(tr, kind)`.
+
+## Per-editor state
+
+A plugin given as an object is shared by every editor made from the extension, and a factory's plugin (`definePlugin(() => …)`) is each editor's own; `resolve(extension, { schema, state })` hands an editor's plugins back when it is reconfigured. Neither keeps what changes per editor in a module's variables. What a state needs is plugin state; what a view needs (timers, listeners, elements, a parser it frees) is in the plugin's view, as ProseMirror's plugin views hold DOM and timers. One that a command, a listener or a hook reaches is a `ViewPlugin`, found with `pluginViewOf(view, plugin)`, as CodeMirror's `view.plugin(p)`; no map is keyed by a view. DOM is made in the view's own document (`view.dom.ownerDocument` and its `defaultView`), and a node is told by `nodeType` (`isDOMElement`, `isDOMNode`), never `instanceof Element` (nor a window's own, `win.Element`), so an editor works in an iframe.
+
+## Events
+
+Something that happens because of a transaction, such as a callback running or focus moving into a toolbar, is an event: an effect that no state keeps, heard by a listener. It is never a counter in plugin state for a hook to compare with the last one it saw.
+
+```ts
+// The command dispatches the effect; nothing stores it.
+dispatch(addEffects(state.tr, toolbarFocusRequested.of(null)));
+
+// Heard in an extension…
+onEffect(cancelled, (_, { view }) => onCancel(view));
+// …or in a component, with the latest render's closure.
+useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
+```
+
+`transactionListeners` is core's one listener facet, as `updateListener` is CodeMirror's: each listener hears every dispatch a view applies (its `transactions`, `startState` and `state`), once, in order, after the view has drawn it, and never one a command was only asked about. A view shown several states at once (React draws only the newest of those dispatched in one task) still tells of each. The view records what it applies where it dispatches, never in a plugin's `apply`: `Editor.Root` does, a plain view takes core's `dispatchTransaction`, and a view whose state you keep calls `logTransactions` from `@editor-components/core/binding`. A state given to the view any other way is heard of as one update with `gap: true`, not missed. `onEffect(effect, fn)` listens for one kind of effect, and `useEffectListener(effect, fn)` is the same in a component, under `Editor.Root` or `Editor.Provider`. An effect stays on the peer that dispatched it: another peer's edit arrives as a transaction of its own, without it.
+
+Code outside the view, such as a controller that drives the editor from elsewhere on the page, listens through the extension it gives the editor (`transactionListeners.of(…)` or `onEffect(…)` in it), not through a view: every view made from the extension has the listener, so nothing is attached again when the editor remounts. `addTransactionListener(view, fn)` is for something that comes and goes while one view runs.
+
+A command that follows a prop runs from `useCommandEffect(() => command, deps)`, made as `useMemo` makes a value and run as `useEffect` runs a function: after React commits, again when `deps` change, and without taking focus. `useCommand()` is for event handlers: it gives the text its focus back, as a button does.
+
+## Hooks and parts
+
+A hook is `use<Feature>(options?)`. Its options type is `Use<Feature>Options`, and the object it returns is typed `Use<Feature>`.
+
+A hook or part inside a node view reads its node from context with `useNodeProps()`, so none takes a `nodeProps` prop: `useCodeBlock()`, `useMediaBlock()`, `useTableOfContents()`.
+
+Headless parts are grouped under the feature's name, such as `Toolbar.Root` and `Find.Root`. A `Root` takes its hook's result as `value`:
+
+```tsx
+<TableControls.Root value={useTableControls()}>…</TableControls.Root>
+```
+
+Parts render no classes. One `data-*` convention covers parts, node views, `toDOM` and the stylesheets:
+
+- An element that draws a node has `data-node="<node name>"`, the ProseMirror name: `<aside data-node="callout">`, `[data-node="checklist_item"]`.
+- A part, inside a node or beside it, has `data-slot="<feature>-<part>"`: `checklist-box`, `mention-icon`, `media-block`, `autocomplete-item`.
+- Every other `data-*` is a state or a value, such as `data-highlighted`, `data-checked="true"` or `data-kind="person"`.
+
+`npm run check` in the editor's repository fails on a bare flag that isn't a known state.
+
+## Popovers
+
+Nothing in the packages positions itself, dismisses itself or traps focus. A hook says when and where something shows, and you put it in a popover of your own. Every such hook returns the same fields:
+
+<AttrTable head={["Field", "Meaning"]} rows={api.popoverFields} />
+
+## Options and names
+
+Options are objects, never positional booleans: `insertTable({ rows: 3, columns: 3, headerRow: true })`. An option, an extension or a key behaviour is named for what it does, never for the product it imitates: `sendOnModEnter()`, not a Linear preset. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.

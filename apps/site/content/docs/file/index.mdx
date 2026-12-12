@@ -1,0 +1,109 @@
+---
+title: File
+description: A file on its own line, as its icon, name and size. Clicking it downloads the file. Paste, drop, upload or link one, and watch it upload.
+---
+
+import * as api from "@/docs/api";
+import { FileDemo } from "@/pages/examples/file/demo";
+import demo from "@/pages/examples/file/demo.tsx?raw";
+import source from "@/registry/file-block.tsx?raw";
+import media from "@/registry/media-controls.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <FileDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/file-block.json" />
+
+Adds `components/ui/file-block.tsx` and `media-controls.tsx`, and installs the packages they use.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/media@alpha @base-ui/react sf-symbols-lib" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/file-block.tsx" label="file-block.tsx" code={source} />
+  <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+It uses `editor-menu` and `editor-icons`; add them the same way.
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="-E @editor-components/media@alpha" />
+
+The package alone is the image, video and file nodes, their uploads and commands, with no React. `@editor-components/media/react` adds their views, `FileRow` and `useFileBlock` for a view of your own, and `useFilePicker`.
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineFile, defineImage, defineMediaUpload } from "@editor-components/media";
+import { defineFileBlock, FilePicker } from "@/components/ui/file-block";
+
+const extension = union(
+  defineBasicExtension(),
+  defineImage(),
+  defineFile(),
+  defineFileBlock(),
+  defineMediaUpload(async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) })),
+);
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <FilePicker />
+</Editor.Root>
+```
+
+`defineMediaUpload` is where every pasted, dropped or chosen file goes, images and videos included. It returns the URL the block keeps, may report `onProgress({ loaded, total })`, and should stop when `signal` aborts: the block was deleted or undone. Without it, files become `data:` URLs, so the document holds the file itself.
+
+<AttrTable head={["Input", "Result"]} rows={api.fileInput} />
+
+The node is `file`, an atom with `src`, `name`, `size` (bytes), `mimeType` and `upload`. In HTML it is `<div data-node="file" data-size="…" data-mime-type="…"><a href="…" download="…">name</a></div>`. Only `http(s)`, `blob:` and `data:` sources are kept. Its text is its name, so it counts and copies as that.
+
+While a file uploads, the block is already in the document with its name and size, and its `upload` attribute says so, so a collaborator sees it uploading. The progress and a failure live beside the document, on the peer that uploads it.
+
+## API Reference
+
+### defineFile
+
+<PropsTable rows={api.fileOptions} />
+
+### defineMediaUpload
+
+<PropsTable rows={api.mediaUploadOptions} />
+
+### Commands
+
+<DefList rows={api.fileCommands} />

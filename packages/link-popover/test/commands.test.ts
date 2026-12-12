@@ -1,0 +1,58 @@
+import { defineBasicExtension } from "@editor-components/basic";
+import { union } from "@editor-components/core";
+import { apply, tagged } from "@editor-components/test-utils";
+import { describe, expect, test } from "vitest";
+import { closeLinkEditor, closeLinkPopover, defineLinkPopover, isLinkEditorOpen, linkPopoverOf, openLinkEditor } from "../src";
+
+const extension = union(defineBasicExtension(), defineLinkPopover());
+const { doc, p, a, pre } = tagged(extension);
+
+describe("openLinkEditor", () => {
+  test("opens for selected text, changing nothing in the document", () => {
+    const state = apply(extension, doc(p("<a>one<b> two")), openLinkEditor, doc(p("<a>one<b> two")));
+    expect(isLinkEditorOpen(state)).toBe(true);
+  });
+
+  test("opens for the link around the cursor", () => {
+    const state = apply(extension, doc(p(a("on<a>e"))), openLinkEditor, doc(p(a("on<a>e"))));
+    expect(isLinkEditorOpen(state)).toBe(true);
+  });
+
+  test("fails with only a cursor outside a link, or in code", () => {
+    apply(extension, doc(p("on<a>e")), openLinkEditor, null);
+    apply(extension, doc(pre("<a>code<b>")), openLinkEditor, null);
+  });
+
+  test("fails in an editor without the popover", () => {
+    const plain = defineBasicExtension();
+    const { doc, p } = tagged(plain);
+    apply(plain, doc(p("<a>one<b>")), openLinkEditor, null);
+  });
+});
+
+describe("closeLinkPopover", () => {
+  test("closes the popover of the link at the cursor", () => {
+    const state = apply(extension, doc(p(a("on<a>e"))), closeLinkPopover, doc(p(a("on<a>e"))));
+    expect(linkPopoverOf(state)).toEqual({ editing: false, dismissed: true });
+  });
+
+  test("fails with nothing open: outside a link, or a link already closed", () => {
+    apply(extension, doc(p("on<a>e")), closeLinkPopover, null);
+    const closed = apply(extension, doc(p(a("on<a>e"))), closeLinkPopover, doc(p(a("on<a>e"))));
+    expect(closeLinkPopover(closed)).toBe(false);
+  });
+});
+
+describe("closeLinkEditor", () => {
+  test("fails while the editor is closed", () => apply(extension, doc(p(a("on<a>e"))), closeLinkEditor, null));
+});
+
+describe("the open editor", () => {
+  test("closes on an edit here, and stays open through one kept out of the undo history (an upload arriving)", () => {
+    const open = apply(extension, doc(p("<a>one<b> two")), openLinkEditor, doc(p("<a>one<b> two")));
+    const background = open.apply(open.tr.insertText("!", open.doc.content.size - 1).setMeta("addToHistory", false));
+    expect(isLinkEditorOpen(background)).toBe(true);
+    const typed = background.apply(background.tr.insertText("?", background.doc.content.size - 1));
+    expect(isLinkEditorOpen(typed)).toBe(false);
+  });
+});

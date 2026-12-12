@@ -1,0 +1,109 @@
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+// Each host's box from the same parts, on a desktop and on a 390px phone, light and dark: the box
+// fits its column, its buttons sit inside it in the host's rows, and its keys send.
+const sizes = [
+  { name: "desktop", viewport: { width: 1280, height: 900 } },
+  { name: "phone", viewport: { width: 390, height: 844 } },
+] as const;
+
+/** Every edge of `inner` inside `outer`, to the pixel; read in one frame, as the page may be scrolling. */
+async function inside(inner: Locator, outer: Locator) {
+  const o = await outer.elementHandle();
+  return inner.evaluate((i, o) => {
+    const [a, b] = [i.getBoundingClientRect(), o!.getBoundingClientRect()];
+    return a.left >= b.left - 1 && a.top >= b.top - 1 && a.right <= b.right + 1 && a.bottom <= b.bottom + 1;
+  }, o);
+}
+
+async function scene(page: Page, style: string) {
+  await page.goto(`/gallery/#${style.toLowerCase()}`);
+  const region = page.getByRole("region", { name: style }).first();
+  const composer = region.locator("[data-slot=message-composer]").first();
+  await composer.scrollIntoViewIfNeeded();
+  return { region, composer };
+}
+
+for (const { name, viewport } of sizes)
+  for (const colorScheme of ["light", "dark"] as const)
+    test.describe(`${name}, ${colorScheme}`, () => {
+      test.use({ viewport, colorScheme });
+      const phone = name === "phone";
+
+      test("ChatGPT: one row, then the text's own row once it wraps; the model leaves on a phone", async ({ page }) => {
+        const { region, composer } = await scene(page, "ChatGPT");
+        const send = region.getByRole("button", { name: "Start Voice" });
+        expect(await inside(send, composer)).toBe(true);
+        await expect(region.getByRole("button", { name: "Select ChatGPT model" })).toBeVisible({ visible: !phone });
+        await region.getByLabel("Ask ChatGPT").click();
+        await page.keyboard.type("A prompt long enough to run past the end of the first line of the box, ".repeat(phone ? 1 : 2));
+        await expect(composer).toHaveAttribute("data-multiline", "true");
+        const [text, plus] = [
+          (await region.getByLabel("Ask ChatGPT").boundingBox())!,
+          (await region.getByRole("button", { name: "Add files and more" }).boundingBox())!,
+        ];
+        expect(plus.y).toBeGreaterThan(text.y + text.height - 1);
+        expect(await inside(region.getByRole("button", { name: "Send" }), composer)).toBe(true);
+        expect((await composer.boundingBox())!.x + (await composer.boundingBox())!.width).toBeLessThanOrEqual(viewport.width);
+      });
+
+      test("Claude: the text on top, then + and send in a row under it", async ({ page }) => {
+        const { region, composer } = await scene(page, "Claude");
+        const [text, plus, voice] = await Promise.all([
+          composer.getByRole("textbox").boundingBox(),
+          region.getByRole("button", { name: "Add files, connectors, and more" }).boundingBox(),
+          region.getByRole("button", { name: "Use voice mode" }).first().boundingBox(),
+        ]);
+        expect(plus!.y).toBeGreaterThan(text!.y);
+        expect(Math.abs(plus!.y + plus!.height / 2 - (voice!.y + voice!.height / 2))).toBeLessThan(2);
+        expect(await inside(region.getByRole("button", { name: "Use voice mode" }).first(), composer)).toBe(true);
+        await composer.getByRole("textbox").click();
+        await page.keyboard.type("Hello");
+        await expect(composer.getByRole("button", { name: "Send" })).toBeEnabled();
+      });
+
+      test("Slack: send at the box's bottom right; Enter sends and empties the box", async ({ page }) => {
+        const { region, composer } = await scene(page, "Slack");
+        const send = region.getByRole("button", { name: "Send now" });
+        expect(await inside(send, composer)).toBe(true);
+        await region.getByLabel("Message #general").click();
+        await page.keyboard.type("From the box");
+        await page.keyboard.press("Enter");
+        await expect(region.getByText("From the box")).toBeVisible();
+        await expect(composer).toHaveAttribute("data-empty", "true");
+      });
+
+      test("Linear: ⌘Enter sends a comment; Enter starts a line", async ({ page }) => {
+        const { region, composer } = await scene(page, "Linear");
+        const box = region.getByLabel("Leave a comment…");
+        await box.click();
+        await page.keyboard.type("First line");
+        await page.keyboard.press("Enter");
+        await page.keyboard.type("second");
+        await expect(composer).toHaveAttribute("data-multiline", "true");
+        await page.keyboard.press("ControlOrMeta+Enter");
+        await expect(region.getByText("second")).toBeVisible();
+        await expect(composer).toHaveAttribute("data-empty", "true");
+      });
+
+      test("Notion and Linear comments: Edit opens the comment in a box with Cancel and Save; Escape cancels", async ({ page }) => {
+        await page.goto("/examples/comment-composer/");
+        for (const [i, send] of [
+          [0, "ControlOrMeta+Enter"],
+          [1, "Enter"],
+        ] as const) {
+          const thread = page.locator("[data-style]").nth(i);
+          await thread.getByRole("button", { name: "Edit" }).click();
+          const editor = thread.locator("[data-slot=message-composer][data-editing]");
+          await expect(editor.getByRole("button", { name: "Cancel" })).toBeVisible();
+          await page.keyboard.press("Escape");
+          await expect(editor).toHaveCount(0);
+          await thread.getByRole("button", { name: "Edit" }).click();
+          await page.keyboard.press("End");
+          await page.keyboard.type(" Yes.");
+          await page.keyboard.press(send);
+          await expect(thread.getByText("Can we ship this on Friday? Yes.")).toBeVisible();
+          expect(await inside(thread.locator("[data-slot=message-composer]").last(), thread)).toBe(true);
+        }
+      });
+    });

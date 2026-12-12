@@ -1,0 +1,74 @@
+import type { AttributeSpec, MarkSpec, NodeSpec, NodeType } from "prosemirror-model";
+import type { Command } from "prosemirror-state";
+import type { NodeViewConstructor } from "prosemirror-view";
+import { type Extension, type ExtensionContext, makeExtension, nodeOf, type PluginSource } from "./extension";
+import { facets } from "./facet";
+
+/* The `define*` functions: shorthand for the built-in facets' `of` (`facets` in `./facet`). */
+
+/** Anything that lists specs by name: a plain record, or ProseMirror's OrderedMap (`schema.spec.nodes`). */
+export type SpecMap<S> = Record<string, S> | { forEach(fn: (name: string, spec: S) => void): void };
+
+/** ProseMirror's OrderedMap, rather than a record: it has a `forEach` method. */
+const isOrderedMap = <S>(map: SpecMap<S>): map is { forEach(fn: (name: string, spec: S) => void): void } => typeof map.forEach === "function";
+
+const entriesOf = <S>(map: SpecMap<S>): [string, S][] => {
+  if (!isOrderedMap(map)) return Object.entries(map);
+  const out: [string, S][] = [];
+  map.forEach((name, spec) => {
+    out.push([name, spec]);
+  });
+  return out;
+};
+
+/** One extension of the parts of several one-part extensions. */
+const many = <Nodes extends string, Marks extends string>(parts: Extension[]): Extension<Nodes, Marks> =>
+  makeExtension({ parts: parts.flatMap((p) => nodeOf(p).parts ?? []), children: null, priority: undefined });
+
+/** The names in a spec map: a record's keys, or any name for an OrderedMap. */
+type NamesOf<S> = S extends Record<string, unknown> ? Extract<keyof S, string> : string;
+
+/** Node types from a spec map, a record or ProseMirror's `OrderedMap`, in its order. */
+export function defineNodes<const S extends SpecMap<NodeSpec>>(specs: S): Extension<NamesOf<S>, never> {
+  return many<NamesOf<S>, never>(entriesOf<NodeSpec>(specs).map(([name, spec]) => facets.nodes.of({ name, spec })));
+}
+
+/** Mark types from a spec map, a record or ProseMirror's `OrderedMap`, in its order. */
+export function defineMarks<const S extends SpecMap<MarkSpec>>(specs: S): Extension<never, NamesOf<S>> {
+  return many<never, NamesOf<S>>(entriesOf<MarkSpec>(specs).map(([name, spec]) => facets.marks.of({ name, spec })));
+}
+
+/** An attribute another extension adds to a node type, with how it reads from and writes to the DOM. */
+export interface NodeAttrSpec extends AttributeSpec {
+  /** The DOM attribute it is written as, or a function returning attributes to merge. */
+  toDOM?: string | ((value: unknown) => Record<string, string> | null | undefined);
+  /** Read it back from a parsed element. Defaults to the `toDOM` attribute when that is a string. */
+  parseDOM?: (dom: HTMLElement) => unknown;
+}
+
+/** The node types an attribute goes on: a name, `"*"` for the `block` group, or a test of each type. */
+export type NodeAttrTarget = string | ((type: NodeType) => boolean);
+
+/** Add an attribute to existing node types. */
+export function defineNodeAttr(spec: NodeAttrSpec & { type: NodeAttrTarget; attr: string }): Extension<never, never> {
+  const { type, attr, ...rest } = spec;
+  return facets.nodeAttrs.of({ type, attr, spec: rest });
+}
+
+/** Plugins, or a function making them from the editor's context: `facets.plugins.of`. */
+export function definePlugin(plugin: PluginSource): Extension<never, never> {
+  return facets.plugins.of(plugin);
+}
+
+/** Keys and their commands. A key bound to `null` is taken from every lower keymap. */
+export type KeyBindings = Readonly<Record<string, Command | null>>;
+
+/** A keymap, or a function making one from the editor's context: `facets.keymaps.of`. */
+export function defineKeymap(keys: KeyBindings | ((ctx: ExtensionContext) => KeyBindings)): Extension<never, never> {
+  return facets.keymaps.of(keys);
+}
+
+/** Node views by node name, as ProseMirror's `nodeViews` prop. */
+export function defineNodeViews(views: Readonly<Record<string, NodeViewConstructor>>): Extension<never, never> {
+  return many<never, never>(Object.entries(views).map(([name, view]) => facets.nodeViews.of({ name, view })));
+}

@@ -1,0 +1,315 @@
+---
+title: Message Composer
+description: A message box from parts, inside any editor. The editor holds the text, its keys and its files; the text, the send button and controls of your own go anywhere inside the box.
+---
+
+import * as api from "@/docs/api";
+import { AttachmentsDemo, CustomControlsDemo, MenuAnchorDemo, MessageComposerDemo } from "@/pages/examples/message-composer/demo";
+import demo from "@/pages/examples/message-composer/demo.tsx?raw";
+import { OwnedViewDemo, OwnSchemaDemo } from "@/pages/examples/message-composer/own-editor";
+import ownEditor from "@/pages/examples/message-composer/own-editor.tsx?raw";
+import composer from "@/registry/message-composer.tsx?raw";
+import slack from "@/styles/slack/composer.tsx?raw";
+import chatgpt from "@/styles/chatgpt/composer.tsx?raw";
+import claude from "@/styles/claude/composer.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <MessageComposerDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/message-composer.json https://editor-components.brianhung.me/r/mention-menu.json" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/composer@alpha @editor-components/autocomplete@alpha @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/mentions@alpha @editor-components/emoji@alpha emoji-components @base-ui/react sf-symbols-lib" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/message-composer.tsx" label="message-composer.tsx" code={composer} />
+</CodeTabs>
+
+It uses `editor-icons`, `autocomplete-menu`, `emoji-menu` and `link-popover`; add them the same way.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+`MessageComposer` is the box, a part inside an editor. `Editor.Root` holds the text, and its extension says what the box is: `defineComposer()` the key that sends, the pending send, the edit mode and the tray of files, and `defineMessage()` a message's schema. `MessageComposer.Content` is the text. Everything else, the send button, your controls and your menus, goes anywhere inside the box, in the order you want.
+
+```tsx
+import { defineComposer } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
+
+const message = union(defineComposer(), defineMessage());
+```
+
+```tsx
+<Editor.Root extension={message}>
+  <MessageComposer placeholder="Message" onSend={({ text }) => post(text)}>
+    <MessageComposer.Content />
+    <MessageComposer.Footer>
+      <MessageComposer.Start>
+        <SlashButton />
+      </MessageComposer.Start>
+      <MessageComposer.End>
+        <MyModelDropdown />
+        <MessageComposer.Send />
+      </MessageComposer.End>
+    </MessageComposer.Footer>
+    <MentionMenu people={people} />
+  </MessageComposer>
+</Editor.Root>
+```
+
+The box's props are live: a new `onSend`, `placeholder` or `editing` applies on the next render. `onSend` gets the text, with line breaks as `\n`, the document and the files, and the box empties. Return a promise and the send stays pending until it settles; if it rejects, the text comes back. While a menu is open, Enter picks from it instead of sending.
+
+The children are yours: there is no model picker part, no toolbar part. A control of your own reaches the box through `useComposer()` (its state, and `send()`, `addFiles()`, `setContent()`), anywhere under the editor, inside the box or not, and the editor through `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react`.
+
+```tsx
+import { useComposer } from "@/components/message-composer";
+
+function ModelSelect({ value, onChange }: { value: string; onChange: (model: string) => void }) {
+  const { isPending } = useComposer();
+  return (
+    <select aria-label="Model" disabled={isPending} value={value} onChange={(e) => onChange(e.target.value)}>
+      <option>Fast</option>
+      <option>Thorough</option>
+    </select>
+  );
+}
+```
+
+## Examples
+
+### A control of your own
+
+A select that reads the text through `useEditorState`, and a button that opens the `/` menu with autocomplete's `openCompletionWith("/")`, as typing `/` would. The box knows no menu and no trigger of its own: the menus, and the characters that open them, are the editor's completion sources.
+
+<ComponentPreview code={demo}>
+  <CustomControlsDemo />
+</ComponentPreview>
+
+```tsx
+import { openCompletionWith } from "@editor-components/autocomplete";
+import { useCommand } from "@editor-components/react";
+
+function SlashButton() {
+  const run = useCommand();
+  return (
+    <button type="button" aria-label="Commands" onMouseDown={(e) => e.preventDefault()} onClick={() => run(openCompletionWith("/"))}>
+      /
+    </button>
+  );
+}
+```
+
+`onMouseDown`'s `preventDefault` keeps the caret in the text, so the menu opens where it is.
+
+### Keys
+
+Enter sends, Shift+Enter starts a line, and Escape cancels an edit. To send with ⌘Enter, put key behaviours in the editor's extension:
+
+```tsx
+import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+
+const message = union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
+
+<Editor.Root extension={message}>
+  <MessageComposer onSend={post}>…</MessageComposer>
+</Editor.Root>;
+```
+
+Enter then starts a line. Every key runs a named command, and [Keymap](/docs/keymap/) shows how to move one, unbind one, and build Slack's, ChatGPT's or Linear's keys from the same parts.
+
+### Menus
+
+The `/`, `@` and `:` menus open at the caret by default. `menuAnchor="box"` opens them against the whole box, at its edge, as Slack's and Claude's do; an element of yours works too:
+
+<ComponentPreview code={demo}>
+  <MenuAnchorDemo />
+</ComponentPreview>
+
+```tsx
+<MessageComposer menuAnchor="box">…</MessageComposer>
+```
+
+A menu of your own reads it from `useComposer().menuAnchor` and gives it to its positioner: `anchor={menuAnchor ?? useAutocomplete().anchor}`.
+
+### Attachments
+
+With `defineComposer({ attachments: true })` and `upload`, files pasted, dropped or picked go to a tray above the text. Each uploads as it goes in, with a bar while it does, and the message goes out once they are all in. From the start of the text, ← goes into the tray, where Backspace removes a file. The arrow asks with the event `trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener(trayFocusRequested, …)`.
+
+<ComponentPreview code={demo}>
+  <AttachmentsDemo />
+</ComponentPreview>
+
+```tsx
+<Editor.Root extension={union(defineComposer({ attachments: true }), defineMessage())}>
+  <MessageComposer upload={upload} onSend={({ text, attachments }) => post(text, attachments.map((a) => a.src))}>
+    <MessageComposer.Attachments />
+    <MessageComposer.Content />
+    <MessageComposer.Footer>
+      <MessageComposer.Start>
+        <AttachButton />
+      </MessageComposer.Start>
+      <MessageComposer.End>
+        <MessageComposer.Send />
+      </MessageComposer.End>
+    </MessageComposer.Footer>
+  </MessageComposer>
+</Editor.Root>
+```
+
+`upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. A picker of yours adds files with `useComposer().addFiles(files)`.
+
+The tray's files are the box's state, not its text: they never become nodes, and undo doesn't touch them. How far each upload has got isn't in the editor's state either, so a progress tick never redraws the text. `MessageComposer.Attachment` draws its bar with `Composer.AttachmentProgress`, which redraws only itself; outside React, `uploadProgressOf(view)` is a store to subscribe to.
+
+### Edit mode
+
+```tsx
+<Editor.Root extension={message} defaultContent={original.doc}>
+  <MessageComposer editing onSend={save} onCancel={stopEditing}>
+    <MessageComposer.Content autoFocus />
+    <MessageComposer.Footer>
+      <MessageComposer.End>
+        <MessageComposer.Cancel />
+        <MessageComposer.Send>Save</MessageComposer.Send>
+      </MessageComposer.End>
+    </MessageComposer.Footer>
+  </MessageComposer>
+</Editor.Root>
+```
+
+Escape cancels; the send key saves and leaves the text in place. `autoFocus`, on the text as on an input, focuses it as it mounts (after the box too, as a reply field shown on demand), and puts the caret at the end of the text, as an edit goes on from what was sent (`autoFocus="start"` puts it before), and in a popover that is still opening it tries again each frame until the text can take focus.
+
+### Rules about sending
+
+Every send runs the named command `sendMessage`: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `refuseSend(rule)`: the rule gives the reason the message can't go, or null, and `onRefused` says it when someone tries:
+
+```tsx
+import { defineComposer, refuseSend } from "@editor-components/composer";
+
+// Over 4,000 characters, nothing sends, and trying says why.
+const message = union(defineComposer(), refuseSend((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), defineMessage());
+
+<MessageComposer onSend={post} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
+```
+
+A rule only answers: whatever asks whether the box can send (`canSend`, the Send button drawing itself) asks it, often, and nothing sends; `onRefused` is called once, when a send is refused. It is ProseMirror's rule that a command called without `dispatch` only answers, made into the API, so a toast can't show on a dry run. While a rule refuses, `canSend` is false, `useComposer().refusal` has the reason for a hint by the box, and the box and Send have `data-refused`; Send stays enabled, so pressing it says why.
+
+What a key means besides sending is a key handler, `sendMessage.keyHandler(fn)`, which the button never runs: with `continueListOnSend()`, Enter in a list starts the next item, and Send still sends.
+
+### In an editor of yours
+
+The box is a part, so it works in any editor that has `defineComposer()` in its extension: one with a schema of the app's own (`Editor.Root schema`, as long as it has a message's nodes), or a ProseMirror view the app owns, under `Editor.Provider`. The headless parts from `@editor-components/composer/react` take the same props:
+
+<ComponentPreview code={ownEditor}>
+  <OwnedViewDemo />
+</ComponentPreview>
+
+<ComponentPreview code={ownEditor}>
+  <OwnSchemaDemo />
+</ComponentPreview>
+
+```tsx
+import { Composer } from "@editor-components/composer/react";
+import { Editor } from "@editor-components/react";
+
+// `view` is the app's own, its state made with `createState(union(defineComposer(), …))`.
+<Editor.Provider view={view} state={state}>
+  <Composer.Root placeholder="Describe the issue" onSend={({ doc }) => save(doc)}>
+    <Composer.Content />
+    <Composer.Send />
+  </Composer.Root>
+</Editor.Provider>
+```
+
+Without React, `connectComposer(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers and `configureComposer({ editing, placeholder })` sets the rest.
+
+### Layouts from state
+
+The box has its state as `data-*` attributes and is a Tailwind group named `composer`, so a layout is CSS on the parts. ChatGPT's box is one row until the text wraps, then gives the text a row of its own:
+
+```tsx
+<MessageComposer className="flex-row flex-wrap items-center">
+  <MessageComposer.Start className="contents">…</MessageComposer.Start>
+  <MessageComposer.Content className="min-w-0 flex-1 group-data-multiline/composer:order-first group-data-multiline/composer:basis-full" />
+  <MessageComposer.End className="contents">…</MessageComposer.End>
+</MessageComposer>
+```
+
+### Hosts
+
+The gallery's Slack, ChatGPT and Claude boxes are each a composition of the same parts with the host's own buttons and menus. ChatGPT's model popover with its effort slider, and Claude's model menu with effort in a submenu, are plain Base UI `Popover`, `Slider` and `Menu` placed in the footer: a control of the host's own, not a part. Each composes its own keys from the same [key behaviours](/docs/keymap/).
+
+<CodeTabs collapse={20}>
+  <Code title="styles/slack/composer.tsx" label="Slack" code={slack} />
+  <Code title="styles/chatgpt/composer.tsx" label="ChatGPT" code={chatgpt} />
+  <Code title="styles/claude/composer.tsx" label="Claude" code={claude} />
+</CodeTabs>
+
+For comments on an issue or a page, see [Comment Composer](/docs/comment-composer/). To show the messages sent, and replies streaming in, see [Message](/docs/message/).
+
+## API Reference
+
+### MessageComposer
+
+<PropsTable rows={api.messageComposerProps} />
+
+### Parts
+
+<AttrTable head={["Part", "What it is"]} rows={api.composerParts} />
+
+Each renders a `div` (`Send` and `Cancel` a `button`) and takes its props and `className`. The headless parts, without styles, are `Composer.*` from `@editor-components/composer/react`.
+
+### State
+
+<AttrTable head={["Attribute", "Set when"]} rows={api.composerAttrs} />
+
+### useComposer
+
+<AttrTable head={["Field", "What it is"]} rows={api.useComposerFields} />
+
+### Attachment hooks
+
+From `@editor-components/composer/react`, inside a `MessageComposer.Attachment`:
+
+<AttrTable head={["Hook", "What it gives"]} rows={api.attachmentHooks} />
+
+### Commands
+
+From `@editor-components/composer`, for `useCommand()`. The keys' named commands and behaviours are in [Keymap](/docs/keymap/).
+
+<AttrTable head={["Command", "What it does"]} rows={api.composerCommands} />
+
+### Tokens
+
+`--editor-composer-*` set the box: its radius, border, padding, gap, shadow, focus and maximum height. `--editor-send-*` set the send button, and `--editor-composer-footer-padding` the footer. A host's look sets these, never a check for which host the box is in.

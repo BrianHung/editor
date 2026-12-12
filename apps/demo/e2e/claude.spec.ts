@@ -1,0 +1,237 @@
+import { expect, type Page, test } from "@playwright/test";
+import { css, listLayout } from "./measured";
+import { positioned } from "./position";
+
+/** Claude's new-chat page, its box focused. */
+async function claudeBox(page: Page) {
+  await page.goto("/gallery/#claude");
+  // The gallery's first Claude scene is its new chat; the home page shows a conversation.
+  const scene = page.getByRole("region", { name: "Claude" }).first();
+  const box = scene.getByLabel("How can I help you today?");
+  await box.click();
+  return { scene, box };
+}
+
+test("Claude: / lists commands and skills; a skill goes in as one chip, which Backspace selects, then deletes", async ({ page }) => {
+  const { box } = await claudeBox(page);
+  await page.keyboard.type("/");
+  const list = page.getByRole("listbox", { name: "Commands and skills" });
+  await expect(list.getByRole("option").first()).toContainText("Add files");
+  await expect(list.locator("[data-slot=autocomplete-group-label]")).toHaveCount(0);
+  await expect(box.locator(".autocomplete-placeholder")).toHaveText("Type to filter");
+  await expect(page.getByText("Attach files from your computer")).toBeVisible(); // the side note on the keys' row
+  await page.keyboard.type("pd");
+  await expect(list.getByRole("option")).toHaveText([/^pdf/]);
+  await page.keyboard.press("Enter");
+  const chip = box.locator("[data-node=mention][data-kind='skill']");
+  await expect(chip).toHaveText("/pdf");
+  await expect(chip).toHaveAttribute("contenteditable", "false");
+  await page.keyboard.press("Backspace"); // the space after it
+  await page.keyboard.press("Backspace");
+  await expect(chip).toHaveAttribute("data-selected", "");
+  await page.keyboard.press("Backspace");
+  await expect(chip).toHaveCount(0);
+});
+
+test("Claude: @ refers to an artifact, listed under its heading over the caret, and inserts a chip", async ({ page }) => {
+  const { box } = await claudeBox(page);
+  await page.keyboard.type("see @");
+  const list = page.getByRole("listbox", { name: "Mention suggestions" });
+  await expect(list.getByRole("group", { name: "Artifacts" })).toBeVisible();
+  await expect(list.getByRole("option").first()).toHaveAttribute("data-highlighted", "true");
+  // As measured in Claude: its left edge on the `@`'s, its bottom a pixel over the line.
+  const at = await box.evaluate((el) => {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let t = walk.nextNode() as Text | null; t; t = walk.nextNode() as Text | null) {
+      const i = t.data.indexOf("@");
+      if (i < 0) continue;
+      const range = document.createRange();
+      range.setStart(t, i);
+      range.setEnd(t, i + 1);
+      return range.getBoundingClientRect();
+    }
+    return null;
+  });
+  const card = await positioned(list.locator("xpath=.."));
+  expect(Math.abs(card.x - at!.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(card.y + card.height - (at!.y - 1))).toBeLessThanOrEqual(1);
+  await page.keyboard.press("ArrowDown");
+  await expect(list.getByRole("option", { name: "Winter mood board" })).toHaveAttribute("data-highlighted", "true");
+  await page.keyboard.press("Enter");
+  await expect(box.locator("[data-node=mention][data-kind='page']")).toHaveText("Winter mood board");
+  await page.keyboard.type("x");
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+});
+
+test("Claude: an empty box has voice mode where send goes; Shift+Enter in a list adds an item, and on an empty one leaves the list", async ({ page }) => {
+  const { scene, box } = await claudeBox(page);
+  await expect(scene.getByRole("button", { name: "Send" })).toBeHidden();
+  await expect(scene.getByRole("button", { name: "Use voice mode" })).toBeVisible();
+  await page.keyboard.type("- one");
+  await expect(scene.getByRole("button", { name: "Send" })).toBeVisible();
+  await expect(scene.getByRole("button", { name: "Use voice mode" })).toBeHidden();
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("two");
+  await expect(box.locator("ul > li")).toHaveText(["one", "two"]);
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("after");
+  await expect(box.locator("ul > li")).toHaveCount(2);
+  await expect(box.locator(":scope > p")).toHaveText("after");
+});
+
+test("Claude: the + menu's keys highlight in blue, the pointer in gray", async ({ page }) => {
+  const { scene } = await claudeBox(page);
+  await scene.getByRole("button", { name: "Add files, connectors, and more" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByRole("menuitemcheckbox", { name: "Research" })).toBeVisible();
+  const upload = menu.getByRole("menuitem", { name: /Upload or add files/ });
+  await expect(upload).toBeVisible();
+  await upload.hover({ position: { x: 40, y: 8 } });
+  await upload.hover({ position: { x: 60, y: 12 } });
+  await expect(upload).toHaveCSS("background-color", /rgba\((0, 0, 0, 0\.1|255, 255, 255, 0\.15)\)/);
+  await page.keyboard.press("ArrowDown");
+  const next = menu.getByRole("menuitem", { name: /Add from Google Drive/ });
+  await expect(next).toHaveCSS("background-color", "rgb(36, 118, 214)");
+});
+
+test("Claude: the model picker checks one model and sets effort in a submenu", async ({ page }) => {
+  const { scene } = await claudeBox(page);
+  await scene.getByRole("button", { name: "Model: Opus 5.5 High" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByRole("menuitemradio", { name: /Opus 5\.5/ })).toHaveAttribute("aria-checked", "true");
+  // From the keys: the submenu opens on ArrowRight with its first choice highlighted.
+  await menu.getByRole("menuitem", { name: /Effort/ }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("menuitemradio", { name: /Medium/ })).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(scene.getByRole("button", { name: "Model: Opus 5.5 Medium" })).toBeVisible();
+});
+
+test("Claude: hovering + names it; the permission menu checks its mode", async ({ page }) => {
+  const { scene } = await claudeBox(page);
+  await scene.getByRole("button", { name: "Add files, connectors, and more" }).hover();
+  await expect(page.locator("[data-side]").getByText("Add files, connectors, and more")).toBeVisible();
+  await scene.getByRole("button", { name: "Permission mode: Auto" }).click();
+  await expect(page.getByRole("menuitemradio", { name: /Auto/ })).toHaveAttribute("aria-checked", "true");
+});
+
+test("Claude: under a box narrower than 480px, the permission mode is its icon alone", async ({ page }) => {
+  const { scene, box } = await claudeBox(page);
+  const mode = scene.getByRole("button", { name: "Permission mode: Auto" });
+  await expect(mode.getByText("Auto")).toBeVisible();
+  // The box's column, as a window too narrow for it would leave it.
+  await box.evaluate((el) => {
+    (el.closest("[class*='@container/claude-box']") as HTMLElement).style.width = "470px";
+  });
+  await expect(mode.getByText("Auto")).toBeHidden();
+  await expect(mode.locator("svg")).toBeVisible();
+  await expect(mode).toHaveCSS("width", "30px");
+});
+
+test("Claude: a list taller than its menu fades 28px at each end with more past it", async ({ page }) => {
+  await claudeBox(page);
+  await page.keyboard.type("/");
+  const list = page.locator("[data-slot=autocomplete-list]");
+  await expect(list.getByRole("option").first()).toBeVisible();
+  await list.evaluate((el) => {
+    el.style.maxHeight = "120px"; // shorter than its rows
+  });
+  await expect.poll(() => list.evaluate((el) => el.style.maskImage)).toMatch(/rgb\(0, 0, 0\) 0px, .*rgb\(0, 0, 0\) calc\(100% - 28px\)/);
+  await list.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await expect.poll(() => list.evaluate((el) => el.style.maskImage)).toMatch(/rgb\(0, 0, 0\) 28px, rgb\(0, 0, 0\) calc\(100% - 0px\)/);
+});
+
+test.describe("motion", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("Claude: the box's shadow deepens over 200ms as it takes focus; the + menu opens at once", async ({ page }) => {
+    const { scene } = await claudeBox(page);
+    const composer = scene.locator("[data-slot=message-composer]");
+    await expect(composer).toHaveCSS("transition-duration", "0.2s");
+    await scene.getByRole("button", { name: "Add files, connectors, and more" }).click();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveCSS("transition-duration", "0s");
+  });
+});
+
+/*
+ * Measured on claude.ai, kept here so a change to a token or to the content styles under them fails
+ * a test rather than drifts: the box's text and corners (352ff413, measured again in 1b6af02e and
+ * 077e365d, the home box 656px wide), its 430px before it scrolls, and its lists and to-dos
+ * (styles/claude.css).
+ */
+test("Claude, as measured: the box's 15/21px Figtree, 656px wide, 14px corners, 8px in and the text 8px more; it grows to 430px, then scrolls", async ({
+  page,
+}) => {
+  const { scene, box } = await claudeBox(page);
+  const composer = scene.locator("[data-slot=message-composer]");
+  expect(await css(box, ["font-family", "font-size", "line-height", "padding-left", "padding-right"])).toEqual({
+    "font-family": expect.stringMatching(/^Figtree, /),
+    "font-size": "15px",
+    "line-height": "21px",
+    "padding-left": "8px",
+    "padding-right": "8px",
+  });
+  expect(await css(composer, ["border-radius", "padding"])).toEqual({ "border-radius": "14px", padding: "8px" });
+  expect((await composer.boundingBox())!.width).toBe(656);
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.type(`line ${i}`);
+    await page.keyboard.press("Shift+Enter");
+  }
+  await expect.poll(async () => (await composer.boundingBox())!.height).toBe(430);
+  expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+});
+
+test("Claude, as measured: each list level 2.5em in, items 0.25em apart; a to-do's 13px box 0.625em in, 0.5em before its text, struck through when done", async ({
+  page,
+}) => {
+  await page.goto("/gallery/#claude");
+  const nested = await listLayout(page.getByLabel("Claude nested lists"));
+  // 15px text on 21px lines: levels 37.5px apart, a line every 21 + 3.75px.
+  expect(nested.items.map(({ text, x }) => `${text} ${x}`)).toEqual([
+    "Bullets 37.5",
+    "a level in 75",
+    "and another 112.5",
+    "Numbers 37.5",
+    "a level in 75",
+    "and another 112.5",
+    // 0.625em + 13px + 0.5em: 2em, to the 0.125px.
+    "A to-do, done 29.88",
+    "One still to do 29.88",
+  ]);
+  const ys = nested.items.map(({ y }) => y);
+  expect(ys.slice(1).map((y, i) => Math.round((y - ys[i]!) * 100) / 100)).toEqual(Array(ys.length - 1).fill(24.75));
+  const todo = { x: 9.38, size: "13x13", radius: "2px", gap: 7.5 };
+  expect(nested.todos).toEqual([
+    { ...todo, done: "line-through 1" },
+    { ...todo, done: "none 1" },
+  ]);
+  // Flat lists are drawn as nested ones are, but for a flat to-do's text, which is at 2em itself.
+  const flat = await listLayout(page.getByLabel("Claude flat lists"));
+  expect(flat.items.map(({ y }) => y)).toEqual(ys);
+  expect(flat.items.map(({ x }) => x)).toEqual([37.5, 75, 112.5, 37.5, 75, 112.5, 30, 30]);
+  expect(flat.todos.map(({ gap, ...t }) => t)).toEqual(nested.todos.map(({ gap, ...t }) => t));
+
+  // Bullets a disc, a circle, then a square from there on; numbers 1., a., then i. from there on.
+  const { box } = await claudeBox(page);
+  const markers = async (start: string) => {
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.type(`${start}one`);
+    for (const line of ["two", "three", "four"]) {
+      await page.keyboard.press("Shift+Enter");
+      await page.keyboard.press("Tab");
+      await page.keyboard.type(line);
+    }
+    await expect(box.locator("li")).toHaveCount(4);
+    return box.locator(":is(ul, ol)").evaluateAll((els) => els.map((el) => getComputedStyle(el).listStyleType));
+  };
+  expect(await markers("- ")).toEqual(["disc", "circle", "square", "square"]);
+  expect(await markers("1. ")).toEqual(["decimal", "lower-alpha", "lower-roman", "lower-roman"]);
+});

@@ -1,0 +1,127 @@
+{
+  "name": "@editor-components/page",
+  "version": "1.0.0-alpha.0",
+  "description": "A ProseMirror page: its settings (full width, cover, icon, font, small text) as the doc node's attributes, a title node, and a header for React.",
+  "keywords": [
+    "prosemirror",
+    "editor",
+    "rich-text",
+    "react",
+    "page",
+    "layout",
+    "cover",
+    "title"
+  ],
+  "license": "MIT",
+  "author": "Brian Hung",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrianHung/editor.git",
+    "directory": "packages/page"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "src/styles.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@editor-components/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "@editor-components/source": "./src/react/index.ts",
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./markdown": {
+      "@editor-components/source": "./src/markdown/index.ts",
+      "types": "./dist/markdown/index.d.ts",
+      "default": "./dist/markdown/index.js"
+    },
+    "./styles.css": "./src/styles.css",
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#internal": {
+      "@editor-components/source": "./src/internal.ts",
+      "types": "./dist/internal.d.ts",
+      "default": "./dist/internal.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/markdown": "^1.0.0-alpha.0",
+    "@editor-components/react": "^1.0.0-alpha.0",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.12.8",
+    "prosemirror-view": "^1.44.3",
+    "react": "^18.2.0 || ^19.0.0",
+    "react-aria": "^3.54.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@editor-components/markdown": {
+      "optional": true
+    },
+    "@editor-components/react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-aria": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@editor-components/basic": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/extensions": "^1.0.0-alpha.0",
+    "@editor-components/markdown": "^1.0.0-alpha.0",
+    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/test-utils": "*",
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "jsdom": "^26.1.0",
+    "prosemirror-history": "^1.5.0",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.12.8",
+    "prosemirror-view": "^1.44.3",
+    "react": "^19.2.0",
+    "react-aria": "^3.54.0",
+    "react-dom": "^19.2.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "homepage": "https://editor-components.brianhung.me/docs/page-editor",
+  "bugs": {
+    "url": "https://github.com/BrianHung/editor/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

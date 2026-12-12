@@ -1,0 +1,227 @@
+import {
+  type Compartment,
+  type Content,
+  type EditorMode,
+  type Extension,
+  changedMapping,
+  createState,
+  defineCompartment,
+  defineMode,
+  filterDispatch,
+  parseContent,
+  resolve,
+  union,
+} from "@editor-components/core";
+import { logTransactions, rebaseTransaction } from "@editor-components/core/binding";
+import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
+import type { Node, Schema } from "prosemirror-model";
+import { EditorState, type Transaction } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { type ReactNode, useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { EditorContext, createEditorStore } from "../context";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
+
+/** Props for `Editor.Root`. */
+export interface RootProps {
+  /**
+   * What the editor is made of: its nodes, marks, keys and plugins. Read once, when the Root
+   * mounts, like `defaultContent`; to change the plugins of a running editor, use `useExtension`.
+   */
+  extension: Extension;
+  /**
+   * A schema to use rather than one made from the extension's nodes and marks, which must all be in
+   * it (`createState`'s `schema`): one a CRDT binding's document is in, so that document, as
+   * `defaultContent`, is used as it is. Read once.
+   */
+  schema?: Schema;
+  /**
+   * What it starts with: a ProseMirror node, its JSON, or HTML. Read once. HTML needs a DOM to parse,
+   * so a server renders the editor empty and the browser fills it in once it hydrates; pass JSON
+   * to render the content on the server too.
+   */
+  defaultContent?: Content;
+  /** Called after every change to the document (not on selection moves). */
+  onDocChange?: (doc: Node, state: EditorState) => void;
+  /** Called after every transaction, with the new state. */
+  onStateChange?: (state: EditorState, tr: Transaction) => void;
+  /**
+   * What the person may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"`. In
+   * `"comment"` and `"view"` nothing they do changes the document, and another peer's edits still
+   * arrive. It can change while the editor runs.
+   */
+  mode?: EditorMode;
+  children?: ReactNode;
+}
+
+const NONE: readonly Extension[] = [];
+const NO_CONTENTS: ReadonlyMap<Compartment, Extension> = new Map();
+
+const subscribeNever = () => () => {};
+const onClient = () => true;
+const onServer = () => false;
+
+/** Hands the mounted view up to the Root. */
+function ViewBridge({ onView }: { onView: (view: EditorView | null) => void }) {
+  useEditorEffect((view) => {
+    onView(view);
+    return () => onView(null);
+  }, []);
+  return null;
+}
+
+/**
+ * The editor: a ProseMirror state made from `extension`, and its view, for the parts inside:
+ * `<Editor.Content>` for the text, and any toolbar or menu, which read the state with
+ * `useEditorState` and run commands on the view.
+ */
+export function Root({ extension: initial, schema, defaultContent, onDocChange, onStateChange, mode = "edit", children }: RootProps) {
+  // The mode sits in a compartment of the Root's own, in front of the base extension, so it wins
+  // over a mode the extension sets; a new `mode` swaps what it holds.
+  const [modes] = useState(() => defineCompartment("root-mode"));
+  // The base extension, as it was on mount; a new value of the prop later is not read.
+  const [extension] = useState(() => union(modes.of(defineMode(mode)), initial));
+  // react-prosemirror keys its React node views with this plugin; one instance, so its state is kept.
+  const [keys] = useState(() => reactKeys());
+  // HTML can't be parsed on a server, and hydrating must render what the server did: until the
+  // editor is on the page in a browser, HTML content waits, and the document is empty.
+  const onPage = useSyncExternalStore(subscribeNever, onClient, onServer);
+  const [waiting] = useState(() => typeof defaultContent === "string" && !onPage);
+  // The editor's state lives in this store rather than in React's: a transaction sets it where it is
+  // applied, never while rendering, and the Root, the parts and the node views all read it with
+  // useSyncExternalStore, so one render reads one state throughout (a node view drawn for a pasted
+  // block reads the document it is in).
+  const [store] = useState(() => {
+    const made = createState(extension, { schema, content: waiting ? undefined : defaultContent });
+    return createEditorStore(made.reconfigure({ plugins: [...made.plugins, keys] }));
+  });
+  const state = useSyncExternalStore(store.subscribe, store.get, store.get);
+  const [view, setView] = useState<EditorView | null>(null);
+  // What was applied since the state the view last drew, oldest first. A transaction is made from
+  // that state (a plugin view dispatching as the view updates, before React draws the one before it),
+  // so one made from an older document is rebased over these.
+  const applied = useRef<readonly Transaction[]>([]);
+  const update = useCallback(
+    (next: EditorState, transactions: readonly Transaction[] = []) => {
+      // A state made afresh (content in place of the empty document) has nothing to rebase over.
+      applied.current = transactions.length || next.doc === store.get().doc ? [...applied.current, ...transactions] : [];
+      store.set(next);
+    },
+    [store],
+  );
+  // Drawn: nothing is made from a state before this one any more.
+  useIsomorphicLayoutEffect(() => {
+    const from = applied.current.findIndex((tr) => tr.before === state.doc);
+    applied.current = from < 0 ? [] : applied.current.slice(from);
+  }, [state]);
+  // HTML waiting for a DOM to parse it in.
+  const pending = useRef(waiting ? defaultContent : undefined);
+  useIsomorphicLayoutEffect(() => {
+    const content = pending.current;
+    if (content === undefined || !onPage) return;
+    pending.current = undefined;
+    // A new state rather than a transaction: the content is where the editor starts, not an edit to undo.
+    const { schema, plugins } = store.get();
+    update(EditorState.create({ schema, plugins, doc: parseContent(schema, content) }));
+  }, [onPage]);
+  // The callbacks of the last committed render, so a render that is thrown away never runs its own.
+  const callbacks = useRef({ onDocChange, onStateChange });
+  useIsomorphicLayoutEffect(() => {
+    callbacks.current = { onDocChange, onStateChange };
+  });
+  const dispatchTransaction = useCallback(
+    function dispatchTransaction(this: EditorView, dispatched: Transaction) {
+      const prev = store.get();
+      // Made from a document the editor has moved past (a plugin view dispatching from the state the
+      // view still shows): its steps are mapped over what was applied since, as prosemirror-collab
+      // rebases a peer's.
+      const current = dispatched.before === prev.doc ? dispatched : rebaseTransaction(dispatched, applied.current, prev);
+      if (!current) {
+        if (process.env.NODE_ENV !== "production")
+          console.warn(
+            "Editor.Root dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows.",
+          );
+        return;
+      }
+      // What the extensions dispatch instead (an edit recorded as a suggestion), or nothing when one
+      // drops it; then the state's own filter, which refuses what the mode doesn't allow.
+      const tr = filterDispatch(prev, current);
+      if (!tr) return;
+      // A transaction made from the view's state, which can be older than the newest, carries that
+      // state's selection. One that leaves the selection alone keeps the newest instead, so a caret
+      // the arrows just moved doesn't go back.
+      if (!tr.selectionSet) {
+        const selection = prev.selection.map(tr.doc, changedMapping(tr));
+        if (!selection.eq(tr.selection)) {
+          // And the newest stored marks, as it would have, unless it set its own or changed the text.
+          const marks = tr.storedMarksSet ? tr.storedMarks : tr.docChanged ? null : prev.storedMarks;
+          tr.setSelection(selection).setStoredMarks(marks);
+        }
+      }
+      const result = prev.applyTransaction(tr);
+      // Refused (by the mode, or another filter): nothing happened.
+      if (result.state === prev) return;
+      logTransactions(this, prev, result);
+      update(result.state, result.transactions);
+      callbacks.current.onStateChange?.(result.state, tr);
+      if (result.state.doc !== prev.doc) callbacks.current.onDocChange?.(result.state.doc, result.state);
+    },
+    [store, update],
+  );
+
+  // Extensions added while the editor runs (a menu's keys, from useExtension). Their plugins are
+  // resolved against the state's schema with the base, so every plugin keeps its state.
+  const [added, setAdded] = useState<readonly Extension[]>(NONE);
+  const addExtension = useCallback((more: Extension) => {
+    setAdded((list) => [...list, more]);
+    // Take away this one addition: another component may have added the same extension, and keeps it.
+    return () =>
+      setAdded((list) => {
+        const at = list.indexOf(more);
+        return at < 0 ? list : [...list.slice(0, at), ...list.slice(at + 1)];
+      });
+  }, []);
+  // What compartments hold now, where it isn't what the tree gives them (from useCompartment).
+  const [contents, setContents] = useState<ReadonlyMap<Compartment, Extension>>(NO_CONTENTS);
+  const reconfigure = useCallback((compartment: Compartment, more: Extension) => {
+    setContents((map) => new Map(map).set(compartment, more));
+    return () =>
+      setContents((map) => {
+        if (map.get(compartment) !== more) return map;
+        const next = new Map(map);
+        next.delete(compartment);
+        return next;
+      });
+  }, []);
+  // What the base and the added extensions resolve to, reusing the editor's plugins and components
+  // until an extension comes or goes.
+  const resolved = useMemo(
+    () => resolve(union(extension, ...added), { schema: state.schema, compartments: contents, state: store.get() }),
+    [extension, added, contents, state.schema, store],
+  );
+  // Before paint, as useExtension adds them, so a menu's keys are in the state before a key can come.
+  useIsomorphicLayoutEffect(() => {
+    // Nothing added or swapped yet: the state already has the base's plugins.
+    if (added === NONE && contents === NO_CONTENTS) return;
+    update(store.get().reconfigure({ plugins: [...resolved.plugins, keys] }));
+  }, [added, contents, resolved, keys, update]);
+
+  // The tree holds the mode the Root mounted with; another is swapped in, and given back when the
+  // prop returns to it.
+  const [mounted] = useState(mode);
+  useIsomorphicLayoutEffect(() => (mode === mounted ? undefined : reconfigure(modes, defineMode(mode))), [mode, mounted, modes, reconfigure]);
+
+  const context = useMemo(() => ({ store, view, addExtension, reconfigure }), [store, view, addExtension, reconfigure]);
+  return (
+    <EditorContext.Provider value={context}>
+      <ProseMirror
+        state={state}
+        dispatchTransaction={dispatchTransaction}
+        nodeViewComponents={resolved.components.nodes}
+        markViewComponents={resolved.components.marks}
+      >
+        <ViewBridge onView={setView} />
+        {children}
+      </ProseMirror>
+    </EditorContext.Provider>
+  );
+}

@@ -1,91 +1,171 @@
-/**
- * Let's port over the CodeMirror extensions system to ProseMirror plugins.
- * Idea credit to prosekit (https://prosekit.dev/guide/extensions).
- *
- * For a brief introduction, read https://marijnhaverbeke.nl/blog/facets.html.
- * https://github.com/codemirror/state/blob/main/src/facet.ts
- */
+import type { InputRule } from "prosemirror-inputrules";
+import type { MarkSpec, NodeSpec } from "prosemirror-model";
+import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
+import type { NodeViewConstructor } from "prosemirror-view";
+import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
+import type { Made } from "./resolve";
+import { type AnyFacet, type CompartmentRef, type Extension, type ExtensionContext, leaf, makeExtension, type Part, type PluginSource } from "./extension";
 
-import { Command, EditorStateConfig, Plugin } from 'prosemirror-state';
-
-/// Extensions can be nested in arrays
-/// arbitrarily deep—they will be flattened when processed.
-export type Extension = { extension: Extension } | readonly Extension[];
-
-const Prec_ = { lowest: 4, low: 3, default: 2, high: 1, highest: 0 };
-
-function prec(value: number) {
-	return (ext: Extension) => new PrecExtension(ext, value) as Extension;
+/** How a facet's inputs become its value. */
+export interface FacetConfig<I, O> {
+  /** The facet's value from its inputs, highest priority first. Defaults to the array of inputs. */
+  combine?: (inputs: readonly I[]) => O;
+  /** An extension added, once, to any editor that has an input to this facet. */
+  enables?: Extension;
+  /** A name for debugging. */
+  name?: string;
 }
 
-export const Prec = {
-	highest: prec(Prec_.highest),
-	high: prec(Prec_.high),
-	default: prec(Prec_.default),
-	low: prec(Prec_.low),
-	lowest: prec(Prec_.lowest),
+declare const types: unique symbol;
+
+/**
+ * An extension point, as CodeMirror's facets: inputs from extensions, combined into one value per
+ * configuration, read with `facetValue(state, facet)` or, while plugins are made, `ctx.facet(facet)`.
+ */
+export interface Facet<I, O = readonly I[]> {
+  /** An extension that adds `value` to the facet. */
+  of(value: I): Extension<never, never>;
+  /** Types only: what goes in and what comes out. */
+  readonly [types]?: { input: I; output: O };
+  /** @internal */
+  readonly name: string;
+  /** @internal Inputs as one value; `combine([])` is the default. */
+  combine(inputs: readonly I[]): O;
+  /** @internal The value when nothing adds to the facet. */
+  readonly default: O;
+  /** @internal What it adds to any editor that has an input to it. */
+  readonly enables: Extension | undefined;
+}
+
+/** Two lists of the same items, in the same order. */
+export const sameItems = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+let count = 0;
+
+// Without `combine`, `O` is its default, the array of inputs, which a type parameter's default can't promise.
+const inputsAsOutput = <I, O>(inputs: readonly I[]): O => inputs as unknown as O;
+
+/** A value a facet's `combine` made, as that facet's output: a map that holds many facets' values can't keep each one's type. */
+export const outputOf = <I, O>(_facet: Facet<I, O>, value: unknown): O => value as O;
+
+/** A new facet: `const completionSources = defineFacet<CompletionSource>()`. */
+export function defineFacet<I, O = readonly I[]>(config: FacetConfig<I, O> = {}): Facet<I, O> {
+  const combine = config.combine ?? inputsAsOutput<I, O>;
+  let fallback: { value: O } | undefined;
+  const facet: Facet<I, O> = {
+    name: config.name ?? `facet${++count}`,
+    enables: config.enables,
+    combine,
+    get default() {
+      fallback ??= { value: combine([]) };
+      return fallback.value;
+    },
+    of: (value) => {
+      const input = leaf({ facet, value });
+      return config.enables ? makeExtension({ parts: null, children: [input, config.enables], priority: undefined }) : input;
+    },
+  };
+  return facet;
+}
+
+/** One configuration: its facets' values, and what it was resolved from. */
+export interface Built {
+  /** The plugin that marks a state as made from this configuration. */
+  plugin: Plugin;
+  values: Map<AnyFacet, unknown>;
+  /** What it was resolved from, for `compartment.reconfigure`: the whole tree, what each compartment holds, and the plugins it made. */
+  root: Extension;
+  contents: ReadonlyMap<CompartmentRef, Extension>;
+  plugins: readonly Plugin[];
+  /** What this configuration made, which the editor's next configuration reuses. */
+  made: Made;
+}
+
+/** Whether a part is an input to `facet`, and so holds a value of its input type. */
+export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part & { value: I } => part.facet === facet;
+
+/** Facet inputs grouped by facet, in the order given. */
+export function byFacet(parts: readonly Part[]): Map<AnyFacet, Part[]> {
+  const out = new Map<AnyFacet, Part[]>();
+  for (const part of parts) {
+    const list = out.get(part.facet);
+    if (list) list.push(part);
+    else out.set(part.facet, [part]);
+  }
+  return out;
+}
+
+const builtOf = new WeakMap<Plugin, Built>();
+
+/**
+ * A configuration, marked by a plugin of its own that every state made from it holds. A new
+ * configuration gets a new plugin, so `state.reconfigure` never mistakes it for the old one.
+ */
+export function configuration(values: Map<AnyFacet, unknown>, root: Extension, contents: ReadonlyMap<CompartmentRef, Extension>, made: Made): Built {
+  const plugin = new Plugin({});
+  const built: Built = { plugin, values, root, contents, plugins: [], made };
+  builtOf.set(plugin, built);
+  return built;
+}
+
+/** The configuration of a state, found once per `state.plugins` (which every state of a configuration shares). */
+const located = new WeakMap<readonly Plugin[], Built | null>();
+
+export function locate(state: EditorState): Built | null {
+  let built = located.get(state.plugins);
+  if (built === undefined) {
+    built = null;
+    for (const plugin of state.plugins) {
+      const found = builtOf.get(plugin);
+      if (found) {
+        built = found;
+        break;
+      }
+    }
+    located.set(state.plugins, built);
+  }
+  return built;
+}
+
+/** A facet's value in a state: CodeMirror's `state.facet(f)`. */
+export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
+  const values = locate(state)?.values;
+  return values?.has(facet) ? outputOf(facet, values.get(facet)) : facet.default;
+}
+
+/** The component types a UI framework's package declares, by declaration merging, for `NodeComponent` and `MarkComponent`. */
+// biome-ignore lint/suspicious/noEmptyInterface: a framework's package fills it in, by declaration merging.
+export interface ComponentTypes {}
+/** What draws a node, as the framework declares it in `ComponentTypes`. */
+export type NodeComponent = ComponentTypes extends { node: infer C } ? C : unknown;
+/** What draws a mark, as the framework declares it in `ComponentTypes`. */
+export type MarkComponent = ComponentTypes extends { mark: infer C } ? C : unknown;
+
+/** The built-in facets, whose inputs make the schema, the plugins and the node views. */
+export const facets = {
+  /** Node types by name. The first (highest) of a name is the one in the schema; `doc` is the top node. */
+  nodes: defineFacet<{ name: string; spec: NodeSpec }>({ name: "nodes" }),
+  /** Mark types by name. The first (highest) of a name wins. */
+  marks: defineFacet<{ name: string; spec: MarkSpec }>({ name: "marks" }),
+  /** Attributes added to node types defined elsewhere. */
+  nodeAttrs: defineFacet<{ type: NodeAttrTarget; attr: string; spec: NodeAttrSpec }>({ name: "nodeAttrs" }),
+  /** Marks, by name, that every node holding blocks allows on them as node marks. */
+  blockMarks: defineFacet<readonly string[], readonly string[]>({ combine: (lists) => [...new Set(lists.flat())], name: "blockMarks" }),
+  /** Filters that replace or drop a dispatched transaction before it applies, in priority order. */
+  dispatchFilters: defineFacet<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilters" }),
+  /** ProseMirror plugins, highest priority first. */
+  plugins: defineFacet<PluginSource>({ name: "plugins" }),
+  /** Keymaps, highest priority first. A key bound to `null` is left out of every lower one. */
+  keymaps: defineFacet<Readonly<Record<string, Command | null>> | ((ctx: ExtensionContext) => Readonly<Record<string, Command | null>>)>({ name: "keymaps" }),
+  /** Input rules, gathered into the editor's one input-rules plugin. */
+  inputRules: defineFacet<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[])>({ name: "inputRules" }),
+  /**
+   * Node views by node name. A node has one view: the first (highest) of its views and its
+   * components (`nodeComponents`), so a component draws a node only above every view of it.
+   */
+  nodeViews: defineFacet<{ name: string; view: NodeViewConstructor }>({ name: "nodeViews" }),
+  /** A UI framework's components that draw nodes, by node name. Ranked with `nodeViews`. */
+  nodeComponents: defineFacet<{ name: string; component: NodeComponent }>({ name: "nodeComponents" }),
+  /** A UI framework's components that draw marks, by mark name. */
+  markComponents: defineFacet<{ name: string; component: MarkComponent }>({ name: "markComponents" }),
 };
-
-class PrecExtension {
-	constructor(
-		readonly inner: Extension,
-		readonly prec: number
-	) {}
-	extension!: Extension;
-}
-
-function flatten(extension: Extension) {
-	let result: Extension[][] = [[], [], [], [], []];
-	function inner(ext: Extension, prec: number) {
-		if (Array.isArray(ext)) {
-			for (let e of ext) inner(e, prec);
-		} else if (ext instanceof PrecExtension) {
-			inner(ext.inner, ext.prec);
-		} else {
-			result[prec].push(ext);
-		}
-	}
-	inner(extension, Prec_.default);
-	return result.reduce((a, b) => a.concat(b));
-}
-
-export function definePlugin(plugin: Plugin | Plugin[] | ((config: EditorStateConfig) => Plugin | Plugin[])) {
-	if (plugin instanceof Plugin) {
-		return [() => [plugin]];
-	}
-
-	if (Array.isArray(plugin) && plugin.every(p => p instanceof Plugin)) {
-		return [() => plugin];
-	}
-
-	if (typeof plugin === 'function') {
-		return [plugin];
-	}
-
-	throw new TypeError('Invalid plugin');
-}
-
-import { toggleMark } from 'prosemirror-commands';
-import { Schema } from 'prosemirror-model';
-
-// export function buildKeymap(plugin: Plugin | Plugin[] | ((config: EditorStateConfig) => Plugin | Plugin[]) {
-// 	plugin = definePlugin(plugin)
-// 	return (config: EditorStateConfig) => {
-// 		let keys: {[key: string]: Command} = {}
-
-// 		return keymap(keys)
-// 	}
-// }
-
-/**
- * https://github.com/ProseMirror/prosemirror-example-setup/blob/master/src/keymap.ts#L38
- */
-export interface Keymap {
-	[key: string]: Command;
-}
-
-export function defineKeymap(keymap: Keymap | (({ schema }: { schema: Schema }) => Keymap)) {}
-
-export const defineBoldKeymap = defineKeymap(({ schema, markType = 'bold' }) => ({
-	'Mod-b': toggleMark(schema.marks[markType]),
-}));

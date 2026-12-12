@@ -1,0 +1,66 @@
+import { isDOMElement } from "@editor-components/core";
+import type { Command } from "prosemirror-state";
+
+/**
+ * List items that are to-dos in HTML from elsewhere: a checkbox first in the item (GitHub, Markdown
+ * renderers, Notion, this editor's copied HTML), or `role="checkbox"` (Google Docs).
+ */
+
+/** The item's checkbox input: its first child, or first in its first paragraph or label. */
+const boxOf = (li: Element) => li.querySelector(":scope > input[type=checkbox], :scope > :is(p, label, span):first-child > input[type=checkbox]:first-child");
+
+/** What a to-do's box is called in English, for people who can't see it. */
+export const englishCheckbox = "Done";
+
+/** Whether a list item is a to-do. */
+export const isTaskItem = (li: Element): boolean => li.getAttribute("role") === "checkbox" || boxOf(li) !== null;
+
+/** Whether a to-do list item is ticked. */
+export const isTaskChecked = (li: Element): boolean =>
+  li.getAttribute("role") === "checkbox" ? li.getAttribute("aria-checked") === "true" : !!boxOf(li)?.hasAttribute("checked");
+
+/**
+ * Whether a list starts with a to-do, so the list is only a wrapper: a list made from it would
+ * start with an empty item. Items after the to-dos open a list of their own.
+ */
+export const isTaskList = (list: Element): boolean => {
+  const first = [...list.children].find((child) => child.tagName === "LI");
+  return !!first && isTaskItem(first);
+};
+
+/**
+ * A to-do item as the to-do's content: its first line's words without the checkbox (an input, or
+ * Google Docs' image of one), then the item's other blocks. A to-do holds one line, so the parser
+ * places those blocks, nested lists and later paragraphs, after it.
+ */
+export function taskText(li: HTMLElement): HTMLElement {
+  const line = li.querySelector(":scope > p, :scope > div") ?? li;
+  const text = li.ownerDocument.createElement("span");
+  const isBox = (node: ChildNode) => isDOMElement(node) && node.matches("input[type=checkbox], img[aria-roledescription=checkbox]");
+  for (const child of line.childNodes) {
+    if (isBox(child)) continue;
+    if (isDOMElement(child) && child.matches(":is(p, label, span):first-child") && child.querySelector(":scope > input[type=checkbox]")) {
+      text.append(...[...child.childNodes].filter((n) => !isBox(n)).map((n) => n.cloneNode(true)));
+      continue;
+    }
+    text.append(child.cloneNode(true));
+  }
+  // The space after a checkbox (`<input> Done`) isn't the to-do's.
+  const first = text.firstChild;
+  if (first?.nodeType === 3) first.textContent = (first.textContent ?? "").replace(/^\s+/, "");
+  if (line !== li) for (const child of li.childNodes) if (child !== line && !isBox(child)) text.append(child.cloneNode(true));
+  return text;
+}
+
+/**
+ * Tick or untick the to-do the cursor is in: a to-do block, or a to-do item of a flat list whose
+ * first line holds the cursor.
+ */
+export const toggleChecked: Command = (state, dispatch) => {
+  const { $from } = state.selection;
+  const item = $from.depth >= 2 && $from.index(-1) === 0 ? $from.node(-1) : null;
+  const depth = $from.parent.type.name === "checklist_item" ? $from.depth : item?.type.name === "list" && item.attrs.kind === "task" ? $from.depth - 1 : 0;
+  if (!depth) return false;
+  dispatch?.(state.tr.setNodeAttribute($from.before(depth), "checked", !$from.node(depth).attrs.checked));
+  return true;
+};

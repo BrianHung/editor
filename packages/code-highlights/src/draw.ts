@@ -1,0 +1,161 @@
+import type { ThemedToken } from "@pierre/highlights";
+import type { Node } from "prosemirror-model";
+import { Decoration, DecorationSet } from "prosemirror-view";
+import { codeBlocks, editBetween, lineStart, lineStarts, merge, replacedLines, tokenStyle } from "./lines";
+import { type Highlights, type HighlightsOptions, withLanguage } from "./options";
+import type { Tokens } from "./themes";
+import type { Block, Tokenizers } from "./tokenizers";
+
+/* Drawing code blocks as decorations: highlighted with the live tokenizer, or painted from a language's tokens. */
+
+/** The options a block is highlighted with, and its colors: from the first tokens this editor had. */
+export interface Theme {
+  readonly options: HighlightsOptions;
+  /** `--editor-code-theme-foreground` and `-background`, on each highlighted block. */
+  readonly rootStyle: string;
+}
+
+/** One update to the decorations: the set as mapped, and what goes from it and comes into it. */
+export interface Redraw {
+  readonly decorations: DecorationSet;
+  readonly remove: Decoration[];
+  readonly add: Decoration[];
+}
+
+interface RootSpec {
+  highlights: "root";
+  /** Null for a block painted whole, before Pierre loaded. */
+  block: Block | null;
+}
+
+const isToken = (spec: { highlights?: string }) => spec.highlights === "token";
+export const isRoot = (spec: { highlights?: string }) => spec.highlights === "root";
+/** The `Block` a block's node decoration carries; null for one painted before Pierre. */
+export const blockOf = (root: Decoration | undefined): Block | null => root?.spec.block ?? null;
+
+const supported = (pierre: Highlights, language: string) => pierre.isSupportedLanguage(language) || pierre.isRegisteredLanguage(language);
+export const languageOf = (node: Node) => String(node.attrs.language ?? "").toLowerCase();
+
+/** The theme of tokens from `from`: Pierre with `options`, or a language's tokens, made with them. */
+export function themeOf(from: Highlights | Tokens, options: HighlightsOptions): Theme {
+  const { fg, bg, rootStyle } = typeof from === "function" ? from("", "text") : from.codeToTokens("", withLanguage(options, "text"));
+  return { options, rootStyle: rootStyle || (fg && bg ? `--editor-code-theme-foreground:${fg};--editor-code-theme-background:${bg}` : "") };
+}
+
+const rootDecoration = (node: Node, pos: number, block: Block | null, theme: Theme) =>
+  Decoration.node(pos, pos + node.nodeSize, theme.rootStyle ? { style: theme.rootStyle } : {}, { highlights: "root", block } satisfies RootSpec);
+
+function token(at: number, item: ThemedToken) {
+  const style = item.content && tokenStyle(item);
+  return style ? Decoration.inline(at, at + item.content.length, { style, "data-code-token": "" }, { highlights: "token" }) : null;
+}
+
+/** The node decoration of the block at `pos`, if it is highlighted. */
+const rootAt = (decorations: DecorationSet, node: Node, pos: number) =>
+  decorations.find(pos, pos + node.nodeSize, isRoot).find((d) => d.from === pos && d.to === pos + node.nodeSize);
+
+const inBlock = (decorations: DecorationSet, node: Node, pos: number) =>
+  decorations.find(pos, pos + node.nodeSize).filter((d) => d.from >= pos && d.to <= pos + node.nodeSize);
+
+/** What highlights with the live tokenizer: Pierre, the theme, and the editor's tokenizers. */
+export interface Highlighter {
+  readonly pierre: Highlights;
+  readonly theme: Theme;
+  readonly tokenizers: Tokenizers;
+}
+
+/**
+ * Highlight the block at `pos` again, as far as it changed from the `Block` its decoration
+ * carries: a block of the same language sends its tokenizer the edit and redraws the lines it
+ * re-tokenized, and those the `touched` ranges cover (mapping dropped their decorations); any other
+ * is tokenized whole. With `touched` null, it is tokenized whole whatever it was.
+ */
+export function highlight({ pierre, theme, tokenizers }: Highlighter, node: Node, pos: number, touched: readonly [number, number][] | null, redraw: Redraw) {
+  const { decorations, remove, add } = redraw;
+  const language = languageOf(node);
+  const text = node.textContent;
+  const previousRoot = rootAt(decorations, node, pos);
+  const previous = touched ? blockOf(previousRoot) : null;
+  if (!language || !supported(pierre, language)) {
+    if (previousRoot) remove.push(...inBlock(decorations, node, pos));
+    return;
+  }
+  const start = pos + 1;
+  const starts = lineStarts(text);
+  const block = previous && previous.language === language && previous.text === text ? previous : { language, text };
+  let live = previous?.language === language ? tokenizers.take(previous) : undefined;
+  let lines: [number, number][];
+  if (live && previous) {
+    const changes = previous.text === text ? [] : live.applyEdits([editBetween(previous.text, text)]).lineChanges;
+    lines = merge(changes.map((change): [number, number] => [change.newStartLine, change.newEndLine]).concat(replacedLines(touched ?? [], start, starts)));
+    if (block !== previous && previousRoot) {
+      remove.push(previousRoot);
+      add.push(rootDecoration(node, pos, block, theme));
+    }
+  } else {
+    // New, of a new language, or its tokenizer gone with another state: drawn whole.
+    if (previous) tokenizers.take(previous)?.dispose();
+    live = new pierre.LiveTokenizer({ ...withLanguage(theme.options, language), code: text });
+    lines = [[0, starts.length - 1]];
+    remove.push(...inBlock(decorations, node, pos));
+    add.push(rootDecoration(node, pos, block, theme));
+  }
+  tokenizers.give(block, live);
+  for (const [from, to] of lines) {
+    const last = Math.min(to, starts.length - 1);
+    const lineFrom = start + lineStart(starts, from);
+    const lineTo = start + lineStart(starts, last);
+    remove.push(...decorations.find(lineFrom, lineTo, isToken).filter((d) => d.from >= lineFrom && d.from < lineTo));
+    for (let line = from; line < last; line++) {
+      const at = start + lineStart(starts, line);
+      for (const item of live.getLineTokens(line).tokens) {
+        const decoration = token(at + item.offset, item);
+        if (decoration) add.push(decoration);
+      }
+    }
+  }
+}
+
+/**
+ * Drop the decorations of the textblocks `touched` reaches that aren't code: a block turned into a
+ * paragraph keeps its colours through the mapping otherwise.
+ */
+export function unhighlight(doc: Node, touched: readonly [number, number][], { decorations, remove }: Redraw) {
+  for (const [from, to] of touched) {
+    doc.nodesBetween(from, to, (node, pos) => {
+      if (node.isTextblock && !node.type.spec.code) remove.push(...inBlock(decorations, node, pos));
+      return !node.isTextblock;
+    });
+  }
+}
+
+/** Paint the blocks of `language` whole, from the tokens `loadLanguage` gave, before Pierre is here. */
+export function paint(doc: Node, language: string, tokens: Tokens, theme: Theme, { decorations, remove, add }: Redraw) {
+  codeBlocks(doc, (node, pos) => {
+    if (languageOf(node) !== language) return;
+    remove.push(...inBlock(decorations, node, pos));
+    add.push(rootDecoration(node, pos, null, theme));
+    for (const line of tokens(node.textContent, language).tokens) {
+      for (const item of line) {
+        const decoration = token(pos + 1 + item.offset, item);
+        if (decoration) add.push(decoration);
+      }
+    }
+  });
+}
+
+/** The decorations after a redraw. */
+export function settle(doc: Node, { decorations, remove, add }: Redraw): DecorationSet {
+  if (!remove.length && !add.length) return decorations;
+  // `remove` looks each decoration up in its node's list, so past 64 it is cheaper to build the
+  // set again from what stays.
+  if (remove.length <= 64) return decorations.remove(remove).add(doc, add);
+  const gone = new Set(remove);
+  return DecorationSet.create(
+    doc,
+    decorations
+      .find()
+      .filter((d) => !gone.has(d))
+      .concat(add),
+  );
+}

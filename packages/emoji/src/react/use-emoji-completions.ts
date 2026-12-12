@@ -1,0 +1,27 @@
+import { completionSources } from "@editor-components/autocomplete";
+import { facetValue } from "@editor-components/core";
+import { useCommandEffect, useEditorState, useExtension } from "@editor-components/react";
+import type { EditorState } from "prosemirror-state";
+import { configureEmojiCompletions, type EmojiCompletionsOptions } from "@editor-components/emoji";
+import { definedEmojiCompletions, emojiCompletions } from "#internal";
+import { useEditorEmojiStore } from "./use-editor-emoji-store";
+
+/** Options for `useEmojiCompletions`: `emojiCompletions`' own. */
+export interface UseEmojiCompletionsOptions extends EmojiCompletionsOptions {}
+
+/** The source the hook adds, one for every component that calls it, so two add it once. */
+const added = emojiCompletions();
+const addedCompletions = completionSources.of(added);
+
+/** The editor's owner put `defineEmojiCompletions()` in its state: the hook adds none of its own. */
+const ownedByEditor = (state: EditorState) => facetValue(state, definedEmojiCompletions);
+
+/**
+ * Offer the `:` completions while the component is mounted, supplying emoji-components' store to
+ * the editor and configuring the list with `options`.
+ */
+export function useEmojiCompletions({ limit, minQuery, matchBy }: UseEmojiCompletionsOptions = {}): void {
+  useEditorEmojiStore();
+  useCommandEffect(() => configureEmojiCompletions({ limit, minQuery, matchBy }), [limit, minQuery, matchBy]);
+  useExtension(useEditorState(ownedByEditor) ? null : addedCompletions);
+}

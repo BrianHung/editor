@@ -1,0 +1,76 @@
+/*
+ * @editor-components/table's styles: a table's scroll area and its place on a page, the sticky header
+ * row and a resize being previewed, from the tokens in @editor-components/react/tokens.css. The
+ * table's own cells, borders, header cells and column resize handle are prosemirror-tables' nodes,
+ * drawn by @editor-components/react/base.css, so a table without this package is drawn too. Every rule is in the
+ * `editor-components.table` layer, so any CSS of yours wins. Import it with tokens.css and
+ * @editor-components/react/base.css, in any order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.message,
+  editor-components.styles;
+
+@layer editor-components.table {
+  /*
+   * Tables, from defineTable: each in its scroll area, `[data-node="table"]`, which scrolls sideways when the
+   * table is wider than it. Its columns are --editor-table-column-width until dragged by their border.
+   * On a page the area spans the grid from --editor-table-breakout-start to -end, padded by
+   * --editor-table-breakout-inset-start and -end so the first column stays under the text: a style that
+   * lets tables reach the page's edges sets the lines to full-start and full-end and the insets to
+   * the page's (`var(--editor-page-inset)`), on `[data-node="table"]` and its block, where the page's inset is known.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table"]) {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-color: var(--editor-table-scrollbar-color);
+  }
+  /* A table's block is as far from the blocks around it as their text is. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="table"], :has(> [data-node="table"])) {
+    padding-block: var(--editor-block-padding-block);
+  }
+  /* The table's block (the scroll area, or the element a React editor wraps a node view in) spans the lines; the area pads. */
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where([data-node="table"], :has(> [data-node="table"])) {
+    grid-column: var(--editor-table-breakout-start) / var(--editor-table-breakout-end);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where(*) > :where([data-node="table"]),
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where([data-node="table"]) {
+    padding-inline: var(--editor-table-breakout-inset-start) var(--editor-table-breakout-inset-end);
+  }
+  /*
+   * A resize being previewed (previewTableResize, while a "+" bar is dragged): the rows and cells it adds
+   * are widgets, which a React editor wraps in an element of its own, so the wrapper lets them be the
+   * table's own rows and cells.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(tbody, tr) > :where(:not(tr, td, th):has(> [data-table-preview])) {
+    display: contents;
+  }
+  /*
+   * A header row stays in view while a long table scrolls under it: the table's view moves it down by
+   * --editor-table-header-offset (the scroll area clips sideways, so position: sticky can't), with
+   * data-stuck on the table while it does.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(table) > :where(tbody) > :where(tr:first-child) > :where(th) {
+    z-index: 2;
+    transform: translateY(var(--editor-table-header-offset, 0px));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(table[data-stuck]) > :where(tbody) > :where(tr:first-child) > :where(th) {
+    box-shadow: var(--editor-table-header-stuck-shadow, 0 1px 0 var(--editor-border));
+  }
+}

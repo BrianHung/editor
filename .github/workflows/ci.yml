@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main, v3]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read # the docs site's @brianhung/docs-ui
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, types, unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # The docs site's @brianhung/docs-ui is a private GitHub package (.npmrc maps the scope): npm reads
+      # the workflow's token from the environment. The package's settings must give this repository read access.
+      - name: Install
+        run: |
+          npm config set --location=user "//npm.pkg.github.com/:_authToken" '${GITHUB_PACKAGES_TOKEN}'
+          npm ci
+        env:
+          GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Lint (Biome)
+        run: npm run check
+      - name: Types
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Docs site builds
+        run: npm run build -w site
+      - name: Every export has its built file
+        run: npm run check:exports
+      - name: Every tarball holds what it should
+        run: npm run check:pack
+      - name: Registry is up to date
+        run: npm run check:registry
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      # The docs site's @brianhung/docs-ui is a private GitHub package (.npmrc maps the scope): npm reads
+      # the workflow's token from the environment. The package's settings must give this repository read access.
+      - name: Install
+        run: |
+          npm config set --location=user "//npm.pkg.github.com/:_authToken" '${GITHUB_PACKAGES_TOKEN}'
+          npm ci
+        env:
+          GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Playwright's browsers
+        run: npx playwright install --with-deps chromium webkit
+        working-directory: apps/demo
+      - name: End-to-end tests
+        run: npm run test:e2e
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/demo/playwright-report
+            apps/demo/test-results
+          retention-days: 7

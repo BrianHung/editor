@@ -1,0 +1,80 @@
+# @editor-components/code-block
+
+Code blocks for `@editor-components/core`, with a language, indenting, soft wrap and a caption, and a header with a language menu, Copy and Wrap for React.
+
+## Installation
+
+```bash
+npm i -E @editor-components/code-block@alpha
+```
+
+`defineBasicExtension()` from `@editor-components/basic` already includes `defineCodeBlock()`.
+
+## Usage
+
+```ts
+import { union } from "@editor-components/core";
+import { defineDoc } from "@editor-components/extensions/doc";
+import { defineParagraph } from "@editor-components/extensions/paragraph";
+import { defineText } from "@editor-components/extensions/text";
+import { defineCodeBlock } from "@editor-components/code-block";
+
+const extension = union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ defaultLanguage: "typescript" }));
+```
+
+| Key | Action |
+|---|---|
+| ```` ``` ```` | Code block, in `defaultLanguage` |
+| Tab, Shift+Tab | Indent or outdent the lines the selection touches |
+| Enter | New line at the current line's indent |
+| Backspace at the start | Turn the block into a paragraph, keeping its lines |
+| ⌘Enter | Leave the block |
+| ⌘⌥C | Make the block code |
+| ⌘⌥M | Go to the block's caption, starting one; from the caption, back to the code, taking an empty caption away |
+| Enter, Escape in a caption | Go on to a line after the block; go back to the code |
+| Backspace at the start of a caption | Take an empty caption away, or go back to the code |
+
+`defaultLanguage` is a language, or a function read each time a block is made (to start in the last language picked, say). `defineCodeBlock({ leaveOnBlankLines: true })` also leaves the block when Enter is pressed on a second blank line at its end, removing the blank lines. It is off by default, so blank lines can be typed freely. `defineCodeBlock({ captions: false })` leaves captions out: the schema has no `code_figure` or `code_caption`, ⌘⌥M and the caption's keys are not bound, and a figure in pasted HTML comes in as its code. Pair it with `defineCodeBlockMarkdown({ captions: false })`, which drops a fence's caption.
+
+Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and syntax highlighters (`language-*`, `lang-*`) keeps its language. Languages are stored lower case with common aliases resolved (`ts` is `typescript`).
+
+Commands follow prosemirror-commands: one that takes no arguments is the `Command` itself, and one that takes arguments returns one. Those that set something take the block's position last (the code block's, or its figure's), and without it act on the block the selection is in. One that takes nothing else is the command for the selection's block, with an `…At(pos)` creator for another block:
+
+| Command | What it does |
+|---|---|
+| `setCodeBlock` | Makes the selected blocks code (⌘⌥C) |
+| `setCodeLanguage(language, pos?)` | Sets the language, normalized |
+| `setCodeWrap(wrap, pos?)`, `toggleCodeWrap`, `toggleCodeWrapAt(pos)` | Long lines wrap or scroll |
+| `setCodeCaption(caption, pos?)` | Sets the caption's words, `""` for an empty one, or takes it away with `null` |
+| `toggleCodeCaption`, `toggleCodeCaptionAt(pos)` | What ⌘⌥M does |
+| `deleteCodeBlock`, `deleteCodeBlockAt(pos)` | Deletes the block, the cursor going to the block in its place |
+| `openCodeLanguageMenu`, `openCodeLanguageMenuAt(pos)`, `closeCodeLanguageMenu` | Opens or closes the language menu; `codeLanguageMenuOf(state)` is the open block's position |
+| `indentCode`, `outdentCode`, `newlineKeepingIndent`, `leaveAfterBlankLines`, `codeBlockToParagraph` | What the keys above do |
+
+`CODE_LANGUAGES` (each a `CodeLanguage`, `{ id, label }`) lists the languages a menu offers. A language is stored in lower case with its alias resolved (`TS` is `typescript`), and a header shows its label (`useCodeBlock().label`). A header of your own, without React, uses the same two: `normalizeLanguage(text)` stores what someone typed or pasted (`" TS "` is `"typescript"`, `"text"` is `""`), and `languageLabel(id)` names it (`"TypeScript"`, or the id itself for a language not in the list). The node is `code_block` (its spec, `codeBlock`, is exported for a schema of your own), with `attrs.language` and `attrs.wrap` (`data-wrap` in HTML).
+
+A caption is a node, as a figure's is: a `code_figure` (`codeFigure`) holds the code block and then its `code_caption` (`codeCaption`, plain text, no marks), written as `<figure data-node="code_figure"><pre>…</pre><figcaption>…</figcaption></figure>`; anyone's `<figure>` of a `<pre>` and a `<figcaption>` reads as one. The caption's words are the document's, so they undo, sync and select as any text does. The figure is the block on the page: it takes the block's width (`setBlockWidth`) while the caption is there, giving it back to the code when it goes.
+
+## Header and language menu
+
+```tsx
+import { defineCodeBlockViews, useCodeLanguageMenu } from "@editor-components/code-block/react";
+
+const extension = union(defineBasicExtension(), defineCodeBlockViews());
+```
+
+Each block gets a header (`[data-slot=code-header]`): its language button at the start, and Copy and Wrap grouped at the end (`[data-slot=code-actions]`) as icon buttons, and an empty caption shows a placeholder (`data-placeholder`, `captionPlaceholder` among the labels). Its `styles.css` (`@editor-components/code-block/styles.css`) styles them from the `--editor-code-header-*` and `--editor-code-caption-*` tokens. Its words have English defaults; wrap the editor in `<CodeBlockLabels.Provider value={…}>` for others. Pass `defineCodeBlockViews({ Header })` to draw your own: compose the parts, `CodeBlockLanguageButton`, `CodeBlockCopyButton` and `CodeBlockWrapButton` (each wired to its block, taking a button's props and your own icon as children), or read `useCodeBlock()`, which also gives `menuOpen`, `setMenuOpen`, `wrap`, `toggleWrap`, `captioned`, `toggleCaption` and `remove`.
+
+`defineCodeBlockViews({ Preview })` draws a component under the code (`[data-slot=code-preview]`, not part of the text), with `useCodeBlock()` available inside it; `MermaidPreview` from `@editor-components/mermaid/react` draws a diagram there.
+
+`defineCodeBlockViews({ lineNumbers: true })` adds a gutter of line numbers before the code (`[data-slot=code-gutter]`, not part of the text). It is hidden until a style sets `--editor-code-line-numbers-display: block`, and while lines wrap; `--editor-code-line-number-foreground` and `--editor-code-gutter-gap` style it.
+
+The button opens the block's language menu. `useCodeLanguageMenu({ languages, onPick })` gives what a combobox needs: `open`, the block's `language`, the `languages` to offer, `pick`, `close`, and an `anchor`, the button, to position it against. The registry's `code-language-menu` is a Base UI `Combobox` built on it. `onPick` hears each choice, to start the next block in the last language picked.
+
+## Markdown
+
+With [`@editor-components/markdown`](../markdown/README.md), add `defineCodeBlockMarkdown()` from `@editor-components/code-block/markdown`: a code block is a fence with its language, ```` ```ts ````, and Mermaid's is ```` ```mermaid ````. Wrapping, the caption and Mermaid's preview go after the language, where renderers ignore them: `{wrap caption="…"}`. A fence with a caption reads as a `code_figure`.
+
+## License
+
+MIT.

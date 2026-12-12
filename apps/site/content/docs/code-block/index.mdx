@@ -1,0 +1,144 @@
+---
+title: Code Block
+description: Code blocks with syntax highlighting, a language menu and Copy.
+---
+
+import * as api from "@/docs/api";
+import { CodeBlockDemo } from "@/pages/examples/code-block/demo";
+import demo from "@/pages/examples/code-block/demo.tsx?raw";
+import { MermaidDemo } from "@/pages/examples/code-block/mermaid-demo";
+import mermaidDemo from "@/pages/examples/code-block/mermaid-demo.tsx?raw";
+import source from "@/registry/code-language-menu.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <CodeBlockDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/code-language-menu.json" />
+
+Adds `components/ui/code-language-menu.tsx` and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/code-block@alpha @editor-components/code-highlights@alpha @pierre/highlights @base-ui/react sf-symbols-lib" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/code-language-menu.tsx" label="code-language-menu.tsx" code={source} />
+</CodeTabs>
+
+It uses `editor-menu` and `editor-icons`; add them the same way.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="-E @editor-components/code-block@alpha @editor-components/code-highlights@alpha @pierre/highlights" />
+
+`@editor-components/code-block` is the node, its keys and paste handling; `/react` adds the header with the language button, Copy and Wrap. `@editor-components/code-highlights` colors the code with [@pierre/highlights](https://www.npmjs.com/package/@pierre/highlights).
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+```tsx
+import { defineCodeBlockViews } from "@editor-components/code-block/react";
+import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+import { pierreLanguage } from "@editor-components/code-highlights/languages";
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { CodeHeader, CodeLanguageMenu } from "@/components/ui/code-language-menu";
+
+const extension = union(
+  defineBasicExtension(),
+  defineCodeBlockViews({ Header: CodeHeader }),
+  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),
+);
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <CodeLanguageMenu />
+</Editor.Root>
+```
+
+`defineBasicExtension()` includes code blocks. `defineCodeBlockViews()` gives each block a header: its language at the start, which opens the language menu, and Copy and Wrap at the end. `CodeHeader` draws them as icon buttons with tooltips; compose its parts (`CodeHeaderLanguage`, `CodeHeaderCopy`, `CodeHeaderWrap`) for a header of your own. Code is plain until its language loads (about 20 KB each), then highlighted once. Pierre's live tokenizer loads next, while the browser is idle or as soon as the cursor is in code, and from then on an edit re-highlights only the lines it changed. A read-only editor doesn't load it while idle, only once its code changes (a collaborator's edit); every editor made from one `defineCodeHighlights` shares what it loads.
+
+`defineCodeBlockViews({ lineNumbers: true })` adds a gutter of line numbers before the code, which `PageEditor` turns on. It shows where a style sets `--editor-code-line-numbers-display: block`, and hides while lines wrap; `--editor-code-line-number-foreground` and `--editor-code-gutter-gap` set its color and the room after it.
+
+A block can have a caption under it, ⌘⌥M; adding or removing one wraps or lifts the code in place, so comments and cursors in it stay, and deleting a captioned block deletes its caption with it. The block's commands act on `code_block` only, never on an equation. For a schema without the `code_figure` and `code_caption` nodes, `defineCodeBlock({ captions: false })` leaves them out with their keys, and `defineCodeBlockMarkdown({ captions: false })` reads a fence's caption as the code alone.
+
+<AttrTable head={["Keys", "Action"]} rows={api.codeKeys} />
+
+Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and other highlighters keeps its language. In HTML, a block is `<pre data-language="typescript">`.
+
+## Examples
+
+### Colors
+
+With `cssVariablesTheme`, each token's color is a `--editor-code-*` variable, so CSS restyles code without highlighting it again:
+
+```css
+.solarized {
+  --editor-code-keyword: #859900;
+  --editor-code-string: #2aa198;
+  --editor-code-comment: #93a1a1;
+}
+```
+
+Leave `options` out for Pierre Light and Pierre Dark, or pass any Shiki-compatible theme.
+
+### Diagrams
+
+<ComponentPreview code={mermaidDemo}>
+  <MermaidDemo />
+</ComponentPreview>
+
+`@editor-components/mermaid` draws a code block in Mermaid as its diagram. `defineMermaid()` keeps whether each block shows its code, the diagram or both (`setCodePreview`), and `MermaidPreview` draws the diagram under the code. Mermaid loads the first time a diagram draws.
+
+<PackageManagers install="-E @editor-components/mermaid@alpha mermaid" />
+
+```tsx
+import { defineMermaid } from "@editor-components/mermaid";
+import { MermaidPreview } from "@editor-components/mermaid/react";
+
+const extension = union(defineBasicExtension(), defineCodeBlockViews({ Preview: MermaidPreview }), defineMermaid());
+```
+
+The Page Editor's code header adds the Code, Preview and Split menu with `codePreviewOf(node)` and `setCodePreview(mode, pos?)`.
+
+## API Reference
+
+### CodeLanguageMenu
+
+<PropsTable rows={api.codeLanguageMenuProps} />
+
+### Commands
+
+<DefList rows={api.codeCommands} />

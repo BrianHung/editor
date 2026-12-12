@@ -1,0 +1,76 @@
+// Fails where a package depends on one above it. The layers, from the bottom up:
+//
+//   0  core
+//   1  markdown, react, test-utils     on core
+//   2  extensions                      on those
+//   3  feature packages                on those, and on other features without a cycle
+//   4  basic                           on any of them
+//
+// A dependency is an entry in `dependencies` or `peerDependencies`, or an `@editor-components/*`
+// import in `src`. `devDependencies` are free: a package's tests may build an editor from anything.
+// An import in `src` of a package the manifest doesn't list is refused too.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const repo = fileURLToPath(new URL("..", import.meta.url));
+const LAYERS = { core: 0, markdown: 1, react: 1, "test-utils": 1, extensions: 2, basic: 4 };
+const FEATURE = 3;
+const layerOf = (name) => LAYERS[name] ?? FEATURE;
+const SCOPE = "@editor-components/";
+
+const packages = new Map();
+for (const dir of readdirSync(join(repo, "packages"))) {
+  const file = join(repo, "packages", dir, "package.json");
+  if (!existsSync(file)) continue;
+  const manifest = JSON.parse(readFileSync(file, "utf8"));
+  const declared = new Set(
+    Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies })
+      .filter((d) => d.startsWith(SCOPE))
+      .map((d) => d.slice(SCOPE.length)),
+  );
+  packages.set(dir, { declared, imported: new Map() });
+}
+
+const sources = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages/*/src/**.tsx"], { cwd: repo, encoding: "utf8" })
+  .split("\n")
+  .filter((f) => /\.tsx?$/.test(f));
+const IMPORT = /(?:from\s+|import\s*\(\s*|import\s+)["']@editor-components\/([\w-]+)/g;
+for (const file of sources) {
+  const own = file.split("/")[1];
+  const pkg = packages.get(own);
+  if (!pkg) continue;
+  for (const [, name] of readFileSync(join(repo, file), "utf8").matchAll(IMPORT)) {
+    if (name !== own && !pkg.imported.has(name)) pkg.imported.set(name, file);
+  }
+}
+
+const problems = [];
+for (const [name, { declared, imported }] of packages) {
+  for (const dep of new Set([...declared, ...imported.keys()])) {
+    const where = imported.get(dep) ?? `packages/${name}/package.json`;
+    if (layerOf(dep) > layerOf(name) || (layerOf(dep) === layerOf(name) && layerOf(name) !== FEATURE))
+      problems.push(`${where}: ${name} (layer ${layerOf(name)}) depends on ${dep} (layer ${layerOf(dep)})`);
+    if (imported.has(dep) && !declared.has(dep)) problems.push(`${where}: imports ${SCOPE}${dep}, which ${name}'s package.json doesn't list`);
+  }
+}
+
+// Cycles among features: a depth-first walk over what each depends on.
+const edges = (name) => {
+  const pkg = packages.get(name);
+  return pkg ? [...new Set([...pkg.declared, ...pkg.imported.keys()])].filter((d) => layerOf(d) === FEATURE) : [];
+};
+const done = new Set();
+const walk = (name, path) => {
+  if (path.includes(name)) return problems.push(`a cycle: ${[...path.slice(path.indexOf(name)), name].join(" → ")}`);
+  if (done.has(name)) return;
+  for (const dep of edges(name)) walk(dep, [...path, name]);
+  done.add(name);
+};
+for (const name of packages.keys()) if (layerOf(name) === FEATURE) walk(name, []);
+
+if (problems.length) {
+  console.error(`Packages depend on ones above them (scripts/check-deps.mjs):\n${problems.map((p) => `  ${p}`).join("\n")}`);
+  process.exit(1);
+}

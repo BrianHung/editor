@@ -1,0 +1,149 @@
+---
+title: Link Popover
+description: The link at the cursor, to open, copy, edit or remove, and a card for the link or mention under the pointer.
+---
+
+import * as api from "@/docs/api";
+import { LinkPopoverDemo } from "@/pages/examples/link-popover/demo";
+import demo from "@/pages/examples/link-popover/demo.tsx?raw";
+import source from "@/registry/link-popover.tsx?raw";
+import { LinkPreviewDemo } from "@/pages/examples/link-popover/preview";
+import previewDemo from "@/pages/examples/link-popover/preview.tsx?raw";
+import previewSource from "@/registry/link-preview.tsx?raw";
+import pagePreviewSource from "@/registry/page-preview.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <LinkPopoverDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/link-popover.json" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/link-popover@alpha @base-ui/react sf-symbols-lib react-aria" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/link-popover.tsx" label="link-popover.tsx" code={source} />
+</CodeTabs>
+
+It uses `editor-icons`; add it the same way.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="-E @editor-components/link-popover@alpha" />
+
+`defineLinkPopover()` holds whether the link editor is open, with `openLinkEditor`, `closeLinkEditor` and `isLinkEditorOpen(state)`, and binds ⌘K to the named command `editLink`: `editLink.bind(["Mod-Shift-k"])` moves it and `editLink.bind([])` takes it off (see [Keymap](/docs/keymap/)). `@editor-components/link-popover/react` adds `useLinkPopover()` and the unstyled `LinkPopover.*` parts.
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+```tsx
+import { LinkPopover } from "@/components/ui/link-popover";
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <LinkPopover />
+</Editor.Root>
+```
+
+The popover shows while the cursor is in a link. ⌘K opens it to edit, or to add a link to the selected text. A URL pasted over selected text links it; only http, https, mailto, tel and relative links are kept.
+
+The popover adds `defineLinkPopover()` to the editor while it is mounted. To open the link editor from a button of your own, run `openLinkEditor`. To build your own popover, `useLinkPopover()` from `@editor-components/link-popover/react` gives the link at the cursor, its mode, and submit, remove and close.
+
+## Link preview
+
+A card for the link or mention the pointer rests on, or the mention the selection is on, holding what you choose.
+
+<ComponentPreview code={previewDemo}>
+  <LinkPreviewDemo />
+</ComponentPreview>
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/link-preview.json" />
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/link-preview.tsx" label="link-preview.tsx" code={previewSource} />
+</CodeTabs>
+
+```tsx
+import { LinkPreview } from "@/components/ui/link-preview";
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <LinkPreview>
+    {async (target) =>
+      target.kind === "mention" ? <PageCard page={await getPage(target.id)} /> : <LinkCard href={target.href} />
+    }
+  </LinkPreview>
+</Editor.Root>
+```
+
+The lookup starts as soon as the pointer rests on a link or mention, and the card opens once it has rested half a second and the content is ready: once, at its final size, never empty. A pointer that passes by opens nothing. A lookup slower than that gets up to `maxWait` (a second) more, after which the card opens with `fallback` until it settles. Each link's or mention's content is kept, so the next card opens right after the delay. Moving to another link or mention while a card shows switches as soon as the new content is ready. The card stays while the pointer is on it. Typing closes a card the pointer opened; a card the selection opened follows the selection. Escape closes either. Screens without hover get cards only from the selection.
+
+A mention gives its `id`, `mentionKind` and `label`; a link gives its `href` and `text`. Return a promise to load, or null for no card. To build your own card, `useLinkPreview()` gives the target, the target the pointer is resting on before the card opens (to start loading), and an anchor; `previewTargetAt(view, element)` reads a target with no React.
+
+### A page's preview
+
+`PagePreview` draws a linked page small: a read-only editor of its content at 40% scale, fading out at the bottom. Give it the page's content and, so its blocks draw as on the page, the page's extensions.
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-preview.json" />
+
+```tsx
+<LinkPreview className="w-auto">
+  {async (target) =>
+    target.kind === "mention" && target.mentionKind === "page" ? (
+      <PagePreview content={(await getPage(target.id)).content} label={target.label} extension={page} />
+    ) : null
+  }
+</LinkPreview>
+```
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/page-preview.tsx" label="page-preview.tsx" code={pagePreviewSource} />
+</CodeTabs>
+
+## API Reference
+
+### LinkPopover
+
+<PropsTable rows={api.classNameOnly} />
+
+### LinkPreview
+
+<PropsTable rows={api.linkPreviewProps} />
+
+### PagePreview
+
+<PropsTable rows={api.pagePreviewProps} />

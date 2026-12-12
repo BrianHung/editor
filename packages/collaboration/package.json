@@ -1,0 +1,150 @@
+{
+  "name": "@editor-components/collaboration",
+  "version": "1.0.0-alpha.0",
+  "description": "Other people's cursors and selections in a ProseMirror editor, with names and colors, from Yjs, Automerge, Loro or positions of your own.",
+  "keywords": [
+    "prosemirror",
+    "editor",
+    "rich-text",
+    "collaboration",
+    "cursors",
+    "presence",
+    "yjs",
+    "automerge",
+    "loro"
+  ],
+  "license": "MIT",
+  "author": "Brian Hung",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrianHung/editor.git",
+    "directory": "packages/collaboration"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "src/styles.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@editor-components/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./yjs": {
+      "@editor-components/source": "./src/yjs.ts",
+      "types": "./dist/yjs.d.ts",
+      "default": "./dist/yjs.js"
+    },
+    "./loro": {
+      "@editor-components/source": "./src/loro.ts",
+      "types": "./dist/loro.d.ts",
+      "default": "./dist/loro.js"
+    },
+    "./automerge": {
+      "@editor-components/source": "./src/automerge.ts",
+      "types": "./dist/automerge.d.ts",
+      "default": "./dist/automerge.js"
+    },
+    "./react": {
+      "@editor-components/source": "./src/react/index.ts",
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./styles.css": "./src/styles.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "@automerge/automerge": "^3.1.0",
+    "@automerge/prosemirror": "^0.2.0",
+    "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/react": "^1.0.0-alpha.0",
+    "loro-crdt": "^1.10.0",
+    "loro-prosemirror": "^0.4.4",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.44.3",
+    "react": "^18.2.0 || ^19.0.0",
+    "y-prosemirror": "^1.3.7",
+    "y-protocols": "^1.0.6",
+    "yjs": "^13.6.0"
+  },
+  "peerDependenciesMeta": {
+    "@automerge/automerge": {
+      "optional": true
+    },
+    "@automerge/prosemirror": {
+      "optional": true
+    },
+    "@editor-components/react": {
+      "optional": true
+    },
+    "loro-crdt": {
+      "optional": true
+    },
+    "loro-prosemirror": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "y-prosemirror": {
+      "optional": true
+    },
+    "y-protocols": {
+      "optional": true
+    },
+    "yjs": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@automerge/automerge": "^3.5.0",
+    "@automerge/automerge-repo": "^2.5.6",
+    "@automerge/prosemirror": "^0.2.0",
+    "@editor-components/basic": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/extensions": "^1.0.0-alpha.0",
+    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/test-utils": "*",
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "jsdom": "^26.1.0",
+    "loro-crdt": "^1.20.0",
+    "loro-prosemirror": "^0.4.4",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.44.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4",
+    "y-prosemirror": "^1.3.7",
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.33"
+  },
+  "homepage": "https://editor-components.brianhung.me/docs/collaboration",
+  "bugs": {
+    "url": "https://github.com/BrianHung/editor/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

@@ -1,0 +1,76 @@
+---
+title: Modes
+description: Editing, suggesting, commenting and viewing, as a shared document's access levels. One mode value, switched while the editor runs; one guard keeps the document unchanged where it should be.
+---
+
+import * as api from "@/docs/api";
+import { ModesDemo } from "@/pages/examples/modes/demo";
+import demo from "@/pages/examples/modes/demo.tsx?raw";
+
+<ComponentPreview code={demo} align="start">
+  <ModesDemo />
+</ComponentPreview>
+
+## Usage
+
+`Editor.Root` takes the mode as a prop, and it can change while the editor runs:
+
+```tsx
+<Editor.Root extension={extension} mode="comment">
+  <Editor.Content />
+</Editor.Root>
+```
+
+Outside React, `defineMode` puts it in the extension and `setMode` changes it. It is held in a [compartment](/docs/extensions/), so plugins keep their state:
+
+```ts
+import { createState, defineMode, dispatchTransaction, setMode, union } from "@editor-components/core";
+
+const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode("view"))), dispatchTransaction });
+view.updateState(setMode(view.state, "edit"));
+```
+
+<AttrTable head={["Mode", "What the person can do"]} rows={api.modes} />
+
+## One guard
+
+A single `filterTransaction` enforces the mode, whatever dispatched the change: a key, a paste, a drop, a menu or a command run from code. Parts don't each check for themselves; they read the mode only to hide what would edit (`useEditable()`, `useMode()`). The guard lets through:
+
+- anything that leaves the document alone: the selection, a comment's anchor, a toggle folded (folding is the reader's own and never written to the document);
+- another peer's edits (`isRemoteTransaction`), so in comment and view the document still follows the others;
+- a change marked `allowDocChange(tr)`: the app's own, such as loading a newer version.
+
+In comment and view the text is not editable (`contenteditable="false"`) but keeps a `tabindex`, so it takes focus and its text can be selected and copied. It has `aria-readonly="true"`, every mode puts `data-mode` on it, and `Editor.Content` describes the mode with `aria-description`, in words from `ModeLabels`.
+
+## Commenting
+
+Comments come from `@editor-components/comments`: anchors that map through every edit, kept in plugin state, so adding one never changes the document. In the comment mode the registry's `BubbleToolbar` shows only its `actions`, where the Comment button goes:
+
+```tsx
+<BubbleToolbar actions={<Toolbar.Button keepsDocument command={addComment(newId())}>Comment</Toolbar.Button>} />
+```
+
+A `Toolbar.Button` is disabled in a mode that can't edit, so formatting is; Comment says `keepsDocument`, since adding a comment leaves the document alone, and stays enabled. Replies and resolving are the app's: a thread is stored under the comment's id, and resolving removes its anchor (`removeComment`).
+
+## Suggesting
+
+`defineSuggestions()` from `@editor-components/review` records each edit in the suggest mode as a suggestion, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes): inserted content is marked `<ins>`, deleted content stays, marked `<del>`, and a change of format is a modification. The marks are in the document, so every peer sees them. Someone editing accepts or rejects them:
+
+```ts
+import { acceptChange, changesOf, defineSuggestions, proposeEdit, rejectAllChanges } from "@editor-components/review";
+
+const extension = union(definePage(), defineSuggestions());
+changesOf(view.state); // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
+acceptChange(id)(view.state, view.dispatch);
+rejectAllChanges(view.state, view.dispatch);
+// An agent's edit, as a suggestion, whatever the mode.
+proposeEdit(setHeading({ level: 2 }))(view.state, view.dispatch);
+```
+
+A review of the changes since an earlier version (`defineReview`, `showReview(before)`) lists its changed blocks in `changesOf` too, with `source: "diff"`, so one review bar accepts, rejects and steps through both (`useReview` from `@editor-components/review/react`).
+
+The edit is rewritten before it is applied, in a dispatch filter (`facets.dispatchFilters`): `Editor.Root` runs them on every dispatch, and so does core's `dispatchTransaction`, which a plain view takes as its own. Without `defineSuggestions`, the suggest mode changes nothing.
+
+## API Reference
+
+<AttrTable head={["API", "What it does"]} rows={api.modeApi} />

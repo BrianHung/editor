@@ -1,0 +1,55 @@
+import { type DateValue, dateLabel, datePickerOf, dateValueOf, formatDateRange, mentionLocaleOf } from "@editor-components/mentions/dates";
+import { defineNodeComponents, type NodeViewComponentProps, useEditorState } from "@editor-components/react";
+import { forwardRef } from "react";
+import { useToday } from "./use-today";
+import { MentionChip } from "./view";
+
+/**
+ * A date mention's day or time, relative to today, as a `<time>`: "Today", "Tomorrow 3:00 PM",
+ * "Dec 12"; a range as two, with an arrow between ("Today 3:00 PM → 4:00 PM"). On the server and
+ * while the page hydrates, today and the reader's time zone aren't known, so it is the date written
+ * out, as in plain text, until the next render.
+ */
+function RelativeDate({ value }: { value: Required<DateValue> }) {
+  const today = useToday();
+  const locale = useEditorState(mentionLocaleOf);
+  if (!today) return <span data-slot="mention-label">{dateLabel(value)}</span>;
+  const { start, end } = formatDateRange(value, { today, locale });
+  if (value.end === null || end === null) {
+    return (
+      <time data-slot="mention-label" dateTime={value.date}>
+        {start}
+      </time>
+    );
+  }
+  return (
+    <span data-slot="mention-label">
+      <time dateTime={value.date}>{start}</time>
+      {" → "}
+      <time dateTime={value.end}>{end}</time>
+    </span>
+  );
+}
+
+/**
+ * `MentionView`, with a date mention's label a `<time>` with the day relative to today ("Today",
+ * "Tomorrow 3:00 PM", "Dec 12"), a range two with an arrow between, in its format and the locale
+ * `defineDateMentions({ locale })` was given, which changes as the day does. A date mention is a
+ * button that opens its picker, with `aria-haspopup="dialog"` and `aria-expanded`.
+ */
+export const DateMentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function DateMentionView(props, ref) {
+  const { node, getPos } = props.nodeProps;
+  const date = node.attrs.kind === "date" ? dateValueOf(node) : null;
+  // A date opens a picker: say so, and whether it is open, to assistive technology.
+  const expanded = useEditorState((state) => !!date && datePickerOf(state)?.pos === getPos());
+  if (!date) return <MentionChip {...props} ref={ref} />;
+  return <MentionChip {...props} ref={ref} role="button" aria-haspopup="dialog" aria-expanded={expanded} labelElement={<RelativeDate value={date} />} />;
+});
+
+/**
+ * Mentions drawn by `DateMentionView`: dates relative to today, every other kind as `MentionView`
+ * draws it. Add it with `defineDateMentions()`, in place of `defineMentionViews()`.
+ */
+export function defineDateMentionViews() {
+  return defineNodeComponents({ mention: DateMentionView });
+}

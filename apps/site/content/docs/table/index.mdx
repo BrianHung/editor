@@ -1,0 +1,147 @@
+---
+title: Table
+description: Tables with a menu for each row and column, and bars to add a line.
+---
+
+import * as api from "@/docs/api";
+import { TableDemo } from "@/pages/examples/table/demo";
+import demo from "@/pages/examples/table/demo.tsx?raw";
+import source from "@/registry/table-controls.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <TableDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/table-controls.json" />
+
+Adds `components/ui/table-controls.tsx` and installs the packages it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/table@alpha @base-ui/react sf-symbols-lib react-aria" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/table-controls.tsx" label="table-controls.tsx" code={source} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+It uses `editor-tooltip` and `editor-icons`; add them the same way.
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="-E @editor-components/table@alpha" />
+
+The package alone is the extension and its commands, and `@editor-components/table/react` the unstyled controls, for a look of your own.
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineTable, insertTable } from "@editor-components/table";
+import { TableControls } from "@/components/ui/table-controls";
+
+const extension = union(defineBasicExtension(), defineTable());
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <TableControls />
+</Editor.Root>
+```
+
+Insert a table with a command, from a button or a slash menu item:
+
+```ts
+insertTable({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
+```
+
+Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. Drag a grip to move its row or column, as in Notion: a line shows where it will land, and letting go moves it in one undo step (`moveTableLine`); Escape leaves it where it was. The + bars add a row or column at the end; drag one out to add several as you go, or back in to remove the empty ones at the end (never a line with something in it), and drag the corner for rows and columns at once. While you drag, the new rows and columns are a preview drawn in your editor alone; the table changes once, when you let go, so other people see one change and the whole drag is one undo step. `previewTableResize(tablePos, { row, column })` shows such a preview from your own controls, and `resizeTable` makes it.
+
+<AttrTable head={["Keys", "Action"]} rows={api.tableKeys} />
+
+The table's keys run before other extensions' Tab, wherever it comes in the union. The nodes are [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables)' own, `table`, `table_row`, `table_cell` and `table_header`, so its commands work as they are.
+
+## Headers
+
+A header row is a first row of `table_header` cells (`<th>`), and a header column a first column of them. The Header row and Header column switches in a row's or column's menu call `toggleTableHeader(tablePos, axis)`, which uses prosemirror-tables' `toggleHeader`, so a header column's corner cell stays a header when the header row goes.
+
+A header row stays first: nothing is inserted above it, and rows don't move above it. While a long table scrolls, the header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view; `defineTable({ stickyHeader: false })` turns this off. Header cells take their look from the `--editor-table-header-*` tokens.
+
+## Width and scrolling
+
+Each table is drawn in a scroll area, `<div data-node="table">`, which scrolls sideways when the table is wider than it. Columns are `--editor-table-column-width` wide until one is dragged by its right border; the width is kept in its cells' `colwidth`. `defineTable({ resizable: false })` turns dragging off, and `minColumnWidth` (default 32) is the narrowest a dragged column gets.
+
+<AttrTable head={["Token", "Default", "What it is"]} rows={api.tableTokens} />
+
+On a [page](/docs/page-editor/), a table can reach the page's edges and keep its first column under the text: give the scroll area the page's full width and pad it by the page's inset. Set them on `[data-node=table]` and the block around it (a React editor wraps a node view in an element of its own):
+
+```css
+.my-page :is([data-node=table], :has(> [data-node=table])) {
+  --editor-table-breakout-start: full-start;
+  --editor-table-breakout-end: full-end;
+  --editor-table-breakout-inset-start: var(--editor-page-inset);
+  --editor-table-breakout-inset-end: var(--editor-page-inset);
+}
+```
+
+## Examples
+
+### Your own controls
+
+`useTableControls()` and the `TableControls` parts from `@editor-components/table/react` are unstyled: `[data-slot=table-grip]`, `[data-slot=table-add]`, `[data-slot=table-corner]` and `[data-slot=table-drop]` (where a dragged grip's line lands, at `controls.moving.anchor`), with `data-axis`, `data-active`, `data-near` (a + bar, while the pointer is in the last column or row) and `data-dragging`.
+
+```tsx
+import { TableControls, useTableControls } from "@editor-components/table/react";
+
+function Controls() {
+  const controls = useTableControls();
+  return (
+    <TableControls.Root value={controls}>
+      <TableControls.Grip axis="row" />
+      <TableControls.Grip axis="column" />
+      <TableControls.Add axis="row" />
+      <TableControls.Add axis="column" />
+      <TableControls.Corner />
+    </TableControls.Root>
+  );
+}
+```
+
+Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, anchor it to `controls.menu.anchor`, and give it items that call `controls.act("before" | "after" | "duplicate" | "clear" | "delete")`, shown where `controls.can(action)` is true. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`.
+
+## API Reference
+
+### Commands
+
+<DefList rows={api.tableCommands} />

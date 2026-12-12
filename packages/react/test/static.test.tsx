@@ -1,0 +1,74 @@
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { cleanup, render } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
+import { afterEach, expect, test } from "vitest";
+import { Editor, useEditable, useEditorState, useEditorView, useMode } from "../src";
+
+afterEach(cleanup);
+
+const extension = defineBasicExtension();
+const doc = (...texts: string[]) => ({ type: "doc", content: texts.map((text) => ({ type: "paragraph", content: [{ type: "text", text }] })) });
+
+function Probe() {
+  return <output data-editable={String(useEditable())} data-mode={useMode()} data-view={String(useEditorView())} />;
+}
+
+test("Editor.Static draws a document with no view, read-only to its parts, and on a server", () => {
+  const { container } = render(
+    <Editor.Static extension={extension} content={doc("One", "Two")}>
+      <Editor.Content />
+      <Probe />
+    </Editor.Static>,
+  );
+  const text = container.querySelector("[data-slot=editor-content]");
+  expect(text?.textContent).toBe("OneTwo");
+  expect(text?.getAttribute("role")).toBeNull();
+  expect(container.querySelector("output")?.dataset).toMatchObject({ editable: "false", mode: "view", view: "null" });
+  expect(
+    renderToString(
+      <Editor.Static extension={extension} content={doc("Served")}>
+        <Editor.Content />
+      </Editor.Static>,
+    ),
+  ).toContain(">Served</p>");
+});
+
+test("Editor.Static draws a new document as the difference: unchanged blocks keep their elements", () => {
+  const { container, rerender } = render(
+    <Editor.Static extension={extension} content={doc("One", "Two")}>
+      <Editor.Content />
+    </Editor.Static>,
+  );
+  const [one, two] = container.querySelectorAll("p");
+  rerender(
+    <Editor.Static extension={extension} content={doc("One", "Two, longer", "Three")}>
+      <Editor.Content />
+    </Editor.Static>,
+  );
+  const after = container.querySelectorAll("p");
+  expect(after).toHaveLength(3);
+  expect(after[0]).toBe(one);
+  expect(after[1]).toBe(two);
+  expect(after[1]?.textContent).toBe("Two, longer");
+});
+
+function Wide() {
+  return <output>{String(useEditorState((state) => state.doc.attrs.wide))}</output>;
+}
+
+test("Editor.Static draws a new document whose only change is the document's own attributes, as with its content too", () => {
+  // A page's settings are the doc node's attributes.
+  const page = union(withPriority(defineNodes({ doc: { content: "block+", attrs: { wide: { default: false } } } }), Priority.high), defineBasicExtension());
+  const draw = (content: Record<string, unknown>) => (
+    <Editor.Static extension={page} content={content}>
+      <Wide />
+    </Editor.Static>
+  );
+  const { container, rerender } = render(draw(doc("One")));
+  expect(container.querySelector("output")?.textContent).toBe("false");
+  rerender(draw({ ...doc("One"), attrs: { wide: true } }));
+  expect(container.querySelector("output")?.textContent).toBe("true");
+  rerender(draw({ ...doc("Two"), attrs: { wide: false } }));
+  expect(container.querySelector("output")?.textContent).toBe("false");
+});

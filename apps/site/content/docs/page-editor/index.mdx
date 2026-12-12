@@ -1,0 +1,180 @@
+---
+title: Page Editor
+description: A document editor with a slash menu, an @ menu, a toolbar after the selection, block handles, tables, equations and code.
+---
+
+import * as api from "@/docs/api";
+import { PageEditorDemo } from "@/pages/examples/page-editor/demo";
+import demo from "@/pages/examples/page-editor/demo.tsx?raw";
+import pageEditor from "@/registry/page-editor.tsx?raw";
+import { PageWithAppTitle } from "@/pages/examples/composition/page-title";
+import titleDemo from "@/pages/examples/composition/page-title.tsx?raw";
+
+<ComponentPreview code={demo} align="start">
+  <PageEditorDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-editor.json" />
+
+Adds `components/page-editor.tsx` with the slash menu, formatting toolbar, block handle, link popover, table controls, math editor, code language menu and find bar it uses, and installs the packages they build on.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/table@alpha @editor-components/math@alpha @editor-components/code-block@alpha @editor-components/code-highlights@alpha @pierre/highlights @editor-components/find@alpha @editor-components/emoji@alpha @editor-components/mentions@alpha @base-ui/react sf-symbols-lib react-aria react-stately @react-aria/live-announcer" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/page-editor.tsx" label="page-editor.tsx" code={pageEditor} />
+</CodeTabs>
+
+Add the items it imports the same way: `slash-menu`, `formatting-toolbar`, `block-handle`, `emoji-menu`, `link-popover`, `math-editor`, `code-language-menu`, `table-controls` and `find-bar`, and the ones those import.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/), with `@import "@editor-components/math/katex.css";` for equations. KaTeX comes with `@editor-components/math`.
+
+## Usage
+
+```tsx
+import { PageEditor } from "@/components/page-editor";
+```
+
+```tsx
+<PageEditor defaultContent="<h1>Launch plan</h1><p></p>" onDocChange={(doc) => save(doc.toJSON())} />
+```
+
+`defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `getHTML` or as JSON.
+
+## Anatomy
+
+`PageEditor` is an arrangement of its parts and the menus, each a registry item of its own. Arrange them yourself to put a header or a title before the text, or menus of your own in place of the defaults:
+
+```tsx
+<PageEditor.Root extension={page} defaultContent={content}>
+  <PageHeader />
+  <PageEditor.Content />
+  <SlashMenu />
+  <MentionMenu dates />
+  <BlockHandle />
+  <EmojiMenu />
+  <BubbleToolbar onLink={openLink} />
+  <PageEditor.Controls />
+</PageEditor.Root>
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.pageEditorParts} />
+
+The menus' order is the order their keys are tried in, and the order their popovers stack in.
+
+## Layout
+
+The page lays its blocks out on a grid with named lines, `[full-start] gutter [wide-start] … [content-start] text [content-end] … [wide-end] gutter [full-end]` (`@editor-components/page`). Every block sits in the text column; one with `data-layout="wide"` or `"full"` spans past it: a code block, a row of columns, an image, a video or an embed given a width with `setBlockWidth("wide", pos)` (an image's menu calls these Wide and Full width). A table's scroll area spans what its tokens say ([Table](/docs/table/)). The tracks are tokens, which a style sets:
+
+<AttrTable head={["Token", "Default", "What it is"]} rows={api.pageTokens} />
+
+```css
+.my-page {
+  --editor-page-content-width: 708px;
+  --editor-page-wide-width: 960px;
+  --editor-page-gutter: 96px;
+}
+```
+
+The page's own settings are the `doc` node's attributes, so they save with the document and undo like any edit. `setPageAttrs` changes any of them in one step, and the editor's element gets `data-full-width` while it is on:
+
+```ts
+import { pageAttrsOf, setPageAttrs } from "@editor-components/page";
+
+setPageAttrs({ fullWidth: true })(view.state, view.dispatch);
+pageAttrsOf(view.state).fullWidth; // true
+```
+
+## Keys
+
+<AttrTable head={["Extension", "Shortcuts"]} rows={api.shortcuts} />
+
+## Examples
+
+### Your own blocks
+
+`definePage()` is the page's extensions; its options change the placeholder and the menus typing opens. The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension. A `/` menu that offers fewer goes in the default one's place:
+
+```tsx
+import { definePage, PageEditor } from "@/components/page-editor";
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+const extension = definePage({ placeholder: "Start writing…" });
+const noMath = (type: BlockType) => type.group !== "math";
+
+<PageEditor.Root extension={extension}>
+  <PageEditor.Content />
+  <SlashMenu filter={noMath} />
+  {/* … the other menus, and <PageEditor.Controls /> */}
+</PageEditor.Root>;
+```
+
+### Mentions
+
+`@` opens a mention menu, as in Notion: days first (@today, @next friday), then the people and pages you pass as `mentions`, each section listed or searched for. With the parts, a `MentionMenu` of your own goes in its place, or none.
+
+```tsx
+<PageEditor
+  mentions={[
+    { name: "People", items: people.map(personMention) },
+    { name: "Pages", search: (query, signal) => searchPages(query, signal) },
+  ]}
+/>
+```
+
+### A title of your own
+
+The title here is the app's own field, kept in its state rather than in the document, above `PageEditor.Content`; Enter in it goes on into the text. With `definePage({ title })` the title is the page's first node instead, as in [Page Header](/docs/page-header/).
+
+<ComponentPreview code={titleDemo} align="start">
+  <PageWithAppTitle />
+</ComponentPreview>
+
+### Comments
+
+`onComment` shows Comment in the toolbar and in each block's menu, and is called with the view, the text to comment on selected:
+
+```tsx
+<PageEditor onComment={(view) => openThread(view.state.selection)} />
+```
+
+## API Reference
+
+### PageEditor
+
+<PropsTable rows={api.pageEditorProps} />
+
+### Parts
+
+<AttrTable head={["Part", "What it is"]} rows={api.pageEditorParts} />
+
+### definePage
+
+<PropsTable rows={api.definePageOptions} />

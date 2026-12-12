@@ -1,0 +1,124 @@
+import { addEffects, remote, union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { act, cleanup, render } from "@testing-library/react";
+import { NodeSelection, TextSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { Editor, useEditorView } from "@editor-components/react";
+import { BlockSelection, defineBlockSelection } from "@editor-components/block-selection";
+import { defineBlockHandle } from "../src";
+import { type UseBlockHandle, useBlockHandle } from "../src/react";
+
+beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] }));
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+const extension = union(defineBasicExtension(), defineBlockHandle());
+let view: EditorView;
+let handle: UseBlockHandle;
+let renders = 0;
+
+function Probe() {
+  const mounted = useEditorView();
+  if (mounted) view = mounted;
+  handle = useBlockHandle();
+  renders++;
+  return null;
+}
+
+async function mount(ext = extension) {
+  render(
+    <Editor.Root extension={ext} defaultContent="<p>one</p><ul><li><p>two</p></li><li><p>three</p></li></ul>">
+      <Editor.Content />
+      <Probe />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+}
+
+test("⌘/ opens the block's menu from the text for the block with the cursor; select() selects it as a node, as the menu and a drag act on it", async () => {
+  await mount();
+  expect(handle.open).toBe(false);
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 9))); // in "two"
+    view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "/", ctrlKey: true })));
+  });
+  expect([handle.open, handle.menuOpen, handle.openedFromKeyboard]).toEqual([true, true, true]);
+  // The list item, not its paragraph.
+  expect(view.state.doc.nodeAt(handle.block!.from)?.type.name).toBe("list_item");
+  await act(async () => void handle.select());
+  expect((view.state.selection as NodeSelection).node.type.name).toBe("list_item");
+  await act(async () => handle.setMenuOpen(false));
+  expect(handle.open).toBe(false);
+});
+
+test("typing renders the handle no more: it reads only the block it is on", async () => {
+  await mount();
+  await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2))));
+  const before = renders;
+  for (const ch of "hello") await act(async () => void view.dispatch(view.state.tr.insertText(ch)));
+  expect(renders).toBe(before);
+});
+
+test("a drag ends even when the button that started it is gone, so the handle comes back", async () => {
+  await mount();
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2)));
+    handle.setMenuOpen(true);
+  });
+  const dataTransfer = { clearData() {}, setData() {}, setDragImage() {}, effectAllowed: "" };
+  await act(async () => {
+    handle.dragProps.onDragStart({ dataTransfer, preventDefault() {} } as never);
+  });
+  expect([handle.dragging, handle.menuOpen, view.state.selection instanceof NodeSelection]).toEqual([true, false, true]);
+  // The handle hid, so its own dragend never comes: the drop on the page ends it.
+  await act(async () => void window.dispatchEvent(new Event("drop")));
+  expect(handle.dragging).toBe(false);
+});
+
+test("the handle follows its block through another peer's edit, stays while the pointer moves onto it, and hides when you type", async () => {
+  await mount();
+  // The pointer over "three".
+  view.posAtCoords = () => ({ pos: 16, inside: -1, affinity: 0 });
+  await act(async () => {
+    view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
+    vi.advanceTimersToNextFrame();
+  });
+  expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
+  // Someone else adds a block above it.
+  await act(async () => {
+    view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remote.of(true)));
+  });
+  expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
+  // Off the text and onto the handle keeps it, as does a press leaving the handle; off the handle to elsewhere hides it.
+  const part = document.body.appendChild(document.createElement("div"));
+  part.setAttribute("data-block-handle-part", "");
+  await act(async () => void view.dom.dispatchEvent(new MouseEvent("mouseleave", { relatedTarget: part })));
+  expect(handle.open).toBe(true);
+  await act(async () => handle.partProps.onPointerLeave({ relatedTarget: document.body, buttons: 1 } as never));
+  expect(handle.open).toBe(true);
+  await act(async () => handle.partProps.onPointerLeave({ relatedTarget: document.body, buttons: 0 } as never));
+  expect(handle.open).toBe(false);
+  part.remove();
+  await act(async () => {
+    view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
+    vi.advanceTimersToNextFrame();
+  });
+  expect(handle.open).toBe(true);
+  await act(async () => void view.dispatch(view.state.tr.insertText("x")));
+  expect(handle.open).toBe(false);
+});
+
+test("⌘/ with blocks selected opens the menu for all of them, keeping them selected", async () => {
+  await mount(union(defineBasicExtension(), defineBlockSelection(), defineBlockHandle()));
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, 0, 5)));
+    view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "/", ctrlKey: true })));
+  });
+  expect([handle.open, handle.menuOpen, handle.openedFromKeyboard]).toEqual([true, true, true]);
+  expect(handle.block).toMatchObject({ from: 0, to: view.state.doc.content.size });
+  await act(async () => void handle.select());
+  expect(view.state.selection).toBeInstanceOf(BlockSelection);
+});

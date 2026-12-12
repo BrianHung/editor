@@ -1,0 +1,248 @@
+import { definePlugin, union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { Editor, useEditorView } from "@editor-components/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { undo } from "prosemirror-history";
+import { Plugin, PluginKey } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { afterEach, expect, test } from "vitest";
+import { defineTable } from "../src";
+import { tableResizePreviewOf } from "../src/preview";
+import { TableControls, type UseTableControls, useTableControls } from "../src/react";
+import { moveTarget } from "../src/react/drag";
+import { measureTable } from "../src/react/measure";
+
+afterEach(cleanup);
+
+/** How many transactions have changed the document: what another peer would receive. */
+const changesKey = new PluginKey<number>("changes");
+const countsChanges = definePlugin(new Plugin<number>({ key: changesKey, state: { init: () => 0, apply: (tr, n) => (tr.docChanged ? n + 1 : n) } }));
+const extension = union(defineBasicExtension(), defineTable(), countsChanges);
+let view: EditorView;
+function Probe() {
+  const mounted = useEditorView();
+  if (mounted) view = mounted;
+  return null;
+}
+
+let controls: UseTableControls;
+function Controls() {
+  controls = useTableControls();
+  return (
+    <TableControls.Root value={controls}>
+      <TableControls.Grip axis="row" />
+      <TableControls.Grip axis="column" />
+      <TableControls.Add axis="column" />
+      <TableControls.Add axis="row" />
+    </TableControls.Root>
+  );
+}
+
+test("a grip opens its line's menu, whose actions and header switches act on that table, found again after an edit above it", async () => {
+  render(
+    <Editor.Root extension={extension} defaultContent="<p>x</p><table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>">
+      <Probe />
+      <Editor.Content />
+      <Controls />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(screen.queryByRole("button", { name: "Row 2 options" })).toBeNull();
+  // jsdom lays nothing out, so every box is at 0,0: the pointer there is on the table. It has no
+  // PointerEvent either: a MouseEvent of that name, with the pointer's type.
+  await act(async () => void window.dispatchEvent(Object.assign(new MouseEvent("pointermove", { clientX: 0, clientY: 0 }), { pointerType: "mouse" })));
+
+  // Unlaid out, the pointer is nearest the last row.
+  const grip = screen.getByRole("button", { name: "Row 2 options" });
+  await act(async () => void fireEvent.click(grip));
+  expect(controls.menu?.line).toEqual({ axis: "row", index: 1 });
+  expect(controls.menu?.anchor.contextElement).toBe(grip);
+  await act(async () => controls.toggleHeader("row"));
+  expect(controls.header).toEqual({ row: true, column: false });
+  expect(controls.can("before")).toBe(true);
+  await act(async () => void view.dispatch(view.state.tr.insertText("y", 1)));
+  await act(async () => controls.act("duplicate"));
+  expect(controls.menu).toBeNull();
+  expect(view.state.doc.lastChild!.childCount).toBe(3);
+  expect(view.state.doc.lastChild!.textContent).toBe("abcdcd");
+
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Add a column" })));
+  expect(view.state.doc.lastChild!.firstChild!.childCount).toBe(3);
+});
+
+// jsdom has no PointerEvent: a MouseEvent of that name, with the pointer's id and type.
+const pointer = (target: Element | Window, type: string, clientY: number) =>
+  act(
+    async () =>
+      void target.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX: 0, clientY }), { pointerId: 1, pointerType: "mouse" })),
+  );
+
+test("once a table's menu closes, the header switches act on the table under the pointer", async () => {
+  // Laid out by hand: two tables of one 20px row, the second 100px down.
+  const original = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    const table = this.closest("table");
+    if (!table) return original.call(this);
+    return new DOMRect(0, [...view.dom.querySelectorAll("table")].indexOf(table) * 100, 100, 20);
+  };
+  try {
+    render(
+      <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr></table><table><tr><td>b</td></tr></table>">
+        <Probe />
+        <Editor.Content />
+        <Controls />
+      </Editor.Root>,
+    );
+    await act(async () => {});
+    const headed = () => [...view.dom.querySelectorAll("table")].map((table) => table.querySelector("th") !== null);
+    await pointer(window, "pointermove", 10);
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Row 1 options" })));
+    expect(controls.menu).not.toBeNull();
+    await act(async () => controls.setMenuOpen(false));
+    await pointer(window, "pointermove", 110);
+    await act(async () => controls.toggleHeader("row"));
+    expect(headed()).toEqual([false, true]);
+  } finally {
+    Element.prototype.getBoundingClientRect = original;
+  }
+});
+
+test("dragging the row bar previews rows in this editor alone, then adds them in one transaction and one undo step; the bar still clicks after", async () => {
+  render(
+    <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr></table>">
+      <Probe />
+      <Editor.Content />
+      <Controls />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  await pointer(window, "pointermove", 0);
+  const rows = () => view.state.doc.firstChild!.childCount;
+  const previewed = () => view.dom.querySelectorAll("tr[data-table-preview]").length;
+  const changes = () => changesKey.getState(view.state)!;
+  const before = changes();
+  let bar = screen.getByRole("button", { name: "Add a row" });
+  // Unlaid out, a row's step is 32px: 100px down is three rows, shown as it goes and not yet made.
+  await pointer(bar, "pointerdown", 0);
+  await pointer(bar, "pointermove", 50);
+  expect(previewed()).toBe(2);
+  await pointer(bar, "pointermove", 100);
+  expect(previewed()).toBe(3);
+  expect(rows()).toBe(1);
+  expect(changes()).toBe(before);
+  await pointer(bar, "pointerup", 100);
+  expect(controls.dragging).toBeNull();
+  expect(tableResizePreviewOf(view.state)).toBeNull();
+  expect(previewed()).toBe(0);
+  expect(rows()).toBe(4);
+  expect(changes()).toBe(before + 1);
+  // The release's click isn't one more row.
+  await act(async () => void fireEvent.click(bar));
+  expect(rows()).toBe(4);
+  undo(view.state, view.dispatch);
+  expect(rows()).toBe(1);
+
+  // Back on the table, its bar again: a press that doesn't move is a click, which adds one.
+  await pointer(window, "pointermove", 0);
+  bar = screen.getByRole("button", { name: "Add a row" });
+  await pointer(bar, "pointerdown", 0);
+  await pointer(bar, "pointerup", 0);
+  await act(async () => void fireEvent.click(bar));
+  expect(rows()).toBe(2);
+  // A cancelled drag leaves the table as it was, having changed nothing.
+  const kept = changes();
+  await pointer(bar, "pointerdown", 0);
+  await pointer(bar, "pointermove", 60);
+  expect(previewed()).toBe(2);
+  await pointer(bar, "pointercancel", 60);
+  expect(previewed()).toBe(0);
+  expect(rows()).toBe(2);
+  expect(changes()).toBe(kept);
+});
+
+test("dragging a row's grip moves the row where it's dropped, in one undo step; a press that doesn't move still opens the menu", async () => {
+  // Laid out by hand: rows 20px tall, one under another, as wide as the table.
+  const box = (el: Element) => {
+    const row = el.closest("tr");
+    const top = row ? row.rowIndex * 20 : 0;
+    return new DOMRect(0, top, 100, row ? 20 : 60);
+  };
+  const original = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    return this.closest("table") ? box(this) : original.call(this);
+  };
+  try {
+    render(
+      <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr><tr><td>b</td></tr><tr><td>c</td></tr></table>">
+        <Probe />
+        <Editor.Content />
+        <Controls />
+      </Editor.Root>,
+    );
+    await act(async () => {});
+    const text = () => view.state.doc.firstChild!.textContent;
+    await pointer(window, "pointermove", 10);
+    const grip = screen.getByRole("button", { name: "Row 1 options" });
+    await pointer(grip, "pointerdown", 10);
+    await pointer(grip, "pointermove", 50);
+    expect(controls.moving).toMatchObject({ axis: "row", from: 0, to: 2 });
+    // The line it drops on is the far edge of the row it's over.
+    expect(controls.moving?.anchor.getBoundingClientRect().top).toBe(60);
+    await pointer(grip, "pointerup", 50);
+    expect(controls.moving).toBeNull();
+    expect(text()).toBe("bca");
+    // The release's click doesn't open the menu.
+    await act(async () => void fireEvent.click(grip));
+    expect(controls.menu).toBeNull();
+    undo(view.state, view.dispatch);
+    expect(text()).toBe("abc");
+
+    // A press that doesn't move is a click.
+    await pointer(window, "pointermove", 10);
+    const again = screen.getByRole("button", { name: "Row 1 options" });
+    await pointer(again, "pointerdown", 10);
+    await pointer(again, "pointerup", 10);
+    await act(async () => void fireEvent.click(again));
+    expect(controls.menu?.line).toEqual({ axis: "row", index: 0 });
+    expect(text()).toBe("abc");
+  } finally {
+    Element.prototype.getBoundingClientRect = original;
+  }
+});
+
+test("with a merged cell in the first row, the column under the pointer is the table's column, as TableMap counts them", async () => {
+  // Three columns 100px wide; the first row's first cell spans two of them.
+  const box = (el: Element) => {
+    if (el.nodeName === "TD") {
+      const cell = el as HTMLTableCellElement;
+      let left = 0;
+      for (let prev = cell.previousElementSibling; prev; prev = prev.previousElementSibling) left += (prev as HTMLTableCellElement).colSpan;
+      const row = cell.closest("tr");
+      return new DOMRect(left * 100, (row?.rowIndex ?? 0) * 20, cell.colSpan * 100, 20);
+    }
+    const row = el.closest("tr");
+    return new DOMRect(0, row ? row.rowIndex * 20 : 0, 300, row ? 20 : 40);
+  };
+  const original = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    return this.closest("table") ? box(this) : original.call(this);
+  };
+  try {
+    render(
+      <Editor.Root extension={extension} defaultContent={'<table><tr><td colspan="2">a</td><td>b</td></tr><tr><td>c</td><td>d</td><td>e</td></tr></table>'}>
+        <Probe />
+        <Editor.Content />
+        <Controls />
+      </Editor.Root>,
+    );
+    await act(async () => {});
+    const table = view.dom.querySelector("table");
+    if (!table) throw new Error("No table");
+    const hovered = measureTable(view, table, 250, 30);
+    expect(hovered?.column).toMatchObject({ index: 2, count: 3 });
+    expect(hovered?.column.rect.left).toBe(200);
+    expect(moveTarget(table, "column", 0, 150, 30)?.to).toBe(1);
+  } finally {
+    Element.prototype.getBoundingClientRect = original;
+  }
+});

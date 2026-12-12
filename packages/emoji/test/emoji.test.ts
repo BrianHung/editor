@@ -1,0 +1,173 @@
+import { autocompleteOf } from "@editor-components/autocomplete";
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { configureEmojiCompletions, defineEmoji, defineEmojiCompletions, emojiStoreOf, searchEmoji } from "../src";
+import { createEmojiStore } from "@emoji-components/core";
+import data from "@emoji-components/data/en/iamcal.json";
+import { emojiStore } from "./data";
+import { setup } from "@editor-components/test-utils";
+
+/** Let the sources be asked, and answers in flight arrive. */
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+let current: ReturnType<typeof setup> | undefined;
+let store = emojiStore();
+beforeEach(() => {
+  store = emojiStore();
+});
+afterEach(() => current?.destroy());
+const editor = (content?: string) => (current = setup(union(defineBasicExtension(), defineEmojiCompletions({ limit: 3 }), defineEmoji({ store })), content));
+
+test("search puts the exact shortcode first, then longer shortcodes, then keywords; what you pick most rises, in your skin tone", () => {
+  expect(searchEmoji(store, "smile").map((m) => m.emoji)[0]).toBe("😄");
+  const [tada, ...more] = searchEmoji(store, ":tada:");
+  expect(more).toEqual([]);
+  // The match is where in the shortcode the query is, for a menu to mark.
+  expect(tada).toMatchObject({ emoji: "🎉", unified: "1f389", name: "party popper", shortcode: "tada", match: [0, 4] });
+  expect(tada!.record).toBe(store.get("1f389"));
+  // "happy" is no shortcode; it is a keyword of the smiling faces, and matches no part of theirs.
+  const happy = searchEmoji(store, "happy", { limit: 5 });
+  expect(happy).toHaveLength(5);
+  expect(happy.map((m) => m.emoji)).toContain("😄");
+  expect(happy.every((m) => m.match === null)).toBe(true);
+  expect(searchEmoji(store, "thumbs").map((m) => m.shortcode)).toEqual(["thumbsup", "thumbsdown"]);
+  expect(searchEmoji(store, "")).toEqual([]);
+
+  const before = searchEmoji(store, "smi").map((m) => m.emoji);
+  const last = searchEmoji(store, "smi").at(-1)!;
+  for (let i = 0; i < 3; i++) store.select(last.unified);
+  expect(searchEmoji(store, "smi")[0]!.emoji).toBe(last.emoji);
+  expect(before[0]).not.toBe(last.emoji);
+  store.setSkinTone(3);
+  expect(searchEmoji(store, "thumbsup")[0]).toMatchObject({ emoji: "👍🏽", unified: "1f44d-1f3fd" });
+});
+
+test("matchBy: by shortcode, the shortcodes the query starts, marked; by search, names and keywords, as emoji-components' suggestions match", () => {
+  const by = (query: string, matchBy: "shortcode" | "search") => searchEmoji(store, query, { matchBy, limit: 3 });
+  const [first, second] = by("party", "shortcode");
+  expect([first, second].map((m) => [m?.emoji, m?.shortcode, m?.match])).toEqual([
+    ["🥳", "partying_face", [0, 5]],
+    ["🎉", "tada", null],
+  ]);
+  // Searched, 🎉 is first for "party" (its name is "party popper"), and each is shown by its first shortcode, unmarked.
+  expect(by("party", "search")[0]).toMatchObject({ emoji: "🎉", shortcode: "tada", match: null });
+  expect(by("thumbs", "search").map((m) => m.shortcode)).toEqual(["+1", "-1"]);
+  expect(by("happy", "search").every((m) => m.match === null)).toBe(true);
+  expect(by("::", "search")).toEqual([]);
+  // The default is by shortcode.
+  expect(searchEmoji(store, "party", { limit: 3 })).toEqual(by("party", "shortcode"));
+});
+
+test("defineEmojiCompletions by search offers names and keywords, and waits for a search engine that answers later; searchEmoji gives nothing from one", async () => {
+  const shortcodes = editor();
+  shortcodes.type(":party");
+  await settle();
+  expect(autocompleteOf(shortcodes.view.state)?.options[0]?.completion.label).toBe("partying_face");
+  shortcodes.destroy();
+
+  store = createEmojiStore({
+    data,
+    defaultFrequents: {},
+    deferStorage: true,
+    // An engine that answers later, as a server or a worker does.
+    search: async (query) => (query === "party" ? [{ unified: "1f389" }, { unified: "1f973" }] : []),
+  });
+  await store.load();
+  expect(searchEmoji(store, "party", { matchBy: "search" })).toEqual([]);
+  const { type, view, press } = (current = setup(union(defineBasicExtension(), defineEmojiCompletions({ matchBy: "search" }), defineEmoji({ store }))));
+  type("hi :pa");
+  await settle();
+  type("rty");
+  // Asked for `pa` first, it is asked again for the query typed since.
+  for (let i = 0; i < 3; i++) await settle();
+  expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["tada", "partying_face"]);
+  press("Enter");
+  expect(view.state.doc.textContent).toBe("hi 🎉");
+});
+
+test("two defineEmoji merge field by field, the higher's first: one's store and another's laziness", () => {
+  store = createEmojiStore({ data: () => Promise.resolve(data), defaultFrequents: {}, deferStorage: true });
+  const { view } = (current = setup(union(defineBasicExtension(), defineEmoji({ lazy: true }), defineEmoji({ store }))));
+  expect(emojiStoreOf(view.state)).toBe(store);
+  expect(store.status()).toBe("idle");
+});
+
+test("a lazy editor loads its data on the first `:` query, not when it mounts", async () => {
+  store = createEmojiStore({ data: () => Promise.resolve(data), defaultFrequents: {}, deferStorage: true });
+  const { type, view } = (current = setup(union(defineBasicExtension(), defineEmojiCompletions(), defineEmoji({ store, lazy: true }))));
+  type("hi :");
+  expect(store.status()).toBe("idle");
+  type("sm");
+  // Asked in a microtask, once the dispatch is over.
+  await Promise.resolve();
+  expect(store.status()).toBe("loading");
+  await store.load();
+  await settle();
+  expect(autocompleteOf(view.state)?.options[0]?.completion.label).toBe("smile");
+});
+
+test("`:` completes emoji after two characters, best first; an emoticon offers none", async () => {
+  const { type, view } = editor();
+  type("hi :s");
+  await settle();
+  expect(autocompleteOf(view.state)).toBeNull();
+  type("mile");
+  await settle();
+  expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["smile", "smiley", "smile_cat"]);
+  type(" ok :)");
+  await settle();
+  expect(autocompleteOf(view.state)).toBeNull();
+});
+
+test("configureEmojiCompletions sets how the : list offers emoji over the source's own options, option by option", async () => {
+  const { type, view, press } = editor();
+  const labels = () => autocompleteOf(view.state)?.options.map((o) => o.completion.label);
+  expect(configureEmojiCompletions({ limit: 2 })(view.state)).toBe(true);
+  configureEmojiCompletions({ limit: 2 })(view.state, view.dispatch);
+  // The same again changes nothing, so it doesn't apply.
+  expect(configureEmojiCompletions({ limit: 2 })(view.state)).toBe(false);
+  type("hi :smi");
+  await settle();
+  expect(labels()).toHaveLength(2);
+  press("Escape");
+  // Left out, an option is the source's own again: three, from `defineEmojiCompletions({ limit: 3 })`.
+  configureEmojiCompletions({ minQuery: 1 })(view.state, view.dispatch);
+  type(" :s");
+  await settle();
+  expect(labels()).toHaveLength(3);
+  expect(view.state.doc.textContent).toBe("hi :smi :s");
+});
+
+test(":smile: becomes 😄 on its closing colon and closes the : list; Backspace right after brings the shortcode back", async () => {
+  const { type, doc, view, press } = editor();
+  type("hi :smile");
+  await settle();
+  expect(autocompleteOf(view.state)).not.toBeNull();
+  expect(store.frequents.score("1f604")).toBe(0);
+  type(":");
+  expect(doc()).toBe('doc(paragraph("hi 😄"))');
+  // The rule's transaction says what went in; the listener counts it as a use.
+  expect(store.frequents.score("1f604")).toBeGreaterThan(0);
+  await settle();
+  expect(autocompleteOf(view.state)).toBeNull();
+  press("Backspace");
+  expect(doc()).toBe('doc(paragraph("hi :smile:"))');
+});
+
+test(":smile: becomes 😄 at the start of a line after a hard break, as at a block's start", () => {
+  const { type, doc, select, view } = editor("<p>hi<br></p>");
+  select(view.state.doc.content.size - 1);
+  type(":smile:");
+  expect(doc()).toBe('doc(paragraph("hi", hard_break, "😄"))');
+});
+
+test("unknown shortcodes, times and code stay as text", () => {
+  const { type, doc, select } = editor("<p><code>x</code></p>");
+  select(2);
+  type(" :nope: at 10:30:00");
+  expect(doc()).toBe('doc(paragraph(code("x :nope: at 10:30:00")))');
+  const plain = editor();
+  plain.type(":nope: 10:30:");
+  expect(plain.doc()).toBe('doc(paragraph(":nope: 10:30:"))');
+});

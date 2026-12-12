@@ -1,0 +1,99 @@
+---
+title: Emoji
+description: Emoji by shortcode, from a menu or from a picker, stored as plain Unicode text.
+---
+
+import * as api from "@/docs/api";
+import { EmojiDemo } from "@/pages/examples/emoji/demo";
+import demo from "@/pages/examples/emoji/demo.tsx?raw";
+import source from "@/registry/emoji-menu.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <EmojiDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/emoji-menu.json https://editor-components.brianhung.me/r/emoji-picker.json" />
+
+Adds `components/ui/emoji-menu.tsx` and `components/ui/emoji-picker.tsx`, and installs the packages they use.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/emoji@alpha @editor-components/autocomplete@alpha emoji-components" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/emoji-menu.tsx" label="emoji-menu.tsx" code={source} />
+</CodeTabs>
+
+For the picker, add `emoji-picker` and `editor-icons` the same way, and install `sf-symbols-lib`. The menu uses `autocomplete-menu` and `editor-menu`.
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="-E @editor-components/emoji@alpha @editor-components/autocomplete@alpha emoji-components" />
+
+`@editor-components/emoji/react` has `useEmojiCompletions(options?)`, the `:` completions for a menu of your own, ready from the first `:xx`: it supplies emoji-components' store as it mounts (with `defineEmoji({ lazy: true })` too) and sets how many emoji the list offers and how it matches, live. Under `Editor.Root` it adds the `:` completions to `@editor-components/autocomplete`; for a view you own, under `Editor.Provider`, put `defineEmojiCompletions()` in its state and call the hook all the same. A `:shortcode:` typed counts as a use of its emoji, as one picked from the list does. It has the unstyled `EmojiPicker` parts, from [emoji-components](https://emoji.brianhung.me).
+
+</TabPanel>
+
+</TabPanels>
+
+Set up the stylesheets once, as in [Installation](/docs/installation/).
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineEmoji } from "@editor-components/emoji";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
+import { EmojiPickerButton } from "@/components/ui/emoji-picker";
+
+const extension = union(defineBasicExtension(), defineEmoji());
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <EmojiMenu />
+  <EmojiPickerButton>
+    <Smile />
+  </EmojiPickerButton>
+</Editor.Root>
+```
+
+<AttrTable head={["Input", "Result"]} rows={api.emojiInput} />
+
+Shortcodes convert at the start of a block or after a space or an opening bracket, so times such as `10:30:` stay as text. Emoji are stored as text, so the document reads the same in HTML, Markdown and plain text. The emoji data loads from jsDelivr the first time it is needed.
+
+## API Reference
+
+### EmojiMenu
+
+<PropsTable rows={api.classNameOnly} />
+
+### EmojiPickerButton
+
+<PropsTable rows={api.emojiPickerButtonProps} />

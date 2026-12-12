@@ -1,63 +1,45 @@
 {
-	"name": "editor",
-	"version": "0.0.0",
-	"description": "a rich text editor built upon ProseMirror",
-	"license": "MIT",
-	"author": {
-		"name": "Brian Hung",
-		"email": "brianlhung@gmail.com"
-	},
-	"private": true,
-	"sideEffects": [
-		"*.css"
-	],
-	"workspaces": [
-		"demo",
-		"packages/*"
-	],
-	"scripts": {
-		"build": "turbo run build",
-		"build:packages": "turbo run build --filter='./packages/*'",
-		"build:demo": "turbo run build --filter=@brianhung/editor-demo",
-		"test": "turbo run test",
-		"lint": "turbo run lint",
-		"dev": "turbo run dev",
-		"start": "npm run start -w @brianhung/editor-demo",
-		"publish:packages": "turbo run build && changeset version && changeset publish",
-		"format": "prettier --write --cache \"**/*.{ts,tsx,js,jsx,json}\""
-	},
-	"dependencies": {
-		"@atomico/rollup-plugin-sizes": "^1.1.4",
-		"@changesets/cli": "^2.27.1",
-		"@rollup/plugin-babel": "^6.0.4",
-		"@rollup/plugin-commonjs": "^25.0.7",
-		"prosemirror-commands": "^1.5.2",
-		"prosemirror-dropcursor": "^1.5.0",
-		"prosemirror-gapcursor": "^1.3.1",
-		"prosemirror-history": "^1.3.0",
-		"prosemirror-inputrules": "^1.2.0",
-		"prosemirror-keymap": "^1.2.0",
-		"prosemirror-markdown": "^1.13.0",
-		"prosemirror-model": "^1.18.0",
-		"prosemirror-schema-list": "^1.2.0",
-		"prosemirror-state": "^1.4.0",
-		"prosemirror-transform": "^1.6.0",
-		"prosemirror-view": "^1.26.0",
-		"rollup-plugin-auto-external": "^2.0.0",
-		"rollup-plugin-sourcemaps": "^0.6.3",
-		"rollup-plugin-typescript2": "^0.36.0"
-	},
-	"devDependencies": {
-		"@brianhung/editor-demo": "^0.0.0",
-		"@rollup/plugin-node-resolve": "^13.3.0",
-		"copyfiles": "^2.4.1",
-		"gulp": "^4.0.2",
-		"gulp-svg-sprite": "^1.5.0",
-		"prettier-plugin-organize-imports": "^3.2.4",
-		"prettier-plugin-tailwindcss": "^0.5.11",
-		"turbo": "^1.2.16",
-		"typescript": "^4.7.3",
-		"vite-plugin-svgr": "^4.2.0"
-	},
-	"packageManager": "npm@8.6.0"
+  "name": "editor-monorepo",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrianHung/editor.git"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "test"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w demo",
+    "build": "npm run build:packages && npm run build -w demo",
+    "build:packages": "npm run build -w @editor-components/core && npm run build -w @editor-components/markdown && npm run build -w @editor-components/code-block && npm run build -w @editor-components/code-highlights && npm run build -w @editor-components/block-ids && npm run build -w @editor-components/extensions && npm run build -w @editor-components/basic && npm run build -w @editor-components/table && npm run build -w @editor-components/page && npm run build -w @editor-components/math && npm run build -w @editor-components/media && npm run build -w @editor-components/mentions && npm run build -w @editor-components/autocomplete && npm run build -w @editor-components/comments && npm run build -w @editor-components/find && npm run build -w @editor-components/emoji && npm run build -w @editor-components/react && npm run build -w @editor-components/composer && npm run build -w @editor-components/message && npm run build -w @editor-components/collaboration && npm run build -w @editor-components/character-count && npm run build -w @editor-components/toolbar && npm run build -w @editor-components/link-popover && npm run build -w @editor-components/block-handle && npm run build -w @editor-components/block-selection && npm run build -w @editor-components/review && npm run build -w @editor-components/embed && npm run build -w @editor-components/columns && npm run build -w @editor-components/toc && npm run build -w @editor-components/mermaid",
+    "test": "npm test --workspaces --if-present",
+    "test:e2e": "npm run test:e2e -w demo",
+    "typecheck": "npm run typecheck --workspaces",
+    "format": "biome format --write .",
+    "check": "biome check . && node scripts/check-casts.mjs && node scripts/check-mapping.mjs && node scripts/check-commands.mjs && node scripts/check-deps.mjs && node scripts/check-data-attrs.mjs && node scripts/check-css.mjs && node scripts/check-per-view.mjs --strict",
+    "build:css": "node scripts/build-css.mjs",
+    "check:registry": "npm run build:registry -w demo && git diff --exit-code -- apps/demo/public/r",
+    "changeset": "changeset",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm run build:registry -w demo",
+    "check:exports": "node scripts/check-exports.mjs",
+    "count:exports": "node scripts/count-exports.mjs",
+    "check:pack": "node scripts/check-pack.mjs",
+    "release:prepare": "node scripts/prepare-publish.mjs",
+    "release:dry-run": "node scripts/publish-dry-run.mjs",
+    "release": "npm run build:packages && npm run check:exports && npm run check:pack && npm run release:prepare -- --publish && changeset publish",
+    "verify": "npm run check && npm run typecheck && npm test && npm run check:registry && npm run test:e2e && npm run build && npm run build -w site && npm run check:exports && npm run check:pack",
+    "publish:github": "node scripts/publish-github.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.5",
+    "@changesets/cli": "^2.31.1",
+    "publint": "^0.3.25",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

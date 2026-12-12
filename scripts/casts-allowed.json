@@ -1,0 +1,37 @@
+[
+  {
+    "file": "packages/core/src/facet.ts",
+    "code": "inputs as unknown as O",
+    "why": "A facet without `combine` outputs its inputs: `O` defaults to `readonly I[]`, which a type parameter's default can't promise."
+  },
+  {
+    "file": "packages/core/src/facet.ts",
+    "code": "value as O",
+    "why": "`outputOf`: a map or slot that holds many facets' outputs can't keep each one's type."
+  },
+  {
+    "file": "packages/core/src/html.ts",
+    "code": "stringDocument as unknown as Document",
+    "why": "`htmlDocument`: a stand-in with only the four methods DOMSerializer calls, for rendering HTML without a DOM."
+  },
+  {
+    "file": "packages/core/src/resolve.ts",
+    "code": "schema as Schema<NodesOf<E>, MarksOf<E>>",
+    "why": "`typed`: an extension's node and mark names are in its type only, so the schema made from them can't be shown to have them."
+  },
+  {
+    "file": "packages/autocomplete/src/react/use-autocomplete.ts",
+    "code": "options as readonly Option<C>[]",
+    "why": "`optionsAs`: the plugin keeps every source's options in one list, so the completion type an app's sources give can't come through its state."
+  },
+  {
+    "file": "packages/markdown/src/clipboard.ts",
+    "code": "undefined as unknown as Slice",
+    "why": "`passOn`: ProseMirror tries the next clipboard parser, then its own, when one returns nothing, though `clipboardTextParser`'s type says it returns a Slice."
+  },
+  {
+    "file": "packages/core/src/clicks.ts",
+    "code": "view as unknown as { input: { lastClick: { time: number } } }",
+    "why": "`lastClick`: prosemirror-view has no public way to start its click count again when the browser starts its own; its private `input.lastClick` does (DESIGN.md, ProseMirror internals)."
+  }
+]

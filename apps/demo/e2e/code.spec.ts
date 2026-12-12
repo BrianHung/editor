@@ -1,0 +1,79 @@
+import { expect, test } from "@playwright/test";
+import { positioned, toMiddle } from "./position";
+
+/** A new code block on the page's last line, with the cursor in it. */
+async function codeBlock(page: import("@playwright/test").Page) {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  // In the middle of the window, so a menu has room below and doesn't flip above.
+  await text.evaluate((el) => (getSelection()?.focusNode?.parentElement ?? el).scrollIntoView({ block: "center" }));
+  await page.keyboard.type("```");
+  const pre = text.locator("pre").last();
+  await expect(pre).toBeVisible();
+  return { text, pre };
+}
+
+test("the language button opens a combobox under it; typing filters, Enter picks, focus goes back to the code", async ({ page }) => {
+  const { pre } = await codeBlock(page);
+  const button = pre.getByRole("button", { name: /^Language:/ });
+  await toMiddle(button);
+  await button.click();
+  const search = page.getByRole("combobox", { name: "Search languages" });
+  await expect(search).toBeFocused();
+  const [b, s] = [(await button.boundingBox())!, await positioned(search)];
+  expect(s.y).toBeGreaterThan(b.y + b.height);
+  await page.keyboard.type("pyth");
+  await expect(page.getByRole("option")).toHaveText(["Python"]);
+  await page.keyboard.press("Enter");
+  await expect(search).toHaveCount(0);
+  await expect(pre).toHaveAttribute("data-language", "python");
+  await expect(pre.getByRole("button", { name: "Language: Python" })).toBeVisible();
+  await page.keyboard.type("x = 1");
+  await expect(pre.locator("code")).toHaveText("x = 1");
+});
+
+test("Escape closes it into the code; a click elsewhere closes it where the click went", async ({ page }) => {
+  const { text, pre } = await codeBlock(page);
+  await pre.getByRole("button", { name: /^Language:/ }).click();
+  const search = page.getByRole("combobox", { name: "Search languages" });
+  await expect(search).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(search).toHaveCount(0);
+  await page.keyboard.type("a");
+  await expect(pre.locator("code")).toHaveText("a");
+
+  await pre.getByRole("button", { name: /^Language:/ }).click();
+  await expect(search).toBeFocused();
+  await text.locator("h1, p").first().click();
+  await expect(search).toHaveCount(0);
+  await expect(pre).not.toHaveAttribute("data-menu-open", "");
+});
+
+test("the block's ⋯ menu wraps the code and gives it a caption, a line of text under it that takes the cursor and undoes as text", async ({ page }) => {
+  const { text, pre } = await codeBlock(page);
+  await page.keyboard.type("x = 1");
+  await pre.getByRole("button", { name: "Block actions" }).click();
+  await page.getByRole("menuitemcheckbox", { name: /Wrap code/ }).click();
+  // The switch leaves the menu open, as a setting does.
+  await expect(pre).toHaveAttribute("data-wrap", "");
+  await page.getByRole("menuitem", { name: /Caption/ }).click();
+  // The caption is a node: a figure holds the code and its figcaption, and the cursor is in it.
+  const caption = text.locator("figure figcaption");
+  await expect(caption).toHaveCount(1);
+  await expect(text).toBeFocused();
+  await page.keyboard.type("A note");
+  await expect(caption).toHaveText("A note");
+  // Escape goes back to the code.
+  await page.keyboard.press("Escape");
+  await page.keyboard.type("!");
+  await expect(pre.locator("code")).toHaveText("x = 1!");
+  await expect(caption).toHaveText("A note");
+
+  // Undo takes the "!" back, then the caption.
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(pre.locator("code")).toHaveText("x = 1");
+  await expect(caption).toHaveText("A note");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(text.locator("figcaption", { hasText: "A note" })).toHaveCount(0);
+});

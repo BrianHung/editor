@@ -1,0 +1,190 @@
+import { defineInputRule, defineKeymap, defineNodes, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
+import { blockTypes, turnInto } from "../block-types";
+import { chainCommands, splitBlock } from "prosemirror-commands";
+import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
+import { type Attrs, type Node, NodeRange, type NodeType } from "prosemirror-model";
+import { splitListItem as pmSplitListItem, sinkListItem } from "prosemirror-schema-list";
+import type { Command, EditorState } from "prosemirror-state";
+import { liftTarget } from "prosemirror-transform";
+import { forListItem, holdsItems, isItemOf, joinAfterList, outdentListItem, toggleList } from "../utils/list";
+import { liftAtLineStart } from "../utils/lift";
+import { isTaskList } from "../utils/task";
+import { nodeType, sharedAttrs } from "../utils/schema";
+
+/** Whether a node is a list item. */
+const isItem = (node: Node) => node.type === node.type.schema.nodes.list_item;
+
+/** Whether the selection is an empty line that is a list item's own. */
+const inEmptyItem = (state: EditorState) => {
+  const { $from, empty } = state.selection;
+  // The item's first line, not a later child of it (a toggle's body), which ProseMirror's split also declines.
+  return empty && !$from.parent.content.size && $from.depth >= 2 && isItem($from.node(-1)) && $from.index(-1) === 0;
+};
+/** An empty item's line lifted out a level: out of the list from a top-level item. */
+const liftEmpty: Command = (state, dispatch, view) => inEmptyItem(state) && outdentListItem(state, dispatch, view);
+/** The lines from the cursor's to its item's end, when the cursor is in a list item. */
+function itemRest(doc: Node, pos: number): NodeRange | null {
+  const $pos = doc.resolve(pos);
+  if ($pos.depth < 2 || !isItem($pos.node(-1))) return null;
+  return new NodeRange(doc.resolve($pos.before()), doc.resolve($pos.end(-1)), $pos.depth - 1);
+}
+
+/**
+ * An empty item's lines lifted out of every list it is in: each in turn to the nearest place
+ * prosemirror-transform's `liftTarget` finds, until they are in no list item.
+ */
+const leaveEmpty: Command = (state, dispatch) => {
+  const first = inEmptyItem(state) && itemRest(state.doc, state.selection.from);
+  if (!first || liftTarget(first) == null) return false;
+  if (dispatch) {
+    const tr = state.tr;
+    for (let range: NodeRange | null = first; range; range = itemRest(tr.doc, tr.selection.from)) {
+      const target = liftTarget(range);
+      if (target == null) break;
+      tr.lift(range, target);
+    }
+    dispatch(tr.scrollIntoView());
+  }
+  return true;
+};
+
+/**
+ * Whether the selection is in a later child of a list item (a toggle's body, a line under a bullet),
+ * other than an empty last one, which Enter leaves as an empty item's line does.
+ */
+const inItemBody = (state: EditorState) => {
+  const { $from } = state.selection;
+  if ($from.depth < 2 || !isItem($from.node(-1)) || $from.index(-1) === 0) return false;
+  return $from.parent.content.size > 0 || $from.indexAfter(-1) < $from.node(-1).childCount;
+};
+// ProseMirror's split leaves a top-level empty item to the next command; lifting it here makes the
+// command whole, for a key of its own (Shift+Enter in a message box). In an item's body it splits
+// only the line, as in Notion, leaving the item whole: only an item's first line starts the next.
+// That is the base keymap's split, but for an empty line, which its `liftEmptyBlock` would lift
+// out of the item, splitting the item there.
+const splitItem: Command = (state, dispatch, view) => {
+  if (!inItemBody(state)) return forListItem(pmSplitListItem)(state, dispatch, view);
+  const { parent } = state.selection.$from;
+  return !parent.content.size && !parent.type.spec.code && splitBlock(state, dispatch, view);
+};
+
+/**
+ * Backspace at the start of an item with more than its first line (a toggle and its body): the
+ * item's lines come out of the list together, its first as text, as in Notion. ProseMirror's join
+ * would lift the first line alone, leaving the next one the title of an item of its own.
+ */
+const liftWholeItem = liftAtLineStart(($cursor) => $cursor.index(-1) === 0 && isItem($cursor.node(-1)) && $cursor.node(-1).childCount > 1);
+
+/**
+ * Backspace at the start of a later block in an item (a line under a bullet, a toggle's body): it
+ * moves out of the item to the list's level, with the blocks after it, as in Notion. A second
+ * Backspace joins it to the line above.
+ */
+const liftItemBody = liftAtLineStart(($cursor) => $cursor.index(-1) > 0 && isItem($cursor.node(-1)));
+
+/**
+ * Typing a list's marker at the start of an item of another kind of list turns that list into the
+ * kind, rather than starting a list inside the item.
+ */
+const convertingInputRule = (regexp: RegExp, type: NodeType, getAttrs?: (match: RegExpMatchArray) => Attrs) =>
+  new InputRule(regexp, (state, match, start, end) => {
+    const $start = state.doc.resolve(start);
+    if ($start.depth < 2 || $start.index(-1) !== 0 || $start.node(-1).type !== state.schema.nodes.list_item) return null;
+    const list = $start.node(-2);
+    if (list.type === type || !holdsItems(list) || !type.validContent(list.content)) return null;
+    return state.tr.delete(start, end).setNodeMarkup($start.before(-2), type, { ...sharedAttrs(list, type), ...getAttrs?.(match) });
+  });
+
+/** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one. */
+export const toggleBulletList: Command = toggleList("bullet_list");
+/** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one. */
+export const toggleOrderedList: Command = toggleList("ordered_list");
+
+/**
+ * Start the next list item at the selection, or move an empty one out a level (Enter).
+ * prosemirror-schema-list's `splitListItem` is the first half.
+ */
+export const continueList: Command = chainCommands(splitItem, liftEmpty);
+/** Start the next list item at the selection, or take an empty one out of the whole list, as a chat box's Enter does. */
+export const continueOrLeaveList: Command = chainCommands(leaveEmpty, splitItem);
+/** Nest the list item at the selection one level deeper (Tab). */
+export const indentListItem: Command = forListItem(sinkListItem);
+
+export { outdentListItem };
+
+/**
+ * Bulleted and numbered lists: `- `, `* ` or `1. ` as you type (in an item of the other kind, turning
+ * its list into that kind); Enter starts the next item (on an empty item, leaves the list); Backspace
+ * at an item's start takes it out of the list, with the lines under it, and at a later line's start
+ * moves that line out of the item; Tab and Shift+Tab nest and un-nest; ⌘⇧8 and ⌘⇧7.
+ */
+export function defineList() {
+  return union(
+    // A list that starts with a to-do is a wrapper, not a list: each to-do is one of its own. `tight`
+    // is whether Markdown writes the items without blank lines between them, as prosemirror-markdown's
+    // schema has it.
+    defineNodes({
+      bullet_list: {
+        attrs: { tight: { default: true, validate: "boolean" } },
+        content: "list_item+",
+        group: "block",
+        parseDOM: [{ tag: "ul", getAttrs: (dom) => !isTaskList(dom) && null }],
+        toDOM: () => ["ul", 0],
+      },
+    }),
+    defineNodes({
+      ordered_list: {
+        attrs: { order: { default: 1, validate: "number" }, tight: { default: true, validate: "boolean" } },
+        content: "list_item+",
+        group: "block",
+        parseDOM: [{ tag: "ol", getAttrs: (dom) => !isTaskList(dom) && { order: Number.parseInt(dom.getAttribute("start") ?? "", 10) || 1 } }],
+        toDOM: (node) => (node.attrs.order === 1 ? ["ol", 0] : ["ol", { start: node.attrs.order }, 0]),
+      },
+    }),
+    defineNodes({ list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } }),
+    enter.handler(continueList),
+    deleteBackward.handler(liftWholeItem),
+    deleteBackward.handler(liftItemBody),
+    deleteBackward.handler(joinAfterList(holdsItems)),
+    indent.handler(indentListItem),
+    outdent.handler(outdentListItem),
+    defineKeymap({ "Mod-Shift-8": toggleBulletList, "Mod-Shift-7": toggleOrderedList }),
+    defineInputRule(({ schema }) => [
+      convertingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
+      convertingInputRule(/^(\d+)\.\s$/, nodeType(schema, "ordered_list"), (m) => ({ order: Number(m[1]) })),
+      wrappingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
+      wrappingInputRule(
+        /^(\d+)\.\s$/,
+        nodeType(schema, "ordered_list"),
+        (m) => ({ order: Number(m[1]) }),
+        (m, node) => node.childCount + node.attrs.order === Number(m[1]),
+      ),
+    ]),
+    blockTypes.of({
+      id: "bulleted-list",
+      title: "Bulleted list",
+      description: "Create a simple bulleted list.",
+      group: "list",
+      keywords: ["ul", "unordered"],
+      icon: "bulletList",
+      markdown: "-",
+      keys: "Mod-Shift-8",
+      node: "bullet_list",
+      turnInto: turnInto(toggleBulletList, { into: "bullet_list", children: true }),
+      isActive: (state) => isItemOf(state, "bullet_list"),
+    }),
+    blockTypes.of({
+      id: "numbered-list",
+      title: "Numbered list",
+      description: "Create a list with numbering.",
+      group: "list",
+      keywords: ["ol", "ordered"],
+      icon: "orderedList",
+      markdown: "1.",
+      keys: "Mod-Shift-7",
+      node: "ordered_list",
+      turnInto: turnInto(toggleOrderedList, { into: "ordered_list", children: true }),
+      isActive: (state) => isItemOf(state, "ordered_list"),
+    }),
+  );
+}

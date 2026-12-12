@@ -1,0 +1,131 @@
+---
+title: Image
+description: Images on their own line, with a caption, alignment and a width, and images in a line of text. Paste, drop or upload them.
+---
+
+import * as api from "@/docs/api";
+import { ImageDemo } from "@/pages/examples/image/demo";
+import demo from "@/pages/examples/image/demo.tsx?raw";
+import source from "@/registry/image-controls.tsx?raw";
+import media from "@/registry/media-controls.tsx?raw";
+
+<ComponentPreview code={demo} className="pb-44 sm:pb-44">
+  <ImageDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/image-controls.json" />
+
+Adds `components/ui/image-controls.tsx` and `media-controls.tsx`, and installs the packages they use.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<PackageManagers install="-E @editor-components/media@alpha @editor-components/toolbar@alpha @base-ui/react sf-symbols-lib react-aria" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/image-controls.tsx" label="image-controls.tsx" code={source} />
+  <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
+</CodeTabs>
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+It uses `editor-menu`, `editor-tooltip` and `editor-icons`; add them the same way.
+
+</Steps>
+
+</TabPanel>
+
+<TabPanel label="Headless">
+
+<PackageManagers install="-E @editor-components/media@alpha" />
+
+The package alone is the image, video and file nodes, paste and drop, uploads and commands, with no React. `@editor-components/media/react` adds their views and the `useImageToolbar` and `useImagePicker` hooks.
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineImage } from "@editor-components/media";
+import { defineImageViews } from "@editor-components/media/react";
+import { ImageControls } from "@/components/ui/image-controls";
+
+const extension = union(
+  defineBasicExtension(),
+  defineImage({ upload: async (file, { onProgress }) => ({ src: await myStorage.put(file, { onProgress }) }) }),
+  defineImageViews(),
+);
+```
+
+```tsx
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <ImageControls />
+</Editor.Root>
+```
+
+Without `upload`, files become `data:` URLs, so the document holds the image itself.
+
+<AttrTable head={["Input", "Result"]} rows={api.imageInput} />
+
+<AttrTable head={["Key", "Result"]} rows={api.imageKeys} />
+
+An image has handles on its sides: drag one to resize it, keeping its shape. A centered image grows on both sides at once. The toolbar shows in its corner while the pointer is on it or it is selected; its alignment and size menu (Start, Center, End, Column width, and on a page Wide and Full width, then Small, Medium, Large and Original size) does the same as the handles from the keyboard.
+
+The nodes are `image` and `image_inline`. An image's caption is its inline content; its attributes are `src`, `alt`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`), `aspectRatio`, `layout` (`null`, or on a page `wide` or `full`) and `upload`; see [Media blocks](/docs/video/#media-blocks). In HTML an image is `<figure data-node="image" data-align="…" data-aspect-ratio="…"><img width="…" height="…"><figcaption>…</figcaption></figure>`, and an image in a line is `<img data-node="image_inline">`.
+
+`alt` is `null` until someone writes it, and `""` for a decorative image. Once an image is in, its toolbar's alt text button asks for one or the other, and marks an image that has neither.
+
+## Examples
+
+### Your own controls
+
+`useImageToolbar()` gives the image under the pointer or selected, and what can be done to it, with an `anchor` for a toolbar of your own. `useImagePicker()` does the same for an empty block's picker. Both are the media hooks (`useMediaToolbar`, `useMediaPicker` from `@editor-components/media/react`) with alt text added.
+
+```tsx
+import { useImagePicker, useImageToolbar } from "@editor-components/media/react";
+
+function ImageToolbar() {
+  const image = useImageToolbar();
+  // Show a toolbar at `image.anchor` while `image.open`, with buttons that call:
+  // image.setAlign("start"), image.setSize(0.5), image.setAlt("…"), image.toggleCaption(), image.remove()
+  // Spread image.popupProps on its popup, so moving the pointer onto it keeps it open.
+}
+```
+
+The view is `[data-slot=media-block][data-node=image]`, built from `MediaBlock`'s parts, with `data-align`, `data-layout`, `data-selected`, `data-status` (`empty`, `uploading`, `failed` or `ready`), `data-caption="hidden"` and `data-resizing`, and `--editor-media-width` and `--editor-media-aspect` for its size. `@editor-components/media/styles.css` draws it from the `--editor-media-*` tokens, shared with videos and embeds.
+
+## API Reference
+
+### defineImage
+
+<PropsTable rows={api.imageOptions} />
+
+### Commands
+
+<DefList rows={api.imageCommands} />
+
+What every media block shares, from `@editor-components/media`:
+
+<DefList rows={api.mediaCommands} />

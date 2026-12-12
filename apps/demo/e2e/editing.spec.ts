@@ -1,0 +1,299 @@
+import { expect, test } from "@playwright/test";
+import { positioned } from "./position";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+});
+
+/** Show a style's scene: the styles page shows one at a time, under its tab. */
+async function openStyle(page: import("@playwright/test").Page, name: string) {
+  await page.getByRole("tab", { name, exact: true }).click();
+  return page.getByRole("region", { name });
+}
+
+/** Put the cursor on the page's last line, which the demo leaves empty. */
+async function atEnd(page: import("@playwright/test").Page) {
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  return text;
+}
+
+test("Markdown as you type, in a real browser", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("## Steps");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("- one");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("two **bold** and `code`");
+  await expect(text.locator("h2")).toHaveText("Steps");
+  await expect(text.locator(':scope > [data-list-kind="bullet"]')).toHaveText(["one", "two bold and code"]);
+  await expect(text.locator("strong")).toHaveText("bold");
+  await expect(text.locator("[data-list-kind] code")).toHaveText("code");
+});
+
+test("to-dos continue on Enter, end on an empty one, and tick on a click", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("[] first");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("second");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  // After the scene's own two to-dos.
+  const todos = text.locator('[data-list-kind="task"]');
+  await expect(todos).toHaveCount(4);
+  await expect(text.locator("p").last()).toHaveText("after");
+  const box = todos.nth(3).locator("[data-slot=checklist-box]");
+  await box.click();
+  await expect(todos.nth(3)).toHaveAttribute("data-list-checked");
+  // The text keeps its focus, and every press counts, however quick.
+  await expect(text).toBeFocused();
+  await box.dblclick();
+  await expect(todos.nth(3)).toHaveAttribute("data-list-checked");
+  await box.click();
+  await expect(todos.nth(3)).not.toHaveAttribute("data-list-checked");
+});
+
+test("a list as you type: `- ` starts it, Tab nests, Enter on an empty item steps out, Shift+Tab outdents and stops at the top", async ({ page }) => {
+  const text = await atEnd(page);
+  const bullets = text.locator(':scope > [data-list-kind="bullet"]');
+  const under = (item: import("@playwright/test").Locator) => item.locator(':scope > .list-content > [data-list-kind="bullet"]');
+  await page.keyboard.type("- one");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("two");
+  await expect(bullets).toHaveCount(1);
+  await expect(under(bullets.first())).toHaveText(["two"]);
+
+  // An empty item's Enter takes it out a level, as Shift+Tab would.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("three");
+  await expect(bullets).toHaveText(["onetwo", "three"]);
+  await page.keyboard.press("Tab");
+  await expect(under(bullets.first())).toHaveText(["two", "three"]);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(bullets).toHaveText(["onetwo", "three"]);
+
+  // On screen: each item's marker sits before its text, and a nested item moves both in by one step.
+  const line = async (item: import("@playwright/test").Locator) => {
+    const marker = (await item.locator(":scope > .list-marker").boundingBox())!;
+    const words = (await item.locator(":scope > .list-content > p").boundingBox())!;
+    return { marker: marker.x, text: words.x, top: words.y };
+  };
+  const one = await line(bullets.first());
+  const two = await line(under(bullets.first()).first());
+  const three = await line(bullets.nth(1));
+  expect(one.marker).toBeLessThan(one.text);
+  expect(two.text - one.text).toBeGreaterThan(0);
+  expect(two.marker - one.marker).toBeCloseTo(two.text - one.text, 0);
+  expect(three.text).toBeCloseTo(one.text, 0);
+  expect(two.top).toBeGreaterThan(one.top);
+  for (const item of [bullets.first(), under(bullets.first()).first()]) {
+    const glyph = await item.locator(":scope > .list-marker").evaluate((el) => getComputedStyle(el, "::before").content);
+    expect(glyph).not.toBe("none");
+  }
+
+  // Enter on the empty top-level item ends the list.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  await expect(text.locator(":scope > p").last()).toHaveText("after");
+  await expect(bullets).toHaveCount(2);
+});
+
+test("Tab never leaves the page", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("before");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type(" after");
+  await expect(text).toBeFocused();
+  await expect(text.locator("p").last()).toHaveText("before after");
+});
+
+test("the toolbar floats over the selection and toggles bold", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("make this bold");
+  // Selecting in the same frame as the last keystroke outruns any person; wait for the text.
+  await expect(text.locator("p").last()).toHaveText("make this bold");
+  const bold = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: "Bold" });
+  await expect(bold).toHaveCount(0);
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await expect(bold).toHaveAttribute("aria-pressed", "false");
+  await bold.click();
+  await expect(bold).toHaveAttribute("aria-pressed", "true");
+  await expect(text.locator("strong")).toHaveText("bold");
+  await page.keyboard.press("ControlOrMeta+b");
+  await expect(text.locator("strong")).toHaveCount(0);
+
+  // From the keyboard: Alt+F10 goes into the toolbar, the arrows along it, Escape back to the text.
+  const toolbar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
+  await page.keyboard.press("Alt+F10");
+  const turnInto = toolbar.getByRole("button", { name: /^Turn into/ });
+  await expect(turnInto).toBeFocused();
+  await expect(toolbar.getByRole("group", { name: "Text style" })).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(toolbar.getByRole("button", { name: "Color" })).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitemradio", { name: "Heading 2", exact: true }).click();
+  await expect(text.locator("h2")).toHaveText("make this bold");
+  await expect(text).toBeFocused();
+  await expect(turnInto).toHaveAccessibleName("Turn into: Heading 2");
+  await page.keyboard.press("Alt+F10");
+  await expect(turnInto).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(text).toBeFocused();
+  await expect(toolbar).toBeVisible();
+});
+
+test("a toolbar menu gives focus back to the text after a pick and on Escape, however it was opened", async ({ page }) => {
+  await page.goto("/gallery/#notion");
+  const text = page.getByLabel("Notion page editor", { exact: true });
+  const line = text.locator(":scope > p").first();
+  await line.dblclick({ position: { x: 8, y: 8 } }); // "Type"
+  const turnInto = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: /^Turn into/ });
+  const heading = page.getByRole("menuitemradio", { name: "Heading 3", exact: true });
+
+  // Opened by the pointer: Escape, and a pick, go back to the text with the selection as it was.
+  await turnInto.click();
+  await expect(heading).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(text).toBeFocused();
+  await turnInto.click();
+  await heading.click();
+  await expect(text).toBeFocused();
+  await expect(text.locator("h3")).toHaveText(/^Type/);
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("Type");
+
+  // Opened by the keys: Escape goes back to the text too, as in Notion, and so does a pick.
+  await page.keyboard.press("Alt+F10");
+  await expect(turnInto).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(heading).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("Escape");
+  await expect(text).toBeFocused();
+  await page.keyboard.press("Alt+F10");
+  await page.keyboard.press("Enter");
+  await page.getByRole("menuitemradio", { name: "Text", exact: true }).press("Enter");
+  await expect(text).toBeFocused();
+  await expect(line).toHaveText(/^Type/);
+});
+
+test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 makes it a top-level heading, one undo restores it", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("- before");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("milk");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("End");
+  await expect(text.locator("[data-list-kind]").filter({ hasText: /^milk$/ })).toHaveCount(1);
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+
+  const turnInto = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: /^Turn into/ });
+  await expect(turnInto).toHaveAccessibleName("Turn into: Bulleted list");
+  await turnInto.click();
+  await expect(page.getByRole("menuitemradio", { name: "Bulleted list" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("menuitemradio", { name: "Text", exact: true })).toHaveAttribute("aria-checked", "false");
+  await page.getByRole("menuitemradio", { name: "Heading 1", exact: true }).click();
+
+  await expect(text.locator(":scope > h1:not([data-node=title])")).toHaveText("milk");
+  await expect(text.locator("[data-list-kind]").filter({ hasText: /^milk$/ })).toHaveCount(0);
+  await expect(text.locator("[data-list-kind]").filter({ hasText: /^(before|after)$/ })).toHaveCount(2);
+
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(text.locator("h1").filter({ hasText: "milk" })).toHaveCount(0);
+  await expect(text.locator("[data-list-kind]").filter({ hasText: /^milk$/ })).toHaveCount(1);
+});
+
+test("the message box is the same editor with fewer extensions: Enter sends, Shift+Enter starts a line, where `- ` starts a list that Enter continues", async ({
+  page,
+}) => {
+  const slack = await openStyle(page, "Slack");
+  const box = slack.getByLabel("Message #general");
+  await box.click();
+  await page.keyboard.type("[] not a to-do here");
+  await expect(box.getByRole("checkbox")).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type("hello");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("there");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("- a list");
+  await expect(box.locator("li")).toHaveText("a list");
+  // Slack's Enter, in a list, starts the next item; on an empty one it leaves the list. Then it sends.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(box.locator("li")).toHaveText("a list");
+  await page.keyboard.type("done");
+  await page.keyboard.press("Enter");
+  const sent = slack.locator('[data-slot="message-text"]').last();
+  await expect(sent).toHaveText("hello\nthere\na list\ndone", { useInnerText: true });
+  await expect(sent.locator("li")).toHaveText("a list");
+  await expect(box).toHaveText("");
+});
+
+test("`/` opens the block menu at the cursor; typing filters, the arrows and Enter pick, and a screen reader hears each", async ({ page }) => {
+  const text = await atEnd(page);
+  // Said by the editor's own live region (one per editor), on the page before the menu opens.
+  const regions = page.locator("[data-slot=autocomplete-announcer]");
+  await expect(regions.first()).toHaveAttribute("role", "status");
+  const said = regions.filter({ hasText: /./ });
+  await page.keyboard.type("/");
+  const menu = page.getByRole("listbox", { name: "Blocks" });
+  await expect(menu).toBeVisible();
+  await expect(said).toHaveText([/^Blocks, \d+ results$/]);
+  // The text points into the list and stays a textbox: no aria-expanded or aria-haspopup, which a textbox doesn't take.
+  await expect(text).toHaveAttribute("role", "textbox");
+  await expect(text).toHaveAttribute("aria-autocomplete", "list");
+  await expect(text).toHaveAttribute("aria-controls", (await menu.getAttribute("id"))!);
+  await expect(text).not.toHaveAttribute("aria-expanded");
+  await expect(text).not.toHaveAttribute("aria-haspopup");
+  await expect(menu.getByRole("group", { name: "Basic blocks" })).toBeVisible();
+  await page.keyboard.type("head");
+  // Headings 1 to 4, then toggle headings 1 to 3.
+  await expect(menu.getByRole("option")).toHaveCount(7);
+  await expect(said).toHaveText(["Blocks, 7 results"]);
+  await page.keyboard.press("ArrowDown");
+  const highlighted = menu.locator("[role=option][data-highlighted]");
+  await expect(highlighted).toHaveText(/Heading 2/);
+  // An option's name is its label: its Markdown shortcut is hidden from it.
+  await expect(highlighted).toHaveAccessibleName("Heading 2");
+  // Focus stays in the text, which points a screen reader at the highlighted option, and the region says it.
+  await expect(text).toBeFocused();
+  await expect(text).toHaveAttribute("aria-activedescendant", (await highlighted.getAttribute("id"))!);
+  await expect(said).toHaveText(["Heading 2, 2 of 7"]);
+  await page.keyboard.press("Enter");
+  await expect(menu).toHaveCount(0);
+  await page.keyboard.type("Notes");
+  await expect(text.locator("h2")).toHaveText("Notes");
+  // The menu sits next to the `/`, below it or (near the window's bottom) above, never over the line.
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("/");
+  await expect(menu).toBeVisible();
+  const line = (await text.locator("p").last().boundingBox())!;
+  const box = await positioned(menu);
+  expect(box.y >= line.y + line.height - 1 || box.y + box.height <= line.y + 1).toBe(true);
+  // Escape closes it, and the text points nowhere and the region falls silent.
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(text.locator("p").last()).toHaveText("/");
+  for (const name of ["aria-autocomplete", "aria-controls", "aria-activedescendant"]) await expect(text).not.toHaveAttribute(name);
+  await expect(said).toHaveCount(0);
+});
+
+test("`@` in a message box mentions someone, then Enter sends", async ({ page }) => {
+  const slack = await openStyle(page, "Slack");
+  await slack.getByLabel("Message #general").click();
+  await page.keyboard.type("thanks @gra");
+  await expect(page.getByRole("option")).toHaveCount(1);
+  await expect(page.getByRole("option")).toContainText("Grace Hopper");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("!");
+  await page.keyboard.press("Enter");
+  await expect(slack.locator('[data-slot="message-text"]').last()).toHaveText("thanks @Grace Hopper !");
+});

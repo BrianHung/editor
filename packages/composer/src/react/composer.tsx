@@ -1,0 +1,282 @@
+import { getText } from "@editor-components/core";
+import {
+  attachmentsOf,
+  type ComposerHandlers,
+  composerOf,
+  configureComposer,
+  connectComposer,
+  isEmpty,
+  isPending,
+  sendRefusalOf,
+} from "@editor-components/composer";
+import { Editor, useCommandEffect, useEditable, useEditorState, useEditorView, useFocusChange, type VirtualAnchor } from "@editor-components/react";
+import type { Node } from "prosemirror-model";
+import { Selection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { type ComponentProps, type ComponentPropsWithoutRef, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useComposerLabels } from "./labels";
+
+export {
+  Attachment,
+  AttachmentError,
+  AttachmentName,
+  AttachmentPreview,
+  AttachmentProgress,
+  type AttachmentProps,
+  AttachmentRemove,
+  AttachmentRetry,
+  AttachmentSize,
+  Attachments,
+  type AttachmentsProps,
+} from "./attachments";
+import { ComposerContext, useComposer } from "./use-composer";
+
+/**
+ * What the `/`, `@` and `:` menus open against: `"caret"`, each menu at its query, or `"box"`, the
+ * whole box (Slack's and Claude's open above it, at its edge), or an element or anchor of the app's.
+ */
+export type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
+
+/** Props for `Composer.Root`: what the box calls, and how it shows. Every one is live. */
+export interface RootProps extends Omit<ComponentPropsWithoutRef<"div">, "autoFocus">, ComposerHandlers {
+  /** Editing a message already sent: send saves, `Composer.Cancel` shows, and Escape cancels. */
+  editing?: boolean;
+  /** Shown while the box is empty, and the text's name (`Composer.Content`) unless it has an `aria-label`. */
+  placeholder?: string;
+  /**
+   * What the box's menus open against, given to them by `useComposer().menuAnchor`: `"caret"` (the
+   * default), `"box"`, or an element or anchor of yours. On the box as `data-menu-anchor`.
+   */
+  menuAnchor?: MenuAnchor;
+}
+
+/** How many frames `autoFocus` tries for: half a second, the time a popover takes to open. */
+const FOCUS_FRAMES = 30;
+
+/**
+ * The caret at the start or end of the text, and the focus on it as soon as the text can take it:
+ * now, or on a later frame while it is still hidden or being placed. Returns the stop.
+ */
+function focusWhenShown(view: EditorView, at: "start" | "end"): () => void {
+  const win = view.dom.ownerDocument.defaultView;
+  let frames = 0;
+  let id = 0;
+  let live = true;
+  const attempt = () => {
+    if (!live || view.isDestroyed || view.hasFocus()) return;
+    view.focus();
+    if (!view.hasFocus() && ++frames < FOCUS_FRAMES && win) id = win.requestAnimationFrame(attempt);
+  };
+  // Just after React's commit, which a dispatch (focusing dispatches too) would flush in the middle
+  // of, and before any key: keys typed right after what opened the box (↑ to edit) land in it.
+  queueMicrotask(() => {
+    if (!live || view.isDestroyed) return;
+    const { state } = view;
+    view.dispatch(state.tr.setSelection(at === "start" ? Selection.atStart(state.doc) : Selection.atEnd(state.doc)));
+    attempt();
+  });
+  return () => {
+    live = false;
+    if (id) win?.cancelAnimationFrame(id);
+  };
+}
+
+/**
+ * The text has a line break or a second block, or has wrapped: it is taller than one line. Measured
+ * from the element, not with `coordsAtPos`, which flushes the DOM observer, and so would read a key
+ * the browser has typed in the middle of React's commit.
+ */
+function spansLines(view: EditorView): boolean {
+  if (getText(view.state.doc, "\n").includes("\n")) return true;
+  const style = view.dom.ownerDocument.defaultView?.getComputedStyle(view.dom);
+  if (!style) return false;
+  const line = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.2;
+  const text = view.dom.scrollHeight - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom);
+  // Half a line over: a chip a little taller than the text doesn't count.
+  return text > line * 1.5;
+}
+
+/** One empty block: the box as it starts, and as sending leaves it. */
+const emptied = (doc: Node) => doc.childCount === 1 && doc.firstChild?.content.size === 0;
+
+/**
+ * Whether the text runs past one line. It stays so until the box is emptied: a layout that gives
+ * multiline text more room (ChatGPT's own row) would otherwise unwrap it and flip back.
+ */
+function useMultiline(view: EditorView | null): boolean {
+  const doc = useEditorState((state) => state.doc);
+  const [multiline, setMultiline] = useState(false);
+  // Before paint, so the layout it picks is the first one drawn.
+  useLayoutEffect(() => {
+    if (!view) return;
+    const measure = () => setMultiline((was) => !emptied(doc) && (was || spansLines(view)));
+    measure();
+    const win = view.dom.ownerDocument.defaultView;
+    if (!win?.ResizeObserver) return;
+    // A narrower box can wrap what fitted.
+    const observer = new win.ResizeObserver(measure);
+    observer.observe(view.dom);
+    return () => observer.disconnect();
+  }, [view, doc]);
+  return multiline;
+}
+
+/** Whether the text has focus: unlike `:focus-within`, not while a button in the box does. */
+function useTextFocus(): boolean {
+  const [focused, setFocused] = useState(false);
+  useFocusChange(setFocused);
+  return focused;
+}
+
+/**
+ * A message box's layout inside an editor with `defineComposer()`, connecting what the box calls
+ * and setting its state as `data-*` attributes.
+ */
+export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
+  { onSend, onRefused, onCancel, onEditLast, onFiles, upload, editing = false, placeholder, menuAnchor = "caret", ...props },
+  ref,
+) {
+  const view = useEditorView();
+  const defined = useEditorState((state) => !!composerOf(state));
+  if (!defined) throw new Error("Composer.Root: put defineComposer() in the editor's extension.");
+  // What the box calls, connected again as any of it changes: no handler is ever a stale one.
+  useLayoutEffect(
+    () => (view ? connectComposer(view, { onSend, onRefused, onCancel, onEditLast, onFiles, upload }) : undefined),
+    [view, onSend, onRefused, onCancel, onEditLast, onFiles, upload],
+  );
+  useCommandEffect(() => configureComposer({ editing, placeholder: placeholder ?? null }), [editing, placeholder]);
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const boxRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setBox(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
+  const anchor = menuAnchor === "caret" ? null : menuAnchor === "box" ? box : menuAnchor;
+  const multiline = useMultiline(view);
+  const focused = useTextFocus();
+  const empty = useEditorState(isEmpty);
+  const pending = useEditorState(isPending);
+  const refused = useEditorState((state) => sendRefusalOf(state) !== null);
+  const disabled = !useEditable();
+  const files = useEditorState((state) => attachmentsOf(state).length);
+  const context = useMemo(() => ({ editing, placeholder, multiline, focused, menuAnchor: anchor }), [editing, placeholder, multiline, focused, anchor]);
+  return (
+    <ComposerContext.Provider value={context}>
+      <div
+        data-slot="composer"
+        data-empty={empty || undefined}
+        data-multiline={multiline || undefined}
+        data-focused={focused || undefined}
+        data-disabled={disabled || undefined}
+        data-editing={editing || undefined}
+        data-pending={pending || undefined}
+        data-refused={refused || undefined}
+        data-attachments={files || undefined}
+        data-menu-anchor={typeof menuAnchor === "string" ? menuAnchor : "element"}
+        {...props}
+        ref={boxRef}
+      />
+    </ComposerContext.Provider>
+  );
+});
+
+/** Props for `Composer.Content`: `Editor.Content`'s, with `autoFocus` that places the caret. */
+export type ContentProps = Omit<ComponentProps<typeof Editor.Content>, "autoFocus"> & {
+  /**
+   * Focus the text as it mounts, as an input's `autoFocus` does: the caret at its end (`true` or
+   * `"end"`, for an edit that goes on from what was sent), or at its start (`"start"`). Read once. It
+   * tries again on each frame, for a moment, while the text can't take focus yet (laid out hidden
+   * first, in a popover that is opening).
+   */
+  autoFocus?: boolean | "start" | "end";
+};
+
+/**
+ * The text: `Editor.Content`, named by the box's placeholder unless it has an `aria-label` of its
+ * own, and focused as it mounts with `autoFocus`. For a view you own and draw yourself, leave it out,
+ * and focus your view yourself.
+ */
+export function Content({ autoFocus, ...props }: ContentProps) {
+  const { placeholder } = useContext(ComposerContext) ?? {};
+  const view = useEditorView();
+  // Read once, as the text mounts.
+  const [focusOnMount] = useState(autoFocus);
+  useEffect(() => (view && focusOnMount ? focusWhenShown(view, focusOnMount === "start" ? "start" : "end") : undefined), [view, focusOnMount]);
+  return <Editor.Content aria-label={placeholder} {...props} />;
+}
+
+/** Above the text: a formatting toolbar, files attached, the message being replied to. */
+export const Header = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Header(props, ref) {
+  return <div data-slot="composer-header" {...props} ref={ref} />;
+});
+
+/** Below the text, or beside it in a one-line layout: the box's buttons, in `Start` and `End`. */
+export const Footer = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Footer(props, ref) {
+  return <div data-slot="composer-footer" {...props} ref={ref} />;
+});
+
+/** The buttons at the start: attach, formatting, emoji. */
+export const Start = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Start(props, ref) {
+  return <div data-slot="composer-start" {...props} ref={ref} />;
+});
+
+/** The buttons at the end: a model picker, then `Send`. */
+export const End = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function End(props, ref) {
+  return <div data-slot="composer-end" {...props} ref={ref} />;
+});
+
+/**
+ * Sends the message, or saves the edit: named Send, or Save while editing (`ComposerLabels`). It runs
+ * `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there
+ * is nothing to send or a send is pending (`data-pending`). A message a `refuseSend` rule holds back
+ * leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why.
+ * Pressing it leaves focus in the text.
+ */
+export const Send = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Send({ disabled, onMouseDown, onClick, ...props }, ref) {
+  const composer = useComposer();
+  const labels = useComposerLabels();
+  return (
+    <button
+      type="button"
+      data-slot="composer-send"
+      aria-label={composer.isEditing ? labels.save : labels.send}
+      data-pending={composer.isPending || undefined}
+      data-refused={composer.refusal !== null || undefined}
+      {...props}
+      ref={ref}
+      disabled={disabled || (!composer.canSend && composer.refusal === null)}
+      onMouseDown={(e) => {
+        e.preventDefault();
+        onMouseDown?.(e);
+      }}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) composer.send();
+      }}
+    />
+  );
+});
+
+/** Leaves the edit without saving: `onCancel`, as Escape does. Drawn only while editing. */
+export const Cancel = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Cancel({ onClick, children, ...props }, ref) {
+  const composer = useComposer();
+  const labels = useComposerLabels();
+  if (!composer.isEditing) return null;
+  return (
+    <button
+      type="button"
+      data-slot="composer-cancel"
+      {...props}
+      ref={ref}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) composer.cancel();
+      }}
+    >
+      {children ?? labels.cancel}
+    </button>
+  );
+});

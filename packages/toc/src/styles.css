@@ -1,0 +1,75 @@
+/*
+ * @editor-components/toc's styles: the table of contents block, and the heading it scrolls to, from
+ * the --editor-toc-* tokens in @editor-components/react/tokens.css. Every rule is in the `editor-components.toc`
+ * layer, so any CSS of yours wins. Import it with tokens.css and @editor-components/react/base.css,
+ * in any order (after tailwindcss, with Tailwind).
+ */
+@layer editor-components.tokens,
+  editor-components.base,
+  editor-components.toc,
+  editor-components.block-selection,
+  editor-components.autocomplete,
+  editor-components.extensions,
+  editor-components.code-block,
+  editor-components.mermaid,
+  editor-components.collaboration,
+  editor-components.mentions,
+  editor-components.page,
+  editor-components.table,
+  editor-components.math,
+  editor-components.media,
+  editor-components.embed,
+  editor-components.columns,
+  editor-components.comments,
+  editor-components.review,
+  editor-components.message,
+  editor-components.styles;
+
+@layer editor-components.toc {
+  /*
+   * The heading gone to (`scrollToHeading`) lands this far below the top, and is marked until the next
+   * edit or selection. Only it: other headings scroll as the page's own CSS says.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-toc-target]) {
+    scroll-margin-top: var(--editor-heading-scroll-margin);
+    border-radius: 4px;
+    background: var(--editor-toc-target-background);
+  }
+
+  /*
+   * The table of contents block (`TableOfContentsView`): a link to each heading, indented by its depth,
+   * its words underlined. Its text is --editor-toc-foreground, unless the block has a color of its own.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) {
+    margin-block: 4px;
+    border-radius: 4px;
+    padding-block: 4px;
+    font-size: var(--editor-toc-font-size);
+    line-height: 1.3;
+    color: var(--editor-toc-foreground, var(--editor-muted));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"].ProseMirror-selectednode) {
+    background: var(--editor-toc-target-background);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]) {
+    display: block;
+    overflow: hidden;
+    padding: 6px 2px;
+    color: inherit;
+    opacity: 1;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link"]:hover) {
+    background: var(--editor-toc-hover, var(--editor-menu-highlight));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-link-text"]) {
+    margin-inline-start: calc(var(--editor-toc-depth, 0) * var(--editor-toc-indent));
+    background: linear-gradient(var(--editor-toc-underline), var(--editor-toc-underline)) bottom / 100% 1px repeat-x;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table_of_contents"]) :where([data-slot="toc-empty"]) {
+    padding: 3px 2px;
+  }
+}

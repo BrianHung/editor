@@ -1,29 +1,263 @@
-export { CellSelection } from './cellselection';
-export { columnResizing, ColumnResizingKey } from './column-resizing';
-export * from './commands.js';
-export { clipCells, insertCells, pastedCells } from './copypaste';
-export { fixTables, FixTablesKey } from './fixtables';
-export { handlePaste } from './input';
-export { tableNodes, tableNodeTypes } from './schema';
-export { Table } from './table';
-export { TableCell } from './table-cell';
-export { TableHeader } from './table-header';
-export { TableNodeView } from './table-nodeview.js';
-export { TableRow } from './table-row';
-export { TableMap } from './tablemap';
+import {
+  defineKeymap,
+  defineNodes,
+  defineNodeViews,
+  definePlugin,
+  indent,
+  insertParagraph,
+  outdent,
+  Priority,
+  union,
+  withPriority,
+  isDOMElement,
+} from "@editor-components/core";
+import { blockTypes } from "@editor-components/extensions/block-types";
+import type { Node as PMNode } from "prosemirror-model";
+import { type Command, type EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, tableEditing, tableNodes } from "prosemirror-tables";
+import type { EditorView } from "prosemirror-view";
+import { previewPlugin } from "./preview";
+import { TableView } from "./view";
+
 export {
-	addColSpan,
-	cellAround,
-	colCount,
-	columnIsHeader,
-	findCell,
-	inSameTable,
-	isInTable,
-	moveCellForward,
-	nextCell,
-	pointsAtCell,
-	removeColSpan,
-	selectionCell,
-	setAttr,
-	TableEditingKey,
-} from './util';
+  appendTableLine,
+  hasTableHeader,
+  moveTableLine,
+  resizeTable,
+  selectTableLine,
+  type TableAxis,
+  type TableLine,
+  type TableLineAction,
+  type TableResize,
+  actOnTableLine,
+  toggleTableHeader,
+} from "./lines";
+export {
+  previewTableResize,
+  type TableCellTag,
+  type TablePreviewPart,
+  type TablePreviewWidget,
+  type TableResizePreview,
+  tablePreviewWidget,
+} from "./preview";
+
+/** Elements that lay out as blocks, which an inline cell can't hold. */
+const BLOCKS = "address, article, aside, blockquote, dd, div, dl, dt, figure, footer, h1, h2, h3, h4, h5, h6, header, li, ol, p, pre, section, ul";
+/** Whether a DOM node is a block or holds one. */
+const holdsBlocks = (node: Node): boolean => isDOMElement(node) && (node.matches(BLOCKS) || !!node.querySelector(BLOCKS));
+
+/**
+ * A cell's content as inline content: Google Docs, Word and Notion wrap a cell's text in paragraphs,
+ * which a cell of inline content can't hold, so each block's words become a line, joined by line
+ * breaks. A cell of inline content already is read as it is.
+ */
+function cellContent(cell: HTMLElement): HTMLElement {
+  if (!cell.querySelector(BLOCKS)) return cell;
+  const doc = cell.ownerDocument;
+  const out = doc.createElement("span");
+  let lineEnded = false;
+  const add = (node: Node) => {
+    if (lineEnded && out.childNodes.length) out.append(doc.createElement("br"));
+    lineEnded = false;
+    out.append(node.cloneNode(true));
+  };
+  const walk = (parent: Element) => {
+    const children = [...parent.childNodes];
+    const blocks = children.map(holdsBlocks);
+    // Among blocks, the white space between them is layout, not text.
+    const amongBlocks = blocks.some(Boolean);
+    children.forEach((child, i) => {
+      if (blocks[i] && isDOMElement(child)) {
+        lineEnded = true;
+        walk(child);
+        lineEnded = true;
+      } else if (!(amongBlocks && child.nodeType === 3 && !child.textContent?.trim())) add(child);
+    });
+  };
+  walk(cell);
+  return out;
+}
+
+const nodes = tableNodes({ tableGroup: "block", cellContent: "inline*", cellAttributes: {} });
+for (const name of ["table_cell", "table_header"] as const) {
+  nodes[name].parseDOM = nodes[name].parseDOM?.map((rule) => ({ ...rule, contentElement: cellContent }));
+}
+
+/** Options for `insertTable`. */
+export interface InsertTableOptions {
+  rows: number;
+  columns: number;
+  /** The first row is header cells (`table_header`). Default false. */
+  headerRow?: boolean;
+}
+
+/**
+ * Insert a table of `rows` and `columns` in place of the empty line the cursor is on, or after the line
+ * or block the selection ends in, with the cursor in its first cell. Inside a list item or a column
+ * it goes there, beside the line.
+ */
+export const insertTable =
+  ({ rows, columns, headerRow = false }: InsertTableOptions): Command =>
+  (state, dispatch) => {
+    const { table, table_row, table_cell, table_header } = state.schema.nodes;
+    if (!table || !table_row || !table_cell || !table_header || rows < 1 || columns < 1) return false;
+    const $to = state.selection.$to;
+    // The innermost line the selection ends in; none when a block is selected whole.
+    let depth = $to.depth;
+    while (depth > 0 && !$to.node(depth).isTextblock) depth--;
+    const line = depth > 0 ? $to.node(depth) : null;
+    // An empty line it may take the place of (not a page's title, which must stay first).
+    const empty = !!line && line.content.size === 0 && $to.node(depth - 1).canReplaceWith($to.index(depth - 1), $to.index(depth - 1) + 1, table);
+    const from = !line ? state.selection.to : empty ? $to.before(depth) : $to.after(depth);
+    const $at = state.doc.resolve(from);
+    if (!$at.parent.canReplaceWith($at.index(), $at.index() + (empty ? 1 : 0), table)) return false;
+    if (!dispatch) return true;
+    const made = table.create(
+      null,
+      Array.from({ length: rows }, (_, row) =>
+        table_row.create(
+          null,
+          Array.from({ length: columns }, () => (headerRow && row === 0 ? table_header : table_cell).create()),
+        ),
+      ),
+    );
+    const tr = state.tr.replaceWith(from, empty ? $to.after(depth) : from, made);
+    // The cursor goes in the first cell, ready to type: table, row and cell each open one position.
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, from + 3)).scrollIntoView());
+    return true;
+  };
+
+/** Whether a node is a table's cell, a header cell or a data cell. */
+const isCell = (node: PMNode) => node.type.spec.tableRole === "cell" || node.type.spec.tableRole === "header_cell";
+
+/** Tab in a table's last cell adds a row and moves into it, in one step. */
+const tabAddingRows: Command = (state, dispatch) => {
+  if (goToNextCell(1)(state, dispatch)) return true;
+  if (!isInTable(state)) return false;
+  if (!dispatch) return true;
+  let added: Transaction | undefined;
+  if (!addRowAfter(state, (tr) => (added = tr)) || !added) return false;
+  // Into the added row's first cell, the first place after the cell the cursor is in. Found in the
+  // step's own document: applying it to the state would run other plugins' appended changes too.
+  const { $head } = state.selection;
+  let depth = $head.depth;
+  while (depth > 0 && !isCell($head.node(depth))) depth--;
+  const next = Selection.findFrom(added.doc.resolve(added.mapping.map($head.after(depth))), 1, true);
+  dispatch((next ? added.setSelection(next) : added).scrollIntoView());
+  return true;
+};
+
+/** The table the cursor is in, and where it is: in the table's last row, and at the end of its last cell. */
+function tableEnd(state: EditorState) {
+  const { $head, empty } = state.selection;
+  if (!empty) return null;
+  for (let depth = $head.depth; depth > 2; depth--) {
+    if ($head.node(depth - 2).type.spec.tableRole !== "table") continue;
+    const table = $head.node(depth - 2);
+    const lastRow = $head.index(depth - 2) === table.childCount - 1;
+    const lastCell = lastRow && $head.index(depth - 1) === $head.node(depth - 1).childCount - 1;
+    const atEnd = lastCell && $head.pos === $head.end(depth) && $head.depth === depth;
+    return { after: $head.after(depth - 2), lastRow, atEnd };
+  }
+  return null;
+}
+
+/**
+ * Leave the table the cursor is in for the block after it, or, when nothing follows it, a new
+ * paragraph after it.
+ */
+export const exitTable: Command = (state, dispatch) => {
+  const at = tableEnd(state);
+  if (!at) return false;
+  const $after = state.doc.resolve(at.after);
+  const next = $after.nodeAfter ? Selection.findFrom($after, 1) : null;
+  if (next) {
+    dispatch?.(state.tr.setSelection(next).scrollIntoView());
+    return true;
+  }
+  return insertParagraph(at.after)(state, dispatch);
+};
+
+/**
+ * ↑ and ↓ on a cell's first or last line go to the cell above or below. prosemirror-tables does this
+ * for cells of blocks, looking above the cursor's textblock for its cell; here a cell is the
+ * textblock, so the key would fall to the browser, which goes to the next cell along the row.
+ */
+const arrowVertical =
+  (dir: -1 | 1): Command =>
+  (state, dispatch, view) => {
+    const { $head, empty } = state.selection;
+    if (!view || !empty || !isCell($head.parent) || !view.endOfTextblock(dir < 0 ? "up" : "down")) return false;
+    const $next = nextCell(state.doc.resolve($head.before()), "vert", dir);
+    const cell = $next?.nodeAfter;
+    if (!$next || !cell) return false;
+    // Into the cell's last line going up, its first going down, as from one line to the next.
+    const at = dir < 0 ? $next.pos + cell.nodeSize - 1 : $next.pos + 1;
+    dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, at)).scrollIntoView());
+    return true;
+  };
+
+/** ↓ on the last line of the last row, and → at the end of the last cell, leave the table. */
+const arrowOut =
+  (key: "down" | "right"): Command =>
+  (state, dispatch, view) => {
+    const at = tableEnd(state);
+    if (!at || !(key === "down" ? at.lastRow : at.atEnd)) return false;
+    if (key === "down" && view && !view.endOfTextblock("down")) return false;
+    return exitTable(state, dispatch);
+  };
+
+/** Options for `defineTable`. */
+export interface TableOptions {
+  /** Columns can be resized by dragging the border at their right. Default true. */
+  resizable?: boolean;
+  /** The narrowest a dragged column gets, in pixels. Default 32. */
+  minColumnWidth?: number;
+  /** A header row stays in view while the rest of a long table scrolls under it. Default true. */
+  stickyHeader?: boolean;
+}
+
+/**
+ * Tables on prosemirror-tables' own model, with its cell selection, merging, column resizing and
+ * header commands, and Tab between cells.
+ */
+export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeader = true }: TableOptions = {}) {
+  // Column resizing makes the view as `new View(node, cellMinWidth, view)`.
+  class View extends TableView {
+    constructor(node: ConstructorParameters<typeof TableView>[0], _cellMinWidth: number, view: EditorView) {
+      super(node, stickyHeader, view.dom.ownerDocument);
+    }
+  }
+  return union(
+    defineNodes({ table: nodes.table }),
+    // A cell is a textblock, so a gap cursor would take the line between two cells for a place to
+    // start one: rows allow none.
+    defineNodes({ table_row: { ...nodes.table_row, allowGapCursor: false } }),
+    defineNodes({ table_cell: nodes.table_cell, table_header: nodes.table_header }),
+    // Resizing draws the table with its view, and comes before cell selection so a press on a border
+    // resizes; without it, the same view still draws the table.
+    resizable ? union() : defineNodeViews({ table: (node, view) => new View(node, minColumnWidth, view) }),
+    withPriority(
+      union(
+        resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
+        definePlugin(tableEditing()),
+        definePlugin(previewPlugin),
+        indent.handler(tabAddingRows),
+        outdent.handler(goToNextCell(-1)),
+        defineKeymap({ ArrowUp: arrowVertical(-1), ArrowDown: arrowVertical(1) }),
+        defineKeymap({ ArrowDown: arrowOut("down"), ArrowRight: arrowOut("right") }),
+      ),
+      Priority.high,
+    ),
+    blockTypes.of({
+      id: "table",
+      title: "Table",
+      description: "Add a simple table.",
+      group: "block",
+      keywords: ["grid"],
+      icon: "table",
+      node: "table",
+      insert: insertTable({ rows: 3, columns: 3 }),
+    }),
+  );
+}
