@@ -116,7 +116,7 @@ The menu is yours to draw. Give `controls.menuOpen` and `controls.setMenuOpen` t
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), add `defineTableMarkdown()` from `@editor-components/table/markdown`: a table is GitHub's table, its first row the header, with `<br>` for a line break in a cell and `\|` for a `|`, in code and links too. Merged cells, column widths, a header column and alignment are lost, and a first row of plain cells becomes the header.
+With [`@editor-components/markdown`](../markdown/README.md), add `defineTableMarkdown()` from `@editor-components/table/markdown`: a table is GitHub's table, its first row the header, with `<br>` for a line break in a cell and `\|` for every `|` in a cell's Markdown: in text, code, a link's address, an equation and a mention's or image's attributes. markdown-it reads each back as it was. Code that holds a `\|` itself is written `\\|`, which GitHub reads as the cell's end. Merged cells, column widths, a header column and alignment are lost, and a first row of plain cells becomes the header.
 
 ## License
 

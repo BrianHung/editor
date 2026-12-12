@@ -191,6 +191,17 @@ function isContainerFor(state: MarkdownSerializerState): (node: Node) => boolean
 }
 
 /**
+ * `node`'s inline content as Markdown, as `state.renderInline` writes it, as a string: for a writer
+ * that escapes `escaping` in all of it, code and attributes included, as a table's cell escapes
+ * `|`. Text's own escape of `escaping` is left out, so nothing is escaped twice. Through the
+ * serializer's `inline` option, which `Markdown` sets; null without it.
+ */
+export function inlineMarkdown(state: MarkdownSerializerState, node: Node, escaping: string): string | null {
+  const inline = "inline" in state.options ? state.options.inline : undefined;
+  return typeof inline === "function" ? inline(node, escaping) : null;
+}
+
+/**
  * The fence's length for `node`: longer than any run of colons in its textblocks and any container's
  * fence inside it. Each node inside is looked at once.
  */

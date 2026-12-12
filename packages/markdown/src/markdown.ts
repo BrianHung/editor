@@ -189,8 +189,26 @@ export class Markdown {
       return is === true || is?.(node) === true;
     };
     if (nodes.text) nodes.text = keepingIndent(nodes.text);
-    // prosemirror-markdown hands its options to the writers as they are: `writeContainer` reads `containers`.
-    const options = { escapeExtraCharacters: escapes(rules), strict: false, containers: isContainer };
+    const escapeExtraCharacters = escapes(rules);
+    // A node's inline content as a string, for `inlineMarkdown`: written by a serializer whose writer
+    // for the node's type renders its inline content, given the node in a document of its own.
+    const inlineWriters = new Map<string, MarkdownSerializer>();
+    const inline = (node: Node, escaping: string): string => {
+      const id = `${node.type.name} ${escaping}`;
+      let writer = inlineWriters.get(id);
+      if (!writer) {
+        // The escapes, less those that start at `escaping`: the caller escapes it in the output.
+        const unescaped = escaping.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+        const extra = new RegExp(`(?!${unescaped})(?:${escapeExtraCharacters.source})`, "g");
+        const write: NodeSerializer = (state, node) => state.renderInline(node);
+        writer = new MarkdownSerializer({ ...nodes, [node.type.name]: write }, marks, { ...options, escapeExtraCharacters: extra });
+        inlineWriters.set(id, writer);
+      }
+      return writer.serialize(node.type.schema.topNodeType.create(null, node));
+    };
+    // prosemirror-markdown hands its options to the writers as they are: `writeContainer` reads
+    // `containers`, and `inlineMarkdown` reads `inline`.
+    const options = { escapeExtraCharacters, strict: false, containers: isContainer, inline };
     this.serializer = new MarkdownSerializer(nodes, marks, options);
     this.parser = new MarkdownParser(schema, md, tokens);
     this.frontMatter = rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : []));

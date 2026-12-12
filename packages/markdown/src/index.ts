@@ -16,6 +16,7 @@ export {
   type HtmlElementOptions,
   htmlElement,
   htmlTag,
+  inlineMarkdown,
   leafContainer,
   parseAttrs,
   tokenAttrs,

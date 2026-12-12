@@ -240,6 +240,36 @@ describe("tables", () => {
     expect(md).toBe("| Name | Note |\n| --- | --- |\n| **a\\|b** | one<br>two |\n");
   });
 
+  test("a | anywhere in a cell's Markdown is escaped, and reads back as it was: text, code, links, equations, mentions, images", () => {
+    const row = (...children: Parameters<typeof p>) =>
+      doc(n("table", n("table_row", n("table_header", "h"), n("table_header", "z")), n("table_row", n("table_cell", null, ...children), n("table_cell", "z"))));
+    for (const d of [
+      row("a|b"),
+      row("a\\|b"),
+      row(text("a|b", m("code"))),
+      row(text("x", m("link", { href: "https://a.com/?q=a%7Cb", title: "t|u" }))),
+      row(n("math_inline", "|x|")),
+      row("a", n("math_inline", "|x|"), "b"),
+      row(n("mention", { id: "u|1", label: "A|B" })),
+      row(n("image_inline", { src: "x.png", alt: "a|b", title: "t|t" })),
+    ]) {
+      const written = roundTrips(d);
+      // Two cells a row: no | splits one.
+      for (const line of written.trim().split("\n")) expect(line.replace(/\\./g, "").split("|").length, written).toBe(4);
+    }
+    // An address is read back as markdown-it normalizes one anywhere, `|` as `%7C`; the row stays whole.
+    for (const d of [row(text("x", m("link", { href: "https://a.com/?q=a|b" }))), row(n("image_inline", { src: "x|y.png" }))]) {
+      const back = markdown.parse(markdown.serialize(d)).firstChild!;
+      expect(back.lastChild!.childCount).toBe(2);
+      expect(back.lastChild!.lastChild!.textContent).toBe("z");
+    }
+  });
+
+  test("an equation's TeX in a cell is written as it is, the | escaped once for the row", () => {
+    const d = doc(n("table", n("table_row", n("table_header", "h")), n("table_row", n("table_cell", null, "a", n("math_inline", "|x|"), "b"))));
+    expect(markdown.serialize(d)).toBe('| h |\n| --- |\n| a<span data-node="math_inline">\\|x\\|</span>b |\n');
+  });
+
   test("what GitHub's tables can't hold is lost: a first row of plain cells becomes the header", () => {
     const table = doc(n("table", n("table_row", n("table_cell", "a")), n("table_row", n("table_cell", "b"))));
     expect(markdown.parse(markdown.serialize(table)).firstChild!.firstChild!.firstChild!.type.name).toBe("table_header");

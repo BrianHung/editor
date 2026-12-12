@@ -23,7 +23,10 @@ function writeFence(state: MarkdownSerializerState, node: Node, caption: string 
   const fence = fenceFor(code);
   const { language, wrap, preview } = node.attrs;
   const attrs = formatAttrs({ wrap, caption, preview });
-  state.write(`${fence}${[language, attrs].filter(Boolean).join(" ")}\n`);
+  const info = [language, attrs].filter(Boolean).join(" ");
+  // A bare ```math is GitHub's equation, and reads as one where equations are: code in that language
+  // says it is code with an empty attribute list.
+  state.write(`${fence}${info === "math" ? "math {}" : info}\n`);
   state.text(code, false);
   // A newline before the closing fence, as prosemirror-markdown's `code_block`: the parser drops one,
   // so code ending in a newline keeps it.
@@ -58,7 +61,8 @@ const captionedFences: MarkdownItPlugin = (md) => {
 /**
  * Code blocks as fenced code with their language, ```` ```ts ````, so GitHub highlights them, and
  * a Mermaid block as ```` ```mermaid ````. What else a block keeps goes after the language, where
- * renderers ignore it: `{wrap caption="…" preview="code"}`. A fence with a caption reads as a
+ * renderers ignore it: `{wrap caption="…" preview="code"}`. Code in the language `math` is
+ * ```` ```math {} ````, since a bare ```` ```math ```` is an equation. A fence with a caption reads as a
  * `code_figure`, the code and its `code_caption`. Indented code reads as a block with no language.
  * With `captions: false`, for `defineCodeBlock({ captions: false })`, a fence's caption is dropped.
  */
