@@ -1,7 +1,7 @@
 import { getHTML, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
-import { DOMParser, Slice } from "prosemirror-model";
+import { DOMParser, DOMSerializer, Slice } from "prosemirror-model";
 import { type EditorState, NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
@@ -11,16 +11,15 @@ import {
   defineEmbed,
   type EmbedOptions,
   type EmbedProvider,
-  embedFrameAttrs,
   embedProviders,
   embedSerializer,
   insertBookmark,
   insertEmbed,
-  isBookmarkPending,
   parseEmbedURL,
   resolveEmbed,
   setEmbedAttrs,
 } from "../src";
+import { embedFrameAttrs, isBookmarkPending } from "#internal";
 import { createState, facetValue, resolve } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 
@@ -56,7 +55,8 @@ function pasteHTML(view: EditorView, html: string) {
 }
 
 /** The state's HTML, its embeds framed by its providers, as saved HTML is. */
-const savedHTML = (state: EditorState) => getHTML(state.doc, { serializer: embedSerializer(state.schema, facetValue(state, embedProviders)) });
+const savedHTML = (state: EditorState) =>
+  getHTML(state.doc, { serializer: embedSerializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProviders)) });
 
 test("with no providers nothing embeds: a pasted link is offered as a bookmark or a link, and saved as its link", () => {
   const { view, doc, run } = (current = setup(union(defineBasicExtension(), defineEmbed()), "<p></p>"));

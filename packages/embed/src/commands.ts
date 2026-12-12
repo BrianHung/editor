@@ -1,7 +1,7 @@
 import { facetValue } from "@editor-components/core";
 import { insertMedia, placeMedia, setMediaAttrs } from "@editor-components/media";
 import { closeHistory } from "prosemirror-history";
-import type { NodeType } from "prosemirror-model";
+import type { Attrs, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, type Transaction } from "prosemirror-state";
 import type { PastedLink } from "@editor-components/extensions/link";
 import { isCaptioned } from "./plugin";
@@ -46,12 +46,12 @@ export const setEmbedAttrs =
     return at >= 0 && isCaptioned(state.doc.nodeAt(at)) && setMediaAttrs(rest, at)(state, dispatch);
   };
 
-/** Turn the block at `pos` into `type` with `attrs`, keeping its caption, as a step of its own in the history. */
-function convert(state: EditorState, pos: number, type: NodeType, attrs: Record<string, unknown>): Transaction {
-  const node = state.doc.nodeAt(pos);
-  if (!node) throw new RangeError(`No block at ${pos} to make into ${type.name}.`);
+/** `tr` with the block at `pos` turned into `type` with `attrs`, its caption kept. */
+export function convertBlock(tr: Transaction, pos: number, type: NodeType, attrs: Attrs): Transaction {
+  const node = tr.doc.nodeAt(pos);
+  if (!node) throw new RangeError(`No block at ${pos} to make into ${type.name}`);
   const content = isCaptioned(node) ? node.content : undefined;
-  return placeMedia(closeHistory(state.tr), pos, pos + node.nodeSize, type.create(attrs, content)).scrollIntoView();
+  return placeMedia(tr, pos, pos + node.nodeSize, type.create(attrs, content));
 }
 
 /** What a pasted link can become here. */
@@ -66,17 +66,23 @@ export type PasteAs = "embed" | "bookmark";
 export const pasteAs =
   (kind: PasteAs, link: PastedLink): Command =>
   (state, dispatch) => {
-    const $line = state.doc.resolve(link.from);
-    const line = $line.parent;
-    if ($line.depth === 0 || !line.isTextblock || link.from !== $line.start() || link.to !== $line.end()) return false;
-    const type = state.schema.nodes[kind];
-    const resolved = kind === "embed" ? resolveIn(state, link.url) : null;
-    if (!type || (kind === "embed" && (!resolved || resolved.provider.name === genericProvider.name))) return false;
-    const url = parseEmbedURL(link.url)?.href;
-    if (!url || !$line.node(-1).canReplaceWith($line.index(-1), $line.index(-1) + 1, type)) return false;
-    dispatch?.(convert(state, $line.before(), type, resolved ? frameAttrs(resolved) : { url }));
-    return true;
+    const tr = pastedAs(state, kind, link);
+    if (tr) dispatch?.(tr);
+    return !!tr;
   };
+
+/** The transaction `pasteAs` dispatches, or null where it doesn't apply. */
+export function pastedAs(state: EditorState, kind: PasteAs, link: PastedLink): Transaction | null {
+  const $line = state.doc.resolve(link.from);
+  const line = $line.parent;
+  if ($line.depth === 0 || !line.isTextblock || link.from !== $line.start() || link.to !== $line.end()) return null;
+  const type = state.schema.nodes[kind];
+  const resolved = kind === "embed" ? resolveIn(state, link.url) : null;
+  if (!type || (kind === "embed" && (!resolved || resolved.provider.name === genericProvider.name))) return null;
+  const url = parseEmbedURL(link.url)?.href;
+  if (!url || !$line.node(-1).canReplaceWith($line.index(-1), $line.index(-1) + 1, type)) return null;
+  return convertBlock(closeHistory(state.tr), $line.before(), type, resolved ? frameAttrs(resolved) : { url }).scrollIntoView();
+}
 
 /** Turn the embed or bookmark at `pos` into the other kind, keeping its link and caption. */
 export const convertEmbed =
@@ -87,6 +93,6 @@ export const convertEmbed =
     if (!node || !isCaptioned(node) || !type || node.type === type || !node.attrs.url) return false;
     const resolved = to === "embed" ? resolveIn(state, node.attrs.url) : null;
     if (to === "embed" && !resolved) return false;
-    dispatch?.(convert(state, pos, type, resolved ? frameAttrs(resolved) : { url: node.attrs.url }));
+    dispatch?.(convertBlock(closeHistory(state.tr), pos, type, resolved ? frameAttrs(resolved) : { url: node.attrs.url }).scrollIntoView());
     return true;
   };

@@ -3,17 +3,16 @@ import { blockTypes } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { pasteLinkChoices } from "@editor-components/extensions/link";
 import { defineMediaBlock, insertMedia } from "@editor-components/media";
-import { frameAttrs, pasteAs, resolveIn } from "./commands";
+import { frameAttrs, pasteAs, pastedAs, resolveIn } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
 import { type EmbedProvider, embedProviders, genericProvider } from "./providers";
 import { bookmark, embed } from "./schema";
 
-export { convertEmbed, insertBookmark, insertEmbed, type PasteAs, pasteAs, resolveIn, setEmbedAttrs } from "./commands";
-export { type BookmarkMetadata, type EmbedPaste, type FetchBookmark, isBookmarkPending } from "./plugin";
+export { convertBlock, convertEmbed, insertBookmark, insertEmbed, type PasteAs, pasteAs, setEmbedAttrs } from "./commands";
+export type { BookmarkMetadata, EmbedPaste, FetchBookmark } from "./plugin";
 export {
   type EmbedMatch,
   type EmbedProvider,
-  embedFrameAttrs,
   embedProviders,
   genericProvider,
   parseEmbedURL,
@@ -74,13 +73,7 @@ export function defineEmbed({ providers: given = [], generic = false, paste = "m
       },
       claimLinks: true,
       ...(paste === "embed" && {
-        pasteLink: pasteEmbedLink((state, link) => {
-          let out = null;
-          pasteAs("embed", link)(state, (tr) => {
-            out = tr;
-          });
-          return out;
-        }),
+        pasteLink: pasteEmbedLink((state, link) => pastedAs(state, "embed", link)),
       }),
     }),
     defineMediaBlock({ name: "bookmark", source: "url" }),

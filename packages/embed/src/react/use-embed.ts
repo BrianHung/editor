@@ -1,4 +1,5 @@
-import { convertEmbed, genericProvider, resolveIn } from "@editor-components/embed";
+import { convertEmbed, genericProvider } from "@editor-components/embed";
+import { resolveIn } from "#internal";
 import { type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
 import { shallowEqual, useCommand, useEditorState } from "@editor-components/react";
 import { useCallback } from "react";

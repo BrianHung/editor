@@ -8,7 +8,7 @@ import {
   parseSize,
   parseWidth,
 } from "@editor-components/media";
-import { type DOMOutputSpec, DOMSerializer, type Node, type NodeSpec, type Schema } from "prosemirror-model";
+import { type DOMOutputSpec, DOMSerializer, type Node, type NodeSpec } from "prosemirror-model";
 import { EMBED_REFERRER_POLICY, type EmbedProvider, frameSandbox, isSafeEmbedSrc, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
 
 /**
@@ -136,13 +136,10 @@ function embedDOM(node: Node, resolved: ResolvedEmbed | null): DOMOutputSpec {
 }
 
 /**
- * A serializer whose embeds are framed by what `providers` make of each link, as the editor's views
- * frame them, for saved HTML: `getHTML(doc, { serializer: embedSerializer(state.schema,
- * facetValue(state, embedProviders)) })`. The schema's own `toDOM` writes an embed's link and box,
- * with no frame, since a node alone can't know which providers an editor has.
+ * `base` with embeds framed by what `providers` make of each link, for saved HTML. The schema's own
+ * `toDOM` writes an embed's link and box, with no frame.
  */
-export function embedSerializer(schema: Schema, providers: readonly EmbedProvider[]): DOMSerializer {
-  const base = DOMSerializer.fromSchema(schema);
+export function embedSerializer(base: DOMSerializer, providers: readonly EmbedProvider[]): DOMSerializer {
   return new DOMSerializer({ ...base.nodes, embed: (node) => embedDOM(node, resolveEmbed(embedAttrsOf(node).url, providers)) }, base.marks);
 }
 

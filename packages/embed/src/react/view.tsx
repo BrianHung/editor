@@ -1,5 +1,6 @@
 import { facetValue } from "@editor-components/core";
-import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, embedProviders, isBookmarkPending, parseEmbedURL, resolveEmbed } from "@editor-components/embed";
+import { bookmarkAttrsOf, embedAttrsOf, embedProviders, parseEmbedURL, resolveEmbed } from "@editor-components/embed";
+import { embedFrameAttrs, isBookmarkPending } from "#internal";
 import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
 import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { type CSSProperties, createContext, forwardRef, useContext, useMemo, useState } from "react";

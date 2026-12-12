@@ -41,7 +41,7 @@ Arrows, Enter, Backspace, Escape and ⌘⌥M work as on every media block; see `
 
 The paste menu is `pasteLinkChoices` from `@editor-components/extensions/link`: `defineEmbed()` adds its Bookmark and Embed choices, offered only for a link alone on its line, and `pasteLinkAs("embed")` makes one. `defineEmbed({ paste: "embed" })` embeds a supported link at once instead; `paste: "link"` offers neither. With no `providers`, nothing embeds: a pasted link is offered as a bookmark or a link.
 
-Commands: `insertEmbed(url)`, `insertBookmark(url)`, `setEmbedAttrs(attrs, pos?)`, `pasteAs(kind, link)` (what the menu's choices run) and `convertEmbed(to, pos)`. To set a link, open the picker or remove a block, use the media commands (`setMediaLink`, `openMediaPicker`, `removeMedia`), which work on any media block.
+Commands: `insertEmbed(url)`, `insertBookmark(url)`, `setEmbedAttrs(attrs, pos?)`, `pasteAs(kind, link)` (what the menu's choices run) and `convertEmbed(to, pos)`. `convertBlock(tr, pos, type, attrs)` adds the same change to a transaction of your own. To set a link, open the picker or remove a block, use the media commands (`setMediaLink`, `openMediaPicker`, `removeMedia`), which work on any media block.
 
 ## Nodes
 
@@ -93,7 +93,7 @@ Every frame is built from the link by a provider you chose, each time it is draw
 - `referrerpolicy="strict-origin-when-cross-origin"` sends a provider only your origin, never the page's path.
 - `loading="lazy"` loads a frame only when it comes near the screen.
 
-The schema's own `toDOM` writes an embed's link and box, with no frame, since a node alone can't know which providers an editor has. Saved HTML that frames what the editor's providers make of each link, as its views do, comes from a serializer built with them, as prosemirror-model builds a `DOMSerializer`: `getHTML(doc, { serializer: embedSerializer(state.schema, facetValue(state, embedProviders)) })`. The frame has the provider's `sandbox` without `allow-same-origin`, since the page that renders saved HTML may share the frame's origin, and the same `referrerpolicy` and `loading`. A link no provider takes is saved as its link, and parsing HTML keeps only the link, never the frame's address. Sanitize saved HTML before rendering it anyway.
+The schema's own `toDOM` writes an embed's link and box, with no frame, since a node alone can't know which providers an editor has. Saved HTML that frames what the editor's providers make of each link, as its views do, comes from `embedSerializer(base, providers)`, which extends a `DOMSerializer`: `getHTML(doc, { serializer: embedSerializer(DOMSerializer.fromSchema(state.schema), facetValue(state, embedProviders)) })`. The frame has the provider's `sandbox` without `allow-same-origin`, since the page that renders saved HTML may share the frame's origin, and the same `referrerpolicy` and `loading`. A link no provider takes is saved as its link, and parsing HTML keeps only the link, never the frame's address. Sanitize saved HTML before rendering it anyway.
 
 ## Bookmarks
 
