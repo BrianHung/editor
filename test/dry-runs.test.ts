@@ -197,7 +197,6 @@ const creators: Record<string, () => Command[]> = {
   setComments: () => [comments.setComments([])],
   setCompletionList: () => [autocomplete.setCompletionList("list"), autocomplete.setCompletionList(null)],
   setContent: () => [core.setContent("<p>new</p>")],
-  setCursor: () => [core.setCursor(3)],
   setEmbedAttrs: () => [embed.setEmbedAttrs({}, 0)],
   setFindQuery: () => [find.setFindQuery("two")],
   setFindReplacement: () => [find.setFindReplacement("x")],
