@@ -71,16 +71,9 @@ export interface CodeBlockOptions {
 }
 
 /**
- * Code blocks with a language. ```` ``` ```` makes one, at once, in `defaultLanguage`. Tab and
- * Shift+Tab indent, Enter keeps the line's indent, Backspace at the start makes it a paragraph,
- * ⌘Enter leaves it (and, with `leaveOnBlankLines`, Enter on a second blank line at its end), ⌘⌥C
- * makes one, and ⌘⌥M goes to its caption, starting one: a `code_caption` under the code, the two in
- * a `code_figure`. In a caption, Enter goes on to a line after the figure, Escape goes back to the
- * code, and Backspace in an empty one takes it away. Long lines scroll unless the block wraps them
- * (`toggleCodeWrap`). Code pasted from VS Code comes in as a block in its language, and GitHub's,
- * GitLab's and highlighters' HTML keep theirs. No highlighting. On a page, a block can sit wider
- * than the text column (`setBlockWidth("wide" | "full", pos)`). With `captions: false`, a block has no
- * caption, and the schema has neither caption node.
+ * Code blocks with a language and an optional caption (a `code_caption` in a `code_figure`), made
+ * by ```` ``` ````, with indenting keys and code pasted from VS Code and highlighters keeping its
+ * language.
  */
 export function defineCodeBlock({ defaultLanguage = "", leaveOnBlankLines = false, captions = true }: CodeBlockOptions = {}) {
   const language = () => normalizeLanguage(typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage);
