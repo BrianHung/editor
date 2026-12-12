@@ -46,3 +46,13 @@ describe("closeLinkPopover", () => {
 describe("closeLinkEditor", () => {
   test("fails while the editor is closed", () => apply(extension, doc(p(a("on<a>e"))), closeLinkEditor, null));
 });
+
+describe("the open editor", () => {
+  test("closes on an edit here, and stays open through one kept out of the undo history (an upload arriving)", () => {
+    const open = apply(extension, doc(p("<a>one<b> two")), openLinkEditor, doc(p("<a>one<b> two")));
+    const background = open.apply(open.tr.insertText("!", open.doc.content.size - 1).setMeta("addToHistory", false));
+    expect(isLinkEditorOpen(background)).toBe(true);
+    const typed = background.apply(background.tr.insertText("?", background.doc.content.size - 1));
+    expect(isLinkEditorOpen(typed)).toBe(false);
+  });
+});

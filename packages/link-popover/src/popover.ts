@@ -73,8 +73,10 @@ export const closeLinkPopover: Command = (state, dispatch) => {
 
 function apply(tr: Transaction, value: PluginState, state: EditorState): PluginState {
   let { editing, dismissed } = value;
-  // Another peer's edit maps what is open; a click, a key or an edit here closes the editor.
-  if (editing && !isRemoteTransaction(tr, state) && (tr.selectionSet || tr.docChanged)) editing = false;
+  // A click, a key or an edit here closes the editor. Another peer's edit maps what is open, and so
+  // does one kept out of the undo history (an upload or a looked-up card arriving), which nobody made here just now.
+  const edited = tr.docChanged && tr.getMeta("addToHistory") !== false;
+  if (editing && !isRemoteTransaction(tr, state) && (tr.selectionSet || edited)) editing = false;
   if (dismissed) {
     const mapping = changedMapping(tr);
     const range = { from: mapping.map(dismissed.from, 1), to: mapping.map(dismissed.to, -1) };
