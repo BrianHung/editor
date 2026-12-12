@@ -60,7 +60,7 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 | Node or mark | Markdown | Lost |
 |---|---|---|
 | paragraph, heading 1–6, blockquote, horizontal rule | `#`, `>`, `---`. Text that would read as syntax is escaped, at a block's start and after a hard break (`- `, `# `, `1. `, `> `, `===`, and a line that is only `+` or `1.`), as are a heading's closing `#`s (`C #`) and text a linkifier would take for a link (`HTTPS://…`, `_http://…`, `mailto:`, `a@b.com`), and a line's leading space is `&#32;`. A line break in a heading is `<br>` | An empty paragraph. Whitespace at the end of a line |
-| bullet and numbered lists | `- `, `3. `, tight or loose as the list's `tight` says (read from the Markdown, tight for a list made in the editor); a list right after one of its kind (to-dos counting as bulleted) takes `*` or `1)` | A tight list with a to-do under one of its items reads back loose |
+| bullet and numbered lists | `- `, `3. `, tight or loose as the list's `tight` says (read from the Markdown, tight for a list made in the editor); a list right after one of its kind (to-dos counting as bulleted) takes `*` or `1)` | A tight list with a to-do under one of its items reads back loose. A numbered list that starts past 1, nested in a tight list's item, reads as the item's text (CommonMark lets only `1.` interrupt a paragraph) |
 | to-do (`checklist_item`) | `- [ ] `, `- [x] ` | Nothing. Read back, blocks nested under a task follow it, as a to-do holds only its line, and a task in a numbered list splits it, the items after it keeping their numbers |
 | toggle list, toggle heading | `:::toggle` holding the list, or the heading and its blocks | Nothing |
 | callout | `:::callout{icon color}`. GitHub's alerts (`> [!TIP]`) read as callouts | Nothing |
@@ -76,7 +76,7 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 | mention | `<span data-node="mention" data-id data-kind data-label …>@Ada</span>` | Nothing |
 | page title and settings | Front matter: `title`, and each setting that isn't its default | Nothing. Without a `title`, a first `# heading` becomes the title |
 | hard break | A backslash at the end of the line, `<br>` in a heading or a table's cell; `<br>` and two trailing spaces read as one | A break at the end of a block |
-| bold, italic, strike, code, link | `**`, `*`, `~~`, backticks, `[text](href "title")` | Nothing |
+| bold, italic, strike, code, link | `**`, `*`, `~~`, backticks, `[text](href "title")`, and `[text](<a b.html>)` for an address with a space | A space in an address reads back as `%20`, as markdown-it encodes it |
 | underline, subscript, superscript | `<u>`, `<sub>`, `<sup>` | Nothing |
 | color | `<span data-color>` for text, `<mark data-background>` for a background; a plain `<mark>` reads as yellow | Nothing |
 | Any block's id, alignment, color and layout (`wide`, `full`) | Not written | All of them |

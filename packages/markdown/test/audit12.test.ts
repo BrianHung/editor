@@ -36,3 +36,11 @@ describe("what used to be lost", () => {
     expect(markdown.parse("---\n# note\nfoo: 1\n---\nEnd").toString()).toBe('doc(paragraph("End"))');
   });
 });
+
+test("a link's address with a space in it stays one link, its spaces read back as %20 as markdown-it encodes them", () => {
+  const link = (href: string) => doc(p(text("x", m("link", { href, title: null }))));
+  expect(markdown.serialize(link("a b.html"))).toBe("[x](<a b.html>)\n");
+  expect(markdown.parse(markdown.serialize(link("a b.html"))).toJSON()).toEqual(link("a%20b.html").toJSON());
+  expect(markdown.parse(markdown.serialize(link("x y<z>.md"))).toJSON()).toEqual(link("x%20y%3Cz%3E.md").toJSON());
+  roundTrips(link("a%20b.html"));
+});
