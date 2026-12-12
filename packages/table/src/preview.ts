@@ -1,7 +1,6 @@
 import { addEffects, changedMapping, defineEffect, defineFacet, effectOf, facetValue, hasEffect } from "@editor-components/core";
-import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
-import { TableMap } from "prosemirror-tables";
+import { columnIsHeader, rowIsHeader, TableMap } from "prosemirror-tables";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { resizedBy, type TableResize } from "./resize";
 
@@ -56,16 +55,6 @@ export function tableResizePreviewOf(state: EditorState): TableResizePreview | n
 
 const same = (a: TableResizePreview | null, b: TableResizePreview | null) =>
   a === b || (!!a && !!b && a.pos === b.pos && a.row === b.row && a.column === b.column);
-
-/** Whether every cell of a row (or column) is a header cell. */
-function header(table: Node, map: TableMap, axis: "row" | "column", index: number) {
-  const across = axis === "row" ? map.width : map.height;
-  for (let i = 0; i < across; i++) {
-    const at = axis === "row" ? map.map[index * map.width + i] : map.map[i * map.width + index];
-    if (at === undefined || table.nodeAt(at)?.type.spec.tableRole !== "header_cell") return false;
-  }
-  return true;
-}
 
 /** A cell's tag: a header cell or a data cell. */
 export type TableCellTag = "td" | "th";
@@ -122,7 +111,7 @@ function decorate(state: EditorState, preview: TableResizePreview): DecorationSe
   const decorations: Decoration[] = [Decoration.node(preview.pos, preview.pos + table.nodeSize, {}, spec)];
   const widget = facetValue(state, tablePreviewWidget);
   const tag = (pos: number | undefined) => (pos !== undefined && table.nodeAt(pos)?.type.spec.tableRole === "header_cell" ? "th" : "td");
-  const lastColumnHeader = header(table, map, "column", map.width - 1);
+  const lastColumnHeader = columnIsHeader(map, table, map.width - 1);
 
   let rowPos = start;
   table.forEach((row, _, r) => {
@@ -146,7 +135,7 @@ function decorate(state: EditorState, preview: TableResizePreview): DecorationSe
   });
 
   if (preview.row > 0) {
-    const lastRowHeader = header(table, map, "row", map.height - 1);
+    const lastRowHeader = rowIsHeader(map, table, map.height - 1);
     const kinds = Array.from({ length: columns + Math.max(preview.column, 0) }, (_, c) =>
       lastRowHeader || c >= columns ? "td" : tag(map.map[(map.height - 1) * map.width + c]),
     );

@@ -3,7 +3,7 @@ import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { acceptCompletion, closeCompletion, closeCompletionSubmenu, moveCompletionHighlight, openCompletion, openCompletionSubmenu } from "./commands";
 import { config } from "./config";
-import { type HeldKey, key } from "./state";
+import { key } from "./state";
 import { hold } from "./view";
 
 /** The open list, or null. */
@@ -69,6 +69,6 @@ export function holdPendingKey(view: EditorView, event: KeyboardEvent): boolean 
   const value = key.getState(view.state);
   if (event.isComposing || !value?.open || value.list?.ownKeys) return false;
   if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return false;
-  const pressed: HeldKey | null = event.key === "Enter" || event.key === "Tab" ? event.key : null;
-  return !!pressed && value.open.pending && !acceptCompletion(view.state, undefined, view) && hold(view, pressed);
+  const pressed = event.key === "Enter" || event.key === "Tab";
+  return pressed && value.open.pending && !acceptCompletion(view.state, undefined, view) && hold(view);
 }

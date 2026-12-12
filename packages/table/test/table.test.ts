@@ -240,3 +240,9 @@ test("in an iframe, the table keeps one <col> per column through updates", () =>
   framed.destroy();
   frame.remove();
 });
+
+test("a pasted cell's blocks become lines of its text, and the white space between them goes", () => {
+  const cell = "<td>\n  <p>one <b>two</b></p>\n  <div><p>three</p></div>\n</td><td>plain <i>text</i></td>";
+  const state = createState(union(defineBasicExtension(), defineTable()), { content: `<table><tr>${cell}</tr></table>` });
+  expect(state.doc.firstChild?.toString()).toBe('table(table_row(table_cell("one ", strong("two"), hard_break, "three"), table_cell("plain ", em("text"))))');
+});

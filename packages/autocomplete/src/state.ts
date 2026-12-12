@@ -50,11 +50,6 @@ export interface AutocompleteState {
   path: readonly number[];
 }
 
-export type Open = AutocompleteState;
-
-/** A key the list holds until its sources answer. */
-export type HeldKey = "Enter" | "Tab";
-
 /** The list on screen, as `setCompletionList` names it. */
 export interface List {
   /** The listbox's id, which the text's `aria-controls` names. */
@@ -67,15 +62,15 @@ export interface List {
 
 export interface PluginState {
   active: readonly Active[];
-  open: Open | null;
+  open: AutocompleteState | null;
   /** Escape closed a list whose range started here: answers starting here are ignored until the cursor leaves the word (back to its start or before). */
   dismissed: number | null;
-  /** Enter or Tab pressed while a source was still answering: it acts once the answers are in. */
-  held: HeldKey | null;
+  /** Whether Enter or Tab was pressed while a source was still answering: it acts once the answers are in. */
+  held: boolean;
   /** The list on screen; set by the React parts. */
   list: List | null;
   /** The lists the open submenus opened from, outermost first. */
-  outer: readonly Open[];
+  outer: readonly AutocompleteState[];
 }
 
 /** A source's answer to a request, made when the document had `at` of the request's `maps`. */
@@ -96,8 +91,8 @@ export const highlightEffect = defineEffect<number>();
 export const submenuEffect = defineEffect<number | null>();
 /** Name the list on screen, or none (null). */
 export const listEffect = defineEffect<List | null>();
-/** Hold a key until the sources answer, or let the held one go (null). */
-export const holdEffect = defineEffect<HeldKey | null>();
+/** Hold Enter or Tab until the sources answer (true), or let it go (false). */
+export const holdEffect = defineEffect<boolean>();
 /** Sources' answers to their requests. */
 export const answerEffect = defineEffect<readonly Answer[]>();
 
@@ -184,6 +179,18 @@ function updateActive(a: Active, kind: ReturnType<typeof changeKind>, tr: Transa
   return next;
 }
 
+/** A completion's section, the one already in `sections` by that name if there is one, which it is added to. */
+function sectionOf(completion: Completion, sections: CompletionSection[]): CompletionSection | null {
+  const given = completion.section;
+  if (given === undefined) return null;
+  const name = typeof given === "string" ? given : given.name;
+  const known = sections.find((section) => section.name === name);
+  if (known) return known;
+  const section = typeof given === "string" ? { name } : given;
+  sections.push(section);
+  return section;
+}
+
 function sortOptions(active: readonly Active[], state: EditorState): Option[] {
   const pos = cursor(state) ?? 0;
   const options: (Option & { order: number })[] = [];
@@ -206,10 +213,7 @@ function sortOptions(active: readonly Active[], state: EditorState): Option[] {
         else return;
       }
       score += (completion.boost ?? 0) * 10;
-      const s = completion.section;
-      const section = s === undefined ? null : typeof s === "string" ? (sections.find((x) => x.name === s) ?? { name: s }) : s;
-      if (section && !sections.some((x) => x.name === section.name)) sections.push(section);
-      options.push({ completion, match: ranges, section, score, source, order: options.length });
+      options.push({ completion, match: ranges, section: sectionOf(completion, sections), score, source, order: options.length });
     });
   });
   const ranked = [...sections].sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) || sections.indexOf(a) - sections.indexOf(b));
@@ -217,7 +221,7 @@ function sortOptions(active: readonly Active[], state: EditorState): Option[] {
   return options.sort((a, b) => rank(a) - rank(b) || b.score - a.score || a.order - b.order).map(({ order: _, ...o }) => o);
 }
 
-export function buildOpen(active: readonly Active[], state: EditorState, previous: Open | null): Open | null {
+export function buildOpen(active: readonly Active[], state: EditorState, previous: AutocompleteState | null): AutocompleteState | null {
   const isPending = active.some((a) => a.state === PENDING);
   const shown = active.flatMap((a) => (a.result ? [a.result] : []));
   if (!shown.length && !isPending) return null;
@@ -258,17 +262,12 @@ export function buildOpen(active: readonly Active[], state: EditorState, previou
 }
 
 /** The submenu of the option at `index`, in `list`'s place, or null where it has none. */
-export function submenuOf(list: Open, index: number): Open | null {
+export function submenuOf(list: AutocompleteState, index: number): AutocompleteState | null {
   const parent = list.options[index];
   const submenu = parent?.completion.submenu;
   if (!parent || !submenu?.length) return null;
   const sections: CompletionSection[] = [];
-  const options = submenu.map((completion): Option => {
-    const s = completion.section;
-    const section = s === undefined ? null : typeof s === "string" ? (sections.find((x) => x.name === s) ?? { name: s }) : s;
-    if (section && !sections.includes(section)) sections.push(section);
-    return { completion, match: [], section, score: 0, source: parent.source };
-  });
+  const options = submenu.map((completion): Option => ({ completion, match: [], section: sectionOf(completion, sections), score: 0, source: parent.source }));
   return { ...list, options, highlighted: 0, pending: false, closeOption: false, parent, path: [...list.path, index] };
 }
 
@@ -276,8 +275,12 @@ export function submenuOf(list: Open, index: number): Open | null {
  * The list rebuilt, with the submenus `was` had open opened again where the same option is still at
  * the same index: an edit elsewhere keeps them, a new answer from the source goes back to the top.
  */
-export function reopen(list: Open | null, was: Open | null, outer: readonly Open[]): { open: Open | null; outer: readonly Open[] } {
-  const stack: Open[] = [];
+export function reopen(
+  list: AutocompleteState | null,
+  was: AutocompleteState | null,
+  outer: readonly AutocompleteState[],
+): { open: AutocompleteState | null; outer: readonly AutocompleteState[] } {
+  const stack: AutocompleteState[] = [];
   let open = list;
   for (const [depth, index] of (was?.path ?? []).entries()) {
     const parent = outer[depth + 1]?.parent ?? was?.parent;
@@ -316,10 +319,63 @@ export const initAutocomplete = (state: EditorState, read: (state: EditorState) 
   active: read(state).sources.map(() => inactive),
   open: null,
   dismissed: null,
-  held: null,
+  held: false,
   list: null,
   outer: [],
 });
+
+/** What a transaction's effects change besides the list itself. */
+interface Settings {
+  active: readonly Active[];
+  dismissed: number | null;
+  held: boolean;
+  list: List | null;
+}
+
+/** The sources, the dismissal, the held key and the list on screen after `tr`'s effects, in order. */
+function takeEffects(tr: Transaction, settings: Settings, open: AutocompleteState | null, state: EditorState): Settings {
+  let { active, dismissed, held, list } = settings;
+  for (const effect of effectsIn(tr)) {
+    if (effect.is(startEffect)) {
+      active = active.map(() => pending(true));
+      dismissed = null;
+    } else if (effect.is(closeEffect)) {
+      if (effect.value) dismissed = open?.from ?? null;
+      active = active.map(() => inactive);
+      held = false;
+    } else if (effect.is(holdEffect)) held = effect.value;
+    else if (effect.is(listEffect)) list = effect.value;
+    else if (effect.is(answerEffect)) active = takeAnswers(active, effect.value, state, dismissed);
+  }
+  return { active, dismissed, held, list };
+}
+
+/** The highlight and the open submenus after `tr`'s effects on the list. */
+function navigate(tr: Transaction, open: AutocompleteState | null, outer: readonly AutocompleteState[]) {
+  for (const effect of effectsIn(tr)) {
+    if (!open) break;
+    if (effect.is(highlightEffect)) {
+      if (effect.value >= 0 && effect.value < open.options.length + (open.closeOption ? 1 : 0)) open = { ...open, highlighted: effect.value };
+    } else if (effect.is(submenuEffect) && effect.value !== null) {
+      const sub = submenuOf(open, effect.value);
+      if (!sub) continue;
+      outer = [...outer, { ...open, highlighted: effect.value }];
+      open = sub;
+    } else if (effect.is(submenuEffect) && outer.length) {
+      open = outer[outer.length - 1] ?? null;
+      outer = outer.slice(0, -1);
+    }
+  }
+  return { open, outer };
+}
+
+/** Where Escape closed the list after `tr`: mapped, until anything but typing moves the cursor or it leaves the word. */
+function mapDismissed(dismissed: number | null, kind: ReturnType<typeof changeKind>, tr: Transaction, state: EditorState): number | null {
+  if (dismissed === null || kind === "other") return null;
+  const mapped = changedMapping(tr).map(dismissed, -1);
+  // The cursor back at the range's start (the trigger deleted) or before it has left the word.
+  return (cursor(state) ?? -1) <= mapped ? null : mapped;
+}
 
 /**
  * The plugin state after a transaction: which sources are to be asked again, their answers mapped
@@ -336,43 +392,23 @@ export function applyAutocomplete(
   const { sources, activateOnTyping } = read(state);
   // Another set of sources (the editor was reconfigured): start each one afresh.
   if (value.active.length !== sources.length) value = { ...value, active: sources.map(() => inactive), open: null };
-  let active: readonly Active[] = value.active.map((a) => updateActive(a, kind, tr, state, activateOnTyping));
-  let dismissed = value.dismissed === null || kind === "other" ? null : changedMapping(tr).map(value.dismissed, -1);
-  // The cursor back at the range's start (the trigger deleted) or before it has left the word.
-  if (dismissed !== null && (cursor(state) ?? -1) <= dismissed) dismissed = null;
-  // A held key is for the text it was pressed on: an edit, a move or a closed list lets it go.
-  let held = kind === "none" || kind === "mapped" ? value.held : null;
-  let list = value.list;
-  for (const effect of effectsIn(tr)) {
-    if (effect.is(startEffect)) {
-      active = active.map(() => pending(true));
-      dismissed = null;
-    } else if (effect.is(closeEffect)) {
-      if (effect.value) dismissed = value.open?.from ?? null;
-      active = active.map(() => inactive);
-      held = null;
-    } else if (effect.is(holdEffect)) held = effect.value;
-    else if (effect.is(listEffect)) list = effect.value;
-    else if (effect.is(answerEffect)) active = takeAnswers(active, effect.value, state, dismissed);
-  }
-  const changed = active.some((a, i) => a !== value.active[i]);
+  const settings = takeEffects(
+    tr,
+    {
+      active: value.active.map((a) => updateActive(a, kind, tr, state, activateOnTyping)),
+      dismissed: mapDismissed(value.dismissed, kind, tr, state),
+      // A held key is for the text it was pressed on: an edit or a move lets it go.
+      held: (kind === "none" || kind === "mapped") && value.held,
+      list: value.list,
+    },
+    value.open,
+    state,
+  );
+  const changed = settings.active.some((a, i) => a !== value.active[i]);
   let { open, outer } = value;
-  if (changed || (open && tr.docChanged)) ({ open, outer } = reopen(buildOpen(active, state, outer[0] ?? open), open, outer));
-  for (const effect of effectsIn(tr)) {
-    if (!open) break;
-    if (effect.is(highlightEffect)) {
-      if (effect.value >= 0 && effect.value < open.options.length + (open.closeOption ? 1 : 0)) open = { ...open, highlighted: effect.value };
-    } else if (effect.is(submenuEffect)) {
-      const sub = effect.value === null ? null : submenuOf(open, effect.value);
-      if (sub && effect.value !== null) {
-        outer = [...outer, { ...open, highlighted: effect.value }];
-        open = sub;
-      } else if (effect.value === null && outer.length) {
-        open = outer[outer.length - 1] ?? null;
-        outer = outer.slice(0, -1);
-      }
-    }
-  }
+  if (changed || (open && tr.docChanged)) ({ open, outer } = reopen(buildOpen(settings.active, state, outer[0] ?? open), open, outer));
+  ({ open, outer } = navigate(tr, open, outer));
+  const { active, dismissed, held, list } = settings;
   if (!changed && open === value.open && outer === value.outer && dismissed === value.dismissed && held === value.held && list === value.list) return value;
   return { ...value, active, open, outer, dismissed, held, list };
 }

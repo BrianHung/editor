@@ -5,7 +5,7 @@ import { Announcer } from "./announce";
 import { acceptCompletion, closeCompletion } from "./commands";
 import type { AutocompleteOptions } from "./config";
 import { CompletionContext } from "./context";
-import { type Answer, answerEffect, closeEffect, cursor, type HeldKey, holdEffect, key, PENDING, type Request } from "./state";
+import { type Answer, answerEffect, closeEffect, cursor, holdEffect, key, PENDING, type Request } from "./state";
 
 /** A request sent to a source that answers later. */
 interface Query {
@@ -123,7 +123,7 @@ export class CompletionView implements PluginView {
     const { view } = this;
     const value = key.getState(view.state);
     if (!value?.held || value.active.some((a) => a.state === PENDING)) return;
-    view.dispatch(addEffects(view.state.tr, holdEffect.of(null)));
+    view.dispatch(addEffects(view.state.tr, holdEffect.of(false)));
     if (!acceptCompletion(view.state, view.dispatch, view)) closeCompletion(view.state, view.dispatch, view);
   }
 }
@@ -132,7 +132,7 @@ const isPromise = <T>(value: T | Promise<T>): value is Promise<T> =>
   typeof value === "object" && value !== null && "then" in value && typeof value.then === "function";
 
 /** Keep Enter or Tab until the sources have answered. */
-export function hold(view: EditorView, pressed: HeldKey): true {
-  view.dispatch(addEffects(view.state.tr, holdEffect.of(pressed)));
+export function hold(view: EditorView): true {
+  view.dispatch(addEffects(view.state.tr, holdEffect.of(true)));
   return true;
 }

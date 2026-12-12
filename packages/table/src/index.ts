@@ -12,7 +12,8 @@ import {
   isDOMElement,
 } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
-import { type Command, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import type { Node as PMNode } from "prosemirror-model";
+import { type Command, type EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, tableEditing, tableNodes } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
 import { previewPlugin } from "./preview";
@@ -40,8 +41,9 @@ export {
 } from "./preview";
 
 /** Elements that lay out as blocks, which an inline cell can't hold. */
-const BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DIV|DL|DT|FIGURE|FOOTER|H[1-6]|HEADER|LI|OL|P|PRE|SECTION|UL)$/;
-const isBlock = (node: Node): boolean => isDOMElement(node) && BLOCK.test(node.tagName);
+const BLOCKS = "address, article, aside, blockquote, dd, div, dl, dt, figure, footer, h1, h2, h3, h4, h5, h6, header, li, ol, p, pre, section, ul";
+/** Whether a DOM node is a block or holds one. */
+const holdsBlocks = (node: Node): boolean => isDOMElement(node) && (node.matches(BLOCKS) || !!node.querySelector(BLOCKS));
 
 /**
  * A cell's content as inline content: Google Docs, Word and Notion wrap a cell's text in paragraphs,
@@ -49,7 +51,7 @@ const isBlock = (node: Node): boolean => isDOMElement(node) && BLOCK.test(node.t
  * breaks. A cell of inline content already is read as it is.
  */
 function cellContent(cell: HTMLElement): HTMLElement {
-  if (![...cell.querySelectorAll("*")].some(isBlock)) return cell;
+  if (!cell.querySelector(BLOCKS)) return cell;
   const doc = cell.ownerDocument;
   const out = doc.createElement("span");
   let lineEnded = false;
@@ -59,15 +61,17 @@ function cellContent(cell: HTMLElement): HTMLElement {
     out.append(node.cloneNode(true));
   };
   const walk = (parent: Element) => {
-    const blocks = [...parent.childNodes].some((child) => isBlock(child) || (isDOMElement(child) && [...child.querySelectorAll("*")].some(isBlock)));
-    for (const child of parent.childNodes) {
-      const holdsBlocks = isDOMElement(child) && (isBlock(child) || [...child.querySelectorAll("*")].some(isBlock));
-      if (holdsBlocks) {
+    const children = [...parent.childNodes];
+    const blocks = children.map(holdsBlocks);
+    // Among blocks, the white space between them is layout, not text.
+    const amongBlocks = blocks.some(Boolean);
+    children.forEach((child, i) => {
+      if (blocks[i] && isDOMElement(child)) {
         lineEnded = true;
         walk(child);
         lineEnded = true;
-      } else if (!(blocks && child.nodeType === 3 && !child.textContent?.trim())) add(child);
-    }
+      } else if (!(amongBlocks && child.nodeType === 3 && !child.textContent?.trim())) add(child);
+    });
   };
   walk(cell);
   return out;
@@ -122,6 +126,9 @@ export const insertTable =
     return true;
   };
 
+/** Whether a node is a table's cell, a header cell or a data cell. */
+const isCell = (node: PMNode) => node.type.spec.tableRole === "cell" || node.type.spec.tableRole === "header_cell";
+
 /** Tab in a table's last cell adds a row and moves into it, in one step. */
 const tabAddingRows: Command = (state, dispatch) => {
   if (goToNextCell(1)(state, dispatch)) return true;
@@ -133,14 +140,14 @@ const tabAddingRows: Command = (state, dispatch) => {
   // step's own document: applying it to the state would run other plugins' appended changes too.
   const { $head } = state.selection;
   let depth = $head.depth;
-  while (depth > 0 && !String($head.node(depth).type.spec.tableRole).includes("cell")) depth--;
+  while (depth > 0 && !isCell($head.node(depth))) depth--;
   const next = Selection.findFrom(added.doc.resolve(added.mapping.map($head.after(depth))), 1, true);
   dispatch((next ? added.setSelection(next) : added).scrollIntoView());
   return true;
 };
 
 /** The table the cursor is in, and where it is: in the table's last row, and at the end of its last cell. */
-function tableEnd(state: Parameters<Command>[0]) {
+function tableEnd(state: EditorState) {
   const { $head, empty } = state.selection;
   if (!empty) return null;
   for (let depth = $head.depth; depth > 2; depth--) {
@@ -179,8 +186,7 @@ const arrowVertical =
   (dir: -1 | 1): Command =>
   (state, dispatch, view) => {
     const { $head, empty } = state.selection;
-    const role = $head.parent.type.spec.tableRole;
-    if (!view || !empty || (role !== "cell" && role !== "header_cell") || !view.endOfTextblock(dir < 0 ? "up" : "down")) return false;
+    if (!view || !empty || !isCell($head.parent) || !view.endOfTextblock(dir < 0 ? "up" : "down")) return false;
     const $next = nextCell(state.doc.resolve($head.before()), "vert", dir);
     const cell = $next?.nodeAfter;
     if (!$next || !cell) return false;

@@ -1,6 +1,6 @@
 import { addEffects, allowDocChange, type Effect, facetValue } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import type { Transaction } from "prosemirror-state";
+import type { EditorState, Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type MediaBlockSpec, type MediaSize, mediaSpec } from "./spec";
 import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./presence";
@@ -46,12 +46,69 @@ export const setAttrs = (tr: Transaction, pos: number, attrs: Record<string, unk
  */
 export const bookkeeping = (tr: Transaction) => allowDocChange(tr).setMeta("addToHistory", false);
 
-/** What an upload has said since the last flush, to write in one transaction for every upload. */
-interface Pending {
+/** What the uploads have said since the last flush, to write in one transaction for every upload. */
+interface Said {
   progress: Map<string, number>;
   shapes: Map<string, MediaSize>;
-  failed: Set<string>;
+  failed: Map<string, null>;
   done: Map<string, { src: string; size: MediaSize | null }>;
+}
+
+const nothingSaid = (): Said => ({ progress: new Map(), shapes: new Map(), failed: new Map(), done: new Map() });
+
+/**
+ * What a flush writes: one transaction of the uploads' own, with their effects; and the new sources
+ * of blocks that were there before, which go in after it as an undo step of their own.
+ */
+interface Batch {
+  tr: Transaction;
+  effects: Effect<unknown>[];
+  replaced: { pos: number; attrs: Record<string, unknown> }[];
+}
+
+/** An upload still in the state, with its block and the block's spec. */
+interface Found {
+  upload: Upload;
+  node: Node;
+  spec: MediaBlockSpec;
+}
+
+/** Each upload of `said` still in the state with its block, and what it said. */
+function found<T>(state: EditorState, tr: Transaction, said: Map<string, T>): [Found, T][] {
+  return [...said].flatMap(([id, value]): [Found, T][] => {
+    const upload = findUpload(state, id);
+    const node = upload && tr.doc.nodeAt(upload.pos);
+    const spec = node && mediaSpec(state, node.type.name);
+    return upload && node && spec ? [[{ upload, node, spec }, value]] : [];
+  });
+}
+
+/** A block the upload put in takes its shape at once, for every peer; one that was there takes it with its source. */
+function writeShape(batch: Batch, { upload, node, spec }: Found, size: MediaSize) {
+  const attrs = sizeAttrs(node, size, spec);
+  if (upload.before || !Object.keys(attrs).length) return;
+  setAttrs(batch.tr, upload.pos, attrs);
+  batch.effects.push(uploadSettled.of({ id: upload.id, attrs }));
+}
+
+/** A block the upload put in stays marked, failed: its uploader has Retry. One that was there gets back what it had. */
+function writeFailure(batch: Batch, { upload }: Found) {
+  if (upload.before) setAttrs(batch.tr, upload.pos, { ...upload.before, ...SETTLED });
+  batch.effects.push(uploadFailed.of(upload.id));
+}
+
+/** The block takes its source: at once if the upload put it in; after the rest, as its own undo step, if it was there. */
+function writeDone(batch: Batch, { upload, node, spec }: Found, { src, size }: { src: string; size: MediaSize | null }, fileAttrs: Record<string, unknown>) {
+  const source = spec.source ?? "src";
+  setAttrs(batch.tr, upload.pos, { ...upload.before, ...SETTLED });
+  if (upload.before) {
+    const attrs = { aspectRatio: null, ...fileAttrs, ...(size ? sizeAttrs(node, size, spec) : {}), [source]: src };
+    batch.replaced.push({ pos: upload.pos, attrs });
+    batch.effects.push(uploadDone.of({ id: upload.id }));
+  } else {
+    setAttrs(batch.tr, upload.pos, { [source]: src });
+    batch.effects.push(uploadDone.of({ id: upload.id, settle: { [source]: src } }));
+  }
 }
 
 /** The uploads a view runs: their aborts, who waits for each, what they said and haven't written yet, and what its presence lists. */
@@ -63,7 +120,7 @@ export class Uploads {
    */
   readonly files = new Map<string, File>();
   private waiting = new Map<string, ((uploaded: boolean) => void)[]>();
-  private pending: Pending = { progress: new Map(), shapes: new Map(), failed: new Set(), done: new Map() };
+  private said = nothingSaid();
   private urgent = false;
   private frame = false;
   /** This peer's uploads as presence last had them, those over here still listed a while, and what went out. */
@@ -95,19 +152,19 @@ export class Uploads {
   }
 
   progress(id: string, share: number) {
-    this.pending.progress.set(id, share);
+    this.said.progress.set(id, share);
     this.schedule(false);
   }
   shape(id: string, size: MediaSize) {
-    this.pending.shapes.set(id, size);
+    this.said.shapes.set(id, size);
     this.schedule(true);
   }
   fail(id: string) {
-    this.pending.failed.add(id);
+    this.said.failed.set(id, null);
     this.schedule(true);
   }
   finish(id: string, src: string, size: MediaSize | null) {
-    this.pending.done.set(id, { src, size });
+    this.said.done.set(id, { src, size });
     this.schedule(true);
   }
 
@@ -130,68 +187,36 @@ export class Uploads {
 
   private flush() {
     this.urgent = this.frame = false;
-    const { progress, shapes, failed, done } = this.pending;
-    this.pending = { progress: new Map(), shapes: new Map(), failed: new Set(), done: new Map() };
+    const said = this.said;
+    this.said = nothingSaid();
     const { view } = this;
     if (view.isDestroyed) return;
     const { state } = view;
-    const tr = state.tr;
-    const effects: Effect<unknown>[] = [];
-    // A block that was there takes its new source as an undo step of its own, after the rest.
-    const replaced: { pos: number; attrs: Record<string, unknown> }[] = [];
-    const each = <T>(entries: Iterable<[string, T]>, write: (upload: Upload, node: Node, spec: MediaBlockSpec, value: T) => void) => {
-      for (const [id, value] of entries) {
-        const upload = findUpload(state, id);
-        const node = upload && tr.doc.nodeAt(upload.pos);
-        const spec = node && mediaSpec(state, node.type.name);
-        if (upload && node && spec) write(upload, node, spec, value);
-      }
-    };
-    // A block the upload put in takes its shape at once, for every peer; one that was there, with its source.
-    each(shapes, (upload, node, spec, size) => {
-      const attrs = sizeAttrs(node, size, spec);
-      if (upload.before || !Object.keys(attrs).length) return;
-      setAttrs(tr, upload.pos, attrs);
-      effects.push(uploadSettled.of({ id: upload.id, attrs }));
-    });
-    each(progress, (upload, _node, _spec, share) => effects.push(uploadProgress.of({ id: upload.id, progress: share })));
-    // A block it put in stays marked, failed: its uploader has Retry; one that was there gets back what it had.
-    each(
-      [...failed].map((id) => [id, null]),
-      (upload) => {
-        if (upload.before) setAttrs(tr, upload.pos, { ...upload.before, ...SETTLED });
-        effects.push(uploadFailed.of(upload.id));
-      },
-    );
-    each(done, (upload, node, spec, { src, size }) => {
-      const source = spec.source ?? "src";
-      setAttrs(tr, upload.pos, { ...upload.before, ...SETTLED });
-      if (upload.before) {
-        replaced.push({
-          pos: upload.pos,
-          attrs: { aspectRatio: null, ...this.fileAttrs(spec, upload.id), ...(size ? sizeAttrs(node, size, spec) : {}), [source]: src },
-        });
-        effects.push(uploadDone.of({ id: upload.id }));
-      } else {
-        setAttrs(tr, upload.pos, { [source]: src });
-        effects.push(uploadDone.of({ id: upload.id, settle: { [source]: src } }));
-      }
-    });
+    const batch: Batch = { tr: state.tr, effects: [], replaced: [] };
+    for (const [upload, size] of found(state, batch.tr, said.shapes)) writeShape(batch, upload, size);
+    for (const [{ upload }, share] of found(state, batch.tr, said.progress)) batch.effects.push(uploadProgress.of({ id: upload.id, progress: share }));
+    for (const [upload] of found(state, batch.tr, said.failed)) writeFailure(batch, upload);
+    for (const [upload, result] of found(state, batch.tr, said.done)) writeDone(batch, upload, result, this.fileAttrs(upload.spec, upload.upload.id));
     // Over before the state says so, so the view taking them out of its uploads stops nothing.
-    for (const id of failed) {
-      this.running.delete(id);
-      this.answer(id, false);
-    }
-    for (const id of done.keys()) {
-      this.running.delete(id);
-      this.answer(id, true);
-    }
+    for (const id of said.failed.keys()) this.over(id, false);
+    for (const id of said.done.keys()) this.over(id, true);
+    this.dispatch(batch);
+  }
+
+  /** An upload is over here: no longer running, and its waiters answered. */
+  private over(id: string, uploaded: boolean) {
+    this.running.delete(id);
+    this.answer(id, uploaded);
+  }
+
+  /** The uploads' own transaction, outside the history; then the replaced sources, as a step of their own. */
+  private dispatch({ tr, effects, replaced }: Batch) {
+    const { view } = this;
     if (effects.length) view.dispatch(addEffects(tr.docChanged ? bookkeeping(tr) : tr.setMeta("addToHistory", false), ...effects));
-    if (replaced.length) {
-      const next = view.state.tr;
-      for (const { pos, attrs } of replaced) setAttrs(next, pos, attrs);
-      view.dispatch(next);
-    }
+    if (!replaced.length) return;
+    const next = view.state.tr;
+    for (const { pos, attrs } of replaced) setAttrs(next, pos, attrs);
+    view.dispatch(next);
   }
 
   /**
