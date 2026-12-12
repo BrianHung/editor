@@ -43,8 +43,14 @@ function lineSelection(doc: Node, tablePos: number, { axis, index }: TableLine):
   const map = TableMap.get(table);
   const row = axis === "row";
   if (index < 0 || index >= (row ? map.height : map.width)) return null;
-  const cell = (r: number, c: number) => doc.resolve(tablePos + 1 + map.positionAt(r, c, table));
-  return row ? CellSelection.rowSelection(cell(index, 0), cell(index, map.width - 1)) : CellSelection.colSelection(cell(0, index), cell(map.height - 1, index));
+  // The cells covering its first and last slots, as prosemirror-tables' `colSelection` finds its
+  // ends: `positionAt` skips a slot a rowspan covers from above.
+  const first = row ? map.map[index * map.width] : map.map[index];
+  const last = row ? map.map[(index + 1) * map.width - 1] : map.map[(map.height - 1) * map.width + index];
+  if (first === undefined || last === undefined) return null;
+  const $first = doc.resolve(tablePos + 1 + first);
+  const $last = doc.resolve(tablePos + 1 + last);
+  return row ? CellSelection.rowSelection($first, $last) : CellSelection.colSelection($first, $last);
 }
 
 /** Select a whole row or column of the table at `tablePos`. */

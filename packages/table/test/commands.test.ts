@@ -2,7 +2,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
-import { actOnTableLine, defineTable, resizeTable, toggleTableHeader } from "../src";
+import { actOnTableLine, defineTable, resizeTable, selectTableLine, toggleTableHeader } from "../src";
 
 const extension = union(defineBasicExtension(), defineTable());
 const builders = tagged(extension);
@@ -62,5 +62,40 @@ describe("toggleTableHeader", () => {
       doc(table(tr(h("a"), h("b")), tr(h("c"), c("d"))), p()),
       toggleTableHeader(0, "column"),
       doc(table(tr(h("a"), h("b")), tr(c("c"), c("d"))), p()),
+    ));
+});
+
+describe("actOnTableLine under merged cells", () => {
+  test("clears only the column a rowspan starts in", () =>
+    apply(
+      extension,
+      doc(table(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
+      actOnTableLine(0, { axis: "column", index: 0 }, "clear"),
+      doc(table(tr(td({ rowspan: 2 }), td("b")), tr(td("c"))), p()),
+    ));
+
+  test("deletes the column a rowspan starts in", () =>
+    apply(
+      extension,
+      doc(table(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
+      actOnTableLine(0, { axis: "column", index: 0 }, "delete"),
+      doc(table(tr(td("b")), tr(td("c"))), p()),
+    ));
+
+  // The line takes in the merged cell's whole span, as prosemirror-tables' `rowSelection` does.
+  test("clears a row whose last column a rowspan covers, with the rows it spans", () =>
+    apply(
+      extension,
+      doc(table(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p("z")),
+      actOnTableLine(0, { axis: "row", index: 1 }, "clear"),
+      doc(table(tr(td(), td({ rowspan: 2 })), tr(td())), p("z")),
+    ));
+
+  test("selects a row whose last column a rowspan covers", () =>
+    apply(
+      extension,
+      doc(table(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p()),
+      selectTableLine(0, { axis: "row", index: 1 }),
+      doc(table(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p()),
     ));
 });
