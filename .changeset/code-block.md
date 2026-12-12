@@ -25,3 +25,5 @@ Breaking: `defaultCodeBlockLabels` is no longer exported. `CodeBlockLabels` take
 Breaking: `codeLanguageOf` and `codeCaptionOf` are gone: read `node.attrs.language`, and a code block's caption from its `code_figure`'s last child.
 
 A language named like an `Object` member (`constructor`, `__proto__`, `toString`), from a fence, a paste or `setCodeLanguage`, is a language like any other; it used to throw while the block was made.
+
+Breaking: `setCodeLanguage`, `setCodeWrap` and `setCodeCaption` fail where nothing would change (the language, wrapping or caption the block has, or no caption to take away), as prosemirror-commands' `setBlockType` does, rather than dispatching a step that changes nothing and adds an empty undo entry. `targetCodeBlock(state, pos?)` is exported: the code block a command acts on, its caption and figure included.

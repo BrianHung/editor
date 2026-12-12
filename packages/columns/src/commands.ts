@@ -115,18 +115,20 @@ export const wrapInColumns =
     return true;
   };
 
-/** Set the shares of a row's columns, in order; they are scaled to sum to 1. */
+/** Set the shares of a row's columns, in order; they are scaled to sum to 1. Fails when they are those already. */
 export const setColumnWidths =
   (widths: number[], listPos: number): Command =>
   (state, dispatch) => {
     const list = state.doc.nodeAt(listPos);
     if (list?.type.name !== "column_list" || widths.length !== list.childCount) return false;
+    const sum = widths.reduce((a, b) => a + b, 0) || 1;
+    const shares = widths.map((width) => round(width / sum));
+    if (shares.every((share, i) => list.child(i).attrs.width === share)) return false;
     if (dispatch) {
-      const sum = widths.reduce((a, b) => a + b, 0) || 1;
       const tr = state.tr;
       let pos = listPos + 1;
       list.forEach((col, _, i) => {
-        tr.setNodeAttribute(pos, "width", round((widths[i] ?? 0) / sum));
+        tr.setNodeAttribute(pos, "width", shares[i]);
         pos += col.nodeSize;
       });
       dispatch(tr);

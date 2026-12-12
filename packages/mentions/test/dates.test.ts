@@ -247,8 +247,10 @@ describe("date mentions", () => {
     // Not a day: nothing changes.
     expect(run(setMentionDate(4, "+010240-09-01"))).toBe(false);
     expect(run(insertDateMention("2026-13-01"))).toBe(false);
-    run(setMentionDate(4, "2026-12-18"));
+    expect(run(setMentionDate(4, "2026-12-18"))).toBe(true);
     expect(view.state.doc.nodeAt(4)?.attrs).toMatchObject({ id: "2026-12-18", date: "2026-12-18", label: "December 18, 2026" });
+    // The date it has: nothing to do.
+    expect(setMentionDate(4, "2026-12-18")(view.state, () => expect.unreachable())).toBe(false);
     expect(datePickerOf(view.state)).toMatchObject({ pos: 4, date: "2026-12-18" });
     run(closeDatePicker);
     expect(datePickerOf(view.state)).toBeNull();

@@ -25,7 +25,7 @@ import { vscodePastePlugin } from "./paste";
 import { codeBlock } from "./schema";
 
 export { codeCaption, codeFigure, setCodeCaption, toggleCodeCaption, toggleCodeCaptionAt } from "./caption";
-export { codeBlock } from "./schema";
+export { codeBlock, targetCodeBlock } from "./schema";
 
 export {
   codeBlockToParagraph,

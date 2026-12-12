@@ -24,3 +24,5 @@ The date picker reads focus from the editor's own document.
 The date picker maps its mention with one association: a replace keeps the start of what it replaced either way.
 
 Breaking: `linkHost` is no longer exported.
+
+Breaking: `setMentionDate` and `changeMentionDate` fail on the date the mention has.

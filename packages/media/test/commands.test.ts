@@ -29,7 +29,12 @@ describe("setMediaAttrs", () => {
     apply(extension, doc("<a>", image({ src }), p()), setMediaAlign("start"), doc("<a>", image({ src, align: "start" }), p())));
 
   test("leaves attributes the block doesn't have", () =>
-    apply(extension, doc("<a>", file({ src, name: "a.pdf" }), p()), setMediaAttrs({ alt: "A" }), doc("<a>", file({ src, name: "a.pdf" }), p())));
+    apply(extension, doc("<a>", file({ src, name: "a.pdf" }), p()), setMediaAttrs({ alt: "A", name: "b.pdf" }), doc("<a>", file({ src, name: "b.pdf" }), p())));
+
+  test("fails when the block has every attribute already, or only ones it doesn't take", () => {
+    apply(extension, doc("<a>", image({ src, align: "start" }), p()), setMediaAlign("start"), null);
+    apply(extension, doc("<a>", file({ src, name: "a.pdf" }), p()), setMediaAttrs({ alt: "A" }), null);
+  });
 
   test("fails with no media block selected", () => apply(extension, doc(p("x<a>")), setMediaAlign("start"), null));
 });

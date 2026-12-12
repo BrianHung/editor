@@ -264,13 +264,14 @@ export const insertTableOfContents: Command = (state, dispatch) => {
 
 /**
  * Give the table of contents at `pos`, or the selected one, a text color: a palette's name or a CSS
- * color, or null for the default.
+ * color, or null for the default. Fails when it has that color.
  */
 export const setTableOfContentsColor =
   (color: string | null, pos?: number): Command =>
   (state, dispatch) => {
     const at = pos ?? (state.selection instanceof NodeSelection ? state.selection.from : -1);
-    if (at < 0 || state.doc.nodeAt(at)?.type.name !== "table_of_contents") return false;
+    const node = at < 0 ? null : state.doc.nodeAt(at);
+    if (node?.type.name !== "table_of_contents" || node.attrs.color === color) return false;
     dispatch?.(state.tr.setNodeAttribute(at, "color", color));
     return true;
   };

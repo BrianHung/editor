@@ -1,3 +1,4 @@
+import { targetCodeBlock } from "@editor-components/code-block";
 import { defineNodeAttr } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
@@ -23,14 +24,17 @@ export function codePreviewOf(node: Node | null | undefined): CodePreview | null
   return isMode(node.attrs.preview) ? node.attrs.preview : "split";
 }
 
-/** Show the code, the diagram or both for the Mermaid code block at `pos`, or the one the cursor is in. */
+/**
+ * Show the code, the diagram or both for the Mermaid code block at `pos` (or in the figure there), or
+ * the selection's (`targetCodeBlock`). Fails when it shows that already.
+ */
 export const setCodePreview =
   (mode: CodePreview, pos?: number): Command =>
   (state, dispatch) => {
-    const { $from } = state.selection;
-    const at = pos ?? ($from.parent.type.spec.code ? $from.before() : -1);
-    if (at < 0 || !isMermaid(state.doc.nodeAt(at))) return false;
-    dispatch?.(state.tr.setNodeAttribute(at, "preview", mode));
+    const block = targetCodeBlock(state, pos);
+    const shown = codePreviewOf(block?.node);
+    if (!block || !shown || shown === mode) return false;
+    dispatch?.(state.tr.setNodeAttribute(block.pos, "preview", mode));
     return true;
   };
 

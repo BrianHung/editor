@@ -319,7 +319,7 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
         if (command) run(onBlock(block, command, { text: true }));
       }}
     >
-      <KindItems block={block} kinds={kinds} />
+      <KindItems block={block} kinds={kinds} current={current.kind} />
     </EditorMenuRadioGroup>
   );
 
@@ -509,15 +509,15 @@ function LanguageSubmenu({
   );
 }
 
-/** "Turn into"'s items, each enabled only while its command can run on the block. */
-function KindItems({ block, kinds }: { block: BlockRange; kinds: BlockChoice[] }) {
+/** "Turn into"'s items, each enabled while its command can run on the block or it is the `current` kind. */
+function KindItems({ block, kinds, current }: { block: BlockRange; kinds: BlockChoice[]; current: string | null }) {
   const runnable = useRunnable(kinds, (state, command) => onBlock(block, command, { text: true })(state));
   return kinds.map((choice) => (
     <EditorMenuRadioItem
       key={choice.type.id}
       value={choice.type.id}
       closeOnClick
-      disabled={!runnable.includes(choice.type.id)}
+      disabled={choice.type.id !== current && !runnable.includes(choice.type.id)}
       icon={choice.icon && <choice.icon className="size-4" />}
     >
       {choice.label}

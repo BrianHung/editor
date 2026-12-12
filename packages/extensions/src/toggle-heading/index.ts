@@ -64,14 +64,15 @@ function wrapInToggleHeading(tr: Transaction, pos: number, level: number, until 
 
 /**
  * Make the block at the cursor a toggle heading of `level`, or set the level of the toggle heading
- * it is already in. A heading keeps its section inside, and the other blocks the selection covers go
- * inside too.
+ * it is already in, failing when it is that level. A heading keeps its section inside, and the other
+ * blocks the selection covers go inside too.
  */
 export const setToggleHeading =
   ({ level }: { level: number }): Command =>
   (state, dispatch) => {
     const at = toggleHeadingAt(state);
     if (at) {
+      if (at.heading.attrs.level === level) return false;
       dispatch?.(state.tr.setNodeMarkup(at.pos + 1, null, { ...at.heading.attrs, level }));
       return true;
     }

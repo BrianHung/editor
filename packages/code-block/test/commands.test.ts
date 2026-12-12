@@ -1,11 +1,13 @@
 import { defineBasicExtension } from "@editor-components/basic";
 import { apply, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
-import { codeBlockToParagraph, indentCode, newlineKeepingIndent, outdentCode, setCodeLanguage } from "../src";
+import { codeBlockToParagraph, indentCode, newlineKeepingIndent, outdentCode, setCodeCaption, setCodeLanguage, setCodeWrap } from "../src";
 
 // The basic set has code blocks, from this package.
 const extension = defineBasicExtension();
-const { doc, p, pre, br } = tagged(extension);
+const builders = tagged(extension);
+const { doc, p, pre, br } = builders;
+const { code_figure: figure, code_caption: caption } = builders;
 
 describe("indentCode", () => {
   test("indents at the cursor", () => apply(extension, doc(pre("a<a>b")), indentCode, doc(pre("a  <a>b"))));
@@ -38,4 +40,20 @@ describe("setCodeLanguage", () => {
     apply(extension, doc(pre("x<a>")), setCodeLanguage("PY"), doc(pre({ language: "python" }, "x"))));
 
   test("fails outside code", () => apply(extension, doc(p("x<a>")), setCodeLanguage("py"), null));
+
+  test("fails on a block in that language already", () => apply(extension, doc(pre({ language: "python" }, "x<a>")), setCodeLanguage("PY"), null));
+});
+
+describe("setCodeWrap", () => {
+  test("wraps the block's lines", () => apply(extension, doc(pre("x<a>")), setCodeWrap(true), doc(pre({ wrap: true }, "x"))));
+
+  test("fails when they wrap already", () => apply(extension, doc(pre({ wrap: true }, "x<a>")), setCodeWrap(true), null));
+});
+
+describe("setCodeCaption", () => {
+  test("fails when the caption is already that, or there is none to take away", () => {
+    if (!figure || !caption) throw new Error("No captions in the schema");
+    apply(extension, doc(figure(pre("x<a>"), caption("Setup"))), setCodeCaption("Setup"), null);
+    apply(extension, doc(pre("x<a>")), setCodeCaption(null), null);
+  });
 });

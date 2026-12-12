@@ -29,6 +29,24 @@ describe("a Mermaid code block", () => {
     expect(codePreviewOf(view.state.doc.child(0))).toBe("code");
   });
 
+  test("a captioned diagram takes a mode from its caption or its figure's position; one it shows already fails, dispatching nothing", () => {
+    current = setup(
+      union(defineBasicExtension(), defineMermaid()),
+      '<figure data-node="code_figure"><pre data-language="mermaid"><code>graph TD</code></pre><figcaption>Flow</figcaption></figure>',
+    );
+    const { view, run } = current;
+    const diagram = () => codePreviewOf(view.state.doc.child(0).child(0));
+    expect(run(setCodePreview("preview", 0))).toBe(true);
+    expect(diagram()).toBe("preview");
+    // In the caption, after "Fl".
+    current.select(view.state.doc.child(0).child(0).nodeSize + 4);
+    expect(run(setCodePreview("code"))).toBe(true);
+    expect(diagram()).toBe("code");
+    const before = view.state;
+    expect(run(setCodePreview("code"))).toBe(false);
+    expect(view.state).toBe(before);
+  });
+
   test("an empty diagram or one Mermaid can't read gives an error, not a throw", async () => {
     expect(await renderMermaid("  ")).toEqual({ error: "Empty diagram" });
     const failing = { default: { initialize() {}, render: () => Promise.reject(new Error("Parse error on line 1")) } };

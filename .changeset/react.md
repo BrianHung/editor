@@ -35,3 +35,5 @@ Breaking: `defaultModeLabels` is no longer exported. `ModeLabels` takes any of t
 `useFocusChange(fn)` hears whether the text has focus: once for the view, then on each focus and blur.
 
 `useKeymap` makes its keymap again when a key switches between `null` and a command.
+
+Registry: a block menu's "Turn into" and the toolbar's block menu keep the block's own kind enabled, though its command has nothing to do there.

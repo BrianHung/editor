@@ -1,12 +1,12 @@
 import type { Command } from "prosemirror-state";
 import { targetCodeBlock } from "./schema";
 
-/** Whether the long lines of the code block at `pos` (or the selection's) wrap or scroll. */
+/** Whether the long lines of the code block at `pos` (or the selection's) wrap or scroll. Fails when they already do. */
 export const setCodeWrap =
   (wrap: boolean, pos?: number): Command =>
   (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
-    if (!block) return false;
+    if (!block || !!block.node.attrs.wrap === wrap) return false;
     dispatch?.(state.tr.setNodeAttribute(block.pos, "wrap", wrap));
     return true;
   };

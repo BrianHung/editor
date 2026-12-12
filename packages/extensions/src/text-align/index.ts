@@ -13,7 +13,10 @@ export interface TextAlignOptions {
   types?: string[];
 }
 
-/** Align the selected textblocks, or put them back to the start with null. */
+/**
+ * Align the selected textblocks, or put them back to the start with null. Where they are aligned so
+ * already it still applies, dispatching nothing, so its keys (⌘⇧R) never reach the browser.
+ */
 export const setTextAlign =
   (align: Alignment | null): Command =>
   (state, dispatch) => {
@@ -29,7 +32,7 @@ export const setTextAlign =
       return false;
     });
     if (!applies) return false;
-    if (dispatch) {
+    if (dispatch && changed.length) {
       const tr = state.tr;
       for (const pos of changed) tr.setNodeAttribute(pos, "align", align);
       dispatch(tr);

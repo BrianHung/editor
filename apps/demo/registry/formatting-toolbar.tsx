@@ -160,7 +160,7 @@ export function BlockMenu({
             command(view.state, view.dispatch, view);
           }}
         >
-          <ChoiceItems items={items} />
+          <ChoiceItems items={items} current={current?.type.id} />
         </EditorMenuRadioGroup>
       </EditorMenuContent>
     </EditorMenu>
@@ -183,15 +183,15 @@ export const useRunnable = (choices: BlockChoice[], run: (state: EditorState, co
     (a, b) => a.length === b.length && a.every((id, i) => id === b[i]),
   );
 
-/** A menu's choices, each enabled only while its command can run. Mounted only while the menu is open. */
-function ChoiceItems({ items }: { items: BlockChoice[] }) {
+/** A menu's choices, each enabled while its command can run or it is the `current` one. Mounted only while the menu is open. */
+function ChoiceItems({ items, current }: { items: BlockChoice[]; current?: string }) {
   const runnable = useRunnable(items);
   return items.map((choice) => (
     <EditorMenuRadioItem
       key={choice.type.id}
       value={choice.type.id}
       closeOnClick
-      disabled={!runnable.includes(choice.type.id)}
+      disabled={choice.type.id !== current && !runnable.includes(choice.type.id)}
       icon={choice.icon && <choice.icon className="size-4" />}
       shortcut={choice.shortcut}
       aria-label={choice.content ? choice.label : undefined}

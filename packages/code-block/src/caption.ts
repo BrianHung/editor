@@ -59,7 +59,8 @@ const inCode = (doc: Node, figure: number) => {
 /**
  * Give the code block at `pos` (or the selection's) a caption, or take it away with null. A new
  * caption, which wraps the block in a figure, takes the cursor; the figure takes over the block's
- * width, and gives it back when the caption goes.
+ * width, and gives it back when the caption goes. Fails when the caption is already that, or there
+ * is none to take away.
  */
 export const setCodeCaption =
   (caption: string | null, pos?: number): Command =>
@@ -70,7 +71,7 @@ export const setCodeCaption =
     if (!figureType || !captionType) return false;
     const figure = figureAround(state.doc, block.pos);
     if (caption === null) {
-      if (!figure) return true;
+      if (!figure) return false;
       if (dispatch) {
         const layout = figure.node.attrs.layout ?? null;
         const code = layout === null ? block.node : block.node.type.create({ ...block.node.attrs, layout }, block.node.content);
@@ -83,7 +84,7 @@ export const setCodeCaption =
     }
     const words = caption ? state.schema.text(caption) : null;
     if (figure) {
-      if (figure.node.lastChild?.textContent === caption) return true;
+      if (figure.node.lastChild?.textContent === caption) return false;
       if (dispatch) {
         const start = figure.pos + 1 + block.node.nodeSize + 1;
         dispatch(state.tr.replaceWith(start, figure.pos + figure.node.nodeSize - 2, words ?? []));

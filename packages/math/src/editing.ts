@@ -147,7 +147,8 @@ export const closeMathTo =
 
 /**
  * Set the open equation's source to `latex`, changing only the characters that differ, so an edit
- * from a field merges with another person's edit to the same equation.
+ * from a field merges with another person's edit to the same equation. Fails when it is the source
+ * already.
  */
 export const setMathSource =
   (latex: string): Command =>
@@ -156,7 +157,8 @@ export const setMathSource =
     const node = open && state.doc.nodeAt(open.pos);
     if (!open || !isMath(node)) return false;
     const old = node.textContent;
-    if (old === latex || !dispatch) return true;
+    if (old === latex) return false;
+    if (!dispatch) return true;
     const { start, end } = sharedEnds(old, latex);
     const from = open.pos + 1 + start;
     const to = open.pos + 1 + old.length - end;

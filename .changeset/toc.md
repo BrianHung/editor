@@ -27,3 +27,5 @@ The Markdown rule says which nodes it writes as containers (`containers`), so a 
 Breaking: `defaultTableOfContentsLabels` is no longer exported. `TableOfContentsLabels` takes any of its words and keeps English for the rest: `<TableOfContentsLabels.Provider value={{ label: "…" }}>`, with no spread of the defaults.
 
 Breaking: `tableOfContentsAttrsOf` is gone: read `node.attrs.color`.
+
+Breaking: `setTableOfContentsColor` fails on the color the table of contents has.

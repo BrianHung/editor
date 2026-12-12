@@ -100,13 +100,13 @@ export function defineBlockWidth({ type, widths = widthsAll }: BlockWidthOptions
   );
 }
 
-/** Set the width of the top-level block at `pos`, or put it back in the column with null. Fails where the block takes no such width. */
+/** Set the width of the top-level block at `pos`, or put it back in the column with null. Fails where the block takes no such width or has it already. */
 export const setBlockWidth =
   (width: BlockWidth | null, pos: number): Command =>
   (state, dispatch) => {
     const node = state.doc.nodeAt(pos);
     if (!node || !("layout" in node.attrs) || state.doc.resolve(pos).depth !== 0) return false;
-    if (node.attrs.layout === width) return true;
+    if (node.attrs.layout === width) return false;
     try {
       node.type.create({ ...node.attrs, layout: width });
     } catch {

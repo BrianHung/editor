@@ -175,6 +175,8 @@ test("inserting takes the empty line's place or goes after a selected block, lea
   state = state.apply(state.tr.setSelection(NodeSelection.create(state.doc, 6)));
   setTableOfContentsColor("red")(state, (tr) => (state = state.apply(tr)));
   expect(state.doc.child(1).attrs.color).toBe("red");
+  // The color it has already: nothing to do.
+  expect(setTableOfContentsColor("red")(state, () => expect.unreachable())).toBe(false);
   insertTableOfContents(state, (tr) => (state = state.apply(tr)));
   expect(state.doc.toString()).toBe('doc(heading("Plan"), table_of_contents, table_of_contents, paragraph)');
 });

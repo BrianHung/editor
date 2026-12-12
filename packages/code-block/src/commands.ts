@@ -10,13 +10,14 @@ const INDENT = "  ";
 /** Make the selected blocks code, in no language: ⌘⌥C. Set one with `setCodeLanguage(language)`. */
 export const setCodeBlock: Command = setBlockType("code_block");
 
-/** Set the language of the code block at `pos`, or the selection's. */
+/** Set the language of the code block at `pos`, or the selection's. Fails when it has that language. */
 export const setCodeLanguage =
   (language: string, pos?: number): Command =>
   (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
-    if (!block) return false;
-    dispatch?.(state.tr.setNodeAttribute(block.pos, "language", normalizeLanguage(language)));
+    const normal = normalizeLanguage(language);
+    if (!block || block.node.attrs.language === normal) return false;
+    dispatch?.(state.tr.setNodeAttribute(block.pos, "language", normal));
     return true;
   };
 

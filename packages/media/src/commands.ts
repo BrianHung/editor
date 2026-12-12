@@ -98,15 +98,19 @@ export const insertMedia =
  * Change some of a media block's attributes (its `width`, `align`, `alt`…), the selected block's
  * by default; it stays selected if it was. Attributes it doesn't have, and `undefined` ones, are left.
  * `name` limits it to one kind of block, and types `attrs` as that kind's: `setMediaAttrs({ alt }, pos, "image")`.
+ * Fails when the block has every one already.
  */
 export const setMediaAttrs =
   <N extends string = string>(attrs: Partial<MediaBlockAttrsOf<N> & MediaAttrs>, pos?: number, name?: N): Command =>
   (state, dispatch) => {
     const block = mediaAt(state, pos);
     if (!block || (name && block.node.type.name !== name)) return false;
+    const { node } = block;
+    const changed = Object.entries(attrs).filter(([attr, value]) => attr in node.attrs && value !== undefined && node.attrs[attr] !== value);
+    if (!changed.length) return false;
     if (dispatch) {
       const tr = state.tr;
-      for (const [attr, value] of Object.entries(attrs)) if (attr in block.node.attrs && value !== undefined) tr.setNodeAttribute(block.pos, attr, value);
+      for (const [attr, value] of changed) tr.setNodeAttribute(block.pos, attr, value);
       dispatch(keepSelected(state, tr, block.pos));
     }
     return true;

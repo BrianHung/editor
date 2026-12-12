@@ -27,3 +27,5 @@ Breaking: `defaultMathLabels` is no longer exported. `MathLabels` takes any of i
 Breaking: `mathEditModeOf` is no longer exported.
 
 Enter on a `$$` line, asked without `dispatch`, only answers: it builds the equation only when it runs.
+
+Breaking: `setMathSource` fails on the source the equation has, rather than answering true with nothing to do.

@@ -34,6 +34,8 @@ test("a block's width is its layout attribute, in and out of HTML, and data-layo
   expect(setBlockWidth("full", second)(view.state, view.dispatch)).toBe(false);
   expect(setBlockWidth(null, 0)(view.state, view.dispatch)).toBe(true);
   expect(view.dom.children[0]?.hasAttribute("data-layout")).toBe(false);
+  // The width it has: nothing to do.
+  expect(setBlockWidth(null, 0)(view.state, () => expect.unreachable())).toBe(false);
   // A block inside another isn't on the page's grid: no width for it.
   expect(setBlockWidth("wide", 1)(view.state, view.dispatch)).toBe(false);
   view.destroy();

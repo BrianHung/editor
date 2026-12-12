@@ -1,6 +1,6 @@
 import { defineBasicExtension } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
-import { apply, type Builder, tagged } from "@editor-components/test-utils";
+import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
 import { setBackground, setBlockColor, setColor } from "../src/color";
 import { continueOrLeaveList } from "../src/list";
@@ -27,8 +27,8 @@ describe("setTextAlign", () => {
 
   test("puts them back to the start with null", () => apply(extension, doc(p({ align: "right" }, "o<a>ne")), setTextAlign(null), doc(p("one"))));
 
-  test("runs, changing nothing, on blocks already aligned", () =>
-    apply(extension, doc(p({ align: "center" }, "o<a>ne")), setTextAlign("center"), doc(p({ align: "center" }, "one"))));
+  test("runs, dispatching nothing, on blocks already aligned", () =>
+    expect(setTextAlign("center")(stateOf(extension, doc(p({ align: "center" }, "o<a>ne"))), () => expect.unreachable())).toBe(true));
 
   test("fails where no block takes an alignment", () => apply(extension, doc(pre("x<a>")), setTextAlign("center"), null));
 });
@@ -53,6 +53,8 @@ describe("setToggleHeading", () => {
 
   test("sets the level of the toggle heading it is in", () =>
     apply(extension, doc(toggle(h1("A<a>"), p("body"))), setToggleHeading({ level: 2 }), doc(toggle(h2("A"), p("body")))));
+
+  test("fails on a toggle heading of that level", () => apply(extension, doc(toggle(h1("A<a>"), p("body"))), setToggleHeading({ level: 1 }), null));
 
   test("unsetToggleHeading leaves a plain heading with what was inside after it", () =>
     apply(extension, doc(toggle(h1("A<a>"), p("body"))), unsetToggleHeading, doc(h1("A<a>"), p("body"))));
