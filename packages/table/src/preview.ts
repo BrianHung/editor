@@ -148,7 +148,8 @@ function decorate(state: EditorState, preview: TableResizePreview): DecorationSe
 
 /**
  * The resize being previewed: kept in plugin state, mapped through every change (another peer's edit
- * above the table moves it), drawn as decorations, and ended by a change to the table itself.
+ * above the table moves it), and drawn as decorations. A change to the table itself works out again
+ * what it shows, as only empty lines at the end can be taken off; it ends when the table goes.
  */
 export const previewPlugin = new Plugin<TableResizePreview | null>({
   key: previewKey,

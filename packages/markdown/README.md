@@ -60,12 +60,12 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 | Node or mark | Markdown | Lost |
 |---|---|---|
 | paragraph, heading 1–6, blockquote, horizontal rule | `#`, `>`, `---` | An empty paragraph |
-| bullet and numbered lists | `- `, `3. `, tight or loose as the list's `tight` says (read from the Markdown, tight for a list made in the editor); a list right after one of its kind takes `*` or `1)` | Nothing |
-| to-do (`checklist_item`) | `- [ ] `, `- [x] ` | Nothing. Read back, blocks nested under a task follow it, as a to-do holds only its line |
+| bullet and numbered lists | `- `, `3. `, tight or loose as the list's `tight` says (read from the Markdown, tight for a list made in the editor); a list right after one of its kind (to-dos counting as bulleted) takes `*` or `1)` | A tight list with a to-do under one of its items reads back loose |
+| to-do (`checklist_item`) | `- [ ] `, `- [x] ` | Nothing. Read back, blocks nested under a task follow it, as a to-do holds only its line, and a task in a numbered list splits it, the items after it keeping their numbers |
 | toggle list, toggle heading | `:::toggle` holding the list, or the heading and its blocks | Nothing |
 | callout | `:::callout{icon color}`. GitHub's alerts (`> [!TIP]`) read as callouts | Nothing |
 | code block, Mermaid | A fence with the language: ```` ```ts {wrap caption="…"} ```` (a caption reads as a `code_figure`), ```` ```mermaid {preview="code"} ```` | Nothing |
-| math | `$x$` and `$$` blocks. A `$` in text is escaped | Spaces at either end of an equation |
+| math | `$x$` and `$$` blocks, the block's lines inside a quote or list item like any other's. A `$` in text is escaped | Spaces at either end of an equation. An empty equation in a line. An equation in a line right next to a letter or digit (`a$x$`) reads back as text |
 | table | GitHub's table, the first row the header; `<br>` for a line break in a cell | Merged cells, column widths, a header column, alignment. A first row of plain cells becomes the header |
 | image | `![alt](src "title")`; with a caption, width or alignment, in `:::figure{width align}` with the caption | Aspect ratio, an upload in progress. An empty `alt` reads as none |
 | inline image | `![alt](src)`; `<img>` reads as one | Nothing |

@@ -99,8 +99,8 @@ function widen(span: Span, changes: readonly ReviewChange[]): Span {
 }
 
 /**
- * A change after the edit, which only moved: by `grown` positions, and when it is named by its index
- * (a block added or removed), on by the `added` blocks.
+ * A change after the edit, which only moved: by `grown` positions, and when it is named by its
+ * indexes (its blocks have no `id`), on in the document by the `added` blocks.
  */
 function moveChange(change: IndexedChange, grown: number, added: number): IndexedChange {
   const index = change.index && ([change.index[0], change.index[1] + added] as const);

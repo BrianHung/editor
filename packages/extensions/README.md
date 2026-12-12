@@ -48,7 +48,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineSubscript`, `defineSuperscript` | ⌘, and ⌘.; each takes the other off |
 | `defineColor` | Text and background colors; ⌘⇧H (`toggleHighlight`) toggles a background |
 | `defineLink` | Links; a URL pasted over selected text links it; a web address typed and followed by a space becomes one; where the text can't be edited (the `"comment"` and `"view"` modes), a click opens a link in a new tab |
-| `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are prosemirror-history's own commands. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
+| `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are core's commands, which prosemirror-history's `undo` and `redo` run. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
 | `defineBlockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |
 | `defineBlockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
 | `defineBaseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins |
@@ -101,9 +101,11 @@ A space each is an element, so a long document (past about 10,000 positions, a f
 
 They show from the start unless `visible: false`. `setInvisibleCharacters(visible)` and `toggleInvisibleCharacters` show and hide them, and `isInvisibleCharacters(state)` says whether they show.
 
-### Links
+### Lists
 
 `continueList` is the list's Enter: it starts the next item, or moves an empty one out a level. `continueOrLeaveList` takes an empty one out of every list instead, as a chat box's Enter does. `indentListItem` and `outdentListItem` are its Tab and Shift+Tab.
+
+### Links
 
 `linkAt(state, range?)` returns `{ from, to, href }` for the link around the cursor or selection, or around `range`, or null. `setLink(href, { title? })` links the selected text, or points the whole link around the cursor somewhere else, keeping its title unless given one. `removeLink` takes off the whole link around the cursor, or every link in the selection. Each is one undo step.
 
@@ -130,7 +132,7 @@ const quote = pasteLinkChoices.of({
 });
 
 pastedLinkOf(state); // { from, to, url } until anything else changes the text or the selection
-pasteLinkChoicesOf(state); // ["mention", "link", "bookmark", "quote"]: what applies, then "link"
+pasteLinkChoicesOf(state); // ["mention", "bookmark", "quote", "link"]: what applies, then "link"
 pasteLinkAs("mention")(state, dispatch); // one undo step: undo gives the link back
 ```
 
@@ -172,7 +174,7 @@ The variables use `light-dark()`, so the `color-scheme` where the text is drawn 
 
 For HTML read outside the editor, write the values out for one scheme: `getHTML(doc, { serializer: colorSerializer(doc.type.schema, { palette, scheme: "light" }) })`.
 
-A pasted `<mark>` is a yellow background.
+A pasted `<mark>` takes the `highlight` background, `"yellow"` unless `defineColor({ highlight })` says otherwise, the one ⌘⇧H toggles.
 
 ### Block types
 
