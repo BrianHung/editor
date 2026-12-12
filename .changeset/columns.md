@@ -13,3 +13,7 @@ Breaking: `insertColumns(count)` and `wrapInColumns(count)` need their count.
 `placeBeside` says no beside a block that holds the blocks it moves, so its dry run and its run agree.
 
 The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.
+
+`placeBeside` says no beside a block whose parent can't hold a row in its place, such as a captioned code block in its figure, where it used to split the figure.
+
+A column resize previews at most once a frame, as prosemirror-tables' `columnResizing` draws only on moves, and `previewColumnWidths` dispatches nothing for widths already drawn. A cancelled resize (`pointercancel`, or the handle losing its capture) draws the row's own widths again and stores nothing, and one released where it started stores nothing, so it leaves no undo step.

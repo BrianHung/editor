@@ -5,11 +5,14 @@ import type { Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { defineColumns } from "../src";
 import { type UseColumnResize, useColumnResize } from "../src/react";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+beforeEach(() => void vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame", "setTimeout", "clearTimeout"] }));
+afterEach(() => void vi.useRealTimers());
 
 let view: EditorView;
 let resize: UseColumnResize;
@@ -58,30 +61,38 @@ async function mount() {
 async function handleAt(place: HTMLElement, x: number) {
   await act(async () => {
     view.dom.querySelector("[data-node=column]")!.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: x }));
-    await new Promise(requestAnimationFrame);
+    vi.advanceTimersToNextFrame();
   });
   return place.querySelector("[data-slot=column-resize]")!;
 }
 
-test("a resize draws its widths in the DOM as it moves, and stores them as one change when it ends", async () => {
-  const { place, unmount } = await mount();
-  const [a, b] = layOut();
-  expect([...a.parentElement!.children]).toEqual([a, b]);
-  const handle = await handleAt(place, 200);
+/** The transactions the view dispatches from now on. */
+function record(): Transaction[] {
   const transactions: Transaction[] = [];
   const dispatch = view.dispatch.bind(view);
   view.dispatch = (tr) => {
     transactions.push(tr);
     dispatch(tr);
   };
+  return transactions;
+}
+
+const frame = () => act(async () => void vi.advanceTimersToNextFrame());
+const widthsOf = (el: HTMLElement) => Number(el.style.getPropertyValue("--editor-column-preview-width"));
+
+test("a resize draws its widths in the DOM as it moves, and stores them as one change when it ends", async () => {
+  const { place, unmount } = await mount();
+  const [a, b] = layOut();
+  expect([...a.parentElement!.children]).toEqual([a, b]);
+  const handle = await handleAt(place, 200);
+  const transactions = record();
   await act(async () => void pointer(handle, "pointerdown", 200));
   // 40 of the 392 the shares divide: a tenth more for the first column.
   await act(async () => void pointer(handle, "pointermove", 240));
   await act(async () => void pointer(handle, "pointermove", 278.4));
-  // A redraw of the editor leaves the widths drawn.
-  await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 0))));
-  expect(Number(a.style.getPropertyValue("--editor-column-preview-width"))).toBeCloseTo(0.7);
-  expect(Number(b.style.getPropertyValue("--editor-column-preview-width"))).toBeCloseTo(0.3);
+  await frame();
+  expect(widthsOf(a)).toBeCloseTo(0.7);
+  expect(widthsOf(b)).toBeCloseTo(0.3);
   expect(view.state.doc.lastChild!.firstChild!.attrs.width).toBeNull();
   expect(transactions.filter((tr) => tr.docChanged)).toHaveLength(0);
   await act(async () => void pointer(handle, "pointerup", 278.4));
@@ -92,14 +103,61 @@ test("a resize draws its widths in the DOM as it moves, and stores them as one c
   await unmount();
 });
 
+test("a resize previews at most once a frame, and not again for widths already drawn", async () => {
+  const { place, unmount } = await mount();
+  layOut();
+  const handle = await handleAt(place, 200);
+  const transactions = record();
+  await act(async () => void pointer(handle, "pointerdown", 200));
+  for (const x of [210, 220, 230, 240]) await act(async () => void pointer(handle, "pointermove", x));
+  expect(transactions).toHaveLength(0);
+  await frame();
+  expect(transactions).toHaveLength(1);
+  // The same place again: nothing to draw.
+  await act(async () => void pointer(handle, "pointermove", 240));
+  await frame();
+  expect(transactions).toHaveLength(1);
+  await act(async () => void pointer(handle, "pointerup", 240));
+  await unmount();
+});
+
+test("a cancelled resize draws the row's own widths again and stores nothing", async () => {
+  const { place, unmount } = await mount();
+  const [a] = layOut();
+  const handle = await handleAt(place, 200);
+  const before = view.state.doc;
+  await act(async () => void pointer(handle, "pointerdown", 200));
+  await act(async () => void pointer(handle, "pointermove", 240));
+  await frame();
+  expect(widthsOf(a)).toBeCloseTo(0.6);
+  await act(async () => void pointer(handle, "pointercancel", 240));
+  expect(view.state.doc).toBe(before);
+  expect(a.style.getPropertyValue("--editor-column-preview-width")).toBe("");
+  await unmount();
+});
+
+test("a resize released where it started stores nothing, so leaves no undo step", async () => {
+  const { place, unmount } = await mount();
+  layOut();
+  const handle = await handleAt(place, 200);
+  const transactions = record();
+  await act(async () => void pointer(handle, "pointerdown", 200));
+  await act(async () => void pointer(handle, "pointermove", 240));
+  await frame();
+  await act(async () => void pointer(handle, "pointermove", 200));
+  await act(async () => void pointer(handle, "pointerup", 200));
+  expect(transactions.filter((tr) => tr.docChanged)).toHaveLength(0);
+  await unmount();
+});
+
 test("a resize stores its widths on release, even after an edit above the row", async () => {
   const { place, unmount } = await mount();
-  // Unlaid out, every box is at 0: the pointer at 0 is in the gap.
-  const handle = await handleAt(place, 0);
-  await act(async () => void pointer(handle, "pointerdown"));
-  await act(async () => void pointer(handle, "pointermove"));
+  layOut();
+  const handle = await handleAt(place, 200);
+  await act(async () => void pointer(handle, "pointerdown", 200));
+  await act(async () => void pointer(handle, "pointermove", 240));
   await act(async () => void view.dispatch(view.state.tr.insertText("y", 1)));
-  await act(async () => void pointer(handle, "pointerup"));
-  expect(view.state.doc.lastChild!.firstChild!.attrs.width).not.toBeNull();
+  await act(async () => void pointer(handle, "pointerup", 240));
+  expect(view.state.doc.lastChild!.firstChild!.attrs.width).toBeCloseTo(0.6);
   await unmount();
 });

@@ -1,5 +1,5 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { union } from "@editor-components/core";
+import { defineNodes, union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
 import { defineColumns, insertColumns, placeBeside, setColumnWidths, wrapInColumns } from "../src";
@@ -59,5 +59,13 @@ describe("placeBeside", () => {
   test("fails beside itself, or beside a block that holds it", () => {
     apply(extension, doc(p("A"), p("B")), move(0, 3, 0, "right"), null);
     apply(extension, doc(quote(p("A")), p("B")), move(1, 4, 0, "right"), null);
+  });
+
+  test("fails beside a block whose parent can't hold a row in its place, as a captioned code block's figure", () => {
+    // A figure of one line, as a code figure is of its code and caption.
+    const framed = union(extension, defineNodes({ frame: { group: "block", content: "paragraph" } }));
+    const { doc, p, frame } = tagged(framed) as unknown as Record<string, Builder>;
+    if (!doc || !p || !frame) throw new Error("No frame in the schema");
+    apply(framed, doc(frame(p("A")), p("B")), move(4, 7, 1, "right"), null);
   });
 });

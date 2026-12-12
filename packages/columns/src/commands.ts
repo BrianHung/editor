@@ -169,8 +169,11 @@ function canPlace(state: EditorState, from: number, to: number, target: number):
     // A column holding only what is dragged: it would go beside itself.
     return !(from === target + 1 && to === target + node.nodeSize - 1);
   }
+  // The block becomes a row's column, the row taking its place, which its parent must hold: a code
+  // figure holds its code block and caption, never a row.
   const $target = state.doc.resolve(target);
-  return !columnListDepth($target) && t.column.validContent(Fragment.from(node));
+  const index = $target.index();
+  return !columnListDepth($target) && t.column.validContent(Fragment.from(node)) && $target.parent.canReplaceWith(index, index + 1, t.list);
 }
 
 /** What `placeBeside` moves, and where. */

@@ -35,16 +35,21 @@ export const columnWidthsPreviewOf = (state: EditorState) => columnsKey.getState
 
 /**
  * Draw `widths` on the columns of the row at `pos` without changing the document, as a resize does
- * while it moves; null draws the row's own again. The next change to the document ends it.
+ * while it moves; null draws the row's own again. The next change to the document ends it. Asking
+ * for what is already drawn dispatches nothing.
  */
 export const previewColumnWidths =
   (pos: number, widths: readonly number[] | null): Command =>
   (state, dispatch) => {
     const list = state.doc.nodeAt(pos);
     if (list?.type.name !== "column_list" || (widths && widths.length !== list.childCount)) return false;
-    dispatch?.(addEffects(state.tr, setPreview.of(widths && { pos, widths })).setMeta("addToHistory", false));
+    const next = widths && { pos, widths };
+    if (dispatch && !samePreview(columnWidthsPreviewOf(state), next)) dispatch(addEffects(state.tr, setPreview.of(next)));
     return true;
   };
+
+const samePreview = (a: ColumnWidthsPreview | null, b: ColumnWidthsPreview | null) =>
+  a === b || (!!a && !!b && a.pos === b.pos && a.widths.length === b.widths.length && a.widths.every((w, i) => w === b.widths[i]));
 
 /** The block being dragged by its handle, selected whole. */
 function draggedBlock(view: EditorView): { from: number; to: number } | null {
