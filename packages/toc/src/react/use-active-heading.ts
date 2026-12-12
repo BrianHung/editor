@@ -1,4 +1,4 @@
-import { isElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { useEditorView } from "@editor-components/react";
 import { type Heading, headingPos } from "@editor-components/toc";
@@ -30,7 +30,7 @@ export function useActiveHeading({ headings: list, line = 1 / 3 }: UseActiveHead
     const targets = list.map((h) => {
       const pos = headingPos(view.state, h);
       const dom = pos === null ? null : view.nodeDOM(pos);
-      return isElement(dom) ? dom : null;
+      return isDOMElement(dom) ? dom : null;
     });
     const above = new Set<number>();
     // The band is everything above the line, so a heading that crosses it in one long jump still

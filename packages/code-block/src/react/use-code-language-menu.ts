@@ -1,4 +1,4 @@
-import { isElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core";
 import { CODE_LANGUAGES, type CodeLanguage, closeCodeLanguageMenu, codeLanguageMenuOf, languageLabel, setCodeLanguage } from "@editor-components/code-block";
 import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
@@ -70,7 +70,7 @@ export function useCodeLanguageMenu({ languages = CODE_LANGUAGES, onPick }: UseC
     if (!view || pos === null) return null;
     return elementAnchor(() => {
       const dom = view.isDestroyed ? null : view.nodeDOM(pos);
-      return isElement(dom) ? dom.querySelector("[data-slot=code-language]") : null;
+      return isDOMElement(dom) ? dom.querySelector("[data-slot=code-language]") : null;
     }, view.dom);
   }, [view, pos]);
   return { open: pos !== null, language, languages: offered, pick, close, anchor };

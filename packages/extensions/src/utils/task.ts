@@ -1,4 +1,4 @@
-import { isElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core";
 import type { Command } from "prosemirror-state";
 
 /**
@@ -33,9 +33,9 @@ export function taskText(li: HTMLElement): HTMLElement {
   const line = li.querySelector(":scope > p, :scope > div") ?? li;
   const text = li.ownerDocument.createElement("span");
   for (const child of line.childNodes) {
-    if (isElement(child) && (/^(UL|OL)$/.test(child.tagName) || child.matches("input[type=checkbox], img[aria-roledescription=checkbox]"))) continue;
-    if (isElement(child) && child.matches(":is(p, label, span):first-child") && child.querySelector(":scope > input[type=checkbox]")) {
-      text.append(...[...child.childNodes].filter((n) => !(isElement(n) && n.matches("input[type=checkbox]"))).map((n) => n.cloneNode(true)));
+    if (isDOMElement(child) && (/^(UL|OL)$/.test(child.tagName) || child.matches("input[type=checkbox], img[aria-roledescription=checkbox]"))) continue;
+    if (isDOMElement(child) && child.matches(":is(p, label, span):first-child") && child.querySelector(":scope > input[type=checkbox]")) {
+      text.append(...[...child.childNodes].filter((n) => !(isDOMElement(n) && n.matches("input[type=checkbox]"))).map((n) => n.cloneNode(true)));
       continue;
     }
     text.append(child.cloneNode(true));

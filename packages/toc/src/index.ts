@@ -1,4 +1,4 @@
-import { addEffects, changedMapping, changedRanges, defineEffect, defineNodes, definePlugin, effectOf, union, isElement } from "@editor-components/core";
+import { addEffects, changedMapping, changedRanges, defineEffect, defineNodes, definePlugin, effectOf, union, isDOMElement } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { resolveColor } from "@editor-components/extensions/color";
@@ -190,7 +190,7 @@ const targetPlugin = new Plugin<Target | null>({
     handleScrollToSelection(view) {
       const target = targetKey.getState(view.state);
       const dom = target && view.nodeDOM(target.pos);
-      if (!target || !isElement(dom)) return false;
+      if (!target || !isDOMElement(dom)) return false;
       scrollToTop(dom, target.behavior === "smooth" && reducedMotion(dom) ? "auto" : target.behavior);
       return true;
     },

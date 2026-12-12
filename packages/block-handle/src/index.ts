@@ -11,8 +11,8 @@ import {
   type TransactionUpdate,
   transactionListeners,
   union,
-  isElement,
-  isNode,
+  isDOMElement,
+  isDOMNode,
   pluginViewOf,
   ViewPlugin,
 } from "@editor-components/core";
@@ -149,14 +149,14 @@ function blockAtPoint(view: EditorView, x: number, y: number): number | null {
  */
 function dragImage(view: EditorView, block: BlockRange): Element | null {
   const first = view.nodeDOM(block.from);
-  if (!isElement(first) || block.endIndex - block.startIndex < 2) return isElement(first) ? first : null;
+  if (!isDOMElement(first) || block.endIndex - block.startIndex < 2) return isDOMElement(first) ? first : null;
   const stack = view.dom.ownerDocument.createElement("div");
   stack.style.cssText = `position:fixed;top:-10000px;left:0;width:${first.getBoundingClientRect().width}px;pointer-events:none`;
   stack.className = view.dom.className;
   stack.setAttribute("data-slot", view.dom.getAttribute("data-slot") ?? "");
   for (let i = block.startIndex, pos = block.from; i < block.endIndex; i++) {
     const dom = view.nodeDOM(pos);
-    if (isElement(dom)) stack.append(dom.cloneNode(true));
+    if (isDOMElement(dom)) stack.append(dom.cloneNode(true));
     pos += block.parent.child(i).nodeSize;
   }
   // Inside the editor's parent, so its tokens and styles apply to the copy.
@@ -248,7 +248,7 @@ class HandleView implements PluginView {
 
   private up = (e: MouseEvent) => {
     this.pressed = false;
-    if (this.hovers() && isNode(e.target) && this.view.dom.contains(e.target)) this.follow(e.clientX, e.clientY);
+    if (this.hovers() && isDOMNode(e.target) && this.view.dom.contains(e.target)) this.follow(e.clientX, e.clientY);
   };
 
   private move = (e: MouseEvent) => {
@@ -277,7 +277,7 @@ class HandleView implements PluginView {
   private forward = (e: Event) => {
     const { view, win } = this;
     if (typeof win.DragEvent === "undefined" || !isDragEvent(e) || view.isDestroyed || e.defaultPrevented) return;
-    if (isNode(e.target) && view.dom.contains(e.target)) return;
+    if (isDOMNode(e.target) && view.dom.contains(e.target)) return;
     const point = nearestInside(view.dom, e.clientX, e.clientY);
     if (!point) return;
     e.preventDefault();

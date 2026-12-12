@@ -1,4 +1,4 @@
-import { addEffects, changedMapping, defineEffect, effectOf, isElement, isNode, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, changedMapping, defineEffect, effectOf, isDOMElement, isDOMNode, isRemoteTransaction } from "@editor-components/core";
 import type { Fragment, Node as PMNode, Slice } from "prosemirror-model";
 import { isHistoryTransaction } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
@@ -189,8 +189,8 @@ function rtl(view: EditorView | undefined, pos: number) {
   const win = view?.dom.ownerDocument.defaultView;
   if (!view || !win) return false;
   const { node } = view.domAtPos(pos);
-  const element = isElement(node) ? node : node.parentNode;
-  return isElement(element) && win.getComputedStyle(element).direction === "rtl";
+  const element = isDOMElement(node) ? node : node.parentNode;
+  return isDOMElement(element) && win.getComputedStyle(element).direction === "rtl";
 }
 
 /**
@@ -300,7 +300,7 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
       // and KaTeX's glyphs reach past the equation's own box, so a click on its edge can resolve to
       // the text around it.
       handleClick(view, _pos, event) {
-        if (!view.editable || !isNode(event.target)) return false;
+        if (!view.editable || !isDOMNode(event.target)) return false;
         const pos = view.posAtDOM(event.target, 0);
         const $pos = view.state.doc.resolve(pos);
         // In place, a click in an open equation's source puts the cursor there, as in any text.

@@ -4,8 +4,8 @@
  */
 
 /** Whether `value` is a DOM node, of any window. */
-export const isNode = (value: unknown): value is Node =>
+export const isDOMNode = (value: unknown): value is Node =>
   typeof value === "object" && value !== null && "nodeType" in value && typeof value.nodeType === "number";
 
 /** Whether `value` is an element, of any window. */
-export const isElement = (value: unknown): value is Element => isNode(value) && value.nodeType === 1;
+export const isDOMElement = (value: unknown): value is Element => isDOMNode(value) && value.nodeType === 1;

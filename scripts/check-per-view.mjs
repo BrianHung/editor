@@ -8,7 +8,7 @@
 //   `view.dom.ownerDocument` and its `defaultView`. `typeof document` guards are allowed.
 // - `instanceof` a DOM constructor (`Element`, `win.Element`, `globalThis.Node`): a global's is false
 //   for a node or an event of another window, and a window's is for one of any other. Check
-//   `nodeType`, as core's `isElement` and `isNode` do.
+//   `nodeType`, as core's `isDOMElement` and `isDOMNode` do.
 // - `new` a DOM constructor from the globals (`new KeyboardEvent`, `new globalThis.ResizeObserver`):
 //   take it from the view's window, or don't make one.
 // It reads each file alone, by name, so a plugin that reaches a module's state through a helper is
@@ -136,7 +136,7 @@ for (const file of files) {
   const visit = (node) => {
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword && (isDOM(node.right) || isWindowDOM(node.right))) {
       const name = node.right.getText(source);
-      report(node, name, `\`instanceof ${name}\` is false for one of another window: check \`nodeType\` (core's \`isElement\`, \`isNode\`).`);
+      report(node, name, `\`instanceof ${name}\` is false for one of another window: check \`nodeType\` (core's \`isDOMElement\`, \`isDOMNode\`).`);
     }
     if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && COLLECTIONS.test(node.expression.text) && byView(node.typeArguments?.[0]))
       report(node, node.expression.text, "a map by editor view: keep an editor's own state in its plugin view (`ViewPlugin`, `pluginViewOf`).");

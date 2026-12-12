@@ -1,4 +1,4 @@
-import { isElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core";
 import {
   type Attachment as AttachmentValue,
   attachmentFilesOf,
@@ -66,7 +66,7 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     const all = items(tray.current);
-    const item = isElement(event.target) ? event.target.closest<HTMLElement>("[data-slot=composer-attachment]") : null;
+    const item = isDOMElement(event.target) ? event.target.closest<HTMLElement>("[data-slot=composer-attachment]") : null;
     const at = item ? all.indexOf(item) : -1;
     // Keys on an item, not on its buttons.
     if (event.defaultPrevented || !view || at < 0 || event.target !== item) return;

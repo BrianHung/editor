@@ -1,4 +1,4 @@
-import { defineNodeAttr, definePlugin, isNode, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
+import { defineNodeAttr, definePlugin, isDOMNode, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES, type PageAttrs } from "./attrs";
@@ -97,7 +97,7 @@ class Press implements PluginView {
   }
 
   private readonly down = (e: MouseEvent) => {
-    if (e.button === 0 && isNode(e.target) && this.view.dom.contains(e.target)) this.at = { x: e.clientX, y: e.clientY };
+    if (e.button === 0 && isDOMNode(e.target) && this.view.dom.contains(e.target)) this.at = { x: e.clientX, y: e.clientY };
   };
 
   // ProseMirror's own distance for a press that moved.

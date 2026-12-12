@@ -1,4 +1,4 @@
-import { addEffects, isElement } from "@editor-components/core";
+import { addEffects, isDOMElement } from "@editor-components/core";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { Selection } from "prosemirror-state";
 import type { Node as ProseMirrorNode } from "prosemirror-model";
@@ -51,7 +51,7 @@ function nearestBlock(view: EditorView, text: Box, y: number): number | null {
 /** A top-level block's box on screen. */
 const boxOf = (view: EditorView, pos: number) => {
   const dom = view.nodeDOM(pos);
-  return isElement(dom) ? dom.getBoundingClientRect() : null;
+  return isDOMElement(dom) ? dom.getBoundingClientRect() : null;
 };
 
 /**
@@ -110,7 +110,7 @@ export function marquee(view: EditorView, margin: number) {
 
   const startsBox = (e: MouseEvent) => {
     if (e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey || !view.editable) return false;
-    const target = isElement(e.target) ? e.target : null;
+    const target = isDOMElement(e.target) ? e.target : null;
     if (!target) return false;
     // The text's own padding, or the page around it: an element that holds the editor. A control, a
     // menu or the block handle beside the text doesn't hold it, so a press there never starts a box.

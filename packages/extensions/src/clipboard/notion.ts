@@ -1,4 +1,4 @@
-import { isElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core";
 /**
  * Notion. Its HTML is its Markdown export as HTML: a to-do is an item that starts `[x]`, a callout is
  * the text `<aside>`, and colors and toggles aren't in it. The blocks themselves are on the clipboard
@@ -25,7 +25,7 @@ function firstText(el: Element): Text | null {
       if (child.textContent?.trim()) return child;
       continue;
     }
-    if (isElement(child) && !/^(UL|OL)$/.test(child.tagName)) {
+    if (isDOMElement(child) && !/^(UL|OL)$/.test(child.tagName)) {
       const text = firstText(child);
       if (text) return text;
     }

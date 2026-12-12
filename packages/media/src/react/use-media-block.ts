@@ -1,4 +1,4 @@
-import { isNode } from "@editor-components/core";
+import { isDOMNode } from "@editor-components/core";
 import {
   closeMediaPicker,
   type MediaAlign,
@@ -144,7 +144,7 @@ export function useMediaBlockState({
   }, []);
   useStopEvent((_view, event) => {
     if (event.type.startsWith("drag") || event.type === "drop") return false;
-    return !!frame.current && isNode(event.target) && frame.current.contains(event.target);
+    return !!frame.current && isDOMNode(event.target) && frame.current.contains(event.target);
   });
 
   const [live, setLive] = useState<Size | null>(null);

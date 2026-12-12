@@ -1,4 +1,4 @@
-import { Priority, definePlugin, insertParagraph, withPriority, isElement } from "@editor-components/core";
+import { Priority, definePlugin, insertParagraph, withPriority, isDOMElement } from "@editor-components/core";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
@@ -14,7 +14,7 @@ const key = new PluginKey("click-below");
 function isBelowLastBlock(view: EditorView, y: number) {
   const { doc } = view.state;
   const block = doc.lastChild && view.nodeDOM(doc.content.size - doc.lastChild.nodeSize);
-  return isElement(block) && y > block.getBoundingClientRect().bottom;
+  return isDOMElement(block) && y > block.getBoundingClientRect().bottom;
 }
 
 /**

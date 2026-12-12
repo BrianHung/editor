@@ -276,17 +276,13 @@ declare const undo: NamedCommand;
 declare const redo: NamedCommand;
 declare const indent: NamedCommand;
 declare const outdent: NamedCommand;
-declare const isNode: (value: unknown) => value is Node;
-declare const isElement: (value: unknown) => value is Element;
+declare const isDOMNode: (value: unknown) => value is Node;
+declare const isDOMElement: (value: unknown) => value is Element;
 declare function addAttrs(spec: DOMOutputSpec, attrs: Readonly<Record<string, string>>): DOMOutputSpec;
 declare class ViewPlugin<V extends PluginView> {
-    private readonly create;
-    private readonly live;
     constructor(create: (view: EditorView) => V);
     readonly view: (view: EditorView) => PluginView;
-    private isIn;
-    private make;
 }
 declare function pluginViewOf<V extends PluginView>(view: EditorView, plugin: ViewPlugin<V>): V | null;
 declare const leafText: (leaf: Node$1) => string;
-export { type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type GetHTMLOptions, type InsertParagraphOptions, type KeyBindings, type MarkComponent, type MarksOf, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveOptions, type Resolved, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, asSuggestion, changedMapping, changedRanges, clearFormatting, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectOf, effectsIn, effectsOf, enter, facetValue, facets, filterDispatch, getHTML, getText, hasEffect, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isEditable, isElement, isInside, isNode, isRemoteTransaction, keysOf, leafText, modeOf, onEffect, outdent, parseContent, pluginViewOf, redo, remote, remoteTransactions, resolve, sequence, setBlockType, setContent, setMode, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, withPriority, wrapIn };
+export { type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type GetHTMLOptions, type InsertParagraphOptions, type KeyBindings, type MarkComponent, type MarksOf, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveOptions, type Resolved, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, asSuggestion, changedMapping, changedRanges, clearFormatting, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectOf, effectsIn, effectsOf, enter, facetValue, facets, filterDispatch, getHTML, getText, hasEffect, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isDOMElement, isDOMNode, isEditable, isInside, isRemoteTransaction, keysOf, leafText, modeOf, onEffect, outdent, parseContent, pluginViewOf, redo, remote, remoteTransactions, resolve, sequence, setBlockType, setContent, setMode, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, withPriority, wrapIn };

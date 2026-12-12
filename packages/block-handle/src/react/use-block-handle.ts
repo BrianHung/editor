@@ -1,5 +1,5 @@
 import { blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenu } from "@editor-components/block-handle";
-import { sequence, isElement, isNode } from "@editor-components/core";
+import { sequence, isDOMElement, isDOMNode } from "@editor-components/core";
 import { type BlockRange, blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
@@ -17,7 +17,7 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
     getBoundingClientRect: () => {
       if (view.isDestroyed) return new DOMRect();
       const block = view.nodeDOM(pos);
-      if (!isElement(block)) return new DOMRect();
+      if (!isDOMElement(block)) return new DOMRect();
       const outer = block.getBoundingClientRect();
       let at = pos;
       let node = view.state.doc.nodeAt(pos);
@@ -27,7 +27,7 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
         node = node.firstChild;
       }
       const dom = view.nodeDOM(at);
-      const first = isElement(dom) ? dom : block;
+      const first = isDOMElement(dom) ? dom : block;
       const rect = first.getBoundingClientRect();
       const style = first.ownerDocument.defaultView?.getComputedStyle(first);
       if (!style) return outer;
@@ -61,7 +61,7 @@ const selectBlock =
   };
 
 /** Whether `target` is the handle or a popup it opened (`popupProps`, `partProps`). */
-const isPart = (target: EventTarget | null) => isElement(target) && !!target.closest("[data-block-handle-part]");
+const isPart = (target: EventTarget | null) => isDOMElement(target) && !!target.closest("[data-block-handle-part]");
 
 const noStore = () => () => {};
 const nothing = () => null;
@@ -144,7 +144,7 @@ export function useBlockHandle(): UseBlockHandle {
   const leave = useCallback(
     (e: { relatedTarget: EventTarget | null; buttons: number }) => {
       const to = e.relatedTarget;
-      if (!view || view.isDestroyed || e.buttons || isPart(to) || (isNode(to) && view.dom.contains(to))) return;
+      if (!view || view.isDestroyed || e.buttons || isPart(to) || (isDOMNode(to) && view.dom.contains(to))) return;
       if (!blockHandleOf(view.state)?.menu) hideBlockHandle(view);
     },
     [view],

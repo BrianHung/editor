@@ -1,6 +1,6 @@
 import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, Schema, type TagParseRule } from "prosemirror-model";
 import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
-import { isElement } from "./dom";
+import { isDOMElement } from "./dom";
 import type { AnyFacet, Part } from "./extension";
 import { type Facet, facets, isInput } from "./facet";
 
@@ -113,7 +113,7 @@ export function addAttrs(spec: DOMOutputSpec, attrs: Readonly<Record<string, str
   }
   if (typeof spec !== "object" || spec === null) return spec;
   const dom = "dom" in spec ? spec.dom : spec;
-  if (isElement(dom)) for (const [k, v] of Object.entries(attrs)) dom.setAttribute(k, joinAttr(k, dom.getAttribute(k) ?? undefined, v));
+  if (isDOMElement(dom)) for (const [k, v] of Object.entries(attrs)) dom.setAttribute(k, joinAttr(k, dom.getAttribute(k) ?? undefined, v));
   return spec;
 }
 

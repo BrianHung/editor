@@ -1,5 +1,5 @@
 import { columnWidthsOf, MIN_COLUMN_WIDTH, previewColumnWidths, setColumnWidths } from "@editor-components/columns";
-import { isElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core";
 import { useEditable, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -11,7 +11,7 @@ export interface ColumnGap {
 }
 
 /** `target` if it is an element, or null. */
-const elementOf = (target: unknown): Element | null => (isElement(target) ? target : null);
+const elementOf = (target: unknown): Element | null => (isDOMElement(target) ? target : null);
 
 /** The elements of the columns of the row at `pos`. */
 function columnsOf(view: EditorView, pos: number): Element[] {

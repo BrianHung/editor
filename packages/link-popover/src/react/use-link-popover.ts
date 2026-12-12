@@ -1,4 +1,4 @@
-import { indent, isNode, Priority, withPriority } from "@editor-components/core";
+import { indent, isDOMNode, Priority, withPriority } from "@editor-components/core";
 import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/extensions/link";
 import { closeLinkEditor, closeLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import type { EditorState } from "prosemirror-state";
@@ -106,7 +106,7 @@ export function useLinkPopover(): UseLinkPopover {
   }, [view]);
   useFocusChange((has, event) => {
     if (has || !event) setFocused(has);
-    else if (!(isNode(event.relatedTarget) && popover.current?.contains(event.relatedTarget))) blurred();
+    else if (!(isDOMNode(event.relatedTarget) && popover.current?.contains(event.relatedTarget))) blurred();
   });
 
   const viewing = !s.editing && s.empty && !!link && focused && !s.dismissed;
@@ -177,7 +177,7 @@ export function useLinkPopover(): UseLinkPopover {
   const onBlur = useCallback(
     (e: ReactFocusEvent<HTMLElement>) => {
       const to = e.relatedTarget;
-      if (!(isNode(to) && (e.currentTarget.contains(to) || view?.dom.contains(to)))) blurred();
+      if (!(isDOMNode(to) && (e.currentTarget.contains(to) || view?.dom.contains(to)))) blurred();
     },
     [view, blurred],
   );

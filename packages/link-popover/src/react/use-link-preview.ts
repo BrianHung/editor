@@ -1,4 +1,4 @@
-import { isElement, isNode } from "@editor-components/core";
+import { isDOMElement, isDOMNode } from "@editor-components/core";
 import { type LinkPreviewTarget, previewTargetAt } from "@editor-components/link-popover";
 import { previewTargetOf } from "#internal";
 import { elementAnchor, rangeAnchor, useEditorState, useEditorView, useFocusChange, type VirtualAnchor } from "@editor-components/react";
@@ -141,13 +141,13 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
     if (!view?.dom.ownerDocument.defaultView?.matchMedia?.("(hover: hover)").matches) return;
     const { dom } = view;
     const over = (event: PointerEvent) => {
-      const element = isElement(event.target) ? event.target.closest("a[href], [data-node=mention]") : null;
+      const element = isDOMElement(event.target) ? event.target.closest("a[href], [data-node=mention]") : null;
       const target = element && dom.contains(element) ? previewTargetAt(view, element) : null;
       dispatch(element && target ? { type: "over", preview: { source: element, target } } : { type: "leave" });
     };
     // Onto the card is staying, which the card says.
     const leave = (event: PointerEvent) => {
-      if (!(isElement(event.relatedTarget) && event.relatedTarget.closest("[data-slot=link-preview]"))) dispatch({ type: "leave" });
+      if (!(isDOMElement(event.relatedTarget) && event.relatedTarget.closest("[data-slot=link-preview]"))) dispatch({ type: "leave" });
     };
     dom.addEventListener("pointerover", over);
     dom.addEventListener("pointerleave", leave);
@@ -172,7 +172,7 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
     if (target.kind === "link") return rangeAnchor(view, target);
     return elementAnchor(() => {
       const dom = view.nodeDOM(target.pos);
-      return isElement(dom) ? dom : null;
+      return isDOMElement(dom) ? dom : null;
     }, view.dom);
   }, [view, shown]);
   const popupProps = useMemo(
@@ -181,7 +181,7 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
       onPointerEnter: () => dispatch({ type: "stay" }),
       // Back onto the text is the editor's to say.
       onPointerLeave: (e: ReactPointerEvent) => {
-        if (!(isNode(e.relatedTarget) && view?.dom.contains(e.relatedTarget))) dispatch({ type: "leave" });
+        if (!(isDOMNode(e.relatedTarget) && view?.dom.contains(e.relatedTarget))) dispatch({ type: "leave" });
       },
     }),
     [view],

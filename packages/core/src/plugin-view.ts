@@ -30,6 +30,8 @@ interface Live<V> {
 export class ViewPlugin<V extends PluginView> {
   /** Each editor's instance; null once it went with its editor, until the editor makes the plugin's view again. */
   private readonly live = new WeakMap<EditorView, Live<V> | null>();
+  /** Whether each list of plugins seen has this one. */
+  private readonly lists = new WeakMap<readonly Plugin[], boolean>();
 
   constructor(private readonly create: (view: EditorView) => V) {}
 
@@ -76,8 +78,15 @@ export class ViewPlugin<V extends PluginView> {
   }
 
   private isIn(view: EditorView): boolean {
-    const has = (plugin: Plugin) => plugin.spec.view === this.view;
-    return view.state.plugins.some(has) || !!view.props.plugins?.some(has);
+    const own = view.props.plugins;
+    return this.holds(view.state.plugins) || (!!own && this.holds(own));
+  }
+
+  /** Whether a list of plugins has this one, asked once per list: a state's is shared by every state of its configuration. */
+  private holds(plugins: readonly Plugin[]): boolean {
+    let holds = this.lists.get(plugins);
+    if (holds === undefined) this.lists.set(plugins, (holds = plugins.some((plugin) => plugin.spec.view === this.view)));
+    return holds;
   }
 
   private make(view: EditorView): Live<V> {

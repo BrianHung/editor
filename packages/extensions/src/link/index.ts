@@ -1,4 +1,4 @@
-import { defineInputRule, defineMarks, definePlugin, isElement, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
+import { defineInputRule, defineMarks, definePlugin, isDOMElement, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import type { MarkType, Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
@@ -159,7 +159,7 @@ const openOnClick = () =>
     props: {
       handleDOMEvents: {
         click(view, event) {
-          if (view.editable || event.button !== 0 || !isElement(event.target)) return false;
+          if (view.editable || event.button !== 0 || !isDOMElement(event.target)) return false;
           const link = event.target.closest("a[href]");
           const href = link?.getAttribute("href");
           if (!link || !href || !view.dom.contains(link) || !isSafeURL(href)) return false;

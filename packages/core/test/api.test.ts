@@ -8,7 +8,7 @@ import { expect, test } from "vitest";
 
 /*
  * Core's public API is frozen: this snapshots every name and signature in the built declarations,
- * comments left out, so a change to them fails until the snapshot is updated on purpose (`npx
+ * comments and private members left out, so a change to them fails until the snapshot is updated on purpose (`npx
  * vitest run -u test/api.test.ts`, with a changeset marked breaking). See DESIGN.md, "Core API".
  * Each entry is built alone, as tsup builds it, but whole rather than split into shared chunks, so
  * moving code between modules doesn't change it.
@@ -16,10 +16,31 @@ import { expect, test } from "vitest";
 
 const entries = ["src/index.ts", "src/binding.ts"];
 
-/** A declaration file without its comments. */
+/** Whether a class member is private (`private x` or `#x`): not API, so free to rename. */
+const isPrivate = (member: ts.ClassElement) =>
+  !!(ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Private) || (!!member.name && ts.isPrivateIdentifier(member.name));
+
+/** Every class without its private members. */
+const withoutPrivates: ts.TransformerFactory<ts.SourceFile> = (context) => (root) => {
+  const visit = (node: ts.Node): ts.Node =>
+    ts.isClassDeclaration(node)
+      ? context.factory.updateClassDeclaration(
+          node,
+          node.modifiers,
+          node.name,
+          node.typeParameters,
+          node.heritageClauses,
+          node.members.filter((m) => !isPrivate(m)),
+        )
+      : ts.visitEachChild(node, visit, context);
+  return ts.visitNode(root, visit) as ts.SourceFile;
+};
+
+/** A declaration file without its comments or private members. */
 function surface(file: string, text: string): string {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
-  return ts.createPrinter({ removeComments: true }).printFile(source);
+  const [api] = ts.transform(source, [withoutPrivates]).transformed;
+  return ts.createPrinter({ removeComments: true }).printFile(api!);
 }
 
 test("core's public API is the one in the snapshot", async () => {

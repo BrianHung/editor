@@ -213,7 +213,7 @@ const plugin = new Plugin({ view: presses.view, props: { handleScrollToSelection
 No map is keyed by a view. A closure keeps only what every editor can share: a loaded module, a
 cache keyed by an immutable value. DOM is made in the view's own document (`view.dom.ownerDocument`,
 its `defaultView`), never the global `document` or `window`, and a node is told by `nodeType`
-(`isElement`, `isNode`), never `instanceof Element`, so an editor works in an iframe, as
+(`isDOMElement`, `isDOMNode`), never `instanceof Element`, so an editor works in an iframe, as
 prosemirror-view's own code does.
 
 ## Events

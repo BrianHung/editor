@@ -1,4 +1,4 @@
-import { isElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core";
 import { Fragment, type NodeSpec, type Schema, type TagParseRule } from "prosemirror-model";
 
 /** The TeX source of rendered math: KaTeX's annotation, MathML's alt text, or a MediaWiki image's alt. */
@@ -23,7 +23,7 @@ const rendered = (tag: string, accept: (dom: HTMLElement) => boolean = () => tru
   ...(priority === undefined ? {} : { priority }),
   getAttrs: (dom) => (accept(dom) && texOf(dom) !== null ? null : false),
   getContent: (dom, schema: Schema) => {
-    const tex = isElement(dom) ? texOf(dom)?.trim() : undefined;
+    const tex = isDOMElement(dom) ? texOf(dom)?.trim() : undefined;
     return tex ? Fragment.from(schema.text(tex)) : Fragment.empty;
   },
 });

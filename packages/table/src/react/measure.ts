@@ -1,4 +1,4 @@
-import { isElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core";
 import type { TableAxis } from "@editor-components/table";
 import type { VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
@@ -46,7 +46,7 @@ const isTable = (element: Element): element is HTMLTableElement => element.nodeN
 /** The table drawn for the node at `pos`. */
 export function tableElement(view: EditorView, pos: number): HTMLTableElement | null {
   const dom = view.nodeDOM(pos);
-  return dom && isElement(dom) ? (isTable(dom) ? dom : dom.querySelector("table")) : null;
+  return dom && isDOMElement(dom) ? (isTable(dom) ? dom : dom.querySelector("table")) : null;
 }
 
 /**

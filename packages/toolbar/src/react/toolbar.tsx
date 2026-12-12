@@ -1,4 +1,4 @@
-import { isActive, isEditable, toggleBlockType, toggleMark, isElement } from "@editor-components/core";
+import { isActive, isEditable, toggleBlockType, toggleMark, isDOMElement } from "@editor-components/core";
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 import { type ComponentPropsWithoutRef, type ForwardedRef, type KeyboardEvent, forwardRef, useCallback, useMemo } from "react";
@@ -12,7 +12,7 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
 
 /** Whether a key pressed here belongs to a field (a link's URL) rather than to the toolbar. */
 const inField = (target: EventTarget) =>
-  isElement(target) &&
+  isDOMElement(target) &&
   (("isContentEditable" in target && target.isContentEditable) || target.matches("input, textarea, select, [role=combobox], [role=textbox]"));
 
 /**

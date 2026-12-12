@@ -1,4 +1,4 @@
-import { isElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import type { ColumnSide } from "./commands";
@@ -18,7 +18,7 @@ const REACH = 160;
 /** The screen box of the node drawn at `pos`. */
 function rectAt(view: EditorView, pos: number): DOMRect | null {
   const dom = view.nodeDOM(pos);
-  return isElement(dom) ? dom.getBoundingClientRect() : null;
+  return isDOMElement(dom) ? dom.getBoundingClientRect() : null;
 }
 
 /** The position of child `index` of the node at `pos`. */

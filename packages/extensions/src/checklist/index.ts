@@ -1,4 +1,4 @@
-import { defineInputRule, defineKeymap, defineNodes, definePlugin, enter, isActive, setBlockType, union, isElement } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, definePlugin, enter, isActive, setBlockType, union, isDOMElement } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
@@ -25,7 +25,7 @@ const pressToTick = () =>
     props: {
       handleDOMEvents: {
         mousedown(view, event) {
-          if (!view.editable || event.button !== 0 || !isElement(event.target)) return false;
+          if (!view.editable || event.button !== 0 || !isDOMElement(event.target)) return false;
           const box = event.target.closest("[data-slot=checklist-box]");
           if (!box || !view.dom.contains(box)) return false;
           // The to-do's text is its content, so a position in it resolves to the to-do.

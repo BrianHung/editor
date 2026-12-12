@@ -37,7 +37,7 @@ A plugin is made once per schema and shared by every editor from the extension, 
 - Breaking: `effectOf(tr, kind)` reads only a kind declared `defineEffect<T>({ set: true })`, a `SetEffectType`, whose each effect sets the whole value. Read any other kind in order with `effectsIn(tr)` or `effectsOf(tr, kind)`, so an effect that adds or changes part of a value never loses one of two in a `sequence`.
 - `undo` (⌘Z) and `redo` (⌘⇧Z, ⌘Y) are named commands, run by whichever history the editor has: `defineHistory` adds prosemirror-history's as their handlers, and a collaboration binding can add its own.
 - A node has one view: the highest of its node views and its framework components (`defineNodeComponents`) draws it, by priority as any facet's inputs are ranked, and `resolve` leaves the others out.
-- `isElement(value)` and `isNode(value)` tell a DOM node by its `nodeType`, as prosemirror-view does, so a check holds for an editor in an iframe, whose nodes `instanceof Element` calls foreign. Every package uses them.
+- `isDOMElement(value)` and `isDOMNode(value)` tell a DOM node by its `nodeType`, as prosemirror-view does, so a check holds for an editor in an iframe, whose nodes `instanceof Element` calls foreign. Every package uses them.
 
 `addAttrs(spec, attrs)` puts attributes on a `DOMOutputSpec`'s outer element, a style after the one it has: what node attributes and a color serializer write with. Building a schema is its own module, and a reconfiguration builds a new record of what it made, reading the old state's and leaving it as it was.
 
@@ -53,3 +53,8 @@ Core's API is frozen for v3's pre-releases: a test snapshots every name and sign
 - `definePlugin` takes any `PluginSource`, a readonly array included.
 - `setContent(content)` parses the content only when it dispatches, so asking whether it applies reads nothing.
 - `pluginViewOf(view, plugin)` answers null once the plugin's instance went with its destroyed editor, as CodeMirror's `view.plugin(p)` does, rather than making one nothing would destroy; it finds a plugin given to the view itself (`new EditorView(place, { plugins })`) too. `destroy` runs a microtask after the editor lets the plugin go, which is now documented.
+
+- Breaking: `isNode` and `isElement` are `isDOMNode` and `isDOMElement`. In a ProseMirror library a bare `Node` is a document node, and most callers handle both, so the name says which at every call.
+- `sequence`'s doc says what a dry run answers: whether each command applies to the state as it is, not to the state the ones before it would leave. A step that may have nothing left to do returns true either way.
+- `pluginViewOf` asks once per list of plugins whether it holds the plugin, not on every call.
+- The API snapshot leaves out private members, so renaming one doesn't fail the API test.

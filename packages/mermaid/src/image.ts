@@ -1,4 +1,4 @@
-import { isElement } from "@editor-components/core";
+import { isDOMElement } from "@editor-components/core";
 /** A diagram's size in its own units, from its `viewBox`, or as drawn when it has none. */
 export function diagramSize(svg: SVGSVGElement): { width: number; height: number } {
   const box = svg.viewBox?.baseVal;
@@ -8,7 +8,7 @@ export function diagramSize(svg: SVGSVGElement): { width: number; height: number
 }
 
 /** Whether `node` is an `<svg>`, from any window. */
-const isSVG = (node: Node): node is SVGSVGElement => isElement(node) && node.nodeName.toLowerCase() === "svg";
+const isSVG = (node: Node): node is SVGSVGElement => isDOMElement(node) && node.nodeName.toLowerCase() === "svg";
 
 /** Options for `diagramImage` and `downloadDiagram`. */
 export interface DiagramImageOptions {

@@ -1,4 +1,4 @@
-import { isNode } from "@editor-components/core";
+import { isDOMNode } from "@editor-components/core";
 import { bubbleMenuOf, toolbarFocusRequested } from "@editor-components/toolbar";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -118,7 +118,7 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
   const onKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLElement>) => {
       // Only from the toolbar itself: a popup it opened (a menu) closes on Escape first.
-      if (e.key !== "Escape" || e.defaultPrevented || !(isNode(e.target) && e.currentTarget.contains(e.target))) return;
+      if (e.key !== "Escape" || e.defaultPrevented || !(isDOMNode(e.target) && e.currentTarget.contains(e.target))) return;
       e.preventDefault();
       view?.focus();
     },

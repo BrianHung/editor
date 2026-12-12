@@ -181,7 +181,7 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   `ViewPlugin`, and `pluginViewOf(view, plugin)` reaches it, as CodeMirror's `view.plugin(p)` does.
   A map keyed by a state (a cache of what it works out) or by a window (a drag over the page) is not
   an editor's, and is allowed. DOM comes from the view's own document, and a node is told by
-  `nodeType` (core's `isElement`, `isNode`), as prosemirror-view does, since `instanceof Element` is
+  `nodeType` (core's `isDOMElement`, `isDOMNode`), as prosemirror-view does, since `instanceof Element` is
   false for one of another window. `scripts/check-per-view.mjs` flags module-level mutable state
   that a plugin reads, a map or set keyed by an `EditorView` anywhere, the global `document` and
   `window`, `instanceof` a DOM constructor, and `new` one from the globals.

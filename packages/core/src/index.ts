@@ -69,7 +69,7 @@ export {
   undo,
   wrapIn,
 } from "./commands";
-export { isElement, isNode } from "./dom";
+export { isDOMElement, isDOMNode } from "./dom";
 export { addAttrs } from "./schema";
 export { pluginViewOf, ViewPlugin } from "./plugin-view";
 export { leafText } from "./text";
