@@ -38,8 +38,8 @@ export function columnListDepth($pos: ResolvedPos): number {
 }
 
 /**
- * Where a row of columns goes for the selection: the depth of the block it replaces (an empty line)
- * or goes after. Inside columns it goes after their row; columns never nest.
+ * Where a row of columns goes for the selection: the position of the empty line it replaces
+ * (`replace`), or the position after the block it follows. Inside columns it goes after their row; columns never nest.
  */
 function rowPlace(state: EditorState, list: NodeType): { pos: number; replace: boolean } | null {
   const { $from } = state.selection;

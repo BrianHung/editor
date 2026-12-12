@@ -184,7 +184,7 @@ export const imageInlineNode: NodeSpec = {
 export function defineImage({ upload, accept = (file) => file.type.startsWith("image/"), naturalWidth }: MediaFileOptions = {}) {
   return union(
     defineNodes({ image: imageNode, image_inline: imageInlineNode }),
-    // On a page, past the text column: `layout` `wide` or `full`, as tables and code blocks have.
+    // On a page, past the text column: `layout` `wide` or `full`, as code blocks and columns have.
     defineBlockWidth({ type: "image" }),
     defineMediaBlock({
       name: "image",

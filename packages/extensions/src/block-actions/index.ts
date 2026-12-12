@@ -1,6 +1,7 @@
 import { defineKeymap, insertParagraph } from "@editor-components/core";
 import { type Attrs, Fragment, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { StepMap } from "prosemirror-transform";
 import { titled } from "../utils/titled";
 
 /** A run of sibling blocks: what a block's handle, its menu and the move keys act on. */
@@ -69,16 +70,8 @@ export function blockRangeAt(state: EditorState, pos: number): BlockRange | null
   return blockRangeOf(state, NodeSelection.create(state.doc, pos));
 }
 
-/** Put the selection back where it was, shifted by `offset`, on the moved or copied blocks. */
-function shiftSelection(tr: Transaction, selection: Selection, offset: number) {
-  if (selection instanceof NodeSelection) return tr.setSelection(NodeSelection.create(tr.doc, selection.from + offset));
-  if (selection instanceof TextSelection)
-    return tr.setSelection(TextSelection.between(tr.doc.resolve(selection.anchor + offset), tr.doc.resolve(selection.head + offset)));
-  // Another kind (blocks selected as blocks) moves through its JSON, which holds its anchor and head.
-  const json = selection.toJSON();
-  if (typeof json.anchor !== "number" || typeof json.head !== "number") return tr;
-  return tr.setSelection(Selection.fromJSON(tr.doc, { ...json, anchor: json.anchor + offset, head: json.head + offset }));
-}
+/** Put the selection back where it was, shifted by `offset`, on the moved or copied blocks: any kind, through its own `map`. */
+const shiftSelection = (tr: Transaction, selection: Selection, offset: number) => tr.setSelection(selection.map(tr.doc, StepMap.offset(offset)));
 
 /**
  * Move the selected blocks past the block above (`-1`) or below (`1`), keeping the selection on
@@ -116,11 +109,13 @@ export const moveBlock =
 function moveOut(state: EditorState, range: BlockRange, dir: -1 | 1, dispatch?: (tr: Transaction) => void) {
   const $item = state.doc.resolve(range.from);
   if ($item.depth < 1) return false;
-  const [before, after] = [$item.before(), $item.after()];
-  const target = dir < 0 ? before : after - (range.to - range.from);
+  const blocks = state.doc.slice(range.from, range.to).content;
+  // The item must hold what stays, and its parent the blocks, beside it.
+  const index = $item.index(-1) + (dir < 0 ? 0 : 1);
+  if (!range.parent.canReplace(range.startIndex, range.endIndex) || !$item.node(-1).canReplace(index, index, blocks)) return false;
+  const target = dir < 0 ? $item.before() : $item.after() - blocks.size;
   if (dispatch) {
-    const slice = state.doc.slice(range.from, range.to);
-    const tr = state.tr.delete(range.from, range.to).insert(target, slice.content);
+    const tr = state.tr.delete(range.from, range.to).insert(target, blocks);
     dispatch(shiftSelection(tr, state.selection, target - range.from).scrollIntoView());
   }
   return true;

@@ -1,18 +1,14 @@
 import { defineCommand, Priority } from "@editor-components/core";
-import type { Mark, MarkType, Node } from "prosemirror-model";
-import type { Command, EditorState, SelectionRange } from "prosemirror-state";
+import type { Mark, MarkType } from "prosemirror-model";
+import type { Command, EditorState } from "prosemirror-state";
+import { canMark, canMarkAt } from "../utils/marks";
 import { type ColorAttrs, type ColorKind, KINDS } from "./resolve";
 
-/** Whether `type` can go on some of the text in `ranges`, or at a cursor among them: prosemirror-commands' `markApplies`. */
-function markApplies(doc: Node, ranges: readonly SelectionRange[], type: MarkType): boolean {
-  return ranges.some(({ $from, $to }) => {
-    let can = $from.depth === 0 && doc.inlineContent && doc.type.allowsMarkType(type);
-    doc.nodesBetween($from.pos, $to.pos, (node) => {
-      if (can) return false;
-      can = node.inlineContent && node.type.allowsMarkType(type);
-    });
-    return can;
-  });
+/** Whether `type` can go on some of the selection's text, or on what is typed at its cursor. */
+function canColor(state: EditorState, type: MarkType): boolean {
+  const { empty, $from, ranges } = state.selection;
+  if (empty) return canMarkAt($from, state.storedMarks ?? $from.marks(), type);
+  return ranges.some(({ $from, $to }) => canMark(state.doc, $from.pos, $to.pos, type));
 }
 
 /** Set `kind` on the selection's text, keeping the other, or take it off with null; with a cursor, on what is typed next. */
@@ -20,7 +16,7 @@ const setMarkColor =
   (kind: ColorKind, value: string | null): Command =>
   (state, dispatch) => {
     const type = state.schema.marks.color;
-    if (!type || !markApplies(state.doc, state.selection.ranges, type)) return false;
+    if (!type || !canColor(state, type)) return false;
     const next = (mark: Mark | undefined) => {
       const attrs = { color: null, background: null, ...mark?.attrs, [kind]: value };
       return attrs.color || attrs.background ? type.create(attrs) : null;

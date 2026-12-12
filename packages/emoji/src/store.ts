@@ -10,8 +10,8 @@ export interface EmojiConfig {
 }
 
 /**
- * The editor's emoji configuration, fixed for its life: each field the first (highest) `defineEmoji`
- * that sets it gives, as CodeMirror's `combineConfig` merges.
+ * The editor's emoji configuration, fixed for its life: each field from the first (highest)
+ * `defineEmoji` that sets it, so a lower one that sets it too is ignored.
  */
 export const emojiConfig = defineFacet<{ store: EmojiStore | undefined; lazy: boolean | undefined }, EmojiConfig>({
   name: "emojiConfig",

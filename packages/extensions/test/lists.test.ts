@@ -1,6 +1,6 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { apply, type Builder, tagged } from "@editor-components/test-utils";
-import { describe, test } from "vitest";
+import { apply, type Builder, setup, tagged } from "@editor-components/test-utils";
+import { describe, expect, test } from "vitest";
 import { continueList, continueOrLeaveList, indentListItem, outdentListItem, toggleBulletList, toggleOrderedList } from "../src/list";
 import { toggleFold, toggleToggleList } from "../src/toggle-list";
 
@@ -24,7 +24,17 @@ describe("toggleBulletList", () => {
   test("makes a numbered list bulleted", () =>
     apply(extension, doc(ol(li(p("o<a>ne")), li(p("two")))), toggleBulletList, doc(ul(li(p("o<a>ne")), li(p("two"))))));
 
+  test("a numbered list made bulleted stays loose", () =>
+    apply(extension, doc(ol({ tight: false }, li(p("o<a>ne")))), toggleBulletList, doc(ul({ tight: false }, li(p("o<a>ne"))))));
+
   test("takes any line in as text: a code block's too", () => apply(extension, doc(pre("x<a>")), toggleBulletList, doc(ul(li(p("x<a>"))))));
+});
+
+test("“1. ” typed in a loose bulleted list numbers it and keeps it loose", () => {
+  const { type, view, destroy } = setup(extension, doc(ul({ tight: false }, li(p("<a>")))));
+  type("1. ");
+  expect(view.state.doc.eq(doc(ol({ tight: false }, li(p()))))).toBe(true);
+  destroy();
 });
 
 describe("toggleOrderedList and toggleToggleList", () => {

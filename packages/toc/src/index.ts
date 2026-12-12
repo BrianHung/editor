@@ -72,10 +72,9 @@ function outlineFrom(found: readonly Found[], previous?: Outline): Outline {
 }
 
 /**
- * The outline after `tr`, as prosemirror-search keeps its matches: a heading no change reached keeps
- * its object and maps its place, and only the ranges the change touched are read again. A heading
- * read again the same keeps its object too, and with none added, gone, reordered or changed the list
- * is the same array.
+ * The outline after `tr`: a heading no change reached keeps its object and maps its place, and only
+ * the ranges the change touched are read again. A heading read again the same keeps its object too,
+ * and with none added, gone, reordered or changed the list is the same array.
  */
 function updateOutline(outline: Outline, tr: Transaction): Outline {
   const mapping = changedMapping(tr);
@@ -277,8 +276,8 @@ export const setTableOfContentsColor =
   };
 
 /**
- * A table of contents: the `table_of_contents` block, the headings as a facet (`headingsOf`), and
- * the mark on the heading `scrollToHeading` went to.
+ * A table of contents: the `table_of_contents` block, the headings kept in plugin state
+ * (`headingsOf`), and the mark on the heading `scrollToHeading` went to.
  */
 export function defineTableOfContents() {
   return union(

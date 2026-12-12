@@ -16,7 +16,7 @@ export interface FileDropOptions {
   event: DragEvent;
   /** The files dropped, in order; never empty. */
   files: File[];
-  /** The document position under the pointer, else the selection's start. */
+  /** The document position under the pointer. */
   pos: number;
 }
 
@@ -34,12 +34,11 @@ const filesPlugin: Extension<never, never> = definePlugin(
         },
         handleDrop(view, event, _slice, moved) {
           const files = Array.from(event.dataTransfer?.files ?? []);
-          // A drag inside the editor moves its content, never files.
-          if (moved || !files.length) return false;
-          const pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos ?? view.state.selection.from;
-          if (!facetValue(view.state, fileDropHandlers).some((handle) => handle({ view, event, files, pos }))) return false;
-          event.preventDefault();
-          return true;
+          // A drag inside the editor moves its content, never files. ProseMirror asks only for a drop
+          // that has a position, and prevents its default when a handler takes it.
+          const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+          if (moved || !files.length || !at) return false;
+          return facetValue(view.state, fileDropHandlers).some((handle) => handle({ view, event, files, pos: at.pos }));
         },
       },
     }),
@@ -67,7 +66,7 @@ export const defineFilePasteHandler = (handler: FileHandler<FilePasteOptions>): 
 /**
  * Files dropped on the editor from outside it come to `handler`, with the position they fell at:
  * `defineFileDropHandler(({ view, files, pos }) => upload(view, files, pos))`. Return true when it
- * took them; the drop's default is then prevented. Handlers run highest priority first, until one does.
+ * took them; ProseMirror then prevents the drop's default. Handlers run highest priority first, until one does.
  */
 export const defineFileDropHandler = (handler: FileHandler<FileDropOptions>): Extension<never, never> => fileDropHandlers.of(handler);
 

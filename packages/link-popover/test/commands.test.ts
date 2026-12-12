@@ -2,7 +2,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
-import { closeLinkEditor, defineLinkPopover, isLinkEditorOpen, openLinkEditor } from "../src";
+import { closeLinkEditor, closeLinkPopover, defineLinkPopover, isLinkEditorOpen, linkPopoverOf, openLinkEditor } from "../src";
 
 const extension = union(defineBasicExtension(), defineLinkPopover());
 const { doc, p, a, pre } = tagged(extension);
@@ -27,6 +27,19 @@ describe("openLinkEditor", () => {
     const plain = defineBasicExtension();
     const { doc, p } = tagged(plain);
     apply(plain, doc(p("<a>one<b>")), openLinkEditor, null);
+  });
+});
+
+describe("closeLinkPopover", () => {
+  test("closes the popover of the link at the cursor", () => {
+    const state = apply(extension, doc(p(a("on<a>e"))), closeLinkPopover, doc(p(a("on<a>e"))));
+    expect(linkPopoverOf(state)).toEqual({ editing: false, dismissed: true });
+  });
+
+  test("fails with nothing open: outside a link, or a link already closed", () => {
+    apply(extension, doc(p("on<a>e")), closeLinkPopover, null);
+    const closed = apply(extension, doc(p(a("on<a>e"))), closeLinkPopover, doc(p(a("on<a>e"))));
+    expect(closeLinkPopover(closed)).toBe(false);
   });
 });
 

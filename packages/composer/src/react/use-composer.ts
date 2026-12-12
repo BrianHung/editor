@@ -53,7 +53,7 @@ export interface UseComposer {
   canSend: boolean;
   /** Why the message can't go, from a `refuseSend` rule, or null: for a hint beside the box ("1 character too long"). */
   refusal: string | null;
-  /** The files in the tray, each with its upload's status and progress. */
+  /** The files in the tray, each with its upload's status; how far each has got is `uploadProgressOf(view)`. */
   attachments: readonly Attachment[];
   /** Put files in the tray, from a picker of yours: they start uploading. Returns whether they went in. */
   addFiles(files: Iterable<File>): boolean;

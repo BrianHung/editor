@@ -90,7 +90,7 @@ export interface ComposerOptions {
 export interface ComposerHandlers {
   /**
    * Called with the message. Return a promise to hold the box pending until it settles: send is off
-   * while it is. A message that fails comes back into the box, if nothing has been typed since.
+   * while it is. A message that fails comes back into the box if the box is empty again (no text, no files) and it wasn't an edit.
    */
   onSend?: (message: Message) => unknown;
   /**

@@ -75,7 +75,7 @@ export interface Made {
   rules: ReadonlyMap<Part, PartMade<InputRule>>;
   bindings: ReadonlyMap<Part, PartMade<Bindings>>;
   /** Each keymap's plugin, with the bindings and the keys it kept. */
-  keymaps: ReadonlyMap<Part, { from: Bindings; left: string; plugin: Plugin }>;
+  keymaps: ReadonlyMap<Part, { from: Bindings; left: string | null; plugin: Plugin }>;
   /** The one input-rules plugin and the one node-views plugin, with what each was made from. */
   rulesPlugin: { from: readonly InputRule[]; plugin: Plugin } | null;
   viewsPlugin: { from: Readonly<Record<string, NodeViewConstructor>>; plugin: Plugin } | null;
@@ -163,7 +163,7 @@ export function resolve<E extends Extension>(
     return had.out;
   };
   const made = { plugins: new Map<Part, PartMade<Plugin>>(), rules: new Map<Part, PartMade<InputRule>>(), bindings: new Map<Part, PartMade<Bindings>>() };
-  const keymaps = new Map<Part, { from: Bindings; left: string; plugin: Plugin }>();
+  const keymaps = new Map<Part, { from: Bindings; left: string | null; plugin: Plugin }>();
   const plugins: Plugin[] = [];
   const rules: InputRule[] = [];
   const views: Record<string, NodeViewConstructor> = {};
@@ -182,7 +182,8 @@ export function resolve<E extends Extension>(
       const [bindings = NONE] = once(old?.bindings.get(part), made.bindings, part, () => [typeof source === "function" ? source(ctx) : source]);
       // A higher keymap's `null` takes its key from this one: the same plugin while what it leaves out is.
       const kept = Object.entries(bindings).filter(([key, command]) => command && !unbound.has(normalizeKey(key)));
-      const left = kept.length === Object.keys(bindings).length ? "" : kept.map(([key]) => key).join(" ");
+      // The keys a higher keymap left it, or null for all of them.
+      const left = kept.length === Object.keys(bindings).length ? null : kept.map(([key]) => key).join(" ");
       let had = old?.keymaps.get(part);
       if (!had || had.from !== bindings || had.left !== left)
         had = { from: bindings, left, plugin: keymap(Object.fromEntries(kept.filter((entry): entry is [string, Command] => !!entry[1]))) };

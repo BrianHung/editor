@@ -13,8 +13,8 @@ export type MathViewProps = Omit<NodeViewComponentProps, "ref"> & { "data-editin
  * `[data-slot=math-source]`: hidden, except while it is edited in place. The rendered equation is
  * `[data-slot=math-render]`: hidden while an inline equation is edited in place, and under the
  * source of a block one, previewing it.
+ * @internal
  */
-/** @internal */
 export function useMath({ nodeProps, children, ...props }: MathViewProps, block: boolean) {
   const labels = useMathLabels();
   const latex = nodeProps.node.textContent;

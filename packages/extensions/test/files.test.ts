@@ -59,20 +59,11 @@ describe("file handlers", () => {
       "<p>hi</p>",
     );
     view.posAtCoords = () => ({ pos: 2, inside: -1, affinity: 0 });
-    let prevented = false;
     const drop = (moved: boolean) =>
-      view.someProp("handleDrop", (f) =>
-        f(
-          view,
-          { dataTransfer: { files: [pdf] }, clientX: 0, clientY: 0, preventDefault: () => (prevented = true) } as unknown as DragEvent,
-          Slice.empty,
-          moved,
-        ),
-      );
+      view.someProp("handleDrop", (f) => f(view, { dataTransfer: { files: [pdf] }, clientX: 0, clientY: 0 } as unknown as DragEvent, Slice.empty, moved));
     expect(drop(true)).toBeFalsy();
     expect(drop(false)).toBe(true);
     expect(seen).toEqual([2]);
-    expect(prevented).toBe(true);
     view.destroy();
   });
 });

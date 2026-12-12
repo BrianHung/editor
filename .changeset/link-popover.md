@@ -13,3 +13,5 @@ Breaking: `useLinkPreview().popupProps.onPointerLeave` takes the pointer event: 
 Breaking: `defaultLinkPopoverLabels` is no longer exported. `LinkPopoverLabels` takes any of its words and keeps English for the rest: `<LinkPopoverLabels.Provider value={{ edit: "…" }}>`, with no spread of the defaults.
 
 Breaking: `previewTargetOf` is no longer exported; `useLinkPreview` reads it, and `previewTargetAt(view, element)` stays.
+
+Breaking: `closeLinkPopover` fails when nothing is open (no editor open, and no link at the cursor or one already closed), as a command that changes nothing should.

@@ -28,7 +28,7 @@ const ACTIVE = /^(?:text\/html|application\/xhtml\+xml|image\/svg\+xml|text\/xml
  * Whether a media block may load or link to `src`: a relative address, `http(s)`, `blob:`, or a
  * `data:` URL. With a `kind` (`"image"`, `"video"`), only a `data:` URL of that kind; without one (a
  * file's link), one of any type that doesn't run as a page (no HTML, SVG, XML or script). Anything
- * else, such as `javascript:`, is dropped. Core's `isSafeURL` reads it.
+ * else, such as `javascript:`, is dropped. The link extension's `isSafeURL` reads it.
  */
 export const isSafeMediaSrc = (src: string, kind?: string): boolean =>
   isSafeURL(src, { schemes: MEDIA_SCHEMES, data: kind ? [`${kind}/`] : (type) => !ACTIVE.test(type) });

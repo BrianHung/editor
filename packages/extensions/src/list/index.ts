@@ -9,7 +9,7 @@ import { liftTarget } from "prosemirror-transform";
 import { forListItem, isItemOf, outdentListItem, toggleList } from "../utils/list";
 import { liftAtLineStart } from "../utils/lift";
 import { isTaskList } from "../utils/task";
-import { nodeType } from "../utils/schema";
+import { nodeType, sharedAttrs } from "../utils/schema";
 
 /** Whether a node is a list item. */
 const isItem = (node: Node) => node.type === node.type.schema.nodes.list_item;
@@ -97,7 +97,7 @@ const convertingInputRule = (regexp: RegExp, type: NodeType, getAttrs?: (match: 
     if ($start.depth < 2 || $start.index(-1) !== 0 || $start.node(-1).type !== state.schema.nodes.list_item) return null;
     const list = $start.node(-2);
     if (list.type === type || !isList(list) || !type.validContent(list.content)) return null;
-    return state.tr.delete(start, end).setNodeMarkup($start.before(-2), type, getAttrs?.(match));
+    return state.tr.delete(start, end).setNodeMarkup($start.before(-2), type, { ...sharedAttrs(list, type), ...getAttrs?.(match) });
   });
 
 /** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one. */

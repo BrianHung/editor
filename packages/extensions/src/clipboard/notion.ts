@@ -162,7 +162,7 @@ export function notionBlocksToHTML(json: string, doc: Document, { lists = "neste
   };
   const children = (block: NotionBlock) => blocks(block.content ?? []);
 
-  /** One block, or null for one with nothing to show. */
+  /** One block's nodes, none for one with nothing to show. */
   const block = (b: NotionBlock): Node[] => {
     switch (b.type) {
       case "header":

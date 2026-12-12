@@ -4,6 +4,7 @@ import { InputRule } from "prosemirror-inputrules";
 import { Fragment, type Node, NodeRange } from "prosemirror-model";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
+import { sharedAttrs } from "../utils/schema";
 
 /** The toggle heading whose heading holds the cursor, if any. */
 function toggleHeadingAt(state: EditorState) {
@@ -39,8 +40,7 @@ function toggleHeadingRange(doc: Node, pos: number, level: number, until = pos) 
   if ($to.depth >= $pos.depth && $to.node($pos.depth - 1) === parent) end = Math.max(end, $to.indexAfter($pos.depth - 1));
   if (!parent.canReplaceWith(index, end, toggle)) return null;
   // The same block, so attributes both types have (a block id) are kept.
-  const kept = Object.fromEntries(Object.entries(block.attrs).filter(([name]) => name in (heading.spec.attrs ?? {})));
-  const attrs = { ...kept, level };
+  const attrs = { ...sharedAttrs(block, heading), level };
   const blocks = [heading.create(attrs, block.content, block.marks)];
   for (let i = index + 1; i < end; i++) blocks.push(parent.child(i));
   if (!toggle.validContent(Fragment.from(blocks))) return null;

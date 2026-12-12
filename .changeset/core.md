@@ -58,3 +58,4 @@ Core's API is frozen for v3's pre-releases: a test snapshots every name and sign
 - `sequence`'s doc says what a dry run answers: whether each command applies to the state as it is, not to the state the ones before it would leave. A step that may have nothing left to do returns true either way.
 - `pluginViewOf` asks once per list of plugins whether it holds the plugin, not on every call.
 - The API snapshot leaves out private members, so renaming one doesn't fail the API test.
+- A keymap made again under a new `null` that takes its only key loses that key.

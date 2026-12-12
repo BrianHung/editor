@@ -109,7 +109,7 @@ export const videoNode: NodeSpec = {
 export function defineVideo({ upload, accept = (file) => file.type.startsWith("video/"), naturalWidth }: MediaFileOptions = {}) {
   return union(
     defineNodes({ video: videoNode }),
-    // On a page, past the text column: `layout` `wide` or `full`, as tables and code blocks have.
+    // On a page, past the text column: `layout` `wide` or `full`, as code blocks and columns have.
     defineBlockWidth({ type: "video" }),
     defineMediaBlock({
       name: "video",

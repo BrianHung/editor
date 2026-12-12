@@ -1,7 +1,7 @@
 import type { Command } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
-import { createState, defineCommand, defineKeymap, defineNodes, type Extension, keysOf, Priority, union, withPriority } from "../src";
+import { createState, defineCommand, defineKeymap, defineNodes, type Extension, keysOf, Priority, resolve, union, withPriority } from "../src";
 
 const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 
@@ -41,6 +41,17 @@ describe("keymaps", () => {
     expect(press("Tab")).toBeNull();
     expect(press("Mod-Shift-x")).toBeNull();
     expect(press("Enter")).toBe("split");
+  });
+
+  test("a keymap made again under a new null loses its only key", () => {
+    const lower = defineKeymap({ Enter: named("split") });
+    const state = createState(union(base, lower));
+    const { plugins } = resolve(union(base, lower, withPriority(defineKeymap({ Enter: null }), Priority.high)), { schema: state.schema, state });
+    view = new EditorView(document.createElement("div"), { state: state.reconfigure({ plugins }) });
+    const mounted = view;
+    ran = null;
+    mounted.someProp("handleKeyDown", (f) => f(mounted, new KeyboardEvent("keydown", { key: "Enter" })));
+    expect(ran).toBeNull();
   });
 
   test("null unbinds only below it: a keymap above still has the key", () => {

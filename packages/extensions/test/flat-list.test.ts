@@ -4,6 +4,8 @@ import type { Node } from "prosemirror-model";
 import { afterEach, describe, expect, test } from "vitest";
 import { setup } from "@editor-components/test-utils";
 import { defineBasicExtension } from "@editor-components/basic";
+import { NodeSelection } from "prosemirror-state";
+import { moveBlock } from "../src/block-actions";
 import { isFolded, toggleFold } from "../src/flat-list";
 import { defineExtensionsMarkdown } from "../src/markdown";
 
@@ -113,6 +115,14 @@ describe("flat list keys", () => {
     press("Mod-Shift-ArrowDown");
     expect(outline(view.state.doc)).toBe('bullet("a") bullet("b" bullet("c")) bullet("d")');
     expect(view.state.selection.$from.parent.textContent).toBe("b");
+  });
+
+  test("an item's only block, selected as a node, doesn't move out and leave the item empty", () => {
+    const { view, run } = page("<ul><li><p>a</p></li><li><p>b</p></li></ul>");
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 1)));
+    expect(view.state.selection.$from.parent.type.name).toBe("list");
+    expect(run(moveBlock(-1))).toBe(false);
+    expect(outline(view.state.doc)).toBe('bullet("a") bullet("b")');
   });
 
   test("⌘Enter ticks a to-do; Enter continues it unticked", () => {

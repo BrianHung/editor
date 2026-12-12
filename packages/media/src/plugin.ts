@@ -307,7 +307,7 @@ export function mediaPlugin(): Plugin<MediaState> {
     view: mediaViews.view,
     props: {
       handlePaste(view, event) {
-        // Files a block takes went to `mediaFiles`, through core's file handlers; a lone link comes here.
+        // Files a block takes went to `mediaFiles`, through the files extension's handlers; a lone link comes here.
         const data = event.clipboardData;
         if (!data || isCopiedImage(data)) return false;
         const url = pastedURL(data);

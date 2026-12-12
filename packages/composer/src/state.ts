@@ -47,7 +47,7 @@ export const configured = defineEffect<ComposerConfig>();
 export const attached = defineEffect<readonly { id: string; file: File }[]>();
 /** A file out of it. */
 export const detached = defineEffect<string>();
-/** An upload's news: how far it has got, that it is in, that it failed, or that it starts again. */
+/** An upload's news: that it is in (with its `src`), that it failed, or that it starts again. */
 export const uploaded = defineEffect<{ id: string } & Partial<Pick<Attachment, "status" | "src">>>();
 
 /** A transaction that only changes the box's own state: not an edit, so not an undo step. */

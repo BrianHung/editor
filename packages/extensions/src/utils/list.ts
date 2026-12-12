@@ -4,6 +4,7 @@ import { NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
 import { findWrapping } from "prosemirror-transform";
 import { liftListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
 import type { Command, EditorState } from "prosemirror-state";
+import { sharedAttrs } from "./schema";
 
 /** Whether the selection starts in the line of an item of `list`: a block further down an item is its child. */
 export const isItemOf = (state: EditorState, list: string) => {
@@ -71,7 +72,7 @@ export const toggleList =
     if (!type) return false;
     const list = nearestList(state);
     if (list && list.node.type !== type && type.validContent(list.node.content)) {
-      dispatch?.(state.tr.setNodeMarkup(list.pos, type));
+      dispatch?.(state.tr.setNodeMarkup(list.pos, type, sharedAttrs(list.node, type)));
       return true;
     }
     if (isInside(state, type)) return outdentListItem(state, dispatch, view);

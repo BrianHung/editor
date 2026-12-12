@@ -107,7 +107,7 @@ const live = (preview: Preview | null) => (preview && (preview.source === SELECT
  * A card for the link or mention the pointer rests on, or the selection is on, in the editor: a
  * selected mention, or the cursor in a link when the editor has no link popover. `pending` says which
  * before the card opens, to start loading what it holds. Moving from one to another while a card
- * shows switches at once. Typing closes the card. Hovering needs a pointer that can hover; the
+ * shows switches at once. Escape closes the card, and any key one the pointer opened. Hovering needs a pointer that can hover; the
  * selection works everywhere, so keyboard users get the same card.
  */
 export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreviewOptions = {}): UseLinkPreview {

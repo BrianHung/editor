@@ -4,7 +4,7 @@ import { InputRule } from "prosemirror-inputrules";
 import type { EditorState } from "prosemirror-state";
 import { typedEmoji } from "./store";
 
-/** A shortcode at the start of a block or after a space or an opening bracket, as its closing colon is typed. */
+/** A shortcode at the start of a block or after a space, an opening bracket or a quote, as its closing colon is typed. */
 const SHORTCODE = /(?<=^|[\s([{"'])[:：]([\p{L}\p{M}\p{N}_+\-']+)[:：]$/u;
 
 /**

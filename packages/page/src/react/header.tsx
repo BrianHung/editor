@@ -130,8 +130,8 @@ function hiddenHeight(ref: RefObject<HTMLImageElement | null>): number {
 export type PageIconProps = ComponentPropsWithoutRef<"span">;
 
 /**
- * The page's icon, an emoji or an image (`data-node="image"`); nothing without one. It is drawn for the
- * eye (`aria-hidden`): put it in a button that names what it does, such as "Change icon".
+ * The page's icon, an emoji or an image (`data-image`); nothing without one. It and its children are
+ * drawn for the eye (`aria-hidden`): put it in a button that names what it does, such as "Change icon".
  */
 export function Icon({ children, ...props }: PageIconProps) {
   const { icon } = useHeader("Icon");

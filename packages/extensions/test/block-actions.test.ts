@@ -1,6 +1,8 @@
 import { getHTML, union } from "@editor-components/core";
 import { defineTable } from "@editor-components/table";
-import { NodeSelection, TextSelection } from "prosemirror-state";
+import type { Node } from "prosemirror-model";
+import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
+import type { Mappable } from "prosemirror-transform";
 import { afterEach, describe, expect, test } from "vitest";
 import { addBlock, blockRangeAt, deleteBlock, moveBlock, selectBlock } from "../src/block-actions";
 import { backgroundOf, colorOf, colorSerializer, defineColor, paletteCSS, setBackground, setBlockColor, setColor } from "../src/color";
@@ -127,6 +129,28 @@ describe("duplicating and deleting blocks", () => {
   });
 });
 
+/** A kind of selection the editor doesn't know by name: no JSON id, only its own `map`. */
+class Span extends Selection {
+  map(doc: Node, mapping: Mappable): Selection {
+    return new Span(doc.resolve(mapping.map(this.anchor)), doc.resolve(mapping.map(this.head)));
+  }
+  eq(other: Selection): boolean {
+    return other instanceof Span && other.anchor === this.anchor && other.head === this.head;
+  }
+  toJSON() {
+    return { type: "span", anchor: this.anchor, head: this.head };
+  }
+}
+
+test("moving a block keeps a selection of any kind on it, mapped by its own map", () => {
+  const { view, run } = page("<p>one</p><p>two</p>");
+  view.dispatch(view.state.tr.setSelection(new Span(view.state.doc.resolve(1), view.state.doc.resolve(3))));
+  run(moveBlock(1));
+  expect(blocks(view)).toEqual(["two", "one"]);
+  expect(view.state.selection).toBeInstanceOf(Span);
+  expect([view.state.selection.anchor, view.state.selection.head]).toEqual([6, 8]);
+});
+
 describe("colors", () => {
   test("text color and background are set apart, by a palette's name or a CSS color, and read back", () => {
     const { view, run, select, press } = page("<p>hello</p>");
@@ -147,6 +171,14 @@ describe("colors", () => {
     run(setColor("blue"));
     select(1, 6);
     expect(colorOf(view.state)).toBeNull();
+  });
+
+  test("inline code, which excludes every other mark, takes no color", () => {
+    const { view, select } = page("<p><code>hello</code></p>");
+    select(1, 6);
+    expect(setColor("red")(view.state)).toBe(false);
+    select(3);
+    expect(setBackground("yellow")(view.state)).toBe(false);
   });
 
   test("a palette is CSS for both schemes, and HTML for one", () => {

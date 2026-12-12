@@ -13,8 +13,8 @@ export interface TableOfContentsViewsOptions {
   /** The block's view: a component of your own built on `useTableOfContents`. Default `TableOfContentsView`. */
   component?: ComponentType<NodeViewComponentProps>;
   /**
-   * Which headings `TableOfContentsView` lists: `(heading) => heading.level > 1` leaves out a page's
-   * title. A view of your own passes its `filter` to `useTableOfContents` instead.
+   * Which headings `TableOfContentsView` lists: `(heading) => heading.level > 1` leaves out the
+   * top-level headings. A view of your own passes its `filter` to `useTableOfContents` instead.
    */
   filter?: (heading: Heading) => boolean;
 }

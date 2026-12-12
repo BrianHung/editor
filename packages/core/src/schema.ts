@@ -54,7 +54,6 @@ export function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
       nodes.set(name, { ...spec, marks: [...new Set([...(spec.marks ?? "").split(" ").filter(Boolean), ...blockMarks])].join(" ") });
     }
   }
-  // The top node first: Schema takes the first node as the top unless told otherwise.
   return new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
 }
 

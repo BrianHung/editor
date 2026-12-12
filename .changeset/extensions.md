@@ -52,3 +52,5 @@ Breaking: `defaultChecklistLabels`, `defaultToggleLabels`, `fileDropHandlers` an
 Pasted as plain text (⌘⇧V) is read from ProseMirror's own paste (`transformPasted`'s `plain`), no longer from a Shift key the plugin tracks itself.
 
 `turnInto` asked without `dispatch` answers from `liftTarget`, as `lift` does, building no transform, and lifts out of any depth of wrappers, not eight at most.
+
+`toggleBulletList`, `toggleOrderedList` and typing a list marker keep the attributes both list types have (`tight`), as a heading made a toggle heading keeps its block id. `setColor`, `setBackground` and the other color commands fail in inline code, which excludes every other mark. Moving blocks keeps a selection of any kind through its own `map`. Moving a flat list item's blocks out of it checks that the item and its parent can hold the result. A file drop handler's `pos` is always the position under the pointer.

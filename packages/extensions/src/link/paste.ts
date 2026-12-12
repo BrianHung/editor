@@ -13,6 +13,7 @@ import {
 } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
+import { canMarkAt } from "../utils/marks";
 import { isSafeURL } from "./url";
 
 /** A link just pasted as a link, still as it went in: where its text is, and where it goes. */
@@ -66,9 +67,8 @@ const pastedLinks = new Plugin<PastedLink | null>({
       const { selection, schema } = state;
       const type = schema.marks.link;
       const { $from } = selection;
-      if (!type || !selection.empty || !isEditable(state) || !isLoneURL(url) || $from.parent.type.spec.code || !$from.parent.type.allowsMarkType(type))
-        return false;
-      if ((state.storedMarks ?? $from.marks()).some((mark) => mark.type !== type && mark.type.excludes(type))) return false;
+      if (!type || !selection.empty || !isEditable(state) || !isLoneURL(url) || $from.parent.type.spec.code) return false;
+      if (!canMarkAt($from, state.storedMarks ?? $from.marks(), type)) return false;
       const { from } = selection;
       const link: PastedLink = { from, to: from + url.length, url };
       const tr = state.tr.insertText(url, from).addMark(link.from, link.to, type.create({ href: url }));
@@ -97,7 +97,7 @@ export const pastedLinkOf = (state: EditorState): PastedLink | null => key.getSt
 
 /**
  * What the pasted link can become now, in the order its extensions were given, then `"link"`, which
- * keeps it as it is: `["mention", "link", "bookmark", "embed"]`. Empty when nothing was just pasted, or
+ * keeps it as it is: `["mention", "bookmark", "embed", "link"]`. Empty when nothing was just pasted, or
  * nothing but a link can be made of it.
  */
 export function pasteLinkChoicesOf(state: EditorState): string[] {

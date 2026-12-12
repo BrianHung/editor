@@ -206,6 +206,38 @@ test("useKeymap binds keys while mounted, runs the latest commands, and sits bet
   expect(ran).toEqual(["send", "picker", "picker ⌘M", "model ⌘M", "menu", "send"]);
 });
 
+/** Enter taken from the keymaps below while `blocked`, and run here otherwise. */
+function Blocker({ blocked, ran }: { blocked: boolean; ran: string[] }) {
+  useKeymap({ Enter: blocked ? null : () => (ran.push("own"), true) });
+  return null;
+}
+
+function BlockerHost({ blocked, ran }: { blocked: boolean; ran: string[] }) {
+  return (
+    <Editor.Root extension={keymapExtension}>
+      <Probe />
+      <Editor.Content />
+      <Blocker blocked={blocked} ran={ran} />
+    </Editor.Root>
+  );
+}
+
+test("useKeymap follows a key that switches between null and a command", async () => {
+  const ran = keymapRan;
+  ran.length = 0;
+  const press = () => view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "Enter" })));
+  const { rerender } = render(<BlockerHost blocked={true} ran={ran} />);
+  await act(async () => {});
+  press();
+  rerender(<BlockerHost blocked={false} ran={ran} />);
+  await act(async () => {});
+  press();
+  rerender(<BlockerHost blocked={true} ran={ran} />);
+  await act(async () => {});
+  press();
+  expect(ran).toEqual(["own"]);
+});
+
 let renders = 0;
 function Counted() {
   renders++;

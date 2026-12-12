@@ -104,8 +104,8 @@ export const setCodeCaption =
   };
 
 /**
- * ⌘⌥M. In code, go to its caption, starting one when it has none. In a caption, go back to the code,
- * taking the caption away when it is empty.
+ * ⌘⌥M. With no caption, start one and go to it. An empty caption is taken away. Otherwise go
+ * between the code and its caption.
  */
 export const toggleCodeCaption: Command = toggleCaption();
 

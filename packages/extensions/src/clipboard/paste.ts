@@ -106,7 +106,7 @@ export interface NormalizeOptions {
  * made plain, monospace paragraphs as code, links without the underline and blue they're drawn with,
  * `<details>` as toggles, to-dos from elsewhere as checkbox items, and, for nested lists, to-dos out
  * of one another. The rules on each node and mark read the rest; styles they don't read are ignored.
- * HTML copied from this editor is left as it is. It is read in `document`'s window, the editor's.
+ * HTML copied from this editor is left as it is. It is read in `ownerDocument`'s window, the editor's.
  */
 export function normalizePastedHTML(html: string, ownerDocument: Document, { lists = "nested" }: NormalizeOptions = {}): string {
   const Parser = ownerDocument.defaultView?.DOMParser;

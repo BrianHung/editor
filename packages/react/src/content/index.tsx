@@ -30,7 +30,7 @@ export const ModeLabels = createContext<Partial<ModeLabels>>({});
 
 /**
  * The editable text, `role="textbox"` with `aria-multiline` and `[data-slot=editor-content]`,
- * read-only outside the `"edit"` mode.
+ * read-only in the `"comment"` and `"view"` modes.
  */
 export function Content({ unstyled, ...props }: ContentProps) {
   const mode = useMode();

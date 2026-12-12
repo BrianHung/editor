@@ -33,3 +33,5 @@ Breaking: `useCommandEffect(make, deps)` takes a function that makes the command
 Breaking: `defaultModeLabels` is no longer exported. `ModeLabels` takes any of the modes' words and keeps English for the rest: `<ModeLabels.Provider value={{ view: "Lecture seule" }}>`.
 
 `useFocusChange(fn)` hears whether the text has focus: once for the view, then on each focus and blur.
+
+`useKeymap` makes its keymap again when a key switches between `null` and a command.

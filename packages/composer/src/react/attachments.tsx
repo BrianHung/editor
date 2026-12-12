@@ -36,7 +36,7 @@ function toText(view: EditorView) {
 
 /** Props for `Composer.Attachments`. */
 export interface AttachmentsProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
-  /** Each file's item; a `Composer.Attachment` with its preview, name, size, progress, error and remove by default. */
+  /** Each file's item; a `Composer.Attachment` with its preview, name, size, progress, error, retry and remove by default. */
   children?: (attachment: AttachmentValue) => ReactNode;
 }
 

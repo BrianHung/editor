@@ -127,8 +127,9 @@ export type TableAnchor = VirtualAnchor;
 const near = (a: number, b: number) => Math.abs(a - b) < 1;
 
 /**
- * Where a part of the hovered table's controls goes, as a zero-size rect on the table's edge, or
- * `null` for a part scrolled out of view.
+ * Where a part of the hovered table's controls goes, as a rect on the table's edge, zero across it
+ * and as long as the row, column or side it is for (a point for the corner), or `null` for a part
+ * scrolled out of view.
  */
 export function tableAnchor(
   hovered: HoveredTable,

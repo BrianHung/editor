@@ -60,11 +60,13 @@ export const closeLinkEditor: Command = (state, dispatch) => {
   return true;
 };
 
-/** Close the popover for the link at the cursor, editing or not, until the cursor is in another link. */
+/** Close the popover for the link at the cursor, editing or not, until the cursor is in another link. Fails when it isn't open. */
 export const closeLinkPopover: Command = (state, dispatch) => {
   const value = key.getState(state);
-  if (!value) return false;
   const link = linkAt(state);
+  // Open: editing, or showing the link at a cursor it wasn't closed for.
+  const showing = !!link && state.selection.empty && !value?.dismissed;
+  if (!value || !(value.editing || showing)) return false;
   dispatch?.(ui(state, setEditing.of(false), setDismissed.of(link && { from: link.from, to: link.to })));
   return true;
 };

@@ -41,7 +41,9 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
 
 /** Blocks selected whole (a block selection, a selected node): the handle of any of them is for all of them. */
 const wholeOf = (state: EditorState) => (state.selection instanceof TextSelection ? null : blockRangeOf(state));
-const sameRange = (a: BlockRange | null, b: BlockRange | null) => a?.from === b?.from && a?.to === b?.to && a?.parent === b?.parent;
+/** Whether two ranges cover the same blocks at the same places, whatever their text now holds. */
+const sameRange = (a: BlockRange | null, b: BlockRange | null) =>
+  a?.from === b?.from && a?.to === b?.to && a?.startIndex === b?.startIndex && a?.endIndex === b?.endIndex;
 
 /** The handle's blocks at `pos`: the block there, or all the blocks selected whole (`whole`) when it is one of them. */
 function blockFor(state: EditorState, pos: number, whole = wholeOf(state)): BlockRange | null {
@@ -114,10 +116,8 @@ export function useBlockHandle(): UseBlockHandle {
   const menuOpen = menu !== null;
   // While the menu is open it acts on the selection, so the handle stays on the selection's block.
   const pos = useEditorState((state) => (menuOpen ? (blockRangeOf(state)?.from ?? null) : hovered));
-  // The handle's blocks are found again when the block at `pos` or the selected blocks change.
-  const node = useEditorState((state) => (pos !== null && pos < state.doc.content.size ? state.doc.nodeAt(pos) : null));
-  const whole = useEditorState(wholeOf, sameRange);
-  const block = useMemo(() => (view && node && pos !== null ? blockFor(view.state, pos, whole) : null), [view, pos, node, whole]);
+  // The handle's blocks, a new value only when they move or become others, not on each keystroke in them.
+  const block = useEditorState((state) => (pos !== null && pos < state.doc.content.size ? blockFor(state, pos) : null), sameRange);
 
   const setMenuOpen = useCallback(
     (open: boolean) => {

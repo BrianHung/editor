@@ -16,7 +16,7 @@ export function useHeadings(): readonly Heading[] {
 /** Options for `useTableOfContents`: which headings it lists, and how a link scrolls to its heading. */
 export interface UseTableOfContentsOptions extends ScrollToHeadingOptions {
   /**
-   * Whether to list a heading: `(heading) => heading.id !== titleId` leaves a page's title out. Asked
+   * Whether to list a heading: `(heading) => heading.level <= 3` lists the top three levels. Asked
    * again only when the headings change, so give it a stable function to keep the list the same.
    */
   filter?: (heading: Heading) => boolean;

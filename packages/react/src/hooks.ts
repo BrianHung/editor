@@ -136,29 +136,23 @@ export interface UseKeymapOptions {
  * Keys bound while the component is mounted: `useKeymap({ "Mod-m": () => (setOpen(true), true) })`,
  * for a control of your own (a model picker on ⌘M). Sugar for `useExtension(withPriority(defineKeymap(keys), priority))`:
  * each key runs the command of the latest render, so `keys` can be a new object every time; the
- * keymap is made again only when its keys' names, or the priority, change. `null` unbinds a key below.
+ * keymap is made again only when a key is added or removed, turns null or stops being null, or the
+ * priority changes. `null` unbinds a key below.
  */
 export function useKeymap(keys: KeyBindings, { priority = Priority.default }: UseKeymapOptions = {}): void {
   const latest = useRef(keys);
-  latest.current = keys;
-  const names = Object.keys(keys).join("\n");
-  const extension = useMemo(
-    () =>
-      withPriority(
-        defineKeymap(
-          Object.fromEntries(
-            names
-              .split("\n")
-              .filter(Boolean)
-              .map((key): [string, Command | null] =>
-                latest.current[key] === null ? [key, null] : [key, (state, dispatch, view) => latest.current[key]?.(state, dispatch, view) ?? false],
-              ),
-          ),
-        ),
-        priority,
-      ),
-    [names, priority],
-  );
+  useIsomorphicLayoutEffect(() => {
+    latest.current = keys;
+  });
+  // Each key's name, and whether it is null: a key that becomes null or stops being null changes the keymap.
+  const shape = JSON.stringify(Object.entries(keys).map(([key, command]) => [key, command === null]));
+  const extension = useMemo(() => {
+    const entries: [string, boolean][] = JSON.parse(shape);
+    const bindings = entries.map(([key, unbound]): [string, Command | null] =>
+      unbound ? [key, null] : [key, (state, dispatch, view) => latest.current[key]?.(state, dispatch, view) ?? false],
+    );
+    return withPriority(defineKeymap(Object.fromEntries(bindings)), priority);
+  }, [shape, priority]);
   useExtension(extension);
 }
 

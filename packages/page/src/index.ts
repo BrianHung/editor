@@ -100,9 +100,9 @@ class Press implements PluginView {
     if (e.button === 0 && isDOMNode(e.target) && this.view.dom.contains(e.target)) this.at = { x: e.clientX, y: e.clientY };
   };
 
-  // ProseMirror's own distance for a press that moved.
+  // More than 4 pixels either way is a drag, as prosemirror-view's `MouseDown` counts it.
   private readonly move = (e: MouseEvent) => {
-    if (this.at && Math.max(Math.abs(e.clientX - this.at.x), Math.abs(e.clientY - this.at.y)) > 8) this.at = null;
+    if (this.at && Math.max(Math.abs(e.clientX - this.at.x), Math.abs(e.clientY - this.at.y)) > 4) this.at = null;
   };
 
   private readonly up = () => {

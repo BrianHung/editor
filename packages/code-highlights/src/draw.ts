@@ -134,7 +134,7 @@ export function paint(doc: Node, language: string, tokens: Tokens, theme: Theme,
 /** The decorations after a redraw. */
 export function settle(doc: Node, { decorations, remove, add }: Redraw): DecorationSet {
   if (!remove.length && !add.length) return decorations;
-  // `remove` looks each decoration up in its node's list, so past a few it is cheaper to build the
+  // `remove` looks each decoration up in its node's list, so past 64 it is cheaper to build the
   // set again from what stays.
   if (remove.length <= 64) return decorations.remove(remove).add(doc, add);
   const gone = new Set(remove);
