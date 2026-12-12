@@ -1,6 +1,7 @@
-import { union } from "@editor-components/core";
+import { defineMode, union } from "@editor-components/core";
 import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/basic";
+import { defineSuggestions } from "@editor-components/review";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
@@ -139,4 +140,17 @@ test("a match selected while the text lacks focus is scrolled clear of its scrol
   } finally {
     Element.prototype.scrollIntoView = before;
   }
+});
+
+test("in the suggest mode, a replaced match is struck out and no longer found, so Replace moves on", () => {
+  current = setup(union(defineBasicExtension(), defineFind(), defineSuggestions(), defineMode("suggest")), "<p>cat cat</p>");
+  const { run, view } = current;
+  run(openFindWith("cat"));
+  run(setFindReplacement("dog"));
+  run(replaceMatch);
+  expect(found(view.state).all).toEqual(["cat"]);
+  run(replaceMatch);
+  expect(found(view.state).all).toEqual([]);
+  expect(run(replaceMatch)).toBe(false);
+  expect(view.state.doc.textContent).toBe("catdog catdog");
 });

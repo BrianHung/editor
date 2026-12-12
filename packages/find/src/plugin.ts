@@ -85,6 +85,15 @@ function update(
   return setSearchState(tr, query);
 }
 
+/**
+ * Text a suggestion deletes, under review's `deletion` mark, isn't matched: replacing a match in the
+ * suggest mode strikes it out and leaves it there.
+ */
+const notDeleted = (state: EditorState, { from, to }: FindMatch) => {
+  const deletion = state.schema.marks.deletion;
+  return !deletion || !state.doc.rangeHasMark(from, to, deletion);
+};
+
 /** prosemirror-search's query for find as it is. */
 const searchQuery = ({ query, options, replacement }: PluginState) =>
   new SearchQuery({
@@ -94,6 +103,7 @@ const searchQuery = ({ query, options, replacement }: PluginState) =>
     regexp: options.regex,
     literal: true,
     replace: replacement,
+    filter: notDeleted,
   });
 
 /**
