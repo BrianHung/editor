@@ -298,6 +298,84 @@ reasons live here.
   page's own origin, where with `allow-scripts` it could lift its sandbox. Only the peer that puts
   a bookmark in looks it up; the others get its card with the edit, and a bookmark with no title
   that nobody is looking up shows its link.
+- **Completions.** The state only says which sources are to be asked; asking them (user code, a
+  fetch) is an effect, so the view does it, as CodeMirror's completion plugin does, and a state
+  applied and thrown away asks nothing. The view never dispatches while it updates, since a host may
+  be rendering that dispatch (react-prosemirror updates plugin views in a layout effect): it asks in
+  a microtask, before the browser paints, so a source that answers at once shows in the frame of the
+  key that opened the list. An answer to a request the state has since dropped is ignored. With
+  `ownKeys`, the plugin leaves the list's keys to it and keeps them from the editor's other bindings,
+  so Enter neither sends nor splits a block; Escape and closing stay with the plugin. The `:` source
+  offers nothing for an emoticon (`:)`), so the keys after one reach the editor.
+- **Block handle.** Nothing is written while a button is down: a state written in the middle of a
+  click or a drag of the text would put the selection back where it was before the press. A press
+  ends at mouseup, or at the first move with no button down, since a block's drag ends without a
+  mouseup. The pointer moving between the text, the handle and its popups keeps the handle; leaving
+  for anywhere else with no button down hides it. Opening the menu selects the block, and ⌘/ opens it
+  from the text, so a keyboard reaches every action the handle has.
+- **Input over selected blocks.** A view's own plugins (react-prosemirror's, which handles every
+  `beforeinput` itself and deletes the selection when a composition starts) hear an event before the
+  state's, so block selection listens for `compositionstart` and `beforeinput` in the capture phase.
+  Safari starts a composition before its keydown, and Android's keydown says 229 for every key, so
+  these are the only warning there.
+- **Character limits.** A change that doesn't add to a count over its limit goes through, so a
+  document loaded over it can be edited down. Another peer's change goes through, as refusing it
+  would part this copy from everyone else's, and so does an IME's composition, as refusing it would
+  break the composition; the next change can only shorten one that ended past the limit.
+- **Carets.** A caret is `aria-hidden`, so a screen reader neither reads the name as text nor
+  announces moves. Drawing a caret only reads its person's activity: someone is first seen where the
+  plugins hear of them. An adapter's activity follows one awareness, shared by the editors on it, and
+  its timers stop when the last of them lets go. A column's resize handle is for a pointer and hidden
+  from screen readers, as columns' widths are layout.
+- **Send rules.** A `refuseSend` rule is a question, asked whenever something wants to know whether
+  the box can send (a Send button drawing itself disabled), so it has no effects; the box tells
+  `onRefused` once, when a send is refused. It is not a `sendMessage` handler, as a handler is a
+  command, asked without `dispatch`. The box's keys are bound at high priority, below a menu's, so an
+  open `@` menu takes Enter and Escape first.
+- **Embed shields.** While an embed isn't selected, or a block is being dragged, a shield over its
+  frame takes the pointer, so a click selects the block and a drop lands in the editor.
+- **Trailing paragraph.** The paragraph is part of the edit that made the last block something else,
+  so undoing that edit removes it too. Editing inside a last block already there adds nothing, and
+  neither does another peer's edit, whose own paragraph arrives with it, so two people editing the
+  end of a document at once don't each add one.
+- **Safe URLs.** A scheme is read as a browser reads it: browsers drop tabs and newlines anywhere in
+  a URL, and spaces and control characters at its ends, so `java\tscript:` is `javascript:`. Every
+  URL the packages write into the DOM passes `isSafeURL` first.
+- **Invisible characters.** A space each is an element, so past about 10,000 positions they are drawn
+  only on screen and a screen either side, following scrolls; a transaction maps the rest and redraws
+  only the blocks it wrote there.
+- **Math source.** An equation's TeX source is its node's text, so typing, undo and collaboration
+  work on characters: two people editing one equation merge rather than overwrite. Inline math is
+  `code`, which keeps other input rules out of the source, and an `atom`, one unit to the cursor and
+  to Backspace. Its field edits the document, so the equation previews each change, another
+  person's edit shows in it, and ⌘Z undoes in the editor's history.
+- **Uploads.** A block keeps an upload's id and file name in its attributes, written only by the
+  uploading peer, so every peer sees an upload rather than an empty block, and a failed one keeps
+  its id for Retry. Whether it is still going lives in the uploader's presence
+  (`defineUploadPresence`), which ends with the uploader, so nothing writes to the document while it
+  runs. Without presence, a block marked as uploading that this editor isn't uploading (left by a page
+  closed mid-upload) shows "Upload didn't finish".
+- **Static documents.** `Editor.Static` draws in react-prosemirror's static mode, so it renders on a
+  server and costs a React tree, not a view with its observers, per document: one per message in a
+  list of hundreds.
+- **Command effects.** `useCommandEffect` dispatches just after React's commit, on a view still
+  mounted and before a key can reach it: a dispatch from a layout effect would flush React in the
+  middle of its commit.
+- **The textbox.** The editable text is `role="textbox"` with `aria-multiline`, so a menu can point
+  `aria-activedescendant` at an option while focus stays in the text.
+- **Block diffs.** Blocks without an `id` are matched by a sequence diff, and a removed and an added
+  one in the same place pair as `changed` when they are of one type and share a word, or one is
+  empty. A block moved elsewhere shows as deleted and inserted. Suggestions are marks stored in the
+  document, so every peer sees them and another peer's edits arrive as they were made.
+- **Tables.** A table's scroll area clips sideways, so CSS's `position: sticky` can't keep its header
+  row at the top; the view moves the row instead, by `--editor-table-header-offset`, with
+  `data-stuck` while it is moved. A table's keys and cell selection run at high priority, so Tab in a
+  cell moves between cells before a list's or a code block's Tab sees it. Controls on a table wider
+  than its scroll area sit on the part in view, as if they scrolled with it; the bar or corner being
+  dragged keeps its place on the edge as the table grows, so the drag keeps the part it holds.
+- **Bubble menu.** It shows in the `"comment"` mode, where a toolbar offers only what doesn't edit,
+  and never in `"view"`. Its popover takes `popupProps`, so focus moving into it doesn't count as
+  leaving the text.
 
 ## Packages
 
