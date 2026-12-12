@@ -1,5 +1,5 @@
 import { defineCommand, Priority } from "@editor-components/core";
-import type { Mark, MarkType } from "prosemirror-model";
+import type { Mark, MarkType, Node } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 import { canMark, canMarkAt } from "../utils/marks";
 import { type ColorAttrs, type ColorKind, KINDS } from "./resolve";
@@ -11,7 +11,10 @@ function canColor(state: EditorState, type: MarkType): boolean {
   return ranges.some(({ $from, $to }) => canMark(state.doc, $from.pos, $to.pos, type));
 }
 
-/** Set `kind` on the selection's text, keeping the other, or take it off with null; with a cursor, on what is typed next. */
+/**
+ * Set `kind` on the selection's text, keeping the other, or take it off with null; with a cursor, on
+ * what is typed next. Fails when the text already has it.
+ */
 const setMarkColor =
   (kind: ColorKind, value: string | null): Command =>
   (state, dispatch) => {
@@ -21,26 +24,35 @@ const setMarkColor =
       const attrs = { color: null, background: null, ...mark?.attrs, [kind]: value };
       return attrs.color || attrs.background ? type.create(attrs) : null;
     };
+    const same = (had: Mark | undefined, mark: Mark | null) => (mark ? !!had && mark.eq(had) : !had);
     const { empty, $from, ranges } = state.selection;
+    if (empty) {
+      const had = type.isInSet(state.storedMarks ?? $from.marks()) ?? undefined;
+      const mark = next(had);
+      if (same(had, mark)) return false;
+      if (dispatch) {
+        const tr = state.tr.removeStoredMark(type);
+        dispatch((mark ? tr.addStoredMark(mark) : tr).scrollIntoView());
+      }
+      return true;
+    }
+    // Each run keeps its own other color: the runs that change, and what each becomes.
+    const runs: { from: number; to: number; mark: Mark | null }[] = [];
+    for (const { $from, $to } of ranges) {
+      state.doc.nodesBetween($from.pos, $to.pos, (node, pos) => {
+        if (!node.isInline) return true;
+        const had = type.isInSet(node.marks) ?? undefined;
+        const mark = next(had);
+        if (!same(had, mark)) runs.push({ from: Math.max(pos, $from.pos), to: Math.min(pos + node.nodeSize, $to.pos), mark });
+        return false;
+      });
+    }
+    if (!runs.length) return false;
     if (dispatch) {
       const tr = state.tr;
-      if (empty) {
-        const mark = next(type.isInSet(state.storedMarks ?? $from.marks()) ?? undefined);
-        tr.removeStoredMark(type);
-        if (mark) tr.addStoredMark(mark);
-      } else {
-        for (const { $from, $to } of ranges) {
-          // Each run keeps its own other color.
-          state.doc.nodesBetween($from.pos, $to.pos, (node, pos) => {
-            if (!node.isInline) return true;
-            const from = Math.max(pos, $from.pos);
-            const to = Math.min(pos + node.nodeSize, $to.pos);
-            const mark = next(type.isInSet(node.marks) ?? undefined);
-            tr.removeMark(from, to, type);
-            if (mark) tr.addMark(from, to, mark);
-            return false;
-          });
-        }
+      for (const { from, to, mark } of runs) {
+        if (mark) tr.addMark(from, to, mark);
+        else tr.removeMark(from, to, type);
       }
       dispatch(tr.scrollIntoView());
     }
@@ -76,24 +88,34 @@ export const toggleBackground =
   (state, dispatch) =>
     setBackground(backgroundOf(state) ? null : value)(state, dispatch);
 
-/** Color the selected blocks that take colors (`defineColor({ blocks })`): `{ color }`, `{ background }` or both; null takes one off. */
+/** Whether a block takes colors: `defineColor({ blocks })` gave its type the attributes. */
+const takesColor = (node: Node) => "color" in node.attrs && "background" in node.attrs;
+
+/**
+ * Color the selected blocks that take colors (`defineColor({ blocks })`): `{ color }`, `{ background }`
+ * or both; null takes one off. Each is the innermost such block, the one `blockColorOf` reads: a
+ * paragraph in a list item, where both take colors. Fails when none would change.
+ */
 export const setBlockColor =
   (attrs: Partial<ColorAttrs>): Command =>
   (state, dispatch) => {
     const { from, to } = state.selection;
-    const blocks: number[] = [];
+    const blocks: { node: Node; pos: number }[] = [];
     state.doc.nodesBetween(from, to, (node, pos) => {
-      if (!("color" in node.attrs && "background" in node.attrs)) return true;
-      blocks.push(pos);
-      return false;
+      if (!takesColor(node)) return true;
+      // One inside the last one found takes its place.
+      const last = blocks.at(-1);
+      if (last && pos < last.pos + last.node.nodeSize) blocks.pop();
+      blocks.push({ node, pos });
+      return true;
     });
-    if (!blocks.length) return false;
+    const changes = blocks.flatMap(({ node, pos }) =>
+      KINDS.flatMap((kind) => (kind in attrs && node.attrs[kind] !== (attrs[kind] ?? null) ? [{ pos, kind, value: attrs[kind] ?? null }] : [])),
+    );
+    if (!changes.length) return false;
     if (dispatch) {
       const tr = state.tr;
-      for (const pos of blocks) {
-        const node = state.doc.nodeAt(pos);
-        for (const kind of KINDS) if (node && kind in attrs && node.attrs[kind] !== attrs[kind]) tr.setNodeAttribute(pos, kind, attrs[kind] ?? null);
-      }
+      for (const { pos, kind, value } of changes) tr.setNodeAttribute(pos, kind, value);
       dispatch(tr);
     }
     return true;
@@ -103,8 +125,8 @@ export const setBlockColor =
 export function blockColorOf(state: EditorState): ColorAttrs {
   const { $from } = state.selection;
   for (let depth = $from.depth; depth > 0; depth--) {
-    const { attrs } = $from.node(depth);
-    if ("color" in attrs && "background" in attrs) return { color: attrs.color ?? null, background: attrs.background ?? null };
+    const node = $from.node(depth);
+    if (takesColor(node)) return { color: node.attrs.color ?? null, background: node.attrs.background ?? null };
   }
   return { color: null, background: null };
 }

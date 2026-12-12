@@ -2,7 +2,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
-import { setBackground, setBlockColor, setColor } from "../src/color";
+import { blockColorOf, setBackground, setBlockColor, setColor } from "../src/color";
 import { continueOrLeaveList } from "../src/list";
 import { defineTextAlign, setTextAlign } from "../src/text-align";
 import { setToggleHeading, unsetToggleHeading } from "../src/toggle-heading";
@@ -43,6 +43,16 @@ describe("setBlockColor", () => {
     ));
 
   test("takes a color off with null", () => apply(extension, doc(p({ color: "red" }, "<a>one")), setBlockColor({ color: null }), doc(p("one"))));
+
+  test("fails when every block already has it", () => apply(extension, doc(p({ color: "red" }, "<a>one")), setBlockColor({ color: "red" }), null));
+
+  test("colors the innermost block that takes colors, the one blockColorOf reads", () => {
+    const nested = defineBasicExtension({ color: { blocks: ["paragraph", "blockquote"] } });
+    const { doc, p, blockquote } = tagged(nested);
+    if (!blockquote) throw new Error("No blockquote in the schema");
+    apply(nested, doc(blockquote(p("o<a>ne"))), setBlockColor({ background: "gray" }), doc(blockquote(p({ background: "gray" }, "one"))));
+    expect(blockColorOf(stateOf(nested, doc(blockquote(p({ background: "gray" }, "o<a>ne"))))).background).toBe("gray");
+  });
 });
 
 describe("setToggleHeading", () => {
@@ -78,6 +88,11 @@ describe("setColor and setBackground", () => {
       throw new Error("No color in the schema");
     })();
   test("color the selected text", () => apply(extension, doc(p("o<a>ne<b>")), setColor("red"), doc(p("o", color({ color: "red" }, "ne")))));
+
+  test("fail when the text already has it, at a cursor or over a selection", () => {
+    apply(extension, doc(p("o", color({ color: "red" }, "<a>ne<b>"))), setColor("red"), null);
+    apply(extension, doc(p("o<a>ne<b>")), setBackground(null), null);
+  });
 
   test("fail where the mark can't go: in code, as toggleMark does", () => {
     apply(extension, doc(pre("co<a>de<b>")), setColor("red"), null);
