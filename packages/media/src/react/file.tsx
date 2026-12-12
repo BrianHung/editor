@@ -5,12 +5,8 @@ import { useMediaLabels } from "./labels";
 import { useFileBlock } from "./use-file";
 
 /**
- * The row of a file block, inside its frame: with no file, a button that opens its picker; while it
- * uploads, its name and a `<progress>`; when that failed, an alert and Retry (on the peer with the
- * file) or Remove (elsewhere); when its uploader went away mid-upload, "Upload didn't finish" and
- * Remove; and with its file, a link with its name and size that downloads it. `children` go after
- * it: a menu of your own. Inside are `[data-slot=file-link]`, `file-name`, `file-size`,
- * `file-progress`, `file-error`, `file-retry` and `file-remove`.
+ * The row of a file block: its picker's button, its upload's `[data-slot=file-progress]` and
+ * failure, or a link that downloads it, with `children` after it.
  */
 export function FileRow({ children }: { children?: ReactNode }) {
   const file = useFileBlock();

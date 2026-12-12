@@ -13,12 +13,8 @@ type RootProps = Omit<NodeViewComponentProps, "nodeProps"> &
   };
 
 /**
- * A media block's `<figure>`, for a node view: give it the view's props but `nodeProps`, and its ref. Unstyled; it has
- * `data-slot="media-block"`, `data-node` with its node's name (`image`), `data-align` (and `data-layout` past the text column),
- * `data-selected`, `data-status` (`empty`, `uploading`, `failed`, `stale`, `ready`), `data-empty`,
- * `data-caption="hidden"` (no caption and the cursor elsewhere), `data-resizing`, and `data-fill`
- * for one as wide as the column by default. `--editor-media-width`, `--editor-media-height` and
- * `--editor-media-aspect` hold its size.
+ * A media block's `<figure>` for a node view, given the view's props but `nodeProps`, with `data-*`
+ * attributes for its state and `--editor-media-*` for its size.
  */
 export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
   { children, source, fill, minWidth, minHeight, "data-placeholder": _placeholder, ...props },

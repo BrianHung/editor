@@ -39,15 +39,8 @@ function atEdge(state: EditorState, view: EditorView | undefined, dir: Dir) {
 const select = (state: EditorState, pos: number) => state.tr.setSelection(NodeSelection.create(state.doc, pos)).scrollIntoView();
 
 /**
- * The keys around captioned blocks (those that pass `test`), for a keymap of their own:
- *
- * - Arrows reach a block as a whole: from the line beside it they select it, and from it they go on
- *   past it, or into its caption when it has one. Back out of a caption, they select it. Past the
- *   first or last block of the page they are left to the next handler, such as the gap cursor's.
- * - Enter in a caption starts a new line below the block, taking the words after the cursor; it never
- *   splits the block in two.
- * - Backspace at the start of a caption selects its block; at the start of the line after one, it
- *   selects it too, removing the line if it was empty.
+ * The arrow, Enter and Backspace keys around captioned blocks (those that pass `test`), which reach
+ * a block whole and never split it.
  */
 export function captionedBlockKeys(
   test: (node: Node) => boolean,

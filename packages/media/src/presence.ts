@@ -34,12 +34,5 @@ export const uploadPresence: Facet<UploadPresence, UploadPresence | undefined> =
   combine: (inputs) => inputs[inputs.length - 1],
 });
 
-/**
- * Tell other peers which uploads this one is running, and hear which they are, through the
- * binding's presence: `defineUploadPresence({ publish, read, subscribe })`.
- *
- * Without it, the editor takes itself as the only one writing: a block marked as uploading that it
- * isn't uploading itself (left by a page closed mid-upload) shows "Upload didn't finish". A
- * collaborative editor wants it, or each peer sees the others' uploads that way.
- */
+/** Tell other peers which uploads this one is running, and hear which they are, through the binding's presence. */
 export const defineUploadPresence = (presence: UploadPresence): Extension<never, never> => uploadPresence.of(presence);

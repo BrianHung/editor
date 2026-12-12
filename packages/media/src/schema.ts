@@ -92,18 +92,7 @@ export const mediaAttrs: Record<keyof MediaAttrs, AttributeSpec> = {
   },
 };
 
-/**
- * What a block that takes files keeps of an upload into it, in the document, so every peer sees it
- * rather than an empty block. Only the peer that started the upload writes them:
- *
- * - `upload`: the upload's id from when the block goes in until its source does, or the block is
- *   removed: an upload that failed keeps it, for its uploader's Retry. Else `null`.
- * - `uploadName`: the file's name, which other peers show: "Uploading… photo.png".
- *
- * Whether the upload is still going isn't stored: it lives in the uploader's presence
- * (`defineUploadPresence`), which ends when the uploader does, so nothing writes to the document
- * while it runs.
- */
+/** `upload` and `uploadName`, what a block keeps of an upload into it, so every peer sees it. */
 export const uploadAttrs: Record<"upload" | "uploadName", AttributeSpec> = {
   upload: { default: null, validate: "string|null" },
   uploadName: { default: null, validate: "string|null" },

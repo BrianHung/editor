@@ -94,15 +94,7 @@ export const fileAttrsFrom = (file: File): Pick<FileAttrs, "name" | "size" | "mi
 const linkAttrs = (url: string): Partial<FileAttrs> | null =>
   /^https?:/i.test(url.trim()) ? { src: url.trim(), name: fileNameOf(url), size: null, mimeType: null } : null;
 
-/**
- * File attachments: `file`, a file on its own line with its name and size. Pasting or dropping a
- * file no other media block takes (an image stays an image) puts a file block in at once, which
- * shows the upload's progress and, if it fails, Retry. Files go through `upload`, else the app's
- * `defineMediaUpload`, else become `data:` URLs. A link given to its picker becomes the file's address.
- *
- * The node renders as a plain `<div data-node="file">` with a link. For the icon, the size, the upload's
- * progress and the picker's button, add `defineFileViews()` from `@editor-components/media/react`.
- */
+/** File attachments: `file`, a file on its own line with its name and size, for files no other media block takes. */
 export function defineFile({ upload, accept = () => true }: MediaFileOptions = {}) {
   return union(
     defineNodes({ file: fileNode }),

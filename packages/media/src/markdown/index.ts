@@ -73,12 +73,8 @@ const imageBlocks: MarkdownItPlugin = (md) => {
 };
 
 /**
- * Images, videos and files. An image block is `![alt](src "title")` on its own line, or, with a
- * caption, a width or an alignment, that line in a `:::figure{width="320" align="start"}`
- * container with the caption after it; an image in a line of text is the same syntax there, and an
- * `<img>` reads as one. Videos and files have no Markdown and are containers:
- * `:::video{src="…"}` with the caption as the body, `:::file{src="…" name="…"}`. A block's
- * aspect ratio and an upload in progress are left out.
+ * Images, videos and files in Markdown: an image as `![alt](src "title")`, in a `:::figure` with
+ * its caption, width or alignment, and videos and files as `:::video` and `:::file`.
  */
 export const defineMediaMarkdown = () =>
   defineMarkdown({

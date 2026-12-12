@@ -104,16 +104,7 @@ export const videoNode: NodeSpec = {
   },
 };
 
-/**
- * Videos: `video`, a video file on its own line in the browser's own player, with an optional
- * caption, a width and an alignment. Pasting or dropping video files uploads them (`upload`, else
- * the app's `defineMediaUpload`, else `data:` URLs; store videos elsewhere, as they are large). A
- * video file's address pasted on an empty line, or given to its picker, plays that file. A link to a
- * video site (YouTube, Vimeo, Loom) given to its picker makes an embed, when `defineEmbed` is there.
- *
- * The node renders as a plain `<figure>` with a `<video controls>`. For resizing, the upload, the
- * caption's placeholder and the picker's button, add `defineVideoViews()` from `@editor-components/media/react`.
- */
+/** Videos: `video`, a video file in the browser's own player, with an optional caption, a width and an alignment. */
 export function defineVideo({ upload, accept = (file) => file.type.startsWith("video/"), naturalWidth }: MediaFileOptions = {}) {
   return union(
     defineNodes({ video: videoNode }),

@@ -177,14 +177,8 @@ export const imageInlineNode: NodeSpec = {
 };
 
 /**
- * Images: `image`, on its own line with an optional caption, and `image_inline`, in a line of text.
- * Pasting or dropping image files uploads them (`upload`, else the app's `defineMediaUpload`, else
- * `data:` URLs) and puts each in as a block at once, which shows the file while it uploads; an
- * image's address pasted on an empty line becomes the image. Arrows select an image whole, Enter in
- * its caption starts the next line, ⌘⌥M goes to and from the caption, as for every media block.
- *
- * The nodes render as plain `<figure>` and `<img>`. For resizing, the upload and the caption's
- * placeholder, add `defineImageViews()` from `@editor-components/media/react`.
+ * Images: `image`, on its own line with an optional caption, and `image_inline`, in a line,
+ * uploaded as they are pasted or dropped.
  */
 export function defineImage({ upload, accept = (file) => file.type.startsWith("image/"), naturalWidth }: MediaFileOptions = {}) {
   return union(
