@@ -27,7 +27,7 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineCode
 | ```` ``` ```` | Code block, in `defaultLanguage` |
 | Tab, Shift+Tab | Indent or outdent the lines the selection touches |
 | Enter | New line at the current line's indent |
-| Backspace at the start | Turn the block into a paragraph, keeping its lines. A captioned block comes out of its figure, its caption, if it has text, the paragraph after |
+| Backspace at the start | Turn the block into a paragraph, keeping its lines. A captioned block comes out of its figure, its caption, if it has text, the paragraph after; another peer typing in the caption at the same moment loses that typing, as no step can move the caption's text out of the figure and still map it |
 | ⌘Enter | Leave the block |
 | ⌘⌥C | Make the block code |
 | ⌘⌥M | Go to the block's caption, starting one; from the caption, back to the code, taking an empty caption away |

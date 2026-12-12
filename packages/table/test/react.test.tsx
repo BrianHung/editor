@@ -1,4 +1,4 @@
-import { definePlugin, union } from "@editor-components/core";
+import { createState, definePlugin, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -6,7 +6,8 @@ import { undo } from "prosemirror-history";
 import { Plugin, PluginKey } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineTable } from "../src";
+import { defineTable, moveTableLine } from "../src";
+import { tableLineLanding } from "../src/move";
 import { tableResizePreviewOf } from "../src/preview";
 import { TableControls, type UseTableControls, useTableControls } from "../src/react";
 import { moveTarget } from "../src/react/drag";
@@ -248,4 +249,33 @@ test("with a merged cell in the first row, the column under the pointer is the t
   } finally {
     Element.prototype.getBoundingClientRect = original;
   }
+});
+
+test("a row dragged over rows merged together lands past them, and its drop line is drawn there", () => {
+  // Four rows 20px high; rows 1 and 2 merged in the first column.
+  const html = '<table><tr><td>a</td><td>b</td></tr><tr><td rowspan="2">c</td><td>d</td></tr><tr><td>e</td></tr><tr><td>f</td><td>g</td></tr></table>';
+  let state = createState(extension, { content: html });
+  const table = state.doc.firstChild!;
+  // Row 0 dropped on row 1 goes after row 2, the row merged with it.
+  expect(tableLineLanding(table, "row", 0, 1)?.at).toBe(3);
+  expect(tableLineLanding(table, "row", 3, 3)).toBeNull();
+  const element = document.createElement("div");
+  element.innerHTML = html;
+  const dom = element.querySelector("table")!;
+  const original = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    const row = this.closest("tr");
+    return new DOMRect(0, row ? row.rowIndex * 20 : 0, 200, row ? 20 : 80);
+  };
+  try {
+    const landing = (to: number) => tableLineLanding(table, "row", 0, to)?.at ?? null;
+    expect(moveTarget(dom, "row", 0, 10, 30, landing)?.anchor.getBoundingClientRect().top).toBe(60);
+    // Without the landing, the edge after the row under the pointer.
+    expect(moveTarget(dom, "row", 0, 10, 30)?.anchor.getBoundingClientRect().top).toBe(40);
+  } finally {
+    Element.prototype.getBoundingClientRect = original;
+  }
+  // And the move puts it there.
+  moveTableLine(0, { axis: "row", index: 0 }, 1)(state, (tr) => (state = state.apply(tr)));
+  expect(state.doc.firstChild!.child(2).textContent).toBe("ab");
 });

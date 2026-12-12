@@ -21,7 +21,6 @@ import { TableView } from "./view";
 
 export {
   appendTableLine,
-  hasTableHeader,
   resizeTable,
   selectTableLine,
   type TableAxis,

@@ -18,12 +18,30 @@ function crossed(map: TableMap, axis: TableAxis, at: number): boolean {
 
 /** The lines around `index`, `start` to `end`, that no merged cell crosses into or out of: what moves with it. */
 function block(map: TableMap, axis: TableAxis, index: number): { start: number; end: number } {
-  let [start, end] = [index, index + 1];
+  let start = index;
+  let end = index + 1;
   for (;;) {
     if (crossed(map, axis, start)) start--;
     else if (crossed(map, axis, end)) end++;
     else return { start, end };
   }
+}
+
+/**
+ * Where moving line `index` of `table` to `to` lands, as `moveTableLine` moves it: the lines that
+ * move (`moving`, merged cells' lines with it) and the edge between lines they go before (`at`).
+ * Null when it doesn't move: `to` is among the moving lines, out of the table, or before a header.
+ */
+export function tableLineLanding(table: Node, axis: TableAxis, index: number, to: number): { moving: { start: number; end: number }; at: number } | null {
+  const map = TableMap.get(table);
+  const count = axis === "row" ? map.height : map.width;
+  if (index < 0 || index >= count || to < 0 || to >= count) return null;
+  const moving = block(map, axis, index);
+  if (to >= moving.start && to < moving.end) return null;
+  const target = block(map, axis, to);
+  const at = to > index ? target.end : target.start;
+  if ((moving.start === 0 || at === 0) && hasTableHeader(table, axis)) return null;
+  return { moving, at };
 }
 
 /** A stretch of the document, `from` to `to`, to go before `target`. */
@@ -42,9 +60,13 @@ function lineMoves(table: Node, tableStart: number, axis: TableAxis, { start, en
   const moves: Move[] = [];
   if (axis === "row") {
     const rows: number[] = [];
-    table.forEach((_row, offset) => void rows.push(tableStart + offset));
+    table.forEach((_row, offset) => {
+      rows.push(tableStart + offset);
+    });
     rows.push(tableStart + table.content.size);
-    const [from, to, target] = [rows[start], rows[end], rows[at]];
+    const from = rows[start];
+    const to = rows[end];
+    const target = rows[at];
     if (from !== undefined && to !== undefined && target !== undefined) moves.push({ from, to, target });
     return moves;
   }
@@ -80,21 +102,16 @@ export const moveTableLine =
   (tablePos: number, { axis, index }: TableLine, to: number): Command =>
   (state, dispatch) => {
     const table = tableNodeAt(state.doc, tablePos);
-    if (!table) return false;
-    const map = TableMap.get(table);
-    const count = axis === "row" ? map.height : map.width;
-    if (index < 0 || index >= count || to < 0 || to >= count) return false;
-    const moving = block(map, axis, index);
-    const target = block(map, axis, to);
-    if (to >= moving.start && to < moving.end) return false;
-    const at = to > index ? target.end : target.start;
-    if ((moving.start === 0 || at === 0) && hasTableHeader(table, axis)) return false;
+    const landing = table && tableLineLanding(table, axis, index, to);
+    if (!table || !landing) return false;
+    const { moving, at } = landing;
     if (dispatch) {
       const tr = state.tr;
       for (const move of lineMoves(table, tablePos + 1, axis, moving, at)) {
-        const [from, to] = [tr.mapping.map(move.from), tr.mapping.map(move.to)];
-        const content = tr.doc.slice(from, to).content;
-        tr.delete(from, to).insert(tr.mapping.map(move.target), content);
+        const from = tr.mapping.map(move.from);
+        const end = tr.mapping.map(move.to);
+        const content = tr.doc.slice(from, end).content;
+        tr.delete(from, end).insert(tr.mapping.map(move.target), content);
       }
       const moved = (at > moving.start ? at - (moving.end - moving.start) : at) + index - moving.start;
       const selection = lineSelection(tr.doc, tablePos, { axis, index: moved });

@@ -2,13 +2,13 @@ import { elementAnchor, useEditorState, useEditorView, useExtension, type Virtua
 import {
   actOnTableLine,
   appendTableLine,
-  hasTableHeader,
   selectTableLine,
   type TableAxis,
   type TableLine,
   type TableLineAction,
   toggleTableHeader,
 } from "@editor-components/table";
+import { hasTableHeader } from "#internal";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Drag, Move, TableDragProps, TableMove } from "./drag";
 import { type HoveredTable, measureTable, reaches, same, tableAtPoint, tableElement, tablePos } from "./measure";

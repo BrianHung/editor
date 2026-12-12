@@ -56,20 +56,29 @@ export interface Move extends PointerDrag {
 
 /**
  * Where a line moved to the pointer lands: the index of the line under it, and the edge between lines
- * it goes to, the far one of that line when it moves down (or right).
+ * it goes to, the far one of that line when it moves down (or right). `landing`, when given, is the
+ * edge the move really goes to (`tableLineLanding`'s `at`, past lines merged with the one under the
+ * pointer), and the edge is drawn there.
  */
-export function moveTarget(table: HTMLTableElement, axis: TableAxis, from: number, x: number, y: number): TableMove | null {
+export function moveTarget(
+  table: HTMLTableElement,
+  axis: TableAxis,
+  from: number,
+  x: number,
+  y: number,
+  landing?: (to: number) => number | null,
+): TableMove | null {
   const lines = axis === "row" ? rowsOf(table).map((el) => el.getBoundingClientRect()) : columnsOf(table);
   const end = axis === "row" ? "bottom" : "right";
   const found = lines.findIndex((r) => (axis === "row" ? y : x) < r[end]);
   const to = found === -1 ? lines.length - 1 : found;
   const line = lines[to];
   if (!line) return null;
+  // The edge before line `at`, or after the last.
+  const at = landing?.(to) ?? (to > from ? to + 1 : to);
+  const edge = at < lines.length ? lines[at]?.[axis === "row" ? "top" : "left"] : lines.at(-1)?.[end];
   const visible = visibleRect(table);
-  const box =
-    axis === "row"
-      ? new DOMRect(visible.left, to > from ? line.bottom : line.top, visible.width, 0)
-      : new DOMRect(to > from ? line.right : line.left, visible.top, 0, visible.height);
+  const box = axis === "row" ? new DOMRect(visible.left, edge ?? line.top, visible.width, 0) : new DOMRect(edge ?? line.left, visible.top, 0, visible.height);
   return { axis, from, to, anchor: { getBoundingClientRect: () => box } };
 }
 

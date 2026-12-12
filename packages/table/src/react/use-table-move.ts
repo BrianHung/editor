@@ -1,6 +1,7 @@
 import { moveTableLine, type TableAxis } from "@editor-components/table";
 import type { EditorView } from "prosemirror-view";
 import { type RefObject, useCallback, useState } from "react";
+import { tableLineLanding } from "#internal";
 import { type Move, moveTarget, type TableDragProps, type TableMove } from "./drag";
 import { type HoveredTable, tableElement, tablePos } from "./measure";
 import { usePointerDrag } from "./use-pointer-drag";
@@ -22,10 +23,12 @@ export function useTableMove(view: EditorView | null, hovered: HoveredTable | nu
   const [target, setTarget] = useState<TableMove | null>(null);
   const follow = useCallback((m: Move, e: { clientX: number; clientY: number }, view: EditorView) => {
     const pos = tablePos(view, m.table);
-    const wanted = moveTarget(m.table, m.axis, m.from, e.clientX, e.clientY);
+    const table = pos >= 0 ? view.state.doc.nodeAt(pos) : null;
+    const landing = (to: number) => (table ? (tableLineLanding(table, m.axis, m.from, to)?.at ?? null) : null);
+    const wanted = moveTarget(m.table, m.axis, m.from, e.clientX, e.clientY, landing);
     // Where it can't go (before a header row), it stays where it is.
     const fits = wanted && pos >= 0 && (wanted.to === m.from || moveTableLine(pos, { axis: m.axis, index: m.from }, wanted.to)(view.state));
-    const next = fits ? wanted : moveTarget(m.table, m.axis, m.from, m.x, m.y);
+    const next = fits ? wanted : moveTarget(m.table, m.axis, m.from, m.x, m.y, landing);
     if (!next) return;
     m.to = next.to;
     setTarget((prev) => (prev?.to === next.to ? prev : next));
