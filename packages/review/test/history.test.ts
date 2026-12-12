@@ -3,9 +3,21 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { redo, undo } from "@editor-components/extensions/history";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { sendableSteps } from "prosemirror-collab";
+import { closeHistory, undoDepth } from "prosemirror-history";
 import type { Command, Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { acceptAllChanges, acceptChange, changesOf, defineReview, hideReview, rejectAllChanges, rejectChange, showReview } from "../src";
+import {
+  acceptAllChanges,
+  acceptChange,
+  changesOf,
+  defineReview,
+  defineSuggestions,
+  hideReview,
+  proposeEdit,
+  rejectAllChanges,
+  rejectChange,
+  showReview,
+} from "../src";
 import { reviewBaseOf } from "../src/review";
 
 const extension = union(defineBasicExtension(), defineReview(), defineMode("edit"));
@@ -176,4 +188,73 @@ test("with prosemirror-collab, an accept sends nothing, so a peer without review
   sync();
   expect(a!.state.doc.toJSON()).toEqual(b!.state.doc.toJSON());
   expect(a!.state.doc.firstChild!.textContent).toMatch(/^(#\?|\?#)Hello brave world$/);
+});
+
+test("past the history's depth, where it cuts its oldest events, an accept still undoes after the edits made since", () => {
+  // In either order of extensions: the review reads the history after each transaction.
+  for (const ext of [extension, union(defineReview(), defineBasicExtension(), defineMode("edit"))]) {
+    current?.destroy();
+    current = setup(ext, "<p>Hello brave world</p><p>Other</p>");
+    const { run, view } = current;
+    const end = () => view.state.doc.content.size - 1;
+    run(showReview("<p>Hello world</p><p>Other</p>"));
+    for (let i = 0; i < 230; i++) view.dispatch(closeHistory(view.state.tr.insertText("a", end())));
+    run(acceptChange("changed:0:0"));
+    for (let i = 0; i < 21; i++) view.dispatch(closeHistory(view.state.tr.insertText("b", end())));
+    // Each undo takes back the last edit, the accept staying, until the edits since it are gone.
+    for (let left = 20; left >= 0; left--) {
+      run(undo);
+      expect(view.state.doc.lastChild!.textContent).toBe(`Other${"a".repeat(230)}${"b".repeat(left)}`);
+      expect(ids()).not.toContain("changed:0:0");
+    }
+    run(undo);
+    expect(ids()).toContain("changed:0:0");
+    expect(view.state.doc.lastChild!.textContent).toBe(`Other${"a".repeat(230)}`);
+  }
+});
+
+test("with prosemirror-collab, a local edit a peer's change drops from the history doesn't let an accept undo ahead of a later edit", () => {
+  const {
+    peers: [b, a],
+    sync,
+  } = collabPeers("<p>Hello brave world</p><p>Other</p><p>Third</p>", { b: extension, a: extension });
+  on(a!, showReview("<p>Hello world</p><p>Other</p><p>Third</p>"));
+  const endOf = (index: number) => (s: { doc: Peer["state"]["doc"] }) => {
+    let pos = 0;
+    for (let i = 0; i <= index; i++) pos += s.doc.child(i).nodeSize;
+    return pos - 1;
+  };
+  a!.edit((s) => closeHistory(s.tr.insertText("X", endOf(2)(s))));
+  on(a!, acceptChange("changed:0:0"));
+  a!.edit((s) => closeHistory(s.tr.insertText("Y", endOf(1)(s))));
+  // b takes out the paragraph X went into: X's step no longer applies, and a's history drops it.
+  b!.edit((s) => s.tr.delete(endOf(2)(s) - 6, endOf(2)(s) + 1));
+  const before = undoDepth(a!.state);
+  sync();
+  expect(a!.state.doc.toJSON()).toEqual(b!.state.doc.toJSON());
+  expect(undoDepth(a!.state)).toBe(before - 1);
+  // The last edit first: Y goes, and the accept stays.
+  on(a!, undo);
+  expect(a!.state.doc.child(1).textContent).toBe("Other");
+  expect(changesOf(a!.state).map((c) => c.id)).not.toContain("changed:0:0");
+  on(a!, undo);
+  expect(changesOf(a!.state).map((c) => c.id)).toContain("changed:0:0");
+});
+
+test("acceptAllChanges with suggestions and reviewed blocks: undo takes the blocks back first, then the suggestions, each step a state that was", () => {
+  current = setup(union(defineBasicExtension(), defineReview(), defineSuggestions(), defineMode("edit")), "<p>Hello brave world</p><p>Other</p>");
+  const { run, view } = current;
+  run(showReview("<p>Hello world</p><p>Other</p>"));
+  run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", state.doc.content.size - 1)), true)));
+  const kinds = () => changesOf(view.state).map((c) => c.source);
+  const start = kinds();
+  expect(start).toContain("suggestion");
+  run(acceptAllChanges);
+  expect(kinds()).toEqual([]);
+  // The blocks' accept was last: undone, the reviewed blocks show against the accepted suggestion's text.
+  run(undo);
+  expect(view.state.doc.lastChild!.textContent).toBe("Other!");
+  expect(kinds()).toEqual(["diff", "diff"]);
+  run(undo);
+  expect(kinds()).toEqual(start);
 });

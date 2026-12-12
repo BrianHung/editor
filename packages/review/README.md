@@ -88,8 +88,9 @@ Accepting and rejecting suggestions, and rejecting a reviewed block, are edits, 
 The review keeps its own history of accepts, as prosemirror-history keeps its events: the base is the review's local state, so an accept is no step, marks nothing changed and sends nothing to other peers. ⌘Z (core's `undo`) takes the last accept back when the document's history is where it was when the accept was made, and otherwise undoes the document's last edit, so accepts and edits undo, and redo, in the order they were made. An edit after an undone accept ends its redo. What this doesn't cover:
 
 - Showing a new review, or hiding it, starts the history of accepts again: what was accepted in an earlier review isn't undone.
-- `acceptAllChanges` with both suggestions and reviewed blocks undoes in two steps: the suggestions, then the blocks.
-- The order is kept by prosemirror-history's depth (`undoDepth`). With another history (y-prosemirror's), ⌘Z takes back accepts before edits; past the history's `depth`, where its oldest events are dropped, an accept may come back out of order or not at all.
+- `acceptAllChanges` with both suggestions and reviewed blocks undoes in two steps: the blocks, then the suggestions.
+- An accept doesn't end the document's redo, as prosemirror-history has no way to: ⌘⇧Z after an accept can still redo an edit undone before it.
+- The order is kept by prosemirror-history's depth (`undoDepth`), which the review follows when the history cuts its oldest events (20 past its `depth`) or a collaboration rebase drops a local edit a peer's change undid. In a rebase it can't tell whether the dropped edit was made before or after an accept, so it counts it as before: an accept then never undoes ahead of a later edit, though it may undo one step later than its place. With another history (y-prosemirror's), ⌘Z takes back accepts before edits.
 
 ## The review
 

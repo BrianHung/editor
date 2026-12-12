@@ -240,17 +240,55 @@ function currentAfter(review: Review, chosen: string | null | undefined, tr: Tra
   return current && review.changes.some((c) => c.id === current) ? { current, chosen: wasChosen } : { current: null, chosen: false };
 }
 
+/** `accepts` with `by` fewer of the document's events below each, none below the history's bottom. */
+const lowered = (accepts: readonly Accepted[], by: number): readonly Accepted[] =>
+  by > 0 ? accepts.map((a) => ({ base: a.base, depth: Math.max(0, a.depth - by) })) : accepts;
+
+/**
+ * The review with its accepts' depths kept in step with prosemirror-history's stacks after `tr`, where
+ * they shrank by more than `tr` took off their top: the history cutting its oldest events once it
+ * is 20 past its `depth`, or a collaboration rebase dropping a local event a peer's change undid.
+ * The history is read after `tr` from `state`, which has it: the review's plugin comes after it.
+ */
+function inStep(review: Review, tr: Transaction, old: EditorState, state: EditorState): Review {
+  const [d0, d1, r0, r1] = [undoDepth(old), undoDepth(state), redoDepth(old), redoDepth(state)];
+  let done = 0;
+  let undone = 0;
+  if (isHistoryTransaction(tr)) {
+    // An undo moves one event to the redo stack, a redo one back; past the stack's depth, the oldest go.
+    if (d1 < d0) undone = r0 + 1 - r1;
+    else done = d0 + 1 - d1;
+  } else if (tr.getMeta("rebased") !== undefined) {
+    // Dropped events: lowering every accept by as many keeps none ahead of an edit made after it.
+    done = d0 - d1;
+    undone = r0 - r1;
+  } else if (d1 < d0) {
+    // A recorded edit adds one event; the cut makes room for it.
+    done = d0 + 1 - d1;
+  }
+  if (done <= 0 && undone <= 0) return review;
+  return { ...review, done: lowered(review.done, done), undone: lowered(review.undone, undone) };
+}
+
 /**
  * The review after `tr`, and the ids of its changes to draw again: null to draw every one, when
  * the review is new or its base moved.
  */
 function reviewAfter(prev: Review | null, tr: Transaction, old: EditorState, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
+  prev = prev && inStep(prev, tr, old, state);
   const kept = prev && !hasEffect(tr, setBase) && !hasEffect(tr, moveBase) ? afterEdit(prev, tr, state) : null;
   const { review, chosen } = afterEffects(kept?.review ?? prev, tr, old);
   if (!review) return { review: null, stale: null };
   const stale = kept?.stale ?? null;
   const current = currentAfter(review, chosen, tr, state);
-  if (prev && review.changes === prev.changes && review.undone === prev.undone && current.current === prev.current && current.chosen === prev.chosen) {
+  if (
+    prev &&
+    review.changes === prev.changes &&
+    review.done === prev.done &&
+    review.undone === prev.undone &&
+    current.current === prev.current &&
+    current.chosen === prev.chosen
+  ) {
     return { review: prev, stale };
   }
   return { review: { ...review, ...current }, stale };
@@ -372,12 +410,16 @@ const redoAccept: Command = (state, dispatch) => {
  */
 export function defineReview(): Extension {
   return union(
-    definePlugin(
-      new Plugin<Shown | null>({
-        key,
-        state: { init: () => null, apply: (tr, prev, old, state) => shownAfter(prev, tr, old, state) },
-        props: { decorations: (state) => key.getState(state)?.decorations ?? null },
-      }),
+    // After the history's plugin, so the state it is applied in has the history after the transaction (`inStep`).
+    withPriority(
+      definePlugin(
+        new Plugin<Shown | null>({
+          key,
+          state: { init: () => null, apply: (tr, prev, old, state) => shownAfter(prev, tr, old, state) },
+          props: { decorations: (state) => key.getState(state)?.decorations ?? null },
+        }),
+      ),
+      Priority.lowest,
     ),
     // Asked before the history's own handler.
     withPriority(union(undo.handler(undoAccept), redo.handler(redoAccept)), Priority.high),
