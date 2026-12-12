@@ -1,12 +1,12 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { deleteBackward, deleteForward, union } from "@editor-components/core";
+import { deleteBackward, deleteForward, undo, union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
-import { describe, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { definePageAttrs, definePageTitle, setPageAttrs } from "../src";
 
 const extension = union(defineBasicExtension(), definePageAttrs(), definePageTitle());
 const builders = tagged(extension);
-const { doc, p, br } = builders;
+const { doc, p, br, strong } = builders;
 const title = (builders as unknown as Record<string, Builder | undefined>).title;
 if (!title) throw new Error("No title in the schema");
 
@@ -40,6 +40,19 @@ describe("Backspace below the title", () => {
 
   test("joins the page's only block to the title, leaving an empty line", () =>
     apply(extension, doc(title("Notes"), p("<a>One")), deleteBackward, doc(title("Notes<a>One"), p())));
+
+  test("joins marked text without its marks, with more blocks below and without, and one undo takes it back", () => {
+    for (const rest of [[p("Two")], []]) {
+      const before = doc(title("Notes"), p("<a>", strong!("One"), " more"), ...rest);
+      let state = apply(extension, before, deleteBackward, doc(title("Notes<a>One more"), ...(rest.length ? rest : [p()])));
+      expect(
+        undo(state, (tr) => {
+          state = state.apply(tr);
+        }),
+      ).toBe(true);
+      expect(state.doc.eq(before)).toBe(true);
+    }
+  });
 });
 
 describe("Delete at the title's end", () => {

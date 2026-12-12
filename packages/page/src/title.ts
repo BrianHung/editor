@@ -1,5 +1,4 @@
 import { defineNodes, deleteBackward, deleteForward, definePlugin, Priority, union, withPriority } from "@editor-components/core";
-import { Fragment } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
@@ -47,10 +46,10 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
 
 /**
  * The block below the title joining it: Backspace at the block's start (`dir` -1), or Delete at the
- * title's end (1). Plain text joins as usual, by the next command, but when it is the page's only
- * block an empty line stays behind it, as the page must have one. Content a title can't hold (a line
- * break, a mention) would turn the join into selecting the title or the block, and the next key
- * would erase it; so the cursor moves across instead.
+ * title's end (1). Its text joins the title without its marks (`clearIncompatible`, then `tr.join`),
+ * and when it is the page's only block an empty line stays behind it, as the page must have one.
+ * Content a title can't hold (a line break, a mention) would turn the join into selecting the title
+ * or the block, and the next key would erase it; so the cursor moves across instead.
  */
 const joinTitle =
   (dir: -1 | 1): Command =>
@@ -67,17 +66,13 @@ const joinTitle =
     block.forEach((child) => {
       if (!child.isText) plain = false;
     });
-    if (plain && state.doc.childCount > 2) return false;
     if (dispatch) {
       const tr = state.tr;
-      let caret = dir < 0 ? titleEnd : title.nodeSize + 1;
       if (plain) {
-        const line = (state.schema.nodes.paragraph ?? block.type).create();
-        const text = Fragment.fromArray(block.content.content.map((child) => child.mark([])));
-        tr.replaceWith(title.nodeSize, title.nodeSize + block.nodeSize, line).insert(titleEnd, text);
-        caret = titleEnd;
+        if (state.doc.childCount === 2) tr.insert(title.nodeSize + block.nodeSize, (state.schema.nodes.paragraph ?? block.type).create());
+        tr.clearIncompatible(title.nodeSize, title.type).join(title.nodeSize);
       }
-      dispatch(tr.setSelection(TextSelection.create(tr.doc, caret)).scrollIntoView());
+      dispatch(tr.setSelection(TextSelection.create(tr.doc, plain || dir < 0 ? titleEnd : title.nodeSize + 1)).scrollIntoView());
     }
     return true;
   };

@@ -155,6 +155,13 @@ test(":smile: becomes 😄 on its closing colon and closes the : list; Backspace
   expect(doc()).toBe('doc(paragraph("hi :smile:"))');
 });
 
+test(":smile: becomes 😄 at the start of a line after a hard break, as at a block's start", () => {
+  const { type, doc, select, view } = editor("<p>hi<br></p>");
+  select(view.state.doc.content.size - 1);
+  type(":smile:");
+  expect(doc()).toBe('doc(paragraph("hi", hard_break, "😄"))');
+});
+
 test("unknown shortcodes, times and code stay as text", () => {
   const { type, doc, select } = editor("<p><code>x</code></p>");
   select(2);
