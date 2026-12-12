@@ -26,11 +26,15 @@ export interface TurnIntoOptions {
  * does one in an `into` node already. Tables and columns are isolating, so their cells keep their
  * blocks.
  */
-function rangesOf(doc: Node, from: number, to: number, into?: string): NodeRange[] {
+function rangesOf(doc: Node, from: number, to: number, into?: string): { ranges: NodeRange[]; loose: boolean } {
   const found: NodeRange[] = [];
+  let loose = false;
   doc.nodesBetween(from, to, (node, pos, parent, index) => {
     if (!node.isTextblock) return true;
-    if (!parent || parent === doc || parent.type.spec.isolating) return false;
+    if (!parent || parent === doc || parent.type.spec.isolating) {
+      loose = true;
+      return false;
+    }
     const $pos = doc.resolve(pos);
     if (into && (parent.type.name === into || $pos.node(-1).type.name === into)) return false;
     const item = titled(parent);
@@ -44,7 +48,7 @@ function rangesOf(doc: Node, from: number, to: number, into?: string): NodeRange
     else found.push(new NodeRange(doc.resolve(start), doc.resolve(end), $pos.depth));
     return false;
   });
-  return found;
+  return { ranges: found, loose };
 }
 
 /**
@@ -160,18 +164,6 @@ function changeLists(tr: Transaction, runs: readonly ListRun[], type: NodeType) 
   }
 }
 
-/** Whether the selection takes in a block in no wrapper: one directly in the document or in a cell. */
-function takesLooseBlock(doc: Node, from: number, to: number): boolean {
-  let loose = false;
-  doc.nodesBetween(from, to, (node, _pos, parent) => {
-    if (loose) return false;
-    if (!node.isTextblock) return true;
-    loose = !parent || parent === doc || !!parent.type.spec.isolating;
-    return false;
-  });
-  return loose;
-}
-
 /**
  * Make `command` work from any block, as "Turn into" does: the selected blocks leave a list item,
  * quote, callout or toggle heading, then `command` runs on them where they are. A title's children
@@ -184,19 +176,23 @@ function takesLooseBlock(doc: Node, from: number, to: number): boolean {
  * Anything else leaves and is wrapped again, and where a list command made each block an item of
  * its own, `joinChildren` puts the children back in their item.
  *
+ * With `children`, the blocks leave only when the command can then take them in; when it can't, it
+ * fails and nothing changes.
+ *
  * So, asked without `dispatch`, it answers what the run does: whether every block can leave
- * (`liftTarget`, as `lift` asks) or, for blocks in no wrapper, the command's own answer.
+ * (`liftTarget`, as `lift` asks) and, with `children`, whether the command then applies; for
+ * blocks in no wrapper, the command's own answer.
  */
 export const turnInto =
   (command: Command, { into, children = false }: TurnIntoOptions = {}): Command =>
   (state, dispatch, view) => {
-    const ranges = rangesOf(state.doc, state.selection.from, state.selection.to, into);
+    const { ranges, loose } = rangesOf(state.doc, state.selection.from, state.selection.to, into);
     // A block in no wrapper is up to the command.
     if (!ranges.length) return command(state, dispatch, view);
     if (ranges.some((range) => liftTarget(range) === null)) return false;
     const type = children && into ? state.schema.nodes[into] : undefined;
     // In place only when every selected block is an item: a block in no wrapper is the command's to wrap.
-    const runs = type && !takesLooseBlock(state.doc, state.selection.from, state.selection.to) ? listRuns(ranges, type) : null;
+    const runs = type && !loose ? listRuns(ranges, type) : null;
     if (type && runs) {
       if (dispatch) {
         const tr = state.tr;
@@ -204,6 +200,13 @@ export const turnInto =
         dispatch(tr.scrollIntoView());
       }
       return true;
+    }
+    // With `children`, the blocks leave only to go into what the command makes: where it can't
+    // (a range from inside an item out to the top), nothing happens, dry run and run alike.
+    if (children) {
+      const tr = state.tr;
+      leaveAll(tr, ranges, into, children);
+      if (!command(state.apply(tr), undefined, view)) return false;
     }
     if (!dispatch) return true;
     let bounds: number[] = [];

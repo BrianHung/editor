@@ -33,6 +33,11 @@ const blockType = (id: string) => {
 };
 
 describe("turnInto", () => {
+  test("into a list, a range from a nested item out to a loose block that the list can't wrap does nothing, dry run and run alike", () => {
+    for (const id of ["bulleted-list", "numbered-list", "toggle-list"])
+      apply(extension, doc(ul(li(p("t0"), ol(li(p("<a>t1"))))), p("t2<b>")), blockType(id), null);
+  });
+
   test("a bulleted item becomes a top-level heading; its children follow it out and its neighbours stay listed", () =>
     apply(
       extension,
