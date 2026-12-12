@@ -310,13 +310,8 @@ export function firstDayOfWeek(locale?: Intl.LocalesArgument): Weekday {
 }
 
 /**
- * A weekday relative to `today`:
- *
- * - `coming`: the next one after today, one to seven days on (`friday` on a Friday is next week's).
- * - `last`: the one before today, one to seven days back.
- * - `next`: the one in next week, the week counted from the locale's first day; but never the coming
- *   one, so `next friday` and `friday` are always two days. When the coming one is already in next
- *   week (`next monday` on a Wednesday, in a week from Sunday), it is the one after that.
+ * A weekday relative to `today`: `coming` is the next one, `last` the one before, and `next` the
+ * one in next week but never the coming one.
  */
 function weekday(today: string, day: number, which: "next" | "last" | "coming", locale: Intl.LocalesArgument): string | null {
   const now = weekdayOf(today);

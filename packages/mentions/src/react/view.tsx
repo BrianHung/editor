@@ -45,15 +45,7 @@ export const MentionChip = forwardRef<HTMLSpanElement, MentionChipProps>(functio
   );
 });
 
-/**
- * A mention, reading as its plain text (`@Ada Lovelace`, `ENG-123 Menus open at the caret`).
- * Unstyled: `[data-node=mention]`, with `data-kind`, `data-id`, `data-status` when set,
- * `data-selected` while it is the selected node, and `data-loading` while a mention of a web page
- * (`kind: "link"`) waits for its title, showing its address's host. Inside it, its prefix (`@`) is
- * `[data-slot=mention-prefix]`, its icon `[data-slot=mention-icon]` (an emoji, or an `<img>` for a URL), its
- * identifier `[data-slot=mention-identifier]` and its label `[data-slot=mention-label]`. A date mention
- * shows its date written out, as in plain text; `DateMentionView` shows it relative to today.
- */
+/** A mention reading as its plain text, `[data-node=mention]`, with its prefix, icon, identifier and label as slots. */
 export const MentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function MentionView(props, ref) {
   return <MentionChip {...props} ref={ref} />;
 });
