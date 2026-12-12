@@ -82,6 +82,7 @@
     "@editor-components/core": "^1.0.0-alpha.0",
     "@editor-components/extensions": "^1.0.0-alpha.0",
     "@editor-components/markdown": "^1.0.0-alpha.0",
+    "@editor-components/math": "^1.0.0-alpha.0",
     "@editor-components/react": "^1.0.0-alpha.0",
     "@editor-components/test-utils": "*",
     "@handlewithcare/react-prosemirror": "^3.4.1",
