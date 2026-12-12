@@ -20,6 +20,9 @@ const has = (builder: Builder | undefined): Builder => {
   return builder;
 };
 const callout = has(builders.callout);
+const todo = has(builders.checklist_item);
+const code = has(builders.code_block);
+const toggleList = has(builders.toggle_list);
 const toggleHeading = has(builders.toggle_heading);
 /** The "Turn into" command of the block type `id`, as a menu runs it. */
 const blockType = (id: string) => {
@@ -113,15 +116,38 @@ describe("turnInto", () => {
       doc(ol(li(p("a")), li(p("b"), ol(li(p("<a>q")))), li(p("c")))),
     ));
 
-  test("a command that fails once the block has left changes nothing", () => {
-    const before = doc(quote(p("<a>q")));
-    const state = stateOf(extension, before);
-    expect(turnInto(() => false)(state, () => expect.unreachable())).toBe(false);
+  test("where the command doesn't apply once the block has left, it only leaves", () => {
+    apply(
+      extension,
+      doc(quote(p("<a>q"))),
+      turnInto(() => false),
+      doc(p("<a>q")),
+    );
+    apply(extension, doc(quote(h1("<a>q"))), blockType("heading-1"), doc(h1("<a>q")));
+    apply(extension, doc(quote(todo("<a>x"))), blockType("to-do-list"), doc(todo("<a>x")));
+    apply(extension, doc(callout(todo("<a>x"))), blockType("to-do-list"), doc(todo("<a>x")));
+    apply(extension, doc(quote(code("<a>x"))), blockType("code"), doc(code("<a>x")));
   });
 
-  test("a heading in a quote, turned into its own level, only leaves", () => apply(extension, doc(quote(h1("<a>q"))), blockType("heading-1"), doc(h1("<a>q"))));
+  test("a paragraph in no wrapper turned into Text has nothing to do", () => apply(extension, doc(p("<a>t")), blockType("text"), null));
 
-  test("a paragraph in no wrapper turned into Text is already one", () => apply(extension, doc(p("<a>t")), blockType("text"), doc(p("<a>t"))));
+  test("an item's other blocks go inside the item it becomes, in any kind of list", () => {
+    apply(extension, doc(ul(li(p("<a>a"), p("x")))), blockType("numbered-list"), doc(ol(li(p("<a>a"), p("x")))));
+    apply(extension, doc(ul(li(p("<a>a"), p("x")))), blockType("toggle-list"), doc(toggleList(li(p("<a>a"), p("x")))));
+    apply(extension, doc(toggleList(li(p("<a>a"), p("body")))), blockType("bulleted-list"), doc(ul(li(p("<a>a"), p("body")))));
+    apply(extension, doc(toggleHeading(h1("<a>h"), p("x"), p("y"))), blockType("bulleted-list"), doc(ul(li(p("<a>h"), p("x"), p("y")))));
+  });
+
+  test("selected items each keep their own children", () =>
+    apply(
+      extension,
+      doc(ul(li(p("<a>a"), p("a2")), li(p("b<b>"), p("b2")))),
+      blockType("numbered-list"),
+      doc(ol(li(p("<a>a"), p("a2")), li(p("b<b>"), p("b2")))),
+    ));
+
+  test("blocks of a quote turned into a list are an item each", () =>
+    apply(extension, doc(quote(p("<a>a"), p("b<b>"))), blockType("bulleted-list"), doc(ul(li(p("<a>a")), li(p("b<b>"))))));
 
   test("one undo puts the item back", () => {
     const before = doc(ul(li(p("a")), li(p("<a>b"), ul(li(p("b1")))), li(p("c"))));

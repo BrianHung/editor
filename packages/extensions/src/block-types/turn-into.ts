@@ -1,7 +1,7 @@
 import { sequence } from "@editor-components/core";
 import { type Node, NodeRange, type ResolvedPos } from "prosemirror-model";
-import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
-import { liftTarget } from "prosemirror-transform";
+import { type Command, TextSelection, type Transaction } from "prosemirror-state";
+import { canJoin, liftTarget } from "prosemirror-transform";
 import { titled } from "../utils/titled";
 
 /** Options for `turnInto`. */
@@ -59,63 +59,71 @@ function stops($pos: ResolvedPos, depth: number, into?: string): boolean {
 /**
  * Lift `range` out of a quote or callout and on out of the next, one `liftTarget` at a time, until
  * it stops (`stops`). `liftTarget` gives the nearest depth the blocks fit; the loop is how they go
- * further.
+ * further. Returns where the blocks are now.
  */
 function leave(tr: Transaction, range: NodeRange, into?: string) {
   let { start, end, depth } = range;
   for (;;) {
     const here = new NodeRange(tr.doc.resolve(start), tr.doc.resolve(end), depth);
     const target = liftTarget(here);
-    if (target === null) return;
+    if (target === null) return { start, end };
     const steps = tr.steps.length;
     tr.lift(here, target);
     const map = tr.mapping.slice(steps);
     start = map.map(start, 1);
     end = map.map(end, -1);
     depth = target;
-    if (stops(tr.doc.resolve(start), depth, into)) return;
+    if (stops(tr.doc.resolve(start), depth, into)) return { start, end };
   }
 }
 
 /**
  * Lift the selection's blocks out of their wrappers, the last first so earlier positions hold; with
  * `children`, select what came out with them too, so the command after it wraps them along with the
- * blocks.
+ * blocks. Returns, with `children`, where each item's title ends and each of its children after the
+ * first: the places `joinChildren` looks.
  */
-const leaveAll =
-  (ranges: NodeRange[], into: string | undefined, children: boolean): Command =>
-  (state, dispatch) => {
-    const tr = state.tr;
-    // Each is read again where the ranges after it have left: what follows it may have gone.
-    for (const range of [...ranges].reverse()) leave(tr, range, into);
-    const last = ranges.at(-1);
-    if (children && last) {
-      const { from, to } = tr.selection;
-      tr.setSelection(TextSelection.between(tr.doc.resolve(from), tr.doc.resolve(Math.max(to, tr.mapping.map(last.end, -1)))));
+function leaveAll(tr: Transaction, ranges: NodeRange[], into: string | undefined, children: boolean): number[] {
+  const bounds: { pos: number; steps: number }[] = [];
+  // Each is read again where the ranges after it have left: what follows it may have gone.
+  for (const range of [...ranges].reverse()) {
+    const { start, end } = leave(tr, range, into);
+    if (!children || !titled(range.parent)) continue;
+    const $start = tr.doc.resolve(start);
+    for (let i = $start.index(), pos = start + $start.parent.child(i).nodeSize; pos < end; pos += $start.parent.child(++i).nodeSize) {
+      bounds.push({ pos, steps: tr.steps.length });
     }
-    dispatch?.(tr);
-    return true;
-  };
+  }
+  const last = ranges.at(-1);
+  if (children && last) {
+    const { from, to } = tr.selection;
+    tr.setSelection(TextSelection.between(tr.doc.resolve(from), tr.doc.resolve(Math.max(to, tr.mapping.map(last.end, -1)))));
+  }
+  return bounds.map(({ pos, steps }) => tr.mapping.slice(steps).map(pos, -1)).sort((a, b) => a - b);
+}
 
 /**
- * `command`, or nothing to do when the selection already is what it makes (`is`): for a block type
- * whose command fails on its own kind, so "Turn into Text" on a quote's paragraph only leaves the
- * quote.
+ * Where a list command made each block it wrapped an item of its own (prosemirror-schema-list's
+ * `wrapRangeInList` splits between them), join each of an item's children back into the item it
+ * came from, so they go inside it. `bounds` are `leaveAll`'s, `steps` the steps before the command.
  */
-export const orAlready =
-  (command: Command, is: (state: EditorState) => boolean): Command =>
-  (state, dispatch, view) =>
-    command(state, dispatch, view) || is(state);
+function joinChildren(tr: Transaction, bounds: number[], steps: number) {
+  const map = tr.mapping.slice(steps);
+  // The last first, so the positions before it hold.
+  for (const bound of [...bounds].reverse()) {
+    const $end = tr.doc.resolve(map.map(bound, -1));
+    if ($end.depth && $end.pos === $end.end() && titled($end.parent) && canJoin(tr.doc, $end.after())) tr.join($end.after());
+  }
+}
 
 /**
- * Make `command` work from any block, as "Turn into" does: the block leaves a list item, quote,
- * callout or toggle heading first, its children following it or, with `children`, going inside.
- * The command is then asked of the state the leaving made; when it fails, nothing changes.
+ * Make `command` work from any block, as "Turn into" does: the selected blocks leave a list item,
+ * quote, callout or toggle heading, then `command` runs on them where they are. A title's children
+ * follow it one level out or, with `children`, go inside what the command makes. When the command
+ * doesn't apply there, as Text doesn't to a paragraph, the blocks only leave.
  *
- * Asked without `dispatch`, it answers whether the blocks can leave and, for a block in no wrapper,
- * the command's own answer. The command can't be asked of the state the leaving makes until the
- * leaving is made, so, as with `sequence`, a command that fails only there answers yes and then
- * doesn't run.
+ * So, asked without `dispatch`, it answers what the run does: whether every block can leave
+ * (`liftTarget`, as `lift` asks) or, for blocks in no wrapper, the command's own answer.
  */
 export const turnInto =
   (command: Command, { into, children = false }: TurnIntoOptions = {}): Command =>
@@ -125,8 +133,24 @@ export const turnInto =
     if (!ranges.length) return command(state, dispatch, view);
     if (ranges.some((range) => liftTarget(range) === null)) return false;
     if (!dispatch) return true;
+    let bounds: number[] = [];
+    let steps = 0;
+    const leaving: Command = (state, dispatch) => {
+      const tr = state.tr;
+      bounds = leaveAll(tr, ranges, into, children);
+      steps = tr.steps.length;
+      dispatch?.(tr);
+      return true;
+    };
     const original = state.selection.getBookmark();
-    // Back to where the selection was, once the command has wrapped the wider one.
-    const restore = (tr: Transaction) => dispatch(children ? tr.setSelection(original.map(tr.mapping).resolve(tr.doc)) : tr);
-    return sequence(leaveAll(ranges, into, children), command)(state, restore, view);
+    return sequence(leaving, (state, dispatch, view) => command(state, dispatch, view) || true)(
+      state,
+      (tr) => {
+        if (!children) return dispatch(tr);
+        joinChildren(tr, bounds, steps);
+        // Back to where the selection was, once the command has wrapped the wider one.
+        dispatch(tr.setSelection(original.map(tr.mapping).resolve(tr.doc)));
+      },
+      view,
+    );
   };

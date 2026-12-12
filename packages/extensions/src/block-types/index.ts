@@ -2,7 +2,7 @@ import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 import { defineFacet, type Facet, facetValue, isActive, setBlockType } from "@editor-components/core";
 import { titled } from "../utils/titled";
-import { orAlready, turnInto } from "./turn-into";
+import { turnInto } from "./turn-into";
 
 export { type TurnIntoOptions, turnInto } from "./turn-into";
 
@@ -68,7 +68,7 @@ const paragraphType: BlockType = {
   keywords: ["paragraph"],
   icon: "text",
   node: "paragraph",
-  turnInto: turnInto(orAlready(setBlockType("paragraph"), (state) => isActive(state, "paragraph"))),
+  turnInto: turnInto(setBlockType("paragraph")),
   isActive: (state) => isActive(state, "paragraph"),
 };
 

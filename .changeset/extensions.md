@@ -14,7 +14,7 @@ Breaking: one extension per feature, each its own entry, since `1.0.0-alpha.0`.
 - Lists: `continueList` (was `splitListItem`); Enter and Backspace in a list item's body behave as in Notion.
 - `@editor-components/link-popover` owns the link editor's state and ⌘K (`openLinkEditor` and the rest left this package).
 - Markdown: a line break in the paragraph right after a block stays in that paragraph.
-- Block types: `defineParagraph`, `defineHeading`, `defineList`, `defineFlatList`, `defineChecklist`, `defineToggleList`, `defineToggleHeading`, `defineBlockquote`, `defineCallout` and `defineHorizontalRule` each add their kinds of block to the `blockTypes` facet (`@editor-components/extensions/block-types`) (`"text"`, `"heading-1"`…, `"bulleted-list"`, `"to-do-list"`, `"quote"`, `"divider"`), with their commands made by `turnInto`, which is now in `@editor-components/core`. A heading is offered for each level `defineHeading({ levels })` offers.
+- Block types: `defineParagraph`, `defineHeading`, `defineList`, `defineFlatList`, `defineChecklist`, `defineToggleList`, `defineToggleHeading`, `defineBlockquote`, `defineCallout` and `defineHorizontalRule` each add their kinds of block to the `blockTypes` facet (`@editor-components/extensions/block-types`) (`"text"`, `"heading-1"`…, `"bulleted-list"`, `"to-do-list"`, `"quote"`, `"divider"`), with their commands made by `turnInto` (`/block-types`). A heading is offered for each level `defineHeading({ levels })` offers.
 - `definePlaceholder({ decoration: false })` keeps the placeholder as the editor's `aria-placeholder` only, for an app that draws its own. Every block type names its node and attributes: a heading's `{ level }`, a flat list's `{ kind }`.
 - Copied plain text is the words, blocks a blank line apart, leaves (a mention, an equation) as their `leafText`; there is one Markdown writer, `@editor-components/markdown`'s, and `defineMarkdownCopy()` puts its Markdown on the clipboard. A flat list's Markdown is written without a list node made for each run.
 - `defineSelectionSync` reads the DOM selection on `beforeinput` only, as Android types: prosemirror-view already flushes it on keydown. `colorSerializer` gives `DOMSerializer` its own functions rather than scoping a module-level resolver.
@@ -34,14 +34,10 @@ Breaking: `bullet_list` and `ordered_list` have a `tight` attribute, true by def
 - Breaking: `undo` and `redo` from `@editor-components/extensions/history` are core's named commands, which `defineHistory` gives prosemirror-history's as handlers, rather than prosemirror-history's own functions; with no history in the editor they answer false.
 Pasted HTML is read in the editor's own window.
 
-`turnInto`, asked without dispatch, answers with the lift it would make, every pass of it, on a `Transform` of the document: blocks that can leave their wrappers can be turned, and a block in none is up to the command. Run, it is `sequence` of the leaving and the command, so the command is asked of the state the leaving makes there, in core, rather than in a state `turnInto` makes itself.
-
 `toggleFold` and `unsetToggleHeading` build their transaction only to dispatch it. `toggleBulletList`, `toggleOrderedList` and `toggleToggleList` on a heading or a to-do answer a dry run with `findWrapping`, asked of the blocks with the first made a paragraph, rather than by making the change.
 
 - `setColor` and `setBackground` answer false where the color mark can't go (code), as prosemirror-commands' `toggleMark` does with `markApplies`, rather than running and changing nothing.
 - A pasted `<mark>` takes `defineColor`'s `highlight`, not always yellow; `defineColorMarkdown({ highlight })` reads a `<mark>` in Markdown the same way.
-
-`turnInto`, asked without dispatch, answers from the document as `setBlockType` does: blocks that can leave their wrappers can be turned, and a block in none is up to the command. It builds no state.
 
 The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.
 
@@ -51,12 +47,10 @@ Breaking: `defaultChecklistLabels`, `defaultToggleLabels`, `fileDropHandlers` an
 
 Pasted as plain text (⌘⇧V) is read from ProseMirror's own paste (`transformPasted`'s `plain`), no longer from a Shift key the plugin tracks itself.
 
-`turnInto` asked without `dispatch` answers from `liftTarget`, as `lift` does, building no transform, and lifts out of any depth of wrappers, not eight at most.
-
 `toggleBulletList`, `toggleOrderedList` and typing a list marker keep the attributes both list types have (`tight`), as a heading made a toggle heading keeps its block id. `setColor`, `setBackground` and the other color commands fail in inline code, which excludes every other mark. Moving blocks keeps a selection of any kind through its own `map`. Moving a flat list item's blocks out of it checks that the item and its parent can hold the result. A file drop handler's `pos` is always the position under the pointer.
-
-`turnInto` lifts each block with prosemirror-transform's `liftTarget` and `lift`, out of one wrapper and on out of the next: a block leaves a quote in a callout and comes out at the top. An item in a quote or callout now takes its children out with it, as an item in a list does.
 
 `changedNodes(doc, ranges, test)` from `/changes`: the nodes a change reached (`changedRanges`), each once, for a plugin that looks only at those. Media and link mentions use it.
 
-"Turn into" a list on a quote under a list item makes a list under the item and leaves the items around it as they were. `turnInto(command)` changes nothing when `command` fails once the block has left its wrappers, where it used to leave them anyway; Text and the headings take a block that already is their kind out of its quote. `toggleBulletList`, `toggleOrderedList` and `toggleToggleList` lift or convert only the list whose item the selection starts the line of, as their `isActive` says; on a block further down an item they wrap it in a list of its own, under the item, where they lifted the item before.
+`turnInto(command)`: the selected blocks leave their wrappers, then `command` runs where they are. Each block is lifted with prosemirror-transform's `liftTarget` and `lift`, out of one wrapper and on out of the next, until it is at the top, in a cell, a child of an item, or in the `into` node: a block leaves a quote in a callout and comes out at the top, and a quote under a list item turned into a list becomes a list under the item, its neighbours untouched. An item in a quote or callout takes its children out with it, as an item in a list does. With `children`, an item's children go inside what the command makes, a list item included, where a list used to make each of them an item of its own. When `command` doesn't apply once the blocks have left (Text on a quoted paragraph, To-do on a quoted to-do), they only leave. So asked without `dispatch`, it answers what the run does, from `liftTarget` alone, as `lift` does, building no transform: whether every block can leave or, for blocks in no wrapper, the command's own answer.
+
+`toggleBulletList`, `toggleOrderedList` and `toggleToggleList` lift or convert only the list whose item the selection starts the line of, as their `isActive` says; on a block further down an item they wrap it in a list of its own, under the item, where they lifted the item before.
