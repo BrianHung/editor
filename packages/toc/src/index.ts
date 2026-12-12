@@ -270,7 +270,7 @@ export const setTableOfContentsColor =
   (color: string | null, pos?: number): Command =>
   (state, dispatch) => {
     const at = pos ?? (state.selection instanceof NodeSelection ? state.selection.from : -1);
-    const node = at < 0 ? null : state.doc.nodeAt(at);
+    const node = at < 0 || at > state.doc.content.size ? null : state.doc.nodeAt(at);
     if (node?.type.name !== "table_of_contents" || node.attrs.color === color) return false;
     dispatch?.(state.tr.setNodeAttribute(at, "color", color));
     return true;
