@@ -18,7 +18,7 @@ packages already do.
   feature doesn't bring in the others.
 - An internal helper that nothing outside its package uses isn't exported.
 - **`#internal`** is how a package's own `/react` or `/markdown` entry reaches a helper of its root
-  entry that isn't API (emoji's `isEmojiCompletions`, page's `DEFAULT_PAGE_ATTRS`). The package
+  entry that isn't API (emoji's `definedEmojiCompletions`, page's `DEFAULT_PAGE_ATTRS`). The package
   lists the helpers in `src/internal.ts` and maps it in package.json's
   [`imports`](https://nodejs.org/api/packages.html#subpath-imports), beside `exports`:
 
