@@ -51,13 +51,8 @@ function takeFiles(files: File[], view: EditorView): boolean {
 }
 
 /**
- * A message box's behaviour, for any schema, in any editor: its keys (Enter sends, Shift+Enter starts
- * a line, Escape cancels an edit; a key behaviour such as `sendOnModEnter()` moves one), a pending
- * send while `onSend`'s promise settles, an edit mode and a placeholder (`configureComposer`), a tray
- * of files that upload as they go in (`attachments`), and files pasted or dropped going to `onFiles`,
- * else to the tray. What it calls is the app's, connected to the view (`Composer.Root`, or
- * `connectComposer`). Read `composerOf`, `isEmpty`, `isPending` and `attachmentsOf`; ask `canSend`; run `sendMessage`,
- * `addAttachments(files)`, `removeAttachment(id)` and `retryAttachment(id)`.
+ * A message box's behaviour for any schema: its keys, a pending send, an edit mode, a placeholder
+ * and a tray of uploading files, calling what `Composer.Root` or `connectComposer` connects.
  */
 export function defineComposer({ attachments = false, placeholderDecoration = true }: ComposerOptions = {}): Extension {
   return union(

@@ -4,22 +4,11 @@ import { cancel, editLast, intoTray, refuse, send } from "./commands";
 import { key } from "./state";
 
 /*
- * The box's keys, as named commands: a key runs one, so a key, a button and a phone's return key do
- * the same. The behaviours below bind them (`sendOnEnter()`), and an app moves one with `bind`
- * (`sendMessage.bind(["Mod-Enter"])`), takes it off its keys with `bind([])`, or claims its key first
- * with a handler (`sendMessage.handler(continueList)`). They are bound at high priority, above the
- * text's own Enter, Escape and arrows, and below a menu's (highest), so an open `@` menu takes Enter
- * and Escape first.
+ * The box's keys, as named commands bound at high priority: above the text's Enter, Escape and
+ * arrows, below an open menu's.
  */
 
-/**
- * Send the message (`send`), or, when a `refuseSend` rule holds it back, tell `onRefused` why. With
- * nothing to send, the key still does nothing else, as in every chat box; while an IME composes, it
- * is the IME's. The Send button (`Composer.Send`, `useComposer().send()`) runs it too, so a handler on
- * it applies to every send; a handler for the keys alone is a `keyHandler` (`continueListOnSend()`).
- * A rule about whether a message may go is `refuseSend`, not a handler: a handler is a command, run
- * without `dispatch` whenever something asks whether it applies.
- */
+/** Send the message, or tell `onRefused` why a `refuseSend` rule holds it back; the Send button runs it too. */
 export const sendMessage = defineCommand({
   name: "sendMessage",
   keys: ["Enter", "Mod-Enter"],
@@ -46,15 +35,8 @@ export const editLastMessage = defineCommand({ name: "editLastMessage", keys: ["
 export const focusAttachments = defineCommand({ name: "focusAttachments", keys: ["ArrowLeft", "ArrowUp"], priority: Priority.high, fallback: intoTray });
 
 /*
- * Key behaviours: which key runs which of the box's commands, each a plain extension to `union` into
- * the box's. Each binds one command (`command.bind(keys)`), so pick one per command; a bind placed
- * above another, at a higher priority, wins. With none, the box sends on Enter, starts a line on
- * Shift+Enter and cancels an edit on Escape: `sendOnEnter()`, `newLineOnShiftEnter()` and
- * `cancelOnEscape()`.
- *
- *   union(sendOnModEnter(), newLineOnEnter())        // ⌘Enter sends, Enter starts a line
- *   union(continueListOnSend(), editLastOnArrowUp())  // in a list Enter adds an item; ↑ edits your last
- *   union(sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high))  // and Alt+Enter
+ * Key behaviours, each binding one of the box's commands; with none, Enter sends, Shift+Enter
+ * starts a line and Escape cancels an edit.
  */
 
 /** Enter sends, and ⌘Enter (Ctrl+Enter) too. The default. */

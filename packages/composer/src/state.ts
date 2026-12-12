@@ -97,13 +97,7 @@ export function sendRefusalOf(state: EditorState): string | null {
 }
 
 /**
- * A rule that holds a message back: `rule(state)` gives the reason it can't go, or null. It is a
- * question, asked whenever anything wants to know whether the box can send (a Send button drawing
- * itself disabled), so it has no effects of its own; the box says the reason to `onRefused` once,
- * when a send is actually refused. Rules are asked in priority order, and the first reason wins.
- *
- * ```ts
- * refuseSend((state) => (state.doc.textContent.length > 4000 ? "Messages are 4,000 characters at most" : null));
- * ```
+ * A rule that holds a message back, giving the reason it can't go or null; the first reason, in
+ * priority order, wins.
  */
 export const refuseSend = (rule: SendRule): Extension<never, never> => sendRules.of(rule);

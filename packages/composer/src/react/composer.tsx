@@ -129,15 +129,8 @@ function useTextFocus(): boolean {
 }
 
 /**
- * A message box's layout, inside any editor with `defineComposer()`: an `Editor.Root`, or an
- * `Editor.Provider` for a view you own. It gives the box what it calls (`onSend`, `onCancel`,
- * `onEditLast`, `onFiles`, `upload`), whether it is `editing`, and its `placeholder`, and its state is on it for a
- * layout to select: `data-empty`, `data-multiline` (the text runs past a line, until the box is
- * emptied), `data-focused` (the text has focus), `data-disabled` (the editor's mode can't edit),
- * `data-editing`, `data-pending`, `data-refused` (a `refuseSend` rule holds the message back),
- * `data-attachments` (how many files are in the tray), and
- * `data-menu-anchor`. Menus (`@`, `/`, `:`) take Enter and Escape before the box does, and open
- * against `menuAnchor`.
+ * A message box's layout inside an editor with `defineComposer()`, connecting what the box calls
+ * and setting its state as `data-*` attributes.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   { onSend, onRefused, onCancel, onEditLast, onFiles, upload, editing = false, placeholder, menuAnchor = "caret", ...props },
