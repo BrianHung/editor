@@ -36,3 +36,5 @@ Page: joining the block below into the title strips its marks (`clearIncompatibl
 Color: `setColor` over text and inline code colors only the text, with no step for the code, and fails over code alone; `blockColorOf` under a node selection reads the selected block, the one `setBlockColor` colors.
 
 To-dos: Enter over a selection in a ticked to-do starts the next one unticked, as at a cursor, instead of copying the tick.
+
+Markdown: `closingToken` reads on from the token asked about rather than from the start, so the to-do and container rules, which ask it of each item in turn, read a long list in linear time (8,000 to-dos took half a second).

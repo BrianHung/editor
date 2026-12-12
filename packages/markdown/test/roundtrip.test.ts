@@ -1,4 +1,6 @@
+import MarkdownIt from "markdown-it";
 import { describe, expect, test } from "vitest";
+import { closingToken } from "../src";
 import { builders, markdown, roundTrips } from "./setup";
 
 const { n, m, text, doc, p } = builders();
@@ -421,4 +423,20 @@ describe("what is lost", () => {
   test("empty paragraphs have no Markdown", () => {
     expect(markdown.parse(markdown.serialize(doc(p("a"), p(), p("b")))).toJSON()).toEqual(doc(p("a"), p("b")).toJSON());
   });
+});
+
+test("closingToken reads from the token it is asked about on, so asking it of each item in turn is linear", () => {
+  const md = new MarkdownIt();
+  const items = 2000;
+  const tokens = md.parse(Array.from({ length: items }, (_, i) => `- [ ] task ${i}`).join("\n"), {});
+  let reads = 0;
+  const counted = new Proxy(tokens, {
+    get(target, key, receiver) {
+      if (typeof key === "string" && /^\d+$/.test(key)) reads++;
+      return Reflect.get(target, key, receiver);
+    },
+  });
+  for (let i = 1, end = closingToken(tokens, 0); i < end; i = closingToken(counted, i) + 1);
+  // Each item: its five tokens read about once. Read from the start each time, it would be millions.
+  expect(reads).toBeLessThan(items * 12);
 });
