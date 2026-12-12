@@ -1,8 +1,13 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { apply, type Builder, setup, tagged } from "@editor-components/test-utils";
+import { createState, union } from "@editor-components/core";
+import { markdownOf } from "@editor-components/markdown";
+import { apply, type Builder, collabPeers, setup, tagged } from "@editor-components/test-utils";
+import { TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { continueList, continueOrLeaveList, indentListItem, outdentListItem, toggleBulletList, toggleOrderedList } from "../src/list";
+import { defineExtensionsMarkdown } from "../src/markdown";
 import { toggleFold, toggleToggleList } from "../src/toggle-list";
+import { liftAtLineStart } from "../src/utils/lift";
 
 const extension = defineBasicExtension();
 const builders = tagged(extension);
@@ -74,4 +79,49 @@ describe("toggleFold", () => {
     apply(extension, doc(toggles(li(p("Sum"), p("bo<a>dy")))), toggleFold(1), doc(toggles(li(p("Sum<a>"), p("body"))))));
 
   test("fails where there is no toggle", () => apply(extension, doc(p("o<a>ne")), toggleFold(0), null));
+});
+
+describe("Backspace at an item's start makes it text where it is", () => {
+  const backspace = (start: ReturnType<typeof doc>) => {
+    const { press, view, destroy } = setup(extension, start);
+    press("Backspace");
+    const after = view.state.doc;
+    press("Mod-z");
+    const undone = view.state.doc;
+    destroy();
+    return { after, undone };
+  };
+
+  test.each([
+    ["a later item leaves the list, which splits around it", doc(ul(li(p("a")), li(p("<a>b")), li(p("c")))), doc(ul(li(p("a"))), p("b"), ul(li(p("c"))))],
+    ["the first item leaves it", doc(ol(li(p("<a>a")), li(p("b")))), doc(p("a"), ol(li(p("b"))))],
+    ["the only item leaves it", doc(ul(li(p("<a>a")))), doc(p("a"))],
+    ["an item with lines under it takes them along", doc(ul(li(p("a")), li(p("<a>b"), p("c")))), doc(ul(li(p("a"))), p("b"), p("c"))],
+    ["a nested item becomes a line of its parent", doc(ul(li(p("a"), ul(li(p("<a>b")))))), doc(ul(li(p("a"), p("b"))))],
+  ])("%s, and one undo puts it back; it reads back from Markdown", (_name, start, made) => {
+    const { after, undone } = backspace(start);
+    expect(after.eq(made)).toBe(true);
+    expect(undone.eq(start)).toBe(true);
+    const markdown = markdownOf(createState(union(extension, defineExtensionsMarkdown())));
+    expect(markdown.parse(markdown.serialize(after)).toString()).toBe(made.toString());
+  });
+
+  test("with two peers, one making an item text while the other types in another, both edits land", () => {
+    const {
+      peers: [a, b],
+      sync,
+    } = collabPeers("<ul><li><p>one</p></li><li><p>two</p></li></ul>", { a: extension, b: extension });
+    // The start of "two".
+    a!.edit((state) => state.tr.setSelection(TextSelection.create(state.doc, 10)));
+    a!.edit((state) => {
+      let made: Transaction | undefined;
+      liftAtLineStart(() => true)(state, (tr) => void (made = tr));
+      if (!made) throw new Error("Nothing lifted");
+      return made;
+    });
+    b!.edit((state) => state.tr.insertText("!", 6));
+    sync();
+    expect(a!.state.doc.toString()).toBe(b!.state.doc.toString());
+    expect(a!.state.doc.toString()).toBe('doc(bullet_list(list_item(paragraph("one!"))), paragraph("two"))');
+  });
 });

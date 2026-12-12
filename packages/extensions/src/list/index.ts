@@ -69,11 +69,12 @@ const splitItem: Command = (state, dispatch, view) => {
 };
 
 /**
- * Backspace at the start of an item with more than its first line (a toggle and its body): the
- * item's lines come out of the list together, its first as text, as in Notion. ProseMirror's join
- * would lift the first line alone, leaving the next one the title of an item of its own.
+ * Backspace at the start of an item: it becomes text where it is, as in Notion and as
+ * prosemirror-schema-list's `liftListItem` lifts a top-level item. At the top level it leaves the
+ * list; nested, it is a line of the item it was under. The lines under its first come with it, so
+ * none is left the title of an item of its own.
  */
-const liftWholeItem = liftAtLineStart(($cursor) => $cursor.index(-1) === 0 && isItem($cursor.node(-1)) && $cursor.node(-1).childCount > 1);
+const liftWholeItem = liftAtLineStart(($cursor) => $cursor.index(-1) === 0 && isItem($cursor.node(-1)));
 
 /**
  * Backspace at the start of a later block in an item (a line under a bullet, a toggle's body): it
