@@ -173,7 +173,7 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
 - **Dry runs.** A command with no `dispatch` only answers, from the state it is given, building no
   state of its own, as prosemirror-commands' do; a test runs every exported command so.
 - **Per-editor state.** A plugin factory (`definePlugin(() => …)`) runs once per editor, and
-  `resolve(extension, schema, { state })` hands the editor's own plugins back when it is
+  `resolve(extension, { schema, state })` hands the editor's own plugins back when it is
   reconfigured, as CodeMirror's `Configuration.resolve` reads the old state's configuration and
   builds a new one, leaving the old as it was; no table keyed by schema shares them between editors. A plugin given as an object is in every editor
   made from the extension, so what changes per editor lives in plugin state or the plugin's view,
@@ -215,12 +215,17 @@ reasons live here.
   core's `ViewPlugin` keeps each editor's instance and `pluginViewOf` finds it, one mechanism in
   place of a map per package. prosemirror-view destroys and remakes every plugin view when an
   editor's plugins change; a `ViewPlugin` keeps its instance through that, as CodeMirror keeps a
-  plugin whose spec stays, and shows it the state it missed. The instance lives while the editor's
-  state has the plugin: one asked for first is made then, since a React part's layout effect runs
-  before `Editor.Root` mounts the plugin views. The view's own `destroy` can't tell a reconfigure
-  from the editor going, so the instance is destroyed a microtask later, once no plugin view holds
-  it. `isDestroyed` decides nothing before that: react-prosemirror's view says it is destroyed
-  before it mounts, and between a StrictMode unmount and the remount that reuses it. A held key is never pressed again: a synthetic `KeyboardEvent` would be the
+  plugin whose spec stays, and shows it the state it missed. The instance lives while the editor has
+  the plugin, in its state's plugins or the view's own: one asked for first is made then, since a
+  React part's layout effect runs before `Editor.Root` mounts the plugin views. The view's own
+  `destroy` can't tell a reconfigure from the editor going (prosemirror-view destroys every plugin
+  view in both, and remakes them in the first only), so `destroy` is asynchronous: the instance is
+  destroyed a microtask later, once no plugin view holds it. Once it went with its editor,
+  `pluginViewOf` answers null, as CodeMirror's `view.plugin(p)` does after `destroy()`, until the
+  editor makes the plugin's view again. `isDestroyed` alone decides nothing: react-prosemirror's view
+  says it is destroyed before it mounts, and between a StrictMode unmount and the remount that
+  reuses it. A `ViewPlugin` isn't an extension, as CodeMirror's is: its `view` goes in a
+  ProseMirror `Plugin`, which holds the rest of what the plugin does. A held key is never pressed again: a synthetic `KeyboardEvent` would be the
   page's, not the editor's window's, and CodeMirror never replays one either, so autocomplete holds
   Enter or Tab only on a list that waits for a source, then picks or dismisses it.
 - **Rebasing.** `rebaseTransaction` maps a transaction made from a document the editor has moved
@@ -242,12 +247,20 @@ reasons live here.
   dispatch filter), and what plugins append to those. `"comment"` and `"view"` let through what
   leaves the document and the stored marks alone. A read-only mode isn't editable and says so to
   assistive technology; it can still take focus, so its text can be selected and copied.
-- **Derived facet inputs.** A `derive` input is read again only when something it read through the
-  state it was given changed: the document, the selection, the stored marks, a plugin's state
-  (through its key's `getState`) or another derived facet. There is no list of dependencies to keep
-  up to date. What it reads otherwise (a closure, a ref, another state) isn't tracked; put such a
-  value in a plugin's state or a compartment. While a state is being made, a plugin's `init` or
-  `apply` that asks for a derived value gets it worked out once, from the plugin states set so far.
+  The modes stay in core, a closed union, on purpose. They are the access levels a shared document
+  has (edit, suggest, comment, view, as Google Docs and Notion have them), not one package's policy:
+  every package that edits asks `isEditable`, `Editor.Root` takes a `mode` while depending on core
+  alone, and the filter that enforces them knows only markers (`asSuggestion`, `allowDocChange`),
+  not how review records a suggestion. `"comment"` behaves as `"view"` in core; it differs in what
+  the app shows and in which features (comments) work. A fifth mode is a breaking change, made
+  knowingly, since an exhaustive `switch` over `EditorMode` stops compiling.
+- **Facets have no derived inputs.** A facet's inputs are values (`of`), so its value is known
+  for a configuration, while plugins are made (`ctx.facet`) and in every state (`facetValue`).
+  Core once had a `derive(state => value)` that noted what it read through a `Proxy` over the
+  state; nothing used it, and it relied on prosemirror-state keeping plugin states as its own
+  fields. What changes with the state is a plugin's state. If a facet needs a value worked out from
+  each state, it gets CodeMirror's `compute(deps, get)`, whose dependencies are said rather than
+  guessed; adding it doesn't break anything.
 - **Dispatch filters.** `facets.dispatchFilters` is the one place a transaction can be replaced or
   dropped before it applies: recording an edit as a suggestion replaces one. Unlike ProseMirror's
   `filterTransaction`, a filter runs once per dispatch, not on appended transactions.
@@ -406,6 +419,23 @@ features, without a cycle); `scripts/check-deps.mjs` holds it. The [README](READ
 | Feature packages | One package per feature that needs its own dependencies or UI: `code-block`, `table`, `math`, `media`, `autocomplete`, `toolbar`, `link-popover`, `block-handle` and more. Each has a root entry in plain TypeScript and, where it draws UI, a `/react` entry and a `styles.css` | any JS, React for `/react` |
 | `@editor-components/basic` | `defineBasicExtension()`: the extensions with code blocks, in one | any JS |
 | `apps/demo/registry` | Components for the shadcn CLI, written with the token utilities and Base UI: a page editor, a message box, toolbars and menus | your app |
+
+## Core API
+
+`@editor-components/core`'s public API is frozen. `packages/core/test/api.test.ts` builds its
+declarations and compares every name and signature, comments left out, with
+`packages/core/test/__snapshots__/api.d.ts.snap`, so any change to them fails CI. Members marked
+`@internal` are left out of the declarations (`stripInternal`), and so out of the API.
+
+To change it, on purpose:
+
+1. Add a changeset for `@editor-components/core` with a `Breaking:` line for each name removed,
+   renamed or retyped (an added name says what it adds).
+2. Update the snapshot: `npx vitest run -u test/api.test.ts` in `packages/core`, and commit it with
+   the change, so the diff shows the API's.
+
+The freeze holds for v3's pre-releases (the `-gh.N` builds), so the packages above core and the apps
+built on them stop chasing it. It isn't a 1.0 promise: that comes with the first public release.
 
 ## ProseMirror internals we depend on
 

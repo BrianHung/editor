@@ -1,0 +1,305 @@
+// binding-chunk.d.ts
+import { InputRule } from "prosemirror-inputrules";
+import { Schema, AttributeSpec, NodeType, MarkSpec, NodeSpec } from "prosemirror-model";
+import { Plugin, Command, EditorState, Transaction } from "prosemirror-state";
+import { NodeViewConstructor, EditorView } from "prosemirror-view";
+import { Mappable } from "prosemirror-transform";
+declare const Priority: {
+    readonly lowest: 0;
+    readonly low: 1;
+    readonly default: 2;
+    readonly high: 3;
+    readonly highest: 4;
+};
+type Priority = (typeof Priority)[keyof typeof Priority];
+interface ExtensionContext {
+    schema: Schema;
+    facet<I, O>(facet: Facet<I, O>): O;
+}
+interface CompartmentRef {
+    readonly name: string;
+}
+declare const names: unique symbol;
+interface Extension<Nodes extends string = string, Marks extends string = string> {
+    readonly [names]?: {
+        nodes: Nodes;
+        marks: Marks;
+    };
+}
+type NodesOf<E> = E extends {
+    readonly [names]?: {
+        nodes: infer N extends string;
+    };
+} ? N : never;
+type MarksOf<E> = E extends {
+    readonly [names]?: {
+        marks: infer M extends string;
+    };
+} ? M : never;
+declare function union<const E extends readonly Extension[]>(...extensions: E): Extension<NodesOf<E[number]>, MarksOf<E[number]>>;
+declare function withPriority<E extends Extension>(extension: E, priority: Priority): Extension<NodesOf<E>, MarksOf<E>>;
+type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);
+type SpecMap<S> = Record<string, S> | {
+    forEach(fn: (name: string, spec: S) => void): void;
+};
+type NamesOf<S> = S extends Record<string, unknown> ? Extract<keyof S, string> : string;
+declare function defineNodes<const S extends SpecMap<NodeSpec>>(specs: S): Extension<NamesOf<S>, never>;
+declare function defineMarks<const S extends SpecMap<MarkSpec>>(specs: S): Extension<never, NamesOf<S>>;
+interface NodeAttrSpec extends AttributeSpec {
+    toDOM?: string | ((value: unknown) => Record<string, string> | null | undefined);
+    parseDOM?: (dom: HTMLElement) => unknown;
+}
+type NodeAttrTarget = string | ((type: NodeType) => boolean);
+declare function defineNodeAttr(spec: NodeAttrSpec & {
+    type: NodeAttrTarget;
+    attr: string;
+}): Extension<never, never>;
+declare function definePlugin(plugin: PluginSource): Extension<never, never>;
+type KeyBindings = Readonly<Record<string, Command | null>>;
+declare function defineKeymap(keys: KeyBindings | ((ctx: ExtensionContext) => KeyBindings)): Extension<never, never>;
+declare function defineNodeViews(views: Readonly<Record<string, NodeViewConstructor>>): Extension<never, never>;
+interface FacetConfig<I, O> {
+    combine?: (inputs: readonly I[]) => O;
+    enables?: Extension;
+    name?: string;
+}
+declare const types: unique symbol;
+interface Facet<I, O = readonly I[]> {
+    of(value: I): Extension<never, never>;
+    readonly [types]?: {
+        input: I;
+        output: O;
+    };
+}
+declare function defineFacet<I, O = readonly I[]>(config?: FacetConfig<I, O>): Facet<I, O>;
+declare function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O;
+interface ComponentTypes {
+}
+type NodeComponent = ComponentTypes extends {
+    node: infer C;
+} ? C : unknown;
+type MarkComponent = ComponentTypes extends {
+    mark: infer C;
+} ? C : unknown;
+declare const facets: {
+    nodes: Facet<{
+        name: string;
+        spec: NodeSpec;
+    }, readonly {
+        name: string;
+        spec: NodeSpec;
+    }[]>;
+    marks: Facet<{
+        name: string;
+        spec: MarkSpec;
+    }, readonly {
+        name: string;
+        spec: MarkSpec;
+    }[]>;
+    nodeAttrs: Facet<{
+        type: NodeAttrTarget;
+        attr: string;
+        spec: NodeAttrSpec;
+    }, readonly {
+        type: NodeAttrTarget;
+        attr: string;
+        spec: NodeAttrSpec;
+    }[]>;
+    blockMarks: Facet<readonly string[], readonly string[]>;
+    dispatchFilters: Facet<(tr: Transaction, state: EditorState) => Transaction | null, readonly ((tr: Transaction, state: EditorState) => Transaction | null)[]>;
+    plugins: Facet<PluginSource, readonly PluginSource[]>;
+    keymaps: Facet<Readonly<Record<string, Command | null>> | ((ctx: ExtensionContext) => Readonly<Record<string, Command | null>>), readonly (Readonly<Record<string, Command | null>> | ((ctx: ExtensionContext) => Readonly<Record<string, Command | null>>))[]>;
+    inputRules: Facet<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]), readonly (InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]))[]>;
+    nodeViews: Facet<{
+        name: string;
+        view: NodeViewConstructor;
+    }, readonly {
+        name: string;
+        view: NodeViewConstructor;
+    }[]>;
+    nodeComponents: Facet<{
+        name: string;
+        component: NodeComponent;
+    }, readonly {
+        name: string;
+        component: NodeComponent;
+    }[]>;
+    markComponents: Facet<{
+        name: string;
+        component: MarkComponent;
+    }, readonly {
+        name: string;
+        component: MarkComponent;
+    }[]>;
+};
+interface EffectType<T> {
+    of(value: T): Effect<T>;
+}
+interface SetEffectType<T> extends EffectType<T> {
+    readonly set: true;
+}
+interface Effect<T> {
+    readonly type: EffectType<T>;
+    readonly value: T;
+    map(mapping: Mappable): Effect<T> | undefined;
+    is<U>(type: EffectType<U>): this is Effect<U>;
+}
+interface EffectSpec<T> {
+    map?: (value: T, mapping: Mappable) => T | undefined;
+    set?: boolean;
+}
+declare function defineEffect<T>(spec: EffectSpec<T> & {
+    set: true;
+}): SetEffectType<T>;
+declare function defineEffect<T>(spec?: EffectSpec<T>): EffectType<T>;
+type AnyEffect = Effect<unknown>;
+declare const effectsIn: (tr: Transaction) => readonly AnyEffect[];
+declare function addEffects(tr: Transaction, ...effects: AnyEffect[]): Transaction;
+declare function effectsOf<T>(tr: Transaction, type: EffectType<T>): T[];
+declare function effectOf<T>(tr: Transaction, type: SetEffectType<T>): T | undefined;
+declare const hasEffect: (tr: Transaction, type: EffectType<unknown>) => boolean;
+interface TransactionUpdate {
+    readonly view: EditorView;
+    readonly transactions: readonly Transaction[];
+    readonly startState: EditorState;
+    readonly state: EditorState;
+    readonly gap: boolean;
+}
+type TransactionListener = (update: TransactionUpdate) => void;
+declare const transactionListeners: Facet<TransactionListener, readonly TransactionListener[]>;
+declare function onEffect<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): Extension<never, never>;
+declare function logTransactions(view: EditorView, startState: EditorState, applied: {
+    state: EditorState;
+    transactions: readonly Transaction[];
+}): void;
+declare function addTransactionListener(view: EditorView, listener: TransactionListener): () => void;
+declare function rebaseTransaction(tr: Transaction, applied: readonly Transaction[], state: EditorState): Transaction | null;
+declare function sequence(...commands: Command[]): Command;
+export { facetValue as A, facets as B, type CompartmentRef as C, hasEffect as D, type Extension as E, type Facet as F, onEffect as G, sequence as H, transactionListeners as I, union as J, type KeyBindings as K, withPriority as L, type MarkComponent as M, type NodeComponent as N, logTransactions as O, Priority as P, rebaseTransaction as Q, type SetEffectType as S, type TransactionListener as T, type NodesOf as a, type MarksOf as b, type ExtensionContext as c, type ComponentTypes as d, type Effect as e, type EffectSpec as f, type EffectType as g, type FacetConfig as h, type NodeAttrSpec as i, type NodeAttrTarget as j, type PluginSource as k, type SpecMap as l, type TransactionUpdate as m, addEffects as n, addTransactionListener as o, defineEffect as p, defineFacet as q, defineKeymap as r, defineMarks as s, defineNodeAttr as t, defineNodeViews as u, defineNodes as v, definePlugin as w, effectOf as x, effectsIn as y, effectsOf as z };
+
+// binding.d.ts
+export { O as logTransactions, Q as rebaseTransaction } from "./binding-chunk.js";
+import "prosemirror-inputrules";
+import "prosemirror-model";
+import "prosemirror-state";
+import "prosemirror-view";
+import "prosemirror-transform";
+
+// index.d.ts
+import { N as NodeComponent, M as MarkComponent, C as CompartmentRef, E as Extension, a as NodesOf, b as MarksOf, c as ExtensionContext, S as SetEffectType, F as Facet, P as Priority } from "./binding-chunk.js";
+export { d as ComponentTypes, e as Effect, f as EffectSpec, g as EffectType, h as FacetConfig, K as KeyBindings, i as NodeAttrSpec, j as NodeAttrTarget, k as PluginSource, l as SpecMap, T as TransactionListener, m as TransactionUpdate, n as addEffects, o as addTransactionListener, p as defineEffect, q as defineFacet, r as defineKeymap, s as defineMarks, t as defineNodeAttr, u as defineNodeViews, v as defineNodes, w as definePlugin, x as effectOf, y as effectsIn, z as effectsOf, A as facetValue, B as facets, D as hasEffect, G as onEffect, H as sequence, I as transactionListeners, J as union, L as withPriority } from "./binding-chunk.js";
+import { InputRule } from "prosemirror-inputrules";
+import { EditorState, Plugin, Transaction, Command, PluginView } from "prosemirror-state";
+import { Schema, Node as Node$1, DOMSerializer, NodeType, Fragment, Attrs, MarkType, DOMOutputSpec } from "prosemirror-model";
+import { EditorView } from "prosemirror-view";
+import { Mapping } from "prosemirror-transform";
+import { toggleMark as toggleMark$1 } from "prosemirror-commands";
+interface Components {
+    nodes: Readonly<Record<string, NodeComponent>>;
+    marks: Readonly<Record<string, MarkComponent>>;
+}
+interface Resolved<Nodes extends string = string, Marks extends string = string> {
+    schema: Schema<Nodes, Marks>;
+    plugins: Plugin[];
+    components: Components;
+}
+interface ResolveOptions {
+    schema?: Schema;
+    compartments?: ReadonlyMap<CompartmentRef, Extension>;
+    state?: EditorState;
+}
+declare function resolve<E extends Extension>(extension: E, { schema: existing, compartments, state }?: ResolveOptions): Resolved<NodesOf<E>, MarksOf<E>>;
+declare function defineInputRule(make: InputRule | InputRule[] | ((ctx: ExtensionContext) => InputRule | InputRule[])): Extension<never, never>;
+interface Compartment extends CompartmentRef {
+    of<Nodes extends string, Marks extends string>(extension: Extension<Nodes, Marks>): Extension<Nodes, Marks>;
+    reconfigure(state: EditorState, extension: Extension): EditorState;
+    get(state: EditorState): Extension | undefined;
+}
+declare function defineCompartment(name?: string): Compartment;
+type EditorMode = "edit" | "suggest" | "comment" | "view";
+declare function allowDocChange(tr: Transaction): Transaction;
+declare const isAllowedDocChange: (tr: Transaction) => boolean;
+declare function asSuggestion(tr: Transaction): Transaction;
+declare function defineMode(mode?: EditorMode): Extension<never, never>;
+declare function setMode(state: EditorState, mode: EditorMode): EditorState;
+declare function modeOf(state: EditorState): EditorMode;
+declare const isEditable: (state: EditorState) => boolean;
+type Content = Node$1 | Record<string, unknown> | string;
+declare function parseContent(schema: Schema, content: Content): Node$1;
+interface GetHTMLOptions {
+    serializer?: DOMSerializer;
+}
+declare function getHTML(doc: Node$1, { serializer }?: GetHTMLOptions): string;
+declare function getText(doc: Node$1, separator?: string): string;
+interface CreateStateOptions {
+    schema?: Schema;
+    content?: Content;
+    selection?: "start" | "end";
+}
+declare function createState(extension: Extension, { schema: given, content, selection }?: CreateStateOptions): EditorState;
+declare function setContent(content: Content): Command;
+declare function filterDispatch(state: EditorState, tr: Transaction): Transaction | null;
+declare function dispatchTransaction(this: EditorView, tr: Transaction): void;
+declare function changedMapping(tr: Transaction): Mapping;
+declare function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): {
+    from: number;
+    to: number;
+}[];
+declare const remote: SetEffectType<true>;
+declare const remoteTransactions: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
+declare function isRemoteTransaction(tr: Transaction, state: EditorState): boolean;
+type StateLike = EditorState | {
+    readonly state: EditorState;
+};
+declare const toggleMark: (type: MarkType | string, attrs?: Attrs | null, options?: Parameters<typeof toggleMark$1>[2]) => Command;
+declare const setBlockType: (type: NodeType | string, attrs?: Attrs | null) => Command;
+declare const wrapIn: (type: NodeType | string, attrs?: Attrs | null) => Command;
+declare const toggleBlockType: (type: NodeType | string, attrs?: Attrs | null) => Command;
+declare const toggleWrap: (type: NodeType | string, attrs?: Attrs | null) => Command;
+declare const insertNode: (type: Node$1 | NodeType | string, attrs?: Attrs | null) => Command;
+interface InsertParagraphOptions {
+    type?: NodeType | string;
+    content?: Fragment;
+}
+declare const insertParagraph: (pos: number, { type, content }?: InsertParagraphOptions) => Command;
+declare const clearFormatting: Command;
+declare function isInside(source: StateLike, type: NodeType | string): boolean;
+declare function isActive(source: StateLike, type: NodeType | MarkType | string, attrs?: Attrs): boolean;
+interface NamedCommand extends Command {
+    readonly name: string;
+    readonly handlers: Facet<Command>;
+    handler(handler: Command): Extension<never, never>;
+    readonly keyHandlers: Facet<Command>;
+    keyHandler(handler: Command): Extension<never, never>;
+    readonly keymap: Extension;
+    bind(keys: readonly string[]): Extension<never, never>;
+}
+interface CommandOptions {
+    name: string;
+    keys?: readonly string[];
+    priority?: Priority;
+    fallback?: Command;
+}
+declare function keysOf(source: StateLike, command: NamedCommand): readonly string[];
+declare function defineCommand({ name, keys, priority, fallback }: CommandOptions): NamedCommand;
+declare const enter: NamedCommand;
+declare const deleteBackward: NamedCommand;
+declare const deleteForward: NamedCommand;
+declare const undo: NamedCommand;
+declare const redo: NamedCommand;
+declare const indent: NamedCommand;
+declare const outdent: NamedCommand;
+declare const isNode: (value: unknown) => value is Node;
+declare const isElement: (value: unknown) => value is Element;
+declare function addAttrs(spec: DOMOutputSpec, attrs: Readonly<Record<string, string>>): DOMOutputSpec;
+declare class ViewPlugin<V extends PluginView> {
+    private readonly create;
+    private readonly live;
+    constructor(create: (view: EditorView) => V);
+    readonly view: (view: EditorView) => PluginView;
+    private isIn;
+    private make;
+}
+declare function pluginViewOf<V extends PluginView>(view: EditorView, plugin: ViewPlugin<V>): V | null;
+declare const leafText: (leaf: Node$1) => string;
+export { type CommandOptions, type Compartment, type Components, type Content, type CreateStateOptions, type EditorMode, Extension, ExtensionContext, Facet, type GetHTMLOptions, type InsertParagraphOptions, MarkComponent, MarksOf, type NamedCommand, NodeComponent, NodesOf, Priority, type ResolveOptions, type Resolved, SetEffectType, type StateLike, ViewPlugin, addAttrs, allowDocChange, asSuggestion, changedMapping, changedRanges, clearFormatting, createState, defineCommand, defineCompartment, defineInputRule, defineMode, deleteBackward, deleteForward, dispatchTransaction, enter, filterDispatch, getHTML, getText, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isEditable, isElement, isInside, isNode, isRemoteTransaction, keysOf, leafText, modeOf, outdent, parseContent, pluginViewOf, redo, remote, remoteTransactions, resolve, setBlockType, setContent, setMode, toggleBlockType, toggleMark, toggleWrap, undo, wrapIn };
