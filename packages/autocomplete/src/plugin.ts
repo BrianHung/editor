@@ -18,7 +18,7 @@ export function autocompletePlugin(read: (state: EditorState) => Required<Autoco
     },
     view: completions.view,
     props: {
-      handleKeyDown: holdPendingKey,
+      handleKeyDown: (view, event) => holdPendingKey(view, event, (held) => !!pluginViewOf(view, completions)?.hold(held)),
       handleDOMEvents: {
         // Focus may be passing to the list itself: the view looks once it has settled.
         blur: (view) => void (read(view.state).closeOnBlur && pluginViewOf(view, completions)?.blurred()),

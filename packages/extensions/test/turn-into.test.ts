@@ -211,7 +211,9 @@ describe("turnInto", () => {
       const ran = command(state, (tr) => (state = state.apply(tr)));
       expect(ran, `${id} from ${a} to ${b}`).toBe(answer);
       if (!ran) continue;
-      expect(state.doc.textBetween(0, state.doc.content.size, "|"), `${id} from ${a} to ${b} keeps every block`).toBe(start.textBetween(0, start.content.size, "|"));
+      expect(state.doc.textBetween(0, state.doc.content.size, "|"), `${id} from ${a} to ${b} keeps every block`).toBe(
+        start.textBetween(0, start.content.size, "|"),
+      );
       undo(state, (tr) => (state = state.apply(tr)));
       expect(state.doc.toString(), `${id} from ${a} to ${b}, undone`).toBe(start.toString());
     }

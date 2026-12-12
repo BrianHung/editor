@@ -118,7 +118,9 @@ describe("setColor and setBackground", () => {
     const state = stateOf(extension, doc(p("<a>one", code("x<b>"))));
     setColor("red")(state, (tr) => {
       // One step, over the text: none for the code, where the mark doesn't go.
-      expect(tr.steps.map((step) => step.toJSON())).toEqual([{ stepType: "addMark", from: 1, to: 4, mark: { type: "color", attrs: { color: "red", background: null } } }]);
+      expect(tr.steps.map((step) => step.toJSON())).toEqual([
+        { stepType: "addMark", from: 1, to: 4, mark: { type: "color", attrs: { color: "red", background: null } } },
+      ]);
     });
     apply(extension, doc(p(code("<a>x<b>"))), setColor("red"), null);
   });

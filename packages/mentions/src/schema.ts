@@ -105,7 +105,7 @@ export interface MentionSpecOptions {
  * A mention: an inline atom with `id`, `kind`, `label`, and optionally `icon`, `identifier`,
  * `status`, `url` and a date's `date`, `end`, `timeZone` and `format`. In HTML it is `<span data-node="mention" data-kind data-id>@<span data-slot="mention-label">label</span></span>`, with
  * `data-icon`, `data-identifier`, `data-status`, `data-url`, `data-date`, `data-end`, `data-time-zone` and `data-format` when set, and
- * `data-label=""` when it has no label and shows its address; as plain text, `@label`.
+ * an empty `data-label` when it has no label and shows its address; as plain text, `@label`.
  * The `@` is its kind's prefix.
  */
 export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: MentionSpecOptions = {}): NodeSpec {

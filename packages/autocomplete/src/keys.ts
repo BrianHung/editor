@@ -4,7 +4,6 @@ import type { EditorView } from "prosemirror-view";
 import { acceptCompletion, closeCompletion, closeCompletionSubmenu, moveCompletionHighlight, openCompletion, openCompletionSubmenu } from "./commands";
 import { config } from "./config";
 import { key } from "./state";
-import { hold } from "./view";
 
 /** The open list, or null. */
 const openList = (state: EditorState) => key.getState(state)?.open ?? null;
@@ -65,10 +64,10 @@ export const completionKeys = {
  * the answer comes, then it picks from the list, dismisses one kept open empty, or, where no list
  * opens, goes on to the text. Before a list shows, the key is the text's, as in CodeMirror.
  */
-export function holdPendingKey(view: EditorView, event: KeyboardEvent): boolean {
+export function holdPendingKey(view: EditorView, event: KeyboardEvent, hold: (event: KeyboardEvent) => boolean): boolean {
   const value = key.getState(view.state);
   if (event.isComposing || !value?.open || value.list?.ownKeys) return false;
   if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return false;
   const pressed = event.key === "Enter" || event.key === "Tab";
-  return pressed && value.open.pending && !acceptCompletion(view.state, undefined, view) && hold(view, event);
+  return pressed && value.open.pending && !acceptCompletion(view.state, undefined, view) && hold(event);
 }

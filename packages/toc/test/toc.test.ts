@@ -202,7 +202,7 @@ test("in an empty list item, it goes in the item after its line, which can't giv
 
 test("a block selected whole in a quote or a list item gets the table of contents right after it, in the same container; undo takes it out", () => {
   for (const [content, at, after] of [
-    ["<blockquote><hr><p>q</p></blockquote>", 1, "doc(blockquote(horizontal_rule, table_of_contents, paragraph(\"q\")))"],
+    ["<blockquote><hr><p>q</p></blockquote>", 1, 'doc(blockquote(horizontal_rule, table_of_contents, paragraph("q")))'],
     ["<ul><li><p>a</p><hr><p>b</p></li></ul>", 5, 'doc(bullet_list(list_item(paragraph("a"), horizontal_rule, table_of_contents, paragraph("b"))))'],
     ["<blockquote><p>q</p><hr></blockquote><p>z</p>", 4, 'doc(blockquote(paragraph("q"), horizontal_rule, table_of_contents, paragraph), paragraph("z"))'],
   ] as const) {

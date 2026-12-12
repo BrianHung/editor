@@ -9,7 +9,6 @@ import {
   type TableLineAction,
   toggleTableHeader,
 } from "@editor-components/table";
-import type { Node } from "prosemirror-model";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Drag, Move, TableDragProps, TableMove } from "./drag";
 import { type HoveredTable, measureTable, reaches, same, tableAtPoint, tableElement, tablePos } from "./measure";
@@ -231,7 +230,10 @@ export function useTableControls(): UseTableControls {
 
   const pos = view && menu && menuTable.current ? tablePos(view, menuTable.current) : (hovered?.pos ?? -1);
   const table = view && doc && pos >= 0 ? doc.nodeAt(pos) : null;
-  const header = useMemo(() => (table?.type.spec.tableRole === "table" ? { row: hasTableHeader(table, "row"), column: hasTableHeader(table, "column") } : null), [table]);
+  const header = useMemo(
+    () => (table?.type.spec.tableRole === "table" ? { row: hasTableHeader(table, "row"), column: hasTableHeader(table, "column") } : null),
+    [table],
+  );
 
   return { hovered, header, menu, menuOpen: menu !== null, setMenuOpen, can, act, toggleHeader, append, dragging, getDragProps, moving, getMoveProps };
 }

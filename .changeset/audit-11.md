@@ -23,7 +23,7 @@ Autocomplete: Enter or Tab held on a waiting list goes on to the text when the s
 
 Table of contents: inserting with a block selected whole in a quote or a list item puts it right after that block, not after the quote or item.
 
-Mentions: an untitled mention (a link with no title, which shows its address) writes `data-label=""` in its HTML, and HTML with a `data-label` reads that as the label, so it reads back untitled.
+Mentions: an untitled mention (a link with no title, which shows its address) writes an empty `data-label` in its HTML, and HTML with a `data-label` reads that as the label, so it reads back untitled.
 
 Mermaid: `setCodePreview` fails without `defineMermaid`, where the block has no `preview` to set, rather than dispatching a step that changes nothing.
 

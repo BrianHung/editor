@@ -51,7 +51,7 @@ describe("text blocks", () => {
       "title: Hello\ntags:\n  - a\n  - b",
       "# A comment first\ntitle: Hello",
       "author:\n  name: A\n  email: a@b.c\nsummary: >\n  Folded\n  text",
-      "site.url: https://e.com\n\"quoted key\": 1",
+      'site.url: https://e.com\n"quoted key": 1',
       "",
     ]) {
       expect(markdown.parse(`---\n${yaml}${yaml ? "\n" : ""}---\n\nBody`).toJSON(), yaml).toEqual(end);
@@ -72,7 +72,8 @@ describe("text blocks", () => {
   });
 
   test("text that a linkifier would read as a link stays text, in any case: schemes, mailto and bare emails", () => {
-    for (const s of ["HTTPS://E.COM", "Http://e.com", "FTP://x.org", "mailto:a@b.com", "MAILTO:a@b.com", "write to a@b.com or a.b+c@d.co.uk"]) roundTrips(doc(p(s)));
+    for (const s of ["HTTPS://E.COM", "Http://e.com", "FTP://x.org", "mailto:a@b.com", "MAILTO:a@b.com", "write to a@b.com or a.b+c@d.co.uk"])
+      roundTrips(doc(p(s)));
     // A link stays a link.
     roundTrips(doc(p(text("a@b.com", m("link", { href: "mailto:a@b.com" })))));
     roundTrips(doc(p(text("HTTPS://E.COM", m("link", { href: "HTTPS://E.COM" })))));
