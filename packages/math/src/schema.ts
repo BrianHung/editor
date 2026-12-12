@@ -28,15 +28,7 @@ const rendered = (tag: string, accept: (dom: HTMLElement) => boolean = () => tru
   },
 });
 
-/**
- * Math inside a line. Its TeX source is the node's text, so typing in it, undo and collaboration
- * work on characters as in any text: two people editing one equation merge, rather than one
- * overwriting the other. In HTML it is a span holding the source, so copied HTML and `getText`
- * read as the TeX, and pasted KaTeX, MathML and Wikipedia math come back in as their source.
- *
- * `code` keeps other input rules (`*italic*`, `->`, `:emoji`) out of the source; `atom` makes it
- * one unit to the cursor and to Backspace, opened for editing rather than walked into.
- */
+/** Math inside a line, its TeX source the node's text: a `code` atom, rendered in HTML as a span holding the source. */
 export const mathInline: NodeSpec = {
   group: "inline",
   inline: true,

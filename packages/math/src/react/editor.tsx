@@ -17,15 +17,8 @@ function editorCommand(e: KeyboardEvent): Command | null {
 }
 
 /**
- * The parts of an equation editor, each reading the open equation from the editor: put them in a
- * popover of your own, open while `useMathEditor().open` and anchored to its `anchor`.
- *
- * The TeX source, focused as it mounts with the cursor where it came in (from the left at the
- * start, from the right at the end, on a click all of it selected). Each change is an edit of the
- * document, so the equation previews it, another person's edit to it shows here, and ⌘Z and ⌘⇧Z
- * undo and redo in the editor's history. Enter or Escape closes it, Shift-Enter types a new line;
- * an arrow key with the cursor already at that end leaves on that side; Backspace in an empty field
- * takes the equation out (or, right after `$$`, back to the text).
+ * The open equation's TeX source, for a popover of your own: each change is an edit of the
+ * document, and Enter, Escape or an arrow past either end closes it.
  */
 export function Input(props: ComponentPropsWithoutRef<"textarea">) {
   // A new field for each opening, which places its cursor as it mounts.

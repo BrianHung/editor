@@ -67,17 +67,8 @@ export interface MathOptions {
 export const makeInlineMath = defineCommand({ name: "makeInlineMath", keys: ["Mod-Alt-e"], priority: Priority.high, fallback: insertMathInline });
 
 /**
- * Math, as nodes whose text is their TeX source: `math_inline` in a line and `math_block` on its
- * own. `$x^2$` or `$$x^2$$` closed in a line makes inline math; `$$` and a space or Enter on an
- * empty line, a block; ⌘⌥E (`makeInlineMath`) turns selected text into inline math. Backspace right after takes the
- * conversion back. Clicking an equation, an arrow key onto one, or Enter on a selected one opens it
- * for editing (`mathEditingOf`), in a popover or in place (`edit`); Enter, Escape or an arrow key off
- * either end of its source closes it.
- *
- * `{ inline: false }` defines block equations only.
- *
- * The nodes render as their source. For rendered equations and the popover's field, add
- * `defineMathViews()` from `@editor-components/math/react`.
+ * Math as nodes whose text is their TeX source, `math_inline` and `math_block`, made by `$…$`, `$$`
+ * and ⌘⌥E and opened for editing in a popover or in place (`edit`).
  */
 export function defineMath({ edit = "popover", inline = true }: MathOptions = {}) {
   return union(
