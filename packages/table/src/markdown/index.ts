@@ -7,14 +7,16 @@ import { TableMap } from "prosemirror-tables";
  * merged cell covers across and down left empty, as prosemirror-tables' `TableMap` lays them out.
  */
 function writeRow(state: MarkdownSerializerState, table: Node, map: TableMap, row: number) {
-  for (let column = 0; column < map.width; column++) {
+  const { width } = map;
+  for (let column = 0; column < width; column++) {
     state.write(column ? " | " : "| ");
-    const pos = map.map[row * map.width + column];
-    // A hole in a table whose rows are short is 0, where no cell starts.
-    const cell = pos ? table.nodeAt(pos) : null;
-    if (!cell || !pos) continue;
-    const { left, top } = map.findCell(pos);
-    if (left === column && top === row) state.renderInline(cell);
+    const i = row * width + column;
+    const pos = map.map[i];
+    // A cell starts at a slot whose left and upper neighbours hold other cells, as prosemirror-tables'
+    // `cellsInRect` tells. A hole in a table whose rows are short is 0, where no cell starts.
+    const starts = pos && !(column && map.map[i - 1] === pos) && !(row && map.map[i - width] === pos);
+    const cell = starts ? table.nodeAt(pos) : null;
+    if (cell) state.renderInline(cell);
   }
   state.write(" |");
 }
