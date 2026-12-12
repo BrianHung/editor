@@ -16,7 +16,10 @@ let current: ReturnType<typeof setup> | undefined;
 const page = (content: string | Tagged, ext = extension) => (current = setup(ext, content));
 /** The blocks from the one at `<a>` to the one at `<b>`. */
 const blocksTagged = (doc: Tagged) => BlockSelection.create(doc, doc.tag.a ?? 0, doc.tag.b);
-afterEach(() => current?.destroy());
+afterEach(() => {
+  current?.destroy();
+  vi.useRealTimers();
+});
 
 const texts = (sel: Selection) => (isBlockSelection(sel) ? sel.blocks.map((b) => b.node.textContent) : null);
 const blocks = (view: ReturnType<typeof setup>["view"]) => view.state.doc.content.content.map((b) => b.textContent);
@@ -229,7 +232,7 @@ test("typing over selected blocks does nothing, as in Notion; with typingReplace
  * An IME composition as a browser makes it: its key, compositionstart, then the composed text written over
  * the DOM selection, then compositionend, which prosemirror-view reads back as a change.
  */
-async function compose(view: ReturnType<typeof setup>["view"], text: string, { keydown = true } = {}) {
+function compose(view: ReturnType<typeof setup>["view"], text: string, { keydown = true } = {}) {
   // Chrome and Firefox send the IME's key (229) first; Safari starts the composition first.
   if (keydown) view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Process", keyCode: 229, bubbles: true, cancelable: true }));
   view.dom.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
@@ -242,19 +245,20 @@ async function compose(view: ReturnType<typeof setup>["view"], text: string, { k
   selection.collapse(node, text.length);
   view.dom.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: text }));
   // prosemirror-view reads the change a moment after the composition ends.
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  vi.advanceTimersByTime(50);
 }
 
 test("an IME composition over selected blocks can't erase their text: it goes after them, or in their place with typingReplaces", async () => {
   // jsdom's ranges have no rects; scrolling the cursor into view asks for them.
   Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
   Range.prototype.getBoundingClientRect = () => new DOMRect();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const start = doc(p("one"), p("<a>two"), p("three"));
   const { view, press, destroy } = page(start);
   view.focus();
   press("Escape");
   press("Shift-ArrowDown");
-  await compose(view, "か");
+  compose(view, "か");
   expect(blocks(view)).toEqual(["one", "two", "threeか"]);
   destroy();
 
@@ -262,7 +266,7 @@ test("an IME composition over selected blocks can't erase their text: it goes af
   current.view.focus();
   current.press("Escape");
   current.press("Shift-ArrowDown");
-  await compose(current.view, "か", { keydown: false });
+  compose(current.view, "か", { keydown: false });
   expect(blocks(current.view)).toEqual(["one", "か"]);
 });
 

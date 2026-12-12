@@ -10,7 +10,7 @@ import { Schema } from "prosemirror-model";
 import { Profiler, useLayoutEffect, useRef, useState } from "react";
 import { Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { addAttachments, continueListOnSend, defineComposer, type Message, refuseSend, sendMessage } from "../src";
 import { Composer, ComposerLabels, useComposer } from "../src/react";
 
@@ -18,7 +18,11 @@ import { Composer, ComposerLabels, useComposer } from "../src/react";
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
 Range.prototype.getBoundingClientRect = () => new DOMRect();
 
-afterEach(cleanup);
+beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 beforeAll(() => {
   URL.createObjectURL = () => "blob:preview";
   URL.revokeObjectURL = () => {};
@@ -90,7 +94,8 @@ const commit = () => act(async () => {});
 
 const root = () => document.querySelector<HTMLElement>("[data-slot=composer]");
 const type = (text: string) => act(() => view.dispatch(view.state.tr.insertText(text)));
-const settle = () => act(() => new Promise((resolve) => setTimeout(resolve)));
+/** Let a send's promise, and what hears of it, settle. */
+const settle = () => act(() => vi.runAllTimersAsync());
 
 test("the box's state is on it: empty, multiline once the text has two lines, and until it is emptied", async () => {
   render(<Box />);
@@ -260,6 +265,8 @@ test("autoFocus tries again on later frames while the text can't take focus yet 
     }
     focus.call(this, options);
   });
+  // Frames only, as focus is tried a frame at a time: a second `useFakeTimers` would keep the first's.
+  vi.useRealTimers();
   vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
   try {
     render(<Box autoFocus />);

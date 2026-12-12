@@ -3,13 +3,17 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { act, cleanup, render } from "@testing-library/react";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
 import { BlockSelection, defineBlockSelection } from "@editor-components/block-selection";
 import { defineBlockHandle } from "../src";
 import { type UseBlockHandle, useBlockHandle } from "../src/react";
 
-afterEach(cleanup);
+beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] }));
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const extension = union(defineBasicExtension(), defineBlockHandle());
 let view: EditorView;
@@ -80,7 +84,7 @@ test("the handle follows its block through another peer's edit, stays while the 
   view.posAtCoords = () => ({ pos: 16, inside: -1, affinity: 0 });
   await act(async () => {
     view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    vi.advanceTimersToNextFrame();
   });
   expect(view.state.doc.nodeAt(handle.block!.from)?.textContent).toBe("three");
   // Someone else adds a block above it.
@@ -100,7 +104,7 @@ test("the handle follows its block through another peer's edit, stays while the 
   part.remove();
   await act(async () => {
     view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    vi.advanceTimersToNextFrame();
   });
   expect(handle.open).toBe(true);
   await act(async () => void view.dispatch(view.state.tr.insertText("x")));

@@ -2,7 +2,7 @@ import { getHTML, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { insertHardBreak } from "../src/hard-break";
 import {
   defineInvisibleCharacters,
@@ -14,7 +14,10 @@ import {
 import { defineBasicExtension } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
-afterEach(() => current?.destroy());
+afterEach(() => {
+  current?.destroy();
+  vi.useRealTimers();
+});
 const page = (content: string, options?: InvisibleCharactersOptions) =>
   (current = setup(union(defineBasicExtension(), defineInvisibleCharacters(options)), content));
 
@@ -105,14 +108,15 @@ describe("invisible characters", () => {
     // screens drawn before the editor measures.
     const line = (i: number) => `line ${String(i).padStart(3, "0")} of a long document, in a few more words`;
     const long = Array.from({ length: 300 }, (_, i) => `<p>${line(i)}</p>`).join("");
-    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const frame = () => vi.advanceTimersToNextFrame();
+    beforeEach(() => void vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] }));
 
     test("draws its start at once, and all of it once a frame shows it can't measure what is on screen", async () => {
       const { view } = page(long);
       expect(line(0)).toHaveLength(48);
       const total = 300 * 11;
       expect(kinds(view).length).toBeLessThan(total);
-      await frame();
+      frame();
       expect(kinds(view)).toHaveLength(total);
     });
 
@@ -129,17 +133,17 @@ describe("invisible characters", () => {
       view.posAtCoords = ({ top }) => ({ pos: Math.min(size, Math.round(scrolled + top)), inside: -1, affinity: 0 });
       const paragraphs = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
       // On screen are positions 1 to 499, inside the first 10,000 drawn before measuring: no redraw.
-      await frame();
+      frame();
       expect(drawn(view)).toEqual(paragraphs(0, 199));
       // Then 12,001 to 12,499 (paragraphs 240 to 249), past them: 2,000 more either side are drawn.
       scrolled = 12_000;
       window.dispatchEvent(new Event("scroll"));
-      await frame();
+      frame();
       expect(drawn(view)).toEqual(paragraphs(200, 289));
       // Back up a little, still inside what is drawn: nothing moves.
       scrolled = 11_000;
       window.dispatchEvent(new Event("scroll"));
-      await frame();
+      frame();
       expect(drawn(view)).toEqual(paragraphs(200, 289));
     });
   });

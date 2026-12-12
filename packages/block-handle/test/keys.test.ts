@@ -2,7 +2,7 @@ import { addEffects, createState, dispatchTransaction, type Extension, remote, s
 import { defineBasicExtension } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { blockHandleOf, blockHoverOf, closeBlockMenu, defineBlockHandle, hideBlockHandle, openBlockMenu, showBlockMenu } from "../src";
 
 /** Press a key as ProseMirror names it (`Mod-Shift-h`; Mod is Ctrl here); whether a binding took it. */
@@ -20,7 +20,11 @@ function press(view: EditorView, combo: string) {
 }
 
 let view: EditorView | undefined;
-afterEach(() => view?.destroy());
+beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] }));
+afterEach(() => {
+  view?.destroy();
+  vi.useRealTimers();
+});
 function mount(extension: Extension, html: string, from: number, to = from) {
   const state = createState(extension, { content: html });
   view = new EditorView(document.createElement("div"), {
@@ -42,10 +46,10 @@ test("showBlockMenu moves with bind, and bind([]) takes ⌘/ off", () => {
 });
 
 /** The pointer over the block at `pos`, as the handle's plugin view follows it, a frame later. */
-async function point(view: EditorView, pos: number) {
+function point(view: EditorView, pos: number) {
   view.posAtCoords = () => ({ pos, inside: -1, affinity: 0 });
   view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
-  await new Promise((resolve) => requestAnimationFrame(resolve));
+  vi.advanceTimersToNextFrame();
 }
 
 test("the hovered block is kept outside the state: following the pointer and hiding it make no transaction; another peer's edit moves it, typing clears it", async () => {
@@ -59,7 +63,7 @@ test("the hovered block is kept outside the state: following the pointer and hid
       dispatchTransaction.call(view, tr);
     },
   });
-  await point(view, 6);
+  point(view, 6);
   expect([hover.get(), transactions]).toEqual([5, 0]);
   expect(blockHoverOf(view)).toBe(hover);
   // Another peer puts a block above it.
@@ -67,14 +71,14 @@ test("the hovered block is kept outside the state: following the pointer and hid
   expect(hover.get()).toBe(11);
   hideBlockHandle(view);
   expect([hover.get(), transactions]).toEqual([null, 1]);
-  await point(view, 12);
+  point(view, 12);
   view.dispatch(view.state.tr.insertText("x", 2));
   expect(hover.get()).toBe(null);
 });
 
 test("each of a transaction's effects is read, in order: the menu opened and closed in one sequence is closed", async () => {
   const view = mount(union(defineBasicExtension(), defineBlockHandle()), "<p>one</p><p>two</p>", 2);
-  await point(view, 6);
+  point(view, 6);
   sequence(openBlockMenu, closeBlockMenu, openBlockMenu)(view.state, view.dispatch);
   expect(blockHandleOf(view.state)?.menu).toBe("pointer");
   sequence(closeBlockMenu, openBlockMenu, closeBlockMenu)(view.state, view.dispatch);

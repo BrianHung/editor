@@ -7,7 +7,10 @@ import { afterEach, expect, test, vi } from "vitest";
 import { defineTable, exitTable, insertTable, moveTableLine, resizeTable, actOnTableLine, toggleTableHeader } from "../src";
 
 let view: EditorView | undefined;
-afterEach(() => view?.destroy());
+afterEach(() => {
+  view?.destroy();
+  vi.useRealTimers();
+});
 
 function setup(extension: Extension, content?: string) {
   view = new EditorView(document.createElement("div"), { state: createState(extension, { content }) });
@@ -197,7 +200,8 @@ test("→ at the end of a table that ends the page makes a paragraph after it; e
   expect(view.state.selection.$head.parent.textContent).toBe("after");
 });
 
-test("a sticky header taken away and given back before a frame is drawn still follows scrolling", async () => {
+test("a sticky header taken away and given back before a frame is drawn still follows scrolling", () => {
+  vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
   const place = document.body.appendChild(document.createElement("div"));
   view = new EditorView(place, {
     state: createState(union(defineBasicExtension(), defineTable()), { content: "<table><tr><th>a</th></tr><tr><td>b</td></tr></table>" }),
@@ -208,15 +212,15 @@ test("a sticky header taken away and given back before a frame is drawn still fo
     return DOMRect.fromRect(this.tagName === "TABLE" ? { y: -50, height: 200 } : { y: 0, height: 20 });
   });
   const table = () => v.dom.querySelector("table")!;
-  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-  await frame();
+  const frame = () => vi.advanceTimersToNextFrame();
+  frame();
   expect(table().getAttribute("style")).toContain("--editor-table-header-offset: 50px");
   // Off and on again in one task, with a measure already asked for.
   window.dispatchEvent(new Event("scroll"));
   toggleTableHeader(0, "row")(v.state, v.dispatch);
   expect(table().hasAttribute("data-stuck")).toBe(false);
   toggleTableHeader(0, "row")(v.state, v.dispatch);
-  await frame();
+  frame();
   expect(table().hasAttribute("data-stuck")).toBe(true);
   rects.mockRestore();
   place.remove();

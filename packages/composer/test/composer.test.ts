@@ -3,7 +3,7 @@ import { addTransactionListener, defineKeymap, effectsOf, type Extension, Priori
 import { logTransactions } from "@editor-components/core/binding";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
-import { afterEach, beforeAll, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { MediaUpload } from "@editor-components/media";
 import {
   addAttachments,
@@ -39,7 +39,11 @@ import {
 } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
-afterEach(() => current?.destroy());
+beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] }));
+afterEach(() => {
+  current?.destroy();
+  vi.useRealTimers();
+});
 
 // jsdom has no object URLs: a preview is a name, and letting one go is counted.
 const revoked: string[] = [];
@@ -60,7 +64,7 @@ function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Ex
 }
 
 /** Let a send's promise, and the plugin view hearing of it, settle. */
-const settle = () => new Promise((resolve) => setTimeout(resolve));
+const settle = () => vi.runAllTimersAsync();
 
 const sender = () => vi.fn((_: Message): unknown => undefined);
 const texts = (onSend: ReturnType<typeof sender>) => onSend.mock.calls.map(([message]) => message.text);

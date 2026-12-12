@@ -4,13 +4,20 @@ import { pasteLinkAs, pasteLinkChoicesOf } from "@editor-components/extensions/l
 import { setup } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { defineMentions, type LinkMetadata, mentionAttrsOf, type ResolveLink } from "../src";
 import { linkHost } from "../src/links";
 import { linkMention } from "../src/links";
 
 let current: ReturnType<typeof setup> | undefined;
-afterEach(() => current?.destroy());
+beforeEach(() => void vi.useFakeTimers());
+afterEach(() => {
+  current?.destroy();
+  vi.useRealTimers();
+});
+
+/** Every lookup answered so far, filled in. */
+const settled = () => vi.runAllTimersAsync();
 
 /** A `resolveLink` that answers when the test says, and counts what it was asked. */
 function resolver() {
@@ -23,15 +30,11 @@ function resolver() {
       answers.set(url, resolve);
       failures.set(url, reject);
     });
-  const settle = async () => {
-    await new Promise((done) => setTimeout(done));
-  };
   return {
     asked,
     resolveLink,
     answer: (url: string, meta: LinkMetadata | null) => answers.get(url)?.(meta),
     fail: (url: string) => failures.get(url)?.(new Error("offline")),
-    settle,
   };
 }
 
@@ -49,7 +52,7 @@ const mention = (view: EditorView) => {
 };
 
 test("with resolveLink, the paste menu offers Mention: a chip waiting for the page's title, then with its title and icon", async () => {
-  const { asked, resolveLink, answer, settle } = resolver();
+  const { asked, resolveLink, answer } = resolver();
   const { view, select, run, doc, press } = page(resolveLink);
   select(4);
   paste(view, URL);
@@ -62,7 +65,7 @@ test("with resolveLink, the paste menu offers Mention: a chip waiting for the pa
   expect(asked).toEqual([URL]);
 
   answer(URL, { title: "  ProseMirror Reference  ", icon: "https://prosemirror.net/favicon.ico" });
-  await settle();
+  await settled();
   expect(mention(view)).toMatchObject({ label: "ProseMirror Reference", icon: "https://prosemirror.net/favicon.ico" });
   expect(getText(view.state.doc)).toBe("SeeProseMirror Reference");
   // Undo takes the mention back, not its title.
@@ -70,13 +73,13 @@ test("with resolveLink, the paste menu offers Mention: a chip waiting for the pa
   expect(doc()).toBe(`doc(paragraph("See", link("${URL}")))`);
   // Redo puts it back, and it gets the title it was given, without asking again.
   press("Mod-y");
-  await settle();
+  await settled();
   expect(mention(view)?.label).toBe("ProseMirror Reference");
   expect(asked).toEqual([URL]);
 });
 
 test("a failed lookup, or one without a title, shows the address; only https icons are kept", async () => {
-  const { resolveLink, fail, answer, settle } = resolver();
+  const { resolveLink, fail, answer } = resolver();
   const { view, select, run } = page(resolveLink);
   const mentionOf = (url: string) => {
     select(view.state.doc.firstChild?.content.size ?? 0);
@@ -89,7 +92,7 @@ test("a failed lookup, or one without a title, shows the address; only https ico
   answer("https://example.com/untitled", { title: " " });
   mentionOf("http://example.com/a");
   answer("http://example.com/a", { title: "Example", icon: "http://example.com/favicon.ico" });
-  await settle();
+  await settled();
   const mentions: unknown[] = [];
   view.state.doc.descendants((node) => {
     if (node.type.name === "mention") mentions.push({ label: node.attrs.label, icon: node.attrs.icon });
@@ -106,7 +109,7 @@ test("resolveLink may answer at once; without it, nothing offers a mention", asy
   select(4);
   paste(view, URL);
   run(pasteLinkAs("mention"));
-  await new Promise((done) => setTimeout(done));
+  await settled();
   expect(mention(view)?.label).toBe("Docs");
 
   current = setup(union(defineBasicExtension(), defineMentions()), "<p>See</p>");
@@ -127,7 +130,7 @@ test("a document saved before a title came looks it up when it opens", async () 
     union(defineBasicExtension(), defineMentions({ resolveLink: () => ({ title: "Docs" }) })),
     `<p>See<span data-node="mention" data-id="${URL}" data-kind="link" data-url="${URL}"></span></p>`,
   ));
-  await new Promise((done) => setTimeout(done));
+  await settled();
   expect(mention(view)?.label).toBe("Docs");
 });
 
