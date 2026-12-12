@@ -240,8 +240,10 @@ const select =
  *   its own, `joinChildren` puts the children back in their item. The blocks leave only when the
  *   command can then take them in; when it can't, it fails and nothing changes.
  *
- * Asked without `dispatch`, it makes the transaction it would dispatch, so it answers what the run
- * does. For blocks in no wrapper it is the command's own answer.
+ * Asked without `dispatch`, it answers what the run does: where that depends on what the command
+ * makes of the blocks once they have left (with `children`, or blocks already `into`), it makes the
+ * transaction it would dispatch and answers by it; without `children` the blocks always leave, so it
+ * is true. For blocks in no wrapper it is the command's own answer.
  */
 export const turnInto =
   (command: Command, { into, children = false }: TurnIntoOptions = {}): Command =>
@@ -264,6 +266,9 @@ export const turnInto =
     } else if (type && lists) {
       tr = state.tr;
       changeLists(tr, lists, type);
+    } else if (!children && !dispatch) {
+      // The blocks leave whether or not the command applies, so the run does something: no need to make it.
+      return true;
     } else {
       let bounds: number[] = [];
       let steps = 0;

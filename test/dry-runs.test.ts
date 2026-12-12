@@ -51,7 +51,6 @@ const excuses = vi.hoisted(() => {
     "prosemirror-commands baseKeymap.Enter": "its splitBlock builds state.tr before it decides",
     "prosemirror-commands splitBlockAs": "builds state.tr before it decides",
     "prosemirror-schema-list splitListItem": "builds state.tr before it decides",
-    "prosemirror-tables moveTableColumn": "moves the column on state.tr to see if it can",
     "prosemirror-flat-list createIndentListCommand": "indents on state.tr to see if it can",
     "prosemirror-flat-list createDedentListCommand": "dedents on state.tr to see if it can",
     "prosemirror-flat-list createSplitListCommand": "splits on state.tr to see if it can",
@@ -96,10 +95,6 @@ vi.mock("prosemirror-commands", async (original) => {
 vi.mock("prosemirror-schema-list", async (original) => {
   const actual = await original<typeof import("prosemirror-schema-list")>();
   return { ...actual, splitListItem: excuses.factory("prosemirror-schema-list splitListItem", actual.splitListItem) };
-});
-vi.mock("prosemirror-tables", async (original) => {
-  const actual = await original<typeof import("prosemirror-tables")>();
-  return { ...actual, moveTableColumn: excuses.factory("prosemirror-tables moveTableColumn", actual.moveTableColumn) };
 });
 vi.mock("prosemirror-flat-list", async (original) => {
   const actual = await original<typeof import("prosemirror-flat-list")>();
