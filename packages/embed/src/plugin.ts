@@ -65,9 +65,8 @@ function nodesIn(doc: Node, ranges: { from: number; to: number }[], name: string
   return out;
 }
 
-/** The bookmark links put in here without a card: every one ever asked about, and those still being looked up. */
+/** The bookmark links put in here without a card that are being looked up. */
 interface Lookups {
-  readonly asked: ReadonlySet<string>;
   readonly pending: ReadonlySet<string>;
 }
 const bookmarkLookups = new PluginKey<Lookups>("embed-bookmarks");
@@ -85,29 +84,30 @@ export function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark |
   return fetchBookmark ? [bookmarkPlugin(fetchBookmark)] : [];
 }
 
-/** The plugin that fills in the cards of bookmarks put in here without a title, once per link. */
+/**
+ * The plugin that fills in the cards of bookmarks put in or edited here without a title, one lookup
+ * of a link at a time. A link found to have no card gets an empty title, so it isn't asked again; a
+ * lookup that failed leaves the title out, to be asked again by the next bookmark of it put in.
+ */
 function bookmarkPlugin(fetchBookmark: FetchBookmark) {
   return new Plugin<Lookups>({
     key: bookmarkLookups,
     state: {
-      init: () => ({ asked: new Set(), pending: new Set() }),
+      init: () => ({ pending: new Set() }),
       apply(tr, lookups, _old, state) {
-        let { asked, pending } = lookups;
+        let { pending } = lookups;
         const settled = effectsOf(tr, bookmarkSettled);
         if (settled.length) pending = new Set([...pending].filter((url) => !settled.includes(url)));
         if (tr.docChanged && !isRemoteTransaction(tr, state)) {
           const urls = new Set(
             nodesIn(tr.doc, changedRanges([tr]), "bookmark")
               .map(({ node }) => bookmarkAttrsOf(node))
-              .filter(({ url, title }) => url && title === null && !asked.has(url))
+              .filter(({ url, title }) => url && title === null && !pending.has(url))
               .map(({ url }) => url),
           );
-          if (urls.size) {
-            asked = new Set([...asked, ...urls]);
-            pending = new Set([...pending, ...urls]);
-          }
+          if (urls.size) pending = new Set([...pending, ...urls]);
         }
-        return pending === lookups.pending ? lookups : { asked, pending };
+        return pending === lookups.pending ? lookups : { pending };
       },
     },
     view() {
@@ -119,6 +119,7 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
           if (!now || now === before) return;
           for (const url of now) {
             if (before?.has(url)) continue;
+            // Null when the lookup failed: the card stays as it was.
             const settle = (meta: BookmarkMetadata | null) => {
               if (view.isDestroyed) return;
               // The editor's own write, not the person's: every mode lets it through, and undo skips it.
@@ -126,7 +127,10 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
               if (meta) fill(tr, url, meta);
               view.dispatch(addEffects(tr, bookmarkSettled.of(url)));
             };
-            fetchBookmark(url, controller.signal).then(settle, () => settle(null));
+            fetchBookmark(url, controller.signal).then(
+              (meta) => settle(meta ?? {}),
+              () => settle(null),
+            );
           }
         },
         destroy: () => controller.abort(),

@@ -18,7 +18,7 @@ const destination = (src: string) => (/[\s()<>]/.test(src) ? `<${src.replace(/[<
 
 /** `![alt](src "title")`. */
 function imageMarkdown(state: MarkdownSerializerState, { src, alt, title }: Node["attrs"]): string {
-  return `![${state.esc(alt ?? "")}](${destination(src)}${title ? ` "${title.replace(/"/g, '\\"')}"` : ""})`;
+  return `![${state.esc(alt ?? "")}](${destination(src)}${title ? ` "${title.replace(/[\\"]/g, "\\$&")}"` : ""})`;
 }
 
 /** Whether an image block is written as a figure: it has a caption, a width or an alignment. */
@@ -29,7 +29,12 @@ const alignOf = (align: string) => (align === "center" ? null : align);
 /** An address with no scheme (relative), or one a media block may load. */
 const safeSrc = (src: string | undefined, safe: (src: string) => boolean) => (src && (!/^[a-z][a-z\d+.-]*:/i.test(src) || safe(src)) ? src : "");
 
-const imageAttrs = (image: Token) => ({ src: image.attrGet("src") ?? "", alt: image.content || null, title: image.attrGet("title") || null });
+// The alt is the label's text, its escapes read (`content` is its source).
+const imageAttrs = (image: Token) => ({
+  src: image.attrGet("src") ?? "",
+  alt: image.children?.map((child) => child.content).join("") || null,
+  title: image.attrGet("title") || null,
+});
 
 /**
  * An image alone in its paragraph is an image block, and a `:::figure` container is one with its
@@ -133,7 +138,12 @@ export const defineMediaMarkdown = () =>
         node: "file",
         getAttrs: (token) => {
           const { src, name, size, mimeType } = tokenAttrs(token);
-          return { src: safeSrc(src, (url) => isSafeMediaSrc(url)), name: name ?? "", size: size ? Number(size) || null : null, mimeType: mimeType ?? null };
+          return {
+            src: safeSrc(src, (url) => isSafeMediaSrc(url)),
+            name: name ?? "",
+            size: size && Number.isFinite(Number(size)) ? Number(size) : null,
+            mimeType: mimeType ?? null,
+          };
         },
       },
     },

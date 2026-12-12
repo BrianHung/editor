@@ -164,12 +164,18 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
  */
 export const measureMedia = transactionListeners.of(({ transactions, state, view }) => {
   const ranges = changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
-  if (!ranges.length) return;
+  const measuring = pluginViewOf(view, mediaViews)?.measuring;
+  if (!ranges.length || !measuring) return;
   blocksIn(state, ranges, (node, _pos, spec) => {
     const src = node.attrs[spec.source ?? "src"];
-    if (!spec.measure || node.attrs.aspectRatio !== null || node.attrs.upload || typeof src !== "string" || !src) return;
+    if (!spec.measure || node.attrs.aspectRatio !== null || node.attrs.upload || typeof src !== "string" || !src || measuring.has(src)) return;
+    measuring.add(src);
     spec.measure(src, view.dom.ownerDocument).then(
-      (size) => size && !view.isDestroyed && applySize(view, src, size),
+      (size) => {
+        if (!size || view.isDestroyed) return;
+        measuring.delete(src);
+        applySize(view, src, size);
+      },
       () => {},
     );
   });
@@ -200,6 +206,11 @@ const droppedFrom = (before: MediaState, now: MediaState) =>
  */
 class MediaView implements PluginView {
   readonly uploads: Uploads;
+  /**
+   * The sources being measured, and those that wouldn't load, so an edit near a block without its
+   * shape (typing in its caption) doesn't measure it again.
+   */
+  readonly measuring = new Set<string>();
   private readonly presence: UploadPresence | undefined;
   private readonly unsubscribe: (() => void) | undefined;
   private queued = false;

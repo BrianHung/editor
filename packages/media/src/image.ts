@@ -113,7 +113,8 @@ export const imageNode: NodeSpec = {
       tag: "figure",
       getAttrs: (dom) => {
         const img = dom.querySelector<HTMLElement>("img[src]");
-        if (!img) return false;
+        // Another block's figure with a picture in it, a bookmark's, is that block's.
+        if (!img || (dom.hasAttribute("data-node") && dom.getAttribute("data-node") !== "image")) return false;
         const figure = parseMediaFigure(dom);
         return { ...loneImgAttrs(img), ...figure, aspectRatio: figure.aspectRatio ?? ratioOf(img) };
       },

@@ -2,10 +2,10 @@ import { defineMode, getHTML, parseContent, setMode, union } from "@editor-compo
 import { defineBasicExtension } from "@editor-components/basic";
 import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
 import { DOMParser, DOMSerializer, Slice } from "prosemirror-model";
-import { type EditorState, NodeSelection } from "prosemirror-state";
+import { type EditorState, NodeSelection, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineVideo, insertMedia, setMediaLink } from "@editor-components/media";
+import { defineImage, defineVideo, insertMedia, setMediaLink } from "@editor-components/media";
 import {
   type BookmarkMetadata,
   defineEmbed,
@@ -227,7 +227,7 @@ test("a video site's link given to a video's picker makes an embed in its place,
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
 });
 
-test("a bookmark is pending only while fetchBookmark looks it up; one it found nothing for, or never asked about, shows its link", async () => {
+test("a bookmark is pending only while fetchBookmark looks it up; one it found nothing for gets an empty title, and one never asked about shows its link", async () => {
   const answers: ((meta: BookmarkMetadata | null) => void)[] = [];
   const asked: string[] = [];
   const { view } = page("<p></p>", {
@@ -240,19 +240,58 @@ test("a bookmark is pending only while fetchBookmark looks it up; one it found n
   insertBookmark(url)(view.state, view.dispatch);
   expect(isBookmarkPending(view.state, url)).toBe(true);
   expect(asked).toEqual([url]);
+  // Put in again while it is looked up, it isn't asked about twice.
+  insertBookmark(url)(view.state, view.dispatch);
+  expect(asked).toEqual([url]);
   answers[0]!(null);
   await Promise.resolve();
   await Promise.resolve();
   expect(isBookmarkPending(view.state, url)).toBe(false);
-  expect(view.state.doc.children.find((n) => n.type.name === "bookmark")?.attrs.title).toBeNull();
-  // Put in again, it isn't asked about twice, so it isn't loading.
-  insertBookmark(url)(view.state, view.dispatch);
-  expect(isBookmarkPending(view.state, url)).toBe(false);
-  expect(asked).toEqual([url]);
+  expect(view.state.doc.children.filter((n) => n.type.name === "bookmark").map((n) => n.attrs.title)).toEqual(["", ""]);
 
   // A bookmark found in content nobody here put in, and an editor with no fetchBookmark, aren't loading.
   const other = page('<figure data-node="bookmark"><a href="https://prosemirror.net/"></a></figure>');
   expect(isBookmarkPending(other.view.state, "https://prosemirror.net/")).toBe(false);
+});
+
+test("a bookmark of a link already looked up, put in later, gets its card; a lookup that failed is tried again by the next one", async () => {
+  const answers: ((meta: BookmarkMetadata | null) => void)[] = [];
+  const failures: (() => void)[] = [];
+  let fail = false;
+  const { view } = page("<p></p>", {
+    fetchBookmark: () => new Promise((resolve, reject) => (fail ? failures.push(() => reject(new Error("offline"))) : answers.push(resolve))),
+  });
+  const settle = async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  };
+  // Each on a line of its own below the others, not in place of the one selected.
+  const insert = (url: string) => {
+    view.dispatch(view.state.tr.setSelection(Selection.atEnd(view.state.doc)));
+    insertBookmark(url)(view.state, view.dispatch);
+  };
+  const titles = () => view.state.doc.children.filter((n) => n.type.name === "bookmark").map((n) => n.attrs.title);
+  const url = "https://example.com/";
+  insert(url);
+  answers[0]!({ title: "Example" });
+  await settle();
+  insert(url);
+  answers[1]!({ title: "Example" });
+  await settle();
+  expect(titles()).toEqual(["Example", "Example"]);
+
+  const other = "https://example.org/";
+  fail = true;
+  insert(other);
+  failures[0]!();
+  await settle();
+  expect(isBookmarkPending(view.state, other)).toBe(false);
+  fail = false;
+  insert(other);
+  expect(isBookmarkPending(view.state, other)).toBe(true);
+  answers[2]!({ title: "Other" });
+  await settle();
+  expect(titles().filter((title) => title !== "Example")).toEqual(["Other", "Other"]);
 });
 
 test("a lookup that finds a title fills in the card, outside the undo history, and is no longer pending", async () => {
@@ -284,6 +323,14 @@ test("a lookup settles, and fills the card, in every mode: the fill is the edito
   await Promise.resolve();
   expect(isBookmarkPending(view.state, url)).toBe(false);
   expect(view.state.doc.children.find((n) => n.type.name === "bookmark")?.attrs.title).toBe("Example");
+});
+
+test("a bookmark with a picture survives its HTML as a bookmark, with images defined before it", () => {
+  const { schema } = createState(union(defineBasicExtension(), defineImage(), defineEmbed()));
+  const bookmark = schema.node("bookmark", { url: "https://example.com/", title: "Ex", image: "https://example.com/og.png" }, schema.text("cap"));
+  const back = parseContent(schema, getHTML(schema.node("doc", null, [bookmark]))).firstChild!;
+  expect(back.type.name).toBe("bookmark");
+  expect(back.attrs).toEqual(bookmark.attrs);
 });
 
 test("a bookmark's title survives its HTML: none stays none, so a pasted card is still looked up, and an empty one stays empty", () => {

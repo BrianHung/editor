@@ -48,6 +48,14 @@ test("images, videos and files read in from HTML with their shape, write out as 
   expect(view.state.schema.nodeFromJSON(view.state.doc.toJSON()).eq(view.state.doc)).toBe(true);
 });
 
+test("a file with no name, drawn with its address, reads back with no name", () => {
+  const { view } = page("<p></p>");
+  const { schema } = view.state;
+  const file = schema.node("file", { src: "https://cdn.example/dl", name: "" });
+  const { view: back } = page(getHTML(schema.node("doc", null, [file])));
+  expect(back.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/dl", name: "" });
+});
+
 test("an image's address pasted on an empty line becomes the image; elsewhere, and in a code block, it stays text", () => {
   const { view, doc, select } = page("<p></p><pre><code></code></pre>");
   const paste = (text: string) =>

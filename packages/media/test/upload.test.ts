@@ -3,7 +3,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { closeHistory, redo, undo } from "prosemirror-history";
 import { Slice } from "prosemirror-model";
-import type { EditorState, Transaction } from "prosemirror-state";
+import { type EditorState, NodeSelection, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { mediaUploadAt } from "../src/placeholder";
@@ -213,7 +213,8 @@ test("two drops at once upload side by side, and what they say lands in one tran
   const b = uploadMedia(view, [png("b.png")], { pos: view.state.doc.content.size });
   await settled();
   expect(calls).toHaveLength(2);
-  expect(doc()).toBe("doc(image, paragraph, image)");
+  // The one at the end leaves a line below it to write on.
+  expect(doc()).toBe("doc(image, paragraph, image, paragraph)");
   const dispatch = vi.spyOn(view, "dispatch");
   calls[0]!.onProgress({ loaded: 1, total: 2 });
   calls[1]!.onProgress({ loaded: 1, total: 4 });
@@ -560,4 +561,17 @@ test("two progress effects for one upload in one transaction: the later one hold
   const id = view.state.doc.firstChild!.attrs.upload as string;
   view.dispatch(addEffects(view.state.tr, uploadProgress.of({ id, progress: 0.25 }), uploadProgress.of({ id, progress: 0.5 })));
   expect(mediaUploadAt(view.state, 0)?.progress).toBe(0.5);
+});
+
+test("a file pasted on a selected block goes after it, and one that ends the page leaves a line below it", async () => {
+  const { upload } = controlled();
+  const { view, doc } = page(upload, '<p>x</p><figure data-node="image"><img src="https://cdn.example/1.png"></figure><p>y</p>');
+  view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 3)));
+  void uploadMedia(view, [png()]);
+  expect(doc()).toBe('doc(paragraph("x"), image, image, paragraph("y"))');
+  expect(view.state.doc.child(1).attrs.src).toBe("https://cdn.example/1.png");
+  const end = page(upload, "<p>text</p>");
+  end.select(5);
+  void uploadMedia(end.view, [png()]);
+  expect(end.doc()).toBe('doc(paragraph("text"), image, paragraph)');
 });

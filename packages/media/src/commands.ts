@@ -13,7 +13,8 @@ import { mediaPickerOf, setMediaPicker } from "./state";
 
 /**
  * Where a block goes for a point: in place of an empty line (kept below it, for the next words), or
- * after the block the point is in. Inside columns and other containers, it stays in theirs.
+ * after the block the point is in. Inside columns and other containers, it stays in theirs; where
+ * the empty line can't give way (a list item's first line), it goes after it.
  */
 export function mediaInsertPoint(state: EditorState, pos: number, name: string): number | null {
   const type = state.schema.nodes[name];
@@ -22,8 +23,9 @@ export function mediaInsertPoint(state: EditorState, pos: number, name: string):
   let depth = $pos.depth;
   while (depth > 0 && !$pos.node(depth).isTextblock) depth--;
   if (depth === 0) return insertPoint(state.doc, pos, type);
-  const empty = $pos.node(depth).content.size === 0;
-  return insertPoint(state.doc, empty ? $pos.before(depth) : $pos.after(depth), type);
+  const before = $pos.before(depth);
+  if ($pos.node(depth).content.size === 0 && insertPoint(state.doc, before, type) === before) return before;
+  return insertPoint(state.doc, $pos.after(depth), type);
 }
 /** A media block the selection is on: selected whole, or with the cursor in its caption. */
 export type SelectedMedia = CaptionedBlock;

@@ -102,6 +102,19 @@ test("a source given without its shape is measured, and keeps its box: its shape
   expect(measure).toHaveBeenCalledTimes(2);
 });
 
+test("a source that doesn't load is measured once: typing in its block's caption doesn't measure it again", async () => {
+  const measure = vi.fn(async () => null);
+  const { view, run, select, type } = page(async () => ({ src: "" }), measure);
+  select(1);
+  run(insertMedia("audio", { src: "https://cdn.example/broken.mp3" }));
+  await vi.runAllTimersAsync();
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
+  type("abc");
+  await vi.runAllTimersAsync();
+  expect(view.state.doc.firstChild!.textContent).toBe("abc");
+  expect(measure).toHaveBeenCalledTimes(1);
+});
+
 test("naturalWidth: a measured source, linked or uploaded, keeps its shape and no width, so it shows at its own size", async () => {
   const measure = vi.fn(async () => ({ width: 640, height: 360 }));
   const { view, run, select } = (current = setup(

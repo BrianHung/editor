@@ -1,7 +1,7 @@
 import { addEffects, isEditable } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { mediaInsertPoint } from "./commands";
+import { mediaInsertPoint, placeMedia } from "./commands";
 import { uploadsOf } from "./plugin";
 import { mediaSpec, specFor } from "./spec";
 import { addUploads, mediaKey, type Upload, uploadAt, uploadDone, uploadRetried } from "./state";
@@ -34,12 +34,12 @@ export async function uploadMedia(
     const spec = specFor(state, file);
     const type = spec && state.schema.nodes[spec.name];
     if (!spec || !type) continue;
-    const point: number | null = next === null ? mediaInsertPoint(state, pos ?? state.selection.from, spec.name) : null;
+    const point: number | null = next === null ? mediaInsertPoint(state, pos ?? state.selection.to, spec.name) : null;
     const at: number | null = next ?? (point === null ? null : tr.mapping.map(point));
     if (at === null) continue;
     const id = randomId();
     const block = type.create({ ...attrs, ...spec.fileAttrs?.(file), ...marker(id, file.name) });
-    tr.insert(at, block);
+    placeMedia(tr, at, at, block);
     next = at + block.nodeSize;
     taken.set(id, file);
     started.push({ id, pos: at, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before: null });

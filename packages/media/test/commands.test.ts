@@ -6,7 +6,7 @@ import { defineFile, defineImage, editMediaCaption, insertMedia, removeMedia, se
 
 const extension = union(defineBasicExtension(), defineImage(), defineFile());
 const builders = tagged(extension);
-const { doc, p } = builders;
+const { doc, p, ul, li } = builders;
 const need = (name: string): Builder => {
   const builder = (builders as unknown as Record<string, Builder | undefined>)[name];
   if (!builder) throw new Error(`No ${name} in the schema`);
@@ -22,6 +22,11 @@ describe("insertMedia", () => {
 
   test("puts it after the block the selection ends in", () =>
     apply(extension, doc(p("In<a>tro"), p("Next")), insertMedia("image", { src }), doc(p("Intro"), image({ src }), p("Next"))));
+
+  test("in an empty list item, puts it in the item, after its line, which can't give way", () => {
+    apply(extension, doc(ul(li(p("a")), li(p("<a>")))), insertMedia("image", { src }), doc(ul(li(p("a")), li(p(), image({ src }), p()))));
+    apply(extension, doc(p("x"), ul(li(p("<a>")), li(p("b")))), insertMedia("image", { src }), doc(p("x"), ul(li(p(), image({ src }), p()), li(p("b")))));
+  });
 });
 
 describe("setMediaAttrs", () => {

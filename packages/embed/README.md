@@ -108,7 +108,7 @@ defineEmbed({
 });
 ```
 
-The embed package makes no network requests of its own. `fetchBookmark` is asked once per link for each bookmark without a title, and what it returns is written outside the undo history. Only `https:` image and icon addresses are kept. Look pages up on your server: a browser can't read most sites' metadata, and a server can apply your own limits.
+The embed package makes no network requests of its own. `fetchBookmark` is asked about a link when a bookmark of it without a title is put in, once at a time, and what it returns is written outside the undo history. A link it returns `null` for gets an empty title, so the card shows its host and isn't asked about again; a lookup that rejects (offline) leaves the title out, so the next bookmark of the link put in asks again. Only `https:` image and icon addresses are kept. Look pages up on your server: a browser can't read most sites' metadata, and a server can apply your own limits.
 
 ## Markdown
 

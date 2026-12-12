@@ -71,7 +71,8 @@ export const fileNode: NodeSpec = {
         const src = isSafeMediaSrc(href) ? href.trim() : "";
         return {
           src,
-          name: link?.getAttribute("download") || link?.textContent?.trim() || (src ? fileNameOf(src) : ""),
+          // An untitled file is drawn with its address, but has no name: its `download` says so.
+          name: link?.getAttribute("download") ?? (link?.textContent?.trim() || (src ? fileNameOf(src) : "")),
           size: byteSize(dom.getAttribute("data-size")),
           mimeType: dom.getAttribute("data-mime-type"),
         };
