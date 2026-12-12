@@ -160,6 +160,16 @@ test("row and column actions are each one undo step, and a duplicate beside merg
   expect(merged.view.state.doc.firstChild!.textContent).toBe("ababcdedf");
 });
 
+test("a duplicate under a merged cell copies each cell into its own column, leaving the merged cell's place empty", () => {
+  const { view } = page('<table><tr><td>a</td><td rowspan="2">b</td><td>c</td></tr><tr><td>d</td><td>e</td></tr></table>');
+  actOnTableLine(0, { axis: "row", index: 1 }, "duplicate")(view.state, view.dispatch);
+  expect(cells(view)).toEqual([["a", "b", "c"], ["d", "e"], ["d", "", "e"]]);
+  view.destroy();
+  const wide = page('<table><tr><td>a</td><td>b</td></tr><tr><td colspan="2">c</td></tr><tr><td>d</td><td>e</td></tr></table>');
+  actOnTableLine(0, { axis: "column", index: 1 }, "duplicate")(wide.view.state, wide.view.dispatch);
+  expect(cells(wide.view)).toEqual([["a", "b", "b"], ["c", ""], ["d", "e", "e"]]);
+});
+
 test("a moved line is its own undo step, apart from the typing just before it", () => {
   const { view, press, type } = page(grid([["a"], ["b"]]));
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4)));

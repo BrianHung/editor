@@ -79,13 +79,21 @@ function duplicateLine(tr: Transaction, rect: TableRect, { axis, index }: TableL
   if (!grown) return;
   const map = TableMap.get(grown);
   const count = row ? before.width : before.height;
+  // The cell at slot `i` of line `line`, by its position, or undefined where a cell from an earlier
+  // line spans it (a merged cell above, or to the left): the line's own cells, in the map's slots,
+  // as prosemirror-tables' `cellsInRect` tells them apart.
+  const ownCell = ({ map: slots, width }: TableMap, line: number, i: number) => {
+    const slot = row ? line * width + i : i * width + line;
+    const spanned = line > 0 && slots[slot - (row ? width : 1)] === slots[slot];
+    return spanned ? undefined : slots[slot];
+  };
   // Each source once (a merged cell into the first new cell beside it), then filled from the far
   // end back, so each fill leaves the positions still to fill where they were.
   const pairs = new Map<number, number>();
   for (let i = 0; i < count; i++) {
-    const from = before.positionAt(row ? index : i, row ? i : index, table);
-    const to = row ? map.positionAt(at, i, grown) : map.positionAt(i, at, grown);
-    if (![...pairs.values()].includes(to) && !pairs.has(from)) pairs.set(from, to);
+    const from = ownCell(before, index, i);
+    const to = ownCell(map, at, i);
+    if (from !== undefined && to !== undefined && ![...pairs.values()].includes(to) && !pairs.has(from)) pairs.set(from, to);
   }
   for (const [from, to] of [...pairs].sort((a, b) => b[1] - a[1])) {
     const source = table.nodeAt(from);
