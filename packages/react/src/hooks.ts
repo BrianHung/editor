@@ -144,17 +144,16 @@ export function useKeymap(keys: KeyBindings, { priority = Priority.default }: Us
   useIsomorphicLayoutEffect(() => {
     latest.current = keys;
   });
-  // What the keymap is made from: a line per key, its name after 0 when it is null and 1 when not.
-  const shape = Object.entries(keys)
-    .map(([key, command]) => `${command === null ? 0 : 1}${key}`)
-    .join("\n");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: of `keys`, only `shape` makes the keymap; each command is read from `latest` when it runs.
+  // What the keymap is made from: the keys bound and the keys unbound, a line each.
+  const names = Object.keys(keys);
+  const bound = names.filter((key) => keys[key] !== null).join("\n");
+  const unbound = names.filter((key) => keys[key] === null).join("\n");
   const extension = useMemo(() => {
-    const bindings = Object.entries(keys).map(([key, command]): [string, Command | null] =>
-      command === null ? [key, null] : [key, (state, dispatch, view) => latest.current[key]?.(state, dispatch, view) ?? false],
-    );
-    return withPriority(defineKeymap(Object.fromEntries(bindings)), priority);
-  }, [shape, priority]);
+    const bindings: Record<string, Command | null> = {};
+    for (const key of unbound.split("\n")) if (key) bindings[key] = null;
+    for (const key of bound.split("\n")) if (key) bindings[key] = (state, dispatch, view) => latest.current[key]?.(state, dispatch, view) ?? false;
+    return withPriority(defineKeymap(bindings), priority);
+  }, [bound, unbound, priority]);
   useExtension(extension);
 }
 

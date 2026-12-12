@@ -455,6 +455,30 @@ test("a submenu open when the sources change goes with the list, so Escape isn't
   expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
 
+test("sources are matched by identity: one swapped for another closes the list and its submenu; one kept keeps its answer", async () => {
+  const model: Completion = { label: "Model", submenu: [{ label: "Instant" }] };
+  const source: CompletionSource = (ctx) => {
+    const t = ctx.trigger("/");
+    return t && { from: t.from, queryFrom: t.queryFrom, options: [model] };
+  };
+  const swapped = defineCompartment();
+  const { view, type, press } = (current = setup(
+    union(defineBasicExtension(), defineAutocomplete({ submenuKeys: true }), swapped.of(completionSources.of(source))),
+  ));
+  type("/");
+  await settle();
+  // Configured again with the same source: the list stays.
+  view.updateState(swapped.reconfigure(view.state, completionSources.of(source)));
+  expect(labels(view.state)).toEqual(["Model"]);
+  press("ArrowRight");
+  expect(labels(view.state)).toEqual(["Instant"]);
+  // Another source in its place, the count the same.
+  view.updateState(swapped.reconfigure(view.state, completionSources.of(() => null)));
+  view.dispatch(view.state.tr);
+  expect(autocompleteOf(view.state)).toBeNull();
+  expect(closeCompletionSubmenu(view.state)).toBe(false);
+});
+
 test("openCompletionWith(trigger) types the trigger, after a space past a word, and opens the list its sources answer", async () => {
   const people: CompletionSource = (ctx) => {
     const t = ctx.trigger("@");

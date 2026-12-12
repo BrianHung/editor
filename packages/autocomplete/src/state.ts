@@ -3,7 +3,7 @@ import { type EditorState, PluginKey, type Transaction } from "prosemirror-state
 import { AttrStep, ReplaceStep, type StepMap } from "prosemirror-transform";
 import type { AutocompleteOptions } from "./config";
 import { match } from "./match";
-import type { Completion, CompletionResult, CompletionSection, Option } from "./types";
+import type { Completion, CompletionResult, CompletionSection, CompletionSource, Option } from "./types";
 
 /*
  * The plugin's state: where each source is, the list built from their answers, and how a
@@ -61,6 +61,9 @@ export interface List {
 }
 
 export interface PluginState {
+  /** The sources, in order: the editor's when it last was configured. */
+  sources: readonly CompletionSource[];
+  /** Where each of `sources` is. */
   active: readonly Active[];
   open: AutocompleteState | null;
   /** Escape closed a list whose range started here: answers starting here are ignored until the cursor leaves the word (back to its start or before). */
@@ -316,6 +319,7 @@ function takeAnswers(active: readonly Active[], answers: readonly Answer[], stat
 
 /** The plugin state of a new editor: every source asked nothing, and no list. */
 export const initAutocomplete = (state: EditorState, read: (state: EditorState) => Required<AutocompleteOptions>): PluginState => ({
+  sources: read(state).sources,
   active: read(state).sources.map(() => inactive),
   open: null,
   dismissed: null,
@@ -378,6 +382,17 @@ function mapDismissed(dismissed: number | null, kind: ReturnType<typeof changeKi
 }
 
 /**
+ * `value` for the sources of a reconfigured editor, matched by identity, as CodeMirror's are: a source
+ * kept keeps its state, a new one starts afresh, and when any changed the list closes, its options
+ * being from sources that moved or went.
+ */
+function reconfigured(value: PluginState, sources: readonly CompletionSource[]): PluginState {
+  if (sources.length === value.sources.length && sources.every((source, i) => source === value.sources[i])) return { ...value, sources };
+  const active = sources.map((source) => value.active[value.sources.indexOf(source)] ?? inactive);
+  return { ...value, sources, active, open: null, outer: [] };
+}
+
+/**
  * The plugin state after a transaction: which sources are to be asked again, their answers mapped
  * and taken in, and the list built from them, with its highlight and submenus.
  */
@@ -390,8 +405,7 @@ export function applyAutocomplete(
 ): PluginState {
   const kind = changeKind(tr, before);
   const { sources, activateOnTyping } = read(state);
-  // Another set of sources (the editor was reconfigured): start each one afresh.
-  if (value.active.length !== sources.length) value = { ...value, active: sources.map(() => inactive), open: null, outer: [] };
+  if (sources !== value.sources) value = reconfigured(value, sources);
   const settings = takeEffects(
     tr,
     {

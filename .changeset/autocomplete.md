@@ -17,3 +17,5 @@ A transaction's effects apply in its order, as CodeMirror's: `sequence(closeComp
 Breaking: Enter or Tab pressed before any list shows is the text's, as in CodeMirror; it is no longer held for a slow source and pressed again after.
 
 A submenu open when the editor's sources change closes with the list, so `closeCompletionSubmenu` (Escape with `submenuKeys`) no longer answers for a submenu no list shows.
+
+Sources are matched by identity when the editor is reconfigured, as CodeMirror's are: a source kept keeps its state, and one swapped for another, the count the same, closes the list and its submenus.

@@ -37,3 +37,5 @@ Breaking: `defaultModeLabels` is no longer exported. `ModeLabels` takes any of t
 `useKeymap` makes its keymap again when a key switches between `null` and a command.
 
 Registry: a block menu's "Turn into" and the toolbar's block menu keep the block's own kind enabled, though its command has nothing to do there.
+
+`useKeymap` makes its keymap from the keys bound and the keys unbound, and again only when either changes or the priority does.
