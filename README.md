@@ -1,8 +1,17 @@
 <div align="center">
   <h1>Editor Components</h1>
-  <p>Unstyled, composable rich-text editor for React, on ProseMirror.</p>
+  <p>Scalable, composable primitives for collaboration between people and agents.</p>
   <p><a href="https://editor-components.brianhung.me">Documentation</a></p>
 </div>
+
+Editor Components is the editing part: a rich-text editor for React, on ProseMirror, built from pieces you pick. It pairs with automerge-repo-adapters, which stores and syncs documents, and coauthor, an app for people and agents built on both.
+
+## What it is
+
+- **Composable.** Each feature is its own extension: tables, mentions, comments, code blocks. Take the ones you need and leave the rest.
+- **Restylable.** Parts are headless, and the look comes from CSS variables, so the editor can look like your app.
+- **CRDT-ready.** Blocks keep stable ids, and comments and cursors stay in place as edits arrive from Yjs, Automerge or Loro.
+- **One way to edit.** An agent changes a document with the same commands a person's keystrokes run, and `proposeEdit` turns its edit into a suggestion someone can accept.
 
 ## Installation
 
