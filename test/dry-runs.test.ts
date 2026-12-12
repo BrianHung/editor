@@ -37,14 +37,91 @@ import * as toc from "@editor-components/toc";
 import type { Node } from "prosemirror-model";
 import { AllSelection, type Command, EditorState, NodeSelection, Selection, Transaction } from "prosemirror-state";
 import { CellSelection } from "prosemirror-tables";
-import { expect, test, vi } from "vitest";
+import { EditorView } from "prosemirror-view";
+import { afterAll, expect, test, vi } from "vitest";
+
+/**
+ * Upstream commands whose answer is whether a change can be made, so they make it on a transaction
+ * to see, each by the name our code calls it by. While one runs, reads of `tr` and steps are its own;
+ * an upstream command not listed here is held to the rule like ours. An entry no read needs fails
+ * the test. Each is wrapped where its package is mocked below, so no stack is read.
+ */
+const excuses = vi.hoisted(() => {
+  const listed: Record<string, string> = {
+    "prosemirror-commands baseKeymap.Enter": "its splitBlock builds state.tr before it decides",
+    "prosemirror-commands splitBlockAs": "builds state.tr before it decides",
+    "prosemirror-schema-list splitListItem": "builds state.tr before it decides",
+    "prosemirror-tables moveTableColumn": "moves the column on state.tr to see if it can",
+    "prosemirror-flat-list createIndentListCommand": "indents on state.tr to see if it can",
+    "prosemirror-flat-list createDedentListCommand": "dedents on state.tr to see if it can",
+    "prosemirror-flat-list createSplitListCommand": "splits on state.tr to see if it can",
+  };
+  /** The excused commands running now, innermost last. */
+  const running: string[] = [];
+  const used = new Set<string>();
+  type Run = (...args: never[]) => unknown;
+  /** `command`, excused while it runs. */
+  const command =
+    <C extends Run>(name: string, run: C) =>
+    (...args: Parameters<C>) => {
+      if (!(name in listed)) throw new Error(`${name} isn't listed`);
+      running.push(name);
+      try {
+        return run(...args);
+      } finally {
+        running.pop();
+      }
+    };
+  /** `make`, whose commands are excused while they run. */
+  const factory =
+    <F extends (...args: never[]) => Run>(name: string, make: F) =>
+    (...args: Parameters<F>) =>
+      command(name, make(...args));
+  /** Whether what is happening now is an excused command's: then it counts as used. */
+  const inside = () => {
+    const name = running.at(-1);
+    if (name) used.add(name);
+    return !!name;
+  };
+  return { listed, used, command, factory, inside };
+});
+
+vi.mock("prosemirror-commands", async (original) => {
+  const actual = await original<typeof import("prosemirror-commands")>();
+  const enter = actual.baseKeymap.Enter;
+  if (!enter) throw new Error("prosemirror-commands' baseKeymap has no Enter");
+  const Enter = excuses.command("prosemirror-commands baseKeymap.Enter", enter);
+  return { ...actual, baseKeymap: { ...actual.baseKeymap, Enter }, splitBlockAs: excuses.factory("prosemirror-commands splitBlockAs", actual.splitBlockAs) };
+});
+vi.mock("prosemirror-schema-list", async (original) => {
+  const actual = await original<typeof import("prosemirror-schema-list")>();
+  return { ...actual, splitListItem: excuses.factory("prosemirror-schema-list splitListItem", actual.splitListItem) };
+});
+vi.mock("prosemirror-tables", async (original) => {
+  const actual = await original<typeof import("prosemirror-tables")>();
+  return { ...actual, moveTableColumn: excuses.factory("prosemirror-tables moveTableColumn", actual.moveTableColumn) };
+});
+vi.mock("prosemirror-flat-list", async (original) => {
+  const actual = await original<typeof import("prosemirror-flat-list")>();
+  const name = (made: string) => `prosemirror-flat-list ${made}`;
+  return {
+    ...actual,
+    createIndentListCommand: excuses.factory(name("createIndentListCommand"), actual.createIndentListCommand),
+    createDedentListCommand: excuses.factory(name("createDedentListCommand"), actual.createDedentListCommand),
+    createSplitListCommand: excuses.factory(name("createSplitListCommand"), actual.createSplitListCommand),
+  };
+});
 
 /*
  * Every exported command, asked without `dispatch` (can it run?), only answers, from the state it
  * is given: it makes no state, doesn't throw, reads no `state.tr` and steps no transform, unless an
- * upstream command it calls answers so (`transformToAnswer`). It runs on a page with nested lists and
- * one with flat lists. The commands are those `scripts/check-commands.mjs` lists; a creator is given
- * its arguments here, and a new one fails the test until it is.
+ * upstream command it calls answers so (`excuses`); given a view, it neither dispatches through it
+ * nor focuses it. It runs on a page with nested lists and one with flat lists, without a view and
+ * with one. The commands are those `scripts/check-commands.mjs` lists; a creator is given its
+ * arguments here, and a new one fails the test until it is.
+ *
+ * It can't see a document built without a step (`node.replace`, a parse), nor a side effect outside
+ * the editor (a store's load): those are for review.
  */
 
 interface Listed {
@@ -337,80 +414,61 @@ const creatorsOn = ({
   wrapInColumns: () => [columns.wrapInColumns(2)],
 });
 
-/**
- * Upstream commands whose answer is whether a change can be made, so they make it on a transaction
- * to see: a read of `tr` made in their own code is theirs. Our code's reads are never excused,
- * whatever command they are under. An entry no read needs fails the test.
- */
-const transformToAnswer: Record<string, string> = {
-  "prosemirror-commands": "splitBlock",
-  "prosemirror-schema-list": "splitListItem",
-  "prosemirror-tables": "moveTableColumn",
-  "prosemirror-flat-list": "createIndentListCommand, createDedentListCommand, createSplitListCommand",
-};
-
 /** Dry runs still to fix, each in the package named: listed, so the test fails when one is fixed and its entry is left here. */
 const owed: Record<string, string> = {};
 
-/** The `transformToAnswer` entries a read needed. */
-const excused = new Set<string>();
-
-/** ProseMirror's own building blocks, whose frames say nothing of who is building. */
-const library = /\/node_modules\/prosemirror-(state|transform|model)\//;
-
-/**
- * Whether the code doing what the caller watches for, the first frame past the watcher and
- * ProseMirror's building blocks, is an upstream command's in `transformToAnswer`.
- */
-function upstream(): boolean {
-  const frames = new Error().stack?.split("\n").slice(3) ?? [];
-  const frame = frames.find((line) => !library.test(line)) ?? "";
-  const name = Object.keys(transformToAnswer).find((name) => frame.includes(`/node_modules/${name}/`));
-  if (name) excused.add(name);
-  return !!name;
-}
-
 /** Counts, while on, what a dry run must not do anywhere: read `tr`, or step a transform (`new Transform(state.doc)` too). */
 const watch = { on: false, reads: 0, steps: 0 };
-const { step } = Object.getPrototypeOf(Transaction.prototype);
-Object.getPrototypeOf(Transaction.prototype).step = function (this: unknown, ...args: unknown[]) {
-  if (watch.on && !upstream()) watch.steps++;
+const transform = Object.getPrototypeOf(Transaction.prototype);
+const { step } = transform;
+transform.step = function (this: unknown, ...args: unknown[]) {
+  if (watch.on && !excuses.inside()) watch.steps++;
   return step.apply(this, args);
 };
-Error.stackTraceLimit = 50;
+afterAll(() => {
+  transform.step = step;
+});
 
 /** A state that counts, on itself alone, the dry run's reads of its `tr` and the states it makes with `apply`, `applyTransaction` or `reconfigure`. */
 function watched(state: EditorState) {
   const tr = Object.getOwnPropertyDescriptor(EditorState.prototype, "tr")?.get;
   Object.defineProperty(state, "tr", {
     get() {
-      if (watch.on && !upstream()) watch.reads++;
+      if (watch.on && !excuses.inside()) watch.reads++;
       return tr?.call(state);
     },
   });
   const made = [vi.spyOn(state, "apply"), vi.spyOn(state, "applyTransaction"), vi.spyOn(state, "reconfigure")];
   return {
     state,
-    /** Run `command` without `dispatch`: what it did that it mustn't, or null when nothing. */
-    run(command: Command): string | null {
+    /**
+     * Run `command` without `dispatch`, and with `view` when given (a view not in any document,
+     * showing this state): what it did that it mustn't, or null when nothing. Through the view it
+     * mustn't dispatch or take focus either.
+     */
+    run(command: Command, view?: EditorView): string | null {
+      for (const spy of made) spy.mockClear();
+      const touched = view ? [vi.spyOn(view, "dispatch"), vi.spyOn(view, "focus")] : [];
       watch.on = true;
       try {
-        command(state);
+        command(state, undefined, view);
       } catch (error) {
         return `threw ${error}`;
       } finally {
         watch.on = false;
+        for (const spy of touched) spy.mockRestore();
       }
       const states = made.reduce((n, spy) => n + spy.mock.calls.length, 0);
-      for (const spy of made) spy.mockClear();
+      const viewed = touched.reduce((n, spy) => n + spy.mock.calls.length, 0);
       const { reads, steps } = watch;
       watch.reads = watch.steps = 0;
-      return reads || steps || states ? `read tr ${reads} times, stepped ${steps} times, made ${states} states` : null;
+      if (!reads && !steps && !states && !viewed) return null;
+      return `read tr ${reads} times, stepped ${steps} times, made ${states} states, dispatched or focused the view ${viewed} times`;
     },
   };
 }
 
-test("every command the repo exports, asked without dispatch, only answers", async () => {
+test("every command the repo exports, asked without dispatch, with a view or none, only answers", async () => {
   const values: [string, Command][] = [];
   const creators: string[] = [];
   const missing: string[] = [];
@@ -434,19 +492,24 @@ test("every command the repo exports, asked without dispatch, only answers", asy
     const commands = [...values, ...creators.flatMap((name) => (made[name]?.() ?? []).map((command, i): [string, Command] => [`${name} #${i + 1}`, command]))];
     expect(commands.length).toBeGreaterThan(200);
     const all = states(page).map(([name, state]) => [name, watched(state)] as const);
-    for (const [command, run] of commands) {
-      for (const [where, { run: dryRun }] of all) {
-        create.mockClear();
-        const did = dryRun(run) ?? (create.mock.calls.length ? "created a state" : null);
-        if (did) {
+    // Once with no view, as a menu asks; once with a view that is in no document, as a key binding asks.
+    const view = new EditorView(null, { state: page.base });
+    for (const withView of [false, true]) {
+      for (const [where, { state, run }] of all) {
+        if (withView) view.updateState(state);
+        for (const [command, dryRun] of commands) {
+          if (failed.has(command)) continue;
+          create.mockClear();
+          const did = run(dryRun, withView ? view : undefined) ?? (create.mock.calls.length ? "created a state" : null);
+          if (!did) continue;
           failed.add(command);
-          if (!(command in owed)) console.error(`${command} with ${page.name}, ${where}: ${did}`);
-          break;
+          if (!(command in owed)) console.error(`${command} with ${page.name}, ${where}${withView ? ", with a view" : ""}: ${did}`);
         }
       }
     }
+    view.destroy();
   }
   create.mockRestore();
   expect([...failed]).toEqual(Object.keys(owed));
-  expect(Object.keys(transformToAnswer).filter((name) => !excused.has(name))).toEqual([]);
+  expect(Object.keys(excuses.listed).filter((name) => !excuses.used.has(name))).toEqual([]);
 }, 300_000);
