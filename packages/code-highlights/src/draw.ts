@@ -1,7 +1,7 @@
 import type { ThemedToken } from "@pierre/highlights";
 import type { Node } from "prosemirror-model";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { codeBlocks, editBetween, lineStart, lineStarts, merge, replacedLines, tokenStyle } from "./lines";
+import { codeBlocks, editBetween, lineStart, lineStarts, merge, replacedLines, textblocksTouched, tokenStyle } from "./lines";
 import { type Highlights, type HighlightsOptions, withLanguage } from "./options";
 import type { Tokens } from "./themes";
 import type { Block, Tokenizers } from "./tokenizers";
@@ -77,7 +77,9 @@ export function highlight({ pierre, theme, tokenizers }: Highlighter, node: Node
   const previousRoot = rootAt(decorations, node, pos);
   const previous = touched ? blockOf(previousRoot) : null;
   if (!language || !supported(pierre, language)) {
-    if (previousRoot) remove.push(...inBlock(decorations, node, pos));
+    // Plain, its root and tokens gone with it (an equation's `math_block`, which has no language).
+    remove.push(...inBlock(decorations, node, pos));
+    if (previous) tokenizers.take(previous)?.dispose();
     return;
   }
   const start = pos + 1;
@@ -121,12 +123,9 @@ export function highlight({ pierre, theme, tokenizers }: Highlighter, node: Node
  * paragraph keeps its colours through the mapping otherwise.
  */
 export function unhighlight(doc: Node, touched: readonly [number, number][], { decorations, remove }: Redraw) {
-  for (const [from, to] of touched) {
-    doc.nodesBetween(from, to, (node, pos) => {
-      if (node.isTextblock && !node.type.spec.code) remove.push(...inBlock(decorations, node, pos));
-      return !node.isTextblock;
-    });
-  }
+  textblocksTouched(doc, touched, (node, pos) => {
+    if (!node.type.spec.code) remove.push(...inBlock(decorations, node, pos));
+  });
 }
 
 /** Paint the blocks of `language` whole, from the tokens `loadLanguage` gave, before Pierre is here. */

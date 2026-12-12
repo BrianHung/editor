@@ -59,7 +59,8 @@ export function editBetween(before: string, after: string): LiveTextEdit {
   let end = 0;
   while (end < shorter - start && before.charCodeAt(before.length - 1 - end) === after.charCodeAt(after.length - 1 - end)) end++;
   const position = (offset: number) => {
-    const lineStart = before.lastIndexOf("\n", offset - 1) + 1;
+    // At 0, `lastIndexOf` would still find a newline there: its from index is clamped to 0.
+    const lineStart = offset > 0 ? before.lastIndexOf("\n", offset - 1) + 1 : 0;
     let line = 0;
     for (let i = before.indexOf("\n"); i !== -1 && i < offset; i = before.indexOf("\n", i + 1)) line++;
     return { line, character: offset - lineStart };
@@ -78,20 +79,27 @@ export function codeBlocks(doc: Node, each: (node: Node, pos: number) => void) {
 }
 
 /**
- * The code blocks that `ranges` (`changedRanges`, in `doc`) reach into, each once: the only ones an
- * edit can have changed. A range left empty by a deletion still reaches the block it is inside.
+ * Each textblock that `ranges` (`changedRanges`, in `doc`) reach into or touch, once. A range is
+ * widened by one on each side, as a wrap, an unwrap or a type change around a block (a caption
+ * added) changes only the positions beside it; a range left empty by a deletion still reaches the
+ * block it is inside.
  */
-export function codeBlocksTouched(doc: Node, ranges: readonly [number, number][], each: (node: Node, pos: number) => void) {
+export function textblocksTouched(doc: Node, ranges: readonly [number, number][], each: (node: Node, pos: number) => void) {
   const seen = new Set<number>();
   for (const [from, to] of ranges) {
-    doc.nodesBetween(from, to, (node, pos) => {
-      if (isCode(node) && !seen.has(pos)) {
+    doc.nodesBetween(Math.max(0, from - 1), Math.min(doc.content.size, to + 1), (node, pos) => {
+      if (node.isTextblock && !seen.has(pos)) {
         seen.add(pos);
         each(node, pos);
       }
       return !node.isTextblock;
     });
   }
+}
+
+/** The code blocks `ranges` reach, as `textblocksTouched` finds them: the only ones an edit can have changed. */
+export function codeBlocksTouched(doc: Node, ranges: readonly [number, number][], each: (node: Node, pos: number) => void) {
+  textblocksTouched(doc, ranges, (node, pos) => isCode(node) && each(node, pos));
 }
 
 /**
