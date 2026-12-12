@@ -33,3 +33,5 @@ A bookmark whose icon and picture both fail to load drops each once; one's failu
 A bookmark's HTML keeps its title: one without a title writes its link in a `bookmark-url` slot, not as the title, so a pasted card that was never looked up is looked up, and an empty title stays empty.
 
 Markdown: a bookmark's `image` and `icon` are read only as safe links (`parseEmbedURL`), as its HTML and a looked-up card read them.
+
+`parseEmbedURL` refuses a relative path (`/logo.png`, `./i.png`), which it read as a domain (`https://logo.png/`). In Markdown, a bookmark's `image` and `icon` at a path are resolved against the bookmark's link; a card's pictures are drawn only from `https:` addresses.

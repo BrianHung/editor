@@ -34,3 +34,5 @@ A key or a press in a control inside an image, video or file block in an editor 
 `setMediaLink(url)` made once and run again gives the link to the block whose picker is open then, not the first one it ran on. A file dragged in from the desktop raises the frames' shield as a drag from the page does (`dragenter`, not only `dragstart`), so it can be dropped over an embed or a video.
 
 Breaking: `setMediaAttrs` (and `setMediaAlign`, and embed's `setEmbedAttrs` through it) fails when the block has every attribute given already, or takes none of them, rather than dispatching a step that changes nothing.
+
+A cancelled resize (`pointercancel`, or the pointer's capture lost) stores nothing.

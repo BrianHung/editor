@@ -29,3 +29,5 @@ Breaking: `defaultTableOfContentsLabels` is no longer exported. `TableOfContents
 Breaking: `tableOfContentsAttrsOf` is gone: read `node.attrs.color`.
 
 Breaking: `setTableOfContentsColor` fails on the color the table of contents has.
+
+`setTableOfContentsColor` fails at a position past the document's end, rather than throwing.

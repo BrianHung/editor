@@ -19,3 +19,5 @@ The Markdown rule says which nodes it writes as containers (`containers`), so a 
 A column resize previews at most once a frame, as prosemirror-tables' `columnResizing` draws only on moves, and `previewColumnWidths` dispatches nothing for widths already drawn. A cancelled resize (`pointercancel`, or the handle losing its capture) draws the row's own widths again and stores nothing, and one released where it started stores nothing, so it leaves no undo step.
 
 Breaking: `setColumnWidths` fails when the columns have those shares already.
+
+A resize's end clears its preview itself, so a release at widths that round to the row's own leaves no preview drawn.

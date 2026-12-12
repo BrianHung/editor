@@ -15,3 +15,5 @@ Breaking: `defaultLinkPopoverLabels` is no longer exported. `LinkPopoverLabels` 
 Breaking: `previewTargetOf` is no longer exported; `useLinkPreview` reads it, and `previewTargetAt(view, element)` stays.
 
 Breaking: `closeLinkPopover` fails when nothing is open (no editor open, and no link at the cursor or one already closed), as a command that changes nothing should.
+
+An untitled link mention's preview is named by its address, as its chip is.

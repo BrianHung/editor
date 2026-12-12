@@ -29,3 +29,5 @@ Breaking: `mathEditModeOf` is no longer exported.
 Enter on a `$$` line, asked without `dispatch`, only answers: it builds the equation only when it runs.
 
 Breaking: `setMathSource` fails on the source the equation has, rather than answering true with nothing to do.
+
+Markdown: a displayed equation in a quote or list writes each line of its source with the quote's `> ` or the item's indent, so it reads back as the equation. An empty equation in a line writes nothing.

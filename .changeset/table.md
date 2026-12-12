@@ -27,3 +27,5 @@ Breaking: `tableResizePreviewOf` is no longer exported; the resize handles read 
 Breaking: `OpenTableMenu` has no `pos`: nothing read it, and the menu acts on its table wherever edits have moved it.
 
 Markdown: a cell merged down (`rowspan`) leaves its place empty in the rows it covers, as one merged across does, so the cells after it stay in their columns; the rows are laid out by prosemirror-tables' `TableMap`.
+
+Duplicating a row or column under a merged cell copies each of the line's own cells into its own column, leaving the merged cell's place empty, rather than shifting the copies over. Markdown finds where each cell starts in one pass.

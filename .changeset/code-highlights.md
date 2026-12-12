@@ -7,3 +7,5 @@ First release. Syntax highlighting for code blocks with `@pierre/highlights` (a 
 Breaking: removed `codeTokens`; the `--editor-code-*` variables' defaults are in `@editor-components/react`'s `tokens.css`.
 
 The theme (its options and block colors) is in each editor's state, carried by the effect that brings a language's tokens or Pierre, so `apply` reads no variable a view writes; each paint in a transaction is read, in order.
+
+A plugin view frees the tokenizers of the state it drew, never the live state's (prosemirror-view sets a new state before it destroys the plugin views), and leaves them to a new view made for the same state.

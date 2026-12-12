@@ -19,3 +19,5 @@ Breaking: Enter or Tab pressed before any list shows is the text's, as in CodeMi
 A submenu open when the editor's sources change closes with the list, so `closeCompletionSubmenu` (Escape with `submenuKeys`) no longer answers for a submenu no list shows.
 
 Sources are matched by identity when the editor is reconfigured, as CodeMirror's are: a source kept keeps its state, and one swapped for another, the count the same, closes the list and its submenus.
+
+Sources are asked from the plugin state's own list, and each answer is taken by the request it answers, as CodeMirror's `RunningQuery` is: a source moved while its query is in flight (another added ahead of it) takes its answer where it now is, rather than waiting forever. With `announce: false`, no live region is put on the page.
