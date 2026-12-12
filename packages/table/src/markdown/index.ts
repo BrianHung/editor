@@ -1,16 +1,21 @@
 import { defineMarkdown, type MarkdownSerializerState } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
+import { TableMap } from "prosemirror-tables";
 
-/** A row as one line: `| a | b |`, each cell's text in place, a merged cell's place left empty. */
-function writeRow(state: MarkdownSerializerState, row: Node, width: number) {
-  let column = 0;
-  const cell = () => state.write(column++ ? " | " : "| ");
-  row.forEach((node) => {
-    cell();
-    state.renderInline(node);
-    for (let i = 1; i < (node.attrs.colspan ?? 1); i++) cell();
-  });
-  while (column < width) cell();
+/**
+ * Row `row` of `table` as one line: `| a | b |`, each cell's text where it starts, and the places a
+ * merged cell covers across and down left empty, as prosemirror-tables' `TableMap` lays them out.
+ */
+function writeRow(state: MarkdownSerializerState, table: Node, map: TableMap, row: number) {
+  for (let column = 0; column < map.width; column++) {
+    state.write(column ? " | " : "| ");
+    const pos = map.map[row * map.width + column];
+    // A hole in a table whose rows are short is 0, where no cell starts.
+    const cell = pos ? table.nodeAt(pos) : null;
+    if (!cell || !pos) continue;
+    const { left, top } = map.findCell(pos);
+    if (left === column && top === row) state.renderInline(cell);
+  }
   state.write(" |");
 }
 
@@ -24,20 +29,15 @@ export const defineTableMarkdown = () =>
   defineMarkdown({
     nodes: {
       table: (state, node) => {
-        let width = 1;
-        node.forEach((row) => {
-          let cells = 0;
-          row.forEach((cell) => void (cells += cell.attrs.colspan ?? 1));
-          width = Math.max(width, cells);
-        });
-        node.forEach((row, _, i) => {
-          if (i) state.ensureNewLine();
-          writeRow(state, row, width);
-          if (i === 0) {
+        const map = TableMap.get(node);
+        for (let row = 0; row < map.height; row++) {
+          if (row) state.ensureNewLine();
+          writeRow(state, node, map, row);
+          if (row === 0) {
             state.ensureNewLine();
-            state.write(`|${" --- |".repeat(width)}`);
+            state.write(`|${" --- |".repeat(map.width)}`);
           }
-        });
+        }
         state.closeBlock(node);
       },
     },

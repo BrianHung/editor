@@ -13,3 +13,8 @@ test("an embed's width, height or alignment the schema refuses is read as the de
   expect(doc.child(0).attrs).toMatchObject({ width: null, height: null, align: "center" });
   expect(() => doc.check()).not.toThrow();
 });
+
+test("a bookmark's image and icon are taken only as safe links, as its HTML and a looked-up card take them", () => {
+  const doc = markdown.parse(':::bookmark{url="https://example.com" image="javascript:alert(1)" icon="https://example.com/i.png"}\n:::\n');
+  expect(doc.child(0).attrs).toMatchObject({ image: null, icon: "https://example.com/i.png" });
+});

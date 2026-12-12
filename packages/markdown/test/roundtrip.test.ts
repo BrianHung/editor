@@ -160,6 +160,18 @@ describe("tables", () => {
     const table = doc(n("table", n("table_row", n("table_cell", "a")), n("table_row", n("table_cell", "b"))));
     expect(markdown.parse(markdown.serialize(table)).firstChild!.firstChild!.firstChild!.type.name).toBe("table_header");
   });
+
+  test("a merged cell is written where it starts, the places it covers across and down left empty", () => {
+    const table = doc(
+      n(
+        "table",
+        n("table_row", n("table_header", "H1"), n("table_header", "H2"), n("table_header", "H3")),
+        n("table_row", n("table_cell", { rowspan: 2 }, "A"), n("table_cell", { colspan: 2 }, "B")),
+        n("table_row", n("table_cell", "C"), n("table_cell", "D")),
+      ),
+    );
+    expect(markdown.serialize(table)).toBe("| H1 | H2 | H3 |\n| --- | --- | --- |\n| A | B |  |\n|  | C | D |\n");
+  });
 });
 
 describe("media, embeds and mentions", () => {

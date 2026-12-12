@@ -33,3 +33,5 @@ A bookmark's lookup settles in every mode: the card's fill is the editor's own w
 A bookmark whose icon and picture both fail to load drops each once; one's failure no longer draws the other again, which loaded them in turn forever.
 
 A bookmark's HTML keeps its title: one without a title writes its link in a `bookmark-url` slot, not as the title, so a pasted card that was never looked up is looked up, and an empty title stays empty.
+
+Markdown: a bookmark's `image` and `icon` are read only as safe links (`parseEmbedURL`), as its HTML and a looked-up card read them.
