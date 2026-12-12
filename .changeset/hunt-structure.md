@@ -13,7 +13,7 @@ Table controls: the hovered column and the column a grip is dropped on are the t
 
 Table Markdown: a `|` in a cell's code, link address or equation is escaped, so the cells after it are kept.
 
-Block selection: Delete over selected blocks deletes those blocks alone. An item's title selected without the blocks under it goes without them, where before the whole item went.
+Block selection: ↑ and Shift-↑ from an item's child select the item, its title and children, not the title alone, as `blockRangeOf` reads a title; Delete then deletes what shows as selected. Delete over selected blocks deletes those blocks alone, so an item's title selected by itself (`BlockSelection.create`) goes without the blocks under it.
 
 Columns: `wrapInColumns` fails over blocks holding a row, as columns never nest. Backspace at the start of a column's first list item with items under it leaves it to the list, which takes the item out with them, rather than leaving an empty bullet.
 

@@ -383,20 +383,33 @@ test("a bookmark keeps blocks inserted at either edge outside, as the selection'
   expect(texts(tr.selection)).toEqual(["two"]);
 });
 
-test("deleting selected blocks deletes those blocks alone: an item's title and a child leave the other children", () => {
-  const { view, press } = page(doc(ul(li(p("title"), p("x<a>"), p("y"))), p("after")));
+test("up from an item's child selects the item, title and children, and Delete takes what is selected", () => {
+  const { view, press } = page(doc(p("before"), ul(li(p("title"), p("x"), p("y<a>"))), p("after")));
   press("Escape");
-  press("Shift-ArrowUp");
-  expect(texts(view.state.selection)).toEqual(["title", "x"]);
-  press("Backspace");
-  expect(current?.doc()).toBe('doc(bullet_list(list_item(paragraph("y"))), paragraph("after"))');
+  press("ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["x"]);
+  press("ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["titlexy"]);
+  press("ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["before"]);
+  press("ArrowDown");
+  press("Shift-ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["titlexy", "after"]);
 });
 
-test("deleting an item's title selected alone keeps the blocks under it", () => {
-  const again = page(doc(p("before"), ul(li(p("title"), p("x<a>"))), p("after")));
-  again.press("Escape");
-  again.press("ArrowUp");
-  expect(texts(again.view.state.selection)).toEqual(["title"]);
-  again.press("Backspace");
-  expect(again.doc()).toBe('doc(paragraph("before"), bullet_list(list_item(paragraph("x"))), paragraph("after"))');
+test("Shift-↑ from an item's child takes in the whole item, and Delete deletes it", () => {
+  const { view, press } = page(doc(p("before"), ul(li(p("title"), p("x<a>"), p("y"))), p("after")));
+  press("Escape");
+  press("Shift-ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["titlexy"]);
+  press("Backspace");
+  expect(blocks(view)).toEqual(["before", "after"]);
+});
+
+test("Delete over blocks selected as such takes those blocks alone: an item's title, made with create, leaves its children", () => {
+  const start = doc(p("before"), ul(li("<a>", p("title"), p("x"))), p("after"));
+  const { view, press } = page(start);
+  view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, start.tag.a ?? 0)));
+  press("Backspace");
+  expect(current?.doc()).toBe('doc(paragraph("before"), bullet_list(list_item(paragraph("x"))), paragraph("after"))');
 });

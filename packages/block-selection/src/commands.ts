@@ -1,6 +1,6 @@
-import { blockRangeOf } from "@editor-components/extensions/block-actions";
+import { blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
 import type { Node } from "prosemirror-model";
-import { type Command, Selection, TextSelection } from "prosemirror-state";
+import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
 import { BlockSelection, isBlockSelection } from "./selection";
 
 /** Select the blocks the selection is in, as Escape does: a list item rather than its paragraph. */
@@ -35,6 +35,9 @@ function beside(doc: Node, pos: number, dir: -1 | 1): number | null {
   }
 }
 
+/** The block at `pos` as a person sees it, where it starts: an item's first paragraph stands for the item. */
+const blockAt = (state: EditorState, pos: number) => blockRangeAt(state, pos)?.from ?? pos;
+
 /** The start of the ancestor of the block at `pos` that is a child of the node at `depth`. */
 const ancestorAt = (doc: Node, pos: number, depth: number) => {
   const $pos = doc.resolve(pos);
@@ -43,14 +46,16 @@ const ancestorAt = (doc: Node, pos: number, depth: number) => {
 
 /**
  * Grow or shrink the selected blocks by one at their head, as Shift-↑ and Shift-↓ do. Past the edge
- * of a list it takes in the whole list and the block beside it.
+ * of a list it takes in the whole list and the block beside it, and up past an item's first child
+ * the whole item.
  */
 export const extendBlockSelection =
   (dir: -1 | 1): Command =>
   (state, dispatch) => {
     const { selection, doc } = state;
     if (!isBlockSelection(selection)) return false;
-    const head = beside(doc, selection.headBlock, dir);
+    const next = beside(doc, selection.headBlock, dir);
+    const head = next === null ? null : blockAt(state, next);
     if (head !== null && dispatch) {
       // Both ends at the shallower of the two levels.
       const depth = Math.min(doc.resolve(head).depth, selection.$from.depth);
@@ -62,7 +67,10 @@ export const extendBlockSelection =
     return true;
   };
 
-/** Select the one block above (-1) or below (1) the selected ones, as ↑ and ↓ do. */
+/**
+ * Select the one block above (-1) or below (1) the selected ones, as ↑ and ↓ do. Up from an item's
+ * child is the item, its title and children, as `blockRangeOf` reads a title.
+ */
 export const moveBlockSelection =
   (dir: -1 | 1): Command =>
   (state, dispatch) => {
@@ -70,7 +78,8 @@ export const moveBlockSelection =
     if (!isBlockSelection(selection)) return false;
     const last = selection.to - (selection.$to.nodeBefore?.nodeSize ?? 0);
     const edge = dir < 0 ? selection.from : last;
-    const pos = beside(doc, edge, dir) ?? edge;
+    const next = beside(doc, edge, dir);
+    const pos = next === null ? edge : blockAt(state, next);
     dispatch?.(state.tr.setSelection(BlockSelection.create(doc, pos)).scrollIntoView());
     return true;
   };
