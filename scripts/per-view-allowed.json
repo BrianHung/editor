@@ -1,5 +1,10 @@
 [
   {
+    "file": "packages/core/src/plugin-view.ts",
+    "name": "WeakMap",
+    "why": "`ViewPlugin` is where an editor's own instance lives: prosemirror-view keeps plugin views where nothing else can reach them, so one map per plugin, keyed by the view, is the mechanism every other package uses in place of its own."
+  },
+  {
     "file": "packages/core/src/content.ts",
     "name": "document",
     "why": "`parseContent` and `getHTML` take no view: they parse and write HTML in the page's own document, or without one on a server."
