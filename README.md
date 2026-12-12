@@ -1,10 +1,10 @@
 <div align="center">
   <h1>Editor Components</h1>
-  <p>Scalable, composable primitives for collaboration between people and agents.</p>
+  <p>Unstyled, composable components for ProseMirror editors in React.</p>
   <p><a href="https://editor-components.brianhung.me">Documentation</a></p>
 </div>
 
-Editor Components is the editing part: a rich-text editor for React, on ProseMirror, built from pieces you pick. It pairs with automerge-repo-adapters, which stores and syncs documents, and coauthor, an app for people and agents built on both.
+A rich-text editor for React, on ProseMirror, built from pieces you pick and style yourself. The defaults are neutral, in the shadcn spirit: copy a component in, change its tokens, and it looks like your app.
 
 ## What it is
 
