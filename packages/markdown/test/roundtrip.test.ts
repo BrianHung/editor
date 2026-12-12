@@ -141,10 +141,7 @@ describe("blocks with attributes", () => {
 
   test("an equation in a quote or a list keeps each line of its source inside it", () => {
     const md = roundTrips(
-      doc(
-        n("blockquote", n("math_block", "a\\\\\nb")),
-        n("bullet_list", { tight: false }, n("list_item", p("item"), n("math_block", "x^2"))),
-      ),
+      doc(n("blockquote", n("math_block", "a\\\\\nb")), n("bullet_list", { tight: false }, n("list_item", p("item"), n("math_block", "x^2")))),
     );
     expect(md).toBe("> $$\n> a\\\\\n> b\n> $$\n\n- item\n\n  $$\n  x^2\n  $$\n");
   });

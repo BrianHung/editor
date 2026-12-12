@@ -36,9 +36,7 @@ function layOut() {
   return [a!, b!] as const;
 }
 
-async function mount(
-  content = "<p>x</p><div data-node='column_list'><div data-node='column'><p>A</p></div><div data-node='column'><p>B</p></div></div>",
-) {
+async function mount(content = "<p>x</p><div data-node='column_list'><div data-node='column'><p>A</p></div><div data-node='column'><p>B</p></div></div>") {
   const place = document.body.appendChild(document.createElement("div"));
   const root = createRoot(place);
   await act(async () =>

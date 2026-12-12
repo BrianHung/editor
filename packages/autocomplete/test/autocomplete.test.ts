@@ -496,7 +496,15 @@ test("a source moved while its query is in flight takes its answer where it now 
   type("@");
   await settle();
   // Another source added ahead of it, which moves it from first to second.
-  view.updateState(slot.reconfigure(view.state, union(completionSources.of(() => null), completionSources.of(people.source))));
+  view.updateState(
+    slot.reconfigure(
+      view.state,
+      union(
+        completionSources.of(() => null),
+        completionSources.of(people.source),
+      ),
+    ),
+  );
   view.dispatch(view.state.tr);
   people.answer(0, ["Ada"]);
   await settle();

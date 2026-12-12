@@ -140,7 +140,15 @@ test("the generic provider stays opt-in, after the app's, and the paste menu nev
 });
 
 test("only https links embed; script, data, http and credentials never do", () => {
-  for (const bad of ["javascript:alert(1)", "java\tscript:alert(1)", "data:text/html,<p>", "http://video.example/v/abc", "https://me:pw@video.example/v/abc", "/logo.png", "./logo.png"])
+  for (const bad of [
+    "javascript:alert(1)",
+    "java\tscript:alert(1)",
+    "data:text/html,<p>",
+    "http://video.example/v/abc",
+    "https://me:pw@video.example/v/abc",
+    "/logo.png",
+    "./logo.png",
+  ])
     expect(parseEmbedURL(bad), bad).toBeNull();
   // A frame on the page's own origin can't have both scripts and its origin, or it could lift its sandbox.
   const resolved = resolveEmbed(VIDEO, [player])!;
