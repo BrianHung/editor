@@ -1,8 +1,7 @@
 import { defineNodes, deleteBackward, isActive, toggleWrap, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
-import { NodeRange } from "prosemirror-model";
-import { type Command, TextSelection } from "prosemirror-state";
-import { liftTarget } from "prosemirror-transform";
+import type { Command } from "prosemirror-state";
+import { liftAtLineStart } from "../utils/lift";
 
 /** A callout's icon and colour. */
 export interface CalloutAttrs {
@@ -18,16 +17,7 @@ export const toggleCallout: Command = toggleWrap("callout");
  * was, as in Notion, where it turns back into text. ProseMirror's join would lift the first line
  * alone, leaving the rest in the box.
  */
-const unwrapAtStart: Command = (state, dispatch) => {
-  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
-  if (!$cursor || $cursor.parentOffset > 0 || $cursor.depth < 2 || $cursor.index(-1) > 0) return false;
-  if ($cursor.node(-1).type !== state.schema.nodes.callout) return false;
-  const range = new NodeRange(state.doc.resolve($cursor.start(-1)), state.doc.resolve($cursor.end(-1)), $cursor.depth - 1);
-  const target = liftTarget(range);
-  if (target == null) return false;
-  dispatch?.(state.tr.lift(range, target).scrollIntoView());
-  return true;
-};
+const unwrapAtStart = liftAtLineStart(($cursor) => $cursor.index(-1) === 0 && $cursor.node(-1).type === $cursor.doc.type.schema.nodes.callout);
 
 /** Options for `defineCallout`: the icon and colour a new callout has. */
 export type CalloutOptions = Partial<CalloutAttrs>;

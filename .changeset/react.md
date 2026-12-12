@@ -31,3 +31,5 @@ Breaking: `useCommandEffect(make, deps)` takes a function that makes the command
 - Breaking: `useBlockTypes`, `BlockTypeLabels` and `defaultBlockTypeLabels` moved to the registry's `block-types`, beside the looks they serve, since block types are `@editor-components/extensions/block-types` now.
 
 Breaking: `defaultModeLabels` is no longer exported. `ModeLabels` takes any of the modes' words and keeps English for the rest: `<ModeLabels.Provider value={{ view: "Lecture seule" }}>`.
+
+`useFocusChange(fn)` hears whether the text has focus: once for the view, then on each focus and blur.

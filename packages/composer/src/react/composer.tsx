@@ -9,7 +9,7 @@ import {
   isPending,
   sendRefusalOf,
 } from "@editor-components/composer";
-import { Editor, useCommandEffect, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { Editor, useCommandEffect, useEditable, useEditorState, useEditorView, useFocusChange, type VirtualAnchor } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -122,20 +122,9 @@ function useMultiline(view: EditorView | null): boolean {
 }
 
 /** Whether the text has focus: unlike `:focus-within`, not while a button in the box does. */
-function useTextFocus(view: EditorView | null): boolean {
+function useTextFocus(): boolean {
   const [focused, setFocused] = useState(false);
-  useEffect(() => {
-    if (!view) return;
-    const focus = () => setFocused(true);
-    const blur = () => setFocused(false);
-    setFocused(view.hasFocus());
-    view.dom.addEventListener("focus", focus);
-    view.dom.addEventListener("blur", blur);
-    return () => {
-      view.dom.removeEventListener("focus", focus);
-      view.dom.removeEventListener("blur", blur);
-    };
-  }, [view]);
+  useFocusChange(setFocused);
   return focused;
 }
 
@@ -174,7 +163,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   );
   const anchor = menuAnchor === "caret" ? null : menuAnchor === "box" ? box : menuAnchor;
   const multiline = useMultiline(view);
-  const focused = useTextFocus(view);
+  const focused = useTextFocus();
   const empty = useEditorState(isEmpty);
   const pending = useEditorState(isPending);
   const refused = useEditorState((state) => sendRefusalOf(state) !== null);

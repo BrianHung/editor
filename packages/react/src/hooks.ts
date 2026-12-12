@@ -15,7 +15,7 @@ import {
 } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type DependencyList, useCallback, useMemo, useRef, useSyncExternalStore } from "react";
+import { type DependencyList, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useEditorContext } from "./context";
 import { useIsomorphicLayoutEffect } from "./layout-effect";
 
@@ -215,4 +215,28 @@ export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, u
         : undefined,
     [view, type],
   );
+}
+
+/**
+ * Hear whether the editor's text has focus: `onChange(focused)` once for the view, then
+ * `onChange(focused, event)` on each focus and blur.
+ */
+export function useFocusChange(onChange: (focused: boolean, event: FocusEvent | null) => void): void {
+  const { view } = useEditorContext("useFocusChange");
+  const latest = useRef(onChange);
+  useIsomorphicLayoutEffect(() => {
+    latest.current = onChange;
+  });
+  useEffect(() => {
+    if (!view) return;
+    const focus = (event: FocusEvent) => latest.current(true, event);
+    const blur = (event: FocusEvent) => latest.current(false, event);
+    latest.current(view.hasFocus(), null);
+    view.dom.addEventListener("focus", focus);
+    view.dom.addEventListener("blur", blur);
+    return () => {
+      view.dom.removeEventListener("focus", focus);
+      view.dom.removeEventListener("blur", blur);
+    };
+  }, [view]);
 }

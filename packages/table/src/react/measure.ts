@@ -1,3 +1,4 @@
+import { isElement } from "@editor-components/core";
 import type { TableAxis } from "@editor-components/table";
 import type { VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
@@ -34,13 +35,12 @@ export function reaches(table: HTMLTableElement, x: number, y: number): boolean 
 }
 
 /** The table under a point (or just beside it). */
-export function tableAt(view: EditorView, x: number, y: number): HTMLTableElement | null {
+export function tableAtPoint(view: EditorView, x: number, y: number): HTMLTableElement | null {
   for (const table of view.dom.querySelectorAll("table")) if (reaches(table, x, y)) return table;
   return null;
 }
 
-// By node type and name, as `instanceof` can't tell an element of another window (an editor in an iframe).
-const isElement = (node: Node): node is Element => node.nodeType === 1;
+// By node name, as `instanceof` can't tell an element of another window (an editor in an iframe).
 const isTable = (element: Element): element is HTMLTableElement => element.nodeName === "TABLE";
 
 /** The table drawn for the node at `pos`. */

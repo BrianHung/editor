@@ -23,3 +23,5 @@ The Markdown rule says which nodes it writes as containers (`containers`), so a 
 Breaking: `defaultEmbedLabels` is no longer exported. `EmbedLabels` takes any of its words and keeps English for the rest: `<EmbedLabels.Provider value={{ addEmbed: "…" }}>`, with no spread of the defaults.
 
 Breaking: `convertBlock` is no longer exported; `convertEmbed(to, pos)` is the command.
+
+Markdown reads an embed's width and height as its HTML does, with media's `parseWidth` and `parseSize`: a width that isn't a number or a percentage is left out.

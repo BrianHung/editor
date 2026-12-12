@@ -1,6 +1,7 @@
+import { isElement, isNode } from "@editor-components/core";
 import { type LinkPreviewTarget, previewTargetAt } from "@editor-components/link-popover";
 import { previewTargetOf } from "#internal";
-import { elementAnchor, rangeAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { elementAnchor, rangeAnchor, useEditorState, useEditorView, useFocusChange, type VirtualAnchor } from "@editor-components/react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 
@@ -102,10 +103,6 @@ function reduce(state: PreviewState, action: Action): PreviewState {
 /** The preview a still-connected source has: a card whose link or mention an edit removed has none. */
 const live = (preview: Preview | null) => (preview && (preview.source === SELECTION || preview.source.isConnected) ? preview : null);
 
-// By node type, as `instanceof` can't tell a node of another window (an editor in an iframe).
-const isElement = (target: EventTarget | null): target is Element => !!target && "nodeType" in target && target.nodeType === 1;
-const isNode = (target: EventTarget | null): target is Node => !!target && "nodeType" in target;
-
 /**
  * A card for the link or mention the pointer rests on, or the selection is on, in the editor: a
  * selected mention, or the cursor in a link when the editor has no link popover. `pending` says which
@@ -162,19 +159,7 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
 
   // The selection, while the editor has focus.
   const [focused, setFocused] = useState(false);
-  useEffect(() => {
-    const dom = view?.dom;
-    if (!dom) return;
-    const focus = () => setFocused(true);
-    const blur = () => setFocused(false);
-    setFocused(view.hasFocus());
-    dom.addEventListener("focus", focus);
-    dom.addEventListener("blur", blur);
-    return () => {
-      dom.removeEventListener("focus", focus);
-      dom.removeEventListener("blur", blur);
-    };
-  }, [view]);
+  useFocusChange(setFocused);
   const selected = useEditorState(previewTargetOf, (a, b) => keyOf(a) === keyOf(b));
   const selection = focused ? selected : null;
   useEffect(() => dispatch({ type: "select", target: selection }), [selection]);

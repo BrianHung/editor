@@ -7,21 +7,25 @@ import { splitListItem as pmSplitListItem, sinkListItem } from "prosemirror-sche
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import { forListItem, isItemOf, outdentListItem, toggleList } from "../utils/list";
+import { liftAtLineStart } from "../utils/lift";
 import { isTaskList } from "../utils/task";
 import { nodeType } from "../utils/schema";
+
+/** Whether a node is a list item. */
+const isItem = (node: Node) => node.type === node.type.schema.nodes.list_item;
 
 /** Whether the selection is an empty line that is a list item's own. */
 const inEmptyItem = (state: EditorState) => {
   const { $from, empty } = state.selection;
   // The item's first line, not a later child of it (a toggle's body), which ProseMirror's split also declines.
-  return empty && !$from.parent.content.size && $from.depth >= 2 && $from.node(-1).type === state.schema.nodes.list_item && $from.index(-1) === 0;
+  return empty && !$from.parent.content.size && $from.depth >= 2 && isItem($from.node(-1)) && $from.index(-1) === 0;
 };
 /** An empty item's line lifted out a level: out of the list from a top-level item. */
 const liftEmpty: Command = (state, dispatch, view) => inEmptyItem(state) && outdentListItem(state, dispatch, view);
 /** The lines from the cursor's to its item's end, when the cursor is in a list item. */
 function itemRest(doc: Node, pos: number): NodeRange | null {
   const $pos = doc.resolve(pos);
-  if ($pos.depth < 2 || $pos.node(-1).type !== doc.type.schema.nodes.list_item) return null;
+  if ($pos.depth < 2 || !isItem($pos.node(-1))) return null;
   return new NodeRange(doc.resolve($pos.before()), doc.resolve($pos.end(-1)), $pos.depth - 1);
 }
 
@@ -47,7 +51,7 @@ const leaveEmpty: Command = (state, dispatch) => {
 /** Whether the selection is in a line with text that is a later child of a list item: a toggle's body, a line under a bullet. */
 const inItemBody = (state: EditorState) => {
   const { $from } = state.selection;
-  return $from.depth >= 2 && $from.node(-1).type === state.schema.nodes.list_item && $from.index(-1) > 0 && $from.parent.content.size > 0;
+  return $from.depth >= 2 && isItem($from.node(-1)) && $from.index(-1) > 0 && $from.parent.content.size > 0;
 };
 // ProseMirror's split leaves a top-level empty item to the next command; lifting it here makes the
 // command whole, for a key of its own (Shift+Enter in a message box). In an item's body it splits
@@ -59,17 +63,7 @@ const splitItem: Command = (state, dispatch, view) => !inItemBody(state) && forL
  * item's lines come out of the list together, its first as text, as in Notion. ProseMirror's join
  * would lift the first line alone, leaving the next one the title of an item of its own.
  */
-const liftWholeItem: Command = (state, dispatch) => {
-  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
-  if (!$cursor || $cursor.parentOffset > 0 || $cursor.depth < 2 || $cursor.index(-1) > 0) return false;
-  const item = $cursor.node(-1);
-  if (item.type !== state.schema.nodes.list_item || item.childCount < 2) return false;
-  const range = new NodeRange(state.doc.resolve($cursor.start(-1)), state.doc.resolve($cursor.end(-1)), $cursor.depth - 1);
-  const target = liftTarget(range);
-  if (target == null) return false;
-  dispatch?.(state.tr.lift(range, target).scrollIntoView());
-  return true;
-};
+const liftWholeItem = liftAtLineStart(($cursor) => $cursor.index(-1) === 0 && isItem($cursor.node(-1)) && $cursor.node(-1).childCount > 1);
 
 /** Whether a node is a list of items: bulleted, numbered or a toggle list. */
 const isList = (node: { type: NodeType }) => node.type.spec.content === "list_item+";
@@ -79,16 +73,7 @@ const isList = (node: { type: NodeType }) => node.type.spec.content === "list_it
  * moves out of the item to the list's level, with the blocks after it, as in Notion. A second
  * Backspace joins it to the line above.
  */
-const liftItemBody: Command = (state, dispatch) => {
-  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
-  if (!$cursor || $cursor.parentOffset > 0 || $cursor.depth < 2 || $cursor.index(-1) === 0) return false;
-  if ($cursor.node(-1).type !== state.schema.nodes.list_item) return false;
-  const range = new NodeRange(state.doc.resolve($cursor.before()), state.doc.resolve($cursor.end(-1)), $cursor.depth - 1);
-  const target = liftTarget(range);
-  if (target == null) return false;
-  dispatch?.(state.tr.lift(range, target).scrollIntoView());
-  return true;
-};
+const liftItemBody = liftAtLineStart(($cursor) => $cursor.index(-1) > 0 && isItem($cursor.node(-1)));
 
 /**
  * Backspace at the start of a textblock just after a list joins its text to the list's last line,

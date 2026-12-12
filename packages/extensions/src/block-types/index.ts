@@ -1,7 +1,8 @@
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 import { defineFacet, type Facet, facetValue, isActive, setBlockType } from "@editor-components/core";
-import { titled, turnInto } from "./turn-into";
+import { titled } from "../utils/titled";
+import { turnInto } from "./turn-into";
 
 export { type TurnIntoOptions, turnInto } from "./turn-into";
 

@@ -2,8 +2,17 @@ import { indent, Priority, withPriority } from "@editor-components/core";
 import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/extensions/link";
 import { closeLinkEditor, closeLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import type { EditorState } from "prosemirror-state";
-import { type FocusEvent as ReactFocusEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { rangeAnchor, shallowEqual, useEditable, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
+import { type FocusEvent as ReactFocusEvent, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  rangeAnchor,
+  shallowEqual,
+  useEditable,
+  useEditorState,
+  useEditorView,
+  useExtension,
+  useFocusChange,
+  type VirtualAnchor,
+} from "@editor-components/react";
 
 /** The link at the cursor and what can be done to it; what `LinkPopover`'s parts are built from. */
 export interface UseLinkPopover {
@@ -98,21 +107,10 @@ export function useLinkPopover(): UseLinkPopover {
     setFocused(false);
     if (view && !view.isDestroyed) closeLinkEditor(view.state, view.dispatch);
   }, [view]);
-  useEffect(() => {
-    const dom = view?.dom;
-    if (!dom) return;
-    const focus = () => setFocused(true);
-    const blur = (e: FocusEvent) => {
-      if (!(isNode(e.relatedTarget) && popover.current?.contains(e.relatedTarget))) blurred();
-    };
-    setFocused(view.hasFocus());
-    dom.addEventListener("focus", focus);
-    dom.addEventListener("blur", blur);
-    return () => {
-      dom.removeEventListener("focus", focus);
-      dom.removeEventListener("blur", blur);
-    };
-  }, [view, blurred]);
+  useFocusChange((has, event) => {
+    if (has || !event) setFocused(has);
+    else if (!(isNode(event.relatedTarget) && popover.current?.contains(event.relatedTarget))) blurred();
+  });
 
   const viewing = !s.editing && s.empty && !!link && focused && !s.dismissed;
   const open = !!view && (s.editing || viewing);

@@ -17,7 +17,7 @@ import {
   tableNodeTypes,
 } from "prosemirror-tables";
 import { previewKey, setPreview } from "./preview";
-import { resizedBy, resizeTransaction, type TableAxis, type TableResize, tableAt, tableRect } from "./resize";
+import { resizedBy, resizeTransaction, type TableAxis, type TableResize, tableNodeAt, tableRect } from "./resize";
 
 export type { TableAxis, TableResize };
 
@@ -38,7 +38,7 @@ export function hasHeader(table: Node, axis: TableAxis): boolean {
 
 /** The selection of a whole row or column of the table at `tablePos`, or null when there is no such line. */
 function lineSelection(doc: Node, tablePos: number, { axis, index }: TableLine): CellSelection | null {
-  const table = tableAt(doc, tablePos);
+  const table = tableNodeAt(doc, tablePos);
   if (!table) return null;
   const map = TableMap.get(table);
   const row = axis === "row";
@@ -151,7 +151,7 @@ export const actOnTableLine =
 export const appendTableLine =
   (tablePos: number, axis: TableAxis): Command =>
   (state, dispatch) => {
-    const table = tableAt(state.doc, tablePos);
+    const table = tableNodeAt(state.doc, tablePos);
     if (!table) return false;
     const map = TableMap.get(table);
     return actOnTableLine(tablePos, { axis, index: axis === "row" ? map.height - 1 : map.width - 1 }, "after")(state, dispatch);
@@ -165,7 +165,7 @@ export const appendTableLine =
 export const moveTableLine =
   (tablePos: number, { axis, index }: TableLine, to: number): Command =>
   (state, dispatch) => {
-    const table = tableAt(state.doc, tablePos);
+    const table = tableNodeAt(state.doc, tablePos);
     if (!table || index === to) return false;
     if ((index === 0 || to === 0) && hasHeader(table, axis)) return false;
     const move = axis === "row" ? moveTableRow : moveTableColumn;
@@ -200,7 +200,7 @@ export const resizeTable =
 export const toggleTableHeader =
   (tablePos: number, axis: TableAxis): Command =>
   (state, dispatch) => {
-    const table = tableAt(state.doc, tablePos);
+    const table = tableNodeAt(state.doc, tablePos);
     if (!table) return false;
     if (dispatch) {
       const map = TableMap.get(table);

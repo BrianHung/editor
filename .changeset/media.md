@@ -26,3 +26,5 @@ Media Markdown reads a width or alignment the schema refuses as the default (`pa
 The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.
 
 Breaking: `defaultMediaLabels` is no longer exported. `MediaLabels` takes any of its words and keeps English for the rest: `<MediaLabels.Provider value={{ caption: "…" }}>`, with no spread of the defaults.
+
+Markdown reads a block's width with `parseWidth`, as its HTML does: a width that isn't a number or a percentage is left out.

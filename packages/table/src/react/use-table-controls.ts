@@ -12,7 +12,7 @@ import type { Node } from "prosemirror-model";
 import { columnIsHeader, rowIsHeader, TableMap } from "prosemirror-tables";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Drag, Move, TableDragProps, TableMove } from "./drag";
-import { type HoveredTable, measureTable, reaches, same, tableAt, tableElement, tablePos } from "./measure";
+import { type HoveredTable, measureTable, reaches, same, tableAtPoint, tableElement, tablePos } from "./measure";
 import { defineTablePreviewViews } from "./preview";
 import { useTableMove } from "./use-table-move";
 import { useTableResize } from "./use-table-resize";
@@ -133,7 +133,7 @@ export function useTableControls(): UseTableControls {
       if (!view || !p) return setHovered(null);
       let table = drag.current?.table ?? (known ? hoveredTable.current : null);
       if (table && !drag.current && (!view.dom.contains(table) || !reaches(table, p.x, p.y))) table = null;
-      table ??= tableAt(view, p.x, p.y);
+      table ??= tableAtPoint(view, p.x, p.y);
       hoveredTable.current = table;
       setHovered(table ? measureTable(view, table, p.x, p.y) : null);
     },

@@ -10,6 +10,7 @@ export {
   useEditorView,
   useEffectListener,
   useExtension,
+  useFocusChange,
   useKeymap,
   useMode,
 } from "./hooks";

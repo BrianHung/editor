@@ -6,14 +6,14 @@ import { addColumn, addRow, removeColumn, removeRow, type TableRect, TableMap } 
 export type TableAxis = "row" | "column";
 
 /** The table at `pos`, or null when there is none (or `pos` is outside the document). */
-export function tableAt(doc: Node, pos: number) {
+export function tableNodeAt(doc: Node, pos: number) {
   const node = pos >= 0 && pos < doc.content.size ? doc.nodeAt(pos) : null;
   return node?.type.spec.tableRole === "table" ? node : null;
 }
 
 /** The whole table at `tablePos` as prosemirror-tables' `TableRect`, or null when there is none. */
 export function tableRect(doc: Node, tablePos: number): TableRect | null {
-  const table = tableAt(doc, tablePos);
+  const table = tableNodeAt(doc, tablePos);
   if (!table) return null;
   const map = TableMap.get(table);
   return { table, map, tableStart: tablePos + 1, left: 0, top: 0, right: map.width, bottom: map.height };
@@ -54,7 +54,7 @@ export interface TableResize {
  * more empty ones than there are, and never the first. Null when there is no table there.
  */
 export function resizedBy(doc: Node, tablePos: number, { row = 0, column = 0 }: TableResize): { row: number; column: number } | null {
-  const table = tableAt(doc, tablePos);
+  const table = tableNodeAt(doc, tablePos);
   if (!table) return null;
   const lines = (axis: TableAxis, delta: number) => (delta >= 0 ? delta : Math.max(delta, 0 - emptyAtEnd(table, axis)));
   return { row: lines("row", row), column: lines("column", column) };
