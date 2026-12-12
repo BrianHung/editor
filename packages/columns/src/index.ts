@@ -20,14 +20,8 @@ export type { ColumnDrop } from "./drop";
 export { type ColumnWidthsPreview, columnWidthsPreviewOf, previewColumnWidths } from "./plugin";
 
 /**
- * Columns: `column_list`, a row of two or more `column`s, each holding blocks. A block dragged
- * by its handle and dropped past another block's side goes beside it in a row; a column left empty
- * goes, and a row left with one column gives way to its blocks. Arrows go through columns in
- * reading order, and Backspace at a column's start joins it to the column before.
- *
- * The nodes render as plain `<div>`s; `@editor-components/columns/styles.css` lays them out. For
- * the handle that resizes columns, add `useColumnResize` from `@editor-components/columns/react`.
- * On a page, a row can sit wider than the text column (`setBlockWidth("wide" | "full", pos)`).
+ * Columns: `column_list`, a row of two or more `column`s of blocks, made by dropping a block past
+ * another's side and laid out by `@editor-components/columns/styles.css`.
  */
 export function defineColumns() {
   return union(

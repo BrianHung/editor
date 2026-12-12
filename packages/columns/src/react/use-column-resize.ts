@@ -65,13 +65,8 @@ function gapAnchor(view: EditorView, gap: ColumnGap): VirtualAnchor {
 }
 
 /**
- * The handle that resizes two columns, shown while the pointer is in the gap between them. Put it
- * in a popover of your own, open while `open`, over `anchor` (the gap, as tall as the row), and
- * spread `handleProps` on it. Dragging it moves the share of the row between the two columns,
- * neither going under `MIN_COLUMN_WIDTH`. The widths are drawn as it moves, the handle moving with
- * the gap (`previewColumnWidths`), and stored as one change when it ends. `resizing` is true meanwhile.
- *
- * The handle is for a pointer; it is hidden from screen readers, as columns' widths are layout.
+ * The handle in the gap between two columns, which drags the share of the row between them,
+ * previewing as it moves and storing one change when it ends.
  */
 export function useColumnResize(): UseColumnResize {
   const view = useEditorView();
