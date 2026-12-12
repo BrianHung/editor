@@ -17,3 +17,5 @@ Breaking: a rule's node writer is prosemirror-markdown's own, `(state, node, par
 Breaking: rules asking for one container share its markdown-it rules by their names, not through a module registry of plugins.
 
 `defineMarkdownPaste` passes on, and `defineMarkdownCopy` leaves the text to ProseMirror, in an editor with no Markdown rules.
+
+Breaking: `writeContainer` writes the body in place, on the writer's own state, and sizes the fence from the node: longer than any run of colons in its text and any container's fence inside it. A rule says which nodes it writes as containers, `containers: { spoiler: true }` (or a function of the node), so an outer container knows before writing. The serializer's options no longer carry the `Markdown`, and `writeContainer` no longer throws outside one. A closing fence after a block body now follows a blank line (`Inner\n\n:::`).

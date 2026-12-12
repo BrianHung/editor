@@ -27,6 +27,11 @@ export interface FrontMatterRule {
 export interface MarkdownRule {
   /** How nodes are written, by node name. */
   nodes?: Readonly<Record<string, NodeSerializer>>;
+  /**
+   * The nodes `nodes` writes as containers (`writeContainer`), by node name: `true`, or whether this
+   * one is. A container holding one takes a longer fence.
+   */
+  containers?: Readonly<Record<string, true | ((node: Node) => boolean)>>;
   /** How marks are written, by mark name. */
   marks?: Readonly<Record<string, MarkSerializerSpec>>;
   /** How markdown-it's tokens become nodes and marks, by token name: prosemirror-markdown's `ParseSpec`. */

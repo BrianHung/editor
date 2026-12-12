@@ -11,3 +11,5 @@ A block dragged beside another is found with `posAtCoords`, measuring at most tw
 Breaking: `insertColumns(count)` and `wrapInColumns(count)` need their count.
 
 `placeBeside` says no beside a block that holds the blocks it moves, so its dry run and its run agree.
+
+The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.

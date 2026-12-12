@@ -128,6 +128,7 @@ const flatItems: MarkdownItPlugin = (md) => {
  */
 export const defineFlatListMarkdown = () =>
   defineMarkdown({
+    containers: { list: (node) => runOf(node) === "toggle" },
     nodes: {
       list: (state, node, parent, index) => {
         // A later item of a run: written with the first.

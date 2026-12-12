@@ -1,9 +1,8 @@
 import { hasRule } from "@mdit/helper";
 import { container as mditContainer } from "@mdit/plugin-container";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
-import { MarkdownSerializer, type MarkdownSerializerState } from "prosemirror-markdown";
+import type { MarkdownSerializerState } from "prosemirror-markdown";
 import type { Node } from "prosemirror-model";
-import { Markdown } from "./markdown";
 import type { MarkdownItPlugin } from "./rules";
 
 /*
@@ -188,21 +187,22 @@ export function htmlElement(
   };
 }
 
-/**
- * What `write` writes for `node`, written apart by the `Markdown` that `state` writes for, with `write`
- * in place of the node's own rule.
- */
-function writeApart(state: MarkdownSerializerState, node: Node, write: (state: MarkdownSerializerState) => void): string {
-  const markdown = "markdown" in state.options ? state.options.markdown : null;
-  if (!(markdown instanceof Markdown)) throw new RangeError("writeContainer writes only for a Markdown's serializer");
-  const { serializer } = markdown;
-  const own = serializer.nodes[node.type.name];
-  const alone = new MarkdownSerializer(
-    { ...serializer.nodes, [node.type.name]: (inner, n, parent, index) => (n === node ? write(inner) : own?.(inner, n, parent, index)) },
-    serializer.marks,
-    serializer.options,
-  );
-  return alone.serialize(node.type.schema.topNodeType.create(null, node), { tightLists: state.options.tightLists });
+/** Whether `node` is written as a container, by the serializer's `containers` option (`Markdown` sets it from its rules). */
+function isContainerFor(state: MarkdownSerializerState): (node: Node) => boolean {
+  const containers = "containers" in state.options ? state.options.containers : undefined;
+  return typeof containers === "function" ? (node) => containers(node) === true : () => false;
+}
+
+/** The fence's length for `node`: longer than any run of colons in its text and any container's fence inside it. */
+function fenceLength(node: Node, isContainer: (node: Node) => boolean): number {
+  let length = 3;
+  for (const [colons] of node.textContent.matchAll(/:{3,}/g)) length = Math.max(length, colons.length + 1);
+  node.descendants((child) => {
+    if (!isContainer(child)) return true;
+    length = Math.max(length, fenceLength(child, isContainer) + 1);
+    return false;
+  });
+  return length;
 }
 
 /**
@@ -216,12 +216,10 @@ export function writeContainer(
   attrs: Readonly<Record<string, AttrValue>>,
   body?: (state: MarkdownSerializerState) => void,
 ): void {
-  const inner = body ? writeApart(state, node, body).replace(/\s+$/, "") : "";
-  let longest = 2;
-  for (const [, colons = ""] of inner.matchAll(/^ *(:{3,})/gm)) longest = Math.max(longest, colons.length);
-  const fence = ":".repeat(longest + 1);
-  state.write(`${fence}${name}${formatAttrs(attrs)}\n`);
-  if (inner) state.text(inner, false);
+  const fence = ":".repeat(fenceLength(node, isContainerFor(state)));
+  state.write(`${fence}${name}${formatAttrs(attrs)}`);
+  state.ensureNewLine();
+  body?.(state);
   state.ensureNewLine();
   state.write(fence);
   state.closeBlock(node);

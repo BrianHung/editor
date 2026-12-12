@@ -118,12 +118,14 @@ export class Markdown {
     rules: readonly MarkdownRule[],
   ) {
     const nodes: Record<string, NodeSerializer> = {};
+    const containers: Record<string, true | ((node: Node) => boolean)> = {};
     const marks: Record<string, MarkSerializerSpec> = {};
     const tokens: Record<string, ParseSpec> = {};
     const plugins: MarkdownItPlugin[] = [];
     // Highest priority first: the first rule for a name is the one kept.
     for (const rule of rules) {
       for (const [name, write] of Object.entries(rule.nodes ?? {})) if (schema.nodes[name]) nodes[name] ??= write;
+      for (const [name, is] of Object.entries(rule.containers ?? {})) containers[name] ??= is;
       for (const [name, spec] of Object.entries(rule.marks ?? {})) if (schema.marks[name]) marks[name] ??= spec;
       for (const [type, spec] of Object.entries(rule.tokens ?? {})) if (inSchema(schema, spec)) tokens[type] ??= spec;
       for (const plugin of rule.plugins ?? []) if (!plugins.includes(plugin)) plugins.push(plugin);
@@ -132,8 +134,12 @@ export class Markdown {
     const md = MarkdownIt({ html: true, linkify: true }).use(tasklist, { label: false }).use(alert);
     for (const plugin of plugins) md.use(plugin);
     md.use(unknownTokens(schema, tokens));
-    // The serializer's options carry this `Markdown`, which `writeContainer` writes a container's body apart with.
-    const options = { escapeExtraCharacters: escapes(rules), strict: false, markdown: this };
+    const isContainer = (node: Node) => {
+      const is = containers[node.type.name];
+      return is === true || is?.(node) === true;
+    };
+    // prosemirror-markdown hands its options to the writers as they are: `writeContainer` reads `containers`.
+    const options = { escapeExtraCharacters: escapes(rules), strict: false, containers: isContainer };
     this.serializer = new MarkdownSerializer(nodes, marks, options);
     this.parser = new MarkdownParser(schema, md, tokens);
     this.frontMatter = rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : []));

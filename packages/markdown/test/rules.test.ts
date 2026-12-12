@@ -20,6 +20,7 @@ describe("rules through the facet", () => {
     const spoiler = union(
       defineNodes({ spoiler: { content: "block+", group: "block", attrs: { reason: { default: "" } }, toDOM: () => ["details", 0] } }),
       defineMarkdown({
+        containers: { spoiler: true },
         nodes: {
           spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
         },
@@ -32,7 +33,7 @@ describe("rules through the facet", () => {
     const { n, doc, p } = builders(schema);
     const value = doc(n("spoiler", { reason: "ending" }, p("They win.")));
     const md = markdown.serialize(value);
-    expect(md).toBe(':::spoiler{reason="ending"}\nThey win.\n:::\n');
+    expect(md).toBe(':::spoiler{reason="ending"}\nThey win.\n\n:::\n');
     expect(markdown.parse(md).toJSON()).toEqual(value.toJSON());
   });
 

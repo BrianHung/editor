@@ -17,3 +17,5 @@ Breaking: `embedSerializer(base, providers)` extends a given `DOMSerializer` rat
 Breaking: `resolveIn`, `isBookmarkPending` and `embedFrameAttrs` are no longer exported; the views reach them as `#internal`. `convertBlock(tr, pos, type, attrs)` adds an embed's or bookmark's change to a transaction of your own, and pasting a link as an embed builds its transaction directly.
 
 Embed Markdown reads a width, height or alignment the schema refuses as the default, with media's `parseWidth`, `parseSize` and `parseAlign`.
+
+The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.

@@ -274,10 +274,14 @@ reasons live here.
   a block must be goes in a paragraph.
 - **Containers.** Markdown writes a block GitHub has no syntax for as a container, the generic
   directive syntax (`:::name{attrs}`, the body, `:::`) that remark-directive and markdown-it's
-  container plugins read. A container's body is written apart and fenced with more colons than any
-  fence inside it, so containers nest; prosemirror-markdown's state has no public way to close a
-  block without a blank line, so this is the one place a body is written apart, by the `Markdown`
-  the serializer's options carry.
+  container plugins read. Its fence has more colons than any run of colons in its text and any
+  container's fence inside it, so containers nest. That is known from the node before anything is
+  written, as prosemirror-markdown sizes a code fence from `node.textContent`, because each rule
+  says which of its nodes it writes as containers (`containers`); `Markdown` hands that to
+  `writeContainer` in the serializer's options, which prosemirror-markdown passes to writers as they
+  are. The body is written in place, on the one state. prosemirror-markdown's state has no public
+  way to close a block without a blank line, so a closing fence after a block body follows one, as
+  Docusaurus writes its admonitions.
 - **Markdown's line breaks.** prosemirror-markdown's own writer for a hard break calls `write`,
   which in 1.14 puts the blank line closing the block before into the paragraph, and a quote's `>`
   twice. Ours writes it as `text(…, false)`, as the text node's writer does, and leaves out breaks

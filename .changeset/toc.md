@@ -21,3 +21,5 @@ Breaking: `scrollToHeading(heading | id)` takes one of `headingsOf(state)` or an
 `useTableOfContents({ filter })` and `defineTableOfContentsViews({ filter })` list only the headings a filter keeps; `TableOfContentsView` takes `options`.
 
 Breaking: `--editor-heading-scroll-margin` applies only to the heading gone to (`[data-toc-target]`), not to every `h1`–`h6` in the editor.
+
+The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.

@@ -40,3 +40,7 @@ Shift held for ⌘⇧V is kept per editor, so holding it in one of two editors f
 
 - `setColor` and `setBackground` answer false where the color mark can't go (code), as prosemirror-commands' `toggleMark` does with `markApplies`, rather than running and changing nothing.
 - A pasted `<mark>` takes `defineColor`'s `highlight`, not always yellow; `defineColorMarkdown({ highlight })` reads a `<mark>` in Markdown the same way.
+
+`turnInto`, asked without dispatch, answers from the document as `setBlockType` does: blocks that can leave their wrappers can be turned, and a block in none is up to the command. It builds no state.
+
+The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.

@@ -7,6 +7,7 @@ import { container, defineMarkdown, tokenAttrs, writeContainer } from "@editor-c
  */
 export const defineColumnsMarkdown = () =>
   defineMarkdown({
+    containers: { column_list: true, column: true },
     nodes: {
       column_list: (state, node) => writeContainer(state, node, "columns", {}, (inner) => inner.renderContent(node)),
       column: (state, node) => writeContainer(state, node, "column", { width: node.attrs.width }, (inner) => inner.renderContent(node)),

@@ -22,3 +22,5 @@ The upload state reads every effect of a transaction in order, so an upload retr
 Breaking: the root entry exports what an app or a media block of its own needs, 48 runtime exports down to 38 (68 to 58 across the entries). `isMedia`, `mediaSourceOf`, `mediaWidthCSS`, `spansWidth` and `mediaUploadAt` are the `/react` entry's own plumbing (`#internal`); `useMediaBlock()` gives a block's upload. `isFileURL` and the node specs `imageNode`, `imageInlineNode`, `videoNode` and `fileNode` are no longer exported: `defineImage`, `defineVideo` and `defineFile` add them.
 
 Media Markdown reads a width or alignment the schema refuses as the default (`parseWidth`, and the new `parseAlign`), so a `:::figure{align="banana"}` makes a valid document.
+
+The Markdown rule says which nodes it writes as containers (`containers`), so a container around them takes the longer fence.

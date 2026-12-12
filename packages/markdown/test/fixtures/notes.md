@@ -6,6 +6,7 @@ fullWidth: true
 
 :::callout{icon="📌" color="blue"}
 Decisions are **final** once they're in this list.
+
 :::
 
 ::::columns
@@ -13,13 +14,16 @@ Decisions are **final** once they're in this list.
 **Done**
 
 - [x] Ship the editor
+
 :::
 
 :::column
 **Next**
 
 - [ ] Markdown export, with $O(n)$ serialising
+
 :::
+
 ::::
 
 $$

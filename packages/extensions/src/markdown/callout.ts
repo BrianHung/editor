@@ -15,6 +15,7 @@ const ALERTS: Record<string, { icon: string; color: string }> = {
  */
 export const defineCalloutMarkdown = () =>
   defineMarkdown({
+    containers: { callout: true },
     nodes: {
       callout: (state, node) =>
         writeContainer(state, node, "callout", { icon: node.attrs.icon, color: node.attrs.color }, (inner) => inner.renderContent(node)),

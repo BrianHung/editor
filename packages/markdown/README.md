@@ -114,6 +114,7 @@ A rule maps node and mark names to prosemirror-markdown's serializers, and markd
 import { container, defineMarkdown, tokenAttrs, writeContainer } from "@editor-components/markdown";
 
 defineMarkdown({
+  containers: { spoiler: true },
   nodes: {
     spoiler: (state, node) => writeContainer(state, node, "spoiler", { reason: node.attrs.reason }, (inner) => inner.renderContent(node)),
   },
@@ -127,6 +128,7 @@ defineMarkdown({
 | Field | What |
 |---|---|
 | `nodes`, `marks` | How each is written: prosemirror-markdown's `(state, node, parent, index)` and `{ open, close }` |
+| `containers` | The nodes `nodes` writes with `writeContainer`, by name: `true`, or a function saying whether this one is. A container around them takes a longer fence |
 | `tokens` | How each markdown-it token is read: prosemirror-markdown's `ParseSpec` |
 | `plugins` | markdown-it plugins the tokens need. A core rule can read the schema from `state.env.schema` |
 | `escape` | Characters to escape in text, so they aren't read back as syntax: `/\$/` |
@@ -137,7 +139,7 @@ The syntax helpers the packages use are exported:
 - `container(name)` reads `:::name{attrs}` as `container_<name>_open` and `_close`; rules asking for one name share it, by markdown-it's rule names.
 - `leafContainer(name, { caption? })` does the same for a block whose content is a caption, or an atom.
 - `htmlElement(name, match, { atom? })` reads inline HTML elements as tokens.
-- `writeContainer(state, node, name, attrs, body?)` writes a container.
+- `writeContainer(state, node, name, attrs, body?)` writes a container, its fence longer than any inside it.
 - `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs` and `tokenAttrs` cover the rest.
 
 ## Why prosemirror-markdown

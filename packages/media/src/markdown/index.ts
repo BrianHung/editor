@@ -21,6 +21,9 @@ function imageMarkdown(state: MarkdownSerializerState, { src, alt, title }: Node
   return `![${state.esc(alt ?? "")}](${destination(src)}${title ? ` "${title.replace(/"/g, '\\"')}"` : ""})`;
 }
 
+/** Whether an image block is written as a figure: it has a caption, a width or an alignment. */
+const isFigure = (node: Node) => node.content.size > 0 || node.attrs.width !== null || node.attrs.align !== "center";
+
 /** An alignment other than the default, which is left out. */
 const alignOf = (align: string) => (align === "center" ? null : align);
 /** An address with no scheme (relative), or one a media block may load. */
@@ -79,10 +82,11 @@ const imageBlocks: MarkdownItPlugin = (md) => {
  */
 export const defineMediaMarkdown = () =>
   defineMarkdown({
+    containers: { image: isFigure, video: true, file: true },
     nodes: {
       image: (state, node) => {
         const { width, align } = node.attrs;
-        if (!node.content.size && width === null && align === "center") {
+        if (!isFigure(node)) {
           state.write(imageMarkdown(state, node.attrs));
           state.closeBlock(node);
           return;

@@ -78,14 +78,14 @@ describe("lists", () => {
         n("toggle_heading", n("heading", { level: 2 }, "Section"), p("Folded")),
       ),
     );
-    expect(md).toBe(":::toggle\n- Summary\n\n  Hidden\n- Another\n:::\n\n:::toggle\n## Section\n\nFolded\n:::\n");
+    expect(md).toBe(":::toggle\n- Summary\n\n  Hidden\n- Another\n\n:::\n\n:::toggle\n## Section\n\nFolded\n\n:::\n");
   });
 });
 
 describe("blocks with attributes", () => {
   test("callouts keep their icon and color, and GitHub's alerts read as callouts", () => {
     const md = roundTrips(doc(n("callout", { icon: "🔥", color: "red" }, p("Hot"), n("bullet_list", n("list_item", p("x"))))));
-    expect(md).toBe(':::callout{icon="🔥" color="red"}\nHot\n\n- x\n:::\n');
+    expect(md).toBe(':::callout{icon="🔥" color="red"}\nHot\n\n- x\n\n:::\n');
     expect(markdown.parse("> [!WARNING]\n> Careful").toJSON()).toEqual(doc(n("callout", { icon: "⚠️", color: "yellow" }, p("Careful"))).toJSON());
   });
 
@@ -119,13 +119,21 @@ describe("blocks with attributes", () => {
   test("columns, with their widths, nest their containers", () => {
     const md = roundTrips(doc(n("column_list", n("column", { width: 0.25 }, p("Left")), n("column", { width: 0.75 }, n("callout", p("Right"))))));
     expect(md).toBe(
-      ':::::columns\n:::column{width="0.25"}\nLeft\n:::\n\n::::column{width="0.75"}\n:::callout{icon="💡" color="gray"}\nRight\n:::\n::::\n:::::\n',
+      ':::::columns\n:::column{width="0.25"}\nLeft\n\n:::\n\n::::column{width="0.75"}\n:::callout{icon="💡" color="gray"}\nRight\n\n:::\n\n::::\n\n:::::\n',
     );
   });
 
   test("a container in one of its own kind is written by its own rule, the outer fence longer", () => {
     const md = roundTrips(doc(n("callout", n("callout", p("Inner")))));
-    expect(md).toBe('::::callout{icon="💡" color="gray"}\n:::callout{icon="💡" color="gray"}\nInner\n:::\n::::\n');
+    expect(md).toBe('::::callout{icon="💡" color="gray"}\n:::callout{icon="💡" color="gray"}\nInner\n\n:::\n\n::::\n');
+  });
+
+  test("nested containers holding code with colons, and an empty container, each fence longer than those inside it", () => {
+    const md = roundTrips(doc(n("column_list", n("column", n("callout", n("code_block", ":::\n::::"))), n("column", n("table_of_contents"), p("After")))));
+    expect(md).toBe(
+      ':::::::columns\n::::::column\n:::::callout{icon="💡" color="gray"}\n```\n:::\n::::\n```\n\n:::::\n\n::::::\n\n' +
+        "::::column\n:::toc\n:::\n\nAfter\n\n::::\n\n:::::::\n",
+    );
   });
 
   test("a table of contents", () => {
@@ -163,7 +171,7 @@ describe("media, embeds and mentions", () => {
         p("Inline ", n("image_inline", { src: "icon.svg", alt: "icon" }), " image"),
       ),
     );
-    expect(md).toBe('![A cat](cat.png "Cat")\n\n:::figure{width="320" align="start"}\n![](dog.png)\n\nA *dog*\n:::\n\nInline ![icon](icon.svg) image\n');
+    expect(md).toBe('![A cat](cat.png "Cat")\n\n:::figure{width="320" align="start"}\n![](dog.png)\n\nA *dog*\n\n:::\n\nInline ![icon](icon.svg) image\n');
   });
 
   test("video and files are containers", () => {

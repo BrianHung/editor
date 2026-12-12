@@ -34,7 +34,10 @@ describe("lists", () => {
     ));
 
   test("a toggle list, its items' bodies indented", () =>
-    same(":::toggle\n- Summary\n\n  Hidden\n- Another\n:::\n", doc(n("toggle_list", n("list_item", p("Summary"), p("Hidden")), n("list_item", p("Another"))))));
+    same(
+      ":::toggle\n- Summary\n\n  Hidden\n- Another\n\n:::\n",
+      doc(n("toggle_list", n("list_item", p("Summary"), p("Hidden")), n("list_item", p("Another")))),
+    ));
 });
 
 describe("flat lists", () => {
@@ -60,18 +63,18 @@ describe("flat lists", () => {
     ));
 
   test("items nested under an item's line, and toggles in a container", () =>
-    same("- a\n  - b\n\n:::toggle\n- t\n:::\n", f.doc(f.n("list", { kind: "bullet" }, f.p("a"), item("bullet", "b")), item("toggle", "t")), flat));
+    same("- a\n  - b\n\n:::toggle\n- t\n\n:::\n", f.doc(f.n("list", { kind: "bullet" }, f.p("a"), item("bullet", "b")), item("toggle", "t")), flat));
 });
 
 describe("containers", () => {
   test("a container holding another has the longer fence", () =>
     same(
-      '::::callout{icon="💡" color="gray"}\n:::callout{icon="⚠️" color="yellow"}\nInner\n:::\n::::\n',
+      '::::callout{icon="💡" color="gray"}\n:::callout{icon="⚠️" color="yellow"}\nInner\n\n:::\n\n::::\n',
       doc(n("callout", { icon: "💡", color: "gray" }, n("callout", { icon: "⚠️", color: "yellow" }, p("Inner")))),
     ));
 
   test("code with a line of colons in a container lengthens its fence", () =>
-    same('::::callout{icon="💡" color="gray"}\n```\n:::\n```\n::::\n', doc(n("callout", { icon: "💡", color: "gray" }, n("code_block", ":::")))));
+    same('::::callout{icon="💡" color="gray"}\n```\n:::\n```\n\n::::\n', doc(n("callout", { icon: "💡", color: "gray" }, n("code_block", ":::")))));
 
   test("a table's cells are written apart, on one line each", () =>
     same(

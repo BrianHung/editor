@@ -7,6 +7,7 @@ const urlOf = (url: string | undefined) => (url ? (parseEmbedURL(url)?.href ?? "
 /** Embeds and bookmarks as containers with their link and their caption: `:::embed{url="…"}`. */
 export const defineEmbedMarkdown = () =>
   defineMarkdown({
+    containers: { embed: true, bookmark: true },
     nodes: {
       embed: (state, node) => {
         const { url, width, height, align } = node.attrs;
