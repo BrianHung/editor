@@ -1,6 +1,7 @@
 import { defineBlockIds } from "@editor-components/block-ids";
 import { createState, defineNodes, getHTML, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
+import { undo } from "@editor-components/extensions/history";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
@@ -196,5 +197,22 @@ test("in an empty list item, it goes in the item after its line, which can't giv
     state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, at)));
     expect(insertTableOfContents(state, (tr) => (state = state.apply(tr)))).toBe(true);
     expect(state.doc.toString()).toBe(after);
+  }
+});
+
+test("a block selected whole in a quote or a list item gets the table of contents right after it, in the same container; undo takes it out", () => {
+  for (const [content, at, after] of [
+    ["<blockquote><hr><p>q</p></blockquote>", 1, "doc(blockquote(horizontal_rule, table_of_contents, paragraph(\"q\")))"],
+    ["<ul><li><p>a</p><hr><p>b</p></li></ul>", 5, 'doc(bullet_list(list_item(paragraph("a"), horizontal_rule, table_of_contents, paragraph("b"))))'],
+    ["<blockquote><p>q</p><hr></blockquote><p>z</p>", 4, 'doc(blockquote(paragraph("q"), horizontal_rule, table_of_contents, paragraph), paragraph("z"))'],
+  ] as const) {
+    const start = createState(extension, { content });
+    let state = start.apply(start.tr.setSelection(NodeSelection.create(start.doc, at)));
+    expect(insertTableOfContents(state)).toBe(true);
+    expect(insertTableOfContents(state, (tr) => (state = state.apply(tr)))).toBe(true);
+    expect(state.doc.toString()).toBe(after);
+    undo(state, (tr) => (state = state.apply(tr)));
+    // The same blocks; block ids came with the first edit.
+    expect(state.doc.toString()).toBe(start.doc.toString());
   }
 });

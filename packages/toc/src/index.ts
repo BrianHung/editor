@@ -251,8 +251,8 @@ export const insertTableOfContents: Command = (state, dispatch) => {
     return $at.parent.canReplaceWith($at.index(), $at.index() + (replace ? 1 : 0), type);
   };
   const emptyLine = $from.depth > 0 && $from.parent.isTextblock && $from.parent.content.size === 0 && fits($from.before(), true);
-  // A block selected whole (a divider, an image): after it.
-  const from = $from.depth === 0 ? state.selection.to : emptyLine ? $from.before() : $from.after();
+  // A block selected whole (a divider, an image, one in a quote or a list): after it, where it is.
+  const from = !$from.parent.inlineContent ? state.selection.to : emptyLine ? $from.before() : $from.after();
   if (!fits(from, emptyLine)) return false;
   if (dispatch) {
     const tr = state.tr.replaceWith(from, emptyLine ? $from.after() : from, type.create());
