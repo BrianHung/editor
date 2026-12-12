@@ -262,3 +262,24 @@ test("two editors from one extension each keep their own review", () => {
   a.view.destroy();
   b.view.destroy();
 });
+
+test("after accepting a removed block, each removed block's widget shows its own block, not the one its index named before", () => {
+  const { view, run } = (current = setup(extension, "<p>Keep</p>"));
+  run(showReview("<p>Keep</p><p>AAA</p><p>BBB</p><p>CCC</p>"));
+  const removed = () => Array.from(view.dom.querySelectorAll('[data-review="deleted"]'), (el) => `${el.getAttribute("data-review-id")} ${el.textContent}`);
+  expect(removed()).toEqual(["deleted:1 AAA", "deleted:2 BBB", "deleted:3 CCC"]);
+  run(acceptChange("deleted:1"));
+  expect(removed()).toEqual(["deleted:1 BBB", "deleted:2 CCC"]);
+});
+
+test("rejecting every change answers a dry run as it runs, when rejecting the suggestions leaves the review nothing to reject", () => {
+  current = setup(union(defineBasicExtension(), defineReview(), defineSuggestions({ generateId: () => "s1" })), "<p>Keep it</p>");
+  const { run, view } = current;
+  run(showReview("<p>Keep it</p>"));
+  run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("X", 8)), true)));
+  expect(changesOf(view.state).map((c) => c.source)).toEqual(["diff", "suggestion"]);
+  expect(rejectAllChanges(view.state)).toBe(true);
+  expect(rejectAllChanges(view.state, view.dispatch)).toBe(true);
+  expect(view.state.doc.textContent).toBe("Keep it");
+  expect(changesOf(view.state)).toEqual([]);
+});

@@ -50,12 +50,24 @@ export function currentChangeOf(state: EditorState): Change | null {
   );
 }
 
-/** One command per source, as one step: what applies of the two. */
+/** `command` where it applies, and nothing where it doesn't: a step of a `sequence` that may have nothing to do. */
+const ifApplies =
+  (command: Command): Command =>
+  (state, dispatch, view) => {
+    command(state, dispatch, view);
+    return true;
+  };
+
+/**
+ * Both sources' command as one step, each where it applies: the second asked of the state the first
+ * leaves, since rejecting every suggestion can leave nothing to reject in a review. Applies when
+ * either does.
+ */
 function both(suggestions: Command, diffs: Command): Command {
+  const run = sequence(ifApplies(suggestions), ifApplies(diffs));
   return (state, dispatch, view) => {
-    const [first, second] = [suggestions, diffs].filter((command) => command(state));
-    if (!first) return false;
-    return (second ? sequence(first, second) : first)(state, dispatch, view);
+    if (!suggestions(state, undefined, view) && !diffs(state, undefined, view)) return false;
+    return run(state, dispatch, view);
   };
 }
 

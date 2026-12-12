@@ -14,7 +14,7 @@ import {
 import { DOMSerializer, type Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { changeId, diffRegion, type IndexedChange, type ReviewChange, type ReviewRange } from "./diff";
+import { changeId, diffRegion, type IndexedChange, type ReviewChange, type ReviewRange, type TextChange } from "./diff";
 
 /** A review in progress: the document it compares against, and what changed since. */
 export interface Review {
@@ -143,17 +143,18 @@ function rediff(prev: Review, tr: Transaction): Rediffed {
   return { changes: [...before, ...region, ...moved], stale };
 }
 
-function reviewAfter(prev: Review | null, tr: Transaction, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
-  const based = hasEffect(tr, setBase);
-  let review = prev;
-  // The ids drawn again, or null to draw every change.
-  let stale: ReadonlySet<string> | null = null;
-  if (prev && !based) {
-    const rediffed = tr.docChanged ? rediff(prev, tr) : { changes: prev.changes, stale: new Set<string>() };
-    review = { ...prev, changes: rediffed.changes };
-    stale = rediffed.stale;
-  }
-  // Every effect, in order: a new base, then a change chosen in it, are both kept.
+/** The review after `tr`'s edit, before its effects: rediffed where it wrote, with the ids to draw again. */
+function afterEdit(prev: Review, tr: Transaction): { review: Review; stale: ReadonlySet<string> } {
+  if (!tr.docChanged) return { review: prev, stale: new Set() };
+  const { changes, stale } = rediff(prev, tr);
+  return { review: { ...prev, changes }, stale };
+}
+
+/**
+ * The review after `tr`'s effects, read in order: each base set starts a new review (or ends it),
+ * and the change chosen last, if one is, is the current one (`undefined` when none is chosen).
+ */
+function afterEffects(review: Review | null, tr: Transaction): { review: Review | null; chosen: string | null | undefined } {
   let chosen: string | null | undefined;
   for (const effect of effectsIn(tr)) {
     if (effect.is(setBase)) {
@@ -161,67 +162,93 @@ function reviewAfter(prev: Review | null, tr: Transaction, state: EditorState): 
       chosen = undefined;
     } else if (effect.is(setCurrent)) chosen = effect.value;
   }
-  if (!review) return { review: null, stale: null };
-  const { changes } = review;
-  let current = chosen === undefined ? review.current : chosen;
-  // The cursor moved here into a change makes it current; another peer's edit only maps the cursor.
-  if (chosen === undefined && !based && tr.selectionSet && !isRemoteTransaction(tr, state))
-    current = changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
-  if (current && !changes.some((c) => c.id === current)) current = null;
-  if (prev && changes === prev.changes && current === prev.current) return { review: prev, stale };
-  return { review: { base: review.base, changes, current }, stale };
+  return { review, chosen };
 }
 
-/** Removed blocks and words, drawn from the base document with its schema, and not editable. */
-function removed(review: Review, change: { before: ReviewRange }, inline: boolean) {
+/**
+ * The current change after `tr`: the one chosen, else the one the cursor moved into here (another
+ * peer's edit only maps the cursor), else the one before, while it is still a change.
+ */
+function currentAfter(review: Review, chosen: string | null | undefined, tr: Transaction, state: EditorState): string | null {
+  let current = chosen === undefined ? review.current : chosen;
+  if (chosen === undefined && !hasEffect(tr, setBase) && tr.selectionSet && !isRemoteTransaction(tr, state))
+    current = review.changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
+  return current && review.changes.some((c) => c.id === current) ? current : null;
+}
+
+/**
+ * The review after `tr`, and the ids of its changes to draw again: null to draw every one, when
+ * the review is new.
+ */
+function reviewAfter(prev: Review | null, tr: Transaction, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
+  const kept = prev && !hasEffect(tr, setBase) ? afterEdit(prev, tr) : null;
+  const { review, chosen } = afterEffects(kept?.review ?? null, tr);
+  if (!review) return { review: null, stale: null };
+  const stale = kept?.stale ?? null;
+  const current = currentAfter(review, chosen, tr, state);
+  if (prev && review.changes === prev.changes && current === prev.current) return { review: prev, stale };
+  return { review: { base: review.base, changes: review.changes, current }, stale };
+}
+
+/** A widget's `toDOM`: `base`'s content over `range`, drawn with its schema and not editable, with `attrs`. */
+function drawRemoved(base: Node, range: ReviewRange, inline: boolean, attrs: Record<string, string>) {
   return (view: EditorView) => {
-    const { from, to } = change.before;
     // The view's own document, so it works in an iframe.
     const { ownerDocument } = view.dom;
     const el = ownerDocument.createElement(inline ? "span" : "div");
-    const content = review.base.slice(from, to).content;
-    el.append(DOMSerializer.fromSchema(review.base.type.schema).serializeFragment(content, { document: ownerDocument }));
+    const { content } = base.slice(range.from, range.to);
+    el.append(DOMSerializer.fromSchema(base.type.schema).serializeFragment(content, { document: ownerDocument }));
     el.contentEditable = "false";
+    for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
     return el;
   };
 }
 
-/** One change's decorations, each with the change's id in its spec. */
-function decorate(review: Review, change: ReviewChange): Decoration[] {
+/** A name for each block a widget draws, so a widget is drawn again only when it shows another block. */
+const blockNames = new WeakMap<Node, number>();
+let named = 0;
+function blockName(node: Node): number {
+  let name = blockNames.get(node);
+  if (name === undefined) blockNames.set(node, (name = ++named));
+  return name;
+}
+
+/**
+ * A removed block, as a widget where it was. Its key names the change and the base's block, since
+ * an index-made id moves to another block when one before it is accepted.
+ */
+function removedBlock(base: Node, change: ReviewChange): Decoration {
+  const attrs = { "data-review": "deleted", "data-review-id": change.id };
+  const block = base.nodeAt(change.before.from);
+  const key = `${change.id}@${block ? blockName(block) : 0}`;
+  return Decoration.widget(change.after.from, drawRemoved(base, change.before, false, attrs), { change: change.id, side: -1, key, ignoreSelection: true });
+}
+
+/** A changed block's text: added words marked, removed ones as widgets keyed by what they show. */
+function textDecoration(base: Node, change: ReviewChange, text: TextChange): Decoration {
   const spec = { change: change.id };
-  const { from, to } = change.after;
-  if (change.kind === "deleted") {
-    const render = removed(review, change, false);
-    const widget = (view: EditorView) => {
-      const el = render(view);
-      el.setAttribute("data-review", "deleted");
-      el.setAttribute("data-review-id", change.id);
-      return el;
-    };
-    return [Decoration.widget(from, widget, { ...spec, side: -1, key: change.id, ignoreSelection: true })];
-  }
-  const decos = [Decoration.node(from, to, { "data-review": change.kind, "data-review-id": change.id }, spec)];
-  for (const text of change.text) {
-    if (text.kind === "inserted") {
-      decos.push(Decoration.inline(text.after.from, text.after.to, { "data-review-text": "inserted" }, spec));
-      continue;
-    }
-    const render = removed(review, text, true);
-    const widget = (view: EditorView) => {
-      const el = render(view);
-      el.setAttribute("data-review-text", "deleted");
-      return el;
-    };
-    const words = review.base.textBetween(text.before.from, text.before.to);
-    decos.push(Decoration.widget(text.after.from, widget, { ...spec, side: -1, key: `${change.id}@${text.after.from}:${words}`, ignoreSelection: true }));
-  }
-  return decos;
+  if (text.kind === "inserted") return Decoration.inline(text.after.from, text.after.to, { "data-review-text": "inserted" }, spec);
+  const words = base.textBetween(text.before.from, text.before.to);
+  const key = `${change.id}@${text.after.from}:${words}`;
+  return Decoration.widget(text.after.from, drawRemoved(base, text.before, true, { "data-review-text": "deleted" }), {
+    ...spec,
+    side: -1,
+    key,
+    ignoreSelection: true,
+  });
+}
+
+/** One change's decorations, each with the change's id in its spec. */
+function decorate(base: Node, change: ReviewChange): Decoration[] {
+  if (change.kind === "deleted") return [removedBlock(base, change)];
+  const block = Decoration.node(change.after.from, change.after.to, { "data-review": change.kind, "data-review-id": change.id }, { change: change.id });
+  return [block, ...change.text.map((text) => textDecoration(base, change, text))];
 }
 
 const decorateAll = (doc: Node, review: Review) =>
   DecorationSet.create(
     doc,
-    review.changes.flatMap((change) => decorate(review, change)),
+    review.changes.flatMap((change) => decorate(review.base, change)),
   );
 
 /** A review and its decorations. */
@@ -239,15 +266,16 @@ function redecorate(prev: Shown, review: Review, stale: ReadonlySet<string>, tr:
   if (!stale.size && review.changes === prev.review.changes) return set;
   const remove = set.find(undefined, undefined, (spec) => stale.has(spec.change));
   const kept = new Set(prev.review.changes.filter((c) => !stale.has(c.id)).map((c) => c.id));
-  const add = review.changes.filter((c) => !kept.has(c.id)).flatMap((change) => decorate(review, change));
+  const add = review.changes.filter((c) => !kept.has(c.id)).flatMap((change) => decorate(review.base, change));
   return set.remove(remove).add(tr.doc, add);
 }
 
-function applyTransaction(tr: Transaction, prev: Shown | null, state: EditorState): Shown | null {
+/** The review shown after `tr`, with its decorations: drawn whole for a new review, else mapped and drawn again where it changed. */
+function shownAfter(prev: Shown | null, tr: Transaction, state: EditorState): Shown | null {
   const { review, stale } = reviewAfter(prev?.review ?? null, tr, state);
   if (!review) return null;
-  if (review === prev?.review) return tr.docChanged ? { review, decorations: prev.decorations.map(changedMapping(tr), tr.doc) } : prev;
-  if (!prev || !stale || review.base !== prev.review.base) return { review, decorations: decorateAll(tr.doc, review) };
+  if (!prev || !stale) return { review, decorations: decorateAll(tr.doc, review) };
+  if (review === prev.review && !tr.docChanged) return prev;
   return { review, decorations: redecorate(prev, review, stale, tr) };
 }
 
@@ -259,7 +287,7 @@ export function defineReview(): Extension {
   return definePlugin(
     new Plugin<Shown | null>({
       key,
-      state: { init: () => null, apply: (tr, prev, _old, state) => applyTransaction(tr, prev, state) },
+      state: { init: () => null, apply: (tr, prev, _old, state) => shownAfter(prev, tr, state) },
       props: { decorations: (state) => key.getState(state)?.decorations ?? null },
     }),
   );
