@@ -391,7 +391,7 @@ export function applyAutocomplete(
   const kind = changeKind(tr, before);
   const { sources, activateOnTyping } = read(state);
   // Another set of sources (the editor was reconfigured): start each one afresh.
-  if (value.active.length !== sources.length) value = { ...value, active: sources.map(() => inactive), open: null };
+  if (value.active.length !== sources.length) value = { ...value, active: sources.map(() => inactive), open: null, outer: [] };
   const settings = takeEffects(
     tr,
     {

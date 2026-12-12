@@ -1,4 +1,4 @@
-import { addEffects, defineMode, keysOf, remote, sequence, setMode, union } from "@editor-components/core";
+import { addEffects, defineCompartment, defineMode, keysOf, remote, sequence, setMode, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -18,7 +18,7 @@ import {
   openCompletionWith,
   setCompletionList,
 } from "../src";
-import { openCompletionSubmenu } from "../src/commands";
+import { closeCompletionSubmenu, openCompletionSubmenu } from "../src/commands";
 import { valid } from "../src/state";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -428,6 +428,31 @@ test("with submenuKeys, â†’ opens an option's submenu in the list's place and â†
   press("Enter");
   expect(text(view)).toBe("high");
   expect(status(view.state)).toBeNull();
+});
+
+test("a submenu open when the sources change goes with the list, so Escape isn't taken by a submenu no list shows", async () => {
+  const model: Completion = { label: "Model", submenu: [{ label: "Instant" }] };
+  const source: CompletionSource = (ctx) => {
+    const t = ctx.trigger("/");
+    return t && { from: t.from, queryFrom: t.queryFrom, options: [model] };
+  };
+  const more = defineCompartment();
+  const { view, type, press } = (current = setup(
+    union(defineBasicExtension(), defineAutocomplete({ sources: [source], submenuKeys: true }), more.of(union())),
+  ));
+  type("/");
+  await settle();
+  press("ArrowRight");
+  expect(labels(view.state)).toEqual(["Instant"]);
+  view.updateState(
+    more.reconfigure(
+      view.state,
+      completionSources.of(() => null),
+    ),
+  );
+  view.dispatch(view.state.tr);
+  expect(autocompleteOf(view.state)).toBeNull();
+  expect(closeCompletionSubmenu(view.state)).toBe(false);
 });
 
 test("openCompletionWith(trigger) types the trigger, after a space past a word, and opens the list its sources answer", async () => {

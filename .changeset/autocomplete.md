@@ -15,3 +15,5 @@ Breaking: a command creator always takes an argument. `openCompletion` and `acce
 A transaction's effects apply in its order, as CodeMirror's: `sequence(closeCompletion, openCompletion)` opens the list, and two submenu effects nest. A `validFor` regular expression is anchored at each end it leaves open, as CodeMirror's `ensureAnchor`: `/^\w*/` now also needs the query to end there.
 
 Breaking: Enter or Tab pressed before any list shows is the text's, as in CodeMirror; it is no longer held for a slow source and pressed again after.
+
+A submenu open when the editor's sources change closes with the list, so `closeCompletionSubmenu` (Escape with `submenuKeys`) no longer answers for a submenu no list shows.
