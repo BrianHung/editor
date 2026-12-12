@@ -10,7 +10,7 @@ Breaking: the block under the pointer is no longer editor state, so a pointer cr
 
 Breaking: `openBlockMenu` is a `Command` value, for the handle; from the keyboard it is the named command `showBlockMenu` (⌘/). `OpenBlockMenuOptions` is gone.
 
-The handle's state reads every effect of a transaction in order, so a menu opened and closed in one `sequence` ends closed, and dragging and the menu change together. Opening the menu from the handle selects its blocks in the same transaction, and `BlockHandle.Add` adds the block and types its `insertText` as one change. The hovered block is found again when the document's size changes, not on every keystroke.
+The handle's state reads every effect of a transaction in order, so a menu opened and closed in one `sequence` ends closed, and dragging and the menu change together. Opening the menu from the handle selects its blocks in the same transaction. The hovered block is found again when the document's size changes, not on every keystroke.
 
 Breaking: `hideBlockHandle` is a plain command that hides the handle through an effect, needing no view; it applies wherever `defineBlockHandle` is. `blockHoverOf(view)` returns a read-only `BlockHover` (`get`, `subscribe`), which only the handle writes; `BlockHover` is an interface, no longer a class.
 
