@@ -1,4 +1,5 @@
 import { sequence } from "@editor-components/core";
+import { closeHistory } from "prosemirror-history";
 import { type Command, type EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { acceptDiff, acceptDiffs, rejectDiff, rejectDiffs, reviewOf, withCurrent } from "./review";
 import { acceptSuggestion, acceptSuggestions, rejectSuggestion, rejectSuggestions, suggestionsIn } from "./suggest";
@@ -70,7 +71,8 @@ function both(suggestions: Command, diffs: Command): Command {
   const run = sequence(ifApplies(suggestions), ifApplies(diffs));
   return (state, dispatch, view) => {
     if (!suggestions(state, undefined, view) && !diffs(state, undefined, view)) return false;
-    return run(state, dispatch, view);
+    // The history closed again, as each command closes it: `sequence` keeps no history meta.
+    return run(state, dispatch && ((tr) => dispatch(closeHistory(tr))), view);
   };
 }
 
@@ -78,8 +80,9 @@ const changeById = (state: EditorState, id: string) => changesOf(state).find((c)
 
 /**
  * Accept a change: a suggestion is made (its insertion stays, its deletion goes), and a reviewed
- * block's change is taken into the base, so it no longer shows. One undoable step. Accepting a
- * suggestion edits the document, so it applies only in the `"edit"` mode.
+ * block's change is taken into the base, so it no longer shows. Undo takes it back. Accepting a
+ * suggestion edits the document, so it applies only in the `"edit"` mode; a reviewed block is
+ * accepted in any.
  */
 export const acceptChange =
   (id: string): Command =>
@@ -91,8 +94,8 @@ export const acceptChange =
 
 /**
  * Reject a change: a suggestion is dropped (its insertion goes, its deletion stays, its format is
- * undone), and a reviewed block goes back to how it was in the base. One undoable step. A
- * suggestion is rejected only in the `"edit"` mode.
+ * undone), and a reviewed block goes back to how it was in the base. One undoable step. Either is
+ * an edit, so it applies only in the `"edit"` mode.
  */
 export const rejectChange =
   (id: string): Command =>
@@ -102,7 +105,10 @@ export const rejectChange =
     return (change.source === "suggestion" ? rejectSuggestion(id) : rejectDiff(id))(state, dispatch, view);
   };
 
-/** Accept every change, suggestions and reviewed blocks alike, as one undoable step. */
+/**
+ * Accept every change, suggestions and reviewed blocks alike. Undo takes the suggestions back, then
+ * the blocks: the first is the document's history, the second the review's.
+ */
 export const acceptAllChanges: Command = both(acceptSuggestions, acceptDiffs);
 
 /** Reject every change, suggestions and reviewed blocks alike, as one undoable step. */

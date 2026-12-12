@@ -77,13 +77,19 @@ proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in a
 |---|---|
 | `changesOf(state)` | Every change, `{ id, kind, from, to, source }`, in document order. `kind` is `"insert"`, `"delete"`, `"replace"` (a reviewed block whose content changed) or `"format"` (a suggested mark or attribute). `from` and `to` are in the current document; a deleted block is a point where it was. |
 | `currentChangeOf(state)` | The change last moved to, or the one the cursor is in. |
-| `acceptChange(id)`, `acceptAllChanges` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. One undoable step. |
-| `rejectChange(id)`, `rejectAllChanges` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step. |
+| `acceptChange(id)`, `acceptAllChanges` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. Undo takes it back (see below). |
+| `rejectChange(id)`, `rejectAllChanges` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step, in the `"edit"` mode only. |
 | `selectChange(id)` | Makes the change with that id current and moves to it, scrolled into view. A suggestion's content is selected; for a reviewed block, the cursor goes to its start. |
 | `goToChange(direction)` | Selects the next (`1`) or previous (`-1`) change from the current one or the cursor, wrapping around. |
 | `proposeEdit(command)` | Runs `command` with its edit recorded as a suggestion, in any mode: an agent's or an inline prompt's edit, for someone to accept. Needs `defineSuggestions`. |
 
-Accepting and rejecting suggestions are edits, so they work only in the `"edit"` mode; elsewhere they answer false. Accepting a reviewed block changes only the base, so it works in any mode, and undo takes it back.
+Accepting and rejecting suggestions, and rejecting a reviewed block, are edits, so they work only in the `"edit"` mode; elsewhere they answer false. Accepting a reviewed block changes only the base, so it works in any mode.
+
+The review keeps its own history of accepts, as prosemirror-history keeps its events: the base is the review's local state, so an accept is no step, marks nothing changed and sends nothing to other peers. ⌘Z (core's `undo`) takes the last accept back when the document's history is where it was when the accept was made, and otherwise undoes the document's last edit, so accepts and edits undo, and redo, in the order they were made. An edit after an undone accept ends its redo. What this doesn't cover:
+
+- Showing a new review, or hiding it, starts the history of accepts again: what was accepted in an earlier review isn't undone.
+- `acceptAllChanges` with both suggestions and reviewed blocks undoes in two steps: the suggestions, then the blocks.
+- The order is kept by prosemirror-history's depth (`undoDepth`). With another history (y-prosemirror's), ⌘Z takes back accepts before edits; past the history's `depth`, where its oldest events are dropped, an accept may come back out of order or not at all.
 
 ## The review
 

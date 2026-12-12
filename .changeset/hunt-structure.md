@@ -19,7 +19,7 @@ Columns: `wrapInColumns` fails over blocks holding a row, as columns never nest.
 
 Find: text a suggestion deletes isn't matched, so Replace in the suggest mode moves on rather than suggesting the same replacement again.
 
-Review: accepting a reviewed block (`acceptChange`, `acceptAllChanges`) is one undoable step, a step that changes the base and leaves the document as it is; it goes through in any mode. `goToChange(-1)` gets past a suggestion where a block moved to starts: a change moved to stays current until the cursor moves. `rejectAllChanges` puts back changes that touch in one replace, so rejecting a document of new blocks leaves no stray paragraph.
+Review: accepting a reviewed block (`acceptChange`, `acceptAllChanges`) is undoable, and goes through in any mode. The review keeps its accepts' history in its own state, as prosemirror-history keeps its events, so no step is made: the document isn't marked changed and nothing goes to other peers. ⌘Z and ⌘⇧Z take accepts back and make them again in turn with the document's edits; rejecting a reviewed block is an edit, so it answers false outside the `"edit"` mode. `goToChange(-1)` gets past a suggestion where a block moved to starts: a change moved to stays current until the cursor moves. `rejectAllChanges` puts back changes that touch in one replace, so rejecting a document of new blocks leaves no stray paragraph.
 
 Breaking: accepting or rejecting a suggestion outside the `"edit"` mode answers false, dry run included, since the mode would drop its edit.
 
