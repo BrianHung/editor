@@ -54,17 +54,8 @@ const endOf = (view: EditorView, to: number): VirtualAnchor => ({
 });
 
 /**
- * When a toolbar over the selected text should show, and where. It shows while text is selected
- * and the editor or the menu has focus, and hides while the pointer is still dragging out the
- * selection, and while `dismissBubbleMenu` has put it away. Needs `defineBubbleMenu`. It shows in the `"comment"` mode too, where a toolbar
- * offers only what doesn't edit (a comment), and never in `"view"`.
- *
- * Put the toolbar in a popover of your own, open while `open` and anchored to `anchor`, and spread
- * `popupProps` on it, so moving focus into it doesn't count as leaving. Spread `partProps` on any
- * popup the toolbar opens in its own portal.
- *
- * From the keyboard: `focusToolbar` (Alt+F10) moves focus to the toolbar's first button, and
- * Escape in the toolbar puts it back in the text, with the selection as it was.
+ * When and where a toolbar over the selected text shows: while text is selected and the editor or
+ * the menu has focus, not while the pointer drags, and never in `"view"`.
  */
 export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOptions = {}): UseBubbleMenu {
   const view = useEditorView();
