@@ -50,19 +50,19 @@ export const entryPoints: string[][] = [
 export const extensionParts: [string, string][] = [
   ["defineNodes, defineMarks", "Node and mark specs, merged into one schema."],
   ["defineNodeAttr", "An attribute added to nodes another extension defines."],
-  ["definePlugin", "A ProseMirror plugin, or a function of the schema that returns plugins."],
+  ["definePlugin", "A ProseMirror plugin or a list of them, or a function of the editor's context that returns them."],
   ["defineKeymap", "Key bindings; higher priorities run first."],
   ["defineInputRule", "Input rules, such as Markdown shortcuts."],
   ["defineNodeViews({ name: view })", "Node views, keyed by node type, as ProseMirror's `nodeViews` prop takes them."],
 ];
 
 export const extensionPoints: [string, string][] = [
-  ["defineFacet<Input, Output>({ combine, enables })", "An extension point of your own: `facet.of(value)` and `facet.derive(state => value)` add to it."],
+  ["defineFacet<Input, Output>({ combine, enables })", "An extension point of your own: `facet.of(value)` adds to it. Its value is known per configuration, so a plugin being made reads it with `ctx.facet(facet)`."],
   ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
   ["defineCommand({ name, keys, fallback })", "A ProseMirror `Command` whose handlers extensions add with `command.handler(fn)`; they run by priority. `command.keyHandler(fn)` runs only from its keys, never from a button that runs the command."],
   ["enter, deleteBackward, deleteForward, indent, outdent", "Enter, Backspace, Delete, Tab and Shift+Tab, as named commands."],
   ["transactionListeners", "Listeners told of each dispatch a view applies, once, after it is drawn: `transactionListeners.of(({ transactions, startState, state, view }) => …)`. A state the view was given unrecorded is one update with `gap: true`."],
-  ["ViewPlugin, pluginViewOf(view, plugin)", "A plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`: `new Plugin({ view: plugin.view })`. One instance per editor, kept through a reconfigure."],
+  ["ViewPlugin, pluginViewOf(view, plugin)", "A plugin's view that commands, listeners and hooks reach, as CodeMirror's `ViewPlugin` and `view.plugin(p)`: `new Plugin({ view: plugin.view })`. One instance per editor, kept through a reconfigure, destroyed a microtask after the editor lets the plugin go; null once its editor is destroyed."],
   ["onEffect(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   ["facets.dispatchFilters", "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)` runs them."],
   ["dispatchTransaction", "A plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `logTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep."],
@@ -72,7 +72,7 @@ export const extensionPoints: [string, string][] = [
 export const helpers: [string, string][] = [
   ["union(...extensions)", "One extension from several."],
   ["withPriority(extension, Priority.high)", "Orders an extension's keys and plugins before or after others."],
-  ["resolve(extension, schema?, { state? })", "ProseMirror's `{ schema, plugins }`; given a `state`, the plugins its configuration made, for `state.reconfigure`."],
+  ["resolve(extension, { schema?, state? })", "ProseMirror's `{ schema, plugins }`; given a `schema`, checked against it; given a `state`, the plugins its configuration made, for `state.reconfigure`."],
   ["createState(extension, { content })", "An `EditorState`, from HTML or JSON content."],
   ["isActive(state, type, attrs?)", "Whether a mark or node type, or its name, is active at the selection."],
   ["sequence(...commands)", "Several commands as one transaction."],
@@ -1140,7 +1140,6 @@ export const modeApi: string[][] = [
   ["`defineMode(mode)`", "The mode, in a compartment. `Editor.Root` adds it from its `mode` prop."],
   ["`setMode(state, mode)`", "The state in another mode."],
   ["`modeOf(state)`, `isEditable(state)`", "The mode, and whether the person can change the document in it."],
-  ["`isAllowedIn(state, tr)`", "Whether the state's mode lets a transaction through: the guard's test."],
   ["`allowDocChange(tr)`", "Lets the app's own change through in any mode."],
   ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `facets.dispatchFilters`."],
   ["`useMode()`, `useEditable()`", "The same, in React."],

@@ -41,7 +41,7 @@ const schema = new Schema({
   nodes: basic.spec.nodes.append({ math_inline: mathInline, math_block: mathBlock }),
   marks: basic.spec.marks,
 });
-const { plugins } = resolve(defineMath(), schema);
+const { plugins } = resolve(defineMath(), { schema });
 const state = EditorState.create({ schema, plugins });
 ```
 
@@ -57,7 +57,7 @@ import { resolve } from "@editor-components/core";
 import { EditorState } from "prosemirror-state";
 import { schema } from "./schema";
 
-const { plugins } = resolve(defineCodeHighlights({ highlights: () => import("@pierre/highlights") }), schema);
+const { plugins } = resolve(defineCodeHighlights({ highlights: () => import("@pierre/highlights") }), { schema });
 const state = EditorState.create({ schema, plugins: [...plugins, ...myPlugins] });
 ```
 
@@ -90,7 +90,7 @@ export const MathExtension = Extension.create({
   name: "math",
   addExtensions: () => [fromSpec("math_inline", mathInline), fromSpec("math_block", mathBlock)],
   addProseMirrorPlugins() {
-    return resolve(math, this.editor.schema).plugins;
+    return resolve(math, { schema: this.editor.schema }).plugins;
   },
 });
 ```
