@@ -12,6 +12,8 @@ import * as core from "@editor-components/core";
 import * as embed from "@editor-components/embed";
 import * as emoji from "@editor-components/emoji";
 import * as blockActions from "@editor-components/extensions/block-actions";
+import * as blockTypes from "@editor-components/extensions/block-types";
+import * as blockWidth from "@editor-components/extensions/block-width";
 import * as color from "@editor-components/extensions/color";
 import * as flatList from "@editor-components/extensions/flat-list";
 import * as focusMode from "@editor-components/extensions/focus-mode";
@@ -184,7 +186,7 @@ const creators: Record<string, () => Command[]> = {
   setBackground: () => [color.setBackground("red"), color.setBackground(null)],
   setBlockColor: () => [color.setBlockColor({ color: "red" })],
   setBlockType: () => [core.setBlockType("paragraph")],
-  setBlockWidth: () => [core.setBlockWidth("wide", tablePos)],
+  setBlockWidth: () => [blockWidth.setBlockWidth("wide", tablePos)],
   setCodeCaption: () => [codeBlock.setCodeCaption("caption", codePos)],
   setCodeLanguage: () => [codeBlock.setCodeLanguage("ts", codePos)],
   setCodePreview: () => [mermaid.setCodePreview("split", codePos)],
@@ -224,7 +226,7 @@ const creators: Record<string, () => Command[]> = {
   toggleMark: () => [core.toggleMark("bold")],
   toggleTableHeader: () => [table.toggleTableHeader(tablePos, "row"), table.toggleTableHeader(tablePos, "column")],
   toggleWrap: () => [core.toggleWrap("blockquote")],
-  turnInto: () => [core.turnInto(heading.setHeading({ level: 2 }))],
+  turnInto: () => [blockTypes.turnInto(heading.setHeading({ level: 2 }))],
   wrapIn: () => [core.wrapIn("blockquote")],
   wrapInColumns: () => [columns.wrapInColumns(2)],
 };
