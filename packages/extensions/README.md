@@ -48,7 +48,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineSubscript`, `defineSuperscript` | ⌘, and ⌘.; each takes the other off |
 | `defineColor` | Text and background colors; ⌘⇧H (`toggleHighlight`) toggles a background |
 | `defineLink` | Links; a URL pasted over selected text links it; a web address typed and followed by a space becomes one; where the text can't be edited (the `"comment"` and `"view"` modes), a click opens a link in a new tab |
-| `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are core's commands, which prosemirror-history's `undo` and `redo` run. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
+| `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are core's commands; with `defineHistory` they run prosemirror-history's. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
 | `defineBlockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |
 | `defineBlockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
 | `defineBaseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins |
@@ -174,7 +174,7 @@ The variables use `light-dark()`, so the `color-scheme` where the text is drawn 
 
 For HTML read outside the editor, write the values out for one scheme: `getHTML(doc, { serializer: colorSerializer(doc.type.schema, { palette, scheme: "light" }) })`.
 
-A pasted `<mark>` takes the `highlight` background, `"yellow"` unless `defineColor({ highlight })` says otherwise, the one ⌘⇧H toggles.
+A pasted `<mark>` gets `defineColor`'s `highlight` background, the one ⌘⇧H toggles: `"yellow"` unless `highlight` names another.
 
 ### Block types
 
