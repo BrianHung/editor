@@ -11,22 +11,7 @@ export interface EmbedMatch {
   height?: number;
 }
 
-/**
- * A site whose links can be embedded: how a link becomes a frame, and what that frame may do.
- *
- * ```ts
- * const loom: EmbedProvider = {
- *   name: "loom",
- *   title: "Loom",
- *   match(url) {
- *     const id = url.hostname.replace(/^www\./, "") === "loom.com" && /^\/share\/([\w-]+)/.exec(url.pathname)?.[1];
- *     return id ? { src: `https://www.loom.com/embed/${id}`, aspectRatio: 16 / 9 } : null;
- *   },
- *   sandbox: ["allow-scripts", "allow-same-origin", "allow-popups", "allow-presentation"],
- *   allow: ["fullscreen", "picture-in-picture"],
- * };
- * ```
- */
+/** A site whose links can be embedded: how a link becomes a frame, and what that frame may do. */
 export interface EmbedProvider {
   /** A stable id, as views and HTML give it in `data-provider`: `"youtube"`. */
   name: string;

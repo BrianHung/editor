@@ -80,18 +80,8 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
 }
 
 /**
- * An embed, on `MediaBlock`'s parts: its provider's page in a sandboxed frame, with handles to
- * resize it, and its caption below. The frame is drawn only for a link a provider takes now, from
- * that provider's address and sandbox; an empty embed shows a button that opens its picker. While
- * the embed isn't selected (or a block is being dragged), a shield over the frame takes the
- * pointer, so a click selects the block and a drop lands in the editor.
- *
- * Unstyled. `[data-slot=media-block][data-node=embed]` has the `MediaBlock.Root` attributes and `data-url`,
- * `data-provider`, `data-unsupported` and `data-loading`, and `--editor-media-aspect` (its stored
- * `aspectRatio`, else its provider's) or `--editor-media-height`.
- * Inside are `[data-slot=media-frame]`, `[data-slot=media-shield]`,
- * `[data-slot=media-resize][data-side]`, `[data-slot=media-placeholder]`,
- * `[data-slot=embed-unsupported]` and the `figcaption`.
+ * An embed on `MediaBlock`'s parts: its provider's page in a sandboxed `[data-slot=media-frame]`,
+ * under a `[data-slot=media-shield]` that takes the pointer while it isn't selected.
  */
 export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nodeProps, children, ...props }, ref) {
   const labels = useEmbedLabels();
@@ -130,13 +120,8 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
 });
 
 /**
- * A bookmark, on `MediaBlock`'s parts: its link as a card with the page's title, description, icon
- * and picture, as `fetchBookmark` found them, or the link alone. Pressing the card selects the
- * block; a click opens the page in a new tab. Unstyled: `[data-slot=media-block][data-node=bookmark]` has
- * `data-selected`, `data-loading` (while `fetchBookmark` looks it up) and `data-caption="hidden"`;
- * with no title it shows its host. The card is
- * `a[data-slot=bookmark-card]` with `[data-slot=bookmark-title]`, `-description`, `-url`, `-icon`
- * and `-image`.
+ * A bookmark on `MediaBlock`'s parts: its link as an `a[data-slot=bookmark-card]` with the page's
+ * title, description, icon and picture, or its host alone.
  */
 export const BookmarkView = forwardRef<HTMLElement, Props>(function BookmarkView({ nodeProps, children, ...props }, ref) {
   const { url, title } = bookmarkAttrsOf(nodeProps.node);
