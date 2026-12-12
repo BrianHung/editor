@@ -277,12 +277,8 @@ export const setTableOfContentsColor =
   };
 
 /**
- * A table of contents: the `table_of_contents` block, the headings as a facet (`headingsOf(state)`),
- * and the mark on the heading `scrollToHeading` went to. Add `defineBlockIds()` from
- * `@editor-components/block-ids` for each heading's `id`.
- *
- * The block renders as an empty `<nav>`; add `defineTableOfContentsViews()` from
- * `@editor-components/toc/react` to draw it.
+ * A table of contents: the `table_of_contents` block, the headings as a facet (`headingsOf`), and
+ * the mark on the heading `scrollToHeading` went to.
  */
 export function defineTableOfContents() {
   return union(
