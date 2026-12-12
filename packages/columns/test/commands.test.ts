@@ -30,6 +30,9 @@ describe("wrapInColumns", () => {
     apply(extension, doc(p("o<a>ne"), p("tw<b>o"), p("three")), wrapInColumns(2), doc(row(column(p("o<a>ne"), p("tw<b>o")), column(p())), p("three"))));
 
   test("fails inside columns", () => apply(extension, doc(row(column(p("o<a>ne")), column(p()))), wrapInColumns(2), null));
+
+  test("fails over blocks holding a row, as columns never nest", () =>
+    apply(extension, doc(p("<a>a"), row(column(p("x")), column(p("y"))), p("b<b>")), wrapInColumns(2), null));
 });
 
 describe("setColumnWidths", () => {

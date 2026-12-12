@@ -101,7 +101,7 @@ export const wrapInColumns =
     }
     if (!range) return false;
     const blocks = range.parent.content.cut(range.start - range.$from.start(range.depth), range.end - range.$from.start(range.depth));
-    if (!t.column.validContent(blocks)) return false;
+    if (!holdsAsColumn(t, blocks)) return false;
     if (dispatch) {
       const columns = [t.column.create(null, blocks)];
       for (let i = 1; i < count; i++) columns.push(t.column.create(null, t.paragraph.create()));
@@ -153,6 +153,16 @@ export function removeBlocks(tr: Transaction, from: number, to: number): Transac
   return tr.deleteRange(from, to);
 }
 
+/** Whether blocks can be a column's content: a column takes them, and they hold no row, as columns never nest. */
+function holdsAsColumn(t: Types, content: Fragment): boolean {
+  let nested = false;
+  content.descendants((n) => {
+    if (n.type === t.list) nested = true;
+    return !nested;
+  });
+  return !nested && t.column.validContent(content);
+}
+
 /** Whether the blocks from `from` to `to` can go beside the block (or column) at `target`. */
 function canPlace(state: EditorState, from: number, to: number, target: number): boolean {
   const t = types(state);
@@ -160,13 +170,7 @@ function canPlace(state: EditorState, from: number, to: number, target: number):
   if (!t || !node) return false;
   // Onto itself, or beside a block holding it, which goes when they leave it.
   if (target < to && target + node.nodeSize > from) return false;
-  const content = state.doc.slice(from, to).content;
-  let nested = false;
-  content.descendants((n) => {
-    if (n.type === t.list) nested = true;
-    return !nested;
-  });
-  if (nested || !t.column.validContent(content)) return false;
+  if (!holdsAsColumn(t, state.doc.slice(from, to).content)) return false;
   if (node.type === t.column) {
     // A column holding only what is dragged: it would go beside itself.
     return !(from === target + 1 && to === target + node.nodeSize - 1);

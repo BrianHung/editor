@@ -108,6 +108,13 @@ test("Backspace at a column's start joins it to the column before, which then gi
   expect(view.state.selection.from).toBe(at(view, "A2B") + 3);
 });
 
+test("Backspace at the start of a list item with items under it, first in a column, takes the item out of the list, its children kept", () => {
+  const { view, doc, select, press } = page(row("<p>A</p>", "<ul><li><p>x</p><ul><li><p>child</p></li></ul></li></ul>"));
+  select(at(view, "x") + 1);
+  press("Backspace");
+  expect(doc()).toBe('doc(column_list(column(paragraph("A")), column(paragraph("x"), bullet_list(list_item(paragraph("child"))))))');
+});
+
 test("a preview draws shares on a row's columns, leaving the document alone, until it changes", () => {
   const { view } = page(row("<p>A</p>", "<p>B</p>"));
   const pos = at(view, "A") - 2;
