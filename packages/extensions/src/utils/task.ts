@@ -1,12 +1,10 @@
+import { isElement } from "@editor-components/core";
 import type { Command } from "prosemirror-state";
 
 /**
  * List items that are to-dos in HTML from elsewhere: a checkbox first in the item (GitHub, Markdown
  * renderers, Notion, this editor's copied HTML), or `role="checkbox"` (Google Docs).
  */
-
-/** Whether a node is an element, by its type, as `instanceof` can't tell for one from another window. */
-const isElement = (node: Node): node is Element => node.nodeType === 1;
 
 /** The item's checkbox input: its first child, or first in its first paragraph or label. */
 const boxOf = (li: Element) => li.querySelector(":scope > input[type=checkbox], :scope > :is(p, label, span):first-child > input[type=checkbox]:first-child");

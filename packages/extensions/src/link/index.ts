@@ -1,4 +1,4 @@
-import { defineInputRule, defineMarks, definePlugin, union } from "@editor-components/core";
+import { defineInputRule, defineMarks, definePlugin, union, isElement } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import type { MarkType, Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
@@ -145,7 +145,7 @@ const openOnClick = () => {
           return false;
         },
         click(view, event) {
-          if (view.editable || event.button !== 0 || !(event.target instanceof Element)) return false;
+          if (view.editable || event.button !== 0 || !isElement(event.target)) return false;
           const link = event.target.closest("a[href]");
           const href = link?.getAttribute("href");
           if (!link || !href || !view.dom.contains(link) || !isSafeURL(href)) return false;

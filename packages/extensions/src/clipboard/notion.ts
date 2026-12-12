@@ -1,3 +1,4 @@
+import { isElement } from "@editor-components/core";
 /**
  * Notion. Its HTML is its Markdown export as HTML: a to-do is an item that starts `[x]`, a callout is
  * the text `<aside>`, and colors and toggles aren't in it. The blocks themselves are on the clipboard
@@ -16,7 +17,6 @@ export function isNotion(doc: Document): boolean {
 
 // By node type, as `instanceof` can't tell for a node from another window (the editor's, in an iframe).
 const isText = (node: Node): node is Text => node.nodeType === 3;
-const isElement = (node: Node): node is Element => node.nodeType === 1;
 
 /** The first text in an element, outside nested lists. */
 function firstText(el: Element): Text | null {

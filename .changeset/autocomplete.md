@@ -8,8 +8,10 @@ Breaking: `moveCompletionHighlight`, `openCompletionSubmenu` and `closeCompletio
 
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `closeCompletion` is now `Command` values, so write `closeCompletion(state, dispatch)` and bind `closeCompletion` in a keymap, not `closeCompletion()`.
 
-The open list's keys are named commands, `completionKeys` (`start`, `next`, `previous`, `nextPage`, `previousPage`, `pick`, `close`, `openSubmenu`, `closeSubmenu`, `keepCaret`), bound at the highest priority as CodeMirror's `completionKeymap` is, so a host can rebind or unbind any of them (`completionKeys.pick.bind(["Mod-Enter"])`). The plugin reads only Enter or Tab held while a source is answering.
+The open list's keys are named commands, `completionKeys` (`start`, `next`, `previous`, `nextPage`, `previousPage`, `pick`, `close`, `openSubmenu`, `closeSubmenu`, `keepCaret`), bound at the highest priority as CodeMirror's `completionKeymap` is, so a host can rebind or unbind any of them (`completionKeys.pick.bind(["Mod-Enter"])`). The plugin reads only Enter or Tab pressed on a list that waits for a source with nothing yet to pick: it is held until the answer, then picks or dismisses the list.
 
 Breaking: a command creator always takes an argument. `openCompletion` and `acceptCompletion` are `Command` values (⌃Space; Enter and Tab), and their other forms are creators of their own: `openCompletionWith(trigger)` types a trigger first, for a button that opens a menu (was `openCompletion({ trigger })`), and `acceptCompletionAt(index)` picks an option by index (was `acceptCompletion(index)`). `OpenCompletionOptions` is gone.
 
 A transaction's effects apply in its order, as CodeMirror's: `sequence(closeCompletion, openCompletion)` opens the list, and two submenu effects nest. A `validFor` regular expression is anchored at each end it leaves open, as CodeMirror's `ensureAnchor`: `/^\w*/` now also needs the query to end there.
+
+Breaking: Enter or Tab pressed before any list shows is the text's, as in CodeMirror; it is no longer held for a slow source and pressed again after.

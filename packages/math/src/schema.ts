@@ -1,7 +1,8 @@
+import { isElement } from "@editor-components/core";
 import { Fragment, type NodeSpec, type Schema, type TagParseRule } from "prosemirror-model";
 
 /** The TeX source of rendered math: KaTeX's annotation, MathML's alt text, or a MediaWiki image's alt. */
-function texOf(dom: HTMLElement): string | null {
+function texOf(dom: Element): string | null {
   return (
     dom.querySelector('annotation[encoding="application/x-tex"]')?.textContent ??
     dom.querySelector("math[alttext]")?.getAttribute("alttext") ??
@@ -11,7 +12,7 @@ function texOf(dom: HTMLElement): string | null {
 }
 
 /** Wikipedia marks displayed math by its fallback image's class; the element is a span either way. */
-const isDisplayed = (dom: HTMLElement) => dom.querySelector(".mwe-math-fallback-image-display") !== null;
+const isDisplayed = (dom: Element) => dom.querySelector(".mwe-math-fallback-image-display") !== null;
 
 /**
  * A rule that reads rendered math (KaTeX, MathML, Wikipedia) from elements matching `tag`, its TeX
@@ -22,7 +23,7 @@ const rendered = (tag: string, accept: (dom: HTMLElement) => boolean = () => tru
   ...(priority === undefined ? {} : { priority }),
   getAttrs: (dom) => (accept(dom) && texOf(dom) !== null ? null : false),
   getContent: (dom, schema: Schema) => {
-    const tex = dom instanceof HTMLElement ? texOf(dom)?.trim() : undefined;
+    const tex = isElement(dom) ? texOf(dom)?.trim() : undefined;
     return tex ? Fragment.from(schema.text(tex)) : Fragment.empty;
   },
 });

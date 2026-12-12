@@ -69,4 +69,5 @@ export {
   undo,
   wrapIn,
 } from "./commands";
+export { isElement, isNode } from "./dom";
 export { leafText } from "./text";

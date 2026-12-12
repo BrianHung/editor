@@ -178,8 +178,10 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
   table keyed by schema shares them between editors. A plugin given as an object is in every editor
   made from the extension, so what changes per editor lives in plugin state or the plugin's
   `view()`, never a module or a closure, and DOM comes from the view's own document.
-  `scripts/check-per-view.mjs` flags module-level mutable state that a plugin reads, and the global
-  `document` and `window`.
+  A node is told by `nodeType` (core's `isElement`, `isNode`), as prosemirror-view does, since
+  `instanceof Element` is false for one of another window. `scripts/check-per-view.mjs` flags
+  module-level mutable state that a plugin reads, the global `document` and `window`, `instanceof` a
+  DOM constructor, and `new` one from the globals.
 - **React parts.** A part group's `X.Root` takes its hook's result as `value` (and `onValueChange`
   where the value is the app's). Parts read context, never `nodeProps`: a part inside a node view
   reads it with `useNodeProps()`. A hook is `use<Thing>(options?)`, with `Use<Thing>Options` and an

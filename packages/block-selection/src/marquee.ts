@@ -1,4 +1,4 @@
-import { addEffects } from "@editor-components/core";
+import { addEffects, isElement } from "@editor-components/core";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { Selection } from "prosemirror-state";
 import type { Node as ProseMirrorNode } from "prosemirror-model";
@@ -47,9 +47,6 @@ function nearestBlock(view: EditorView, text: Box, y: number): number | null {
   const found = view.posAtCoords({ left: (text.left + text.right) / 2, top });
   return found ? topLevelAt(view.state.doc, found.inside >= 0 ? found.inside : found.pos) : null;
 }
-
-/** Whether a node is an element, by its type, as `instanceof` can't tell for one from another window. */
-const isElement = (node: Node | EventTarget | null): node is Element => !!node && "nodeType" in node && node.nodeType === 1;
 
 /** A top-level block's box on screen. */
 const boxOf = (view: EditorView, pos: number) => {

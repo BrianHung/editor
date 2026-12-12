@@ -312,34 +312,40 @@ test("an announcement in other words is given the list it is about", async () =>
   }
 });
 
-test("Enter pressed before a slow source's first answer waits for it, then picks, or goes on to the text when no list opens", async () => {
+test("Enter pressed before any list shows is the text's: no key is held, so none is pressed again", async () => {
   const people = deferred();
   const { view, type, press } = editor(people.source);
   type("@");
   await settle();
   type("ad");
-  // Nothing shows yet, but Enter is the list's, not the text's.
   expect(status(view.state)).toBeNull();
   expect(press("Enter")).toBe(true);
-  expect(text(view)).toBe("@ad");
-  // Its first answer is for "@", so it is asked again for "@ad"; Enter still waits.
+  expect(view.state.doc.childCount).toBe(2);
   people.answer(0, ["Ada", "Alan"]);
   await settle();
-  expect(people.asked).toEqual(["", "ad"]);
   expect(text(view)).toBe("@ad");
-  people.answer(1, ["Ada"]);
-  await settle();
-  expect(text(view)).toBe("Ada");
   expect(status(view.state)).toBeNull();
+});
 
-  const others = deferred();
-  const more = editor(others.source);
-  more.type("@");
-  more.press("Enter");
+test("Enter held on a waiting list that answers with nothing dismisses it, and stays out of the text", async () => {
+  const people = deferred();
+  const { view, type, press } = editor(people.source);
+  type("@");
   await settle();
-  others.answer(0, []);
+  people.answer(0, []);
   await settle();
-  expect(more.view.state.doc.childCount).toBe(2);
+  type("g");
+  await settle();
+  people.answer(1, []);
+  await settle();
+  type("r");
+  await settle();
+  expect(press("Enter")).toBe(true);
+  people.answer(2, []);
+  await settle();
+  expect(status(view.state)).toBeNull();
+  expect(text(view)).toBe("@gr");
+  expect(view.state.doc.childCount).toBe(1);
 });
 
 test("a query in flight survives the editor being reconfigured, and destroying the editor aborts it", async () => {

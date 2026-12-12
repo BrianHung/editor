@@ -138,15 +138,13 @@ export function hold(view: EditorView, pressed: HeldKey): true {
   return true;
 }
 
-/** Once no source is answering, act on a held key: pick from the list, dismiss an empty one, or press the key in the text. */
+/** Once no source is answering, act on a held key: pick from the list, or dismiss an empty one. */
 function release(view: EditorView) {
   const value = key.getState(view.state);
   const held = value?.held;
   if (!held || value.active.some((a) => a.state === PENDING)) return;
   view.dispatch(addEffects(view.state.tr, holdEffect.of(null)));
-  if (value.open?.options.length) acceptCompletion(view.state, view.dispatch, view);
-  else if (value.open) closeCompletion(view.state, view.dispatch, view);
-  else view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: held })));
+  if (!acceptCompletion(view.state, view.dispatch, view)) closeCompletion(view.state, view.dispatch, view);
 }
 
 /** The text lost focus: close the list once focus has settled, unless it moved into the list. */

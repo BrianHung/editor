@@ -4,6 +4,10 @@
 //   keyed by a view or a state.
 // - the global `document` or `window`, which aren't a view's own in an iframe: use
 //   `view.dom.ownerDocument` and its `defaultView`. `typeof document` guards are allowed.
+// - `instanceof` a DOM constructor (`Element`, `KeyboardEvent`), false for a node or an event of
+//   another window: check `nodeType`, as core's `isElement` does.
+// - `new` a DOM constructor from the globals (`new KeyboardEvent`, `new ResizeObserver`): take it from
+//   the view's window, or don't make one.
 // It reads each file alone, by name, so a plugin that reaches a module's state through a helper is
 // not seen. scripts/per-view-allowed.json lists the exceptions, each with why. With --strict it
 // fails on any other; without, it only warns.
@@ -16,6 +20,30 @@ const files = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages
   .filter((f) => /\.tsx?$/.test(f) && !f.startsWith("packages/test-utils/"));
 const allowed = new Set(JSON.parse(readFileSync(new URL("./per-view-allowed.json", import.meta.url), "utf8")).map((a) => `${a.file}: ${a.name}`));
 const strict = process.argv.includes("--strict");
+
+/** The page's DOM constructors, which are another window's in an iframe. `DOMRect` is only numbers. */
+const DOM =
+  /^(Node|Element|Text|Comment|Document|DocumentFragment|ShadowRoot|Window|EventTarget|Range|Selection|DOMParser|XMLSerializer|DataTransfer|Image|Option|Audio|File|ResizeObserver|IntersectionObserver|MutationObserver|(HTML|SVG|MathML)\w*Element|\w*Event)$/;
+
+/** The names a file declares itself, which shadow the globals: core's `html.ts` has its own `Element`. */
+function declared(source) {
+  const names = new Set();
+  const visit = (node) => {
+    if (
+      (ts.isClassDeclaration(node) ||
+        ts.isFunctionDeclaration(node) ||
+        ts.isVariableDeclaration(node) ||
+        ts.isImportSpecifier(node) ||
+        ts.isImportClause(node)) &&
+      node.name &&
+      ts.isIdentifier(node.name)
+    )
+      names.add(node.name.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return names;
+}
 
 const MUTATORS = new Set(["push", "pop", "shift", "unshift", "splice", "sort", "set", "add", "delete", "clear"]);
 
@@ -87,11 +115,21 @@ for (const file of files) {
     file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
   const mutable = mutableNames(source);
+  const own = declared(source);
+  const isDOM = (node) => ts.isIdentifier(node) && DOM.test(node.text) && !own.has(node.text);
   const report = (node, name, why) => {
     if (allowed.has(`${file}: ${name}`)) return;
     found.push(`${file}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1}: ${name}: ${why}`);
   };
   const visit = (node) => {
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword && isDOM(node.right))
+      report(
+        node,
+        node.right.text,
+        `\`instanceof ${node.right.text}\` is false for one of another window: check \`nodeType\` (core's \`isElement\`, \`isNode\`).`,
+      );
+    if (ts.isNewExpression(node) && isDOM(node.expression))
+      report(node, node.expression.text, `the global \`${node.expression.text}\`: take it from the view's window (\`view.dom.ownerDocument.defaultView\`).`);
     if (ts.isIdentifier(node) && isReference(node)) {
       if (mutable.has(node.text) && inPlugin(node))
         report(node, node.text, "a module's mutable state, read by a plugin: keep it in plugin state, its view, or a WeakMap by view.");

@@ -1,3 +1,4 @@
+import { isElement } from "@editor-components/core";
 import {
   CODE_LANGUAGES,
   type CodeLanguage,
@@ -77,7 +78,7 @@ export function useCodeLanguageMenu({ languages = CODE_LANGUAGES, onPick }: UseC
     if (!view || pos === null) return null;
     return elementAnchor(() => {
       const dom = view.isDestroyed ? null : view.nodeDOM(pos);
-      return dom instanceof Element ? dom.querySelector("[data-slot=code-language]") : null;
+      return isElement(dom) ? dom.querySelector("[data-slot=code-language]") : null;
     }, view.dom);
   }, [view, pos]);
   return { open: pos !== null, language, languages: offered, pick, close, anchor };

@@ -1,4 +1,4 @@
-import { leafText } from "@editor-components/core";
+import { leafText, isElement } from "@editor-components/core";
 import type { Markdown } from "@editor-components/markdown";
 import { DOMParser, DOMSerializer, Fragment, type Node, type Schema, type Slice } from "prosemirror-model";
 
@@ -55,7 +55,7 @@ function sliceOf(range: Range, root: Element, schema: Schema): Slice | null {
   let held: globalThis.Node = range.cloneContents();
   // The elements around the selection, without their other children: in a code block, the code
   // keeps its block; in a list, the item keeps its list.
-  for (let at = inside instanceof Element ? inside : inside.parentElement; at && at !== root; at = at.parentElement) {
+  for (let at = isElement(inside) ? inside : inside.parentElement; at && at !== root; at = at.parentElement) {
     const copy = at.cloneNode(false);
     copy.appendChild(held);
     held = copy;

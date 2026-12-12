@@ -1,3 +1,4 @@
+import { isElement } from "@editor-components/core";
 import { useCodeBlock } from "@editor-components/code-block/react";
 import { codePreviewOf } from "@editor-components/mermaid";
 import { useEditorView } from "@editor-components/react";
@@ -19,7 +20,7 @@ export function useMermaidDiagram(): UseMermaidDiagram {
     shown: mode === "preview" || mode === "split",
     diagram: () => {
       const dom = view?.nodeDOM(getPos());
-      return dom instanceof Element ? dom.querySelector<SVGSVGElement>("[data-slot=mermaid-diagram] > svg") : null;
+      return isElement(dom) ? dom.querySelector<SVGSVGElement>("[data-slot=mermaid-diagram] > svg") : null;
     },
   };
 }

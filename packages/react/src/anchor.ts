@@ -1,3 +1,4 @@
+import { isElement } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 
 /**
@@ -61,7 +62,7 @@ export function lineAnchor(view: EditorView, pos: number): VirtualAnchor {
       if (view.isDestroyed) return caret;
       const $pos = view.state.doc.resolve(Math.min(pos, view.state.doc.content.size));
       const dom = $pos.depth > 0 ? view.nodeDOM($pos.before()) : null;
-      if (!(dom instanceof Element)) return caret;
+      if (!isElement(dom)) return caret;
       const line = dom.getBoundingClientRect();
       return new DOMRect(caret.left, line.top, caret.width, line.height);
     },

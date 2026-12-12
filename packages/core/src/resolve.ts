@@ -5,6 +5,7 @@ import { type Command, type EditorState, Plugin, type PluginKey } from "prosemir
 import type { NodeViewConstructor } from "prosemirror-view";
 import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
 import { clickCount } from "./clicks";
+import { isElement } from "./dom";
 import {
   type AnyFacet,
   type CompartmentRef,
@@ -352,8 +353,7 @@ function addAttrs(out: DOMOutputSpec, written: Record<string, string>): DOMOutpu
   }
   if (typeof out !== "object" || out === null) return out;
   const dom = "dom" in out ? out.dom : out;
-  if (typeof HTMLElement !== "undefined" && dom instanceof HTMLElement)
-    for (const [k, v] of Object.entries(written)) dom.setAttribute(k, joinAttr(k, dom.getAttribute(k) ?? undefined, v));
+  if (isElement(dom)) for (const [k, v] of Object.entries(written)) dom.setAttribute(k, joinAttr(k, dom.getAttribute(k) ?? undefined, v));
   return out;
 }
 

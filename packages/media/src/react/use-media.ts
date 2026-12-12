@@ -1,3 +1,4 @@
+import { isElement } from "@editor-components/core";
 import {
   acceptsMediaLink,
   closeMediaPicker,
@@ -33,7 +34,7 @@ function posOf(view: EditorView, el: Element): number | null {
 }
 
 /** What a toolbar is positioned against: the block's frame, or the block. */
-const frameOf = (dom: unknown) => (dom instanceof Element ? (dom.querySelector("[data-slot=media-frame]") ?? dom) : null);
+const frameOf = (dom: unknown) => (isElement(dom) ? (dom.querySelector("[data-slot=media-frame]") ?? dom) : null);
 
 /** The frame of the block at `pos` as an anchor, found again each time it is measured. */
 const useFrameAnchor = (view: EditorView | null, pos: number | null) =>
@@ -58,7 +59,7 @@ function useHoveredMedia(view: EditorView | null) {
     const dom = view?.dom;
     if (!dom?.ownerDocument.defaultView?.matchMedia?.("(hover: hover)").matches) return;
     const over = (event: PointerEvent) => {
-      const block = event.target instanceof Element ? event.target.closest("[data-slot=media-block]") : null;
+      const block = isElement(event.target) ? event.target.closest("[data-slot=media-block]") : null;
       if (block && dom.contains(block)) {
         stay();
         setHovered(block);
@@ -184,7 +185,7 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
       (share: number | null) => {
         if (pos === null || !view) return;
         const dom = view.nodeDOM(pos);
-        const column = dom instanceof HTMLElement ? dom.clientWidth : 0;
+        const column = isElement(dom) ? dom.clientWidth : 0;
         // A size of its own puts a block that reached past the column back in it.
         run(setMediaAttrs({ width: share === null || !column ? null : Math.round(column * share), layout: null }, pos));
       },

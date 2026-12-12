@@ -9,6 +9,7 @@ import {
   Priority,
   union,
   withPriority,
+  isElement,
 } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { type Command, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -41,7 +42,7 @@ export {
 
 /** Elements that lay out as blocks, which an inline cell can't hold. */
 const BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|DD|DIV|DL|DT|FIGURE|FOOTER|H[1-6]|HEADER|LI|OL|P|PRE|SECTION|UL)$/;
-const isBlock = (node: Node): boolean => node instanceof Element && BLOCK.test(node.tagName);
+const isBlock = (node: Node): boolean => isElement(node) && BLOCK.test(node.tagName);
 
 /**
  * A cell's content as inline content: Google Docs, Word and Notion wrap a cell's text in paragraphs,
@@ -59,9 +60,9 @@ function cellContent(cell: HTMLElement): HTMLElement {
     out.append(node.cloneNode(true));
   };
   const walk = (parent: Element) => {
-    const blocks = [...parent.childNodes].some((child) => isBlock(child) || (child instanceof Element && [...child.querySelectorAll("*")].some(isBlock)));
+    const blocks = [...parent.childNodes].some((child) => isBlock(child) || (isElement(child) && [...child.querySelectorAll("*")].some(isBlock)));
     for (const child of parent.childNodes) {
-      const holdsBlocks = child instanceof Element && (isBlock(child) || [...child.querySelectorAll("*")].some(isBlock));
+      const holdsBlocks = isElement(child) && (isBlock(child) || [...child.querySelectorAll("*")].some(isBlock));
       if (holdsBlocks) {
         lineEnded = true;
         walk(child);

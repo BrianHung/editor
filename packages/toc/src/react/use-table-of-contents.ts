@@ -1,3 +1,4 @@
+import { isElement } from "@editor-components/core";
 import { type Heading, headingsOf, type ScrollToHeadingOptions, scrollToHeading, tableOfContentsAttrsOf } from "@editor-components/toc";
 import { useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
@@ -53,7 +54,7 @@ export function useTableOfContents(options?: UseTableOfContentsOptions): UseTabl
   const filter = options?.filter;
   const list = useMemo(() => (filter ? all.filter((h) => filter(h)) : all), [all, filter]);
   const labels = useContext(TableOfContentsLabels);
-  useStopEvent((_view, event) => event.target instanceof Element && !!event.target.closest("[data-slot=toc-link]"));
+  useStopEvent((_view, event) => isElement(event.target) && !!event.target.closest("[data-slot=toc-link]"));
   const minLevel = list.reduce((min, h) => Math.min(min, h.level), Number.POSITIVE_INFINITY);
   const getLinkProps = useCallback(
     (heading: Heading) => ({

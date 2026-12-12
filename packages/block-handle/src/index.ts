@@ -11,6 +11,8 @@ import {
   type TransactionUpdate,
   transactionListeners,
   union,
+  isElement,
+  isNode,
 } from "@editor-components/core";
 import { type BlockRange, blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
 import { type Command, type EditorState, Plugin, PluginKey, type PluginView, Selection, type Transaction } from "prosemirror-state";
@@ -131,10 +133,6 @@ function hoverOf(view: EditorView): Hover {
  */
 export const blockHoverOf = (view: EditorView): BlockHover => hoverOf(view);
 
-// By node type, as `instanceof` can't tell a node of another window (an editor in an iframe).
-const isNode = (target: EventTarget | null): target is Node => !!target && "nodeType" in target;
-const isHTMLElement = (node: Node | null): node is HTMLElement => node?.nodeType === 1 && "style" in node;
-
 /** The block under the pointer: a list item rather than its paragraph, and one block of several selected. */
 function blockAtPoint(view: EditorView, x: number, y: number): number | null {
   const box = view.dom.getBoundingClientRect();
@@ -156,16 +154,16 @@ function blockAtPoint(view: EditorView, x: number, y: number): number | null {
  * What a drag shows under the pointer: the block, or for several a copy of them all, put in the page
  * for the moment the browser takes its picture.
  */
-function dragImage(view: EditorView, block: BlockRange): HTMLElement | null {
+function dragImage(view: EditorView, block: BlockRange): Element | null {
   const first = view.nodeDOM(block.from);
-  if (!isHTMLElement(first) || block.endIndex - block.startIndex < 2) return isHTMLElement(first) ? first : null;
+  if (!isElement(first) || block.endIndex - block.startIndex < 2) return isElement(first) ? first : null;
   const stack = view.dom.ownerDocument.createElement("div");
-  stack.style.cssText = `position:fixed;top:-10000px;left:0;width:${first.offsetWidth}px;pointer-events:none`;
+  stack.style.cssText = `position:fixed;top:-10000px;left:0;width:${first.getBoundingClientRect().width}px;pointer-events:none`;
   stack.className = view.dom.className;
   stack.setAttribute("data-slot", view.dom.getAttribute("data-slot") ?? "");
   for (let i = block.startIndex, pos = block.from; i < block.endIndex; i++) {
     const dom = view.nodeDOM(pos);
-    if (isHTMLElement(dom)) stack.append(dom.cloneNode(true));
+    if (isElement(dom)) stack.append(dom.cloneNode(true));
     pos += block.parent.child(i).nodeSize;
   }
   // Inside the editor's parent, so its tokens and styles apply to the copy.

@@ -1,4 +1,4 @@
-import { defineNodeAttr, definePlugin, union } from "@editor-components/core";
+import { defineNodeAttr, definePlugin, union, isNode } from "@editor-components/core";
 import { type Command, type EditorState, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES, type PageAttrs } from "./attrs";
@@ -98,7 +98,7 @@ const pressKeepsPageStill = () =>
     view(view) {
       const win = view.dom.ownerDocument.defaultView;
       const down = (e: MouseEvent) => {
-        if (e.button === 0 && e.target instanceof Node && view.dom.contains(e.target)) pressed.set(view, { x: e.clientX, y: e.clientY });
+        if (e.button === 0 && isNode(e.target) && view.dom.contains(e.target)) pressed.set(view, { x: e.clientX, y: e.clientY });
       };
       // ProseMirror's own distance for a press that moved.
       const move = (e: MouseEvent) => {

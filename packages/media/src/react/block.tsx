@@ -1,3 +1,4 @@
+import { isElement } from "@editor-components/core";
 import { mediaWidthCSS } from "#internal";
 import { blockWidthOf } from "@editor-components/extensions/block-width";
 import { type NodeViewComponentProps, useNodeProps } from "@editor-components/react";
@@ -78,7 +79,7 @@ export const Frame = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div"> 
       onMouseDown={(event: ReactMouseEvent<HTMLDivElement>) => {
         onMouseDown?.(event);
         if (event.defaultPrevented || !selectOnPress || event.button !== 0) return;
-        if (event.target instanceof Element && event.target.closest("button, a, [data-slot=media-resize]")) return;
+        if (isElement(event.target) && event.target.closest("button, a, [data-slot=media-resize]")) return;
         event.preventDefault();
         block.select();
       }}

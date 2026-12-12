@@ -1,3 +1,4 @@
+import { isElement } from "@editor-components/core";
 import {
   changeMentionDate,
   closeDatePicker,
@@ -106,7 +107,7 @@ export function useDatePicker(): UseDatePicker {
     if (!view || pos === null) return null;
     return elementAnchor(() => {
       const dom = view.isDestroyed ? null : view.nodeDOM(pos);
-      return dom instanceof Element ? dom : null;
+      return isElement(dom) ? dom : null;
     }, view.dom);
   }, [view, pos]);
   const ref = useCallback((element: HTMLElement | null) => {

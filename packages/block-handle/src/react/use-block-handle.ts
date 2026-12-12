@@ -1,14 +1,10 @@
 import { blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenu } from "@editor-components/block-handle";
-import { sequence } from "@editor-components/core";
+import { sequence, isElement, isNode } from "@editor-components/core";
 import { type BlockRange, blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
-
-// By node type, as `instanceof` can't tell a node of another window (an editor in an iframe).
-const isNode = (target: EventTarget | null): target is Node => !!target && "nodeType" in target;
-const isElement = (node: Node | null): node is Element => node?.nodeType === 1;
 
 /**
  * The screen box of the block at `pos`'s first line, so a handle centred on it lines up with the
@@ -65,7 +61,7 @@ const selectBlock =
   };
 
 /** Whether `target` is the handle or a popup it opened (`popupProps`, `partProps`). */
-const isPart = (target: EventTarget | null) => isNode(target) && isElement(target) && !!target.closest("[data-block-handle-part]");
+const isPart = (target: EventTarget | null) => isElement(target) && !!target.closest("[data-block-handle-part]");
 
 const noStore = () => () => {};
 const nothing = () => null;

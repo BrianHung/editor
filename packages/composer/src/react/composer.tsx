@@ -111,9 +111,10 @@ function useMultiline(view: EditorView | null): boolean {
     if (!view) return;
     const measure = () => setMultiline((was) => !emptied(doc) && (was || spansLines(view)));
     measure();
-    if (typeof ResizeObserver === "undefined") return;
+    const win = view.dom.ownerDocument.defaultView;
+    if (!win?.ResizeObserver) return;
     // A narrower box can wrap what fitted.
-    const observer = new ResizeObserver(measure);
+    const observer = new win.ResizeObserver(measure);
     observer.observe(view.dom);
     return () => observer.disconnect();
   }, [view, doc]);

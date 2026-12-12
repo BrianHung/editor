@@ -1,3 +1,4 @@
+import { isElement } from "@editor-components/core";
 import { type DOMOutputSpec, DOMSerializer, type Schema } from "prosemirror-model";
 import type { Palette } from "./palette";
 import { type ColorResolver, colorDOMAttrs, isCSSColor, KINDS } from "./resolve";
@@ -52,6 +53,6 @@ function withAttrs(spec: DOMOutputSpec, attrs: Record<string, string>): DOMOutpu
     return own ? [tag, merged, ...rest] : [tag, merged, ...(second === undefined ? [] : [second]), ...rest];
   }
   const dom = typeof spec === "object" && spec !== null && "dom" in spec ? spec.dom : spec;
-  if (dom instanceof HTMLElement) for (const [key, value] of Object.entries(attrs)) dom.setAttribute(key, join(key, dom.getAttribute(key), value));
+  if (isElement(dom)) for (const [key, value] of Object.entries(attrs)) dom.setAttribute(key, join(key, dom.getAttribute(key), value));
   return spec;
 }

@@ -3,7 +3,7 @@ import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { acceptCompletion, closeCompletion, closeCompletionSubmenu, moveCompletionHighlight, openCompletion, openCompletionSubmenu } from "./commands";
 import { config } from "./config";
-import { type HeldKey, key, PENDING } from "./state";
+import { type HeldKey, key } from "./state";
 import { hold } from "./view";
 
 /** The open list, or null. */
@@ -69,19 +69,14 @@ export const completionKeys = {
 } satisfies Record<string, NamedCommand>;
 
 /**
- * Enter or Tab pressed while a source is still answering, with nothing yet to pick: typed fast,
- * Enter can come before a slow source's first answer. It is held until the answer comes, then
- * picks from the list, or, if none opens, goes on to the text. The one key the plugin reads itself,
- * since a held key is pressed again as it was.
+ * Enter or Tab pressed on a list that is waiting for a source with nothing yet to pick: held until
+ * the answer comes, then it picks from the list, or dismisses an empty one. Before a list shows, the
+ * key is the text's, as in CodeMirror.
  */
 export function holdPendingKey(view: EditorView, event: KeyboardEvent): boolean {
   const value = key.getState(view.state);
-  if (event.isComposing || !value || value.list?.ownKeys) return false;
+  if (event.isComposing || !value?.open || value.list?.ownKeys) return false;
   if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return false;
   const pressed: HeldKey | null = event.key === "Enter" || event.key === "Tab" ? event.key : null;
-  if (!pressed) return false;
-  const { open } = value;
-  if (!open) return value.active.some((a) => a.state === PENDING) && hold(view, pressed);
-  // While the list is waiting with nothing to pick, the key waits for it, rather than breaking the line.
-  return open.pending && !acceptCompletion(view.state, undefined, view) && hold(view, pressed);
+  return !!pressed && value.open.pending && !acceptCompletion(view.state, undefined, view) && hold(view, pressed);
 }

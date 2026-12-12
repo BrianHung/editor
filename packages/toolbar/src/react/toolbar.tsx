@@ -1,4 +1,4 @@
-import { isActive, isEditable, toggleBlockType, toggleMark } from "@editor-components/core";
+import { isActive, isEditable, toggleBlockType, toggleMark, isElement } from "@editor-components/core";
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 import { type ComponentPropsWithoutRef, type ForwardedRef, type KeyboardEvent, forwardRef, useCallback, useMemo } from "react";
@@ -12,10 +12,8 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
 
 /** Whether a key pressed here belongs to a field (a link's URL) rather than to the toolbar. */
 const inField = (target: EventTarget) =>
-  isHTMLElement(target) && (target.isContentEditable || target.matches("input, textarea, select, [role=combobox], [role=textbox]"));
-
-/** An element of any window, as `instanceof HTMLElement` can't tell for one in an iframe. */
-const isHTMLElement = (target: EventTarget): target is HTMLElement => "nodeType" in target && target.nodeType === 1 && "matches" in target;
+  isElement(target) &&
+  (("isContentEditable" in target && target.isContentEditable) || target.matches("input, textarea, select, [role=combobox], [role=textbox]"));
 
 /**
  * The toolbar pattern from React Aria's `useToolbar`: `role="toolbar"`, the arrow keys move between

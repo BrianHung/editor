@@ -1,3 +1,4 @@
+import { isElement } from "@editor-components/core";
 import { closeMath, closeMathTo, type MathExit, mathEditingOf, setMathSource } from "@editor-components/math";
 import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
@@ -55,7 +56,7 @@ export function useMathEditor(): UseMathEditor {
       if (!view || pos === null) return null;
       return elementAnchor(() => {
         const dom = view.isDestroyed ? null : view.nodeDOM(pos);
-        return dom instanceof Element ? dom : null;
+        return isElement(dom) ? dom : null;
       }, view.dom);
     }, [view, pos]),
   };

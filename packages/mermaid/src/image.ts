@@ -26,13 +26,15 @@ export interface DiagramImageOptions {
 export async function diagramImage(svg: SVGSVGElement, { type = "image/svg+xml", scale = 2, background }: DiagramImageOptions = {}): Promise<Blob> {
   const { width, height } = diagramSize(svg);
   const { ownerDocument } = svg;
+  // The diagram's window's serializer, the page's being another in an iframe.
+  const serializer = new (ownerDocument.defaultView ?? globalThis).XMLSerializer();
   const copy = svg.cloneNode(true);
-  if (!isSVG(copy)) return new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
+  if (!isSVG(copy)) return new Blob([serializer.serializeToString(svg)], { type: "image/svg+xml" });
   copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   copy.setAttribute("width", String(width));
   copy.setAttribute("height", String(height));
   copy.style.removeProperty("max-width");
-  const text = new XMLSerializer().serializeToString(copy);
+  const text = serializer.serializeToString(copy);
   const file = new Blob([text], { type: "image/svg+xml" });
   if (type === "image/svg+xml") return file;
   try {
