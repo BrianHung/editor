@@ -1,9 +1,9 @@
-import { defineMode, type EditorMode, setMode, union } from "@editor-components/core";
+import { defineMode, type EditorMode, Priority, setMode, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { redo, undo } from "@editor-components/extensions/history";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { sendableSteps } from "prosemirror-collab";
-import { closeHistory, undoDepth } from "prosemirror-history";
+import { closeHistory, redoDepth, undoDepth } from "prosemirror-history";
 import type { Command, Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
 import {
@@ -14,11 +14,13 @@ import {
   defineSuggestions,
   hideReview,
   proposeEdit,
+  redoAccept,
   rejectAllChanges,
   rejectChange,
   showReview,
+  undoAccept,
 } from "../src";
-import { reviewBaseOf } from "../src/review";
+import { reviewBaseOf, reviewOf } from "../src/review";
 
 const extension = union(defineBasicExtension(), defineReview(), defineMode("edit"));
 let current: ReturnType<typeof setup> | undefined;
@@ -48,7 +50,7 @@ test("accepts and edits undo and redo in the order they were made", () => {
   expect(ids()).toEqual(["changed:1:1"]);
 });
 
-test("an edit made right after an accept is its own undo step, not grouped with the typing before", () => {
+test("an edit made right after an accept is its own undo step; ⌘Z takes back the edits, then, with the document's history done, the accept", () => {
   current = setup(extension, "<p>Hello brave world</p><p>Other</p>");
   const { run, view, doc } = current;
   run(showReview("<p>Hello world</p><p>Other</p>"));
@@ -58,10 +60,50 @@ test("an edit made right after an accept is its own undo step, not grouped with 
   view.dispatch(view.state.tr.insertText(" b", end()));
   run(undo);
   expect(doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Other a"))');
-  run(undo);
-  expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
+  expect(ids()).toEqual([]);
+  // The edit before the accept isn't next to it, so the document's history goes first.
   run(undo);
   expect(doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Other"))');
+  expect(ids()).toEqual(["changed:1:1"]);
+  run(undo);
+  expect(ids()).toEqual(["changed:0:0"]);
+  // Redo the other way: the accept, then the edits.
+  run(redo);
+  expect(ids()).toEqual(["changed:1:1"]);
+  run(redo);
+  run(redo);
+  expect(doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Other a b"))');
+});
+
+test("an accept taken back, then an edit made before it: redo makes the edit again first, then the accept", () => {
+  current = setup(extension, "<p>Hello brave world</p><p>Other</p>");
+  const { run, view, doc } = current;
+  view.dispatch(view.state.tr.insertText(" a", view.state.doc.content.size - 1));
+  run(showReview("<p>Hello world</p><p>Other</p>"));
+  run(acceptChange("changed:0:0"));
+  run(undo);
+  run(undo);
+  expect(ids()).toEqual(["changed:0:0"]);
+  run(redo);
+  expect(doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Other a"))');
+  expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
+  run(redo);
+  expect(ids()).toEqual(["changed:1:1"]);
+});
+
+test("undoAccept and redoAccept take back and make again the last accept, whatever was done since", () => {
+  current = setup(extension, "<p>Hello brave world</p><p>Other</p>");
+  const { run, view, doc } = current;
+  run(showReview("<p>Hello world</p><p>Other</p>"));
+  run(acceptChange("changed:0:0"));
+  view.dispatch(view.state.tr.insertText("!", view.state.doc.content.size - 1));
+  expect(run(undoAccept)).toBe(true);
+  expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
+  expect(doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Other!"))');
+  expect(run(undoAccept)).toBe(false);
+  expect(run(redoAccept)).toBe(true);
+  expect(ids()).toEqual(["changed:1:1"]);
+  expect(run(redoAccept)).toBe(false);
 });
 
 test("accepting changes no document: no step, no doc change, nothing for a listener or a peer", () => {
@@ -190,27 +232,37 @@ test("with prosemirror-collab, an accept sends nothing, so a peer without review
   expect(a!.state.doc.firstChild!.textContent).toMatch(/^(#\?|\?#)Hello brave world$/);
 });
 
-test("past the history's depth, where it cuts its oldest events, an accept still undoes after the edits made since", () => {
-  // In either order of extensions: the review reads the history after each transaction.
-  for (const ext of [extension, union(defineReview(), defineBasicExtension(), defineMode("edit"))]) {
-    current?.destroy();
-    current = setup(ext, "<p>Hello brave world</p><p>Other</p>");
-    const { run, view } = current;
-    const end = () => view.state.doc.content.size - 1;
-    run(showReview("<p>Hello world</p><p>Other</p>"));
-    for (let i = 0; i < 230; i++) view.dispatch(closeHistory(view.state.tr.insertText("a", end())));
-    run(acceptChange("changed:0:0"));
-    for (let i = 0; i < 21; i++) view.dispatch(closeHistory(view.state.tr.insertText("b", end())));
-    // Each undo takes back the last edit, the accept staying, until the edits since it are gone.
-    for (let left = 20; left >= 0; left--) {
-      run(undo);
-      expect(view.state.doc.lastChild!.textContent).toBe(`Other${"a".repeat(230)}${"b".repeat(left)}`);
-      expect(ids()).not.toContain("changed:0:0");
-    }
+test("the review doesn't read the history's state: with the history after it, at the lowest priority, ⌘Z still takes back an accept", () => {
+  current = setup(union(defineReview(), defineMode("edit"), withPriority(defineBasicExtension(), Priority.lowest)), "<p>Hello brave world</p><p>Other</p>");
+  const { run, view } = current;
+  run(showReview("<p>Hello world</p><p>Other</p>"));
+  view.dispatch(view.state.tr.insertText("!", view.state.doc.content.size - 1));
+  run(acceptChange("changed:0:0"));
+  run(undo);
+  expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
+  expect(view.state.doc.lastChild!.textContent).toBe("Other!");
+});
+
+test("past the history's depth, an accept still undoes after the edits made since", () => {
+  current = setup(extension, "<p>Hello brave world</p><p>Other</p>");
+  const { run, view } = current;
+  const end = () => view.state.doc.content.size - 1;
+  run(showReview("<p>Hello world</p><p>Other</p>"));
+  for (let i = 0; i < 230; i++) view.dispatch(closeHistory(view.state.tr.insertText("a", end())));
+  run(acceptChange("changed:0:0"));
+  for (let i = 0; i < 21; i++) view.dispatch(closeHistory(view.state.tr.insertText("b", end())));
+  for (let left = 20; left >= 0; left--) {
     run(undo);
-    expect(ids()).toContain("changed:0:0");
-    expect(view.state.doc.lastChild!.textContent).toBe(`Other${"a".repeat(230)}`);
+    expect(view.state.doc.lastChild!.textContent).toBe(`Other${"a".repeat(230)}${"b".repeat(left)}`);
+    expect(ids()).not.toContain("changed:0:0");
   }
+  // On through what the history kept of the edits before it, then the accept.
+  while (undoDepth(view.state) > 0) {
+    run(undo);
+    expect(ids()).not.toContain("changed:0:0");
+  }
+  run(undo);
+  expect(ids()).toContain("changed:0:0");
 });
 
 test("with prosemirror-collab, a local edit a peer's change drops from the history doesn't let an accept undo ahead of a later edit", () => {
@@ -229,16 +281,67 @@ test("with prosemirror-collab, a local edit a peer's change drops from the histo
   a!.edit((s) => closeHistory(s.tr.insertText("Y", endOf(1)(s))));
   // b takes out the paragraph X went into: X's step no longer applies, and a's history drops it.
   b!.edit((s) => s.tr.delete(endOf(2)(s) - 6, endOf(2)(s) + 1));
-  const before = undoDepth(a!.state);
   sync();
   expect(a!.state.doc.toJSON()).toEqual(b!.state.doc.toJSON());
-  expect(undoDepth(a!.state)).toBe(before - 1);
   // The last edit first: Y goes, and the accept stays.
   on(a!, undo);
   expect(a!.state.doc.child(1).textContent).toBe("Other");
   expect(changesOf(a!.state).map((c) => c.id)).not.toContain("changed:0:0");
   on(a!, undo);
   expect(changesOf(a!.state).map((c) => c.id)).toContain("changed:0:0");
+});
+
+test("random accepts, edits, undos and redos: an accept is never taken back by ⌘Z ahead of an edit made after it, nor made again by ⌘⇧Z ahead of an edit undone before it", () => {
+  let seed = 31;
+  const random = (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return seed % n;
+  };
+  for (let round = 0; round < 150; round++) {
+    current = setup(extension, "<p>one</p><p>two</p><p>three</p><p>four</p>");
+    const { run, view } = current;
+    const before = view.state.doc;
+    view.dispatch(view.state.tr.insertText("x", 2).insertText("y", 8).insertText("z", 14));
+    run(showReview(before));
+    const base = reviewBaseOf(view.state)!;
+    // The document's undo depth when each accept was made, and its redo depth when each was taken back.
+    const made: number[] = [];
+    const takenBack: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      const where = `round ${round}, step ${i}`;
+      const review = reviewOf(view.state)!;
+      const [depth, redone] = [undoDepth(view.state), redoDepth(view.state)];
+      const changes = changesOf(view.state);
+      const choice = random(6);
+      if (choice === 0 && changes.length) run(acceptChange(changes[random(changes.length)]!.id));
+      else if (choice === 1 && changes.length) run(acceptAllChanges);
+      else if (choice === 2) {
+        const at = 1 + random(view.state.doc.content.size - 1);
+        if (view.state.doc.resolve(at).parent.inlineContent) view.dispatch(view.state.tr.insertText(String(i % 10), at));
+      } else if (choice === 3) run(undo);
+      else if (choice === 4) run(redo);
+      else run(random(2) ? undoAccept : redoAccept);
+      const after = reviewOf(view.state)!;
+      if (after.done.length > review.done.length && !after.undone.length && review.undone.length !== after.undone.length + 1) {
+        // An accept.
+        made.push(depth);
+      } else if (after.done.length < review.done.length) {
+        if (choice === 3) expect(undoDepth(view.state), where).toBeLessThanOrEqual(made.at(-1)!);
+        made.pop();
+        takenBack.push(redone);
+      } else if (after.undone.length < review.undone.length && after.done.length > review.done.length) {
+        if (choice === 4) expect(redoDepth(view.state), where).toBeLessThanOrEqual(takenBack.at(-1)!);
+        takenBack.pop();
+        made.push(depth);
+      }
+      if (!after.undone.length) takenBack.length = 0;
+    }
+    while (run(undo));
+    expect(view.state.doc.toString(), `round ${round}`).toBe(before.toString());
+    expect(reviewBaseOf(view.state)!.eq(base), `round ${round}`).toBe(true);
+    current.destroy();
+    current = undefined;
+  }
 });
 
 test("acceptAllChanges with suggestions and reviewed blocks: undo takes the blocks back first, then the suggestions, each step a state that was", () => {

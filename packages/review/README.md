@@ -64,7 +64,7 @@ Changes come from two sources, and the package has one model for both:
 - **A review**, the current document compared block by block with an earlier one (`showReview(before)`). `source: "diff"`.
 
 ```ts
-import { acceptAllChanges, acceptChange, changesOf, proposeEdit, goToChange, rejectAllChanges, rejectChange, selectChange } from "@editor-components/review";
+import { acceptAllChanges, acceptChange, changesOf, proposeEdit, goToChange, rejectAllChanges, rejectChange, selectChange, undoAccept } from "@editor-components/review";
 
 changesOf(state);           // [{ id, kind: "insert", from, to, source: "suggestion" }, …]
 acceptChange(id);
@@ -77,7 +77,7 @@ proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in a
 |---|---|
 | `changesOf(state)` | Every change, `{ id, kind, from, to, source }`, in document order. `kind` is `"insert"`, `"delete"`, `"replace"` (a reviewed block whose content changed) or `"format"` (a suggested mark or attribute). `from` and `to` are in the current document; a deleted block is a point where it was. |
 | `currentChangeOf(state)` | The change last moved to, or the one the cursor is in. |
-| `acceptChange(id)`, `acceptAllChanges` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. Undo takes it back (see below). |
+| `acceptChange(id)`, `acceptAllChanges` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. `undoAccept` takes it back, and so does ⌘Z (see below). |
 | `rejectChange(id)`, `rejectAllChanges` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step, in the `"edit"` mode only. |
 | `selectChange(id)` | Makes the change with that id current and moves to it, scrolled into view. A suggestion's content is selected; for a reviewed block, the cursor goes to its start. |
 | `goToChange(direction)` | Selects the next (`1`) or previous (`-1`) change from the current one or the cursor, wrapping around. |
@@ -85,12 +85,23 @@ proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in a
 
 Accepting and rejecting suggestions, and rejecting a reviewed block, are edits, so they work only in the `"edit"` mode; elsewhere they answer false. Accepting a reviewed block changes only the base, so it works in any mode.
 
-The review keeps its own history of accepts, as prosemirror-history keeps its events: the base is the review's local state, so an accept is no step, marks nothing changed and sends nothing to other peers. ⌘Z (core's `undo`) takes the last accept back when the document's history is where it was when the accept was made, and otherwise undoes the document's last edit, so accepts and edits undo, and redo, in the order they were made. An edit after an undone accept ends its redo. What this doesn't cover:
+Accepting a reviewed block moves the base, which is the review's own state, not the document: an accept is no step, marks nothing changed and sends nothing to other peers, and prosemirror-history doesn't see it. So accepts have a history of their own, as prosemirror-history's undo and redo:
 
+| API | Does |
+|---|---|
+| `undoAccept` | Takes back the last accept of the review shown: its change shows again. |
+| `redoAccept` | Accepts again what `undoAccept` took back. An edit ends it, as an edit ends the document's redo. |
+
+⌘Z (core's `undo`) goes to `undoAccept` when an accept is the last thing done: right after accepting, or after taking back an accept that was made right after the one before it. Otherwise it undoes the document's last edit, and goes on to the accepts once the document's history has nothing left. ⌘⇧Z goes to `redoAccept` the same way. So an accept is never taken back ahead of an edit made after it, nor made again ahead of an edit undone before it, and undoing everything gives back the base the review began with. What this doesn't cover:
+
+- Once an edit is made after an accept, an edit made before the accept is undone before it rather than after it: after edit, accept, edit, ⌘Z takes back both edits, then the accept. Bind `undoAccept` to a button to take an accept back first.
 - Showing a new review, or hiding it, starts the history of accepts again: what was accepted in an earlier review isn't undone.
-- `acceptAllChanges` with both suggestions and reviewed blocks undoes in two steps: the blocks, then the suggestions.
 - An accept doesn't end the document's redo, as prosemirror-history has no way to: ⌘⇧Z after an accept can still redo an edit undone before it.
-- The order is kept by prosemirror-history's depth (`undoDepth`), which the review follows when the history cuts its oldest events (20 past its `depth`) or a collaboration rebase drops a local edit a peer's change undid. In a rebase it can't tell whether the dropped edit was made before or after an accept, so it counts it as before: an accept then never undoes ahead of a later edit, though it may undo one step later than its place. With another history (y-prosemirror's), ⌘Z takes back accepts before edits.
+- The review reads only whether the document's history has anything left (`undoDepth`, `redoDepth`), so the order of the plugins doesn't matter. With another history (y-prosemirror's), which these read as empty, ⌘Z takes back accepts before edits.
+
+`acceptAllChanges` with both suggestions and reviewed blocks is one transaction: the suggestions' edit, and the blocks' accept on top of it. ⌘Z takes back the blocks first, then the suggestions.
+
+Accepting a removed block that is the base's only block leaves the base an empty paragraph, as a document has at least one block; the new block then shows as changed from it.
 
 ## The review
 

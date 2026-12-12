@@ -1,4 +1,4 @@
-import { createState, defineNodeAttr, parseContent, sequence, union } from "@editor-components/core";
+import { createState, defineMode, defineNodeAttr, parseContent, sequence, union } from "@editor-components/core";
 import { redo, undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
@@ -325,4 +325,66 @@ test("accepting a reviewed block is one undoable step, and redo accepts it again
   expect(ids()).toEqual([]);
   run(undo);
   expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
+});
+
+test("accepting a removed block that is the base's only block leaves the base an empty paragraph, not an invalid document, and undo puts it back", () => {
+  current = setup(union(extension, defineMode("edit")), "<p>Brand new text</p>");
+  const { run } = current;
+  run(showReview("<p>Old words</p>"));
+  expect(changesOf(current.view.state).map((c) => c.id)).toEqual(["deleted:0", "inserted:0"]);
+  expect(run(acceptChange("deleted:0"))).toBe(true);
+  expect(reviewBaseOf(current.view.state)!.toString()).toBe("doc(paragraph)");
+  // An empty block and the new one pair as a changed block.
+  expect(changesOf(current.view.state).map((c) => c.id)).toEqual(["changed:0:0"]);
+  run(undo);
+  expect(reviewBaseOf(current.view.state)!.toString()).toBe('doc(paragraph("Old words"))');
+});
+
+test("accepting and rejecting in every order on small documents never throws, ends with the base and the document the same, and undoes back to the start", () => {
+  const blocks = ["<p>one</p>", "<p>two words</p>", "<h2>Head</h2>", "<p></p>", "<ul><li><p>item</p></li></ul>", "<p>one more</p>"];
+  let seed = 7;
+  // The high bits: an LCG's low bits repeat with a short period.
+  const random = (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return Math.floor((seed / 2 ** 31) * n);
+  };
+  const some = () => Array.from({ length: 1 + random(3) }, () => blocks[random(blocks.length)]).join("");
+  for (let round = 0; round < 400; round++) {
+    const [now, before] = [some(), some()];
+    current = setup(union(extension, defineMode("edit")), now);
+    const { run, view } = current;
+    const start = view.state.doc;
+    run(showReview(before));
+    const base = reviewBaseOf(view.state)!;
+    const where = `${before} -> ${now}, round ${round}`;
+    for (let left = changesOf(view.state); left.length; left = changesOf(view.state)) {
+      const id = left[random(left.length)]!.id;
+      expect(run((random(2) ? acceptChange : rejectChange)(id)), where).toBe(true);
+    }
+    expect(reviewBaseOf(view.state)!.eq(view.state.doc), where).toBe(true);
+    while (run(undo));
+    expect(view.state.doc.eq(start), where).toBe(true);
+    expect(reviewBaseOf(view.state)!.eq(base), where).toBe(true);
+    current.destroy();
+    current = undefined;
+  }
+});
+
+test("with prosemirror-collab, accepting the base's only removed block while a peer types keeps both peers the same", () => {
+  const {
+    peers: [a, b],
+    sync,
+  } = collabPeers("<p>Brand new text</p>", { a: union(extension, defineMode("edit")), b: extension });
+  const on = (command: Command) =>
+    a!.edit((state) => {
+      let made: Transaction | undefined;
+      if (!command(state, (tr) => void (made = tr))) throw new Error("The command failed");
+      return made!;
+    });
+  on(showReview("<p>Old words</p>"));
+  on(acceptChange("deleted:0"));
+  b!.edit((s) => s.tr.insertText("!", s.doc.content.size - 1));
+  sync();
+  expect(a!.state.doc.toJSON()).toEqual(b!.state.doc.toJSON());
+  expect(changesOf(a!.state).map((c) => c.id)).toEqual(["changed:0:0"]);
 });

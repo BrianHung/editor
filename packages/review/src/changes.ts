@@ -106,26 +106,11 @@ export const rejectChange =
   };
 
 /**
- * Accept every change, suggestions and reviewed blocks alike, as two transactions: the suggestions'
- * edit, then the blocks' accept, which is so the last thing done. Undo takes the blocks back, then
- * the suggestions, each step a state that was.
+ * Accept every change, suggestions and reviewed blocks alike, as one transaction: the suggestions'
+ * edit, with the blocks' accept on top of it. Undo takes the blocks back first (`undoAccept`), then
+ * the suggestions.
  */
-export const acceptAllChanges: Command = (state, dispatch, view) => {
-  if (!acceptSuggestions(state, undefined, view) && !acceptDiffs(state, undefined, view)) return false;
-  if (!dispatch) return true;
-  let next = state;
-  ifApplies(acceptSuggestions)(
-    state,
-    (tr) => {
-      next = state.apply(tr);
-      dispatch(tr);
-    },
-    view,
-  );
-  // A view that dispatched has its own state now, with whatever its plugins appended.
-  ifApplies(acceptDiffs)(view && view.state !== state ? view.state : next, dispatch, view);
-  return true;
-};
+export const acceptAllChanges: Command = both(acceptSuggestions, acceptDiffs);
 
 /** Reject every change, suggestions and reviewed blocks alike, as one undoable step. */
 export const rejectAllChanges: Command = both(rejectSuggestions, rejectDiffs);

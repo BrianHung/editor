@@ -20,6 +20,7 @@ import {
 import { closeHistory, isHistoryTransaction, redoDepth, undoDepth } from "prosemirror-history";
 import { DOMSerializer, type Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { Transform } from "prosemirror-transform";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { changeId, diffRegion, type IndexedChange, type ReviewChange, type ReviewRange, type TextChange } from "./diff";
 
@@ -33,22 +34,33 @@ export interface Review {
   current: string | null;
   /** Whether `current` was moved to, and the cursor hasn't moved since: then it wins over a suggestion at the cursor. */
   chosen: boolean;
-  /** The accepts undo takes back, the last first. */
+  /** The accepts `undoAccept` takes back, the last last. */
   done: readonly Accepted[];
-  /** The accepts redo makes again, the last undone first. */
+  /** The accepts `redoAccept` makes again, the last undone last. */
   undone: readonly Accepted[];
+  /**
+   * Whether ⌘Z goes to `undoAccept`, and ⌘⇧Z to `redoAccept`: the accept they would take back or
+   * make again is next to where the review is, with no edit of the document's between.
+   */
+  keys: Keys;
 }
 
+/** Where ⌘Z and ⌘⇧Z go: to the accepts' history (true) or the document's. */
+interface Keys {
+  undo: boolean;
+  redo: boolean;
+}
+
+const toDocument: Keys = { undo: false, redo: false };
+
 /**
- * An accept, as undo or redo keeps it: the base on the other side of it, and the depth of
- * prosemirror-history's stack (`undoDepth` for an accept, `redoDepth` for one undone) when it was
- * made. The review keeps them in its own state, as prosemirror-history keeps its events, since the
- * document doesn't change: ⌘Z takes back an accept when the document's history is where it was
- * then, so accepts and edits undo in the order they were made.
+ * An accept, as the review's own history keeps it: the base on the other side of it, and whether it
+ * was made right after the accept before it, with no edit between, so undoing one goes on to the
+ * other.
  */
 interface Accepted {
   base: Node;
-  depth: number;
+  follows: boolean;
 }
 
 /** Compare against this document, or stop the review (null). */
@@ -71,13 +83,12 @@ const contains = (change: ReviewChange, pos: number) => pos >= change.after.from
 const diffAll = (base: Node, doc: Node) => diffRegion(base, doc, { a: [0, base.childCount], b: [0, doc.childCount], aPos: 0, bPos: 0 });
 
 /** The review of `base` against `doc`, from scratch, with the accepts' history it has. */
-const reviewFrom = (base: Node, doc: Node, done: readonly Accepted[] = [], undone: readonly Accepted[] = []): Review => ({
+const reviewFrom = (base: Node, doc: Node, history: Pick<Review, "done" | "undone" | "keys"> = { done: [], undone: [], keys: toDocument }): Review => ({
   base,
   changes: diffAll(base, doc),
   current: null,
   chosen: false,
-  done,
-  undone,
+  ...history,
 });
 
 /** The changes after an edit, and which of the old ones it touched (by id): those to draw again. */
@@ -182,29 +193,41 @@ function rediff(prev: Review, tr: Transaction): Rediffed {
 
 /**
  * The review after `tr`'s edit, before its effects: rediffed where it wrote, with the ids to draw
- * again. A local edit of the person's own, as prosemirror-history records one, ends what redo can
- * accept again, as it ends the document's redo.
+ * again. An edit of the document's history (prosemirror-history's undo or redo) or a local edit it
+ * records is now the last thing done, so ⌘Z and ⌘⇧Z go to the document; the edit also ends what
+ * `redoAccept` can make again, as it ends the document's redo.
  */
 function afterEdit(prev: Review, tr: Transaction, state: EditorState): { review: Review; stale: ReadonlySet<string> } {
   if (!tr.docChanged) return { review: prev, stale: new Set() };
   const { changes, stale } = rediff(prev, tr);
   const root: Transaction = tr.getMeta("appendedTransaction") ?? tr;
-  const recorded = root.getMeta("addToHistory") !== false && !isHistoryTransaction(root) && !isRemoteTransaction(tr, state);
-  return { review: { ...prev, changes, undone: recorded && prev.undone.length ? [] : prev.undone }, stale };
+  const history = isHistoryTransaction(root);
+  const recorded = !history && root.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state);
+  const keys = history || recorded ? toDocument : prev.keys;
+  return { review: { ...prev, changes, keys, undone: recorded && prev.undone.length ? [] : prev.undone }, stale };
 }
 
-/** The review with its base moved, by an accept or through the accepts' history; `old` is the state before. */
-function moved(review: Review, move: { to: Node } | "undo" | "redo", doc: Node, old: EditorState): Review {
-  const { base, done, undone } = review;
+/**
+ * The review with its base moved, by an accept or through the accepts' history, as
+ * prosemirror-history moves an event from one stack to the other. Afterwards ⌘Z takes back the
+ * accept just made or made again, and ⌘⇧Z makes again the one just taken back; each goes on to the
+ * next accept only when that one `follows`.
+ */
+function moved(review: Review, move: { to: Node } | "undo" | "redo", doc: Node): Review {
+  const { base, done, undone, keys } = review;
   if (move === "undo") {
     const last = done.at(-1);
-    return last ? reviewFrom(last.base, doc, done.slice(0, -1), [...undone, { base, depth: redoDepth(old) }]) : review;
+    if (!last) return review;
+    const history = { done: done.slice(0, -1), undone: [...undone, { base, follows: last.follows }] };
+    return reviewFrom(last.base, doc, { ...history, keys: { undo: last.follows, redo: true } });
   }
   if (move === "redo") {
     const last = undone.at(-1);
-    return last ? reviewFrom(last.base, doc, [...done, { base, depth: undoDepth(old) }], undone.slice(0, -1)) : review;
+    if (!last) return review;
+    const history = { done: [...done, { base, follows: last.follows }], undone: undone.slice(0, -1) };
+    return reviewFrom(last.base, doc, { ...history, keys: { undo: true, redo: !!history.undone.at(-1)?.follows } });
   }
-  return reviewFrom(move.to, doc, [...done, { base, depth: undoDepth(old) }], []);
+  return reviewFrom(move.to, doc, { done: [...done, { base, follows: keys.undo }], undone: [], keys: { undo: true, redo: false } });
 }
 
 /**
@@ -212,14 +235,14 @@ function moved(review: Review, move: { to: Node } | "undo" | "redo", doc: Node, 
  * each move of the base diffs again from the new one, and the change chosen last, if one is, is
  * the current one (`undefined` when none is chosen).
  */
-function afterEffects(review: Review | null, tr: Transaction, old: EditorState): { review: Review | null; chosen: string | null | undefined } {
+function afterEffects(review: Review | null, tr: Transaction): { review: Review | null; chosen: string | null | undefined } {
   let chosen: string | null | undefined;
   for (const effect of effectsIn(tr)) {
     if (effect.is(setBase)) {
       review = effect.value ? reviewFrom(effect.value, tr.doc) : null;
       chosen = undefined;
     } else if (effect.is(moveBase)) {
-      if (review) review = moved(review, effect.value, tr.doc, old);
+      if (review) review = moved(review, effect.value, tr.doc);
     } else if (effect.is(setCurrent)) chosen = effect.value;
   }
   return { review, chosen };
@@ -240,44 +263,13 @@ function currentAfter(review: Review, chosen: string | null | undefined, tr: Tra
   return current && review.changes.some((c) => c.id === current) ? { current, chosen: wasChosen } : { current: null, chosen: false };
 }
 
-/** `accepts` with `by` fewer of the document's events below each, none below the history's bottom. */
-const lowered = (accepts: readonly Accepted[], by: number): readonly Accepted[] =>
-  by > 0 ? accepts.map((a) => ({ base: a.base, depth: Math.max(0, a.depth - by) })) : accepts;
-
-/**
- * The review with its accepts' depths kept in step with prosemirror-history's stacks after `tr`, where
- * they shrank by more than `tr` took off their top: the history cutting its oldest events once it
- * is 20 past its `depth`, or a collaboration rebase dropping a local event a peer's change undid.
- * The history is read after `tr` from `state`, which has it: the review's plugin comes after it.
- */
-function inStep(review: Review, tr: Transaction, old: EditorState, state: EditorState): Review {
-  const [d0, d1, r0, r1] = [undoDepth(old), undoDepth(state), redoDepth(old), redoDepth(state)];
-  let done = 0;
-  let undone = 0;
-  if (isHistoryTransaction(tr)) {
-    // An undo moves one event to the redo stack, a redo one back; past the stack's depth, the oldest go.
-    if (d1 < d0) undone = r0 + 1 - r1;
-    else done = d0 + 1 - d1;
-  } else if (tr.getMeta("rebased") !== undefined) {
-    // Dropped events: lowering every accept by as many keeps none ahead of an edit made after it.
-    done = d0 - d1;
-    undone = r0 - r1;
-  } else if (d1 < d0) {
-    // A recorded edit adds one event; the cut makes room for it.
-    done = d0 + 1 - d1;
-  }
-  if (done <= 0 && undone <= 0) return review;
-  return { ...review, done: lowered(review.done, done), undone: lowered(review.undone, undone) };
-}
-
 /**
  * The review after `tr`, and the ids of its changes to draw again: null to draw every one, when
  * the review is new or its base moved.
  */
-function reviewAfter(prev: Review | null, tr: Transaction, old: EditorState, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
-  prev = prev && inStep(prev, tr, old, state);
+function reviewAfter(prev: Review | null, tr: Transaction, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
   const kept = prev && !hasEffect(tr, setBase) && !hasEffect(tr, moveBase) ? afterEdit(prev, tr, state) : null;
-  const { review, chosen } = afterEffects(kept?.review ?? prev, tr, old);
+  const { review, chosen } = afterEffects(kept?.review ?? prev, tr);
   if (!review) return { review: null, stale: null };
   const stale = kept?.stale ?? null;
   const current = currentAfter(review, chosen, tr, state);
@@ -286,6 +278,7 @@ function reviewAfter(prev: Review | null, tr: Transaction, old: EditorState, sta
     review.changes === prev.changes &&
     review.done === prev.done &&
     review.undone === prev.undone &&
+    review.keys === prev.keys &&
     current.current === prev.current &&
     current.chosen === prev.chosen
   ) {
@@ -379,50 +372,69 @@ function redecorate(prev: Shown, review: Review, stale: ReadonlySet<string>, tr:
 }
 
 /** The review shown after `tr`, with its decorations: drawn whole for a new review, else mapped and drawn again where it changed. */
-function shownAfter(prev: Shown | null, tr: Transaction, old: EditorState, state: EditorState): Shown | null {
-  const { review, stale } = reviewAfter(prev?.review ?? null, tr, old, state);
+function shownAfter(prev: Shown | null, tr: Transaction, state: EditorState): Shown | null {
+  const { review, stale } = reviewAfter(prev?.review ?? null, tr, state);
   if (!review) return null;
   if (!prev || !stale) return { review, decorations: decorateAll(tr.doc, review) };
   if (review === prev.review && !tr.docChanged) return prev;
   return { review, decorations: redecorate(prev, review, stale, tr) };
 }
 
-/** ⌘Z: take back the last accept, when the document's history is where it was then (`Accepted`). */
-const undoAccept: Command = (state, dispatch) => {
-  const last = reviewOf(state)?.done.at(-1);
-  if (!last || last.depth !== undoDepth(state)) return false;
+/**
+ * Take back the last accept of the review shown: its change shows again. The document doesn't
+ * change. Accepts have a history of their own, apart from the document's (see `defineReview`).
+ */
+export const undoAccept: Command = (state, dispatch) => {
+  if (!reviewOf(state)?.done.length) return false;
   dispatch?.(closeHistory(addEffects(state.tr, moveBase.of("undo"))));
   return true;
 };
 
-/** ⌘⇧Z: accept again what undo took back, when the document's redo is where it was then. */
-const redoAccept: Command = (state, dispatch) => {
-  const last = reviewOf(state)?.undone.at(-1);
-  if (!last || last.depth !== redoDepth(state)) return false;
+/** Accept again what `undoAccept` took back, until an edit is made. */
+export const redoAccept: Command = (state, dispatch) => {
+  if (!reviewOf(state)?.undone.length) return false;
   dispatch?.(closeHistory(addEffects(state.tr, moveBase.of("redo"))));
   return true;
 };
 
 /**
+ * ⌘Z: `undoAccept`, when the last accept is next to where the review is (`Review.keys`), or the
+ * document has nothing left to undo, so that every accept is taken back at the end.
+ */
+const undoKey: Command = (state, dispatch, view) => {
+  const review = reviewOf(state);
+  return !!review && (review.keys.undo || undoDepth(state) === 0) && undoAccept(state, dispatch, view);
+};
+
+/** ⌘⇧Z: `redoAccept`, as ⌘Z goes to `undoAccept`. */
+const redoKey: Command = (state, dispatch, view) => {
+  const review = reviewOf(state);
+  return !!review && (review.keys.redo || redoDepth(state) === 0) && redoAccept(state, dispatch, view);
+};
+
+/**
  * Review: the document shown against an earlier one, block by block, each block's change a `Change`
- * that `acceptChange` keeps and `rejectChange` puts back. Undo and redo take back and make again
- * the accepts of the review shown, in turn with the document's edits.
+ * that `acceptChange` keeps and `rejectChange` puts back.
+ *
+ * Accepting moves the base, which is the review's own state, not the document: it is no step, and
+ * prosemirror-history doesn't see it. So accepts have a history of their own, `undoAccept` and
+ * `redoAccept`, as prosemirror-history's undo and redo, and ⌘Z and ⌘⇧Z go to it when an accept is
+ * the last thing done there: right after an accept, or after taking one back when the one before
+ * it was made right before it. Otherwise they go to the document's history, and to the accepts'
+ * once the document's has nothing left. An accept is never taken back ahead of an edit made after
+ * it, nor made again ahead of an edit undone before it.
  */
 export function defineReview(): Extension {
   return union(
-    // After the history's plugin, so the state it is applied in has the history after the transaction (`inStep`).
-    withPriority(
-      definePlugin(
-        new Plugin<Shown | null>({
-          key,
-          state: { init: () => null, apply: (tr, prev, old, state) => shownAfter(prev, tr, old, state) },
-          props: { decorations: (state) => key.getState(state)?.decorations ?? null },
-        }),
-      ),
-      Priority.lowest,
+    definePlugin(
+      new Plugin<Shown | null>({
+        key,
+        state: { init: () => null, apply: (tr, prev, _old, state) => shownAfter(prev, tr, state) },
+        props: { decorations: (state) => key.getState(state)?.decorations ?? null },
+      }),
     ),
     // Asked before the history's own handler.
-    withPriority(union(undo.handler(undoAccept), redo.handler(redoAccept)), Priority.high),
+    withPriority(union(undo.handler(undoKey), redo.handler(redoKey)), Priority.high),
   );
 }
 
@@ -482,7 +494,9 @@ export function acceptDiff(id: string): Command {
     if (!found) return false;
     if (dispatch) {
       const { review, change } = found;
-      dispatch(acceptInto(state, review.base.replace(change.before.from, change.before.to, state.doc.slice(change.after.from, change.after.to))));
+      // A transform fits the content, as a deleted last block leaves the base an empty paragraph.
+      const base = new Transform(review.base).replace(change.before.from, change.before.to, state.doc.slice(change.after.from, change.after.to)).doc;
+      dispatch(acceptInto(state, base));
     }
     return true;
   };
