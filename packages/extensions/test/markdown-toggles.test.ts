@@ -25,7 +25,8 @@ function randomDoc(schema: Schema, random: () => number): Node {
   const blocks = (depth: number, count: number) => Array.from({ length: count }, () => block(depth));
   const block = (depth: number): Node => {
     const r = random();
-    if (depth > 2 || r < 0.4) return pick([() => nodes.paragraph!.create(null, text()), () => nodes.checklist_item!.create({ checked: random() < 0.5 }, text())])();
+    if (depth > 2 || r < 0.4)
+      return pick([() => nodes.paragraph!.create(null, text()), () => nodes.checklist_item!.create({ checked: random() < 0.5 }, text())])();
     if (r < 0.7) {
       const items = Array.from({ length: 1 + Math.floor(random() * 3) }, () =>
         nodes.list_item!.create(null, [nodes.paragraph!.create(null, text()), ...(random() < 0.6 ? blocks(depth + 1, 1 + Math.floor(random() * 2)) : [])]),
