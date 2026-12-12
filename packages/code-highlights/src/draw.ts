@@ -28,12 +28,15 @@ interface RootSpec {
   block: Block | null;
 }
 
+/** Whether a decoration's spec is a token's, or a block's root. */
 const isToken = (spec: { highlights?: string }) => spec.highlights === "token";
 export const isRoot = (spec: { highlights?: string }) => spec.highlights === "root";
 /** The `Block` a block's node decoration carries; null for one painted before Pierre. */
 export const blockOf = (root: Decoration | undefined): Block | null => root?.spec.block ?? null;
 
+/** Whether Pierre highlights `language`. */
 const supported = (pierre: Highlights, language: string) => pierre.isSupportedLanguage(language) || pierre.isRegisteredLanguage(language);
+/** A code block's language, as Pierre names them. */
 export const languageOf = (node: Node) => String(node.attrs.language ?? "").toLowerCase();
 
 /** The theme of tokens from `from`: Pierre with `options`, or a language's tokens, made with them. */
@@ -42,9 +45,11 @@ export function themeOf(from: Highlights | Tokens, options: HighlightsOptions): 
   return { options, rootStyle: rootStyle || (fg && bg ? `--editor-code-theme-foreground:${fg};--editor-code-theme-background:${bg}` : "") };
 }
 
+/** The node decoration a highlighted block carries: the theme's colours, and the `Block` it was tokenized as. */
 const rootDecoration = (node: Node, pos: number, block: Block | null, theme: Theme) =>
   Decoration.node(pos, pos + node.nodeSize, theme.rootStyle ? { style: theme.rootStyle } : {}, { highlights: "root", block } satisfies RootSpec);
 
+/** A token's inline decoration at `at`, or null for one with no text or no style. */
 function token(at: number, item: ThemedToken) {
   const style = item.content && tokenStyle(item);
   return style ? Decoration.inline(at, at + item.content.length, { style, "data-code-token": "" }, { highlights: "token" }) : null;
@@ -54,6 +59,7 @@ function token(at: number, item: ThemedToken) {
 const rootAt = (decorations: DecorationSet, node: Node, pos: number) =>
   decorations.find(pos, pos + node.nodeSize, isRoot).find((d) => d.from === pos && d.to === pos + node.nodeSize);
 
+/** Every decoration of the block at `pos`: its root and its tokens. */
 const inBlock = (decorations: DecorationSet, node: Node, pos: number) =>
   decorations.find(pos, pos + node.nodeSize).filter((d) => d.from >= pos && d.to <= pos + node.nodeSize);
 
