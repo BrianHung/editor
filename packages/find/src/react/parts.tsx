@@ -65,13 +65,8 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
 }
 
 /**
- * A find bar: a search landmark that holds the replacement text for its parts and announces the
- * count ("3 of 12") as it changes. Inside it, Escape closes find and gives the text its focus back,
- * ⌘G and ⇧⌘G go to the next and previous match, and ⌘F selects the find field. While it is
- * mounted, ⌘F in the text focuses the field too.
- *
- * `data-open` while find is open, `data-empty` while a query has no matches, and `data-invalid`
- * while a regular expression doesn't compile.
+ * A find bar: a search landmark holding the replacement text and announcing the count, with
+ * `data-open`, `data-empty` and `data-invalid`.
  */
 export function Root({ value: find, children, onKeyDown, ...props }: RootProps & { children?: ReactNode }) {
   const labels = useFindLabels();
