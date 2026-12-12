@@ -30,13 +30,9 @@ export interface CollabPeersOptions {
 }
 
 /**
- * Peers editing one document through prosemirror-collab, the way a collaboration binding runs them:
- * each edits its own state, and `sync()` sends what each wrote to a central authority and hands it
- * to the others as remote transactions (`receiveTransaction`, with the `remote` effect), rebasing whatever they hadn't sent.
- * Edits made between two syncs are concurrent. Every peer starts from the same `content`.
- *
- * With `wholeDocument`, each peer's state never sees a remote step: a copy of it beside it runs
- * prosemirror-collab, and the state gets each change the copy takes in as one whole-document replace.
+ * Peers editing one document through prosemirror-collab, `sync()` sending what each wrote to the
+ * others as remote transactions. With `wholeDocument`, a peer takes each change in as one
+ * whole-document replace.
  */
 export function collabPeers(
   content: string | Record<string, unknown>,
