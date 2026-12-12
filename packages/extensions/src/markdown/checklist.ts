@@ -48,10 +48,14 @@ function rewrite(state: StateCore, tokens: Token[]): Token[] {
         continue;
       }
       flush();
+      // The to-do takes the list's place, and its level, so a later rule's `closingToken` still pairs tokens.
       const todo = new state.Token("checklist_item_open", "div", 1);
+      const done = new state.Token("checklist_item_close", "div", -1);
+      todo.level = done.level = token.level;
+      inline.level = token.level + 1;
       todo.attrs = [["checked", box.attrGet("checked") === null ? "false" : "true"]];
       inline.children = inline.children.slice(1);
-      out.push(todo, inline, new state.Token("checklist_item_close", "div", -1), ...rewrite(state, item.slice(4, -1)));
+      out.push(todo, inline, done, ...rewrite(state, item.slice(4, -1)));
     }
     flush();
     i = end;
