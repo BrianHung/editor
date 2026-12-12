@@ -8,3 +8,12 @@ playwright-report
 .types
 .work/
 *.bak.ts
+# apps/site: Next's output, Fumadocs' collections, and what scripts/assets.ts and scripts/routes.ts write
+apps/site/.next
+apps/site/.source
+apps/site/out
+apps/site/public
+apps/site/next-env.d.ts
+apps/site/*.tsbuildinfo
+apps/site/src/app/(docs)/docs/
+apps/site/src/app/(docs)/examples/*/

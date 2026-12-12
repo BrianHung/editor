@@ -8,7 +8,9 @@ privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## Setup
 
-You need Node.js 20 or later and npm.
+You need Node.js 20 or later and npm. The docs site's chrome, `@brianhung/docs-ui`, is a private
+GitHub package, so `npm install` needs a GitHub token with `read:packages` in your npm config
+([apps/site/README.md](apps/site/README.md#install)).
 
 ```bash
 npm install
@@ -48,6 +50,7 @@ browser: `npx playwright install chromium` in `apps/demo`.
 - `packages/test-utils`: the shared test setup (not published).
 - `apps/demo`: the demo app, the shadcn registry (`apps/demo/registry`), an example per component
   (`apps/demo/src/pages/examples/<id>/`), the gallery, and the end-to-end tests (`apps/demo/e2e`).
+- `apps/site`: the docs site (Next.js and Fumadocs), with the pages' MDX and the API tables.
 
 [DESIGN.md](DESIGN.md) explains the principles, and [docs/api-conventions.md](docs/api-conventions.md)
 how the packages name and shape their API. New API follows the conventions.
@@ -56,10 +59,11 @@ how the packages name and shape their API. New API follows the conventions.
 
 Each package's README documents its API; change it in the same pull request as the code.
 
-The docs site, [editor-components.brianhung.me](https://editor-components.brianhung.me), is built
-from a separate repository that renders this one's examples, gallery and registry. You don't need it
-to contribute. A change to an example or a component here shows on the site once the site picks up
-the new commit. To suggest a change to the site's own pages, open an issue here.
+The docs site, [editor-components.brianhung.me](https://editor-components.brianhung.me), is
+`apps/site`: each page's MDX in `apps/site/content`, rendering `apps/demo`'s examples, gallery and
+registry. A change to an example or a component shows on the site in the same commit. Its chrome
+comes from a private package, `@brianhung/docs-ui`, so installing it needs a GitHub token
+([apps/site/README.md](apps/site/README.md)).
 
 ## Versions
 

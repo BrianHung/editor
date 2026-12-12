@@ -1,16 +1,10 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "customConditions": [
-      "@editor-components/source"
-    ],
+    "customConditions": ["@editor-components/source"],
     "jsx": "react-jsx",
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -22,60 +16,24 @@
     "esModuleInterop": true,
     "incremental": true,
     "allowImportingTsExtensions": true,
-    "types": [
-      "node",
-      "mdx",
-      "@brianhung/docs-ui/env"
-    ],
+    "types": ["node", "mdx", "@brianhung/docs-ui/env"],
     "plugins": [
       {
         "name": "next"
       }
     ],
     "paths": {
-      "collections/*": [
-        "./.source/*"
-      ],
-      "@/registry/*": [
-        "../../vendor/editor/apps/demo/registry/*"
-      ],
-      "@/styles": [
-        "../../vendor/editor/apps/demo/src/styles"
-      ],
-      "@/styles/*": [
-        "../../vendor/editor/apps/demo/src/styles/*"
-      ],
-      "@/components/ui/*": [
-        "../../vendor/editor/apps/demo/registry/*",
-        "../../packages/docs-ui/src/ui/*"
-      ],
-      "@/pages/*": [
-        "../../vendor/editor/apps/demo/src/pages/*"
-      ],
-      "@/lib/*": [
-        "./src/lib/*",
-        "../../vendor/editor/apps/demo/src/lib/*"
-      ],
-      "@/components/*": [
-        "../../vendor/editor/apps/demo/registry/*",
-        "./src/components/*"
-      ],
-      "@/*": [
-        "./src/*"
-      ]
+      "collections/*": ["./.source/*"],
+      "@/registry/*": ["../demo/registry/*"],
+      "@/styles": ["../demo/src/styles"],
+      "@/styles/*": ["../demo/src/styles/*"],
+      "@/components/ui/*": ["../demo/registry/*", "../../node_modules/@brianhung/docs-ui/src/ui/*"],
+      "@/pages/*": ["../demo/src/pages/*"],
+      "@/lib/*": ["./src/lib/*", "../demo/src/lib/*"],
+      "@/components/*": ["../demo/registry/*", "./src/components/*"],
+      "@/*": ["./src/*"]
     }
   },
-  "include": [
-    "next-env.d.ts",
-    "src",
-    "content",
-    "*.ts",
-    ".next/types/**/*.ts",
-    ".source/**/*.ts",
-    "src/raw.d.ts",
-    ".next/dev/types/**/*.ts"
-  ],
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["next-env.d.ts", "src", "content", "*.ts", ".next/types/**/*.ts", ".source/**/*.ts", "src/raw.d.ts", ".next/dev/types/**/*.ts"],
+  "exclude": ["node_modules"]
 }

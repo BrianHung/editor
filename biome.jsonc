@@ -29,7 +29,7 @@
     { "includes": ["**/*.md"], "formatter": { "enabled": false } },
     {
       // A test asserts what it expects to be there: `!` reads as that assertion, and a wrong one fails the test.
-      "includes": ["**/test/**", "apps/demo/e2e/**", "packages/*/scripts/**"],
+      "includes": ["**/test/**", "apps/demo/e2e/**", "apps/site/e2e/**", "packages/*/scripts/**"],
       "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } }
     },
     {

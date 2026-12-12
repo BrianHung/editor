@@ -8,12 +8,12 @@ export const source = loader({ baseUrl: "/", source: docs.toFumadocsSource() });
 export type Page = NonNullable<ReturnType<typeof source.getPage>>;
 
 const href = (url: string) => (url.endsWith("/") ? url : `${url}/`);
-const idOf = (url: string, name: string) => (url === "/" ? name.toLowerCase() : url.split("/").filter(Boolean).at(-1)!);
+const idOf = (url: string, name: string) => (url === "/" ? name.toLowerCase() : (url.split("/").filter(Boolean).at(-1) ?? name));
 
 /** The sidebar: the page tree's separators are its groups. */
 export const SIDEBAR: DocGroup[] = source.getPageTree().children.reduce<DocGroup[]>((groups, node) => {
   if (node.type === "separator") groups.push({ label: String(node.name), links: [] });
-  else if (node.type === "page") groups.at(-1)!.links.push({ id: idOf(node.url, String(node.name)), title: String(node.name), href: href(node.url) });
+  else if (node.type === "page") groups.at(-1)?.links.push({ id: idOf(node.url, String(node.name)), title: String(node.name), href: href(node.url) });
   return groups;
 }, []);
 
@@ -25,7 +25,14 @@ export const COMPONENTS: DocLink[] = group("Components");
 /** Previous and Next step through the sections and the components. */
 export const READING_ORDER: DocLink[] = [...SECTIONS, ...COMPONENTS];
 
-export const docPage = (id: string) => source.getPage(["docs", id]);
-export const homePage = () => source.getPage([])!;
+/** A page that `content/` has, or a build error naming the one it lacks. */
+function pageAt(slugs: string[]): Page {
+  const page = source.getPage(slugs);
+  if (!page) throw new Error(`No page at content/${slugs.join("/") || "index"}.mdx`);
+  return page;
+}
 
-export const DOC_IDS = source.getPages().flatMap((p) => (p.slugs[0] === "docs" ? [p.slugs[1]!] : []));
+export const docPage = (id: string) => pageAt(["docs", id]);
+export const homePage = () => pageAt([]);
+
+export const DOC_IDS = source.getPages().flatMap((p) => (p.slugs[0] === "docs" && p.slugs[1] ? [p.slugs[1]] : []));

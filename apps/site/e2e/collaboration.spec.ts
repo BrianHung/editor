@@ -10,7 +10,10 @@ import { expect, type Locator, test } from "@playwright/test";
  * place such a letter on either side, so offline words could interleave.
  */
 async function typeAtStart(editor: Locator, text: string) {
-  await editor.locator("p").first().click({ position: { x: 1, y: 4 } });
+  await editor
+    .locator("p")
+    .first()
+    .click({ position: { x: 1, y: 4 } });
   await editor.pressSequentially(text, { delay: 50 });
 }
 
@@ -18,7 +21,7 @@ async function typeAtStart(editor: Locator, text: string) {
 const textOf = (editor: Locator) =>
   editor.evaluate((el) => {
     const copy = el.cloneNode(true) as HTMLElement;
-    for (const cursor of copy.querySelectorAll("[data-collaborator-caret]")) cursor.remove();
+    for (const cursor of copy.querySelectorAll("[data-slot=collaborator-caret]")) cursor.remove();
     return copy.textContent;
   });
 
@@ -32,7 +35,7 @@ for (const [index, name] of ["Yjs", "Automerge", "Loro"].entries()) {
 
     await typeAtStart(ada, "one ");
     await expect.poll(() => textOf(grace)).toContain("one Two editors");
-    await expect(grace.locator("[data-collaborator-caret]").filter({ hasText: "Ada" })).toBeVisible();
+    await expect(grace.locator("[data-slot=collaborator-caret]").filter({ hasText: "Ada" })).toBeVisible();
 
     const graceOnline = preview.getByRole("switch").nth(1);
     await graceOnline.click();

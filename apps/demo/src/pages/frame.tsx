@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import "@/globals.css";
 
 // The demo app's pages: the packages and the registry at work, for the end-to-end tests and for
-// trying a change. The docs are github.com/BrianHung/docs, which renders the same demos.
+// trying a change. The docs site, apps/site, renders the same demos.
 
 const dark = window.matchMedia("(prefers-color-scheme: dark)");
 const theme = () => document.documentElement.classList.toggle("dark", dark.matches);

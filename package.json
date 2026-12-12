@@ -30,7 +30,7 @@
     "release:prepare": "node scripts/prepare-publish.mjs",
     "release:dry-run": "node scripts/publish-dry-run.mjs",
     "release": "npm run build:packages && npm run check:exports && npm run check:pack && npm run release:prepare -- --publish && changeset publish",
-    "verify": "npm run check && npm run typecheck && npm test && npm run check:registry && npm run test:e2e && npm run build && npm run check:exports && npm run check:pack",
+    "verify": "npm run check && npm run typecheck && npm test && npm run check:registry && npm run test:e2e && npm run build && npm run build -w site && npm run check:exports && npm run check:pack",
     "publish:github": "node scripts/publish-github.mjs"
   },
   "devDependencies": {

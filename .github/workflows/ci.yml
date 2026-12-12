@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  packages: read # the docs site's @brianhung/docs-ui
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -24,7 +25,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      # The docs site's @brianhung/docs-ui is a private GitHub package (.npmrc maps the scope): npm reads
+      # the workflow's token from the environment. The package's settings must give this repository read access.
+      - name: Install
+        run: |
+          npm config set --location=user "//npm.pkg.github.com/:_authToken" '${GITHUB_PACKAGES_TOKEN}'
+          npm ci
+        env:
+          GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Lint (Biome)
         run: npm run check
       - name: Types
@@ -33,6 +41,8 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Docs site builds
+        run: npm run build -w site
       - name: Every export has its built file
         run: npm run check:exports
       - name: Every tarball holds what it should
@@ -50,7 +60,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      # The docs site's @brianhung/docs-ui is a private GitHub package (.npmrc maps the scope): npm reads
+      # the workflow's token from the environment. The package's settings must give this repository read access.
+      - name: Install
+        run: |
+          npm config set --location=user "//npm.pkg.github.com/:_authToken" '${GITHUB_PACKAGES_TOKEN}'
+          npm ci
+        env:
+          GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Install Playwright's browsers
         run: npx playwright install --with-deps chromium webkit
         working-directory: apps/demo

@@ -28,6 +28,7 @@ on:
 
 permissions:
   contents: read
+  packages: read # the docs site's @brianhung/docs-ui
 
 concurrency:
   group: release
@@ -42,13 +43,21 @@ jobs:
     permissions:
       contents: write # the version pull request's branch
       pull-requests: write # the version pull request
+      packages: read # the docs site's @brianhung/docs-ui
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      # The docs site's @brianhung/docs-ui is a private GitHub package (.npmrc maps the scope): npm reads
+      # the workflow's token from the environment. The package's settings must give this repository read access.
+      - name: Install
+        run: |
+          npm config set --location=user "//npm.pkg.github.com/:_authToken" '${GITHUB_PACKAGES_TOKEN}'
+          npm ci
+        env:
+          GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: What the changesets would release
         run: npx changeset status --verbose || true
       - name: Open or update the version pull request
@@ -71,7 +80,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      # The docs site's @brianhung/docs-ui is a private GitHub package (.npmrc maps the scope): npm reads
+      # the workflow's token from the environment. The package's settings must give this repository read access.
+      - name: Install
+        run: |
+          npm config set --location=user "//npm.pkg.github.com/:_authToken" '${GITHUB_PACKAGES_TOKEN}'
+          npm ci
+        env:
+          GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Apply the changesets in this checkout only
         run: npm run version-packages
       - name: Build the packages
@@ -94,6 +110,7 @@ jobs:
     permissions:
       contents: write # the release's git tags
       id-token: write # npm provenance and trusted publishing
+      packages: read # the docs site's @brianhung/docs-ui
     steps:
       - name: Refuse unless releases are turned on
         if: vars.RELEASE_ENABLED != 'true'
@@ -113,7 +130,14 @@ jobs:
           registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install --global npm@^11.5.1
-      - run: npm ci
+      # The docs site's @brianhung/docs-ui is a private GitHub package (.npmrc maps the scope): npm reads
+      # the workflow's token from the environment. The package's settings must give this repository read access.
+      - name: Install
+        run: |
+          npm config set --location=user "//npm.pkg.github.com/:_authToken" '${GITHUB_PACKAGES_TOKEN}'
+          npm ci
+        env:
+          GITHUB_PACKAGES_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Who tags the release
         run: |
           git config user.name "github-actions[bot]"

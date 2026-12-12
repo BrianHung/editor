@@ -1,8 +1,8 @@
 // Writes public/ before `next dev` and `next build`: editor-components' static files (the shadcn
-// registry at /r/, the favicon, the demos' images), copied from the submodule so they have one
+// registry at /r/, the favicon, the demos' images), copied from apps/demo so they have one
 // source, and the site as text: every page as Markdown (/docs/<id>.md…), llms.txt, robots.txt and
 // sitemap.xml. Text files rather than route handlers, so /docs/<id>.md can sit beside /docs/<id>/.
-import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, readFileSync, rmSync } from "node:fs";
 import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type MarkdownRules, mdxPage, pageMarkdown, robotsTxt, sitemapXml, writeFiles } from "@brianhung/docs-ui/markdown";
@@ -13,11 +13,10 @@ const NAME = "Editor Components";
 const REPO = "https://github.com/BrianHung/editor";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const demo = join(root, "../../vendor/editor/apps/demo");
+const demo = join(root, "../demo");
 const content = join(root, "content");
 const out = join(root, "public");
 
-if (!existsSync(join(demo, "public"))) throw new Error("vendor/editor is empty: run `git submodule update --init`");
 rmSync(out, { recursive: true, force: true });
 cpSync(join(demo, "public"), out, { recursive: true });
 

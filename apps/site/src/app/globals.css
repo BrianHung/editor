@@ -17,9 +17,8 @@
  * couldn't take its own light and dark. The tokens' defaults follow color-scheme instead.
  */
 
-/* editor-components' registry, the gallery's looks and pages, read from the submodule, and the docs' chrome */
-@source "../../../../vendor/editor/apps/demo/registry";
-@source "../../../../vendor/editor/apps/demo/src/styles";
-@source "../../../../vendor/editor/apps/demo/src/pages";
+/* editor-components' registry, the gallery's looks and pages, read from apps/demo, and the docs' pages */
+@source "../../../demo/registry";
+@source "../../../demo/src/styles";
+@source "../../../demo/src/pages";
 @source "../../content";
-

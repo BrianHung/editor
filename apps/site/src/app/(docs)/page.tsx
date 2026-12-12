@@ -12,7 +12,7 @@ const meta = {
   path: "/",
   heading: site.name,
   title: `${site.name} · Unstyled, composable rich-text editor for React`,
-  description: page.data.description!,
+  description: page.data.description ?? "",
 };
 
 export const metadata = pageMetadata(site, meta);

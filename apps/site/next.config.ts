@@ -1,16 +1,19 @@
 import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { docsConfig } from "@brianhung/docs-ui/next";
 import { createMDX } from "fumadocs-mdx/next";
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
-// editor-components, from the submodule: the registry's components, the examples the pages render,
-// the gallery and its looks are read where they live, and the packages from source (the
+// editor-components, from this workspace: the registry's components, the examples the pages render,
+// the gallery and its looks are read where they live in apps/demo, and the packages from source (the
 // `@editor-components/source` export condition).
-const demo = path("../../vendor/editor/apps/demo/");
+const demo = path("../demo/");
 const registry = `${demo}registry/`;
-const ui = path("../../packages/docs-ui/src/ui/");
+// docs-ui's parts (`@brianhung/docs-ui/ui/*`), for the `@/components/ui/<name>` the registry doesn't have
+const ui = `${dirname(createRequire(import.meta.url).resolve("@brianhung/docs-ui/ui/button"))}/`;
 const src = path("./src/");
 
 /**

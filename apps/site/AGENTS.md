@@ -1,3 +1,18 @@
+# apps/site
+
+The docs site at editor-components.brianhung.me; README.md has how it is built, run and deployed.
+
+- The demos, the registry, the gallery and its looks are `apps/demo`'s. Change them there, never by
+  copying them here; the site imports them (`next.config.ts`'s `alias`, `tsconfig.json`'s `paths`).
+- The pages are `content/` (MDX, and `meta.json` for the sidebar). The props tables are
+  `src/docs/api.ts`, hand-written: keep them in step with the package READMEs.
+- The chrome is `@brianhung/docs-ui` (BrianHung/docs), a private GitHub package. A change to the
+  chrome is made there and published as a new version, then raised here.
+- `src/app/(docs)/docs/`, `src/app/(docs)/examples/*/` and `public/` are generated
+  (`scripts/routes.ts`, `scripts/assets.ts`); don't edit or commit them.
+- Check a change with `npm run typecheck -w site`, `npm run build -w site` and
+  `npm run test:e2e -w site` (port 5279), and look at it in a browser in light and dark.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

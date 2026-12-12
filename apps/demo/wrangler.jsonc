@@ -1,7 +1,7 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   // The demo's static build, a preview at editor-components.brianhung.workers.dev. The live docs
-  // site, editor-components.brianhung.me, is built from github.com/BrianHung/docs.
+  // site, editor-components.brianhung.me, is apps/site.
   "name": "editor-components",
   "compatibility_date": "2026-10-01",
   "assets": { "directory": "./dist" },

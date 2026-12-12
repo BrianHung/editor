@@ -14,7 +14,7 @@ for (const path of pages) {
     await page.goto(`/${path}/`);
     const title = (await page.locator("h1").first().textContent())!.trim();
     expect(title.length).toBeGreaterThan(0);
-    // Each demo is an editor-components example from the submodule; it mounts once hydrated.
+    // Each demo is an editor-components example from apps/demo; it mounts once hydrated.
     for (const preview of await page.locator("[data-slot=preview]").all()) await expect(preview.locator("[contenteditable]").first()).toBeVisible();
     expect(errors).toEqual([]);
 

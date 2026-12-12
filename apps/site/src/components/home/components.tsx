@@ -1,4 +1,20 @@
-import { AttrTable, Card, CardDescription, CardHeader, CardTitle, DefList, H2, H3, H4, PackageManagers, PropsTable, Step, Steps, TabPanel, TabPanels } from "@brianhung/docs-ui";
+import {
+  AttrTable,
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  DefList,
+  H2,
+  H3,
+  H4,
+  PackageManagers,
+  PropsTable,
+  Step,
+  Steps,
+  TabPanel,
+  TabPanels,
+} from "@brianhung/docs-ui";
 import { components, type HeadingProps, slug } from "@brianhung/docs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
@@ -14,7 +30,7 @@ function ComponentLinks() {
           <Card size="sm" className="h-full bg-background transition-colors group-hover:bg-accent/50">
             <CardHeader>
               <CardTitle className="text-sm">{c.title}</CardTitle>
-              <CardDescription className="text-[13px] leading-5">{docPage(c.id)?.data.description}</CardDescription>
+              <CardDescription className="text-[13px] leading-5">{docPage(c.id).data.description}</CardDescription>
             </CardHeader>
           </Card>
         </Link>

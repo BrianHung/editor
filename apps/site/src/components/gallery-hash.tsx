@@ -13,6 +13,7 @@ export function GalleryHash({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: the site's own script, a constant */}
       <script dangerouslySetInnerHTML={{ __html: hide }} />
       <div className="[[data-gallery-pending]_&]:invisible">{children}</div>
     </>

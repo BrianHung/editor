@@ -72,11 +72,11 @@ unversioned packages.
    `npm dist-tag add @editor-components/<name>@1.0.0-alpha.1 latest`, so a plain `npm i` doesn't
    mix `1.0.0-alpha.0` of `core`, `extensions` and `react` with `1.0.0-alpha.1` of the rest. The
    READMEs and the docs install with `-E <name>@alpha` either way.
-7. **The registry.** The docs site serves `/r/*.json` from its `vendor/editor` submodule, and each
-   item pins the package versions in its `dependencies`. `npm run version-packages` rebuilds
-   `apps/demo/public/r`, so the merged version pull request pins the new versions; move the docs
-   site's submodule to that commit and deploy it (BrianHung/docs README, "Deploy") once the
-   packages are on npm, so `npx shadcn add` installs versions that exist.
+7. **The registry.** The docs site (`apps/site`) serves `/r/*.json` from `apps/demo/public/r`, and
+   each item pins the package versions in its `dependencies`. `npm run version-packages` rebuilds
+   `apps/demo/public/r`, so the merged version pull request pins the new versions; deploy the site
+   from that commit (`npm run deploy -w site`) once the packages are on npm, so `npx shadcn add`
+   installs versions that exist.
 
 ## Then: trusted publishing for every package
 
