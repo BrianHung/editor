@@ -140,10 +140,10 @@ const flatItems: MarkdownItPlugin = (md) => {
 };
 
 /**
- * A flat list's items as Markdown's lists: bullets as `- `, numbers from their run's first (`3. `,
- * and `1) ` where they start again),
+ * A flat list's items as Markdown's lists: bullets as `- `, numbers from their run's first (`3. `),
  * to-dos as GitHub's `- [ ] `, and toggles as `- ` items in a `:::toggle` container. Each run of
- * items of one kind is one list, and what is nested under an item is indented under it.
+ * items of one kind is one list, numbers that start again a list of their own (`1) `, as Markdown
+ * parts two lists by their delimiters), and what is nested under an item is indented under it.
  */
 export const defineFlatListMarkdown = () =>
   defineMarkdown({
