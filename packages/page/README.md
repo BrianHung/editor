@@ -42,7 +42,7 @@ The editor's element gets `data-font` and `data-small-text`, which `@editor-comp
 
 ## Title
 
-`definePageTitle()` makes the `doc` hold `title block+`: a title as the first node, text without marks, written `<h1 data-node="title">`. An empty title shows its placeholder (default "Untitled") as `data-placeholder`. The title has no block handle, and blocks don't move above it. Give HTML its title as the first element; HTML without one puts its first line of text in the title. `pageTitleOf(state)` reads it as text, for a tab or a breadcrumb, or null without a title node.
+`definePageTitle()` makes the `doc` hold `title block+`: a title as the first node, text without marks, written `<h1 data-node="title">`. An empty title shows its placeholder (default "Untitled") as `data-placeholder`. The title has no block handle, and blocks don't move above it. Backspace at the start of the block below, or Delete at the title's end, joins that block's text to the title, leaving an empty line when it was the page's only block; a line the title can't hold (a line break, a mention) isn't joined, and the cursor moves across instead. Give HTML its title as the first element; HTML without one puts its first line of text in the title. `pageTitleOf(state)` reads it as text, for a tab or a breadcrumb, or null without a title node.
 
 ```ts
 const extension = union(defineBasicExtension(), definePageAttrs(), definePageTitle({ placeholder: "New page" }));

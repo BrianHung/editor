@@ -182,3 +182,19 @@ test("inserting takes the empty line's place or goes after a selected block, lea
   insertTableOfContents(state, (tr) => (state = state.apply(tr)));
   expect(state.doc.toString()).toBe('doc(heading("Plan"), table_of_contents, table_of_contents, paragraph)');
 });
+
+test("in an empty list item, it goes in the item after its line, which can't give way, first item or later", () => {
+  for (const [content, at, after] of [
+    ["<ul><li><p>a</p></li><li><p></p></li></ul>", 8, 'doc(bullet_list(list_item(paragraph("a")), list_item(paragraph, table_of_contents, paragraph)))'],
+    [
+      "<p>x</p><ul><li><p></p></li><li><p>b</p></li></ul>",
+      6,
+      'doc(paragraph("x"), bullet_list(list_item(paragraph, table_of_contents, paragraph), list_item(paragraph("b"))))',
+    ],
+  ] as const) {
+    let state = createState(extension, { content });
+    state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, at)));
+    expect(insertTableOfContents(state, (tr) => (state = state.apply(tr)))).toBe(true);
+    expect(state.doc.toString()).toBe(after);
+  }
+});

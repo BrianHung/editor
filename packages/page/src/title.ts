@@ -1,4 +1,5 @@
-import { defineNodes, deleteBackward, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { defineNodes, deleteBackward, deleteForward, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { Fragment } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
@@ -29,7 +30,7 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
         toDOM: () => ["h1", { "data-node": "title" }, 0],
       },
     }),
-    withPriority(deleteBackward.handler(backspaceIntoTitle), Priority.high),
+    withPriority(union(deleteBackward.handler(joinTitle(-1)), deleteForward.handler(joinTitle(1))), Priority.high),
     definePlugin(
       new Plugin({
         props: {
@@ -45,23 +46,41 @@ export function definePageTitle({ placeholder = "Untitled" }: PageTitleOptions =
 }
 
 /**
- * Backspace at the start of the block just below the title. Text joins the title as usual, but
- * content a title can't hold (a line break, a mention) would turn the join into selecting the
- * title, and the next Backspace would erase it; so the cursor moves to the title's end instead.
+ * The block below the title joining it: Backspace at the block's start (`dir` -1), or Delete at the
+ * title's end (1). Plain text joins as usual, by the next command, but when it is the page's only
+ * block an empty line stays behind it, as the page must have one. Content a title can't hold (a line
+ * break, a mention) would turn the join into selecting the title or the block, and the next key
+ * would erase it; so the cursor moves across instead.
  */
-const backspaceIntoTitle: Command = (state, dispatch) => {
-  const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
-  const title = state.doc.firstChild;
-  if (!$cursor || $cursor.parentOffset > 0 || title?.type.name !== "title") return false;
-  if ($cursor.before(1) !== title.nodeSize || $cursor.depth !== 1) return false;
-  let plain = true;
-  $cursor.parent.forEach((child) => {
-    if (!child.isText) plain = false;
-  });
-  if (plain) return false;
-  dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, title.nodeSize - 1)).scrollIntoView());
-  return true;
-};
+const joinTitle =
+  (dir: -1 | 1): Command =>
+  (state, dispatch) => {
+    const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
+    const title = state.doc.firstChild;
+    if (!$cursor || title?.type.name !== "title") return false;
+    const titleEnd = title.nodeSize - 1;
+    const at = dir < 0 ? $cursor.depth === 1 && $cursor.parentOffset === 0 && $cursor.before() === title.nodeSize : $cursor.pos === titleEnd;
+    const block = state.doc.maybeChild(1);
+    // Below the title, a block that isn't text (a divider, an image) is selected, as anywhere.
+    if (!at || !block?.isTextblock) return false;
+    let plain = true;
+    block.forEach((child) => {
+      if (!child.isText) plain = false;
+    });
+    if (plain && state.doc.childCount > 2) return false;
+    if (dispatch) {
+      const tr = state.tr;
+      let caret = dir < 0 ? titleEnd : title.nodeSize + 1;
+      if (plain) {
+        const line = (state.schema.nodes.paragraph ?? block.type).create();
+        const text = Fragment.fromArray(block.content.content.map((child) => child.mark([])));
+        tr.replaceWith(title.nodeSize, title.nodeSize + block.nodeSize, line).insert(titleEnd, text);
+        caret = titleEnd;
+      }
+      dispatch(tr.setSelection(TextSelection.create(tr.doc, caret)).scrollIntoView());
+    }
+    return true;
+  };
 
 /** The page's title as text, or null when the page has no title node (no `definePageTitle`). */
 export const pageTitleOf = (state: EditorState): string | null => {

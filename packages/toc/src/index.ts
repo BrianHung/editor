@@ -239,17 +239,21 @@ export const tableOfContents: NodeSpec = {
 
 /**
  * Put a table of contents in place of the empty line the cursor is on, or after the block it is in
- * or has selected, and the cursor in the line after it (a new one, if none follows).
+ * or has selected (or the empty line, where it can't give way: a list item's first), and the cursor
+ * in the line after it (a new one, if none follows).
  */
 export const insertTableOfContents: Command = (state, dispatch) => {
   const type = state.schema.nodes.table_of_contents;
   if (!type) return false;
   const { $from } = state.selection;
-  const emptyLine = $from.depth > 0 && $from.parent.isTextblock && $from.parent.content.size === 0;
+  const fits = (pos: number, replace: boolean) => {
+    const $at = state.doc.resolve(pos);
+    return $at.parent.canReplaceWith($at.index(), $at.index() + (replace ? 1 : 0), type);
+  };
+  const emptyLine = $from.depth > 0 && $from.parent.isTextblock && $from.parent.content.size === 0 && fits($from.before(), true);
   // A block selected whole (a divider, an image): after it.
   const from = $from.depth === 0 ? state.selection.to : emptyLine ? $from.before() : $from.after();
-  const $at = state.doc.resolve(from);
-  if (!$at.parent.canReplaceWith($at.index(), $at.index() + (emptyLine ? 1 : 0), type)) return false;
+  if (!fits(from, emptyLine)) return false;
   if (dispatch) {
     const tr = state.tr.replaceWith(from, emptyLine ? $from.after() : from, type.create());
     const after = from + 1;

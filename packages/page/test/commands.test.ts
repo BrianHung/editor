@@ -1,5 +1,5 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { deleteBackward, union } from "@editor-components/core";
+import { deleteBackward, deleteForward, union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
 import { definePageAttrs, definePageTitle, setPageAttrs } from "../src";
@@ -21,6 +21,9 @@ describe("setPageAttrs", () => {
 
   test("fails when nothing would change", () => apply(extension, doc(title("Notes"), p("One")), setPageAttrs({ fullWidth: false }), null));
 
+  test("fails, dry run and all, on a value the page can't take", () =>
+    apply(extension, doc(title("Notes"), p("One")), setPageAttrs({ fullWidth: true, coverPosition: 150 }), null));
+
   test("fails in an editor without definePageAttrs", () => {
     const plain = defineBasicExtension();
     const { doc, p } = tagged(plain);
@@ -34,4 +37,18 @@ describe("Backspace below the title", () => {
 
   test("moves the cursor to the title's end where the line holds what a title can't", () =>
     apply(extension, doc(title("Notes"), p("<a>a", br(), "b")), deleteBackward, doc(title("Notes<a>"), p("a", br(), "b"))));
+
+  test("joins the page's only block to the title, leaving an empty line", () =>
+    apply(extension, doc(title("Notes"), p("<a>One")), deleteBackward, doc(title("Notes<a>One"), p())));
+});
+
+describe("Delete at the title's end", () => {
+  test("joins plain text below to the title", () =>
+    apply(extension, doc(title("Notes<a>"), p("One"), p("Two")), deleteForward, doc(title("Notes<a>One"), p("Two"))));
+
+  test("joins the page's only block, leaving an empty line", () =>
+    apply(extension, doc(title("Notes<a>"), p("One")), deleteForward, doc(title("Notes<a>One"), p())));
+
+  test("moves the cursor into a line that holds what a title can't, which stays as it is", () =>
+    apply(extension, doc(title("Notes<a>"), p("a", br(), "b")), deleteForward, doc(title("Notes"), p("<a>a", br(), "b"))));
 });

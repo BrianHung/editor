@@ -26,14 +26,15 @@ export const pageAttrsOf = (state: EditorState): PageAttrs => {
 
 /**
  * Change some of the page's settings, in one undoable step: `setPageAttrs({ fullWidth: true })`.
- * Fails, changing nothing, when the editor has no `definePageAttrs()` or nothing would change.
+ * Fails, changing nothing, when the editor has no `definePageAttrs()`, nothing would change, or a
+ * value is one the page can't take.
  */
 export const setPageAttrs =
   (attrs: Partial<PageAttrs>): Command =>
   (state, dispatch) => {
     if (!PAGE_ATTR_NAMES.every((name) => name in state.doc.attrs)) return false;
     const changed = PAGE_ATTR_NAMES.filter((name) => attrs[name] !== undefined && state.doc.attrs[name] !== attrs[name]);
-    if (!changed.length) return false;
+    if (!changed.length || !changed.every((name) => isPageAttr(name, attrs[name]))) return false;
     if (dispatch) {
       const tr = state.tr;
       for (const name of changed) tr.setDocAttribute(name, attrs[name]);

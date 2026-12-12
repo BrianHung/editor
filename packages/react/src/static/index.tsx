@@ -42,25 +42,28 @@ const TRANSLATABLE = { translate: "yes" };
 
 /**
  * `state` holding `doc`, by one transaction replacing the range where they differ: blocks before and
- * after it keep their keys, so React keeps their elements. It is applied as an edit from elsewhere,
- * which a plugin that writes in reply skips, and kept out of history.
+ * after it keep their keys, so React keeps their elements. The document's own attributes (a page's
+ * settings) are set as they differ. It is applied as an edit from elsewhere, which a plugin that
+ * writes in reply skips, and kept out of history.
  */
 function replaced(state: EditorState, doc: Node): EditorState {
-  const start = state.doc.content.findDiffStart(doc.content);
-  if (start === null) return state;
-  const end = state.doc.content.findDiffEnd(doc.content);
-  let endA = end?.a ?? state.doc.content.size;
-  let endB = end?.b ?? doc.content.size;
-  // The common end can overlap the common start where the same text repeats.
-  const overlap = start - Math.min(endA, endB);
-  if (overlap > 0) {
-    endA += overlap;
-    endB += overlap;
-  }
   const tr = addEffects(state.tr, remote.of(true)).setMeta("addToHistory", false);
-  tr.replace(start, endA, doc.slice(start, endB));
-  if (!tr.doc.eq(doc)) tr.replaceWith(0, tr.doc.content.size, doc.content);
-  return state.apply(tr);
+  for (const [name, value] of Object.entries(doc.attrs)) if (state.doc.attrs[name] !== value) tr.setDocAttribute(name, value);
+  const start = state.doc.content.findDiffStart(doc.content);
+  if (start !== null) {
+    const end = state.doc.content.findDiffEnd(doc.content);
+    let endA = end?.a ?? state.doc.content.size;
+    let endB = end?.b ?? doc.content.size;
+    // The common end can overlap the common start where the same text repeats.
+    const overlap = start - Math.min(endA, endB);
+    if (overlap > 0) {
+      endA += overlap;
+      endB += overlap;
+    }
+    tr.replace(start, endA, doc.slice(start, endB));
+    if (!tr.doc.eq(doc)) tr.replaceWith(0, tr.doc.content.size, doc.content);
+  }
+  return tr.docChanged ? state.apply(tr) : state;
 }
 
 /**

@@ -1,8 +1,9 @@
 import { defineBasicExtension } from "@editor-components/basic";
+import { defineNodes, Priority, union, withPriority } from "@editor-components/core";
 import { cleanup, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test } from "vitest";
-import { Editor, useEditable, useEditorView, useMode } from "../src";
+import { Editor, useEditable, useEditorState, useEditorView, useMode } from "../src";
 
 afterEach(cleanup);
 
@@ -50,4 +51,23 @@ test("Editor.Static draws a new document as the difference: unchanged blocks kee
   expect(after[0]).toBe(one);
   expect(after[1]).toBe(two);
   expect(after[1]?.textContent).toBe("Two, longer");
+});
+
+test("Editor.Static draws a new document whose only change is the document's own attributes, as with its content too", () => {
+  // A page's settings are the doc node's attributes.
+  const page = union(withPriority(defineNodes({ doc: { content: "block+", attrs: { wide: { default: false } } } }), Priority.high), defineBasicExtension());
+  function Wide() {
+    return <output>{String(useEditorState((state) => state.doc.attrs.wide))}</output>;
+  }
+  const draw = (content: Record<string, unknown>) => (
+    <Editor.Static extension={page} content={content}>
+      <Wide />
+    </Editor.Static>
+  );
+  const { container, rerender } = render(draw(doc("One")));
+  expect(container.querySelector("output")?.textContent).toBe("false");
+  rerender(draw({ ...doc("One"), attrs: { wide: true } }));
+  expect(container.querySelector("output")?.textContent).toBe("true");
+  rerender(draw({ ...doc("Two"), attrs: { wide: false } }));
+  expect(container.querySelector("output")?.textContent).toBe("false");
 });
