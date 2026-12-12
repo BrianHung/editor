@@ -1,5 +1,6 @@
 import { Priority, defineKeymap, defineNodes, isActive, setBlockType, union, withPriority } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
+import { orAlready } from "../block-types/turn-into";
 import type { Command } from "prosemirror-state";
 
 /** Make the selected textblocks paragraphs. */
@@ -19,7 +20,7 @@ export function defineParagraph() {
       icon: "text",
       keys: "Mod-Alt-0",
       node: "paragraph",
-      turnInto: turnInto(setParagraph),
+      turnInto: turnInto(orAlready(setParagraph, (state) => isActive(state, "paragraph"))),
       isActive: (state) => isActive(state, "paragraph"),
     }),
   );

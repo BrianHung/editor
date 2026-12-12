@@ -1,6 +1,7 @@
 import type { Command } from "prosemirror-state";
 import { defineInputRule, defineKeymap, defineNodes, isActive, setBlockType, toggleBlockType, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
+import { orAlready } from "../block-types/turn-into";
 import { textblockRule } from "../utils/rules";
 import { nodeType } from "../utils/schema";
 
@@ -50,7 +51,7 @@ export function defineHeading(options: HeadingOptions = {}) {
         keys: `Mod-Alt-${level}`,
         node: "heading",
         attrs: { level },
-        turnInto: turnInto(setHeading({ level })),
+        turnInto: turnInto(orAlready(setHeading({ level }), (state) => isActive(state, "heading", { level }))),
         isActive: (state) => isActive(state, "heading", { level }),
       }),
     ),

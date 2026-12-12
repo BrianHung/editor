@@ -27,6 +27,9 @@ describe("toggleBulletList", () => {
   test("a numbered list made bulleted stays loose", () =>
     apply(extension, doc(ol({ tight: false }, li(p("o<a>ne")))), toggleBulletList, doc(ul({ tight: false }, li(p("o<a>ne"))))));
 
+  test("a line further down an item gets a list of its own, under the item", () =>
+    apply(extension, doc(ul(li(p("one"), p("t<a>wo")))), toggleBulletList, doc(ul(li(p("one"), ul(li(p("t<a>wo"))))))));
+
   test("takes any line in as text: a code block's too", () => apply(extension, doc(pre("x<a>")), toggleBulletList, doc(ul(li(p("x<a>"))))));
 });
 

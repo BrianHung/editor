@@ -1,7 +1,7 @@
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
-import { turnInto } from "@editor-components/extensions/block-types";
-import { apply, type Builder, tagged } from "@editor-components/test-utils";
+import { blockTypesOf, turnInto } from "@editor-components/extensions/block-types";
+import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
 import { defineCallout } from "../src/callout";
 import { toggleBlockquote } from "../src/blockquote";
@@ -21,6 +21,12 @@ const has = (builder: Builder | undefined): Builder => {
 };
 const callout = has(builders.callout);
 const toggleHeading = has(builders.toggle_heading);
+/** The "Turn into" command of the block type `id`, as a menu runs it. */
+const blockType = (id: string) => {
+  const type = blockTypesOf(stateOf(extension, doc(p()))).find((each) => each.id === id);
+  if (!type?.turnInto) throw new Error(`No block type ${id}`);
+  return type.turnInto;
+};
 
 describe("turnInto", () => {
   test("a bulleted item becomes a top-level heading; its children follow it out and its neighbours stay listed", () =>
@@ -64,7 +70,7 @@ describe("turnInto", () => {
     ));
 
   test("a quote becomes text or a heading, leaving the quote", () => {
-    apply(extension, doc(quote(p("<a>q"))), turnInto(setParagraph), doc(p("<a>q")));
+    apply(extension, doc(quote(p("<a>q"))), blockType("text"), doc(p("<a>q")));
     apply(extension, doc(quote(p("<a>q"))), turnInto(setHeading({ level: 1 })), doc(h1("<a>q")));
     apply(extension, doc(p("<a>q")), turnInto(toggleBlockquote, { into: "blockquote", children: true }), doc(quote(p("<a>q"))));
   });
@@ -90,6 +96,32 @@ describe("turnInto", () => {
     apply(extension, doc(p("<a>t")), turnInto(setParagraph), null);
     apply(extension, doc(p("<a>t")), turnInto(setHeading({ level: 1 })), doc(h1("<a>t")));
   });
+
+  test("a quote under a bulleted item becomes a list under it; the item stays", () =>
+    apply(
+      extension,
+      doc(ul(li(p("a"), quote(p("<a>q"))))),
+      turnInto(toggleBulletList, { into: "bullet_list", children: true }),
+      doc(ul(li(p("a"), ul(li(p("<a>q")))))),
+    ));
+
+  test("a quote under a numbered item becomes a numbered list under it; the items around keep their numbers", () =>
+    apply(
+      extension,
+      doc(ol(li(p("a")), li(p("b"), quote(p("<a>q"))), li(p("c")))),
+      turnInto(toggleOrderedList, { into: "ordered_list", children: true }),
+      doc(ol(li(p("a")), li(p("b"), ol(li(p("<a>q")))), li(p("c")))),
+    ));
+
+  test("a command that fails once the block has left changes nothing", () => {
+    const before = doc(quote(p("<a>q")));
+    const state = stateOf(extension, before);
+    expect(turnInto(() => false)(state, () => expect.unreachable())).toBe(false);
+  });
+
+  test("a heading in a quote, turned into its own level, only leaves", () => apply(extension, doc(quote(h1("<a>q"))), blockType("heading-1"), doc(h1("<a>q"))));
+
+  test("a paragraph in no wrapper turned into Text is already one", () => apply(extension, doc(p("<a>t")), blockType("text"), doc(p("<a>t"))));
 
   test("one undo puts the item back", () => {
     const before = doc(ul(li(p("a")), li(p("<a>b"), ul(li(p("b1")))), li(p("c"))));

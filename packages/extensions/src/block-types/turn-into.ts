@@ -1,6 +1,7 @@
 import { sequence } from "@editor-components/core";
-import { Fragment, type Node, NodeRange } from "prosemirror-model";
+import { type Node, NodeRange, type ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import { liftTarget } from "prosemirror-transform";
 import { titled } from "../utils/titled";
 
 /** Options for `turnInto`. */
@@ -15,34 +16,6 @@ export interface TurnIntoOptions {
    * them in. Without it they follow the block, one level out.
    */
   children?: boolean;
-}
-
-/** prosemirror-transform's `canCut`: whether `node` stays valid with its children from `start` to `end` taken out. */
-const canCut = (node: Node, start: number, end: number) =>
-  (start === 0 || node.canReplace(start, node.childCount)) && (end === node.childCount || node.canReplace(0, end));
-
-/**
- * The depth `range` leaves its wrappers to, as `liftTarget` finds it, but on past each wrapper that
- * can hold it until `stays` says it stops there; null when it can't leave.
- */
-function leaveTarget(range: NodeRange, stays: (depth: number) => boolean): number | null {
-  const blocks: Node[] = [];
-  for (let i = range.startIndex; i < range.endIndex; i++) blocks.push(range.parent.child(i));
-  const content = Fragment.from(blocks);
-  let target: number | null = null;
-  for (let depth = range.depth, before = 0, after = 0; ; depth--) {
-    const node = range.$from.node(depth);
-    const index = range.$from.index(depth) + before;
-    const end = range.$to.indexAfter(depth) - after;
-    if (depth < range.depth && node.canReplace(index, end, content)) {
-      target = depth;
-      if (stays(depth)) break;
-    }
-    if (depth === 0 || node.type.spec.isolating || !canCut(node, index, end)) break;
-    if (index) before = 1;
-    if (end < node.childCount) after = 1;
-  }
-  return target;
 }
 
 /**
@@ -73,16 +46,35 @@ function rangesOf(doc: Node, from: number, to: number, into?: string): NodeRange
   return found;
 }
 
-/** Where each range of the selection's blocks goes: out of a quote or callout, on out of the next, until it is at the top, in a cell, in an item as its child, or in `into`. */
-function liftsOf(state: EditorState, into?: string) {
-  return rangesOf(state.doc, state.selection.from, state.selection.to, into).map((range) => {
-    const stays = (depth: number) => {
-      const node = range.$from.node(depth);
-      if (depth === 0 || node.type.spec.isolating || titled(node)) return true;
-      return !!into && (node.type.name === into || range.$from.node(depth - 1).type.name === into);
-    };
-    return { range, target: leaveTarget(range, stays) };
-  });
+/**
+ * Whether blocks lifted to `depth` of `$pos` stop there: at the top, in a cell, in an item as its
+ * child, or in `into`.
+ */
+function stops($pos: ResolvedPos, depth: number, into?: string): boolean {
+  const node = $pos.node(depth);
+  if (depth === 0 || node.type.spec.isolating || titled(node)) return true;
+  return !!into && (node.type.name === into || $pos.node(depth - 1).type.name === into);
+}
+
+/**
+ * Lift `range` out of a quote or callout and on out of the next, one `liftTarget` at a time, until
+ * it stops (`stops`). `liftTarget` gives the nearest depth the blocks fit; the loop is how they go
+ * further.
+ */
+function leave(tr: Transaction, range: NodeRange, into?: string) {
+  let { start, end, depth } = range;
+  for (;;) {
+    const here = new NodeRange(tr.doc.resolve(start), tr.doc.resolve(end), depth);
+    const target = liftTarget(here);
+    if (target === null) return;
+    const steps = tr.steps.length;
+    tr.lift(here, target);
+    const map = tr.mapping.slice(steps);
+    start = map.map(start, 1);
+    end = map.map(end, -1);
+    depth = target;
+    if (stops(tr.doc.resolve(start), depth, into)) return;
+  }
 }
 
 /**
@@ -90,42 +82,51 @@ function liftsOf(state: EditorState, into?: string) {
  * `children`, select what came out with them too, so the command after it wraps them along with the
  * blocks.
  */
-const leave =
-  (lifts: { range: NodeRange; target: number }[], children: boolean): Command =>
+const leaveAll =
+  (ranges: NodeRange[], into: string | undefined, children: boolean): Command =>
   (state, dispatch) => {
     const tr = state.tr;
-    for (const { range, target } of [...lifts].reverse()) {
-      // Read again where the ranges after it have left: what follows it may have gone.
-      tr.lift(new NodeRange(tr.doc.resolve(range.start), tr.doc.resolve(range.end), range.depth), target);
-    }
-    const last = lifts.at(-1);
+    // Each is read again where the ranges after it have left: what follows it may have gone.
+    for (const range of [...ranges].reverse()) leave(tr, range, into);
+    const last = ranges.at(-1);
     if (children && last) {
       const { from, to } = tr.selection;
-      tr.setSelection(TextSelection.between(tr.doc.resolve(from), tr.doc.resolve(Math.max(to, tr.mapping.map(last.range.end, -1)))));
+      tr.setSelection(TextSelection.between(tr.doc.resolve(from), tr.doc.resolve(Math.max(to, tr.mapping.map(last.end, -1)))));
     }
     dispatch?.(tr);
     return true;
   };
 
 /**
+ * `command`, or nothing to do when the selection already is what it makes (`is`): for a block type
+ * whose command fails on its own kind, so "Turn into Text" on a quote's paragraph only leaves the
+ * quote.
+ */
+export const orAlready =
+  (command: Command, is: (state: EditorState) => boolean): Command =>
+  (state, dispatch, view) =>
+    command(state, dispatch, view) || is(state);
+
+/**
  * Make `command` work from any block, as "Turn into" does: the block leaves a list item, quote,
  * callout or toggle heading first, its children following it or, with `children`, going inside.
+ * The command is then asked of the state the leaving made; when it fails, nothing changes.
+ *
+ * Asked without `dispatch`, it answers whether the blocks can leave and, for a block in no wrapper,
+ * the command's own answer. The command can't be asked of the state the leaving makes until the
+ * leaving is made, so, as with `sequence`, a command that fails only there answers yes and then
+ * doesn't run.
  */
 export const turnInto =
   (command: Command, { into, children = false }: TurnIntoOptions = {}): Command =>
   (state, dispatch, view) => {
-    const lifts = liftsOf(state, into);
+    const ranges = rangesOf(state.doc, state.selection.from, state.selection.to, into);
     // A block in no wrapper is up to the command.
-    if (!lifts.length) return command(state, dispatch, view);
-    // Blocks that can leave their wrappers can be turned: one that already is the kind (a quote's
-    // paragraph, turned into Text) only leaves.
-    const ready = lifts.flatMap(({ range, target }) => (target === null ? [] : [{ range, target }]));
-    if (ready.length < lifts.length) return false;
+    if (!ranges.length) return command(state, dispatch, view);
+    if (ranges.some((range) => liftTarget(range) === null)) return false;
     if (!dispatch) return true;
     const original = state.selection.getBookmark();
-    // The command is asked of the state the leaving makes, as `sequence` makes it.
-    const turned: Command = (left, next) => (command(left, next, view), true);
     // Back to where the selection was, once the command has wrapped the wider one.
     const restore = (tr: Transaction) => dispatch(children ? tr.setSelection(original.map(tr.mapping).resolve(tr.doc)) : tr);
-    return sequence(leave(ready, children), turned)(state, restore, view);
+    return sequence(leaveAll(ranges, into, children), command)(state, restore, view);
   };
