@@ -39,7 +39,7 @@ interface Heard {
 }
 
 /**
- * An editor's live region: out of sight, on the page from the time the editor has autocomplete, so
+ * An editor's live region: out of sight, on the page from the time the editor announces (`announce`), so
  * a screen reader is already listening to it when a list opens.
  */
 export class Announcer {

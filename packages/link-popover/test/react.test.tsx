@@ -151,7 +151,7 @@ const mention = defineNodes({
     group: "inline",
     inline: true,
     atom: true,
-    attrs: { id: {}, kind: { default: "person" }, label: { default: "" } },
+    attrs: { id: {}, kind: { default: "person" }, label: { default: "" }, url: { default: null } },
     toDOM: (node) => ["span", { "data-node": "mention", "data-id": node.attrs.id }, ["span", { "data-slot": "mention-label" }, node.attrs.label]],
   },
 });
@@ -174,6 +174,7 @@ test("a preview is read from the document: the link or mention an element draws,
           { type: "text", text: "here", marks: [{ type: "link", attrs: { href: "https://a.com" } }, { type: "strong" }] },
           { type: "text", text: " " },
           { type: "mention", attrs: { id: "ada", label: "Ada" } },
+          { type: "mention", attrs: { id: "doc", kind: "link", url: "https://a.com/doc" } },
         ],
       },
     ],
@@ -187,7 +188,9 @@ test("a preview is read from the document: the link or mention an element draws,
   );
   await act(async () => {});
   expect(previewTargetAt(view, view.dom.querySelector("a strong, strong a")!)).toEqual({ kind: "link", href: "https://a.com", text: "here", from: 5, to: 9 });
-  expect(previewTargetAt(view, view.dom.querySelector("[data-slot=mention-label]")!)).toMatchObject({ kind: "mention", id: "ada", pos: 10 });
+  expect(previewTargetAt(view, view.dom.querySelector("[data-slot=mention-label]")!)).toMatchObject({ kind: "mention", id: "ada", label: "Ada", pos: 10 });
+  // An untitled link mention is named by its address.
+  expect(previewTargetAt(view, view.dom.querySelectorAll("[data-slot=mention-label]")[1]!)).toMatchObject({ id: "doc", label: "https://a.com/doc" });
   expect(previewTargetAt(view, view.dom.querySelector("p")!)).toBe(null);
   // Without a link popover, the cursor in a link is a target; with one, the popover shows it.
   await cursor(6);

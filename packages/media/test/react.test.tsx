@@ -82,6 +82,13 @@ test("a side handle is a separator the arrow keys and a drag move; a drag stores
   fireEvent.pointerMove(right, { clientX: 2000, pointerId: 1 });
   fireEvent.pointerUp(right, { pointerId: 1 });
   expect(view.state.doc.firstChild!.attrs.width).toBe(700);
+
+  // Cancelled: nothing stored, and the stored width drawn again.
+  const stored = view.state.doc;
+  fireEvent.pointerDown(right, { button: 0, clientX: 500, pointerId: 1 });
+  fireEvent.pointerMove(right, { clientX: 400, pointerId: 1 });
+  fireEvent.pointerCancel(right, { pointerId: 1 });
+  expect(view.state.doc).toBe(stored);
 });
 
 test("the toolbar sets a share of the column, the alignment and alt text, and keeps the image selected", async () => {

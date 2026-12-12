@@ -283,6 +283,11 @@ test("while a named list is open the text points into it and stays a textbox, an
   expect(region?.isConnected).toBe(false);
 });
 
+test("with announce: false the editor has no live region", () => {
+  current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash], announce: false })));
+  expect(document.querySelector("[data-slot=autocomplete-announcer]")).toBeNull();
+});
+
 test("an announcement in other words is given the list it is about", async () => {
   const { type, press, run } = (current = setup(
     union(

@@ -23,13 +23,13 @@ export class CompletionView implements PluginView {
   private readonly queries = new Set<Query>();
   private due = false;
   private blurTimer: ReturnType<typeof setTimeout> | undefined;
-  private readonly announcer: Announcer;
+  /** The live region, while the editor's `announce` isn't false. */
+  private announcer: Announcer | null = null;
 
   constructor(
     private readonly view: EditorView,
     private readonly read: (state: EditorState) => Required<AutocompleteOptions>,
   ) {
-    this.announcer = new Announcer(view.dom.ownerDocument);
     this.update();
   }
 
@@ -44,7 +44,13 @@ export class CompletionView implements PluginView {
       });
     }
     const say = this.read(this.view.state).announce;
-    if (say) this.announcer.update(value?.list && value.open ? { label: value.list.label, state: value.open } : null, say);
+    if (say) {
+      this.announcer ??= new Announcer(this.view.dom.ownerDocument);
+      this.announcer.update(value?.list && value.open ? { label: value.list.label, state: value.open } : null, say);
+    } else {
+      this.announcer?.destroy();
+      this.announcer = null;
+    }
   }
 
   /** The text lost focus: close the list once focus has settled, unless it moved into the list. */
@@ -59,7 +65,7 @@ export class CompletionView implements PluginView {
   destroy() {
     clearTimeout(this.blurTimer);
     this.drop(true);
-    this.announcer.destroy();
+    this.announcer?.destroy();
   }
 
   /** Abort what the state no longer asks, or everything. */

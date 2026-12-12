@@ -16,7 +16,8 @@ const isMention = (node: Node | null | undefined): boolean => !!node && node.typ
 function targetAt(state: EditorState, pos: number): LinkPreviewTarget | null {
   const node = state.doc.nodeAt(pos);
   if (node && isMention(node)) {
-    return { kind: "mention", id: node.attrs.id, mentionKind: node.attrs.kind ?? "", label: node.attrs.label ?? "", pos };
+    // An untitled link mention is named by its address, as its chip is.
+    return { kind: "mention", id: node.attrs.id, mentionKind: node.attrs.kind ?? "", label: node.attrs.label || node.attrs.url || "", pos };
   }
   if (!node?.isText) return null;
   const link = linkAt(state, { from: pos, to: Math.min(pos + 1, state.doc.content.size) });

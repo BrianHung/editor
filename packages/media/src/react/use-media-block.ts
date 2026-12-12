@@ -221,10 +221,11 @@ export function useMediaBlockState({
       handle.removeEventListener("pointermove", move);
       stopDrag.current = null;
     };
-    const end = () => {
+    // Released, it stores the size; cancelled, or the capture lost, it draws the old one again.
+    const end = (e: Event) => {
       stop();
       setLive(null);
-      commitSize(side, next);
+      if (e.type === "pointerup") commitSize(side, next);
     };
     handle.addEventListener("pointermove", move);
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) handle.addEventListener(type, end);
