@@ -153,7 +153,7 @@ test("Backspace at the start of a to-do, a toggle heading or a flat list's item 
         ];
     for (const [block, after] of blocks) {
       const doc = nodes.doc!.create(null, [nodes.column_list!.create(null, [nodes.column!.create(null, [p("t1")]), nodes.column!.create(null, [block])])]);
-      current = setup(extension, doc);
+      current = setup(extension, Object.assign(doc, { tag: {} }));
       const { view, select, press, run } = current;
       select(at(view, "t2") + 1);
       press("Backspace");
