@@ -200,23 +200,29 @@ export function suggestionsIn(state: EditorState): readonly Suggestion[] {
   return key.getState(state)?.suggestions ?? [];
 }
 
-/** The suggestion's id as its marks store it: a number for ids made by default elsewhere, else the string. */
-const idIn = (state: EditorState, id: string): string | number => key.getState(state)?.pieces.find((p) => p.id === id)?.stored ?? id;
+/** The suggestion's id as its marks store it (a number for ids made by default elsewhere, else the string), or null when none has it. */
+const storedId = (state: EditorState, id: string): string | number | null => key.getState(state)?.pieces.find((p) => p.id === id)?.stored ?? null;
+
+// prosemirror-suggest-changes' commands make their change to answer, so they run only to dispatch.
 
 /** Accept a suggestion: its insertion stays, its deletion goes, its modification stays. One undoable step. */
 export const acceptSuggestion =
   (id: string): Command =>
-  (state, dispatch, view) =>
-    applySuggestion(idIn(state, id))(state, dispatch, view);
+  (state, dispatch, view) => {
+    const stored = storedId(state, id);
+    return stored !== null && (!dispatch || applySuggestion(stored)(state, dispatch, view));
+  };
 
 /** Reject a suggestion: its insertion goes, its deletion stays, its modification is undone. */
 export const rejectSuggestion =
   (id: string): Command =>
-  (state, dispatch, view) =>
-    revertSuggestion(idIn(state, id))(state, dispatch, view);
+  (state, dispatch, view) => {
+    const stored = storedId(state, id);
+    return stored !== null && (!dispatch || revertSuggestion(stored)(state, dispatch, view));
+  };
 
 /** Accept every suggestion. */
-export const acceptSuggestions: Command = (state, dispatch) => suggestionsIn(state).length > 0 && applySuggestions(state, dispatch);
+export const acceptSuggestions: Command = (state, dispatch) => suggestionsIn(state).length > 0 && (!dispatch || applySuggestions(state, dispatch));
 
 /** Reject every suggestion. */
-export const rejectSuggestions: Command = (state, dispatch) => suggestionsIn(state).length > 0 && revertSuggestions(state, dispatch);
+export const rejectSuggestions: Command = (state, dispatch) => suggestionsIn(state).length > 0 && (!dispatch || revertSuggestions(state, dispatch));

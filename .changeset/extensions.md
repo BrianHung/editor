@@ -34,4 +34,6 @@ Breaking: `bullet_list` and `ordered_list` have a `tight` attribute, true by def
 - Breaking: `undo` and `redo` from `@editor-components/extensions/history` are core's named commands, which `defineHistory` gives prosemirror-history's as handlers, rather than prosemirror-history's own functions; with no history in the editor they answer false.
 Shift held for ⌘⇧V is kept per editor, so holding it in one of two editors from one extension no longer makes the other paste Notion's clipboard as plain HTML. Pasted HTML is read in the editor's own window.
 
-`turnInto`, asked without dispatch, answers from the document as `setBlockType` does: blocks that can leave their wrappers can be turned, and a block in none is up to the command. It builds no state.
+`turnInto`, asked without dispatch, answers with the lift it would make, every pass of it, on a `Transform` of the document: blocks that can leave their wrappers can be turned, and a block in none is up to the command. Run, it is `sequence` of the leaving and the command, so the command is asked of the state the leaving makes there, in core, rather than in a state `turnInto` makes itself.
+
+`toggleFold` and `unsetToggleHeading` build their transaction only to dispatch it. `toggleBulletList`, `toggleOrderedList` and `toggleToggleList` on a heading or a to-do answer a dry run with `findWrapping`, asked of the blocks with the first made a paragraph, rather than by making the change.

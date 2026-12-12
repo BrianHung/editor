@@ -1,6 +1,7 @@
 import { isInside } from "@editor-components/core";
 import { chainCommands } from "prosemirror-commands";
-import type { NodeType } from "prosemirror-model";
+import { NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
+import { findWrapping } from "prosemirror-transform";
 import { liftListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
 import type { Command, EditorState } from "prosemirror-state";
 
@@ -22,20 +23,33 @@ export const forListItem =
 export const liftItem = forListItem(liftListItem);
 
 /**
- * Wrap the selection in a list of `type`, its first textblock made a paragraph first, as an item
- * starts with one: a heading or a to-do. One transform, so a dry run asks the wrapping of the
- * paragraph it would be.
+ * Whether the blocks from `$from` to `$to` can be wrapped in a list of `type` with the textblock at
+ * `$from` made a paragraph: `findWrapping`'s question, asked of the blocks as they would be.
  */
+function canWrapAsParagraph($from: ResolvedPos, $to: ResolvedPos, type: NodeType, paragraph: NodeType): boolean {
+  const range = $from.blockRange($to);
+  const index = $from.index(-1);
+  if (!range || !$from.node(-1).canReplaceWith(index, index + 1, paragraph)) return false;
+  if (range.depth < $from.depth - 1) return !!findWrapping(range, type);
+  // The textblock is one of the range's own blocks: the wrapping is found for the range with it a paragraph.
+  const parent = range.parent.copy(range.parent.content.replaceChild(index, paragraph.create(null, $from.parent.content)));
+  const inner = new NodeRange(parent.resolve(range.start - $from.start(range.depth)), parent.resolve(range.end - $from.start(range.depth)), 0);
+  return !!findWrapping(range, type, null, inner);
+}
+
+/** Wrap the selection in a list of `type`, its first textblock made a paragraph first, as an item starts with one: a heading or a to-do. */
 const wrapAsParagraph =
   (type: NodeType): Command =>
   (state, dispatch) => {
     const { paragraph } = state.schema.nodes;
     const { $from, $to } = state.selection;
-    if (!paragraph || !$from.parent.isTextblock || $from.parent.type === paragraph) return false;
-    const tr = state.tr.setBlockType($from.pos, $from.pos, paragraph);
-    const range = tr.doc.resolve(tr.mapping.map($from.pos)).blockRange(tr.doc.resolve(tr.mapping.map($to.pos)));
-    if (!range || !wrapRangeInList(dispatch ? tr : null, range, type)) return false;
-    dispatch?.(tr.scrollIntoView());
+    if (!paragraph || !$from.parent.isTextblock || $from.parent.type === paragraph || !canWrapAsParagraph($from, $to, type, paragraph)) return false;
+    if (dispatch) {
+      const tr = state.tr.setBlockType($from.pos, $from.pos, paragraph);
+      const range = tr.doc.resolve(tr.mapping.map($from.pos)).blockRange(tr.doc.resolve(tr.mapping.map($to.pos)));
+      if (!range || !wrapRangeInList(tr, range, type)) return false;
+      dispatch(tr.scrollIntoView());
+    }
     return true;
   };
 

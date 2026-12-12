@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
+import { createEmojiStore } from "@emoji-components/core";
 import * as autocomplete from "@editor-components/autocomplete";
 import { defineBasicExtension } from "@editor-components/basic";
 import * as blockSelection from "@editor-components/block-selection";
@@ -14,6 +15,7 @@ import * as emoji from "@editor-components/emoji";
 import * as blockActions from "@editor-components/extensions/block-actions";
 import * as blockTypes from "@editor-components/extensions/block-types";
 import * as blockWidth from "@editor-components/extensions/block-width";
+import * as callout from "@editor-components/extensions/callout";
 import * as color from "@editor-components/extensions/color";
 import * as flatList from "@editor-components/extensions/flat-list";
 import * as focusMode from "@editor-components/extensions/focus-mode";
@@ -57,6 +59,7 @@ const extension = core.union(
   defineBasicExtension(),
   autocomplete.defineAutocomplete(),
   blockSelection.defineBlockSelection({ marquee: false }),
+  callout.defineCallout(),
   codeBlock.defineCodeBlock(),
   columns.defineColumns(),
   comments.defineComments(),
@@ -66,6 +69,8 @@ const extension = core.union(
   find.defineFind(),
   math.defineMath(),
   media.defineImage(),
+  media.defineVideo(),
+  media.defineFile(),
   mentions.defineMentions(),
   dates.defineDateMentions(),
   mermaid.defineMermaid(),
@@ -75,25 +80,54 @@ const extension = core.union(
   toc.defineTableOfContents(),
 );
 
+/** A page with every node type in it, so each command meets each node it acts on. */
 const content = [
   "<h1>Title</h1>",
-  "<p>Some <strong>bold</strong> and <a href='https://example.com'>a link</a>.</p>",
+  "<p>Some <strong>bold</strong> and <a href='https://example.com'>a link</a>,<br>a <span data-node='mention' data-id='ada'>Ada</span>",
+  " on <span data-node='mention' data-kind='date' data-id='2026-01-01' data-date='2026-01-01'>Jan 1</span>",
+  " and <span data-node='math_inline'>x^2</span> <img src='https://example.com/i.png'>.</p>",
   "<ul><li><p>one</p><ul><li><p>two</p></li><li><p></p></li></ul></li><li><p></p></li></ul>",
   "<ol><li><p>first</p></li></ol>",
+  "<div data-node='checklist_item' data-checked='false'><div data-slot='checklist-text'>to do</div></div>",
+  "<ul data-node='toggle_list'><li><p>toggle</p><p>inside</p></li></ul>",
+  "<div data-node='toggle_heading'><h2>Section</h2><p>body</p></div>",
   "<blockquote><p>quoted</p></blockquote>",
+  "<aside data-node='callout'><div data-slot='callout-body'><p>note</p></div></aside>",
   "<pre><code>const a = 1;\n  b();</code></pre>",
+  "<figure data-node='code_figure'><pre data-language='mermaid'><code>graph TD</code></pre><figcaption>flow</figcaption></figure>",
+  "<div data-node='math_block'>E = mc^2</div>",
   "<table><tr><th>a</th><th>b</th></tr><tr><td>c</td><td>d</td></tr></table>",
+  "<div data-node='column_list'><div data-node='column'><p>left</p></div><div data-node='column'><p>right</p></div></div>",
+  "<figure><img src='https://example.com/a.png'><figcaption>image</figcaption></figure>",
+  "<figure data-node='video'><video src='https://example.com/a.mp4'></video></figure>",
+  "<div data-node='file'><a href='https://example.com/a.pdf'>a.pdf</a></div>",
+  "<figure data-node='embed' data-url='https://www.youtube.com/watch?v=dQw4w9WgXcQ'></figure>",
+  "<figure data-node='bookmark'><a href='https://example.com'>Example</a></figure>",
+  "<nav data-node='table_of_contents'></nav>",
   "<hr>",
   "<p></p>",
 ].join("");
 
-const base = core.createState(extension, { content });
+/** The page with a comment, a suggestion and a file in the tray, so commands that take their ids have real ones. */
+const base = (() => {
+  let state = core.createState(extension, { content });
+  // Through the dispatch filters, as a view dispatches, which record the suggestion.
+  const run = (command: Command) =>
+    command(state, (tr) => {
+      const filtered = core.filterDispatch(state, tr);
+      if (filtered) state = state.apply(filtered);
+    });
+  run(comments.addComment("comment", { from: 1, to: 6 }));
+  run(review.proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)));
+  run(composer.addAttachments([new File(["a"], "a.txt")]));
+  return state.apply(state.tr.setSelection(Selection.atStart(state.doc)));
+})();
 
-/** Where the first node of a type starts in the page, or -1. */
-function first(type: string): number {
+/** Where the first node of a type (in a parent of type `parent`) starts in the page, or -1. */
+function first(type: string, parent?: string): number {
   let found = -1;
-  base.doc.descendants((node, pos) => {
-    if (found < 0 && node.type.name === type) found = pos;
+  base.doc.descendants((node, pos, inside) => {
+    if (found < 0 && node.type.name === type && (!parent || inside?.type.name === parent)) found = pos;
     return found < 0;
   });
   return found;
@@ -125,27 +159,54 @@ function states(): [string, EditorState][] {
 const tablePos = first("table");
 const codePos = first("code_block");
 const headingPos = first("heading");
+const imagePos = first("image");
+const embedPos = first("embed");
+const bookmarkPos = first("bookmark");
+const columnsPos = first("column_list");
+const mathPos = first("math_inline");
+const datePos = (() => {
+  let found = -1;
+  base.doc.descendants((node, pos) => {
+    if (found < 0 && node.type.name === "mention" && node.attrs.kind === "date") found = pos;
+    return found < 0;
+  });
+  return found;
+})();
+const togglePos = first("list_item", "toggle_list");
+const toggleHeadingPos = first("toggle_heading");
+// The ids the page holds: its comment, its suggestion, the file in its tray.
+const commentId = comments.commentsOf(base).comments[0]?.id ?? "";
+const suggestionId = review.changesOf(base)[0]?.id ?? "";
+const attachmentId = composer.attachmentsOf(base)[0]?.id ?? "";
 const lists = (["row", "column"] as const).flatMap((axis) => [0, 1].map((index) => ({ axis, index })));
 const pasted = { from: 0, to: 0, url: "https://example.com" };
 
+test("the page holds every node type, a comment, a suggestion and a file", () => {
+  const seen = new Set<string>();
+  base.doc.descendants((node) => void seen.add(node.type.name));
+  expect(Object.keys(base.schema.nodes).filter((name) => name !== "doc" && !seen.has(name))).toEqual([]);
+  expect([commentId, suggestionId, attachmentId].every(Boolean)).toBe(true);
+  expect([imagePos, embedPos, bookmarkPos, columnsPos, mathPos, datePos, togglePos, toggleHeadingPos].every((pos) => pos >= 0)).toBe(true);
+});
+
 /** Each creator's arguments: the commands made with them, by name. */
 const creators: Record<string, () => Command[]> = {
-  acceptChange: () => [review.acceptChange("c")],
+  acceptChange: () => [review.acceptChange(suggestionId)],
   acceptCompletionAt: () => [autocomplete.acceptCompletionAt(0)],
   actOnTableLine: () =>
     lists.flatMap((line) => (["before", "after", "duplicate", "clear", "delete"] as const).map((action) => table.actOnTableLine(tablePos, line, action))),
   addAttachments: () => [composer.addAttachments([new File(["a"], "a.txt")])],
   addBlock: () => [blockActions.addBlock(headingPos), blockActions.addBlock(headingPos, { above: true })],
-  addComment: () => [comments.addComment("c")],
+  addComment: () => [comments.addComment(commentId)],
   appendTableLine: () => [table.appendTableLine(tablePos, "row"), table.appendTableLine(tablePos, "column")],
-  changeMentionDate: () => [dates.changeMentionDate(0, { days: { from: "2026-01-02" } })],
+  changeMentionDate: () => [dates.changeMentionDate(datePos, { days: { from: "2026-01-02" } })],
   closeMathTo: () => (["before", "after", "select"] as const).map((exit) => math.closeMathTo(exit)),
   configureComposer: () => [composer.configureComposer({ editing: true, placeholder: "Message" })],
   configureEmojiCompletions: () => [emoji.configureEmojiCompletions({ limit: 3 })],
-  convertEmbed: () => [embed.convertEmbed("bookmark", 0)],
+  convertEmbed: () => [embed.convertEmbed("bookmark", embedPos), embed.convertEmbed("embed", bookmarkPos)],
   defineCommand: () => [core.defineCommand({ name: "dryRunCheck" })],
   deleteCodeBlockAt: () => [codeBlock.deleteCodeBlockAt(codePos)],
-  editMediaCaptionAt: () => [media.editMediaCaptionAt(0)],
+  editMediaCaptionAt: () => [media.editMediaCaptionAt(imagePos)],
   goToChange: () => [review.goToChange(1), review.goToChange(-1)],
   highlightCompletion: () => [autocomplete.highlightCompletion(0)],
   insertBookmark: () => [embed.insertBookmark("https://example.com")],
@@ -165,26 +226,26 @@ const creators: Record<string, () => Command[]> = {
   openCodeLanguageMenuAt: () => [codeBlock.openCodeLanguageMenuAt(codePos)],
   openCompletionWith: () => [autocomplete.openCompletionWith("/")],
   openFindWith: () => [find.openFindWith("one")],
-  openMath: () => [math.openMath(0)],
-  openMediaPickerAt: () => [media.openMediaPickerAt(0)],
+  openMath: () => [math.openMath(mathPos)],
+  openMediaPickerAt: () => [media.openMediaPickerAt(imagePos)],
   pasteAs: () => [embed.pasteAs("embed", pasted)],
   pasteLinkAs: () => [link.pasteLinkAs("url", pasted)],
   placeBeside: () => [columns.placeBeside({ from: headingPos, to: headingPos + base.doc.child(0).nodeSize, target: codePos, side: "right" })],
-  previewColumnWidths: () => [columns.previewColumnWidths(0, [0.5, 0.5]), columns.previewColumnWidths(0, null)],
+  previewColumnWidths: () => [columns.previewColumnWidths(columnsPos, [0.4, 0.6]), columns.previewColumnWidths(columnsPos, null)],
   previewTableResize: () => [table.previewTableResize(tablePos, { row: 1, column: -1 }), table.previewTableResize(tablePos, null)],
   proposeEdit: () => [review.proposeEdit(heading.setHeading({ level: 2 }))],
-  rejectChange: () => [review.rejectChange("c")],
-  removeAttachment: () => [composer.removeAttachment("a")],
-  removeComment: () => [comments.removeComment("c")],
-  removeMediaAt: () => [media.removeMediaAt(0)],
+  rejectChange: () => [review.rejectChange(suggestionId)],
+  removeAttachment: () => [composer.removeAttachment(attachmentId)],
+  removeComment: () => [comments.removeComment(commentId)],
+  removeMediaAt: () => [media.removeMediaAt(imagePos)],
   resizeTable: () => [table.resizeTable(tablePos, { row: 1, column: 1 }), table.resizeTable(tablePos, { row: -1, column: -1 })],
-  retryAttachment: () => [composer.retryAttachment("a")],
+  retryAttachment: () => [composer.retryAttachment(attachmentId)],
   scrollToHeading: () => [toc.scrollToHeading("Title")],
   selectBlock: () => [blockActions.selectBlock(headingPos)],
-  selectChange: () => [review.selectChange("c")],
+  selectChange: () => [review.selectChange(suggestionId)],
   selectTableLine: () => lists.map((line) => table.selectTableLine(tablePos, line)),
   sequence: () => [core.sequence(heading.setHeading({ level: 2 }), core.toggleMark("bold"))],
-  setActiveComment: () => [comments.setActiveComment(null)],
+  setActiveComment: () => [comments.setActiveComment(commentId), comments.setActiveComment(null)],
   setBackground: () => [color.setBackground("red"), color.setBackground(null)],
   setBlockColor: () => [color.setBlockColor({ color: "red" })],
   setBlockType: () => [core.setBlockType("paragraph")],
@@ -195,11 +256,11 @@ const creators: Record<string, () => Command[]> = {
   setCodeWrap: () => [codeBlock.setCodeWrap(true, codePos)],
   setCollaborators: () => [collaboration.setCollaborators([])],
   setColor: () => [color.setColor("red"), color.setColor(null)],
-  setColumnWidths: () => [columns.setColumnWidths([1, 1], 0)],
-  setComments: () => [comments.setComments([])],
+  setColumnWidths: () => [columns.setColumnWidths([1, 2], columnsPos)],
+  setComments: () => [comments.setComments([]), comments.setComments([{ id: commentId, from: 1, to: 3 }])],
   setCompletionList: () => [autocomplete.setCompletionList("list"), autocomplete.setCompletionList(null)],
   setContent: () => [core.setContent("<p>new</p>")],
-  setEmbedAttrs: () => [embed.setEmbedAttrs({}, 0)],
+  setEmbedAttrs: () => [embed.setEmbedAttrs({ align: "start" }, embedPos), embed.setEmbedAttrs({ title: "Example" }, bookmarkPos)],
   setFindQuery: () => [find.setFindQuery("two")],
   setFindReplacement: () => [find.setFindReplacement("x")],
   setFocusMode: () => [focusMode.setFocusMode(true)],
@@ -207,21 +268,21 @@ const creators: Record<string, () => Command[]> = {
   setInvisibleCharacters: () => [invisibleCharacters.setInvisibleCharacters(true)],
   setLink: () => [link.setLink("https://example.com")],
   setMathSource: () => [math.setMathSource("x^2")],
-  setMediaAlign: () => [media.setMediaAlign("center", 0)],
-  setMediaAttrs: () => [media.setMediaAttrs({ align: "center" }, 0)],
+  setMediaAlign: () => [media.setMediaAlign("start", imagePos)],
+  setMediaAttrs: () => [media.setMediaAttrs({ align: "end" }, imagePos)],
   setMediaLink: () => [media.setMediaLink("https://example.com/a.png")],
-  setMentionDate: () => [dates.setMentionDate(0, "2026-01-01")],
+  setMentionDate: () => [dates.setMentionDate(datePos, "2026-01-02")],
   setPageAttrs: () => [page.setPageAttrs({})],
-  setTableOfContentsColor: () => [toc.setTableOfContentsColor("red", 0)],
+  setTableOfContentsColor: () => [toc.setTableOfContentsColor("red", first("table_of_contents"))],
   setTextAlign: () => [textAlign.setTextAlign("center"), textAlign.setTextAlign(null)],
   setToggleHeading: () => [toggleHeading.setToggleHeading({ level: 2 })],
   showReview: () => [review.showReview("<p>Before</p>")],
-  supplyEmojiStore: () => [],
+  supplyEmojiStore: () => [emoji.supplyEmojiStore(createEmojiStore({ deferStorage: true }))],
   toggleBackground: () => [color.toggleBackground("red")],
   toggleBlockType: () => [core.toggleBlockType("heading", { level: 2 })],
   toggleCodeCaptionAt: () => [codeBlock.toggleCodeCaptionAt(codePos)],
   toggleCodeWrapAt: () => [codeBlock.toggleCodeWrapAt(codePos)],
-  toggleFold: () => [flatList.toggleFold(0)],
+  toggleFold: () => [flatList.toggleFold(togglePos), flatList.toggleFold(toggleHeadingPos)],
   toggleHeading: () => [heading.toggleHeading({ level: 2 })],
   toggleList: () => [flatList.toggleList({ kind: "bullet" })],
   toggleMark: () => [core.toggleMark("bold")],
@@ -235,18 +296,14 @@ const creators: Record<string, () => Command[]> = {
 /**
  * Commands whose answer is whether a change can be made, so they make it on a transaction to see,
  * as prosemirror-commands' `splitBlock` and prosemirror-schema-list's `splitListItem` do. They
- * still make no state.
+ * still make no state. An entry no command needs fails the test.
  */
 const transformToAnswer: Record<string, string> = {
   enter: "prosemirror-commands' splitBlock",
   newLine: "prosemirror-commands' splitBlock",
   continueList: "prosemirror-schema-list's splitListItem",
   continueOrLeaveList: "prosemirror-schema-list's splitListItem",
-  toggleBulletList: "the wrapping of the paragraph a heading would be",
-  toggleOrderedList: "the wrapping of the paragraph a heading would be",
-  toggleToggleList: "the wrapping of the paragraph a heading would be",
   "moveTableLine #2": "prosemirror-tables' moveTableColumn",
-  "turnInto #1": "the command asked of the blocks out of their wrappers",
 };
 
 /** Dry runs still to fix, each in the package named: listed, so the test fails when one is fixed and its entry is left here. */
@@ -256,6 +313,9 @@ const owed: Record<string, string> = {};
  * A state that counts, on itself alone, what a dry run must not do: read `tr`, or make a state with
  * `apply`, `applyTransaction` or `reconfigure`.
  */
+/** The `transformToAnswer` entries a command needed. */
+const excused = new Set<string>();
+
 function watched(state: EditorState) {
   let reads = 0;
   const tr = Object.getOwnPropertyDescriptor(EditorState.prototype, "tr")?.get;
@@ -272,6 +332,7 @@ function watched(state: EditorState) {
     done(command: string): string | null {
       const states = made.reduce((n, spy) => n + spy.mock.calls.length, 0);
       for (const spy of made) spy.mockClear();
+      if (reads && command in transformToAnswer) excused.add(command);
       const read = reads && !(command in transformToAnswer) ? reads : 0;
       reads = 0;
       return read || states ? `read tr ${read} times, made ${states} states` : null;
@@ -319,4 +380,5 @@ test("every command the repo exports, asked without dispatch, only answers", asy
   }
   create.mockRestore();
   expect(failed).toEqual(Object.keys(owed));
+  expect(Object.keys(transformToAnswer).filter((command) => !excused.has(command))).toEqual([]);
 }, 300_000);

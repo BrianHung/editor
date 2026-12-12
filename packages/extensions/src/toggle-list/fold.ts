@@ -56,11 +56,13 @@ export const toggleFold =
     const node = state.doc.nodeAt(pos);
     const summary = node?.firstChild;
     if (!key.getState(state) || !node || !summary || !isToggleAt(state.doc, pos)) return false;
-    const tr = addEffects(state.tr, flipFold.of(pos));
-    const bodyFrom = pos + 1 + summary.nodeSize;
-    const { from, to } = state.selection;
-    if (!isFolded(state, pos) && to > bodyFrom && from < pos + node.nodeSize) tr.setSelection(TextSelection.create(tr.doc, bodyFrom - 1));
-    dispatch?.(tr);
+    if (dispatch) {
+      const tr = addEffects(state.tr, flipFold.of(pos));
+      const bodyFrom = pos + 1 + summary.nodeSize;
+      const { from, to } = state.selection;
+      if (!isFolded(state, pos) && to > bodyFrom && from < pos + node.nodeSize) tr.setSelection(TextSelection.create(tr.doc, bodyFrom - 1));
+      dispatch(tr);
+    }
     return true;
   };
 

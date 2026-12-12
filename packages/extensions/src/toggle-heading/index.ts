@@ -90,10 +90,10 @@ export const setToggleHeading =
 export const unsetToggleHeading: Command = (state, dispatch) => {
   const at = toggleHeadingAt(state);
   if (!at) return false;
-  const { $from } = state.selection;
-  const offset = $from.parentOffset;
-  const tr = state.tr.replaceWith(at.pos, at.pos + at.node.nodeSize, at.node.content);
-  dispatch?.(tr.setSelection(TextSelection.create(tr.doc, at.pos + 1 + offset)).scrollIntoView());
+  if (dispatch) {
+    const tr = state.tr.replaceWith(at.pos, at.pos + at.node.nodeSize, at.node.content);
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, at.pos + 1 + state.selection.$from.parentOffset)).scrollIntoView());
+  }
   return true;
 };
 
