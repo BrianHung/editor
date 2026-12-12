@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createState, union } from "@editor-components/core";
+import { addEffects, createState, type Effect, effectsIn, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import * as highlights from "@pierre/highlights";
 import { EditorView } from "prosemirror-view";
@@ -83,4 +83,21 @@ test("two editors made from one extension each keep their own tokenizers: destro
   expect([...b.dom.querySelectorAll("span[data-code-token]")].some((span) => span.textContent === "let ")).toBe(true);
   b.destroy();
   expect(disposed).toBe(2);
+});
+
+test("each of a transaction's effects is read, in order: two languages painted in one transaction both show", async () => {
+  const content = '<pre><code class="language-ts">const a = 1;</code></pre><pre><code class="language-css">a { color: red }</code></pre>';
+  const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: () => new Promise(() => {}), loadLanguage: pierreLanguage }));
+  const effects: Effect<unknown>[] = [];
+  const view = new EditorView(document.createElement("div"), {
+    state: createState(extension, { content }),
+    editable: () => false,
+    // Each language's paint, held back, to come in one transaction.
+    dispatchTransaction: (tr) => effects.push(...effectsIn(tr)),
+  });
+  await vi.waitFor(() => expect(effects.length).toBe(2));
+  view.updateState(view.state.apply(addEffects(view.state.tr, ...effects)));
+  const painted = [...view.dom.querySelectorAll("pre")].map((pre) => pre.querySelectorAll("span[data-code-token]").length > 0);
+  expect(painted).toEqual([true, true]);
+  view.destroy();
 });

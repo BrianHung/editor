@@ -7,7 +7,7 @@ import type { EditorState, Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { mediaUploadAt } from "../src/placeholder";
-import { uploadFailed, uploadRetried } from "../src/state";
+import { uploadFailed, uploadProgress, uploadRetried } from "../src/state";
 import {
   defineFile,
   defineImage,
@@ -533,4 +533,15 @@ test("two editors from one extension each keep their own uploads", async () => {
   expect(mediaUploadAt(b.view.state, 0)).toBeNull();
   a.view.destroy();
   b.view.destroy();
+});
+
+test("two progress effects for one upload in one transaction: the later one holds", async () => {
+  const { upload, calls } = controlled();
+  const { view, select } = page(upload);
+  select(1);
+  void uploadMedia(view, [pdf()]);
+  await vi.waitFor(() => expect(calls.length).toBe(1));
+  const id = view.state.doc.firstChild!.attrs.upload as string;
+  view.dispatch(addEffects(view.state.tr, uploadProgress.of({ id, progress: 0.25 }), uploadProgress.of({ id, progress: 0.5 })));
+  expect(mediaUploadAt(view.state, 0)?.progress).toBe(0.5);
 });
