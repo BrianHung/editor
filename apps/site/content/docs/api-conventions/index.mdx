@@ -37,13 +37,13 @@ toggleBold(view.state, view.dispatch);
 setHeading({ level: 2 })(state, dispatch);
 ```
 
-Called without `dispatch`, a command only answers whether it applies, from the state it is given, building no state of its own, as prosemirror-commands' commands do; a test runs every exported command so on many selections. Several commands compose into one transaction and one undo step with `sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, and none runs.
+Called without `dispatch`, a command only answers whether it applies, from the state it is given, building no state of its own, as prosemirror-commands' commands do; the repo's `test/dry-runs.test.ts` asks every exported command so on many selections, and fails on one that throws, makes a state, or builds a transaction it doesn't need for its answer. Several commands compose into one transaction and one undo step with `sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, and none runs.
 
 Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `defineCommand({ name, keys, fallback })` (`toggleHighlight`, `editLink`, `sendMessage`, autocomplete's `completionKeys`), are `Command` values that other extensions extend with `command.handler(fn)`.
 
 A pair of commands shares one verb pair: review's are `accept` and `reject`, as `acceptChange(id)` and `rejectAllChanges`.
 
-A command keeps a ProseMirror package's name only with that package's signature. `undo` and `redo` are prosemirror-history's, and `findNext` and `findPrev` are prosemirror-search's. A command of ours that does something else has a name of its own: `continueList`, `replaceMatch`, `proposeEdit`, `actOnTableLine`.
+A command keeps a ProseMirror package's name only with that package's signature. `findNext` and `findPrev` are prosemirror-search's. `undo` and `redo` are core's named commands, run by whichever history the editor has: `defineHistory` gives them prosemirror-history's, and a collaboration binding can give them its own. A command of ours that does something else has a name of its own: `continueList`, `replaceMatch`, `proposeEdit`, `actOnTableLine`.
 
 ## Keys
 
@@ -55,7 +55,7 @@ Functions that read take a state and are named for what they return.
 
 <AttrTable head={["Shape", "Returns", "Examples"]} rows={api.stateReaders} />
 
-A plugin's state changes through effects, made with `defineEffect<T>()`, never through `tr.setMeta`. A transaction can carry several of one kind (`sequence(addComment(a), addComment(b))`), so a state they change reads every one in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`. Positions in an effect are in the document its transaction makes, and a kind that holds one has a `map` (`defineEffect({ map })`, as CodeMirror's `StateEffect.define({ map })`), so it follows its text when the transaction applies after other changes: in a `sequence`, or rebased by `Editor.Root`.
+A plugin's state changes through effects, made with `defineEffect<T>()`, never through `tr.setMeta`. A transaction can carry several of one kind (`sequence(addComment(a), addComment(b))`), so a state they change reads every one in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`. Positions in an effect are in the document its transaction makes, and a kind that holds one has a `map` (`defineEffect({ map })`, as CodeMirror's `StateEffect.define({ map })`), so it follows its text when the transaction applies after other changes: in a `sequence`, or rebased by `Editor.Root`. Only a kind whose every effect sets the whole value is declared `defineEffect<T>({ set: true })`, and only it can be read last-wins, with `effectOf(tr, kind)`.
 
 ## Per-editor state
 

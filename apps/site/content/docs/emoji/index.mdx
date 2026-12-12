@@ -54,7 +54,7 @@ For the picker, add `emoji-picker` and `editor-icons` the same way, and install 
 
 <PackageManagers install="-E @editor-components/emoji@alpha @editor-components/autocomplete@alpha emoji-components" />
 
-`@editor-components/emoji/react` has `useEmojiCompletions(options?)`, the `:` completions for a menu of your own, ready from the first `:xx`: it supplies emoji-components' store as it mounts (with `defineEmoji({ lazy: true })` too) and sets how many emoji the list offers and how it matches, live. Under `Editor.Root` it adds `emojiCompletions()` to `@editor-components/autocomplete`; for a view you own, under `Editor.Provider`, put `defineAutocomplete({ sources: [emojiCompletions()] })` in its state and call the hook all the same. It has the unstyled `EmojiPicker` parts, from [emoji-components](https://emoji.brianhung.me).
+`@editor-components/emoji/react` has `useEmojiCompletions(options?)`, the `:` completions for a menu of your own, ready from the first `:xx`: it supplies emoji-components' store as it mounts (with `defineEmoji({ lazy: true })` too) and sets how many emoji the list offers and how it matches, live. Under `Editor.Root` it adds the `:` completions to `@editor-components/autocomplete`; for a view you own, under `Editor.Provider`, put `defineEmojiCompletions()` in its state and call the hook all the same. A `:shortcode:` typed counts as a use of its emoji, as one picked from the list does. It has the unstyled `EmojiPicker` parts, from [emoji-components](https://emoji.brianhung.me).
 
 </TabPanel>
 

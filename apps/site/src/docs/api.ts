@@ -65,7 +65,7 @@ export const extensionPoints: [string, string][] = [
   ["onEffect(effect, fn)", "A listener for one kind of effect: an event, which no state keeps."],
   ["facets.dispatchFilters", "What a view dispatches in place of a transaction: the transaction, another, or `null` to drop it. `filterDispatch(state, tr)` runs them."],
   ["dispatchTransaction", "A plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `logTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep."],
-  ["defineEffect<T>({ map })", "A kind of effect; `map` moves one that holds a position through later changes, as CodeMirror's `StateEffect.define({ map })`."],
+  ["defineEffect<T>({ map, set })", "A kind of effect; `map` moves one that holds a position through later changes, as CodeMirror's `StateEffect.define({ map })`. `set: true` declares one whose each effect sets the whole value, the only kind `effectOf` reads."],
 ];
 
 export const helpers: [string, string][] = [
@@ -224,9 +224,9 @@ export const definePageOptions: PropRow[] = [
 export const messageComposerProps: PropRow[] = [
   {
     name: "onSend",
-    type: "(message: { text: string; doc: Node; attachments: Attachment[] }) => unknown",
+    type: "(message: { text: string; doc: Node; attachments: SentAttachment[] }) => unknown",
     description:
-      "Called with the text, line breaks as `\\n`, the document and the files in the tray, each uploaded; the box then empties. Return a promise to keep the send pending (`data-pending`, send disabled) until it settles; if it rejects, the text and its files come back.",
+      "Called with the text, line breaks as `\\n`, the document and the files in the tray, each uploaded, with its `src`, `file` and `preview`; the box then empties. Return a promise to keep the send pending (`data-pending`, send disabled) until it settles; if it rejects, the text and its files come back.",
   },
   {
     name: "placeholder",
@@ -294,7 +294,7 @@ export const useComposerFields: string[][] = [
 ];
 
 export const attachmentHooks: string[][] = [
-  ["`useAttachment()`", "Inside a `MessageComposer.Attachment`: its file, name and size, and `remove()` and `retry()`, for a part of your own."],
+  ["`useAttachment()`", "Inside a `MessageComposer.Attachment`: its name, size and image preview, and `remove()` and `retry()`, for a part of your own. Outside React, `attachmentFilesOf(view)` gives each file and preview by id."],
   [
     "`useAttachmentProgress()`",
     "How far the file's upload has got, 0 to 1, or null until it says. It reads a store outside the editor's state, so a tick redraws only the component that calls it, never the editor.",
