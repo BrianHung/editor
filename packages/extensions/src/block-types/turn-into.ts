@@ -1,7 +1,6 @@
 import { sequence } from "@editor-components/core";
-import { type Node, NodeRange } from "prosemirror-model";
-import { type Command, TextSelection, type Transaction } from "prosemirror-state";
-import { liftTarget, type Transform } from "prosemirror-transform";
+import { Fragment, type Node, NodeRange } from "prosemirror-model";
+import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { titled } from "../utils/titled";
 
 /** Options for `turnInto`. */
@@ -18,106 +17,91 @@ export interface TurnIntoOptions {
   children?: boolean;
 }
 
-/** The blocks to lift out of a wrapper: where they start and end, in the document. */
-interface Span {
-  from: number;
-  to: number;
-  /** Where the selected textblocks it lifts start. */
-  blocks: number[];
+/** prosemirror-transform's `canCut`: whether `node` stays valid with its children from `start` to `end` taken out. */
+const canCut = (node: Node, start: number, end: number) =>
+  (start === 0 || node.canReplace(start, node.childCount)) && (end === node.childCount || node.canReplace(0, end));
+
+/**
+ * The depth `range` leaves its wrappers to, as `liftTarget` finds it, but on past each wrapper that
+ * can hold it until `stays` says it stops there; null when it can't leave.
+ */
+function leaveTarget(range: NodeRange, stays: (depth: number) => boolean): number | null {
+  const blocks: Node[] = [];
+  for (let i = range.startIndex; i < range.endIndex; i++) blocks.push(range.parent.child(i));
+  const content = Fragment.from(blocks);
+  let target: number | null = null;
+  for (let depth = range.depth, before = 0, after = 0; ; depth--) {
+    const node = range.$from.node(depth);
+    const index = range.$from.index(depth) + before;
+    const end = range.$to.indexAfter(depth) - after;
+    if (depth < range.depth && node.canReplace(index, end, content)) {
+      target = depth;
+      if (stays(depth)) break;
+    }
+    if (depth === 0 || node.type.spec.isolating || !canCut(node, index, end)) break;
+    if (index) before = 1;
+    if (end < node.childCount) after = 1;
+  }
+  return target;
 }
 
 /**
- * What to lift for the selection from `from` to `to`, outermost first. A textblock that is a list
- * item's or toggle heading's title brings the whole item, so its children follow it out; one in a
- * quote or callout comes out alone, with the selected blocks next to it. A block further down an
- * item is its child and stays. Tables and columns are isolating, so their cells keep their blocks.
+ * The blocks to lift for the selection: a textblock that is a list item's or toggle heading's title
+ * brings the whole item, so its children follow it out; one in a quote or callout comes out alone,
+ * with the selected blocks next to it. A block further down an item is its child and stays, and so
+ * does one in an `into` node already. Tables and columns are isolating, so their cells keep their
+ * blocks.
  */
-function spansOf(doc: Node, from: number, to: number, into?: string, only?: number[]): Span[] {
-  const found: Span[] = [];
+function rangesOf(doc: Node, from: number, to: number, into?: string): NodeRange[] {
+  const found: NodeRange[] = [];
   doc.nodesBetween(from, to, (node, pos, parent, index) => {
     if (!node.isTextblock) return true;
-    if (only && !only.includes(pos)) return false;
     if (!parent || parent === doc || parent.type.spec.isolating) return false;
     const $pos = doc.resolve(pos);
     if (into && (parent.type.name === into || $pos.node(-1).type.name === into)) return false;
     const item = titled(parent);
     if (item && index !== 0) return false;
-    const span = item ? { from: $pos.start(), to: $pos.end(), blocks: [pos] } : { from: pos, to: pos + node.nodeSize, blocks: [pos] };
-    // Inside an item already lifted: one of its children.
-    if (found.some((f) => span.from >= f.from && span.to <= f.to)) return false;
+    const [start, end] = item ? [$pos.start(), $pos.end()] : [pos, pos + node.nodeSize];
     const last = found.at(-1);
-    // The next block in the same quote joins the run lifted with it.
-    if (!item && last && last.to === span.from && doc.resolve(last.from).parent === parent) {
-      last.to = span.to;
-      last.blocks.push(pos);
-    } else found.push(span);
+    // Inside an item already lifted: one of its children.
+    if (last && start < last.end) return false;
+    // The next block in the same quote joins the blocks lifted with it.
+    if (!item && last?.end === start && last.parent === parent) found[found.length - 1] = new NodeRange(last.$from, doc.resolve(end), last.depth);
+    else found.push(new NodeRange(doc.resolve(start), doc.resolve(end), $pos.depth));
     return false;
   });
   return found;
 }
 
-/**
- * Lift each span's blocks out of their wrapper (and an item out of its list), the last first so
- * earlier positions hold. Returns where the lifted blocks end, in the transform's document, or
- * null when one can't move.
- */
-function liftSpans(tr: Transform, spans: Span[]): number[] | null {
-  const ends: { end: number; step: number }[] = [];
-  for (const { from, to } of [...spans].reverse()) {
-    const $start = tr.doc.resolve(from);
-    const range = new NodeRange($start, tr.doc.resolve(to), $start.depth);
-    const target = liftTarget(range);
-    if (target == null) return null;
-    const step = tr.steps.length;
-    tr.lift(range, target);
-    ends.push({ end: tr.mapping.slice(step).map(to, -1), step: tr.steps.length });
-  }
-  return ends.map(({ end, step }) => tr.mapping.slice(step).map(end, -1));
-}
-
-/**
- * Lift the blocks from `from` to `to` out of the wrappers they are in, in `tr`, a wrapper's first
- * block being a wrapper too (a quote first in a callout) out of each in turn. Later passes follow
- * only the blocks already lifted, so the children that came out with them stay. Returns where the
- * lifted blocks end, or null when one can't move.
- */
-function leave(tr: Transform, from: number, to: number, into: string | undefined): number | null {
-  const ends: { end: number; step: number }[] = [];
-  let only: number[] | undefined;
-  // Each pass takes the blocks a level out, so the passes end at the top.
-  for (;;) {
-    const spans = spansOf(tr.doc, tr.mapping.map(from), tr.mapping.map(to), into, only);
-    if (!spans.length) break;
-    const step = tr.steps.length;
-    const lifted = liftSpans(tr, spans);
-    if (!lifted) return null;
-    for (const end of lifted) ends.push({ end, step: tr.steps.length });
-    const mapping = tr.mapping.slice(step);
-    only = spans.flatMap((span) => span.blocks.map((pos) => mapping.map(pos, 1)));
-  }
-  return Math.max(-1, ...ends.map(({ end, step }) => tr.mapping.slice(step).map(end, -1)));
-}
-
-/** Whether each of the spans can be lifted, as `lift` answers with `liftTarget`. */
-const canLift = (doc: Node, spans: readonly Span[]) =>
-  spans.every(({ from, to }) => {
-    const $start = doc.resolve(from);
-    return liftTarget(new NodeRange($start, doc.resolve(to), $start.depth)) != null;
+/** Where each range of the selection's blocks goes: out of a quote or callout, on out of the next, until it is at the top, in a cell, in an item as its child, or in `into`. */
+function liftsOf(state: EditorState, into?: string) {
+  return rangesOf(state.doc, state.selection.from, state.selection.to, into).map((range) => {
+    const stays = (depth: number) => {
+      const node = range.$from.node(depth);
+      if (depth === 0 || node.type.spec.isolating || titled(node)) return true;
+      return !!into && (node.type.name === into || range.$from.node(depth - 1).type.name === into);
+    };
+    return { range, target: leaveTarget(range, stays) };
   });
+}
 
 /**
- * Lift the selection's blocks out of their wrappers; with `children`, select their children too,
- * so the command after it wraps them along with the block.
+ * Lift the selection's blocks out of their wrappers, the last first so earlier positions hold; with
+ * `children`, select what came out with them too, so the command after it wraps them along with the
+ * blocks.
  */
-const leaveWrappers =
-  (into: string | undefined, children: boolean): Command =>
+const leave =
+  (lifts: { range: NodeRange; target: number }[], children: boolean): Command =>
   (state, dispatch) => {
     const tr = state.tr;
-    const end = leave(tr, state.selection.from, state.selection.to, into);
-    if (end === null) return false;
-    if (children) {
+    for (const { range, target } of [...lifts].reverse()) {
+      // Read again where the ranges after it have left: what follows it may have gone.
+      tr.lift(new NodeRange(tr.doc.resolve(range.start), tr.doc.resolve(range.end), range.depth), target);
+    }
+    const last = lifts.at(-1);
+    if (children && last) {
       const { from, to } = tr.selection;
-      tr.setSelection(TextSelection.between(tr.doc.resolve(from), tr.doc.resolve(Math.max(to, end))));
+      tr.setSelection(TextSelection.between(tr.doc.resolve(from), tr.doc.resolve(Math.max(to, tr.mapping.map(last.range.end, -1)))));
     }
     dispatch?.(tr);
     return true;
@@ -130,17 +114,18 @@ const leaveWrappers =
 export const turnInto =
   (command: Command, { into, children = false }: TurnIntoOptions = {}): Command =>
   (state, dispatch, view) => {
-    const { from, to } = state.selection;
-    const spans = spansOf(state.doc, from, to, into);
+    const lifts = liftsOf(state, into);
     // A block in no wrapper is up to the command.
-    if (!spans.length) return command(state, dispatch, view);
-    // One that can leave its wrapper can be turned: one that already is the kind (a quote's
+    if (!lifts.length) return command(state, dispatch, view);
+    // Blocks that can leave their wrappers can be turned: one that already is the kind (a quote's
     // paragraph, turned into Text) only leaves.
-    if (!dispatch) return canLift(state.doc, spans);
+    const ready = lifts.flatMap(({ range, target }) => (target === null ? [] : [{ range, target }]));
+    if (ready.length < lifts.length) return false;
+    if (!dispatch) return true;
     const original = state.selection.getBookmark();
     // The command is asked of the state the leaving makes, as `sequence` makes it.
     const turned: Command = (left, next) => (command(left, next, view), true);
     // Back to where the selection was, once the command has wrapped the wider one.
     const restore = (tr: Transaction) => dispatch(children ? tr.setSelection(original.map(tr.mapping).resolve(tr.doc)) : tr);
-    return sequence(leaveWrappers(into, children), turned)(state, restore, view);
+    return sequence(leave(ready, children), turned)(state, restore, view);
   };
