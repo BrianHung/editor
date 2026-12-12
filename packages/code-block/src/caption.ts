@@ -103,9 +103,11 @@ export const setCodeCaption =
       const tr = state.tr;
       if (layout !== null) tr.setNodeAttribute(block.pos, "layout", null);
       // A figure holding only the caption, opened around the code: the code goes in ahead of the caption.
+      // Not a `structure` step, as `wrap`'s is: that promises the slice is only wrappers, and its
+      // inverse, which takes the caption back out, would refuse to.
       const wrapper = new Slice(Fragment.from(figureType.create(layout === null ? null : { layout }, captionType.create(null, words))), 0, 0);
       const end = block.pos + block.node.nodeSize;
-      tr.step(new ReplaceAroundStep(block.pos, end, block.pos, end, wrapper, 1, true));
+      tr.step(new ReplaceAroundStep(block.pos, end, block.pos, end, wrapper, 1));
       dispatch(tr.setSelection(inCaption(tr.doc, block.pos)).scrollIntoView());
     }
     return true;
