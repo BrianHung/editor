@@ -25,6 +25,7 @@ const STATES = new Set(
     "image",
     "line-numbers",
     "list-checked",
+    "list-collapsed",
     "loading",
     "menu-open",
     "near",
