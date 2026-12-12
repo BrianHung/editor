@@ -12,6 +12,7 @@
 "@editor-components/emoji": patch
 "@editor-components/page": patch
 "@editor-components/embed": patch
+"@editor-components/media": patch
 ---
 
 Table Markdown escapes every `|` in a cell's written Markdown, rather than rebuilding the cell's nodes with escaped text and attributes: a mention's id or label, an image's attributes and an equation's TeX no longer split the row, and an equation's TeX is written as it is, not with `\|` in it. `inlineMarkdown(state, node, escaping)` from `@editor-components/markdown` is what it writes with: a node's inline content as a Markdown string, text's own escape of `escaping` left out.
@@ -41,3 +42,5 @@ To-dos: Enter over a selection in a ticked to-do starts the next one unticked, a
 Markdown: `closingToken` reads on from the token asked about rather than from the start, so the to-do and container rules, which ask it of each item in turn, read a long list in linear time (8,000 to-dos took half a second).
 
 Embed: a looked-up bookmark picture or icon given as a path is resolved against the bookmark's link, as the Markdown reader already did; `bookmarkPicture(src, page)` is exported, the one helper both use.
+
+Media: files uploaded at the selection on an empty line go in place of the line, as `insertMedia` puts a block, rather than above it.

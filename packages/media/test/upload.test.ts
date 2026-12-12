@@ -143,6 +143,14 @@ test("pasted files go in at once, in order, as the block that takes each; each s
   expect(view.state.doc.child(2).attrs.upload).toBeTruthy();
 });
 
+test("a file uploaded on an empty line with text below goes in place of the line, as insertMedia's block does", () => {
+  const { upload } = controlled();
+  const { view, doc, select } = page(upload, "<p></p><p>Next</p>");
+  select(1);
+  void uploadMedia(view, [png(), pdf()]);
+  expect(doc()).toBe('doc(image, file, paragraph("Next"))');
+});
+
 test("while files upload, the document doesn't change: nothing is written until each is done", async () => {
   const { upload, calls } = controlled();
   const { view, select } = page(upload);

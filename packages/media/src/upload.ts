@@ -1,7 +1,7 @@
 import { addEffects, isEditable } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { mediaInsertPoint, placeMedia } from "./commands";
+import { givingWay, mediaInsertPoint, placeMedia } from "./commands";
 import { uploadsOf } from "./plugin";
 import { mediaSpec, specFor } from "./spec";
 import { addUploads, mediaKey, type Upload, uploadAt, uploadDone, uploadRetried } from "./state";
@@ -15,7 +15,8 @@ const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(
 /**
  * Upload files and put each in as the media block that takes it (an image file as an image, a
  * video as a video, any other file as a file block), one after another in the order given, where
- * they were dropped or pasted. Each block goes in at once and shows its file while it uploads; other
+ * they were dropped or pasted (`pos`), or at the selection, in place of the empty line the cursor is
+ * on as `insertMedia` puts a block. Each block goes in at once and shows its file while it uploads; other
  * peers see it uploading. A file no block takes is left out. Resolves when every upload has
  * finished, with whether any file was taken.
  */
@@ -39,7 +40,8 @@ export async function uploadMedia(
     if (at === null) continue;
     const id = randomId();
     const block = type.create({ ...attrs, ...spec.fileAttrs?.(file), ...marker(id, file.name) });
-    placeMedia(tr, at, at, block);
+    // The first goes in place of the empty line it was asked for on, as insertMedia's block does.
+    placeMedia(tr, at, next === null && pos === undefined ? tr.mapping.map(givingWay(state, point ?? at)) : at, block);
     next = at + block.nodeSize;
     taken.set(id, file);
     started.push({ id, pos: at, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before: null });

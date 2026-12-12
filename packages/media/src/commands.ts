@@ -74,6 +74,17 @@ export interface MediaBlockAttrs {
 export type MediaBlockAttrsOf<N extends string> = N extends keyof MediaBlockAttrs ? MediaBlockAttrs[N] : Readonly<Record<string, unknown>>;
 
 /**
+ * Where a block put in at `at`, the insert point for the selection, ends what it replaces: the empty
+ * line the cursor is on when the block goes before it (the line it was asked for on gives way), or
+ * `at`, replacing nothing.
+ */
+export function givingWay(state: EditorState, at: number): number {
+  const { $from, empty } = state.selection;
+  const emptyLine = empty && $from.parent.isTextblock && !$from.parent.content.size && $from.depth > 0 && $from.before() === at;
+  return emptyLine ? at + $from.parent.nodeSize : at;
+}
+
+/**
  * A media block of type `name`, selected, in place of an empty line or after the block the selection
  * ends in, with a line kept below it to write on. Without a source it waits for one, its picker
  * open: the `/` menu's "Image" is `insertMedia("image")`.
@@ -85,12 +96,9 @@ export const insertMedia =
     const at = type && mediaInsertPoint(state, state.selection.to, name);
     if (!type || at == null) return false;
     if (!dispatch) return true;
-    const { $from } = state.selection;
     const tr = state.tr;
-    // An empty line the block goes before is the line it was asked for on: it gives way.
-    const emptyLine = $from.parent.isTextblock && !$from.parent.content.size && $from.depth > 0 && $from.before() === at;
     const block = type.create(attrs);
-    placeMedia(tr, at, emptyLine ? at + $from.parent.nodeSize : at, block);
+    placeMedia(tr, at, givingWay(state, at), block);
     if (!mediaSourceOf(state, block)) setMediaPicker(tr, at);
     dispatch(tr.scrollIntoView());
     return true;

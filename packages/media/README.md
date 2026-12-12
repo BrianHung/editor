@@ -203,7 +203,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 | `editMediaCaption`, `editMediaCaptionAt(pos)`, `toggleMediaCaption` | Moves into the caption, or between it and the block |
 | `openMediaPicker`, `openMediaPickerAt(pos)`, `closeMediaPicker` | Opens and closes the picker |
 | `removeMedia`, `removeMediaAt(pos)` | Deletes the block |
-| `uploadMedia(view, files, { pos, attrs })` | Uploads files as new blocks |
+| `uploadMedia(view, files, { pos, attrs })` | Uploads files as new blocks, at `pos` or the selection (in place of an empty line, as `insertMedia`) |
 | `insertImageInline(attrs)` | An image in the line, in place of the selection |
 
 `selectedMediaOf(state, names?)` gives the selected block, `mediaPickerOf(state)` the block whose picker is open, and `acceptsMediaLink(state, url, pos?)` whether it would take a link. `mediaAttrsOf(node)`, `imageAttrsOf`, `videoAttrsOf` and `fileAttrsOf` read a block's attributes, typed.
