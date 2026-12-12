@@ -33,7 +33,8 @@ const isFixed = (node: Node, parent: Node) =>
 /**
  * The blocks a selection is in, as a person sees them: a list item rather than its first paragraph,
  * a toggle heading rather than its heading, and a quote rather than its only paragraph. A selected
- * block node is itself.
+ * block node is itself, and so are whole blocks selected as such (a block selection's, its ends
+ * between them): an item's first paragraph selected alone is the paragraph.
  */
 export function blockRangeOf(state: EditorState, selection: Selection = state.selection): BlockRange | null {
   const { $from, $to } = selection;
@@ -41,6 +42,11 @@ export function blockRangeOf(state: EditorState, selection: Selection = state.se
     const $start = $from.doc.resolve(selection.from);
     if (isFixed(selection.node, $start.parent)) return null;
     return { from: selection.from, to: selection.to, parent: $start.parent, startIndex: $start.index(), endIndex: $start.index() + 1 };
+  }
+  if (!(selection instanceof TextSelection) && $from.pos < $to.pos && $from.sameParent($to) && !$from.parent.inlineContent) {
+    const range = { from: $from.pos, to: $to.pos, parent: $from.parent, startIndex: $from.index(), endIndex: $to.index() };
+    for (let i = range.startIndex; i < range.endIndex; i++) if (isFixed(range.parent.child(i), range.parent)) return null;
+    return range;
   }
   const nodeRange = $from.blockRange($to);
   if (!nodeRange) return null;

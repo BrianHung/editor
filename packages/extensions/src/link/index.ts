@@ -172,7 +172,8 @@ const TRAILING_PUNCTUATION = /[.,;:!?'")\]]+$/;
  */
 const autolinkRule = (type: MarkType) =>
   new InputRule(
-    /(?:^|[\s(])((?:https?:\/\/|www\.)[^\s<>]+)\s$/i,
+    // A line break or other inline node before the address reads as `\ufffc`.
+    /(?:^|[\s(\ufffc])((?:https?:\/\/|www\.)[^\s<>\ufffc]+)\s$/i,
     (state, match, start, end) => {
       const typed = match[1];
       if (!typed) return null;

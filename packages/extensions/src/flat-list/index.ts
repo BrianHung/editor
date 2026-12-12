@@ -51,7 +51,8 @@ export const outdentList: Command = withFlatList((state, dispatch, view) => {
   const { $from } = state.selection;
   let depth = $from.depth;
   while (depth > 0 && !isListNode($from.node(depth))) depth--;
-  if (depth === 1 && $from.index(depth) === 0) return true;
+  // At the top of its lists, in the page or in a quote, callout or cell.
+  if (depth > 0 && !isListNode($from.node(depth - 1)) && $from.index(depth) === 0) return true;
   return dedent(state, dispatch, view);
 });
 

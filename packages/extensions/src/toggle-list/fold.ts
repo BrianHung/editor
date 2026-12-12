@@ -107,6 +107,24 @@ const enterAtSummaryEnd: Command = (state, dispatch) => {
   return true;
 };
 
+/**
+ * Enter at the start of a summary with text: an empty line goes above the toggle, and the cursor,
+ * the summary and its fold stay together. A split would leave the toggle an empty summary, with
+ * the text first in its body (a toggle heading's), or move the fold off it (a toggle list's item).
+ * A flat list's toggle is left to the list's own split, which does this.
+ */
+const enterAtSummaryStart: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  const summary = summaryAt(state);
+  if (!summary || !empty || $from.parentOffset > 0 || !$from.parent.content.size || summary.node.type.name === "list") return false;
+  const { pos, node } = summary;
+  const line = node.type.name === "toggle_heading" ? state.schema.nodes.paragraph?.createAndFill() : node.type.createAndFill();
+  const $pos = state.doc.resolve(pos);
+  if (!line || !$pos.parent.canReplaceWith($pos.index(), $pos.index(), line.type)) return false;
+  dispatch?.(state.tr.insert(pos, line).scrollIntoView());
+  return true;
+};
+
 /** Words the arrow before a toggle's summary has, for people who can't see it. */
 export interface ToggleLabels {
   /** The arrow's name, read with whether it is expanded. Default "Contents". */
@@ -244,7 +262,7 @@ const foldPlugin = (labels: ToggleLabels) =>
     props: {
       handleKeyDown(view, event) {
         if (event.key !== "Enter" || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return false;
-        return enterAtSummaryEnd(view.state, view.dispatch);
+        return enterAtSummaryStart(view.state, view.dispatch) || enterAtSummaryEnd(view.state, view.dispatch);
       },
       decorations: (state) => key.getState(state)?.decorations,
     },

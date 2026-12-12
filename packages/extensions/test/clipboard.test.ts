@@ -405,3 +405,66 @@ describe("copied out", () => {
     }
   });
 });
+
+describe("pasted text that needs a closer read", () => {
+  /** A Google Docs line of code: a span in a monospace font that keeps its spaces. */
+  const code = (text: string) => `<span style="font-family:'Roboto Mono',monospace;white-space:pre;white-space:pre-wrap;">${text}</span>`;
+  const googleDocs = (html: string) => `<meta charset="utf-8"><b style="font-weight:normal;" id="docs-internal-guid-1">${html}</b>`;
+
+  test("Google Docs code keeps its indentation, and a line break in a line of it", () => {
+    const ed = editor();
+    paste(ed.view, { "text/html": googleDocs(`<p dir="ltr">${code("if (x) {")}</p><p dir="ltr">${code("    return x;")}</p><p dir="ltr">${code("}")}</p>`) });
+    expect(blocks(ed.view.state.doc)[0]).toBe('code_block("if (x) {\\n    return x;\\n}")');
+    const broken = editor();
+    paste(broken.view, { "text/html": googleDocs(`<p dir="ltr">${code("a();")}<br>${code("b();")}</p>`) });
+    expect(blocks(broken.view.state.doc)[0]).toBe('code_block("a();\\nb();")');
+  });
+
+  test("text both underlined and struck out, as Google Docs and Word write it, keeps both", () => {
+    const ed = editor();
+    paste(ed.view, { "text/html": '<p><span style="text-decoration:underline line-through">x</span></p>' });
+    expect(blocks(ed.view.state.doc)[0]).toBe('paragraph(underline(strike("x")))');
+  });
+
+  test("a to-do with blocks under it keeps them, after it", () => {
+    expect(blocks(editor('<ul><li><input type="checkbox" checked> parent<ul><li><input type="checkbox"> child</li></ul></li></ul>').view.state.doc)).toEqual([
+      'checklist_item("parent")',
+      'checklist_item("child")',
+    ]);
+    expect(blocks(editor('<ul><li><p><input type="checkbox"> a</p><p>more</p></li></ul>').view.state.doc)).toEqual([
+      'checklist_item("a")',
+      'paragraph("more")',
+    ]);
+  });
+
+  test("a list that starts with a to-do makes no empty bullet", () => {
+    expect(blocks(editor('<ul><li><input type="checkbox"> a</li><li>plain</li></ul>').view.state.doc)).toEqual([
+      'checklist_item("a")',
+      'bullet_list(list_item(paragraph("plain")))',
+    ]);
+  });
+
+  test("a to-do's block color pastes back with it", () => {
+    const colored = () => defineBasicExtension({ color: { blocks: ["checklist_item"] } });
+    const ed = (current = setup(
+      colored(),
+      '<div data-node="checklist_item" data-checked="true" data-background="red"><div data-slot="checklist-text">a</div></div>',
+    ));
+    const into = setup(colored(), copyAll(ed).dom.innerHTML);
+    expect(into.view.state.doc.firstChild?.attrs).toMatchObject({ checked: true, background: "red" });
+    into.destroy();
+  });
+
+  test("a folded toggle of a flat list pastes back folded", () => {
+    const ed = (current = setup(
+      defineBasicExtension({ lists: "flat" }),
+      '<ul><li data-list-kind="toggle" data-list-collapsed><p>t</p><p>hidden</p></li></ul>',
+    ));
+    expect(ed.view.state.doc.firstChild?.attrs.collapsed).toBe(true);
+    const { dom } = copyAll(ed);
+    const into = setup(defineBasicExtension({ lists: "flat" }), "<p></p>");
+    paste(into.view, { "text/html": dom.innerHTML });
+    expect(into.view.state.doc.firstChild?.attrs).toMatchObject({ kind: "toggle", collapsed: true });
+    into.destroy();
+  });
+});

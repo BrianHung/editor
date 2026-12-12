@@ -2,9 +2,9 @@ import { createState, getHTML, isActive, parseContent, union } from "@editor-com
 import { isSafeURL } from "@editor-components/extensions/link";
 import { undoInputRule } from "prosemirror-inputrules";
 import { Slice } from "prosemirror-model";
-import { type EditorState, TextSelection } from "prosemirror-state";
+import { type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
+import { type Builder, collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { toggleBlockquote } from "../src/blockquote";
 import { defineCallout } from "../src/callout";
 import { defineFocusMode, setFocusMode, toggleFocusMode } from "../src/focus-mode";
@@ -613,4 +613,73 @@ test("a heading becomes a list item's paragraph: a dry run says so, and running 
   expect(toggleBulletList(view.state)).toBe(true);
   expect(run(toggleBulletList)).toBe(true);
   expect(doc()).toBe('doc(bullet_list(list_item(paragraph("Plan"))))');
+});
+
+describe("keys at a block's start", () => {
+  // One schema's builders, as nodes of two schemas don't mix.
+  const b = tagged(defineBasicExtension());
+  const { p, li } = b;
+  const node = (name: string): Builder =>
+    b[name] ??
+    ((): never => {
+      throw new Error(`No ${name} in the schema`);
+    })();
+
+  test("Shift+Enter or ⌘Enter over a selected divider does nothing, as other stray keys don't", () => {
+    const { view, press, doc } = page("<p>a</p><hr><p>b</p>");
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 3)));
+    expect(press("Shift-Enter")).toBe(false);
+    expect(press("Mod-Enter")).toBe(false);
+    expect(doc()).toBe('doc(paragraph("a"), horizontal_rule, paragraph("b"))');
+  });
+
+  test("Enter at the start of a to-do puts an empty one above, and the to-do keeps its tick", () => {
+    const { view, press, doc } = page(b.doc(node("checklist_item")({ checked: true }, "<a>task")));
+    press("Enter");
+    expect(doc()).toBe('doc(checklist_item, checklist_item("task"))');
+    expect(view.state.doc.child(0).attrs.checked).toBe(false);
+    expect(view.state.doc.child(1).attrs.checked).toBe(true);
+    expect(view.state.selection.from).toBe(3);
+  });
+
+  test("Enter at the start of a folded toggle heading puts a line above it, leaving the heading and its fold", () => {
+    const { view, run, press, doc } = page(b.doc(p("x"), node("toggle_heading")(node("heading")("<a>a"), p("body"))));
+    run(toggleFold(3));
+    press("Enter");
+    expect(doc()).toBe('doc(paragraph("x"), paragraph, toggle_heading(heading("a"), paragraph("body")))');
+    expect(isFolded(view.state, 5)).toBe(true);
+    expect(view.state.selection.from).toBe(7);
+  });
+
+  test("Enter at the start of a folded toggle's summary puts an empty toggle above, and the fold stays on its own", () => {
+    const { view, run, press, doc } = page(b.doc(node("toggle_list")(li(p("<a>a"), p("body")))));
+    run(toggleFold(1));
+    press("Enter");
+    expect(doc()).toBe('doc(toggle_list(list_item(paragraph), list_item(paragraph("a"), paragraph("body"))))');
+    expect(isFolded(view.state, 1)).toBe(false);
+    expect(isFolded(view.state, 5)).toBe(true);
+  });
+
+  test("Enter on an empty line in a toggle's body, with lines after it, starts another line, keeping the toggle whole", () => {
+    const { press, doc } = page(b.doc(node("toggle_list")(li(p("title"), p("<a>"), p("c")))));
+    press("Enter");
+    expect(doc()).toBe('doc(toggle_list(list_item(paragraph("title"), paragraph, paragraph, paragraph("c"))))');
+  });
+
+  test("`---` before text on a line stays text: a divider needs a line of its own", () => {
+    const { select, type, doc } = page("<p>xyz</p>");
+    select(1);
+    type("---");
+    expect(doc()).toBe('doc(paragraph("---xyz"))');
+  });
+
+  test("a web address typed after a line break becomes a link", () => {
+    const { select, type, press, view } = page();
+    select(1);
+    type("a");
+    press("Shift-Enter");
+    type("https://example.com ");
+    const end = view.state.selection.from - 1;
+    expect(linkAt(view.state, { from: end - 1, to: end })?.href).toBe("https://example.com");
+  });
 });

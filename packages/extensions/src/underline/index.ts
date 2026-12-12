@@ -7,7 +7,12 @@ export const toggleUnderline: Command = toggleMark("underline");
 /** Underline: ⌘U and `toggleUnderline`. */
 export function defineUnderline() {
   return union(
-    defineMarks({ underline: { parseDOM: [{ tag: "u" }, { style: "text-decoration=underline" }], toDOM: () => ["u", 0] } }),
+    defineMarks({
+      underline: {
+        parseDOM: [{ tag: "u" }, { style: "text-decoration", consuming: false, getAttrs: (value) => value.split(/\s+/).includes("underline") && null }],
+        toDOM: () => ["u", 0],
+      },
+    }),
     defineKeymap({ "Mod-u": toggleUnderline }),
   );
 }

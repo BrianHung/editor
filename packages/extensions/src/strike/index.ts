@@ -11,7 +11,12 @@ export function defineStrike() {
   return union(
     defineMarks({
       strike: {
-        parseDOM: [{ tag: "s" }, { tag: "del" }, { tag: "strike" }, { style: "text-decoration=line-through" }],
+        parseDOM: [
+          { tag: "s" },
+          { tag: "del" },
+          { tag: "strike" },
+          { style: "text-decoration", consuming: false, getAttrs: (value) => value.split(/\s+/).includes("line-through") && null },
+        ],
         toDOM: () => ["s", 0],
       },
     }),

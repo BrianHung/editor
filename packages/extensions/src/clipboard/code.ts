@@ -30,6 +30,27 @@ function outer(p: Element) {
   return el;
 }
 
+/** Whether a text node is in an element that keeps its whitespace (Google Docs' `pre-wrap` spans), up to `line`. */
+function keepsSpaces(text: Node, line: Element) {
+  for (let el = text.parentElement; el && el !== line.parentElement; el = el.parentElement)
+    if (/^(pre|pre-wrap|break-spaces)$/.test(el.style.whiteSpace)) return true;
+  return false;
+}
+
+/**
+ * A line's text, a `<br>` in it a line break. Its whitespace is HTML's to collapse, unless its
+ * style keeps it; Word writes code's spaces as no-break ones.
+ */
+function lineText(line: Element) {
+  let out = "";
+  const walker = line.ownerDocument.createTreeWalker(line, 5 /* NodeFilter.SHOW_ELEMENT | SHOW_TEXT */);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.nodeName === "BR") out += "\n";
+    else if (node.nodeType === 3) out += keepsSpaces(node, line) ? node.textContent : node.textContent?.replace(/[ \t\r\n]+/g, " ");
+  }
+  return out.replace(/\u00a0/g, " ");
+}
+
 export function monospaceCode(doc: Document) {
   const lines = [...doc.body.querySelectorAll("p")].filter((p) => !p.closest("pre, code, li, td, th") && isCodeLine(p));
   const blocks: Element[][] = [];
@@ -44,8 +65,7 @@ export function monospaceCode(doc: Document) {
     if (!first) continue;
     const pre = doc.createElement("pre");
     const code = doc.createElement("code");
-    // A line's own whitespace is HTML's to collapse; Word writes code's spaces as no-break ones.
-    code.textContent = block.map((line) => (line.textContent ?? "").replace(/[ \t\r\n]+/g, " ").replace(/\u00a0/g, " ")).join("\n");
+    code.textContent = block.map(lineText).join("\n");
     pre.append(code);
     outer(first).before(pre);
     for (const line of block) outer(line).remove();

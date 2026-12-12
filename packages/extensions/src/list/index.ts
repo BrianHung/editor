@@ -1,6 +1,6 @@
 import { defineInputRule, defineKeymap, defineNodes, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
-import { chainCommands, joinTextblockBackward } from "prosemirror-commands";
+import { chainCommands, joinTextblockBackward, splitBlock } from "prosemirror-commands";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
 import { type Attrs, type Node, NodeRange, type NodeType } from "prosemirror-model";
 import { splitListItem as pmSplitListItem, sinkListItem } from "prosemirror-schema-list";
@@ -48,15 +48,25 @@ const leaveEmpty: Command = (state, dispatch) => {
   return true;
 };
 
-/** Whether the selection is in a line with text that is a later child of a list item: a toggle's body, a line under a bullet. */
+/**
+ * Whether the selection is in a later child of a list item (a toggle's body, a line under a bullet),
+ * other than an empty last one, which Enter leaves as an empty item's line does.
+ */
 const inItemBody = (state: EditorState) => {
   const { $from } = state.selection;
-  return $from.depth >= 2 && isItem($from.node(-1)) && $from.index(-1) > 0 && $from.parent.content.size > 0;
+  if ($from.depth < 2 || !isItem($from.node(-1)) || $from.index(-1) === 0) return false;
+  return $from.parent.content.size > 0 || $from.indexAfter(-1) < $from.node(-1).childCount;
 };
 // ProseMirror's split leaves a top-level empty item to the next command; lifting it here makes the
 // command whole, for a key of its own (Shift+Enter in a message box). In an item's body it splits
 // only the line, as in Notion, leaving the item whole: only an item's first line starts the next.
-const splitItem: Command = (state, dispatch, view) => !inItemBody(state) && forListItem(pmSplitListItem)(state, dispatch, view);
+// That is the base keymap's split, but for an empty line, which its `liftEmptyBlock` would lift
+// out of the item, splitting the item there.
+const splitItem: Command = (state, dispatch, view) => {
+  if (!inItemBody(state)) return forListItem(pmSplitListItem)(state, dispatch, view);
+  const { parent } = state.selection.$from;
+  return !parent.content.size && !parent.type.spec.code && splitBlock(state, dispatch, view);
+};
 
 /**
  * Backspace at the start of an item with more than its first line (a toggle and its body): the
@@ -125,7 +135,7 @@ export { outdentListItem };
  */
 export function defineList() {
   return union(
-    // A list of only to-dos is their wrapper, not a list: each item is a to-do of its own. `tight`
+    // A list that starts with a to-do is a wrapper, not a list: each to-do is one of its own. `tight`
     // is whether Markdown writes the items without blank lines between them, as prosemirror-markdown's
     // schema has it.
     defineNodes({

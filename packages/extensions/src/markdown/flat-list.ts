@@ -11,25 +11,38 @@ const isItem = (node: Node | null | undefined): node is Node => !!node?.type.isI
  */
 const runOf = (node: Node) => (node.attrs.kind === "ordered" ? "ordered" : node.attrs.kind === "toggle" ? "toggle" : "bullet");
 
+/** Whether the item at `index` starts a run of its own: one of a new kind, or a number that starts again. */
+function startsRun(parent: Node, index: number): boolean {
+  const node = parent.child(index);
+  const before = parent.maybeChild(index - 1);
+  return !isItem(before) || runOf(before) !== runOf(node) || (runOf(node) === "ordered" && node.attrs.order != null);
+}
+
 /** The run of items that starts at `index` in `parent`. */
 function run(parent: Node, index: number): Node[] {
-  const first = parent.child(index);
-  const items = [first];
-  for (let i = index + 1; i < parent.childCount; i++) {
-    const next = parent.child(i);
-    if (!isItem(next) || runOf(next) !== runOf(first)) break;
-    items.push(next);
-  }
+  const items = [parent.child(index)];
+  for (let i = index + 1; i < parent.childCount && !startsRun(parent, i); i++) items.push(parent.child(i));
   return items;
 }
 
-/** A run's markers, by item, and how far its items' blocks are indented under them. */
-function markersOf(items: readonly Node[]): { marker: (i: number) => string; indent: number } {
+/**
+ * The delimiter of the numbered run at `index`: `.`, or `)` after a numbered run that it follows
+ * straight on from, as two lists only part in Markdown when their delimiters differ.
+ */
+function delimiterAt(parent: Node, index: number): "." | ")" {
+  let runs = 0;
+  for (let i = index - 1; i >= 0 && isItem(parent.child(i)) && runOf(parent.child(i)) === "ordered"; i--) if (startsRun(parent, i)) runs++;
+  return runs % 2 ? ")" : ".";
+}
+
+/** The markers of the run at `index` in `parent`, by item, and how far its items' blocks are indented under them. */
+function markersOf(parent: Node, index: number, items: readonly Node[]): { marker: (i: number) => string; indent: number } {
   const first = items[0];
   if (first?.attrs.kind === "ordered") {
     const start: number = first.attrs.order ?? 1;
     const width = String(start + items.length - 1).length;
-    return { marker: (i) => `${String(start + i).padStart(width, " ")}. `, indent: width + 2 };
+    const delimiter = delimiterAt(parent, index);
+    return { marker: (i) => `${String(start + i).padStart(width, " ")}${delimiter} `, indent: width + 2 };
   }
   const marker = (i: number) => (items[i]?.attrs.kind === "task" ? `- [${items[i]?.attrs.checked ? "x" : " "}] ` : "- ");
   return { marker, indent: 2 };
@@ -46,15 +59,16 @@ function isTight(item: Node): boolean {
 }
 
 /** A tight run, line by line: each item's marker and line `indent` in, then the runs under it. */
-function writeLines(state: MarkdownSerializerState, items: readonly Node[], indent: string) {
-  const { marker, indent: width } = markersOf(items);
+function writeLines(state: MarkdownSerializerState, parent: Node, index: number, items: readonly Node[], indent: string) {
+  const { marker, indent: width } = markersOf(parent, index, items);
   items.forEach((item, i) => {
-    state.ensureNewLine();
+    // The first line of a run at the top goes where the block before it left off (a quote's `> `).
+    if (i > 0 || indent) state.ensureNewLine();
     state.write(indent + marker(i));
     state.renderInline(item.child(0));
     for (let k = 1; k < item.childCount; ) {
       const nested = run(item, k);
-      writeLines(state, nested, indent + " ".repeat(width));
+      writeLines(state, item, k, nested, indent + " ".repeat(width));
       k += nested.length;
     }
   });
@@ -64,15 +78,15 @@ function writeLines(state: MarkdownSerializerState, items: readonly Node[], inde
  * Write `items` as one list. A tight run is a line per item; otherwise each item is a block, its
  * blocks indented under its marker by `wrapBlock`, with a blank line between items.
  */
-function writeRun(state: MarkdownSerializerState, items: readonly Node[]) {
+function writeRun(state: MarkdownSerializerState, parent: Node, index: number, items: readonly Node[]) {
   const last = items[items.length - 1];
   if (!last) return;
   if (items.every(isTight)) {
-    writeLines(state, items, "");
+    writeLines(state, parent, index, items, "");
     state.closeBlock(last);
     return;
   }
-  const { marker, indent } = markersOf(items);
+  const { marker, indent } = markersOf(parent, index, items);
   items.forEach((item, i) => {
     state.wrapBlock(" ".repeat(indent), marker(i), item, () => state.renderContent(item));
   });
@@ -88,17 +102,21 @@ function readItems(state: StateCore) {
   const { tokens } = state;
   // The wrappers around the token being read, innermost last, with how many items each has had.
   // `toggles` has already taken a toggle container's own list away, so its items are its children.
-  const open: { kind: "bullet" | "ordered" | "toggle"; start: number; seen: number }[] = [];
+  const open: { kind: "bullet" | "ordered" | "toggle"; start: number; seen: number; restarts: boolean }[] = [];
   const out: Token[] = [];
+  // Where the output stood when a numbered list last closed: a list opening there follows it
+  // straight on, so its first item starts the numbers again, even from 1.
+  let afterOrdered = -1;
   for (let i = 0, token: Token | undefined; (token = tokens[i]); i++) {
     const type = token.type;
     if (type === "bullet_list_open" || type === "ordered_list_open" || type === "container_toggle_open") {
       const kind = type === "ordered_list_open" ? "ordered" : type === "container_toggle_open" ? "toggle" : "bullet";
-      open.push({ kind, start: Number(token.attrGet("start")) || 1, seen: 0 });
+      open.push({ kind, start: Number(token.attrGet("start")) || 1, seen: 0, restarts: afterOrdered === out.length });
       continue;
     }
     if (type === "bullet_list_close" || type === "ordered_list_close" || type === "container_toggle_close") {
       open.pop();
+      if (type === "ordered_list_close") afterOrdered = out.length;
       continue;
     }
     const wrapper = open.at(-1);
@@ -109,7 +127,7 @@ function readItems(state: StateCore) {
       const kind = wrapper?.kind === "toggle" ? "toggle" : box ? "task" : (wrapper?.kind ?? "bullet");
       token.attrSet("kind", kind);
       if (box && box.attrGet("checked") !== null) token.attrSet("checked", "true");
-      if (kind === "ordered" && wrapper && wrapper.seen === 0 && wrapper.start > 1) token.attrSet("order", String(wrapper.start));
+      if (kind === "ordered" && wrapper && wrapper.seen === 0 && (wrapper.start > 1 || wrapper.restarts)) token.attrSet("order", String(wrapper.start));
       if (wrapper) wrapper.seen++;
     }
     out.push(token);
@@ -122,7 +140,8 @@ const flatItems: MarkdownItPlugin = (md) => {
 };
 
 /**
- * A flat list's items as Markdown's lists: bullets as `- `, numbers from their run's first (`3. `),
+ * A flat list's items as Markdown's lists: bullets as `- `, numbers from their run's first (`3. `,
+ * and `1) ` where they start again),
  * to-dos as GitHub's `- [ ] `, and toggles as `- ` items in a `:::toggle` container. Each run of
  * items of one kind is one list, and what is nested under an item is indented under it.
  */
@@ -132,11 +151,10 @@ export const defineFlatListMarkdown = () =>
     nodes: {
       list: (state, node, parent, index) => {
         // A later item of a run: written with the first.
-        const before = parent.maybeChild(index - 1);
-        if (isItem(before) && runOf(before) === runOf(node)) return;
+        if (!startsRun(parent, index)) return;
         const items = run(parent, index);
-        if (runOf(node) === "toggle") writeContainer(state, node, "toggle", {}, (inner) => writeRun(inner, items));
-        else writeRun(state, items);
+        if (runOf(node) === "toggle") writeContainer(state, node, "toggle", {}, (inner) => writeRun(inner, parent, index, items));
+        else writeRun(state, parent, index, items);
       },
     },
     tokens: {

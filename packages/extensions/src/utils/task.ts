@@ -19,23 +19,28 @@ export const isTaskItem = (li: Element): boolean => li.getAttribute("role") === 
 export const isTaskChecked = (li: Element): boolean =>
   li.getAttribute("role") === "checkbox" ? li.getAttribute("aria-checked") === "true" : !!boxOf(li)?.hasAttribute("checked");
 
-/** Whether every item of a list is a to-do, so the list is only their wrapper. */
+/**
+ * Whether a list starts with a to-do, so the list is only a wrapper: a list made from it would
+ * start with an empty item. Items after the to-dos open a list of their own.
+ */
 export const isTaskList = (list: Element): boolean => {
-  const items = [...list.children].filter((child) => child.tagName === "LI");
-  return items.length > 0 && items.every(isTaskItem);
+  const first = [...list.children].find((child) => child.tagName === "LI");
+  return !!first && isTaskItem(first);
 };
 
 /**
- * A to-do item's words, as an element of inline content: its first paragraph's, or its own, without
- * the checkbox (an input, or Google Docs' image of one) and without nested lists.
+ * A to-do item as the to-do's content: its first line's words without the checkbox (an input, or
+ * Google Docs' image of one), then the item's other blocks. A to-do holds one line, so the parser
+ * places those blocks, nested lists and later paragraphs, after it.
  */
 export function taskText(li: HTMLElement): HTMLElement {
   const line = li.querySelector(":scope > p, :scope > div") ?? li;
   const text = li.ownerDocument.createElement("span");
+  const isBox = (node: ChildNode) => isDOMElement(node) && node.matches("input[type=checkbox], img[aria-roledescription=checkbox]");
   for (const child of line.childNodes) {
-    if (isDOMElement(child) && (/^(UL|OL)$/.test(child.tagName) || child.matches("input[type=checkbox], img[aria-roledescription=checkbox]"))) continue;
+    if (isBox(child)) continue;
     if (isDOMElement(child) && child.matches(":is(p, label, span):first-child") && child.querySelector(":scope > input[type=checkbox]")) {
-      text.append(...[...child.childNodes].filter((n) => !(isDOMElement(n) && n.matches("input[type=checkbox]"))).map((n) => n.cloneNode(true)));
+      text.append(...[...child.childNodes].filter((n) => !isBox(n)).map((n) => n.cloneNode(true)));
       continue;
     }
     text.append(child.cloneNode(true));
@@ -43,6 +48,7 @@ export function taskText(li: HTMLElement): HTMLElement {
   // The space after a checkbox (`<input> Done`) isn't the to-do's.
   const first = text.firstChild;
   if (first?.nodeType === 3) first.textContent = (first.textContent ?? "").replace(/^\s+/, "");
+  if (line !== li) for (const child of li.childNodes) if (child !== line && !isBox(child)) text.append(child.cloneNode(true));
   return text;
 }
 

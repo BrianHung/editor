@@ -6,12 +6,19 @@ import { textblockRule } from "../utils/rules";
 import { englishCheckbox, isTaskChecked, isTaskItem, taskText, toggleChecked } from "../utils/task";
 import { nodeType } from "../utils/schema";
 
-/** Enter in a to-do starts the next one, unticked; on an empty to-do, ends the list (a paragraph). */
+/**
+ * Enter in a to-do starts the next one, unticked; at its start, an empty one goes above and the
+ * to-do keeps its tick; on an empty to-do, it ends the list (a paragraph).
+ */
 const continueTodo: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;
   const type = state.schema.nodes.checklist_item;
   if (!type || $from.parent.type !== type || !empty) return false;
   if ($from.parent.content.size === 0) return setBlockType("paragraph")(state, dispatch);
+  if ($from.parentOffset === 0) {
+    dispatch?.(state.tr.insert($from.before(), type.create()).scrollIntoView());
+    return true;
+  }
   return splitBlockAs(() => ({ type, attrs: { checked: false } }))(state, dispatch);
 };
 

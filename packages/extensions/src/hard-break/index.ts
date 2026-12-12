@@ -1,10 +1,13 @@
 import { defineKeymap, defineNodes, union } from "@editor-components/core";
 import { chainCommands, exitCode } from "prosemirror-commands";
-import type { Command } from "prosemirror-state";
+import { type Command, TextSelection } from "prosemirror-state";
 
+/** A break in place of the selected text; over a selected node or blocks it does nothing, as other stray keys don't. */
 const hardBreak: Command = (state, dispatch) => {
   const br = state.schema.nodes.hard_break;
-  if (!br) return false;
+  const { selection } = state;
+  const { $from } = selection;
+  if (!br || !(selection instanceof TextSelection) || !$from.parent.canReplaceWith($from.index(), $from.index(), br)) return false;
   dispatch?.(state.tr.replaceSelectionWith(br.create()).scrollIntoView());
   return true;
 };

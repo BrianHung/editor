@@ -84,6 +84,13 @@ describe("flat list keys", () => {
     expect(outline(view.state.doc)).toBe('bullet("ab")');
   });
 
+  test("Shift+Tab on an item at the top of its lists in a quote leaves it where it is", () => {
+    const { press, view, select } = page("<blockquote><ul><li><p>a</p></li></ul></blockquote>");
+    select(3);
+    expect(press("Shift-Tab")).toBe(true);
+    expect(outline(view.state.doc)).toBe('blockquote(bullet("a"))');
+  });
+
   test("Backspace on a paragraph after a list joins it to the last item", () => {
     const { press, view, select } = page("<ul><li><p>a</p></li></ul><p>b</p>");
     select(view.state.doc.content.size - 2);
@@ -195,6 +202,17 @@ describe("flat lists in and out", () => {
     const doc = format.parse(markdown);
     expect(outline(doc)).toBe('bullet("a" ordered("b") ordered("c") bullet("d")) task[x]("done" bullet("under")) task("todo") ordered("next")');
     expect(format.serialize(doc)).toBe(markdown);
+  });
+
+  test("Markdown keeps numbers that start again, and a tight list first in a quote writes no empty line", () => {
+    const { view } = (current = setup(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown())));
+    const format = markdownOf(view.state);
+    const { schema } = view.state;
+    const item = (order: number | null, text: string) => schema.node("list", { kind: "ordered", order }, schema.node("paragraph", null, schema.text(text)));
+    const doc = schema.node("doc", null, [item(3, "a"), item(null, "b"), item(1, "c"), item(null, "d"), item(5, "e")]);
+    expect(format.serialize(doc)).toBe("3. a\n4. b\n\n1) c\n2) d\n\n5. e\n");
+    expect(format.parse(format.serialize(doc)).eq(doc)).toBe(true);
+    expect(format.serialize(format.parse("> 3. a\n> 4. b\n"))).toBe("> 3. a\n> 4. b\n");
   });
 
   test("copied out, items are plain lists with checkboxes, their text the words, and paste back the same", () => {

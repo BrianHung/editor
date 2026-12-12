@@ -4,7 +4,7 @@ import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
 import { afterEach, describe, expect, test } from "vitest";
-import { addBlock, blockRangeAt, deleteBlock, moveBlock, selectBlock } from "../src/block-actions";
+import { addBlock, blockRangeAt, deleteBlock, duplicateBlock, moveBlock, selectBlock } from "../src/block-actions";
 import { backgroundOf, colorOf, colorSerializer, defineColor, paletteCSS, setBackground, setBlockColor, setColor } from "../src/color";
 import { defineDoc } from "../src/doc";
 import { defineParagraph } from "../src/paragraph";
@@ -118,6 +118,20 @@ describe("duplicating and deleting blocks", () => {
     run(deleteBlock);
     expect(blocks(view)).toEqual(["one"]);
     expect(view.state.selection.empty).toBe(true);
+  });
+
+  test("whole blocks selected as such are those blocks: an item's first paragraph alone, a list's every item", () => {
+    const { view, run, doc } = page("<p>before</p><ul><li><p>title</p><p>x</p></li></ul><p>after</p>");
+    // Between blocks, as a block selection's ends are: around the item's first paragraph.
+    view.dispatch(view.state.tr.setSelection(new Span(view.state.doc.resolve(10), view.state.doc.resolve(17))));
+    run(deleteBlock);
+    expect(doc()).toBe('doc(paragraph("before"), bullet_list(list_item(paragraph("x"))), paragraph("after"))');
+    const both = page("<ul><li><p>a</p></li><li><p>b</p></li></ul><p>after</p>");
+    both.view.dispatch(both.view.state.tr.setSelection(new Span(both.view.state.doc.resolve(1), both.view.state.doc.resolve(11))));
+    both.run(duplicateBlock);
+    expect(both.doc()).toBe(
+      'doc(bullet_list(list_item(paragraph("a")), list_item(paragraph("b")), list_item(paragraph("a")), list_item(paragraph("b"))), paragraph("after"))',
+    );
   });
 
   test("selectBlock selects a list item from its paragraph's position", () => {
