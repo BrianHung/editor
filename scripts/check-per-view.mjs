@@ -62,7 +62,8 @@ function isReference(node) {
   const { parent } = node;
   if (ts.isPropertyAccessExpression(parent) && parent.name === node) return false;
   if ((ts.isPropertyAssignment(parent) || ts.isMethodDeclaration(parent) || ts.isPropertyDeclaration(parent)) && parent.name === node) return false;
-  if ((ts.isVariableDeclaration(parent) || ts.isParameter(parent) || ts.isFunctionDeclaration(parent) || ts.isBindingElement(parent)) && parent.name === node) return false;
+  if ((ts.isVariableDeclaration(parent) || ts.isParameter(parent) || ts.isFunctionDeclaration(parent) || ts.isBindingElement(parent)) && parent.name === node)
+    return false;
   if (ts.isQualifiedName(parent) || ts.isTypeReferenceNode(parent) || ts.isImportSpecifier(parent) || ts.isExportSpecifier(parent)) return false;
   return true;
 }
@@ -78,7 +79,13 @@ function inPlugin(node) {
 
 const found = [];
 for (const file of files) {
-  const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(file, "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+    file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
   const mutable = mutableNames(source);
   const report = (node, name, why) => {
     if (allowed.has(`${file}: ${name}`)) return;
@@ -86,7 +93,8 @@ for (const file of files) {
   };
   const visit = (node) => {
     if (ts.isIdentifier(node) && isReference(node)) {
-      if (mutable.has(node.text) && inPlugin(node)) report(node, node.text, "a module's mutable state, read by a plugin: keep it in plugin state, its view, or a WeakMap by view.");
+      if (mutable.has(node.text) && inPlugin(node))
+        report(node, node.text, "a module's mutable state, read by a plugin: keep it in plugin state, its view, or a WeakMap by view.");
       if ((node.text === "document" || node.text === "window") && !ts.isTypeOfExpression(node.parent))
         report(node, node.text, `the global \`${node.text}\`: use the view's own (\`view.dom.ownerDocument\`, its \`defaultView\`).`);
     }
@@ -96,5 +104,6 @@ for (const file of files) {
 }
 
 for (const line of found) console[strict ? "error" : "warn"](line);
-if (found.length) console[strict ? "error" : "warn"](`${found.length} places may share one editor's state with another${strict ? "" : " (a warning until --strict)"}.`);
+if (found.length)
+  console[strict ? "error" : "warn"](`${found.length} places may share one editor's state with another${strict ? "" : " (a warning until --strict)"}.`);
 if (strict && found.length) process.exit(1);
