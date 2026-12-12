@@ -63,6 +63,11 @@ export function rebaseTransaction(tr: Transaction, applied: readonly Transaction
 /**
  * A command that runs `commands` in turn, each on the state the ones before it left, and dispatches
  * one transaction. It applies only when every command does.
+ *
+ * Asked without `dispatch`, it asks each command of `state` itself, not of the state the ones before
+ * it would leave, since that state exists only once they run. So it answers whether every command
+ * applies now: where one applies only after another, or no longer does, the answer and the run
+ * differ. A step that may have nothing left to do is a command that returns true either way.
  */
 export function sequence(...commands: Command[]): Command {
   return (state, dispatch, view) => {
