@@ -27,7 +27,7 @@ const extension = union(defineDoc(), defineText(), defineParagraph(), defineCode
 | ```` ``` ```` | Code block, in `defaultLanguage` |
 | Tab, Shift+Tab | Indent or outdent the lines the selection touches |
 | Enter | New line at the current line's indent |
-| Backspace at the start | Turn the block into a paragraph, keeping its lines |
+| Backspace at the start | Turn the block into a paragraph, keeping its lines. A captioned block comes out of its figure, its caption, if it has text, the paragraph after |
 | ⌘Enter | Leave the block |
 | ⌘⌥C | Make the block code |
 | ⌘⌥M | Go to the block's caption, starting one; from the caption, back to the code, taking an empty caption away |
@@ -73,7 +73,7 @@ The button opens the block's language menu. `useCodeLanguageMenu({ languages, on
 
 ## Markdown
 
-With [`@editor-components/markdown`](../markdown/README.md), add `defineCodeBlockMarkdown()` from `@editor-components/code-block/markdown`: a code block is a fence with its language, ```` ```ts ````, and Mermaid's is ```` ```mermaid ````. Wrapping, the caption and Mermaid's preview go after the language, where renderers ignore them: `{wrap caption="…"}`. A fence with a caption reads as a `code_figure`.
+With [`@editor-components/markdown`](../markdown/README.md), add `defineCodeBlockMarkdown()` from `@editor-components/code-block/markdown`: a code block is a fence with its language, ```` ```ts ````, and Mermaid's is ```` ```mermaid ````. Wrapping, the caption and Mermaid's preview go after the language, where renderers ignore them: `{wrap caption="…"}`. A fence with a caption reads as a `code_figure`. Code in the language `math` is ```` ```math {} ````, since a bare ```` ```math ```` reads as an equation; GitHub reads only an info string's first word, so it shows such a block as an equation.
 
 ## License
 

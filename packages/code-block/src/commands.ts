@@ -1,6 +1,8 @@
 import { insertParagraph, sequence, setBlockType } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
+import { Fragment, Slice } from "prosemirror-model";
 import { Selection, TextSelection } from "prosemirror-state";
+import { ReplaceAroundStep } from "prosemirror-transform";
 import { normalizeLanguage } from "./languages";
 import { figureAround } from "./caption";
 import { isCodeBlock, targetCodeBlock } from "./schema";
@@ -96,15 +98,27 @@ export const leaveAfterBlankLines: Command = (state, dispatch, view) => {
   return sequence(dropBlankLines, paragraphAfter)(state, dispatch, view);
 };
 
-/** Backspace at the very start of a code block turns it into a paragraph, keeping its text. */
+/**
+ * Backspace at the very start of a code block turns it into a paragraph, keeping its text. A
+ * captioned block comes out of its figure to do so, its caption, if it has text, the paragraph after.
+ */
 export const codeBlockToParagraph: Command = (state, dispatch) => {
   const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   const paragraph = state.schema.nodes.paragraph;
   if (!$cursor || $cursor.parentOffset > 0 || !isCodeBlock($cursor.parent) || !paragraph) return false;
-  const pos = $cursor.before();
-  if (!$cursor.node(-1).canReplaceWith($cursor.index(-1), $cursor.index(-1) + 1, paragraph)) return false;
+  const code = $cursor.parent;
+  const figure = figureAround(state.doc, $cursor.before());
+  const { pos, node } = figure ?? { pos: $cursor.before(), node: code };
+  const $block = state.doc.resolve(pos);
+  if (!$block.parent.canReplaceWith($block.index(), $block.index() + 1, paragraph)) return false;
   if (dispatch) {
-    const tr = state.tr.setBlockType(pos, pos + $cursor.parent.nodeSize, paragraph);
+    const tr = state.tr;
+    if (figure) {
+      // The figure, less the code block, which stays as it is (the gap), so text typed in it meanwhile stays.
+      const caption = node.lastChild?.content.size ? Fragment.from(paragraph.create(null, node.lastChild.content)) : Fragment.empty;
+      tr.step(new ReplaceAroundStep(pos, pos + node.nodeSize, pos + 1, pos + 1 + code.nodeSize, new Slice(caption, 0, 0), 0));
+    }
+    tr.setBlockType(pos, pos + code.nodeSize, paragraph);
     dispatch(tr.setSelection(TextSelection.create(tr.doc, pos + 1)).scrollIntoView());
   }
   return true;
