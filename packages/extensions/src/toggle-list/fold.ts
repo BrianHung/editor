@@ -195,7 +195,8 @@ function decorationsBetween(doc: Node, from: number, to: number, folded: Readonl
 
 /**
  * The decorations after a change: mapped, and drawn again only for the top-level blocks the change
- * touched, so typing in a long page doesn't walk all of it.
+ * touched. Typing in a page of many blocks walks the one it is in; a page that is one long list
+ * at the top level is walked whole.
  */
 function redecorate(tr: Transaction, set: DecorationSet, folded: ReadonlySet<number>, labels: ToggleLabels): DecorationSet {
   const { doc } = tr;

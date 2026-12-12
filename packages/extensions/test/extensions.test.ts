@@ -642,6 +642,16 @@ describe("keys at a block's start", () => {
     expect(view.state.selection.from).toBe(3);
   });
 
+  test("Enter over a selection in a ticked to-do starts the next one unticked, and one undo takes it back", () => {
+    const { view, press, doc } = page(b.doc(node("checklist_item")({ checked: true }, "o<a>n<b>e")));
+    const before = view.state.doc;
+    press("Enter");
+    expect(doc()).toBe('doc(checklist_item("o"), checklist_item("e"))');
+    expect([view.state.doc.child(0).attrs.checked, view.state.doc.child(1).attrs.checked]).toEqual([true, false]);
+    press("Mod-z");
+    expect(view.state.doc.eq(before)).toBe(true);
+  });
+
   test("Enter at the start of a folded toggle heading puts a line above it, leaving the heading and its fold", () => {
     const { view, run, press, doc } = page(b.doc(p("x"), node("toggle_heading")(node("heading")("<a>a"), p("body"))));
     run(toggleFold(3));

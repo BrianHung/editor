@@ -1,6 +1,6 @@
 import { defineCommand, Priority } from "@editor-components/core";
 import type { Mark, MarkType, Node } from "prosemirror-model";
-import type { Command, EditorState } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection } from "prosemirror-state";
 import { canMark, canMarkAt } from "../utils/marks";
 import { type ColorAttrs, type ColorKind, KINDS } from "./resolve";
 
@@ -39,11 +39,13 @@ const setMarkColor =
     // Each run keeps its own other color: the runs that change, and what each becomes.
     const runs: { from: number; to: number; mark: Mark | null }[] = [];
     for (const { $from, $to } of ranges) {
-      state.doc.nodesBetween($from.pos, $to.pos, (node, pos) => {
+      state.doc.nodesBetween($from.pos, $to.pos, (node, pos, parent) => {
         if (!node.isInline) return true;
         const had = type.isInSet(node.marks) ?? undefined;
         const mark = next(had);
-        if (!same(had, mark)) runs.push({ from: Math.max(pos, $from.pos), to: Math.min(pos + node.nodeSize, $to.pos), mark });
+        // Text where the mark can't go (its block, or a mark like inline code that excludes it) stays as it is.
+        const takes = !mark || (!!parent?.type.allowsMarkType(type) && mark.isInSet(mark.addToSet(type.removeFromSet(node.marks))));
+        if (!same(had, mark) && takes) runs.push({ from: Math.max(pos, $from.pos), to: Math.min(pos + node.nodeSize, $to.pos), mark });
         return false;
       });
     }
@@ -121,12 +123,18 @@ export const setBlockColor =
     return true;
   };
 
-/** The colors of the innermost block at the selection's start that takes them, or nulls. */
+/**
+ * The colors of the innermost block at the selection's start that takes them, or nulls: the selected
+ * block itself under a node selection, as `setBlockColor` colors it.
+ */
 export function blockColorOf(state: EditorState): ColorAttrs {
-  const { $from } = state.selection;
+  const { selection } = state;
+  const colors = (node: Node) => ({ color: node.attrs.color ?? null, background: node.attrs.background ?? null });
+  if (selection instanceof NodeSelection && takesColor(selection.node)) return colors(selection.node);
+  const { $from } = selection;
   for (let depth = $from.depth; depth > 0; depth--) {
     const node = $from.node(depth);
-    if (takesColor(node)) return { color: node.attrs.color ?? null, background: node.attrs.background ?? null };
+    if (takesColor(node)) return colors(node);
   }
   return { color: null, background: null };
 }

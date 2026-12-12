@@ -1,6 +1,7 @@
 import { defineBasicExtension } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
+import { NodeSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { blockColorOf, setBackground, setBlockColor, setColor } from "../src/color";
 import { continueOrLeaveList } from "../src/list";
@@ -52,6 +53,18 @@ describe("setBlockColor", () => {
     if (!blockquote) throw new Error("No blockquote in the schema");
     apply(nested, doc(blockquote(p("o<a>ne"))), setBlockColor({ background: "gray" }), doc(blockquote(p({ background: "gray" }, "one"))));
     expect(blockColorOf(stateOf(nested, doc(blockquote(p({ background: "gray" }, "o<a>ne"))))).background).toBe("gray");
+    // A node selection of the paragraph: setBlockColor colors it, and blockColorOf reads it, not the quote.
+    const selected = (node: ReturnType<typeof doc>) => {
+      const state = stateOf(nested, node);
+      return state.apply(state.tr.setSelection(NodeSelection.create(state.doc, 1)));
+    };
+    const quoted = doc(blockquote({ background: "blue" }, p({ background: "gray" }, "one")));
+    expect(blockColorOf(selected(quoted)).background).toBe("gray");
+    let state = selected(doc(blockquote({ background: "blue" }, p("one"))));
+    setBlockColor({ background: "gray" })(state, (tr) => {
+      state = state.apply(tr);
+    });
+    expect(state.doc.eq(quoted)).toBe(true);
   });
 });
 
@@ -97,6 +110,17 @@ describe("setColor and setBackground", () => {
   test("fail where the mark can't go: in code, as toggleMark does", () => {
     apply(extension, doc(pre("co<a>de<b>")), setColor("red"), null);
     apply(extension, doc(pre("co<a>de")), setBackground("yellow"), null);
+  });
+
+  test("over text and inline code, color only the text; over inline code alone, fail with no step", () => {
+    const { code } = builders;
+    if (!code) throw new Error("No code in the schema");
+    const state = stateOf(extension, doc(p("<a>one", code("x<b>"))));
+    setColor("red")(state, (tr) => {
+      // One step, over the text: none for the code, where the mark doesn't go.
+      expect(tr.steps.map((step) => step.toJSON())).toEqual([{ stepType: "addMark", from: 1, to: 4, mark: { type: "color", attrs: { color: "red", background: null } } }]);
+    });
+    apply(extension, doc(p(code("<a>x<b>"))), setColor("red"), null);
   });
 });
 

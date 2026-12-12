@@ -32,3 +32,7 @@ One helper for each of: the token closing an open one (`closingToken`, exported 
 Emoji: `:smile:` typed at the start of a line after a hard break becomes 😄, as at a block's start.
 
 Page: joining the block below into the title strips its marks (`clearIncompatible`) and joins with `tr.join`, in one undo step, whether or not more blocks follow.
+
+Color: `setColor` over text and inline code colors only the text, with no step for the code, and fails over code alone; `blockColorOf` under a node selection reads the selected block, the one `setBlockColor` colors.
+
+To-dos: Enter over a selection in a ticked to-do starts the next one unticked, as at a cursor, instead of copying the tick.
