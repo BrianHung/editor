@@ -64,7 +64,22 @@ test("it is destroyed once the editor is gone, or the plugin taken out", async (
   const w = view();
   const second = pluginViewOf(w, counter);
   w.destroy();
-  expect(pluginViewOf(w, counter)).toBeNull();
   await tick();
   expect(second?.destroyed).toBe(true);
+});
+
+test("asked for before its plugin's view is made, as a React part's effect asks, the instance is there, and the view takes it", () => {
+  let early: Counter | null = null;
+  const asks = new Plugin({
+    view(view) {
+      early = pluginViewOf(view, counter);
+      return {};
+    },
+  });
+  const v = new EditorView(document.createElement("div"), { state: createState(union(nodes, definePlugin([asks, plugin]))) });
+  expect(early).toBeInstanceOf(Counter);
+  expect(pluginViewOf(v, counter)).toBe(early);
+  v.dispatch(v.state.tr.insertText("a"));
+  expect(early!.updates).toHaveLength(1);
+  v.destroy();
 });

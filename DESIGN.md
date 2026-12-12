@@ -215,9 +215,12 @@ reasons live here.
   core's `ViewPlugin` keeps each editor's instance and `pluginViewOf` finds it, one mechanism in
   place of a map per package. prosemirror-view destroys and remakes every plugin view when an
   editor's plugins change; a `ViewPlugin` keeps its instance through that, as CodeMirror keeps a
-  plugin whose spec stays, and shows it the state it missed. The view's own `destroy` can't tell a
-  reconfigure from the editor going, so the instance is destroyed a microtask later, once nothing
-  has made it again. A held key is never pressed again: a synthetic `KeyboardEvent` would be the
+  plugin whose spec stays, and shows it the state it missed. The instance lives while the editor's
+  state has the plugin: one asked for first is made then, since a React part's layout effect runs
+  before `Editor.Root` mounts the plugin views. The view's own `destroy` can't tell a reconfigure
+  from the editor going, so the instance is destroyed a microtask later, once no plugin view holds
+  it. `isDestroyed` decides nothing before that: react-prosemirror's view says it is destroyed
+  before it mounts, and between a StrictMode unmount and the remount that reuses it. A held key is never pressed again: a synthetic `KeyboardEvent` would be the
   page's, not the editor's window's, and CodeMirror never replays one either, so autocomplete holds
   Enter or Tab only on a list that waits for a source, then picks or dismisses it.
 - **Rebasing.** `rebaseTransaction` maps a transaction made from a document the editor has moved
