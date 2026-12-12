@@ -58,13 +58,10 @@ export interface BasicExtensionOptions {
 }
 
 /**
- * The blocks and marks of this package with their keys and input rules, code blocks from
- * `@editor-components/code-block`, the keys that move and duplicate blocks, the gap cursor, where a
- * drag will drop, a click below the last block to keep writing, and copy and paste with Word, Google
- * Docs and Notion. Callouts (`defineCallout`), alignment
- * (`defineTextAlign`), a trailing paragraph (`defineTrailingNode`), placeholders, focus mode,
- * typography and Markdown paste are opt-in, and tables are in `@editor-components/table`. Pick
- * individual extensions instead for a smaller editor.
+ * The blocks, marks, keys and input rules of a basic editor, with code blocks, block moves, the gap
+ * cursor, the drop indicator and copy and paste with Word, Google Docs and Notion. Callouts,
+ * alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are
+ * opt-in.
  */
 export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard, lists = "nested" }: BasicExtensionOptions = {}) {
   const toggleTrigger = quoteTrigger === ">" ? null : ">";
