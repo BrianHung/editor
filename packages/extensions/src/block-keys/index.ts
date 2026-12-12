@@ -7,8 +7,9 @@ const keepFocus: Command = () => true;
 /**
  * Backspace at the start of a to-do or other textblock turns it into a paragraph first; the next
  * Backspace joins it to the block above. A heading joins at once, its text taking the type of the
- * block above; the first block's heading (on the page, or in a column or cell) turns into text, or
- * with `keepFirstHeading` stays.
+ * block above; the first block's heading (on the page, or in a column) turns into text, or with
+ * `keepFirstHeading` stays. A heading first in a column after the first is the columns' Backspace,
+ * which joins it into the column before.
  */
 const backspaceToParagraph =
   (keepFirstHeading: boolean): Command =>
@@ -18,10 +19,13 @@ const backspaceToParagraph =
     if (!paragraph || !empty || $from.parentOffset !== 0 || !$from.parent.isTextblock) return false;
     const block = $from.parent;
     if (block.type === paragraph || block.type.spec.code) return false;
-    // Only top-level blocks, on the page or in a column or cell: a list item's paragraph has its own
-    // rules (the list's lift).
-    if ($from.depth !== 1 && !$from.node(-1).type.spec.isolating) return false;
-    const first = $from.index(-1) === 0;
+    // Only top-level blocks: on the page, or in a column, whose blocks are the page's split across
+    // the row. A column is isolating and takes any block; a list item's paragraph has its own rules
+    // (the list's lift), and a caption isn't a block.
+    const parent = $from.node(-1);
+    const index = $from.index(-1);
+    if ($from.depth !== 1 && !(parent.type.spec.isolating && parent.canReplaceWith(index, index + 1, paragraph))) return false;
+    const first = index === 0;
     if (block.type.name === "heading" && (!first || keepFirstHeading)) return first;
     dispatch?.(state.tr.setBlockType($from.before(), $from.after(), paragraph));
     return true;

@@ -1,12 +1,11 @@
-import { createState, union } from "@editor-components/core";
-import type { Node, NodeType } from "prosemirror-model";
+import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { defineCallout } from "@editor-components/extensions/callout";
 import { afterEach, expect, test } from "vitest";
 import { columnWidthsPreviewOf, defineColumns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns } from "../src";
-import { setup } from "@editor-components/test-utils";
+import { setup, type Tagged, tagged } from "@editor-components/test-utils";
 import { undo } from "@editor-components/extensions/history";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -139,23 +138,20 @@ test("Backspace at the start of a column's first list item makes it text where i
 test("Backspace at the start of a to-do, a toggle heading or a flat list's item that begins a column does what it does anywhere: the column stays", () => {
   for (const flat of [false, true]) {
     const extension = union(defineBasicExtension(flat ? { lists: "flat" } : {}), defineColumns());
-    const { schema } = createState(extension);
-    const nodes = schema.nodes as Record<string, NodeType>;
-    const p = (text: string) => nodes.paragraph!.create(null, schema.text(text));
-    const blocks: [Node, string][] = flat
+    const b = tagged(extension);
+    const blocks: [Tagged, string][] = flat
       ? [
-          [nodes.list!.create({ kind: "bullet" }, [p("t2")]), 'paragraph("t2")'],
-          [nodes.list!.create({ kind: "task" }, [p("t2")]), 'paragraph("t2")'],
+          [b.list!({ kind: "bullet" }, b.p("<a>t2")), 'paragraph("t2")'],
+          [b.list!({ kind: "task" }, b.p("<a>t2")), 'paragraph("t2")'],
         ]
       : [
-          [nodes.checklist_item!.create(null, schema.text("t2")), 'paragraph("t2")'],
-          [nodes.toggle_heading!.create(null, [nodes.heading!.create({ level: 1 }, schema.text("t2"))]), 'heading("t2")'],
+          [b.checklist_item!("<a>t2"), 'paragraph("t2")'],
+          [b.toggle_heading!(b.h1("<a>t2")), 'heading("t2")'],
         ];
     for (const [block, after] of blocks) {
-      const doc = nodes.doc!.create(null, [nodes.column_list!.create(null, [nodes.column!.create(null, [p("t1")]), nodes.column!.create(null, [block])])]);
-      current = setup(extension, Object.assign(doc, { tag: {} }));
-      const { view, select, press, run } = current;
-      select(at(view, "t2") + 1);
+      const doc = b.doc(b.column_list!(b.column!(b.p("t1")), b.column!(block)));
+      current = setup(extension, doc);
+      const { view, press, run } = current;
       press("Backspace");
       expect(current.doc(), `${block}`).toBe(`doc(column_list(column(paragraph("t1")), column(${after})))`);
       run(undo);

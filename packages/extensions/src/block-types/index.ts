@@ -5,6 +5,8 @@ import { titled } from "../utils/titled";
 import { turnInto } from "./turn-into";
 
 export { type TurnIntoOptions, turnInto } from "./turn-into";
+/** @internal Shared with `@editor-components/columns`, which needs the same reading of a block's title. Not API. */
+export { titled } from "../utils/titled";
 
 /**
  * A kind of block an editor offers: what the `/` menu inserts, a block's "Turn into" makes, and a
