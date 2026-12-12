@@ -13,6 +13,9 @@ import { moveTarget } from "../src/react/drag";
 import { measureTable } from "../src/react/measure";
 
 afterEach(cleanup);
+// jsdom has no layout for a text range: undo scrolls the restored cursor into view.
+Range.prototype.getClientRects = () => document.createElement("div").getClientRects();
+Range.prototype.getBoundingClientRect = () => document.createElement("div").getBoundingClientRect();
 
 /** How many transactions have changed the document: what another peer would receive. */
 const changesKey = new PluginKey<number>("changes");

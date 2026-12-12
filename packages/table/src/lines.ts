@@ -7,8 +7,6 @@ import {
   addRow,
   CellSelection,
   columnIsHeader,
-  moveTableColumn,
-  moveTableRow,
   removeColumn,
   removeRow,
   rowIsHeader,
@@ -171,20 +169,103 @@ export const appendTableLine =
     return actOnTableLine(tablePos, { axis, index: axis === "row" ? map.height - 1 : map.width - 1 }, "after")(state, dispatch);
   };
 
+/** Whether a merged cell crosses the boundary before line `at`: it spans the line before and the line after. */
+function crossed(map: TableMap, axis: TableAxis, at: number): boolean {
+  const row = axis === "row";
+  if (at <= 0 || at >= (row ? map.height : map.width)) return false;
+  for (let i = 0, across = row ? map.width : map.height; i < across; i++) {
+    const [before, after] = row ? [(at - 1) * map.width + i, at * map.width + i] : [i * map.width + at - 1, i * map.width + at];
+    if (map.map[before] === map.map[after]) return true;
+  }
+  return false;
+}
+
+/** The lines around `index`, `start` to `end`, that no merged cell crosses into or out of: what moves with it. */
+function block(map: TableMap, axis: TableAxis, index: number) {
+  let [start, end] = [index, index + 1];
+  while (crossed(map, axis, start) || crossed(map, axis, end)) {
+    if (crossed(map, axis, start)) start--;
+    else end++;
+  }
+  return { start, end };
+}
+
 /**
- * Move a row or column of the table at `tablePos` to `to`, with prosemirror-tables'
- * `moveTableRow` or `moveTableColumn`. A header row (or column) stays first: it doesn't move, and
- * nothing moves before it.
+ * Move the rows `start` to `end` of the table at `tableStart` to before row `at`: delete them and
+ * insert them there, so another peer's edit in any other row maps through.
+ */
+function moveRows(tr: Transaction, table: Node, tableStart: number, { start, end }: { start: number; end: number }, at: number) {
+  const pos: number[] = [];
+  table.forEach((_row, offset) => void pos.push(tableStart + offset));
+  pos.push(tableStart + table.content.size);
+  const [from, to, target] = [pos[start]!, pos[end]!, pos[at]!];
+  const rows = tr.doc.slice(from, to).content;
+  tr.delete(from, to).insert(tr.mapping.map(target), rows);
+}
+
+/**
+ * Move the columns `start` to `end` of the table at `tableStart` to before column `at`: in each row,
+ * its cells in them deleted and inserted before its first cell from `at` on. A cell spanning rows is
+ * in its first row only, and the rows under it move around where it is.
+ */
+function moveColumns(tr: Transaction, table: Node, tableStart: number, map: TableMap, { start, end }: { start: number; end: number }, at: number) {
+  const moves: { from: number; to: number; target: number }[] = [];
+  table.forEach((row, rowOffset) => {
+    const rowStart = tableStart + rowOffset + 1;
+    let [from, to, target] = [-1, -1, rowStart + row.content.size];
+    row.forEach((cell, offset) => {
+      const column = map.colCount(rowOffset + 1 + offset);
+      const pos = rowStart + offset;
+      if (column >= start && column < end) {
+        if (from < 0) from = pos;
+        to = pos + cell.nodeSize;
+      }
+      if (column >= at && target === rowStart + row.content.size) target = pos;
+    });
+    if (from >= 0) moves.push({ from, to, target });
+  });
+  for (const move of moves) {
+    const [from, to] = [tr.mapping.map(move.from), tr.mapping.map(move.to)];
+    const cells = tr.doc.slice(from, to).content;
+    tr.delete(from, to).insert(tr.mapping.map(move.target), cells);
+  }
+}
+
+/**
+ * Move a row or column of the table at `tablePos` so it is at `to`: after the line there when it
+ * moves down (or right), before it when it moves up (or left). Merged cells move whole: a line a
+ * merged cell spans moves with the lines it spans, and goes past the lines `to` is merged with. A
+ * header row (or column) stays first: it doesn't move, and nothing moves before it.
+ *
+ * The lines are deleted and inserted again, steps that map, as prosemirror-tables' own `addRow` and
+ * `removeRow` are, so another peer typing in the table keeps the typing anywhere but in the moved
+ * lines. (prosemirror-tables' `moveTableRow` replaces the whole table, and throws with merged cells.)
+ * The moved line is selected, and the move is its own undo step.
  */
 export const moveTableLine =
   (tablePos: number, { axis, index }: TableLine, to: number): Command =>
   (state, dispatch) => {
     const table = tableNodeAt(state.doc, tablePos);
-    if (!table || index === to) return false;
-    if ((index === 0 || to === 0) && hasTableHeader(table, axis)) return false;
-    const move = axis === "row" ? moveTableRow : moveTableColumn;
-    // Its own undo step, as the line's other actions are, not part of the typing before it.
-    return move({ from: index, to, pos: tablePos + 1 })(state, dispatch && ((tr) => dispatch(closeHistory(tr))));
+    if (!table) return false;
+    const map = TableMap.get(table);
+    const count = axis === "row" ? map.height : map.width;
+    if (index < 0 || index >= count || to < 0 || to >= count) return false;
+    const moving = block(map, axis, index);
+    const target = block(map, axis, to);
+    if (to >= moving.start && to < moving.end) return false;
+    const at = to > index ? target.end : target.start;
+    if ((moving.start === 0 || at === 0) && hasTableHeader(table, axis)) return false;
+    if (dispatch) {
+      const tr = state.tr;
+      if (axis === "row") moveRows(tr, table, tablePos + 1, moving, at);
+      else moveColumns(tr, table, tablePos + 1, map, moving, at);
+      const moved = (at > moving.start ? at - (moving.end - moving.start) : at) + index - moving.start;
+      const selection = lineSelection(tr.doc, tablePos, { axis, index: moved });
+      if (selection) tr.setSelection(selection);
+      // Its own undo step, as the line's other actions are, not part of the typing before it.
+      dispatch(closeHistory(tr));
+    }
+    return true;
   };
 
 /**
