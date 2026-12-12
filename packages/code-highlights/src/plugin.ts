@@ -100,7 +100,7 @@ function release(state: HighlightState, all = false) {
  * What loads once for every editor made from the extension: Pierre, again after a failed load, and
  * each language's painter, whose failure stands, its blocks staying plain until Pierre loads.
  */
-class Loader {
+export class Loader {
   private pierre: Promise<Highlights> | null = null;
   private painters = new Map<string, ReturnType<typeof painter>>();
 
@@ -235,12 +235,11 @@ class HighlightsView implements PluginView {
 }
 
 /**
- * The plugin. Editors whose configuration is the same may share it, so what it keeps beside its
- * state is only what loads once for all of them (`Loader`). An editor's
- * tokenizers and theme are in its state, its timers in its plugin view.
+ * An editor's plugin, loading through `loader`, which every editor made from the extension shares.
+ * The editor's tokenizers and theme are in its state, its timers in its plugin view.
  */
-export function codeHighlightsPlugin(options: CodeHighlightsOptions): Plugin<HighlightState> {
-  const loader = new Loader(options);
+export function codeHighlightsPlugin(loader: Loader): Plugin<HighlightState> {
+  const { options } = loader;
   return new Plugin<HighlightState>({
     key,
     state: {

@@ -1,6 +1,6 @@
 import { definePlugin, type Extension } from "@editor-components/core";
 import type { CodeHighlightsOptions } from "./options";
-import { codeHighlightsPlugin } from "./plugin";
+import { codeHighlightsPlugin, Loader } from "./plugin";
 
 export type { CodeHighlightsOptions, Highlights, HighlightsLanguage, HighlightsOptions } from "./options";
 export { type CodeToken, cssVariablesTheme } from "./themes";
@@ -13,5 +13,6 @@ export { type CodeToken, cssVariablesTheme } from "./themes";
  * textblock whose spec has `code: true` is highlighted.
  */
 export function defineCodeHighlights(options: CodeHighlightsOptions): Extension {
-  return definePlugin(() => codeHighlightsPlugin(options));
+  const loader = new Loader(options);
+  return definePlugin(() => codeHighlightsPlugin(loader));
 }
