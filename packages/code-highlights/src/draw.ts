@@ -116,6 +116,19 @@ export function highlight({ pierre, theme, tokenizers }: Highlighter, node: Node
   }
 }
 
+/**
+ * Drop the decorations of the textblocks `touched` reaches that aren't code: a block turned into a
+ * paragraph keeps its colours through the mapping otherwise.
+ */
+export function unhighlight(doc: Node, touched: readonly [number, number][], { decorations, remove }: Redraw) {
+  for (const [from, to] of touched) {
+    doc.nodesBetween(from, to, (node, pos) => {
+      if (node.isTextblock && !node.type.spec.code) remove.push(...inBlock(decorations, node, pos));
+      return !node.isTextblock;
+    });
+  }
+}
+
 /** Paint the blocks of `language` whole, from the tokens `loadLanguage` gave, before Pierre is here. */
 export function paint(doc: Node, language: string, tokens: Tokens, theme: Theme, { decorations, remove, add }: Redraw) {
   codeBlocks(doc, (node, pos) => {

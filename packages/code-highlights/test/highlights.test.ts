@@ -164,3 +164,14 @@ test("a whole-document replace that edits inside the code (y-prosemirror) redraw
   const after = before.apply(before.tr.replaceWith(0, before.doc.content.size, typed.content));
   expect(tokens(after)).toEqual(tokens(stateWith("const a = 1;\n/* let b = 2;", "typescript")));
 });
+
+test("a code block turned into a paragraph loses its colours", () => {
+  let state = stateWith("const a = 1;", "typescript");
+  expect(decorationsOf(state).length).toBeGreaterThan(0);
+  state = state.apply(state.tr.setBlockType(blockStart, blockStart, state.schema.nodes.paragraph!));
+  expect(state.doc.child(1).type.name).toBe("paragraph");
+  expect(decorationsOf(state)).toEqual([]);
+  // And back: highlighted as from scratch.
+  state = state.apply(state.tr.setBlockType(blockStart, blockStart, state.schema.nodes.code_block!, { language: "typescript" }));
+  expect(tokens(state)).toEqual(tokens(stateWith("const a = 1;", "typescript")));
+});

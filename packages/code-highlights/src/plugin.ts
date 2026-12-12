@@ -2,7 +2,7 @@ import { addEffects, changedMapping, changedRanges, defineEffect, type Effect, e
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { DecorationSet, type EditorView } from "prosemirror-view";
-import { blockOf, highlight, isRoot, languageOf, paint, type Redraw, settle, type Theme, themeOf } from "./draw";
+import { blockOf, highlight, isRoot, languageOf, paint, type Redraw, settle, type Theme, themeOf, unhighlight } from "./draw";
 import { codeBlocks, codeBlocksTouched } from "./lines";
 import type { CodeHighlightsOptions, Highlights, HighlightsOptions } from "./options";
 import { defaultOptions, painter, type Tokens } from "./themes";
@@ -68,6 +68,7 @@ function apply(tr: Transaction, value: HighlightState, { options }: CodeHighligh
   const redraw: Redraw = { decorations: value.decorations.map(changedMapping(tr), tr.doc), remove: [], add: [] };
   const touched = changedRanges([tr]).map(({ from, to }): [number, number] => [from, to]);
   const { tokenizers } = value;
+  unhighlight(tr.doc, touched, redraw);
   if (pierre && theme) {
     const highlighter = { pierre, theme, tokenizers };
     if (!value.pierre) codeBlocks(tr.doc, (node, pos) => highlight(highlighter, node, pos, null, redraw));
