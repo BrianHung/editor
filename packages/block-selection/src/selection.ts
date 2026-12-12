@@ -6,21 +6,8 @@ import type { Mappable } from "prosemirror-transform";
 const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $head.pos && $anchor.sameParent($head) && !$anchor.parent.inlineContent;
 
 /**
- * A run of whole sibling blocks, selected as blocks rather than as their text: what Escape, a drag
- * across the margin and Shift-click make. Copy, cut and Delete act on the blocks, the block
- * actions (⌘D, ⌘⇧↑, ⌘⇧↓) move them, and `data-block-selected` marks each one.
- *
- * Its anchor and head sit between blocks: before the first and after the last when it grew
- * downward, the other way round when it grew upward, so `anchorBlock` is where it started. Made
- * from anything else, it throws a `RangeError`, as `NodeSelection.create` does; positions that may
- * be anywhere (a peer's, a saved one) go through `between`, as `TextSelection.between` takes them.
- *
- * ```ts
- * view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, from, to)));
- * const blocks = BlockSelection.between(doc.resolve(anchor), doc.resolve(head));
- * ```
- *
- * In JSON it is `{ type: "block", anchor, head }`, which `Selection.fromJSON` reads back.
+ * A selection of whole sibling blocks, its anchor and head between blocks, made by `create` or,
+ * from positions that may be anywhere, `between`. Its JSON is `{ type: "block", anchor, head }`.
  */
 export class BlockSelection extends Selection {
   constructor($anchor: ResolvedPos, $head: ResolvedPos) {

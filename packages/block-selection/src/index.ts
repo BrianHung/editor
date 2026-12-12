@@ -45,19 +45,8 @@ export interface BlockSelectionOptions {
 }
 
 /**
- * Blocks selected as blocks (`BlockSelection`), and the ways to select them:
- *
- * - Escape selects the block with the cursor; Enter goes back to its text.
- * - Shift-↑ and Shift-↓ grow and shrink the selection, ↑ and ↓ select the block above or below, and
- *   Shift-click selects up to a block.
- * - ⌘A, once the block's text is all selected, selects every block.
- * - Pressing in the margin and dragging selects the blocks the box crosses (`marquee`), scrolling
- *   the page while it is held near the top or bottom.
- *
- * Delete and Backspace delete the blocks, typing does nothing (`typingReplaces` makes it replace
- * them), copy and cut take them whole, and `defineBlockActions`' keys move and duplicate them. Each
- * selected block gets `data-block-selected`, which this package's `styles.css` shades with
- * `--editor-block-selection`, and a live region says how many are selected (`announce`).
+ * Blocks selected as blocks (`BlockSelection`) by Escape, Shift-↑ and Shift-↓, ⌘A and a drag across
+ * the margin, which Delete deletes, copy takes whole and `data-block-selected` marks.
  */
 export function defineBlockSelection({ marquee: box = true, margin = 120, typingReplaces = false, announce = defaultAnnounce }: BlockSelectionOptions = {}) {
   return union(

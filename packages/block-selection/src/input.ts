@@ -24,16 +24,8 @@ export function cursorForInput(view: EditorView, replace: boolean) {
 }
 
 /**
- * Input the keys don't see, over selected blocks, before the view handles it: `compositionstart` and
- * `beforeinput`, listened for on the text in the capture phase. A view's own plugins
- * (react-prosemirror's, which handles every `beforeinput` itself and deletes the selection when a
- * composition starts) hear an event before the state's, so a handler in this plugin's props would
- * come too late. Returns the removal.
- *
- * - A composition starting: the cursor goes where the text can go (`cursorForInput`). Safari starts a
- *   composition before its keydown, so this is the only warning there.
- * - Android types and deletes through `beforeinput`, its keydown (229 for every key) telling nothing:
- *   a deletion deletes the blocks; a key typed does nothing, or with `typingReplaces` replaces them.
+ * Guard selected blocks against the input keys don't see, `compositionstart` and `beforeinput`,
+ * heard on the text in the capture phase; returns the removal.
  */
 export function guardInput(view: EditorView, typingReplaces: boolean): () => void {
   const compositionstart = () => cursorForInput(view, typingReplaces);
