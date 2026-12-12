@@ -1,7 +1,8 @@
 import { sequence } from "@editor-components/core";
-import { type Node, NodeRange, type ResolvedPos } from "prosemirror-model";
+import { type Node, NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
 import { type Command, TextSelection, type Transaction } from "prosemirror-state";
 import { canJoin, liftTarget } from "prosemirror-transform";
+import { sharedAttrs } from "../utils/schema";
 import { titled } from "../utils/titled";
 
 /** Options for `turnInto`. */
@@ -116,11 +117,66 @@ function joinChildren(tr: Transaction, bounds: number[], steps: number) {
   }
 }
 
+/** A run of one list's items, by the list's position and the items' indexes in it, `from` to `to` (exclusive). */
+interface ListRun {
+  pos: number;
+  list: Node;
+  from: number;
+  to: number;
+}
+
+/**
+ * The runs of items the ranges select, when every range is an item of a list that can hold them as
+ * a list of `type`: a bulleted list numbered, or a toggle list bulleted. Null when any isn't, as a
+ * toggle heading, a quote or an item turned into a quote isn't.
+ */
+function listRuns(ranges: readonly NodeRange[], type: NodeType): ListRun[] | null {
+  const runs: ListRun[] = [];
+  for (const { $from, depth } of ranges) {
+    // An item's list is its parent, never the document.
+    if (depth < 2) return null;
+    const pos = $from.before(depth - 1);
+    const index = $from.index(depth - 1);
+    const last = runs.at(-1);
+    if (last?.pos === pos && last.to === index) last.to++;
+    else runs.push({ pos, list: $from.node(depth - 1), from: index, to: index + 1 });
+  }
+  const fits = ({ list, from, to }: ListRun) => list.type !== type && type.validContent(list.content.cut(offset(list, from), offset(list, to)));
+  return runs.every(fits) ? runs : null;
+}
+
+/** Where the child at `index` of `node` starts, in its content. */
+const offset = (node: Node, index: number) => {
+  let at = 0;
+  for (let i = 0; i < index; i++) at += node.child(i).nodeSize;
+  return at;
+};
+
+/**
+ * Make each run's items a list of `type` where they are: the list split around them, and the piece
+ * holding them given the type, as `toggleList` changes a whole list's. The items, their children and
+ * their block ids stay as they were. The last run first, so the positions before it hold.
+ */
+function changeLists(tr: Transaction, runs: readonly ListRun[], type: NodeType) {
+  for (const { pos, list, from, to } of [...runs].reverse()) {
+    const start = pos + 1 + offset(list, from);
+    const end = pos + 1 + offset(list, to);
+    if (to < list.childCount) tr.split(end);
+    if (from > 0) tr.split(start);
+    tr.setNodeMarkup(from > 0 ? start + 1 : pos, type, sharedAttrs(list, type));
+  }
+}
+
 /**
  * Make `command` work from any block, as "Turn into" does: the selected blocks leave a list item,
  * quote, callout or toggle heading, then `command` runs on them where they are. A title's children
  * follow it one level out or, with `children`, go inside what the command makes. When the command
  * doesn't apply there, as Text doesn't to a paragraph, the blocks only leave.
+ *
+ * Items turned into another list with `children` (bulleted to numbered, or to a toggle list) stay
+ * where they are, their list changed around them (`changeLists`), so they and their ids are kept.
+ * Anything else leaves and is wrapped again, and where a list command made each block an item of
+ * its own, `joinChildren` puts the children back in their item.
  *
  * So, asked without `dispatch`, it answers what the run does: whether every block can leave
  * (`liftTarget`, as `lift` asks) or, for blocks in no wrapper, the command's own answer.
@@ -132,6 +188,16 @@ export const turnInto =
     // A block in no wrapper is up to the command.
     if (!ranges.length) return command(state, dispatch, view);
     if (ranges.some((range) => liftTarget(range) === null)) return false;
+    const type = children && into ? state.schema.nodes[into] : undefined;
+    const runs = type ? listRuns(ranges, type) : null;
+    if (type && runs) {
+      if (dispatch) {
+        const tr = state.tr;
+        changeLists(tr, runs, type);
+        dispatch(tr.scrollIntoView());
+      }
+      return true;
+    }
     if (!dispatch) return true;
     let bounds: number[] = [];
     let steps = 0;

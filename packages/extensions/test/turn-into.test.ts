@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { defineNodeAttr, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { blockTypesOf, turnInto } from "@editor-components/extensions/block-types";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
@@ -145,6 +145,22 @@ describe("turnInto", () => {
       blockType("numbered-list"),
       doc(ol(li(p("<a>a"), p("a2")), li(p("b<b>"), p("b2")))),
     ));
+
+  test("items turned into another list stay where they are, their list changed around them, so their ids are kept", () => {
+    const withIds = union(extension, defineNodeAttr({ type: "list_item", attr: "id", default: null, toDOM: "data-id" }));
+    const { doc, p, ul, ol, li } = tagged(withIds);
+    const item = (id: string, ...content: Parameters<typeof li>) => li({ id }, ...content);
+    const turned = apply(
+      withIds,
+      doc(ul(item("a", p("a")), item("b", p("<a>b"), ul(item("b1", p("b1")))), item("c", p("c<b>")), item("d", p("d")))),
+      turnInto(toggleOrderedList, { into: "ordered_list", children: true }),
+      doc(ul(item("a", p("a"))), ol(item("b", p("<a>b"), ul(item("b1", p("b1")))), item("c", p("c<b>"))), ul(item("d", p("d")))),
+    );
+    // One undo step puts the one list back.
+    let state = turned;
+    undo(state, (tr) => (state = state.apply(tr)));
+    expect(state.doc.childCount).toBe(1);
+  });
 
   test("blocks of a quote turned into a list are an item each", () =>
     apply(extension, doc(quote(p("<a>a"), p("b<b>"))), blockType("bulleted-list"), doc(ul(li(p("<a>a")), li(p("b<b>"))))));
