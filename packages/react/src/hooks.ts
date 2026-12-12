@@ -144,12 +144,14 @@ export function useKeymap(keys: KeyBindings, { priority = Priority.default }: Us
   useIsomorphicLayoutEffect(() => {
     latest.current = keys;
   });
-  // Each key's name, and whether it is null: a key that becomes null or stops being null changes the keymap.
-  const shape = JSON.stringify(Object.entries(keys).map(([key, command]) => [key, command === null]));
+  // What the keymap is made from: a line per key, its name after 0 when it is null and 1 when not.
+  const shape = Object.entries(keys)
+    .map(([key, command]) => `${command === null ? 0 : 1}${key}`)
+    .join("\n");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: of `keys`, only `shape` makes the keymap; each command is read from `latest` when it runs.
   const extension = useMemo(() => {
-    const entries: [string, boolean][] = JSON.parse(shape);
-    const bindings = entries.map(([key, unbound]): [string, Command | null] =>
-      unbound ? [key, null] : [key, (state, dispatch, view) => latest.current[key]?.(state, dispatch, view) ?? false],
+    const bindings = Object.entries(keys).map(([key, command]): [string, Command | null] =>
+      command === null ? [key, null] : [key, (state, dispatch, view) => latest.current[key]?.(state, dispatch, view) ?? false],
     );
     return withPriority(defineKeymap(Object.fromEntries(bindings)), priority);
   }, [shape, priority]);
