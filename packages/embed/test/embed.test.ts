@@ -1,4 +1,4 @@
-import { getHTML, union } from "@editor-components/core";
+import { defineMode, getHTML, parseContent, setMode, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { pasteLinkAs, pasteLinkChoicesOf, pastedLinkOf } from "@editor-components/extensions/link";
 import { DOMParser, DOMSerializer, Slice } from "prosemirror-model";
@@ -259,4 +259,30 @@ test("a lookup that finds a title fills in the card, outside the undo history, a
   expect(isBookmarkPending(view.state, url)).toBe(false);
   const bookmark = view.state.doc.children.find((n) => n.type.name === "bookmark")!;
   expect(bookmark.attrs).toMatchObject({ title: "Example", description: "A page." });
+});
+
+test("a lookup settles, and fills the card, in every mode: the fill is the editor's own write", async () => {
+  let answer: (meta: BookmarkMetadata | null) => void = () => {};
+  current = setup(
+    union(defineBasicExtension(), defineEmbed({ fetchBookmark: () => new Promise((resolve) => (answer = resolve)) }), defineMode("edit")),
+    "<p></p>",
+  );
+  const { view } = current;
+  const url = "https://example.com/";
+  insertBookmark(url)(view.state, view.dispatch);
+  view.updateState(setMode(view.state, "view"));
+  answer({ title: "Example" });
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(isBookmarkPending(view.state, url)).toBe(false);
+  expect(view.state.doc.children.find((n) => n.type.name === "bookmark")?.attrs.title).toBe("Example");
+});
+
+test("a bookmark's title survives its HTML: none stays none, so a pasted card is still looked up, and an empty one stays empty", () => {
+  const { schema } = createState(union(defineBasicExtension(), defineEmbed()));
+  const url = "https://example.com/";
+  for (const title of [null, "", "Example"]) {
+    const html = getHTML(schema.node("doc", null, [schema.node("bookmark", { url, title })]));
+    expect(parseContent(schema, html).firstChild!.attrs.title).toBe(title);
+  }
 });

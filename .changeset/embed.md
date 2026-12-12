@@ -27,3 +27,9 @@ Breaking: `convertBlock` is no longer exported; `convertEmbed(to, pos)` is the c
 Markdown reads an embed's width and height as its HTML does, with media's `parseWidth` and `parseSize`: a width that isn't a number or a percentage is left out.
 
 `pasteAs(kind, link)` asked without `dispatch` only answers, building the block only when it runs.
+
+A bookmark's lookup settles in every mode: the card's fill is the editor's own write (`allowDocChange`), so the suggest, comment and view modes no longer drop it and leave the card loading.
+
+A bookmark whose icon and picture both fail to load drops each once; one's failure no longer draws the other again, which loaded them in turn forever.
+
+A bookmark's HTML keeps its title: one without a title writes its link in a `bookmark-url` slot, not as the title, so a pasted card that was never looked up is looked up, and an empty title stays empty.

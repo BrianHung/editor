@@ -1,4 +1,4 @@
-import { addEffects, changedRanges, defineEffect, effectsOf, facetValue, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, allowDocChange, changedRanges, defineEffect, effectsOf, facetValue, isRemoteTransaction } from "@editor-components/core";
 import type { PastedLink } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
@@ -121,9 +121,10 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
             if (before?.has(url)) continue;
             const settle = (meta: BookmarkMetadata | null) => {
               if (view.isDestroyed) return;
-              const tr = view.state.tr;
+              // The editor's own write, not the person's: every mode lets it through, and undo skips it.
+              const tr = allowDocChange(view.state.tr).setMeta("addToHistory", false);
               if (meta) fill(tr, url, meta);
-              view.dispatch(addEffects(tr, bookmarkSettled.of(url)).setMeta("addToHistory", false));
+              view.dispatch(addEffects(tr, bookmarkSettled.of(url)));
             };
             fetchBookmark(url, controller.signal).then(settle, () => settle(null));
           }

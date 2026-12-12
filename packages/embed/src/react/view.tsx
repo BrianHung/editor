@@ -141,7 +141,9 @@ function Card() {
   const { url, title, description, image, icon } = bookmarkAttrsOf(block.node);
   const href = parseEmbedURL(url)?.href;
   const host = href ? new URL(href).hostname.replace(/^www\./, "") : url;
-  const [broken, setBroken] = useState<string | null>(null);
+  // Each picture that failed, by address: one for the icon and one for the image, so neither's failure draws the other again.
+  const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set());
+  const fail = (src: string) => setBroken((prev) => new Set(prev).add(src));
   return (
     <a
       data-slot="bookmark-card"
@@ -160,11 +162,11 @@ function Card() {
         <span data-slot="bookmark-title">{title || host}</span>
         {description && <span data-slot="bookmark-description">{description}</span>}
         <span data-slot="bookmark-url">
-          {icon && broken !== icon && <img data-slot="bookmark-icon" src={icon} alt="" onError={() => setBroken(icon)} />}
+          {icon && !broken.has(icon) && <img data-slot="bookmark-icon" src={icon} alt="" onError={() => fail(icon)} />}
           <span>{href ?? url}</span>
         </span>
       </span>
-      {image && broken !== image && <img data-slot="bookmark-image" src={image} alt="" loading="lazy" onError={() => setBroken(image)} />}
+      {image && !broken.has(image) && <img data-slot="bookmark-image" src={image} alt="" loading="lazy" onError={() => fail(image)} />}
     </a>
   );
 }

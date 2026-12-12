@@ -160,9 +160,11 @@ export const bookmark: NodeSpec = {
         const url = parseEmbedURL(link?.getAttribute("href") ?? dom.getAttribute("data-url") ?? "")?.href;
         if (!url) return false;
         const text = (slot: string) => dom.querySelector(`[data-slot=${slot}]`)?.textContent?.trim() || null;
+        // A card that was never looked up has no title slot; one looked up in vain has an empty one.
+        const title = dom.querySelector("[data-slot=bookmark-title]");
         return {
           url,
-          title: text("bookmark-title"),
+          title: title ? (title.textContent?.trim() ?? "") : null,
           description: text("bookmark-description"),
           image: safe(dom.querySelector("[data-slot=bookmark-image]")?.getAttribute("src") ?? null),
           icon: safe(dom.querySelector("[data-slot=bookmark-icon]")?.getAttribute("src") ?? null),
@@ -174,7 +176,8 @@ export const bookmark: NodeSpec = {
   toDOM: (node): DOMOutputSpec => {
     const { url, title, description, image, icon } = bookmarkAttrsOf(node);
     const href = parseEmbedURL(url)?.href ?? null;
-    const card: DOMOutputSpec[] = [["span", { "data-slot": "bookmark-title" }, title ?? url]];
+    // Without a title, the link stands in for one, in its own slot, so it isn't read back as the title.
+    const card: DOMOutputSpec[] = [title === null ? ["span", { "data-slot": "bookmark-url" }, url] : ["span", { "data-slot": "bookmark-title" }, title]];
     if (description) card.push(["span", { "data-slot": "bookmark-description" }, description]);
     if (icon && isSafeEmbedSrc(icon)) card.push(["img", { "data-slot": "bookmark-icon", src: icon, alt: "" }]);
     if (image && isSafeEmbedSrc(image)) card.push(["img", { "data-slot": "bookmark-image", src: image, alt: "" }]);
