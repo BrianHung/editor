@@ -211,16 +211,8 @@ export interface TableOptions {
 }
 
 /**
- * Tables on prosemirror-tables' own model: `table`, `table_row`, `table_cell` and `table_header`,
- * with its cell selection, merging, column resizing and header commands (`toggleHeaderRow`,
- * `toggleHeaderColumn`, `toggleHeaderCell`). Cells hold text. Tab and Shift+Tab move between cells,
- * and Tab in the last cell adds a row. ↓ in the last row and → at the end of the last cell leave
- * the table (`exitTable`). The keys and cell selection run at high priority, so Tab in a cell moves
- * between cells before a list or code block's Tab sees it.
- *
- * Each table is drawn in a scroll area, `<div data-node="table">`, its columns `--editor-table-column-width`
- * wide until one is dragged by its right border (kept in its cells' `colwidth`). A header row stays
- * at the top while a long table scrolls under it.
+ * Tables on prosemirror-tables' own model, with its cell selection, merging, column resizing and
+ * header commands, and Tab between cells.
  */
 export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeader = true }: TableOptions = {}) {
   // Column resizing makes the view as `new View(node, cellMinWidth, view)`.

@@ -55,13 +55,8 @@ const hasHeaderRow = (node: Node) => {
 };
 
 /**
- * A table in its scroll area: `<div data-node="table">` around the `<table>`, which a page's layout lets
- * reach past the text column, scrolling sideways when the table is wider than the page.
- *
- * With `sticky`, a header row stays at the top of the box the page scrolls in (or of the window, when
- * that box is partly out of view) while the rest of the table passes under it: the scroll area clips
- * sideways, so CSS's `position: sticky` can't, and the view moves the row instead, by `--editor-table-header-offset` (and `data-stuck` on the table
- * while it is moved). `--editor-table-sticky-top` keeps it below a bar of the app's own.
+ * A table in its scroll area, `<div data-node="table">`, whose header row, with `sticky`, stays at
+ * the top as the table scrolls under it.
  */
 export class TableView implements NodeView {
   dom: HTMLElement;

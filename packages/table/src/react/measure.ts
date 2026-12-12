@@ -127,18 +127,8 @@ export type TableAnchor = VirtualAnchor;
 const near = (a: number, b: number) => Math.abs(a - b) < 1;
 
 /**
- * Where a part of the hovered table's controls goes, as an edge of the table to place it on: a
- * grip on the left edge of the row (axis "row") or the top edge of the column ("column"); a "+"
- * bar along the bottom edge ("row") or the right edge ("column"); the corner, at the bottom right.
- * Zero-width or zero-height rects, so a part centred on one sits across the edge.
- *
- * A table wider than its scroll area places them on the part it shows, as if they scrolled with it:
- * the row's grip and the row bar keep to what's in view, and `null` for a part scrolled out of view
- * (the column's grip on a column out of view; the column bar and the corner until the table's right
- * edge is in view). Don't show a part with no anchor.
- *
- * Pass `controls.dragging`: the bar or corner being dragged keeps its place on the table's edge even
- * as the table grows past the scroll area, so the drag keeps the part it holds.
+ * Where a part of the hovered table's controls goes, as a zero-size rect on the table's edge, or
+ * `null` for a part scrolled out of view.
  */
 export function tableAnchor(
   hovered: HoveredTable,

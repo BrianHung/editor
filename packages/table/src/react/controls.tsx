@@ -12,13 +12,8 @@ function useControls(part: string) {
 }
 
 /**
- * Controls over the editor's tables, from `useTableControls()`: a grip for the hovered row and
- * column, which selects the line and opens its menu, and "+" bars that add a row or column at the
- * end. The parts are buttons with their behaviour and labels, not placed: put each where
- * `tableAnchor(controls.hovered, part, axis, controls.dragging)` says (Base UI's `Positioner anchor`), shown while
- * `controls.hovered` is. The menu is yours too: open while `controls.menuOpen` (Base UI's `open`,
- * with `controls.setMenuOpen` its `onOpenChange`), anchored to `controls.menu.anchor`, its items
- * calling `controls.act`.
+ * Controls over the editor's tables, from `useTableControls()`: grips for the hovered row and
+ * column and "+" bars, placed where `tableAnchor` says.
  */
 export function Root({ value, children }: { value: UseTableControls; children?: ReactNode }) {
   return <Context.Provider value={value}>{children}</Context.Provider>;
