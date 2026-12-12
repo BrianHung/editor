@@ -51,7 +51,7 @@ const doc = markdown.parse("# Plan\n\n- [ ] Ship");
 - A block is a container, the generic directive syntax that remark-directive and markdown-it's containers read: `:::callout{icon="💡" color="gray"}`, its blocks, then `:::`. A container holding another has a longer fence, so they nest.
 - Inline content is the HTML the node already writes: `<u>`, `<sub>`, `<span data-color="red">`, a mention's `<span data-node="mention">`. GitHub shows it as HTML.
 
-`markdown.parse(text)` reads GitHub's Markdown (tables, task lists, strikethrough, alerts, bare links), inline HTML, containers and front matter. What no rule reads is kept as text, not refused: a block of HTML becomes a code block in `html` (a paragraph if there are no code blocks), inline HTML no rule knows, such as `<kbd>`, stays as its text, and inline syntax whose node the schema lacks stays as its source, delimiters and all (`$x^2$` with block equations only). HTML comments are dropped. Front matter is found as YAML front matter is: `---` on the first line, to the next line of `---` or `...`, its first line a key or a `#` comment and every other unindented line a key, a comment or a key's `- ` item, as in a YAML mapping. It goes to the rules that read it (its top-level `key: value` lines, each value JSON or text; nested lists and mappings aren't read) and is dropped otherwise. A `---` anywhere else, or one followed by a blank line, a list or prose, is a rule, and a rule that opens a document is written `***`.
+`markdown.parse(text)` reads GitHub's Markdown (tables, task lists, strikethrough, alerts, bare links), inline HTML, containers and front matter. What no rule reads is kept as text, not refused: a block of HTML becomes a code block in `html` (a paragraph if there are no code blocks), inline HTML no rule knows, such as `<kbd>`, stays as its text, and inline syntax whose node the schema lacks stays as its source, delimiters and all (`$x^2$` with block equations only). HTML comments are dropped. Front matter is found as YAML front matter is: `---` on the first line, to the next line of `---` or `...`, its first line a key or a `#` comment, at least one line a key, and every other unindented line a key, a comment or a key's `- ` item, as in a YAML mapping. It goes to the rules that read it (its top-level `key: value` lines, each value JSON or text; nested lists and mappings aren't read) and is dropped otherwise. A `---` anywhere else, or one followed by a blank line, a list, prose or only headings (`---`, `# Title`, `---`), is a rule, and a rule that opens a document is written `***`.
 
 ### Per node
 
@@ -59,7 +59,7 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 
 | Node or mark | Markdown | Lost |
 |---|---|---|
-| paragraph, heading 1–6, blockquote, horizontal rule | `#`, `>`, `---`. Text that would read as syntax is escaped, at a block's start and after a hard break (`- `, `# `, `1. `, `> `, `===`), as is text a linkifier would take for a link (`HTTPS://…`, `mailto:`, `a@b.com`), and a line's leading space is `&#32;` | An empty paragraph. Whitespace at the end of a line |
+| paragraph, heading 1–6, blockquote, horizontal rule | `#`, `>`, `---`. Text that would read as syntax is escaped, at a block's start and after a hard break (`- `, `# `, `1. `, `> `, `===`, and a line that is only `+` or `1.`), as are a heading's closing `#`s (`C #`) and text a linkifier would take for a link (`HTTPS://…`, `_http://…`, `mailto:`, `a@b.com`), and a line's leading space is `&#32;`. A line break in a heading is `<br>` | An empty paragraph. Whitespace at the end of a line |
 | bullet and numbered lists | `- `, `3. `, tight or loose as the list's `tight` says (read from the Markdown, tight for a list made in the editor); a list right after one of its kind (to-dos counting as bulleted) takes `*` or `1)` | A tight list with a to-do under one of its items reads back loose |
 | to-do (`checklist_item`) | `- [ ] `, `- [x] ` | Nothing. Read back, blocks nested under a task follow it, as a to-do holds only its line, and a task in a numbered list splits it, the items after it keeping their numbers |
 | toggle list, toggle heading | `:::toggle` holding the list, or the heading and its blocks | Nothing |
@@ -75,7 +75,7 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 | table of contents | `:::toc{color}` and `:::` | Nothing |
 | mention | `<span data-node="mention" data-id data-kind data-label …>@Ada</span>` | Nothing |
 | page title and settings | Front matter: `title`, and each setting that isn't its default | Nothing. Without a `title`, a first `# heading` becomes the title |
-| hard break | A backslash at the end of the line, `<br>` in a table's cell; `<br>` and two trailing spaces read as one | A break at the end of a block |
+| hard break | A backslash at the end of the line, `<br>` in a heading or a table's cell; `<br>` and two trailing spaces read as one | A break at the end of a block |
 | bold, italic, strike, code, link | `**`, `*`, `~~`, backticks, `[text](href "title")` | Nothing |
 | underline, subscript, superscript | `<u>`, `<sub>`, `<sup>` | Nothing |
 | color | `<span data-color>` for text, `<mark data-background>` for a background; a plain `<mark>` reads as yellow | Nothing |
@@ -140,7 +140,7 @@ The syntax helpers the packages use are exported:
 - `leafContainer(name, { caption? })` does the same for a block whose content is a caption, or an atom.
 - `htmlElement(name, match, { atom? })` reads inline HTML elements as tokens.
 - `writeContainer(state, node, name, attrs, body?)` writes a container, its fence longer than any inside it.
-- `inlineMarkdown(state, node, escaping)` is a node's inline content as a Markdown string, for a writer that escapes `escaping` in all of it (a table's cell escapes every `|`); text's own escape of it is left out. It is null where the serializer isn't a `Markdown`'s.
+- `inlineMarkdown(state, node, escaping)` is a node's inline content as a Markdown string, written by a `MarkdownSerializerState` of its own with `state`'s writers and options, for a writer that escapes `escaping` in all of it (a table's cell escapes every `|`); text's own escape of it is left out.
 - `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs`, `tokenAttrs` and `closingToken` (the index of the token closing an open one, for a core rule) cover the rest.
 
 ## Why prosemirror-markdown

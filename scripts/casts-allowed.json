@@ -33,5 +33,15 @@
     "file": "packages/core/src/clicks.ts",
     "code": "view as unknown as { input: { lastClick: { time: number } } }",
     "why": "`lastClick`: prosemirror-view has no public way to start its click count again when the browser starts its own; its private `input.lastClick` does (DESIGN.md, ProseMirror internals)."
+  },
+  {
+    "file": "packages/markdown/src/syntax.ts",
+    "code": "MarkdownSerializerState as unknown as new ( nodes: OpenState[\"nodes\"], marks: OpenState[\"marks\"], options: MarkdownSerializerState[\"options\"], ) => OpenState",
+    "why": "`SerializerState`: prosemirror-markdown exports `MarkdownSerializerState`, whose constructor its types leave out (`@internal`); `inlineMarkdown` makes one to write a node's inline content to a string."
+  },
+  {
+    "file": "packages/markdown/src/syntax.ts",
+    "code": "state as OpenState",
+    "why": "`open`: a serializer state's writers and output, which prosemirror-markdown's types leave out (`@internal`)."
   }
 ]

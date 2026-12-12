@@ -75,14 +75,20 @@ function escapes(rules: readonly MarkdownRule[]): RegExp {
     "<(?=[A-Za-z/!?])",
     "&(?=#|[A-Za-z][A-Za-z0-9]*;)",
     // A bare URL or email is read as a link (markdown-it's linkify, in any case): a scheme's `:`, and
-    // the `@` of an address.
-    `(?<=\\b(?:${anyCase("http")}${anyCase("s")}?|${anyCase("ftp")})):(?=//)`,
-    `(?<=\\b${anyCase("mailto")}):`,
+    // the `@` of an address. A scheme starts after anything but a letter or digit (`_http://` too).
+    `(?<=(?<![A-Za-z0-9])(?:${anyCase("http")}${anyCase("s")}?|${anyCase("ftp")})):(?=//)`,
+    `(?<=(?<![A-Za-z0-9])${anyCase("mailto")}):`,
     "(?<=[\\w.+-])@(?=[\\w-]+(?:\\.[\\w-]+)+)",
-    // At the start of a line, `1)` starts a list as `1.` does (prosemirror-markdown escapes that one),
-    // and `:::` a container. Escaped elsewhere in a line too, where it reads the same.
+    // At the start of a line, `1)` starts a list as `1.` does (prosemirror-markdown escapes that one,
+    // but not alone on its line, nor a `+` alone), and `:::` a container. Escaped elsewhere in a line
+    // too, where it reads the same.
     "(?<=^\\d+)\\)(?=\\s|$)",
+    "(?<=^\\d+)\\.(?=[ \\t]*$)",
+    "^\\+(?=[ \\t]*$)",
     "^:(?=::)",
+    // A heading's closing `#`s, after a space (or its `# `) at the end of its line, are dropped:
+    // escaped anywhere, `\#` reading as `#`.
+    "(?<=^|[ \\t])#(?=#*[ \\t]*$)",
     // A line of `=` under a line is a heading's underline: after a hard break, it would be.
     "^=(?==*[ \\t]*$)",
     ...rules.flatMap((r) => (r.escape ? [r.escape.source] : [])),
@@ -113,14 +119,16 @@ const CLOSE = /^(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/m;
 const FIRST = /^(?:#|(?!-\s)\S.*?:(?:\s|$))/;
 /** Any later unindented line of a mapping: a key, a comment, or an item of a key's list (`- a`, as YAML lets it go unindented). */
 const LINE = /^(?:#|-(?:\s|$)|\S.*?:(?:\s|$))/;
+/** A key's line, at the top level: `title:`, `"a b":`. */
+const KEY = /^(?!#|-(?:\s|$))\S.*?:(?:\s|$)/m;
 /** A top-level `key: value` line. */
 const KEY_VALUE = /^([\w-]+)[ \t]*:[ \t]*(.*?)\s*$/;
 
 /**
  * The front matter `text` opens with, as YAML front matter is found: `---` on the first line, to the
- * next line of `---` or `...`. Its first line is a key or a comment (or there is none), and every
- * other unindented line a key, a comment or a key's list item, as in a YAML mapping, so a rule
- * followed by a blank line, a list or prose isn't taken for it. Returns the YAML between, and where the
+ * next line of `---` or `...`. Its first line is a key or a comment (or there is none), at least
+ * one line is a key, and every other unindented line a key, a comment or a key's list item, as in a
+ * YAML mapping, so a rule followed by a blank line, a list, prose or a heading isn't taken for it. Returns the YAML between, and where the
  * Markdown after it starts.
  */
 function frontMatterOf(text: string): { yaml: string; end: number } | null {
@@ -130,7 +138,8 @@ function frontMatterOf(text: string): { yaml: string; end: number } | null {
   const close = CLOSE.exec(rest);
   if (!close) return null;
   const yaml = rest.slice(0, close.index);
-  if (yaml && !FIRST.test(yaml)) return null;
+  // Comments alone aren't front matter: `---`, `# Title`, `---` is a rule, a heading and a rule.
+  if (yaml && (!FIRST.test(yaml) || !KEY.test(yaml))) return null;
   // A block mapping: what isn't indented is a key, so prose between two rules isn't taken for it.
   if (yaml.split(/\r?\n/).some((line) => /^\S/.test(line) && !LINE.test(line))) return null;
   return { yaml, end: open[0].length + close.index + close[0].length };
@@ -211,26 +220,8 @@ export class Markdown {
       return is === true || is?.(node) === true;
     };
     if (nodes.text) nodes.text = atLineStart(nodes.text);
-    const escapeExtraCharacters = escapes(rules);
-    // A node's inline content as a string, for `inlineMarkdown`: written by a serializer whose writer
-    // for the node's type renders its inline content, given the node in a document of its own.
-    const inlineWriters = new Map<string, MarkdownSerializer>();
-    const inline = (node: Node, escaping: string): string => {
-      const id = `${node.type.name} ${escaping}`;
-      let writer = inlineWriters.get(id);
-      if (!writer) {
-        // The escapes, less those that start at `escaping`: the caller escapes it in the output.
-        const unescaped = escaping.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
-        const extra = new RegExp(`(?!${unescaped})(?:${escapeExtraCharacters.source})`, "g");
-        const write: NodeSerializer = (state, node) => state.renderInline(node);
-        writer = new MarkdownSerializer({ ...nodes, [node.type.name]: write }, marks, { ...options, escapeExtraCharacters: extra });
-        inlineWriters.set(id, writer);
-      }
-      return writer.serialize(node.type.schema.topNodeType.create(null, node));
-    };
-    // prosemirror-markdown hands its options to the writers as they are: `writeContainer` reads
-    // `containers`, and `inlineMarkdown` reads `inline`.
-    const options = { escapeExtraCharacters, strict: false, containers: isContainer, inline };
+    // prosemirror-markdown hands its options to the writers as they are: `writeContainer` reads `containers`.
+    const options = { escapeExtraCharacters: escapes(rules), strict: false, containers: isContainer };
     this.serializer = new MarkdownSerializer(nodes, marks, options);
     this.parser = new MarkdownParser(schema, md, tokens);
     this.frontMatter = rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : []));

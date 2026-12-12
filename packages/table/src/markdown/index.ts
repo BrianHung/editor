@@ -27,9 +27,7 @@ function writeRow(state: MarkdownSerializerState, table: Node, map: TableMap, ro
  * before it reads the cell's inlines, so each comes back as it was.
  */
 function writeCell(state: MarkdownSerializerState, cell: Node) {
-  const written = inlineMarkdown(state, cell, "|");
-  if (written === null) state.renderInline(cell);
-  else state.write(written.replace(/\|/g, "\\|"));
+  state.write(inlineMarkdown(state, cell, "|").replace(/\|/g, "\\|"));
 }
 
 /**

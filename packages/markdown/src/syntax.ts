@@ -1,9 +1,9 @@
 import { hasRule } from "@mdit/helper";
 import { container as mditContainer } from "@mdit/plugin-container";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
-import type { MarkdownSerializerState } from "prosemirror-markdown";
+import { MarkdownSerializerState } from "prosemirror-markdown";
 import type { Node } from "prosemirror-model";
-import type { MarkdownItPlugin } from "./rules";
+import type { MarkdownItPlugin, MarkSerializerSpec, NodeSerializer } from "./rules";
 
 /*
  * The syntax for what Markdown has none for, shared by the packages' rules:
@@ -18,8 +18,11 @@ import type { MarkdownItPlugin } from "./rules";
 let utils: ReturnType<typeof MarkdownIt>["utils"] | undefined;
 const util = () => (utils ??= MarkdownIt().utils);
 
-/** A value escaped for a quoted attribute: HTML's escapes, and `}` and line breaks as references, so it stays inside its braces and line. */
-const escapeValue = (value: string) => util().escapeHtml(value).replace(/}/g, "&#125;").replace(/`/g, "&#96;").replace(/\n/g, "&#10;");
+/**
+ * A value escaped for a quoted attribute: HTML's escapes, and `}` and line breaks as references, so
+ * it stays inside its braces and line; and `\\` as one, which `parseAttrs` reads as an escape.
+ */
+const escapeValue = (value: string) => util().escapeHtml(value).replace(/\\/g, "&#92;").replace(/}/g, "&#125;").replace(/`/g, "&#96;").replace(/\n/g, "&#10;");
 
 /** A value an attribute is written with: a string or number as it is, `true` as the bare name, and `false`, `null` and `undefined` left out. */
 export type AttrValue = string | number | boolean | null | undefined;
@@ -191,15 +194,42 @@ function isContainerFor(state: MarkdownSerializerState): (node: Node) => boolean
   return typeof containers === "function" ? (node) => containers(node) === true : () => false;
 }
 
+/** The parts of a `MarkdownSerializerState` its types leave out (`@internal`): its writers and what it wrote. */
+interface OpenState extends MarkdownSerializerState {
+  readonly nodes: Record<string, NodeSerializer>;
+  readonly marks: Record<string, MarkSerializerSpec>;
+  readonly out: string;
+}
+
 /**
- * `node`'s inline content as Markdown, as `state.renderInline` writes it, as a string: for a writer
- * that escapes `escaping` in all of it, code and attributes included, as a table's cell escapes
- * `|`. Text's own escape of `escaping` is left out, so nothing is escaped twice. Through the
- * serializer's `inline` option, which `Markdown` sets; null without it.
+ * `MarkdownSerializerState`, which prosemirror-markdown exports, with the constructor and the
+ * fields its types leave out: the serializer makes one per document this way.
  */
-export function inlineMarkdown(state: MarkdownSerializerState, node: Node, escaping: string): string | null {
-  const inline = "inline" in state.options ? state.options.inline : undefined;
-  return typeof inline === "function" ? inline(node, escaping) : null;
+const SerializerState = MarkdownSerializerState as unknown as new (
+  nodes: OpenState["nodes"],
+  marks: OpenState["marks"],
+  options: MarkdownSerializerState["options"],
+) => OpenState;
+
+/** `state`, with its writers (see `OpenState`). */
+const open = (state: MarkdownSerializerState): OpenState => state as OpenState;
+
+/**
+ * `node`'s inline content as Markdown, as `state.renderInline` writes it, as a string: written by a
+ * state of its own with `state`'s writers and options, for a writer that escapes `escaping` in all
+ * of it, code and attributes included, as a table's cell escapes `|`. Text's own escape of
+ * `escaping` is left out, so nothing is escaped twice.
+ */
+export function inlineMarkdown(state: MarkdownSerializerState, node: Node, escaping: string): string {
+  const { nodes, marks } = open(state);
+  const extra = state.options.escapeExtraCharacters;
+  const quoted = escaping.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+  const inner = new SerializerState(nodes, marks, {
+    ...state.options,
+    escapeExtraCharacters: extra && new RegExp(`(?!${quoted})(?:${extra.source})`, "g"),
+  });
+  inner.renderInline(node);
+  return inner.out;
 }
 
 /**
