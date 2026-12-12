@@ -108,18 +108,8 @@ const caretAtEnd = (state: EditorState) =>
   DecorationSet.create(state.doc, [widget(Selection.atEnd(state.doc).to, Caret, { side: 1, key: "message-caret", ignoreSelection: true })]);
 
 /**
- * A message, shown and not edited: a document or Markdown, finished or still `streaming`, drawn with
- * the same schema and node views as the box that wrote it (mentions, emoji, code blocks with Copy),
- * and with no `EditorView` (`Editor.Static`), so a list of hundreds costs a React tree each and
- * renders on a server. Put `Message.Content` inside for its text, and anything of yours around it: a
- * name, a time, actions that read `useMessage()`. `[data-slot=message]`, with `data-streaming` while
- * more is coming.
- *
- * ```tsx
- * <Message.Root extension={message} markdown={reply} streaming={!finished}>
- *   <Message.Content />
- * </Message.Root>
- * ```
+ * A message shown and not edited, from a document or Markdown, drawn under `Editor.Static` with the
+ * schema and node views of the box that wrote it.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ extension, content, markdown, streaming = false, children, ...props }, ref) {
   const [{ schema, markdown: md }] = useState(() => madeFor(extension));
