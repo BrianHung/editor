@@ -41,7 +41,9 @@ function withPipesEscaped(node: Node, raw = false): Node {
     return node.type.schema.text(code ? escapePipes(text) : text, marks);
   }
   const content: Node[] = [];
-  node.forEach((child) => content.push(withPipesEscaped(child, raw || node.isInline)));
+  node.forEach((child) => {
+    content.push(withPipesEscaped(child, raw || node.isInline));
+  });
   return node.copy(Fragment.from(content));
 }
 
