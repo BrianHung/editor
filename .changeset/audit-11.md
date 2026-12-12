@@ -51,5 +51,3 @@ Link popover: the open link editor stays open through an edit kept out of the un
 Code block: adding a caption is undoable; the figure goes in with a plain gap replace rather than a structure one, which history couldn't invert.
 
 Turn into a list: a selection of list items and loose blocks wraps the loose blocks too, rather than changing the items' lists and dropping the rest; only a selection of items alone is changed in place.
-
-Review: accepting a reviewed block is no longer a document step (the `reviewBase` step is gone), so nothing about it goes through collaboration; the review keeps its accepts' own undo history, which Undo and Redo walk in order with the document's. An unchanged document is not marked changed. Rejecting a reviewed block answers false outside the edit mode (comment, view and suggest modes), where it did nothing.
