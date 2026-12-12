@@ -2,17 +2,20 @@ import { isDOMElement } from "@editor-components/core";
 import { Fragment, type NodeSpec, type Schema, type TagParseRule } from "prosemirror-model";
 
 /** The TeX source of rendered math: KaTeX's annotation, MathML's alt text, or a MediaWiki image's alt. */
-function texOf(dom: Element): string | null {
+export function texOf(dom: Element): string | null {
   return (
     dom.querySelector('annotation[encoding="application/x-tex"]')?.textContent ??
-    dom.querySelector("math[alttext]")?.getAttribute("alttext") ??
+    (dom.matches("math[alttext]") ? dom : dom.querySelector("math[alttext]"))?.getAttribute("alttext") ??
     dom.querySelector("img[alt]")?.getAttribute("alt") ??
     null
   );
 }
 
 /** Wikipedia marks displayed math by its fallback image's class; the element is a span either way. */
-const isDisplayed = (dom: Element) => dom.querySelector(".mwe-math-fallback-image-display") !== null;
+export const isDisplayed = (dom: Element) => dom.querySelector(".mwe-math-fallback-image-display") !== null;
+
+/** MathML shown as a block. */
+const isBlockMath = (dom: Element) => dom.getAttribute("display") === "block";
 
 /**
  * A rule that reads rendered math (KaTeX, MathML, Wikipedia) from elements matching `tag`, its TeX
@@ -41,6 +44,7 @@ export const mathInline: NodeSpec = {
     { tag: "span[data-node=math_inline]", preserveWhitespace: "full" },
     rendered("span.katex"),
     rendered("span.mwe-math-element", (dom) => !isDisplayed(dom)),
+    rendered("math[alttext]", (dom) => !isBlockMath(dom)),
   ],
   toDOM: () => ["span", { "data-node": "math_inline" }, 0],
 };
@@ -59,6 +63,7 @@ export const mathBlock: NodeSpec = {
     { tag: "div[data-node=math_block]", preserveWhitespace: "full" },
     rendered("span.katex-display", undefined, 60),
     rendered("span.mwe-math-element", isDisplayed, 60),
+    rendered("math[alttext]", isBlockMath, 60),
   ],
   toDOM: () => ["div", { "data-node": "math_block" }, 0],
 };

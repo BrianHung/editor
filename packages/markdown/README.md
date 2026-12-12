@@ -65,7 +65,7 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 | toggle list, toggle heading | `:::toggle` holding the list, or the heading and its blocks | Nothing |
 | callout | `:::callout{icon color}`. GitHub's alerts (`> [!TIP]`) read as callouts | Nothing |
 | code block, Mermaid | A fence with the language: ```` ```ts {wrap caption="…"} ```` (a caption reads as a `code_figure`), ```` ```mermaid {preview="code"} ```` | Nothing |
-| math | `$x$` and `$$` blocks, the block's lines inside a quote or list item like any other's. A `$` in text is escaped | Spaces at either end of an equation. An empty equation in a line. An equation in a line right next to a letter or digit (`a$x$`) reads back as text |
+| math | `$x$` and `$$` blocks, the block's lines inside a quote or list item like any other's. A `$` in text is escaped. An equation in a line that dollars wouldn't read back (right next to a letter or digit, `a$x$`) is its `<span data-node="math_inline">`, and a block with a line ending in `$$` a ```` ```math ```` fence, which reads as an equation | Spaces at either end of an equation. An empty equation in a line |
 | table | GitHub's table, the first row the header; `<br>` for a line break in a cell | Merged cells, column widths, a header column, alignment. A first row of plain cells becomes the header |
 | image | `![alt](src "title")`; with a caption, width or alignment, in `:::figure{width align}` with the caption | Aspect ratio, an upload in progress. An empty `alt` reads as none |
 | inline image | `![alt](src)`; `<img>` reads as one | Nothing |

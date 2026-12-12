@@ -4,7 +4,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { closeMath, closeMathTo, defineMath, insertMathInline, mathEditingOf, type MathEditMode, openMath, setMathSource } from "../src";
+import { closeMath, closeMathTo, defineMath, insertMathBlock, insertMathInline, mathEditingOf, type MathEditMode, openMath, setMathSource } from "../src";
 import { mathClipboardText } from "../src/editing";
 import { deleteCodeBlock, setCodeLanguage } from "@editor-components/code-block";
 
@@ -175,8 +175,33 @@ test("pasted KaTeX, MathML and Wikipedia math come in as their TeX; HTML out hol
   );
 });
 
+test("bare MathML comes in as its TeX, in a line or displayed", () => {
+  const { doc } = page('<p>a <math alttext="x^2"><msup><mi>x</mi><mn>2</mn></msup></math> b</p><math display="block" alttext="E=mc^2"><mi>E</mi></math>');
+  expect(doc()).toBe('doc(paragraph("a ", math_inline("x^2"), " b"), math_block("E=mc^2"))');
+});
+
+test("insertMathBlock on an inline equation alone in its line takes the line's place", () => {
+  const { view, run, doc } = page("<p><span data-node='math_inline'>x^2</span></p><p>after</p>");
+  view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 1)));
+  run(insertMathBlock);
+  expect(doc()).toBe('doc(math_block("x^2"), paragraph("after"))');
+});
+
 describe("block equations only", () => {
   const blocksOnly = (content?: string) => (current = setup(union(defineBasicExtension(), defineMath({ inline: false })), content));
+
+  test("pasted inline math is its TeX in the line; displayed math is still a block equation", () => {
+    const { view, doc } = blocksOnly("<p></p>");
+    const annotation = (s: string) => `<semantics><mrow></mrow><annotation encoding="application/x-tex">${s}</annotation></semantics>`;
+    const html = [
+      `<p>Energy <span class="katex"><span class="katex-mathml"><math>${annotation("E=mc^2")}</math></span><span class="katex-html">E=mc2</span></span> ok, `,
+      '<math alttext="n"><mi>n</mi></math></p>',
+      `<span class="katex-display"><span class="katex"><math>${annotation("\\int f")}</math></span></span>`,
+    ].join("");
+    const clipboardData = { getData: (type: string) => (type === "text/html" ? html : "") };
+    view.dom.dispatchEvent(Object.assign(new Event("paste", { bubbles: true, cancelable: true }), { clipboardData }));
+    expect(doc()).toBe('doc(paragraph("Energy E=mc^2 ok, n"), math_block("\\\\int f"))');
+  });
 
   test("there is no inline node: dollars in a line stay text, ⌘⌥E passes, and the block type is the only one", () => {
     const { view, type, press, doc } = blocksOnly("<p></p>");

@@ -166,6 +166,17 @@ describe("blocks with attributes", () => {
     expect(md).toBe("> $$\n> a\\\\\n> b\n> $$\n\n- item\n\n  $$\n  x^2\n  $$\n");
   });
 
+  test("an equation that dollars wouldn't read back is its HTML: against a word or digit, another equation, or with a $ or a closing \\", () => {
+    expect(roundTrips(doc(p("US", n("math_inline", "x"), " b")))).toBe('US<span data-node="math_inline">x</span> b\n');
+    roundTrips(doc(p("a ", n("math_inline", "x_1 *y* [z] <w> & `q`"), "5")));
+    roundTrips(doc(p(n("math_inline", "a"), n("math_inline", "b"), " ", n("math_inline", "x\\"), " $", n("math_inline", "c"))));
+    expect(markdown.serialize(doc(p("a ", n("math_inline", "\\$5"), " b")))).toBe("a $\\$5$ b\n");
+  });
+
+  test("an equation with a line ending in $$ is a math fence, which reads back as one", () => {
+    expect(roundTrips(doc(n("math_block", "a\n$$\nb"), n("blockquote", n("math_block", "x = \\$\\$\ny"))))).toContain("```math\na\n$$\nb\n```");
+  });
+
   test("an empty equation in a line writes nothing", () => {
     expect(markdown.serialize(doc(p("a", n("math_inline"), "b")))).toBe("ab\n");
   });

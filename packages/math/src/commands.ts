@@ -32,7 +32,8 @@ export const insertMathBlock: Command = (state, dispatch) => {
   let depth = $to.depth;
   while (depth > 0 && !$to.node(depth).isTextblock) depth--;
   const block = depth > 0 ? $to.node(depth) : null;
-  const emptyLine = !!block && block.content.size === 0;
+  // A line holding only the selected equation is empty once it goes.
+  const emptyLine = !!block && (block.content.size === 0 || (!!inline && block.childCount === 1));
   const from = !block ? $to.pos : emptyLine ? $to.before(depth) : $to.after(depth);
   const $at = state.doc.resolve(from);
   if (!$at.parent.canReplaceWith($at.index(), $at.index() + (emptyLine ? 1 : 0), type)) return false;

@@ -12,6 +12,7 @@ import {
   withPriority,
 } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
+import { Plugin } from "prosemirror-state";
 import { insertMathBlock, insertMathInline } from "./commands";
 import {
   closeMath,
@@ -26,7 +27,7 @@ import {
   undoMathRule,
 } from "./editing";
 import { blockMathOnEnter, blockMathRule, inlineMathRules } from "./rules";
-import { mathBlock, mathInline } from "./schema";
+import { isDisplayed, mathBlock, mathInline, texOf } from "./schema";
 
 export { insertMathBlock, insertMathInline } from "./commands";
 export { mathBlock, mathInline } from "./schema";
@@ -109,9 +110,27 @@ export function defineMath({ edit = "popover", inline = true }: MathOptions = {}
       node: "math_block",
       insert: insertMathBlock,
     }),
-    inline ? defineInlineMath() : union(),
+    inline ? defineInlineMath() : definePlugin(inlineMathAsTex),
   );
 }
+
+/** Without inline equations, pasted inline math (KaTeX, Wikipedia, MathML) comes in as its TeX. */
+const inlineMathAsTex = new Plugin({
+  props: {
+    transformPastedHTML(html, view) {
+      if (!/katex|mwe-math|alttext/.test(html)) return html;
+      const template = view.dom.ownerDocument.createElement("template");
+      template.innerHTML = html;
+      for (const dom of template.content.querySelectorAll("span.katex, span.mwe-math-element, math[alttext]")) {
+        // Displayed math is a block equation's; math inside other math goes with it.
+        if (dom.closest(".katex-display") || isDisplayed(dom) || dom.getAttribute("display") === "block" || !template.content.contains(dom)) continue;
+        const tex = texOf(dom);
+        if (tex !== null) dom.replaceWith(tex.trim());
+      }
+      return template.innerHTML;
+    },
+  },
+});
 
 /** Inline equations: the node, its rules, ⌘⌥E and its block type. */
 const defineInlineMath = () =>
