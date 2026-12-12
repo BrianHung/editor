@@ -59,12 +59,12 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 
 | Node or mark | Markdown | Lost |
 |---|---|---|
-| paragraph, heading 1–6, blockquote, horizontal rule | `#`, `>`, `---`. Text that would read as syntax is escaped, and a line's leading space is `&#32;` | An empty paragraph. Whitespace at the end of a line |
+| paragraph, heading 1–6, blockquote, horizontal rule | `#`, `>`, `---`. Text that would read as syntax is escaped, at a block's start and after a hard break (`- `, `# `, `1. `, `> `, `===`), as is text a linkifier would take for a link (`HTTPS://…`, `mailto:`, `a@b.com`), and a line's leading space is `&#32;` | An empty paragraph. Whitespace at the end of a line |
 | bullet and numbered lists | `- `, `3. `, tight or loose as the list's `tight` says (read from the Markdown, tight for a list made in the editor); a list right after one of its kind (to-dos counting as bulleted) takes `*` or `1)` | A tight list with a to-do under one of its items reads back loose |
 | to-do (`checklist_item`) | `- [ ] `, `- [x] ` | Nothing. Read back, blocks nested under a task follow it, as a to-do holds only its line, and a task in a numbered list splits it, the items after it keeping their numbers |
 | toggle list, toggle heading | `:::toggle` holding the list, or the heading and its blocks | Nothing |
 | callout | `:::callout{icon color}`. GitHub's alerts (`> [!TIP]`) read as callouts | Nothing |
-| code block, Mermaid | A fence with the language: ```` ```ts {wrap caption="…"} ```` (a caption reads as a `code_figure`), ```` ```mermaid {preview="code"} ```` | Nothing |
+| code block, Mermaid | A fence with the language: ```` ```ts {wrap caption="…"} ```` (a caption reads as a `code_figure`), ```` ```mermaid {preview="code"} ````; code in the language `math` is ```` ```math {} ````, as a bare ```` ```math ```` is an equation | Nothing |
 | math | `$x$` and `$$` blocks, the block's lines inside a quote or list item like any other's. A `$` in text is escaped. An equation in a line that dollars wouldn't read back (right next to a letter or digit, `a$x$`) is its `<span data-node="math_inline">`, and a block with a line ending in `$$` a ```` ```math ```` fence, which reads as an equation | Spaces at either end of an equation. An empty equation in a line |
 | table | GitHub's table, the first row the header; `<br>` for a line break in a cell | Merged cells, column widths, a header column, alignment. A first row of plain cells becomes the header |
 | image | `![alt](src "title")`; with a caption, width or alignment, in `:::figure{width align}` with the caption | Aspect ratio, an upload in progress. An empty `alt` reads as none |
@@ -75,7 +75,7 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 | table of contents | `:::toc{color}` and `:::` | Nothing |
 | mention | `<span data-node="mention" data-id data-kind data-label …>@Ada</span>` | Nothing |
 | page title and settings | Front matter: `title`, and each setting that isn't its default | Nothing. Without a `title`, a first `# heading` becomes the title |
-| hard break | A backslash at the end of the line; `<br>` and two trailing spaces read as one | Nothing |
+| hard break | A backslash at the end of the line, `<br>` in a table's cell; `<br>` and two trailing spaces read as one | A break at the end of a block |
 | bold, italic, strike, code, link | `**`, `*`, `~~`, backticks, `[text](href "title")` | Nothing |
 | underline, subscript, superscript | `<u>`, `<sub>`, `<sup>` | Nothing |
 | color | `<span data-color>` for text, `<mark data-background>` for a background; a plain `<mark>` reads as yellow | Nothing |

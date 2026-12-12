@@ -64,6 +64,9 @@ function unknownTokens(schema: Schema, tokens: Readonly<Record<string, ParseSpec
   };
 }
 
+/** A pattern for `word` in either case, a letter at a time: `[hH][tT][tT][pP]`. */
+const anyCase = (word: string) => [...word].map((c) => `[${c}${c.toUpperCase()}]`).join("");
+
 /** Characters every rule asks to escape, as one pattern. */
 function escapes(rules: readonly MarkdownRule[]): RegExp {
   const sources = [
@@ -71,12 +74,17 @@ function escapes(rules: readonly MarkdownRule[]): RegExp {
     // would start a reference.
     "<(?=[A-Za-z/!?])",
     "&(?=#|[A-Za-z][A-Za-z0-9]*;)",
-    // A bare URL is read as a link: its scheme's `:`.
-    "(?<=\\b(?:https?|ftp)):(?=//)",
+    // A bare URL or email is read as a link (markdown-it's linkify, in any case): a scheme's `:`, and
+    // the `@` of an address.
+    `(?<=\\b(?:${anyCase("http")}${anyCase("s")}?|${anyCase("ftp")})):(?=//)`,
+    `(?<=\\b${anyCase("mailto")}):`,
+    "(?<=[\\w.+-])@(?=[\\w-]+(?:\\.[\\w-]+)+)",
     // At the start of a line, `1)` starts a list as `1.` does (prosemirror-markdown escapes that one),
     // and `:::` a container. Escaped elsewhere in a line too, where it reads the same.
     "(?<=^\\d+)\\)(?=\\s|$)",
     "^:(?=::)",
+    // A line of `=` under a line is a heading's underline: after a hard break, it would be.
+    "^=(?==*[ \\t]*$)",
     ...rules.flatMap((r) => (r.escape ? [r.escape.source] : [])),
   ];
   return new RegExp(sources.map((s) => `(?:${s})`).join("|"), "g");
@@ -143,15 +151,24 @@ function readFrontMatter(yaml: string): Record<string, unknown> {
 }
 
 /**
- * `write`, writing whitespace that starts a textblock as a reference: Markdown drops it, or reads
- * four spaces as code.
+ * `write`, for text that starts a line: a textblock's first, or the first after a hard break, which
+ * Markdown reads as a line's start too, though prosemirror-markdown escapes only a block's. Leading
+ * whitespace is written as a reference (Markdown drops it, or reads four spaces as code), and after
+ * a break, what would start a block (`- `, `# `, `1. `, `> `) is escaped.
  */
-function keepingIndent(write: NodeSerializer): NodeSerializer {
+function atLineStart(write: NodeSerializer): NodeSerializer {
   return (state, node, parent, index) => {
+    const afterBreak = parent.maybeChild(index - 1)?.type.name === (state.options.hardBreakNodeName ?? "hard_break");
     const text = node.text ?? "";
-    if (index > 0 || !/^[ \t]/.test(text) || !parent.isTextblock) return write(state, node, parent, index);
-    state.text(text.startsWith("\t") ? "&#9;" : "&#32;", false);
-    if (text.length > 1) write(state, node.type.schema.text(text.slice(1), node.marks), parent, index);
+    if (!parent.isTextblock || (index > 0 && !afterBreak)) return write(state, node, parent, index);
+    if (/^[ \t]/.test(text)) {
+      state.text(text.startsWith("\t") ? "&#9;" : "&#32;", false);
+      if (text.length > 1) write(state, node.type.schema.text(text.slice(1), node.marks), parent, index);
+      return;
+    }
+    const escaped = afterBreak ? state.esc(text, true) : null;
+    if (escaped !== null && escaped !== state.esc(text)) state.text(escaped, false);
+    else write(state, node, parent, index);
   };
 }
 
@@ -188,7 +205,7 @@ export class Markdown {
       const is = containers[node.type.name];
       return is === true || is?.(node) === true;
     };
-    if (nodes.text) nodes.text = keepingIndent(nodes.text);
+    if (nodes.text) nodes.text = atLineStart(nodes.text);
     const escapeExtraCharacters = escapes(rules);
     // A node's inline content as a string, for `inlineMarkdown`: written by a serializer whose writer
     // for the node's type renders its inline content, given the node in a document of its own.

@@ -61,6 +61,30 @@ describe("text blocks", () => {
     expect(markdown.parse("Body\n\n---\ntitle: x\n---\n").toJSON().content[0]).toEqual(p("Body").toJSON());
   });
 
+  test("a line after a hard break that starts with block syntax stays a line of the paragraph", () => {
+    const br = () => n("hard_break");
+    roundTrips(doc(p("Groceries:", br(), "- milk", br(), "* eggs", br(), "+ tea")));
+    roundTrips(doc(p("a", br(), "# not a heading", br(), "1. not a list", br(), "2) nor this", br(), "> not a quote")));
+    roundTrips(doc(p("a", br(), "===", br(), "---", br(), "  - indented", br(), ":::note")));
+    // Marked text after a break, too.
+    roundTrips(doc(p("a", br(), text("- bold", m("strong")))));
+    expect(markdown.serialize(doc(p("a", br(), "- b")))).toBe("a\\\n\\- b\n");
+  });
+
+  test("text that a linkifier would read as a link stays text, in any case: schemes, mailto and bare emails", () => {
+    for (const s of ["HTTPS://E.COM", "Http://e.com", "FTP://x.org", "mailto:a@b.com", "MAILTO:a@b.com", "write to a@b.com or a.b+c@d.co.uk"]) roundTrips(doc(p(s)));
+    // A link stays a link.
+    roundTrips(doc(p(text("a@b.com", m("link", { href: "mailto:a@b.com" })))));
+    roundTrips(doc(p(text("HTTPS://E.COM", m("link", { href: "HTTPS://E.COM" })))));
+  });
+
+  test("a code block in the language math stays a code block; an equation stays an equation", () => {
+    roundTrips(doc(n("code_block", { language: "math" }, "x^2")));
+    roundTrips(doc(n("math_block", "x^2")));
+    roundTrips(doc(n("math_block", "a $$\nb")));
+    expect(markdown.parse("```math\nx^2\n```").firstChild!.type.name).toBe("math_block");
+  });
+
   test("hard breaks", () => {
     expect(roundTrips(doc(p("one", n("hard_break"), "two")))).toBe("one\\\ntwo\n");
     expect(markdown.parse("one<br>two\n\nthree  \nfour").toJSON()).toEqual(doc(p("one", n("hard_break"), "two"), p("three", n("hard_break"), "four")).toJSON());
