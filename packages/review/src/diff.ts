@@ -275,15 +275,8 @@ export function diffRegion(before: Node, after: Node, { a: [a0, a1], b: [b0, b1]
 }
 
 /**
- * The changes from `before` to `after`, block by block (the documents' top-level children), in
- * document order.
- *
- * Blocks with an `id` attribute are matched by it: a block with the same id whose content or
- * attributes differ is `changed`. Blocks without one (a divider `block-ids` skips, say) are matched
- * by a sequence diff over their content, and a removed and an added one in the same place are
- * paired as `changed` when they are of one type and share a word (or one is empty). A block moved
- * elsewhere shows as deleted and inserted.
- * Changed textblocks carry the text added and removed in `text`.
+ * The changes from `before` to `after`, block by block in document order, matching blocks by their
+ * `id` and the rest by a sequence diff.
  */
 export function diffBlocks(before: Node, after: Node): ReviewChange[] {
   return diffRegion(before, after, { a: [0, before.childCount], b: [0, after.childCount], aPos: 0, bPos: 0 }).map(({ index: _, ...change }) => change);

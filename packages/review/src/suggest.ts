@@ -78,17 +78,9 @@ const suggest = (tr: Transaction, state: EditorState) => {
 };
 
 /**
- * Suggested edits, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes):
- * in the `"suggest"` mode (`defineMode`, or `Editor.Root`'s `mode`), what the person types, deletes
- * or formats is recorded in the document as a suggestion rather than made, and `proposeEdit(command)`
- * records a command's edit so in any mode. Inserted content gets an `insertion` mark (`<ins>`),
- * deleted content stays with a `deletion` mark (`<del>`), and a changed attribute or mark a
- * `modification` mark; a whole block inserted or deleted carries the mark itself. Each is a
- * `Change` of `source: "suggestion"` (`changesOf`), which someone in the `"edit"` mode accepts or
- * rejects (`acceptChange`, `rejectChange`).
- *
- * The marks are stored in the document, so every peer sees the suggestions, and another peer's
- * edits arrive as they were made. Undo takes a suggestion back.
+ * Suggested edits on prosemirror-suggest-changes: in the `"suggest"` mode, or through
+ * `proposeEdit`, an edit is recorded as `insertion`, `deletion` and `modification` marks to accept
+ * or reject.
  */
 export function defineSuggestions({ generateId }: SuggestionsOptions = {}): Extension {
   return union(
@@ -101,15 +93,7 @@ export function defineSuggestions({ generateId }: SuggestionsOptions = {}): Exte
   );
 }
 
-/**
- * Run `command` with its edit recorded as a suggestion, in any mode: an agent's or an inline
- * prompt's edit, proposed for someone to accept or reject. Needs `defineSuggestions`; without it,
- * it does nothing and returns false.
- *
- * ```ts
- * proposeEdit(setHeading({ level: 2 }))(view.state, view.dispatch);
- * ```
- */
+/** Run `command` with its edit recorded as a suggestion, in any mode; without `defineSuggestions`, it returns false. */
 export const proposeEdit =
   (command: Command): Command =>
   (state, dispatch, view) => {

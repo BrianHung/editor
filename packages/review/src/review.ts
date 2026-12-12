@@ -252,12 +252,8 @@ function applyTransaction(tr: Transaction, prev: Shown | null, state: EditorStat
 }
 
 /**
- * Review: the current document shown against an earlier one, block by block. Start one with
- * `showReview(before)`; each block's change is a `Change` of `source: "diff"` (`changesOf`), kept or
- * put back with `acceptChange` and `rejectChange`. Inserted and changed blocks get `data-review`, added words
- * `data-review-text="inserted"`; removed blocks and words are shown in place as widgets that
- * can't be edited. Every node gets `data-review-id` with its change's id. While a review is open, an
- * edit diffs and draws again only the blocks it touched.
+ * Review: the document shown against an earlier one, block by block, each block's change a `Change`
+ * that `acceptChange` keeps and `rejectChange` puts back.
  */
 export function defineReview(): Extension {
   return definePlugin(
