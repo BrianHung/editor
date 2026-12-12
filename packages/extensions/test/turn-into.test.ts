@@ -1,7 +1,8 @@
 import { defineNodeAttr, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { blockTypesOf, turnInto } from "@editor-components/extensions/block-types";
-import { apply, type Builder, stateOf, type Tagged, tagged } from "@editor-components/test-utils";
+import { apply, type Builder, collabPeers, stateOf, type Tagged, tagged } from "@editor-components/test-utils";
+import { TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { defineCallout } from "../src/callout";
 import { toggleBlockquote } from "../src/blockquote";
@@ -164,6 +165,74 @@ describe("turnInto", () => {
 
   test("blocks of a quote turned into a list are an item each", () =>
     apply(extension, doc(quote(p("<a>a"), p("b<b>"))), blockType("bulleted-list"), doc(ul(li(p("<a>a")), li(p("b<b>"))))));
+
+  test("an item and a paragraph in no list, turned into another list, become one list; the paragraph isn't left out", () => {
+    apply(extension, doc(ul(li(p("<a>a"))), p("b<b>")), blockType("numbered-list"), doc(ol(li(p("<a>a")), li(p("b<b>")))));
+    apply(extension, doc(p("<a>a"), ul(li(p("b<b>")))), blockType("numbered-list"), doc(ol(li(p("<a>a")), li(p("b<b>")))));
+    apply(extension, doc(ul(li(p("<a>a"))), p("b"), ul(li(p("c<b>")))), blockType("toggle-list"), doc(toggleList(li(p("<a>a")), li(p("b")), li(p("c<b>")))));
+  });
+
+  test("an item and a paragraph turned into another list undo in one step", () => {
+    const before = doc(ul(li(p("<a>a"), ul(li(p("a1"))))), p("b<b>"));
+    let state = apply(extension, before, blockType("numbered-list"), doc(ol(li(p("<a>a"), ul(li(p("a1")))), li(p("b<b>")))));
+    undo(state, (tr) => (state = state.apply(tr)));
+    expect(state.doc.eq(before)).toBe(true);
+  });
+
+  test("random selections turned into each block type, then undone, give back the document; the dry run agrees with the run", () => {
+    const start = doc(
+      ul(li(p("a"), ul(li(p("a1")))), li(p("b"))),
+      p("c"),
+      ol(li(p("d"))),
+      quote(p("e"), p("f")),
+      h1("g"),
+      toggleList(li(p("h"), p("h1"))),
+      callout(p("i")),
+      p("j"),
+    );
+    const ids = blockTypesOf(stateOf(extension, doc(p()))).flatMap((each) => (each.turnInto ? [each.id] : []));
+    const positions: number[] = [];
+    start.descendants((node, pos) => {
+      if (node.isTextblock) positions.push(pos + 1);
+    });
+    let seed = 11;
+    const random = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      return seed % n;
+    };
+    for (let round = 0; round < 300; round++) {
+      const a = positions[random(positions.length)]!;
+      const b = positions[random(positions.length)]!;
+      let state = stateOf(extension, start);
+      state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, Math.min(a, b), Math.max(a, b))));
+      const id = ids[random(ids.length)]!;
+      const command = blockType(id);
+      const answer = command(state);
+      const ran = command(state, (tr) => (state = state.apply(tr)));
+      expect(ran, `${id} from ${a} to ${b}`).toBe(answer);
+      if (!ran) continue;
+      expect(state.doc.textBetween(0, state.doc.content.size, "|"), `${id} from ${a} to ${b} keeps every block`).toBe(start.textBetween(0, start.content.size, "|"));
+      undo(state, (tr) => (state = state.apply(tr)));
+      expect(state.doc.toString(), `${id} from ${a} to ${b}, undone`).toBe(start.toString());
+    }
+  });
+
+  test("a peer typing in the paragraph while an item and it become a numbered list keeps the typing, in the list", () => {
+    const {
+      peers: [a, b],
+      sync,
+    } = collabPeers("<ul><li><p>a</p></li></ul><p>b</p>", { a: extension, b: extension });
+    a!.edit((state) => {
+      let made: Transaction | undefined;
+      const selected = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 3, state.doc.content.size - 1)));
+      blockType("numbered-list")(selected, (tr) => void (made = tr));
+      return made!;
+    });
+    b!.edit((state) => state.tr.insertText("!", state.doc.content.size - 1));
+    sync();
+    expect(a!.state.doc.toJSON()).toEqual(b!.state.doc.toJSON());
+    expect(a!.state.doc.toString()).toBe('doc(ordered_list(list_item(paragraph("a")), list_item(paragraph("b!"))))');
+  });
 
   test("one undo puts the item back", () => {
     const before = doc(ul(li(p("a")), li(p("<a>b"), ul(li(p("b1")))), li(p("c"))));

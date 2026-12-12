@@ -117,12 +117,12 @@ function joinChildren(tr: Transaction, bounds: number[], steps: number) {
   }
 }
 
-/** A run of one list's items, by the list's position and the items' indexes in it, `from` to `to` (exclusive). */
+/** A run of one list's items: the list, by its position, and the items' span in it, `start` to `end`. */
 interface ListRun {
   pos: number;
   list: Node;
-  from: number;
-  to: number;
+  start: number;
+  end: number;
 }
 
 /**
@@ -132,25 +132,19 @@ interface ListRun {
  */
 function listRuns(ranges: readonly NodeRange[], type: NodeType): ListRun[] | null {
   const runs: ListRun[] = [];
-  for (const { $from, depth } of ranges) {
+  for (const { $from, depth, parent } of ranges) {
     // An item's list is its parent, never the document.
-    if (depth < 2) return null;
+    if (depth < 2 || !titled(parent)) return null;
     const pos = $from.before(depth - 1);
-    const index = $from.index(depth - 1);
+    const start = $from.before(depth);
+    const end = $from.after(depth);
     const last = runs.at(-1);
-    if (last?.pos === pos && last.to === index) last.to++;
-    else runs.push({ pos, list: $from.node(depth - 1), from: index, to: index + 1 });
+    if (last?.pos === pos && last.end === start) last.end = end;
+    else runs.push({ pos, list: $from.node(depth - 1), start, end });
   }
-  const fits = ({ list, from, to }: ListRun) => list.type !== type && type.validContent(list.content.cut(offset(list, from), offset(list, to)));
+  const fits = ({ pos, list, start, end }: ListRun) => list.type !== type && type.validContent(list.content.cut(start - pos - 1, end - pos - 1));
   return runs.every(fits) ? runs : null;
 }
-
-/** Where the child at `index` of `node` starts, in its content. */
-const offset = (node: Node, index: number) => {
-  let at = 0;
-  for (let i = 0; i < index; i++) at += node.child(i).nodeSize;
-  return at;
-};
 
 /**
  * Make each run's items a list of `type` where they are: the list split around them, and the piece
@@ -158,13 +152,24 @@ const offset = (node: Node, index: number) => {
  * their block ids stay as they were. The last run first, so the positions before it hold.
  */
 function changeLists(tr: Transaction, runs: readonly ListRun[], type: NodeType) {
-  for (const { pos, list, from, to } of [...runs].reverse()) {
-    const start = pos + 1 + offset(list, from);
-    const end = pos + 1 + offset(list, to);
-    if (to < list.childCount) tr.split(end);
-    if (from > 0) tr.split(start);
-    tr.setNodeMarkup(from > 0 ? start + 1 : pos, type, sharedAttrs(list, type));
+  for (const { pos, list, start, end } of [...runs].reverse()) {
+    const first = start === pos + 1;
+    if (end < pos + list.nodeSize - 1) tr.split(end);
+    if (!first) tr.split(start);
+    tr.setNodeMarkup(first ? pos : start + 1, type, sharedAttrs(list, type));
   }
+}
+
+/** Whether the selection takes in a block in no wrapper: one directly in the document or in a cell. */
+function takesLooseBlock(doc: Node, from: number, to: number): boolean {
+  let loose = false;
+  doc.nodesBetween(from, to, (node, _pos, parent) => {
+    if (loose) return false;
+    if (!node.isTextblock) return true;
+    loose = !parent || parent === doc || !!parent.type.spec.isolating;
+    return false;
+  });
+  return loose;
 }
 
 /**
@@ -173,8 +178,9 @@ function changeLists(tr: Transaction, runs: readonly ListRun[], type: NodeType) 
  * follow it one level out or, with `children`, go inside what the command makes. When the command
  * doesn't apply there, as Text doesn't to a paragraph, the blocks only leave.
  *
- * Items turned into another list with `children` (bulleted to numbered, or to a toggle list) stay
- * where they are, their list changed around them (`changeLists`), so they and their ids are kept.
+ * When every selected block is an item, items turned into another list with `children` (bulleted
+ * to numbered, or to a toggle list) stay where they are, their list changed around them
+ * (`changeLists`), so they and their ids are kept.
  * Anything else leaves and is wrapped again, and where a list command made each block an item of
  * its own, `joinChildren` puts the children back in their item.
  *
@@ -189,7 +195,8 @@ export const turnInto =
     if (!ranges.length) return command(state, dispatch, view);
     if (ranges.some((range) => liftTarget(range) === null)) return false;
     const type = children && into ? state.schema.nodes[into] : undefined;
-    const runs = type ? listRuns(ranges, type) : null;
+    // In place only when every selected block is an item: a block in no wrapper is the command's to wrap.
+    const runs = type && !takesLooseBlock(state.doc, state.selection.from, state.selection.to) ? listRuns(ranges, type) : null;
     if (type && runs) {
       if (dispatch) {
         const tr = state.tr;
