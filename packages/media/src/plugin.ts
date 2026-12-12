@@ -13,7 +13,7 @@ import {
 import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { isMedia, type MediaBlockSpec, mediaSpec } from "./blocks";
+import { isMedia, type MediaBlockSpec, mediaSpec } from "./spec";
 import { isCopiedImage, pastedURL, pasteURL } from "./paste";
 import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./presence";
 import { optionalTextAttr } from "./schema";
@@ -31,8 +31,7 @@ import {
   uploadRetried,
   uploadSettled,
 } from "./state";
-import { runUpload } from "./upload";
-import { SETTLED, sizeAttrs, Uploads } from "./uploads";
+import { runUpload, SETTLED, sizeAttrs, Uploads } from "./uploads";
 
 /** The most uploads remembered for redo. */
 const FINISHED_LIMIT = 200;
@@ -81,8 +80,9 @@ function withEntry<V>(map: ReadonlyMap<string, V>, key: string, value: V, limit:
   return next;
 }
 
-function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaState {
-  let { uploads, stopped, finished, picker, peers } = prev;
+/** The uploads and what was said of them after `tr`'s effects, in order; `added` are those it starts. */
+function applyEffects(tr: Transaction, prev: MediaState) {
+  let { uploads, finished, peers } = prev;
   // The uploads this transaction starts, already at their place in its document.
   let added: Upload[] = [];
   let picked: number | null | undefined;
@@ -106,41 +106,58 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
     else if (effect.is(peerUploads)) peers = effect.value;
     else if (effect.is(pickerEffect)) picked = effect.value;
   }
+  return { uploads, added, finished, peers, picked };
+}
 
+/** The uploads found again in `tr`'s document, and those whose block went, kept with their file in case it comes back. */
+function follow(uploads: readonly Upload[], stopped: MediaState["stopped"], tr: Transaction, state: EditorState) {
+  const next: Upload[] = [];
+  for (const upload of uploads) {
+    const found = locate(upload, tr, state);
+    if (found) next.push(found);
+    else stopped = withEntry(stopped, upload.id, upload, STOPPED_LIMIT);
+  }
+  return { uploads: next.length === uploads.length && next.every((u, i) => u === uploads[i]) ? uploads : next, stopped };
+}
+
+/**
+ * A block whose upload stopped here comes back (redo, here or by another peer's undo): its upload
+ * is this peer's again, and starts over unless it had failed. Only this peer has the file, so only
+ * it does, whoever's transaction brought the block back.
+ */
+function resume(uploads: readonly Upload[], stopped: MediaState["stopped"], tr: Transaction, state: EditorState) {
+  blocksIn(state, changedRanges([tr]), (node, pos) => {
+    const id = optionalTextAttr(node, "upload");
+    const upload = id === null ? undefined : stopped.get(id);
+    if (!id || !upload || uploads.some((u) => u.id === id)) return;
+    uploads = [...uploads, { ...upload, pos, progress: null }];
+    const next = new Map(stopped);
+    next.delete(id);
+    stopped = next;
+  });
+  return { uploads, stopped };
+}
+
+/** Where the picker is open after `tr`: it stays while its block is selected; a click or key elsewhere closes it. */
+function pickerAfter(picker: number | null, tr: Transaction, state: EditorState): number | null {
+  if (picker === null) return null;
+  const mapped = changedMapping(tr).mapResult(picker);
+  if (mapped.deleted) return null;
+  const { selection } = state;
+  if (tr.selectionSet && !(selection instanceof NodeSelection && selection.from === mapped.pos)) return null;
+  return mapped.pos;
+}
+
+function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaState {
+  const said = applyEffects(tr, prev);
+  const { added, finished, peers, picked } = said;
+  let { uploads } = said;
+  let { stopped } = prev;
   // After the effects: the same step takes the id off a block whose upload ended.
-  if (tr.docChanged && uploads.length) {
-    const next: Upload[] = [];
-    for (const upload of uploads) {
-      const found = locate(upload, tr, state);
-      if (found) next.push(found);
-      // Its block went before it finished: kept, with its file, in case the block comes back.
-      else stopped = withEntry(stopped, upload.id, upload, STOPPED_LIMIT);
-    }
-    if (next.length !== uploads.length || next.some((u, i) => u !== uploads[i])) uploads = next;
-  }
+  if (tr.docChanged && uploads.length) ({ uploads, stopped } = follow(uploads, stopped, tr, state));
   if (added.length) uploads = [...uploads, ...added];
-
-  // A block whose upload stopped here comes back (redo, here or by another peer's undo): its upload
-  // is this peer's again, and starts over unless it had failed. Only this peer has the file, so
-  // only it does, whoever's transaction brought the block back.
-  if (tr.docChanged && stopped.size)
-    blocksIn(state, changedRanges([tr]), (node, pos) => {
-      const id = optionalTextAttr(node, "upload");
-      const upload = id === null ? undefined : stopped.get(id);
-      if (!id || !upload || uploads.some((u) => u.id === id)) return;
-      uploads = [...uploads, { ...upload, pos, progress: null }];
-      const next = new Map(stopped);
-      next.delete(id);
-      stopped = next;
-    });
-
-  if (picked !== undefined) picker = picked;
-  else if (picker !== null) {
-    const mapped = changedMapping(tr).mapResult(picker);
-    // It stays open while its block is selected; a click or key elsewhere closes it.
-    const { selection } = state;
-    picker = mapped.deleted || (tr.selectionSet && !(selection instanceof NodeSelection && selection.from === mapped.pos)) ? null : mapped.pos;
-  }
+  if (tr.docChanged && stopped.size) ({ uploads, stopped } = resume(uploads, stopped, tr, state));
+  let picker = picked !== undefined ? picked : pickerAfter(prev.picker, tr, state);
   if (picker !== null && !isMedia(state, state.doc.nodeAt(picker))) picker = null;
 
   const same = uploads === prev.uploads && stopped === prev.stopped && finished === prev.finished && picker === prev.picker && peers === prev.peers;
@@ -192,6 +209,7 @@ class MediaView implements PluginView {
   private readonly presence: UploadPresence | undefined;
   private readonly unsubscribe: (() => void) | undefined;
   private queued = false;
+  private destroyed = false;
 
   constructor(private readonly view: EditorView) {
     this.uploads = new Uploads(view);
@@ -226,6 +244,7 @@ class MediaView implements PluginView {
 
   /** The editor is gone: its uploads stop and leave presence. */
   destroy() {
+    this.destroyed = true;
     this.unsubscribe?.();
     const media = mediaKey.getState(this.view.state);
     this.uploads.destroy(this.presence);
@@ -234,7 +253,7 @@ class MediaView implements PluginView {
 
   /** Start each upload the state has that isn't running: new, retried, or back with its block. */
   private start(state: MediaState) {
-    for (const upload of state.uploads) if (!upload.failed && !this.uploads.running.has(upload.id)) void runUpload(this.view, upload);
+    for (const upload of state.uploads) if (!upload.failed && !this.uploads.running.has(upload.id)) void runUpload(this.view, this.uploads, upload);
   }
 
   /** Other peers' uploads, read again after each change their presence says, once the current update is done. */
@@ -244,7 +263,7 @@ class MediaView implements PluginView {
     this.queued = true;
     queueMicrotask(() => {
       this.queued = false;
-      if (view.isDestroyed || !pluginViewOf(view, mediaViews)) return;
+      if (this.destroyed || view.isDestroyed) return;
       const read = presence.read();
       // Offline: keep what was last known, rather than take every peer as gone.
       if (!read) return;

@@ -4,7 +4,8 @@ import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { insertMedia } from "./commands";
 import type { DOMOutputSpec, Node, NodeSpec, TagParseRule } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
-import { defineMediaBlock, isFileURL, isSafeMediaSrc, type MediaFileOptions } from "./blocks";
+import { defineMediaBlock, isFileURL, isSafeMediaSrc } from "./blocks";
+import type { MediaFileOptions } from "./spec";
 import { measureImage } from "./measure";
 import {
   htmlSize,

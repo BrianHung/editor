@@ -1,107 +1,16 @@
-import { addEffects, facetValue, isEditable } from "@editor-components/core";
+import { addEffects, isEditable } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
-import { insertPoint } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
-import { type MediaBlockSpec, type MediaSize, mediaBlocks, mediaSpec } from "./blocks";
-import { addUploads, mediaKey, type Upload, uploadAt, uploadDone, uploadRetried } from "./state";
-import { type MediaUploadProgress, uploaderOf } from "./uploader";
+import { mediaInsertPoint } from "./commands";
 import { uploadsOf } from "./plugin";
+import { mediaSpec, specFor } from "./spec";
+import { addUploads, mediaKey, type Upload, uploadAt, uploadDone, uploadRetried } from "./state";
 import { bookkeeping, marker, setAttrs } from "./uploads";
 
 /** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
 const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 /* Uploading files into media blocks: new blocks for dropped and pasted files, a block's source, a retry. */
-
-/**
- * Where a block goes for a point: in place of an empty line (kept below it, for the next words), or
- * after the block the point is in. Inside columns and other containers, it stays in theirs.
- */
-export function mediaInsertPoint(state: EditorState, pos: number, name: string): number | null {
-  const type = state.schema.nodes[name];
-  if (!type) return null;
-  const $pos = state.doc.resolve(pos);
-  let depth = $pos.depth;
-  while (depth > 0 && !$pos.node(depth).isTextblock) depth--;
-  if (depth === 0) return insertPoint(state.doc, pos, type);
-  const empty = $pos.node(depth).content.size === 0;
-  return insertPoint(state.doc, empty ? $pos.before(depth) : $pos.after(depth), type);
-}
-
-/** The first media block that takes a file. */
-export const specFor = (state: EditorState, file: File): MediaBlockSpec | undefined => facetValue(state, mediaBlocks).find((spec) => spec.accept?.(file));
-
-/** A promise that rejects when `signal` aborts, with what stops listening. */
-function whenAborted(signal: AbortSignal): { promise: Promise<never>; dispose: () => void } {
-  let dispose = () => {};
-  const promise = new Promise<never>((_resolve, reject) => {
-    const abort = () => reject(signal.reason);
-    signal.addEventListener("abort", abort, { once: true });
-    dispose = () => signal.removeEventListener("abort", abort);
-  });
-  // Nobody awaits it once the upload settles first.
-  promise.catch(() => {});
-  return { promise, dispose };
-}
-
-/**
- * Upload `upload`'s file into its block: the plugin's view starts it, for an upload new in the
- * state or one that comes back (redo). It reports how far it has got, measures the file, and gives
- * the block its source or marks the upload failed, through the view's batch. An abort (its block
- * went, or the editor closed) ends it at once, even if the app's upload doesn't listen to `signal`.
- */
-export async function runUpload(view: EditorView, upload: Upload): Promise<void> {
-  const uploads = uploadsOf(view);
-  if (!uploads) return;
-  const node = view.state.doc.nodeAt(upload.pos);
-  const spec = node && mediaSpec(view.state, node.type.name);
-  const file = uploads.files.get(upload.id);
-  if (!spec || !file) return uploads.answer(upload.id, false);
-  const controller = new AbortController();
-  const { signal } = controller;
-  uploads.running.set(upload.id, controller);
-
-  // Its shape, from the file, so the block keeps its box before the source loads.
-  let size: MediaSize | null = null;
-  const measuring = spec.measure?.(upload.preview, view.dom.ownerDocument).then(
-    (measured) => {
-      if (!measured || signal.aborted) return;
-      size = measured;
-      uploads.shape(upload.id, measured);
-    },
-    () => {},
-  );
-
-  let last = -1;
-  const onProgress = ({ loaded, total }: MediaUploadProgress) => {
-    // Whole percents: a progress event per packet needn't be a transaction per packet.
-    const percent = Math.round((total > 0 ? Math.min(1, Math.max(0, loaded / total)) : 0) * 100);
-    if (signal.aborted || percent === last) return;
-    last = percent;
-    uploads.progress(upload.id, percent / 100);
-  };
-  const aborted = whenAborted(signal);
-  let src: string | null = null;
-  try {
-    src = (await Promise.race([uploaderOf(view.state, spec)(file, { onProgress, signal }), aborted.promise])).src;
-  } catch {
-    // Failed, or stopped: said below.
-  } finally {
-    aborted.dispose();
-  }
-  // Stopped: whoever stopped it answered.
-  if (signal.aborted) return;
-  // A replaced source's shape goes in with it; the file has almost always said by now.
-  if (upload.before && measuring) {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    await Promise.race([measuring, new Promise((resolve) => (timer = setTimeout(resolve, 250)))]);
-    clearTimeout(timer);
-  }
-  if (signal.aborted) return;
-  // Still running until the batch writes it, so nothing starts it again meanwhile.
-  if (src) uploads.finish(upload.id, src, size);
-  else uploads.fail(upload.id);
-}
 
 /**
  * Upload files and put each in as the media block that takes it (an image file as an image, a

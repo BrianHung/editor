@@ -1,4 +1,4 @@
-import type { MediaSize } from "./blocks";
+import type { MediaSize } from "./spec";
 
 /** How long a source may take to say its size before it is given up on. */
 const TIMEOUT = 10_000;

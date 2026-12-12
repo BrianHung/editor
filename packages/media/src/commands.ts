@@ -2,15 +2,29 @@ import { facetValue } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
 import type { Node, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import { isMedia, mediaBlocks, mediaSourceOf, mediaSpec } from "./blocks";
+import { insertPoint } from "prosemirror-transform";
+import { isMedia, mediaBlocks, mediaSourceOf, mediaSpec } from "./spec";
 import { type CaptionedBlock, captionedBlockAt } from "./caption";
 import type { FileAttrs } from "./file";
 import type { ImageAttrs } from "./image";
 import type { MediaAlign, MediaAttrs } from "./schema";
 import type { VideoAttrs } from "./video";
 import { mediaPickerOf, setMediaPicker } from "./state";
-import { mediaInsertPoint } from "./upload";
 
+/**
+ * Where a block goes for a point: in place of an empty line (kept below it, for the next words), or
+ * after the block the point is in. Inside columns and other containers, it stays in theirs.
+ */
+export function mediaInsertPoint(state: EditorState, pos: number, name: string): number | null {
+  const type = state.schema.nodes[name];
+  if (!type) return null;
+  const $pos = state.doc.resolve(pos);
+  let depth = $pos.depth;
+  while (depth > 0 && !$pos.node(depth).isTextblock) depth--;
+  if (depth === 0) return insertPoint(state.doc, pos, type);
+  const empty = $pos.node(depth).content.size === 0;
+  return insertPoint(state.doc, empty ? $pos.before(depth) : $pos.after(depth), type);
+}
 /** A media block the selection is on: selected whole, or with the cursor in its caption. */
 export type SelectedMedia = CaptionedBlock;
 
@@ -201,19 +215,18 @@ export const setMediaLink =
     const target = block && mediaLinkTarget(state, block.pos, url);
     if (!block || !target) return false;
     if (dispatch) {
-      const { node } = block;
-      pos = block.pos;
+      const { node, pos: at } = block;
       // A new source has a shape of its own, measured as it goes in.
       const next = { ...attrs, ...target.attrs };
       let tr: Transaction;
       if (target.type === node.type) {
         const reset = Object.fromEntries(["aspectRatio", "upload"].filter((name) => name in node.attrs).map((name) => [name, null]));
-        tr = state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, ...reset, ...next });
+        tr = state.tr.setNodeMarkup(at, undefined, { ...node.attrs, ...reset, ...next });
       } else {
         const kept = Object.fromEntries(["width", "align", "layout"].filter((name) => name in node.attrs).map((name) => [name, node.attrs[name]]));
-        tr = closeHistory(state.tr).replaceWith(pos, pos + node.nodeSize, target.type.create({ ...kept, ...next }, node.content));
+        tr = closeHistory(state.tr).replaceWith(at, at + node.nodeSize, target.type.create({ ...kept, ...next }, node.content));
       }
-      dispatch(setMediaPicker(tr.setSelection(NodeSelection.create(tr.doc, pos)), null).scrollIntoView());
+      dispatch(setMediaPicker(tr.setSelection(NodeSelection.create(tr.doc, at)), null).scrollIntoView());
     }
     return true;
   };

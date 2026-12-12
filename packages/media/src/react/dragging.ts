@@ -19,10 +19,13 @@ class Dragging {
   subscribe = (listener: () => void) => {
     const { win } = this;
     if (!this.listeners.size) {
+      // A drag from the page starts with `dragstart`; a file from the desktop comes in with `dragenter`.
       win.addEventListener("dragstart", this.start);
+      win.addEventListener("dragenter", this.start);
       win.addEventListener("dragend", this.end);
       win.addEventListener("drop", this.end);
-      // A drag that ends outside the window sends no dragend here: the next pointer move ends it.
+      // A drag that ends outside the window, or a file's from the desktop, sends no dragend here: the
+      // next pointer move ends it.
       win.addEventListener("pointermove", this.end);
     }
     this.listeners.add(listener);
@@ -30,6 +33,7 @@ class Dragging {
       this.listeners.delete(listener);
       if (this.listeners.size) return;
       win.removeEventListener("dragstart", this.start);
+      win.removeEventListener("dragenter", this.start);
       win.removeEventListener("dragend", this.end);
       win.removeEventListener("drop", this.end);
       win.removeEventListener("pointermove", this.end);

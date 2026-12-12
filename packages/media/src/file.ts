@@ -2,7 +2,8 @@ import { defineNodes, Priority, union, withPriority } from "@editor-components/c
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { insertMedia } from "./commands";
 import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
-import { defineMediaBlock, isSafeMediaSrc, type MediaFileOptions } from "./blocks";
+import { defineMediaBlock, isSafeMediaSrc } from "./blocks";
+import type { MediaFileOptions } from "./spec";
 import { optionalNumberAttr, optionalTextAttr, textAttr, uploadAttrs } from "./schema";
 
 /** A file block's attributes, as they are in its JSON. */

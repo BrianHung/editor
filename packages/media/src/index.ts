@@ -4,13 +4,7 @@
  * and files that upload into it. `defineImage`, `defineVideo` and `defineFile` add each kind;
  * `defineMediaBlock` makes a node of your own one.
  */
-export {
-  defineMediaBlock,
-  isSafeMediaSrc,
-  type MediaBlockSpec,
-  type MediaFileOptions,
-  type MediaSize,
-} from "./blocks";
+export { defineMediaBlock, isSafeMediaSrc } from "./blocks";
 export {
   acceptsMediaLink,
   closeMediaPicker,
@@ -34,6 +28,7 @@ export {
 export { defineFile, type FileAttrs, fileAttrsOf } from "./file";
 export { defineImage, type ImageAttrs, imageAttrsOf, insertImageInline } from "./image";
 export { pasteURL } from "./paste";
+export type { MediaBlockSpec, MediaFileOptions, MediaSize } from "./spec";
 export {
   type MediaAlign,
   type MediaAttrs,

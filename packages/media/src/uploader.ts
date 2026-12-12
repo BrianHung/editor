@@ -1,6 +1,5 @@
 import { defineFacet, type Extension, type Facet, facetValue } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
-import type { MediaBlockSpec } from "./blocks";
 
 /* The app's upload: where a block's file goes, and what gives back its URL. */
 
@@ -49,4 +48,4 @@ const readAsDataURL: MediaUpload = (file, { signal }) =>
   });
 
 /** Where a block's files upload: its own `upload`, else the app's, else into `data:` URLs. */
-export const uploaderOf = (state: EditorState, spec: MediaBlockSpec): MediaUpload => spec.upload ?? facetValue(state, mediaUpload) ?? readAsDataURL;
+export const uploaderOf = (state: EditorState, own: MediaUpload | undefined): MediaUpload => own ?? facetValue(state, mediaUpload) ?? readAsDataURL;

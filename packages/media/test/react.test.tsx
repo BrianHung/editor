@@ -6,6 +6,7 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { defineImage, defineUploadPresence, type UploadPresenceEntry } from "../src";
 import { defineImageViews, useImageToolbar } from "../src/react";
+import { useDragging } from "../src/react/dragging";
 
 afterEach(cleanup);
 
@@ -136,4 +137,25 @@ test("an image whose uploader went away says it didn't finish, with Remove", asy
   expect(figure.dataset.status).toBe("stale");
   expect(figure.querySelector("[role=alert]")?.textContent).toBe("Upload didn't finish");
   expect(figure.querySelector("[data-slot=media-remove]")).not.toBeNull();
+});
+
+let dragging = false;
+function DragProbe() {
+  dragging = useDragging();
+  return null;
+}
+
+test("a file dragged in from the desktop, which starts no drag in the page, raises the frames' shield until the pointer moves again", async () => {
+  render(
+    <Editor.Root extension={extension} defaultContent="<p></p>">
+      <DragProbe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(dragging).toBe(false);
+  await act(async () => void window.dispatchEvent(new Event("dragenter")));
+  expect(dragging).toBe(true);
+  await act(async () => void window.dispatchEvent(new Event("pointermove")));
+  expect(dragging).toBe(false);
 });

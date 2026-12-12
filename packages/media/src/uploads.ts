@@ -2,9 +2,10 @@ import { addEffects, allowDocChange, type Effect, facetValue } from "@editor-com
 import type { Node } from "prosemirror-model";
 import type { Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type MediaBlockSpec, type MediaSize, mediaSpec } from "./blocks";
+import { type MediaBlockSpec, type MediaSize, mediaSpec } from "./spec";
 import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./presence";
 import { findUpload, mediaKey, type Upload, uploadDone, uploadFailed, uploadProgress, uploadSettled } from "./state";
+import { type MediaUploadProgress, uploaderOf } from "./uploader";
 
 /*
  * The uploads a view runs, beside it rather than in its state: their aborts and files, who waits for
@@ -242,4 +243,75 @@ export class Uploads {
     if (this.sent !== "[]") presence?.publish([]);
     this.sent = "[]";
   }
+}
+
+/** A promise that rejects when `signal` aborts, with what stops listening. */
+function whenAborted(signal: AbortSignal): { promise: Promise<never>; dispose: () => void } {
+  let dispose = () => {};
+  const promise = new Promise<never>((_resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+    dispose = () => signal.removeEventListener("abort", abort);
+  });
+  // Nobody awaits it once the upload settles first.
+  promise.catch(() => {});
+  return { promise, dispose };
+}
+
+/**
+ * Upload `upload`'s file into its block, one of `uploads`: the plugin's view starts it, for an
+ * upload new in the state or one that comes back (redo). It reports how far it has got, measures the
+ * file, and gives the block its source or marks the upload failed, through the view's batch. An
+ * abort (its block went, or the editor closed) ends it at once, even if the app's upload doesn't
+ * listen to `signal`.
+ */
+export async function runUpload(view: EditorView, uploads: Uploads, upload: Upload): Promise<void> {
+  const node = view.state.doc.nodeAt(upload.pos);
+  const spec = node && mediaSpec(view.state, node.type.name);
+  const file = uploads.files.get(upload.id);
+  if (!spec || !file) return uploads.answer(upload.id, false);
+  const controller = new AbortController();
+  const { signal } = controller;
+  uploads.running.set(upload.id, controller);
+
+  // Its shape, from the file, so the block keeps its box before the source loads.
+  let size: MediaSize | null = null;
+  const measuring = spec.measure?.(upload.preview, view.dom.ownerDocument).then(
+    (measured) => {
+      if (!measured || signal.aborted) return;
+      size = measured;
+      uploads.shape(upload.id, measured);
+    },
+    () => {},
+  );
+
+  let last = -1;
+  const onProgress = ({ loaded, total }: MediaUploadProgress) => {
+    // Whole percents: a progress event per packet needn't be a transaction per packet.
+    const percent = Math.round((total > 0 ? Math.min(1, Math.max(0, loaded / total)) : 0) * 100);
+    if (signal.aborted || percent === last) return;
+    last = percent;
+    uploads.progress(upload.id, percent / 100);
+  };
+  const aborted = whenAborted(signal);
+  let src: string | null = null;
+  try {
+    src = (await Promise.race([uploaderOf(view.state, spec.upload)(file, { onProgress, signal }), aborted.promise])).src;
+  } catch {
+    // Failed, or stopped: said below.
+  } finally {
+    aborted.dispose();
+  }
+  // Stopped: whoever stopped it answered.
+  if (signal.aborted) return;
+  // A replaced source's shape goes in with it; the file has almost always said by now.
+  if (upload.before && measuring) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([measuring, new Promise((resolve) => (timer = setTimeout(resolve, 250)))]);
+    clearTimeout(timer);
+  }
+  if (signal.aborted) return;
+  // Still running until the batch writes it, so nothing starts it again meanwhile.
+  if (src) uploads.finish(upload.id, src, size);
+  else uploads.fail(upload.id);
 }

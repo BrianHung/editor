@@ -1,7 +1,7 @@
 import { facetValue } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { isMedia, mediaBlocks } from "./blocks";
+import { isMedia, mediaBlocks } from "./spec";
 import { insertMedia } from "./commands";
 
 /**

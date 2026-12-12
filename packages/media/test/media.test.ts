@@ -3,12 +3,27 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
-import { afterEach, beforeAll, expect, test, vi } from "vitest";
-import { defineMediaBlock, insertMedia, type MediaSize, type MediaUpload, mediaAttrs, mediaPickerOf, replaceMedia, setMediaLink, uploadMedia } from "../src";
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import {
+  defineMediaBlock,
+  insertMedia,
+  type MediaSize,
+  type MediaUpload,
+  mediaAttrs,
+  mediaPickerOf,
+  openMediaPickerAt,
+  replaceMedia,
+  setMediaLink,
+  uploadMedia,
+} from "../src";
 import { mediaUploadAt } from "../src/placeholder";
 
 let current: ReturnType<typeof setup> | undefined;
-afterEach(() => current?.destroy());
+beforeEach(() => void vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame"] }));
+afterEach(() => {
+  current?.destroy();
+  vi.useRealTimers();
+});
 beforeAll(() => {
   URL.createObjectURL = () => "blob:preview";
   URL.revokeObjectURL = () => {};
@@ -45,6 +60,20 @@ test("a node of your own becomes a media block: its picker opens when it goes in
   expect(mediaPickerOf(view.state)).toBeNull();
 });
 
+test("setMediaLink, made once and run twice, gives the link to the block whose picker is open each time", () => {
+  const { view, run, select } = page(async () => ({ src: "" }));
+  select(1);
+  run(insertMedia("audio"));
+  run(insertMedia("audio"));
+  const link = setMediaLink("https://cdn.example/a.mp3");
+  run(openMediaPickerAt(0));
+  run(link);
+  const second = view.state.doc.child(0).nodeSize;
+  run(openMediaPickerAt(second));
+  run(link);
+  expect([view.state.doc.child(0).attrs.src, view.state.doc.child(1).attrs.src]).toEqual(["https://cdn.example/a.mp3", "https://cdn.example/a.mp3"]);
+});
+
 test("a file that fails to replace a block's source leaves the block as it was", async () => {
   const { view, run, select } = page(() => Promise.reject(new Error("offline")));
   select(1);
@@ -62,12 +91,14 @@ test("a source given without its shape is measured, and keeps its box: its shape
   select(1);
   run(insertMedia("audio"));
   run(setMediaLink("https://cdn.example/a.mp3"));
-  await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 640 }));
+  await vi.runAllTimersAsync();
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 640 });
   expect(measure).toHaveBeenCalledTimes(1);
   expect(measure).toHaveBeenCalledWith("https://cdn.example/a.mp3", document);
   // Another source is measured again; a width of its own stays.
   run(setMediaLink("https://cdn.example/b.mp3", { width: 200 }, 0));
-  await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 200 }));
+  await vi.runAllTimersAsync();
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 200 });
   expect(measure).toHaveBeenCalledTimes(2);
 });
 
@@ -91,10 +122,12 @@ test("naturalWidth: a measured source, linked or uploaded, keeps its shape and n
   select(1);
   run(insertMedia("audio"));
   run(setMediaLink("https://cdn.example/a.mp3"));
-  await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: null }));
+  await vi.runAllTimersAsync();
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: null });
   view.dispatch(view.state.tr.delete(0, view.state.doc.content.size));
   expect(await uploadMedia(view, [new File(["mp3"], "a.mp3", { type: "audio/mpeg" })], { pos: 0 })).toBe(true);
-  await vi.waitFor(() => expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/up.mp3", aspectRatio: 1.7778, width: null }));
+  await vi.runAllTimersAsync();
+  expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/up.mp3", aspectRatio: 1.7778, width: null });
 });
 
 test("a link pasted on an empty line becomes a file's block before a block that takes links has it; off an empty line the text has it", () => {
