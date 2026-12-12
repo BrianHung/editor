@@ -107,14 +107,8 @@ const within = (count: CharacterCount, { maxCharacters, maxWords }: Limits) =>
   (maxCharacters === null || count.characters <= maxCharacters) && (maxWords === null || count.words <= maxWords);
 
 /**
- * A change that would take the document past a limit doesn't happen: typing stops at it, and a paste
- * that goes past it is turned down whole. These go through all the same:
- * - a change that doesn't add to a count that is over its limit, so a document loaded over it can be
- *   edited down;
- * - another peer's change (`isRemoteTransaction`): refusing it would leave this copy of the document
- *   different from everyone else's;
- * - text being composed with an input method (Chinese, Japanese, Korean): refusing it would break the
- *   composition. A composition that ends past the limit stays; the next change can only shorten it.
+ * The filter that turns down a change taking the document past a limit, except one that doesn't add
+ * to a count over it, another peer's, or an IME's composition.
  */
 function limitPlugin(limits: Limits): Plugin[] {
   if (limits.maxCharacters === null && limits.maxWords === null) return [];

@@ -11,14 +11,8 @@ const same = (a: CharacterCountState, b: CharacterCountState) =>
 export interface UseCharacterCount extends CharacterCountState {}
 
 /**
- * The characters and words of the document in the nearest `<Editor.Root>` and of its selection, and
- * the limits from `defineCharacterCount`, as `characterCountOf` reads them. The component
- * re-renders only when one of them changes, not on every keystroke that moves the cursor.
- *
- * ```tsx
- * const { characters, maxCharacters } = useCharacterCount();
- * return <span>{characters}/{maxCharacters}</span>;
- * ```
+ * The characters and words of the document and of its selection, with `defineCharacterCount`'s
+ * limits, re-rendering only when one of them changes.
  */
 export function useCharacterCount(): UseCharacterCount {
   return useEditorState(characterCountOf, same);
