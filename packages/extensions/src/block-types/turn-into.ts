@@ -36,6 +36,8 @@ interface Selected {
   /** The selected blocks not in an `into` already, a span for each run of them; `kept` says whether any is. */
   runs: Span[];
   kept: boolean;
+  /** Whether the selected blocks are in more than one box (`boxOf`): columns or cells. */
+  split: boolean;
 }
 
 /**
@@ -47,16 +49,25 @@ function boxOf($pos: ResolvedPos): Node {
   return $pos.node(0);
 }
 
+/** Whether `type` is a plain wrapper, toggled with `toggleWrap`: neither a list nor titled. */
+function isWrap(type: NodeType): boolean {
+  const sample = type.createAndFill();
+  return !!sample && !holdsItems(sample) && !titled(sample);
+}
+
 /**
- * Whether `$pos` is in an `into` node already, however far up, as `toggleWrap` reads it: up through
- * quotes, callouts and the items it is the title of, but not past an item it is a child of (it is a
- * level of its own there) or out of its box (`boxOf`).
+ * Whether `$pos` is in an `into` node already, as the command that makes one reads it. A wrapper
+ * toggled with `toggleWrap` (a quote, a callout) counts at any depth, as `toggleWrap` lifts out of
+ * the nearest one however far up. A list or a titled node (a toggle heading) counts up through the
+ * items `$pos` is the title of, but not past an item it is a child of, where it is a level of its
+ * own, nor out of its box (`boxOf`), as the list commands read the nearest list. `wrap` says which
+ * `into` is (`isWrap`).
  */
-function inside($pos: ResolvedPos, into: string): boolean {
+function inside($pos: ResolvedPos, into: NodeType, wrap: boolean): boolean {
   for (let d = $pos.depth; d > 0; d--) {
     const node = $pos.node(d);
-    if (node.type.name === into) return true;
-    if (node.type.spec.isolating || (titled(node) && $pos.index(d) !== 0)) return false;
+    if (node.type === into) return true;
+    if (!wrap && (node.type.spec.isolating || (titled(node) && $pos.index(d) !== 0))) return false;
   }
   return false;
 }
@@ -65,7 +76,7 @@ function inside($pos: ResolvedPos, into: string): boolean {
  * The blocks to lift for the selection: a textblock that is a list item's or toggle heading's title
  * brings the whole item, so its children follow it out; one in a quote or callout comes out alone,
  * with the selected blocks next to it. A block further down an item is its child and stays, and so
- * does one in an `into` node already, however far up. Tables and columns are isolating, so their
+ * does one in an `into` node already (`inside`). Tables and columns are isolating, so their
  * cells keep their blocks, and a run of blocks ends at a cell's edge.
  */
 function selected(doc: Node, from: number, to: number, into?: string): Selected {
@@ -75,17 +86,23 @@ function selected(doc: Node, from: number, to: number, into?: string): Selected 
   let kept = false;
   // The box (`boxOf`) of the run being added to, or null when the last block ended it.
   let runBox: Node | null = null;
+  let firstBox: Node | null = null;
+  let split = false;
+  const type = into ? doc.type.schema.nodes[into] : undefined;
+  const wrap = !!type && isWrap(type);
   doc.nodesBetween(from, to, (node, pos, parent, index) => {
     if (!node.isTextblock || !parent) return true;
     const $pos = doc.resolve(pos);
-    if (into && inside($pos, into)) {
+    const box = boxOf($pos);
+    firstBox ??= box;
+    if (box !== firstBox) split = true;
+    if (type && inside($pos, type, wrap)) {
       kept = true;
       runBox = null;
       return false;
     }
     const item = titled(parent);
     if (item && index !== 0) return false;
-    const box = boxOf($pos);
     const run = runs.at(-1);
     if (runBox === box && run) run.to = pos + node.nodeSize - 1;
     else runs.push({ from: pos + 1, to: pos + node.nodeSize - 1 });
@@ -103,7 +120,7 @@ function selected(doc: Node, from: number, to: number, into?: string): Selected 
     else ranges.push(new NodeRange(doc.resolve(start), doc.resolve(end), $pos.depth));
     return false;
   });
-  return { ranges, loose, runs, kept };
+  return { ranges, loose, runs, kept, split };
 }
 
 /**
@@ -261,6 +278,7 @@ const select =
  * - A selection with blocks in an `into` already and others (a bullet and the paragraph after it,
  *   made bulleted) leaves the first as they are and makes the others `into` beside them, joined to
  *   them unless `into` is a titled one (a toggle heading). A flat list's own command does this.
+ * - Blocks in different columns or cells are made `into` each in their own, so the row stays.
  * - Anything else leaves and is wrapped again, and where a list command made each block an item of
  *   its own, `joinChildren` puts the children back in their item. The blocks leave only when the
  *   command can then take them in; when it can't, it fails and nothing changes.
@@ -276,16 +294,18 @@ export const turnInto =
     const self = turnInto(command, { into, children });
     const { from, to } = state.selection;
     const type = children && into ? state.schema.nodes[into] : undefined;
-    const { ranges, loose, runs, kept } = selected(state.doc, from, to, into);
+    const { ranges, loose, runs, kept, split } = selected(state.doc, from, to, into);
     const lists = type && !loose ? listRuns(ranges, type) : null;
     const original = state.selection.getBookmark();
     let tr: Transaction | null;
-    if (type && kept && runs.length && !type.isInGroup("flatList")) {
+    // Runs apart (blocks already `into` between them, or in different columns or cells) go one at a time.
+    if (type && (kept || split) && runs.length && !type.isInGroup("flatList")) {
       // From the last run, so the runs before it stay where they are.
       tr = made(state, view, ...[...runs].reverse().map((run) => sequence(select(run), self)));
       if (tr) joinAdjacent(tr, type, tr.mapping.map(from), tr.mapping.map(to));
     } else if (!ranges.length) {
-      return command(state, dispatch, view);
+      // A wrapper over blocks in several columns or cells would take the row in: nothing to do there.
+      return !(type && split) && command(state, dispatch, view);
     } else if (ranges.some((range) => liftTarget(range) === null)) {
       return false;
     } else if (type && lists) {
