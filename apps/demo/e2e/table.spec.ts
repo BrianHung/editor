@@ -218,7 +218,11 @@ test("dragging a row's grip moves the row, and a column's the column, with a lin
   await page.keyboard.press("ControlOrMeta+z");
   expect((await cells())[0]).toEqual(["a", "b", ""]);
 
-  // The first column's grip, dragged to the second column.
+  // The first column's grip, dragged to the second column. The undo scrolls the page a row, and the
+  // next layout (the grips going, or coming back on the hover) scrolls it back, which can leave the
+  // pointer off the table: hovered again once the table is still.
+  await rows.first().locator("td").first().hover();
+  await positioned(table);
   await rows.first().locator("td").first().hover();
   const column = await positioned(page.getByRole("button", { name: "Column 1 options" }));
   const second = (await rows.first().locator("td").nth(1).boundingBox())!;
