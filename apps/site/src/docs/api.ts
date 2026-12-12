@@ -32,7 +32,7 @@ export const entryPoints: string[][] = [
   ],
   ["`@editor-components/toolbar`", "`defineBubbleMenu`, `bubbleMenuOf`, `focusToolbar`, `toolbarFocusRequested`"],
   ["`@editor-components/toolbar/react`", "`Toolbar.*`, `useBubbleMenu`"],
-  ["`@editor-components/link-popover`", "`defineLinkPopover`, `openLinkEditor`, `closeLinkEditor`, `isLinkEditorOpen`, `previewTargetAt`, `previewTargetOf`"],
+  ["`@editor-components/link-popover`", "`defineLinkPopover`, `openLinkEditor`, `closeLinkEditor`, `isLinkEditorOpen`, `previewTargetAt`"],
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`, `useLinkPreview`"],
   ["`@editor-components/block-handle`", "`defineBlockHandle`, `blockHandleOf`, `blockHoverOf`, `openBlockMenu`, `closeBlockMenu`, `hideBlockHandle` (a plain command), `dragBlock`"],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
@@ -294,11 +294,7 @@ export const useComposerFields: string[][] = [
 ];
 
 export const attachmentHooks: string[][] = [
-  ["`useAttachment()`", "Inside a `MessageComposer.Attachment`: its name, size and image preview, and `remove()` and `retry()`, for a part of your own. Outside React, `attachmentFilesOf(view)` gives each file and preview by id."],
-  [
-    "`useAttachmentProgress()`",
-    "How far the file's upload has got, 0 to 1, or null until it says. It reads a store outside the editor's state, so a tick redraws only the component that calls it, never the editor.",
-  ],
+  ["`useAttachment()`", "Inside a `MessageComposer.Attachment`: its name, size and image preview, and `remove()` and `retry()`, for a part of your own. Outside React, `attachmentFilesOf(view)` gives each file and preview by id."]
 ];
 
 export const composerCommands: string[][] = [
@@ -609,7 +605,7 @@ export const tableCommands: [string, string][] = [
     "Adds rows and columns at the end, or with negative counts removes up to that many trailing empty ones; one undo step. What dragging a + bar or the corner does when it ends.",
   ],
   [
-    "previewTableResize(tablePos, { row, column } | null), tableResizePreviewOf(state)",
+    "previewTableResize(tablePos, { row, column } | null)",
     "Shows what `resizeTable` would do as decorations in this editor alone, without changing the document; `null` ends it. What a + bar shows while it is dragged.",
   ],
 ];
@@ -665,7 +661,7 @@ export const pageHeaderParts: [string, string][] = [
   ["PageHeader.Icon", "The icon, an emoji or an image, hidden from assistive technology; put it in a button that says what it does."],
   ["usePageHeader()", "The header's state, for `PageHeader.Root`: the settings, `set`, and `reposition()`, `savePosition()` and `cancelReposition()`."],
   ["usePageAttrs()", "Anywhere in the editor: the settings and `set`, for a settings menu."],
-  ["PageHeaderLabels", "The cover slider's name and value text for another language: a context, with `defaultPageHeaderLabels` in English."],
+  ["PageHeaderLabels", "The cover slider's name and value text for another language: a context taking any of its words, English for the rest."],
   ["pageTitleOf(state)", "From `@editor-components/page`: the title as text, for a tab or a breadcrumb; null without a title node."],
 ];
 
@@ -1117,7 +1113,7 @@ export const markdownFunctions: [string, string][] = [
   ["container(name)", "A markdown-it plugin reading `:::name{attrs}` as `container_<name>_open` and `_close` tokens."],
   ["leafContainer(name, { caption? })", "The same for a block whose content is a caption, or none."],
   ["htmlElement(name, match, { atom? })", "Reads inline HTML elements as tokens."],
-  ["writeContainer(state, node, name, attrs, body?)", "Writes a container, with a fence longer than any inside it."],
+  ["writeContainer(state, node, name, attrs, body?)", "Writes a container on the state, its fence longer than any inside it: a container named by a rule's `containers`, or a run of colons in its text."],
 ];
 
 export const markdownRule: [string, string][] = [
@@ -1125,6 +1121,7 @@ export const markdownRule: [string, string][] = [
   ["tokens", "How each markdown-it token is read: prosemirror-markdown's `ParseSpec`."],
   ["plugins", "markdown-it plugins the tokens need. A core rule reads the schema from `state.env.schema`."],
   ["escape", "Characters to escape in text so they aren't read back as syntax."],
+  ["containers", "The nodes the rule writes as containers, by name: `true`, or a test of the node. `writeContainer` makes an outer fence longer than these."],
   ["frontMatter", "`write(doc)` returns keys for the front matter; `read(doc, data)` applies them."],
 ];
 
@@ -1145,7 +1142,7 @@ export const modeApi: string[][] = [
   ["`allowDocChange(tr)`", "Lets the app's own change through in any mode."],
   ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `facets.dispatchFilters`."],
   ["`useMode()`, `useEditable()`", "The same, in React."],
-  ["`ModeLabels`, `defaultModeLabels`", "Each mode's `aria-description`."],
+  ["`ModeLabels`", "Each mode's `aria-description`: a context taking any of the modes' words, English for the rest."],
   ["`defineSuggestions({ generateId? })`", "Records edits in the suggest mode as suggestions."],
   ["`proposeEdit(command)`", "Runs a command with its edit recorded as a suggestion, in any mode: an agent's edit."],
   ["`changesOf(state)`, `currentChangeOf(state)`", "The changes, suggestions and a review's alike, `{ id, kind, from, to, source }`; the one moved to."],

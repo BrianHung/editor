@@ -190,16 +190,7 @@ With `defineComposer({ attachments: true })` and `upload`, files pasted, dropped
 
 `upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. A picker of yours adds files with `useComposer().addFiles(files)`.
 
-The tray's files are the box's state, not its text: they never become nodes, and undo doesn't touch them. How far each upload has got isn't in the editor's state either, so a progress tick never redraws the text. A bar of your own reads it with `useAttachmentProgress()`:
-
-```tsx
-import { useAttachmentProgress } from "@editor-components/composer/react";
-
-function UploadBar() {
-  const progress = useAttachmentProgress();
-  return <progress value={progress ?? undefined} />;
-}
-```
+The tray's files are the box's state, not its text: they never become nodes, and undo doesn't touch them. How far each upload has got isn't in the editor's state either, so a progress tick never redraws the text. `MessageComposer.Attachment` draws its bar with `Composer.AttachmentProgress`, which redraws only itself; outside React, `uploadProgressOf(view)` is a store to subscribe to.
 
 ### Edit mode
 

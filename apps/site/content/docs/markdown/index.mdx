@@ -49,7 +49,7 @@ const doc = markdown.parse("# Plan\n\n- [ ] Ship");
 
 ## Syntax
 
-`serialize` writes GitHub's Markdown where it has the syntax. A block it has none for is a container, `:::name{attrs}`, its blocks, then `:::`; a container holding another has a longer fence. Inline content it has none for is the HTML the node writes, such as `<u>` or `<span data-color="red">`. The page's title and settings are front matter.
+`serialize` writes GitHub's Markdown where it has the syntax. A block it has none for is a container, `:::name{attrs}`, its blocks, then `:::`; its fence is longer than any container or run of colons inside it, and a blank line comes before the closing fence. Inline content it has none for is the HTML the node writes, such as `<u>` or `<span data-color="red">`. The page's title and settings are front matter.
 
 `parse` reads GitHub's Markdown, including tables, task lists, alerts and bare links, plus inline HTML, containers and front matter. What no rule reads is kept as text.
 
