@@ -1,4 +1,4 @@
-import { addEffects, getText, remote, union } from "@editor-components/core";
+import { addEffects, createState, getHTML, getText, remote, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { pasteLinkAs, pasteLinkChoicesOf } from "@editor-components/extensions/link";
 import { setup } from "@editor-components/test-utils";
@@ -165,4 +165,17 @@ test("across a gap in the log, whose changes are unknown, every mention still wi
   // A state the view is given without its transactions being recorded: a gap.
   view.updateState(view.state.apply(view.state.tr.insert(4, mention.create(linkMention(URL)))));
   expect(asked).toEqual([URL]);
+});
+
+test("an untitled link mention's HTML reads back untitled, showing its address; a titled one keeps its title, even one that is its address", () => {
+  const extension = union(defineBasicExtension(), defineMentions());
+  for (const label of ["", "Example", URL]) {
+    const node = createState(extension).schema.nodes.mention!.create({ id: URL, kind: "link", label, url: URL });
+    const state = createState(extension, { content: { type: "doc", content: [{ type: "paragraph", content: [node.toJSON()] }] } });
+    const html = getHTML(state.doc);
+    expect(html).toContain(label || URL);
+    const back = createState(extension, { content: html });
+    expect(back.doc.firstChild!.firstChild!.attrs).toEqual(node.attrs);
+    expect(getText(back.doc)).toBe(getText(state.doc));
+  }
 });
