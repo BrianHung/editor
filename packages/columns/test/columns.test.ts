@@ -1,4 +1,5 @@
-import { union } from "@editor-components/core";
+import { createState, union } from "@editor-components/core";
+import type { Node, NodeType } from "prosemirror-model";
 import { defineBasicExtension } from "@editor-components/basic";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -131,6 +132,36 @@ test("Backspace at the start of a column's first list item makes it text where i
     run(undo);
     expect(doc()).toBe(before);
     current!.destroy();
+  }
+  current = undefined;
+});
+
+test("Backspace at the start of a to-do, a toggle heading or a flat list's item that begins a column does what it does anywhere: the column stays", () => {
+  for (const flat of [false, true]) {
+    const extension = union(defineBasicExtension(flat ? { lists: "flat" } : {}), defineColumns());
+    const { schema } = createState(extension);
+    const nodes = schema.nodes as Record<string, NodeType>;
+    const p = (text: string) => nodes.paragraph!.create(null, schema.text(text));
+    const blocks: [Node, string][] = flat
+      ? [
+          [nodes.list!.create({ kind: "bullet" }, [p("t2")]), 'paragraph("t2")'],
+          [nodes.list!.create({ kind: "task" }, [p("t2")]), 'paragraph("t2")'],
+        ]
+      : [
+          [nodes.checklist_item!.create(null, schema.text("t2")), 'paragraph("t2")'],
+          [nodes.toggle_heading!.create(null, [nodes.heading!.create({ level: 1 }, schema.text("t2"))]), 'heading("t2")'],
+        ];
+    for (const [block, after] of blocks) {
+      const doc = nodes.doc!.create(null, [nodes.column_list!.create(null, [nodes.column!.create(null, [p("t1")]), nodes.column!.create(null, [block])])]);
+      current = setup(extension, doc);
+      const { view, select, press, run } = current;
+      select(at(view, "t2") + 1);
+      press("Backspace");
+      expect(current.doc(), `${block}`).toBe(`doc(column_list(column(paragraph("t1")), column(${after})))`);
+      run(undo);
+      expect(view.state.doc.eq(doc)).toBe(true);
+      current.destroy();
+    }
   }
   current = undefined;
 });

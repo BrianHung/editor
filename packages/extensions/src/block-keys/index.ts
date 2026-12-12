@@ -7,7 +7,8 @@ const keepFocus: Command = () => true;
 /**
  * Backspace at the start of a to-do or other textblock turns it into a paragraph first; the next
  * Backspace joins it to the block above. A heading joins at once, its text taking the type of the
- * block above; the first block's heading turns into text, or with `keepFirstHeading` stays.
+ * block above; the first block's heading (on the page, or in a column or cell) turns into text, or
+ * with `keepFirstHeading` stays.
  */
 const backspaceToParagraph =
   (keepFirstHeading: boolean): Command =>
@@ -17,9 +18,11 @@ const backspaceToParagraph =
     if (!paragraph || !empty || $from.parentOffset !== 0 || !$from.parent.isTextblock) return false;
     const block = $from.parent;
     if (block.type === paragraph || block.type.spec.code) return false;
-    // Only top-level blocks: a list item's paragraph has its own rules (the list's lift).
-    if ($from.depth !== 1) return false;
-    if (block.type.name === "heading" && ($from.index(0) > 0 || keepFirstHeading)) return $from.index(0) === 0;
+    // Only top-level blocks, on the page or in a column or cell: a list item's paragraph has its own
+    // rules (the list's lift).
+    if ($from.depth !== 1 && !$from.node(-1).type.spec.isolating) return false;
+    const first = $from.index(-1) === 0;
+    if (block.type.name === "heading" && (!first || keepFirstHeading)) return first;
     dispatch?.(state.tr.setBlockType($from.before(), $from.after(), paragraph));
     return true;
   };

@@ -37,7 +37,7 @@ Embed: `bookmarkPicture` is no longer exported from the root (it was marked inte
 
 Docs: autocomplete's held key, math's error part, code-block's `math {}` fence and the review's history of accepts are described as they work.
 
-Columns: Backspace at the start of a list item that begins a column makes the item text where it is, as list Backspace does everywhere else, rather than joining it into the column before.
+Columns: Backspace at the start of a column's first line joins it into the column before only for a paragraph or heading, alone or in quotes and callouts. A list item (nested or flat), a to-do or a toggle heading that begins a column becomes text where it is, as it does anywhere else; block keys turn a to-do or heading that is first in a column or cell into text, as they do on the page.
 
 Table: a row or column dragged over lines merged together draws its drop line where it will land, past them. `hasTableHeader` is no longer exported from the root (it was marked internal).
 
