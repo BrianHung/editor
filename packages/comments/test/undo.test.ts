@@ -163,3 +163,85 @@ test("with two peers, the one that undoes has the comment back whole, for the ot
   expect(anchor(b!.state)).toEqual(anchor(a!.state));
   expect(b!.state.doc.textContent).toBe(a!.state.doc.textContent);
 });
+
+describe("undo puts an end back where an edit took it from, by position", () => {
+  test("a delete at the start, then Enter at the cut, undone twice", () => {
+    let state = start("de fgh", 1, 6);
+    state = apply(state, closeHistory(state.tr).delete(1, 3));
+    state = apply(state, closeHistory(state.tr).split(1));
+    state = run(run(state, undo), undo);
+    expect(state.doc.textContent).toBe("de fgh");
+    expect(anchor(state)).toEqual({ from: 1, to: 6, orphaned: false });
+  });
+
+  test("the first word backspaced and another typed, undone in one step", () => {
+    let state = start("hello brave world", 7, 18);
+    for (let pos = 12; pos > 7; pos--) state = apply(state, state.tr.delete(pos - 1, pos));
+    state = apply(state, state.tr.insertText("bold", 7));
+    expect(anchor(state)).toEqual({ from: 11, to: 17, orphaned: false });
+    state = run(state, undo);
+    expect(state.doc.textContent).toBe("hello brave world");
+    expect(anchor(state)).toEqual({ from: 7, to: 18, orphaned: false });
+  });
+
+  test("a delete across paragraphs, from inside the comment to the end of the document, and one over all of it", () => {
+    for (const [from, to] of [
+      [5, 18],
+      [1, 18],
+      [6, 12],
+    ] as const) {
+      let state = createState(extension, { content: "<p>abc abc</p><p>def</p>" });
+      state = run(state, addComment("c", { from: 5, to: 7 }));
+      const before = anchor(state);
+      state = apply(state, closeHistory(state.tr).delete(from, Math.min(to, state.doc.content.size)));
+      state = run(state, undo);
+      expect(anchor(state), `${from}-${to}`).toEqual(before);
+    }
+  });
+});
+
+test("random cuts, typing, Enter, joins and deletes across paragraphs, each undone and redone, put the comments back where they were", () => {
+  let seed = 7;
+  const random = (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return Math.floor((seed / 2 ** 31) * n);
+  };
+  const all = (state: EditorState) => commentsOf(state).comments.map(({ id, from, to }) => `${id} ${from}-${to}`);
+  for (let round = 0; round < 300; round++) {
+    let state = createState(extension, { content: "<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p>" });
+    const textAt = () => {
+      const out: number[] = [];
+      state.doc.descendants((node, pos) => {
+        if (node.isTextblock) for (let i = 0; i <= node.content.size; i++) out.push(pos + 1 + i);
+      });
+      return out;
+    };
+    for (let i = 0; i < 2; i++) {
+      const [a = 1, b = 2] = [textAt()[random(textAt().length)], textAt()[random(textAt().length)]].sort((x = 0, y = 0) => x - y);
+      if (a < b) state = run(state, addComment(`c${i}`, { from: a, to: b }));
+    }
+    // What each edit left, so each undo can be checked against the one before it.
+    const seen = [all(state)];
+    for (let step = 0; step < 8; step++) {
+      const at = textAt();
+      const a = at[random(at.length)] ?? 1;
+      const b = at[Math.min(at.length - 1, at.indexOf(a) + random(8))] ?? a;
+      let tr = closeHistory(state.tr);
+      const kind = random(4);
+      if (kind === 0 && a < b) tr = tr.delete(a, b);
+      else if (kind === 1) tr = tr.insertText("xy", a);
+      else if (kind === 2) tr = tr.insertText("Q", a, b);
+      else tr = tr.split(a);
+      state = apply(state, tr);
+      seen.push(all(state));
+    }
+    for (let i = seen.length - 2; i >= 0; i--) {
+      state = run(state, undo);
+      expect(all(state), `round ${round}, undo to ${i}`).toEqual(seen[i]);
+    }
+    for (let i = 1; i < seen.length; i++) {
+      state = run(state, redo);
+      expect(all(state), `round ${round}, redo to ${i}`).toEqual(seen[i]);
+    }
+  }
+});

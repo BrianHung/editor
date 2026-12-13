@@ -4,6 +4,7 @@
 "@editor-components/markdown": patch
 "@editor-components/columns": patch
 "@editor-components/embed": patch
+"@editor-components/comments": patch
 ---
 
 Media: a width or height under half a pixel, in Markdown or pasted HTML, is read as none rather than throwing; a fractional one is rounded.
@@ -23,3 +24,5 @@ Markdown: a `+` before a tab at a line's start is escaped, and `1.` before a tab
 Markdown: reading no longer depends on the order the Markdown extensions are added in. A container's attributes are read, and a caption container's body joined into its caption, right after markdown-it's inline rule, ahead of every rule that rewrites tokens, so an image in an embed's or video's caption stays in it. A task item's box is put on its item token by one rule right after the task list plugin's, so flat lists and to-dos read tasks the same way whatever runs first. An image alone on a to-do's line stays in the line; it could be read as an image block and lost from a to-do.
 
 Copy: only a flat list's items, written as `<ul>` and `<ol>`, are joined into one list per run, and a numbered run that starts again is a list of its own. Two numbered lists side by side, or a toggle list beside a bulleted one, used to paste back as one list. A flat numbered item keeps its number when pasted back.
+
+Comments: undo puts a comment's ends back by position. Each end keeps the content deleted from under it as a slice, where it was and how far into it the end was, and an undo or redo that puts the same content back at the same place puts the end back; earlier cuts inside that content come back with it. It used to rebuild deleted text as strings and compare a count of characters with a count of positions, so a deletion at a comment's start followed by Enter, a deletion across paragraphs, and Backspace over a word then typing, each undone, cut the comment short or orphaned it.
