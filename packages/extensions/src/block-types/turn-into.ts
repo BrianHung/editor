@@ -400,6 +400,11 @@ export const turnInto =
   (state, dispatch, view) => {
     const { from, to } = state.selection;
     const blocks = selected(state.doc, from, to, options.into);
+    if (!options.children) {
+      if (!blocks.ranges.length) return command(state, dispatch, view);
+      if (blocks.ranges.some((range) => liftTarget(range) === null)) return false;
+      if (!dispatch) return true;
+    }
     // A selection of whole blocks (a block selection, say) maps through the blocks leaving by its
     // ends, which can land past the title the command must turn: their text is selected instead,
     // the titles and not their children, as a cursor in them would turn them.
@@ -408,11 +413,6 @@ export const turnInto =
       const start = Math.min(...spans.map((span) => span.from));
       const end = Math.max(...spans.map((span) => span.to));
       state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, start, end)));
-    }
-    if (!options.children) {
-      if (!blocks.ranges.length) return command(state, dispatch, view);
-      if (blocks.ranges.some((range) => liftTarget(range) === null)) return false;
-      if (!dispatch) return true;
     }
     const tr = turned(state, view, command, options, blocks);
     if (!tr?.docChanged) return false;
