@@ -219,7 +219,10 @@ describe("flat lists in and out", () => {
     const { view } = (current = setup(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown())));
     const format = markdownOf(view.state);
     const { schema } = view.state;
-    const doc = schema.node("doc", null, [schema.nodes.list!.createAndFill({ kind: "task" })!, schema.nodes.list!.createAndFill({ kind: "task", checked: true })!]);
+    const doc = schema.node("doc", null, [
+      schema.nodes.list!.createAndFill({ kind: "task" })!,
+      schema.nodes.list!.createAndFill({ kind: "task", checked: true })!,
+    ]);
     expect(format.parse(format.serialize(doc)).toString()).toBe(doc.toString());
   });
 

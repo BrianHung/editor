@@ -7,6 +7,7 @@ import type { Node, Schema } from "prosemirror-model";
 import { EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { defineCallout } from "../src/callout";
+import { defineTable } from "@editor-components/table";
 import { undo } from "../src/history";
 import { defineExtensionsMarkdown } from "../src/markdown";
 
@@ -17,6 +18,15 @@ const seeded = (seed: number) => () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
+
+/** Blocks with no text of their own, or none a text selection can end in: a divider, captioned code, a table. */
+function leafOf(schema: Schema, random: () => number, text: () => Node): Node {
+  const nodes = schema.nodes as Record<string, NonNullable<Schema["nodes"][string]>>;
+  const r = random();
+  if (r < 0.5) return nodes.horizontal_rule!.create();
+  if (r < 0.8) return nodes.code_figure!.create(null, [nodes.code_block!.create(null, text()), nodes.code_caption!.create(null, text())]);
+  return nodes.table!.create(null, nodes.table_row!.create(null, [nodes.table_cell!.create(null, text()), nodes.table_cell!.create(null, text())]));
+}
 
 /** A random document of every kind of block the nested lists have, nested up to three deep. */
 function nestedDoc(schema: Schema, random: () => number): Node {
@@ -31,6 +41,7 @@ function nestedDoc(schema: Schema, random: () => number): Node {
         () => nodes.paragraph!.create(null, text()),
         () => nodes.heading!.create({ level: 2 }, text()),
         () => nodes.checklist_item!.create(null, text()),
+        () => leafOf(schema, random, text),
       ])();
     if (r < 0.65) {
       const items: Node[] = [];
@@ -57,7 +68,8 @@ function flatDoc(schema: Schema, random: () => number): Node {
   const pick = <T>(all: T[]) => all[Math.floor(random() * all.length)]!;
   const block = (depth: number): Node => {
     const r = random();
-    if (depth > 2 || r < 0.35) return pick([() => nodes.paragraph!.create(null, text()), () => nodes.heading!.create({ level: 2 }, text())])();
+    if (depth > 2 || r < 0.35)
+      return pick([() => nodes.paragraph!.create(null, text()), () => nodes.heading!.create({ level: 2 }, text()), () => leafOf(schema, random, text)])();
     if (r < 0.7) {
       const kind = pick(["bullet", "ordered", "task", "toggle"]);
       return nodes.list!.create({ kind }, [nodes.paragraph!.create(null, text()), ...(random() < 0.4 ? [block(depth + 1)] : [])]);
@@ -78,10 +90,14 @@ const texts = (doc: Node) => {
 
 describe("turnInto, fuzzed over every block type", () => {
   for (const [name, extension, make] of [
-    ["nested lists", union(defineBasicExtension(), defineCallout()), nestedDoc],
-    ["flat lists", union(defineBasicExtension({ lists: "flat" }), defineCallout()), flatDoc],
+    ["nested lists", union(defineBasicExtension(), defineCallout(), defineTable()), nestedDoc],
+    ["flat lists", union(defineBasicExtension({ lists: "flat" }), defineCallout(), defineTable()), flatDoc],
   ] as const) {
-    test(`${name}: random selections never throw, the dry run agrees, nothing is lost, and one undo gives back the document`, () => {
+    // Each round asks every type twice and undoes it, about 15,000 commands in all; that takes a
+    // few seconds alone and far longer on a loaded machine, so the time allowed is generous.
+    test(`${name}: random selections never throw, the dry run agrees, a yes changes the document, nothing is lost, and one undo gives back the document`, {
+      timeout: 120_000,
+    }, () => {
       const base = createState(extension);
       const types = blockTypesOf(base).filter((type) => type.turnInto);
       const random = seeded(12);
@@ -91,6 +107,7 @@ describe("turnInto, fuzzed over every block type", () => {
         doc.descendants((node, pos) => {
           if (node.isTextblock) for (let i = 0; i <= node.content.size; i++) positions.push(pos + 1 + i);
         });
+        if (!positions.length) continue;
         const a = positions[Math.floor(random() * positions.length)]!;
         const b = random() < 0.4 ? a : positions[Math.floor(random() * positions.length)]!;
         let start = EditorState.create({ schema: base.schema, doc, plugins: base.plugins });
@@ -106,6 +123,7 @@ describe("turnInto, fuzzed over every block type", () => {
             continue;
           }
           state.doc.check();
+          expect(state.doc.eq(doc), `${where} changed nothing`).toBe(false);
           if (type.id === "code") expect(texts(state.doc).replace(/\n/g, "|"), where).toBe(texts(doc));
           else expect(texts(state.doc), where).toBe(texts(doc));
           undo(state, (tr) => (state = state.apply(tr)));

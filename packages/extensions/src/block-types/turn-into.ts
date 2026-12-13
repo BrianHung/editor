@@ -1,7 +1,7 @@
 import { sequence } from "@editor-components/core";
-import { type Node, NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
+import { Fragment, type Node, NodeRange, type NodeType, type ResolvedPos, Slice } from "prosemirror-model";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
-import { canJoin, findWrapping, liftTarget } from "prosemirror-transform";
+import { canJoin, findWrapping, liftTarget, ReplaceAroundStep } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { holdsItems } from "../utils/list";
 import { sharedAttrs } from "../utils/schema";
@@ -154,13 +154,19 @@ function leave(tr: Transaction, range: NodeRange, into?: string): Span {
   }
 }
 
+/** Where a title's child starts once the title has left: the position, and the depth of the node holding both. */
+interface Bound {
+  pos: number;
+  depth: number;
+}
+
 /**
  * Lift the selection's blocks out of their wrappers, the last first so earlier positions hold; with
  * `children`, select what came out with them too, so the command after it wraps them along with the
  * blocks. Returns, with `children`, where each item's title ends and each of its children after the
  * first: the places `joinChildren` looks.
  */
-function leaveAll(tr: Transaction, ranges: readonly NodeRange[], into: string | undefined, children: boolean): number[] {
+function leaveAll(tr: Transaction, ranges: readonly NodeRange[], into: string | undefined, children: boolean): Bound[] {
   const bounds: { pos: number; steps: number }[] = [];
   for (const range of [...ranges].reverse()) {
     const { from, to } = leave(tr, range, into);
@@ -176,19 +182,39 @@ function leaveAll(tr: Transaction, ranges: readonly NodeRange[], into: string | 
     const { from, to } = tr.selection;
     tr.setSelection(TextSelection.between(tr.doc.resolve(from), tr.doc.resolve(Math.max(to, tr.mapping.map(last.end, -1)))));
   }
-  return bounds.map(({ pos, steps }) => tr.mapping.slice(steps).map(pos, -1)).sort((a, b) => a - b);
+  return bounds
+    .map(({ pos, steps }) => tr.mapping.slice(steps).map(pos, -1))
+    .sort((a, b) => a - b)
+    .map((pos) => ({ pos, depth: tr.doc.resolve(pos).depth }));
 }
 
 /**
- * Where a list command made each block it wrapped an item of its own (prosemirror-schema-list's
- * `wrapRangeInList` splits between them), join each of an item's children back into the item it
- * came from, so they go inside it. `bounds` are `leaveAll`'s, `steps` the steps before the command.
+ * Put each of a title's children back in what the command made of the title. Where a list command
+ * made each block it wrapped an item of its own (prosemirror-schema-list's `wrapRangeInList` splits
+ * between them), the item joins the one before. Where the command left a child out (a divider,
+ * which a text selection can't end in), the child moves in, out of no node but those the command
+ * made. `bounds` are `leaveAll`'s, `steps` the steps before the command.
  */
-function joinChildren(tr: Transaction, bounds: readonly number[], steps: number) {
+function joinChildren(tr: Transaction, bounds: readonly Bound[], steps: number) {
   const map = tr.mapping.slice(steps);
-  for (const bound of [...bounds].reverse()) {
-    const $end = tr.doc.resolve(map.map(bound, -1));
-    if ($end.depth && $end.pos === $end.end() && titled($end.parent) && canJoin(tr.doc, $end.after())) tr.join($end.after());
+  for (const { pos, depth } of [...bounds].reverse()) {
+    const $end = tr.doc.resolve(map.map(pos, -1));
+    const title = $end.parent;
+    if ($end.depth <= depth || $end.pos !== $end.end() || !titled(title)) continue;
+    // The innermost node, from the title out to where the child was, with a block after the one it holds.
+    let d = $end.depth - 1;
+    while (d > depth && $end.after(d + 1) === $end.end(d)) d--;
+    const after = $end.after(d + 1);
+    const next = tr.doc.nodeAt(after);
+    if (!next) continue;
+    if (d + 1 === $end.depth && next.type === title.type && canJoin(tr.doc, after)) tr.join(after);
+    else if (title.canReplace(title.childCount, title.childCount, Fragment.from(next))) {
+      // The nodes from the title out close after `next` rather than before it.
+      let closing = Fragment.empty;
+      for (let k = $end.depth; k > d; k--) closing = Fragment.from($end.node(k).copy(closing));
+      const end = after + next.nodeSize;
+      tr.step(new ReplaceAroundStep($end.pos, end, after, end, new Slice(closing, $end.depth - d, 0), 0, true));
+    }
   }
 }
 
@@ -305,59 +331,74 @@ const select =
  *   its own, `joinChildren` puts the children back in their item. The blocks leave only when the
  *   command can then take them in; when it can't, it fails and nothing changes.
  *
- * Asked without `dispatch`, it answers what the run does: where that depends on what the command
- * makes of the blocks once they have left (with `children`, or blocks already `into`), it makes the
- * transaction it would dispatch and answers by it; without `children` the blocks always leave, so it
- * is true. For blocks in no wrapper it is the command's own answer.
+ * Asked without `dispatch`, it answers what the run does. Without `children` the blocks always
+ * leave, so that is true, or, for blocks in no wrapper, the command's own answer. With `children`,
+ * what it does depends on what the command makes of the blocks once they have left, so it makes the
+ * transaction it would dispatch and answers whether that changes the document.
  */
 export const turnInto =
-  (command: Command, { into, children = false }: TurnIntoOptions = {}): Command =>
+  (command: Command, options: TurnIntoOptions = {}): Command =>
   (state, dispatch, view) => {
-    const self = turnInto(command, { into, children });
     const { from, to } = state.selection;
-    const type = children && into ? state.schema.nodes[into] : undefined;
-    const { ranges, loose, runs, kept, split } = selected(state.doc, from, to, into);
-    const lists = type && !loose.length ? listRuns(ranges, type) : null;
-    const original = state.selection.getBookmark();
-    let tr: Transaction | null;
-    // Runs apart (blocks already `into` between them, or in different columns) go one at a time.
-    if (type && (kept || split) && runs.length && !type.isInGroup("flatList")) {
-      if (isWrap(type)) {
-        tr = state.tr;
-        if (!wrapRuns(tr, runs, type)) return false;
-      } else {
-        // From the last run, so the runs before it stay where they are.
-        tr = made(state, view, ...[...runs].reverse().map((run) => sequence(select(run), self)));
-      }
-      if (tr) joinAdjacent(tr, type, tr.mapping.map(from), tr.mapping.map(to));
-    } else if (!ranges.length) {
-      // A wrapper over blocks in several columns would take the row in.
-      return !(type && split && isWrap(type)) && command(state, dispatch, view);
-    } else if (ranges.some((range) => liftTarget(range) === null)) {
-      return false;
-    } else if (type && lists) {
-      tr = state.tr;
-      changeLists(tr, lists, type);
-    } else if (!children && !dispatch) {
-      // The blocks leave whether or not the command applies, so the run does something: no need to make it.
-      return true;
-    } else {
-      let bounds: number[] = [];
-      let steps = 0;
-      const leaving: Command = (state, dispatch) => {
-        const tr = state.tr;
-        bounds = leaveAll(tr, ranges, into, children);
-        steps = tr.steps.length;
-        dispatch?.(tr);
-        return true;
-      };
-      // Without `children`, the blocks leave whether or not the command applies.
-      tr = made(state, view, leaving, children ? command : (state, dispatch, view) => command(state, dispatch, view) || true);
-      if (tr && children) joinChildren(tr, bounds, steps);
+    const blocks = selected(state.doc, from, to, options.into);
+    if (!options.children) {
+      if (!blocks.ranges.length) return command(state, dispatch, view);
+      if (blocks.ranges.some((range) => liftTarget(range) === null)) return false;
+      if (!dispatch) return true;
     }
-    if (!tr) return false;
-    // Back to where the selection was, once the command has wrapped the wider one.
-    if (children) tr.setSelection(original.map(tr.mapping).resolve(tr.doc));
+    const tr = turned(state, view, command, options, blocks);
+    if (!tr?.docChanged) return false;
     dispatch?.(tr.scrollIntoView());
     return true;
   };
+
+/** The transaction `turnInto` dispatches for `blocks`, the selection's, or null when it can't. */
+function turned(
+  state: EditorState,
+  view: EditorView | undefined,
+  command: Command,
+  { into, children = false }: TurnIntoOptions,
+  blocks: Selected,
+): Transaction | null {
+  const { from, to } = state.selection;
+  const type = children && into ? state.schema.nodes[into] : undefined;
+  const { ranges, loose, runs, kept, split } = blocks;
+  const lists = type && !loose.length ? listRuns(ranges, type) : null;
+  let tr: Transaction | null;
+  // Runs apart (blocks already `into` between them, or in different columns) go one at a time.
+  if (type && (kept || split) && runs.length && !type.isInGroup("flatList")) {
+    if (isWrap(type)) {
+      tr = state.tr;
+      if (!wrapRuns(tr, runs, type)) return null;
+    } else {
+      // From the last run, so the runs before it stay where they are.
+      const self = turnInto(command, { into, children });
+      tr = made(state, view, ...[...runs].reverse().map((run) => sequence(select(run), self)));
+    }
+    if (tr) joinAdjacent(tr, type, tr.mapping.map(from), tr.mapping.map(to));
+  } else if (!ranges.length) {
+    // A wrapper over blocks in several columns would take the row in.
+    return type && split && isWrap(type) ? null : made(state, view, command);
+  } else if (ranges.some((range) => liftTarget(range) === null)) {
+    return null;
+  } else if (type && lists) {
+    tr = state.tr;
+    changeLists(tr, lists, type);
+  } else {
+    let bounds: Bound[] = [];
+    let steps = 0;
+    const leaving: Command = (state, dispatch) => {
+      const tr = state.tr;
+      bounds = leaveAll(tr, ranges, into, children);
+      steps = tr.steps.length;
+      dispatch?.(tr);
+      return true;
+    };
+    // Without `children`, the blocks leave whether or not the command applies.
+    tr = made(state, view, leaving, children ? command : (state, dispatch, view) => command(state, dispatch, view) || true);
+    if (tr && children) joinChildren(tr, bounds, steps);
+  }
+  // Back to where the selection was, once the command has wrapped the wider one.
+  if (tr && children) tr.setSelection(state.selection.getBookmark().map(tr.mapping).resolve(tr.doc));
+  return tr;
+}

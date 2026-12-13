@@ -14,7 +14,7 @@ import { setToggleHeading } from "../src/toggle-heading";
 
 const extension = union(defineBasicExtension(), defineCallout());
 const builders = tagged(extension);
-const { doc, p, h1, h2, ul, ol, li, quote } = builders;
+const { doc, p, h1, h2, ul, ol, li, quote, hr } = builders;
 /** A builder the schema has. */
 const has = (builder: Builder | undefined): Builder => {
   if (!builder) throw new Error("Not in the schema");
@@ -33,6 +33,29 @@ const blockType = (id: string) => {
 };
 
 describe("turnInto", () => {
+  test("a title whose children end with a leaf block takes the leaf along into what it becomes, and no type throws", () => {
+    apply(extension, doc(ul(li(p("a<a>"), hr()))), blockType("toggle-heading-1"), doc(toggleHeading(h1("a<a>"), hr())));
+    apply(extension, doc(toggleHeading(h1("a<a>"), hr())), blockType("bulleted-list"), doc(ul(li(p("a<a>"), hr()))));
+    apply(extension, doc(toggleHeading(h1("a<a>"), hr())), blockType("toggle-list"), doc(toggleList(li(p("a<a>"), hr()))));
+    apply(extension, doc(toggleHeading(h1("a<a>"), p("b"), hr())), blockType("numbered-list"), doc(ol(li(p("a<a>"), p("b"), hr()))));
+    for (const start of [doc(ul(li(p("a<a>"), hr()))), doc(toggleHeading(h1("a<a>"), hr())), doc(ol(li(p("a<a>"), quote(p("q")), hr())))]) {
+      for (const type of blockTypesOf(stateOf(extension, start))) {
+        if (!type.turnInto) continue;
+        let state = stateOf(extension, start);
+        const answer = type.turnInto(state);
+        expect(
+          type.turnInto(state, (tr) => (state = state.apply(tr))),
+          `${type.id} on ${start}`,
+        ).toBe(answer);
+        expect(state.doc.eq(start), `${type.id} on ${start}`).toBe(!answer);
+      }
+    }
+  });
+
+  test("the dry run says no where the run changes nothing: a nested item numbered already, beside a to-do", () => {
+    apply(extension, doc(ol(li(p("x"), ol(li(p("t<a>10"))), todo("y")))), blockType("numbered-list"), null);
+  });
+
   test("into a list, a range from a nested item out to a loose block that the list can't wrap does nothing, dry run and run alike", () => {
     for (const id of ["bulleted-list", "toggle-list"]) apply(extension, doc(ul(li(p("t0"), ol(li(p("<a>t1"))))), p("t2<b>")), blockType(id), null);
     // Numbered: the nested item is numbered already, so it stays, and the paragraph is numbered beside it.
