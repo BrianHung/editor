@@ -135,10 +135,8 @@ function selected(doc: Node, from: number, to: number, into?: string): Selected 
     if (box !== firstBox) split = true;
     const item = titled(parent);
     if (type && inside($pos, type, wrap)) {
-      // A later block of an item is its child, which its title's kind or level covers, as are the
-      // blocks inside an item already taken.
-      const last = ranges.at(-1);
-      if ((!item || index === 0) && !(last && pos < last.end)) held.push({ from: pos + 1, to: pos + node.nodeSize - 1 });
+      // A later block of an item is its child, which its title's kind or level covers.
+      if (!item || index === 0) held.push({ from: pos + 1, to: pos + node.nodeSize - 1 });
       runBox = null;
       return false;
     }
