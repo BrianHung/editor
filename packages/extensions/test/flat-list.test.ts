@@ -215,6 +215,26 @@ describe("flat lists in and out", () => {
     expect(format.serialize(format.parse("> 3. a\n> 4. b\n"))).toBe("> 3. a\n> 4. b\n");
   });
 
+  test("Markdown writes the block after an item once, of every kind, saved and read twice", () => {
+    const { view } = (current = setup(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown())));
+    const format = markdownOf(view.state);
+    const { schema } = view.state;
+    const text = (s: string) => schema.node("paragraph", null, schema.text(s));
+    const after = [
+      text("b"),
+      schema.node("heading", { level: 2 }, schema.text("b")),
+      schema.node("blockquote", null, text("b")),
+      schema.node("horizontal_rule"),
+    ];
+    for (const kind of ["bullet", "task", "ordered", "toggle"])
+      for (const block of after) {
+        const doc = schema.node("doc", null, [schema.node("list", { kind }, text("a")), block]);
+        const once = format.parse(format.serialize(doc));
+        expect(once.toString()).toBe(doc.toString());
+        expect(format.parse(format.serialize(once)).toString()).toBe(doc.toString());
+      }
+  });
+
   test("copied out, items are plain lists with checkboxes, their text the words, and paste back the same", () => {
     const { view } = page('<ul><li data-list-kind="task" data-list-checked><p>done</p><ul><li><p>under</p></li></ul></li></ul><ol><li><p>one</p></li></ol>');
     const { dom, text } = view.serializeForClipboard(view.state.doc.slice(0, view.state.doc.content.size));

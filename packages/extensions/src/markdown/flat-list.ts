@@ -11,11 +11,14 @@ const isItem = (node: Node | null | undefined): node is Node => !!node?.type.isI
  */
 const runOf = (node: Node) => (node.attrs.kind === "ordered" ? "ordered" : node.attrs.kind === "toggle" ? "toggle" : "bullet");
 
-/** Whether the item at `index` starts a run of its own: one of a new kind, or a number that starts again. */
+/**
+ * Whether the block at `index` isn't a later item of a run: an item of a new kind, a number that
+ * starts again, or not an item at all.
+ */
 function startsRun(parent: Node, index: number): boolean {
   const node = parent.child(index);
   const before = parent.maybeChild(index - 1);
-  return !isItem(before) || runOf(before) !== runOf(node) || (runOf(node) === "ordered" && node.attrs.order != null);
+  return !isItem(node) || !isItem(before) || runOf(before) !== runOf(node) || (runOf(node) === "ordered" && node.attrs.order != null);
 }
 
 /** The run of items that starts at `index` in `parent`. */
