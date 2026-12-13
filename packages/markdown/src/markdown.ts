@@ -100,11 +100,11 @@ function escapes(rules: readonly MarkdownRule[]): RegExp {
     `(?<=(?<![A-Za-z0-9])${anyCase("mailto")}):`,
     "(?<=[\\w.+-])@(?=[\\w-]+(?:\\.[\\w-]+)+)",
     // At the start of a line, `1)` starts a list as `1.` does (prosemirror-markdown escapes that one,
-    // but not alone on its line, nor a `+` alone), and `:::` a container. Escaped elsewhere in a line
-    // too, where it reads the same.
+    // but not alone on its line, nor a `+` alone or before a tab), and `:::` a container. Escaped
+    // elsewhere in a line too, where it reads the same.
     "(?<=^\\d+)\\)(?=\\s|$)",
     "(?<=^\\d+)\\.(?=[ \\t]*$)",
-    "^\\+(?=[ \\t]*$)",
+    "^\\+(?=\\s|$)",
     "^:(?=::)",
     // A heading's closing `#`s, after a space (or its `# `) at the end of its line, are dropped:
     // escaped anywhere, `\#` reading as `#`.
@@ -198,6 +198,13 @@ function atLineStart(write: NodeSerializer): NodeSerializer {
     if (/^[ \t]/.test(text)) {
       state.text(text.startsWith("\t") ? "&#9;" : "&#32;", false);
       if (text.length > 1) write(state, node.type.schema.text(text.slice(1), node.marks), parent, index);
+      return;
+    }
+    // prosemirror-markdown escapes `1.` before any whitespace, but writes a space after it.
+    const number = /^\d+\.(?=\t)/.exec(text)?.[0];
+    if (number) {
+      state.text(`${number.slice(0, -1)}\\.`, false);
+      write(state, node.type.schema.text(text.slice(number.length), node.marks), parent, index);
       return;
     }
     const escaped = afterBreak ? state.esc(text, true) : null;

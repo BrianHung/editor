@@ -78,6 +78,10 @@ describe("text blocks", () => {
     expect(markdown.serialize(doc(p("a", br(), "- b")))).toBe("a\\\n\\- b\n");
   });
 
+  test("a + or - before a tab at a line's start stays text", () => {
+    for (const s of ["+\tx", "+ x", "-\tx", "*\tx", "1.\tx", "1)\tx"]) roundTrips(doc(p(s)));
+  });
+
   test("text that a linkifier would read as a link stays text, in any case: schemes, mailto and bare emails", () => {
     for (const s of ["HTTPS://E.COM", "Http://e.com", "FTP://x.org", "mailto:a@b.com", "MAILTO:a@b.com", "write to a@b.com or a.b+c@d.co.uk"])
       roundTrips(doc(p(s)));
@@ -108,6 +112,10 @@ describe("lists", () => {
       ),
     );
     expect(md).toBe("- a\n  - a.1\n- b\n\n3. three\n4. four\n");
+  });
+
+  test("a numbered list from 0 keeps its 0", () => {
+    expect(roundTrips(doc(n("ordered_list", { order: 0 }, n("list_item", p("a")), n("list_item", p("b")))))).toBe("0. a\n1. b\n");
   });
 
   test("an item of several paragraphs keeps them apart in a loose list, and two lists in a row stay two", () => {
@@ -378,6 +386,17 @@ describe("media, embeds and mentions", () => {
 });
 
 describe("marks", () => {
+  test("a link's title with backslashes and quotes, and an address with parentheses, read back as they were", () => {
+    for (const [href, title] of [
+      ["https://e.com", "a\\"],
+      ["https://e.com", "a\\*b"],
+      ["https://e.com", 'say "hi"\\'],
+      ["https://e.com/(a)", "t\\"],
+      ["a%20b.html", "a\\"],
+    ])
+      roundTrips(doc(p(text("x", m("link", { href, title })))));
+  });
+
   test("bold, italic, strike, code and links", () => {
     const md = roundTrips(
       doc(

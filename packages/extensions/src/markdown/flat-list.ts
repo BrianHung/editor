@@ -114,7 +114,7 @@ function readItems(state: StateCore) {
     const type = token.type;
     if (type === "bullet_list_open" || type === "ordered_list_open" || type === "container_toggle_open") {
       const kind = type === "ordered_list_open" ? "ordered" : type === "container_toggle_open" ? "toggle" : "bullet";
-      open.push({ kind, start: Number(token.attrGet("start")) || 1, seen: 0, restarts: afterOrdered === out.length });
+      open.push({ kind, start: Number(token.attrGet("start") ?? 1), seen: 0, restarts: afterOrdered === out.length });
       continue;
     }
     if (type === "bullet_list_close" || type === "ordered_list_close" || type === "container_toggle_close") {
@@ -130,7 +130,7 @@ function readItems(state: StateCore) {
       const kind = wrapper?.kind === "toggle" ? "toggle" : box ? "task" : (wrapper?.kind ?? "bullet");
       token.attrSet("kind", kind);
       if (box && box.attrGet("checked") !== null) token.attrSet("checked", "true");
-      if (kind === "ordered" && wrapper && wrapper.seen === 0 && (wrapper.start > 1 || wrapper.restarts)) token.attrSet("order", String(wrapper.start));
+      if (kind === "ordered" && wrapper && wrapper.seen === 0 && (wrapper.start !== 1 || wrapper.restarts)) token.attrSet("order", String(wrapper.start));
       if (wrapper) wrapper.seen++;
     }
     out.push(token);
@@ -166,7 +166,7 @@ export const defineFlatListMarkdown = () =>
         getAttrs: (token) => ({
           kind: token.attrGet("kind") ?? "bullet",
           checked: token.attrGet("checked") === "true",
-          order: Number(token.attrGet("order")) || null,
+          order: token.attrGet("order") === null ? null : Number(token.attrGet("order")),
         }),
       },
     },

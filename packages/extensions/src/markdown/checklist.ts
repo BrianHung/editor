@@ -12,7 +12,7 @@ const checkboxOf = (tokens: readonly Token[], item: number) => {
 function pieceOpen(state: StateCore, open: Token, n: number): Token {
   if (open.type !== "ordered_list_open" || n === 0) return open;
   const piece = Object.assign(new state.Token(open.type, open.tag, open.nesting), open, { attrs: open.attrs && [...open.attrs] });
-  piece.attrSet("start", String((Number(open.attrGet("start")) || 1) + n));
+  piece.attrSet("start", String(Number(open.attrGet("start") ?? 1) + n));
   return piece;
 }
 

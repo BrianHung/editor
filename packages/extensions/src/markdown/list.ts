@@ -62,7 +62,7 @@ export const defineListMarkdown = () =>
     },
     tokens: {
       bullet_list: { block: "bullet_list", getAttrs: (_, tokens, i) => ({ tight: listIsTight(tokens, i) }) },
-      ordered_list: { block: "ordered_list", getAttrs: (token, tokens, i) => ({ order: Number(token.attrGet("start")) || 1, tight: listIsTight(tokens, i) }) },
+      ordered_list: { block: "ordered_list", getAttrs: (token, tokens, i) => ({ order: Number(token.attrGet("start") ?? 1), tight: listIsTight(tokens, i) }) },
       list_item: { block: "list_item" },
     },
   });

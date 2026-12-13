@@ -212,6 +212,8 @@ describe("flat lists in and out", () => {
     const doc = schema.node("doc", null, [item(3, "a"), item(null, "b"), item(1, "c"), item(null, "d"), item(5, "e")]);
     expect(format.serialize(doc)).toBe("3. a\n4. b\n\n1) c\n2) d\n\n5. e\n");
     expect(format.parse(format.serialize(doc)).eq(doc)).toBe(true);
+    const zero = schema.node("doc", null, [item(0, "a"), item(null, "b")]);
+    expect(format.parse(format.serialize(zero)).eq(zero)).toBe(true);
     expect(format.serialize(format.parse("> 3. a\n> 4. b\n"))).toBe("> 3. a\n> 4. b\n");
   });
 
