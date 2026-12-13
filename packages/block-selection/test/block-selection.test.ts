@@ -1,5 +1,6 @@
-import { addEffects, defineEffect, effectsOf, remote, union } from "@editor-components/core";
+import { addEffects, createState, defineEffect, effectsOf, remote, union } from "@editor-components/core";
 import { defineColor, setColor } from "@editor-components/extensions/color";
+import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setHeading } from "@editor-components/extensions/heading";
 import { toggleBulletList } from "@editor-components/extensions/list";
 import { defineBasicExtension } from "@editor-components/basic";
@@ -412,4 +413,24 @@ test("Delete over blocks selected as such takes those blocks alone: an item's ti
   view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, start.tag.a ?? 0)));
   press("Backspace");
   expect(current?.doc()).toBe('doc(paragraph("before"), bullet_list(list_item(paragraph("x"))), paragraph("after"))');
+});
+
+test("Turn into on an item selected as a block turns it as a cursor in it would, keeping its children after it, and the blocks stay selected", () => {
+  const base = createState(extension, { content: doc(ul(li(p("a")), li(p("b"), ul(li(p("c")))))) });
+  let item = 0;
+  base.doc.descendants((node, pos) => void (node.type.name === "list_item" && node.firstChild?.textContent === "b" && (item = pos)));
+  const turnable = blockTypesOf(base).filter((type) => type.turnInto && type.id !== "text");
+  expect(turnable.length).toBeGreaterThan(5);
+  for (const type of turnable) {
+    const turned = (selection: Selection) => {
+      let state = base.apply(base.tr.setSelection(selection));
+      const answer = type.turnInto!(state);
+      const ran = keepBlockSelection(type.turnInto!)(state, (tr) => (state = state.apply(tr)));
+      expect(ran, type.id).toBe(answer);
+      return state;
+    };
+    const asBlock = turned(BlockSelection.create(base.doc, item));
+    expect(asBlock.doc.toString(), type.id).toBe(turned(TextSelection.create(base.doc, item + 2)).doc.toString());
+    expect(isBlockSelection(asBlock.selection), type.id).toBe(true);
+  }
 });

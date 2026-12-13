@@ -140,8 +140,13 @@ export const keepBlockSelection =
       (tr) => {
         const from = tr.mapping.map(before.from, 1);
         const to = tr.mapping.map(before.to, -1);
-        const range = from < to ? blockRangeOf(state, TextSelection.between(tr.doc.resolve(from), tr.doc.resolve(to))) : null;
-        dispatch(range ? tr.setSelection(BlockSelection.fromRange(tr.doc, range)) : tr);
+        if (from >= to) return dispatch(tr);
+        const [$from, $to] = [tr.doc.resolve(from), tr.doc.resolve(to)];
+        // The blocks the text between the ends stands for, as a list made around them; where a table
+        // or a leaf at an end leaves no such range, the blocks between the ends as they are.
+        const range = blockRangeOf(state, TextSelection.between($from, $to));
+        const selection = range ? BlockSelection.fromRange(tr.doc, range) : BlockSelection.between($from, $to);
+        dispatch(selection ? tr.setSelection(selection) : tr);
       },
       view,
     );

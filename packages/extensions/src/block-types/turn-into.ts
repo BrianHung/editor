@@ -1,6 +1,6 @@
 import { sequence } from "@editor-components/core";
 import { type Attrs, Fragment, type Node, NodeRange, type NodeType, type ResolvedPos, Slice } from "prosemirror-model";
-import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import { AllSelection, type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { canJoin, findWrapping, liftTarget, Mapping, ReplaceAroundStep } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { holdsItems } from "../utils/list";
@@ -400,6 +400,15 @@ export const turnInto =
   (state, dispatch, view) => {
     const { from, to } = state.selection;
     const blocks = selected(state.doc, from, to, options.into);
+    // A selection of whole blocks (a block selection, say) maps through the blocks leaving by its
+    // ends, which can land past the title the command must turn: their text is selected instead,
+    // the titles and not their children, as a cursor in them would turn them.
+    const spans = [...blocks.runs, ...blocks.held];
+    if (!(state.selection instanceof TextSelection || state.selection instanceof NodeSelection || state.selection instanceof AllSelection) && spans.length) {
+      const start = Math.min(...spans.map((span) => span.from));
+      const end = Math.max(...spans.map((span) => span.to));
+      state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, start, end)));
+    }
     if (!options.children) {
       if (!blocks.ranges.length) return command(state, dispatch, view);
       if (blocks.ranges.some((range) => liftTarget(range) === null)) return false;
