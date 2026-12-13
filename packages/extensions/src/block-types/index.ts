@@ -1,10 +1,10 @@
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
-import { defineFacet, type Facet, facetValue, isActive, setBlockType } from "@editor-components/core";
+import { defineFacet, type Facet, facetValue, isActive } from "@editor-components/core";
 import { titled } from "../utils/titled";
-import { turnInto } from "./turn-into";
+import { setTextblockType, turnInto } from "./turn-into";
 
-export { type TurnIntoOptions, turnInto } from "./turn-into";
+export { setTextblockType, type TurnIntoOptions, turnInto } from "./turn-into";
 /** @internal Shared with `@editor-components/columns`, which needs the same reading of a block's title. Not API. */
 export { titled } from "../utils/titled";
 
@@ -70,7 +70,7 @@ const paragraphType: BlockType = {
   keywords: ["paragraph"],
   icon: "text",
   node: "paragraph",
-  turnInto: turnInto(setBlockType("paragraph")),
+  turnInto: turnInto(setTextblockType("paragraph")),
   isActive: (state) => isActive(state, "paragraph"),
 };
 

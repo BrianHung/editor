@@ -1,6 +1,7 @@
 ---
 "@editor-components/media": patch
 "@editor-components/extensions": patch
+"@editor-components/code-block": patch
 "@editor-components/markdown": patch
 "@editor-components/columns": patch
 "@editor-components/embed": patch
@@ -26,3 +27,5 @@ Markdown: reading no longer depends on the order the Markdown extensions are add
 Copy: only a flat list's items, written as `<ul>` and `<ol>`, are joined into one list per run, and a numbered run that starts again is a list of its own. Two numbered lists side by side, or a toggle list beside a bulleted one, used to paste back as one list. A flat numbered item keeps its number when pasted back.
 
 Comments: undo puts a comment's ends back by position. Each end keeps the content deleted from under it as a slice, where it was and how far into it the end was, and an undo or redo that puts the same content back at the same place puts the end back; earlier cuts inside that content come back with it. It used to rebuild deleted text as strings and compare a count of characters with a count of positions, so a deletion at a comment's start followed by Enter, a deletion across paragraphs, and Backspace over a word then typing, each undone, cut the comment short or orphaned it.
+
+Turn into keeps a nested item at its level and every block's id. A block already the kind asked for (a bullet made bulleted, a quote made a quote) stays as it is rather than being toggled out of its list or quote. A flat list's items take the new kind where they are, one at a time, so a quote holding items is never wrapped in a list. Turning blocks into a list makes each an item, a heading or to-do made its paragraph. The commands that change a textblock's type (`setParagraph`, `setHeading`, `setChecklist`, `setCodeBlock`) keep the attributes both types have, a block id among them, through the new `setTextblockType`, so a block keeps its id without block-ids having to give it back, and lines made one code block keep the first's.

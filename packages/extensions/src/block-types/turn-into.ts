@@ -1,11 +1,41 @@
 import { sequence } from "@editor-components/core";
-import { Fragment, type Node, NodeRange, type NodeType, type ResolvedPos, Slice } from "prosemirror-model";
+import { type Attrs, Fragment, type Node, NodeRange, type NodeType, type ResolvedPos, Slice } from "prosemirror-model";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { canJoin, findWrapping, liftTarget, ReplaceAroundStep } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { holdsItems } from "../utils/list";
 import { sharedAttrs } from "../utils/schema";
 import { titled } from "../utils/titled";
+
+/**
+ * Make the selected textblocks `type` with `attrs`, as prosemirror-commands' `setBlockType` does,
+ * keeping the attributes both types have (a block id, say), so each stays the same block. Applies
+ * when a selected textblock that can be one isn't one with them already.
+ */
+export const setTextblockType =
+  (name: string, attrs: Attrs = {}): Command =>
+  (state, dispatch) => {
+    const type = state.schema.nodes[name];
+    if (!type) return false;
+    const attrsOf = (node: Node): Attrs => ({ ...sharedAttrs(node, type), ...attrs });
+    const is = (node: Node) => node.type === type && Object.entries(attrsOf(node)).every(([key, value]) => node.attrs[key] === value);
+    let applies = false;
+    for (const { $from, $to } of state.selection.ranges)
+      state.doc.nodesBetween($from.pos, $to.pos, (node, pos) => {
+        if (applies || !node.isTextblock) return !applies;
+        if (is(node)) return false;
+        const $pos = state.doc.resolve(pos);
+        applies = node.type === type || $pos.parent.canReplaceWith($pos.index(), $pos.index() + 1, type);
+        return false;
+      });
+    if (!applies) return false;
+    if (dispatch) {
+      const tr = state.tr;
+      for (const { $from, $to } of state.selection.ranges) tr.setBlockType($from.pos, $to.pos, type, attrsOf);
+      dispatch(tr.scrollIntoView());
+    }
+    return true;
+  };
 
 /** Options for `turnInto`. */
 export interface TurnIntoOptions {
@@ -33,9 +63,10 @@ interface Selected {
   ranges: NodeRange[];
   /** The selected blocks in no wrapper (the document's own, or a column's), from before each to after it. */
   loose: Span[];
-  /** The selected blocks not in an `into` already, a span for each run of them; `kept` says whether any is. */
+  /** The selected blocks not in an `into` already, a span for each run of them. */
   runs: Span[];
-  kept: boolean;
+  /** The selected blocks in one already, a span for each. */
+  held: Span[];
   /** Whether the selected blocks are in more than one box (`boxOf`): more than one column. */
   split: boolean;
 }
@@ -52,7 +83,13 @@ function boxOf($pos: ResolvedPos): Node {
 /** Whether `type` is a plain wrapper, toggled with `toggleWrap`: neither a list nor titled. */
 function isWrap(type: NodeType): boolean {
   const sample = type.createAndFill();
-  return !!sample && !holdsItems(sample) && !titled(sample);
+  return !!sample && !holdsItems(sample) && !titledType(type);
+}
+
+/** Whether `type` is titled (a toggle heading, a flat list's item), where the command changes a level or a kind rather than toggling. */
+function titledType(type: NodeType): boolean {
+  const sample = type.createAndFill();
+  return !!sample && titled(sample);
 }
 
 /**
@@ -83,7 +120,7 @@ function selected(doc: Node, from: number, to: number, into?: string): Selected 
   const ranges: NodeRange[] = [];
   const runs: Span[] = [];
   const loose: Span[] = [];
-  let kept = false;
+  const held: Span[] = [];
   // The box (`boxOf`) of the run being added to, or null when the last block ended it.
   let runBox: Node | null = null;
   let firstBox: Node | null = null;
@@ -96,12 +133,13 @@ function selected(doc: Node, from: number, to: number, into?: string): Selected 
     const box = boxOf($pos);
     firstBox ??= box;
     if (box !== firstBox) split = true;
+    const item = titled(parent);
     if (type && inside($pos, type, wrap)) {
-      kept = true;
+      // A later block of an item is its child, which its title's kind or level covers.
+      if (!item || index === 0) held.push({ from: pos + 1, to: pos + node.nodeSize - 1 });
       runBox = null;
       return false;
     }
-    const item = titled(parent);
     if (item && index !== 0) return false;
     const run = runs.at(-1);
     if (runBox === box && run) run.to = pos + node.nodeSize - 1;
@@ -120,7 +158,7 @@ function selected(doc: Node, from: number, to: number, into?: string): Selected 
     else ranges.push(new NodeRange(doc.resolve(start), doc.resolve(end), $pos.depth));
     return false;
   });
-  return { ranges, loose, runs, kept, split };
+  return { ranges, loose, runs, held, split };
 }
 
 /**
@@ -322,10 +360,12 @@ const select =
  * With `into` and `children`:
  * - Items all turned into another list (bulleted to numbered, or to a toggle list) stay where they
  *   are, their list changed around them (`changeLists`), so they and their ids are kept.
+ * - Blocks all in an `into` already stay as they are, where the command would toggle them off.
+ *   In a titled one (a flat list's item, a toggle heading), the command gives each its kind or level.
  * - A selection with blocks in an `into` already and others (a bullet and the paragraph after it,
- *   made bulleted) leaves the first as they are and makes the others `into` beside them, joined to
- *   them unless `into` is a titled one (a toggle heading). A flat list's own command does this. A
- *   quote or callout wraps each stretch directly (`wrapRuns`); a list runs its command on each.
+ *   made bulleted) leaves the first as they are, or gives them the kind or level, and makes the
+ *   others `into` beside them, joined to them unless `into` is a titled one. A quote or callout
+ *   wraps each stretch directly (`wrapRuns`); a list runs its command on each.
  * - Blocks in different columns are made `into` each in their own column, so the row stays.
  * - Anything else leaves and is wrapped again, and where a list command made each block an item of
  *   its own, `joinChildren` puts the children back in their item. The blocks leave only when the
@@ -362,20 +402,28 @@ function turned(
 ): Transaction | null {
   const { from, to } = state.selection;
   const type = children && into ? state.schema.nodes[into] : undefined;
-  const { ranges, loose, runs, kept, split } = blocks;
+  const { ranges, loose, runs, held, split } = blocks;
   const lists = type && !loose.length ? listRuns(ranges, type) : null;
   let tr: Transaction | null;
-  // Runs apart (blocks already `into` between them, or in different columns) go one at a time.
-  if (type && (kept || split) && runs.length && !type.isInGroup("flatList")) {
+  // Runs apart (blocks already `into` between them, or in different columns) go one at a time, and
+  // so do the blocks in a titled `into` already, which the command gives its kind or level.
+  if (type && (held.length || split) && (runs.length || (held.length && titledType(type)))) {
     if (isWrap(type)) {
       tr = state.tr;
       if (!wrapRuns(tr, runs, type)) return null;
     } else {
-      // From the last run, so the runs before it stay where they are.
       const self = turnInto(command, { into, children });
-      tr = made(state, view, ...[...runs].reverse().map((run) => sequence(select(run), self)));
+      // Blocks in a titled one already (a flat list's item, a toggle heading) have its kind or level set.
+      const set: Command = (state, dispatch, view) => command(state, dispatch, view) || true;
+      const spans = [...runs.map((span) => ({ span, run: self })), ...(titledType(type) ? held.map((span) => ({ span, run: set })) : [])];
+      // From the last, so the spans before it stay where they are.
+      spans.sort((a, b) => b.span.from - a.span.from);
+      tr = made(state, view, ...spans.map(({ span, run }) => sequence(select(span), run)));
     }
     if (tr) joinAdjacent(tr, type, tr.mapping.map(from), tr.mapping.map(to));
+  } else if (type && held.length && !runs.length && !titledType(type)) {
+    // Every block is one already, which the command would toggle off: out of its list or quote.
+    return null;
   } else if (!ranges.length) {
     // A wrapper over blocks in several columns would take the row in.
     return type && split && isWrap(type) ? null : made(state, view, command);

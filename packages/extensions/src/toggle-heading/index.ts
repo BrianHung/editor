@@ -57,7 +57,7 @@ function wrapInToggleHeading(tr: Transaction, pos: number, level: number, until 
   if (!range) return false;
   const { heading, toggle, attrs, block, $pos, to } = range;
   const from = $pos.before();
-  tr.setBlockType(from, from + block.nodeSize, heading, attrs);
+  tr.setBlockType(from, from + block.nodeSize, heading, (node) => ({ ...sharedAttrs(node, heading), ...attrs }));
   tr.wrap(new NodeRange(tr.doc.resolve(from), tr.doc.resolve(to), $pos.depth - 1), [{ type: toggle }]);
   return true;
 }

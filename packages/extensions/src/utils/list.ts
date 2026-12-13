@@ -1,5 +1,5 @@
 import { chainCommands, joinTextblockBackward } from "prosemirror-commands";
-import { type Node, NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
+import { type Node, NodeRange, type NodeType } from "prosemirror-model";
 import { findWrapping } from "prosemirror-transform";
 import { liftListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
@@ -36,31 +36,39 @@ export const forListItem =
 export const outdentListItem: Command = forListItem(liftListItem);
 
 /**
- * Whether the blocks from `$from` to `$to` can be wrapped in a list of `type` with the textblock at
- * `$from` made a paragraph: `findWrapping`'s question, asked of the blocks as they would be.
+ * Wrap the selected blocks in a list of `type`, an item each, the textblocks among them that aren't
+ * paragraphs (a heading, a to-do) made paragraphs first, as an item starts with one. Fails when none
+ * needs it, where `wrapInList` does the wrapping.
  */
-function canWrapAsParagraph($from: ResolvedPos, $to: ResolvedPos, type: NodeType, paragraph: NodeType): boolean {
-  const range = $from.blockRange($to);
-  const index = $from.index(-1);
-  if (!range || !$from.node(-1).canReplaceWith(index, index + 1, paragraph)) return false;
-  if (range.depth < $from.depth - 1) return !!findWrapping(range, type);
-  // The textblock is one of the range's own blocks: the wrapping is found for the range with it a paragraph.
-  const parent = range.parent.copy(range.parent.content.replaceChild(index, paragraph.create(null, $from.parent.content)));
-  const inner = new NodeRange(parent.resolve(range.start - $from.start(range.depth)), parent.resolve(range.end - $from.start(range.depth)), 0);
-  return !!findWrapping(range, type, null, inner);
-}
-
-/** Wrap the selection in a list of `type`, its first textblock made a paragraph first, as an item starts with one: a heading or a to-do. */
-const wrapAsParagraph =
+const wrapAsParagraphs =
   (type: NodeType): Command =>
   (state, dispatch) => {
     const { paragraph } = state.schema.nodes;
     const { $from, $to } = state.selection;
-    if (!paragraph || !$from.parent.isTextblock || $from.parent.type === paragraph || !canWrapAsParagraph($from, $to, type, paragraph)) return false;
+    const range = $from.blockRange($to);
+    if (!paragraph || !range) return false;
+    const { parent, startIndex, endIndex } = range;
+    let content = parent.content;
+    // Where each block to make a paragraph starts, inside it.
+    const starts: number[] = [];
+    for (let i = startIndex, pos = range.start; i < endIndex; pos += parent.child(i++).nodeSize) {
+      const child = parent.child(i);
+      if (!child.isTextblock || child.type === paragraph) continue;
+      if (!parent.canReplaceWith(i, i + 1, paragraph)) return false;
+      content = content.replaceChild(i, paragraph.create(sharedAttrs(child, paragraph), child.content));
+      starts.push(pos + 1);
+    }
+    if (!starts.length) return false;
+    // `findWrapping`'s question, asked of the blocks as they would be.
+    const start = range.$from.start(range.depth);
+    const as = parent.copy(content);
+    if (!findWrapping(range, type, null, new NodeRange(as.resolve(range.start - start), as.resolve(range.end - start), 0))) return false;
     if (dispatch) {
-      const tr = state.tr.setBlockType($from.pos, $from.pos, paragraph);
-      const range = tr.doc.resolve(tr.mapping.map($from.pos)).blockRange(tr.doc.resolve(tr.mapping.map($to.pos)));
-      if (!range || !wrapRangeInList(tr, range, type)) return false;
+      // Each stays the size it was, so the range's positions hold.
+      const tr = state.tr;
+      for (const pos of starts) tr.setBlockType(pos, pos, paragraph, (node) => sharedAttrs(node, paragraph));
+      const made = tr.doc.resolve(range.start).blockRange(tr.doc.resolve(range.end));
+      if (!made || !wrapRangeInList(tr, made, type)) return false;
       dispatch(tr.scrollIntoView());
     }
     return true;
@@ -68,8 +76,8 @@ const wrapAsParagraph =
 
 /**
  * Wrap in the list type of this name, lift out of it when the selection is on one's line, or turn
- * the list it is in into one. A heading or to-do becomes the item's paragraph. A block further down
- * an item is wrapped in a list of its own, under the item.
+ * the list it is in into one. Each selected block is an item, a heading or to-do made its paragraph.
+ * A block further down an item is wrapped in a list of its own, under the item.
  */
 export const toggleList =
   (name: string): Command =>
@@ -82,7 +90,7 @@ export const toggleList =
       return true;
     }
     if (list?.node.type === type) return outdentListItem(state, dispatch, view);
-    return chainCommands(wrapInList(type), wrapAsParagraph(type))(state, dispatch, view);
+    return chainCommands(wrapAsParagraphs(type), wrapInList(type))(state, dispatch, view);
   };
 
 /**

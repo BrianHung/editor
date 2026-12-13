@@ -1,4 +1,4 @@
-import { createState, union } from "@editor-components/core";
+import { createState, defineNodeAttr, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { markdownOf } from "@editor-components/markdown";
@@ -82,6 +82,49 @@ function flatDoc(schema: Schema, random: () => number): Node {
   return nodes.doc!.create(null, blocks);
 }
 
+/** Each textblock's text, with its id and how many items it is in (a list item, a to-do, a flat list's item), counting its own. */
+function lines(doc: Node): Map<string, { id: unknown; level: number }> {
+  const out = new Map<string, { id: unknown; level: number }>();
+  const isItem = (node: Node) => ["list_item", "checklist_item", "list"].includes(node.type.name);
+  doc.descendants((node, pos) => {
+    if (!node.isTextblock) return true;
+    const $pos = doc.resolve(pos + 1);
+    let level = 0;
+    for (let d = $pos.depth; d > 0; d--) if (isItem($pos.node(d))) level++;
+    out.set(node.textContent, { id: node.attrs.id, level });
+    return false;
+  });
+  return out;
+}
+
+/**
+ * The texts of the item titles between `from` and `to` that aren't in another selected title's item,
+ * which takes them in with it: the items a list-to-list Turn into keeps at their level.
+ */
+function titles(doc: Node, from: number, to: number): string[] {
+  const out: string[] = [];
+  doc.nodesBetween(from, to, (node, pos, parent, index) => {
+    if (!node.isTextblock) return true;
+    const $pos = doc.resolve(pos);
+    const under = (d: number) => {
+      const title = $pos.node(d).firstChild;
+      const start = $pos.start(d);
+      return !!title?.isTextblock && start < to && start + title.nodeSize > from;
+    };
+    let taken = false;
+    for (let d = $pos.depth - 1; d > 0 && !taken; d--) taken = $pos.index(d) > 0 && under(d);
+    if (parent && ["list_item", "list"].includes(parent.type.name) && index === 0 && !taken) out.push(node.textContent);
+    return false;
+  });
+  return out;
+}
+
+/**
+ * An id on every block, as block-ids keeps one, but without its plugin, which would give back an id
+ * a command dropped: the command itself must keep it.
+ */
+const ids = defineNodeAttr({ type: (type) => type.isBlock && !type.isLeaf && type !== type.schema.topNodeType, attr: "id", default: null });
+
 const texts = (doc: Node) => {
   const out: string[] = [];
   doc.descendants((node) => void (node.isText && out.push(node.text!)));
@@ -90,19 +133,24 @@ const texts = (doc: Node) => {
 
 describe("turnInto, fuzzed over every block type", () => {
   for (const [name, extension, make] of [
-    ["nested lists", union(defineBasicExtension(), defineCallout(), defineTable()), nestedDoc],
-    ["flat lists", union(defineBasicExtension({ lists: "flat" }), defineCallout(), defineTable()), flatDoc],
+    ["nested lists", union(defineBasicExtension(), defineCallout(), defineTable(), ids), nestedDoc],
+    ["flat lists", union(defineBasicExtension({ lists: "flat" }), defineCallout(), defineTable(), ids), flatDoc],
   ] as const) {
     // Each round asks every type twice and undoes it, about 15,000 commands in all; that takes a
     // few seconds alone and far longer on a loaded machine, so the time allowed is generous.
-    test(`${name}: random selections never throw, the dry run agrees, a yes changes the document, nothing is lost, and one undo gives back the document`, {
+    test(`${name}: random selections never throw, the dry run agrees, a yes changes the document, nothing is lost, each block keeps its id, an item made another kind of item keeps its level, and one undo gives back the document`, {
       timeout: 120_000,
     }, () => {
       const base = createState(extension);
       const types = blockTypesOf(base).filter((type) => type.turnInto);
       const random = seeded(12);
       for (let round = 0; round < 400; round++) {
-        const doc = make(base.schema, random);
+        const made = make(base.schema, random);
+        // Every block given an id, as block-ids gives them.
+        const named = EditorState.create({ schema: base.schema, doc: made }).tr;
+        let id = 0;
+        made.descendants((node, pos) => void ("id" in node.attrs && named.setNodeAttribute(pos, "id", `id${id++}`)));
+        const doc = named.doc;
         const positions: number[] = [];
         doc.descendants((node, pos) => {
           if (node.isTextblock) for (let i = 0; i <= node.content.size; i++) positions.push(pos + 1 + i);
@@ -126,6 +174,15 @@ describe("turnInto, fuzzed over every block type", () => {
           expect(state.doc.eq(doc), `${where} changed nothing`).toBe(false);
           if (type.id === "code") expect(texts(state.doc).replace(/\n/g, "|"), where).toBe(texts(doc));
           else expect(texts(state.doc), where).toBe(texts(doc));
+          const before = lines(doc);
+          const kept = titles(doc, Math.min(a, b), Math.max(a, b));
+          // A to-do in nested lists is a block of its own, which holds no items: an item's children follow it out.
+          const levels = type.group === "list" && (type.node !== "checklist_item" || kept.length === 1);
+          for (const [text, { id, level }] of lines(state.doc)) {
+            // Lines made one (code) keep the first one's id.
+            expect(id, `${where}: the id of ${text}`).toBe(before.get(text.split("\n")[0]!)?.id);
+            if (levels && kept.includes(text)) expect(level, `${where}: the level of ${text}`).toBe(before.get(text)?.level);
+          }
           undo(state, (tr) => (state = state.apply(tr)));
           expect(state.doc.toString(), `${where}, undone`).toBe(doc.toString());
         }

@@ -9,6 +9,7 @@ import {
   createListSpec,
   createSplitListCommand,
   createToggleListCommand,
+  createWrapInListCommand,
   isListNode,
   joinListUp,
   type ListAttributes,
@@ -206,6 +207,7 @@ const kindType = (kind: ListKind, type: Omit<BlockType, "group" | "node" | "attr
   group: "list",
   node: "list",
   attrs: { kind },
-  turnInto: turnInto(toggleList({ kind }), { into: "list", children: true }),
+  // Never toggled off: an item this kind already stays one.
+  turnInto: turnInto(withFlatList(createWrapInListCommand<ListAttributes>({ kind })), { into: "list", children: true }),
   isActive: (state) => listKindOf(state) === kind,
 });

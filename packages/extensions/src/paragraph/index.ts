@@ -1,9 +1,9 @@
-import { Priority, defineKeymap, defineNodes, isActive, setBlockType, union, withPriority } from "@editor-components/core";
-import { blockTypes, turnInto } from "../block-types";
+import { Priority, defineKeymap, defineNodes, isActive, union, withPriority } from "@editor-components/core";
+import { blockTypes, setTextblockType, turnInto } from "../block-types";
 import type { Command } from "prosemirror-state";
 
 /** Make the selected textblocks paragraphs. */
-export const setParagraph: Command = setBlockType("paragraph");
+export const setParagraph: Command = setTextblockType("paragraph");
 
 /** A paragraph: the default block, so it comes first in the schema. ⌘⌥0 turns a block back into one; its block type is `"text"`. */
 export function defineParagraph() {

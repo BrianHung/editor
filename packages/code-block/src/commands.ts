@@ -1,4 +1,5 @@
-import { insertParagraph, sequence, setBlockType } from "@editor-components/core";
+import { insertParagraph, sequence } from "@editor-components/core";
+import { setTextblockType } from "@editor-components/extensions/block-types";
 import type { Command, EditorState } from "prosemirror-state";
 import { Fragment, Slice } from "prosemirror-model";
 import { Selection, TextSelection } from "prosemirror-state";
@@ -11,7 +12,7 @@ import { isCodeBlock, targetCodeBlock } from "./schema";
 const INDENT = "  ";
 
 /** Make the selected blocks code, in no language: ⌘⌥C. Set one with `setCodeLanguage(language)`. */
-export const setCodeBlock: Command = setBlockType("code_block");
+export const setCodeBlock: Command = setTextblockType("code_block");
 
 /** Set the language of the code block at `pos`, or the selection's. Fails when it has that language. */
 export const setCodeLanguage =

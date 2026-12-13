@@ -1,5 +1,5 @@
 import { defineInputRule, defineKeymap, defineNodes, definePlugin, enter, isActive, setBlockType, union, isDOMElement } from "@editor-components/core";
-import { blockTypes, turnInto } from "../block-types";
+import { blockTypes, setTextblockType, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
@@ -53,7 +53,7 @@ const pressToTick = () =>
 
 export { toggleChecked };
 /** Make the selected textblocks to-dos. */
-export const setChecklist: Command = setBlockType("checklist_item");
+export const setChecklist: Command = setTextblockType("checklist_item");
 
 /** Words a to-do's box has, for people who can't see it. */
 export interface ChecklistLabels {

@@ -391,6 +391,7 @@ const creatorsOn = ({
   setPageAttrs: () => [pageAttrs.setPageAttrs({ fullWidth: true }), pageAttrs.setPageAttrs({})],
   setTableOfContentsColor: () => [toc.setTableOfContentsColor("red", first("table_of_contents"))],
   setTextAlign: () => [textAlign.setTextAlign("center"), textAlign.setTextAlign(null)],
+  setTextblockType: () => [blockTypes.setTextblockType("heading", { level: 2 }), blockTypes.setTextblockType("paragraph")],
   setToggleHeading: () => [toggleHeading.setToggleHeading({ level: 2 })],
   showReview: () => [review.showReview("<p>Before</p>")],
   supplyEmojiStore: () => [emoji.supplyEmojiStore(createEmojiStore({ deferStorage: true }))],

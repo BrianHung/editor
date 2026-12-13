@@ -322,3 +322,70 @@ describe("turnInto", () => {
     expect(state.doc.eq(before)).toBe(true);
   });
 });
+
+describe("turnInto keeps an item at its level and its block's id", () => {
+  const flat = union(defineBasicExtension({ lists: "flat" }), defineCallout());
+  const f = tagged(flat);
+  const list = has(f.list);
+  const flatQuote = has(f.blockquote);
+  const bullet = (...content: Tagged[]) => list({ kind: "bullet" }, ...content);
+  const flatType = (id: string) => blockTypesOf(stateOf(flat, f.doc(f.p()))).find((each) => each.id === id)!.turnInto!;
+  // A nested bullet between two others, under the item "a".
+  const nested = (b: Tagged) => doc(ul(li(p("a"), ul(li(p("p")), b, li(p("n"))))));
+  const flatNested = (b: Tagged) => f.doc(bullet(f.p("a"), bullet(f.p("p")), b, bullet(f.p("n"))));
+
+  test("a nested item made the kind it is already stays as it is, in nested and flat lists", () => {
+    apply(extension, nested(li(p("<a>b"))), blockType("bulleted-list"), null);
+    apply(extension, doc(ul(li(p("a"), ol(li(p("<a>b")))))), blockType("numbered-list"), null);
+    apply(extension, doc(ul(li(p("a"), toggleList(li(p("<a>b")))))), blockType("toggle-list"), null);
+    apply(extension, doc(quote(p("<a>q"))), blockType("quote"), null);
+    apply(extension, doc(callout(p("<a>q"))), blockType("callout"), null);
+    apply(flat, flatNested(bullet(f.p("<a>b"))), flatType("bulleted-list"), null);
+    for (const kind of ["ordered", "task", "toggle"] as const) {
+      const id = { ordered: "numbered-list", task: "to-do-list", toggle: "toggle-list" }[kind];
+      apply(flat, f.doc(bullet(f.p("a"), list({ kind }, f.p("<a>b")))), flatType(id), null);
+    }
+  });
+
+  test("flat items made another kind keep their children as they are, and a quote holding items isn't taken into a list: its text leaves it, as from any quote", () => {
+    apply(flat, f.doc(bullet(f.p("<a>a"), f.p("b<b>"))), flatType("numbered-list"), f.doc(list({ kind: "ordered" }, f.p("<a>a"), f.p("b<b>"))));
+    apply(
+      flat,
+      f.doc(flatQuote(f.p("<a>q"), bullet(f.p("a"))), bullet(f.p("b<b>"))),
+      flatType("numbered-list"),
+      f.doc(list({ kind: "ordered" }, f.p("<a>q")), flatQuote(list({ kind: "ordered" }, f.p("a"))), list({ kind: "ordered" }, f.p("b<b>"))),
+    );
+  });
+
+  test("a nested item made another kind of item stays at its level, between its neighbours", () => {
+    apply(extension, nested(li(p("<a>b"))), blockType("numbered-list"), doc(ul(li(p("a"), ul(li(p("p"))), ol(li(p("<a>b"))), ul(li(p("n")))))));
+    for (const kind of ["ordered", "task", "toggle"] as const) {
+      const id = { ordered: "numbered-list", task: "to-do-list", toggle: "toggle-list" }[kind];
+      apply(flat, flatNested(bullet(f.p("<a>b"))), flatType(id), flatNested(list({ kind }, f.p("<a>b"))));
+    }
+  });
+
+  test("a block keeps its id through every kind it can become, wrapped in a quote or callout too; lines made one keep the first's", () => {
+    const ids = defineNodeAttr({ type: (type) => type.isTextblock, attr: "id", default: null });
+    for (const [name, base] of [
+      ["nested", union(extension, ids)],
+      ["flat", union(flat, ids)],
+    ] as const) {
+      const { doc, p, h1, quote, checklist_item: todo } = tagged(base);
+      const starts = [doc(p({ id: "x" }, "<a>a")), doc(h1({ id: "x" }, "<a>a")), doc(quote(p({ id: "x" }, "<a>a")))];
+      if (todo) starts.push(doc(todo({ id: "x" }, "<a>a")));
+      for (const start of starts)
+        for (const type of blockTypesOf(stateOf(base, start))) {
+          if (!type.turnInto) continue;
+          let state = stateOf(base, start);
+          type.turnInto(state, (tr) => (state = state.apply(tr)));
+          let id: unknown = null;
+          state.doc.descendants((node) => void (node.isTextblock && (id = node.attrs.id)));
+          expect(id, `${name}: ${start} made ${type.id}`).toBe("x");
+        }
+      let state = stateOf(base, doc(p({ id: "x" }, "<a>a"), p({ id: "y" }, "b<b>")));
+      blockTypesOf(state).find((type) => type.id === "code")!.turnInto!(state, (tr) => (state = state.apply(tr)));
+      expect(state.doc.firstChild!.attrs.id, name).toBe("x");
+    }
+  });
+});
