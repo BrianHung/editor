@@ -122,7 +122,9 @@ describe("lists", () => {
     roundTrips(doc(n("bullet_list", n("list_item", p()), n("list_item", p("b")))));
     roundTrips(doc(n("ordered_list", n("list_item", p()), n("list_item", p()))));
     roundTrips(doc(n("bullet_list", { tight: false }, n("list_item", p()), n("list_item", p("b")))));
-    roundTrips(doc(n("bullet_list", n("list_item", p(), n("bullet_list", { tight: false }, n("list_item", p("x")), n("list_item", p("y")))), n("list_item", p("b")))));
+    roundTrips(
+      doc(n("bullet_list", n("list_item", p(), n("bullet_list", { tight: false }, n("list_item", p("x")), n("list_item", p("y")))), n("list_item", p("b")))),
+    );
   });
 
   test("an item of several paragraphs keeps them apart in a loose list, and two lists in a row stay two", () => {
