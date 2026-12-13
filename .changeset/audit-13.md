@@ -2,6 +2,7 @@
 "@editor-components/media": patch
 "@editor-components/extensions": patch
 "@editor-components/markdown": patch
+"@editor-components/columns": patch
 ---
 
 Media: a width or height under half a pixel, in Markdown or pasted HTML, is read as none rather than throwing; a fractional one is rounded.
@@ -13,3 +14,5 @@ Markdown: an item that is only a task's box (`- [ ]`, `- [x]`) reads as an empty
 Turn into: a list item or toggle heading whose children end with a block a text selection can't end in (a divider, a table) takes it along into what it becomes, rather than throwing, in the dry run as in the run. With `children`, the dry run answers whether the run changes the document: it said yes where a nested item was numbered already and the run did nothing, and a flat list's item holding captioned code said yes and changed nothing.
 
 Keys: Backspace's and Delete's other keys (Mod-Backspace, Shift-Backspace, Mod-Delete, and on macOS Ctrl-h, Alt-Backspace, Ctrl-d and the rest) run `deleteBackward` and `deleteForward`, so every extension's Backspace and Delete handlers apply to them. They ran ProseMirror's own commands, so Mod-Backspace at the start of a list item joined it to the item above where Backspace lifts it out.
+
+Columns: Backspace at the start of a column joins its line into the column before only when that column ends with a line that takes the line as it is. A column ending with code that can't take the line's marks or breaks, captioned code, a table or a divider has that block selected instead, as on the page; the line used to be split into the code and the row lost. Backspace at the start of a line after a row joins it to the row's last column, rather than making it a column of its own.

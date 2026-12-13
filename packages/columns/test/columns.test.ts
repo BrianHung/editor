@@ -111,6 +111,33 @@ test("Backspace at a column's start joins it to the column before, which then gi
   expect(view.state.selection.from).toBe(at(view, "A2B") + 3);
 });
 
+test("Backspace at a column's start joins only into a line that takes its content as it is; otherwise it selects the block before", () => {
+  const extension = union(defineBasicExtension(), defineColumns());
+  const b = tagged(extension);
+  const code = b.code_block!;
+  const figure = b.code_figure!(code("code"), b.code_caption!("cap"));
+  for (const last of [code("code"), figure, b.hr()]) {
+    const doc = b.doc(b.column_list!(b.column!(b.p("a"), last), b.column!(b.p("<a>b", b.strong!("c"), b.br(), "d"))));
+    current = setup(extension, doc);
+    current.press("Backspace");
+    expect(current.view.state.doc.eq(doc), `${last}`).toBe(true);
+    const { selection } = current.view.state;
+    expect(selection instanceof NodeSelection && selection.node.eq(last), `${last}`).toBe(true);
+    current.destroy();
+  }
+  current = setup(extension, b.doc(b.column_list!(b.column!(code("code")), b.column!(b.p("<a>b")))));
+  current.press("Backspace");
+  expect(current.doc()).toBe('doc(code_block("codeb"))');
+});
+
+test("Backspace at the start of a line after a row joins it to the end of the row's last column", () => {
+  const { view, doc, select, press } = page(`${row("<p>A</p>", "<p>B</p>")}<p>C</p>`);
+  select(at(view, "C") + 1);
+  press("Backspace");
+  expect(doc()).toBe('doc(column_list(column(paragraph("A")), column(paragraph("BC"))))');
+  expect(view.state.selection.from).toBe(at(view, "BC") + 2);
+});
+
 test("Backspace at the start of a list item with items under it, first in a column, takes the item out of the list, its children kept", () => {
   const { view, doc, select, press } = page(row("<p>A</p>", "<ul><li><p>x</p><ul><li><p>child</p></li></ul></li></ul>"));
   select(at(view, "x") + 1);

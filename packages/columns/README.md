@@ -28,7 +28,8 @@ const extension = union(defineBasicExtension(), defineColumns());
 | Key | Result |
 |---|---|
 | Arrows at a column's first or last line | To the column before or after, in reading order |
-| Backspace at the start of a column | Joins its first line to the end of the column before; a list item with items under it leaves its list first |
+| Backspace at the start of a column | Joins its first line to the end of the column before, when that column ends with a line that takes it as it is; otherwise selects the block the column ends with (a divider, a table, captioned code). A list item with items under it leaves its list first |
+| Backspace at the start of a line after a row | Joins it to the end of the row's last column, the same way |
 
 Dragging needs a handle that drags whole blocks, such as `useBlockHandle` from `@editor-components/block-handle/react`. While a block is dragged past another's side, that block has `data-column-drop="left"` or `"right"`, for a line down that side, and the line between blocks is hidden. The block under the pointer comes from `posAtCoords`, and at most two blocks are measured per move.
 

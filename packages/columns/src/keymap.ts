@@ -1,5 +1,5 @@
 import type { Node, ResolvedPos } from "prosemirror-model";
-import { type Command, Selection, TextSelection } from "prosemirror-state";
+import { type Command, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { titled } from "@editor-components/extensions/block-types";
 import { removeBlocks } from "./commands";
 
@@ -40,35 +40,63 @@ const arrow =
 const joins = (line: Node) => line.type === line.type.schema.nodes.paragraph || line.type === line.type.schema.nodes.heading;
 
 /**
+ * Where the column before the line at `$cursor` ends, when Backspace there joins the line to it: the
+ * line is first in a column after another (`depth` is its column's), or right after a row. Null
+ * otherwise.
+ */
+function columnBefore($cursor: ResolvedPos, depth: number): number | null {
+  if (depth) return $cursor.index(depth - 1) > 0 ? $cursor.before(depth) - 1 : null;
+  const index = $cursor.index($cursor.depth - 1);
+  const before = index > 0 ? $cursor.node($cursor.depth - 1).child(index - 1) : null;
+  return before?.type.name === "column_list" ? $cursor.before() - 2 : null;
+}
+
+/**
  * Backspace at the start of a column's first line joins the line to the end of the column before,
- * as it would join two lines on the page. A column it leaves empty goes; a row left with one
- * column gives way to its blocks. Only a paragraph or heading, alone or in quotes and callouts,
- * joins: a list item, a to-do or a toggle heading is its own block's, whose Backspace makes it text
- * where it is, as it does anywhere else. In the first column there is no column before, so a heading
- * first there is the page's Backspace's (block keys turn it into text).
+ * as it would join two lines on the page, and so does Backspace at the start of a line after a row,
+ * to the row's last column. A column it leaves empty goes; a row left with one column gives way to
+ * its blocks. Only a paragraph or heading, alone or in quotes and callouts, joins: a list item, a
+ * to-do or a toggle heading is its own block's, whose Backspace makes it text where it is, as it
+ * does anywhere else. In the first column there is no column before, so a heading first there is
+ * the page's Backspace's (block keys turn it into text).
+ *
+ * The column before must end with a line that takes the line's content as it is (code takes no
+ * bold); a column ending with anything else (a divider, a table, captioned code) has that block
+ * selected instead, as Backspace after it on the page does.
  */
 const backspace: Command = (state, dispatch) => {
   const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
-  if (!$cursor || $cursor.parentOffset > 0) return false;
+  if (!$cursor || $cursor.parentOffset > 0 || !joins($cursor.parent)) return false;
   const depth = columnDepth($cursor);
-  if (!depth || $cursor.index(depth - 1) === 0) return false;
-  if (!joins($cursor.parent)) return false;
-  for (let d = depth; d < $cursor.depth; d++) if ($cursor.index(d) > 0 || (d > depth && titled($cursor.node(d)))) return false;
-  // The line goes with each wrapper it is all of. Where that would leave the next one up without
-  // the block it must start with (a list item's title, with lines under it), its own Backspace runs.
-  let d = $cursor.depth - 1;
-  while (d > depth && $cursor.node(d).childCount === 1) d--;
-  const wrapper = $cursor.node(d);
-  if (d > depth && !wrapper.type.validContent(wrapper.content.cut(wrapper.child(0).nodeSize))) return false;
-  const prev = Selection.findFrom(state.doc.resolve($cursor.before(depth)), -1, true);
+  const columnEnd = columnBefore($cursor, depth);
+  if (columnEnd === null) return false;
+  if (depth) {
+    for (let d = depth; d < $cursor.depth; d++) if ($cursor.index(d) > 0 || (d > depth && titled($cursor.node(d)))) return false;
+    // The line goes with each wrapper it is all of. Where that would leave the next one up without
+    // the block it must start with (a list item's title, with lines under it), its own Backspace runs.
+    let d = $cursor.depth - 1;
+    while (d > depth && $cursor.node(d).childCount === 1) d--;
+    const wrapper = $cursor.node(d);
+    if (d > depth && !wrapper.type.validContent(wrapper.content.cut(wrapper.child(0).nodeSize))) return false;
+  }
   const line = $cursor.parent;
-  if (!(prev instanceof TextSelection) || !prev.$from.parent.type.compatibleContent(line.type)) return false;
+  // The last line of the column before, through the quotes and lists it ends with.
+  let end = state.doc.resolve(columnEnd);
+  while (end.nodeBefore && !end.nodeBefore.isTextblock && !end.nodeBefore.isLeaf && !end.nodeBefore.type.spec.isolating) end = state.doc.resolve(end.pos - 1);
+  const target = end.nodeBefore;
+  if (!target) return false;
+  if (!target.isTextblock || !target.canReplace(target.childCount, target.childCount, line.content)) {
+    const last = state.doc.resolve(columnEnd).nodeBefore;
+    if (!last || !NodeSelection.isSelectable(last)) return false;
+    dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, columnEnd - last.nodeSize)).scrollIntoView());
+    return true;
+  }
   if (dispatch) {
-    const end = prev.from;
-    // The line goes first (it is after `end`, so `end` holds), then its words go on the line before.
+    const at = end.pos - 1;
+    // The line goes first (it is after `at`, so `at` holds), then its words go on the line before.
     const tr = removeBlocks(state.tr, $cursor.before(), $cursor.after());
-    tr.insert(end, line.content);
-    dispatch(tr.setSelection(TextSelection.create(tr.doc, end)).scrollIntoView());
+    tr.insert(at, line.content);
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, at)).scrollIntoView());
   }
   return true;
 };
