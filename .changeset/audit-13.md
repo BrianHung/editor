@@ -42,3 +42,5 @@ Suggestions: every edit in the suggest mode is recorded. Typing is recorded as b
 Turn into on blocks selected as blocks turns them as a cursor in them would: an item's title is turned and its children stay after it, where the block selection, mapped through the item leaving its list, used to miss the title and leave it a paragraph. And the blocks stay selected when a table or a code block is at an end of them.
 
 Notion paste: its clipboard blocks are read as untrusted, so damaged or unexpected JSON leaves out what it can't read rather than throwing.
+
+Markdown: a tight list whose first item is empty reads back tight. Its tightness was read from the first item's paragraph, which an empty item doesn't have.

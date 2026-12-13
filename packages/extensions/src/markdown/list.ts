@@ -1,10 +1,15 @@
 import { defineMarkdown, type Token } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 
-/** Whether markdown-it read the list opening at `i` as tight: its paragraphs hidden. */
+/**
+ * Whether markdown-it read the list opening at `i` as tight: its items' paragraphs hidden. A list
+ * of empty items has none, and is tight.
+ */
 function listIsTight(tokens: readonly Token[], i: number): boolean {
-  while (++i < tokens.length) if (tokens[i]?.type !== "list_item_open") return !!tokens[i]?.hidden;
-  return false;
+  const level = tokens[i]?.level ?? 0;
+  for (let token = tokens[++i]; token && token.level > level; token = tokens[++i])
+    if (token.type === "paragraph_open" && token.level === level + 2) return token.hidden;
+  return true;
 }
 
 /** Each list's and to-do's marker among `parent`'s children, by index, worked out once per parent (`markers`). */

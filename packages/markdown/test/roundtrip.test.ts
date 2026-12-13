@@ -118,6 +118,13 @@ describe("lists", () => {
     expect(roundTrips(doc(n("ordered_list", { order: 0 }, n("list_item", p("a")), n("list_item", p("b")))))).toBe("0. a\n1. b\n");
   });
 
+  test("a tight list stays tight with an empty item first, or only empty items; a loose one stays loose", () => {
+    roundTrips(doc(n("bullet_list", n("list_item", p()), n("list_item", p("b")))));
+    roundTrips(doc(n("ordered_list", n("list_item", p()), n("list_item", p()))));
+    roundTrips(doc(n("bullet_list", { tight: false }, n("list_item", p()), n("list_item", p("b")))));
+    roundTrips(doc(n("bullet_list", n("list_item", p(), n("bullet_list", { tight: false }, n("list_item", p("x")), n("list_item", p("y")))), n("list_item", p("b")))));
+  });
+
   test("an item of several paragraphs keeps them apart in a loose list, and two lists in a row stay two", () => {
     const md = roundTrips(
       doc(
