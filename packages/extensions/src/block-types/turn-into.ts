@@ -1,7 +1,7 @@
 import { sequence } from "@editor-components/core";
 import { type Attrs, Fragment, type Node, NodeRange, type NodeType, type ResolvedPos, Slice } from "prosemirror-model";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
-import { canJoin, findWrapping, liftTarget, ReplaceAroundStep } from "prosemirror-transform";
+import { canJoin, findWrapping, liftTarget, Mapping, ReplaceAroundStep } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { holdsItems } from "../utils/list";
 import { sharedAttrs } from "../utils/schema";
@@ -135,8 +135,10 @@ function selected(doc: Node, from: number, to: number, into?: string): Selected 
     if (box !== firstBox) split = true;
     const item = titled(parent);
     if (type && inside($pos, type, wrap)) {
-      // A later block of an item is its child, which its title's kind or level covers.
-      if (!item || index === 0) held.push({ from: pos + 1, to: pos + node.nodeSize - 1 });
+      // A later block of an item is its child, which its title's kind or level covers, as are the
+      // blocks inside an item already taken.
+      const last = ranges.at(-1);
+      if ((!item || index === 0) && !(last && pos < last.end)) held.push({ from: pos + 1, to: pos + node.nodeSize - 1 });
       runBox = null;
       return false;
     }
@@ -343,13 +345,32 @@ function made(state: EditorState, view: EditorView | undefined, ...commands: Com
   return tr;
 }
 
-/** Select `span` of the state the command is given. */
-const select =
-  ({ from, to }: Span): Command =>
-  (state, dispatch) => {
-    dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, from, to)));
-    return true;
-  };
+/**
+ * Run `commands`, one per span of `state`, in turn, each with the selection on its span as the ones
+ * before it left it: a run can wrap the block holding a span before it.
+ */
+function overSpans(state: EditorState, view: EditorView | undefined, spans: readonly { span: Span; run: Command }[]): Transaction | null {
+  const mapping = new Mapping();
+  const select =
+    ({ from, to }: Span): Command =>
+    (state, dispatch) => {
+      dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, mapping.map(from), mapping.map(to, -1))));
+      return true;
+    };
+  const tracked =
+    (run: Command): Command =>
+    (state, dispatch, view) =>
+      run(
+        state,
+        dispatch &&
+          ((tr) => {
+            mapping.appendMapping(tr.mapping);
+            dispatch(tr);
+          }),
+        view,
+      );
+  return made(state, view, ...spans.map(({ span, run }) => sequence(select(span), tracked(run))));
+}
 
 /**
  * Make `command` work from any block, as "Turn into" does: the selected blocks leave a list item,
@@ -418,7 +439,7 @@ function turned(
       const spans = [...runs.map((span) => ({ span, run: self })), ...(titledType(type) ? held.map((span) => ({ span, run: set })) : [])];
       // From the last, so the spans before it stay where they are.
       spans.sort((a, b) => b.span.from - a.span.from);
-      tr = made(state, view, ...spans.map(({ span, run }) => sequence(select(span), run)));
+      tr = overSpans(state, view, spans);
     }
     if (tr) joinAdjacent(tr, type, tr.mapping.map(from), tr.mapping.map(to));
   } else if (type && held.length && !runs.length && !titledType(type)) {

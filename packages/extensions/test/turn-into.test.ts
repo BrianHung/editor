@@ -3,7 +3,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { blockTypesOf, turnInto } from "@editor-components/extensions/block-types";
 import { apply, type Builder, collabPeers, stateOf, type Tagged, tagged } from "@editor-components/test-utils";
 import { TextSelection, type Transaction } from "prosemirror-state";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { defineCallout } from "../src/callout";
 import { toggleBlockquote } from "../src/blockquote";
 import { setHeading } from "../src/heading";
@@ -333,6 +333,22 @@ describe("turnInto keeps an item at its level and its block's id", () => {
   // A nested bullet between two others, under the item "a".
   const nested = (b: Tagged) => doc(ul(li(p("a"), ul(li(p("p")), b, li(p("n"))))));
   const flatNested = (b: Tagged) => f.doc(bullet(f.p("a"), bullet(f.p("p")), b, bullet(f.p("n"))));
+
+  test("a run that takes in the block holding a later one leaves that one's selection in its text", () => {
+    const codeFigure = has(f.code_figure);
+    const caption = has(f.code_caption);
+    const heading = has(f.heading);
+    const titled = (...content: Tagged[]) =>
+      has(f.toggle_heading)(heading({ level: 1 }, "<a>t"), flatQuote(codeFigure(has(f.code_block)("c"), caption("d")), f.p()), ...content);
+    const warn = vi.spyOn(console, "warn");
+    for (const start of [f.doc(titled(), f.p("p"), bullet(f.p("b<b>"))), f.doc(bullet(titled()), f.p("p"), bullet(f.p("b<b>")))]) {
+      let state = stateOf(flat, start);
+      const answer = flatType("bulleted-list")(state);
+      expect(flatType("bulleted-list")(state, (tr) => (state = state.apply(tr)))).toBe(answer);
+    }
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
 
   test("a nested item made the kind it is already stays as it is, in nested and flat lists", () => {
     apply(extension, nested(li(p("<a>b"))), blockType("bulleted-list"), null);
