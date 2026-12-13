@@ -64,6 +64,26 @@ function unknownTokens(schema: Schema, tokens: Readonly<Record<string, ParseSpec
   };
 }
 
+/**
+ * A markdown-it plugin that reads an item that is only a task's box (`- [ ]`) as an empty task, as
+ * `@mdit/plugin-tasklist` wants text after the box. An empty to-do is written that way.
+ */
+const emptyTasks: MarkdownItPlugin = (md) => {
+  md.core.ruler.after("task_list", "empty_tasks", (state) => {
+    const { tokens } = state;
+    for (let i = 2; i < tokens.length; i++) {
+      const inline = tokens[i];
+      const box = inline?.type === "inline" ? /^\[([ xX])\]$/.exec(inline.content) : null;
+      if (!inline || !box || tokens[i - 1]?.type !== "paragraph_open" || tokens[i - 2]?.type !== "list_item_open") continue;
+      const input = new state.Token("checkbox_input", "input", 0);
+      input.attrs = [["type", "checkbox"]];
+      if (box[1] !== " ") input.attrSet("checked", "checked");
+      inline.content = "";
+      inline.children = [input];
+    }
+  });
+};
+
 /** A pattern for `word` in either case, a letter at a time: `[hH][tT][tT][pP]`. */
 const anyCase = (word: string) => [...word].map((c) => `[${c}${c.toUpperCase()}]`).join("");
 
@@ -212,7 +232,7 @@ export class Markdown {
       for (const plugin of rule.plugins ?? []) if (!plugins.includes(plugin)) plugins.push(plugin);
     }
     // GitHub's Markdown: tables, strikethrough, autolinks, task lists and alerts, and inline HTML.
-    const md = MarkdownIt({ html: true, linkify: true }).use(tasklist, { label: false }).use(alert);
+    const md = MarkdownIt({ html: true, linkify: true }).use(tasklist, { label: false }).use(emptyTasks).use(alert);
     for (const plugin of plugins) md.use(plugin);
     md.use(unknownTokens(schema, tokens));
     const isContainer = (node: Node) => {

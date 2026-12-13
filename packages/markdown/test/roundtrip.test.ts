@@ -128,6 +128,11 @@ describe("lists", () => {
     expect(md).toBe("- [x] Write\n- [ ] Ship *it*\n\nafter\n");
   });
 
+  test("an empty to-do, checked or not, is a task list item with nothing after its box", () => {
+    expect(roundTrips(doc(n("checklist_item"), n("checklist_item", { checked: true }), p("after")))).toBe("- [ ] \n- [x] \n\nafter\n");
+    expect(markdown.parse("- [ ]\n- [X]").toJSON()).toEqual(doc(n("checklist_item"), n("checklist_item", { checked: true })).toJSON());
+  });
+
   test("a task list mixed with items, and nested tasks, come out of their list as to-dos", () => {
     const read = markdown.parse("- a\n- [ ] task\n  - [x] nested\n- b");
     expect(read.toJSON()).toEqual(
