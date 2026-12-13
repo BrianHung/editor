@@ -2,6 +2,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { markdownOf } from "@editor-components/markdown";
+import { DOMParser } from "prosemirror-model";
 import { expect, test } from "vitest";
 import { defineFile, defineImage, defineVideo } from "../src";
 import { defineMediaMarkdown } from "../src/markdown";
@@ -19,6 +20,17 @@ test("a width or an alignment the schema refuses is read as the default, so the 
   expect(doc.child(1).attrs).toMatchObject({ width: null, align: "center" });
   expect(() => doc.check()).not.toThrow();
   expect(markdown.parse(':::figure{width="50%" align="end"}\n![](a.png)\n:::\n').child(0).attrs).toMatchObject({ width: "50%", align: "end" });
+});
+
+test("a width under half a pixel is no width, and a fractional one is rounded, from Markdown and from HTML", () => {
+  const md = (width: string) => markdown.parse(`:::video{src="https://example.com/v.mp4" width="${width}"}\n:::\n`).child(0).attrs.width;
+  expect([md("0.4"), md("0"), md("0.6"), md("320.4")]).toEqual([null, null, 1, 320]);
+  const html = (width: string) => {
+    const box = document.createElement("div");
+    box.innerHTML = `<img src="a.png" width="${width}">`;
+    return DOMParser.fromSchema(schema).parse(box).child(0).attrs.width;
+  };
+  expect([html("0.4"), html("0.6")]).toEqual([null, 1]);
 });
 
 test("an image's alt and title, with Markdown's punctuation and backslashes in them, and a file of no bytes, come back as they were", () => {

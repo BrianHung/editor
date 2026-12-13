@@ -100,8 +100,8 @@ export const uploadAttrs: Record<"upload" | "uploadName", AttributeSpec> = {
 
 /** A positive number from an attribute, rounded to whole pixels, or `null`. */
 export const parseSize = (value: string | null): number | null => {
-  const n = value === null ? Number.NaN : Number.parseFloat(value);
-  return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+  const n = value === null ? Number.NaN : Math.round(Number.parseFloat(value));
+  return Number.isFinite(n) && n > 0 ? n : null;
 };
 
 /** A width from an attribute: a percentage as it is (`"100%"`), else pixels, or `null`. */
