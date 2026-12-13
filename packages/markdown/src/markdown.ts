@@ -65,21 +65,28 @@ function unknownTokens(schema: Schema, tokens: Readonly<Record<string, ParseSpec
 }
 
 /**
- * A markdown-it plugin that reads an item that is only a task's box (`- [ ]`) as an empty task, as
- * `@mdit/plugin-tasklist` wants text after the box. An empty to-do is written that way.
+ * A markdown-it plugin that puts a task item's box on its `list_item_open` token, as its `task`
+ * attribute, `"checked"` or `"unchecked"`, and takes the box out of its text, right after
+ * `@mdit/plugin-tasklist` reads it: every rule after reads a task by its item, whatever order the
+ * rules are added in. An item that is only a box (`- [ ]`) is an empty task, which the plugin wants
+ * text after; an empty to-do is written that way.
  */
-const emptyTasks: MarkdownItPlugin = (md) => {
-  md.core.ruler.after("task_list", "empty_tasks", (state) => {
+const taskItems: MarkdownItPlugin = (md) => {
+  md.core.ruler.after("task_list", "task_items", (state) => {
     const { tokens } = state;
     for (let i = 2; i < tokens.length; i++) {
       const inline = tokens[i];
-      const box = inline?.type === "inline" ? /^\[([ xX])\]$/.exec(inline.content) : null;
-      if (!inline || !box || tokens[i - 1]?.type !== "paragraph_open" || tokens[i - 2]?.type !== "list_item_open") continue;
-      const input = new state.Token("checkbox_input", "input", 0);
-      input.attrs = [["type", "checkbox"]];
-      if (box[1] !== " ") input.attrSet("checked", "checked");
-      inline.content = "";
-      inline.children = [input];
+      const item = tokens[i - 2];
+      if (inline?.type !== "inline" || tokens[i - 1]?.type !== "paragraph_open" || item?.type !== "list_item_open") continue;
+      const [box, ...rest] = inline.children ?? [];
+      const alone = /^\[([ xX])\]$/.exec(inline.content);
+      if (box?.type === "checkbox_input") {
+        item.attrSet("task", box.attrGet("checked") === null ? "unchecked" : "checked");
+        inline.children = rest;
+      } else if (alone) {
+        item.attrSet("task", alone[1] === " " ? "unchecked" : "checked");
+        inline.children = [];
+      }
     }
   });
 };
@@ -239,7 +246,7 @@ export class Markdown {
       for (const plugin of rule.plugins ?? []) if (!plugins.includes(plugin)) plugins.push(plugin);
     }
     // GitHub's Markdown: tables, strikethrough, autolinks, task lists and alerts, and inline HTML.
-    const md = MarkdownIt({ html: true, linkify: true }).use(tasklist, { label: false }).use(emptyTasks).use(alert);
+    const md = MarkdownIt({ html: true, linkify: true }).use(tasklist, { label: false }).use(taskItems).use(alert);
     for (const plugin of plugins) md.use(plugin);
     md.use(unknownTokens(schema, tokens));
     const isContainer = (node: Node) => {

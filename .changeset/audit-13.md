@@ -3,6 +3,7 @@
 "@editor-components/extensions": patch
 "@editor-components/markdown": patch
 "@editor-components/columns": patch
+"@editor-components/embed": patch
 ---
 
 Media: a width or height under half a pixel, in Markdown or pasted HTML, is read as none rather than throwing; a fractional one is rounded.
@@ -18,3 +19,5 @@ Keys: Backspace's and Delete's other keys (Mod-Backspace, Shift-Backspace, Mod-D
 Columns: Backspace at the start of a column joins its line into the column before only when that column ends with a line that takes the line as it is. A column ending with code that can't take the line's marks or breaks, captioned code, a table or a divider has that block selected instead, as on the page; the line used to be split into the code and the row lost. Backspace at the start of a line after a row joins it to the row's last column, rather than making it a column of its own.
 
 Markdown: a `+` before a tab at a line's start is escaped, and `1.` before a tab keeps its tab, so neither reads back as a list. A link's title with a backslash (`a\`, `a\*b`) is written with the backslash escaped, as an image's is; it turned the link into text or lost the backslash. A numbered list from 0, nested or flat, keeps its 0.
+
+Markdown: reading no longer depends on the order the Markdown extensions are added in. A container's attributes are read, and a caption container's body joined into its caption, right after markdown-it's inline rule, ahead of every rule that rewrites tokens, so an image in an embed's or video's caption stays in it. A task item's box is put on its item token by one rule right after the task list plugin's, so flat lists and to-dos read tasks the same way whatever runs first. An image alone on a to-do's line stays in the line; it could be read as an image block and lost from a to-do.

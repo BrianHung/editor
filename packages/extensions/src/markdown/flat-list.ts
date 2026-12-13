@@ -124,12 +124,11 @@ function readItems(state: StateCore) {
     }
     const wrapper = open.at(-1);
     if (type === "list_item_open") {
-      const inline = tokens[i + 1]?.type === "paragraph_open" ? tokens[i + 2] : undefined;
-      const box = inline?.children?.[0]?.type === "checkbox_input" ? inline.children[0] : undefined;
-      if (inline?.children && box) inline.children = inline.children.slice(1);
-      const kind = wrapper?.kind === "toggle" ? "toggle" : box ? "task" : (wrapper?.kind ?? "bullet");
+      // Markdown's core rules mark a task item (`- [ ] `) on this token.
+      const task = token.attrGet("task");
+      const kind = wrapper?.kind === "toggle" ? "toggle" : task ? "task" : (wrapper?.kind ?? "bullet");
       token.attrSet("kind", kind);
-      if (box && box.attrGet("checked") !== null) token.attrSet("checked", "true");
+      if (task === "checked") token.attrSet("checked", "true");
       if (kind === "ordered" && wrapper && wrapper.seen === 0 && (wrapper.start !== 1 || wrapper.restarts)) token.attrSet("order", String(wrapper.start));
       if (wrapper) wrapper.seen++;
     }

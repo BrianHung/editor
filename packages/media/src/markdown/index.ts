@@ -37,8 +37,8 @@ const imageAttrs = (image: Token) => ({
 });
 
 /**
- * An image alone in its paragraph is an image block, and a `:::figure` container is one with its
- * width, alignment and caption. Only when the schema has image blocks.
+ * An image alone in its paragraph is an image block, but for a task item's line, and a `:::figure`
+ * container is one with its width, alignment and caption. Only when the schema has image blocks.
  */
 const imageBlocks: MarkdownItPlugin = (md) => {
   md.core.ruler.push("image_blocks", (state: StateCore) => {
@@ -69,7 +69,8 @@ const imageBlocks: MarkdownItPlugin = (md) => {
         const { width, align } = tokenAttrs(token);
         const caption = inlines.slice(1).flatMap((t, k) => [...(k ? [new state.Token("softbreak", "br", 0)] : []), ...(t.children ?? [])]);
         tokens.splice(i, end - i + 1, ...block({ ...imageAttrs(image), width: parseWidth(width ?? null), align: parseAlign(align ?? null) }, caption));
-      } else if (token?.type === "paragraph_open" && tokens[i + 2]?.type === "paragraph_close") {
+      } else if (token?.type === "paragraph_open" && tokens[i + 2]?.type === "paragraph_close" && !tokens[i - 1]?.attrGet("task")) {
+        // A task's line (`- [ ] ![](a.png)`) stays a line: a to-do is one.
         const image = lone(tokens[i + 1]);
         if (image) tokens.splice(i, 3, ...block(imageAttrs(image), []));
       }

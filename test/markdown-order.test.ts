@@ -7,26 +7,31 @@ import { createState, type Extension, union } from "@editor-components/core";
 import { defineCallout } from "@editor-components/extensions/callout";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { markdownOf } from "@editor-components/markdown";
-import { defineImage } from "@editor-components/media";
+import { defineEmbed } from "@editor-components/embed";
+import { defineEmbedMarkdown } from "@editor-components/embed/markdown";
+import { defineImage, defineVideo } from "@editor-components/media";
 import { defineMediaMarkdown } from "@editor-components/media/markdown";
 import type { Node, NodeType } from "prosemirror-model";
 import { describe, expect, test } from "vitest";
 
 // Markdown rules that rewrite tokens run in the order their extensions are added: each must read
 // the others' tokens, whatever that order is.
-const parts = [defineBasicExtension(), defineCallout(), defineColumns(), defineCodeBlock(), defineImage()];
+const parts = [defineCallout(), defineColumns(), defineCodeBlock(), defineImage(), defineVideo(), defineEmbed()];
 const rules: [string, () => Extension][] = [
   ["extensions", defineExtensionsMarkdown],
   ["columns", defineColumnsMarkdown],
   ["code", defineCodeBlockMarkdown],
   ["media", defineMediaMarkdown],
+  ["embed", defineEmbedMarkdown],
 ];
 const orders = (items: typeof rules): (typeof rules)[] =>
   items.length < 2 ? [items] : items.flatMap((item, i) => orders([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [item, ...rest]));
-const formats = orders(rules).map((order) => ({
-  name: order.map(([name]) => name).join(", "),
-  markdown: markdownOf(createState(union(...parts, ...order.map(([, define]) => define())))),
-}));
+const formatsOf = (lists: "nested" | "flat") =>
+  orders(rules).map((order) => ({
+    name: order.map(([name]) => name).join(", "),
+    markdown: markdownOf(createState(union(defineBasicExtension({ lists }), ...parts, ...order.map(([, define]) => define())))),
+  }));
+const formats = formatsOf("nested");
 
 /** A seeded random number in [0, 1) (mulberry32). */
 const seeded = (seed: number) => () => {
@@ -55,6 +60,23 @@ describe("Markdown read with the rules in any order", () => {
       expect(markdown.parse('- a\n\n  ```ts {caption="cap"}\n  x\n  ```\n- [ ] b\n- c\n').toString(), name).toBe(
         'doc(bullet_list(list_item(paragraph("a"), code_figure(code_block("x"), code_caption("cap")))), checklist_item("b"), bullet_list(list_item(paragraph("c"))))',
       );
+    }
+  });
+
+  test("Markdown that more than one rule rewrites reads the same in every order: images in captions and in to-dos, nested and flat", () => {
+    const corpus = [
+      ':::embed{url="https://www.youtube.com/watch?v=abc"}\n![](x.png)\n:::\n',
+      ':::video{src="https://e.com/v.mp4"}\n![a](x.png) and *b*\n:::\n',
+      ':::figure{width="50%"}\n![a](x.png)\ncap\n:::\n',
+      "![a](x.png)\n\n- ![b](y.png)\n- [ ] ![c](z.png)\n- [x] \n",
+      ":::toggle\n- [ ] ![c](z.png)\n  ![d](w.png)\n:::\n",
+    ];
+    for (const all of [formats, formatsOf("flat")]) {
+      const [first] = all;
+      for (const text of corpus) {
+        const read = first!.markdown.parse(text).toString();
+        for (const { name, markdown } of all) expect(markdown.parse(text).toString(), `${name}: ${text}`).toBe(read);
+      }
     }
   });
 
@@ -89,7 +111,8 @@ describe("Markdown read with the rules in any order", () => {
           return pick([nodes.blockquote!, nodes.callout!]).create(null, [block(depth + 1, inColumn), ...(random() < 0.5 ? [block(depth + 1, inColumn)] : [])]);
         return nodes.column_list!.create(null, [nodes.column!.create(null, [block(depth + 1, true)]), nodes.column!.create(null, [block(depth + 1, true)])]);
       };
-      for (let round = 0; round < 150; round++) {
+      // About 3,600 documents in all, spread over the orders.
+      for (let round = 0; round < 3600 / formats.length; round++) {
         const blocks: Node[] = [];
         // A paragraph after each block, so two lists of one kind don't read back as one.
         for (let i = 0, count = 1 + Math.floor(random() * 3); i < count; i++) blocks.push(block(0, false), nodes.paragraph!.create(null, text()));

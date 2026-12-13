@@ -82,7 +82,8 @@ export function container(name: string): MarkdownItPlugin {
   return (md) => {
     md.use(mditContainer, { name, validate: (params: string) => nameOf(params) === name });
     if (hasRule(md, `container_${name}_attrs`, "core")) return;
-    md.core.ruler.push(`container_${name}_attrs`, (state) => {
+    // Right after the inline rule, ahead of every rule that rewrites tokens, whatever order they are added in.
+    md.core.ruler.after("inline", `container_${name}_attrs`, (state) => {
       for (const token of state.tokens) if (token.type === `container_${name}_open`) token.attrs = Object.entries(parseAttrs(token.info));
     });
   };
@@ -104,7 +105,9 @@ export function leafContainer(name: string, { caption = true }: { caption?: bool
   return (md) => {
     md.use(container(name));
     if (hasRule(md, `container_${name}_leaf`, "core")) return;
-    md.core.ruler.push(`container_${name}_leaf`, (state) => {
+    // Once its attributes are read and before any rule that rewrites the tokens inside (an image
+    // alone in a paragraph as a block), so its body is read as a caption whatever order they are added in.
+    md.core.ruler.after(`container_${name}_attrs`, `container_${name}_leaf`, (state) => {
       const { tokens } = state;
       for (let i = 0, token: Token | undefined; (token = tokens[i]); i++) {
         if (token.type !== `container_${name}_open`) continue;

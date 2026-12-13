@@ -2,12 +2,6 @@ import { closingToken, defineMarkdown, type MarkdownItPlugin, type StateCore, ty
 import { Schema } from "prosemirror-model";
 import { bulletAt } from "./list";
 
-/** The checkbox GitHub's task list syntax (`- [ ] `) put first in the item starting at `item`, if it has one. */
-const checkboxOf = (tokens: readonly Token[], item: number) => {
-  const first = tokens[item + 2]?.children?.[0];
-  return tokens[item + 1]?.type === "paragraph_open" && first?.type === "checkbox_input" ? first : null;
-};
-
 /** `open`, a list's opening token, for the piece of the list that starts at its `n`th item: numbered from there. */
 function pieceOpen(state: StateCore, open: Token, n: number): Token {
   if (open.type !== "ordered_list_open" || n === 0) return open;
@@ -40,9 +34,10 @@ function rewrite(state: StateCore, tokens: Token[]): Token[] {
       open = null;
     };
     for (const [n, item] of items.entries()) {
-      const box = checkboxOf(item, 0);
+      // Markdown's core rules mark a task item (`- [ ] `) on its opening token.
+      const task = item[0]?.attrGet("task");
       const inline = item[2];
-      if (!box || !inline?.children) {
+      if (!task || inline?.type !== "inline") {
         if (!open) first = n;
         (open ??= []).push(...item.slice(0, 1), ...rewrite(state, item.slice(1, -1)), ...item.slice(-1));
         continue;
@@ -53,8 +48,7 @@ function rewrite(state: StateCore, tokens: Token[]): Token[] {
       const done = new state.Token("checklist_item_close", "div", -1);
       todo.level = done.level = token.level;
       inline.level = token.level + 1;
-      todo.attrs = [["checked", box.attrGet("checked") === null ? "false" : "true"]];
-      inline.children = inline.children.slice(1);
+      todo.attrs = [["checked", String(task === "checked")]];
       out.push(todo, inline, done, ...rewrite(state, item.slice(4, -1)));
     }
     flush();
