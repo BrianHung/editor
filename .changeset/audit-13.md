@@ -36,4 +36,4 @@ Tables: a row or column covers the whole span of every merged cell in it, not on
 
 Review: rejecting a reviewed block's change closes the history, so it is its own undo step even right after typing in the block, as its documentation says.
 
-Suggestions: an edit in the suggest mode that is more than typing is suggested only when prosemirror-suggest-changes can settle it, rejecting to the text it was made on and accepting without leaving marks; otherwise it isn't made. Some deletions and marks across blocks used to throw inside the library, when made or later when accepted or rejected.
+Suggestions: every edit in the suggest mode is recorded. Typing is recorded as before; any other edit (a paste, Enter, a join, a list, a mark, a divider) is recorded as the blocks it changed replaced, the old ones marked deleted and the new ones inserted, so rejecting gives the document back exactly and accepting leaves exactly the edit. Accepting and rejecting settle whole blocks themselves, which prosemirror-suggest-changes did by the text around them and threw on at the document's start. Pastes, the list shortcuts and dividers used to leave stray splits on reject or throw.

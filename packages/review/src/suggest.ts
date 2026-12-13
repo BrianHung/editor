@@ -26,8 +26,8 @@ import {
   transformToSuggestionTransaction,
 } from "@handlewithcare/prosemirror-suggest-changes";
 import { isHistoryTransaction } from "prosemirror-history";
-import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { Fragment, type Mark, type Node } from "prosemirror-model";
+import { type Command, EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { ReplaceStep } from "prosemirror-transform";
 
 /** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
@@ -65,54 +65,76 @@ const suggestionIds = defineFacet<() => string, () => string>({ combine: (ids) =
 const isSkipped = (tr: Transaction) => "skip" in (tr.getMeta(suggestChangesKey) ?? {});
 
 /**
- * Whether each step of `tr` replaces text inside one textblock with text, in no block suggested
- * itself (one to delete, say): typing, which prosemirror-suggest-changes always records.
+ * Whether each step of `tr` types: replaces text inside one textblock with text, in none suggested
+ * for deletion. prosemirror-suggest-changes records typing so that rejecting it gives the text back
+ * exactly. Other edits, a mark's included (which it records as the text replaced), it can't always
+ * take back, and it throws on some.
  */
 const typing = (tr: Transaction) =>
   tr.steps.every((step, i) => {
     const doc = tr.docs[i];
     if (!(step instanceof ReplaceStep) || !doc || step.slice.openStart || step.slice.openEnd) return false;
+    if (!step.slice.content.content.every((node) => node.isInline)) return false;
     const $from = doc.resolve(step.from);
-    if (!$from.parent.isTextblock || !$from.sameParent(doc.resolve(step.to)) || !step.slice.content.content.every((node) => node.isInline)) return false;
-    for (let d = $from.depth; d > 0; d--) if ($from.node(d).marks.some((mark) => isSuggestionKind(mark.type.name))) return false;
+    if (!$from.parent.isTextblock || !$from.sameParent(doc.resolve(step.to))) return false;
+    for (let d = $from.depth; d > 0; d--) if ($from.node(d).marks.some((mark) => mark.type.name === "deletion")) return false;
     return true;
   });
 
-/** The document `command`, one of prosemirror-suggest-changes' accepts or rejects, makes of `state`. */
-function settled(state: EditorState, command: Command): Node {
-  let doc = state.doc;
-  command(state, (tr) => void (doc = tr.doc));
-  return doc;
+/**
+ * `tr`, more than typing, recorded as blocks replaced: the blocks it changed, in the deepest
+ * node holding them all, stay with a `deletion` mark, and what it made of them follows with an
+ * `insertion` mark. Blocks already suggested for insertion go for real, and lend their id. So
+ * rejecting gives back the blocks as they were, and accepting leaves what `tr` made.
+ */
+function replacingBlocks(tr: Transaction, generateId: () => string): Transaction {
+  const { before, doc: after } = tr;
+  const { insertion, deletion } = after.type.schema.marks;
+  const start = before.content.findDiffStart(after.content);
+  const diffEnd = before.content.findDiffEnd(after.content);
+  if (start == null || !diffEnd || !insertion || !deletion) return tr;
+  const end = Math.max(start, diffEnd.a);
+  const delta = after.content.size - before.content.size;
+  const $start = before.resolve(start);
+  const $end = before.resolve(end);
+  for (let depth = $start.sharedDepth(end); depth >= 0; depth--) {
+    const parent = $start.node(depth);
+    const role = parent.type.spec.tableRole;
+    // A row's cells and a table's rows line up with the others: one more would break the table.
+    if (parent.inlineContent || role === "table" || role === "row") continue;
+    const from = depth < $start.depth ? $start.before(depth + 1) : start;
+    const to = depth < $end.depth ? $end.after(depth + 1) : end;
+    const old: Node[] = [];
+    let id: unknown;
+    before.slice(from, to).content.forEach((block) => {
+      const inserted = insertion.isInSet(block.marks);
+      if (inserted) id ??= inserted.attrs.id;
+      else old.push(block);
+    });
+    id ??= generateId();
+    const kept = Fragment.from(old.map((block) => (deletion.isInSet(block.marks) ? block : block.mark(deletion.create({ id }).addToSet(block.marks)))));
+    const made = after.slice(from, to + delta).content;
+    const content = kept.append(Fragment.from(made.content.map((block) => block.mark(insertion.create({ id }).addToSet(block.marks)))));
+    if (!parent.canReplace($start.index(depth), before.resolve(to).index(depth), content)) continue;
+    tr.insert(from, kept);
+    made.forEach((_, offset) => void tr.addNodeMark(from + kept.size + offset, insertion.create({ id })));
+    return tr;
+  }
+  return tr;
 }
 
-/**
- * Whether `proposal`, an edit across blocks rewritten as suggestions, can be settled: applied, it
- * rejects to what `state` rejects to, and accepts leaving no suggestion. prosemirror-suggest-changes
- * throws on some such edits, applying them, rejecting or accepting, or records them so that
- * rejecting changes the text or accepting leaves marks.
- */
-function reversible(state: EditorState, proposal: Transaction): boolean {
-  try {
-    const after = state.apply(proposal);
-    return piecesIn(settled(after, applySuggestions), 0).length === 0 && settled(after, revertSuggestions).eq(settled(state, revertSuggestions));
-  } catch {
-    return false;
+/** `tr`, recorded as suggestions, which no mode or filter rewrites again. */
+function asProposal(tr: Transaction, state: EditorState): Transaction {
+  const generateId = facetValue(state, suggestionIds);
+  let proposal: Transaction | null = null;
+  if (typing(tr)) {
+    try {
+      proposal = transformToSuggestionTransaction(tr, state, generateId);
+    } catch {
+      // Recorded as the block replaced, below.
+    }
   }
-}
-
-/**
- * `tr` rewritten as suggestions, which no mode or filter rewrites again, or null when
- * prosemirror-suggest-changes can't record it: typing always can, and an edit across blocks when
- * it is `reversible`. Dropped, the edit isn't made, as the suggest mode lets no edit through as it is.
- */
-function asProposal(tr: Transaction, state: EditorState): Transaction | null {
-  let proposal: Transaction;
-  try {
-    proposal = asSuggestion(transformToSuggestionTransaction(tr, state, facetValue(state, suggestionIds)).setMeta(suggestChangesKey, { skip: true }));
-  } catch {
-    return null;
-  }
-  return typing(tr) || reversible(state, proposal) ? proposal : null;
+  return asSuggestion((proposal ?? replacingBlocks(tr, generateId)).setMeta(suggestChangesKey, { skip: true }));
 }
 
 /**
@@ -146,15 +168,7 @@ export const proposeEdit =
   (command: Command): Command =>
   (state, dispatch, view) => {
     if (!state.schema.marks.insertion) return false;
-    return command(
-      state,
-      dispatch &&
-        ((tr) => {
-          const proposal = tr.docChanged ? asProposal(tr, state) : tr;
-          if (proposal) dispatch(proposal);
-        }),
-      view,
-    );
+    return command(state, dispatch && ((tr) => dispatch(tr.docChanged ? asProposal(tr, state) : tr)), view);
   };
 
 /**
@@ -176,7 +190,7 @@ interface Found {
 }
 
 /** The pieces of the nodes in `from`–`to` of `doc`, and of those around it. */
-function piecesIn(doc: Node, from: number, to = doc.content.size): Piece[] {
+function piecesIn(doc: Node, from: number, to: number): Piece[] {
   const out: Piece[] = [];
   doc.nodesBetween(from, to, (node, pos) => {
     for (const mark of node.marks) {
@@ -243,30 +257,69 @@ export function suggestionsIn(state: EditorState): readonly Suggestion[] {
 /** The suggestion's id as its marks store it (a number for ids made by default elsewhere, else the string), or null when none has it. */
 const storedId = (state: EditorState, id: string): string | number | null => key.getState(state)?.pieces.find((p) => p.id === id)?.stored ?? null;
 
-// prosemirror-suggest-changes' commands make their change to answer, so they run only to dispatch.
-// Their change is an edit, which only the `"edit"` mode lets through.
+// Settling makes a change, which only the `"edit"` mode lets through, so the commands below make
+// it only to dispatch.
 const editing = (state: EditorState) => modeOf(state) === "edit";
+
+/**
+ * Settle the suggestion stored as `id`, or every one when it is null: accepted, its insertions
+ * stay and its deletions go; rejected, the other way round. Whole blocks are settled here, since
+ * prosemirror-suggest-changes takes a block out by the text around it, which throws at the
+ * document's start; `inline`, its command, settles the rest.
+ */
+function settle(state: EditorState, accept: boolean, id: string | number | null, inline: Command): Transaction {
+  const tr = state.tr;
+  const { insertion, deletion } = state.schema.marks;
+  const [drop, keep] = accept ? [deletion, insertion] : [insertion, deletion];
+  const blocks: { pos: number; node: Node; mark: Mark }[] = [];
+  state.doc.descendants((node, pos) => {
+    if (node.isInline) return false;
+    const mark = node.marks.find((mark) => (mark.type === drop || mark.type === keep) && (id === null || mark.attrs.id === id));
+    if (mark) blocks.push({ pos, node, mark });
+    return mark?.type !== drop;
+  });
+  for (const { pos, node, mark } of blocks.reverse()) {
+    const { pos: at, deleted } = tr.mapping.mapResult(pos, 1);
+    if (deleted) continue;
+    if (mark.type === drop) tr.deleteRange(at, at + node.nodeSize);
+    else tr.removeNodeMark(at, mark);
+  }
+  inline(EditorState.create({ doc: tr.doc }), (inner) => {
+    for (const step of inner.steps) tr.step(step);
+  });
+  return tr.setMeta(suggestChangesKey, { skip: true });
+}
 
 /** Accept a suggestion: its insertion stays, its deletion goes, its modification stays. One undoable step. */
 export const acceptSuggestion =
   (id: string): Command =>
-  (state, dispatch, view) => {
+  (state, dispatch) => {
     const stored = storedId(state, id);
-    return stored !== null && editing(state) && (!dispatch || applySuggestion(stored)(state, dispatch, view));
+    if (stored === null || !editing(state)) return false;
+    dispatch?.(settle(state, true, stored, applySuggestion(stored)));
+    return true;
   };
 
 /** Reject a suggestion: its insertion goes, its deletion stays, its modification is undone. */
 export const rejectSuggestion =
   (id: string): Command =>
-  (state, dispatch, view) => {
+  (state, dispatch) => {
     const stored = storedId(state, id);
-    return stored !== null && editing(state) && (!dispatch || revertSuggestion(stored)(state, dispatch, view));
+    if (stored === null || !editing(state)) return false;
+    dispatch?.(settle(state, false, stored, revertSuggestion(stored)));
+    return true;
   };
 
 /** Accept every suggestion. */
-export const acceptSuggestions: Command = (state, dispatch) =>
-  suggestionsIn(state).length > 0 && editing(state) && (!dispatch || applySuggestions(state, dispatch));
+export const acceptSuggestions: Command = (state, dispatch) => {
+  if (!suggestionsIn(state).length || !editing(state)) return false;
+  dispatch?.(settle(state, true, null, applySuggestions));
+  return true;
+};
 
 /** Reject every suggestion. */
-export const rejectSuggestions: Command = (state, dispatch) =>
-  suggestionsIn(state).length > 0 && editing(state) && (!dispatch || revertSuggestions(state, dispatch));
+export const rejectSuggestions: Command = (state, dispatch) => {
+  if (!suggestionsIn(state).length || !editing(state)) return false;
+  dispatch?.(settle(state, false, null, revertSuggestions));
+  return true;
+};

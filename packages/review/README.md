@@ -138,14 +138,13 @@ const extension = union(defineBasicExtension(), defineSuggestions());
 
 | Suggested | Stored as |
 |---|---|
-| Typed or pasted content | An `insertion` mark (`<ins data-id>`) |
-| Deleted content | Kept, with a `deletion` mark (`<del data-id>`) |
-| A changed mark or attribute (bold, a heading's level) | A `modification` mark |
-| A whole block inserted or deleted (Enter, Backspace that joins) | The same marks on the block, which every node holding blocks allows (`facets.blockMarks`) |
+| Typed content | An `insertion` mark (`<ins data-id>`) |
+| Content deleted within a block | Kept, with a `deletion` mark (`<del data-id>`) |
+| Any other edit (a paste, Enter, a join, a list, a mark, a heading's level) | The blocks it changed, kept with a `deletion` mark, then the blocks it made, with an `insertion` mark: node marks, which every node holding blocks allows (`facets.blockMarks`) |
 
 The marks are in the document, so every peer sees the suggestions; typing next to your own suggestion extends it. Each change is rewritten in a dispatch filter (`facets.dispatchFilters`), which `Editor.Root` runs on every dispatch; a plain view calls `filterDispatch(state, tr)` in its `dispatchTransaction`. Another peer's edit, an undo and a redo are not rewritten. `defineSuggestions({ generateId })` sets how a new suggestion's id is made; by default it is random, so two people suggesting at once never share one. Style them with the `--editor-suggestion-*` tokens.
 
-prosemirror-suggest-changes records typing in a block reliably, but some edits across blocks make it throw, or leave suggestions that don't reject to the text they were made on. So an edit that is more than typing (a selection deleted across blocks, a mark across them, Enter, typing in a block suggested for deletion) is tried first: it is suggested only when, applied, rejecting every suggestion gives what it gave before and accepting them leaves none. Otherwise the edit isn't made, as the suggest mode lets no edit through unrecorded.
+Typing is recorded by prosemirror-suggest-changes, a character at a time. Any other edit (a paste, Enter, a join, a list made, a mark, a divider) is recorded as the blocks it changed replaced: in the deepest node holding them all, the blocks as they were stay, marked deleted, followed by what the edit made of them, marked inserted. Rejecting gives the blocks back exactly as they were, and accepting leaves exactly what the edit made; blocks already suggested for insertion are replaced for real, so editing your own suggestion doesn't pile up copies. Finding the blocks compares the document before and after node by node, skipping every node the edit didn't touch.
 
 ## License
 

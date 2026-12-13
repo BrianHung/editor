@@ -3,7 +3,10 @@ import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
-import type { Node } from "prosemirror-model";
+import { Fragment, type Node, Slice } from "prosemirror-model";
+import { NodeSelection, TextSelection } from "prosemirror-state";
+import { AddMarkStep, findWrapping } from "prosemirror-transform";
+import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { acceptAllChanges, acceptChange, changesOf, defineSuggestions, proposeEdit, rejectAllChanges, rejectChange } from "../src";
 
@@ -17,6 +20,15 @@ let id = 0;
 const suggesting = (content: string) =>
   (current = setup(union(defineBasicExtension(), defineSuggestions({ generateId: () => `s${++id}` }), defineMode("suggest")), content));
 const kinds = (state: Parameters<typeof changesOf>[0]) => changesOf(state).map((s) => s.kind);
+
+/** Paste `html`, or `text` when there is no HTML, as the browser hands it over. */
+function paste(view: EditorView, html: string, text = "") {
+  const event = new Event("paste", { bubbles: true, cancelable: true });
+  const types = html ? ["text/html"] : ["text/plain"];
+  const clipboardData = { getData: (type: string) => (type === "text/html" ? html : type === "text/plain" ? text : ""), types, files: [], items: [] };
+  Object.defineProperty(event, "clipboardData", { value: clipboardData });
+  view.dom.dispatchEvent(event);
+}
 
 test("typing is an insertion and Backspace a deletion: the text stays, marked, until accepted or rejected", () => {
   const { view, type, press, select } = suggesting("<p>Hello world</p>");
@@ -40,7 +52,7 @@ test("Enter and Tab are suggested too, not made", () => {
   const before = view.state.doc.textContent;
   select(4);
   press("Enter");
-  expect(view.state.doc.textContent.replace(/​/g, "")).toBe(before);
+  expect(view.state.doc.textContent).toContain(before);
   expect(changesOf(view.state).length).toBeGreaterThan(0);
   const marked = changesOf(view.state).length;
   select(view.state.doc.content.size - 3);
@@ -142,7 +154,7 @@ test("proposeEdit needs defineSuggestions", () => {
   expect(run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)))).toBe(false);
 });
 
-test("random edits across blocks in the suggest mode never throw; rejecting them all gives back the document, and accepting them all leaves no marks", () => {
+test("random edits across blocks in the suggest mode (typing, deletes, marks, splits, wraps, dividers, pastes) are all recorded and never throw; rejecting them all gives back the document, and accepting them all leaves no marks", () => {
   let seed = 31337;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -173,12 +185,35 @@ test("random edits across blocks in the suggest mode never throw; rejecting them
         if (node.isTextblock) for (let p = 0; p <= node.content.size; p++) positions.push(pos + 1 + p);
       });
       const [a = 1, b = 1] = [positions[random(positions.length)], positions[random(positions.length)]].sort((x = 0, y = 0) => x - y);
-      const tr = view.state.tr;
-      const kind = random(3);
-      if (kind === 0) tr.insertText("new ", a);
-      else if (kind === 1 && a < b) tr.delete(a, b);
-      else if (a < b) tr.addMark(a, b, view.state.schema.marks.strong!.create());
-      if (tr.docChanged) view.dispatch(closeHistory(tr));
+      const { tr, schema } = view.state;
+      const paragraph = (text: string) => schema.nodes.paragraph!.create(null, schema.text(text));
+      const $a = tr.doc.resolve(a);
+      const kind = random(7);
+      try {
+        if (kind === 0) tr.insertText("new ", a);
+        else if (kind === 1 && a < b) tr.delete(a, b);
+        else if (kind === 2 && a < b) tr.addMark(a, b, schema.marks.strong!.create());
+        else if (kind === 3) tr.split(a);
+        else if (kind === 4) {
+          const range = $a.blockRange();
+          const wrapping = range && findWrapping(range, schema.nodes.bullet_list!);
+          if (range && wrapping) tr.wrap(range, wrapping);
+        } else if (kind === 5) tr.insert($a.after(), schema.nodes.horizontal_rule!.create());
+        else if (kind === 6) tr.replace(a, b, new Slice(Fragment.from([paragraph("pasted"), paragraph("text")]), 1, 1));
+      } catch {
+        continue;
+      }
+      if (!tr.docChanged) continue;
+      const before = view.state.doc;
+      view.dispatch(closeHistory(tr));
+      // A mark on text already suggested for deletion has nothing to suggest.
+      const deleted = tr.steps.every((step) => {
+        let only = step instanceof AddMarkStep;
+        if (step instanceof AddMarkStep)
+          before.nodesBetween(step.from, step.to, (node) => void (only &&= !node.isText || node.marks.some((mark) => mark.type.name === "deletion")));
+        return only;
+      });
+      if (!deleted) expect(view.state.doc.eq(before), `round ${round}: an edit went unrecorded`).toBe(false);
     }
     view.updateState(setMode(view.state, "edit"));
     const suggested = view.state;
@@ -189,4 +224,75 @@ test("random edits across blocks in the suggest mode never throw; rejecting them
     run(acceptAllChanges);
     expect(marked(view.state.doc), where).toBe(false);
   }
+});
+
+test("an edit of whole blocks is suggested as the blocks replaced: rejecting gives them back as they were, accepting makes the edit", () => {
+  type Editor = ReturnType<typeof setup>;
+  const edits: [string, string, (editor: Editor) => void][] = [
+    ["three paragraphs pasted mid-line", "<p>Hello world</p>", ({ view, select }) => (select(6), paste(view, "<p>one</p><p>two</p><p>three</p>"))],
+    ["three lines of plain text pasted", "<p>Hello world</p>", ({ view, select }) => (select(6), paste(view, "", "one\n\ntwo\n\nthree"))],
+    ["paragraphs pasted into an empty line", "<p>Hello</p><p></p>", ({ view, select }) => (select(8), paste(view, "<p>one</p><p>two</p><p>three</p>"))],
+    ["a heading pasted mid-line", "<p>Hello world</p>", ({ view, select }) => (select(6), paste(view, "<h2>Title</h2>"))],
+    ["- typed at a line's start", "<p></p>", ({ type, select }) => (select(1), type("- "))],
+    ["# typed at a line's start", "<p></p>", ({ type, select }) => (select(1), type("# "))],
+    ["the bulleted list key", "<p>Hello</p>", ({ press, select }) => (select(3), press("Mod-Shift-8"))],
+    [
+      "a divider inserted",
+      "<p>Hello</p>",
+      ({ view, select }) => (select(6), view.dispatch(view.state.tr.replaceSelectionWith(view.state.schema.nodes.horizontal_rule!.create()))),
+    ],
+    ["Enter mid-line", "<p>Hello</p>", ({ press, select }) => (select(3), press("Enter"))],
+    ["Backspace joining two lines", "<p>Hello</p><p>world</p>", ({ press, select }) => (select(8), press("Backspace"))],
+    [
+      "a selected block deleted",
+      "<p>Hello</p><p>world</p><p>x</p>",
+      ({ view, press }) => (view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 7))), press("Backspace")),
+    ],
+    [
+      "a word made bold",
+      "<p>Hello world</p>",
+      ({ view, press }) => (view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6))), press("Mod-b")),
+    ],
+    [
+      "bold across two lines",
+      "<p>Hello</p><p>world</p>",
+      ({ view, press }) => (view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3, 10))), press("Mod-b")),
+    ],
+    ["Tab in a list", "<ul><li><p>One</p></li><li><p>Two</p></li></ul>", ({ press, select }) => (select(11), press("Tab"))],
+  ];
+  for (const [name, content, edit] of edits) {
+    const made = setup(union(defineBasicExtension(), defineMode("edit")), content);
+    edit(made);
+    const expected = made.view.state.doc;
+    made.destroy();
+    current?.destroy();
+    const editor = suggesting(content);
+    const { view, run } = editor;
+    const before = view.state.doc;
+    edit(editor);
+    expect(view.state.doc.eq(before), `${name} changed nothing`).toBe(false);
+    expect(changesOf(view.state).length, name).toBeGreaterThan(0);
+    view.updateState(setMode(view.state, "edit"));
+    const suggested = view.state;
+    expect(run(rejectAllChanges), name).toBe(true);
+    expect(view.state.doc.toString(), `${name}, rejected`).toBe(before.toString());
+    view.updateState(suggested);
+    expect(run(acceptAllChanges), name).toBe(true);
+    expect(view.state.doc.toString(), `${name}, accepted`).toBe(expected.toString());
+  }
+});
+
+test("proposeEdit records an edit of whole blocks too: its dry run and its run agree", () => {
+  const { view, run } = (current = setup(union(defineBasicExtension(), defineSuggestions(), defineMode("edit")), "<p>Hello</p>"));
+  const divider: Parameters<typeof proposeEdit>[0] = (state, dispatch) => {
+    dispatch?.(state.tr.insert(state.doc.content.size, state.schema.nodes.horizontal_rule!.create()));
+    return true;
+  };
+  expect(proposeEdit(divider)(view.state)).toBe(true);
+  const before = view.state.doc;
+  expect(run(proposeEdit(divider))).toBe(true);
+  expect(view.state.doc.eq(before)).toBe(false);
+  expect(kinds(view.state)).toEqual(["insert"]);
+  run(rejectAllChanges);
+  expect(view.state.doc.eq(before)).toBe(true);
 });
