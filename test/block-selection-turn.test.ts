@@ -29,7 +29,7 @@ test("blocks selected as blocks and turned into any type stay selected, the dry 
   for (let round = 0; round < 150; round++) {
     const base = createState(extension, { content: Array.from({ length: 1 + random(3) }, () => block(0)).join("") });
     const tops: number[] = [];
-    base.doc.forEach((_, pos) => tops.push(pos));
+    base.doc.forEach((_, pos) => void tops.push(pos));
     const [a = 0, b = 0] = [tops[random(tops.length)], tops[random(tops.length)]].sort((x = 0, y = 0) => x - y);
     const start = base.apply(base.tr.setSelection(BlockSelection.create(base.doc, a, b)));
     for (const type of blockTypesOf(start)) {
