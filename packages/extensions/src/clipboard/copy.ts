@@ -1,5 +1,4 @@
 import { leafText } from "@editor-components/core";
-import { joinListElements } from "prosemirror-flat-list";
 import { DOMSerializer, type Schema, type Slice } from "prosemirror-model";
 import { type ColorResolver, colorSerializer, type Palette } from "../color";
 
@@ -30,14 +29,23 @@ function todosAsList(root: DocumentFragment | HTMLElement, doc: Document) {
   }
 }
 
-/** A flat list's items as `<ul>` and `<ol>` lists, a to-do's box first in its item. */
+/**
+ * A flat list's items as `<ul>` and `<ol>` lists, a to-do's box first in its item: one list for each
+ * run of items in a row, a new one where the numbers start again. Lists of the schema's own (a
+ * nested list, a toggle list) are left as they are, apart.
+ */
 function flatItemsAsLists(root: DocumentFragment | HTMLElement, doc: Document) {
+  const made = new Set<Element>();
   for (const item of [...root.querySelectorAll("div.prosemirror-flat-list")]) {
     const kind = item.getAttribute("data-list-kind") ?? "bullet";
     const list = doc.createElement(kind === "ordered" ? "ol" : "ul");
-    const order = item.getAttribute("data-list-order");
-    if (kind === "ordered" && order) list.setAttribute("start", order);
     const li = doc.createElement("li");
+    const order = item.getAttribute("data-list-order");
+    // The list's start for other apps; the item's own number, for pasting back here.
+    if (kind === "ordered" && order) {
+      list.setAttribute("start", order);
+      li.setAttribute("data-list-order", order);
+    }
     // What the list and the checkbox don't say, for pasting back here: a toggle, and whether it is folded.
     if (kind === "toggle") li.setAttribute("data-list-kind", "toggle");
     if (item.hasAttribute("data-list-collapsed")) li.setAttribute("data-list-collapsed", "");
@@ -45,8 +53,14 @@ function flatItemsAsLists(root: DocumentFragment | HTMLElement, doc: Document) {
     li.append(...(item.querySelector(":scope > .list-content")?.childNodes ?? []));
     list.append(li);
     item.replaceWith(list);
+    made.add(list);
   }
-  joinListElements(root);
+  for (const list of made) {
+    const before = list.previousElementSibling;
+    if (!before || !made.has(before) || before.tagName !== list.tagName || list.hasAttribute("start")) continue;
+    before.append(...list.childNodes);
+    list.remove();
+  }
 }
 
 /**

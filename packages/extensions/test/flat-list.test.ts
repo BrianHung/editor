@@ -248,6 +248,18 @@ describe("flat lists in and out", () => {
       }
   });
 
+  test("copied and pasted back, a numbered item keeps its number, and a run that starts again stays apart", () => {
+    const { view } = page();
+    const { schema } = view.state;
+    const item = (order: number | null, text: string) => schema.node("list", { kind: "ordered", order }, schema.node("paragraph", null, schema.text(text)));
+    const doc = schema.node("doc", null, [item(6, "a"), item(null, "b"), item(1, "c")]);
+    const { dom } = view.serializeForClipboard(doc.slice(0, doc.content.size));
+    expect(dom.querySelectorAll("ol").length).toBe(2);
+    const into = setup(defineBasicExtension({ lists: "flat" }), dom.innerHTML);
+    expect(into.view.state.doc.toJSON()).toEqual(doc.toJSON());
+    into.destroy();
+  });
+
   test("copied out, items are plain lists with checkboxes, their text the words, and paste back the same", () => {
     const { view } = page('<ul><li data-list-kind="task" data-list-checked><p>done</p><ul><li><p>under</p></li></ul></li></ul><ol><li><p>one</p></li></ol>');
     const { dom, text } = view.serializeForClipboard(view.state.doc.slice(0, view.state.doc.content.size));

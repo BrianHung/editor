@@ -468,3 +468,20 @@ describe("pasted text that needs a closer read", () => {
     into.destroy();
   });
 });
+
+describe("copied out, lists", () => {
+  test("lists side by side stay apart: numbered lists, and a toggle list beside a bulleted one", () => {
+    for (const html of [
+      '<ol><li><p>a</p></li></ol><ol start="3"><li><p>b</p></li></ol>',
+      '<ul data-node="toggle_list"><li><p>a</p></li></ul><ul><li><p>b</p></li></ul>',
+    ]) {
+      const { view } = editor(html);
+      const before = view.state.doc;
+      expect(before.childCount, html).toBe(2);
+      const { dom } = view.serializeForClipboard(before.slice(0, before.content.size));
+      const into = setup(extension, dom.innerHTML);
+      expect(into.view.state.doc.toJSON(), html).toEqual(before.toJSON());
+      into.destroy();
+    }
+  });
+});
