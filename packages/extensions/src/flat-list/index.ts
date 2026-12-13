@@ -18,7 +18,7 @@ import {
 } from "prosemirror-flat-list";
 import { joinAfterList } from "../utils/list";
 import { InputRule } from "prosemirror-inputrules";
-import type { Command, EditorState } from "prosemirror-state";
+import type { Command, EditorState, Transaction } from "prosemirror-state";
 import type { ChecklistLabels } from "../checklist";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
 import { englishCheckbox, isTaskChecked, isTaskItem, toggleChecked } from "../utils/task";
@@ -54,7 +54,16 @@ export const outdentList: Command = withFlatList((state, dispatch, view) => {
   while (depth > 0 && !isListNode($from.node(depth))) depth--;
   // At the top of its lists, in the page or in a quote, callout or cell.
   if (depth > 0 && !isListNode($from.node(depth - 1)) && $from.index(depth) === 0) return true;
-  return dedent(state, dispatch, view);
+  // prosemirror-flat-list's dedent throws on some items holding a code figure ("Content does not
+  // fit in gap"), though asked it says yes: it is run to answer, and an edit it can't make is none.
+  let tr: Transaction | undefined;
+  try {
+    if (!dedent(state, (made) => (tr = made), view)) return false;
+  } catch {
+    return false;
+  }
+  if (tr) dispatch?.(tr);
+  return true;
 });
 
 /** The kind of item whose first line holds the selection's start, or null outside a list. */

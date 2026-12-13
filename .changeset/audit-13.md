@@ -44,3 +44,5 @@ Turn into on blocks selected as blocks turns them as a cursor in them would: an 
 Notion paste: its clipboard blocks are read as untrusted, so damaged or unexpected JSON leaves out what it can't read rather than throwing.
 
 Markdown: a tight list whose first item is empty reads back tight. Its tightness was read from the first item's paragraph, which an empty item doesn't have.
+
+Flat lists: Shift-Tab in a code figure under an item no longer throws (prosemirror-flat-list's dedent fails there); it does nothing, and says so when asked.

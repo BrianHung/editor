@@ -6,7 +6,7 @@ import { setup } from "@editor-components/test-utils";
 import { defineBasicExtension } from "@editor-components/basic";
 import { NodeSelection } from "prosemirror-state";
 import { moveBlock } from "../src/block-actions";
-import { isFolded, toggleFold } from "../src/flat-list";
+import { isFolded, outdentList, toggleFold } from "../src/flat-list";
 import { defineExtensionsMarkdown } from "../src/markdown";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -105,6 +105,22 @@ describe("flat list keys", () => {
     expect(outline(view.state.doc)).toBe('bullet("a" bullet("b") bullet("c"))');
     press("Shift-Tab");
     expect(outline(view.state.doc)).toBe('bullet("a") bullet("b") bullet("c")');
+  });
+
+  test("Shift-Tab in a code figure under an item never throws, and answers as it runs", () => {
+    for (const content of [
+      "<blockquote><ul><li><p></p><figure><pre><code>c9</code></pre><figcaption></figcaption></figure></li></ul></blockquote>",
+      "<ul><li><p>a</p><ul><li><p>b</p><figure><pre><code>c9</code></pre><figcaption>cap</figcaption></figure></li></ul></li></ul>",
+    ]) {
+      const { view, select } = page(content);
+      let code = 0;
+      view.state.doc.descendants((node, pos) => void (node.type.name === "code_block" && (code = pos + 2)));
+      select(code);
+      const before = view.state.doc;
+      const answer = outdentList(view.state);
+      expect(outdentList(view.state, view.dispatch)).toBe(answer);
+      expect(view.state.doc.eq(before)).toBe(!answer);
+    }
   });
 
   test("Shift-Tab on a top-level item leaves it in its list", () => {
