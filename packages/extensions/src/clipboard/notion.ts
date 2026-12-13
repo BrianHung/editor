@@ -78,8 +78,19 @@ interface NotionBlock {
   content?: string[];
 }
 
-interface NotionClipboard {
-  blocks?: { blockId: string; blockSubtree?: { block?: Record<string, { value?: NotionBlock }> } }[];
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+
+/** `value` as a block, from Notion's JSON as it is on the clipboard, or null when it isn't one. */
+function notionBlock(id: string, value: unknown): NotionBlock | null {
+  if (!isObject(value) || typeof value.type !== "string") return null;
+  const { type, properties, format, content } = value;
+  return {
+    id,
+    type,
+    properties: isObject(properties) ? properties : undefined,
+    format: isObject(format) ? format : undefined,
+    content: Array.isArray(content) ? content.filter((child) => typeof child === "string") : undefined,
+  };
 }
 
 /** A Notion color as ours: `"red"` is a text color and `"red_background"` a background, both by name. */
@@ -89,10 +100,15 @@ function colorAttrs(color: unknown): Record<string, string> {
   return background ? { "data-background": background } : /^[a-z]+$/.test(color) ? { "data-color": color } : {};
 }
 
-/** A block's rich-text property, `title` or `caption`: empty when it has none, or something else. */
+/** A block's rich-text property, `title` or `caption`: its runs of text, leaving out what isn't one. */
 function richText(block: NotionBlock, key: string): RichText {
   const value = block.properties?.[key];
-  return Array.isArray(value) ? value : [];
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((run): RichText => {
+    if (!Array.isArray(run) || typeof run[0] !== "string") return [];
+    const annotations: unknown[] = Array.isArray(run[1]) ? run[1] : [];
+    return [[run[0], annotations.filter((note): note is [string] | [string, unknown] => Array.isArray(note) && typeof note[0] === "string")]];
+  });
 }
 
 /** A block's rich-text property as plain text: a code block's language, an image's source. */
@@ -115,15 +131,23 @@ const language = (name: unknown) => {
  * it. With flat lists (`lists: "flat"`), a to-do holds the blocks under it, as in Notion.
  */
 export function notionBlocksToHTML(json: string, doc: Document, { lists = "nested" }: { lists?: "nested" | "flat" } = {}): string | null {
-  let data: NotionClipboard;
+  let data: unknown;
   try {
     data = JSON.parse(json);
   } catch {
     return null;
   }
-  if (!Array.isArray(data.blocks) || !data.blocks.length) return null;
+  // Read as untrusted: whatever isn't a block as Notion writes one is left out.
+  const entries = isObject(data) && Array.isArray(data.blocks) ? data.blocks.filter(isObject) : [];
+  if (!entries.length) return null;
   const all = new Map<string, NotionBlock>();
-  for (const { blockSubtree } of data.blocks) for (const [id, entry] of Object.entries(blockSubtree?.block ?? {})) if (entry.value) all.set(id, entry.value);
+  for (const { blockSubtree } of entries) {
+    if (!isObject(blockSubtree) || !isObject(blockSubtree.block)) continue;
+    for (const [id, entry] of Object.entries(blockSubtree.block)) {
+      const block = isObject(entry) && notionBlock(id, entry.value);
+      if (block) all.set(id, block);
+    }
+  }
 
   const el = (tag: string, attrs: Record<string, string> = {}, ...children: (Node | string)[]) => {
     const node = doc.createElement(tag);
@@ -289,7 +313,7 @@ export function notionBlocksToHTML(json: string, doc: Document, { lists = "neste
     return out;
   };
 
-  const top = data.blocks.map(({ blockId }) => blockId);
+  const top = entries.flatMap(({ blockId }) => (typeof blockId === "string" ? [blockId] : []));
   const body = el("div", {}, ...blocks(top));
   return body.innerHTML;
 }

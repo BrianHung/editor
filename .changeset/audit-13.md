@@ -40,3 +40,5 @@ Review: rejecting a reviewed block's change closes the history, so it is its own
 Suggestions: every edit in the suggest mode is recorded. Typing is recorded as before; any other edit (a paste, Enter, a join, a list, a mark, a divider) is recorded as the blocks it changed replaced, the old ones marked deleted and the new ones inserted, so rejecting gives the document back exactly and accepting leaves exactly the edit. Accepting and rejecting settle whole blocks themselves, which prosemirror-suggest-changes did by the text around them and threw on at the document's start. Pastes, the list shortcuts and dividers used to leave stray splits on reject or throw.
 
 Turn into on blocks selected as blocks turns them as a cursor in them would: an item's title is turned and its children stay after it, where the block selection, mapped through the item leaving its list, used to miss the title and leave it a paragraph. And the blocks stay selected when a table or a code block is at an end of them.
+
+Notion paste: its clipboard blocks are read as untrusted, so damaged or unexpected JSON leaves out what it can't read rather than throwing.

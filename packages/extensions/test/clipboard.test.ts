@@ -8,6 +8,7 @@ import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import { defineCallout } from "../src/callout";
 import { clipboardText } from "../src/clipboard/copy";
+import { notionBlocksToHTML } from "../src/clipboard/notion";
 import { normalizePastedHTML } from "../src/clipboard/paste";
 import { matchPalette, type Palette } from "../src/color";
 import { defineBasicExtension } from "@editor-components/basic";
@@ -242,6 +243,33 @@ describe("Notion", () => {
     ]);
     const table = doc.content.content.find((node) => node.type.name === "table" && node.textContent.includes("Ada"))!;
     expect(table.child(0).child(0).type.name).toBe("table_header");
+  });
+
+  test("its blocks, damaged anywhere, never throw: what can't be read is left out", () => {
+    const page = JSON.parse(read("notion/page.notion-blocks.json"));
+    let seed = 99;
+    const random = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      return Math.floor((seed / 2 ** 31) * n);
+    };
+    const junk = [null, 0, "x", true, [], {}, [null], [[null]], { value: null }];
+    /** `value` with one of its parts, at any depth, replaced by junk. */
+    const damage = (value: unknown): unknown => {
+      if (random(5) === 0 || value === null || typeof value !== "object") return junk[random(junk.length)];
+      const copy: Record<string, unknown> | unknown[] = Array.isArray(value) ? [...value] : { ...value };
+      const keys = Object.keys(copy);
+      const key = keys[random(keys.length)];
+      if (key !== undefined) (copy as Record<string, unknown>)[key] = damage((copy as Record<string, unknown>)[key]);
+      return copy;
+    };
+    for (const json of ['{"blocks":[null]}', "null", "[]", '{"blocks":[{"blockId":"a","blockSubtree":{"block":{"a":null}}}]}'])
+      expect(() => notionBlocksToHTML(json, document)).not.toThrow();
+    for (let round = 0; round < 500; round++) {
+      let value: unknown = page;
+      for (let i = 0; i < 1 + random(3); i++) value = damage(value);
+      const json = JSON.stringify(value);
+      expect(() => notionBlocksToHTML(json, document), json.slice(0, 300)).not.toThrow();
+    }
   });
 
   test("its HTML alone still gives to-dos and a callout", () => {
