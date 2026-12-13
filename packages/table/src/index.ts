@@ -12,8 +12,8 @@ import {
   isDOMElement,
 } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
-import type { Node as PMNode } from "prosemirror-model";
-import { type Command, type EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { Fragment, type Node as PMNode, Slice } from "prosemirror-model";
+import { type Command, type EditorState, Plugin, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, tableEditing, tableNodes } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
 import { previewPlugin } from "./preview";
@@ -75,6 +75,37 @@ function cellContent(cell: HTMLElement): HTMLElement {
   };
   walk(cell);
   return out;
+}
+
+/**
+ * Blocks pasted into a cell, which holds inline content, as their lines joined by line breaks, as
+ * `cellContent` reads a cell's HTML: the cell takes them, rather than the table being split around
+ * them. A table pasted in is left to prosemirror-tables, which pastes it into the cells.
+ */
+function intoCell(slice: Slice, view: EditorView): Slice {
+  const cell = view.state.selection.$from.parent;
+  const role = cell.type.spec.tableRole;
+  if ((role !== "cell" && role !== "header_cell") || slice.content.content.every((node) => node.isInline)) return slice;
+  let table = false;
+  slice.content.descendants((node) => !(table ||= node.type.spec.tableRole === "table"));
+  if (table) return slice;
+  const { hard_break } = view.state.schema.nodes;
+  const lines: Fragment[] = [];
+  slice.content.descendants((node) => {
+    if (!node.isTextblock) return true;
+    // Code keeps its line breaks as text; a cell's lines are breaks.
+    if (node.type.spec.code) for (const line of node.textContent.split("\n")) lines.push(line ? Fragment.from(view.state.schema.text(line)) : Fragment.empty);
+    else lines.push(node.content);
+    return false;
+  });
+  // Nothing with text, only a block such as an image: it is pasted as any block is.
+  if (!lines.length) return slice;
+  let content = Fragment.empty;
+  lines.forEach((line, i) => {
+    if (i) content = content.addToEnd(hard_break ? hard_break.create() : view.state.schema.text(" "));
+    content = content.append(line);
+  });
+  return new Slice(content, 0, 0);
 }
 
 const nodes = tableNodes({ tableGroup: "block", cellContent: "inline*", cellAttributes: {} });
@@ -240,6 +271,7 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
       union(
         resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
         definePlugin(tableEditing()),
+        definePlugin(new Plugin({ props: { transformPasted: intoCell } })),
         definePlugin(previewPlugin),
         indent.handler(tabAddingRows),
         outdent.handler(goToNextCell(-1)),

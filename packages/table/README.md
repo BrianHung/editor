@@ -31,6 +31,8 @@ The nodes are prosemirror-tables' own: `table`, `table_row`, `table_cell` and `t
 
 The table's keys run before other extensions' Tab, wherever it comes in the union.
 
+A cell holds inline content. Blocks pasted into one (paragraphs, a heading, a list) join its text a line each, with line breaks, rather than splitting the table; a table pasted in fills the cells, as prosemirror-tables pastes it.
+
 ## Headers
 
 A header row is a first row of `table_header` cells, and a header column a first column of them. `toggleTableHeader(tablePos, "row" | "column")` turns one on or off for the table at a position: the line's cells become `table_header` cells, or `table_cell`s again, and a header column's corner cell stays a header when the header row goes.
@@ -46,7 +48,7 @@ These act on a table by its position, as a table's controls do:
 | Command | What it does |
 |---|---|
 | `selectTableLine(tablePos, { axis, index })` | Selects a whole row or column |
-| `actOnTableLine(tablePos, line, action)` | `"before"`, `"after"`, `"duplicate"`, `"clear"` or `"delete"`, as one undo step |
+| `actOnTableLine(tablePos, line, action)` | `"before"`, `"after"`, `"duplicate"`, `"clear"` or `"delete"`, as one undo step. A line covers the whole span of every merged cell in it, so a duplicate goes after them rather than into one |
 | `appendTableLine(tablePos, axis)` | Adds a row at the bottom or a column at the right |
 | `moveTableLine(tablePos, line, to)` | Moves a row or column so it is at `to`, selected, as one undo step. A line a merged cell spans moves with the lines it spans, and goes past the lines merged with the one at `to`. The lines are deleted and inserted again, so another peer typing in the table keeps the typing, except in the moved lines. A row or column another peer adds at the same moment isn't lined up with the moved lines: the table stays valid and the same for both, its new cells where the peer put them, as with prosemirror-tables' own `addColumn`. A comment on the moved lines is orphaned |
 | `resizeTable(tablePos, { row, column })` | Adds lines at the end, or removes empty ones from it, as one undo step |

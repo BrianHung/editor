@@ -61,12 +61,30 @@ export const selectTableLine =
     return true;
   };
 
-/** The rectangle a line's selection covers: with merged cells, their whole span. */
-function lineRect(selection: CellSelection, tablePos: number): TableRect | null {
-  const found = tableRect(selection.$anchorCell.doc, tablePos);
+/**
+ * The rectangle a line covers: with merged cells anywhere in it, their whole span, which can take in
+ * more merged cells, so it grows until none sticks out.
+ */
+function lineRect(doc: Node, tablePos: number, { axis, index }: TableLine): TableRect | null {
+  const found = tableRect(doc, tablePos);
   if (!found) return null;
-  const { map, tableStart } = found;
-  return { ...found, ...map.rectBetween(selection.$anchorCell.pos - tableStart, selection.$headCell.pos - tableStart) };
+  const { map } = found;
+  let rect = axis === "row" ? { left: 0, right: map.width, top: index, bottom: index + 1 } : { left: index, right: index + 1, top: 0, bottom: map.height };
+  for (let grown = true; grown; ) {
+    grown = false;
+    for (let row = rect.top; row < rect.bottom; row++)
+      for (let col = rect.left; col < rect.right; col++) {
+        const cell = map.findCell(map.map[row * map.width + col] ?? 0);
+        const next = {
+          left: Math.min(rect.left, cell.left),
+          right: Math.max(rect.right, cell.right),
+          top: Math.min(rect.top, cell.top),
+          bottom: Math.max(rect.bottom, cell.bottom),
+        };
+        if (next.left < rect.left || next.right > rect.right || next.top < rect.top || next.bottom > rect.bottom) [rect, grown] = [next, true];
+      }
+  }
+  return { ...found, ...rect };
 }
 
 /**
@@ -144,7 +162,7 @@ export const actOnTableLine =
   (tablePos: number, line: TableLine, action: TableLineAction): Command =>
   (state, dispatch) => {
     const selection = lineSelection(state.doc, tablePos, line);
-    const rect = selection && lineRect(selection, tablePos);
+    const rect = selection && lineRect(state.doc, tablePos, line);
     if (!selection || !rect || (action === "before" && line.index === 0 && hasTableHeader(rect.table, line.axis))) return false;
     const row = line.axis === "row";
     const whole = row ? rect.top === 0 && rect.bottom === rect.map.height : rect.left === 0 && rect.right === rect.map.width;

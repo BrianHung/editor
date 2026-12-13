@@ -6,6 +6,7 @@
 "@editor-components/columns": patch
 "@editor-components/embed": patch
 "@editor-components/comments": patch
+"@editor-components/table": patch
 ---
 
 Media: a width or height under half a pixel, in Markdown or pasted HTML, is read as none rather than throwing; a fractional one is rounded.
@@ -29,3 +30,5 @@ Copy: only a flat list's items, written as `<ul>` and `<ol>`, are joined into on
 Comments: undo puts a comment's ends back by position. Each end keeps the content deleted from under it as a slice, where it was and how far into it the end was, and an undo or redo that puts the same content back at the same place puts the end back; earlier cuts inside that content come back with it. It used to rebuild deleted text as strings and compare a count of characters with a count of positions, so a deletion at a comment's start followed by Enter, a deletion across paragraphs, and Backspace over a word then typing, each undone, cut the comment short or orphaned it.
 
 Turn into keeps a nested item at its level and every block's id. A block already the kind asked for (a bullet made bulleted, a quote made a quote) stays as it is rather than being toggled out of its list or quote. A flat list's items take the new kind where they are, one at a time, so a quote holding items is never wrapped in a list. Turning blocks into a list makes each an item, a heading or to-do made its paragraph. The commands that change a textblock's type (`setParagraph`, `setHeading`, `setChecklist`, `setCodeBlock`) keep the attributes both types have, a block id among them, through the new `setTextblockType`, so a block keeps its id without block-ids having to give it back, and lines made one code block keep the first's.
+
+Tables: a row or column covers the whole span of every merged cell in it, not only those at its ends, so duplicating a row through a merged cell in its middle puts the copy after the cell rather than stretching it. Blocks pasted into a cell join its text a line each, with line breaks, as a cell's HTML is read, rather than splitting the table around them.

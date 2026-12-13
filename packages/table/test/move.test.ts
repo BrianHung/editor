@@ -8,7 +8,7 @@ import type { Node } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
 import { CellSelection, mergeCells, TableMap } from "prosemirror-tables";
 import { describe, expect, test } from "vitest";
-import { defineTable, moveTableLine } from "../src";
+import { actOnTableLine, defineTable, moveTableLine } from "../src";
 import { defineTableMarkdown } from "../src/markdown";
 
 const extension = union(defineBasicExtension(), defineTable(), defineExtensionsMarkdown(), defineTableMarkdown());
@@ -206,5 +206,52 @@ describe("moveTableLine", () => {
       ["b", "a"],
     ]);
     expect(markdown.parse(markdown.serialize(state.doc)).toString()).toBe(state.doc.toString());
+  });
+});
+
+describe("actOnTableLine", () => {
+  test("random merges, then every action on every line: the dry run agrees, the table stays whole, a duplicate goes after the line's merged cells rather than stretching one, and undo puts it back", () => {
+    let seed = 5;
+    const random = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      return Math.floor((seed / 2 ** 31) * n);
+    };
+    // Each cell's text and span.
+    const spans = (doc: Node) => {
+      const out: string[] = [];
+      doc.firstChild!.descendants((node) => {
+        if (node.type.spec.tableRole === "cell") out.push(`${node.textContent} ${node.attrs.rowspan}x${node.attrs.colspan}`);
+        return node.type.spec.tableRole !== "cell";
+      });
+      return out.sort();
+    };
+    for (let round = 0; round < 60; round++) {
+      let state = EditorState.create({ doc: grid(4, 4), plugins: base.plugins });
+      for (let m = 0; m < 2; m++) {
+        const [top, left] = [random(4), random(4)];
+        const [bottom, right] = [top + random(4 - top), left + random(4 - left)];
+        const map = TableMap.get(state.doc.firstChild!);
+        state = state.apply(
+          state.tr.setSelection(CellSelection.create(state.doc, 1 + map.map[top * map.width + left]!, 1 + map.map[bottom * map.width + right]!)),
+        );
+        mergeCells(state, (tr) => (state = state.apply(tr)));
+      }
+      const map = TableMap.get(state.doc.firstChild!);
+      for (const axis of ["row", "column"] as const)
+        for (let index = 0; index < (axis === "row" ? map.height : map.width); index++)
+          for (const action of ["before", "after", "duplicate", "clear", "delete"] as const) {
+            const where = `round ${round}, ${action} ${axis} ${index}, ${state.doc.firstChild}`;
+            const command = actOnTableLine(0, { axis, index }, action);
+            let after = state;
+            const answer = command(state);
+            const ran = command(state, (tr) => (after = state.apply(tr)));
+            expect(ran, where).toBe(answer);
+            if (!ran) continue;
+            expect(TableMap.get(after.doc.firstChild!).problems, where).toBeNull();
+            if (action === "duplicate") for (const cell of spans(state.doc)) expect(spans(after.doc), where).toContain(cell);
+            undo(after, (tr) => (after = after.apply(tr)));
+            expect(after.doc.eq(state.doc), where).toBe(true);
+          }
+    }
   });
 });

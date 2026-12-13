@@ -4,6 +4,7 @@ import { closeHistory } from "prosemirror-history";
 import { Plugin, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
+import { TableMap } from "prosemirror-tables";
 import { defineTable, exitTable, insertTable, moveTableLine, resizeTable, actOnTableLine, toggleTableHeader } from "../src";
 
 let view: EditorView | undefined;
@@ -23,6 +24,14 @@ function setup(extension: Extension, content?: string) {
   };
   const type = (text: string) => v.dispatch(v.state.tr.insertText(text));
   return { view: v, press, type, doc: () => v.state.doc.toString() };
+}
+
+/** Paste `html` into `view`: jsdom has no ClipboardEvent, so a paste event with the data on it, as the view reads one. */
+function pasteHTML(view: EditorView, html: string) {
+  const event = new Event("paste", { bubbles: true, cancelable: true });
+  const clipboardData = { getData: (type: string) => (type === "text/html" ? html : ""), types: ["text/html"], files: [], items: [] };
+  Object.defineProperty(event, "clipboardData", { value: clipboardData });
+  view.dom.dispatchEvent(event);
 }
 
 // After the basic set, as an app adds it: the table's keys still come before the lists' Tab.
@@ -178,6 +187,24 @@ test("a duplicate under a merged cell copies each cell into its own column, leav
   ]);
 });
 
+test("a line with a merged cell in its middle covers the cell's whole span, so a duplicate goes after it", () => {
+  const { view } = page('<table><tr><td>a</td><td rowspan="2">b</td><td>c</td></tr><tr><td>d</td><td>e</td></tr></table>');
+  actOnTableLine(0, { axis: "row", index: 0 }, "duplicate")(view.state, view.dispatch);
+  expect(cells(view)).toEqual([
+    ["a", "b", "c"],
+    ["d", "e"],
+    ["a", "b", "c"],
+  ]);
+  view.destroy();
+  const wide = page('<table><tr><td>a</td><td>b</td></tr><tr><td colspan="2">c</td></tr><tr><td>d</td><td>e</td></tr></table>');
+  actOnTableLine(0, { axis: "column", index: 0 }, "duplicate")(wide.view.state, wide.view.dispatch);
+  expect(cells(wide.view)).toEqual([
+    ["a", "b", "a"],
+    ["c", "c"],
+    ["d", "e", "d"],
+  ]);
+});
+
 test("a moved line is its own undo step, apart from the typing just before it", () => {
   const { view, press, type } = page(grid([["a"], ["b"]]));
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4)));
@@ -263,4 +290,57 @@ test("a pasted cell's blocks become lines of its text, and the white space betwe
   const cell = "<td>\n  <p>one <b>two</b></p>\n  <div><p>three</p></div>\n</td><td>plain <i>text</i></td>";
   const state = createState(union(defineBasicExtension(), defineTable()), { content: `<table><tr>${cell}</tr></table>` });
   expect(state.doc.firstChild?.toString()).toBe('table(table_row(table_cell("one ", strong("two"), hard_break, "three"), table_cell("plain ", em("text"))))');
+});
+
+test("blocks pasted into a cell join its text a line each, rather than splitting the table; a table pasted in still fills cells", () => {
+  const { view } = page("<table><tr><td>a</td><td>b</td></tr></table>");
+  const paste = (html: string) => pasteHTML(view, html);
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4)));
+  paste("<h2>Head</h2><p>one <strong>two</strong></p><pre><code>x\ny</code></pre><ul><li><p>item</p></li></ul>");
+  expect(view.state.doc.childCount).toBe(1);
+  expect(view.state.doc.toString()).toBe(
+    'doc(table(table_row(table_cell("aHead", hard_break, "one ", strong("two"), hard_break, "x", hard_break, "y", hard_break, "item"), table_cell("b"))))',
+  );
+  paste("<table><tr><td>1</td><td>2</td></tr></table>");
+  expect(view.state.doc.childCount).toBe(1);
+  expect(view.state.doc.firstChild!.textContent).toContain("2");
+});
+
+test("random blocks pasted into random cells: the table stays one and whole, every word is kept, and one undo puts it back", () => {
+  let seed = 9;
+  const random = (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return Math.floor((seed / 2 ** 31) * n);
+  };
+  const { view, press } = page("<table><tr><th>a</th><th>b</th></tr><tr><td>c</td><td>d</td></tr></table><p>e</p>");
+  const start = view.state;
+  let word = 0;
+  const block = () => {
+    const w = () => `w${word++}`;
+    return [
+      () => `<p>${w()} <em>${w()}</em></p>`,
+      () => `<h2>${w()}</h2>`,
+      () => `<ul><li><p>${w()}</p><ul><li><p>${w()}</p></li></ul></li></ul>`,
+      () => `<pre><code>${w()}\n${w()}</code></pre>`,
+      () => `<blockquote><p>${w()}</p></blockquote>`,
+    ][random(5)]!();
+  };
+  for (let round = 0; round < 200; round++) {
+    view.updateState(start);
+    const cells: number[] = [];
+    view.state.doc.firstChild!.descendants((node, pos) => {
+      if (node.type.spec.tableRole?.includes("cell")) cells.push(pos + 2 + random(node.content.size + 1));
+      return true;
+    });
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, cells[random(cells.length)]!)));
+    const html = Array.from({ length: 1 + random(4) }, block).join("");
+    pasteHTML(view, html);
+    const where = `round ${round}: ${html}`;
+    const { doc } = view.state;
+    expect(doc.childCount, where).toBe(2);
+    expect(TableMap.get(doc.firstChild!).problems, where).toBeNull();
+    for (const each of html.match(/w\d+/g) ?? []) expect(doc.textContent, where).toContain(each);
+    press("Mod-z");
+    expect(view.state.doc.eq(start.doc), where).toBe(true);
+  }
 });
