@@ -51,7 +51,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are core's commands; with `defineHistory` they run prosemirror-history's. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
 | `defineBlockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |
 | `defineBlockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
-| `defineBaseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins |
+| `defineBaseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins. Backspace's and Delete's other keys (⌘Backspace, Shift-Backspace, ⌘Delete, and on macOS Ctrl-h, Alt-Backspace and Ctrl-d) run `deleteBackward` and `deleteForward`, so they reach the same handlers |
 | `defineSelectionSync` | Input right after a click (`beforeinput`, as Android types) acts where you clicked; keys already do |
 | `defineImeSpan` | In Safari, keeps an input method from deleting an empty block with `position: relative` (a toggle's first line, a table cell) when its composition ends ([prosemirror-safari-ime-span](https://github.com/ocavue/prosemirror-safari-ime-span)) |
 | `defineInactiveSelection` | Selected text stays shaded while focus is in a popover or menu |

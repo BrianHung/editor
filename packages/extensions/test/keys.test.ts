@@ -37,3 +37,20 @@ test("toggleHighlight moves with bind, and bind([]) takes ⌘⇧H off; the backg
   expect(press(off, "Mod-Shift-h")).toBe(false);
   expect(backgroundOf(off.state)).toBe(null);
 });
+
+test("Backspace's and Delete's other keys (Mod-, Shift-) run the same handlers as the keys themselves", () => {
+  const html = "<ul><li><p>a</p></li><li><p>b</p></li></ul><p>c</p>";
+  const after = (combo: string, at: number) => {
+    const pressed = mount(defineBasicExtension(), html, at);
+    expect(press(pressed, combo), combo).toBe(true);
+    const doc = pressed.state.doc.toString();
+    pressed.destroy();
+    return doc;
+  };
+  // At the start of the second item, and at the end of the paragraph before the list's end.
+  const backspace = after("Backspace", 8);
+  expect(backspace).toBe('doc(bullet_list(list_item(paragraph("a"))), paragraph("b"), paragraph("c"))');
+  for (const combo of ["Mod-Backspace", "Shift-Backspace"]) expect(after(combo, 8), combo).toBe(backspace);
+  const del = after("Delete", 9);
+  for (const combo of ["Mod-Delete"]) expect(after(combo, 9), combo).toBe(del);
+});
