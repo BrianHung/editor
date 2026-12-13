@@ -28,6 +28,7 @@ import {
 import { isHistoryTransaction } from "prosemirror-history";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
+import { ReplaceStep } from "prosemirror-transform";
 
 /** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
 const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -63,9 +64,56 @@ const suggestionIds = defineFacet<() => string, () => string>({ combine: (ids) =
 /** A transaction already rewritten as suggestions, or an accept or reject: prosemirror-suggest-changes marks it to skip. */
 const isSkipped = (tr: Transaction) => "skip" in (tr.getMeta(suggestChangesKey) ?? {});
 
-/** `tr` rewritten as suggestions, which no mode or filter rewrites again. */
-const asProposal = (tr: Transaction, state: EditorState) =>
-  asSuggestion(transformToSuggestionTransaction(tr, state, facetValue(state, suggestionIds)).setMeta(suggestChangesKey, { skip: true }));
+/**
+ * Whether each step of `tr` replaces text inside one textblock with text, in no block suggested
+ * itself (one to delete, say): typing, which prosemirror-suggest-changes always records.
+ */
+const typing = (tr: Transaction) =>
+  tr.steps.every((step, i) => {
+    const doc = tr.docs[i];
+    if (!(step instanceof ReplaceStep) || !doc || step.slice.openStart || step.slice.openEnd) return false;
+    const $from = doc.resolve(step.from);
+    if (!$from.parent.isTextblock || !$from.sameParent(doc.resolve(step.to)) || !step.slice.content.content.every((node) => node.isInline)) return false;
+    for (let d = $from.depth; d > 0; d--) if ($from.node(d).marks.some((mark) => isSuggestionKind(mark.type.name))) return false;
+    return true;
+  });
+
+/** The document `command`, one of prosemirror-suggest-changes' accepts or rejects, makes of `state`. */
+function settled(state: EditorState, command: Command): Node {
+  let doc = state.doc;
+  command(state, (tr) => void (doc = tr.doc));
+  return doc;
+}
+
+/**
+ * Whether `proposal`, an edit across blocks rewritten as suggestions, can be settled: applied, it
+ * rejects to what `state` rejects to, and accepts leaving no suggestion. prosemirror-suggest-changes
+ * throws on some such edits, applying them, rejecting or accepting, or records them so that
+ * rejecting changes the text or accepting leaves marks.
+ */
+function reversible(state: EditorState, proposal: Transaction): boolean {
+  try {
+    const after = state.apply(proposal);
+    return piecesIn(settled(after, applySuggestions), 0).length === 0 && settled(after, revertSuggestions).eq(settled(state, revertSuggestions));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `tr` rewritten as suggestions, which no mode or filter rewrites again, or null when
+ * prosemirror-suggest-changes can't record it: typing always can, and an edit across blocks when
+ * it is `reversible`. Dropped, the edit isn't made, as the suggest mode lets no edit through as it is.
+ */
+function asProposal(tr: Transaction, state: EditorState): Transaction | null {
+  let proposal: Transaction;
+  try {
+    proposal = asSuggestion(transformToSuggestionTransaction(tr, state, facetValue(state, suggestionIds)).setMeta(suggestChangesKey, { skip: true }));
+  } catch {
+    return null;
+  }
+  return typing(tr) || reversible(state, proposal) ? proposal : null;
+}
 
 /**
  * What the suggest mode dispatches in place of `tr`: a local edit rewritten as suggestions. An undo
@@ -98,7 +146,15 @@ export const proposeEdit =
   (command: Command): Command =>
   (state, dispatch, view) => {
     if (!state.schema.marks.insertion) return false;
-    return command(state, dispatch && ((tr) => dispatch(tr.docChanged ? asProposal(tr, state) : tr)), view);
+    return command(
+      state,
+      dispatch &&
+        ((tr) => {
+          const proposal = tr.docChanged ? asProposal(tr, state) : tr;
+          if (proposal) dispatch(proposal);
+        }),
+      view,
+    );
   };
 
 /**
@@ -120,7 +176,7 @@ interface Found {
 }
 
 /** The pieces of the nodes in `from`–`to` of `doc`, and of those around it. */
-function piecesIn(doc: Node, from: number, to: number): Piece[] {
+function piecesIn(doc: Node, from: number, to = doc.content.size): Piece[] {
   const out: Piece[] = [];
   doc.nodesBetween(from, to, (node, pos) => {
     for (const mark of node.marks) {

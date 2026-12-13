@@ -2,6 +2,8 @@ import { allowDocChange, defineMode, setMode, union } from "@editor-components/c
 import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
+import { closeHistory } from "prosemirror-history";
+import type { Node } from "prosemirror-model";
 import { afterEach, expect, test } from "vitest";
 import { acceptAllChanges, acceptChange, changesOf, defineSuggestions, proposeEdit, rejectAllChanges, rejectChange } from "../src";
 
@@ -138,4 +140,53 @@ test("proposeEdit records a command's edit as a suggestion in the edit mode, for
 test("proposeEdit needs defineSuggestions", () => {
   const { run } = (current = setup(defineBasicExtension(), "<p>Hello</p>"));
   expect(run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", 6)), true)))).toBe(false);
+});
+
+test("random edits across blocks in the suggest mode never throw; rejecting them all gives back the document, and accepting them all leaves no marks", () => {
+  let seed = 31337;
+  const random = (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return Math.floor((seed / 2 ** 31) * n);
+  };
+  const words = ["alpha", "beta", "gamma", "one", "two", "x"];
+  const text = () => Array.from({ length: 1 + random(3) }, () => words[random(words.length)]).join(" ");
+  const block = () =>
+    [
+      () => `<p>${text()}</p>`,
+      () => `<h2>${text()}</h2>`,
+      () => `<ul><li><p>${text()}</p></li><li><p>${text()}</p></li></ul>`,
+      () => `<blockquote><p>${text()}</p></blockquote>`,
+    ][random(4)]!();
+  const marked = (doc: Node) => {
+    let found = false;
+    doc.descendants((node) => void (found ||= node.marks.some((mark) => ["insertion", "deletion", "modification"].includes(mark.type.name))));
+    return found;
+  };
+  for (let round = 0; round < 300; round++) {
+    const html = Array.from({ length: 2 + random(4) }, block).join("");
+    current?.destroy();
+    const { view, run } = suggesting(html);
+    const start = view.state.doc;
+    for (let i = 0; i < 1 + random(5); i++) {
+      const positions: number[] = [];
+      view.state.doc.descendants((node, pos) => {
+        if (node.isTextblock) for (let p = 0; p <= node.content.size; p++) positions.push(pos + 1 + p);
+      });
+      const [a = 1, b = 1] = [positions[random(positions.length)], positions[random(positions.length)]].sort((x = 0, y = 0) => x - y);
+      const tr = view.state.tr;
+      const kind = random(3);
+      if (kind === 0) tr.insertText("new ", a);
+      else if (kind === 1 && a < b) tr.delete(a, b);
+      else if (a < b) tr.addMark(a, b, view.state.schema.marks.strong!.create());
+      if (tr.docChanged) view.dispatch(closeHistory(tr));
+    }
+    view.updateState(setMode(view.state, "edit"));
+    const suggested = view.state;
+    const where = `round ${round}: ${html}`;
+    run(rejectAllChanges);
+    expect(view.state.doc.eq(start), `${where}, rejected: ${view.state.doc}`).toBe(true);
+    view.updateState(suggested);
+    run(acceptAllChanges);
+    expect(marked(view.state.doc), where).toBe(false);
+  }
 });

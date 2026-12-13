@@ -145,6 +145,8 @@ const extension = union(defineBasicExtension(), defineSuggestions());
 
 The marks are in the document, so every peer sees the suggestions; typing next to your own suggestion extends it. Each change is rewritten in a dispatch filter (`facets.dispatchFilters`), which `Editor.Root` runs on every dispatch; a plain view calls `filterDispatch(state, tr)` in its `dispatchTransaction`. Another peer's edit, an undo and a redo are not rewritten. `defineSuggestions({ generateId })` sets how a new suggestion's id is made; by default it is random, so two people suggesting at once never share one. Style them with the `--editor-suggestion-*` tokens.
 
+prosemirror-suggest-changes records typing in a block reliably, but some edits across blocks make it throw, or leave suggestions that don't reject to the text they were made on. So an edit that is more than typing (a selection deleted across blocks, a mark across them, Enter, typing in a block suggested for deletion) is tried first: it is suggested only when, applied, rejecting every suggestion gives what it gave before and accepting them leaves none. Otherwise the edit isn't made, as the suggest mode lets no edit through unrecorded.
+
 ## License
 
 MIT.

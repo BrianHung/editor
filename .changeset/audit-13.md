@@ -35,3 +35,5 @@ Turn into keeps a nested item at its level and every block's id. A block already
 Tables: a row or column covers the whole span of every merged cell in it, not only those at its ends, so duplicating a row through a merged cell in its middle puts the copy after the cell rather than stretching it. Blocks pasted into a cell join its text a line each, with line breaks, as a cell's HTML is read, rather than splitting the table around them.
 
 Review: rejecting a reviewed block's change closes the history, so it is its own undo step even right after typing in the block, as its documentation says.
+
+Suggestions: an edit in the suggest mode that is more than typing is suggested only when prosemirror-suggest-changes can settle it, rejecting to the text it was made on and accepting without leaving marks; otherwise it isn't made. Some deletions and marks across blocks used to throw inside the library, when made or later when accepted or rejected.
