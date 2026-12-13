@@ -87,6 +87,41 @@ test("rejecting puts the old block back in one undoable step; accepting takes th
   expect(ids()).toEqual([]);
 });
 
+test("rejecting right after typing is its own undo step: undo takes back the reject and leaves the typing", () => {
+  current = setup(extension, "<p>Hello brave world</p><p>Added</p>");
+  const { run, view } = current;
+  run(showReview("<p>Hello world</p><p>Removed</p>"));
+  // Typed in the changed block itself, so prosemirror-history would take the reject into its event.
+  view.dispatch(view.state.tr.insertText("!", 18));
+  run(rejectChange(changesOf(view.state)[0]!.id));
+  expect(current.doc()).toBe('doc(paragraph("Hello world"), paragraph("Added"))');
+  run(undo);
+  expect(current.doc()).toBe('doc(paragraph("Hello brave world!"), paragraph("Added"))');
+});
+
+test("random typing, each followed at once by rejecting a random change: one undo takes back only the reject", () => {
+  let seed = 11;
+  const random = (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return Math.floor((seed / 2 ** 31) * n);
+  };
+  for (let round = 0; round < 100; round++) {
+    current?.destroy();
+    current = setup(extension, "<p>one two three</p><p>four</p><p>five six</p>");
+    const { run, view } = current;
+    run(showReview("<p>one three</p><p>seven</p><p>five six eight</p>"));
+    const texts: number[] = [];
+    view.state.doc.descendants((node, pos) => void (node.isTextblock && texts.push(pos + 1 + random(node.content.size + 1))));
+    view.dispatch(view.state.tr.insertText("x", texts[random(texts.length)]!));
+    const typed = view.state.doc;
+    const changes = changesOf(view.state);
+    if (!changes.length) continue;
+    expect(run(rejectChange(changes[random(changes.length)]!.id)), `round ${round}`).toBe(true);
+    run(undo);
+    expect(view.state.doc.eq(typed), `round ${round}`).toBe(true);
+  }
+});
+
 test("selectChange moves by id and goToChange by direction; another peer's edit keeps the current change", () => {
   const { peers, sync } = collabPeers("<p>One</p><p>Two!</p><p>Three!</p>", { ada: extension, bob: extension });
   const [ada, bob] = peers as [(typeof peers)[0], (typeof peers)[0]];

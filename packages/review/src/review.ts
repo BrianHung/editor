@@ -444,7 +444,7 @@ export function rejectDiff(id: string): Command {
     const found = diffChangeById(state, id);
     if (!found || !editing(state)) return false;
     const { review, change } = found;
-    dispatch?.(state.tr.replace(change.after.from, change.after.to, review.base.slice(change.before.from, change.before.to)));
+    dispatch?.(closeHistory(state.tr.replace(change.after.from, change.after.to, review.base.slice(change.before.from, change.before.to))));
     return true;
   };
 }
