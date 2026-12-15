@@ -68,6 +68,7 @@ interface Option<C extends Completion = Completion> {
     completion: C;
     match: MatchRanges;
     section: CompletionSection | null;
+    source: number;
 }
 interface AutocompleteState {
     options: readonly Option[];
