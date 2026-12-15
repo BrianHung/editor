@@ -130,7 +130,10 @@ function limitPlugin(limits: Limits): Plugin[] {
 
 /** Options for `defineCharacterCount`. */
 export interface CharacterCountOptions {
-  /** The most characters the document may have; typing past it does nothing. None by default. */
+  /**
+   * The most characters the document may have; typing past it does nothing. None by default. Text
+   * an input method composes is never refused, so a composition can end past it.
+   */
   maxCharacters?: number;
   /** The most words the document may have; typing past it does nothing. None by default. */
   maxWords?: number;

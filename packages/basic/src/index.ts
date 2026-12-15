@@ -46,7 +46,7 @@ export interface BasicExtensionOptions {
   blockKeys?: BlockKeysOptions;
   /** Options for `defineColor`: how a color's value becomes CSS, which blocks take colors, and what pasted colors become. */
   color?: ColorOptions;
-  /** Options for `defineClipboard`: how copied HTML writes colors. */
+  /** Options for `defineClipboard`: how copied HTML writes colors, how copied plain text breaks blocks, and how a table pasted with no tables comes in. */
   clipboard?: ClipboardOptions;
   /**
    * Which lists: `"nested"` (the default), ProseMirror's own list schema with to-dos and toggle

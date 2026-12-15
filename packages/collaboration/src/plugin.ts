@@ -13,7 +13,7 @@ import {
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { Activity, type CollaboratorIdentity, createCaret, DEFAULT_IDLE_AFTER, selectionAttrs } from "./caret";
+import { Activity, type CollaboratorIdentity, createCaret, selectionAttrs } from "./caret";
 
 /**
  * Another person in the document. `anchor` and `head` are positions in this editor's document,
@@ -168,13 +168,19 @@ export function collaborationCursors({ collaborators: initial = NONE, idleAfter,
  * Other people's cursors and selections as decorations, from `setCollaborators` or an adapter
  * (`/yjs`, `/loro`, `/automerge`).
  */
-export function defineCollaborationCursors({ collaborators, idleAfter = DEFAULT_IDLE_AFTER }: CollaborationCursorsOptions = {}): Extension {
-  return collaborationCursors({ collaborators, idleAfter });
-}
+export const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension = collaborationCursors;
+
+const same = (a: readonly Collaborator[], b: readonly Collaborator[]) =>
+  a.length === b.length &&
+  a.every((c, i) => {
+    const d = b[i];
+    return !!d && c.id === d.id && c.name === d.name && c.color === d.color && c.anchor === d.anchor && c.head === d.head;
+  });
 
 /**
  * Replaces who is here and where their cursors are, with positions in the current document. Only
  * the cursors redraw: no document change, and nothing for undo. Positions past the end are clamped.
+ * The same people at the same places dispatch nothing.
  */
 export function setCollaborators(collaborators: readonly Collaborator[]): Command {
   return (state, dispatch) => {
@@ -183,6 +189,7 @@ export function setCollaborators(collaborators: readonly Collaborator[]): Comman
     if (dispatch) {
       const { doc } = state;
       const placed = collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(doc, c.anchor), head: clamp(doc, c.head) } : c));
+      if (same(placed, before.collaborators)) return true;
       const moved = movedBetween(before.collaborators, placed);
       dispatch(addEffects(state.tr, replaceCollaborators.of({ collaborators: placed, moved })).setMeta("addToHistory", false));
     }
