@@ -8,7 +8,7 @@ Breaking: `autoFocus` is `Composer.Content`'s, not `Composer.Root`'s: the text i
 
 Breaking: `send` is no longer exported: `sendMessage` is the one command that sends, as the key and the Send button do, and `canSend(state)` says whether the message can go now (what `send(state)` answered).
 
-Breaking: an `Attachment` in the tray's state is plain data, `{ id, name, size, type, status, src }`: the `File` and an image's object URL are the view's, read with `attachmentFilesOf(view).get(id)` (a store to subscribe to, as `uploadProgressOf` is). `onSend`'s `Message.attachments` are `SentAttachment`s, which carry `file` and `preview` as before. `useAttachment()` gives `preview`.
+Breaking: an `Attachment` in the tray's state is plain data, `{ id, name, size, type, status, src }`: the `File` and an image's object URL are the view's, read with `attachmentFilesOf(view).get(id)` (a store to subscribe to, as `uploadProgressOf` is). `onSend`'s `SentMessage.attachments` are `SentAttachment`s, which carry `file` and `preview` as before. `useAttachment()` gives `preview`.
 
 The tray reads every effect of a transaction in order, so `sequence(addAttachments(a), addAttachments(b))` keeps both.
 
@@ -23,3 +23,5 @@ Breaking: `attachmentFilesOf(view)` and `uploadProgressOf(view)` are the compose
 `Composer.Expand` gives the box more room: a toggle that sets `data-expanded` on `Composer.Root`, which goes back when the box is emptied.
 
 While a reply streams, `configureComposer({ streaming: true })` (`Composer.Root`'s `streaming`) keeps the box from sending, sets `data-streaming`, and draws `Composer.Stop` (in `useComposer()`, `isStreaming` and `stop()`); Stop and the `stopReply` command call `onStop`.
+
+Breaking (API freeze, see `docs/api-freeze.md`): the `Message` type is `SentMessage`, so it doesn't clash with `@editor-components/message`'s `Message`; the parts, attachments' included, take `render`.

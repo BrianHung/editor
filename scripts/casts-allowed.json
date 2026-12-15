@@ -43,5 +43,10 @@
     "file": "packages/markdown/src/syntax.ts",
     "code": "state as OpenState",
     "why": "`open`: a serializer state's writers and output, which prosemirror-markdown's types leave out (`@internal`)."
+  },
+  {
+    "file": "packages/react/src/render.ts",
+    "code": "render as (props: Record<string, unknown>) => ReactElement",
+    "why": "`callRender`: a part's element was made with its tag's props, but `ReactElement` doesn't carry their type, so `Part` takes `render`'s function form for any props and calls it with the element's."
   }
 ]

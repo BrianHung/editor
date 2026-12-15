@@ -18,9 +18,9 @@ declare const indentCodeLines: (unit: string) => Command;
 declare const indentCode: Command;
 declare const outdentCode: Command;
 declare const newlineKeepingIndent: Command;
-declare const leaveCodeOnBlankLines: Command;
-declare const leaveCodeOnFence: Command;
-declare const leaveCodeDown: Command;
+declare const leaveCodeAfterBlankLines: Command;
+declare const leaveCodeAfterFence: Command;
+declare const leaveCodeBelow: Command;
 declare const codeBlockToParagraph: Command;
 declare const deleteCodeBlock: Command;
 declare const deleteCodeBlockAt: (pos: number) => Command;
@@ -28,7 +28,7 @@ interface CodeLanguage {
     id: string;
     label: string;
 }
-declare const CODE_LANGUAGES: readonly CodeLanguage[];
+declare const codeLanguages: readonly CodeLanguage[];
 declare const normalizeLanguage: (language: string | null | undefined) => string;
 declare const languageLabel: (id: string) => string;
 declare const codeLanguageMenuOf: (state: EditorState) => number | null;
@@ -49,15 +49,15 @@ interface CodeBlockOptions {
     captions?: boolean;
 }
 declare function defineCodeBlock({ defaultLanguage, leaveOnTripleEnter, leaveOnArrowDown, leaveOnClosingFence, pasteFromEditor, fenceOn, indentUnit, captions, }?: CodeBlockOptions): _editor_components_core.Extension<"code_block" | "code_figure" | "code_caption", never>;
-export { CODE_LANGUAGES, type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlock, codeBlockToParagraph, codeCaption, codeFigure, codeLanguageMenuOf, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, indentCode, indentCodeLines, languageLabel, leaveCodeDown, leaveCodeOnBlankLines, leaveCodeOnFence, newlineKeepingIndent, normalizeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
+export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlock, codeBlockToParagraph, codeCaption, codeFigure, codeLanguageMenuOf, codeLanguages, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, indentCode, indentCodeLines, languageLabel, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, newlineKeepingIndent, normalizeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";
 import * as react from "react";
-import { ButtonHTMLAttributes, ComponentType } from "react";
+import { ComponentType } from "react";
 import { Node } from "prosemirror-model";
 import { CodeLanguage } from "@editor-components/code-block";
-import { VirtualAnchor } from "@editor-components/react";
+import { VirtualAnchor, PartProps } from "@editor-components/react";
 interface CodeBlockLabels {
     plainText: string;
     language: string;
@@ -96,17 +96,17 @@ interface UseCodeLanguageMenuOptions {
     onPick?: (language: string) => void;
 }
 declare function useCodeLanguageMenu({ languages, onPick }?: UseCodeLanguageMenuOptions): UseCodeLanguageMenu;
-type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type">;
+type ButtonProps = Omit<PartProps<"button">, "type">;
 declare const CodeBlockLanguageButton: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
 declare const CodeBlockCopyButton: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
 declare const CodeBlockWrapButton: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
 declare function CodeBlockHeader(): react.JSX.Element;
 interface CodeBlockViewOptions {
-    Header?: ComponentType;
-    Preview?: ComponentType;
+    header?: ComponentType;
+    preview?: ComponentType;
     lineNumbers?: boolean;
 }
-declare function defineCodeBlockViews({ Header, Preview, lineNumbers }?: CodeBlockViewOptions): _editor_components_core.Extension<never, never>;
+declare function defineCodeBlockViews({ header, preview, lineNumbers }?: CodeBlockViewOptions): _editor_components_core.Extension<never, never>;
 export { CodeBlockCopyButton, CodeBlockHeader, CodeBlockLabels, CodeBlockLanguageButton, type CodeBlockViewOptions, CodeBlockWrapButton, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, defineCodeBlockViews, useCodeBlock, useCodeLanguageMenu };
 
 // ./markdown

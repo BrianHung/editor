@@ -20,8 +20,6 @@ interface MentionKind {
     prefix: string;
 }
 declare const defaultMentionKinds: Record<string, MentionKind>;
-declare const mentionLabel: (attrs: MentionAttrs) => string;
-declare function mentionText(attrs: MentionAttrs, kinds?: Record<string, MentionKind>): string;
 interface MentionSpecOptions {
     kinds?: Record<string, MentionKind>;
     selectable?: boolean;
@@ -46,7 +44,7 @@ interface MentionsOptions {
     selectable?: boolean;
 }
 declare function defineMentions({ kinds, resolvePage, resolveLink, backspace, selectable }?: MentionsOptions): _editor_components_core.Extension<string, string>;
-export { type LinkMetadata, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type ResolveLink, type ResolvePage, defaultMentionKinds, defineMentions, insertMention, mentionAttrsOf, mentionBeforeToText, mentionLabel, mentionSpec, mentionText };
+export { type LinkMetadata, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type ResolveLink, type ResolvePage, defaultMentionKinds, defineMentions, insertMention, mentionAttrsOf, mentionBeforeToText, mentionSpec };
 
 // ./dates
 import * as _editor_components_core from "@editor-components/core";

@@ -1,4 +1,5 @@
-import { type ComponentPropsWithoutRef, createContext, type ReactNode, useContext, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { createContext, type ReactNode, useContext, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { Part, type PartProps } from "@editor-components/react";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
 import { keepFocus, type UseAutocomplete } from "./use-autocomplete";
@@ -33,7 +34,7 @@ export function Root<C extends Completion>({
 }
 
 /** Props for `List`. */
-export interface ListProps extends Omit<ComponentPropsWithoutRef<"div">, "id" | "role"> {
+export interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
   /** What a screen reader calls it: "Blocks", "People". A submenu is named by its option's label. */
   "aria-label": string;
 }
@@ -44,56 +45,60 @@ export interface ListProps extends Omit<ComponentPropsWithoutRef<"div">, "id" | 
  * name is what announcements say ("Blocks, 12 results"). `aria-busy` and `data-pending` while a
  * source is answering. A press in it keeps the text's focus and selection.
  */
-export function List({ onMouseDown, children, ...props }: ListProps) {
+export function List({ onMouseDown, children, render, ...props }: ListProps) {
   const { list, id } = useList("List");
   const label = list.parent ? list.parent.completion.label : props["aria-label"];
   useCompletionList({ id, label });
   return (
-    <div
-      data-slot="autocomplete-list"
-      {...props}
-      aria-label={label}
-      data-submenu={list.parent ? "" : undefined}
-      id={id}
-      role="listbox"
-      aria-owns={list.closeOption ? completionOptionId(id, list, list.options.length) : undefined}
-      aria-busy={list.pending || undefined}
-      data-pending={list.pending || undefined}
-      onMouseDown={(e) => {
-        keepFocus(e);
-        onMouseDown?.(e);
-      }}
-    >
-      {children}
-    </div>
+    <Part render={render}>
+      <div
+        data-slot="autocomplete-list"
+        {...props}
+        aria-label={label}
+        data-submenu={list.parent ? "" : undefined}
+        id={id}
+        role="listbox"
+        aria-owns={list.closeOption ? completionOptionId(id, list, list.options.length) : undefined}
+        aria-busy={list.pending || undefined}
+        data-pending={list.pending || undefined}
+        onMouseDown={(e) => {
+          keepFocus(e);
+          onMouseDown?.(e);
+        }}
+      >
+        {children}
+      </div>
+    </Part>
   );
 }
 
 /** Props for `Group`. */
-export interface GroupProps extends ComponentPropsWithoutRef<"div"> {
+export interface GroupProps extends PartProps<"div"> {
   /** The section's heading, shown and naming the group. */
   label?: ReactNode;
   /** Props for the heading's element. */
-  labelProps?: ComponentPropsWithoutRef<"div">;
+  labelProps?: PartProps<"div">;
 }
 
 /** A section's options under its heading: `role="group"`, named by it. */
-export function Group({ label, labelProps, children, ...props }: GroupProps) {
+export function Group({ label, labelProps, children, render, ...props }: GroupProps) {
   const labelId = useId();
   return (
-    <div data-slot="autocomplete-group" role="group" aria-labelledby={label ? labelId : undefined} {...props}>
-      {label && (
-        <div data-slot="autocomplete-group-label" role="presentation" {...labelProps} id={labelId}>
-          {label}
-        </div>
-      )}
-      {children}
-    </div>
+    <Part render={render}>
+      <div data-slot="autocomplete-group" role="group" aria-labelledby={label ? labelId : undefined} {...props}>
+        {label && (
+          <div data-slot="autocomplete-group-label" role="presentation" {...labelProps} id={labelId}>
+            {label}
+          </div>
+        )}
+        {children}
+      </div>
+    </Part>
   );
 }
 
 /** Props for `Item`. */
-export interface ItemProps extends Omit<ComponentPropsWithoutRef<"div">, "id" | "role"> {
+export interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
   /** Its index in the list, from `groups`. */
   index: number;
 }
@@ -105,7 +110,7 @@ export interface ItemProps extends Omit<ComponentPropsWithoutRef<"div">, "id" | 
  * `aria-activedescendant` follows into it. Mark hints in it (a shortcut, "Enter") `aria-hidden`,
  * so its name is its label.
  */
-export function Item({ index, onMouseMove, onClick, ...props }: ItemProps) {
+export function Item({ index, onMouseMove, onClick, render, ...props }: ItemProps) {
   const { list, id } = useList("Item");
   const ref = useRef<HTMLDivElement>(null);
   const highlighted = list.highlighted === index;
@@ -114,25 +119,27 @@ export function Item({ index, onMouseMove, onClick, ...props }: ItemProps) {
     if (highlighted) ref.current?.scrollIntoView({ block: "nearest" });
   }, [highlighted]);
   return (
-    <div
-      data-slot="autocomplete-item"
-      {...props}
-      ref={ref}
-      id={completionOptionId(id, list, index)}
-      role="option"
-      aria-selected={highlighted}
-      aria-haspopup={submenu ? "listbox" : undefined}
-      data-highlighted={highlighted || undefined}
-      onMouseMove={(e) => {
-        // A real move, not the list scrolling under a still pointer.
-        if (!highlighted && (e.movementX || e.movementY)) list.highlight(index);
-        onMouseMove?.(e);
-      }}
-      onClick={(e) => {
-        list.accept(index);
-        onClick?.(e);
-      }}
-    />
+    <Part render={render}>
+      <div
+        data-slot="autocomplete-item"
+        {...props}
+        ref={ref}
+        id={completionOptionId(id, list, index)}
+        role="option"
+        aria-selected={highlighted}
+        aria-haspopup={submenu ? "listbox" : undefined}
+        data-highlighted={highlighted || undefined}
+        onMouseMove={(e) => {
+          // A real move, not the list scrolling under a still pointer.
+          if (!highlighted && (e.movementX || e.movementY)) list.highlight(index);
+          onMouseMove?.(e);
+        }}
+        onClick={(e) => {
+          list.accept(index);
+          onClick?.(e);
+        }}
+      />
+    </Part>
   );
 }
 
@@ -161,13 +168,19 @@ export function CloseItem({ onMouseDown, ...props }: Omit<ItemProps, "index">) {
 /** An option's label, with the part the query matched in `<mark>`s. */
 export function Label({
   option,
+  render,
   ...props
 }: {
   /** The option whose label it shows, as `Autocomplete.List` gives it. */
   option: CompletionOption;
-} & ComponentPropsWithoutRef<"span">) {
+} & PartProps<"span">) {
   const { completion, match } = option;
-  if (completion.displayLabel !== undefined || !match.length) return <span {...props}>{completion.displayLabel ?? completion.label}</span>;
+  if (completion.displayLabel !== undefined || !match.length)
+    return (
+      <Part render={render}>
+        <span {...props}>{completion.displayLabel ?? completion.label}</span>
+      </Part>
+    );
   const parts: ReactNode[] = [];
   let at = 0;
   for (const [from, to] of match) {
@@ -192,18 +205,21 @@ export function Label({
 export function Status({
   pending,
   empty,
+  render,
   ...props
 }: {
   /** Shown while a source is answering and nothing is listed yet. */
   pending?: ReactNode;
   /** Shown when nothing matches. */
   empty?: ReactNode;
-} & ComponentPropsWithoutRef<"div">) {
+} & PartProps<"div">) {
   const { list } = useList("Status");
   const content = list.options.length ? null : list.pending ? pending : empty;
   return (
-    <div data-slot="autocomplete-status" data-pending={list.pending || undefined} {...props}>
-      {content}
-    </div>
+    <Part render={render}>
+      <div data-slot="autocomplete-status" data-pending={list.pending || undefined} {...props}>
+        {content}
+      </div>
+    </Part>
   );
 }

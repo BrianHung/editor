@@ -3,3 +3,5 @@
 ---
 
 First release. Find and replace on prosemirror-search, with case, whole-word and regular-expression options, and headless parts in `/react`.
+
+Breaking (API freeze, see `docs/api-freeze.md`): the parts take `render`.

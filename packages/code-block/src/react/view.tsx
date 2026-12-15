@@ -7,12 +7,12 @@ import {
   toggleCodeCaptionAt,
   toggleCodeWrapAt,
 } from "@editor-components/code-block";
-import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
-import { type ButtonHTMLAttributes, type ComponentType, forwardRef, type MouseEvent, type MouseEventHandler, useCallback } from "react";
+import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps, Part, type PartProps } from "@editor-components/react";
+import { type ComponentType, forwardRef, type MouseEvent, type MouseEventHandler, useCallback } from "react";
 import { useCodeBlockLabels } from "./labels";
 import { CodeBlockContext, type UseCodeBlock, useCodeBlock } from "./use-code-block";
 
-type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type">;
+type ButtonProps = Omit<PartProps<"button">, "type">;
 
 // Pressing a header button leaves the selection, and focus, in the code. Handlers given (a
 // tooltip's) run too.
@@ -30,26 +30,28 @@ const then = (onClick: MouseEventHandler<HTMLButtonElement> | undefined, action:
  * read-only editor. Children replace the label (a chevron after it, say).
  */
 export const CodeBlockLanguageButton = forwardRef<HTMLButtonElement, ButtonProps>(function CodeBlockLanguageButton(
-  { children, onMouseDown, onClick, ...props },
+  { children, onMouseDown, onClick, render, ...props },
   ref,
 ) {
   const { label, editable, menuOpen, setMenuOpen } = useCodeBlock();
   const labels = useCodeBlockLabels();
   return (
-    <button
-      type="button"
-      data-slot="code-language"
-      aria-label={`${labels.language}: ${label}`}
-      aria-haspopup="dialog"
-      aria-expanded={menuOpen}
-      aria-disabled={editable ? undefined : true}
-      {...props}
-      onMouseDown={keepFocus(onMouseDown)}
-      ref={ref}
-      onClick={then(onClick, () => setMenuOpen(!menuOpen))}
-    >
-      {children ?? label}
-    </button>
+    <Part render={render}>
+      <button
+        type="button"
+        data-slot="code-language"
+        aria-label={`${labels.language}: ${label}`}
+        aria-haspopup="dialog"
+        aria-expanded={menuOpen}
+        aria-disabled={editable ? undefined : true}
+        {...props}
+        onMouseDown={keepFocus(onMouseDown)}
+        ref={ref}
+        onClick={then(onClick, () => setMenuOpen(!menuOpen))}
+      >
+        {children ?? label}
+      </button>
+    </Part>
   );
 });
 
@@ -57,22 +59,27 @@ export const CodeBlockLanguageButton = forwardRef<HTMLButtonElement, ButtonProps
  * Copy (`[data-slot=code-copy]`): the block's text to the clipboard, `data-copied` for a moment
  * after. Children replace its icon, a copy icon that turns to a check.
  */
-export const CodeBlockCopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function CodeBlockCopyButton({ children, onMouseDown, onClick, ...props }, ref) {
+export const CodeBlockCopyButton = forwardRef<HTMLButtonElement, ButtonProps>(function CodeBlockCopyButton(
+  { children, onMouseDown, onClick, render, ...props },
+  ref,
+) {
   const { copied, copy } = useCodeBlock();
   const labels = useCodeBlockLabels();
   return (
-    <button
-      type="button"
-      data-slot="code-copy"
-      data-copied={copied ? "" : undefined}
-      aria-label={labels.copy}
-      {...props}
-      onMouseDown={keepFocus(onMouseDown)}
-      ref={ref}
-      onClick={then(onClick, copy)}
-    >
-      {children ?? (copied ? <Icon d={CHECK} /> : <Icon d={COPY} />)}
-    </button>
+    <Part render={render}>
+      <button
+        type="button"
+        data-slot="code-copy"
+        data-copied={copied ? "" : undefined}
+        aria-label={labels.copy}
+        {...props}
+        onMouseDown={keepFocus(onMouseDown)}
+        ref={ref}
+        onClick={then(onClick, copy)}
+      >
+        {children ?? (copied ? <Icon d={CHECK} /> : <Icon d={COPY} />)}
+      </button>
+    </Part>
   );
 });
 
@@ -80,23 +87,28 @@ export const CodeBlockCopyButton = forwardRef<HTMLButtonElement, ButtonProps>(fu
  * Wrap (`[data-slot=code-wrap]`), pressed while long lines wrap; none in a read-only editor.
  * Children replace its icon.
  */
-export const CodeBlockWrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function CodeBlockWrapButton({ children, onMouseDown, onClick, ...props }, ref) {
+export const CodeBlockWrapButton = forwardRef<HTMLButtonElement, ButtonProps>(function CodeBlockWrapButton(
+  { children, onMouseDown, onClick, render, ...props },
+  ref,
+) {
   const { editable, wrap, toggleWrap } = useCodeBlock();
   const labels = useCodeBlockLabels();
   if (!editable) return null;
   return (
-    <button
-      type="button"
-      data-slot="code-wrap"
-      aria-label={labels.wrap}
-      aria-pressed={wrap}
-      {...props}
-      onMouseDown={keepFocus(onMouseDown)}
-      ref={ref}
-      onClick={then(onClick, toggleWrap)}
-    >
-      {children ?? <Icon d={WRAP} />}
-    </button>
+    <Part render={render}>
+      <button
+        type="button"
+        data-slot="code-wrap"
+        aria-label={labels.wrap}
+        aria-pressed={wrap}
+        {...props}
+        onMouseDown={keepFocus(onMouseDown)}
+        ref={ref}
+        onClick={then(onClick, toggleWrap)}
+      >
+        {children ?? <Icon d={WRAP} />}
+      </button>
+    </Part>
   );
 });
 

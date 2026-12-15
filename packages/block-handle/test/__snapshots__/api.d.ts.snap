@@ -8,8 +8,8 @@ interface BlockHandleState {
     dragging: boolean;
 }
 declare const blockHandleOf: (state: EditorState) => BlockHandleState | null;
-declare const openBlockMenu: Command;
-declare const showBlockMenu: _editor_components_core.NamedCommand;
+declare const openBlockMenuAtPointer: Command;
+declare const openBlockMenu: _editor_components_core.NamedCommand;
 declare const closeBlockMenu: Command;
 declare function hideBlockHandle(view: EditorView): void;
 declare function dragBlock(view: EditorView, dataTransfer: DataTransfer, block: BlockRange): void;
@@ -19,13 +19,13 @@ interface BlockHover {
 }
 declare const blockHoverOf: (view: EditorView) => BlockHover | null;
 declare function defineBlockHandle(): _editor_components_core.Extension<string, string>;
-export { type BlockHandleState, type BlockHover, blockHandleOf, blockHoverOf, closeBlockMenu, defineBlockHandle, dragBlock, hideBlockHandle, openBlockMenu, showBlockMenu };
+export { type BlockHandleState, type BlockHover, blockHandleOf, blockHoverOf, closeBlockMenu, defineBlockHandle, dragBlock, hideBlockHandle, openBlockMenu, openBlockMenuAtPointer };
 
 // ./react
 import * as react from "react";
-import { MouseEvent, DragEvent, ComponentPropsWithRef, ReactElement, ReactNode } from "react";
+import { MouseEvent, DragEvent, ComponentPropsWithRef, ReactNode } from "react";
+import { VirtualAnchor, RenderProp } from "@editor-components/react";
 import { BlockRange } from "@editor-components/extensions/block-actions";
-import { VirtualAnchor } from "@editor-components/react";
 interface UseBlockHandle {
     open: boolean;
     block: BlockRange | null;
@@ -54,14 +54,15 @@ declare function Root({ value, children, }: {
     value: UseBlockHandle;
     children?: ReactNode;
 }): react.JSX.Element;
-type ButtonProps = ComponentPropsWithRef<"button">;
+type ButtonProps = ComponentPropsWithRef<"button"> & {
+    render?: RenderProp<"button">;
+};
 interface AddProps extends ButtonProps {
     insertText?: string;
-    render?: ReactElement<ButtonProps>;
 }
 declare function Add({ insertText, onMouseDown, onClick, ...props }: AddProps): react.JSX.Element;
 interface DragProps extends ButtonProps {
-    render?: ReactElement<ButtonProps>;
+    render?: RenderProp<"button">;
 }
 declare function Drag({ onMouseDown, onDragStart, onClick, ...props }: DragProps): react.JSX.Element;
 declare const parts_Add: typeof Add;

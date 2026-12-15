@@ -1,8 +1,8 @@
 import { isDOMElement } from "@editor-components/core";
 import { mediaWidthCSS } from "#internal";
 import { blockWidthOf } from "@editor-components/extensions/block-width";
-import { type NodeViewComponentProps, useNodeProps } from "@editor-components/react";
-import { type ComponentPropsWithoutRef, forwardRef, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { type NodeViewComponentProps, useNodeProps, Part, type PartProps } from "@editor-components/react";
+import { forwardRef, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useMediaLabels } from "./labels";
 
 import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMediaBlock, useMediaBlockState } from "./use-media-block";
@@ -59,31 +59,33 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
  */
 export const Frame = forwardRef<
   HTMLDivElement,
-  ComponentPropsWithoutRef<"div"> & {
+  PartProps<"div"> & {
     /** Pressing it selects the block, unless the press is on a button, a link or a resize handle. Default true. */
     selectOnPress?: boolean;
   }
->(function MediaBlockFrame({ selectOnPress = true, onMouseDown, ...props }, ref) {
+>(function MediaBlockFrame({ selectOnPress = true, onMouseDown, render, ...props }, ref) {
   const block = useMediaBlock();
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: a press selects the block, as clicking an atom does; from the keyboard the arrows select it.
-    <div
-      {...props}
-      ref={(el) => {
-        block.frameRef(el);
-        if (typeof ref === "function") ref(el);
-        else if (ref) ref.current = el;
-      }}
-      data-slot="media-frame"
-      contentEditable={false}
-      onMouseDown={(event: ReactMouseEvent<HTMLDivElement>) => {
-        onMouseDown?.(event);
-        if (event.defaultPrevented || !selectOnPress || event.button !== 0) return;
-        if (isDOMElement(event.target) && event.target.closest("button, a, [data-slot=media-resize]")) return;
-        event.preventDefault();
-        block.select();
-      }}
-    />
+    <Part render={render}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: a press selects the block, as clicking an atom does; from the keyboard the arrows select it. */}
+      <div
+        {...props}
+        ref={(el) => {
+          block.frameRef(el);
+          if (typeof ref === "function") ref(el);
+          else if (ref) ref.current = el;
+        }}
+        data-slot="media-frame"
+        contentEditable={false}
+        onMouseDown={(event: ReactMouseEvent<HTMLDivElement>) => {
+          onMouseDown?.(event);
+          if (event.defaultPrevented || !selectOnPress || event.button !== 0) return;
+          if (isDOMElement(event.target) && event.target.closest("button, a, [data-slot=media-resize]")) return;
+          event.preventDefault();
+          block.select();
+        }}
+      />
+    </Part>
   );
 });
 
@@ -93,8 +95,9 @@ export const Frame = forwardRef<
  */
 export function Resize({
   side,
+  render,
   ...props
-}: ComponentPropsWithoutRef<"div"> & {
+}: PartProps<"div"> & {
   /** The side it resizes from: `left`, `right` or `bottom`. */
   side: MediaResizeSide;
 }) {
@@ -103,19 +106,21 @@ export function Resize({
   if (!block.editable || block.status !== "ready" || (side !== "bottom" && block.spans)) return null;
   const vertical = side !== "bottom";
   return (
-    <div
-      role="separator"
-      tabIndex={0}
-      aria-orientation={vertical ? "vertical" : "horizontal"}
-      aria-label={vertical ? labels.resizeWidth : labels.resizeHeight}
-      aria-valuenow={(vertical ? (typeof block.width === "number" ? block.width : null) : block.height) ?? undefined}
-      aria-valuemin={vertical ? block.minWidth : block.minHeight}
-      {...props}
-      data-slot="media-resize"
-      data-side={side}
-      onPointerDown={block.startResize(side)}
-      onKeyDown={block.resizeByKey(side)}
-    />
+    <Part render={render}>
+      <div
+        role="separator"
+        tabIndex={0}
+        aria-orientation={vertical ? "vertical" : "horizontal"}
+        aria-label={vertical ? labels.resizeWidth : labels.resizeHeight}
+        aria-valuenow={(vertical ? (typeof block.width === "number" ? block.width : null) : block.height) ?? undefined}
+        aria-valuemin={vertical ? block.minWidth : block.minHeight}
+        {...props}
+        data-slot="media-resize"
+        data-side={side}
+        onPointerDown={block.startResize(side)}
+        onKeyDown={block.resizeByKey(side)}
+      />
+    </Part>
   );
 }
 
@@ -125,29 +130,35 @@ export function Resize({
  * and a drop lands in the editor. Selects on click, not press: once the block is selected the shield
  * is gone, and the release must still land on this page rather than in the frame.
  */
-export function Shield(props: ComponentPropsWithoutRef<"div">) {
+export function Shield({ render, ...props }: PartProps<"div">) {
   const block = useMediaBlock();
   if (block.selected && !block.dragging && !block.resizing) return null;
-  return <div {...props} data-slot="media-shield" aria-hidden onMouseDown={(e) => e.preventDefault()} onClick={block.select} />;
+  return (
+    <Part render={render}>
+      <div {...props} data-slot="media-shield" aria-hidden onMouseDown={(e) => e.preventDefault()} onClick={block.select} />
+    </Part>
+  );
 }
 
 /** The button an empty block shows, `[data-slot=media-placeholder]`, that opens its picker. */
-export function Placeholder({ children, ...props }: ComponentPropsWithoutRef<"button">) {
+export function Placeholder({ children, render, ...props }: PartProps<"button">) {
   const block = useMediaBlock();
   return (
-    <button
-      type="button"
-      {...props}
-      data-slot="media-placeholder"
-      aria-haspopup="dialog"
-      aria-expanded={block.pickerOpen}
-      disabled={!block.editable}
-      // Keep the text's focus: the picker takes it.
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={() => block.setPickerOpen(true)}
-    >
-      {children}
-    </button>
+    <Part render={render}>
+      <button
+        type="button"
+        {...props}
+        data-slot="media-placeholder"
+        aria-haspopup="dialog"
+        aria-expanded={block.pickerOpen}
+        disabled={!block.editable}
+        // Keep the text's focus: the picker takes it.
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => block.setPickerOpen(true)}
+      >
+        {children}
+      </button>
+    </Part>
   );
 }
 
@@ -158,21 +169,23 @@ export function Placeholder({ children, ...props }: ComponentPropsWithoutRef<"bu
  * (`[data-slot=media-retry]`) on the peer that has the file, Remove (`[data-slot=media-remove]`) on
  * the others; stale (its uploader went away), an alert and Remove. `children` replace what it says.
  */
-export function Status({ children, ...props }: ComponentPropsWithoutRef<"div">) {
+export function Status({ children, render, ...props }: PartProps<"div">) {
   const block = useMediaBlock();
   const labels = useMediaLabels();
   const name = block.uploadName && <span data-slot="media-upload-name">{block.uploadName}</span>;
   if (block.status === "uploading")
     return (
-      <div role="status" {...props} data-slot="media-status" data-state="uploading">
-        {children ?? (
-          <>
-            <span>{labels.uploading}</span>
-            {!block.preview && name}
-            {block.progress !== null && <progress aria-label={labels.uploading} max={1} value={block.progress} />}
-          </>
-        )}
-      </div>
+      <Part render={render}>
+        <div role="status" {...props} data-slot="media-status" data-state="uploading">
+          {children ?? (
+            <>
+              <span>{labels.uploading}</span>
+              {!block.preview && name}
+              {block.progress !== null && <progress aria-label={labels.uploading} max={1} value={block.progress} />}
+            </>
+          )}
+        </div>
+      </Part>
     );
   if (block.status === "failed" || block.status === "stale")
     return (

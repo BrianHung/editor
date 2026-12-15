@@ -1,10 +1,7 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Node } from "prosemirror-model";
 import { Command, EditorState } from "prosemirror-state";
 type ColumnSide = "left" | "right";
-declare const MIN_COLUMN_WIDTH: number;
-declare function columnWidthsOf(list: Node): number[];
 declare const insertColumns: (count: number) => Command;
 declare const wrapInColumns: (count: number) => Command;
 declare const setColumnWidths: (widths: number[], listPos: number) => Command;
@@ -26,7 +23,7 @@ interface ColumnWidthsPreview {
 declare const columnWidthsPreviewOf: (state: EditorState) => ColumnWidthsPreview | null;
 declare const previewColumnWidths: (pos: number, widths: readonly number[] | null) => Command;
 declare function defineColumns(): _editor_components_core.Extension<"column_list" | "column", never>;
-export { type ColumnDrop, type ColumnSide, type ColumnWidthsPreview, MIN_COLUMN_WIDTH, type PlaceBesideOptions, columnWidthsOf, columnWidthsPreviewOf, defineColumns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns };
+export { type ColumnDrop, type ColumnSide, type ColumnWidthsPreview, type PlaceBesideOptions, columnWidthsPreviewOf, defineColumns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns };
 
 // ./react
 import { VirtualAnchor } from "@editor-components/react";

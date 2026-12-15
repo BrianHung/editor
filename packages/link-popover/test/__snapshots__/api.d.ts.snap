@@ -31,8 +31,8 @@ export { type LinkPopoverState, type LinkPreviewTarget, closeLinkEditor, closeLi
 
 // ./react
 import * as react from "react";
-import { FocusEvent, ComponentPropsWithoutRef, ReactNode, PointerEvent } from "react";
-import { VirtualAnchor } from "@editor-components/react";
+import { FocusEvent, ReactNode, PointerEvent } from "react";
+import { VirtualAnchor, PartProps } from "@editor-components/react";
 import { LinkPreviewTarget } from "@editor-components/link-popover";
 interface UseLinkPopover {
     open: boolean;
@@ -63,12 +63,12 @@ declare function Root({ value, children, }: {
     value: UseLinkPopover;
     children?: ReactNode;
 }): react.JSX.Element;
-type InputProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
+type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
     enterHref?: () => string | undefined;
 };
-declare function Input({ "aria-label": label, placeholder, enterHref, ...props }: InputProps): react.JSX.Element;
-declare function Open({ children, ...props }: Omit<ComponentPropsWithoutRef<"a">, "href">): react.JSX.Element | null;
-type ButtonProps = Omit<ComponentPropsWithoutRef<"button">, "onClick" | "type">;
+declare function Input({ "aria-label": label, placeholder, enterHref, render, ...props }: InputProps): react.JSX.Element;
+declare function Open({ children, render, ...props }: Omit<PartProps<"a">, "href">): react.JSX.Element | null;
+type ButtonProps = Omit<PartProps<"button">, "onClick" | "type">;
 declare function Edit({ disabled, ...props }: ButtonProps): react.JSX.Element;
 declare function Remove({ disabled, ...props }: ButtonProps): react.JSX.Element;
 declare function Copy({ disabled, ...props }: ButtonProps): react.JSX.Element;

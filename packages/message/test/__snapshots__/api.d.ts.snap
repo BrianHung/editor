@@ -10,12 +10,12 @@ export { type Copied, copyOf };
 
 // ./react
 import * as react from "react";
-import { ComponentProps, ComponentPropsWithoutRef } from "react";
+import { ComponentProps } from "react";
 import { Extension } from "@editor-components/core";
-import { Editor } from "@editor-components/react";
+import { Editor, PartProps } from "@editor-components/react";
 import { Node } from "prosemirror-model";
 import { Markdown } from "@editor-components/markdown";
-interface RootProps extends Omit<ComponentPropsWithoutRef<"div">, "content"> {
+interface RootProps extends Omit<PartProps<"div">, "content"> {
     extension: Extension;
     content?: Node | Record<string, unknown>;
     markdown?: string;

@@ -12,13 +12,14 @@ declare const to: number;
 declare const id: string;
 
 // The reader's data and app
-declare const people: { id: string; name: string; avatar?: string }[];
+declare const people: import("@/components/ui/mention-menu").Mentionable[];
 declare const pages: { id: string; title: string; url: string }[];
 declare const message: { id: string; text: string; author: string };
 declare function save(data: unknown): void;
 declare function post(text: string): Promise<void>;
 declare function reply(text: string): Promise<void>;
 declare function toast(text: string): void;
+declare function addThread(...args: unknown[]): void;
 declare function openThread(...args: unknown[]): void;
 declare function searchPages(query: string, signal: AbortSignal): Promise<import("@/components/ui/mention-menu").Mentionable[]>;
 declare function searchIssues(query: string, signal: AbortSignal): Promise<import("@/components/ui/mention-menu").Mentionable[]>;

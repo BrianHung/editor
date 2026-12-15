@@ -38,13 +38,13 @@ interface MermaidApi {
     }>;
 }
 declare function renderMermaid(code: string, { load, theme }?: RenderMermaidOptions): Promise<MermaidResult>;
-declare const DIAGRAM_ZOOM: {
+declare const diagramZoom: {
     readonly min: 0.5;
     readonly max: 4;
     readonly step: 0.5;
 };
 declare function zoomDiagram(zoom: number, dir: -1 | 1): number;
-export { type CodePreview, DIAGRAM_ZOOM, type DiagramImageOptions, type MermaidApi, type MermaidResult, type RenderMermaidOptions, codePreviewOf, defineMermaid, diagramSize, downloadDiagram, renderMermaid, setCodePreview, zoomDiagram };
+export { type CodePreview, type DiagramImageOptions, type MermaidApi, type MermaidResult, type RenderMermaidOptions, codePreviewOf, defineMermaid, diagramSize, diagramZoom, downloadDiagram, renderMermaid, setCodePreview, zoomDiagram };
 
 // ./react
 import * as react from "react";
@@ -56,7 +56,7 @@ interface UseMermaidDiagram {
 declare function useMermaidDiagram(): UseMermaidDiagram;
 interface MermaidPreviewProps extends RenderMermaidOptions {
     delay?: number;
-    label?: string;
+    "aria-label"?: string;
 }
-declare function MermaidPreview({ load, theme, delay, label }: MermaidPreviewProps): react.JSX.Element | null;
+declare function MermaidPreview({ load, theme, delay, "aria-label": label }: MermaidPreviewProps): react.JSX.Element | null;
 export { MermaidPreview, type MermaidPreviewProps, type UseMermaidDiagram, useMermaidDiagram };

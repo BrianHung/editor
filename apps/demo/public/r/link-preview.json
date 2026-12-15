@@ -7,6 +7,7 @@
     "@base-ui/react@^1.9.0",
     "@editor-components/link-popover@1.0.0-alpha.1",
     "@editor-components/react@1.0.0-alpha.1",
+    "prosemirror-view@1.44.3",
     "react-aria@^3.54.0"
   ],
   "registryDependencies": [

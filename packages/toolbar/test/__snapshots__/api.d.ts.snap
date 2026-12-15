@@ -6,23 +6,23 @@ interface BubbleMenuState {
 }
 declare const toolbarFocusRequested: _editor_components_core.EffectType<null>;
 declare const bubbleMenuOf: (state: EditorState) => BubbleMenuState | null;
-declare const dismissBubbleMenu: Command;
+declare const closeBubbleMenu: Command;
 declare const focusToolbar: _editor_components_core.NamedCommand;
 declare function defineBubbleMenu(): _editor_components_core.Extension<string, string>;
-export { type BubbleMenuState, bubbleMenuOf, defineBubbleMenu, dismissBubbleMenu, focusToolbar, toolbarFocusRequested };
+export { type BubbleMenuState, bubbleMenuOf, closeBubbleMenu, defineBubbleMenu, focusToolbar, toolbarFocusRequested };
 
 // ./react
 import * as react from "react";
-import { ComponentPropsWithoutRef, RefCallback, KeyboardEvent } from "react";
+import { RefCallback, KeyboardEvent } from "react";
 import { Attrs } from "prosemirror-model";
 import { Command, EditorState } from "prosemirror-state";
-import { VirtualAnchor } from "@editor-components/react";
-interface RootProps extends ComponentPropsWithoutRef<"div"> {
+import { PartProps, VirtualAnchor } from "@editor-components/react";
+interface RootProps extends PartProps<"div"> {
     "aria-orientation"?: "horizontal" | "vertical";
 }
 declare const Root: react.ForwardRefExoticComponent<RootProps & react.RefAttributes<HTMLDivElement>>;
 declare const Group: react.ForwardRefExoticComponent<RootProps & react.RefAttributes<HTMLDivElement>>;
-interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
+interface ButtonProps extends PartProps<"button"> {
     command: Command;
     active?: boolean;
     keepsDocument?: boolean;
@@ -38,7 +38,7 @@ interface BlockProps extends Omit<ButtonProps, "command" | "active"> {
     attrs?: Attrs;
 }
 declare const Block: react.ForwardRefExoticComponent<BlockProps & react.RefAttributes<HTMLButtonElement>>;
-declare function Separator({ orientation, ...props }: ComponentPropsWithoutRef<"div"> & {
+declare function Separator({ orientation, render, ...props }: PartProps<"div"> & {
     orientation?: "horizontal" | "vertical";
 }): react.JSX.Element;
 declare const toolbar_Block: typeof Block;

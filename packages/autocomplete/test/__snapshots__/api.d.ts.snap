@@ -26,15 +26,15 @@ declare class CompletionContext {
     addEventListener(_type: "abort", listener: () => void): void;
     get signal(): AbortSignal;
 }
-type MatchRanges = readonly (readonly [
+type LabelMatchRanges = readonly (readonly [
     number,
     number
 ])[];
-interface Match {
+interface LabelMatch {
     score: number;
-    ranges: MatchRanges;
+    ranges: LabelMatchRanges;
 }
-declare function match(label: string, query: string): Match | null;
+declare function matchLabel(label: string, query: string): LabelMatch | null;
 interface CompletionSection {
     name: string;
     rank?: number;
@@ -64,21 +64,21 @@ interface CompletionResult<C extends Completion = Completion> {
     closeOption?: boolean;
 }
 type CompletionSource<C extends Completion = Completion> = (context: CompletionContext) => CompletionResult<C> | null | Promise<CompletionResult<C> | null>;
-interface Option<C extends Completion = Completion> {
+interface CompletionOption<C extends Completion = Completion> {
     completion: C;
-    match: MatchRanges;
+    match: LabelMatchRanges;
     section: CompletionSection | null;
     source: number;
 }
 interface AutocompleteState {
-    options: readonly Option[];
+    options: readonly CompletionOption[];
     highlighted: number;
     pending: boolean;
     from: number | null;
     queryFrom: number | null;
     placeholder: string | undefined;
     closeOption: boolean;
-    parent: Option | null;
+    parent: CompletionOption | null;
     path: readonly number[];
 }
 interface AnnouncedList {
@@ -87,7 +87,7 @@ interface AnnouncedList {
 }
 interface CompletionAnnouncements {
     count(count: number, list: AnnouncedList): string;
-    option(option: Option, index: number, count: number, list: AnnouncedList): string;
+    option(option: CompletionOption, index: number, count: number, list: AnnouncedList): string;
 }
 interface AutocompleteOptions {
     sources?: readonly CompletionSource[];
@@ -102,7 +102,6 @@ declare const closeCompletion: Command;
 declare function highlightCompletion(index: number): Command;
 declare const acceptCompletion: Command;
 declare const acceptCompletionAt: (index: number) => Command;
-declare const completionOptionId: (id: string, list: Pick<AutocompleteState, "path">, index: number) => string;
 interface CompletionListOptions {
     ifCurrent?: string;
     ownKeys?: boolean;
@@ -124,17 +123,17 @@ declare const completionKeys: {
 declare function autocompleteOf(state: EditorState): AutocompleteState | null;
 declare const completionSources: _editor_components_core.Facet<CompletionSource, readonly CompletionSource[]>;
 declare function defineAutocomplete({ sources, ...options }?: AutocompleteOptions): Extension;
-export { type AnnouncedList, type AutocompleteOptions, type AutocompleteState, type Completion, type CompletionAnnouncements, CompletionContext, type CompletionListOptions, type CompletionResult, type CompletionSection, type CompletionSource, type Match, type MatchRanges, type Option, acceptCompletion, acceptCompletionAt, autocompleteOf, closeCompletion, completionKeys, completionOptionId, completionSources, defineAutocomplete, highlightCompletion, match, openCompletion, openCompletionWith, setCompletionList };
+export { type AnnouncedList, type AutocompleteOptions, type AutocompleteState, type Completion, type CompletionAnnouncements, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, acceptCompletion, acceptCompletionAt, autocompleteOf, closeCompletion, completionKeys, completionSources, defineAutocomplete, highlightCompletion, matchLabel, openCompletion, openCompletionWith, setCompletionList };
 
 // ./react
 import * as react from "react";
-import { MouseEvent, ComponentPropsWithoutRef, ReactNode } from "react";
-import { Completion, Option, CompletionSection } from "@editor-components/autocomplete";
-import { VirtualAnchor } from "@editor-components/react";
+import { MouseEvent, ReactNode } from "react";
+import { VirtualAnchor, PartProps } from "@editor-components/react";
+import { Completion, CompletionOption, CompletionSection } from "@editor-components/autocomplete";
 interface CompletionGroup<C extends Completion = Completion> {
     section: CompletionSection | null;
     options: {
-        option: Option<C>;
+        option: CompletionOption<C>;
         index: number;
     }[];
 }
@@ -146,13 +145,13 @@ interface UseAutocomplete<C extends Completion = Completion> {
         onMouseDown: (e: MouseEvent) => void;
     };
     pending: boolean;
-    options: readonly Option<C>[];
+    options: readonly CompletionOption<C>[];
     groups: CompletionGroup<C>[];
     closeOption: boolean;
     query: string;
     highlighted: number;
-    highlightedOption: Option<C> | null;
-    parent: Option<C> | null;
+    highlightedOption: CompletionOption<C> | null;
+    parent: CompletionOption<C> | null;
     path: readonly number[];
     highlight: (index: number) => void;
     accept: (index: number) => void;
@@ -163,27 +162,27 @@ declare function Root<C extends Completion>({ value, children, }: {
     value: UseAutocomplete<C>;
     children?: ReactNode;
 }): react.JSX.Element;
-interface ListProps extends Omit<ComponentPropsWithoutRef<"div">, "id" | "role"> {
+interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
     "aria-label": string;
 }
-declare function List({ onMouseDown, children, ...props }: ListProps): react.JSX.Element;
-interface GroupProps extends ComponentPropsWithoutRef<"div"> {
+declare function List({ onMouseDown, children, render, ...props }: ListProps): react.JSX.Element;
+interface GroupProps extends PartProps<"div"> {
     label?: ReactNode;
-    labelProps?: ComponentPropsWithoutRef<"div">;
+    labelProps?: PartProps<"div">;
 }
-declare function Group({ label, labelProps, children, ...props }: GroupProps): react.JSX.Element;
-interface ItemProps extends Omit<ComponentPropsWithoutRef<"div">, "id" | "role"> {
+declare function Group({ label, labelProps, children, render, ...props }: GroupProps): react.JSX.Element;
+interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
     index: number;
 }
-declare function Item({ index, onMouseMove, onClick, ...props }: ItemProps): react.JSX.Element;
+declare function Item({ index, onMouseMove, onClick, render, ...props }: ItemProps): react.JSX.Element;
 declare function CloseItem({ onMouseDown, ...props }: Omit<ItemProps, "index">): react.JSX.Element | null;
-declare function Label({ option, ...props }: {
-    option: Option;
-} & ComponentPropsWithoutRef<"span">): react.JSX.Element;
-declare function Status({ pending, empty, ...props }: {
+declare function Label({ option, render, ...props }: {
+    option: CompletionOption;
+} & PartProps<"span">): react.JSX.Element;
+declare function Status({ pending, empty, render, ...props }: {
     pending?: ReactNode;
     empty?: ReactNode;
-} & ComponentPropsWithoutRef<"div">): react.JSX.Element;
+} & PartProps<"div">): react.JSX.Element;
 declare const parts_CloseItem: typeof CloseItem;
 declare const parts_Group: typeof Group;
 type parts_GroupProps = GroupProps;

@@ -1,6 +1,5 @@
 // .
 import { Command, EditorState } from "prosemirror-state";
-import { Node } from "prosemirror-model";
 import { Extension, Content } from "@editor-components/core";
 interface Change {
     id: string;
@@ -17,25 +16,8 @@ declare const acceptAllChanges: Command;
 declare const rejectAllChanges: Command;
 declare const selectChange: (id: string) => Command;
 declare const goToChange: (direction: 1 | -1) => Command;
-interface ReviewRange {
-    from: number;
-    to: number;
-}
-interface TextChange {
-    kind: "inserted" | "deleted";
-    before: ReviewRange;
-    after: ReviewRange;
-}
-interface ReviewChange {
-    id: string;
-    kind: "inserted" | "deleted" | "changed";
-    before: ReviewRange;
-    after: ReviewRange;
-    text: readonly TextChange[];
-}
-declare function diffBlocks(before: Node, after: Node): ReviewChange[];
-declare const undoAccept: Command;
-declare const redoAccept: Command;
+declare const undoAcceptChange: Command;
+declare const redoAcceptChange: Command;
 declare function defineReview(): Extension;
 declare function showReview(before: Content): Command;
 declare const hideReview: Command;
@@ -44,7 +26,7 @@ interface SuggestionsOptions {
 }
 declare function defineSuggestions({ generateId }?: SuggestionsOptions): Extension;
 declare const proposeEdit: (command: Command) => Command;
-export { type Change, type ReviewChange, type ReviewRange, type SuggestionsOptions, type TextChange, acceptAllChanges, acceptChange, changesOf, currentChangeOf, defineReview, defineSuggestions, diffBlocks, goToChange, hideReview, proposeEdit, redoAccept, rejectAllChanges, rejectChange, selectChange, showReview, undoAccept };
+export { type Change, type SuggestionsOptions, acceptAllChanges, acceptChange, changesOf, currentChangeOf, defineReview, defineSuggestions, goToChange, hideReview, proposeEdit, redoAcceptChange, rejectAllChanges, rejectChange, selectChange, showReview, undoAcceptChange };
 
 // ./react
 import { VirtualAnchor } from "@editor-components/react";

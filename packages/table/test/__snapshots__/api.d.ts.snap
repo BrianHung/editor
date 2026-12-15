@@ -1,7 +1,6 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "prosemirror-state";
-import { Decoration } from "prosemirror-view";
 type TableAxis = "row" | "column";
 interface TableResize {
     row?: number;
@@ -30,11 +29,6 @@ type TablePreviewPart = {
 } | {
     row: readonly TableCellTag[];
 };
-type TablePreviewWidget = (pos: number, part: TablePreviewPart, spec: {
-    side: number;
-    key: string;
-}) => Decoration;
-declare const tablePreviewWidget: _editor_components_core.Facet<TablePreviewWidget, TablePreviewWidget>;
 interface InsertTableOptions {
     rows: number;
     columns: number;
@@ -48,13 +42,13 @@ interface TableOptions {
     stickyHeader?: boolean;
 }
 declare function defineTable({ resizable, minColumnWidth, stickyHeader }?: TableOptions): _editor_components_core.Extension<"table" | "table_row" | "table_cell" | "table_header", never>;
-export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableLineAction, type TableOptions, type TablePreviewPart, type TablePreviewWidget, type TableResize, type TableResizePreview, actOnTableLine, appendTableLine, defineTable, exitTable, insertTable, moveTableLine, previewTableResize, resizeTable, selectTableLine, tablePreviewWidget, toggleTableHeader };
+export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableLineAction, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, actOnTableLine, appendTableLine, defineTable, exitTable, insertTable, moveTableLine, previewTableResize, resizeTable, selectTableLine, toggleTableHeader };
 
 // ./react
 import * as react from "react";
-import { PointerEvent, MouseEvent, ComponentPropsWithoutRef, ReactNode } from "react";
+import { PointerEvent, MouseEvent, ReactNode } from "react";
 import { TableAxis, TableLine, TableLineAction } from "@editor-components/table";
-import { VirtualAnchor } from "@editor-components/react";
+import { VirtualAnchor, PartProps } from "@editor-components/react";
 interface HoveredTable {
     pos: number;
     rect: DOMRect;
@@ -118,14 +112,14 @@ declare function Root({ value, children, }: {
     value: UseTableControls;
     children?: ReactNode;
 }): react.JSX.Element;
-declare function Grip({ axis, onClick, ...props }: {
+declare function Grip({ axis, onClick, render, ...props }: {
     axis: TableAxis;
-} & ComponentPropsWithoutRef<"button">): react.JSX.Element | null;
-declare function Add({ axis, onClick, ...props }: {
+} & PartProps<"button">): react.JSX.Element | null;
+declare function Add({ axis, onClick, render, ...props }: {
     axis: TableAxis;
-} & ComponentPropsWithoutRef<"button">): react.JSX.Element | null;
-declare function Drop(props: ComponentPropsWithoutRef<"div">): react.JSX.Element | null;
-declare function Corner(props: ComponentPropsWithoutRef<"div">): react.JSX.Element | null;
+} & PartProps<"button">): react.JSX.Element | null;
+declare function Drop({ render, ...props }: PartProps<"div">): react.JSX.Element | null;
+declare function Corner({ render, ...props }: PartProps<"div">): react.JSX.Element | null;
 declare const controls_Add: typeof Add;
 declare const controls_Corner: typeof Corner;
 declare const controls_Drop: typeof Drop;

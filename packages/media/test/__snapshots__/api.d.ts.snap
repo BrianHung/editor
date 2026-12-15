@@ -132,9 +132,10 @@ declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boole
 export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type SelectedMedia, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, acceptsMediaLink, closeMediaPicker, defineFile, defineImage, defineMediaBlock, defineMediaUpload, defineUploadPresence, defineVideo, editMediaCaption, editMediaCaptionAt, fileAttrsOf, imageAttrsOf, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaFigureAttrs, mediaPickerOf, openMediaPicker, openMediaPickerAt, parseAlign, parseMediaFigure, parseSize, parseWidth, pasteURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, selectedMediaOf, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia, videoAttrsOf };
 
 // ./react
+import * as _editor_components_react from "@editor-components/react";
+import { PartProps, NodeViewComponentProps, VirtualAnchor } from "@editor-components/react";
 import * as react from "react";
-import { PointerEvent, KeyboardEvent, ReactNode, ComponentPropsWithoutRef, ComponentType } from "react";
-import { NodeViewComponentProps, VirtualAnchor } from "@editor-components/react";
+import { PointerEvent, KeyboardEvent, ReactNode, ComponentType } from "react";
 import { MediaAlign, MediaWidth, FileAttrs } from "@editor-components/media";
 import { Node } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
@@ -183,14 +184,16 @@ type RootProps = Omit<NodeViewComponentProps, "nodeProps"> & MediaBlockOptions &
 };
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLElement>>;
 declare const Frame: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & {
+    render?: _editor_components_react.RenderProp<"div"> | undefined;
+} & {
     selectOnPress?: boolean;
 } & react.RefAttributes<HTMLDivElement>>;
-declare function Resize({ side, ...props }: ComponentPropsWithoutRef<"div"> & {
+declare function Resize({ side, render, ...props }: PartProps<"div"> & {
     side: MediaResizeSide;
 }): react.JSX.Element | null;
-declare function Shield(props: ComponentPropsWithoutRef<"div">): react.JSX.Element | null;
-declare function Placeholder({ children, ...props }: ComponentPropsWithoutRef<"button">): react.JSX.Element;
-declare function Status({ children, ...props }: ComponentPropsWithoutRef<"div">): react.JSX.Element | null;
+declare function Shield({ render, ...props }: PartProps<"div">): react.JSX.Element | null;
+declare function Placeholder({ children, render, ...props }: PartProps<"button">): react.JSX.Element;
+declare function Status({ children, render, ...props }: PartProps<"div">): react.JSX.Element | null;
 declare function Caption({ placeholder, children, }: {
     placeholder?: string;
     children?: ReactNode;

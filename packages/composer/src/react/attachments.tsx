@@ -11,21 +11,10 @@ import {
   uploadProgressOf,
 } from "@editor-components/composer";
 import { formatFileSize } from "@editor-components/extensions/files";
-import { useEditorState, useEditorView, useEffectListener } from "@editor-components/react";
+import { useEditorState, useEditorView, useEffectListener, Part, type PartProps } from "@editor-components/react";
 import { type Command, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import {
-  type ComponentPropsWithoutRef,
-  createContext,
-  forwardRef,
-  type KeyboardEvent,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useSyncExternalStore,
-} from "react";
+import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useCallback, useContext, useMemo, useRef, useSyncExternalStore } from "react";
 import { keepFocus } from "./keep-focus";
 import { useComposerLabels } from "./labels";
 
@@ -38,7 +27,7 @@ function toText(view: EditorView) {
 }
 
 /** Props for `Composer.Attachments`. */
-export interface AttachmentsProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+export interface AttachmentsProps extends Omit<PartProps<"div">, "children"> {
   /** Each file's item; a `Composer.Attachment` with its preview, name, size, progress, error, retry and remove by default. */
   children?: (attachment: AttachmentValue) => ReactNode;
 }
@@ -49,7 +38,7 @@ export interface AttachmentsProps extends Omit<ComponentPropsWithoutRef<"div">, 
  * between the files, Backspace or Delete removes one, and → past the last, or Escape, goes back to
  * the text. Each item is a `Composer.Attachment`.
  */
-export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function Attachments({ children, onKeyDown, ...props }, ref) {
+export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function Attachments({ children, onKeyDown, render, ...props }, ref) {
   const view = useEditorView();
   const labels = useComposerLabels();
   const attachments = useEditorState(attachmentsOf);
@@ -111,17 +100,19 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
 
   if (!attachments.length) return null;
   return (
-    <div role="list" aria-label={labels.attachments} data-slot="composer-attachments" {...props} ref={trayRef} onKeyDown={keyDown}>
-      {attachments.map((attachment) =>
-        children ? (
-          <AttachmentContext.Provider key={attachment.id} value={attachment}>
-            {children(attachment)}
-          </AttachmentContext.Provider>
-        ) : (
-          <Attachment key={attachment.id} attachment={attachment} />
-        ),
-      )}
-    </div>
+    <Part render={render}>
+      <div role="list" aria-label={labels.attachments} data-slot="composer-attachments" {...props} ref={trayRef} onKeyDown={keyDown}>
+        {attachments.map((attachment) =>
+          children ? (
+            <AttachmentContext.Provider key={attachment.id} value={attachment}>
+              {children(attachment)}
+            </AttachmentContext.Provider>
+          ) : (
+            <Attachment key={attachment.id} attachment={attachment} />
+          ),
+        )}
+      </div>
+    </Part>
   );
 });
 
@@ -195,7 +186,7 @@ export function useAttachment(): UseAttachment {
 }
 
 /** Props for `Composer.Attachment`. */
-export interface AttachmentProps extends ComponentPropsWithoutRef<"div"> {
+export interface AttachmentProps extends PartProps<"div"> {
   /** Its file. Inside `Composer.Attachments`' children function, the file that call was given. */
   attachment?: AttachmentValue;
 }
@@ -205,83 +196,95 @@ export interface AttachmentProps extends ComponentPropsWithoutRef<"div"> {
  * `uploading`, `failed` or `done`, `data-image` is set on an image, and `data-pasted` on pasted text.
  * Without children, its preview, name, size, lines, progress, error, retry, edit and remove.
  */
-export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(function Attachment({ attachment: given, children, ...props }, ref) {
+export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(function Attachment({ attachment: given, children, render, ...props }, ref) {
   const inherited = useContext(AttachmentContext);
   const attachment = given ?? inherited;
   if (!attachment) throw new Error("Composer.Attachment: give it an attachment, or put it inside Composer.Attachments.");
   const file = useAttachmentFile(attachment);
   return (
     <AttachmentContext.Provider value={attachment}>
-      <div
-        role="listitem"
-        tabIndex={-1}
-        aria-label={nameOf(attachment, file?.text)}
-        aria-busy={attachment.status === "uploading" || undefined}
-        data-slot="composer-attachment"
-        data-id={attachment.id}
-        data-status={attachment.status}
-        data-image={attachment.type.startsWith("image/") ? "" : undefined}
-        data-pasted={attachment.pasted ? "" : undefined}
-        {...props}
-        ref={ref}
-      >
-        {children ?? (
-          <>
-            <AttachmentPreview />
-            <AttachmentName />
-            <AttachmentSize />
-            <AttachmentLines />
-            <AttachmentProgress />
-            <AttachmentError />
-            <AttachmentRetry />
-            <AttachmentEdit />
-            <AttachmentRemove />
-          </>
-        )}
-      </div>
+      <Part render={render}>
+        <div
+          role="listitem"
+          tabIndex={-1}
+          aria-label={nameOf(attachment, file?.text)}
+          aria-busy={attachment.status === "uploading" || undefined}
+          data-slot="composer-attachment"
+          data-id={attachment.id}
+          data-status={attachment.status}
+          data-image={attachment.type.startsWith("image/") ? "" : undefined}
+          data-pasted={attachment.pasted ? "" : undefined}
+          {...props}
+          ref={ref}
+        >
+          {children ?? (
+            <>
+              <AttachmentPreview />
+              <AttachmentName />
+              <AttachmentSize />
+              <AttachmentLines />
+              <AttachmentProgress />
+              <AttachmentError />
+              <AttachmentRetry />
+              <AttachmentEdit />
+              <AttachmentRemove />
+            </>
+          )}
+        </div>
+      </Part>
     </AttachmentContext.Provider>
   );
 });
 
 /** An image's thumbnail, from its preview; nothing for other files, unless given children to show instead (an icon). */
-export const AttachmentPreview = forwardRef<HTMLImageElement, ComponentPropsWithoutRef<"img"> & { children?: ReactNode }>(function AttachmentPreview(
-  { children, ...props },
+export const AttachmentPreview = forwardRef<HTMLImageElement, PartProps<"img"> & { children?: ReactNode }>(function AttachmentPreview(
+  { children, render, ...props },
   ref,
 ) {
   const { preview } = useAttachment();
   if (!preview) return children ?? null;
-  return <img alt="" data-slot="composer-attachment-preview" src={preview} draggable={false} {...props} ref={ref} />;
+  return (
+    <Part render={render}>
+      <img alt="" data-slot="composer-attachment-preview" src={preview} draggable={false} {...props} ref={ref} />
+    </Part>
+  );
 });
 
 /** The file's name. */
-export const AttachmentName = forwardRef<HTMLSpanElement, ComponentPropsWithoutRef<"span">>(function AttachmentName(props, ref) {
+export const AttachmentName = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentName({ render, ...props }, ref) {
   const { name } = useAttachment();
   return (
-    <span data-slot="composer-attachment-name" {...props} ref={ref}>
-      {name}
-    </span>
+    <Part render={render}>
+      <span data-slot="composer-attachment-name" {...props} ref={ref}>
+        {name}
+      </span>
+    </Part>
   );
 });
 
 /** The file's size: `24.5 KB`. */
-export const AttachmentSize = forwardRef<HTMLSpanElement, ComponentPropsWithoutRef<"span">>(function AttachmentSize(props, ref) {
+export const AttachmentSize = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentSize({ render, ...props }, ref) {
   const { size } = useAttachment();
   return (
-    <span data-slot="composer-attachment-size" {...props} ref={ref}>
-      {size}
-    </span>
+    <Part render={render}>
+      <span data-slot="composer-attachment-size" {...props} ref={ref}>
+        {size}
+      </span>
+    </Part>
   );
 });
 
 /** How many lines a text file has, `400 lines`, once it is read; nothing for other files. */
-export const AttachmentLines = forwardRef<HTMLSpanElement, ComponentPropsWithoutRef<"span">>(function AttachmentLines(props, ref) {
+export const AttachmentLines = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentLines({ render, ...props }, ref) {
   const { lines } = useAttachment();
   const labels = useComposerLabels();
   if (lines === null) return null;
   return (
-    <span data-slot="composer-attachment-lines" {...props} ref={ref}>
-      {labels.lines(lines)}
-    </span>
+    <Part render={render}>
+      <span data-slot="composer-attachment-lines" {...props} ref={ref}>
+        {labels.lines(lines)}
+      </span>
+    </Part>
   );
 });
 
@@ -303,100 +306,114 @@ function useAttachmentProgress(): number | null {
 }
 
 /** A `<progress>` while it uploads, indeterminate until the upload says how far it has got. */
-export const AttachmentProgress = forwardRef<HTMLProgressElement, ComponentPropsWithoutRef<"progress">>(function AttachmentProgress(props, ref) {
+export const AttachmentProgress = forwardRef<HTMLProgressElement, PartProps<"progress">>(function AttachmentProgress({ render, ...props }, ref) {
   const { attachment, name } = useAttachment();
   const progress = useAttachmentProgress();
   const labels = useComposerLabels();
   if (attachment.status !== "uploading") return null;
   return (
-    <progress data-slot="composer-attachment-progress" aria-label={`${labels.uploading} ${name}`} max={1} value={progress ?? undefined} {...props} ref={ref} />
+    <Part render={render}>
+      <progress
+        data-slot="composer-attachment-progress"
+        aria-label={`${labels.uploading} ${name}`}
+        max={1}
+        value={progress ?? undefined}
+        {...props}
+        ref={ref}
+      />
+    </Part>
   );
 });
 
 /** Says the upload failed, as an alert; drawn only then. */
-export const AttachmentError = forwardRef<HTMLSpanElement, ComponentPropsWithoutRef<"span">>(function AttachmentError({ children, ...props }, ref) {
+export const AttachmentError = forwardRef<HTMLSpanElement, PartProps<"span">>(function AttachmentError({ children, render, ...props }, ref) {
   const { attachment } = useAttachment();
   const labels = useComposerLabels();
   if (attachment.status !== "failed") return null;
   return (
-    <span role="alert" data-slot="composer-attachment-error" {...props} ref={ref}>
-      {children ?? labels.failed}
-    </span>
+    <Part render={render}>
+      <span role="alert" data-slot="composer-attachment-error" {...props} ref={ref}>
+        {children ?? labels.failed}
+      </span>
+    </Part>
   );
 });
 
 /** Uploads it again; drawn only once its upload failed. Named "Retry" and the file's name. */
-export const AttachmentRetry = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function AttachmentRetry(
-  { onClick, children, ...props },
-  ref,
-) {
+export const AttachmentRetry = forwardRef<HTMLButtonElement, PartProps<"button">>(function AttachmentRetry({ onClick, children, render, ...props }, ref) {
   const { attachment, name, retry } = useAttachment();
   const labels = useComposerLabels();
   if (attachment.status !== "failed") return null;
   return (
-    <button
-      type="button"
-      data-slot="composer-attachment-retry"
-      aria-label={`${labels.retry} ${name}`}
-      {...props}
-      ref={ref}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!e.defaultPrevented) retry();
-      }}
-    >
-      {children ?? labels.retry}
-    </button>
+    <Part render={render}>
+      <button
+        type="button"
+        data-slot="composer-attachment-retry"
+        aria-label={`${labels.retry} ${name}`}
+        {...props}
+        ref={ref}
+        onClick={(e) => {
+          onClick?.(e);
+          if (!e.defaultPrevented) retry();
+        }}
+      >
+        {children ?? labels.retry}
+      </button>
+    </Part>
   );
 });
 
 /** Puts pasted text back in the box as text, taking it out of the tray; drawn only for pasted text. Named "Edit" and its name. */
-export const AttachmentEdit = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function AttachmentEdit(
-  { onClick, onMouseDown, children, ...props },
+export const AttachmentEdit = forwardRef<HTMLButtonElement, PartProps<"button">>(function AttachmentEdit(
+  { onClick, onMouseDown, children, render, ...props },
   ref,
 ) {
   const { attachment, name, text, edit } = useAttachment();
   const labels = useComposerLabels();
   if (!attachment.pasted || text === null) return null;
   return (
-    <button
-      type="button"
-      data-slot="composer-attachment-edit"
-      aria-label={`${labels.edit} ${name}`}
-      {...props}
-      ref={ref}
-      onMouseDown={keepFocus(onMouseDown)}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!e.defaultPrevented) edit();
-      }}
-    >
-      {children ?? labels.edit}
-    </button>
+    <Part render={render}>
+      <button
+        type="button"
+        data-slot="composer-attachment-edit"
+        aria-label={`${labels.edit} ${name}`}
+        {...props}
+        ref={ref}
+        onMouseDown={keepFocus(onMouseDown)}
+        onClick={(e) => {
+          onClick?.(e);
+          if (!e.defaultPrevented) edit();
+        }}
+      >
+        {children ?? labels.edit}
+      </button>
+    </Part>
   );
 });
 
 /** Takes it out of the tray, stopping its upload; focus goes back to the text. Named "Remove" and the file's name. */
-export const AttachmentRemove = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function AttachmentRemove(
-  { onClick, onMouseDown, children, ...props },
+export const AttachmentRemove = forwardRef<HTMLButtonElement, PartProps<"button">>(function AttachmentRemove(
+  { onClick, onMouseDown, children, render, ...props },
   ref,
 ) {
   const { name, remove } = useAttachment();
   const labels = useComposerLabels();
   return (
-    <button
-      type="button"
-      data-slot="composer-attachment-remove"
-      aria-label={`${labels.remove} ${name}`}
-      {...props}
-      ref={ref}
-      onMouseDown={keepFocus(onMouseDown)}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!e.defaultPrevented) remove();
-      }}
-    >
-      {children ?? labels.remove}
-    </button>
+    <Part render={render}>
+      <button
+        type="button"
+        data-slot="composer-attachment-remove"
+        aria-label={`${labels.remove} ${name}`}
+        {...props}
+        ref={ref}
+        onMouseDown={keepFocus(onMouseDown)}
+        onClick={(e) => {
+          onClick?.(e);
+          if (!e.defaultPrevented) remove();
+        }}
+      >
+        {children ?? labels.remove}
+      </button>
+    </Part>
   );
 });

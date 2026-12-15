@@ -35,3 +35,5 @@ Leaving a block from the keyboard, each off by default: `leaveOnTripleEnter` (wa
 `pasteFromEditor: "lines"` takes code copied from VS Code as a paragraph a line, its indent kept, where it would be a code block in its language.
 
 `indentCodeLines(unit)` indents each line the selection touches at its start, the caret's line alone too, where `indentUnit` inserts at the caret.
+
+Breaking (API freeze, see `docs/api-freeze.md`): `leaveCodeOnBlankLines`, `leaveCodeOnFence` and `leaveCodeDown` are `leaveCodeAfterBlankLines`, `leaveCodeAfterFence` and `leaveCodeBelow`; `defineCodeBlockViews`' `Header` and `Preview` options are `header` and `preview`, as every option is camelCase; `codeLanguages` was `CODE_LANGUAGES`; the header buttons take `render`.

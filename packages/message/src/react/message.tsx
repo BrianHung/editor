@@ -1,26 +1,16 @@
 import { createState, type Extension, facetValue, parseContent } from "@editor-components/core";
 import { type Markdown, type MarkdownStream, markdownOf, markdownRules, streamMarkdown } from "@editor-components/markdown";
 import { copyOf } from "@editor-components/message";
-import { Editor } from "@editor-components/react";
+import { Editor, Part, type PartProps } from "@editor-components/react";
 import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import { type EditorState, Selection } from "prosemirror-state";
 import { DecorationSet } from "prosemirror-view";
-import {
-  type ClipboardEvent,
-  type ComponentProps,
-  type ComponentPropsWithoutRef,
-  forwardRef,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type ClipboardEvent, type ComponentProps, forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MessageContext, useMessage } from "./use-message";
 
 /** Props for `Message.Root`: what it shows, `content` or `markdown`, and how. */
-export interface RootProps extends Omit<ComponentPropsWithoutRef<"div">, "content"> {
+export interface RootProps extends Omit<PartProps<"div">, "content"> {
   /**
    * What the message is drawn with: the composer's nodes and marks (`defineMessage` in the registry),
    * its node views (`defineMentionViews()`, `defineCodeBlockViews()`), and for `markdown` each
@@ -111,7 +101,7 @@ const caretAtEnd = (state: EditorState) =>
  * A message shown and not edited, from a document or Markdown, drawn under `Editor.Static` with the
  * schema and node views of the box that wrote it.
  */
-export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ extension, content, markdown, streaming = false, children, ...props }, ref) {
+export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ extension, content, markdown, streaming = false, children, render, ...props }, ref) {
   const [{ schema, markdown: md }] = useState(() => madeFor(extension));
   if (markdown !== undefined && !md) throw new Error("Message.Root: `markdown` needs Markdown rules in the extension (each package's define*Markdown()).");
   const read = useMarkdown(md, markdown, streaming);
@@ -120,11 +110,13 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ extens
   if (!doc) throw new Error("Message.Root: give it the message, as `content` or `markdown`.");
   const value = useMemo(() => ({ doc, streaming, markdown: md }), [doc, streaming, md]);
   return (
-    <div ref={ref} data-slot="message" data-streaming={streaming ? "" : undefined} {...props}>
-      <Editor.Static extension={extension} schema={schema} content={doc} decorations={streaming ? caretAtEnd : undefined}>
-        <MessageContext.Provider value={value}>{children}</MessageContext.Provider>
-      </Editor.Static>
-    </div>
+    <Part render={render}>
+      <div ref={ref} data-slot="message" data-streaming={streaming ? "" : undefined} {...props}>
+        <Editor.Static extension={extension} schema={schema} content={doc} decorations={streaming ? caretAtEnd : undefined}>
+          <MessageContext.Provider value={value}>{children}</MessageContext.Provider>
+        </Editor.Static>
+      </div>
+    </Part>
   );
 });
 

@@ -1,22 +1,11 @@
 import { announce } from "@react-aria/live-announcer";
 import { defineKeymap, Priority, withPriority } from "@editor-components/core";
 import { type FindOptions, openFind } from "@editor-components/find";
-import { useEditorView, useExtension } from "@editor-components/react";
+import { useEditorView, useExtension, Part, type PartProps } from "@editor-components/react";
 import { keydownHandler } from "prosemirror-keymap";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import {
-  type ComponentPropsWithoutRef,
-  createContext,
-  type KeyboardEvent,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, type KeyboardEvent, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { mergeProps, useButton, useLandmark, useSearchField, useTextField, useToggleButton } from "react-aria";
 import { useSearchFieldState, useToggleState } from "react-stately";
 import { type FindLabels, useFindLabels } from "./labels";
@@ -59,7 +48,7 @@ function countText({ query, current, total }: UseFind, labels: FindLabels) {
 }
 
 /** Props for `Find.Root`. */
-export interface RootProps extends ComponentPropsWithoutRef<"div"> {
+export interface RootProps extends PartProps<"div"> {
   /** Find in the editor, from `useFind()`. */
   value: UseFind;
 }
@@ -68,7 +57,7 @@ export interface RootProps extends ComponentPropsWithoutRef<"div"> {
  * A find bar: a search landmark holding the replacement text and announcing the count, with
  * `data-open`, `data-empty` and `data-invalid`.
  */
-export function Root({ value: find, children, onKeyDown, ...props }: RootProps & { children?: ReactNode }) {
+export function Root({ value: find, children, onKeyDown, render, ...props }: RootProps & { children?: ReactNode }) {
   const labels = useFindLabels();
   const ref = useRef<HTMLDivElement>(null);
   const { landmarkProps } = useLandmark({ role: "search", "aria-label": props["aria-label"] ?? labels.find, "aria-labelledby": props["aria-labelledby"] }, ref);
@@ -110,18 +99,20 @@ export function Root({ value: find, children, onKeyDown, ...props }: RootProps &
 
   return (
     <FindContext.Provider value={context}>
-      <div
-        role="search"
-        data-slot="find"
-        data-open={find.open || undefined}
-        data-empty={(find.query && !find.total) || undefined}
-        data-invalid={!!find.error || undefined}
-        {...mergeProps(props, landmarkProps)}
-        ref={ref}
-        onKeyDown={keyDown}
-      >
-        {children}
-      </div>
+      <Part render={render}>
+        <div
+          role="search"
+          data-slot="find"
+          data-open={find.open || undefined}
+          data-empty={(find.query && !find.total) || undefined}
+          data-invalid={!!find.error || undefined}
+          {...mergeProps(props, landmarkProps)}
+          ref={ref}
+          onKeyDown={keyDown}
+        >
+          {children}
+        </div>
+      </Part>
     </FindContext.Provider>
   );
 }
@@ -142,13 +133,13 @@ function keys(user: KeyHandler, aria: KeyHandler, own: (e: KeyboardEvent<HTMLInp
   };
 }
 
-type InputProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValue" | "onChange">;
+type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange">;
 
 /**
  * The find field. Enter goes to the next match and Shift-Enter to the previous. It takes focus,
  * with its text selected, when find opens and each time it is asked for (⌘F).
  */
-export function Input(props: InputProps) {
+export function Input({ render, ...props }: InputProps) {
   const { find } = useFindContext("Input");
   const labels = useFindLabels();
   const ref = find.inputRef;
@@ -182,22 +173,24 @@ export function Input(props: InputProps) {
   }, [open, ref]);
 
   return (
-    <input
-      {...mergeProps(props, inputProps)}
-      ref={ref}
-      data-slot="find-input"
-      data-invalid={!!find.error || undefined}
-      onKeyDown={keys(props.onKeyDown, inputProps.onKeyDown, (e) => {
-        if (e.key !== "Enter" || !e.shiftKey) return false;
-        find.previous();
-        return true;
-      })}
-    />
+    <Part render={render}>
+      <input
+        {...mergeProps(props, inputProps)}
+        ref={ref}
+        data-slot="find-input"
+        data-invalid={!!find.error || undefined}
+        onKeyDown={keys(props.onKeyDown, inputProps.onKeyDown, (e) => {
+          if (e.key !== "Enter" || !e.shiftKey) return false;
+          find.previous();
+          return true;
+        })}
+      />
+    </Part>
   );
 }
 
 /** The replacement field. Enter replaces the current match; ⌘Enter replaces them all. */
-export function ReplaceInput(props: InputProps) {
+export function ReplaceInput({ render, ...props }: InputProps) {
   const { find } = useFindContext("ReplaceInput");
   const view = useEditorView();
   const handle = keyHandler({ Enter: find.replace, "Mod-Enter": find.replaceAll });
@@ -214,12 +207,14 @@ export function ReplaceInput(props: InputProps) {
     ref,
   );
   return (
-    <input
-      {...mergeProps(props, inputProps)}
-      ref={ref}
-      data-slot="find-replace-input"
-      onKeyDown={keys(props.onKeyDown, inputProps.onKeyDown, (e) => handle(view, e))}
-    />
+    <Part render={render}>
+      <input
+        {...mergeProps(props, inputProps)}
+        ref={ref}
+        data-slot="find-replace-input"
+        onKeyDown={keys(props.onKeyDown, inputProps.onKeyDown, (e) => handle(view, e))}
+      />
+    </Part>
   );
 }
 
@@ -227,22 +222,35 @@ export function ReplaceInput(props: InputProps) {
  * Where the current match is among them: "3 of 12", "No results", or nothing without a query.
  * `data-empty` while a query has no matches. The Root announces the same text.
  */
-export function Count(props: ComponentPropsWithoutRef<"span">) {
+export function Count({ render, ...props }: PartProps<"span">) {
   const { find } = useFindContext("Count");
   const labels = useFindLabels();
   return (
-    <span data-slot="find-count" data-empty={(find.query && !find.total) || undefined} {...props}>
-      {countText(find, labels)}
-    </span>
+    <Part render={render}>
+      <span data-slot="find-count" data-empty={(find.query && !find.total) || undefined} {...props}>
+        {countText(find, labels)}
+      </span>
+    </Part>
   );
 }
 
-type ButtonProps = Omit<ComponentPropsWithoutRef<"button">, "onClick" | "disabled" | "type">;
+type ButtonProps = Omit<PartProps<"button">, "onClick" | "disabled" | "type">;
 
-function ActionButton({ slot, label, disabled, action, ...props }: ButtonProps & { slot: string; label: string; disabled: boolean; action: () => void }) {
+function ActionButton({
+  slot,
+  label,
+  disabled,
+  action,
+  render,
+  ...props
+}: ButtonProps & { slot: string; label: string; disabled: boolean; action: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   const { buttonProps } = useButton({ "aria-label": props["aria-label"] ?? label, isDisabled: disabled, onPress: action }, ref);
-  return <button {...mergeProps(props, buttonProps)} ref={ref} data-slot={slot} data-disabled={disabled || undefined} />;
+  return (
+    <Part render={render}>
+      <button {...mergeProps(props, buttonProps)} ref={ref} data-slot={slot} data-disabled={disabled || undefined} />
+    </Part>
+  );
 }
 
 /** Goes to the next match, wrapping around. Disabled while there are none. */
@@ -282,12 +290,16 @@ export interface ToggleProps extends ButtonProps {
 }
 
 /** Turns an option on and off: a toggle button, with `aria-pressed` and `data-selected` while on. */
-export function Toggle({ option, ...props }: ToggleProps) {
+export function Toggle({ option, render, ...props }: ToggleProps) {
   const { find } = useFindContext("Toggle");
   const labels = useFindLabels();
   const ref = useRef<HTMLButtonElement>(null);
   const on = find.options[option];
   const state = useToggleState({ isSelected: on, onChange: (next) => find.setOption(option, next) });
   const { buttonProps, isSelected } = useToggleButton({ "aria-label": props["aria-label"] ?? labels[option] }, state, ref);
-  return <button {...mergeProps(props, buttonProps)} ref={ref} data-slot="find-toggle" data-option={option} data-selected={isSelected || undefined} />;
+  return (
+    <Part render={render}>
+      <button {...mergeProps(props, buttonProps)} ref={ref} data-slot="find-toggle" data-option={option} data-selected={isSelected || undefined} />
+    </Part>
+  );
 }

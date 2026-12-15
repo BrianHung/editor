@@ -3,7 +3,6 @@ import * as _editor_components_core from "@editor-components/core";
 import { MediaAttrs, MediaWidth } from "@editor-components/media";
 import { NodeSpec, Node, DOMSerializer } from "prosemirror-model";
 import { Command } from "prosemirror-state";
-import { PastedLink } from "@editor-components/extensions/link";
 interface EmbedMatch {
     src: string;
     aspectRatio?: number;
@@ -17,15 +16,6 @@ interface EmbedProvider {
     allow?: readonly string[];
 }
 declare const embedProviders: _editor_components_core.Facet<EmbedProvider, readonly EmbedProvider[]>;
-declare function parseEmbedURL(input: string): URL | null;
-interface ResolvedEmbed {
-    provider: EmbedProvider;
-    url: string;
-    src: string;
-    aspectRatio: number | null;
-    height: number | null;
-}
-declare function resolveEmbed(input: string, providers: readonly EmbedProvider[]): ResolvedEmbed | null;
 declare const genericProvider: EmbedProvider;
 interface EmbedAttrs extends MediaAttrs {
     url: string;
@@ -57,8 +47,6 @@ type EmbedPaste = "menu" | "embed" | "link";
 declare const insertEmbed: (url: string) => Command;
 declare const insertBookmark: (url: string) => Command;
 declare const setEmbedAttrs: (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number) => Command;
-type PasteAs = "embed" | "bookmark";
-declare const pasteAs: (kind: PasteAs, link: PastedLink) => Command;
 declare const convertEmbed: (to: "embed" | "bookmark", pos: number) => Command;
 interface EmbedOptions {
     providers?: readonly EmbedProvider[];
@@ -67,7 +55,7 @@ interface EmbedOptions {
     fetchBookmark?: FetchBookmark;
 }
 declare function defineEmbed({ providers: given, generic, paste, fetchBookmark }?: EmbedOptions): _editor_components_core.Extension<"embed" | "bookmark", never>;
-export { type BookmarkAttrs, type BookmarkMetadata, type EmbedAttrs, type EmbedMatch, type EmbedOptions, type EmbedPaste, type EmbedProvider, type FetchBookmark, type PasteAs, type ResolvedEmbed, bookmark, bookmarkAttrsOf, convertEmbed, defineEmbed, embed, embedAttrsOf, embedProviders, embedSerializer, genericProvider, insertBookmark, insertEmbed, parseEmbedURL, pasteAs, resolveEmbed, setEmbedAttrs };
+export { type BookmarkAttrs, type BookmarkMetadata, type EmbedAttrs, type EmbedMatch, type EmbedOptions, type EmbedProvider, type FetchBookmark, bookmark, bookmarkAttrsOf, convertEmbed, defineEmbed, embed, embedAttrsOf, embedProviders, embedSerializer, genericProvider, insertBookmark, insertEmbed, setEmbedAttrs };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";

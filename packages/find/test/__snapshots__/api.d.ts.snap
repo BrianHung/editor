@@ -33,9 +33,9 @@ export { type FindMatch, type FindOptions, type FindState, closeFind, defineFind
 
 // ./react
 import * as react from "react";
-import { RefObject, ComponentPropsWithoutRef, ReactNode } from "react";
+import { RefObject, ReactNode } from "react";
 import { FindState, FindOptions } from "@editor-components/find";
-import { VirtualAnchor } from "@editor-components/react";
+import { VirtualAnchor, PartProps } from "@editor-components/react";
 interface FindLabels {
     find: string;
     replace: string;
@@ -67,17 +67,17 @@ interface UseFind extends FindState {
     inputRef: RefObject<HTMLInputElement | null>;
 }
 declare function useFind(): UseFind;
-interface RootProps extends ComponentPropsWithoutRef<"div"> {
+interface RootProps extends PartProps<"div"> {
     value: UseFind;
 }
-declare function Root({ value: find, children, onKeyDown, ...props }: RootProps & {
+declare function Root({ value: find, children, onKeyDown, render, ...props }: RootProps & {
     children?: ReactNode;
 }): react.JSX.Element;
-type InputProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValue" | "onChange">;
-declare function Input(props: InputProps): react.JSX.Element;
-declare function ReplaceInput(props: InputProps): react.JSX.Element;
-declare function Count(props: ComponentPropsWithoutRef<"span">): react.JSX.Element;
-type ButtonProps = Omit<ComponentPropsWithoutRef<"button">, "onClick" | "disabled" | "type">;
+type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange">;
+declare function Input({ render, ...props }: InputProps): react.JSX.Element;
+declare function ReplaceInput({ render, ...props }: InputProps): react.JSX.Element;
+declare function Count({ render, ...props }: PartProps<"span">): react.JSX.Element;
+type ButtonProps = Omit<PartProps<"button">, "onClick" | "disabled" | "type">;
 declare function Next(props: ButtonProps): react.JSX.Element;
 declare function Previous(props: ButtonProps): react.JSX.Element;
 declare function Replace(props: ButtonProps): react.JSX.Element;
@@ -86,7 +86,7 @@ declare function Close(props: ButtonProps): react.JSX.Element;
 interface ToggleProps extends ButtonProps {
     option: keyof FindOptions;
 }
-declare function Toggle({ option, ...props }: ToggleProps): react.JSX.Element;
+declare function Toggle({ option, render, ...props }: ToggleProps): react.JSX.Element;
 declare const parts_Close: typeof Close;
 declare const parts_Count: typeof Count;
 declare const parts_Input: typeof Input;

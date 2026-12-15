@@ -9,11 +9,21 @@ import {
   isPending,
   sendRefusalOf,
 } from "@editor-components/composer";
-import { Editor, useCommandEffect, useEditable, useEditorState, useEditorView, useFocusChange, type VirtualAnchor } from "@editor-components/react";
+import {
+  Editor,
+  Part,
+  type PartProps,
+  useCommandEffect,
+  useEditable,
+  useEditorState,
+  useEditorView,
+  useFocusChange,
+  type VirtualAnchor,
+} from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import { Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentProps, type ComponentPropsWithoutRef, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { type ComponentProps, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useComposerLabels } from "./labels";
 
 export {
@@ -41,7 +51,7 @@ import { ComposerContext, useComposer } from "./use-composer";
 export type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
 
 /** Props for `Composer.Root`: what the box calls, and how it shows. Every one is live. */
-export interface RootProps extends Omit<ComponentPropsWithoutRef<"div">, "autoFocus">, ComposerHandlers {
+export interface RootProps extends Omit<PartProps<"div">, "autoFocus">, ComposerHandlers {
   /** Editing a message already sent: send saves, `Composer.Cancel` shows, and Escape cancels. */
   editing?: boolean;
   /** A reply is coming in: nothing sends, `Composer.Stop` shows, and pressing it calls `onStop`. */
@@ -138,7 +148,7 @@ function useTextFocus(): boolean {
  * and setting its state as `data-*` attributes.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
-  { onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload, editing = false, streaming = false, placeholder, menuAnchor = "caret", ...props },
+  { onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload, editing = false, streaming = false, placeholder, menuAnchor = "caret", render, ...props },
   ref,
 ) {
   const view = useEditorView();
@@ -180,22 +190,24 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   );
   return (
     <ComposerContext.Provider value={context}>
-      <div
-        data-slot="composer"
-        data-empty={empty || undefined}
-        data-multiline={multiline || undefined}
-        data-expanded={expanded || undefined}
-        data-focused={focused || undefined}
-        data-disabled={disabled || undefined}
-        data-editing={editing || undefined}
-        data-streaming={streaming || undefined}
-        data-pending={pending || undefined}
-        data-refused={refused || undefined}
-        data-attachments={files || undefined}
-        data-menu-anchor={typeof menuAnchor === "string" ? menuAnchor : "element"}
-        {...props}
-        ref={boxRef}
-      />
+      <Part render={render}>
+        <div
+          data-slot="composer"
+          data-empty={empty || undefined}
+          data-multiline={multiline || undefined}
+          data-expanded={expanded || undefined}
+          data-focused={focused || undefined}
+          data-disabled={disabled || undefined}
+          data-editing={editing || undefined}
+          data-streaming={streaming || undefined}
+          data-pending={pending || undefined}
+          data-refused={refused || undefined}
+          data-attachments={files || undefined}
+          data-menu-anchor={typeof menuAnchor === "string" ? menuAnchor : "element"}
+          {...props}
+          ref={boxRef}
+        />
+      </Part>
     </ComposerContext.Provider>
   );
 });
@@ -226,23 +238,39 @@ export function Content({ autoFocus, ...props }: ContentProps) {
 }
 
 /** Above the text: a formatting toolbar, files attached, the message being replied to. */
-export const Header = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Header(props, ref) {
-  return <div data-slot="composer-header" {...props} ref={ref} />;
+export const Header = forwardRef<HTMLDivElement, PartProps<"div">>(function Header({ render, ...props }, ref) {
+  return (
+    <Part render={render}>
+      <div data-slot="composer-header" {...props} ref={ref} />
+    </Part>
+  );
 });
 
 /** Below the text, or beside it in a one-line layout: the box's buttons, in `Start` and `End`. */
-export const Footer = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Footer(props, ref) {
-  return <div data-slot="composer-footer" {...props} ref={ref} />;
+export const Footer = forwardRef<HTMLDivElement, PartProps<"div">>(function Footer({ render, ...props }, ref) {
+  return (
+    <Part render={render}>
+      <div data-slot="composer-footer" {...props} ref={ref} />
+    </Part>
+  );
 });
 
 /** The buttons at the start: attach, formatting, emoji. */
-export const Start = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function Start(props, ref) {
-  return <div data-slot="composer-start" {...props} ref={ref} />;
+export const Start = forwardRef<HTMLDivElement, PartProps<"div">>(function Start({ render, ...props }, ref) {
+  return (
+    <Part render={render}>
+      <div data-slot="composer-start" {...props} ref={ref} />
+    </Part>
+  );
 });
 
 /** The buttons at the end: a model picker, then `Send`. */
-export const End = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function End(props, ref) {
-  return <div data-slot="composer-end" {...props} ref={ref} />;
+export const End = forwardRef<HTMLDivElement, PartProps<"div">>(function End({ render, ...props }, ref) {
+  return (
+    <Part render={render}>
+      <div data-slot="composer-end" {...props} ref={ref} />
+    </Part>
+  );
 });
 
 /**
@@ -252,25 +280,27 @@ export const End = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(f
  * leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why.
  * Pressing it leaves focus in the text.
  */
-export const Send = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Send({ disabled, onMouseDown, onClick, ...props }, ref) {
+export const Send = forwardRef<HTMLButtonElement, PartProps<"button">>(function Send({ disabled, onMouseDown, onClick, render, ...props }, ref) {
   const composer = useComposer();
   const labels = useComposerLabels();
   return (
-    <button
-      type="button"
-      data-slot="composer-send"
-      aria-label={composer.isEditing ? labels.save : labels.send}
-      data-pending={composer.isPending || undefined}
-      data-refused={composer.refusal !== null || undefined}
-      {...props}
-      ref={ref}
-      disabled={disabled || (!composer.canSend && composer.refusal === null)}
-      onMouseDown={keepFocus(onMouseDown)}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!e.defaultPrevented) composer.send();
-      }}
-    />
+    <Part render={render}>
+      <button
+        type="button"
+        data-slot="composer-send"
+        aria-label={composer.isEditing ? labels.save : labels.send}
+        data-pending={composer.isPending || undefined}
+        data-refused={composer.refusal !== null || undefined}
+        {...props}
+        ref={ref}
+        disabled={disabled || (!composer.canSend && composer.refusal === null)}
+        onMouseDown={keepFocus(onMouseDown)}
+        onClick={(e) => {
+          onClick?.(e);
+          if (!e.defaultPrevented) composer.send();
+        }}
+      />
+    </Part>
   );
 });
 
@@ -279,24 +309,26 @@ export const Send = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"butt
  * `Composer.Root`, for the style to make it taller. The box goes back to its size when it is emptied,
  * as a send leaves it. Pressing it leaves focus in the text.
  */
-export const Expand = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Expand({ onMouseDown, onClick, ...props }, ref) {
+export const Expand = forwardRef<HTMLButtonElement, PartProps<"button">>(function Expand({ onMouseDown, onClick, render, ...props }, ref) {
   const context = useContext(ComposerContext);
   const labels = useComposerLabels();
   const expanded = context?.expanded ?? false;
   return (
-    <button
-      type="button"
-      data-slot="composer-expand"
-      aria-label={labels.expand}
-      aria-pressed={expanded}
-      {...props}
-      ref={ref}
-      onMouseDown={keepFocus(onMouseDown)}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!e.defaultPrevented) context?.setExpanded(!expanded);
-      }}
-    />
+    <Part render={render}>
+      <button
+        type="button"
+        data-slot="composer-expand"
+        aria-label={labels.expand}
+        aria-pressed={expanded}
+        {...props}
+        ref={ref}
+        onMouseDown={keepFocus(onMouseDown)}
+        onClick={(e) => {
+          onClick?.(e);
+          if (!e.defaultPrevented) context?.setExpanded(!expanded);
+        }}
+      />
+    </Part>
   );
 });
 
@@ -304,43 +336,47 @@ export const Expand = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"bu
  * Stops the reply coming in, `onStop`: drawn only while `Composer.Root` is `streaming`, often in
  * Send's place. Pressing it leaves focus in the text.
  */
-export const Stop = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Stop({ onMouseDown, onClick, ...props }, ref) {
+export const Stop = forwardRef<HTMLButtonElement, PartProps<"button">>(function Stop({ onMouseDown, onClick, render, ...props }, ref) {
   const composer = useComposer();
   const labels = useComposerLabels();
   if (!composer.isStreaming) return null;
   return (
-    <button
-      type="button"
-      data-slot="composer-stop"
-      aria-label={labels.stop}
-      {...props}
-      ref={ref}
-      onMouseDown={keepFocus(onMouseDown)}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!e.defaultPrevented) composer.stop();
-      }}
-    />
+    <Part render={render}>
+      <button
+        type="button"
+        data-slot="composer-stop"
+        aria-label={labels.stop}
+        {...props}
+        ref={ref}
+        onMouseDown={keepFocus(onMouseDown)}
+        onClick={(e) => {
+          onClick?.(e);
+          if (!e.defaultPrevented) composer.stop();
+        }}
+      />
+    </Part>
   );
 });
 
 /** Leaves the edit without saving: `onCancel`, as Escape does. Drawn only while editing. */
-export const Cancel = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Cancel({ onClick, children, ...props }, ref) {
+export const Cancel = forwardRef<HTMLButtonElement, PartProps<"button">>(function Cancel({ onClick, children, render, ...props }, ref) {
   const composer = useComposer();
   const labels = useComposerLabels();
   if (!composer.isEditing) return null;
   return (
-    <button
-      type="button"
-      data-slot="composer-cancel"
-      {...props}
-      ref={ref}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!e.defaultPrevented) composer.cancel();
-      }}
-    >
-      {children ?? labels.cancel}
-    </button>
+    <Part render={render}>
+      <button
+        type="button"
+        data-slot="composer-cancel"
+        {...props}
+        ref={ref}
+        onClick={(e) => {
+          onClick?.(e);
+          if (!e.defaultPrevented) composer.cancel();
+        }}
+      >
+        {children ?? labels.cancel}
+      </button>
+    </Part>
   );
 });

@@ -325,6 +325,12 @@ the app's to keep. They render no classes, and no part takes `nodeProps`.
   it.
 - State a style depends on is a `data-*` attribute: `data-highlighted`, `data-mode="edit"`,
   `data-dragging`.
+- Every part that draws an element takes `render`, as Base UI's: an element of yours drawn in its
+  place with the part's props merged over (class names joined, styles merged, both handlers and both
+  refs kept), or a function of the part's props. A part draws through `Part` from
+  `@editor-components/react`, so each takes it the same way. Node views and `Editor.Content` don't:
+  ProseMirror owns their elements.
+- A name in an accessible name's place is `aria-label`, never a `label` prop of its own.
 
 ### `data-*` attributes
 

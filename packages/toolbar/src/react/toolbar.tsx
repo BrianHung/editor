@@ -1,12 +1,12 @@
 import { isActive, isEditable, toggleBlockType, toggleMark, isDOMElement } from "@editor-components/core";
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
-import { type ComponentPropsWithoutRef, type ForwardedRef, type KeyboardEvent, forwardRef, useCallback, useMemo } from "react";
+import { type ForwardedRef, type KeyboardEvent, forwardRef, useCallback, useMemo } from "react";
 import { mergeProps, useObjectRef, useSeparator, useToolbar } from "react-aria";
-import { useEditorState, useEditorView } from "@editor-components/react";
+import { useEditorState, useEditorView, Part, type PartProps } from "@editor-components/react";
 
 /** Props for `Toolbar.Root` and `Toolbar.Group`. */
-export interface RootProps extends ComponentPropsWithoutRef<"div"> {
+export interface RootProps extends PartProps<"div"> {
   "aria-orientation"?: "horizontal" | "vertical";
 }
 
@@ -36,19 +36,27 @@ function useRow({ "aria-orientation": orientation = "horizontal", onKeyDownCaptu
 }
 
 /** A row of controls: React Aria's toolbar. Give it an `aria-label`. */
-export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(props, forwarded) {
+export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ render, ...props }, forwarded) {
   const { ref, props: row } = useRow(props, forwarded);
-  return <div data-slot="toolbar" {...row} ref={ref} />;
+  return (
+    <Part render={render}>
+      <div data-slot="toolbar" {...row} ref={ref} />
+    </Part>
+  );
 });
 
 /** Controls that belong together, inside a `Root`: `role="group"`, named by its `aria-label`. */
-export const Group = forwardRef<HTMLDivElement, RootProps>(function Group(props, forwarded) {
+export const Group = forwardRef<HTMLDivElement, RootProps>(function Group({ render, ...props }, forwarded) {
   const { ref, props: row } = useRow(props, forwarded);
-  return <div data-slot="toolbar-group" {...row} ref={ref} />;
+  return (
+    <Part render={render}>
+      <div data-slot="toolbar-group" {...row} ref={ref} />
+    </Part>
+  );
 });
 
 /** Props for `Toolbar.Button`. */
-export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
+export interface ButtonProps extends PartProps<"button"> {
   /** What it does: any ProseMirror command. Disabled when it wouldn't apply. */
   command: Command;
   /** Whether it shows as on (`aria-pressed`, `data-active`). Leave unset for a plain button. */
@@ -67,7 +75,7 @@ export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
  * the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { command, active, keepsDocument = false, disabled: off, onMouseDown, onClick, ...props },
+  { command, active, keepsDocument = false, disabled: off, onMouseDown, onClick, render, ...props },
   ref,
 ) {
   const view = useEditorView();
@@ -75,26 +83,28 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const runs = useEditorState(useCallback((state: EditorState) => (keepsDocument || isEditable(state)) && command(state), [command, keepsDocument]));
   const disabled = off ?? !runs;
   return (
-    <button
-      type="button"
-      data-slot="toolbar-button"
-      aria-pressed={active}
-      data-active={active || undefined}
-      {...props}
-      ref={ref}
-      aria-disabled={disabled || undefined}
-      data-disabled={disabled || undefined}
-      onMouseDown={(e) => {
-        e.preventDefault();
-        onMouseDown?.(e);
-      }}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!view || view.isDestroyed || disabled || e.defaultPrevented) return;
-        command(view.state, view.dispatch, view);
-        view.focus();
-      }}
-    />
+    <Part render={render}>
+      <button
+        type="button"
+        data-slot="toolbar-button"
+        aria-pressed={active}
+        data-active={active || undefined}
+        {...props}
+        ref={ref}
+        aria-disabled={disabled || undefined}
+        data-disabled={disabled || undefined}
+        onMouseDown={(e) => {
+          e.preventDefault();
+          onMouseDown?.(e);
+        }}
+        onClick={(e) => {
+          onClick?.(e);
+          if (!view || view.isDestroyed || disabled || e.defaultPrevented) return;
+          command(view.state, view.dispatch, view);
+          view.focus();
+        }}
+      />
+    </Part>
   );
 });
 
@@ -131,11 +141,16 @@ export const Block = forwardRef<HTMLButtonElement, BlockProps>(function Block({ 
 /** A line between groups of buttons: React Aria's `useSeparator`, across the toolbar's direction. */
 export function Separator({
   orientation = "vertical",
+  render,
   ...props
-}: ComponentPropsWithoutRef<"div"> & {
+}: PartProps<"div"> & {
   /** Which way the line runs; a toolbar's row needs a vertical one. Default `"vertical"`. */
   orientation?: "horizontal" | "vertical";
 }) {
   const { separatorProps } = useSeparator({ orientation, elementType: "div" });
-  return <div data-slot="toolbar-separator" {...mergeProps(separatorProps, props)} />;
+  return (
+    <Part render={render}>
+      <div data-slot="toolbar-separator" {...mergeProps(separatorProps, props)} />
+    </Part>
+  );
 }

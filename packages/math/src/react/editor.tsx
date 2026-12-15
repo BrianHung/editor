@@ -1,7 +1,7 @@
 import { deleteBackward, redo, undo } from "@editor-components/core";
-import { useEditorState, useEditorView } from "@editor-components/react";
+import { useEditorState, useEditorView, Part, type PartProps } from "@editor-components/react";
 import { mathEditingOf } from "@editor-components/math";
-import { type ComponentPropsWithoutRef, type KeyboardEvent, useEffect, useLayoutEffect, useRef } from "react";
+import { type KeyboardEvent, useEffect, useLayoutEffect, useRef } from "react";
 import type { Command } from "prosemirror-state";
 import { sharedEnds } from "#internal";
 import { useMathEditor } from "./use-math-editor";
@@ -20,13 +20,13 @@ function editorCommand(e: KeyboardEvent): Command | null {
  * The open equation's TeX source, for a popover of your own: each change is an edit of the
  * document, and Enter, Escape or an arrow past either end closes it.
  */
-export function Input(props: ComponentPropsWithoutRef<"textarea">) {
+export function Input(props: PartProps<"textarea">) {
   // A new field for each opening, which places its cursor as it mounts.
   const opened = useEditorState((state) => mathEditingOf(state)?.opened ?? 0);
   return <Field key={opened} {...props} />;
 }
 
-function Field({ onKeyDown, placeholder, ...props }: ComponentPropsWithoutRef<"textarea">) {
+function Field({ onKeyDown, placeholder, render, ...props }: PartProps<"textarea">) {
   const view = useEditorView();
   const select = useEditorState((state) => mathEditingOf(state)?.select ?? "all");
   const { latex, block, error, setLatex, close } = useMathEditor();
@@ -88,52 +88,58 @@ function Field({ onKeyDown, placeholder, ...props }: ComponentPropsWithoutRef<"t
     }
   };
   return (
-    <textarea
-      aria-label="Equation (LaTeX)"
-      aria-invalid={error ? true : undefined}
-      spellCheck={false}
-      autoCapitalize="off"
-      autoComplete="off"
-      autoCorrect="off"
-      rows={1}
-      placeholder={placeholder ?? (block ? blockPlaceholder : "E = mc^2")}
-      {...props}
-      ref={ref}
-      data-slot="math-editor-input"
-      defaultValue={latex}
-      onChange={(e) => setLatex(e.target.value)}
-      onKeyDown={keyDown}
-    />
+    <Part render={render}>
+      <textarea
+        aria-label="Equation (LaTeX)"
+        aria-invalid={error ? true : undefined}
+        spellCheck={false}
+        autoCapitalize="off"
+        autoComplete="off"
+        autoCorrect="off"
+        rows={1}
+        placeholder={placeholder ?? (block ? blockPlaceholder : "E = mc^2")}
+        {...props}
+        ref={ref}
+        data-slot="math-editor-input"
+        defaultValue={latex}
+        onChange={(e) => setLatex(e.target.value)}
+        onKeyDown={keyDown}
+      />
+    </Part>
   );
 }
 
 /** Closes the equation, as Enter does. */
-export function Done({ children = "Done", onClick, ...props }: ComponentPropsWithoutRef<"button">) {
+export function Done({ children = "Done", onClick, render, ...props }: PartProps<"button">) {
   const { close } = useMathEditor();
   return (
-    <button
-      type="button"
-      {...props}
-      data-slot="math-editor-done"
-      // Keep focus in the input, so the click isn't first a blur that closes the popover.
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={(e) => {
-        onClick?.(e);
-        if (!e.defaultPrevented) close();
-      }}
-    >
-      {children}
-    </button>
+    <Part render={render}>
+      <button
+        type="button"
+        {...props}
+        data-slot="math-editor-done"
+        // Keep focus in the input, so the click isn't first a blur that closes the popover.
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={(e) => {
+          onClick?.(e);
+          if (!e.defaultPrevented) close();
+        }}
+      >
+        {children}
+      </button>
+    </Part>
   );
 }
 
 /** KaTeX's message when the source doesn't parse; renders nothing when it does. */
-export function ErrorMessage(props: ComponentPropsWithoutRef<"p">) {
+export function ErrorMessage({ render, ...props }: PartProps<"p">) {
   const { error } = useMathEditor();
   if (!error) return null;
   return (
-    <p role="status" {...props} data-slot="math-editor-error">
-      {error}
-    </p>
+    <Part render={render}>
+      <p role="status" {...props} data-slot="math-editor-error">
+        {error}
+      </p>
+    </Part>
   );
 }

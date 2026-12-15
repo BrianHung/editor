@@ -1,6 +1,6 @@
 import { addBlock } from "@editor-components/extensions/block-actions";
-import { useEditorView } from "@editor-components/react";
-import { type ComponentPropsWithRef, cloneElement, createContext, type ReactElement, type ReactNode, useContext, useRef } from "react";
+import { Part, type RenderProp, useEditorView } from "@editor-components/react";
+import { type ComponentPropsWithRef, createContext, type ReactNode, useContext, useRef } from "react";
 import { useBlockHandleLabels } from "./labels";
 import type { UseBlockHandle } from "./use-block-handle";
 
@@ -29,11 +29,15 @@ export function Root({
   return <HandleContext.Provider value={value}>{children}</HandleContext.Provider>;
 }
 
-type ButtonProps = ComponentPropsWithRef<"button">;
+type ButtonProps = ComponentPropsWithRef<"button"> & { render?: RenderProp<"button"> };
 
-/** A `<button>` with the part's props, or `render` with them over its own, as Base UI's `render`. */
-function Button({ render, ...props }: ButtonProps & { render?: ReactElement<ButtonProps> }) {
-  return render ? cloneElement(render, props) : <button type="button" {...props} />;
+/** A `<button>` with the part's props, or what `render` draws with them. */
+function Button({ render, ...props }: ButtonProps) {
+  return (
+    <Part render={render}>
+      <button type="button" {...props} />
+    </Part>
+  );
 }
 
 /** Props for `BlockHandle.Add`. */
@@ -43,11 +47,6 @@ export interface AddProps extends ButtonProps {
    * Nothing by default.
    */
   insertText?: string;
-  /**
-   * What to render instead of a `<button>`, as Base UI's `render`: a button of your own, or a
-   * tooltip's trigger. The part's props go on it, over its own.
-   */
-  render?: ReactElement<ButtonProps>;
 }
 
 /**
@@ -85,9 +84,9 @@ export function Add({ insertText, onMouseDown, onClick, ...props }: AddProps) {
 export interface DragProps extends ButtonProps {
   /**
    * What to render instead of a `<button>`, as Base UI's `render`: the trigger of the block's menu
-   * (`<Menu.Trigger />`), so the same button drags and opens it. The part's props go on it, over its own.
+   * (`<Menu.Trigger />`), so the same button drags and opens it.
    */
-  render?: ReactElement<ButtonProps>;
+  render?: RenderProp<"button">;
 }
 
 /**

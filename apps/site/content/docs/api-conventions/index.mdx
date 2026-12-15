@@ -121,6 +121,15 @@ Parts render no classes. One `data-*` convention covers parts, node views, `toDO
 - A part, inside a node or beside it, has `data-slot="<feature>-<part>"`: `checklist-box`, `mention-icon`, `media-block`, `autocomplete-item`.
 - Every other `data-*` is a state or a value, such as `data-highlighted`, `data-checked="true"` or `data-kind="person"`.
 
+Every part that draws an element takes `render`, as Base UI's: an element of yours, drawn in the part's place with its props merged over (class names joined, styles merged, both handlers and both refs kept), or a function of the part's props:
+
+```tsx
+import { Composer } from "@editor-components/composer/react";
+import { Button } from "@/components/ui/button";
+
+<Composer.Send render={<Button size="icon" />} />;
+```
+
 ## Popovers
 
 Nothing in the packages positions itself, dismisses itself or traps focus. A hook says when and where something shows, and you put it in a popover of your own. Every such hook returns the same fields:

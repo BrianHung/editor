@@ -1,6 +1,6 @@
-import { type ComponentPropsWithoutRef, createContext, type ReactNode, useContext, useEffect, useRef } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useRef } from "react";
 import { isSafeURL } from "@editor-components/extensions/link";
-import { useCopy } from "@editor-components/react";
+import { useCopy, Part, type PartProps } from "@editor-components/react";
 import { normalizeHref } from "@editor-components/extensions/link";
 import { mergeProps, useButton, useLink, useTextField } from "react-aria";
 import { useLinkPopoverLabels } from "./labels";
@@ -27,7 +27,7 @@ export function Root({
   return <PopoverContext.Provider value={value}>{children}</PopoverContext.Provider>;
 }
 
-type InputProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
+type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
   /** What Enter links to instead of the typed href, when something is picked: a highlighted suggestion's href. */
   enterHref?: () => string | undefined;
 };
@@ -37,7 +37,7 @@ type InputProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValu
  * it gives one), Escape closes and gives the text its focus back. `aria-invalid` and
  * `data-invalid` after an href that isn't a link.
  */
-export function Input({ "aria-label": label, placeholder, enterHref, ...props }: InputProps) {
+export function Input({ "aria-label": label, placeholder, enterHref, render, ...props }: InputProps) {
   const popover = usePopover("Input");
   const labels = useLinkPopoverLabels();
   const ref = useRef<HTMLInputElement>(null);
@@ -67,16 +67,18 @@ export function Input({ "aria-label": label, placeholder, enterHref, ...props }:
     ref.current?.select();
   }, []);
   return (
-    <input
-      {...mergeProps(props, inputProps)}
-      ref={ref}
-      autoComplete="off"
-      autoCapitalize="off"
-      autoCorrect="off"
-      spellCheck={false}
-      data-slot="link-popover-input"
-      data-invalid={popover.invalid || undefined}
-    />
+    <Part render={render}>
+      <input
+        {...mergeProps(props, inputProps)}
+        ref={ref}
+        autoComplete="off"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        data-slot="link-popover-input"
+        data-invalid={popover.invalid || undefined}
+      />
+    </Part>
   );
 }
 
@@ -84,28 +86,32 @@ export function Input({ "aria-label": label, placeholder, enterHref, ...props }:
  * The link itself, opening in a new tab. Its text is the href unless you give children. Renders
  * nothing for an href `isSafeURL` refuses (a `javascript:` link from stored JSON, or one being typed).
  */
-export function Open({ children, ...props }: Omit<ComponentPropsWithoutRef<"a">, "href">) {
+export function Open({ children, render, ...props }: Omit<PartProps<"a">, "href">) {
   const popover = usePopover("Open");
   const ref = useRef<HTMLAnchorElement>(null);
   const { linkProps } = useLink({ elementType: "a" }, ref);
   const href = popover.link?.href ?? (popover.href ? normalizeHref(popover.href) : null);
   if (!href || !isSafeURL(href)) return null;
   return (
-    <a target="_blank" rel="noopener noreferrer" {...mergeProps(props, linkProps)} ref={ref} href={href} data-slot="link-popover-open">
-      {children ?? href}
-    </a>
+    <Part render={render}>
+      <a target="_blank" rel="noopener noreferrer" {...mergeProps(props, linkProps)} ref={ref} href={href} data-slot="link-popover-open">
+        {children ?? href}
+      </a>
+    </Part>
   );
 }
 
-type ButtonProps = Omit<ComponentPropsWithoutRef<"button">, "onClick" | "type">;
+type ButtonProps = Omit<PartProps<"button">, "onClick" | "type">;
 
-function Action({ slot, onPress, disabled, label, children, ...props }: ButtonProps & { slot: string; onPress: () => void; label: string }) {
+function Action({ slot, onPress, disabled, label, children, render, ...props }: ButtonProps & { slot: string; onPress: () => void; label: string }) {
   const ref = useRef<HTMLButtonElement>(null);
   const { buttonProps } = useButton({ onPress, isDisabled: disabled, "aria-label": props["aria-label"] ?? label }, ref);
   return (
-    <button {...mergeProps(props, buttonProps)} ref={ref} data-slot={slot}>
-      {children ?? label}
-    </button>
+    <Part render={render}>
+      <button {...mergeProps(props, buttonProps)} ref={ref} data-slot={slot}>
+        {children ?? label}
+      </button>
+    </Part>
   );
 }
 

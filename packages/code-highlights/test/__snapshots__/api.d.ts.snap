@@ -36,7 +36,7 @@ export { type CodeHighlightsOptions, type CodeToken, type Highlights, type Highl
 
 // ./languages
 import { Language } from "@pierre/highlights";
-declare function pierreLanguage(name: string): Promise<{
+declare function loadLanguage(name: string): Promise<{
     default: Language;
 }>;
-export { pierreLanguage };
+export { loadLanguage };

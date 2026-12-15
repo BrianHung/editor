@@ -601,7 +601,7 @@
       "type": "registry:ui",
       "title": "Link Preview",
       "description": "A card under the link or mention the pointer rests on, or the selection is on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
-      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react", "react-aria"],
+      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react", "prosemirror-view", "react-aria"],
       "registryDependencies": ["@editor/init", "utils"],
       "files": [
         {
@@ -629,7 +629,7 @@
       "type": "registry:ui",
       "title": "Link Popover",
       "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink; adds defineLinkPopover.",
-      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react", "react-aria"],
+      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react", "prosemirror-view", "react-aria"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons"],
       "files": [
         {

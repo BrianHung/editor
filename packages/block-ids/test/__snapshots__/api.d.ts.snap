@@ -4,13 +4,12 @@ import { NodeType, Node } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
 interface BlockIdsOptions {
     types?: readonly string[] | ((type: NodeType) => boolean);
-    generate?: () => string;
+    generateId?: () => string;
 }
-declare const BLOCK_ID = "id";
-declare function defineBlockIds({ types, generate }?: BlockIdsOptions): Extension;
+declare function defineBlockIds({ types, generateId }?: BlockIdsOptions): Extension;
 declare function findBlock(state: EditorState, id: string): {
     node: Node;
     pos: number;
 } | null;
 declare function blockIdAt(state: EditorState, pos?: number): string | null;
-export { BLOCK_ID, type BlockIdsOptions, blockIdAt, defineBlockIds, findBlock };
+export { type BlockIdsOptions, blockIdAt, defineBlockIds, findBlock };

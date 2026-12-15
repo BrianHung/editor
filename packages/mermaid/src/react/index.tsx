@@ -7,7 +7,7 @@ export interface MermaidPreviewProps extends RenderMermaidOptions {
   /** How long typing pauses before the diagram redraws, in ms. Default 300. */
   delay?: number;
   /** The diagram's accessible name. Default "Diagram". */
-  label?: string;
+  "aria-label"?: string;
 }
 
 /** Mermaid's dark theme under light text, its default under dark text. */
@@ -22,7 +22,7 @@ function themeFor(element: Element | null): string {
  * The diagram of a Mermaid code block, for `defineCodeBlockViews({ preview })`, redrawn once typing
  * pauses and showing its error while it can't be drawn.
  */
-export function MermaidPreview({ load, theme, delay = 300, label = "Diagram" }: MermaidPreviewProps) {
+export function MermaidPreview({ load, theme, delay = 300, "aria-label": label = "Diagram" }: MermaidPreviewProps) {
   const { node } = useCodeBlock();
   const mode = codePreviewOf(node);
   const code = node.textContent;

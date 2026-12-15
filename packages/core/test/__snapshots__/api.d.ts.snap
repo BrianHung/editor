@@ -225,7 +225,7 @@ declare function changedRanges(transactions: readonly Transaction[], include?: (
     from: number;
     to: number;
 }[];
-declare const remote: SetEffectType<true>;
+declare const remoteEffect: SetEffectType<true>;
 declare const remoteTransactions: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
 declare function isRemoteTransaction(tr: Transaction, state: EditorState): boolean;
 interface KeptPosition {
@@ -233,8 +233,8 @@ interface KeptPosition {
     assoc: -1 | 1;
 }
 declare const keptPositions: Facet<(state: EditorState) => readonly KeptPosition[], readonly ((state: EditorState) => readonly KeptPosition[])[]>;
-declare const foundPositions: Facet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null, readonly ((tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null)[]>;
-declare function remotePositionFinder(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null;
+declare const positionFinders: Facet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null, readonly ((tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null)[]>;
+declare function positionFinderOf(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null;
 type StateLike = EditorState | {
     readonly state: EditorState;
 };
@@ -285,16 +285,16 @@ declare class ViewPlugin<V extends PluginView> {
 }
 declare function pluginViewOf<V extends PluginView>(view: EditorView, plugin: ViewPlugin<V>): V | null;
 declare const leafText: (leaf: Node$1) => string;
-declare function textLines(schema: Schema, text: string): Slice;
+declare function textSlice(schema: Schema, text: string): Slice;
 declare const randomId: () => string;
-export { type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveOptions, type Resolved, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, asSuggestion, changedMapping, changedRanges, clearFormatting, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectOf, effectsIn, effectsOf, enter, facetValue, facets, filterDispatch, foundPositions, getHTML, getText, hasEffect, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isDOMElement, isDOMNode, isEditable, isInside, isRemoteTransaction, keptPositions, keysOf, leafText, modeOf, onEffect, outdent, parseContent, pluginViewOf, randomId, redo, remote, remotePositionFinder, remoteTransactions, resolve, sequence, setBlockType, setContent, setMode, textLines, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, withPriority, wrapIn };
+export { type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveOptions, type Resolved, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, asSuggestion, changedMapping, changedRanges, clearFormatting, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectOf, effectsIn, effectsOf, enter, facetValue, facets, filterDispatch, getHTML, getText, hasEffect, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isDOMElement, isDOMNode, isEditable, isInside, isRemoteTransaction, keptPositions, keysOf, leafText, modeOf, onEffect, outdent, parseContent, pluginViewOf, positionFinderOf, positionFinders, randomId, redo, remoteEffect, remoteTransactions, resolve, sequence, setBlockType, setContent, setMode, textSlice, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, withPriority, wrapIn };
 
 // ./binding
 import { EditorState, Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-declare function logTransactions(view: EditorView, startState: EditorState, applied: {
+declare function recordTransactions(view: EditorView, startState: EditorState, applied: {
     state: EditorState;
     transactions: readonly Transaction[];
 }): void;
 declare function rebaseTransaction(tr: Transaction, applied: readonly Transaction[], state: EditorState): Transaction | null;
-export { logTransactions, rebaseTransaction };
+export { rebaseTransaction, recordTransactions };

@@ -43,7 +43,7 @@ declare function defineBlockKeys({ keepFirstHeading, tabNests }?: BlockKeysOptio
 export { type BlockKeysOptions, defineBlockKeys, nestInBlockAbove };
 
 // ./block-types
-import { Attrs } from "prosemirror-model";
+import { Attrs, Node } from "prosemirror-model";
 import { Command, EditorState } from "prosemirror-state";
 import { Facet } from "@editor-components/core";
 declare const setTextblockType: (name: string, attrs?: Attrs) => Command;
@@ -52,6 +52,7 @@ interface TurnIntoOptions {
     children?: boolean;
 }
 declare const turnInto: (command: Command, options?: TurnIntoOptions) => Command;
+declare function hasTitle(wrapper: Node): boolean;
 interface BlockType {
     id: string;
     title: string;
@@ -70,7 +71,7 @@ interface BlockType {
 declare const blockTypes: Facet<BlockType>;
 declare function blockTypesOf(state: EditorState): readonly BlockType[];
 declare function blockTypeOf(state: EditorState, types?: readonly BlockType[]): BlockType | undefined;
-export { type BlockType, type TurnIntoOptions, blockTypeOf, blockTypes, blockTypesOf, setTextblockType, turnInto };
+export { type BlockType, type TurnIntoOptions, blockTypeOf, blockTypes, blockTypesOf, hasTitle, setTextblockType, turnInto };
 
 // ./block-width
 import { Node } from "prosemirror-model";
@@ -332,7 +333,6 @@ export { type HeadingOptions, defineHeading, setHeading, toggleHeading };
 
 // ./history
 import * as _editor_components_core from "@editor-components/core";
-export { redo, undo } from "@editor-components/core";
 interface HistoryOptions {
     depth?: number;
     newGroupDelay?: number;

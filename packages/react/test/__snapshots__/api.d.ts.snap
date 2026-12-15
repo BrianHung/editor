@@ -1,6 +1,6 @@
 // .
 import * as react from "react";
-import { ComponentProps, ReactNode, DependencyList, ComponentType } from "react";
+import { ComponentProps, ReactNode, DependencyList, ComponentType, ReactElement, JSX, ComponentPropsWithoutRef, ComponentPropsWithRef } from "react";
 import { EditorMode, Extension, Content as Content$1, Priority, Compartment, EffectType, TransactionUpdate, KeyBindings } from "@editor-components/core";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
@@ -92,13 +92,22 @@ interface UseCopy {
     copy: (text: string) => void;
 }
 declare function useCopy(duration?: number): UseCopy;
+type PartTag = keyof JSX.IntrinsicElements;
+type RenderProp<T extends PartTag = PartTag> = ReactElement | ((props: ComponentPropsWithRef<T>) => ReactElement);
+type PartProps<T extends PartTag> = ComponentPropsWithoutRef<T> & {
+    render?: RenderProp<T>;
+};
+declare function Part({ render, children }: {
+    render?: ReactElement | ((props: never) => ReactElement);
+    children: ReactElement;
+}): ReactElement;
 interface PortalContainerProviderProps {
     container: HTMLElement | null;
     children?: ReactNode;
 }
 declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
 declare function usePortalContainer(): HTMLElement | undefined;
-export { index_parts as Editor, ModeLabels, type NodeProps, PortalContainerProvider, type PortalContainerProviderProps, type UseCopy, type UseKeymapOptions, type VirtualAnchor, defineMarkComponents, defineNodeComponents, elementAnchor, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMode, useNodeProps, usePortalContainer };
+export { index_parts as Editor, ModeLabels, type NodeProps, Part, type PartProps, type PartTag, PortalContainerProvider, type PortalContainerProviderProps, type RenderProp, type UseCopy, type UseKeymapOptions, type VirtualAnchor, defineMarkComponents, defineNodeComponents, elementAnchor, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMode, useNodeProps, usePortalContainer };
 
 // ./tokens.stylex
 import * as stylex from "@stylexjs/stylex";
