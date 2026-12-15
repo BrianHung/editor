@@ -29,7 +29,10 @@ export function Root({
   return <HandleContext.Provider value={value}>{children}</HandleContext.Provider>;
 }
 
-type ButtonProps = ComponentPropsWithRef<"button"> & { render?: RenderProp<"button"> };
+type ButtonProps = ComponentPropsWithRef<"button"> & {
+  /** What to draw in place of the `<button>`, as Base UI's `render`: a button of your own, or a tooltip's trigger. */
+  render?: RenderProp<"button">;
+};
 
 /** A `<button>` with the part's props, or what `render` draws with them. */
 function Button({ render, ...props }: ButtonProps) {
