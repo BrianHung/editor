@@ -4,6 +4,8 @@ import { Editor, useEditorState, useEditorView } from "@editor-components/react"
 import { TextSelection, type Transaction } from "prosemirror-state";
 import * as React from "react";
 import { ClientOnly, CodeBlock, CopyButton, type Lang, Tabs } from "@/components/showcase";
+// Relative: the docs site has its own showcase, and shares this.
+import { SceneBoundary } from "../../components/scene-boundary";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { BlockHandle } from "@/components/ui/block-handle";
@@ -18,31 +20,6 @@ import { registrySource, STYLES, type Style, type StyleComposerProps, type Style
 import { SceneFlush, StylePortal } from "@/styles/kit";
 import { people } from "@/styles/people";
 import { cn } from "@/lib/utils";
-
-/**
- * A card's scene, kept to itself when it throws: the card says so and offers to draw it again,
- * and every other card goes on. An editor whose DOM was changed from outside it (an `execCommand`,
- * which sends no `beforeinput`) can throw as React redraws it.
- */
-class SceneBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  override render() {
-    if (!this.state.failed) return this.props.children;
-    return (
-      <div role="alert" className="flex flex-col items-center gap-2 text-[13px] text-muted-foreground">
-        This sample stopped working.
-        <Button variant="outline" size="sm" onClick={() => this.setState({ failed: false })}>
-          Draw it again
-        </Button>
-      </div>
-    );
-  }
-}
 
 function GalleryCard({
   title,

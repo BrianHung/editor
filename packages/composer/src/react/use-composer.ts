@@ -12,6 +12,7 @@ import {
   retryAttachment,
   sendMessage,
   sendRefusalOf,
+  stopReply,
 } from "@editor-components/composer";
 import { useCommand, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
@@ -20,6 +21,7 @@ import { createContext, useContext, useMemo } from "react";
 /** What `Composer.Root` knows that the editor's state doesn't yet, or at all: its `editing`, and what it measured. */
 export interface ComposerContextValue {
   editing: boolean;
+  streaming: boolean;
   placeholder?: string;
   multiline: boolean;
   focused: boolean;
@@ -42,6 +44,8 @@ export interface UseComposer {
   isPending: boolean;
   /** Editing a message already sent. */
   isEditing: boolean;
+  /** A reply is coming in (`Composer.Root`'s `streaming`): nothing sends, and `stop()` applies. */
+  isStreaming: boolean;
   /** The text has focus. False outside a `Composer.Root`, which watches it. */
   isFocused: boolean;
   /** The editor's mode can't edit (`"comment"` or `"view"`): nothing can be typed or sent. */
@@ -72,6 +76,8 @@ export interface UseComposer {
   send(): boolean;
   /** Leave the edit without saving, as Escape does (`cancelEdit`). */
   cancel(): boolean;
+  /** Stop the reply coming in: `onStop` (`stopReply`). */
+  stop(): boolean;
   /** Empty the box. */
   clear(): void;
   /** Focus the text. */
@@ -100,6 +106,7 @@ export function useComposer(): UseComposer {
   const empty = useEditorState(isEmpty);
   const pending = useEditorState(isPending);
   const editing = useEditorState((state) => !!composerOf(state)?.editing);
+  const streaming = useEditorState((state) => !!composerOf(state)?.streaming);
   const editable = useEditable();
   const canSend = useEditorState(canSendOf);
   const refusal = useEditorState(sendRefusalOf);
@@ -111,6 +118,7 @@ export function useComposer(): UseComposer {
       isPending: pending,
       // The Root's prop, which the state follows once it has committed.
       isEditing: context?.editing ?? editing,
+      isStreaming: context?.streaming ?? streaming,
       isFocused: context?.focused ?? false,
       isDisabled: !editable,
       menuAnchor: context?.menuAnchor ?? null,
@@ -129,6 +137,7 @@ export function useComposer(): UseComposer {
         return isPending(view.state);
       },
       cancel: () => run(cancelEdit),
+      stop: () => run(stopReply),
       clear: () => {
         run(clearAll);
       },
@@ -137,6 +146,6 @@ export function useComposer(): UseComposer {
         run(setContent(content));
       },
     }),
-    [context, empty, pending, editing, editable, canSend, refusal, attachments, run, view],
+    [context, empty, pending, editing, streaming, editable, canSend, refusal, attachments, run, view],
   );
 }

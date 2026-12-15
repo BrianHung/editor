@@ -4,7 +4,9 @@ import { Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
 import { clipboardSerializer, clipboardText, type PlainText } from "./copy";
 import { NOTION_BLOCKS, notionBlocksToHTML } from "./notion";
-import { normalizePastedHTML } from "./paste";
+import { normalizePastedHTML, type TableText } from "./paste";
+
+export type { TableText } from "./paste";
 
 /** Slices ProseMirror read from a paste's plain text (⌘⇧V pastes it so), which Notion's blocks stay out of. */
 const plainPastes = new WeakSet<Slice>();
@@ -27,17 +29,22 @@ export interface ClipboardOptions {
    * a line per block and list items with their markers (`- `, `1. `), as a message box has its text.
    */
   plainText?: PlainText;
+  /**
+   * How a table pasted into an editor without tables comes in: `"markdown"`, a Markdown table (the
+   * default), or `"lines"`, a line per row, its cells a tab apart, as a spreadsheet copies one.
+   */
+  tableText?: TableText;
 }
 
 /**
  * Copy and paste with Word, Google Docs and Notion, keeping their lists, marks, to-dos, toggles,
- * callouts, code and tables (as Markdown tables in an editor without tables); pasted colors go
+ * callouts, code and tables (as text, a Markdown table or tab-separated lines, in an editor without tables); pasted colors go
  * through `colors`.
  */
-export function defineClipboard({ colors, plainText = "blocks" }: ClipboardOptions = {}) {
+export function defineClipboard({ colors, plainText = "blocks", tableText = "markdown" }: ClipboardOptions = {}) {
   // Plain text at the lowest priority, so any other extension's (Markdown's `defineMarkdownCopy`, math's) is used instead.
   const text = withPriority(
-    definePlugin(() => new Plugin({ props: { clipboardTextSerializer: (slice) => clipboardText(slice, plainText) } })),
+    definePlugin(() => new Plugin({ props: { clipboardTextSerializer: (slice, view) => clipboardText(slice, plainText, view.state.selection.$from) } })),
     Priority.lowest,
   );
   const html = definePlugin(
@@ -45,7 +52,7 @@ export function defineClipboard({ colors, plainText = "blocks" }: ClipboardOptio
       new Plugin({
         props: {
           transformPastedHTML: (html, view) =>
-            normalizePastedHTML(html, view.dom.ownerDocument, { lists: listsOf(view.state.schema), tables: !!view.state.schema.nodes.table }),
+            normalizePastedHTML(html, view.dom.ownerDocument, { lists: listsOf(view.state.schema), tables: !!view.state.schema.nodes.table, tableText }),
           clipboardSerializer: clipboardSerializer(schema, colors),
           handlePaste(view, event, slice) {
             const json = event.clipboardData?.getData(NOTION_BLOCKS);

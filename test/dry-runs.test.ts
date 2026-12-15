@@ -312,6 +312,7 @@ const creatorsOn = ({
   actOnTableLine: () =>
     lists.flatMap((line) => (["before", "after", "duplicate", "clear", "delete"] as const).map((action) => table.actOnTableLine(tablePos, line, action))),
   addAttachments: () => [composer.addAttachments([new File(["a"], "a.txt")])],
+  indentCodeLines: () => [codeBlock.indentCodeLines("\t")],
   attachText: () => [composer.attachText("pasted")],
   attachmentToText: () => [composer.attachmentToText(attachmentId)],
   addBlock: () => [blockActions.addBlock(headingPos), blockActions.addBlock(headingPos, { above: true })],

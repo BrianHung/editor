@@ -11,6 +11,7 @@ import {
   configured,
   detached,
   editingLast,
+  stopped,
   isEmpty,
   key,
   none,
@@ -26,8 +27,8 @@ import {
 import type { ComposerConfig } from "./types";
 
 /**
- * Set what the app shows the box as: whether it edits a message already sent, and its placeholder.
- * Not an edit. `Composer.Root` (`editing`) and `Composer.Content` (`placeholder`) set them from their props.
+ * Set what the app shows the box as: whether it edits a message already sent, its placeholder, and
+ * whether a reply is streaming. Not an edit. `Composer.Root` sets them from its props.
  */
 export const configureComposer =
   (config: ComposerConfig): Command =>
@@ -36,8 +37,9 @@ export const configureComposer =
     if (!value) return false;
     const editing = config.editing ?? value.editing;
     const placeholder = config.placeholder === undefined ? value.placeholder : config.placeholder;
-    if (editing === value.editing && placeholder === value.placeholder) return false;
-    dispatch?.(ui(addEffects(state.tr, configured.of({ editing, placeholder }))));
+    const streaming = config.streaming ?? value.streaming;
+    if (editing === value.editing && placeholder === value.placeholder && streaming === value.streaming) return false;
+    dispatch?.(ui(addEffects(state.tr, configured.of({ editing, placeholder, streaming }))));
     return true;
   };
 
@@ -69,6 +71,13 @@ export const refuse: Command = (state, dispatch) => {
   const reason = sendRefusalOf(state);
   if (reason === null) return false;
   dispatch?.(ui(addEffects(state.tr, refused.of(reason))));
+  return true;
+};
+
+/** Stop the reply coming in: `onStop`. Applies only while one streams (`configureComposer({ streaming })`). */
+export const stopReply: Command = (state, dispatch) => {
+  if (!key.getState(state)?.streaming) return false;
+  dispatch?.(ui(addEffects(state.tr, stopped.of(null))));
   return true;
 };
 
@@ -160,9 +169,10 @@ export const attachText =
   };
 
 /**
- * Put a text file from the tray back into the box as text, a paragraph a line, over the selection,
- * and take it out of the tray: a pasted text's Edit. Applies to a file whose text is read. Like the
- * paste that put it in the tray, the move is not undone: undo can't bring the file back.
+ * Put a text file from the tray back into the box as text, a paragraph a line (in code, its lines),
+ * over the selection, and take it out of the tray: a pasted text's Edit. Applies to a file whose
+ * text is read. Like the paste that put it in the tray, the move is not undone: undo can't bring
+ * the file back.
  */
 export const attachmentToText =
   (id: string): Command =>
@@ -170,7 +180,10 @@ export const attachmentToText =
     const text = view && attachmentsOf(state).some((a) => a.id === id) ? attachmentFilesOf(view)?.get(id)?.text : null;
     if (text == null || !state.schema.nodes.paragraph || !isEditable(state)) return false;
     if (dispatch) {
-      const tr = addEffects(state.tr.replaceSelection(textLines(state.schema, text)), detached.of(id)).setMeta("addToHistory", false);
+      const put = state.selection.$from.parent.type.spec.code
+        ? state.tr.insertText(text.replace(/\r\n?/g, "\n"))
+        : state.tr.replaceSelection(textLines(state.schema, text));
+      const tr = addEffects(put, detached.of(id)).setMeta("addToHistory", false);
       dispatch(tr.scrollIntoView());
     }
     return true;

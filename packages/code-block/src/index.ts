@@ -42,6 +42,7 @@ export {
   deleteCodeBlock,
   deleteCodeBlockAt,
   indentCode,
+  indentCodeLines,
   leaveCodeOnBlankLines,
   leaveCodeDown,
   leaveCodeOnFence,

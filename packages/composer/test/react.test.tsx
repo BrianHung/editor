@@ -332,6 +332,31 @@ test("Expand gives the box more room: pressed, data-expanded on the box; emptied
   expect(root()?.dataset.expanded).toBeUndefined();
 });
 
+test("streaming: Stop is drawn, and stops the reply; nothing sends meanwhile; data-streaming on the box", async () => {
+  const onStop = vi.fn();
+  const onSend = vi.fn();
+  const { rerender } = render(
+    <Box onStop={onStop} onSend={onSend}>
+      <Composer.Stop />
+    </Box>,
+  );
+  await commit();
+  expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
+  rerender(
+    <Box onStop={onStop} onSend={onSend} streaming>
+      <Composer.Stop />
+    </Box>,
+  );
+  await commit();
+  expect(root()?.dataset.streaming).toBe("true");
+  type("next");
+  expect(screen.getByRole("button", { name: "Send" }).hasAttribute("disabled")).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+  await settle();
+  expect(onStop).toHaveBeenCalledTimes(1);
+  expect(onSend).not.toHaveBeenCalled();
+});
+
 test("Cancel is drawn only while editing; labels come from ComposerLabels", () => {
   render(
     <ComposerLabels.Provider value={{ send: "Envoyer" }}>

@@ -64,13 +64,15 @@ test("Claude: @ refers to an artifact, listed under its heading over the caret, 
   await expect(list).toBeHidden();
 });
 
-test("Claude: an empty box has voice mode where send goes; Shift+Enter in a list adds an item, and on an empty one leaves the list", async ({ page }) => {
+test("Claude: an empty box has voice mode where send goes, and keeps it beside Dictate once typed in; Shift+Enter in a list adds an item, and on an empty one leaves the list", async ({
+  page,
+}) => {
   const { scene, box } = await claudeBox(page);
   await expect(scene.getByRole("button", { name: "Send" })).toBeHidden();
   await expect(scene.getByRole("button", { name: "Use voice mode" })).toBeVisible();
   await page.keyboard.type("- one");
   await expect(scene.getByRole("button", { name: "Send" })).toBeVisible();
-  await expect(scene.getByRole("button", { name: "Use voice mode" })).toBeHidden();
+  await expect(scene.getByRole("button", { name: "Use voice mode" })).toBeVisible();
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("two");
   await expect(box.locator("ul > li")).toHaveText(["one", "two"]);

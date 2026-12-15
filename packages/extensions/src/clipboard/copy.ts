@@ -1,5 +1,5 @@
 import { leafText } from "@editor-components/core";
-import { DOMSerializer, type Fragment, type Schema, type Slice } from "prosemirror-model";
+import { DOMSerializer, type Fragment, type Node, type ResolvedPos, type Schema, type Slice } from "prosemirror-model";
 import { type ColorResolver, colorSerializer, type Palette } from "../color";
 
 /** A checkbox input, ticked or not, as GitHub's task lists have it. */
@@ -102,13 +102,17 @@ export function clipboardSerializer(schema: Schema, colors?: ColorResolver | { p
 export type PlainText = "blocks" | "lines";
 
 /** Each line of `content` after the first in by `marker`'s width, the first after it. */
-const marked = (marker: string, content: Fragment) => lines(content).map((line, i) => (i ? " ".repeat(marker.length) : marker) + line);
+const marked = (marker: string, content: Fragment, skipped: Skipped) =>
+  lines(content, skipped).map((line, i) => (i ? " ".repeat(marker.length) : marker) + line);
+
+/** How many items an ordered list cut open at its start left out before the first one copied. */
+type Skipped = Map<Node, number>;
 
 /**
  * The lines of `content`, a line per textblock: an item of a list, nested or flat, with its marker
  * (`- `, or its number and `. `), and the lines under it in by the marker's width.
  */
-function lines(content: Fragment): string[] {
+function lines(content: Fragment, skipped: Skipped): string[] {
   const out: string[] = [];
   // The number of the next ordered item of a flat list, while a run of them goes on.
   let next = 1;
@@ -118,14 +122,14 @@ function lines(content: Fragment): string[] {
     if (node.isTextblock || node.isLeaf) {
       out.push(node.textBetween(0, node.content.size, "\n", leafText));
     } else if (node.type.isInGroup("flatList")) {
-      out.push(...marked(ordered ? `${next++}. ` : "- ", node.content));
+      out.push(...marked(ordered ? `${next++}. ` : "- ", node.content, skipped));
     } else if (node.firstChild?.type.name === "list_item") {
-      const start = Number(node.attrs.order ?? node.attrs.start ?? 1);
+      const start = Number(node.attrs.order ?? node.attrs.start ?? 1) + (skipped.get(node) ?? 0);
       node.forEach((item, _, i) => {
-        out.push(...marked(node.type.name === "ordered_list" ? `${start + i}. ` : "- ", item.content));
+        out.push(...marked(node.type.name === "ordered_list" ? `${start + i}. ` : "- ", item.content, skipped));
       });
     } else {
-      out.push(...lines(node.content));
+      out.push(...lines(node.content, skipped));
     }
     if (!ordered) next = 1;
   });
@@ -135,12 +139,24 @@ function lines(content: Fragment): string[] {
 /**
  * Copied plain text, leaves as their `leafText`: the words, blocks a blank line apart, or, as
  * `"lines"`, a line per block, list items with their markers. Part of one block is its words alone.
+ * `$from`, where the slice starts in the document, numbers part of an ordered list from the first
+ * item copied.
  */
-export function clipboardText(slice: Slice, as: PlainText = "blocks"): string {
+export function clipboardText(slice: Slice, as: PlainText = "blocks", $from?: ResolvedPos): string {
   if (as === "blocks") return slice.content.textBetween(0, slice.content.size, "\n\n", leafText);
-  // Down through the nodes the slice opens into while each holds one: a word copied from a list item has no marker.
-  let { content } = slice;
-  for (let depth = 0; depth < slice.openStart && content.childCount === 1 && !content.firstChild?.isTextblock; depth++)
-    content = content.firstChild?.content ?? content;
-  return lines(content).join("\n");
+  // The nodes the slice is cut open in, down its start, are the document's at `$from`.
+  const skipped: Skipped = new Map();
+  const base = $from ? $from.depth - slice.openStart : 0;
+  // Part of one block is its words: a word copied from a list item has no marker. More than that is
+  // read from the innermost node holding several blocks, whose markers they take.
+  let inner = slice.content;
+  let around = inner;
+  for (let depth = 0; depth < slice.openStart && inner.childCount === 1 && !inner.firstChild?.isTextblock; depth++) {
+    const node = inner.firstChild;
+    if (!node) break;
+    if ($from && base + depth + 1 <= $from.depth) skipped.set(node, $from.index(base + depth + 1));
+    if (node.childCount > 1) around = inner;
+    inner = node.content;
+  }
+  return lines(inner.childCount === 1 && inner.firstChild?.isTextblock ? inner : around, skipped).join("\n");
 }

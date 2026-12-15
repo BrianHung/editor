@@ -58,7 +58,9 @@
     --editor-code-inline-radius: 0.25em;
     /* A code block: around its code, above and below and at the sides. Unset, with fallbacks:
        --editor-code-block-background (to --editor-code-background), --editor-code-block-radius (to
-       --editor-radius) and --editor-code-tab-size, a tab's width (the page's) */
+       --editor-radius), --editor-code-tab-size, a tab's width (the page's), --editor-code-block-font-size
+       (0.85em) and -line-height (the text's), and --editor-code-block-margin-block, the room around a
+       block at the top level (the boxes'; a captioned block is a figure, and keeps them) */
     --editor-code-block-padding-block: 1rem;
     --editor-code-block-padding-inline: 1rem;
     /* How a code block's lines break until it is set to wrap (Wrap code): pre scrolls them sideways,
@@ -94,7 +96,8 @@
     --editor-code-caption-padding: 0.375rem 0 0.375rem 0.125rem;
     --editor-code-caption-font-size: 0.875em;
     --editor-code-caption-line-height: 1.4;
-    /* A quote: around its text, inside its rule */
+    /* A quote: around its text, inside its rule. Unset, with fallbacks: --editor-quote-border, its rule
+       (3px solid currentColor), and --editor-quote-foreground, its text's color (the page's) */
     --editor-quote-padding: 0 0 0 0.9em;
     /* A divider: the room above and below its line. Unset, with a fallback: the line's color,
        --editor-divider (to --editor-border) */
@@ -141,6 +144,7 @@
        at the column's edges) */
     --editor-block-padding-block: 0px;
     --editor-block-padding-inline: 0px;
+    /* Headings' sizes. Unset, with a fallback: --editor-h1-line-height (to --editor-heading-line-height) */
     --editor-h1-size: 1.875em;
     --editor-h2-size: 1.5em;
     --editor-h3-size: 1.25em;
@@ -597,7 +601,10 @@
     /* Unset, with a fallback: --editor-send-width (to its size) */
     --editor-send-size: 2rem;
     --editor-send-icon-size: 1.1rem;
-    /* The files going with a message, in its tray: an image's square, and a file's card as tall */
+    /* The files going with a message, in its tray: an image's square, and a file's card as tall.
+       Unset, with fallbacks: a file's remove button, --editor-attachment-remove-background (to
+       --editor-foreground), -foreground (to --editor-background) and -inset, how far inside the
+       card's corner it sits (-0.375rem, over the corner) */
     --editor-attachment-size: 3.5rem;
     --editor-attachment-radius: 0.625rem;
     --editor-attachment-background: light-dark(#f5f5f5, #262626);

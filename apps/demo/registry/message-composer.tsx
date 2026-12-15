@@ -6,7 +6,7 @@ import { union } from "@editor-components/core";
 import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
 import { defineBlockquote } from "@editor-components/extensions/blockquote";
 import { defineBold } from "@editor-components/extensions/bold";
-import { defineClipboard } from "@editor-components/extensions/clipboard";
+import { defineClipboard, type TableText } from "@editor-components/extensions/clipboard";
 import { defineCode } from "@editor-components/extensions/code";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineGapCursor } from "@editor-components/extensions/gap-cursor";
@@ -53,6 +53,8 @@ export interface MessageOptions {
   code?: CodeBlockOptions;
   /** Options for `defineHistory`: undo a word at a time (`groupWords`). */
   history?: HistoryOptions;
+  /** How a pasted table comes in where the schema has no tables: a Markdown table (the default), or tab-separated `"lines"`. */
+  tableText?: TableText;
 }
 
 /**
@@ -61,7 +63,7 @@ export interface MessageOptions {
  * `defineComposer()`, whose keys send: Enter sends and Shift+Enter starts a line, unless a key
  * behaviour beside it moves them: `union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`.
  */
-export function defineMessage({ mentions, blocks = ["list", "quote", "code"], code, history }: MessageOptions = {}) {
+export function defineMessage({ mentions, blocks = ["list", "quote", "code"], code, history, tableText }: MessageOptions = {}) {
   return union(
     defineDoc(),
     defineText(),
@@ -80,8 +82,8 @@ export function defineMessage({ mentions, blocks = ["list", "quote", "code"], co
     defineEmoji(),
     defineMentions(mentions),
     defineMentionViews(),
-    // Copied out a line per block, as Shift+Enter makes them; a pasted table as a Markdown table.
-    defineClipboard({ plainText: "lines" }),
+    // Copied out a line per block, as Shift+Enter makes them; a pasted table, with no tables, as `tableText`.
+    defineClipboard({ plainText: "lines", tableText }),
     defineHistory(history),
     defineSelectionSync(),
     // A cursor before a code block that starts the message.
@@ -215,14 +217,25 @@ function Attachments({ className, children, ...props }: ComponentProps<typeof Co
 }
 
 interface AttachmentCardProps extends ComponentProps<typeof ComposerPrimitive.Attachment> {
+  /** Before the name, for a file that isn't an image: a file's tile by default; null for none. */
+  icon?: ReactNode;
   /** Under the name: its size, or what else says what it is. */
   meta: ReactNode;
   /** A button of its own, after the name. */
   action?: ReactNode;
 }
 
+const FILE_TILE = (
+  <span
+    aria-hidden
+    className="flex size-9 flex-none items-center justify-center rounded-[calc(var(--editor-attachment-radius)-4px)] bg-(--editor-background) text-(--editor-muted)"
+  >
+    <EditorIcons.file className="size-4" />
+  </span>
+);
+
 /** A file's card in the tray, for `Attachment` and `PastedAttachment`: its preview, name, `meta`, progress, retry and remove. */
-function AttachmentCard({ className, meta, action, ...props }: AttachmentCardProps) {
+function AttachmentCard({ className, icon = FILE_TILE, meta, action, ...props }: AttachmentCardProps) {
   return (
     <ComposerPrimitive.Attachment
       className={cn(
@@ -234,12 +247,7 @@ function AttachmentCard({ className, meta, action, ...props }: AttachmentCardPro
       {...props}
     >
       <ComposerPrimitive.AttachmentPreview className="size-full rounded-[inherit] object-cover group-data-[status=uploading]/attachment:opacity-60">
-        <span
-          aria-hidden
-          className="flex size-9 flex-none items-center justify-center rounded-[calc(var(--editor-attachment-radius)-4px)] bg-(--editor-background) text-(--editor-muted)"
-        >
-          <EditorIcons.file className="size-4" />
-        </span>
+        {icon}
       </ComposerPrimitive.AttachmentPreview>
       <span className="flex min-w-0 flex-col group-data-image/attachment:sr-only">
         <ComposerPrimitive.AttachmentName className="truncate font-medium text-[13px] leading-[18px]" />
@@ -248,7 +256,7 @@ function AttachmentCard({ className, meta, action, ...props }: AttachmentCardPro
       {action}
       <ComposerPrimitive.AttachmentProgress className="absolute inset-x-2 bottom-1.5 h-1 appearance-none overflow-hidden rounded-full bg-[light-dark(rgb(0_0_0/0.1),rgb(255_255_255/0.15))] [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current" />
       <ComposerPrimitive.AttachmentRetry className="ml-1 font-medium text-(--editor-error) text-[12px] group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-[light-dark(rgb(255_255_255/0.6),rgb(0_0_0/0.5))]" />
-      <ComposerPrimitive.AttachmentRemove className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-(--editor-foreground) text-(--editor-background) opacity-0 outline-none focus-visible:opacity-100 focus-visible:editor-focus-ring group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">
+      <ComposerPrimitive.AttachmentRemove className="absolute top-(--editor-attachment-remove-inset,-0.375rem) right-(--editor-attachment-remove-inset,-0.375rem) flex size-5 items-center justify-center rounded-full bg-(--editor-attachment-remove-background,var(--editor-foreground)) text-(--editor-attachment-remove-foreground,var(--editor-background)) opacity-0 outline-none focus-visible:opacity-100 focus-visible:editor-focus-ring group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">
         <EditorIcons.close className="size-2.5" />
       </ComposerPrimitive.AttachmentRemove>
     </ComposerPrimitive.Attachment>
@@ -274,22 +282,40 @@ function Attachment(props: ComponentProps<typeof ComposerPrimitive.Attachment>) 
   );
 }
 
+export interface PastedAttachmentProps extends ComponentProps<typeof ComposerPrimitive.Attachment> {
+  /** Before the name: a file's tile by default; null for none. */
+  icon?: ReactNode;
+  /** Under the name: "Pasted · N lines" by default. */
+  meta?: ReactNode;
+  /** After the name: Edit, which puts the text back, by default; a style's own (`ComposerPrimitive.AttachmentEdit`) in its place, or null for none. */
+  action?: ReactNode;
+}
+
 /**
- * Text pasted into the tray (`definePasteAsAttachment`), as both chat apps draw it: named by its
- * first line, "Pasted · 400 lines" under it, and Edit, which puts it back as text, on hover and focus.
- * Its words ("Pasted") are the app's, as the rest of this block's are. Put it in `Attachments`' children for a pasted file: `{(a) => (a.pasted ? <PastedAttachment /> : <Attachment />)}`.
+ * Text pasted into the tray (`definePasteAsAttachment`): named by its first line, "Pasted · 400
+ * lines" under it, and Edit, which puts it back as text, on hover and focus. A style passes its own
+ * `icon`, `meta` and `action` for its app's chip. Its words ("Pasted") are the app's, as the rest of
+ * this block's are. Put it in `Attachments`' children for a pasted file:
+ * `{(a) => (a.pasted ? <PastedAttachment /> : <Attachment />)}`.
  */
-function PastedAttachment(props: ComponentProps<typeof ComposerPrimitive.Attachment>) {
+function PastedAttachment({ icon, meta, action, ...props }: PastedAttachmentProps) {
   return (
     <AttachmentCard
+      icon={icon}
       meta={
-        <>
-          Pasted ·
-          <ComposerPrimitive.AttachmentLines />
-        </>
+        meta ?? (
+          <>
+            Pasted ·
+            <ComposerPrimitive.AttachmentLines />
+          </>
+        )
       }
       action={
-        <ComposerPrimitive.AttachmentEdit className="ml-1 rounded-sm font-medium text-(--editor-muted) text-[12px] opacity-0 outline-none hover:text-(--editor-foreground) focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100" />
+        action !== undefined ? (
+          action
+        ) : (
+          <ComposerPrimitive.AttachmentEdit className="ml-1 rounded-sm font-medium text-(--editor-muted) text-[12px] opacity-0 outline-none hover:text-(--editor-foreground) focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100" />
+        )
       }
       {...props}
     />
@@ -301,18 +327,24 @@ export interface MessageComposerSendProps extends ComponentProps<typeof Composer
   idle?: ReactNode;
 }
 
+const SEND =
+  "inline-flex h-(--editor-send-size) min-w-(--editor-send-size) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97]";
+
 /**
  * Send, by the --editor-send-* tokens: an arrow in a circle, off while there's nothing to send.
  * An icon of yours (an `svg` alone) keeps the circle; anything else (`<Send>Save</Send>`,
- * `<Send>{t("save")}</Send>`) makes it as wide as its content.
+ * `<Send>{t("save")}</Send>`) makes it as wide as its content. While a reply streams, `Stop` in its
+ * place, with its look.
  */
 function Send({ className, idle, children, ...props }: MessageComposerSendProps) {
-  const { isEmpty } = useComposer();
+  const { isEmpty, isStreaming } = useComposer();
+  if (isStreaming) return <Stop className={className} />;
   if (idle && isEmpty) return idle;
   return (
     <ComposerPrimitive.Send
       className={cn(
-        "inline-flex h-(--editor-send-size) min-w-(--editor-send-size) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97] disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:[display:var(--editor-send-disabled-display)]",
+        SEND,
+        "disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:[display:var(--editor-send-disabled-display)]",
         "px-3 font-medium text-[13px] has-[>svg:only-child]:w-[var(--editor-send-width,var(--editor-send-size))] has-[>svg:only-child]:px-0",
         className,
       )}
@@ -320,6 +352,15 @@ function Send({ className, idle, children, ...props }: MessageComposerSendProps)
     >
       {children ?? <EditorIcons.send className="size-(--editor-send-icon-size)" />}
     </ComposerPrimitive.Send>
+  );
+}
+
+/** Stop, while a reply streams (`MessageComposer`'s `streaming`): a square in Send's circle, calling `onStop`. */
+function Stop({ className, children, ...props }: ComponentProps<typeof ComposerPrimitive.Stop>) {
+  return (
+    <ComposerPrimitive.Stop className={cn(SEND, "w-[var(--editor-send-width,var(--editor-send-size))]", className)} {...props}>
+      {children ?? <span aria-hidden className="size-[calc(var(--editor-send-icon-size)*0.75)] rounded-[2px] bg-current" />}
+    </ComposerPrimitive.Stop>
   );
 }
 
@@ -364,4 +405,17 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
  * `<Editor.Root extension={union(defineComposer(), defineMessage())}><MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer></Editor.Root>`.
  * With `defineComposer({ attachments: true })`, files pasted or dropped go to `MessageComposer.Attachments`, through `upload`.
  */
-export const MessageComposer = Object.assign(Root, { Content, Header, Footer, Start, End, Send, Cancel, Expand, Attachments, Attachment, PastedAttachment });
+export const MessageComposer = Object.assign(Root, {
+  Content,
+  Header,
+  Footer,
+  Start,
+  End,
+  Send,
+  Stop,
+  Cancel,
+  Expand,
+  Attachments,
+  Attachment,
+  PastedAttachment,
+});

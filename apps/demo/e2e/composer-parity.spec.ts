@@ -22,28 +22,21 @@ const paste = (editor: Locator, data: Record<string, string>) =>
   }, data);
 
 for (const style of ["Claude", "ChatGPT"] as const) {
-  test(`${style}: a paste of 5,000 characters or more is a chip named by its first line, "Pasted · N lines"; Edit puts it back`, async ({ page }) => {
+  test(`${style}: a long paste is a chip named by its first line, ${style === "Claude" ? '"Pasted · N lines"' : '"Show in text field"'}; Edit puts it back`, async ({
+    page,
+  }) => {
     const { scene, text } = await box(page, style);
     const log = Array.from({ length: 400 }, (_, i) => `Line ${i} of a long pasted log, with enough words to be long`).join("\n");
     await paste(text, { "text/plain": "short" });
     await expect(text).toHaveText("short");
     await paste(text, { "text/plain": log });
     const chip = scene.getByRole("listitem", { name: "Line 0 of a long pasted log, with enough words to be long" });
-    await expect(chip).toContainText(/Pasted ·\s*400 lines/);
+    await expect(chip).toContainText(style === "Claude" ? /Pasted ·\s*400 lines/ : "Show in text field");
     await expect(text).toHaveText("short");
     await chip.hover();
     await chip.getByRole("button", { name: /^Edit/ }).click();
     await expect(chip).toHaveCount(0);
     await expect(text.locator(":scope > p")).toHaveCount(400);
-  });
-
-  test(`${style}: a pasted table comes in as a Markdown table; a long one as a chip`, async ({ page }) => {
-    const { scene, text } = await box(page, style);
-    await paste(text, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ada</td><td>36</td></tr></table>" });
-    await expect(text.locator(":scope > p")).toHaveText(["| Name | Age |", "| --- | --- |", "| Ada | 36 |"]);
-    await paste(text, { "text/html": `<table>${"<tr><td>A row of a long table</td><td>with two cells</td></tr>".repeat(200)}</table>` });
-    await expect(scene.locator("[data-slot=composer-attachment][data-pasted]")).toContainText(/Pasted ·\s*201 lines/);
-    await expect(text.locator(":scope > p")).toHaveCount(3);
   });
 
   test(`${style}: ↓ at the end of code that ends the message leaves it`, async ({ page }) => {
@@ -70,15 +63,114 @@ test("Claude: a closing ``` leaves code", async ({ page }) => {
   await expect(text.locator(":scope > *")).toHaveText(["a", "after"]);
 });
 
-test("ChatGPT: Shift+Enter on a second blank line leaves code", async ({ page }) => {
+test("ChatGPT: blank lines stay in code; a closing ``` leaves it", async ({ page }) => {
   const { text } = await box(page, "ChatGPT");
   await page.keyboard.type("```a");
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("b");
+  await expect(text.locator(":scope > *")).toHaveText(["a\n\n\nb"]);
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("```");
+  await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("after");
-  await expect(text.locator(":scope > *")).toHaveText(["a", "after"]);
+  await expect(text.locator(":scope > *")).toHaveText(["a\n\n\nb", "after"]);
 });
+
+test("Claude: a pasted table comes in as tab-separated lines; a long one as a chip", async ({ page }) => {
+  const { scene, text } = await box(page, "Claude");
+  await paste(text, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ada</td><td>36</td></tr></table>" });
+  await expect(text.locator(":scope > p")).toHaveText(["Name\tAge", "Ada\t36"]);
+  await paste(text, { "text/html": `<table>${"<tr><td>A row of a long table</td><td>with two cells</td></tr>".repeat(200)}</table>` });
+  await expect(scene.locator("[data-slot=composer-attachment][data-pasted]")).toContainText(/Pasted ·\s*200 lines/);
+  await expect(text.locator(":scope > p")).toHaveCount(2);
+});
+
+test("ChatGPT: a pasted table stays a table; a long one is a chip", async ({ page }) => {
+  const { scene, text } = await box(page, "ChatGPT");
+  await paste(text, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ada</td><td>36</td></tr></table>" });
+  await expect(text.locator("table tr")).toHaveText(["NameAge", "Ada36"]);
+  // A clipboard holds the table as text too, which is what is measured.
+  const row = ["A row of a long table", "with two cells"];
+  await paste(text, {
+    "text/html": `<table>${`<tr><td>${row[0]}</td><td>${row[1]}</td></tr>`.repeat(400)}</table>`,
+    "text/plain": Array(400).fill(row.join("\t")).join("\n"),
+  });
+  await expect(scene.locator("[data-slot=composer-attachment][data-pasted]")).toHaveCount(1);
+  await expect(text.locator("table tr")).toHaveCount(2);
+});
+
+test("ChatGPT: a paste under 10,000 characters is text; one past it a chip with the text on its own row under it", async ({ page }) => {
+  const { scene, text } = await box(page, "ChatGPT");
+  await paste(text, { "text/plain": "x".repeat(6000) });
+  await expect(scene.locator("[data-slot=composer-attachment]")).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Backspace");
+  await paste(text, { "text/plain": "y".repeat(12000) });
+  const chip = scene.locator("[data-slot=composer-attachment]");
+  await expect(chip).toHaveCount(1);
+  await expect(chip.getByRole("button", { name: /^Edit/ })).toHaveText(/Show in text field/);
+  const [c, t] = await Promise.all([chip.boundingBox(), text.boundingBox()]);
+  expect(t!.y).toBeGreaterThanOrEqual(c!.y + c!.height);
+  expect(t!.x).toBeLessThan(c!.x + 20);
+  await chip.getByRole("button", { name: /^Edit/ }).click();
+  await expect(chip).toHaveCount(0);
+  await expect(text).toHaveText("y".repeat(12000));
+});
+
+test("Claude: the pasted chip has no file icon; Edit and Remove sit over its corner", async ({ page }) => {
+  const { scene, text } = await box(page, "Claude");
+  await paste(text, { "text/plain": "z".repeat(6000) });
+  const chip = scene.locator("[data-slot=composer-attachment]");
+  await chip.hover();
+  const [c, name, edit] = await Promise.all([
+    chip.boundingBox(),
+    chip.locator("[data-slot=composer-attachment-name]").boundingBox(),
+    chip.getByRole("button", { name: /^Edit/ }).boundingBox(),
+  ]);
+  expect(name!.x - c!.x).toBeLessThan(20);
+  expect(edit!.y).toBeLessThan(c!.y);
+});
+
+test("Claude: in a conversation, two lines put the text above the buttons", async ({ page }) => {
+  const { scene, text } = await box(page, "Claude", 1);
+  await page.keyboard.type("one");
+  const send = scene.locator("[data-slot=composer-send]");
+  const oneLine = await send.boundingBox();
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("two");
+  await expect(scene.locator("[data-slot=message-composer][data-multiline]")).toHaveCount(1);
+  const [t, s] = await Promise.all([text.boundingBox(), send.boundingBox()]);
+  expect(s!.y).toBeGreaterThan(oneLine!.y);
+  expect(s!.y).toBeGreaterThanOrEqual(t!.y + t!.height - 1);
+});
+
+test("Claude: Tab in code leaves the box", async ({ page }) => {
+  const { text } = await box(page, "Claude");
+  await page.keyboard.type("```");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("x");
+  await page.keyboard.press("Tab");
+  await expect(text).not.toBeFocused();
+  await expect(text.locator("pre")).toHaveText("x");
+});
+
+for (const style of ["Claude", "ChatGPT"] as const) {
+  test(`${style}: while a reply streams, Stop is in Send's place and stops it`, async ({ page }) => {
+    const { scene } = await box(page, style, 1);
+    await page.keyboard.type("Tell me more");
+    await page.keyboard.press("Enter");
+    const stop = scene.getByRole("button", { name: "Stop" });
+    await expect(stop).toBeVisible();
+    await page.keyboard.type("next");
+    await page.keyboard.press("Enter");
+    await expect(scene.getByRole("textbox")).toHaveText("next");
+    await stop.click();
+    await expect(stop).toHaveCount(0);
+    await expect(scene.locator("[data-slot=composer-send]")).toBeVisible();
+  });
+}
 
 test("Claude: ```js and Shift+Enter starts code in that language, highlighted; `> ` quotes; ⌘B and ⌘I do nothing", async ({ page }) => {
   const { text } = await box(page, "Claude");
@@ -106,7 +198,7 @@ test("Claude: undo takes back a word at a time", async ({ page }) => {
   await expect(text).toHaveText("one two");
 });
 
-test("ChatGPT: `# ` is a heading and `> ` a quote; pasted ones stay so; ⌘E does nothing; Tab in code is a tab", async ({ page }) => {
+test("ChatGPT: `# ` is a heading and `> ` a quote; pasted ones stay so; ⌘E does nothing; Tab in code indents the line", async ({ page }) => {
   const { text } = await box(page, "ChatGPT");
   await page.keyboard.type("# Title");
   await expect(text.locator("h1")).toHaveText("Title");
@@ -125,7 +217,7 @@ test("ChatGPT: `# ` is a heading and `> ` a quote; pasted ones stay so; ⌘E doe
   await page.keyboard.press("Backspace");
   await page.keyboard.type("```x");
   await page.keyboard.press("Tab");
-  await expect(text.locator("pre")).toHaveText("x\t");
+  await expect(text.locator("pre")).toHaveText("\tx");
 });
 
 test("ChatGPT: ↑ in an empty box brings back the last message sent; ↓ goes back to an empty box", async ({ page }) => {
@@ -188,7 +280,7 @@ test("ChatGPT: ⤢ shows once the text runs past a line, makes the box taller, a
   expect((await text.boundingBox())?.height ?? 0).toBeGreaterThan(before * 2);
   await page.keyboard.press("Enter");
   await expect(expand).toBeHidden();
-  await expect(scene.locator("[data-slot=composer][data-expanded]")).toHaveCount(0);
+  await expect(scene.locator("[data-slot=message-composer][data-expanded]")).toHaveCount(0);
 });
 
 for (const [style, expected] of [

@@ -203,11 +203,12 @@ export function composerPlugin(attachments: boolean) {
         attachments: attachments ? none : null,
         editing: false,
         placeholder: null,
+        streaming: false,
         history: [],
         recalled: null,
       }),
       apply(tr, value) {
-        let { pending, editing, placeholder, history } = value;
+        let { pending, editing, placeholder, streaming, history } = value;
         // A message recalled stays one only until it is changed.
         let recalled = tr.docChanged ? null : value.recalled;
         let sent = false;
@@ -220,6 +221,7 @@ export function composerPlugin(attachments: boolean) {
           else if (effect.is(recalling)) recalled = effect.value;
           else if (effect.is(configured)) {
             editing = effect.value.editing ?? editing;
+            streaming = effect.value.streaming ?? streaming;
             if (effect.value.placeholder !== undefined) placeholder = effect.value.placeholder;
           }
         }
@@ -229,11 +231,12 @@ export function composerPlugin(attachments: boolean) {
           tray === value.attachments &&
           editing === value.editing &&
           placeholder === value.placeholder &&
+          streaming === value.streaming &&
           history === value.history &&
           recalled === value.recalled
         )
           return value;
-        return { pending, attachments: tray, editing, placeholder, history, recalled };
+        return { pending, attachments: tray, editing, placeholder, streaming, history, recalled };
       },
     },
     view: composers.view,

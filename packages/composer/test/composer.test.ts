@@ -41,6 +41,7 @@ import {
   sendRefusalOf,
   sendOnEnter,
   sendOnModEnter,
+  stopReply,
   trayFocusRequested,
   uploadProgressOf,
 } from "../src";
@@ -606,6 +607,26 @@ test("refuseSend holds a message back from every send: a dry run only answers, a
   expect(onRefused).toHaveBeenCalledTimes(2);
 });
 
+test("while a reply streams, nothing sends, and stopReply calls onStop; not streaming, it doesn't apply", async () => {
+  const onSend = sender();
+  const onStop = vi.fn();
+  const { view, run, type, press } = box({ onSend, onStop });
+  expect(run(stopReply)).toBe(false);
+  run(configureComposer({ streaming: true }));
+  expect(composerOf(view.state)?.streaming).toBe(true);
+  type("next");
+  expect(canSend(view.state)).toBe(false);
+  press("Enter");
+  await settle();
+  expect(onSend).not.toHaveBeenCalled();
+  expect(view.state.doc.textContent).toBe("next");
+  expect(run(stopReply)).toBe(true);
+  await settle();
+  expect(onStop).toHaveBeenCalledTimes(1);
+  run(configureComposer({ streaming: false }));
+  expect(canSend(view.state)).toBe(true);
+});
+
 test("cancelEdit runs onCancel only while editing", async () => {
   const onCancel = vi.fn();
   const { view, run } = box({ onCancel });
@@ -762,6 +783,15 @@ test("attachmentToText puts a text file back in the box, a paragraph a line, and
   // An image has no text to put back.
   run(addAttachments([file("a.png", "image/png")]));
   expect(run(attachmentToText(attachmentsOf(view.state)[0]?.id ?? ""))).toBe(false);
+});
+
+test("Edit with the caret in code puts the text back as lines of that code", () => {
+  const { view, run } = (current = setup(union(defineComposer({ attachments: true }), defineBasicExtension()), "<pre><code>a</code></pre>"));
+  connectComposer(view, {});
+  run(attachText("one\r\ntwo\rthree"));
+  view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
+  run(attachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
+  expect(view.state.doc.toString()).toBe('doc(code_block("aone\\ntwo\\nthree"))');
 });
 
 test("undo after Edit keeps the text: the move between tray and text is not an edit", () => {

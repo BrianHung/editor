@@ -25,6 +25,8 @@ declare function searchIssues(query: string, signal: AbortSignal): Promise<impor
 declare function getPage(id: string): Promise<{ id: string; title: string; content: string }>;
 declare function newId(): string;
 declare function editLast(): void;
+declare const replying: boolean;
+declare function stopReply(): void;
 declare const myStorage: {
   put(file: File, options?: { onProgress?: (progress: { loaded: number; total: number }) => void; signal?: AbortSignal }): Promise<string>;
 };

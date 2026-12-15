@@ -4,17 +4,20 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { defineComposer, definePasteAsAttachment, ignoreKeys, newLineOnShiftEnter, recallOnArrows, sendOnEnter } from "@editor-components/composer";
-import { Priority, defineKeymap, union, withPriority } from "@editor-components/core";
+import { Composer as ComposerPrimitive } from "@editor-components/composer/react";
+import { indentCodeLines } from "@editor-components/code-block";
+import { Priority, defineKeymap, indent, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponents, Editor, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { MediaUpload } from "@editor-components/media";
+import { defineTable } from "@editor-components/table";
 import type { Command as PMCommand } from "prosemirror-state";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
-import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
+import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
 import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFWaveform } from "sf-symbols-lib/monochrome/SFWaveform";
@@ -37,8 +40,11 @@ import { HOVER } from "./colors";
 import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, EFFORTS, insertApp, SearchHint, TOOLS, type Tool } from "./menus";
 
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#0285ff]";
-/** `+` and the mic: 36px circles, their glyphs in the tertiary text color. */
-const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-muted) ${RING} ${HOVER}`;
+/**
+ * `+` and the mic: 36px circles, their glyphs in the text's color, as bright as the app's heavier
+ * ones: the muted grey on SF's thinner strokes reads dimmer.
+ */
+const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-foreground) ${RING} ${HOVER}`;
 /** Send and voice: a filled circle, which doesn't shrink as it's pressed. */
 const SEND = `ml-1 size-(--editor-send-size) active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
 const OPEN = "data-popup-open:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_255/0.1))]";
@@ -58,7 +64,14 @@ const MODELS = [
  * box as narrow as a phone's the model button leaves the row, so the text has room, and its efforts
  * are in the `+` menu: CSS, by the box's width and the window's, not a check in script.
  */
-export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide = "top", children }: StyleComposerProps & { menuSide?: "top" | "bottom" }) {
+export function ChatGPTComposer({
+  placeholder = "Ask ChatGPT",
+  onSend,
+  streaming,
+  onStop,
+  menuSide = "top",
+  children,
+}: StyleComposerProps & { menuSide?: "top" | "bottom" }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
   const [effort, setEffort] = useState(1);
@@ -88,27 +101,31 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
       withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
       // ChatGPT's keys and blocks: Enter sends, Shift+Enter is a new line, ↑ in an empty box brings
       // back the last message; ⌘E does nothing, and ⌘K is the app's search; a long paste is a file;
-      // lists, quotes, code (Tab a tab) and headings.
+      // lists, quotes, code (Tab a tab at the line's start, a closing ``` out) and headings, and tables
+      // pasted in. A paste goes to the tray at about 10,000 characters: 9,150 stayed text there, 12,200 didn't.
       defineComposer({ attachments: true }),
-      definePasteAsAttachment(),
+      definePasteAsAttachment({ minLength: 10000 }),
+      withPriority(indent.handler(indentCodeLines("\t")), Priority.high),
       sendOnEnter(),
       newLineOnShiftEnter(),
       recallOnArrows(),
       ignoreKeys(["Mod-e"]),
       editLink.bind([]),
+      defineTable({ resizable: false, stickyHeader: false }),
       defineMessage({
         mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
         blocks: ["list", "quote", "code", "heading"],
-        code: { indentUnit: "\t", pasteFromEditor: "lines" },
+        code: { indentUnit: "\t", pasteFromEditor: "lines", leaveOnClosingFence: true, leaveOnTripleEnter: false },
       }),
     );
   });
 
   // The text keeps the caret when a menu closes, as it does in the app, not the button that opened it.
   const backToText = () => box?.querySelector<HTMLElement>("[data-slot=editor-content]") ?? true;
-  // Multiline, the text takes the first row and the buttons wrap under it.
+  // Multiline, or under files (after their row), the text takes a row of its own and the buttons wrap under it.
   const twoRows =
-    "group-data-multiline/composer:order-first group-data-multiline/composer:mx-[10px] group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0";
+    "group-data-multiline/composer:order-first group-data-multiline/composer:mx-[10px] group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0 " +
+    "group-data-attachments/composer:order-[-1] group-data-attachments/composer:mx-[10px] group-data-attachments/composer:mb-4 group-data-attachments/composer:basis-full group-data-attachments/composer:py-0";
 
   return (
     <Tooltip.Provider>
@@ -117,6 +134,8 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
           <MessageComposer
             placeholder={placeholder}
             onSend={onSend}
+            streaming={streaming}
+            onStop={onStop}
             emoji={false}
             menuSide={menuSide}
             upload={upload}
@@ -124,7 +143,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
           >
             {/* Files above the row, as ChatGPT's: a row of their own. */}
             <MessageComposer.Attachments className="order-first mx-[10px] mt-[7px] mb-1 basis-full">
-              {(attachment) => (attachment.pasted ? <MessageComposer.PastedAttachment /> : <MessageComposer.Attachment />)}
+              {(attachment) => (attachment.pasted ? <ChatGPTPasted /> : <MessageComposer.Attachment />)}
             </MessageComposer.Attachments>
             <MessageComposer.Start className="contents">
               <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} effort={effort} onEffortChange={setEffort} />
@@ -160,6 +179,29 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
         </Editor.Root>
       </div>
     </Tooltip.Provider>
+  );
+}
+
+/**
+ * Pasted text as ChatGPT's chip: a black tile, its first line, and "Show in text field ›", which puts
+ * it back, under it; a grey × inside the corner.
+ */
+function ChatGPTPasted() {
+  return (
+    <MessageComposer.PastedAttachment
+      className="max-w-56 pr-8 [--editor-attachment-remove-background:light-dark(#5d5d5d,#afafaf)] [--editor-attachment-remove-foreground:light-dark(#fff,#000)] [--editor-attachment-remove-inset:0.375rem]"
+      icon={
+        <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-[10px] bg-black text-white">
+          <SFTextAlignleft size={14} />
+        </span>
+      }
+      meta={
+        <ComposerPrimitive.AttachmentEdit className="flex items-center gap-1 rounded-sm text-[14px] text-(--editor-muted) underline underline-offset-2 outline-none hover:text-(--editor-foreground)">
+          Show in text field <SFChevronRight aria-hidden size={8} />
+        </ComposerPrimitive.AttachmentEdit>
+      }
+      action={null}
+    />
   );
 }
 
@@ -283,12 +325,9 @@ function ModelPicker({
       <Hint label="Thinking effort" keys="⌃⇧M">
         <Popover.Trigger
           aria-label="Select ChatGPT model"
-          className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full pr-3 pl-4 @max-[400px]:hidden text-(--editor-muted) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
+          className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-(--editor-muted) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
         >
           {open ? "Thinking effort" : EFFORTS[effort]?.label}
-          <span aria-hidden className="flex size-4 items-center justify-center">
-            <SFChevronDown size={9} />
-          </span>
         </Popover.Trigger>
       </Hint>
       <Popover.Portal container={container}>

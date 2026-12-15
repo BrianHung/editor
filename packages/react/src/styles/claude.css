@@ -277,4 +277,20 @@
     border: 1px solid var(--editor-muted);
     border-radius: 2px;
   }
+
+  /* Inside the prompt box, as Claude draws what is typed there (a reply keeps the page's look): code on
+   * a darker panel in 14/21, padded 8px with 16px around it; a quote's rule wide and faint, its text
+   * dimmed, 16px in. Measured in dark; light is the same weights over black. */
+  .style-claude [data-slot="message-composer"] {
+    --editor-code-block-background: light-dark(rgb(0 0 0 / 0.04), rgb(40 44 52));
+    --editor-code-block-radius: 6px;
+    --editor-code-block-font-size: 14px;
+    --editor-code-block-line-height: 21px;
+    --editor-code-block-padding-block: 8px;
+    --editor-code-block-padding-inline: 8px;
+    --editor-code-block-margin-block: 16px;
+    --editor-quote-border: 4px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+    --editor-quote-foreground: light-dark(rgb(0 0 0 / 0.57), rgb(255 255 255 / 0.57));
+    --editor-quote-padding: 0 0 0 16px;
+  }
 }

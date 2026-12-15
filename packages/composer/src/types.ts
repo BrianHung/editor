@@ -110,6 +110,8 @@ export interface ComposerHandlers {
    * last message to edit. Without it, ↑ moves the caret as ever.
    */
   onEditLast?: () => void;
+  /** Called by `stopReply`, the Stop button's, while a reply streams: stop it. */
+  onStop?: () => void;
   /** Takes the files pasted or dropped in the box, for an app that keeps files itself. Without it, they go to the tray, or to the editor. */
   onFiles?: (files: File[]) => void;
   /**
@@ -130,6 +132,8 @@ export interface ComposerState {
   editing: boolean;
   /** Shown while the box is empty (`configureComposer({ placeholder })`). */
   placeholder: string | null;
+  /** A reply is coming in (`configureComposer({ streaming })`): nothing sends, and `stopReply` applies. */
+  streaming: boolean;
 }
 
 /** What `configureComposer` sets: what the app shows the box as, which can change while it runs. */
@@ -144,6 +148,8 @@ export interface ComposerConfig {
    * `defineComposer({ placeholderDecoration: false })`; null shows none.
    */
   placeholder?: string | null;
+  /** A reply to the conversation is coming in: nothing sends until it ends, and `stopReply` calls `onStop`. */
+  streaming?: boolean;
 }
 
 /** Why the message can't go, or null: a rule `refuseSend` adds. */

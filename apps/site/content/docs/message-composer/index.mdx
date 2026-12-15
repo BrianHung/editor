@@ -31,7 +31,7 @@ import claude from "@/styles/claude/composer.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/mention-menu" />
+<PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/mention-menu @editor/slash-menu @editor/editor-menu" />
 
 </TabPanel>
 
@@ -229,6 +229,32 @@ const upload: MediaUpload = async (file, { onProgress, signal }) => ({ src: awai
 `upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. Each sent attachment's `src` is where its upload put it; it is null only without `upload`, when the app sends the `file` itself. An attach button of yours opens the system's picker with `useFilePicker()`, from the same file, which returns `[open, input]`: render `input` inside the box and call `open`; a picker of your own adds files with `useComposer().addFiles(files)`.
 
 The tray's files are the box's state, not its text: they never become nodes, and undo doesn't touch them. How far each upload has got isn't in the editor's state either, so a progress tick never redraws the text. `MessageComposer.Attachment` draws its bar with `Composer.AttachmentProgress`, which redraws only itself; outside React, `uploadProgressOf(view)` is a store to subscribe to.
+
+### Long pastes
+
+With `definePasteAsAttachment({ minLength })`, a paste that long goes to the tray as a file, `Pasted text.txt`, as chat apps do, and the text stays short. Draw it with `PastedAttachment`, whose Edit puts it back as text:
+
+```tsx
+import { defineComposer, definePasteAsAttachment } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
+
+<Editor.Root extension={union(defineComposer({ attachments: true }), defineMessage(), definePasteAsAttachment({ minLength: 10000 }))}>
+  <MessageComposer onSend={({ text }) => post(text)}>
+    <MessageComposer.Attachments>{(a) => (a.pasted ? <MessageComposer.PastedAttachment /> : <MessageComposer.Attachment />)}</MessageComposer.Attachments>
+    <MessageComposer.Content />
+  </MessageComposer>
+</Editor.Root>
+```
+
+### Streaming replies
+
+While a reply streams, set `streaming`: the box keeps its text but doesn't send, and `Send` turns into `Stop`, which calls `onStop`.
+
+```tsx
+<MessageComposer streaming={replying} onStop={stopReply} onSend={({ text }) => post(text)}>…</MessageComposer>
+```
 
 ### Edit mode
 

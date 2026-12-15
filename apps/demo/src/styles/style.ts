@@ -35,6 +35,9 @@ export interface StyleComposerProps {
   onSend: (message: Message) => void;
   /** Menus: `<MentionMenu people={…} />` or `<MentionMenu sections={…} />`. */
   children?: ReactNode;
+  /** A reply is streaming in: the box shows Stop in Send's place, which calls `onStop`. */
+  streaming?: boolean;
+  onStop?: () => void;
   /** Open your last message to edit, for a box whose ↑ does (Slack's). */
   onEditLast?: () => void;
 }

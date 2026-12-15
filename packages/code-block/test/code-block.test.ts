@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { undo, union } from "@editor-components/core";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
@@ -9,6 +9,7 @@ import { Slice } from "prosemirror-model";
 import type { Command, Transaction } from "prosemirror-state";
 import { afterEach, expect, test, vi } from "vitest";
 import {
+  indentCodeLines,
   closeCodeLanguageMenu,
   codeLanguageMenuOf,
   defineCodeBlock,
@@ -138,6 +139,24 @@ test("indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null lea
   none.type("```a");
   expect(none.press("Tab")).toBe(false);
   expect(none.press("Shift-Tab")).toBe(false);
+});
+
+test("indentCodeLines indents each line the selection touches at its start, the caret's alone too", () => {
+  const { type, doc, run, select } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock())));
+  type("```ab");
+  select(2);
+  expect(run(indentCodeLines("\t"))).toBe(true);
+  expect(doc()).toBe('doc(code_block("\\tab"))');
+  expect(current.view.state.selection.from).toBe(3);
+});
+
+test("indentCodeLines indents every line a selection touches, and undoes as one", () => {
+  const { view, run, doc, select } = page("<pre><code>ab\ncd\nef</code></pre>");
+  select(2, 5);
+  expect(run(indentCodeLines("\t"))).toBe(true);
+  expect(doc()).toBe('doc(code_block("\\tab\\n\\tcd\\nef"))');
+  run(undo);
+  expect(view.state.doc.textContent).toBe("ab\ncd\nef");
 });
 
 test("with leaveOnArrowDown, ↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's", () => {

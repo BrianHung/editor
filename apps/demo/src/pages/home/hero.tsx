@@ -1,5 +1,7 @@
 import * as React from "react";
 import { ClientOnly, CodeBlock, Collapsible, CopyButton, Tabs } from "@/components/showcase";
+// Relative: the docs site has its own showcase, and shares this.
+import { SceneBoundary } from "../../components/scene-boundary";
 import { registrySource, STYLES, type StyleId, styleById, styleSource } from "@/styles";
 import { SceneFlush } from "@/styles/kit";
 
@@ -42,7 +44,9 @@ export function Hero() {
         {/* The scene fills the frame: its window's border and corners are the frame's. A chat app shows a conversation in progress. */}
         <SceneFlush.Provider value>
           <ClientOnly>
-            <appStyle.Scene key={id} view={appStyle.chat ? "chat" : "home"} />
+            <SceneBoundary key={id}>
+              <appStyle.Scene view={appStyle.chat ? "chat" : "home"} />
+            </SceneBoundary>
           </ClientOnly>
         </SceneFlush.Provider>
         <div className="border-t border-border bg-code">

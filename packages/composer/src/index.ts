@@ -5,11 +5,11 @@ import type { EditorView } from "prosemirror-view";
 import { addAttachments } from "./commands";
 import { handlersOf } from "./handlers";
 import { cancelEdit, focusAttachments, newLine, sendMessage } from "./keys";
-import { cancelled, editingLast, key, refused } from "./state";
+import { cancelled, editingLast, key, refused, stopped } from "./state";
 import type { ComposerOptions } from "./types";
 import { composerListener, composerPlugin } from "./view";
 
-export { addAttachments, attachmentToText, attachText, canSend, configureComposer, removeAttachment, retryAttachment } from "./commands";
+export { addAttachments, attachmentToText, attachText, canSend, configureComposer, removeAttachment, retryAttachment, stopReply } from "./commands";
 export { attachmentFilesOf, uploadProgressOf } from "./view";
 export { connectComposer } from "./handlers";
 export { definePasteAsAttachment, type PasteAsAttachmentOptions } from "./paste";
@@ -66,6 +66,7 @@ export function defineComposer({ attachments = false, placeholderDecoration = tr
     onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.()),
     onEffect(editingLast, (_, { view }) => handlersOf(view).onEditLast?.()),
     onEffect(refused, (reason, { view }) => handlersOf(view).onRefused?.(reason)),
+    onEffect(stopped, (_, { view }) => handlersOf(view).onStop?.()),
     // The defaults' keys, with no bind: a key behaviour anywhere in the editor moves them.
     sendMessage.keymap,
     newLine.keymap,

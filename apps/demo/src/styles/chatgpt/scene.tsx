@@ -1,8 +1,7 @@
 import { Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponents } from "@editor-components/react";
-import type { Node } from "prosemirror-model";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { SFBooksVertical } from "sf-symbols-lib/monochrome/SFBooksVertical";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
@@ -14,6 +13,7 @@ import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
+import { type Turn, useConversation } from "../conversation";
 import { ld, SceneFrame } from "../kit";
 import { TEXT, SECONDARY, HOVER, PAGE } from "./colors";
 import { Message, defineMessageView } from "@/components/message";
@@ -21,9 +21,6 @@ import { ChatGPTComposer } from "./composer";
 import { ChatGPTMention } from "./menus";
 
 const CHATS = ["Trip ideas for Lisbon", "Explain CRDTs simply", "Rename a git branch", "Sourdough schedule"];
-
-/** A message: your own as the box's document, or Markdown, as a reply comes; `streaming` while more of it is coming. */
-type Turn = { id: number; role: "user" | "assistant"; doc?: Node; markdown?: string; streaming?: boolean };
 
 /** Messages as the box writes them: its blocks and mentions, an app as its chip; replies' Markdown and code blocks with Copy. */
 const VIEW = union(
@@ -63,49 +60,15 @@ const REPLY = [
   "Want the same steps for a branch you've already merged?",
 ].join("\n");
 
-/** How many characters each tick of the stream adds: a model's tokens, a few characters each. */
-const TOKENS = [3, 5, 2, 4, 6, 3];
-
 export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
-  const [messages, setMessages] = useState<Turn[]>(view === "chat" ? CONVERSATION : []);
-  // The reply streaming in, a tick at a time: finished at once if you send again, stopped if the scene goes.
-  const streaming = useRef<{ id: number; timer: ReturnType<typeof setInterval> } | null>(null);
-  useEffect(() => () => clearInterval(streaming.current?.timer), []);
-  const write = (id: number, at: number) =>
-    setMessages((ms) => ms.map((m) => (m.id === id ? { ...m, markdown: REPLY.slice(0, at), streaming: at < REPLY.length } : m)));
-  const reply = (id: number) => {
-    const last = streaming.current;
-    if (last) {
-      clearInterval(last.timer);
-      write(last.id, REPLY.length);
-    }
-    let at = 0;
-    let tick = 0;
-    const timer = setInterval(() => {
-      at = Math.min(REPLY.length, at + (TOKENS[tick++ % TOKENS.length] ?? 4));
-      write(id, at);
-      if (at < REPLY.length) return;
-      clearInterval(timer);
-      streaming.current = null;
-    }, 30);
-    streaming.current = { id, timer };
-  };
+  const { messages, send, stop, streaming } = useConversation(view === "chat" ? CONVERSATION : [], REPLY);
   // The newest message in view, as the reply grows.
   const list = useRef<HTMLDivElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls as the messages change
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [messages]);
-  const composer = (
-    <ChatGPTComposer
-      menuSide={messages.length ? "top" : "bottom"}
-      onSend={({ doc }) => {
-        const id = Date.now();
-        setMessages((m) => [...m, { id, role: "user", doc }, { id: id + 1, role: "assistant", markdown: "", streaming: true }]);
-        reply(id + 1);
-      }}
-    />
-  );
+  const composer = <ChatGPTComposer menuSide={messages.length ? "top" : "bottom"} onSend={({ doc }) => send(doc)} streaming={streaming} onStop={stop} />;
   return (
     <SceneFrame label="ChatGPT" styleId="chatgpt" className="flex-row border-black/10 dark:border-white/10" style={{ background: PAGE, color: TEXT }}>
       <Sidebar active={view === "chat" ? 2 : -1} />

@@ -249,9 +249,21 @@ export const composerParts: string[][] = [
     "`MessageComposer.Send`",
     "Sends, by running `sendMessage` as the key does, so its handlers (a length limit) apply. Named Send, or Save while editing; disabled while empty, pending, uploading or disabled, and enabled with `data-refused` while a `refuseSend` rule holds the message back, so pressing it calls `onRefused`. `idle` is shown in its place while the box is empty, such as a voice button.",
   ],
+  [
+    "`MessageComposer.Stop`",
+    "In Send's place while a reply streams (`streaming`): a square in Send's circle that calls `onStop`. `Send` draws it itself; place it alone in a layout of your own.",
+  ],
   ["`MessageComposer.Cancel`", "Shown only while editing; cancels."],
   ["`MessageComposer.Attachments`", "The tray, drawn while it has files. Its children are a function of each file; a `MessageComposer.Attachment` by default."],
   ["`MessageComposer.Attachment`", "One file: an image's thumbnail or a file's card, its upload bar, Retry when it failed, and Remove."],
+  [
+    "`MessageComposer.PastedAttachment`",
+    'Text pasted into the tray (`definePasteAsAttachment`): its first line, "Pasted · N lines", and Edit, which puts it back as text. `icon`, `meta` and `action` replace each, for a chip of your own look. Place it for pasted files: `{(a) => (a.pasted ? <MessageComposer.PastedAttachment /> : <MessageComposer.Attachment />)}`.',
+  ],
+  [
+    "`MessageComposer.Expand`",
+    "Gives the box more room and takes it back: a toggle that sets `data-expanded`, shown once the text runs past a line. The box goes back when emptied, as a send leaves it.",
+  ],
 ];
 
 export const composerAttrs: string[][] = [
@@ -266,11 +278,14 @@ export const composerAttrs: string[][] = [
   ["`data-pending`", "`onSend`'s promise hasn't settled. Also on `Send`."],
   ["`data-refused`", "A `refuseSend` rule holds the message back. Also on `Send`."],
   ["`data-attachments`", "How many files are in the tray."],
+  ["`data-expanded`", "`Expand` is pressed."],
+  ["`data-streaming`", "`streaming` is set: a reply is coming in, and the box doesn't send."],
   ["`data-menu-anchor`", "`caret`, `box` or `element`: what the menus open against."],
 ];
 
 export const useComposerFields: string[][] = [
-  ["`isEmpty`, `isMultiline`, `isFocused`, `isDisabled`, `isEditing`, `isPending`", "The state the root's `data-*` attributes show."],
+  ["`isEmpty`, `isMultiline`, `isFocused`, `isDisabled`, `isEditing`, `isPending`, `isStreaming`", "The state the root's `data-*` attributes show."],
+  ["`stop()`", "While a reply streams, calls `onStop`, as Stop does."],
   ["`canSend`", "Something to send, every file uploaded, nothing pending, not disabled, and no `refuseSend` rule holding it back."],
   ["`refusal`", "A `refuseSend` rule's reason the message can't go, or null: for a hint by the box."],
   [
@@ -315,7 +330,11 @@ export const composerCommands: string[][] = [
     "`connectComposer(view, handlers)`",
     "Gives a view `onSend`, `onRefused`, `onCancel`, `onEditLast`, `onFiles` and `upload`, without React; returns the disconnect.",
   ],
-  ["`configureComposer({ editing, placeholder })`", "Sets the edit mode and the placeholder, without React."],
+  ["`configureComposer({ editing, placeholder, streaming })`", "Sets the edit mode, the placeholder and whether a reply streams, without React."],
+  [
+    "`definePasteAsAttachment({ minLength })`",
+    "A paste of `minLength` characters or more (5,000 by default) goes to the tray as `Pasted text.txt`, not into the text. Needs `attachments`.",
+  ],
   ["`addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)`", "The tray, without React."],
 ];
 
@@ -325,6 +344,7 @@ export const composerNamedCommands: string[][] = [
   ["`cancelEdit`", "Leaves an edit without saving (`onCancel`). Only while editing; otherwise the key goes on."],
   ["`editLastMessage`", "Opens your last message to edit (`onEditLast`). Only in an empty box; otherwise ↑ moves the caret."],
   ["`focusAttachments`", "From the start of the text, ← or ↑ goes into the tray of files. Only with files in it."],
+  ["`stopReply`", "Stops a streaming reply (`onStop`). Only while `streaming` is set."],
 ];
 
 export const keyBehaviours: string[][] = [
@@ -335,6 +355,8 @@ export const keyBehaviours: string[][] = [
   ["`cancelOnEscape()`", "Escape leaves an edit. The default."],
   ["`editLastOnArrowUp()`", "↑ in an empty box edits your last message; with text, it moves the caret."],
   ["`continueListOnSend()`", "In a list, the send and new-line keys start the next item, and on an empty item leave the list."],
+  ["`recallOnArrows()`", "↑ in an empty box brings back the messages sent from it, newest first; ↓ goes forward, back to an empty box."],
+  ["`ignoreKeys(keys)`", "The keys do nothing in the box, the browser's own (⌘B) included."],
 ];
 
 export const featureCommands: string[][] = [
