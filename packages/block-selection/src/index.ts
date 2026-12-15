@@ -6,11 +6,13 @@ import {
   deleteForward,
   effectOf,
   enter,
+  isRemoteTransaction,
   Priority,
   union,
   withPriority,
 } from "@editor-components/core";
 import { NodeSelection, Plugin, type SelectionBookmark } from "prosemirror-state";
+import { Mapping } from "prosemirror-transform";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { announcer, defaultAnnounce } from "./announce";
 import { deleteBlockSelection, editBlockSelection, extendBlockSelection, moveBlockSelection, selectAllBlocks, selectBlockAtCursor } from "./commands";
@@ -60,6 +62,16 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, typing
             const set = effectOf(tr, setBefore);
             return set !== undefined ? set : before && tr.docChanged ? before.map(changedMapping(tr)) : before;
           },
+        },
+        // A peer's binding (y-prosemirror) puts back the selection it knows how to after a remote
+        // change, a text selection over the blocks: they stay selected as blocks, mapped through it.
+        appendTransaction(trs, before, after) {
+          if (!isBlockSelection(before.selection) || isBlockSelection(after.selection)) return null;
+          if (!trs.some((tr) => tr.docChanged && isRemoteTransaction(tr, before))) return null;
+          const mapping = new Mapping();
+          for (const tr of trs) mapping.appendMapping(changedMapping(tr));
+          const mapped = before.selection.map(after.doc, mapping);
+          return isBlockSelection(mapped) ? after.tr.setSelection(mapped) : null;
         },
         props: {
           decorations(state) {
