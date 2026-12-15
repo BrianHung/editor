@@ -747,7 +747,8 @@
         "@editor-components/emoji",
         "@editor-components/extensions",
         "@editor-components/mentions",
-        "@editor-components/react"
+        "@editor-components/react",
+        "@editor-components/table"
       ],
       "registryDependencies": ["@editor/init", "utils", "@editor/autocomplete-menu", "@editor/emoji-menu", "@editor/link-popover", "@editor/editor-icons"],
       "files": [

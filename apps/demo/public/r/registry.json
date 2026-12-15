@@ -1012,7 +1012,8 @@
         "@editor-components/emoji@1.0.0-alpha.1",
         "@editor-components/extensions@1.0.0-alpha.1",
         "@editor-components/mentions@1.0.0-alpha.1",
-        "@editor-components/react@1.0.0-alpha.1"
+        "@editor-components/react@1.0.0-alpha.1",
+        "@editor-components/table@1.0.0-alpha.1"
       ],
       "registryDependencies": [
         "@editor/init",
