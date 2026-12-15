@@ -206,7 +206,11 @@ export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.
   sideOffset?: number;
   /** What it opens against, when not its trigger: the whole message box, say. */
   anchor?: ComponentProps<typeof Menu.Positioner>["anchor"];
-  /** Whether it takes focus as it opens (the default); `Menu.Popup` reads this, though its types leave it out. */
+  /**
+   * Whether it takes focus as it opens (the default). `Menu.Popup` reads this though Base UI 1.9's
+   * types leave it out; the e2e test "a toolbar coming up under a resting pointer…" pins it, so check
+   * that test when upgrading Base UI.
+   */
   initialFocus?: boolean | (() => boolean);
 }
 
