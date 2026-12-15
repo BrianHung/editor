@@ -151,7 +151,7 @@ export function BlockMenu({
   return (
     <EditorMenu onOpenChange={focus.onOpenChange}>
       {tooltip ? <Hint title={label}>{button}</Hint> : button}
-      <EditorMenuContent {...partProps} aria-label={label} side={side} sideOffset={sideOffset} className={contentClassName} finalFocus={focus.finalFocus}>
+      <EditorMenuContent {...partProps} aria-label={label} side={side} sideOffset={sideOffset} className={contentClassName} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
         <EditorMenuRadioGroup
           value={current?.type.id ?? null}
           onValueChange={(value: string) => {

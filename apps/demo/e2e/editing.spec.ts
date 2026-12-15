@@ -15,9 +15,6 @@ async function openStyle(page: import("@playwright/test").Page, name: string) {
 async function atEnd(page: import("@playwright/test").Page) {
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
-  // Off the text, so the toolbar a selection opens never comes up under a resting pointer, whose
-  // Turn into row opens its menu on hover and takes focus from the text.
-  await page.mouse.move(0, 0);
   return text;
 }
 
@@ -182,6 +179,32 @@ test("a toolbar menu gives focus back to the text after a pick and on Escape, ho
   await page.getByRole("menuitemradio", { name: "Text", exact: true }).press("Enter");
   await expect(text).toBeFocused();
   await expect(line).toHaveText(/^Type/);
+});
+
+test("a toolbar coming up under a resting pointer opens no menu; moving onto Turn into opens it, and the text keeps focus", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("see docs");
+  const select = async () => {
+    for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  };
+  await select();
+  const turnInto = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: /^Turn into/ });
+  const box = await positioned(turnInto);
+  // Where the row will be, with the toolbar gone; then the toolbar comes back under the pointer.
+  await page.keyboard.press("ArrowRight");
+  await expect(turnInto).toBeHidden();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await select();
+  await expect(turnInto).toBeVisible();
+  const menu = page.getByRole("menu", { name: "Turn into" });
+  await page.waitForTimeout(400);
+  await expect(menu).toBeHidden();
+  await expect(text).toBeFocused();
+
+  await page.mouse.move(box.x + box.width / 2 + 4, box.y + box.height / 2);
+  await expect(menu).toBeVisible();
+  await expect(text).toBeFocused();
+  expect(await page.evaluate(() => getSelection()?.toString())).toBe("docs");
 });
 
 test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 makes it a top-level heading, one undo restores it", async ({ page }) => {
