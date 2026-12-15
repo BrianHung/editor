@@ -326,13 +326,17 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
   // Nothing to list: with a close row, that row is all that shows.
   const bare = !list.options.length && !(list.pending ? openWhilePending : openWhenEmpty);
   const open = list.open && mine && !(bare && !list.closeOption);
+  // While the popup fades out, it draws the list it closed on, not the emptied one ("No results").
+  const shown = useRef(list);
+  if (open) shown.current = list;
+  const drawn = open ? list : shown.current;
   const value = useMemo(
-    (): MenuState => ({ list, open, bare, pointer, setPointer, arrowed, pending, setPending, card, setCard }),
-    [list, open, bare, pointer, arrowed, pending, card],
+    (): MenuState => ({ list: drawn, open, bare, pointer, setPointer, arrowed, pending, setPending, card, setCard }),
+    [drawn, open, bare, pointer, arrowed, pending, card],
   );
   return (
     <MenuContext.Provider value={value}>
-      <Autocomplete.Root value={list}>{children}</Autocomplete.Root>
+      <Autocomplete.Root value={drawn}>{children}</Autocomplete.Root>
     </MenuContext.Provider>
   );
 }

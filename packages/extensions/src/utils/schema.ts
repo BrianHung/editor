@@ -7,13 +7,13 @@ import type { Attrs, MarkType, Node, NodeType, Schema } from "prosemirror-model"
 
 export function nodeType(schema: Schema, name: string): NodeType {
   const type = schema.nodes[name];
-  if (!type) throw new RangeError(`Unknown node type: ${name}`);
+  if (!type) throw new RangeError(`The node "${name}" isn't in this editor's schema: add the extension that defines it to the editor's own extension.`);
   return type;
 }
 
 export function markType(schema: Schema, name: string): MarkType {
   const type = schema.marks[name];
-  if (!type) throw new RangeError(`Unknown mark type: ${name}`);
+  if (!type) throw new RangeError(`The mark "${name}" isn't in this editor's schema: add the extension that defines it to the editor's own extension.`);
   return type;
 }
 
