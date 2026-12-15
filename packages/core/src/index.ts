@@ -42,7 +42,7 @@ export { type CreateStateOptions, createState, setContent } from "./state";
 export { dispatchTransaction, filterDispatch } from "./dispatch";
 export { sequence } from "./transaction";
 export { changedMapping, changedRanges } from "./changes";
-export { isRemoteTransaction, remote, remoteTransactions } from "./remote";
+export { foundPositions, isRemoteTransaction, type KeptPosition, keptPositions, remote, remotePositionFinder, remoteTransactions } from "./remote";
 export { type Components, resolve, type ResolveOptions, type Resolved } from "./resolve";
 export {
   clearFormatting,

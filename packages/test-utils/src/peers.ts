@@ -1,9 +1,21 @@
-import { addEffects, changedMapping, createState, definePlugin, type Extension, filterDispatch, remote, union } from "@editor-components/core";
+import {
+  addEffects,
+  changedMapping,
+  createState,
+  defineEffect,
+  definePlugin,
+  effectOf,
+  type Extension,
+  filterDispatch,
+  foundPositions,
+  remote,
+  union,
+} from "@editor-components/core";
 import { logTransactions } from "@editor-components/core/binding";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import { EditorState, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { Step } from "prosemirror-transform";
+import { type Mapping, Step } from "prosemirror-transform";
 
 /** One person's copy of a shared document. */
 export interface Peer {
@@ -19,6 +31,16 @@ export interface Peer {
   edit(make: (state: EditorState) => Transaction): void;
 }
 
+/** The steps a whole-document replace stands for, as a binding knows them: where they took each position. */
+const wroteAs = defineEffect<Mapping>({ set: true });
+
+/** Positions found through the steps a whole-document replace stands for, as a binding that follows them (`foundPositions`) finds them. */
+const followSteps = foundPositions.of((tr) => {
+  const mapping = effectOf(tr, wroteAs);
+  // Step by step, as a peer taking the steps themselves maps through them.
+  return mapping ? (pos, assoc) => mapping.maps.reduce((at, map) => map.map(at, assoc), pos) : null;
+});
+
 /** Options for `collabPeers`. */
 export interface CollabPeersOptions {
   /**
@@ -27,6 +49,12 @@ export interface CollabPeersOptions {
    * kept where it was in the text, as y-prosemirror keeps it through relative positions.
    */
   wholeDocument?: boolean;
+  /**
+   * With `wholeDocument`, find kept positions (`keptPositions`) through the steps the change stands
+   * for, as a binding that follows them does (y-prosemirror through relative positions). Default
+   * true; false leaves them to `changedMapping`'s diff.
+   */
+  findPositions?: boolean;
 }
 
 /**
@@ -37,14 +65,16 @@ export interface CollabPeersOptions {
 export function collabPeers(
   content: string | Record<string, unknown>,
   extensions: Record<string, Extension>,
-  { wholeDocument = false }: CollabPeersOptions = {},
+  { wholeDocument = false, findPositions = true }: CollabPeersOptions = {},
 ) {
   // Steps travel as JSON, as over a network: each peer has its own schema.
   const log: { step: Record<string, unknown>; client: string }[] = [];
   const members = Object.entries(extensions).map(([name, extension]) => {
     const state = createState(
       wholeDocument
-        ? extension
+        ? findPositions
+          ? union(extension, followSteps)
+          : extension
         : union(
             extension,
             definePlugin(() => collab({ clientID: name })),
@@ -86,7 +116,10 @@ export function collabPeers(
       if (next.doc.eq(peer.state.doc)) return;
       // One step from 0 to the end, as y-prosemirror writes another peer's change.
       const before = peer.state;
-      const tr = addEffects(before.tr.replaceWith(0, before.doc.content.size, next.doc.content), remote.of(true)).setMeta("addToHistory", false);
+      const tr = addEffects(before.tr.replaceWith(0, before.doc.content.size, next.doc.content), remote.of(true), wroteAs.of(incoming.mapping)).setMeta(
+        "addToHistory",
+        false,
+      );
       tr.setSelection(before.selection.map(tr.doc, changedMapping(tr)));
       const applied = before.applyTransaction(tr);
       if (peer.view) logTransactions(peer.view, before, applied);
