@@ -313,7 +313,7 @@ test("`/` opens the block menu at the cursor; typing filters, the arrows and Ent
   // Focus stays in the text, which points a screen reader at the highlighted option, and the region says it.
   await expect(text).toBeFocused();
   await expect(text).toHaveAttribute("aria-activedescendant", (await highlighted.getAttribute("id"))!);
-  await expect(said).toHaveText(["Heading 2, 2 of 7"]);
+  await expect(said).toHaveText(["Heading 2, 2 of 8"]);
   await page.keyboard.press("Enter");
   await expect(menu).toHaveCount(0);
   await page.keyboard.type("Notes");
