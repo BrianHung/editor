@@ -1,10 +1,11 @@
 import { isSafeMediaSrc } from "@editor-components/media";
 import { videoAttrsOf } from "#internal";
 import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
-import { type ComponentType, forwardRef } from "react";
+import { forwardRef } from "react";
 import { Caption, Frame, Placeholder, Resize, Root, Shield, Status } from "./block";
 import { useMediaBlock } from "./use-media-block";
 import { useMediaLabels } from "./labels";
+import type { MediaViewsOptions } from "./views";
 
 /** The narrowest a dragged video gets, in CSS pixels. */
 const MIN_VIDEO_WIDTH = 160;
@@ -58,6 +59,6 @@ export const VideoView = forwardRef<HTMLElement, NodeViewComponentProps>(functio
  * Videos drawn with React: `VideoView`, or a view of your own (`component`) built on `MediaBlock`'s
  * parts. Add with `defineVideo()`; build the toolbar and picker from `useVideoToolbar` and `useVideoPicker`.
  */
-export function defineVideoViews({ component = VideoView }: { component?: ComponentType<NodeViewComponentProps> } = {}) {
+export function defineVideoViews({ component = VideoView }: MediaViewsOptions = {}) {
   return defineNodeComponents({ video: component });
 }

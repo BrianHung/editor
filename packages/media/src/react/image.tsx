@@ -1,10 +1,11 @@
 import { imageAttrsOf } from "#internal";
 import { isSafeMediaSrc } from "@editor-components/media";
 import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
-import { type ComponentType, forwardRef } from "react";
+import { forwardRef } from "react";
 import { Caption, Frame, Placeholder, Resize, Root, Status } from "./block";
 import { useMediaBlock } from "./use-media-block";
 import { useMediaLabels } from "./labels";
+import type { MediaViewsOptions } from "./views";
 
 /** The narrowest a dragged image gets, in CSS pixels. */
 const MIN_IMAGE_WIDTH = 64;
@@ -50,6 +51,6 @@ export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(functio
  * parts. Add with `defineImage()`; build the toolbar and picker from `useImageToolbar` and
  * `useImagePicker`. Images in a line keep their plain `<img>`.
  */
-export function defineImageViews({ component = ImageView }: { component?: ComponentType<NodeViewComponentProps> } = {}) {
+export function defineImageViews({ component = ImageView }: MediaViewsOptions = {}) {
   return defineNodeComponents({ image: component });
 }

@@ -1,2 +1,2 @@
-export { Caption, Frame, Placeholder, Resize, Root, Shield, Status } from "./block";
+export { Caption, type CaptionProps, Frame, type FrameProps, Placeholder, Resize, type ResizeProps, Root, type RootProps, Shield, Status } from "./block";
 export { FileRow, type FileRowProps } from "./file";

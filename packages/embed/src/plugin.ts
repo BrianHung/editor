@@ -128,7 +128,7 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
       },
     },
     // Kept through a reconfigure (a mode change, a menu's keys), so a lookup under way goes on.
-    view: new ViewPlugin((view): PluginView => {
+    view: new ViewPlugin((): PluginView => {
       const controller = new AbortController();
       return {
         update(view, prevState) {

@@ -19,3 +19,4 @@ export {
 } from "./use-media-block";
 export { type UseVideoPicker, type UseVideoToolbar, useVideoPicker, useVideoToolbar } from "./use-video";
 export { defineVideoViews, VideoView } from "./video";
+export type { MediaViewsOptions } from "./views";
