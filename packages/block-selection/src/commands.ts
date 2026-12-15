@@ -147,12 +147,25 @@ export const selectAllBlocks: Command = (state, dispatch) => {
   const wholeText =
     selection instanceof TextSelection && $from.sameParent($to) && $from.parent.isTextblock && $from.pos === $from.start() && $to.pos === $to.end();
   if (!wholeText && !isBlockSelection(selection)) return false;
-  let from = 0;
-  for (let i = 0; i < doc.childCount && isFixed(doc.child(i), doc); i++) from += doc.child(i).nodeSize;
-  if (from === doc.content.size) return false;
-  dispatch?.(state.tr.setSelection(new BlockSelection(doc.resolve(from), doc.resolve(doc.content.size))));
+  const all = withoutFixed(new BlockSelection(doc.resolve(0), doc.resolve(doc.content.size)));
+  if (!all) return false;
+  dispatch?.(state.tr.setSelection(all));
   return true;
 };
+
+/**
+ * `selection` without the fixed blocks it starts with (a page's title), which no block selection
+ * takes, so Backspace can't erase them; null when they are all it has.
+ */
+export function withoutFixed(selection: BlockSelection): BlockSelection | null {
+  const { $from, $to, anchor, head } = selection;
+  const { parent, doc } = $from;
+  let from = $from.pos;
+  for (let i = $from.index(); i < $to.index() && isFixed(parent.child(i), parent); i++) from += parent.child(i).nodeSize;
+  if (from === $from.pos) return selection;
+  if (from === $to.pos) return null;
+  return head > anchor ? new BlockSelection(doc.resolve(from), $to) : new BlockSelection($to, doc.resolve(from));
+}
 
 /** Put the cursor at the end of the block the selection grew to, as Enter does. */
 export const editBlockSelection: Command = (state, dispatch) => {

@@ -28,7 +28,7 @@ test("Shift-click on the page title while blocks are selected never selects the 
   const { view } = setup(titled, "<h1 data-node=title>Plan</h1><p>one</p><p>two</p>");
   view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, 6)));
   // jsdom has no layout: the click lands in the title.
-  view.posAtCoords = () => ({ pos: 2, inside: 0 });
+  view.posAtCoords = () => ({ pos: 2, inside: 0, affinity: 1 });
   view.someProp("handleDOMEvents", (handlers) => handlers.mousedown?.(view, new MouseEvent("mousedown", { button: 0, shiftKey: true })));
   expect(names(view)).not.toContain("title");
 });

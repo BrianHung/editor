@@ -4,6 +4,7 @@ import { Selection, TextSelection } from "prosemirror-state";
 import type { Node as ProseMirrorNode } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { BlockSelection, isBlockSelection } from "./selection";
+import { withoutFixed } from "./commands";
 import { key, setBefore } from "./state";
 
 /* Selecting blocks with the pointer: a box dragged from the margin, Shift-click, and a drag or Shift-click across blocks. */
@@ -142,7 +143,7 @@ export function marquee(view: EditorView, margin: number) {
     const text = textBox(view);
     const crossed = blocksInBox(view, text, { ...box, left: Math.min(box.left, text.right - 1), right: Math.max(box.right, text.left + 1) });
     // Crossing none, the selection from before the drag, mapped through any edit since (a collaborator's).
-    const next = crossed ? BlockSelection.create(view.state.doc, crossed[0], crossed[1]) : key.getState(view.state)?.resolve(view.state.doc);
+    const next = (crossed && withoutFixed(BlockSelection.create(view.state.doc, crossed[0], crossed[1]))) || key.getState(view.state)?.resolve(view.state.doc);
     if (next && !next.eq(view.state.selection)) view.dispatch(view.state.tr.setSelection(next));
   };
 
@@ -244,8 +245,10 @@ export function shiftClick(view: EditorView, event: MouseEvent): boolean {
   if ($pos.depth > depth && $pos.start(depth) === selection.$from.start(depth)) head = $pos.before(depth + 1);
   else if ($pos.depth === depth && $pos.start(depth) === selection.$from.start(depth) && $pos.nodeAfter) head = $pos.pos;
   else return false;
+  const blocks = withoutFixed(BlockSelection.create(view.state.doc, selection.anchorBlock, head));
+  if (!blocks) return false;
   event.preventDefault();
-  view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, selection.anchorBlock, head)));
+  view.dispatch(view.state.tr.setSelection(blocks));
   return true;
 }
 
@@ -263,7 +266,8 @@ export function selectAcrossBlocks(view: EditorView, event: MouseEvent) {
       if (view.isDestroyed) return;
       const { selection } = view.state;
       if (!(selection instanceof TextSelection) || selection.$from.sameParent(selection.$to)) return;
-      const blocks = BlockSelection.between(selection.$anchor, selection.$head);
+      const between = BlockSelection.between(selection.$anchor, selection.$head);
+      const blocks = between && withoutFixed(between);
       if (blocks) view.dispatch(view.state.tr.setSelection(blocks));
     });
   };
