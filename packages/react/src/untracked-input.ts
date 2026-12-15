@@ -15,10 +15,10 @@ export function untrackedInput(): Plugin {
     view(view) {
       // The mutations of this task only: the browser's edit comes in the same task as its `input`. A
       // later task drops them, as it would React's own, drawn in a task before.
-      const win = view.dom.ownerDocument.defaultView ?? window;
+      const win = view.dom.ownerDocument.defaultView ?? globalThis.window;
       let records: MutationRecord[] = [];
       let dropping = 0;
-      const observer = new MutationObserver((taken) => {
+      const observer = new win.MutationObserver((taken) => {
         records.push(...taken);
         dropping ||= win.setTimeout(() => {
           records = [];
