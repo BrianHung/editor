@@ -3,7 +3,7 @@ import * as _editor_components_core from "@editor-components/core";
 import { Extension } from "@editor-components/core";
 import { MarkdownSerializer, ParseSpec, MarkdownParser, MarkdownSerializerState } from "prosemirror-markdown";
 export { MarkdownSerializer, MarkdownSerializerState, ParseSpec } from "prosemirror-markdown";
-import { Node, Schema } from "prosemirror-model";
+import { Node, Schema, Slice } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
 import { MarkdownIt, Token } from "markdown-it";
 export { StateCore, Token } from "markdown-it";
@@ -40,6 +40,7 @@ declare class Markdown {
     parse(text: string): Node;
 }
 declare function markdownOf(state: EditorState): Markdown;
+declare const markdownSlice: (state: EditorState, text: string) => Slice;
 type AttrValue = string | number | boolean | null | undefined;
 declare function formatAttrs(attrs: Readonly<Record<string, AttrValue>>): string;
 declare function parseAttrs(text: string): Record<string, string>;
@@ -63,4 +64,4 @@ interface MarkdownStream {
     done(): Node;
 }
 declare function streamMarkdown(markdown: Markdown): MarkdownStream;
-export { type AttrValue, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, Markdown, type MarkdownItPlugin, type MarkdownPasteOptions, type MarkdownRule, type MarkdownStream, type NodeSerializer, closingToken, container, defineMarkdown, defineMarkdownCopy, defineMarkdownPaste, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, looksLikeMarkdown, markdownOf, markdownRules, parseAttrs, streamMarkdown, tokenAttrs, writeContainer };
+export { type AttrValue, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, Markdown, type MarkdownItPlugin, type MarkdownPasteOptions, type MarkdownRule, type MarkdownStream, type NodeSerializer, closingToken, container, defineMarkdown, defineMarkdownCopy, defineMarkdownPaste, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, looksLikeMarkdown, markdownOf, markdownRules, markdownSlice, parseAttrs, streamMarkdown, tokenAttrs, writeContainer };
