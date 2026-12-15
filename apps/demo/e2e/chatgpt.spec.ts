@@ -177,20 +177,29 @@ test("ChatGPT: a list taller than its menu fades 16px at each end with more past
  * fails a test rather than drifts: the box's text and its corners (352ff413, measured again in
  * 1b6af02e), where it starts to scroll (440dbf73), and its lists and to-dos (styles/chatgpt.css).
  */
-test("ChatGPT, as measured: the box's 16/26px text, 26px corners (28px once it grows), 8px in, scrolling past 286px", async ({ page }) => {
+test("ChatGPT, as measured: the box's 16/26px text, 26px corners (28px once it grows), 8px in, scrolling past a quarter of the window in whole lines", async ({
+  page,
+}) => {
   const { scene, box } = await chatgpt(page);
   const composer = scene.locator("[data-slot=message-composer]");
   expect(await css(box, ["font-family", "font-size", "line-height", "max-height"])).toEqual({
     "font-family": expect.stringMatching(/^ui-sans-serif, /),
     "font-size": "16px",
     "line-height": "26px",
-    "max-height": "286px",
+    // 25dvh of 720 is 180px, down to whole 26px lines.
+    "max-height": "156px",
   });
   expect(await css(composer, ["border-radius", "padding"])).toEqual({ "border-radius": "26px", padding: "8px" });
   await page.keyboard.type("one");
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("two");
   await expect(composer).toHaveCSS("border-radius", "28px");
+});
+
+test("ChatGPT, as measured: the text's cap is a quarter of the window in whole lines, 182px at 807px tall", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 807 });
+  const { box } = await chatgpt(page);
+  await expect(box).toHaveCSS("max-height", "182px");
 });
 
 test("ChatGPT, as measured: each list level 32px in, a disc or a number at every level; a to-do's 13px box 0.25em in, 8px before its text, left as it is when done", async ({

@@ -232,3 +232,23 @@ test("dragging a row's grip moves the row, and a column's the column, with a lin
   await page.mouse.up();
   expect((await cells())[0]).toEqual(["b", "a", ""]);
 });
+
+test("a row's grip selects the row's cells, tinted as selected blocks are, without scrolling the page", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("/table");
+  await page.keyboard.press("Enter");
+  const table = text.locator("table").last();
+  await toMiddle(table);
+  await table.locator("td").first().hover();
+  const scrolled = () =>
+    page.evaluate(() => [window.scrollY, ...[...document.querySelectorAll("*")].filter((el) => el.scrollTop > 0).map((el) => el.scrollTop)].join());
+  const before = await scrolled();
+  await page.getByRole("button", { name: "Row 1 options" }).click();
+  const cells = table.locator("tr").first().locator(".selectedCell");
+  await expect(cells).toHaveCount(await table.locator("tr").first().locator("td, th").count());
+  const tint = await cells.first().evaluate((el) => getComputedStyle(el, "::after").backgroundColor);
+  expect(tint).not.toBe("rgba(0, 0, 0, 0)");
+  expect(await scrolled()).toBe(before);
+});

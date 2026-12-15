@@ -325,7 +325,8 @@
     --editor-table-breakout-inset-end: 0px;
     /* Header cells, and the header row while it stays in view over a long table; opaque, as rows pass
        under it. Unset, with a fallback: the line under it then, --editor-table-header-stuck-shadow (a
-       1px rule in --editor-border) */
+       1px rule in --editor-border). Selected cells: unset, with a fallback, --editor-table-selection (to
+       --editor-block-selection) */
     --editor-table-header-background: light-dark(#fafafa, #1f1f1f);
     --editor-table-header-foreground: inherit;
     --editor-table-header-font-weight: 600;

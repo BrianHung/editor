@@ -6,7 +6,7 @@ import type { CompletionSource } from "./types";
 
 export type { AnnouncedList, CompletionAnnouncements } from "./announce";
 export { CompletionContext } from "./context";
-export { type LabelMatch, type LabelMatchRanges, matchLabel } from "./match";
+export { type LabelMatch, type LabelMatchRanges, matchKeyword, matchLabel } from "./match";
 export {
   acceptCompletion,
   acceptCompletionAt,

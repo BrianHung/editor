@@ -395,6 +395,14 @@
     color: var(--editor-table-header-foreground);
     font-weight: var(--editor-table-header-font-weight);
   }
+  /* Cells in a cell, row or column selection (prosemirror-tables' .selectedCell), tinted as selected blocks are. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.selectedCell)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--editor-table-selection, var(--editor-block-selection));
+  }
   /* A column's border while the pointer is on it, to drag it wider or narrower (prosemirror-tables' handle). */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.column-resize-handle) {
     position: absolute;

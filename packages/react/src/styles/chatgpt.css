@@ -60,6 +60,15 @@
     --editor-code-background: light-dark(#ececec, #424242);
     --editor-math-hover-background: light-dark(#f5f5f5, #262626);
     --editor-code-foreground: inherit;
+    /* Code's colors in light, measured in ChatGPT: keywords and operators one plum, names violet,
+     * strings green, punctuation the text's, comments grey and italic. Dark keeps the defaults. */
+    --editor-code-keyword: light-dark(#ab4f7a, #ff678d);
+    --editor-code-operator: light-dark(#ab4f7a, #08c0ef);
+    --editor-code-variable: light-dark(#643cae, #ffa359);
+    --editor-code-string: light-dark(#3a843f, #5ecc71);
+    --editor-code-punctuation: light-dark(currentColor, #636363);
+    --editor-code-comment: light-dark(#4f4f4f, #737373);
+    --editor-code-comment-font-style: italic;
     --editor-accent: light-dark(#0169cc, #339cff);
     /* A link in the box is the accent, as ChatGPT draws one: medium, underlined only under the pointer. */
     --editor-link: var(--editor-accent);
@@ -143,7 +152,8 @@
     --editor-menu-group-label-weight: 400;
     --editor-menu-line-height: initial;
     --editor-menu-separator-margin: 0px;
-    --editor-composer-max-height: 286px;
+    /* As ChatGPT's: a quarter of the window, down to whole lines (182px of text at 807px tall). */
+    --editor-composer-max-height: min(25dvh, max(1lh, round(down, 25dvh, 1lh)));
     /* The model's panel: lighter than the menus, and a little less round. */
     --chatgpt-panel-background: light-dark(rgb(255 255 255 / 0.9), #303030);
     --chatgpt-panel-shadow: var(--editor-composer-shadow);
@@ -247,7 +257,7 @@
   .style-chatgpt [data-slot="message-composer"] {
     --editor-h1-size: 24px;
     --editor-h1-line-height: 26px;
-    --editor-code-block-background: light-dark(#f9f9f9, #000);
+    --editor-code-block-background: light-dark(#fcfcfc, #000);
     --editor-code-block-radius: 12px;
     --editor-code-block-font-size: 12px;
     --editor-code-block-line-height: 20px;

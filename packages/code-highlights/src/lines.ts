@@ -12,14 +12,23 @@ const STRIKETHROUGH = 8;
 // Equal runs share one `htmlStyle` object, so each is stringified once.
 const styleCache = new WeakMap<Record<string, string>, string>();
 
+/**
+ * A CSS-variable color's font style, read from the variable beside it as Pierre names them
+ * (`--editor-code-comment-font-style`), so a style can set italic comments; unset, it inherits.
+ */
+function fontStyleVariable(color: string | undefined): string | false {
+  const variable = color && /^var\((--[\w-]+)/.exec(color)?.[1];
+  return !!variable && `font-style:var(${variable}-font-style, inherit)`;
+}
+
 /** A token's inline style: Pierre's `htmlStyle` when it has one, else its color and `fontStyle` flags. */
 export function tokenStyle(token: ThemedToken): string {
   const { htmlStyle } = token;
   if (htmlStyle) {
     let style = styleCache.get(htmlStyle);
     if (style === undefined) {
-      style = Object.entries(htmlStyle)
-        .map(([name, value]) => `${name}:${value}`)
+      style = [...Object.entries(htmlStyle).map(([name, value]) => `${name}:${value}`), !htmlStyle["font-style"] && fontStyleVariable(htmlStyle.color)]
+        .filter(Boolean)
         .join(";");
       styleCache.set(htmlStyle, style);
     }
@@ -29,7 +38,7 @@ export function tokenStyle(token: ThemedToken): string {
   const lines = [flags & UNDERLINE && "underline", flags & STRIKETHROUGH && "line-through"].filter(Boolean);
   return [
     token.color && `color:${token.color}`,
-    flags & ITALIC && "font-style:italic",
+    flags & ITALIC ? "font-style:italic" : fontStyleVariable(token.color),
     flags & BOLD && "font-weight:bold",
     lines.length && `text-decoration:${lines.join(" ")}`,
   ]

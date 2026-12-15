@@ -165,10 +165,10 @@ test.describe("motion", () => {
 /*
  * Measured on claude.ai, kept here so a change to a token or to the content styles under them fails
  * a test rather than drifts: the box's text and corners (352ff413, measured again in 1b6af02e and
- * 077e365d, the home box 656px wide), its 430px before it scrolls, and its lists and to-dos
+ * 077e365d, the home box 656px wide), where it scrolls (a cap that scales with the window, measured in rescore 4), and its lists and to-dos
  * (styles/claude.css).
  */
-test("Claude, as measured: the box's 15/21px Figtree, 656px wide, 14px corners, 8px in and the text 8px more; it grows to 430px, then scrolls", async ({
+test("Claude, as measured: the box's 15/21px Figtree, 656px wide, 14px corners, 8px in and the text 8px more; it grows to its cap, then scrolls", async ({
   page,
 }) => {
   const { scene, box } = await claudeBox(page);
@@ -186,8 +186,20 @@ test("Claude, as measured: the box's 15/21px Figtree, 656px wide, 14px corners, 
     await page.keyboard.type(`line ${i}`);
     await page.keyboard.press("Shift+Enter");
   }
-  await expect.poll(async () => (await composer.boundingBox())!.height).toBe(430);
+  // At 1280 by 720, the text's cap is 68vh - 14rem, and 1rem of bleed: 281.6px.
+  await expect.poll(async () => (await composer.boundingBox())!.height).toBeCloseTo(331.6, 0);
   expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+});
+
+test("Claude, as measured: the text's cap scales with the window, as Claude's, to 24rem and 1rem of bleed", async ({ page }) => {
+  for (const [height, cap] of [
+    [645, 230.6],
+    [1000, 400],
+  ] as const) {
+    await page.setViewportSize({ width: 1280, height });
+    const { box } = await claudeBox(page);
+    expect(await box.evaluate((el) => Number.parseFloat(getComputedStyle(el).maxHeight))).toBeCloseTo(cap, 1);
+  }
 });
 
 test("Claude, as measured: each list level 2.5em in, items 0.25em apart; a to-do's 13px box 0.625em in, 0.5em before its text, struck through when done", async ({

@@ -174,8 +174,9 @@
     --editor-composer-padding: 8px;
     --editor-composer-gap: 6px;
     --editor-composer-text-inset: 8px;
-    /* The box grows with its text to 430px, then scrolls */
-    --editor-composer-max-height: 380px;
+    /* The text grows with the window, as Claude's: 24rem at most, less as the window gets shorter
+       (223px at 645px tall), with Claude's 1rem of bleed; then it scrolls */
+    --editor-composer-max-height: calc(max(1.75rem, min(24rem, 68vh - 14rem, 100vh - 25.5rem)) + 1rem);
     --editor-send-background: #c6613f;
     --editor-send-foreground: #fff;
     --editor-send-radius: 8px;

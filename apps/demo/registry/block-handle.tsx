@@ -83,7 +83,8 @@ function Positioner({ className, children }: { className?: string; children?: Re
             finalFocus={false}
             role="presentation"
             className={cn(
-              "flex items-center pr-[var(--editor-handle-offset,4px)] font-editor outline-none",
+              // Not on a phone, as Notion's isn't: a window too narrow for the margin, or a finger, which hovers nothing.
+              "flex items-center pr-[var(--editor-handle-offset,4px)] font-editor outline-none max-[479px]:hidden pointer-coarse:hidden",
               "transition-opacity duration-(--editor-handle-duration) ease-(--editor-handle-easing) data-ending-style:opacity-0 data-starting-style:opacity-0 data-leaving:pointer-events-none data-leaving:opacity-0 data-arrived:transition-none motion-reduce:transition-none",
               className,
             )}

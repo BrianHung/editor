@@ -129,6 +129,16 @@ test("the box's state is on it: empty, multiline once the text has two lines, an
   expect(root()?.dataset.multiline).toBeUndefined();
 });
 
+test("a block other than a paragraph, such as code, is multiline on one line: it takes the box's own row", async () => {
+  render(<Box />);
+  await commit();
+  const code = view.state.schema.nodes.code_block!;
+  act(() => view.dispatch(view.state.tr.setBlockType(0, view.state.doc.content.size, code)));
+  expect(root()?.dataset.multiline).toBe("true");
+  type("const a = 1");
+  expect(root()?.dataset.multiline).toBe("true");
+});
+
 test("Send sends and empties the box; a promise holds it pending, send off, until it lands", async () => {
   let land = () => {};
   const onSend = vi.fn((_: SentMessage) => new Promise<void>((resolve) => (land = resolve)));

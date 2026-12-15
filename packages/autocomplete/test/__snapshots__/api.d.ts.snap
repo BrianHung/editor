@@ -35,6 +35,7 @@ interface LabelMatch {
     ranges: LabelMatchRanges;
 }
 declare function matchLabel(label: string, query: string): LabelMatch | null;
+declare const matchKeyword: (keyword: string, query: string) => LabelMatch | null;
 interface CompletionSection {
     name: string;
     rank?: number;
@@ -123,7 +124,7 @@ declare const completionKeys: {
 declare function autocompleteOf(state: EditorState): AutocompleteState | null;
 declare const completionSources: _editor_components_core.Facet<CompletionSource, readonly CompletionSource[]>;
 declare function defineAutocomplete({ sources, ...options }?: AutocompleteOptions): Extension;
-export { type AnnouncedList, type AutocompleteOptions, type AutocompleteState, type Completion, type CompletionAnnouncements, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, acceptCompletion, acceptCompletionAt, autocompleteOf, closeCompletion, completionKeys, completionSources, defineAutocomplete, highlightCompletion, matchLabel, openCompletion, openCompletionWith, setCompletionList };
+export { type AnnouncedList, type AutocompleteOptions, type AutocompleteState, type Completion, type CompletionAnnouncements, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, acceptCompletion, acceptCompletionAt, autocompleteOf, closeCompletion, completionKeys, completionSources, defineAutocomplete, highlightCompletion, matchKeyword, matchLabel, openCompletion, openCompletionWith, setCompletionList };
 
 // ./react
 import * as react from "react";

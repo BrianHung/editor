@@ -424,3 +424,33 @@ test("Shift+Tab on a bullet inside a toggle takes it out as a bullet, after the 
   await expect(text.locator(":scope > [data-node=toggle_list] > li > p")).toHaveText(["tog"]);
   await expect(text.locator(":scope > ul:not([data-node]) > li", { hasText: /^a$/ })).toHaveCount(1);
 });
+
+test("Tab on a bullet right after a toggle nests it in the toggle, as its last block, as Notion's does", async ({ page }) => {
+  const text = textOf(page);
+  await text.locator(":scope > p").last().click();
+  await focusSettled(page);
+  await page.keyboard.type("/toggle list");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("tog");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("- a");
+  await page.keyboard.press("Shift+Tab");
+  await expect(text.locator(":scope > ul:not([data-node]) > li", { hasText: /^a$/ })).toHaveCount(1);
+  await page.keyboard.press("Tab");
+  await expect(text.locator("[data-node=toggle_list] ul > li")).toHaveText("a");
+  await expect(text.locator(":scope > ul:not([data-node]) > li", { hasText: /^a$/ })).toHaveCount(0);
+  await page.keyboard.type("b");
+  await expect(text.locator("[data-node=toggle_list] ul > li")).toHaveText("ab");
+});
+
+test("in a window as narrow as a phone's, the block handle stays hidden rather than clipped at the edge", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/examples/page-editor/");
+  const line = textOf(page).locator(":scope > p").first();
+  await line.hover();
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await expect(page.locator("[data-slot=block-handle]")).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await line.hover({ position: { x: 10, y: 5 } });
+  await expect(page.getByRole("button", { name: "Block options" }).first()).toBeVisible();
+});

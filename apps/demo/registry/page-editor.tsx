@@ -106,7 +106,7 @@ export interface PageOptions {
   codeBlock?: CodeBlockOptions;
   /** Options for equations (`defineMath`): `edit` for where their TeX is edited, `inline: false` for block equations only. */
   math?: MathOptions;
-  /** Options for the page's keys (`defineBlockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests` for Tab to nest a block in the one above. */
+  /** Options for the page's keys (`defineBlockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests: false` for Tab not to nest a block in the one above (on by default). */
   blockKeys?: BlockKeysOptions;
   /** The colors pasted ones become the nearest of, and copied ones are written as. Default `palette` from color-palette. */
   palette?: Palette;
@@ -206,7 +206,8 @@ export function definePage({
       lists,
       // A new code block starts in the language picked last, as Notion's do.
       codeBlock: { defaultLanguage: lastCodeLanguage, ...codeBlock },
-      blockKeys,
+      // Tab nests a block in the one above it, a toggle, quote or list, as Notion's does.
+      blockKeys: { tabNests: true, ...blockKeys },
       color: { paste: matchPalette(palette), blocks: ["paragraph", "heading"] },
       clipboard: { colors: { palette, scheme: "light" } },
     }),

@@ -1,5 +1,7 @@
 import { Priority, defineKeymap, deleteBackward, indent, outdent, union, withPriority } from "@editor-components/core";
+import { Fragment, type Node } from "prosemirror-model";
 import { type Command, TextSelection } from "prosemirror-state";
+import { canJoin } from "prosemirror-transform";
 
 /** Tab never moves focus out of the page, so what you type next lands in it. Runs after every other Tab. */
 const keepFocus: Command = () => true;
@@ -44,28 +46,51 @@ const selectBlockThenAll: Command = (state, dispatch) => {
 
 /**
  * Move the textblock at the selection into the block above it, as its last block: under a list's
- * last item, into a toggle, a toggle heading, a quote or a callout. False where the block above
- * holds no blocks (a paragraph, a heading), and in a list item, a table cell or code, whose Tab is their own.
+ * last item, into a toggle, a toggle heading, a quote or a callout. The first item of a list goes
+ * as an item of a list of its kind, joining one that ends the block above. False where the block
+ * above holds no blocks (a paragraph, a heading), and in a later item or line of a list, a table
+ * cell or code, whose Tab is their own.
  */
 const nestInBlockAbove: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
   const block = $from.parent;
   if (!block.isTextblock || block.type.spec.code || !$from.sameParent($to) || $from.depth < 1) return false;
-  const parent = $from.node(-1);
-  const index = $from.index(-1);
-  if (index === 0 || parent.type.name === "list_item" || parent.type.spec.tableRole) return false;
+  // What moves, from where: the textblock, or a list's first item in a list of its own kind.
+  let depth = $from.depth;
+  let moved: Node = block;
+  let from = $from.before();
+  let to = $from.after();
+  if ($from.node(-1).type.name === "list_item") {
+    if ($from.depth < 3 || $from.index(-1) !== 0 || $from.index(-2) !== 0) return false;
+    const list = $from.node(-2);
+    depth -= 2;
+    moved = list.copy(Fragment.from($from.node(-1)));
+    from = list.childCount === 1 ? $from.before(-2) : $from.before(-1);
+    to = list.childCount === 1 ? $from.after(-2) : $from.after(-1);
+  }
+  const parent = $from.node(depth - 1);
+  const index = $from.index(depth - 1);
+  if (index === 0 || parent.type.spec.tableRole) return false;
   let target = parent.child(index - 1);
-  let end = $from.before() - 1; // the end of the block above's content
+  let end = $from.before(depth) - 1; // the end of the block above's content
   // Into a list's last item: one level, so a list nested at the end of that item doesn't take it.
   while (target.lastChild?.type.name === "list_item") {
     target = target.lastChild;
     end -= 1;
   }
-  if (target.isTextblock || target.isAtom || !target.canReplaceWith(target.childCount, target.childCount, block.type)) return false;
+  if (target.isTextblock || target.isAtom || !target.canReplaceWith(target.childCount, target.childCount, moved.type)) return false;
   if (dispatch) {
-    const start = $from.before();
-    const tr = state.tr.delete(start, $from.after()).insert(end, block);
-    tr.setSelection(TextSelection.create(tr.doc, end + ($from.pos - start), end + ($to.pos - start)));
+    const offset = end + (moved === block ? 0 : 2) - $from.before();
+    const tr = state.tr.delete(from, to).insert(end, moved);
+    let anchor = $from.pos + offset;
+    let head = $to.pos + offset;
+    if (moved !== block && target.lastChild?.type === moved.type && canJoin(tr.doc, end)) {
+      const joined = tr.steps.length;
+      tr.join(end);
+      anchor = tr.mapping.slice(joined).map(anchor);
+      head = tr.mapping.slice(joined).map(head);
+    }
+    tr.setSelection(TextSelection.create(tr.doc, anchor, head));
     dispatch(tr.scrollIntoView());
   }
   return true;

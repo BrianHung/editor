@@ -164,7 +164,16 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
   const selection = focused ? selected : null;
   useEffect(() => dispatch({ type: "select", target: selection }), [selection]);
 
-  const shown = live(state.shown);
+  // Text selected over the pointer's link has its toolbar up: the card waits, as Notion's does.
+  const selectedRange = useEditorState(({ selection }) => (selection.empty ? "" : `${selection.from}:${selection.to}`));
+  const uncovered = (preview: Preview | null): Preview | null => {
+    if (!selectedRange || !preview || preview.source === SELECTION) return preview;
+    const [from = 0, to = 0] = selectedRange.split(":").map(Number);
+    const { target } = preview;
+    const [start, end] = target.kind === "link" ? [target.from, target.to] : [target.pos, target.pos + 1];
+    return start < to && end > from ? null : preview;
+  };
+  const shown = uncovered(live(state.shown));
   const anchor = useMemo(() => {
     if (!view || !shown) return null;
     const { source, target } = shown;
@@ -187,5 +196,5 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
     [view],
   );
   const close = useCallback(() => dispatch({ type: "close" }), []);
-  return { open: !!shown, target: shown?.target ?? null, pending: live(state.resting)?.target ?? null, anchor, popupProps, close };
+  return { open: !!shown, target: shown?.target ?? null, pending: uncovered(live(state.resting))?.target ?? null, anchor, popupProps, close };
 }
