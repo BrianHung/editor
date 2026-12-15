@@ -3,7 +3,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { defineLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
-import { useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
+import { keepFocus, useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -189,7 +189,7 @@ function EditWithSuggestions({ link, suggestions, label }: { link: UseLinkPopove
                 aria-selected={s === highlighted}
                 data-highlighted={s === highlighted ? "" : undefined}
                 tabIndex={-1}
-                onMouseDown={(e) => e.preventDefault()}
+                onMouseDown={keepFocus()}
                 onMouseMove={() => setActive(i)}
                 onClick={() => link.submit(s.href)}
                 className="flex min-h-7 cursor-default items-center gap-[9px] rounded-(--editor-menu-item-radius) py-1 pr-2 pl-[9px] data-highlighted:bg-editor-menu-highlight"

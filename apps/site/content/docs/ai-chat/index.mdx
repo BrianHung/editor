@@ -134,19 +134,32 @@ function Box() {
 
 ### Stop
 
-While `status` is `submitted` or `streaming`, Stop takes Send's place and calls `stop()`. The reply keeps what came, and the box takes the next message.
+Send turns into Stop while the reply streams. Pass `streaming` while `status` is `submitted` or `streaming`, and `stop` as `onStop`: the reply keeps what came, and the box takes the next message.
 
 ```tsx
 import { useChat } from "@ai-sdk/react";
+import { markdownOf } from "@editor-components/markdown";
+import { useEditorState } from "@editor-components/react";
+import { DefaultChatTransport } from "ai";
 import { MessageComposer } from "@/components/message-composer";
 
-function SendOrStop({ status, stop }: Pick<ReturnType<typeof useChat>, "status" | "stop">) {
-  return status === "submitted" || status === "streaming" ? (
-    <button type="button" aria-label="Stop" onClick={stop}>
-      ■
-    </button>
-  ) : (
-    <MessageComposer.Send />
+const transport = new DefaultChatTransport({ api: "/api/chat" });
+
+function Box() {
+  const { sendMessage, status, stop } = useChat({ transport });
+  const markdown = useEditorState(markdownOf);
+  return (
+    <MessageComposer
+      streaming={status === "submitted" || status === "streaming"}
+      onStop={stop}
+      onSend={({ doc }) => sendMessage({ text: markdown.serialize(doc) })}
+    >
+      <MessageComposer.Content />
+      <MessageComposer.Footer>
+        <MessageComposer.Attach />
+        <MessageComposer.Send />
+      </MessageComposer.Footer>
+    </MessageComposer>
   );
 }
 ```

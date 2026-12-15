@@ -13,7 +13,9 @@ import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import {
   type ComponentProps,
+  type ComponentRef,
   createContext,
+  forwardRef,
   type ReactElement,
   type ReactNode,
   useContext,
@@ -54,9 +56,12 @@ const icon = "size-(--editor-toolbar-icon-size)";
 const toolbarSeparator = "mx-0.5 my-1 w-px self-stretch bg-editor-toolbar-border";
 
 /** A line between groups of buttons, in the toolbar's border color: `Toolbar.Separator`, styled. */
-export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof Toolbar.Separator>) {
-  return <Toolbar.Separator className={cn(toolbarSeparator, className)} {...props} />;
-}
+export const ToolbarSeparator = forwardRef<ComponentRef<typeof Toolbar.Separator>, ComponentProps<typeof Toolbar.Separator>>(function ToolbarSeparator(
+  { className, ...props },
+  ref,
+) {
+  return <Toolbar.Separator ref={ref} className={cn(toolbarSeparator, className)} {...props} />;
+});
 
 /** A button's tooltip from its title, "Bold ⌘B": the words, then each key of the last word in its own box. */
 function Hint({ title, children }: { title: string; children: ReactElement }) {

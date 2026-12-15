@@ -1,7 +1,7 @@
 import { openCompletionWith } from "@editor-components/autocomplete";
 import { defineComposer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
-import { Editor, useCommand, useEditorState } from "@editor-components/react";
+import { Editor, keepFocus, useCommand, useEditorState } from "@editor-components/react";
 import * as React from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { SlashMenu } from "@/components/ui/slash-menu";
@@ -31,7 +31,7 @@ function SlashButton() {
     <button
       type="button"
       aria-label="Commands"
-      onMouseDown={(e) => e.preventDefault()}
+      onMouseDown={keepFocus()}
       onClick={() => run(openCompletionWith("/"))}
       className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
     >

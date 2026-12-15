@@ -830,6 +830,20 @@
       ]
     },
     {
+      "name": "streamdown-reply",
+      "type": "registry:component",
+      "title": "Streamdown Reply",
+      "description": "An assistant's reply parsed and streamed by Streamdown and drawn by the editor's content styles: the code block header with its language and Copy, links and tables, so a reply looks like a Message. For AiChat's renderReply.",
+      "dependencies": ["@editor-components/code-block", "@editor-components/react", "streamdown"],
+      "registryDependencies": ["@editor/init", "@editor/ai-chat", "@editor/editor-icons"],
+      "files": [
+        {
+          "path": "registry/streamdown-reply.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
       "name": "ai-edit",
       "type": "registry:block",
       "title": "AI Edit",

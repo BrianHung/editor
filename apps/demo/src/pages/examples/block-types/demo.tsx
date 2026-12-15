@@ -1,5 +1,5 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { Editor, useEditorState, useEditorView } from "@editor-components/react";
+import { Editor, keepFocus, useEditorState, useEditorView } from "@editor-components/react";
 import { currentChoice, useBlockChoices } from "@/components/ui/block-types";
 
 const extension = defineBasicExtension();
@@ -17,7 +17,7 @@ function TurnInto() {
           type="button"
           aria-pressed={current === type.id}
           disabled={!type.turnInto}
-          onMouseDown={(event) => event.preventDefault()}
+          onMouseDown={keepFocus()}
           onClick={() => view && type.turnInto?.(view.state, view.dispatch, view)}
           className="flex items-center gap-1.5 rounded-editor-menu-item border border-editor-menu-border px-2 py-1 text-editor-menu-foreground text-sm aria-pressed:bg-editor-menu-highlight disabled:opacity-50"
         >

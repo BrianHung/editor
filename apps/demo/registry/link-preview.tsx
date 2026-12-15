@@ -4,7 +4,7 @@ import { PreviewCard } from "@base-ui/react/preview-card";
 import type { LinkPreviewTarget } from "@editor-components/link-popover";
 import { type UseLinkPreviewOptions, useLinkPreview } from "@editor-components/link-popover/react";
 import { usePortalContainer, type VirtualAnchor } from "@editor-components/react";
-import { type ReactNode, Suspense, use, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type { LinkPreviewTarget };
@@ -120,13 +120,18 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
 }
 
 function Pending({ promise, fallback }: { promise: Promise<ReactNode>; fallback: ReactNode }) {
-  return (
-    <Suspense fallback={fallback ?? <div className="h-10 animate-pulse rounded-md bg-editor-menu-hover" />}>
-      <Resolved promise={promise} />
-    </Suspense>
-  );
-}
-
-function Resolved({ promise }: { promise: Promise<ReactNode> }) {
-  return <>{use(promise)}</>;
+  const [resolved, setResolved] = useState<{ node: ReactNode } | null>(null);
+  useEffect(() => {
+    let live = true;
+    setResolved(null);
+    promise.then(
+      (node) => live && setResolved({ node }),
+      () => live && setResolved({ node: null }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [promise]);
+  if (resolved) return <>{resolved.node}</>;
+  return <>{fallback ?? <div className="h-10 animate-pulse rounded-md bg-editor-menu-hover" />}</>;
 }

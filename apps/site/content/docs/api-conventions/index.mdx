@@ -121,6 +121,22 @@ Parts render no classes. One `data-*` convention covers parts, node views, `toDO
 - A part, inside a node or beside it, has `data-slot="<feature>-<part>"`: `checklist-box`, `mention-icon`, `media-block`, `autocomplete-item`.
 - Every other `data-*` is a state or a value, such as `data-highlighted`, `data-checked="true"` or `data-kind="person"`.
 
+A button beside the text takes `onMouseDown={keepFocus()}`, which keeps focus and the selection in the text; `useCommand` then runs on them. `keepFocus(onMouseDown)` calls your own handler too.
+
+```tsx
+import { toggleMark } from "@editor-components/core";
+import { keepFocus, useCommand } from "@editor-components/react";
+
+function BoldButton() {
+  const run = useCommand();
+  return (
+    <button type="button" onMouseDown={keepFocus()} onClick={() => run(toggleMark("strong"))}>
+      Bold
+    </button>
+  );
+}
+```
+
 ## Render
 
 Every part that draws an element takes `render`, as Base UI's. Its type is `RenderProp<T>`, for the part's tag `T`: an element of yours, drawn in the part's place with its props merged over (class names joined, styles merged, both handlers and both refs kept), or a function of the part's props, `(props: ComponentPropsWithRef<T>) => ReactElement`:

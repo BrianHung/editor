@@ -6,7 +6,7 @@ import { union } from "@editor-components/core";
 import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { defineMentionsMarkdown } from "@editor-components/mentions/markdown";
 import { Message as MessagePrimitive } from "@editor-components/message/react";
-import type { ComponentProps } from "react";
+import { type ComponentProps, type ComponentRef, forwardRef } from "react";
 import { defineMessage, type MessageOptions } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
 
@@ -41,9 +41,10 @@ export interface MessageProps extends ComponentProps<typeof MessagePrimitive.Roo
  * between its blocks, each the editor's own when unset), and a caret follows the last character
  * while it streams.
  */
-function Root({ variant = "plain", className, children, ...props }: MessageProps) {
+const Root = forwardRef<ComponentRef<typeof MessagePrimitive.Root>, MessageProps>(function Root({ variant = "plain", className, children, ...props }, ref) {
   return (
     <MessagePrimitive.Root
+      ref={ref}
       data-variant={variant}
       className={cn(
         "min-w-0",
@@ -59,11 +60,14 @@ function Root({ variant = "plain", className, children, ...props }: MessageProps
       {children ?? <Content />}
     </MessagePrimitive.Root>
   );
-}
+});
 
 /** The message's text. */
-function Content({ className, ...props }: ComponentProps<typeof MessagePrimitive.Content>) {
-  return <MessagePrimitive.Content className={cn("break-words", className as string)} {...props} />;
-}
+const Content = forwardRef<ComponentRef<typeof MessagePrimitive.Content>, ComponentProps<typeof MessagePrimitive.Content>>(function Content(
+  { className, ...props },
+  ref,
+) {
+  return <MessagePrimitive.Content ref={ref} className={cn("break-words", className as string)} {...props} />;
+});
 
 export const Message = Object.assign(Root, { Content });

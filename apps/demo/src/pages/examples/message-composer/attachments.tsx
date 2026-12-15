@@ -3,8 +3,7 @@ import { union } from "@editor-components/core";
 import type { MediaUpload } from "@editor-components/media";
 import { Editor } from "@editor-components/react";
 import * as React from "react";
-import { EditorIcons } from "@/components/ui/editor-icons";
-import { defineMessage, MessageComposer, useFilePicker } from "@/components/message-composer";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
 
 const failed = new Set<string>();
 
@@ -32,25 +31,6 @@ const upload: MediaUpload = (file, { onProgress, signal }) =>
     });
   });
 
-/** A button of the app's own that picks files for the tray: `useFilePicker` adds them through `useComposer().addFiles`. */
-function AttachButton() {
-  const [pick, input] = useFilePicker();
-  return (
-    <>
-      <button
-        type="button"
-        aria-label="Attach files"
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={pick}
-        className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
-      >
-        <EditorIcons.plus className="size-4" />
-      </button>
-      {input}
-    </>
-  );
-}
-
 /**
  * Files in a tray above the text: paste or drop them, or pick them with the button. Each uploads as
  * it goes in, and the message goes out once they are all in. From the start of the text, ← goes
@@ -77,7 +57,7 @@ export function AttachmentsDemo() {
           <MessageComposer.Content />
           <MessageComposer.Footer>
             <MessageComposer.Start>
-              <AttachButton />
+              <MessageComposer.Attach />
             </MessageComposer.Start>
             <MessageComposer.End>
               <MessageComposer.Send />

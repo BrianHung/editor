@@ -7,11 +7,11 @@ import { defineKeymap, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf, type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
-import { shallowEqual, useEditorState, useEditorView, useExtension } from "@editor-components/react";
+import { keepFocus, shallowEqual, useEditorState, useEditorView, useExtension } from "@editor-components/react";
 import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
-import { createContext, type ReactNode, type RefObject, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, forwardRef, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { rememberCodeLanguage } from "@/components/ui/code-language-menu";
 import { ColorItems, rememberColor, useRecentColors } from "@/components/ui/color-menu";
 import {
@@ -100,7 +100,7 @@ export interface BlockMenuState {
   /** Props for each submenu's popup, so the pointer moving onto one keeps the handle. */
   submenuProps?: object;
   /** Where an action wants focus once the menu closes (a new caption), for the menu's `finalFocus`. */
-  focusAfter: RefObject<(() => HTMLElement | null) | null>;
+  focusAfter: { current: (() => HTMLElement | null) | null };
 }
 
 const BlockMenuContext = createContext<BlockMenuState | null>(null);
@@ -146,15 +146,14 @@ const focusAfterClose = (focusAfter: { current: (() => HTMLElement | null) | nul
  * action, or where the action asked. Inside `BlockHandle.Menu` or `BlockActionsButton`; give it
  * `filter.popup` and the menu's `focus` from `useBlockMenuState`.
  */
-export function BlockMenuContent({
-  focus,
-  filter,
-  className,
-  ...props
-}: EditorMenuContentProps & { focus: ReturnType<typeof useMenuFocus>; filter: ReturnType<typeof useMenuFilter> }) {
+export const BlockMenuContent = forwardRef<
+  HTMLDivElement,
+  EditorMenuContentProps & { focus: ReturnType<typeof useMenuFocus>; filter: ReturnType<typeof useMenuFilter> }
+>(function BlockMenuContent({ focus, filter, className, ...props }, ref) {
   const { focusAfter } = useBlockMenu();
   return (
     <EditorMenuContent
+      ref={ref}
       aria-label="Block"
       data-menu="block"
       {...props}
@@ -163,7 +162,7 @@ export function BlockMenuContent({
       finalFocus={focusAfterClose(focusAfter, focus.finalFocus)}
     />
   );
-}
+});
 
 /** Who last changed a block and when, as the host knows it: authorship lives outside the document. */
 export interface LastEdited {
@@ -630,7 +629,7 @@ export function BlockActionsButton({
           setOpen(next);
         }}
       >
-        <EditorMenuTrigger aria-label="Block actions" className={className} onMouseDown={(e) => e.preventDefault()}>
+        <EditorMenuTrigger aria-label="Block actions" className={className} onMouseDown={keepFocus()}>
           <EditorIcons.more aria-hidden className="size-4" />
         </EditorMenuTrigger>
         <BlockMenuProvider value={state}>

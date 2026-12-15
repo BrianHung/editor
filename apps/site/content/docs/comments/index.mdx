@@ -57,7 +57,19 @@ export function Page() {
 }
 ```
 
-Load the anchors your app has with `setComments(anchors)` once the editor is ready, and again whenever they change in storage. With the [Page Editor](/docs/page-editor/#comments), pass the extension and anchor the comment in `onCommentSend`.
+Load the anchors your app has with `setComments(anchors)`. `useCommandEffect` inside `Editor.Root` runs it once the editor is ready, and again when the anchors change in storage:
+
+```tsx
+import { type CommentAnchor, setComments } from "@editor-components/comments";
+import { useCommandEffect } from "@editor-components/react";
+
+function SavedComments({ anchors }: { anchors: CommentAnchor[] }) {
+  useCommandEffect(() => setComments(anchors), [anchors]);
+  return null;
+}
+```
+
+With the [Page Editor](/docs/page-editor/#comments), pass the extension and anchor the comment in `onCommentSend`.
 
 ## Anchors
 
