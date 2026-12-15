@@ -80,13 +80,14 @@ Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 
 `FormattingToolbar`'s default row is `MarkButtons` and the color menu. Give it children and they are the row instead, so a toolbar above an issue's description can offer lists and a link and leave color out:
 
 ```tsx
+import { Toolbar } from "@editor-components/toolbar/react";
 import { FormattingToolbar, LinkButton, ListButtons, MarkButtons, toolbarSeparator } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/page-editor";
 
 <FormattingToolbar>
   <MarkButtons marks={["strong", "em", "code"]} />
   <LinkButton onLink={openLink} />
-  <div className={toolbarSeparator} />
+  <Toolbar.Separator className={toolbarSeparator} />
   <ListButtons />
 </FormattingToolbar>;
 ```

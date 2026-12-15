@@ -7,7 +7,7 @@ Core is a light layer over ProseMirror and never hides it: `EditorState`, `Edito
 ## Installation
 
 ```bash
-npm i -E @editor-components/core@alpha
+npm install @editor-components/core
 ```
 
 ## Usage

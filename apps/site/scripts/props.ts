@@ -163,7 +163,6 @@ const site = fileURLToPath(new URL("..", import.meta.url));
 
 export type PropRow = { name: string; type: string; default?: string; description?: string };
 
-/** The tables, read from the types. */
 /** JSDoc tags a description may carry; any other `@word` that starts a line is the text's own. */
 const TAGS = new Set(["default", "deprecated", "example", "param", "returns", "see", "since", "throws", "internal", "remarks"]);
 
@@ -183,6 +182,7 @@ function docOf(symbol: ts.Symbol, checker: ts.TypeChecker): string {
     .trim();
 }
 
+/** The tables, read from the types. */
 export function propsTables(tables: Record<string, Spec> = TABLES): Record<string, PropRow[] | string[][]> {
   const config = ts.getParsedCommandLineOfConfigFile(join(site, "tsconfig.json"), {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} });
   if (!config) throw new Error("apps/site/tsconfig.json doesn't parse");
@@ -241,53 +241,50 @@ export function propsTables(tables: Record<string, Spec> = TABLES): Record<strin
     if (inherited && spec.rest) rows.push({ name: "…", type: "", description: `The rest of ${spec.rest} props.` });
     return rows;
   };
-  source.statements
-    .filter(ts.isTypeAliasDeclaration)
-    .filter((decl) => decl.name.text.startsWith("T"))
-    .forEach((decl, i) => {
-      const [table, spec] = specs[i] as [string, Spec];
-      out[table] = rowsOf(checker.getTypeAtLocation(decl.name), spec);
-    });
+  /** The generated alias `name`, which the entry above declares for each table and namespace. */
+  const alias = (name: string) => {
+    const decl = source.statements.find((s): s is ts.TypeAliasDeclaration => ts.isTypeAliasDeclaration(s) && s.name.text === name);
+    if (!decl) throw new Error(`${entry}: no type ${name}`);
+    return decl.name;
+  };
+  specs.forEach(([table, spec], i) => {
+    out[table] = rowsOf(checker.getTypeAtLocation(alias(`T${i}`)), spec);
+  });
 
-  source.statements
-    .filter(ts.isTypeAliasDeclaration)
-    .filter((decl) => decl.name.text.startsWith("N"))
-    .forEach((decl, i) => {
-      const [key, { from, namespace }] = Object.entries(PARTS)[i] as [string, (typeof PARTS)[string]];
-      const parts: string[][] = [];
-      for (const part of checker.getPropertiesOfType(checker.getTypeAtLocation(decl.name))) {
-        if (!/^[A-Z]/.test(part.name)) continue;
-        // A part the namespace re-exports (`export { Attachment } from "./attachments"`) has its docs and code where it is declared.
-        const own = part.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(part) : part;
-        const declaration = own.valueDeclaration ?? own.declarations?.[0];
-        if (!declaration) continue;
-        const type = checker.getTypeOfSymbolAtLocation(own, declaration);
-        const props = type.getCallSignatures()[0]?.getParameters()[0];
-        if (!props) continue;
-        const name = `${namespace}.${part.name}`;
-        const about = docOf(own, checker);
-        if (!about) problems.push(`${from} ${name}`);
-        parts.push([`\`${name}\``, about]);
-        const element = (ts.isPropertySignature(declaration) || ts.isPropertyAssignment(declaration) ? undefined : declaration) ?? declaration;
-        out[`${key}${part.name}Props`] = rowsOf(checker.getTypeOfSymbolAtLocation(props, element), { from, type: name, rest: "its element's" });
-        const data = new Map<string, string>();
-        const visit = (node: ts.Node) => {
-          const attr = ts.isJsxAttribute(node) ? node.name.getText() : ts.isPropertyAssignment(node) && ts.isStringLiteral(node.name) ? node.name.text : "";
-          if (attr.startsWith("data-") && !data.has(attr)) {
-            const init = ts.isJsxAttribute(node) ? node.initializer : (node as ts.PropertyAssignment).initializer;
-            const literal = init && ts.isStringLiteral(init) ? init.text : undefined;
-            const said = DATA[`${name}.${attr}`] ?? DATA[`${namespace}.${attr}`] ?? DATA[attr];
-            if (attr === "data-slot" && literal) data.set(attr, `\`${literal}\`. ${said}`);
-            else if (said) data.set(attr, said);
-            else problems.push(`${from} ${name} ${attr} (describe it in DATA)`);
-          }
-          ts.forEachChild(node, visit);
-        };
-        visit(declaration);
-        out[`${key}${part.name}Data`] = [...data].map(([attr, said]) => [`\`${attr}\``, said]);
-      }
-      out[`${key}Parts`] = parts.sort(([a], [b]) => Number(b?.endsWith(".Root`")) - Number(a?.endsWith(".Root`")));
-    });
+  Object.entries(PARTS).forEach(([key, { from, namespace }], i) => {
+    const parts: string[][] = [];
+    for (const part of checker.getPropertiesOfType(checker.getTypeAtLocation(alias(`N${i}`)))) {
+      if (!/^[A-Z]/.test(part.name)) continue;
+      // A part the namespace re-exports (`export { Attachment } from "./attachments"`) has its docs and code where it is declared.
+      const own = part.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(part) : part;
+      const declaration = own.valueDeclaration ?? own.declarations?.[0];
+      if (!declaration) continue;
+      const type = checker.getTypeOfSymbolAtLocation(own, declaration);
+      const props = type.getCallSignatures()[0]?.getParameters()[0];
+      if (!props) continue;
+      const name = `${namespace}.${part.name}`;
+      const about = docOf(own, checker);
+      if (!about) problems.push(`${from} ${name}`);
+      parts.push([`\`${name}\``, about]);
+      out[`${key}${part.name}Props`] = rowsOf(checker.getTypeOfSymbolAtLocation(props, declaration), { from, type: name, rest: "its element's" });
+      const data = new Map<string, string>();
+      const visit = (node: ts.Node) => {
+        const attr = ts.isJsxAttribute(node) ? node.name.getText() : ts.isPropertyAssignment(node) && ts.isStringLiteral(node.name) ? node.name.text : "";
+        if (attr.startsWith("data-") && !data.has(attr)) {
+          const init = ts.isJsxAttribute(node) ? node.initializer : (node as ts.PropertyAssignment).initializer;
+          const literal = init && ts.isStringLiteral(init) ? init.text : undefined;
+          const said = DATA[`${name}.${attr}`] ?? DATA[`${namespace}.${attr}`] ?? DATA[attr];
+          if (attr === "data-slot" && literal) data.set(attr, `\`${literal}\`. ${said}`);
+          else if (said) data.set(attr, said);
+          else problems.push(`${from} ${name} ${attr} (describe it in DATA)`);
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(declaration);
+      out[`${key}${part.name}Data`] = [...data].map(([attr, said]) => [`\`${attr}\``, said]);
+    }
+    out[`${key}Parts`] = parts.sort(([a], [b]) => Number(b?.endsWith(".Root`")) - Number(a?.endsWith(".Root`")));
+  });
   if (problems.length) throw new Error(`These members have no doc comment, which their docs table needs:\n  ${problems.join("\n  ")}`);
   return out;
 }

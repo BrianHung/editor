@@ -5,15 +5,13 @@ description: Add the editor to a React app, with the shadcn/ui CLI or by hand.
 
 import * as api from "@/docs/api";
 
-**Alpha.** The packages are at `1.0.0-alpha`, and APIs may change between alphas, so keep exact versions in your `package.json`: the version you tested, not a range a later install can move. The manual commands here pass `-E`; for the CLI, see [Components](#components).
-
 ## Requirements
 
 React 18 or 19. The styled components use Tailwind CSS v4 and shadcn/ui's conventions: its color variables, such as `--primary`, and `cn` from `@/lib/utils`. The headless parts need neither.
 
 ## Components
 
-Each component is a shadcn/ui registry item. The CLI copies its source into your project (the page editor and the composers into `components`, the parts they use into `components/ui`) and installs the packages it uses, pinned to the versions it was built for. Run `npx shadcn@latest init` first if your project doesn't use shadcn/ui yet; it needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up for each framework (Next.js, Vite, React Router and more).
+Each component is a shadcn/ui registry item. The CLI copies its source into your project (the page editor and the composers into `components`, the parts they use into `components/ui`) and installs the packages it uses. Run `npx shadcn@latest init` first if your project doesn't use shadcn/ui yet; it needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up for each framework (Next.js, Vite, React Router and more).
 
 Name the registry in `components.json` once, as the namespace `@editor`:
 
@@ -29,15 +27,7 @@ Then add components by name:
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor" />
 
-The CLI hands each item's versions to your package manager, which writes them as it saves any other: pnpm and bun keep them exact, and npm writes a `^` range unless you tell it to save exact versions. Do that once, before the first `add`:
-
-```bash
-npm config set save-exact true --location=project
-```
-
-It writes `save-exact=true` to the project's `.npmrc`, so `@editor-components/*` stays at the alpha the item was built for and `prosemirror-view` at `1.44.3`, the release `@handlewithcare/react-prosemirror` is built against.
-
-Every item needs `@editor/init`, which the CLI adds with the first one: `@editor-components/core` and `@editor-components/react`, ProseMirror at the versions they are built for, and the editor's stylesheets, imported in your CSS (`app/globals.css` in Next.js, `src/index.css` in Vite). Its first line puts the editor's [layers](/docs/styling/#layers-and-overrides) after Tailwind's preflight and before its utilities, so the text keeps its styles and a class such as `min-h-96` on an editor wins over the editor's own CSS:
+Every item needs `@editor/init`, which the CLI adds with the first one: `@editor-components/core` and `@editor-components/react`, ProseMirror and `@handlewithcare/react-prosemirror`, and the editor's stylesheets, imported in your CSS (`app/globals.css` in Next.js, `src/index.css` in Vite). Its first line puts the editor's [layers](/docs/styling/#layers-and-overrides) after Tailwind's preflight and before its utilities, so the text keeps its styles and a class such as `min-h-96` on an editor wins over the editor's own CSS:
 
 ```css title="app/globals.css"
 @layer theme, base, components, editor-components, utilities;
@@ -64,7 +54,7 @@ export default function Page() {
 
 Without Tailwind or shadcn/ui, install the packages and compose the parts yourself. They render no styles; their state is in ARIA and `data-*` attributes.
 
-<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/basic@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha" />
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/basic @editor-components/extensions @editor-components/code-block" />
 
 ```tsx title="app/page.tsx"
 "use client";

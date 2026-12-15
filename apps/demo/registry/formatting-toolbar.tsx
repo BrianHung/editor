@@ -79,9 +79,16 @@ export interface FormattingToolbarProps {
    * `LinkButton`, `ColorMenu` and the rest, in any order. Leave `ColorMenu` out for a row without color.
    */
   children?: ReactNode;
-  /** The marks to offer, in order; those the schema lacks are left out. Default bold, italic, underline, strikethrough and code. A link is `LinkButton`, not a mark here. */
+  /**
+   * The marks the default row offers, in order; those the schema lacks are left out. A link is
+   * `LinkButton`, not a mark here. Not read when you give `children`: give `MarkButtons` its own
+   * `marks`. Default bold, italic, underline, strikethrough and code.
+   */
   marks?: string[];
-  /** The colors the color menu offers. Default `palette` from color-palette. */
+  /**
+   * The colors the default row's color menu offers. Not read when you give `children`: give
+   * `ColorMenu` its own `palette`. Default `palette` from color-palette.
+   */
   palette?: Palette;
 }
 
@@ -101,12 +108,19 @@ export function FormattingToolbar({ className, children, marks, palette }: Forma
 
 const TEXT = ["text"];
 
+export interface BlockTypeButtonProps {
+  /** The block type's id: `"bulleted-list"`, `"heading-2"`. */
+  id: string;
+  /** Its tooltip. Default the type's label and shortcut. */
+  title?: string;
+}
+
 /**
  * A button for one block type, by its id (`"bulleted-list"`, `"heading-2"`; Block Types lists
  * them): on while the selection is in one, and pressed again, back to text. Shown when the editor
  * has the type.
  */
-export function BlockTypeButton({ id, title }: { id: string; title?: string }) {
+export function BlockTypeButton({ id, title }: BlockTypeButtonProps) {
   const ids = useMemo(() => [id], [id]);
   const [choice] = useBlockChoices({ ids });
   const [text] = useBlockChoices({ ids: TEXT });

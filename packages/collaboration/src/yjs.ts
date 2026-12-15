@@ -21,6 +21,29 @@ interface AwarenessUser {
   color?: string;
 }
 
+type ChangeListener = (change: { added: number[]; updated: number[]; removed: number[] }, origin: unknown) => void;
+
+/**
+ * `awareness` as y-prosemirror's cursor plugin should hear it: without changes to this client's own
+ * state alone. The plugin redraws on every change, and it sets this client's cursor itself as the
+ * selection moves, so each move would be redrawn once more after the fact. In a view that commits
+ * a redraw later than its transaction (react-prosemirror's), that redraw writes the selection back
+ * over a key pressed meanwhile: Shift+ArrowLeft three times selected two characters.
+ */
+function othersIn(awareness: Awareness): Awareness {
+  const heard = new WeakMap<ChangeListener, ChangeListener>();
+  const on = (name: string, listener: ChangeListener) => {
+    if (name !== "change") return awareness.on(name, listener);
+    const filtered: ChangeListener = (change, origin) => {
+      if ([...change.added, ...change.updated, ...change.removed].some((id) => id !== awareness.clientID)) listener(change, origin);
+    };
+    heard.set(listener, filtered);
+    awareness.on(name, filtered);
+  };
+  const off = (name: string, listener: ChangeListener) => awareness.off(name, heard.get(listener) ?? listener);
+  return new Proxy(awareness, { get: (target, key, receiver) => (key === "on" ? on : key === "off" ? off : Reflect.get(target, key, receiver)) });
+}
+
 /**
  * Other people's cursors from a Yjs awareness, through y-prosemirror's `yCursorPlugin` drawing this
  * package's carets.
@@ -28,7 +51,7 @@ interface AwarenessUser {
 export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
   const identity = (u: AwarenessUser | undefined, clientId: number) => identify(String(clientId), u, String(clientId));
-  const cursors = yCursorPlugin(awareness, {
+  const cursors = yCursorPlugin(othersIn(awareness), {
     // y-prosemirror builds a caret with no view to hand, so in the page's document, as its own caret is.
     cursorBuilder: (u: AwarenessUser, clientId: number) => activity.caret(identity(u, clientId), document),
     selectionBuilder: (u: AwarenessUser, clientId: number) => selectionAttrs(identity(u, clientId)),

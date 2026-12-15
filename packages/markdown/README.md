@@ -5,7 +5,7 @@ Markdown in and out for `@editor-components/core`: a `Markdown` that serializes 
 ## Installation
 
 ```bash
-npm i -E @editor-components/markdown@alpha prosemirror-markdown
+npm install @editor-components/markdown prosemirror-markdown
 ```
 
 ## Usage

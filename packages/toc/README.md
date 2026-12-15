@@ -5,7 +5,7 @@ A table of contents for `@editor-components/core`: the document's headings as a 
 ## Installation
 
 ```bash
-npm i -E @editor-components/toc@alpha @editor-components/block-ids@alpha
+npm install @editor-components/toc @editor-components/block-ids
 ```
 
 ## Usage

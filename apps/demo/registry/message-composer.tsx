@@ -229,17 +229,17 @@ export interface MessageComposerSendProps extends ComponentProps<typeof Composer
 
 /**
  * Send, by the --editor-send-* tokens: an arrow in a circle, off while there's nothing to send.
- * Given words (`<Send>Save</Send>`), it is as wide as they are.
+ * An icon of yours (an `svg` alone) keeps the circle; anything else (`<Send>Save</Send>`,
+ * `<Send>{t("save")}</Send>`) makes it as wide as its content.
  */
 function Send({ className, idle, children, ...props }: MessageComposerSendProps) {
   const { isEmpty } = useComposer();
   if (idle && isEmpty) return idle;
-  const words = typeof children === "string" || typeof children === "number";
   return (
     <ComposerPrimitive.Send
       className={cn(
-        "inline-flex h-(--editor-send-size) w-[var(--editor-send-width,var(--editor-send-size))] flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97] disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:[display:var(--editor-send-disabled-display)]",
-        words && "w-auto px-3 font-medium text-[13px]",
+        "inline-flex h-(--editor-send-size) min-w-(--editor-send-size) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97] disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:[display:var(--editor-send-disabled-display)]",
+        "px-3 font-medium text-[13px] has-[>svg:only-child]:w-[var(--editor-send-width,var(--editor-send-size))] has-[>svg:only-child]:px-0",
         className,
       )}
       {...props}

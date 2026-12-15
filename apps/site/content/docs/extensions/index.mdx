@@ -7,7 +7,7 @@ import * as api from "@/docs/api";
 
 An extension is a value: nodes, marks, plugins and keys. `union` combines several into one. `@editor-components/core` builds them and has no UI; it works with any ProseMirror view.
 
-<PackageManagers install="-E @editor-components/core@alpha" />
+<PackageManagers install="@editor-components/core" />
 
 ```ts title="editor.ts"
 import { createState, defineMarks, defineNodes, definePlugin, dispatchTransaction, isActive, union } from "@editor-components/core";
@@ -45,7 +45,7 @@ Helpers take a state or a view. Commands are ProseMirror `Command`s.
 
 `@editor-components/extensions` has one extension per feature. `defineBasicExtension()`, from its own package `@editor-components/basic`, includes them all, and code blocks from `@editor-components/code-block`. Feature packages depend on `extensions`, never the reverse.
 
-<PackageManagers install="-E @editor-components/extensions@alpha @editor-components/core@alpha" />
+<PackageManagers install="@editor-components/extensions @editor-components/core" />
 
 ```ts title="editor.ts"
 import { union } from "@editor-components/core";

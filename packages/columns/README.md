@@ -5,7 +5,7 @@ Columns for `@editor-components/core`: blocks side by side. Drop a block beside 
 ## Installation
 
 ```bash
-npm i -E @editor-components/columns@alpha
+npm install @editor-components/columns
 ```
 
 ## Usage

@@ -25,16 +25,25 @@ const NAMESPACE = "@editor/";
  * Every range for a package someone else publishes: what our packages and the registry's source
  * ask for, and what the packages those depend on ask of it as peers. A registry item names the
  * narrowest, so a second `shadcn add` doesn't find the first one's install too new (prosemirror-view,
- * which @handlewithcare/react-prosemirror peers on exactly).
+ * which @handlewithcare/react-prosemirror peers on exactly). A package that peers on another
+ * exactly is named at the version installed here: its next release may ask for another one.
  */
 const manifests = [...readdirSync(join(root, "packages")).map((dir) => json(join(root, "packages", dir, "package.json"))), json(join(demo, "package.json"))];
 const ranges = new Map();
-const want = (name, range, by) => (name in versions ? null : ranges.set(name, [...(ranges.get(name) ?? []), { range, by }]));
+const exact = new Map();
+function want(name, range, by) {
+  if (!(name in versions)) ranges.set(name, [...(ranges.get(name) ?? []), { range, by }]);
+}
 for (const m of manifests) for (const [name, range] of Object.entries({ ...m.dependencies, ...m.peerDependencies })) want(name, range, m.name);
 for (const name of [...ranges.keys()]) {
   const file = join(root, "node_modules", name, "package.json");
   if (!existsSync(file)) continue;
-  for (const [peer, range] of Object.entries(json(file).peerDependencies ?? {})) if (ranges.has(peer)) want(peer, range, name);
+  const { version, peerDependencies = {} } = json(file);
+  for (const [peer, range] of Object.entries(peerDependencies)) {
+    if (!ranges.has(peer)) continue;
+    want(peer, range, name);
+    if (semver.valid(range)) exact.set(name, version);
+  }
 }
 /** `name` at the one of its ranges inside every other: `prosemirror-view@1.44.3`. */
 function pinned(name) {
@@ -44,7 +53,7 @@ function pinned(name) {
   if (!narrowest) throw new Error(`${name}: no version satisfies all of ${asked.map(({ range, by }) => `${range} (${by})`).join(", ")}`);
   return `${name}@${narrowest.range}`;
 }
-const pin = (dep) => (/(?<=.)@/.test(dep) ? dep : dep in versions ? `${dep}@${versions[dep]}` : pinned(dep));
+const pin = (dep) => (/(?<=.)@/.test(dep) ? dep : dep in versions ? `${dep}@${versions[dep]}` : exact.has(dep) ? `${dep}@${exact.get(dep)}` : pinned(dep));
 
 // Each item declares what its files import, so `npx shadcn add` installs all of it.
 const packageOf = (spec) => spec.split("/", spec.startsWith("@") ? 2 : 1).join("/");

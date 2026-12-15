@@ -7,8 +7,15 @@
       "name": "init",
       "type": "registry:style",
       "title": "Init",
-      "description": "What every other item needs, added once: the editor core and React bindings, ProseMirror at the versions they are built for, and in your CSS the tokens, Tailwind theme, shadcn/ui colors and content styles, with the editor's layers between Tailwind's base and its utilities so a class wins over the editor.",
-      "dependencies": ["@editor-components/core", "@editor-components/react", "prosemirror-model", "prosemirror-state", "prosemirror-view"],
+      "description": "What every other item needs, added once: the editor core and React bindings, ProseMirror and react-prosemirror at the versions they are built for, and in your CSS the tokens, Tailwind theme, shadcn/ui colors and content styles, with the editor's layers between Tailwind's base and its utilities so a class wins over the editor.",
+      "dependencies": [
+        "@editor-components/core",
+        "@editor-components/react",
+        "@handlewithcare/react-prosemirror",
+        "prosemirror-model",
+        "prosemirror-state",
+        "prosemirror-view"
+      ],
       "registryDependencies": ["utils"],
       "css": {
         "@layer theme, base, components, editor-components, utilities": {},

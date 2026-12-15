@@ -76,8 +76,13 @@ const modeFacet = defineFacet<EditorMode, EditorMode>({
 /** Holds the mode, so `setMode` swaps it while the editor runs. */
 const modeCompartment = defineCompartment("mode");
 
+export interface ModeOptions {
+  /** What the person may do. Default `"edit"`. */
+  mode?: EditorMode;
+}
+
 /** The editor's mode, `"edit"` by default, which `setMode` switches while it runs. */
-export function defineMode({ mode = "edit" }: { mode?: EditorMode } = {}): Extension<never, never> {
+export function defineMode({ mode = "edit" }: ModeOptions = {}): Extension<never, never> {
   return modeCompartment.of(modeFacet.of(mode));
 }
 

@@ -7,7 +7,7 @@ An edit re-tokenizes only the code blocks it touched; every other block's decora
 ## Installation
 
 ```bash
-npm i -E @editor-components/code-highlights@alpha @pierre/highlights
+npm install @editor-components/code-highlights @pierre/highlights@^0.6.0
 ```
 
 ## Usage

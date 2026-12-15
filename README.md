@@ -15,11 +15,11 @@ A rich-text editor for React, on ProseMirror, built from pieces you pick and sty
 
 ## Installation
 
-**Alpha.** The packages are at `1.0.0-alpha`, and APIs may change between alphas. Pin exact versions: install the `alpha` tag with `-E`, as below, so `package.json` names the version you tested, and move every `@editor-components/*` package together. They are ES modules only, for Node.js 20 or later and any bundler.
-
 ```bash
-npm i -E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha @editor-components/basic@alpha
+npm install @editor-components/react @editor-components/core @editor-components/extensions @editor-components/code-block @editor-components/basic
 ```
+
+The packages are ES modules only, for Node.js 20 or later and any bundler.
 
 ## Usage
 
