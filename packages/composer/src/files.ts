@@ -24,6 +24,7 @@ export class FileStore implements AttachmentFiles {
 
   /** Hold a file, and its `text` when it is text pasted; any other text file up to 1 MB is read for it. */
   add(id: string, file: File, text: string | null = null) {
+    // An object URL is the origin's, not a window's: one made here shows in an editor in an iframe too.
     this.files.set(id, { file, preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : null, text });
     this.changed();
     if (text === null && file.type.startsWith("text/") && file.size <= READ_LIMIT)

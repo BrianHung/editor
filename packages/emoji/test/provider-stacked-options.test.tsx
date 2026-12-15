@@ -10,11 +10,18 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { defineEmoji, defineEmojiCompletions } from "../src";
 import { useEmojiCompletions } from "../src/react";
+import { useEditorEmojiStore } from "../src/react/use-editor-emoji-store";
 
 afterEach(cleanup);
 HTMLCanvasElement.prototype.getContext = () => null;
 
 let view: EditorView;
+
+/** A part that keeps the emoji data in the editor, as a picker would, whichever list parts come and go. */
+function Data() {
+  useEditorEmojiStore();
+  return null;
+}
 
 function Completions({ limit }: { limit: number }) {
   useEmojiCompletions({ limit });
@@ -43,6 +50,7 @@ function Owned({ a, b }: { a: boolean; b: boolean }) {
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
       <div ref={mount} />
       <Editor.Provider view={owned} state={state}>
+        <Data />
         {a && <Completions limit={2} />}
         {b && <Completions limit={5} />}
       </Editor.Provider>

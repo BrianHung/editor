@@ -24,6 +24,7 @@ function schedule() {
 function subscribe(listener: () => void) {
   if (!listeners.size) {
     schedule();
+    // One clock for every editor on the page, so the page's document: an editor in an iframe shares the top page's day.
     document.addEventListener("visibilitychange", changed);
   }
   listeners.add(listener);

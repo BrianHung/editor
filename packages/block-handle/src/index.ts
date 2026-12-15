@@ -161,7 +161,8 @@ function dragImage(view: EditorView, block: BlockRange): Element | null {
   }
   // Inside the editor's parent, so its tokens and styles apply to the copy.
   (view.dom.parentElement ?? view.dom.ownerDocument.body).append(stack);
-  setTimeout(() => stack.remove());
+  // Once the browser has taken it as the drag image: the next task of the editor's window.
+  (view.dom.ownerDocument.defaultView ?? globalThis).setTimeout(() => stack.remove());
   return stack;
 }
 
