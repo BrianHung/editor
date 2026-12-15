@@ -10,7 +10,7 @@ import { codeLanguageMenuOf } from "#internal";
 import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { type ComponentType, forwardRef, useCallback } from "react";
 import { useCodeBlockLabels } from "./labels";
-import * as CodeBlock from "./parts";
+import { CodeBlockHeader } from "./header";
 import { CodeBlockContext, type UseCodeBlock } from "./use-code-block";
 
 /** The code block a view draws, from its node props: what it puts in `CodeBlockContext`. */
@@ -80,7 +80,7 @@ const lineNumbers = (text: string) => Array.from({ length: text.split("\n").leng
  * given (a diagram drawn from it); with `numbered`, a gutter of line numbers before the code. See
  * `defineCodeBlockViews`.
  */
-export function codeBlockView(Header: ComponentType = CodeBlock.Header, Preview?: ComponentType, numbered = false) {
+export function codeBlockView(Header: ComponentType = CodeBlockHeader, Preview?: ComponentType, numbered = false) {
   return forwardRef<HTMLPreElement, NodeViewComponentProps>(function CodeBlockView({ nodeProps, children, ...props }, ref) {
     const value = useCodeBlockState();
     const { node, language, wrap, menuOpen } = value;

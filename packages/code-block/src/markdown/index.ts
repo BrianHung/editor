@@ -58,6 +58,12 @@ const captionedFences: MarkdownItPlugin = (md) => {
   });
 };
 
+/** Options for `defineCodeBlockMarkdown`. */
+export interface CodeBlockMarkdownOptions {
+  /** Read and write a fence's caption, as `defineCodeBlock({ captions })` has them. Defaults to true. */
+  captions?: boolean;
+}
+
 /**
  * Code blocks as fenced code with their language, ```` ```ts ````, so GitHub highlights them, and
  * a Mermaid block as ```` ```mermaid ````. What else a block keeps goes after the language, where
@@ -66,7 +72,7 @@ const captionedFences: MarkdownItPlugin = (md) => {
  * `code_figure`, the code and its `code_caption`. Indented code reads as a block with no language.
  * With `captions: false`, for `defineCodeBlock({ captions: false })`, a fence's caption is dropped.
  */
-export const defineCodeBlockMarkdown = ({ captions = true }: { captions?: boolean } = {}) =>
+export const defineCodeBlockMarkdown = ({ captions = true }: CodeBlockMarkdownOptions = {}) =>
   defineMarkdown({
     plugins: captions ? [captionedFences] : [],
     nodes: {

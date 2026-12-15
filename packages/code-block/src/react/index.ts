@@ -7,10 +7,11 @@ export { CodeBlockLabels } from "./labels";
 export { type UseCodeBlock, useCodeBlock } from "./use-code-block";
 export { type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, useCodeLanguageMenu } from "./use-code-language-menu";
 export * as CodeBlock from "./parts";
+export { CodeBlockHeader } from "./header";
 
 /** Options for `defineCodeBlockViews`. */
 export interface CodeBlockViewOptions {
-  /** Your own header, drawn from `useCodeBlock()`; `CodeBlock.Header` by default. */
+  /** Your own header, drawn from `useCodeBlock()`; `CodeBlockHeader` by default. */
   header?: ComponentType;
   /** What shows under the code: a diagram from `@editor-components/mermaid/react`. */
   preview?: ComponentType;
