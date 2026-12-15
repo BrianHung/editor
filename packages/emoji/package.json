@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/emoji",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Emoji for @editor-components/core: :shortcode: conversion, : completions and a picker, as plain Unicode text.",
   "keywords": [
     "prosemirror",
@@ -55,9 +55,9 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@editor-components/autocomplete": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/autocomplete": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "@emoji-components/core": "^1.0.0-alpha.4",
     "emoji-components": "^1.0.0-alpha.4",
     "prosemirror-inputrules": "^1.5.1",
@@ -84,11 +84,11 @@
     }
   },
   "devDependencies": {
-    "@editor-components/autocomplete": "^1.0.0-alpha.0",
-    "@editor-components/basic": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/autocomplete": "^1.0.0-alpha.1",
+    "@editor-components/basic": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "@editor-components/test-utils": "*",
     "@emoji-components/core": "^1.0.0-alpha.4",
     "@emoji-components/data": "^1.0.0-alpha.4",

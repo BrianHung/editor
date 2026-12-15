@@ -4,7 +4,7 @@
   "title": "Color Palette",
   "description": "Nine named colors for text and backgrounds, light and dark, and PaletteStyle, which writes them as the CSS variables defineColor's names resolve to. Edit it, or bring your own.",
   "dependencies": [
-    "@editor-components/extensions@1.0.0-alpha.0"
+    "@editor-components/extensions@1.0.0-alpha.1"
   ],
   "files": [
     {

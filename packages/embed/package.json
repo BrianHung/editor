@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/embed",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Embeds for @editor-components/core: pages from the sites you choose in sandboxed iframes, and link cards, from a pasted link.",
   "keywords": [
     "prosemirror",
@@ -64,11 +64,11 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/markdown": "^1.0.0-alpha.0",
-    "@editor-components/media": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/markdown": "^1.0.0-alpha.1",
+    "@editor-components/media": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "prosemirror-history": "^1.5.0",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
@@ -91,12 +91,12 @@
     }
   },
   "devDependencies": {
-    "@editor-components/basic": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/markdown": "^1.0.0-alpha.0",
-    "@editor-components/media": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/basic": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/markdown": "^1.0.0-alpha.1",
+    "@editor-components/media": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "@editor-components/test-utils": "*",
     "@handlewithcare/react-prosemirror": "^3.4.1",
     "@types/react": "^19.2.0",

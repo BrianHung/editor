@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/comments",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Comments for @editor-components/core: anchors that map through every change, with storage left to the app.",
   "keywords": [
     "prosemirror",
@@ -51,8 +51,8 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "prosemirror-history": "^1.5.0",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
@@ -73,10 +73,10 @@
     }
   },
   "devDependencies": {
-    "@editor-components/basic": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/basic": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "@editor-components/test-utils": "*",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.0",

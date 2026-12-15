@@ -4,13 +4,13 @@
   "title": "Message Composer",
   "description": "A message box from parts: MessageComposer owns the editor and the key that sends; put MessageComposer.Content, .Send and controls of your own anywhere inside. @, / and : menus, an edit mode, a pending send.",
   "dependencies": [
-    "@editor-components/code-block@1.0.0-alpha.0",
-    "@editor-components/composer@1.0.0-alpha.0",
-    "@editor-components/core@1.0.0-alpha.0",
-    "@editor-components/emoji@1.0.0-alpha.0",
-    "@editor-components/extensions@1.0.0-alpha.0",
-    "@editor-components/mentions@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0"
+    "@editor-components/code-block@1.0.0-alpha.1",
+    "@editor-components/composer@1.0.0-alpha.1",
+    "@editor-components/core@1.0.0-alpha.1",
+    "@editor-components/emoji@1.0.0-alpha.1",
+    "@editor-components/extensions@1.0.0-alpha.1",
+    "@editor-components/mentions@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
     "utils",

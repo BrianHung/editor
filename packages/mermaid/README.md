@@ -3,7 +3,7 @@
 Mermaid diagrams drawn from code blocks in an [@editor-components](https://editor-components.brianhung.me) editor.
 
 ```sh
-npm install @editor-components/mermaid mermaid
+npm i -E @editor-components/mermaid@alpha mermaid
 ```
 
 ```tsx

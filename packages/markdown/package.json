@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/markdown",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Markdown in and out for @editor-components/core: a Markdown serializer and parser built from each package's rules over prosemirror-markdown and markdown-it, with each package's rules contributed through a facet, and Markdown on the clipboard.",
   "keywords": [
     "prosemirror",
@@ -41,7 +41,7 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.1",
     "prosemirror-markdown": "^1.14.1",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4"
@@ -54,20 +54,20 @@
     "markdown-it": "^15.0.3"
   },
   "devDependencies": {
-    "@editor-components/basic": "^1.0.0-alpha.0",
-    "@editor-components/code-block": "^1.0.0-alpha.0",
-    "@editor-components/columns": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/embed": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/math": "^1.0.0-alpha.0",
-    "@editor-components/media": "^1.0.0-alpha.0",
-    "@editor-components/mentions": "^1.0.0-alpha.0",
-    "@editor-components/mermaid": "^1.0.0-alpha.0",
-    "@editor-components/page": "^1.0.0-alpha.0",
-    "@editor-components/table": "^1.0.0-alpha.0",
+    "@editor-components/basic": "^1.0.0-alpha.1",
+    "@editor-components/code-block": "^1.0.0-alpha.1",
+    "@editor-components/columns": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/embed": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/math": "^1.0.0-alpha.1",
+    "@editor-components/media": "^1.0.0-alpha.1",
+    "@editor-components/mentions": "^1.0.0-alpha.1",
+    "@editor-components/mermaid": "^1.0.0-alpha.1",
+    "@editor-components/page": "^1.0.0-alpha.1",
+    "@editor-components/table": "^1.0.0-alpha.1",
     "@editor-components/test-utils": "*",
-    "@editor-components/toc": "^1.0.0-alpha.0",
+    "@editor-components/toc": "^1.0.0-alpha.1",
     "jsdom": "^26.1.0",
     "prosemirror-markdown": "^1.14.1",
     "prosemirror-model": "^1.25.13",

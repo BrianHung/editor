@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/code-highlights",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Syntax highlighting for @editor-components code blocks with @pierre/highlights: each block highlighted once its language loads, then only the lines an edit changes.",
   "keywords": [
     "prosemirror",
@@ -48,16 +48,16 @@
     "gen:languages": "node scripts/gen-languages.mjs"
   },
   "peerDependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.1",
     "@pierre/highlights": "^0.6.0",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
     "prosemirror-view": "^1.44.3"
   },
   "devDependencies": {
-    "@editor-components/basic": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
+    "@editor-components/basic": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
     "@pierre/highlights": "^0.6.0",
     "jsdom": "^26.1.0",
     "prosemirror-model": "^1.25.13",

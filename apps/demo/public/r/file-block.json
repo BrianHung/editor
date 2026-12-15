@@ -5,8 +5,8 @@
   "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs defineFile from @editor-components/media.",
   "dependencies": [
     "@base-ui/react",
-    "@editor-components/media@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0"
+    "@editor-components/media@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
     "utils",

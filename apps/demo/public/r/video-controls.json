@@ -4,7 +4,7 @@
   "title": "Video Controls",
   "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs defineVideo and defineVideoViews from @editor-components/media.",
   "dependencies": [
-    "@editor-components/media@1.0.0-alpha.0"
+    "@editor-components/media@1.0.0-alpha.1"
   ],
   "registryDependencies": [
     "https://editor-components.brianhung.me/r/media-controls.json"

@@ -4,10 +4,10 @@
   "title": "Mention Menu",
   "description": "An @ menu of people, pages, issues, channels or any kind of your own, under their headings, and with dates, days first (@today, @tomorrow, @next friday, @dec 25), on Autocomplete Menu. mentionCompletions, searchMentions, dateCompletions and applyMention for sources of your own.",
   "dependencies": [
-    "@editor-components/autocomplete@1.0.0-alpha.0",
-    "@editor-components/core@1.0.0-alpha.0",
-    "@editor-components/mentions@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0",
+    "@editor-components/autocomplete@1.0.0-alpha.1",
+    "@editor-components/core@1.0.0-alpha.1",
+    "@editor-components/mentions@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1",
     "prosemirror-view"
   ],
   "registryDependencies": [

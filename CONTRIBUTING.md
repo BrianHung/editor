@@ -70,7 +70,7 @@ comes from a private package, `@brianhung/docs-ui`, so installing it needs a Git
 All `@editor-components/*` packages version together (changesets' `fixed` group): a release moves
 every package to the same version, so any two packages of one version work together. The last
 published version is `1.0.0-alpha.0`, of `core`, `extensions` and `react` only; the next release,
-`1.0.0-alpha.1`, is the first of the other 25.
+`1.0.0-alpha.1`, is the first of the other 27.
 
 | Stage | Versions | What may change |
 |---|---|---|

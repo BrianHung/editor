@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/message",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "A message shown, not edited: a document or Markdown, finished or still streaming, drawn with the same schema and node views as the box that wrote it.",
   "keywords": [
     "prosemirror",
@@ -53,9 +53,9 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/markdown": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/markdown": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "@handlewithcare/react-prosemirror": "^3.4.1",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
@@ -78,12 +78,12 @@
     }
   },
   "devDependencies": {
-    "@editor-components/code-block": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/markdown": "^1.0.0-alpha.0",
-    "@editor-components/mentions": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/code-block": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/markdown": "^1.0.0-alpha.1",
+    "@editor-components/mentions": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "@handlewithcare/react-prosemirror": "^3.4.1",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.0",

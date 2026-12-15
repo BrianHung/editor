@@ -5,8 +5,8 @@
   "description": "A Base UI popover for an equation's TeX, previewed in place as you type. Needs defineMath and defineMathViews.",
   "dependencies": [
     "@base-ui/react",
-    "@editor-components/math@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0"
+    "@editor-components/math@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
     "utils",

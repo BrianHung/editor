@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/extensions",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Nodes, marks, keys and input rules for @editor-components/core, one extension per feature.",
   "keywords": [
     "prosemirror",
@@ -262,8 +262,8 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/markdown": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/markdown": "^1.0.0-alpha.1",
     "prosemirror-commands": "^1.7.1",
     "prosemirror-drop-indicator": "^0.1.4",
     "prosemirror-dropcursor": "^1.8.4",
@@ -280,11 +280,11 @@
     "prosemirror-view": "^1.44.3"
   },
   "devDependencies": {
-    "@editor-components/basic": "^1.0.0-alpha.0",
-    "@editor-components/code-block": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/markdown": "^1.0.0-alpha.0",
-    "@editor-components/table": "^1.0.0-alpha.0",
+    "@editor-components/basic": "^1.0.0-alpha.1",
+    "@editor-components/code-block": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/markdown": "^1.0.0-alpha.1",
+    "@editor-components/table": "^1.0.0-alpha.1",
     "@editor-components/test-utils": "*",
     "jsdom": "^26.1.0",
     "prosemirror-commands": "^1.7.1",

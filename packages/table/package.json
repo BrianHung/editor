@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/table",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Tables for @editor-components/core, on prosemirror-tables, with row and column controls for React.",
   "keywords": [
     "prosemirror",
@@ -62,10 +62,10 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/markdown": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/markdown": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "@handlewithcare/react-prosemirror": "^3.4.1",
     "prosemirror-history": "^1.5.0",
     "prosemirror-model": "^1.25.13",
@@ -78,12 +78,12 @@
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
-    "@editor-components/basic": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/markdown": "^1.0.0-alpha.0",
-    "@editor-components/math": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/basic": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/markdown": "^1.0.0-alpha.1",
+    "@editor-components/math": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "@editor-components/test-utils": "*",
     "@handlewithcare/react-prosemirror": "^3.4.1",
     "@testing-library/react": "^16.3.0",

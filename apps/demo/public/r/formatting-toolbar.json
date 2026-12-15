@@ -5,11 +5,11 @@
   "description": "Mark buttons as a toolbar row, or a toolbar after the selection (BubbleToolbar): turn into, marks, link, equation, color, clear formatting, quote, code block, lists, comment and your actions, in Base UI popovers and menus.",
   "dependencies": [
     "@base-ui/react",
-    "@editor-components/core@1.0.0-alpha.0",
-    "@editor-components/extensions@1.0.0-alpha.0",
-    "@editor-components/math@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0",
-    "@editor-components/toolbar@1.0.0-alpha.0",
+    "@editor-components/core@1.0.0-alpha.1",
+    "@editor-components/extensions@1.0.0-alpha.1",
+    "@editor-components/math@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1",
+    "@editor-components/toolbar@1.0.0-alpha.1",
     "prosemirror-state",
     "prosemirror-view",
     "react-aria"

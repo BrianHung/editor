@@ -5,9 +5,9 @@
   "description": "The parts image, video and embed controls are made of: a toolbar in a media block's top corner (alignment, caption, the original, replace, delete), and a picker under an empty block with tabs, a link field and an upload button. On Base UI.",
   "dependencies": [
     "@base-ui/react",
-    "@editor-components/media@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0",
-    "@editor-components/toolbar@1.0.0-alpha.0",
+    "@editor-components/media@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1",
+    "@editor-components/toolbar@1.0.0-alpha.1",
     "react-aria"
   ],
   "registryDependencies": [

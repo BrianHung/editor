@@ -4,9 +4,9 @@
   "title": "Embed Controls",
   "description": "Embeds and bookmarks: the link picker of an empty embed and the toolbar of one (alignment, caption, the original, convert, replace, delete). On Media Controls. Paste Menu offers a pasted link as one. Its hint names the sites the editor's providers embed. Needs defineEmbed and defineEmbedViews.",
   "dependencies": [
-    "@editor-components/core@1.0.0-alpha.0",
-    "@editor-components/embed@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0"
+    "@editor-components/core@1.0.0-alpha.1",
+    "@editor-components/embed@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
     "https://editor-components.brianhung.me/r/media-controls.json",

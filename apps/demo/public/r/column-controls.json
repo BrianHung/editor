@@ -5,8 +5,8 @@
   "description": "The handle between two columns, on Base UI: a line down the gap that drags to share the row between them. Needs defineColumns.",
   "dependencies": [
     "@base-ui/react",
-    "@editor-components/columns@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0"
+    "@editor-components/columns@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
     "utils"

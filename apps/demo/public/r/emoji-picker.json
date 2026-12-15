@@ -5,9 +5,9 @@
   "description": "An emoji picker in a Base UI popover, opened from a toolbar or composer button; it inserts at the selection.",
   "dependencies": [
     "@base-ui/react",
-    "@editor-components/emoji@1.0.0-alpha.0",
+    "@editor-components/emoji@1.0.0-alpha.1",
     "emoji-components@1.0.0-alpha.4",
-    "@editor-components/react@1.0.0-alpha.0"
+    "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
     "utils",

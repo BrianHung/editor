@@ -5,7 +5,7 @@
   "description": "A menu in the editor's look, on Base UI's Menu: items with an icon, description and shortcut, radio items, submenus. The + menu of a message box, a toolbar's Turn into.",
   "dependencies": [
     "@base-ui/react",
-    "@editor-components/react@1.0.0-alpha.0"
+    "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
     "utils",

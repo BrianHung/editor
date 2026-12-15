@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/find",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Find and replace for @editor-components/core: matches marked in the text, options for case, whole words and regular expressions, and headless React parts.",
   "keywords": [
     "prosemirror",
@@ -48,9 +48,9 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "@react-aria/live-announcer": "^3.5.1",
     "prosemirror-keymap": "^1.2.3",
     "prosemirror-model": "^1.25.13",
@@ -83,11 +83,11 @@
     }
   },
   "devDependencies": {
-    "@editor-components/basic": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
-    "@editor-components/review": "^1.0.0-alpha.0",
+    "@editor-components/basic": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
+    "@editor-components/review": "^1.0.0-alpha.1",
     "@editor-components/test-utils": "*",
     "@react-aria/live-announcer": "^3.5.1",
     "@testing-library/react": "^16.3.0",

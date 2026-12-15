@@ -5,8 +5,8 @@
   "description": "A page's header above its title: a cover across the page (Change cover, Reposition), an icon over its edge, and Add icon and Add cover on hover; and the page's appearance settings (typeface, small text, full width) for a menu. On Base UI.",
   "dependencies": [
     "@base-ui/react",
-    "@editor-components/page@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0",
+    "@editor-components/page@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1",
     "react-aria"
   ],
   "registryDependencies": [

@@ -4,8 +4,8 @@
   "title": "Block Types",
   "description": "How the editor's block types look (blockTypes from @editor-components/extensions/block-types, which each extension adds to): the icon each names, and the order and rows of the toolbar's block menu and a block's Turn into, with looks keyed by id for a style's own words, keys and icons.",
   "dependencies": [
-    "@editor-components/extensions@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0",
+    "@editor-components/extensions@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1",
     "prosemirror-state"
   ],
   "registryDependencies": [

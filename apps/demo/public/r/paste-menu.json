@@ -4,9 +4,9 @@
   "title": "Paste Menu",
   "description": "The menu under a web address pasted over no selection, as Notion's: Mention, URL, Bookmark and Embed, as the editor's extensions offer them (defineMentions with resolveLink, defineEmbed). The arrows move, Enter picks, Escape or typing keeps the link. On Autocomplete Menu.",
   "dependencies": [
-    "@editor-components/autocomplete@1.0.0-alpha.0",
-    "@editor-components/extensions@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0"
+    "@editor-components/autocomplete@1.0.0-alpha.1",
+    "@editor-components/extensions@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
     "https://editor-components.brianhung.me/r/autocomplete-menu.json",

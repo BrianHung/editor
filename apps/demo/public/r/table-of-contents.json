@@ -4,9 +4,9 @@
   "title": "Table of Contents",
   "description": "The table of contents block: a link to each heading, indented by its level, that scrolls to it. Needs defineTableOfContents.",
   "dependencies": [
-    "@editor-components/extensions@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0",
-    "@editor-components/toc@1.0.0-alpha.0"
+    "@editor-components/extensions@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1",
+    "@editor-components/toc@1.0.0-alpha.1"
   ],
   "registryDependencies": [
     "utils"

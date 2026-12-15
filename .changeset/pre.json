@@ -30,7 +30,41 @@
     "@editor-components/table": "1.0.0-alpha.0",
     "@editor-components/test-utils": "0.0.0",
     "@editor-components/toc": "1.0.0-alpha.0",
-    "@editor-components/toolbar": "1.0.0-alpha.0"
+    "@editor-components/toolbar": "1.0.0-alpha.0",
+    "@editor-components/basic": "1.0.0-alpha.0",
+    "@editor-components/message": "1.0.0-alpha.0",
+    "@editor-components/repo-tests": "0.0.0"
   },
-  "changesets": []
+  "changesets": [
+    "autocomplete",
+    "basic",
+    "block-handle",
+    "block-ids",
+    "block-selection",
+    "character-count",
+    "code-block",
+    "code-highlights",
+    "collaboration",
+    "columns",
+    "comments",
+    "composer",
+    "core",
+    "embed",
+    "emoji",
+    "extensions",
+    "find",
+    "link-popover",
+    "markdown",
+    "math",
+    "media",
+    "mentions",
+    "mermaid",
+    "message",
+    "page",
+    "react",
+    "review",
+    "table",
+    "toc",
+    "toolbar"
+  ]
 }
