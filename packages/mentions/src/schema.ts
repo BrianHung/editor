@@ -102,6 +102,15 @@ export interface MentionSpecOptions {
   selectable?: boolean;
 }
 
+/** A mention's attributes as its HTML has them, which `toDOM` and the React view both write so a copy keeps them. */
+export function mentionDOMAttrs(node: Node): Record<string, string> {
+  const attrs: Record<string, string> = { "data-node": "mention", "data-kind": node.attrs.kind, "data-id": node.attrs.id };
+  for (const name of OPTIONAL) if (node.attrs[name] != null) attrs[dataAttr(name)] = node.attrs[name];
+  // No label of its own: what shows (a link's address) isn't one, so the HTML says it is empty.
+  if (!node.attrs.label) attrs["data-label"] = "";
+  return attrs;
+}
+
 /**
  * A mention: an inline atom with `id`, `kind`, `label`, and optionally `icon`, `identifier`,
  * `status`, `url` and a date's `date`, `end`, `timeZone` and `format`. In HTML it is `<span data-node="mention" data-kind data-id>@<span data-slot="mention-label">label</span></span>`, with
@@ -131,7 +140,7 @@ export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: 
           const kind = dom.getAttribute("data-kind") || "person";
           const optional = Object.fromEntries(OPTIONAL.map((name) => [name, dom.getAttribute(dataAttr(name))]));
           const before = `${prefixOf(kinds, kind)}${optional.identifier ? `${optional.identifier} ` : ""}`;
-          const shown = dom.textContent ?? "";
+          const shown = dom.querySelector("[data-slot=mention-label]")?.textContent ?? dom.textContent ?? "";
           // A label given as an attribute is the label; one shown in place of none (a link's address) says so.
           const label = dom.getAttribute("data-label") ?? (before && shown.startsWith(before) ? shown.slice(before.length) : shown);
           return { id, kind, label, ...optional };
@@ -139,10 +148,7 @@ export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: 
       },
     ],
     toDOM: (node) => {
-      const attrs: Record<string, string> = { "data-node": "mention", "data-kind": node.attrs.kind, "data-id": node.attrs.id };
-      for (const name of OPTIONAL) if (node.attrs[name] != null) attrs[dataAttr(name)] = node.attrs[name];
-      // No label of its own: what shows (a link's address) isn't one, so the HTML says it is empty.
-      if (!node.attrs.label) attrs["data-label"] = "";
+      const attrs = mentionDOMAttrs(node);
       // The label in its own `[data-slot=mention-label]`, as `MentionView` draws it, for a hover card to read without the prefix.
       const mention = mentionAttrsOf(node);
       const label = mentionLabel(mention);

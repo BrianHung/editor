@@ -2,4 +2,4 @@
 export { dataAttr, OPTIONAL } from "./attrs";
 export { hasDatePicker } from "./dates/picker";
 export { linkHost } from "./links";
-export { mentionLabel, mentionText } from "./schema";
+export { mentionDOMAttrs, mentionLabel, mentionText } from "./schema";

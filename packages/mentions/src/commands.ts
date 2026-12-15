@@ -57,7 +57,8 @@ export const unmentionBackward: Command = (state, dispatch) => {
   const { selection } = state;
   if (dispatch) {
     const from = selection.from - before.nodeSize;
-    const text = (before.type.spec.leafText?.(before) ?? before.attrs.label).slice(0, -1);
+    // Less a character, not a UTF-16 unit: an emoji's two halves go together.
+    const text = [...(before.type.spec.leafText?.(before) ?? before.attrs.label)].slice(0, -1).join("");
     const tr = state.tr.delete(from, selection.from);
     if (text) tr.insertText(text, from);
     dispatch(tr.scrollIntoView());

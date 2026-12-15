@@ -1,5 +1,5 @@
 import { mentionAttrsOf } from "@editor-components/mentions";
-import { linkHost, mentionLabel } from "#internal";
+import { linkHost, mentionDOMAttrs, mentionLabel } from "#internal";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { useIsNodeSelected } from "@handlewithcare/react-prosemirror";
 import { forwardRef, type ReactNode } from "react";
@@ -14,7 +14,7 @@ export type MentionChipProps = NodeViewComponentProps & { labelElement?: ReactNo
 export const MentionChip = forwardRef<HTMLSpanElement, MentionChipProps>(function MentionChip({ nodeProps, children: _, labelElement, ...props }, ref) {
   const selected = useIsNodeSelected();
   const { node } = nodeProps;
-  const { id, kind, label, icon, identifier, status, url } = node.attrs;
+  const { kind, label, icon, identifier, url } = node.attrs;
   // A mention of a web page waits for its title: its host meanwhile.
   const loading = kind === "link" && !label && typeof url === "string";
   const text: string = node.type.spec.leafText?.(node) ?? label;
@@ -26,10 +26,7 @@ export const MentionChip = forwardRef<HTMLSpanElement, MentionChipProps>(functio
       {...props}
       ref={ref}
       contentEditable={false}
-      data-node="mention"
-      data-kind={kind}
-      data-id={id}
-      data-status={status ?? undefined}
+      {...mentionDOMAttrs(node)}
       data-selected={selected ? "" : undefined}
       data-loading={loading ? "" : undefined}
     >
