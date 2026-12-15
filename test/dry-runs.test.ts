@@ -407,13 +407,19 @@ const creatorsOn = ({
   toggleMark: () => [core.toggleMark("bold")],
   toggleTableHeader: () => [table.toggleTableHeader(tablePos, "row"), table.toggleTableHeader(tablePos, "column")],
   toggleWrap: () => [core.toggleWrap("blockquote")],
-  turnInto: () => [blockTypes.turnInto(heading.setHeading({ level: 2 }))],
+  turnInto: () => [
+    blockTypes.turnInto(heading.setHeading({ level: 2 })),
+    blockTypes.turnInto(flatList.toggleList({ kind: "bullet" }), { into: "list", children: true }),
+  ],
   wrapIn: () => [core.wrapIn("blockquote")],
   wrapInColumns: () => [columns.wrapInColumns(2)],
 });
 
 /** Dry runs still to fix, each in the package named: listed, so the test fails when one is fixed and its entry is left here. */
-const owed: Record<string, string> = {};
+const owed: Record<string, string> = {
+  "turnInto #2":
+    "extensions: with `children`, what it does depends on what the command makes of the blocks once they have left, so it builds the transaction (no state) to answer",
+};
 
 /** Counts, while on, what a dry run must not do anywhere: read `tr`, or step a transform (`new Transform(state.doc)` too). */
 const watch = { on: false, reads: 0, steps: 0 };

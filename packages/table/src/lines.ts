@@ -128,9 +128,13 @@ function duplicateLine(tr: Transaction, rect: TableRect, { axis, index }: TableL
   }
 }
 
-/** Empty every cell in `rect`, leaving each as a new cell of its kind is. */
-function clearLine(tr: Transaction, { table, map, tableStart, ...rect }: TableRect) {
-  for (const pos of map.cellsInRect(rect)) {
+/**
+ * Empty the cells of one line, merged ones reaching into it included, leaving each as a new cell of
+ * its kind is. Not the line's rect, which, grown over merged cells, reaches cells of other lines.
+ */
+function clearLine(tr: Transaction, { table, map, tableStart }: TableRect, { axis, index }: TableLine) {
+  const cells = new Set(map.map.filter((_, slot) => (axis === "row" ? Math.floor(slot / map.width) : slot % map.width) === index));
+  for (const pos of cells) {
     const cell = table.nodeAt(pos);
     const empty = cell?.type.createAndFill()?.content;
     if (!cell || !empty || cell.content.eq(empty)) continue;
@@ -163,18 +167,19 @@ export const actOnTableLine =
   (state, dispatch) => {
     const selection = lineSelection(state.doc, tablePos, line);
     const rect = selection && lineRect(state.doc, tablePos, line);
-    if (!selection || !rect || (action === "before" && line.index === 0 && hasTableHeader(rect.table, line.axis))) return false;
+    if (!selection || !rect) return false;
     const row = line.axis === "row";
+    const at = action === "before" ? (row ? rect.top : rect.left) : row ? rect.bottom : rect.right;
+    if (action === "before" && at === 0 && hasTableHeader(rect.table, line.axis)) return false;
     const whole = row ? rect.top === 0 && rect.bottom === rect.map.height : rect.left === 0 && rect.right === rect.map.width;
     if (action === "delete" && whole) return false;
     if (!dispatch) return true;
     const tr = state.tr.setSelection(selection);
     if (action === "before" || action === "after") {
-      const at = action === "before" ? (row ? rect.top : rect.left) : row ? rect.bottom : rect.right;
       if (row) addRow(tr, rect, at);
       else addColumn(tr, rect, at);
     } else if (action === "duplicate") duplicateLine(tr, rect, line);
-    else if (action === "clear") clearLine(tr, rect);
+    else if (action === "clear") clearLine(tr, rect, line);
     else removeLine(tr, rect, line.axis);
     dispatch(closeHistory(tr));
     return true;

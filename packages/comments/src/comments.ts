@@ -468,7 +468,12 @@ export function commentsPlugin(): Plugin<PluginState> {
       apply(tr, prev, _old, state) {
         const mapped = tr.docChanged ? mapComments(tr, prev.comments, prev.cuts) : { comments: prev.comments, cuts: prev.cuts, restored: false };
         let { comments, cuts, restored } = mapped;
-        if (tr.docChanged && isRemoteTransaction(tr, state)) comments = foundAgain(tr, state, prev.comments, comments);
+        if (tr.docChanged && isRemoteTransaction(tr, state)) {
+          // Found again elsewhere, or orphaned: the mapped highlight is no longer where the anchor is.
+          const again = foundAgain(tr, state, prev.comments, comments);
+          if (again !== comments) restored = true;
+          comments = again;
+        }
         let journal = prev.journal;
         const recalled = tr.docChanged && isHistoryTransaction(tr) ? recall(journal, tr, prev.comments, comments) : null;
         if (recalled) {

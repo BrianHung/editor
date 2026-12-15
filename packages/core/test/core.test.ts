@@ -250,7 +250,7 @@ test("an effect with a map moves through the steps after it; one whose place is 
   expect(sent && effectsOf(sent, at)).toEqual([11]);
 });
 
-test("rebaseTransaction: steps and effects over what was applied since; ProseMirror's meta kept, a plugin's own refused", () => {
+test("rebaseTransaction: steps and effects over what was applied since; its meta kept, a plugin's own refused", () => {
   const extension = union(
     basics(),
     definePlugin(() => history()),
@@ -262,7 +262,7 @@ test("rebaseTransaction: steps and effects over what was applied since; ProseMir
   const stale = addEffects(state.tr.insertText("big ", 7), at.of(11)).setMeta("addToHistory", false).setMeta("mine", true);
   const rebased = rebaseTransaction(stale, transactions, now);
   expect(rebased && now.apply(rebased).doc.textContent).toBe("Oh, hello big world");
-  expect(rebased && [effectsOf(rebased, at), rebased.getMeta("addToHistory"), rebased.getMeta("mine")]).toEqual([[15], false, undefined]);
+  expect(rebased && [effectsOf(rebased, at), rebased.getMeta("addToHistory"), rebased.getMeta("mine")]).toEqual([[15], false, true]);
   // Not reached by what was applied since.
   expect(rebaseTransaction(stale, [], now)).toBeNull();
   // An undo carries the history it leaves, for the older document: it can't be moved.

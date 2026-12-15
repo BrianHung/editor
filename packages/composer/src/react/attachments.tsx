@@ -11,11 +11,10 @@ import {
   uploadProgressOf,
 } from "@editor-components/composer";
 import { formatFileSize } from "@editor-components/extensions/files";
-import { useEditorState, useEditorView, useEffectListener, Part, type PartProps } from "@editor-components/react";
+import { keepFocus, useEditorState, useEditorView, useEffectListener, Part, type PartProps } from "@editor-components/react";
 import { type Command, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useCallback, useContext, useMemo, useRef, useSyncExternalStore } from "react";
-import { keepFocus } from "./keep-focus";
 import { useComposerLabels } from "./labels";
 
 const items = (tray: HTMLElement | null) => [...(tray?.querySelectorAll<HTMLElement>("[data-slot=composer-attachment]") ?? [])];

@@ -36,7 +36,11 @@ function emptyDoc(schema: Schema): Node {
 /** Replace the whole document, in one undoable step. */
 export function setContent(content: Content): Command {
   return (state, dispatch) => {
-    if (dispatch) dispatch(state.tr.replaceWith(0, state.doc.content.size, parseContent(state.schema, content).content));
+    if (!dispatch) return true;
+    const doc = parseContent(state.schema, content);
+    const tr = state.tr.replaceWith(0, state.doc.content.size, doc.content);
+    for (const [name, value] of Object.entries(doc.attrs)) if (value !== state.doc.attrs[name]) tr.setDocAttribute(name, value);
+    dispatch(tr);
     return true;
   };
 }

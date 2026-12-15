@@ -1,36 +1,31 @@
 import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { Mapping, StepMap } from "prosemirror-transform";
 import { changedMapping } from "./changes";
-import { effectsIn, mapEffects, setEffects } from "./effect";
-import { applyPastMode } from "./mode";
+import { type Effect, effectsIn, mapEffects, setEffects } from "./effect";
+import { allowDocChange, isAllowedDocChange } from "./mode";
 
 // Transactions made from others: several commands' as one, and one moved onto a newer state.
 
-/** The meta keys ProseMirror's own modules set, which a transaction made in place of another keeps. */
-const CARRIED_META = ["addToHistory", "composition", "pointer", "paste", "uiEvent"];
+/** A transaction's meta, which ProseMirror keeps private but a command may set under any key (`closeHistory`'s). */
+const metaOf = (tr: Transaction) => (tr as unknown as { meta: Readonly<Record<string, unknown>> }).meta;
 
+/** Copy `from`'s meta to `to`. The caller sets the effects after; an appended transaction's mark is its own. */
 function carryMeta(from: Transaction, to: Transaction) {
-  for (const key of CARRIED_META) {
-    const value = from.getMeta(key);
-    if (value !== undefined) to.setMeta(key, value);
-  }
+  for (const [key, value] of Object.entries(metaOf(from))) if (key !== "appendedTransaction") to.setMeta(key, value);
 }
 
 /**
  * Add `next`, made from `tr`'s document, to `tr`: its steps, selection, stored marks, scroll, meta
  * and effects.
  */
-function extendWith(tr: Transaction, next: Transaction, state: EditorState): Transaction {
+function extendWith(tr: Transaction, next: Transaction, effects: readonly Effect<unknown>[]): Transaction {
+  const carried = [...mapEffects(effectsIn(tr), next.mapping), ...effects];
   for (const step of next.steps) tr.step(step);
   if (next.selectionSet) tr.setSelection(next.selection.map(tr.doc, StepMap.empty));
   if (next.storedMarksSet) tr.setStoredMarks(next.storedMarks);
   if (next.scrolledIntoView) tr.scrollIntoView();
   carryMeta(next, tr);
-  for (const plugin of state.plugins) {
-    const value = next.getMeta(plugin);
-    if (value !== undefined) tr.setMeta(plugin, value);
-  }
-  return setEffects(tr, [...mapEffects(effectsIn(tr), next.mapping), ...effectsIn(next)]);
+  return setEffects(tr, carried);
 }
 
 /**
@@ -80,8 +75,10 @@ export function sequence(...commands: Command[]): Command {
       if (!command(current, (t) => made.push(t), view)) return false;
       for (const t of made) {
         // What plugins append to it (a normalizer) is in the state the next command is given, so in the transaction too.
-        const applied = applyPastMode(current, t);
-        for (const each of applied.transactions) extendWith(tr, each, state);
+        // Applied past the mode's guard, which judges the transaction dispatched whole (the suggest mode rewrites it).
+        const own = effectsIn(t);
+        const applied = current.applyTransaction(isAllowedDocChange(t) ? t : allowDocChange(t));
+        for (const each of applied.transactions) extendWith(tr, each, each === t ? own : effectsIn(each));
         current = applied.state;
       }
     }

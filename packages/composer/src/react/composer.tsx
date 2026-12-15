@@ -11,6 +11,7 @@ import {
 } from "@editor-components/composer";
 import {
   Editor,
+  keepFocus,
   Part,
   type PartProps,
   useCommandEffect,
@@ -41,7 +42,6 @@ export {
   Attachments,
   type AttachmentsProps,
 } from "./attachments";
-import { keepFocus } from "./keep-focus";
 import { ComposerContext, useComposer } from "./use-composer";
 
 /**

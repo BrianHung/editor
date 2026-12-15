@@ -7,6 +7,7 @@ import {
   definePlugin,
   deleteBackward,
   effectsOf,
+  inCode,
   insertParagraph,
   Priority,
   union,
@@ -58,7 +59,7 @@ export const toggleFold =
     const summary = node?.firstChild;
     if (!key.getState(state) || !node || !summary || !isToggleAt(state.doc, pos)) return false;
     if (dispatch) {
-      const tr = addEffects(state.tr, flipFold.of(pos));
+      const tr = addEffects(state.tr, flipFold.of(pos)).setMeta("addToHistory", false);
       const bodyFrom = pos + 1 + summary.nodeSize;
       const { from, to } = state.selection;
       if (!isFolded(state, pos) && to > bodyFrom && from < pos + node.nodeSize) tr.setSelection(TextSelection.create(tr.doc, bodyFrom - 1));
@@ -82,7 +83,7 @@ function summaryAt(state: EditorState) {
 const foldAtCursor: Command = (state, dispatch) => {
   const summary = summaryAt(state);
   // In code, ⌘Enter is the code block's own (it leaves the block).
-  if (!summary || state.selection.$from.parent.type.spec.code) return false;
+  if (!summary || inCode(state.selection.$from)) return false;
   return toggleFold(summary.pos)(state, dispatch);
 };
 
@@ -255,7 +256,14 @@ const foldPlugin = (labels: ToggleLabels) =>
         let refold = false;
         if (tr.docChanged && folded.size) {
           const mapping = changedMapping(tr);
-          const kept = new Set([...folded].map((p) => mapping.map(p)).filter((p) => isToggleAt(tr.doc, p)));
+          const kept = new Set(
+            [...folded]
+              .flatMap((p) => {
+                const moved = mapping.mapResult(p, 1);
+                return moved.deletedAfter ? [] : [moved.pos];
+              })
+              .filter((p) => isToggleAt(tr.doc, p)),
+          );
           refold = kept.size !== folded.size;
           folded = kept;
         }

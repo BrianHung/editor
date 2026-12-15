@@ -120,8 +120,8 @@ function complete(doc: Node, carriers: ReadonlySet<NodeType>): boolean {
 
 /**
  * Give an id to each block without one, and a new id to each block whose id another block also
- * has. Of blocks sharing an id, one with content keeps it over an empty line, then one the edit
- * didn't write, then the first.
+ * has. Of blocks sharing an id, one the edit didn't write whole keeps it, then one with content over
+ * an empty line, then the first.
  */
 function assignIds(
   state: EditorState,
@@ -133,14 +133,15 @@ function assignIds(
   const blocks: { pos: number; id: unknown; written: boolean; empty: boolean }[] = [];
   state.doc.descendants((node, pos) => {
     if (carriers.has(node.type)) {
-      const written = changed.some(({ from, to }) => pos >= from && pos < to);
+      const written = changed.some(({ from, to }) => pos >= from && pos + node.nodeSize <= to);
       blocks.push({ pos, id: node.attrs[BLOCK_ID], written, empty: node.isTextblock && node.content.size === 0 });
     }
     return !node.isTextblock;
   });
-  // Which of two blocks sharing an id keeps it: one with content over an empty line (Return at a
-  // block's start leaves the id on the empty half), then one the edit didn't write, then the first.
-  const rank = (b: (typeof blocks)[number]) => (b.empty ? 0 : 2) + (b.written ? 0 : 1);
+  // Which of two blocks sharing an id keeps it: one the edit didn't write whole (a pasted copy never
+  // takes the id from the block copied), then one with content over an empty line (Return at a block's
+  // start leaves the id on the empty half), then the first.
+  const rank = (b: (typeof blocks)[number]) => (b.written ? 0 : 2) + (b.empty ? 0 : 1);
   const keeper = new Map<string, (typeof blocks)[number]>();
   for (const block of blocks) {
     if (typeof block.id !== "string") continue;

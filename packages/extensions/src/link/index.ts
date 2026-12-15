@@ -1,4 +1,4 @@
-import { defineInputRule, defineMarks, definePlugin, isDOMElement, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
+import { defineInputRule, defineMarks, definePlugin, inCode, isDOMElement, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import { Fragment, type MarkType, type Node, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
@@ -227,9 +227,7 @@ const linkPastedText = () =>
       new Plugin({
         props: {
           transformPasted: (slice, view) =>
-            view.state.selection.$from.parent.type.spec.code
-              ? slice
-              : new Slice(linkify(slice.content, markType(schema, "link")), slice.openStart, slice.openEnd),
+            inCode(view.state.selection.$from) ? slice : new Slice(linkify(slice.content, markType(schema, "link")), slice.openStart, slice.openEnd),
         },
       }),
   );

@@ -56,6 +56,7 @@ export interface RootProps {
 
 const NONE: readonly Extension[] = [];
 const NO_CONTENTS: ReadonlyMap<Compartment, Extension> = new Map();
+const NO_ASKED: ReadonlyMap<Compartment, readonly Extension[]> = new Map();
 
 const subscribeNever = () => () => {};
 const onClient = () => true;
@@ -181,18 +182,31 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
         return at < 0 ? list : [...list.slice(0, at), ...list.slice(at + 1)];
       });
   }, []);
-  // What compartments hold now, where it isn't what the tree gives them (from useCompartment).
-  const [contents, setContents] = useState<ReadonlyMap<Compartment, Extension>>(NO_CONTENTS);
+  // What each compartment is asked to hold, latest last, where it isn't what the tree gives it (from
+  // useCompartment): when the latest asker goes, the one before it holds it again.
+  const [asked, setAsked] = useState<ReadonlyMap<Compartment, readonly Extension[]>>(NO_ASKED);
   const reconfigure = useCallback((compartment: Compartment, more: Extension) => {
-    setContents((map) => new Map(map).set(compartment, more));
+    setAsked((map) => new Map(map).set(compartment, [...(map.get(compartment) ?? []), more]));
     return () =>
-      setContents((map) => {
-        if (map.get(compartment) !== more) return map;
+      setAsked((map) => {
+        const list = map.get(compartment) ?? [];
+        const at = list.lastIndexOf(more);
+        if (at < 0) return map;
         const next = new Map(map);
-        next.delete(compartment);
+        if (list.length > 1) next.set(compartment, [...list.slice(0, at), ...list.slice(at + 1)]);
+        else next.delete(compartment);
         return next;
       });
   }, []);
+  const contents = useMemo(() => {
+    if (asked === NO_ASKED) return NO_CONTENTS;
+    const top = new Map<Compartment, Extension>();
+    for (const [compartment, list] of asked) {
+      const latest = list[list.length - 1];
+      if (latest) top.set(compartment, latest);
+    }
+    return top;
+  }, [asked]);
   // What the base and the added extensions resolve to, reusing the editor's plugins and components
   // until an extension comes or goes.
   const resolved = useMemo(

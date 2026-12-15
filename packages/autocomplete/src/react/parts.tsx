@@ -1,8 +1,8 @@
 import { createContext, type ReactNode, useContext, useId, useLayoutEffect, useMemo, useRef } from "react";
-import { Part, type PartProps } from "@editor-components/react";
+import { keepFocus, Part, type PartProps } from "@editor-components/react";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
-import { keepFocus, type UseAutocomplete } from "./use-autocomplete";
+import type { UseAutocomplete } from "./use-autocomplete";
 import { useCompletionList } from "./use-completion-list";
 
 interface Value {
@@ -61,10 +61,7 @@ export function List({ onMouseDown, children, render, ...props }: ListProps) {
         aria-owns={list.closeOption ? completionOptionId(id, list, list.options.length) : undefined}
         aria-busy={list.pending || undefined}
         data-pending={list.pending || undefined}
-        onMouseDown={(e) => {
-          keepFocus(e);
-          onMouseDown?.(e);
-        }}
+        onMouseDown={keepFocus(onMouseDown)}
       >
         {children}
       </div>
@@ -87,12 +84,20 @@ export function Group({ label, labelProps, children, render, ...props }: GroupPr
     <Part render={render}>
       <div data-slot="autocomplete-group" role="group" aria-labelledby={label ? labelId : undefined} {...props}>
         {label && (
-          <div data-slot="autocomplete-group-label" role="presentation" {...labelProps} id={labelId}>
+          <GroupLabel {...labelProps} id={labelId}>
             {label}
-          </div>
+          </GroupLabel>
         )}
         {children}
       </div>
+    </Part>
+  );
+}
+
+function GroupLabel({ render, ...props }: PartProps<"div">) {
+  return (
+    <Part render={render}>
+      <div data-slot="autocomplete-group-label" role="presentation" {...props} />
     </Part>
   );
 }
@@ -156,11 +161,8 @@ export function CloseItem({ onMouseDown, ...props }: Omit<ItemProps, "index">) {
       data-slot="autocomplete-close"
       {...props}
       index={list.options.length}
-      onMouseDown={(e) => {
-        // Outside the list, a press keeps the text's focus all the same.
-        keepFocus(e);
-        onMouseDown?.(e);
-      }}
+      // Outside the list, a press keeps the text's focus all the same.
+      onMouseDown={keepFocus(onMouseDown)}
     />
   );
 }
@@ -175,25 +177,31 @@ export function Label({
   option: CompletionOption;
 } & PartProps<"span">) {
   const { completion, match } = option;
-  if (completion.displayLabel !== undefined || !match.length)
-    return (
-      <Part render={render}>
-        <span {...props}>{completion.displayLabel ?? completion.label}</span>
-      </Part>
-    );
+  const plain = completion.displayLabel !== undefined || !match.length;
+  return (
+    <Part render={render}>
+      <span data-slot="autocomplete-label" {...props}>
+        {plain ? (completion.displayLabel ?? completion.label) : highlighted(completion.label, match)}
+      </span>
+    </Part>
+  );
+}
+
+/** `label` with the ranges of `match` marked. */
+function highlighted(label: string, match: CompletionOption["match"]): ReactNode[] {
   const parts: ReactNode[] = [];
   let at = 0;
   for (const [from, to] of match) {
-    if (from > at) parts.push(completion.label.slice(at, from));
+    if (from > at) parts.push(label.slice(at, from));
     parts.push(
       <mark key={from} data-slot="autocomplete-match">
-        {completion.label.slice(from, to)}
+        {label.slice(from, to)}
       </mark>,
     );
     at = to;
   }
-  parts.push(completion.label.slice(at));
-  return <span {...props}>{parts}</span>;
+  parts.push(label.slice(at));
+  return parts;
 }
 
 /**

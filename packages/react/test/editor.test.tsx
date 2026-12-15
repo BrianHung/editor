@@ -468,7 +468,7 @@ test("a stale change keeps its own selection and effects, mapped, and ProseMirro
     const older = view.state;
     view.dispatch(later(older.tr.insertText("Oh, ", 1)));
     // Made before the first was drawn: types at "world", puts the cursor after what it typed, and
-    // marks "world", whose position moves on by what the first typed. Meta of its own isn't carried.
+    // marks "world", whose position moves on by what the first typed. Its meta is carried, its own key included.
     const tr = addEffects(older.tr.insertText("big ", 7), typed.of("big"), marked.of(11)).setMeta("addToHistory", false).setMeta("other", 1);
     view.dispatch(tr.setSelection(TextSelection.create(tr.doc, 11)));
   });
@@ -476,7 +476,7 @@ test("a stale change keeps its own selection and effects, mapped, and ProseMirro
   expect(view.state.selection.from).toBe(15);
   expect(seen).toEqual([
     [undefined, undefined, undefined, undefined],
-    ["big", 15, false, undefined],
+    ["big", 15, false, 1],
   ]);
   await act(async () => {
     const older = view.state;

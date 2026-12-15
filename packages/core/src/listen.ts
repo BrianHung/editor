@@ -85,8 +85,8 @@ class TransactionLog implements PluginView {
     if (!at || last === now) return;
     this.told = now;
     const since = key.getState(last);
-    // The same place reconfigured, or a state made afresh (new content), which is where the editor starts rather than a change.
-    if (!since || since === at || since.editor !== at.editor) return;
+    // The same place reconfigured. A state made afresh has no entries leading to it, so it is heard as a gap.
+    if (!since || since === at) return;
     // Back from here to the place last told of. What was applied after this state stays, for a later draw.
     const pending: Entry[] = [];
     let reached = at;

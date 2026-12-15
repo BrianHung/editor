@@ -2,7 +2,7 @@ import { Plugin, type EditorState, type Transaction } from "prosemirror-state";
 import { definePlugin } from "./builtins";
 import { defineCompartment } from "./compartment";
 import type { Extension } from "./extension";
-import { addEffects, defineEffect, effectsIn, hasEffect, setEffects } from "./effect";
+import { addEffects, defineEffect, hasEffect } from "./effect";
 import { defineFacet, facetValue } from "./facet";
 import { isRemoteTransaction } from "./remote";
 
@@ -36,18 +36,6 @@ export function allowDocChange(tr: Transaction): Transaction {
 
 /** Whether `tr` is marked with `allowDocChange`. */
 export const isAllowedDocChange = (tr: Transaction): boolean => hasEffect(tr, allowed);
-
-/**
- * `tr` applied to `state` past the mode's guard, and left as it was: a step on the way to the
- * transaction a command dispatches, which the mode judges whole (the suggest mode rewrites it).
- */
-export function applyPastMode(state: EditorState, tr: Transaction): ReturnType<EditorState["applyTransaction"]> {
-  if (isAllowedDocChange(tr)) return state.applyTransaction(tr);
-  const effects = effectsIn(tr);
-  const applied = state.applyTransaction(allowDocChange(tr));
-  setEffects(tr, effects);
-  return applied;
-}
 
 /** Mark `tr` as an edit rewritten as suggestions, which the `"suggest"` mode lets through. Returns `tr`. */
 export function asSuggestion(tr: Transaction): Transaction {

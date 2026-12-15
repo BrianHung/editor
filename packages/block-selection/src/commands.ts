@@ -1,4 +1,4 @@
-import { blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
+import { blockRangeAt, blockRangeOf, isFixed } from "@editor-components/extensions/block-actions";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { BlockSelection, isBlockSelection } from "./selection";
@@ -12,12 +12,13 @@ export const selectBlockAtCursor: Command = (state, dispatch) => {
   return true;
 };
 
-/** The start of the sibling of the block at `pos` in `dir`, or null at the edge of their container. */
+/** The start of the sibling of the block at `pos` in `dir`, or null at the edge of their container or a fixed node (a page's title). */
 function sibling(doc: Node, pos: number, dir: -1 | 1): number | null {
   const $pos = doc.resolve(pos);
-  const index = $pos.index();
-  if (dir < 0) return index > 0 ? pos - $pos.parent.child(index - 1).nodeSize : null;
-  return index + 1 < $pos.parent.childCount ? pos + $pos.parent.child(index).nodeSize : null;
+  const { parent } = $pos;
+  const index = $pos.index() + dir;
+  if (index < 0 || index >= parent.childCount || isFixed(parent.child(index), parent)) return null;
+  return dir < 0 ? pos - parent.child(index).nodeSize : pos + parent.child(index - 1).nodeSize;
 }
 
 /**
@@ -132,8 +133,10 @@ export const selectAllBlocks: Command = (state, dispatch) => {
   const wholeText =
     selection instanceof TextSelection && $from.sameParent($to) && $from.parent.isTextblock && $from.pos === $from.start() && $to.pos === $to.end();
   if (!wholeText && !isBlockSelection(selection)) return false;
-  if (doc.childCount === 0) return false;
-  dispatch?.(state.tr.setSelection(new BlockSelection(doc.resolve(0), doc.resolve(doc.content.size))));
+  let from = 0;
+  for (let i = 0; i < doc.childCount && isFixed(doc.child(i), doc); i++) from += doc.child(i).nodeSize;
+  if (from === doc.content.size) return false;
+  dispatch?.(state.tr.setSelection(new BlockSelection(doc.resolve(from), doc.resolve(doc.content.size))));
   return true;
 };
 

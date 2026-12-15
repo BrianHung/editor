@@ -1,4 +1,4 @@
-import { defineInputRule, defineNodes, deleteBackward, union } from "@editor-components/core";
+import { defineInputRule, defineNodes, deleteBackward, inCode, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { Fragment, type Node, NodeRange } from "prosemirror-model";
@@ -80,7 +80,7 @@ export const setToggleHeading =
     const whole = state.selection instanceof NodeSelection && state.selection.node.isTextblock;
     const $from = whole ? state.doc.resolve(state.selection.from + 1) : state.selection.$from;
     const until = whole ? state.selection.to - 1 : state.selection.to;
-    if (!$from.parent.isTextblock || $from.parent.type.spec.code || $from.depth < 1) return false;
+    if (!$from.parent.isTextblock || inCode($from) || $from.depth < 1) return false;
     if (!toggleHeadingRange(state.doc, $from.pos, level, until)) return false;
     if (dispatch) {
       const tr = state.tr;

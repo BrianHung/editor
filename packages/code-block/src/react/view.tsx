@@ -7,19 +7,23 @@ import {
   toggleCodeCaptionAt,
   toggleCodeWrapAt,
 } from "@editor-components/code-block";
-import { type NodeViewComponentProps, useCopy, useEditable, useEditorState, useEditorView, useNodeProps, Part, type PartProps } from "@editor-components/react";
+import {
+  keepFocus,
+  type NodeViewComponentProps,
+  useCopy,
+  useEditable,
+  useEditorState,
+  useEditorView,
+  useNodeProps,
+  Part,
+  type PartProps,
+} from "@editor-components/react";
 import { type ComponentType, forwardRef, type MouseEvent, type MouseEventHandler, useCallback } from "react";
 import { useCodeBlockLabels } from "./labels";
 import { CodeBlockContext, type UseCodeBlock, useCodeBlock } from "./use-code-block";
 
 type ButtonProps = Omit<PartProps<"button">, "type">;
 
-// Pressing a header button leaves the selection, and focus, in the code. Handlers given (a
-// tooltip's) run too.
-const keepFocus = (onMouseDown?: MouseEventHandler<HTMLButtonElement>) => (e: MouseEvent<HTMLButtonElement>) => {
-  e.preventDefault();
-  onMouseDown?.(e);
-};
 const then = (onClick: MouseEventHandler<HTMLButtonElement> | undefined, action: () => void) => (e: MouseEvent<HTMLButtonElement>) => {
   onClick?.(e);
   action();

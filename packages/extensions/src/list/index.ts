@@ -138,7 +138,16 @@ export function defineList() {
         attrs: { order: { default: 1, validate: "number" }, tight: { default: true, validate: "boolean" } },
         content: "list_item+",
         group: "block",
-        parseDOM: [{ tag: "ol", getAttrs: (dom) => !isTaskList(dom) && { order: Number.parseInt(dom.getAttribute("start") ?? "", 10) || 1 } }],
+        parseDOM: [
+          {
+            tag: "ol",
+            getAttrs: (dom) => {
+              if (isTaskList(dom)) return false;
+              const start = Number.parseInt(dom.getAttribute("start") ?? "", 10);
+              return { order: Number.isNaN(start) ? 1 : start };
+            },
+          },
+        ],
         toDOM: (node) => (node.attrs.order === 1 ? ["ol", 0] : ["ol", { start: node.attrs.order }, 0]),
       },
     }),

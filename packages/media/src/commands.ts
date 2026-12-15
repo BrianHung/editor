@@ -234,7 +234,7 @@ export const setMediaLink =
       const next = { ...attrs, ...target.attrs };
       let tr: Transaction;
       if (target.type === node.type) {
-        const reset = Object.fromEntries(["aspectRatio", "upload"].filter((name) => name in node.attrs).map((name) => [name, null]));
+        const reset = Object.fromEntries(["aspectRatio", "upload", "uploadName"].filter((name) => name in node.attrs).map((name) => [name, null]));
         tr = state.tr.setNodeMarkup(at, undefined, { ...node.attrs, ...reset, ...next });
       } else {
         const kept = Object.fromEntries(["width", "align", "layout"].filter((name) => name in node.attrs).map((name) => [name, node.attrs[name]]));

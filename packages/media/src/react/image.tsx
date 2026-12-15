@@ -1,4 +1,4 @@
-import { imageAttrsOf } from "@editor-components/media";
+import { imageAttrsOf, isSafeMediaSrc } from "@editor-components/media";
 import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
 import { type ComponentType, forwardRef } from "react";
 import { Caption, Frame, Placeholder, Resize, Root, Status } from "./block";
@@ -16,7 +16,9 @@ function Picture() {
   if (block.status === "empty") return <Placeholder>{labels.addImage}</Placeholder>;
   return (
     <>
-      {block.src && <img src={block.src} alt={block.preview ? labels.uploading : (alt ?? undefined)} title={title ?? undefined} draggable={false} />}
+      {block.src && isSafeMediaSrc(block.src, "image") && (
+        <img src={block.src} alt={block.preview ? labels.uploading : (alt ?? undefined)} title={title ?? undefined} draggable={false} />
+      )}
       <Status />
       <Resize side="left" />
       <Resize side="right" />

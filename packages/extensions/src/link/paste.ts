@@ -6,6 +6,7 @@ import {
   definePlugin,
   effectOf,
   facetValue,
+  inCode,
   isEditable,
   isRemoteTransaction,
   Priority,
@@ -67,7 +68,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
       const { selection, schema } = state;
       const type = schema.marks.link;
       const { $from } = selection;
-      if (!type || !selection.empty || !isEditable(state) || !isLoneURL(url) || $from.parent.type.spec.code) return false;
+      if (!type || !selection.empty || !isEditable(state) || !isLoneURL(url) || inCode($from)) return false;
       if (!canMarkAt($from, state.storedMarks ?? $from.marks(), type)) return false;
       const { from } = selection;
       const link: PastedLink = { from, to: from + url.length, url };

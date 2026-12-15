@@ -1,4 +1,4 @@
-import { addEffects, isEditable, randomId, textSlice } from "@editor-components/core";
+import { addEffects, inCode, isEditable, randomId, textSlice } from "@editor-components/core";
 import { type Command, type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { handlersOf } from "./handlers";
@@ -48,7 +48,7 @@ export const configureComposer =
  * pending, the editor can edit, and no `refuseSend` rule holds it back. What a Send button's
  * `disabled` reads; `sendMessage` sends.
  */
-export const canSend = (state: EditorState): boolean => !!key.getState(state) && ready(state) && sendRefusalOf(state) === null;
+export const canSend = (state: EditorState): boolean => ready(state) && sendRefusalOf(state) === null;
 
 /**
  * Send the message: `onSend` gets it, and the box and its tray empty (or, editing, keep it until the
@@ -180,9 +180,7 @@ export const attachmentToText =
     const text = view && attachmentsOf(state).some((a) => a.id === id) ? attachmentFilesOf(view)?.get(id)?.text : null;
     if (text == null || !state.schema.nodes.paragraph || !isEditable(state)) return false;
     if (dispatch) {
-      const put = state.selection.$from.parent.type.spec.code
-        ? state.tr.insertText(text.replace(/\r\n?/g, "\n"))
-        : state.tr.replaceSelection(textSlice(state.schema, text));
+      const put = inCode(state.selection.$from) ? state.tr.insertText(text.replace(/\r\n?/g, "\n")) : state.tr.replaceSelection(textSlice(state.schema, text));
       const tr = addEffects(put, detached.of(id)).setMeta("addToHistory", false);
       dispatch(tr.scrollIntoView());
     }

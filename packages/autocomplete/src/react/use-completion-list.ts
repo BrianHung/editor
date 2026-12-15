@@ -1,4 +1,4 @@
-import { useEditorView } from "@editor-components/react";
+import { useCommandEffect, useEditorView } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useLayoutEffect } from "react";
@@ -20,9 +20,7 @@ export interface UseCompletionListOptions {
  */
 export function useCompletionList({ id, label, ownKeys = false }: UseCompletionListOptions): void {
   const view = useEditorView();
-  useLayoutEffect(() => {
-    if (view) later(view, setCompletionList(id, { ownKeys, label }));
-  }, [view, id, ownKeys, label]);
+  useCommandEffect(() => setCompletionList(id, { ownKeys, label }), [id, ownKeys, label]);
   // Let the list go only when it goes, not when its name changes (a submenu's), so the text never points nowhere between.
   useLayoutEffect(() => (view ? () => later(view, setCompletionList(null, { ifCurrent: id })) : undefined), [view, id]);
 }

@@ -13,7 +13,7 @@ Breaking: core is reshaped since `1.0.0-alpha.0` around facets, named commands a
 - `createState(extension, { schema })` takes a schema you give, so a CRDT binding's document and node types are the editor's own.
 - `defineInputRule` binds Backspace to undo the last input rule once, however many extensions add rules.
 - Needs prosemirror-view `^1.44.3` and prosemirror-model `^1.25.13`.
-- Breaking: `sequence` runs each command on a real state, made with `state.apply` from what the ones before it dispatched, rather than on a stand-in that shared one transaction, and carries each one's selection, stored marks, effects and meta (ProseMirror's own and the state's plugins') into the one transaction it dispatches. Asked without `dispatch`, it asks each command, without one, of the state as it is, so nothing runs in a dry run (it ran every command's `dispatch` branch before). A command in a sequence that wrote to `state.tr` without dispatching now writes nothing: dispatch it.
+- Breaking: `sequence` runs each command on a real state, made with `state.apply` from what the ones before it dispatched, rather than on a stand-in that shared one transaction, and carries each one's selection, stored marks, effects and meta into the one transaction it dispatches. Asked without `dispatch`, it asks each command, without one, of the state as it is, so nothing runs in a dry run (it ran every command's `dispatch` branch before). A command in a sequence that wrote to `state.tr` without dispatching now writes nothing: dispatch it.
 
 Breaking: commands that take no arguments are the command itself, as prosemirror-commands' are, not a function returning one: `clearFormatting` is now `Command` values, so write `clearFormatting(state, dispatch)` and bind `clearFormatting` in a keymap, not `clearFormatting()`.
 
@@ -23,9 +23,7 @@ Breaking: a listener's update is one per dispatch, with `transactions` in place 
 
 `defineEffect({ map })` gives an effect that holds positions a way to move, as CodeMirror's `StateEffect.define({ map })`, and is dropped when its place is gone. `sequence` maps each command's effects through the steps of the commands after it. The effects that hold positions (block selection, code block menu, comments, folds, invisible characters, math, media's picker, the date picker, table previews) have one.
 
-`rebaseTransaction(tr, applied, state)`: a transaction made from a document the editor has moved past, as one on the newest state, its steps mapped over what was applied since as prosemirror-collab's `rebaseSteps` does, its selection and effects with them, and ProseMirror's own meta (`addToHistory`, `composition`, `paste`, `pointer`, `uiEvent`). Null when it carries a plugin's own meta (an undo's history), which is that plugin's state for the older document.
-
-Breaking: `sequence` carries ProseMirror's own meta and the meta of the state's plugins into the one transaction it dispatches, no longer every key: a command's meta under a string of its own (`tr.setMeta("mine", …)`) is left out; carry it as an effect.
+`rebaseTransaction(tr, applied, state)`: a transaction made from a document the editor has moved past, as one on the newest state, its steps mapped over what was applied since as prosemirror-collab's `rebaseSteps` does, its selection and effects with them, and its meta. Null when it carries a plugin's own meta (an undo's history), which is that plugin's state for the older document.
 
 Breaking: `rebaseTransaction` and `recordTransactions` are in `@editor-components/core/binding`, for a view whose state is kept outside it (`Editor.Root`, or your own); a plain `EditorView` with core's `dispatchTransaction` needs neither. Core's state helpers are split by concern (`content`, `state`, `dispatch`, `transaction`, `changes`, `remote`); the main entry's other names are unchanged.
 

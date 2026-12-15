@@ -1,4 +1,4 @@
-import { definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { definePlugin, inCode, Priority, union, withPriority } from "@editor-components/core";
 import type { Schema, Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
@@ -56,7 +56,7 @@ export function defineClipboard({ colors, plainText = "blocks", tableText = "mar
           clipboardSerializer: clipboardSerializer(schema, colors),
           handlePaste(view, event, slice) {
             const json = event.clipboardData?.getData(NOTION_BLOCKS);
-            if (!json || plainPastes.has(slice) || pasting.has(event) || view.state.selection.$from.parent.type.spec.code) return false;
+            if (!json || plainPastes.has(slice) || pasting.has(event) || inCode(view.state.selection.$from)) return false;
             const html = notionBlocksToHTML(json, view.dom.ownerDocument, { lists: listsOf(view.state.schema) });
             if (!html) return false;
             pasting.add(event);

@@ -14,11 +14,19 @@ export interface UseCopy {
 export function useCopy(duration = 1500): UseCopy {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const live = useRef(true);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+      clearTimeout(timer.current);
+    };
+  }, []);
   const copy = useCallback(
     (text: string) => {
       navigator.clipboard?.writeText(text).then(
         () => {
+          if (!live.current) return;
           setCopied(true);
           clearTimeout(timer.current);
           timer.current = setTimeout(() => setCopied(false), duration);

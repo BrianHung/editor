@@ -1,5 +1,6 @@
 import { Fragment, type Node, type NodeRange, type NodeType, type ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { StepMap } from "prosemirror-transform";
 import { columnWidthOf } from "./schema";
 
 /** Which side of a block, or of a column, dropped blocks go. */
@@ -42,9 +43,12 @@ export function columnListDepth($pos: ResolvedPos): number {
  * (`replace`), or the position after the block it follows. Inside columns it goes after their row; columns never nest.
  */
 function rowPlace(state: EditorState, list: NodeType): { pos: number; replace: boolean } | null {
-  const { $from } = state.selection;
+  const { selection } = state;
+  const { $from } = selection;
   const inList = columnListDepth($from);
   if (inList) return { pos: $from.after(inList), replace: false };
+  // A block selected whole: $from is before it, in its parent.
+  if (selection instanceof NodeSelection && $from.parent.canReplaceWith($from.index(), $from.index(), list)) return { pos: selection.to, replace: false };
   for (let d = $from.depth; d >= 1; d--) {
     const parent = $from.node(d - 1);
     const index = $from.index(d - 1);
@@ -106,23 +110,25 @@ export const wrapInColumns =
       const columns = [t.column.create(null, blocks)];
       for (let i = 1; i < count; i++) columns.push(t.column.create(null, t.paragraph.create()));
       const tr = state.tr.replaceWith(range.start, range.end, t.list.create(null, columns));
-      // The selection stays on the same text, two levels deeper.
-      const { selection } = state;
-      if (selection instanceof NodeSelection) tr.setSelection(NodeSelection.create(tr.doc, selection.from + 2));
-      else tr.setSelection(TextSelection.create(tr.doc, selection.anchor + 2, selection.head + 2));
+      // The selection, of whatever kind, stays on the same blocks, two levels deeper.
+      tr.setSelection(state.selection.map(tr.doc, new StepMap([range.start, 0, 2])));
       dispatch(tr.scrollIntoView());
     }
     return true;
   };
 
-/** Set the shares of a row's columns, in order; they are scaled to sum to 1. Fails when they are those already. */
+/**
+ * Set the shares of a row's columns, in order; they are scaled to sum to 1. Fails when they are
+ * those already, or when one isn't a positive number that scales to at least `MIN_COLUMN_WIDTH`.
+ */
 export const setColumnWidths =
   (widths: number[], listPos: number): Command =>
   (state, dispatch) => {
     const list = state.doc.nodeAt(listPos);
-    if (list?.type.name !== "column_list" || widths.length !== list.childCount) return false;
-    const sum = widths.reduce((a, b) => a + b, 0) || 1;
+    if (list?.type.name !== "column_list" || widths.length !== list.childCount || !widths.every((w) => w > 0 && Number.isFinite(w))) return false;
+    const sum = widths.reduce((a, b) => a + b, 0);
     const shares = widths.map((width) => round(width / sum));
+    if (shares.some((share) => share < round(MIN_COLUMN_WIDTH))) return false;
     if (shares.every((share, i) => list.child(i).attrs.width === share)) return false;
     if (dispatch) {
       const tr = state.tr;
@@ -168,8 +174,9 @@ function canPlace(state: EditorState, from: number, to: number, target: number):
   const t = types(state);
   const node = state.doc.nodeAt(target);
   if (!t || !node) return false;
-  // Onto itself, or beside a block holding it, which goes when they leave it.
-  if (target < to && target + node.nodeSize > from) return false;
+  // Onto itself, or beside a block holding it, which goes when they leave it. A column holding them
+  // stays while it holds more: they become a new column beside it.
+  if (node.type !== t.column && target < to && target + node.nodeSize > from) return false;
   if (!holdsAsColumn(t, state.doc.slice(from, to).content)) return false;
   if (node.type === t.column) {
     // A column holding only what is dragged: it would go beside itself.

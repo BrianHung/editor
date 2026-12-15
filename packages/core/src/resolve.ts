@@ -99,7 +99,8 @@ const MODIFIERS: Record<string, string> = {
   meta: "Meta",
   s: "Shift",
   shift: "Shift",
-  mod: "Mod",
+  // prosemirror-keymap's own test: `Mod` is a name for the platform's key, not a modifier of its own.
+  mod: typeof navigator !== "undefined" && /Mac|iP(hone|[oa]d)/.test(navigator.platform) ? "Meta" : "Ctrl",
 };
 
 /** A key's name as prosemirror-keymap reads it, modifiers in one order: `Shift-Mod-Enter` and `Mod-Shift-Enter` are one key. */
@@ -107,7 +108,7 @@ function normalizeKey(name: string): string {
   const parts = name.split(/-(?!$)/);
   const key = parts.pop() ?? name;
   const mods = new Set(parts.map((p) => MODIFIERS[p.toLowerCase()] ?? p));
-  return [...["Alt", "Ctrl", "Meta", "Mod", "Shift"].filter((m) => mods.has(m)), key === "Space" ? " " : key].join("-");
+  return [...["Alt", "Ctrl", "Meta", "Shift"].filter((m) => mods.has(m)), key === "Space" ? " " : key].join("-");
 }
 
 const sameRecord = <T>(a: Readonly<Record<string, T>>, b: Readonly<Record<string, T>>) =>

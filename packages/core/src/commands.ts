@@ -79,8 +79,14 @@ export const insertNode =
     if (!node) return false;
     if (dispatch) {
       const tr = state.tr.replaceSelectionWith(node);
-      const at = tr.selection.from;
-      if (node.isAtom && tr.doc.nodeAt(at - node.nodeSize)?.eq(node)) tr.setSelection(NodeSelection.create(tr.doc, at - node.nodeSize));
+      if (node.isAtom) {
+        // Mid-textblock, the block is fitted in by splitting it, so it isn't just before the cursor.
+        let at = -1;
+        tr.doc.nodesBetween(tr.mapping.map(state.selection.from, -1), tr.mapping.map(state.selection.to), (child, pos) => {
+          if (child.eq(node)) at = pos;
+        });
+        if (at >= 0) tr.setSelection(NodeSelection.create(tr.doc, at));
+      }
       dispatch(tr.scrollIntoView());
     }
     return true;

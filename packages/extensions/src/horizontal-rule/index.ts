@@ -1,4 +1,4 @@
-import { defineInputRule, defineNodes, insertNode, union } from "@editor-components/core";
+import { defineInputRule, defineNodes, inCode, insertNode, union } from "@editor-components/core";
 import { blockTypes } from "../block-types";
 import type { Command } from "prosemirror-state";
 import { InputRule } from "prosemirror-inputrules";
@@ -17,7 +17,7 @@ export function defineHorizontalRule() {
           const $start = state.doc.resolve(start);
           const hr = nodeType(schema, "horizontal_rule");
           // Only on a line with nothing after, not in code, and where a divider may stand (not first in a list item).
-          if (end < $start.end() || $start.parent.type.spec.code || !$start.node(-1).canReplaceWith($start.index(-1), $start.index(-1), hr)) return null;
+          if (end < $start.end() || inCode($start) || !$start.node(-1).canReplaceWith($start.index(-1), $start.index(-1), hr)) return null;
           return state.tr.delete(start, end).insert($start.before(), hr.create());
         }),
     ),

@@ -1,4 +1,4 @@
-import { rectOf, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { keepFocus, rectOf, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type MouseEvent, useCallback, useMemo } from "react";
 import {
@@ -34,9 +34,6 @@ function queryAnchor(view: EditorView, pos: number): VirtualAnchor {
     contextElement: view.dom,
   };
 }
-
-/** Keeps the text's focus and selection while the pointer presses in the list. */
-export const keepFocus = (e: MouseEvent) => e.preventDefault();
 
 /** What `useAutocomplete` returns. */
 export interface UseAutocomplete<C extends Completion = Completion> {
@@ -126,4 +123,4 @@ export function useAutocomplete<C extends Completion = Completion>(): UseAutocom
 }
 
 const noPath: readonly number[] = [];
-const popupProps = { "data-slot": "autocomplete-popup", onMouseDown: keepFocus } as const;
+const popupProps = { "data-slot": "autocomplete-popup", onMouseDown: keepFocus() } as const;

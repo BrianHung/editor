@@ -1,4 +1,4 @@
-import { addEffects, changedMapping, changedRanges, defineEffect, type Effect, effectsIn } from "@editor-components/core";
+import { addEffects, changedMapping, changedRanges, defineEffect, type Effect, effectsIn, inCode } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { DecorationSet, type EditorView } from "prosemirror-view";
@@ -227,7 +227,7 @@ class HighlightsView implements PluginView {
     const { highlights, loadLanguage } = this.loader.options;
     const state = this.current;
     if (!state || state.pierre || this.waiting || typeof highlights !== "function") return;
-    const cursorInCode = this.view.hasFocus() && !!this.view.state.selection.$from.parent.type.spec.code;
+    const cursorInCode = this.view.hasFocus() && inCode(this.view.state.selection.$from);
     if (loadLanguage ? !(state.edited || this.idle || cursorInCode) : !state.languages.size) return;
     this.waiting = true;
     this.loader.loadPierre().then(

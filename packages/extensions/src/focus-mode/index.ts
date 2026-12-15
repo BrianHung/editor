@@ -13,7 +13,7 @@ export const setFocusMode =
   (on: boolean): Command =>
   (state, dispatch) => {
     if (key.getState(state) === undefined) return false;
-    dispatch?.(addEffects(state.tr, setOn.of(on)));
+    dispatch?.(addEffects(state.tr, setOn.of(on)).setMeta("addToHistory", false));
     return true;
   };
 

@@ -1,3 +1,4 @@
+import { inCode } from "@editor-components/core";
 import type { Node, NodeSpec, NodeType } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { dataAttr, OPTIONAL } from "./attrs";
@@ -10,7 +11,7 @@ export function mentionTypeFor(state: EditorState, from: number, to = from): Nod
   const type = state.schema.nodes.mention;
   const $from = state.doc.resolve(from);
   const $to = state.doc.resolve(to);
-  if (!type || !$from.sameParent($to) || $from.parent.type.spec.code) return null;
+  if (!type || !$from.sameParent($to) || inCode($from)) return null;
   return $from.parent.canReplaceWith($from.index(), $to.indexAfter(), type) ? type : null;
 }
 

@@ -1,3 +1,4 @@
+import { inCode } from "@editor-components/core";
 import { type Command, NodeSelection } from "prosemirror-state";
 import { enterMathIn, mathEditModeOf } from "./editing";
 
@@ -8,7 +9,7 @@ import { enterMathIn, mathEditModeOf } from "./editing";
 export const mathInlineFromSelection: Command = (state, dispatch) => {
   const type = state.schema.nodes.math_inline;
   const { $from, $to, from, to, empty } = state.selection;
-  if (!type || !$from.sameParent($to) || !$from.parent.inlineContent || $from.parent.type.spec.code) return false;
+  if (!type || !$from.sameParent($to) || !$from.parent.inlineContent || inCode($from)) return false;
   if (!$from.parent.canReplaceWith($from.index(), $to.indexAfter(), type)) return false;
   if (!dispatch) return true;
   const latex = empty ? "" : state.doc.textBetween(from, to, " ");

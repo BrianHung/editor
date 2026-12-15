@@ -1,6 +1,6 @@
 import { leafText, isDOMElement } from "@editor-components/core";
 import type { Markdown } from "@editor-components/markdown";
-import { DOMParser, DOMSerializer, Fragment, type Node, type Schema, type Slice } from "prosemirror-model";
+import { DOMParser, DOMSerializer, Fragment, type Node, type Schema, Slice } from "prosemirror-model";
 
 /** What copying puts on the clipboard: `copyOf`. */
 export interface Copied {
@@ -44,15 +44,29 @@ function plainText(content: Fragment, schema: Schema, markdown: Markdown | null)
  */
 const CHROME = '[contenteditable="false"]:not([data-node], br)';
 
+/** The element of a leaf node drawn whole (a mention) that `node` is inside, if any. */
+function atomAt(node: globalThis.Node, root: Element, schema: Schema): Element | null {
+  const atom = (isDOMElement(node) ? node : node.parentElement)?.closest("[data-node]");
+  return atom && root.contains(atom) && schema.nodes[atom.getAttribute("data-node") ?? ""]?.isLeaf ? atom : null;
+}
+
 /**
  * What `range` of a document drawn in `root` (an `Editor.Content` under `Editor.Static`) reads as,
  * back in `schema`: its DOM, in copies of the elements it is inside, parsed by the schema's rules.
  * Parts that aren't content (a code block's header) are left out. Null when `range` isn't inside `root`.
  */
 function sliceOf(range: Range, root: Element, schema: Schema): Slice | null {
-  const inside = range.commonAncestorContainer;
-  if (range.collapsed || !root.contains(inside)) return null;
-  let held: globalThis.Node = range.cloneContents();
+  if (range.collapsed || !root.contains(range.commonAncestorContainer)) return null;
+  // A node drawn whole (a mention) is copied whole, or, when the range is all inside it, as the text
+  // read there: a part of its label parsed back would be the same node under another name.
+  const start = atomAt(range.startContainer, root, schema);
+  const end = atomAt(range.endContainer, root, schema);
+  if (start && start === end) return new Slice(Fragment.from(schema.text(range.toString())), 0, 0);
+  const whole = range.cloneRange();
+  if (start) whole.setStartBefore(start);
+  if (end) whole.setEndAfter(end);
+  const inside = whole.commonAncestorContainer;
+  let held: globalThis.Node = whole.cloneContents();
   // The elements around the selection, without their other children: in a code block, the code
   // keeps its block; in a list, the item keeps its list.
   for (let at = isDOMElement(inside) ? inside : inside.parentElement; at && at !== root; at = at.parentElement) {

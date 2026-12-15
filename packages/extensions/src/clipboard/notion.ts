@@ -192,7 +192,15 @@ export function notionBlocksToHTML(json: string, doc: Document, { lists = "neste
     const attrs = colorAttrs(block.format?.block_color);
     return Object.keys(attrs).length ? [el("span", attrs, ...title(block))] : title(block);
   };
-  const children = (block: NotionBlock) => blocks(block.content ?? []);
+  // The blocks being written out, so one listed under itself (the JSON is untrusted) is left out there.
+  const open = new Set<NotionBlock>();
+  const children = (block: NotionBlock) => {
+    if (open.has(block)) return [];
+    open.add(block);
+    const out = blocks(block.content ?? []);
+    open.delete(block);
+    return out;
+  };
 
   /** One block's nodes, none for one with nothing to show. */
   const block = (b: NotionBlock): Node[] => {

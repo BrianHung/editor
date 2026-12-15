@@ -1,4 +1,4 @@
-import { textSlice } from "@editor-components/core";
+import { inCode, textSlice } from "@editor-components/core";
 import { Plugin, PluginKey } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
@@ -17,7 +17,7 @@ export const vscodePastePlugin = (as: "code" | "lines" = "code") =>
       handlePaste(view, event) {
         const data = event.clipboardData;
         const type = view.state.schema.nodes.code_block;
-        if (!data || !type || view.state.selection.$from.parent.type.spec.code) return false;
+        if (!data || !type || inCode(view.state.selection.$from)) return false;
         let mode: unknown;
         try {
           mode = JSON.parse(data.getData("vscode-editor-data") || "null")?.mode;
@@ -34,6 +34,10 @@ export const vscodePastePlugin = (as: "code" | "lines" = "code") =>
           view.dispatch(tr.scrollIntoView());
           return true;
         }
+        // In a caption, which a code block can't stand beside or split (an image's isolating one), the
+        // default paste puts the text in as text.
+        const { $from } = view.state.selection;
+        if ($from.parent.type.spec.isolating || !$from.node(-1).canReplaceWith($from.index(-1), $from.index(-1) + 1, type)) return false;
         const block = type.create({ language: normalizeLanguage(mode) }, view.state.schema.text(text));
         view.dispatch(view.state.tr.replaceSelectionWith(block).scrollIntoView());
         return true;

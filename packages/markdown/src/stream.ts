@@ -1,6 +1,6 @@
 import type { Token } from "markdown-it";
 import { Fragment, type Node } from "prosemirror-model";
-import { contentRead, type Markdown } from "./markdown";
+import { contentRead, frontMatterOf, type Markdown } from "./markdown";
 
 /** Markdown read as it arrives: `streamMarkdown(markdown)`. */
 export interface MarkdownStream {
@@ -177,6 +177,14 @@ class Stream implements MarkdownStream {
     this.carriage = more.endsWith("\r");
     if (this.carriage) more = more.slice(0, -1);
     this.source += more.replace(/\r\n?/g, "\n");
+    if (!this.from) {
+      // Front matter is for the rules to read at `done`, as `parse` reads it, never a rule and a
+      // heading: it is skipped once closed, and nothing shows while it may still be open.
+      const lines = this.source.slice(0, this.source.lastIndexOf("\n") + 1);
+      const head = frontMatterOf(lines);
+      if (head) this.from = head.end;
+      else if (lines ? frontMatterOf(`${lines}---\n`) : "---".startsWith(this.source)) return this.doc;
+    }
     const tail = this.source.slice(this.from);
     let open = finishing(tail);
     // Every block but the last is finished: the text after it started another. They are read once,

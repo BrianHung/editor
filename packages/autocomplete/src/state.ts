@@ -33,6 +33,8 @@ export interface PluginState {
   dismissed: number | null;
   /** Whether Enter or Tab was pressed while a source was still answering: it acts once the answers are in. */
   held: boolean;
+  /** Whether an option whose `apply` is a function was just picked: its edit, next, is no typing. */
+  picked: boolean;
   /** The list on screen; set by the React parts. */
   list: List | null;
   /** The lists mounted before it, oldest first: the last comes back when it goes. */
@@ -60,6 +62,8 @@ export const submenuEffect = defineEffect<number | null>();
 export const listEffect = defineEffect<List>();
 /** The list of this id went, or the one on screen (null): the one under it comes back. */
 export const listGoneEffect = defineEffect<string | null>();
+/** An option whose `apply` is a function was picked, as CodeMirror's `pickedCompletion`. */
+export const pickedEffect = defineEffect<true>();
 /** Hold Enter or Tab until the sources answer (true), or let it go (false). */
 export const holdEffect = defineEffect<boolean>();
 /** Sources' answers to their requests. */
@@ -190,6 +194,7 @@ export const initAutocomplete = (state: EditorState, read: (state: EditorState) 
   open: null,
   dismissed: null,
   held: false,
+  picked: false,
   list: null,
   under: [],
   outer: [],
@@ -280,7 +285,8 @@ export function applyAutocomplete(
   state: EditorState,
   read: (state: EditorState) => Required<AutocompleteOptions>,
 ): PluginState {
-  const kind = changeKind(tr, before);
+  const kind = value.picked && tr.docChanged ? "mapped" : changeKind(tr, before);
+  const picked = effectsIn(tr).some((effect) => effect.is(pickedEffect));
   const { sources, activateOnTyping } = read(state);
   if (sources !== value.sources) value = reconfigured(value, sources);
   const settings = takeEffects(
@@ -307,11 +313,12 @@ export function applyAutocomplete(
     outer === value.outer &&
     dismissed === value.dismissed &&
     held === value.held &&
+    picked === value.picked &&
     list === value.list &&
     under === value.under
   )
     return value;
-  return { ...value, active, open, outer, dismissed, held, list, under };
+  return { ...value, active, open, outer, dismissed, held, picked, list, under };
 }
 
 /** The open list, or null while it is closed: its options, the highlighted one, and the range they replace. */
