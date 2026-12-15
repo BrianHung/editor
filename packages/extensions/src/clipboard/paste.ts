@@ -95,10 +95,26 @@ function todoItems(doc: Document) {
   }
 }
 
+/** A table as lines, for an editor without tables: a paragraph a row, its cells' text a tab apart. */
+function tablesAsLines(doc: Document) {
+  for (const table of doc.body.querySelectorAll("table")) {
+    const rows = [...table.querySelectorAll("tr")].map((row) => {
+      const p = doc.createElement("p");
+      // Kept, not collapsed to a space, as ProseMirror reads text marked `pre`.
+      p.style.whiteSpace = "pre-wrap";
+      p.textContent = [...row.querySelectorAll(":scope > :is(td, th)")].map((cell) => cell.textContent?.trim() ?? "").join("\t");
+      return p;
+    });
+    table.replaceWith(...rows);
+  }
+}
+
 /** Options for `normalizePastedHTML`. */
 export interface NormalizeOptions {
   /** The editor's lists: to-dos nest in flat lists, and follow one another in nested ones. */
   lists?: "nested" | "flat";
+  /** Whether the editor has tables. Without, a table comes in a line per row, its cells a tab apart. Default true. */
+  tables?: boolean;
 }
 
 /**
@@ -106,22 +122,28 @@ export interface NormalizeOptions {
  * made plain, monospace paragraphs as code, links without the underline and blue they're drawn with,
  * `<details>` as toggles, to-dos from elsewhere as checkbox items, and, for nested lists, to-dos out
  * of one another. The rules on each node and mark read the rest; styles they don't read are ignored.
- * HTML copied from this editor is left as it is. It is read in `ownerDocument`'s window, the editor's.
+ * HTML copied from this editor is left as it is, but for its tables in an editor without them, which
+ * come in as tab-separated lines, as any other's do. It is read in `ownerDocument`'s window, the editor's.
  */
-export function normalizePastedHTML(html: string, ownerDocument: Document, { lists = "nested" }: NormalizeOptions = {}): string {
+export function normalizePastedHTML(html: string, ownerDocument: Document, { lists = "nested", tables = true }: NormalizeOptions = {}): string {
   const Parser = ownerDocument.defaultView?.DOMParser;
   if (!Parser) return html;
   const doc = new Parser().parseFromString(html, "text/html");
-  if (doc.querySelector("[data-pm-slice]")) return html;
-  cleanWord(doc);
-  cleanGoogleDocs(doc);
-  cleanNotionHTML(doc);
-  monospaceCode(doc);
-  headings(doc);
-  links(doc);
-  details(doc);
-  todoItems(doc);
-  listsInLists(doc);
-  if (lists === "nested") nestedTasks(doc);
+  const lines = !tables && !!doc.querySelector("table");
+  if (doc.querySelector("[data-pm-slice]")) {
+    if (!lines) return html;
+  } else {
+    cleanWord(doc);
+    cleanGoogleDocs(doc);
+    cleanNotionHTML(doc);
+    monospaceCode(doc);
+    headings(doc);
+    links(doc);
+    details(doc);
+    todoItems(doc);
+    listsInLists(doc);
+    if (lists === "nested") nestedTasks(doc);
+  }
+  if (lines) tablesAsLines(doc);
   return doc.body.innerHTML;
 }

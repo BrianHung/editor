@@ -2,7 +2,7 @@ import { definePlugin, Priority, union, withPriority } from "@editor-components/
 import type { Schema, Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
-import { clipboardSerializer, clipboardText } from "./copy";
+import { clipboardSerializer, clipboardText, type PlainText } from "./copy";
 import { NOTION_BLOCKS, notionBlocksToHTML } from "./notion";
 import { normalizePastedHTML } from "./paste";
 
@@ -22,23 +22,30 @@ export interface ClipboardOptions {
    * Default: as the editor draws them, which is `var(--editor-color-…)` for a palette's names.
    */
   colors?: ColorResolver | { palette: Palette; scheme: "light" | "dark" };
+  /**
+   * Copied plain text: `"blocks"`, the words, blocks a blank line apart (the default), or `"lines"`,
+   * a line per block and list items with their markers (`- `, `1. `), as a message box has its text.
+   */
+  plainText?: PlainText;
 }
 
 /**
  * Copy and paste with Word, Google Docs and Notion, keeping their lists, marks, to-dos, toggles,
- * callouts, code and tables; pasted colors go through `colors`.
+ * callouts, code and tables (as tab-separated lines in an editor without tables); pasted colors go
+ * through `colors`.
  */
-export function defineClipboard({ colors }: ClipboardOptions = {}) {
+export function defineClipboard({ colors, plainText = "blocks" }: ClipboardOptions = {}) {
   // Plain text at the lowest priority, so any other extension's (Markdown's `defineMarkdownCopy`, math's) is used instead.
   const text = withPriority(
-    definePlugin(() => new Plugin({ props: { clipboardTextSerializer: (slice) => clipboardText(slice) } })),
+    definePlugin(() => new Plugin({ props: { clipboardTextSerializer: (slice) => clipboardText(slice, plainText) } })),
     Priority.lowest,
   );
   const html = definePlugin(
     ({ schema }) =>
       new Plugin({
         props: {
-          transformPastedHTML: (html, view) => normalizePastedHTML(html, view.dom.ownerDocument, { lists: listsOf(view.state.schema) }),
+          transformPastedHTML: (html, view) =>
+            normalizePastedHTML(html, view.dom.ownerDocument, { lists: listsOf(view.state.schema), tables: !!view.state.schema.nodes.table }),
           clipboardSerializer: clipboardSerializer(schema, colors),
           handlePaste(view, event, slice) {
             const json = event.clipboardData?.getData(NOTION_BLOCKS);

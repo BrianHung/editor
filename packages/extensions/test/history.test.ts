@@ -1,0 +1,30 @@
+import { undo, union } from "@editor-components/core";
+import { setup } from "@editor-components/test-utils";
+import { afterEach, expect, test } from "vitest";
+import { defineDoc } from "../src/doc";
+import { defineHistory } from "../src/history";
+import { defineParagraph } from "../src/paragraph";
+import { defineText } from "../src/text";
+
+let current: ReturnType<typeof setup> | undefined;
+afterEach(() => current?.destroy());
+const editor = (options?: Parameters<typeof defineHistory>[0]) =>
+  (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineHistory(options))));
+
+test("typing undoes as one step, however many words", () => {
+  const { type, run, view } = editor();
+  type("one two three");
+  run(undo);
+  expect(view.state.doc.textContent).toBe("");
+});
+
+test("with groupWords, undo takes back a word at a time, with the space before it", () => {
+  const { type, run, view } = editor({ groupWords: true });
+  type("one two  three");
+  run(undo);
+  expect(view.state.doc.textContent).toBe("one two");
+  run(undo);
+  expect(view.state.doc.textContent).toBe("one");
+  run(undo);
+  expect(view.state.doc.textContent).toBe("");
+});

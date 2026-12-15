@@ -30,6 +30,7 @@ const STATES = new Set(
     "menu-open",
     "near",
     "page",
+    "pasted",
     "repositioning",
     "resizing",
     "selected",

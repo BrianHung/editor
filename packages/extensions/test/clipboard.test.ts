@@ -6,7 +6,13 @@ import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
+import { defineBold } from "../src/bold";
 import { defineCallout } from "../src/callout";
+import { defineClipboard } from "../src/clipboard";
+import { defineDoc } from "../src/doc";
+import { defineList } from "../src/list";
+import { defineParagraph } from "../src/paragraph";
+import { defineText } from "../src/text";
 import { clipboardText } from "../src/clipboard/copy";
 import { notionBlocksToHTML } from "../src/clipboard/notion";
 import { normalizePastedHTML } from "../src/clipboard/paste";
@@ -511,5 +517,31 @@ describe("copied out, lists", () => {
       expect(into.view.state.doc.toJSON(), html).toEqual(before.toJSON());
       into.destroy();
     }
+  });
+});
+
+describe("in a message box: no tables, a line per block", () => {
+  /** A box's text, as a message has it: paragraphs and lists, no tables, copied a line per block. */
+  const message = union(defineDoc(), defineText(), defineParagraph(), defineList(), defineBold(), defineClipboard({ plainText: "lines" }));
+
+  test("a pasted table comes in a line per row, its cells a tab apart, as both chat apps take one", () => {
+    const ed = (current = setup(message, "<p></p>"));
+    ed.select(1);
+    paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><b>Ada</b></td><td><p>36</p></td></tr></table>" });
+    expect(ed.view.state.doc.toString()).toBe('doc(paragraph("Name\\tAge"), paragraph("Ada\\t36"))');
+  });
+
+  test("copied as plain text: a line per block, list items with their markers", () => {
+    const ed = (current = setup(
+      message,
+      '<p>plain <strong>bold</strong></p><ul><li><p>item</p><ul><li><p>sub</p></li></ul></li></ul><ol start="3"><li><p>three</p></li><li><p>four</p></li></ol><p>after</p>',
+    ));
+    expect(copyAll(ed).text).toBe("plain bold\n- item\n  - sub\n3. three\n4. four\nafter");
+  });
+
+  test("part of one list item is its words alone", () => {
+    const ed = (current = setup(message, "<ul><li><p>item</p></li></ul>"));
+    ed.select(5, 7);
+    expect(clipboardText(ed.view.state.selection.content(), "lines")).toBe("em");
   });
 });

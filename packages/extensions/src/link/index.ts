@@ -1,6 +1,6 @@
 import { defineInputRule, defineMarks, definePlugin, isDOMElement, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
-import type { MarkType, Node } from "prosemirror-model";
+import { Fragment, type MarkType, type Node, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { canMark } from "../utils/marks";
@@ -189,15 +189,59 @@ const autolinkRule = (type: MarkType) =>
     { inCodeMark: false },
   );
 
+/** Web addresses in text, as `autolinkRule` reads a typed one. */
+const URLS = /(?<![^\s(\ufffc])(?:https?:\/\/|www\.)[^\s<>\ufffc]+/gi;
+
+/** `fragment` with each web address in its text linked: not in code, nor in what is a link already. */
+function linkify(fragment: Fragment, type: MarkType): Fragment {
+  const nodes: Node[] = [];
+  fragment.forEach((node) => {
+    if (!node.isText) {
+      nodes.push(node.type.spec.code || !node.type.allowsMarkType(type) ? node : node.copy(linkify(node.content, type)));
+      return;
+    }
+    const text = node.text ?? "";
+    if (type.isInSet(node.marks) || node.marks.some((mark) => mark.type.spec.code)) {
+      nodes.push(node);
+      return;
+    }
+    let at = 0;
+    for (const match of text.matchAll(URLS)) {
+      const url = match[0].replace(TRAILING_PUNCTUATION, "");
+      const href = normalizeHref(url);
+      if (!href) continue;
+      if (match.index > at) nodes.push(node.cut(at, match.index));
+      nodes.push(node.cut(match.index, match.index + url.length).mark(type.create({ href }).addToSet(node.marks)));
+      at = match.index + url.length;
+    }
+    if (at < text.length) nodes.push(node.cut(at));
+  });
+  return Fragment.from(nodes);
+}
+
+/** Web addresses in pasted text are linked, as `autolink` links a typed one, unless pasted into code. */
+const linkPastedText = () =>
+  definePlugin(
+    ({ schema }) =>
+      new Plugin({
+        props: {
+          transformPasted: (slice, view) =>
+            view.state.selection.$from.parent.type.spec.code
+              ? slice
+              : new Slice(linkify(slice.content, markType(schema, "link")), slice.openStart, slice.openEnd),
+        },
+      }),
+  );
+
 /** Options for `defineLink`. */
 export interface LinkOptions {
-  /** Whether a web address typed and followed by a space becomes a link. Default true. */
+  /** Whether a web address typed and followed by a space, or in pasted text, becomes a link. Default true. */
   autolink?: boolean;
 }
 
 /**
  * Links, with `setLink(href)`, `removeLink` and `linkAt(state)`: a URL pasted over selected text
- * links it, and with `autolink` a typed web address becomes one.
+ * links it, and with `autolink` a web address typed, or in pasted text, becomes one.
  */
 export function defineLink({ autolink = true }: LinkOptions = {}) {
   return union(
@@ -219,6 +263,11 @@ export function defineLink({ autolink = true }: LinkOptions = {}) {
     }),
     definePlugin(pasteOverSelection()),
     definePlugin(openOnClick()),
-    autolink ? defineInputRule(({ schema }) => autolinkRule(markType(schema, "link"))) : union(),
+    autolink
+      ? union(
+          defineInputRule(({ schema }) => autolinkRule(markType(schema, "link"))),
+          linkPastedText(),
+        )
+      : union(),
   );
 }
