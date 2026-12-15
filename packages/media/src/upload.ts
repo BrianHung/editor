@@ -23,7 +23,9 @@ export async function uploadMedia(
   { pos, attrs = {} }: { pos?: number; attrs?: Record<string, unknown> } = {},
 ): Promise<boolean> {
   const { state } = view;
-  if (!mediaKey.getState(state) || !isEditable(state)) return false;
+  // Asked first, so no preview's object URL is made for uploads that can't run.
+  const uploads = uploadsOf(view);
+  if (!mediaKey.getState(state) || !uploads || !isEditable(state)) return false;
   const tr = state.tr;
   const started: Upload[] = [];
   const taken = new Map<string, File>();
@@ -45,8 +47,7 @@ export async function uploadMedia(
     taken.set(id, file);
     started.push({ id, pos: at, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before: null });
   }
-  const uploads = uploadsOf(view);
-  if (!started.length || !uploads) return false;
+  if (!started.length) return false;
   for (const [id, file] of taken) uploads.files.set(id, file);
   const outcomes = started.map((upload) => uploads.outcome(upload.id));
   uploads.publish(started);

@@ -1,7 +1,7 @@
 import { addEffects, type Effect, isEditable } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
 import { type AutocompleteState, cursor } from "./active";
-import { closeEffect, highlightEffect, key, listEffect, listGoneEffect, startEffect, submenuEffect } from "./state";
+import { closeEffect, highlightEffect, key, pickedEffect, listEffect, listGoneEffect, startEffect, submenuEffect } from "./state";
 
 const ui = <T>(state: EditorState, effect: Effect<T>) => addEffects(state.tr, effect).setMeta("addToHistory", false);
 
@@ -94,7 +94,7 @@ function pick(index: number | null): Command {
     const tr = addEffects(state.tr, closeEffect.of(false));
     if (typeof apply === "string") dispatch(tr.insertText(apply, from, to).scrollIntoView());
     else if (view) {
-      dispatch(tr.setMeta("addToHistory", false));
+      dispatch(addEffects(tr, pickedEffect.of(true)).setMeta("addToHistory", false));
       apply(view, completion, from, to);
     }
     return true;

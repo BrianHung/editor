@@ -409,12 +409,11 @@ export const turnInto =
     // ends, which can land past the title the command must turn: their text is selected instead,
     // the titles and not their children, as a cursor in them would turn them.
     const spans = [...blocks.runs, ...blocks.held];
-    if (!(state.selection instanceof TextSelection || state.selection instanceof NodeSelection || state.selection instanceof AllSelection) && spans.length) {
-      const start = Math.min(...spans.map((span) => span.from));
-      const end = Math.max(...spans.map((span) => span.to));
-      state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, start, end)));
-    }
-    const tr = turned(state, view, command, options, blocks);
+    const text =
+      !(state.selection instanceof TextSelection || state.selection instanceof NodeSelection || state.selection instanceof AllSelection) && spans.length
+        ? TextSelection.create(state.doc, Math.min(...spans.map((span) => span.from)), Math.max(...spans.map((span) => span.to)))
+        : null;
+    const tr = turned(state, view, command, options, blocks, text);
     if (!tr?.docChanged) return false;
     dispatch?.(tr.scrollIntoView());
     return true;
@@ -427,8 +426,13 @@ function turned(
   command: Command,
   { into, children = false }: TurnIntoOptions,
   blocks: Selected,
+  text: TextSelection | null,
 ): Transaction | null {
-  const { from, to } = state.selection;
+  const selection = text ?? state.selection;
+  const { from, to } = selection;
+  // The commands run with the selection on the blocks' text, set as their first step.
+  const select: Command[] = text ? [(state, dispatch) => (dispatch?.(state.tr.setSelection(text)), true)] : [];
+  const run = (...commands: Command[]) => made(state, view, ...select, ...commands);
   const type = children && into ? state.schema.nodes[into] : undefined;
   const { ranges, loose, runs, held, split } = blocks;
   const lists = type && !loose.length ? listRuns(ranges, type) : null;
@@ -454,7 +458,7 @@ function turned(
     return null;
   } else if (!ranges.length) {
     // A wrapper over blocks in several columns would take the row in.
-    return type && split && isWrap(type) ? null : made(state, view, command);
+    return type && split && isWrap(type) ? null : run(command);
   } else if (ranges.some((range) => liftTarget(range) === null)) {
     return null;
   } else if (type && lists) {
@@ -471,10 +475,10 @@ function turned(
       return true;
     };
     // Without `children`, the blocks leave whether or not the command applies.
-    tr = made(state, view, leaving, children ? command : (state, dispatch, view) => command(state, dispatch, view) || true);
+    tr = run(leaving, children ? command : (state, dispatch, view) => command(state, dispatch, view) || true);
     if (tr && children) joinChildren(tr, bounds, steps);
   }
   // Back to where the selection was, once the command has wrapped the wider one.
-  if (tr && children) tr.setSelection(state.selection.getBookmark().map(tr.mapping).resolve(tr.doc));
+  if (tr && children) tr.setSelection(selection.getBookmark().map(tr.mapping).resolve(tr.doc));
   return tr;
 }

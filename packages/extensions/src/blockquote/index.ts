@@ -1,4 +1,4 @@
-import { defineInputRule, defineKeymap, defineNodes, insertParagraph, isActive, toggleWrap, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, isInCode, insertParagraph, isActive, toggleWrap, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import type { Command } from "prosemirror-state";
 import { wrappingInputRule } from "prosemirror-inputrules";
@@ -20,7 +20,7 @@ export const toggleBlockquote: Command = toggleWrap("blockquote");
  */
 export const leaveQuote: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
-  if ($from.depth < 2 || !$from.sameParent($to) || $from.parentOffset === 0 || $from.parent.type.spec.code) return false;
+  if ($from.depth < 2 || !$from.sameParent($to) || $from.parentOffset === 0 || isInCode($from)) return false;
   const quote = $from.node(-1);
   if (quote.type.name !== "blockquote" || $from.index(-1) !== quote.childCount - 1) return false;
   const rest = $to.parent.content.cut($to.parentOffset);

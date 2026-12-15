@@ -7,6 +7,7 @@ import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import {
   defineMediaBlock,
   insertMedia,
+  type MediaMeasureOptions,
   type MediaSize,
   type MediaUpload,
   mediaAttrs,
@@ -40,7 +41,7 @@ const audio = defineNodes({
     toDOM: () => ["figure", ["figcaption", 0]],
   },
 });
-const page = (upload: MediaUpload, measure?: (src: string, document: Document) => Promise<MediaSize | null>) =>
+const page = (upload: MediaUpload, measure?: (src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>) =>
   (current = setup(
     union(
       defineBasicExtension(),
@@ -94,7 +95,9 @@ test("a source given without its shape is measured, and keeps its box: its shape
   await vi.runAllTimersAsync();
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 640 });
   expect(measure).toHaveBeenCalledTimes(1);
-  expect(measure).toHaveBeenCalledWith("https://cdn.example/a.mp3", document);
+  expect(measure).toHaveBeenCalledWith("https://cdn.example/a.mp3", expect.objectContaining({ ownerDocument: document }));
+  const [[, options]] = measure.mock.calls as unknown as [[string, MediaMeasureOptions]];
+  expect(options.signal.aborted).toBe(false);
   // Another source is measured again; a width of its own stays.
   run(setMediaLink("https://cdn.example/b.mp3", { width: 200 }, 0));
   await vi.runAllTimersAsync();

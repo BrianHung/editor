@@ -164,13 +164,14 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
  */
 export const measureMedia = transactionListeners.of(({ transactions, state, view }) => {
   const ranges = changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
-  const measuring = pluginViewOf(view, mediaViews)?.measuring;
-  if (!ranges.length || !measuring) return;
+  const media = pluginViewOf(view, mediaViews);
+  if (!ranges.length || !media) return;
+  const { measuring, measures } = media;
   blocksIn(state, ranges, (node, _pos, spec) => {
     const src = node.attrs[spec.source ?? "src"];
     if (!spec.measure || node.attrs.aspectRatio !== null || node.attrs.upload || typeof src !== "string" || !src || measuring.has(src)) return;
     measuring.add(src);
-    spec.measure(src, view.dom.ownerDocument).then(
+    spec.measure(src, { ownerDocument: view.dom.ownerDocument, signal: measures.signal }).then(
       (size) => {
         if (!size || view.isDestroyed) return;
         measuring.delete(src);
@@ -211,6 +212,8 @@ class MediaView implements PluginView {
    * shape (typing in its caption) doesn't measure it again.
    */
   readonly measuring = new Set<string>();
+  /** Aborts the measures it started when the editor goes. */
+  readonly measures = new AbortController();
   private readonly presence: UploadPresence | undefined;
   private readonly unsubscribe: (() => void) | undefined;
   private queued = false;
@@ -250,6 +253,7 @@ class MediaView implements PluginView {
   /** The editor is gone: its uploads stop and leave presence. */
   destroy() {
     this.destroyed = true;
+    this.measures.abort();
     this.unsubscribe?.();
     const media = mediaKey.getState(this.view.state);
     this.uploads.destroy(this.presence);

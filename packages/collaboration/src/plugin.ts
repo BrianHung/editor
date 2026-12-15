@@ -41,10 +41,16 @@ interface PluginState {
 const key = new PluginKey<PluginState>("collaboration-cursors");
 const NONE: readonly Collaborator[] = [];
 
-/** Replaces who is here, with positions in the document of the transaction it is on, and says who moved. */
-const replaceCollaborators = defineEffect<{ collaborators: readonly Collaborator[]; moved: readonly string[] }>({ set: true });
-
 const hasCursor = (c: Collaborator): c is Collaborator & { anchor: number; head: number } => c.anchor != null && c.head != null;
+
+/** Replaces who is here, with positions in the document of the transaction it is on, and says who moved. */
+const replaceCollaborators = defineEffect<{ collaborators: readonly Collaborator[]; moved: readonly string[] }>({
+  set: true,
+  map: ({ collaborators, moved }, mapping) => ({
+    collaborators: collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: mapping.map(c.anchor), head: mapping.map(c.head) } : c)),
+    moved,
+  }),
+});
 
 /** A position inside the document, for one an app resolved against a document a moment older. */
 const clamp = (doc: Node, pos: number) => Math.max(0, Math.min(pos, doc.content.size));

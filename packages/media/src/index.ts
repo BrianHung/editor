@@ -25,7 +25,7 @@ export {
 export { defineFile, type FileAttrs } from "./file";
 export { defineImage, type ImageAttrs, insertImageInline } from "./image";
 export { pasteMediaURL } from "./paste";
-export type { MediaBlockSpec, MediaFileOptions, MediaSize } from "./spec";
+export type { MediaBlockSpec, MediaFileOptions, MediaMeasureOptions, MediaSize } from "./spec";
 export {
   type MediaAlign,
   type MediaAttrs,

@@ -53,6 +53,30 @@ describe("a Mermaid code block", () => {
     expect(await renderMermaid("graph ???", { load: async () => failing })).toEqual({ error: "Parse error on line 1" });
   });
 
+  test("a render aborted while it waits its turn rejects with the signal's reason, and Mermaid never runs it", async () => {
+    const rendered: string[] = [];
+    let release = () => {};
+    const slow = new Promise<void>((resolve) => (release = resolve));
+    const mermaid = {
+      default: {
+        initialize() {},
+        async render(_id: string, text: string) {
+          rendered.push(text);
+          if (text === "first") await slow;
+          return { svg: `<svg>${text}</svg>` };
+        },
+      },
+    };
+    const first = renderMermaid("first", { load: async () => mermaid });
+    const controller = new AbortController();
+    const second = renderMermaid("second", { load: async () => mermaid, signal: controller.signal });
+    controller.abort(new Error("gone"));
+    release();
+    expect(await first).toEqual({ svg: "<svg>first</svg>" });
+    await expect(second).rejects.toThrow("gone");
+    expect(rendered).toEqual(["first"]);
+  });
+
   test("each diagram renders under an id of its own, and the element a failed one leaves behind is removed, after an empty one too", async () => {
     const ids: string[] = [];
     const failing = {

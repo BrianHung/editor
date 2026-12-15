@@ -174,7 +174,7 @@ const KEY_VALUE = /^([\w-]+)[ \t]*:[ \t]*(.*?)\s*$/;
  * YAML mapping, so a rule followed by a blank line, a list, prose or a heading isn't taken for it. Returns the YAML between, and where the
  * Markdown after it starts.
  */
-function frontMatterOf(text: string): { yaml: string; end: number } | null {
+export function frontMatterOf(text: string): { yaml: string; end: number } | null {
   const open = /^---[ \t]*\r?\n/.exec(text);
   if (!open) return null;
   const rest = text.slice(open[0].length);
@@ -214,9 +214,15 @@ function readFrontMatter(yaml: string): Record<string, unknown> {
  * a break, what would start a block (`- `, `# `, `1. `, `> `) is escaped.
  */
 function atLineStart(write: NodeSerializer): NodeSerializer {
-  return (state, node, parent, index) => {
+  const wrapped: NodeSerializer = (state, node, parent, index) => {
     const afterBreak = parent.maybeChild(index - 1)?.type.name === (state.options.hardBreakNodeName ?? "hard_break");
     const text = node.text ?? "";
+    // Markdown drops whitespace at a block's end too, so it is written as a reference there.
+    if (parent.isTextblock && index === parent.childCount - 1 && /[ \t]$/.test(text)) {
+      if (text.length > 1) wrapped(state, node.type.schema.text(text.slice(0, -1), node.marks), parent, index);
+      state.text(text.endsWith("\t") ? "&#9;" : "&#32;", false);
+      return;
+    }
     if (!parent.isTextblock || (index > 0 && !afterBreak)) return write(state, node, parent, index);
     if (/^[ \t]/.test(text)) {
       state.text(text.startsWith("\t") ? "&#9;" : "&#32;", false);
@@ -234,6 +240,7 @@ function atLineStart(write: NodeSerializer): NodeSerializer {
     if (escaped !== null && escaped !== state.esc(text)) state.text(escaped, false);
     else write(state, node, parent, index);
   };
+  return wrapped;
 }
 
 /** A schema's Markdown: a `MarkdownSerializer` and a `MarkdownParser` built from rules. */

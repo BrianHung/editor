@@ -1,4 +1,4 @@
-import { Part, type PartProps } from "@editor-components/react";
+import { keepFocus, Part, type PartProps } from "@editor-components/react";
 import { forwardRef, type MouseEvent, type MouseEventHandler } from "react";
 import { useCodeBlockLabels } from "./labels";
 import { useCodeBlock } from "./use-code-block";
@@ -6,12 +6,6 @@ import { useCodeBlock } from "./use-code-block";
 /** Props for `CodeBlock.LanguageButton`, `CodeBlock.CopyButton` and `CodeBlock.WrapButton`. */
 export type ButtonProps = Omit<PartProps<"button">, "type">;
 
-// Pressing a header button leaves the selection, and focus, in the code. Handlers given (a
-// tooltip's) run too.
-const keepFocus = (onMouseDown?: MouseEventHandler<HTMLButtonElement>) => (e: MouseEvent<HTMLButtonElement>) => {
-  e.preventDefault();
-  onMouseDown?.(e);
-};
 const then = (onClick: MouseEventHandler<HTMLButtonElement> | undefined, action: () => void) => (e: MouseEvent<HTMLButtonElement>) => {
   onClick?.(e);
   action();

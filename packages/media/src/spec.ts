@@ -6,6 +6,15 @@ import { textAttr } from "./schema";
 import type { MediaUpload } from "./uploader";
 
 /** A picture's or a player's size in CSS pixels, as it loads. */
+/** What `MediaBlockSpec.measure` is given besides the source. */
+export interface MediaMeasureOptions {
+  /** The editor's own document, to load the source in. */
+  ownerDocument: Document;
+  /** Aborts when the measure is no longer wanted (the block or the editor went). */
+  signal: AbortSignal;
+}
+
+/** A source's size in CSS pixels. */
 export interface MediaSize {
   width: number;
   height: number;
@@ -30,9 +39,10 @@ export interface MediaBlockSpec {
    * How big a source is, loaded off the page: a file as it starts uploading, a link as it goes in.
    * The block stores the shape it gives as `aspectRatio` (and its width, when it has none, unless
    * `naturalWidth`), so it keeps its box before it loads. Only the peer that put the source in
-   * measures it, in the editor's own document.
+   * measures it, in the editor's own document, and stops (answering null) when `signal` aborts:
+   * the block or the editor went.
    */
-  measure?: (src: string, document: Document) => Promise<MediaSize | null>;
+  measure?: (src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>;
   /**
    * Leave a block's `width` unset as its file goes in, so it shows at the file's own width, no wider
    * than its column, until someone resizes it. Off by default: the width the file measured at is

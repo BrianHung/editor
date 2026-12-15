@@ -1,4 +1,4 @@
-import { definePlugin } from "@editor-components/core";
+import { definePlugin, isInCode } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { Plugin } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -45,7 +45,7 @@ export function definePlaceholder({ text, strategy = "block", decoration = true 
             pos = 0;
           } else {
             const { $from, empty } = selection;
-            if (!empty || !$from.parent.isTextblock || $from.parent.content.size || $from.parent.type.spec.code) return null;
+            if (!empty || !$from.parent.isTextblock || $from.parent.content.size || isInCode($from)) return null;
             pos = $from.before();
           }
           const node = doc.nodeAt(pos);

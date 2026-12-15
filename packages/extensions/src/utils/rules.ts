@@ -1,3 +1,4 @@
+import { isInCode } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import type { Attrs, MarkType, NodeType } from "prosemirror-model";
 import { marksAllow } from "./marks";
@@ -11,7 +12,7 @@ import { sharedAttrs } from "./schema";
 export function textblockRule(pattern: RegExp, type: NodeType, attrsOf: (match: RegExpMatchArray) => Attrs = () => ({})): InputRule {
   return new InputRule(pattern, (state, match, start, end) => {
     const $start = state.doc.resolve(start);
-    if ($start.parent.type.spec.code) return null;
+    if (isInCode($start)) return null;
     if (!$start.node(-1).canReplaceWith($start.index(-1), $start.indexAfter(-1), type)) return null;
     return state.tr.delete(start, end).setBlockType(start, start, type, { ...sharedAttrs($start.parent, type), ...attrsOf(match) });
   });
@@ -24,7 +25,7 @@ export function textblockRule(pattern: RegExp, type: NodeType, attrsOf: (match: 
 export function markRule(pattern: RegExp, type: MarkType): InputRule {
   return new InputRule(pattern, (state, match, start, end) => {
     const $start = state.doc.resolve(start);
-    if ($start.parent.type.spec.code) return null;
+    if (isInCode($start)) return null;
     // Inside inline code (which excludes every other mark) the markers are just text.
     if (!marksAllow($start.marks(), type)) return null;
     // The rule fires on the closing marker's last character, which isn't in the document yet; `end`

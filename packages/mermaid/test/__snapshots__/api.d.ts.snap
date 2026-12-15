@@ -30,6 +30,7 @@ interface RenderMermaidOptions {
         default: MermaidApi;
     }>;
     theme?: string;
+    signal?: AbortSignal;
 }
 interface MermaidApi {
     initialize(config: Record<string, unknown>): void;
@@ -37,7 +38,7 @@ interface MermaidApi {
         svg: string;
     }>;
 }
-declare function renderMermaid(code: string, { load, theme }?: RenderMermaidOptions): Promise<MermaidResult>;
+declare function renderMermaid(code: string, { load, theme, signal }?: RenderMermaidOptions): Promise<MermaidResult>;
 declare const diagramZoom: {
     readonly min: 0.5;
     readonly max: 4;

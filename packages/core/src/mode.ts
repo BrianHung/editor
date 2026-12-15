@@ -2,7 +2,7 @@ import { Plugin, type EditorState, type Transaction } from "prosemirror-state";
 import { definePlugin } from "./builtins";
 import { defineCompartment } from "./compartment";
 import type { Extension } from "./extension";
-import { addEffects, defineEffect, effectsIn, setEffects } from "./effect";
+import { addEffects, defineEffect, effectsIn } from "./effect";
 import { defineFacet, facetValue } from "./facet";
 import { isRemoteTransaction } from "./remote";
 
@@ -35,18 +35,6 @@ export function allowDocChange(tr: Transaction): Transaction {
 
 /** Whether `tr` is marked with `allowDocChange`. */
 export const isAllowedDocChange = (tr: Transaction): boolean => effectsIn(tr, allowed).length > 0;
-
-/**
- * `tr` applied to `state` past the mode's guard, and left as it was: a step on the way to the
- * transaction a command dispatches, which the mode judges whole (the suggest mode rewrites it).
- */
-export function applyPastMode(state: EditorState, tr: Transaction): ReturnType<EditorState["applyTransaction"]> {
-  if (isAllowedDocChange(tr)) return state.applyTransaction(tr);
-  const effects = effectsIn(tr);
-  const applied = state.applyTransaction(allowDocChange(tr));
-  setEffects(tr, effects);
-  return applied;
-}
 
 /** The filter that keeps each mode's changes, and the view's editable and ARIA attributes. */
 const guard = new Plugin({

@@ -1,4 +1,4 @@
-import { addEffects, allowDocChange, changedRanges, defineEffect, effectsIn, facetValue, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, allowDocChange, changedMapping, changedRanges, defineEffect, effectsIn, facetValue, isRemoteTransaction } from "@editor-components/core";
 import type { PastedLink } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
@@ -99,8 +99,15 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
         const settled = effectsIn(tr, bookmarkSettled);
         if (settled.length) pending = new Set([...pending].filter((url) => !settled.includes(url)));
         if (tr.docChanged && !isRemoteTransaction(tr, state)) {
+          const back = changedMapping(tr).invert();
+          // A bookmark only edited (its caption typed in) keeps its link: a failed lookup isn't asked again.
+          const sameLink = (node: Node, pos: number) => {
+            const was = tr.before.nodeAt(back.map(pos));
+            return was?.type === node.type && was.attrs.url === node.attrs.url;
+          };
           const urls = new Set(
             nodesIn(tr.doc, changedRanges([tr]), "bookmark")
+              .filter(({ node, pos }) => !sameLink(node, pos))
               .map(({ node }) => bookmarkAttrsOf(node))
               .filter(({ url, title }) => url && title === null && !pending.has(url))
               .map(({ url }) => url),

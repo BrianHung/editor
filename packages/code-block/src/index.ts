@@ -5,6 +5,7 @@ import {
   definePlugin,
   deleteBackward,
   enter,
+  isInCode,
   indent,
   isActive,
   outdent,
@@ -75,7 +76,7 @@ export { setCodeWrap, toggleCodeWrap, toggleCodeWrapAt } from "./options";
 function fenceToCode(state: EditorState, start: number, end: number, attrs: Attrs): Transaction | null {
   const type = state.schema.nodes.code_block;
   const $start = state.doc.resolve(start);
-  if (!type || $start.parent.type.spec.code || !$start.node(-1).canReplaceWith($start.index(-1), $start.indexAfter(-1), type)) return null;
+  if (!type || isInCode($start) || !$start.node(-1).canReplaceWith($start.index(-1), $start.indexAfter(-1), type)) return null;
   const kept = Object.fromEntries(Object.entries($start.parent.attrs).filter(([name]) => name in (type.spec.attrs ?? {})));
   return state.tr.delete(start, end).setBlockType(start, start, type, { ...kept, ...attrs });
 }

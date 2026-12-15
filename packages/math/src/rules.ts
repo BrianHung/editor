@@ -1,3 +1,4 @@
+import { isInCode } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import type { NodeType, Schema } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
@@ -21,7 +22,7 @@ const double = new RegExp(String.raw`${opening}\$\$${source}\$\$$`);
  */
 function plainText(state: EditorState, start: number, end: number, typed: string) {
   const $start = state.doc.resolve(start);
-  if ($start.parent.type.spec.code || end > $start.end()) return false;
+  if (isInCode($start) || end > $start.end()) return false;
   let plain = true;
   $start.parent.nodesBetween(start - $start.start(), end - $start.start(), (node) => {
     if (!node.isText || node.marks.some((mark) => mark.type.spec.code)) plain = false;
@@ -55,7 +56,7 @@ export const inlineMathRules = (schema: Schema) => {
 function mathLine(state: EditorState): { from: number; type: NodeType } | null {
   const type = state.schema.nodes.math_block;
   const { $from, empty } = state.selection;
-  if (!type || !empty || $from.depth === 0 || $from.parent.type.spec.code || !$from.parent.isTextblock) return null;
+  if (!type || !empty || $from.depth === 0 || isInCode($from) || !$from.parent.isTextblock) return null;
   if ($from.parent.textContent !== "$$" || $from.parentOffset !== $from.parent.content.size) return null;
   const $line = state.doc.resolve($from.before());
   return $line.parent.canReplaceWith($line.index(), $line.index() + 1, type) ? { from: $from.before(), type } : null;

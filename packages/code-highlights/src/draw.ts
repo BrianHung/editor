@@ -64,9 +64,12 @@ function token(at: number, item: ThemedToken) {
 const rootAt = (decorations: DecorationSet, node: Node, pos: number) =>
   decorations.find(pos, pos + node.nodeSize, isRoot).find((d) => d.from === pos && d.to === pos + node.nodeSize);
 
-/** Every decoration of the block at `pos`: its root and its tokens. */
+/**
+ * Every decoration of the block at `pos`: its root and its tokens, with a token that runs on past it
+ * (mapped over a split of the block it was made in).
+ */
 const inBlock = (decorations: DecorationSet, node: Node, pos: number) =>
-  decorations.find(pos, pos + node.nodeSize).filter((d) => d.from >= pos && d.to <= pos + node.nodeSize);
+  decorations.find(pos, pos + node.nodeSize).filter((d) => d.from < pos + node.nodeSize && d.to > pos);
 
 /** What highlights with the live tokenizer: Pierre, the theme, and the editor's tokenizers. */
 export interface Highlighter {

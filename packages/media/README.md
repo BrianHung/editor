@@ -173,7 +173,7 @@ A `MediaBlockSpec` says how a node takes its source:
 | `accept`, `upload` | Which files it takes, and where they upload. `defineImage`, `defineVideo` and `defineFile` take these as their options (`MediaFileOptions`) |
 | `naturalWidth` | Leave a block's `width` unset as its file or link goes in, so it shows at the file's own width (never wider than the column) until someone resizes it; its `aspectRatio` is still stored. Off by default, when the measured width is stored. `defineImage({ naturalWidth: true })` and `defineVideo` take it too |
 | `fileAttrs(file)` | The attributes a block takes from its file as it goes in: a file's name, size and type |
-| `measure(src)` | The size of a source, `{ width, height }` or `null`, which the block stores as `aspectRatio` |
+| `measure(src, { ownerDocument, signal })` | The size of a source, `{ width, height }` or `null`, which the block stores as `aspectRatio`; it stops when `signal` aborts (the block or the editor went) |
 | `link(url, state)` | The attributes a link gives this block, or `null` if it doesn't take the link |
 | `claimLinks` | Whether a link given to another kind's picker may become this kind. A video's picker given a YouTube link makes an embed this way |
 | `fileURL(url)` | Whether a pasted link is the address of a file this kind shows, so it becomes the block |

@@ -403,13 +403,22 @@ const creatorsOn = ({
   toggleMark: () => [core.toggleMark("bold")],
   toggleTableHeader: () => [table.toggleTableHeader(tablePos, "row"), table.toggleTableHeader(tablePos, "column")],
   toggleWrap: () => [core.toggleWrap("blockquote")],
-  turnInto: () => [blockTypes.turnInto(heading.setHeading({ level: 2 }))],
+  turnInto: () => [
+    blockTypes.turnInto(heading.setHeading({ level: 2 })),
+    blockTypes.turnInto(flatList.toggleList({ kind: "bullet" }), { into: "list", children: true }),
+  ],
   wrapIn: () => [core.wrapIn("blockquote")],
   wrapInColumns: () => [columns.wrapInColumns(2)],
 });
 
-/** Dry runs still to fix, each in the package named: listed, so the test fails when one is fixed and its entry is left here. */
-const owed: Record<string, string> = {};
+/**
+ * Our commands whose answer is whether a change can be made, so they work it out on a transaction,
+ * as `splitBlock` does (the conventions allow it, and nothing else): no state, no dispatch. Listed,
+ * so the test fails when one stops needing it and its entry is left here.
+ */
+const answersOnTransaction: Record<string, string> = {
+  "turnInto #2": "extensions: with `children`, the blocks leave only when the command can take them in where they land, which only running it on them says",
+};
 
 /** Counts, while on, what a dry run must not do anywhere: read `tr`, or step a transform (`new Transform(state.doc)` too). */
 const watch = { on: false, reads: 0, steps: 0 };
@@ -497,13 +506,13 @@ test("every command the repo exports, asked without dispatch, with a view or non
           const did = run(dryRun, withView ? view : undefined) ?? (create.mock.calls.length ? "created a state" : null);
           if (!did) continue;
           failed.add(command);
-          if (!(command in owed)) console.error(`${command} with ${page.name}, ${where}${withView ? ", with a view" : ""}: ${did}`);
+          if (!(command in answersOnTransaction)) console.error(`${command} with ${page.name}, ${where}${withView ? ", with a view" : ""}: ${did}`);
         }
       }
     }
     view.destroy();
   }
   create.mockRestore();
-  expect([...failed]).toEqual(Object.keys(owed));
+  expect([...failed]).toEqual(Object.keys(answersOnTransaction));
   expect(Object.keys(excuses.listed).filter((name) => !excuses.used.has(name))).toEqual([]);
 }, 300_000);

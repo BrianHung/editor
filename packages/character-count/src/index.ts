@@ -116,8 +116,13 @@ function limitPlugin(limits: Limits): Plugin[] {
         if (!tr.docChanged || isRemoteTransaction(tr, state) || tr.getMeta("composition") !== undefined) return true;
         const after = countText(tr.doc);
         if (within(after, limits)) return true;
+        // Each count on its own: one already over its limit may not grow, the other may grow to its own.
         const before = countText(state.doc);
-        return after.characters <= before.characters && after.words <= before.words;
+        const { maxCharacters, maxWords } = limits;
+        return within(after, {
+          maxCharacters: maxCharacters === null ? null : Math.max(maxCharacters, before.characters),
+          maxWords: maxWords === null ? null : Math.max(maxWords, before.words),
+        });
       },
     }),
   ];

@@ -113,6 +113,12 @@ reason they stay.
 | mentions/dates | `hasDatePicker` | `#internal` | Only `useDatePicker` reads it. |
 | code-highlights | (none) | `guessLanguage` option of `defineCodeHighlights` | Added by the parity work: named for what it does, an optional function in the options object. |
 | code-block | (none) | `fenceOn: "space"` | Added by the parity work: a value of the existing `fenceOn` option. |
+| core | `inCode($pos)` (added by the bug fixes) | `isInCode($pos)` | A yes-or-no reader is `is<Thing>`. |
+| react | (none) | `keepFocus(onMouseDown?)` | Added by the bug fixes: an `onMouseDown` that keeps focus and the selection in the text, named for what it does; parts share it rather than each keeping a copy. |
+| extensions/block-actions | (none) | `isFixed(node, parent)` | Added by the bug fixes: a predicate, `is<Thing>`, for a node that is no block (a title, a table's row or cell). |
+| media | `MediaBlockSpec.measure(src, document)` | `measure(src, { ownerDocument, signal })` (`MediaMeasureOptions`) | Options are objects, and a measure stops when its block or editor goes (`signal`). |
+| mermaid | (none) | `renderMermaid(code, { signal })` | A render waiting its turn can be cancelled; it rejects with `signal.reason`, as `fetch` does. |
+| extensions/block-types | `turnInto(command, { children: true })`'s dry run | unchanged, now in the contract | Whether its blocks leave depends on whether the command takes them in, so it answers on a transaction, as `splitBlock` does; `test/dry-runs.test.ts` lists it as answering on a transaction rather than owed. |
 | demo style (ChatGPT) | (none) | `voiceWhenEmpty` | Added by the parity work to the ChatGPT style's composer, not to a package or registry item: named for its behaviour, so it is not API. |
 
 ## Kept

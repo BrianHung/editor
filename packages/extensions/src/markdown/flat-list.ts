@@ -51,12 +51,16 @@ function markersOf(parent: Node, index: number, items: readonly Node[]): { marke
   return { marker, indent: 2 };
 }
 
-/** Whether an item is one line of text with only tight items under it, so its run is written tight. */
+/**
+ * Whether an item is one line of text with only tight items under it, so its run is written tight.
+ * A numbered run under it from other than 1 can't interrupt its line in Markdown, so needs a blank line.
+ */
 function isTight(item: Node): boolean {
   if (item.firstChild?.type.name !== "paragraph") return false;
   for (let i = 1; i < item.childCount; i++) {
     const child = item.child(i);
     if (!isItem(child) || runOf(child) === "toggle" || !isTight(child)) return false;
+    if (i === 1 && runOf(child) === "ordered" && (child.attrs.order ?? 1) !== 1) return false;
   }
   return true;
 }

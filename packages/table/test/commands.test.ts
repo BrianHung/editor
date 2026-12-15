@@ -82,12 +82,12 @@ describe("table line commands under merged cells", () => {
     ));
 
   // The line takes in the merged cell's whole span, as prosemirror-tables' `rowSelection` does.
-  test("clears a row whose last column a rowspan covers, with the rows it spans", () =>
+  test("clears a row and the merged cell reaching into it, not the rows that cell spans", () =>
     apply(
       extension,
       doc(table(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p("z")),
       clearTableLine(0, { axis: "row", index: 1 }),
-      doc(table(tr(td(), td({ rowspan: 2 })), tr(td())), p("z")),
+      doc(table(tr(td("a"), td({ rowspan: 2 })), tr(td())), p("z")),
     ));
 
   test("selects a row whose last column a rowspan covers", () =>

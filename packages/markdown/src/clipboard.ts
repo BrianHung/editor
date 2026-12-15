@@ -1,4 +1,4 @@
-import { definePlugin, facetValue } from "@editor-components/core";
+import { definePlugin, facetValue, isInCode } from "@editor-components/core";
 import { Fragment, type Node, type Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import { markdownOf, markdownSlice } from "./markdown";
@@ -25,7 +25,7 @@ export function defineMarkdownPaste({ test = looksLikeMarkdown }: MarkdownPasteO
     new Plugin({
       props: {
         clipboardTextParser(text, $context, plain, view) {
-          if (plain || $context.parent.type.spec.code || !facetValue(view.state, markdownRules).length || !test(text)) return passOn;
+          if (plain || isInCode($context) || !facetValue(view.state, markdownRules).length || !test(text)) return passOn;
           // Open, so a single line of text joins the line it lands in, as pasted HTML does; a title
           // the schema adds to every document isn't part of what was pasted.
           return markdownSlice(view.state, text);

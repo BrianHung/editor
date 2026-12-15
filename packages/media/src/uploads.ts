@@ -98,13 +98,19 @@ function writeFailure(batch: Batch, { upload }: Found) {
 /** The block takes its source: at once if the upload put it in; after the rest, as its own undo step, if it was there. */
 function writeDone(batch: Batch, { upload, node, spec }: Found, { src, size }: { src: string; size: MediaSize | null }, fileAttrs: Record<string, unknown>) {
   const source = spec.source ?? "src";
-  setAttrs(batch.tr, upload.pos, { ...upload.before, ...SETTLED });
+  // A copy pasted while it ran holds its marker too, and takes what the block takes.
+  const holders = [upload.pos];
+  batch.tr.doc.descendants((child, pos) => {
+    if (pos !== upload.pos && child.attrs.upload === upload.id) holders.push(pos);
+    return !child.isTextblock;
+  });
+  for (const pos of holders) setAttrs(batch.tr, pos, { ...upload.before, ...SETTLED });
   if (upload.before) {
     const attrs = { aspectRatio: null, ...fileAttrs, ...(size ? sizeAttrs(node, size, spec) : {}), [source]: src };
-    batch.replaced.push({ pos: upload.pos, attrs });
+    for (const pos of holders) batch.replaced.push({ pos, attrs });
     batch.effects.push(uploadDone.of({ id: upload.id }));
   } else {
-    setAttrs(batch.tr, upload.pos, { [source]: src });
+    for (const pos of holders) setAttrs(batch.tr, pos, { [source]: src });
     batch.effects.push(uploadDone.of({ id: upload.id, settle: { [source]: src } }));
   }
 }
@@ -222,7 +228,8 @@ export class Uploads {
     const { view } = this;
     if (effects.length) view.dispatch(addEffects(tr.docChanged ? bookkeeping(tr) : tr.setMeta("addToHistory", false), ...effects));
     if (!replaced.length) return;
-    const next = view.state.tr;
+    // The person's own step, in history, but no mode they switched to while it ran refuses it.
+    const next = allowDocChange(view.state.tr);
     for (const { pos, attrs } of replaced) setAttrs(next, pos, attrs);
     view.dispatch(next);
   }
@@ -309,7 +316,7 @@ export async function runUpload(view: EditorView, uploads: Uploads, upload: Uplo
 
   // Its shape, from the file, so the block keeps its box before the source loads.
   let size: MediaSize | null = null;
-  const measuring = spec.measure?.(upload.preview, view.dom.ownerDocument).then(
+  const measuring = spec.measure?.(upload.preview, { ownerDocument: view.dom.ownerDocument, signal }).then(
     (measured) => {
       if (!measured || signal.aborted) return;
       size = measured;

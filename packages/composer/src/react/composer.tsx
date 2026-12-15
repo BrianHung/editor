@@ -12,6 +12,7 @@ import {
 import { rootSettings } from "#internal";
 import {
   Editor,
+  keepFocus,
   Part,
   type PartProps,
   useCompartment,
@@ -42,7 +43,6 @@ export {
   Attachments,
   type AttachmentsProps,
 } from "./attachments";
-import { keepFocus } from "./keep-focus";
 import { ComposerContext, useComposer } from "./use-composer";
 
 /**

@@ -33,19 +33,23 @@ export function MermaidPreview({ load, theme, delay = 300, "aria-label": label =
 
   useEffect(() => {
     if (!shown) return;
-    let live = true;
+    // A render still waiting its turn when the code changes or the block goes never runs.
+    const controller = new AbortController();
     // The first drawing at once, the next after typing pauses.
     const timer = setTimeout(
       () => {
-        renderMermaid(code, { load, theme: theme ?? themeFor(ref.current) }).then((next) => {
-          drawn.current = true;
-          if (live) setResult(next);
-        });
+        renderMermaid(code, { load, theme: theme ?? themeFor(ref.current), signal: controller.signal }).then(
+          (next) => {
+            drawn.current = true;
+            if (!controller.signal.aborted) setResult(next);
+          },
+          () => {},
+        );
       },
       drawn.current ? delay : 0,
     );
     return () => {
-      live = false;
+      controller.abort();
       clearTimeout(timer);
     };
   }, [code, shown, load, theme, delay]);

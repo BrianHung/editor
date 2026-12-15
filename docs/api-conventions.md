@@ -127,7 +127,8 @@ acceptChange(id);
   how a toolbar disables a button. It answers from the state it is given, building no state of its
   own (no `state.apply`, no `EditorState.create`), as prosemirror-commands' do, and builds no
   transaction unless its answer is whether that change can be made, as `splitBlock` works its
-  answer out on one. The repo's `test/dry-runs.test.ts` asks every command
+  answer out on one (`turnInto(command, { children: true })` does too: its blocks leave only when
+  the command can take them in, which only running it says). The repo's `test/dry-runs.test.ts` asks every command
   `scripts/check-commands.mjs --list` finds, on many selections, with no `dispatch`, with no view and
   with a view in no document. It fails on one that throws, makes a state, dispatches or focuses the
   view, or reads `state.tr` or steps a transform outside an upstream command listed by name with its

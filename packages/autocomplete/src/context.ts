@@ -1,3 +1,4 @@
+import { isInCode } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 
@@ -67,7 +68,7 @@ export class CompletionContext {
    */
   trigger(chars: string, { spaced = false }: { spaced?: boolean } = {}): { from: number; queryFrom: number; to: number; query: string } | null {
     const $pos = this.state.doc.resolve(this.pos);
-    if ($pos.parent.type.spec.code || $pos.marks().some((mark) => mark.type.spec.code)) return null;
+    if (isInCode($pos) || $pos.marks().some((mark) => mark.type.spec.code)) return null;
     const text = this.textBefore();
     const at = text.lastIndexOf(chars);
     if (at < 0 || (at > 0 && !/[\s(]/.test(text.charAt(at - 1)))) return null;

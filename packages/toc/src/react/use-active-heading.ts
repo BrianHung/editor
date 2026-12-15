@@ -1,4 +1,4 @@
-import { isDOMElement } from "@editor-components/core";
+import { addTransactionListener, isDOMElement } from "@editor-components/core";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { useEditorView } from "@editor-components/react";
 import { type Heading, headingPosOf } from "@editor-components/toc";
@@ -27,11 +27,12 @@ export function useActiveHeading({ headings: list, line = 1 / 3 }: UseActiveHead
     const win = view?.dom.ownerDocument.defaultView;
     if (!view || !list.length || !win?.IntersectionObserver) return;
     // Where each heading is now: the list stays the same while typing moves them.
-    const targets = list.map((h) => {
+    const elementOf = (h: Heading) => {
       const pos = headingPosOf(view.state, h);
       const dom = pos === null ? null : view.nodeDOM(pos);
       return isDOMElement(dom) ? dom : null;
-    });
+    };
+    const targets = list.map(elementOf);
     const above = new Set<number>();
     // The band is everything above the line, so a heading that crosses it in one long jump still
     // changes sides: intersecting is above, not intersecting is below.
@@ -47,7 +48,23 @@ export function useActiveHeading({ headings: list, line = 1 / 3 }: UseActiveHead
       { root: scrollerOf(view.dom), rootMargin: `1000000px 0px -${Math.round((1 - line) * 100)}% 0px` },
     );
     for (const target of targets) if (target) observer.observe(target);
-    return () => observer.disconnect();
+    // A heading redrawn (wrapped in a quote) keeps its place in the list but has a new element.
+    const stop = addTransactionListener(view, () => {
+      list.forEach((h, i) => {
+        const old = targets[i] ?? null;
+        if (old?.isConnected) return;
+        const now = elementOf(h);
+        if (now === old) return;
+        if (old) observer.unobserve(old);
+        above.delete(i);
+        targets[i] = now;
+        if (now) observer.observe(now);
+      });
+    });
+    return () => {
+      stop();
+      observer.disconnect();
+    };
   }, [view, list, line]);
   return list[index] ?? list[0] ?? null;
 }

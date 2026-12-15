@@ -28,7 +28,7 @@ const rangeAt = ($from: ResolvedPos, $to: ResolvedPos, depth: number): BlockRang
  * A node at the document's top outside the `block` group, such as a page's title, is no block: it
  * has no handle, and blocks don't move past it. Nor is a table's row or cell: they move as lines.
  */
-const isFixed = (node: Node, parent: Node) =>
+export const isFixed = (node: Node, parent: Node): boolean =>
   node.type.spec.tableRole != null || (parent.type === parent.type.schema.topNodeType && !node.type.spec.group?.split(" ").includes("block"));
 
 /**

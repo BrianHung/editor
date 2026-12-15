@@ -1,0 +1,89 @@
+import { closeHistory, history, undoDepth } from "prosemirror-history";
+import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+import { afterEach, expect, test, vi } from "vitest";
+import {
+  createState,
+  defineKeymap,
+  defineNodes,
+  definePlugin,
+  dispatchTransaction,
+  insertNode,
+  Priority,
+  sequence,
+  setContent,
+  transactionListeners,
+  union,
+  withPriority,
+} from "../src";
+
+const nodes = defineNodes({
+  doc: { content: "block+", attrs: { theme: { default: "light" } } },
+  paragraph: { content: "text*", group: "block", toDOM: () => ["p", 0], parseDOM: [{ tag: "p" }] },
+  horizontal_rule: { group: "block", atom: true, toDOM: () => ["hr"], parseDOM: [{ tag: "hr" }] },
+  text: {},
+});
+
+let view: EditorView | undefined;
+afterEach(() => view?.destroy());
+
+test("insertNode selects a block atom it inserts (doc: 'selecting it when it is an atom')", () => {
+  const state = createState(nodes, { content: "<p>abc</p>" });
+  // The cursor in the text: ab|c.
+  let next = state.apply(state.tr.setSelection(TextSelection.create(state.doc, 3)));
+  insertNode("horizontal_rule")(next, (tr) => {
+    next = next.apply(tr);
+  });
+  expect(next.doc.toString()).toBe('doc(paragraph("ab"), horizontal_rule, paragraph("c"))');
+  expect(next.selection).toBeInstanceOf(NodeSelection);
+});
+
+test("setContent replaces the whole document, its own attributes included", () => {
+  let state = createState(nodes, { content: "<p>a</p>" });
+  const json = { type: "doc", attrs: { theme: "dark" }, content: [{ type: "paragraph", content: [{ type: "text", text: "b" }] }] };
+  setContent(json)(state, (tr) => {
+    state = state.apply(tr);
+  });
+  expect(state.doc.textContent).toBe("b");
+  expect(state.doc.attrs.theme).toBe("dark");
+});
+
+test("a key a higher keymap unbinds with Mod- is unbound under the name it has on this platform (Ctrl- off a Mac)", () => {
+  const lower = vi.fn<Command>(() => true);
+  const state = createState(union(nodes, defineKeymap({ "Ctrl-b": lower }), withPriority(defineKeymap({ "Mod-b": null }), Priority.high)), {
+    content: "<p>a</p>",
+  });
+  view = new EditorView(document.createElement("div"), { state, dispatchTransaction });
+  const event = new KeyboardEvent("keydown", { key: "b", ctrlKey: true, bubbles: true, cancelable: true });
+  view.someProp("handleKeyDown", (f) => f(view as EditorView, event));
+  expect(lower).not.toHaveBeenCalled();
+});
+
+test("listeners hear a state given to the view that isn't recorded (a fresh one), as a gap, never silence", () => {
+  const heard = vi.fn();
+  const ext = union(nodes, transactionListeners.of(heard));
+  view = new EditorView(document.createElement("div"), { state: createState(ext, { content: "<p>a</p>" }), dispatchTransaction });
+  view.updateState(createState(ext, { content: "<p>replaced</p>" }));
+  expect(heard).toHaveBeenCalledTimes(1);
+  expect(heard.mock.calls[0]?.[0].gap).toBe(true);
+});
+
+test("sequence keeps a command's closeHistory, so its change is its own undo step", () => {
+  const ext = union(nodes, definePlugin(history()));
+  let state = createState(ext, { content: "<p>a</p>" });
+  const type =
+    (text: string): Command =>
+    (s, d) => (d?.(s.tr.insertText(text, s.selection.from)), true);
+  const closeAndType =
+    (text: string): Command =>
+    (s, d) => (d?.(closeHistory(s.tr.insertText(text, s.selection.from))), true);
+  const run = (c: Command) => c(state, (tr) => (state = state.apply(tr)));
+  run(type("x"));
+  // Plain: closeHistory(tr) on its own opens a new undo step.
+  let plain = state;
+  closeAndType("y")(plain, (tr) => (plain = plain.apply(tr)));
+  expect(undoDepth(plain)).toBe(2);
+  // The same command through sequence should too.
+  run(sequence(closeAndType("y")));
+  expect(undoDepth(state)).toBe(2);
+});

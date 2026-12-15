@@ -46,6 +46,20 @@ function markers(parent: Node): readonly string[] {
 export const bulletAt = (parent: Node, index: number): "- " | "* " => (markers(parent)[index] === "* " ? "* " : "- ");
 
 /**
+ * `list`, loose when an item's numbered list from other than 1 follows its paragraph: CommonMark lets
+ * only a `1.` interrupt a paragraph, so the nested list needs a blank line before it.
+ */
+function looseWhereNeeded(list: Node): Node {
+  let interrupts = false;
+  list.forEach((item) => {
+    item.forEach((child, _, i) => {
+      if (i && child.type.name === "ordered_list" && child.attrs.order !== 1 && item.child(i - 1).type.name === "paragraph") interrupts = true;
+    });
+  });
+  return interrupts && list.attrs.tight ? list.type.create({ ...list.attrs, tight: false }, list.content, list.marks) : list;
+}
+
+/**
  * Bulleted lists as `- `, numbered lists from their first number (`3. `), tight or loose as the
  * list's `tight` says. A list right after one of its kind takes the other marker (`*`, `1)`), so the
  * two stay apart.
@@ -55,13 +69,13 @@ export const defineListMarkdown = () =>
     nodes: {
       bullet_list: (state, node, parent, index) => {
         const bullet = bulletAt(parent, index);
-        state.renderList(node, "  ", () => bullet);
+        state.renderList(looseWhereNeeded(node), "  ", () => bullet);
       },
       ordered_list: (state, node, parent, index) => {
         const start: number = node.attrs.order ?? 1;
         const end = markers(parent)[index] ?? ". ";
         const width = String(start + node.childCount - 1).length;
-        state.renderList(node, " ".repeat(width + 2), (i) => `${String(start + i).padStart(width, " ")}${end}`);
+        state.renderList(looseWhereNeeded(node), " ".repeat(width + 2), (i) => `${String(start + i).padStart(width, " ")}${end}`);
       },
       list_item: (state, node) => state.renderContent(node),
     },

@@ -1,7 +1,10 @@
-import { Fragment, type Node, type Schema, Slice } from "prosemirror-model";
+import { Fragment, type Node, type ResolvedPos, type Schema, Slice } from "prosemirror-model";
 
 /** A leaf's text for `Node.textBetween`: its `leafText`, or a newline for the schema's line break. */
 export const leafText = (leaf: Node): string => leaf.type.spec.leafText?.(leaf) ?? (leaf.type.spec.linebreakReplacement ? "\n" : "");
+
+/** Whether `$pos` is in a code textblock (`spec.code`), whose text is plain: no marks, input rules or rich paste. */
+export const isInCode = ($pos: ResolvedPos): boolean => !!$pos.parent.type.spec.code;
 
 /**
  * `text` as a slice of paragraphs, a line each, blank lines kept: ProseMirror's plain-text paste

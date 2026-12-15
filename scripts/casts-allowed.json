@@ -48,5 +48,10 @@
     "file": "packages/react/src/render.ts",
     "code": "render as (props: Record<string, unknown>) => ReactElement",
     "why": "`callRender`: a part's element was made with its tag's props, but `ReactElement` doesn't carry their type, so `Part` takes `render`'s function form for any props and calls it with the element's."
+  },
+  {
+    "file": "packages/core/src/transaction.ts",
+    "code": "tr as unknown as { meta: Readonly<Record<string, unknown>> }",
+    "why": "`metaOf`: a transaction made in place of others (`sequence`, `rebaseTransaction`) keeps every key of their meta, which ProseMirror keeps private and a command may set under any name (`closeHistory`)."
   }
 ]

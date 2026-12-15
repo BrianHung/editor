@@ -1,8 +1,8 @@
 import { createContext, forwardRef, type ReactNode, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef } from "react";
-import { Part, type PartProps } from "@editor-components/react";
+import { keepFocus, Part, type PartProps } from "@editor-components/react";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
-import { keepFocus, type UseAutocomplete } from "./use-autocomplete";
+import type { UseAutocomplete } from "./use-autocomplete";
 import { useCompletionList } from "./use-completion-list";
 
 interface Value {
@@ -62,10 +62,7 @@ export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMous
         aria-owns={list.closeOption ? completionOptionId(id, list, list.options.length) : undefined}
         aria-busy={list.pending || undefined}
         data-pending={list.pending || undefined}
-        onMouseDown={(e) => {
-          keepFocus(e);
-          onMouseDown?.(e);
-        }}
+        onMouseDown={keepFocus(onMouseDown)}
       >
         {children}
       </div>
@@ -88,15 +85,23 @@ export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group({ lab
     <Part render={render}>
       <div data-slot="autocomplete-group" role="group" aria-labelledby={label ? labelId : undefined} {...props} ref={ref}>
         {label && (
-          <div data-slot="autocomplete-group-label" role="presentation" {...labelProps} id={labelId}>
+          <GroupLabel {...labelProps} id={labelId}>
             {label}
-          </div>
+          </GroupLabel>
         )}
         {children}
       </div>
     </Part>
   );
 });
+
+function GroupLabel({ render, ...props }: PartProps<"div">) {
+  return (
+    <Part render={render}>
+      <div data-slot="autocomplete-group-label" role="presentation" {...props} />
+    </Part>
+  );
+}
 
 /** Props for `Item`. */
 export interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
@@ -166,11 +171,8 @@ export const CloseItem = forwardRef<HTMLDivElement, Omit<ItemProps, "index">>(fu
       {...props}
       ref={ref}
       index={list.options.length}
-      onMouseDown={(e) => {
-        // Outside the list, a press keeps the text's focus all the same.
-        keepFocus(e);
-        onMouseDown?.(e);
-      }}
+      // Outside the list, a press keeps the text's focus all the same.
+      onMouseDown={keepFocus(onMouseDown)}
     />
   );
 });
@@ -184,32 +186,32 @@ export interface LabelProps extends PartProps<"span"> {
 /** An option's label, with the part the query matched in `<mark>`s. */
 export const Label = forwardRef<HTMLSpanElement, LabelProps>(function Label({ option, render, ...props }, ref) {
   const { completion, match } = option;
-  if (completion.displayLabel !== undefined || !match.length)
-    return (
-      <Part render={render}>
-        <span {...props} ref={ref}>
-          {completion.displayLabel ?? completion.label}
-        </span>
-      </Part>
-    );
+  const plain = completion.displayLabel !== undefined || !match.length;
+  return (
+    <Part render={render}>
+      <span data-slot="autocomplete-label" {...props} ref={ref}>
+        {plain ? (completion.displayLabel ?? completion.label) : highlighted(completion.label, match)}
+      </span>
+    </Part>
+  );
+});
+
+/** `label` with the ranges of `match` marked. */
+function highlighted(label: string, match: CompletionOption["match"]): ReactNode[] {
   const parts: ReactNode[] = [];
   let at = 0;
   for (const [from, to] of match) {
-    if (from > at) parts.push(completion.label.slice(at, from));
+    if (from > at) parts.push(label.slice(at, from));
     parts.push(
       <mark key={from} data-slot="autocomplete-match">
-        {completion.label.slice(from, to)}
+        {label.slice(from, to)}
       </mark>,
     );
     at = to;
   }
-  parts.push(completion.label.slice(at));
-  return (
-    <span {...props} ref={ref}>
-      {parts}
-    </span>
-  );
-});
+  parts.push(label.slice(at));
+  return parts;
+}
 
 /** Props for `Status`. */
 export interface StatusProps extends PartProps<"div"> {

@@ -69,6 +69,11 @@ export interface RenderMermaidOptions {
   load?: () => Promise<{ default: MermaidApi }>;
   /** Mermaid's theme: `"default"`, `"dark"`, `"neutral"`. Default `"default"`. */
   theme?: string;
+  /**
+   * Cancels the render while it waits its turn (renders run one at a time): it then rejects with
+   * `signal.reason`, as `fetch` does, and Mermaid never runs. One already drawing finishes.
+   */
+  signal?: AbortSignal;
 }
 
 /** The part of Mermaid's API this package uses. */
@@ -84,8 +89,9 @@ let queue: Promise<unknown> = Promise.resolve();
  * Draw Mermaid `code` as SVG, loading Mermaid the first time. Mermaid runs at its `strict` security
  * level, so a diagram's labels can't hold script or links that run it.
  */
-export function renderMermaid(code: string, { load = () => import("mermaid"), theme = "default" }: RenderMermaidOptions = {}): Promise<MermaidResult> {
+export function renderMermaid(code: string, { load = () => import("mermaid"), theme = "default", signal }: RenderMermaidOptions = {}): Promise<MermaidResult> {
   const run = async (): Promise<MermaidResult> => {
+    signal?.throwIfAborted();
     if (!code.trim()) return { error: "Empty diagram" };
     const id = `editor-mermaid-${++renders}`;
     try {

@@ -14,8 +14,12 @@ export interface UseBubbleMenuOptions {
 const textSelected = (state: EditorState) => {
   const { selection } = state;
   if (selection.empty || !(selection instanceof TextSelection)) return false;
-  if (selection.$from.parent.type.spec.code) return false;
-  return state.doc.textBetween(selection.from, selection.to).trim().length > 0;
+  let prose = false;
+  state.doc.nodesBetween(selection.from, selection.to, (node) => {
+    if (node.isTextblock && !node.type.spec.code) prose = true;
+    return !prose;
+  });
+  return prose && state.doc.textBetween(selection.from, selection.to).trim().length > 0;
 };
 
 /** What `useBubbleMenu` returns. */

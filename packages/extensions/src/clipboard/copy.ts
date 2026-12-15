@@ -112,10 +112,10 @@ type Skipped = Map<Node, number>;
  * The lines of `content`, a line per textblock: an item of a list, nested or flat, with its marker
  * (`- `, or its number and `. `), and the lines under it in by the marker's width.
  */
-function lines(content: Fragment, skipped: Skipped): string[] {
+function lines(content: Fragment, skipped: Skipped, first = 1): string[] {
   const out: string[] = [];
   // The number of the next ordered item of a flat list, while a run of them goes on.
-  let next = 1;
+  let next = first;
   content.forEach((node) => {
     const ordered = node.type.isInGroup("flatList") && node.attrs.kind === "ordered";
     if (ordered) next = node.attrs.order ?? next;
@@ -151,12 +151,26 @@ export function clipboardText(slice: Slice, as: PlainText = "blocks", $from?: Re
   // read from the innermost node holding several blocks, whose markers they take.
   let inner = slice.content;
   let around = inner;
+  let aroundDepth = base;
   for (let depth = 0; depth < slice.openStart && inner.childCount === 1 && !inner.firstChild?.isTextblock; depth++) {
     const node = inner.firstChild;
     if (!node) break;
     if ($from && base + depth + 1 <= $from.depth) skipped.set(node, $from.index(base + depth + 1));
-    if (node.childCount > 1) around = inner;
+    if (node.childCount > 1) {
+      around = inner;
+      aroundDepth = base + depth;
+    }
     inner = node.content;
   }
-  return lines(inner.childCount === 1 && inner.firstChild?.isTextblock ? inner : around, skipped).join("\n");
+  if (inner.childCount === 1 && inner.firstChild?.isTextblock) return lines(inner, skipped).join("\n");
+  // A flat list's items cut open at its start count on from the ordered items before them.
+  let next = 1;
+  if ($from && aroundDepth <= $from.depth) {
+    const parent = $from.node(aroundDepth);
+    for (let i = 0; i < $from.index(aroundDepth); i++) {
+      const node = parent.child(i);
+      next = node.type.isInGroup("flatList") && node.attrs.kind === "ordered" ? (node.attrs.order ?? next) + 1 : 1;
+    }
+  }
+  return lines(around, skipped, next).join("\n");
 }

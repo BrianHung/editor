@@ -47,7 +47,7 @@ export const setInvisibleCharacters =
   (visible: boolean): Command =>
   (state, dispatch) => {
     if (!key.getState(state)) return false;
-    dispatch?.(addEffects(state.tr, setVisible.of(visible)));
+    dispatch?.(addEffects(state.tr, setVisible.of(visible)).setMeta("addToHistory", false));
     return true;
   };
 
