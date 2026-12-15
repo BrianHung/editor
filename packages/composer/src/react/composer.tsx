@@ -164,13 +164,20 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const refused = useEditorState((state) => sendRefusalOf(state) !== null);
   const disabled = !useEditable();
   const files = useEditorState((state) => attachmentsOf(state).length);
-  const context = useMemo(() => ({ editing, placeholder, multiline, focused, menuAnchor: anchor }), [editing, placeholder, multiline, focused, anchor]);
+  const [expanded, setExpanded] = useState(false);
+  // Emptied, by a send or by hand, the box goes back to its size.
+  if (empty && expanded) setExpanded(false);
+  const context = useMemo(
+    () => ({ editing, placeholder, multiline, focused, expanded, setExpanded, menuAnchor: anchor }),
+    [editing, placeholder, multiline, focused, expanded, anchor],
+  );
   return (
     <ComposerContext.Provider value={context}>
       <div
         data-slot="composer"
         data-empty={empty || undefined}
         data-multiline={multiline || undefined}
+        data-expanded={expanded || undefined}
         data-focused={focused || undefined}
         data-disabled={disabled || undefined}
         data-editing={editing || undefined}
@@ -257,6 +264,35 @@ export const Send = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"butt
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented) composer.send();
+      }}
+    />
+  );
+});
+
+/**
+ * Gives the box more room, and takes it back: a toggle (`aria-pressed`) that sets `data-expanded` on
+ * `Composer.Root`, for the style to make it taller. The box goes back to its size when it is emptied,
+ * as a send leaves it. Pressing it leaves focus in the text.
+ */
+export const Expand = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Expand({ onMouseDown, onClick, ...props }, ref) {
+  const context = useContext(ComposerContext);
+  const labels = useComposerLabels();
+  const expanded = context?.expanded ?? false;
+  return (
+    <button
+      type="button"
+      data-slot="composer-expand"
+      aria-label={labels.expand}
+      aria-pressed={expanded}
+      {...props}
+      ref={ref}
+      onMouseDown={(e) => {
+        e.preventDefault();
+        onMouseDown?.(e);
+      }}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) context?.setExpanded(!expanded);
       }}
     />
   );

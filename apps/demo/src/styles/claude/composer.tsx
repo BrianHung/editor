@@ -4,14 +4,15 @@ import { type Completion, type CompletionSource, defineAutocomplete, type Option
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
-import { defineComposer, definePasteAsAttachment, ignoreKeys, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
+import { attachmentsOf, defineComposer, definePasteAsAttachment, ignoreKeys, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
 import { Priority, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
-import { defineNodeComponents, Editor, type NodeViewComponentProps, useEditorState, usePortalContainer } from "@editor-components/react";
+import { defineNodeComponents, Editor, type NodeViewComponentProps, useEditorState, useFocusChange, usePortalContainer } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import {
+  type ComponentProps,
   type ComponentType,
   type CSSProperties,
   createContext,
@@ -624,12 +625,20 @@ export interface ClaudeComposerProps extends StyleComposerProps {
 /** Where the box's files go: the demo's stand-in for Claude's storage. */
 const upload = demoUpload();
 
+/** The box, its placeholder Claude's hint for skills while files wait in it and the text has focus. */
+function ClaudeBox({ placeholder, ...props }: ComponentProps<typeof MessageComposer>) {
+  const files = useEditorState((state) => attachmentsOf(state).length > 0);
+  const [focused, setFocused] = useState(false);
+  useFocusChange(setFocused);
+  return <MessageComposer placeholder={files && focused ? "Type / for skills" : placeholder} {...props} />;
+}
+
 export function ClaudeComposer({ placeholder = "How can I help you today?", onSend, docked, children }: ClaudeComposerProps) {
   const [extension] = useState(claudeMessage);
   if (docked)
     return (
       <Editor.Root extension={extension}>
-        <MessageComposer
+        <ClaudeBox
           placeholder={placeholder}
           onSend={onSend}
           emoji={false}
@@ -654,12 +663,12 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
           </MessageComposer.End>
           <ClaudeCompletions />
           {children}
-        </MessageComposer>
+        </ClaudeBox>
       </Editor.Root>
     );
   return (
     <Editor.Root extension={extension}>
-      <MessageComposer placeholder={placeholder} onSend={onSend} emoji={false} menuAnchor="box" upload={upload} className="min-h-[103px] w-full border-0">
+      <ClaudeBox placeholder={placeholder} onSend={onSend} emoji={false} menuAnchor="box" upload={upload} className="min-h-[103px] w-full border-0">
         <MessageComposer.Attachments className="mx-1">{pastedOrFile}</MessageComposer.Attachments>
         <MessageComposer.Content className="pt-[3.3px]" />
         <MessageComposer.Footer>
@@ -682,7 +691,7 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
         </MessageComposer.Footer>
         <ClaudeCompletions />
         {children}
-      </MessageComposer>
+      </ClaudeBox>
     </Editor.Root>
   );
 }

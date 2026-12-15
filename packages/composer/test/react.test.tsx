@@ -310,6 +310,26 @@ test("editing: it starts with the message, Save keeps it, and Cancel or Escape l
   expect(onCancel).toHaveBeenCalledTimes(2);
 });
 
+test("Expand gives the box more room: pressed, data-expanded on the box; emptied, it goes back", async () => {
+  render(
+    <Box>
+      <Composer.Expand />
+    </Box>,
+  );
+  await commit();
+  const expand = screen.getByRole("button", { name: "Expand" });
+  expect(expand.getAttribute("aria-pressed")).toBe("false");
+  type("one");
+  act(() => expand.click());
+  expect(root()?.dataset.expanded).toBe("true");
+  expect(screen.getByRole("button", { name: "Expand" }).getAttribute("aria-pressed")).toBe("true");
+  act(() => expand.click());
+  expect(root()?.dataset.expanded).toBeUndefined();
+  act(() => expand.click());
+  act(() => view.dispatch(view.state.tr.delete(0, view.state.doc.content.size)));
+  expect(root()?.dataset.expanded).toBeUndefined();
+});
+
 test("Cancel is drawn only while editing; labels come from ComposerLabels", () => {
   render(
     <ComposerLabels.Provider value={{ send: "Envoyer" }}>

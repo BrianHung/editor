@@ -95,6 +95,11 @@ export interface CodeBlockOptions {
   /** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveOnFence`). Default false. */
   leaveOnClosingFence?: boolean;
   /**
+   * How code copied from VS Code (its `vscode-editor-data`) comes in: `"code"`, a code block in its
+   * language (the default), or `"lines"`, a paragraph a line with its indent kept.
+   */
+  pasteFromEditor?: "code" | "lines";
+  /**
    * When ```` ``` ```` makes a block: `"backticks"`, as the third is typed (the default), or
    * `"enter"`, on Enter after it, taking the language typed after the fence: ```` ```js ````.
    */
@@ -122,6 +127,7 @@ export function defineCodeBlock({
   leaveOnTripleEnter = false,
   leaveOnArrowDown = false,
   leaveOnClosingFence = false,
+  pasteFromEditor = "code",
   fenceOn = "backticks",
   indentUnit = "  ",
   captions = true,
@@ -143,7 +149,7 @@ export function defineCodeBlock({
       ? enter.handler(fenceOnEnter(language))
       : defineInputRule(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }))),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
-    withPriority(definePlugin(vscodePastePlugin()), Priority.high),
+    withPriority(definePlugin(vscodePastePlugin(pasteFromEditor)), Priority.high),
     blockTypes.of({
       id: "code",
       title: "Code",

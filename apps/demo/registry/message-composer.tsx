@@ -147,13 +147,13 @@ function ComposerMenuAnchor({ children }: { children: ReactNode }) {
   );
 }
 
-/** The text, scrolling past --editor-composer-max-height. */
+/** The text, scrolling past --editor-composer-max-height; expanded (`Expand`), as tall as --editor-composer-expanded-height. */
 function Content({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Content>) {
   return (
     <ComposerPrimitive.Content
       // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does; a list's items keep a little air.
       className={cn(
-        "max-h-(--editor-composer-max-height) [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
+        "max-h-(--editor-composer-max-height) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
         className as string,
       )}
       {...props}
@@ -164,6 +164,25 @@ function Content({ className, ...props }: ComponentProps<typeof ComposerPrimitiv
 /** Above the text: a formatting toolbar, files attached. */
 function Header(props: ComponentProps<typeof ComposerPrimitive.Header>) {
   return <ComposerPrimitive.Header data-slot="message-composer-header" {...props} />;
+}
+
+/**
+ * Gives the text more room, and takes it back, its icon turning: ⤢, then ⤡. The box goes back to its
+ * size when it is emptied. Place it, and when it shows (once the text is multiline, say), in the box's style.
+ */
+function Expand({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Expand>) {
+  return (
+    <ComposerPrimitive.Expand
+      className={cn(
+        "group/expand flex size-7 items-center justify-center rounded-full text-(--editor-muted) outline-none hover:bg-(--editor-toolbar-hover) hover:text-(--editor-foreground) focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        className,
+      )}
+      {...props}
+    >
+      <EditorIcons.expand className="size-3.5 group-aria-pressed/expand:hidden" />
+      <EditorIcons.collapse className="hidden size-3.5 group-aria-pressed/expand:block" />
+    </ComposerPrimitive.Expand>
+  );
 }
 
 /** A row for buttons, under the text or beside it: `Start`, then `End`. */
@@ -322,4 +341,4 @@ function Cancel({ className, ...props }: ComponentProps<typeof ComposerPrimitive
  * `<Editor.Root extension={union(defineComposer(), defineMessage())}><MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer></Editor.Root>`.
  * With `defineComposer({ attachments: true })`, files pasted or dropped go to `MessageComposer.Attachments`, through `upload`.
  */
-export const MessageComposer = Object.assign(Root, { Content, Header, Footer, Start, End, Send, Cancel, Attachments, Attachment, PastedAttachment });
+export const MessageComposer = Object.assign(Root, { Content, Header, Footer, Start, End, Send, Cancel, Expand, Attachments, Attachment, PastedAttachment });

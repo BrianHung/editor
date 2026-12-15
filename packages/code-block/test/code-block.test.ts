@@ -148,6 +148,15 @@ test("code from GitHub, GitLab, highlighters and VS Code keeps its language", ()
   expect(view.state.doc.lastChild!.attrs.language).toBe("tsx");
 });
 
+test('with pasteFromEditor: "lines", code from VS Code comes in a paragraph a line, its indent kept', () => {
+  const { view, type, doc } = plain({ pasteFromEditor: "lines" });
+  type("x ");
+  const clipboardData = { getData: (t: string) => ({ "vscode-editor-data": '{"mode":"python"}', "text/plain": "if a:\r\n    b\r\n\r\nc" })[t] ?? "" };
+  const event = Object.assign(new Event("paste"), { clipboardData }) as unknown as ClipboardEvent;
+  expect(view.someProp("handlePaste", (f) => f(view, event, Slice.empty))).toBe(true);
+  expect(doc()).toBe('doc(paragraph("x if a:"), paragraph("    b"), paragraph, paragraph("c"))');
+});
+
 test("pasted code drawn one element a line is one block, its lines kept", () => {
   const { doc } = page("<pre><code><div>a</div><div><br></div><div>  b</div></code></pre><pre>x<br>y</pre>");
   expect(doc()).toBe('doc(code_block("a\\n\\n  b"), code_block("x\\ny"))');

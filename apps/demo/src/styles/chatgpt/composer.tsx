@@ -99,7 +99,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
       defineMessage({
         mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
         blocks: ["list", "quote", "code", "heading"],
-        code: { indentUnit: "\t", leaveOnTripleEnter: true, leaveOnArrowDown: true },
+        code: { indentUnit: "\t", leaveOnTripleEnter: true, leaveOnArrowDown: true, pasteFromEditor: "lines" },
       }),
     );
   });
@@ -120,7 +120,7 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
             emoji={false}
             menuSide={menuSide}
             upload={upload}
-            className="flex-row flex-wrap items-center border-0"
+            className="relative flex-row flex-wrap items-center border-0"
           >
             {/* Files above the row, as ChatGPT's: a row of their own. */}
             <MessageComposer.Attachments className="order-first mx-[10px] mt-[7px] mb-1 basis-full">
@@ -152,6 +152,8 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
                 <SFArrowUp size={18} />
               </MessageComposer.Send>
             </MessageComposer.End>
+            {/* ⤢ at the top corner once the text runs past a line, as ChatGPT's. */}
+            <MessageComposer.Expand className="absolute top-2 right-2 hidden group-data-multiline/composer:flex" />
             <ChatGPTMenus anchor={box} side={menuSide} />
             {children}
           </MessageComposer>

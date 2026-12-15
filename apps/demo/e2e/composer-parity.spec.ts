@@ -172,3 +172,43 @@ test("a scene that throws is kept to its card: the rest of the gallery goes on",
   const stopped = page.getByRole("alert").filter({ hasText: "This sample stopped working." });
   await expect(scene.or(stopped).first()).toBeVisible();
 });
+
+test("ChatGPT: ⤢ shows once the text runs past a line, makes the box taller, and the box goes back when sent", async ({ page }) => {
+  const { scene, text } = await box(page, "ChatGPT");
+  const expand = scene.getByRole("button", { name: "Expand" });
+  await expect(expand).toBeHidden();
+  await page.keyboard.type("one");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("two");
+  await expect(expand).toBeVisible();
+  const before = (await text.boundingBox())?.height ?? 0;
+  await expand.click();
+  await expect(expand).toHaveAttribute("aria-pressed", "true");
+  await expect(text).toBeFocused();
+  expect((await text.boundingBox())?.height ?? 0).toBeGreaterThan(before * 2);
+  await page.keyboard.press("Enter");
+  await expect(expand).toBeHidden();
+  await expect(expand).toHaveAttribute("aria-pressed", "false");
+});
+
+for (const [style, expected] of [
+  ["ChatGPT", ["if a:", "    b", "c"]],
+  ["Claude", ["if a:\n    b\nc"]],
+] as const) {
+  test(`${style}: code copied from VS Code comes in as ${style === "ChatGPT" ? "plain lines, its indent kept" : "a code block in its language"}`, async ({
+    page,
+  }) => {
+    const { text } = await box(page, style);
+    await paste(text, { "vscode-editor-data": '{"mode":"python"}', "text/plain": "if a:\r\n    b\r\nc" });
+    await expect(text.locator(":scope > *")).toHaveText([...expected]);
+    await expect(text.locator("pre")).toHaveCount(style === "Claude" ? 1 : 0);
+  });
+}
+
+test('Claude: with a file in the box and the text focused, the placeholder says "Type / for skills"', async ({ page }) => {
+  const { scene, text } = await box(page, "Claude");
+  await expect(text).toHaveAttribute("aria-placeholder", "How can I help you today?");
+  await paste(text, { "text/plain": "x".repeat(6000) });
+  await expect(scene.locator("[data-slot=composer-attachment]")).toHaveCount(1);
+  await expect(text).toHaveAttribute("aria-placeholder", "Type / for skills");
+});

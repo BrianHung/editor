@@ -14,6 +14,7 @@ const STATES = new Set(
     "cover",
     "dragging",
     "empty",
+    "expanded",
     "fill",
     "focus-mode",
     "focused",
