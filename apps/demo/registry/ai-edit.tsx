@@ -1,0 +1,193 @@
+"use client";
+
+import { Menu } from "@base-ui/react/menu";
+import { useChat } from "@ai-sdk/react";
+import { markdownOf, markdownSlice } from "@editor-components/markdown";
+import { rangeAnchor, type VirtualAnchor } from "@editor-components/react";
+import { Toolbar } from "@editor-components/toolbar/react";
+import { type ChatStatus, type ChatTransport, isTextUIPart, type UIMessage } from "ai";
+import type { Command, EditorState } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { createContext, type ReactNode, useCallback, useContext, useMemo, useState } from "react";
+import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuSeparator, useMenuFilter } from "@/components/editor-menu";
+import { defineMessageView, Message } from "@/components/message";
+import { toolbarButton } from "@/components/ui/formatting-toolbar";
+import { cn } from "@/lib/utils";
+
+/** The edits offered on a selection before anything is typed. */
+export const AI_EDITS = ["Improve writing", "Fix spelling & grammar", "Make shorter", "Make longer", "Simplify language"];
+
+const replies = defineMessageView();
+
+/** A turn's text: its text parts, in order. */
+export const textOf = (message?: UIMessage) =>
+  message?.parts
+    .filter(isTextUIPart)
+    .map((part) => part.text)
+    .join("") ?? "";
+
+/** The selection as Markdown, read by the editor's own rules. */
+export function selectionMarkdown(state: EditorState): string {
+  return markdownOf(state).serialize(state.schema.topNodeType.create(null, state.selection.content().content));
+}
+
+/** The message sent: the instruction, a blank line, then the selection's Markdown. */
+export const aiEditPrompt = (instruction: string, selection: string) => `${instruction}\n\n${selection}`;
+
+/**
+ * Puts Markdown in the document, read by the editor's own rules as a paste of it is: in place of the
+ * selection, joining the text around it, or after the selection's block. Empty Markdown changes nothing.
+ */
+export function insertMarkdown(view: EditorView, text: string, where: "replace" | "below") {
+  if (!text.trim()) return;
+  const { state } = view;
+  const slice = markdownSlice(state, text);
+  const tr = where === "replace" ? state.tr.replaceSelection(slice) : state.tr.insert(state.selection.$to.after(1), slice.content);
+  view.dispatch(tr.scrollIntoView());
+  view.focus();
+}
+
+/** What the menu offers on a reply: its uses once it is in and not empty, else asking again and leaving. */
+export function replyActions(status: ChatStatus, reply: string): ("replace" | "below" | "again" | "discard")[] {
+  if (status === "submitted" || status === "streaming") return [];
+  return status === "ready" && reply.trim() ? ["replace", "below", "again", "discard"] : ["again", "discard"];
+}
+
+const ACTION_LABELS = { replace: "Replace selection", below: "Insert below", again: "Try again", discard: "Discard" };
+
+const AiEditContext = createContext<{ open: (view: EditorView) => void } | null>(null);
+
+export interface AiEditProps {
+  /** Where the instruction goes: your route's `DefaultChatTransport`. Its messages are `aiEditPrompt(instruction, selection)`. */
+  transport: ChatTransport<UIMessage>;
+  /** The edits offered before anything is typed. Default `AI_EDITS`. */
+  edits?: string[];
+  /** Inside: the toolbar that has `AiEdit.Trigger`. */
+  children?: ReactNode;
+}
+
+/**
+ * Ask AI on a selection: an instruction, typed or picked, goes with the selection's Markdown; the reply
+ * streams in under it as a message, and goes in place of the selection, below it, again, or away.
+ * Typing filters the edits; Enter on what was typed asks it. Inside an editor whose extension has
+ * Markdown rules; put `AiEdit.Trigger` in the toolbar's `actions`.
+ */
+function Root({ transport, edits = AI_EDITS, children }: AiEditProps) {
+  const [target, setTarget] = useState<{ view: EditorView; anchor: VirtualAnchor; selection: string } | null>(null);
+  const filter = useMenuFilter();
+  const { messages, sendMessage, regenerate, setMessages, status, stop, error } = useChat({ transport });
+  const reply = textOf(messages.filter((m) => m.role === "assistant").at(-1));
+  const busy = status === "submitted" || status === "streaming";
+  const instruction = filter.query.trim();
+  const context = useMemo(
+    () => ({
+      open(view: EditorView) {
+        const { from, to } = view.state.selection;
+        setTarget({ view, anchor: rangeAnchor(view, { from, to }), selection: selectionMarkdown(view.state) });
+      },
+    }),
+    [],
+  );
+  const close = () => {
+    stop();
+    setMessages([]);
+    filter.provider.onValueChange("");
+    target?.view.focus();
+    setTarget(null);
+  };
+  const ask = (text: string) => {
+    if (!target) return;
+    filter.provider.onValueChange("");
+    sendMessage({ text: aiEditPrompt(text, target.selection) });
+  };
+  const act = (action: keyof typeof ACTION_LABELS) => {
+    if (action === "again") return regenerate();
+    if (action !== "discard" && target) insertMarkdown(target.view, reply, action);
+    close();
+  };
+  const asked = messages.length > 0;
+  return (
+    <AiEditContext.Provider value={context}>
+      {children}
+      <Menu.FilterProvider {...filter.provider}>
+        <EditorMenu {...filter.root} open={!!target} onOpenChange={(next: boolean) => !next && close()}>
+          <EditorMenuContent
+            aria-label="Ask AI"
+            data-menu="ask-ai"
+            anchor={target?.anchor}
+            sideOffset={8}
+            className="flex w-[min(var(--available-width),32rem)] flex-col"
+            finalFocus={false}
+            {...filter.popup}
+          >
+            {asked && (
+              <div className="max-h-72 overflow-y-auto px-(--editor-menu-item-padding-x) py-1">
+                <Message extension={replies} markdown={reply} streaming={busy} />
+              </div>
+            )}
+            {error && (
+              <p role="alert" className="px-(--editor-menu-item-padding-x) py-1 text-editor-menu-muted">
+                {error.message || "Something went wrong."}
+              </p>
+            )}
+            <Menu.Input
+              aria-label="Instruction"
+              placeholder={asked ? "Tell AI what to do next…" : "Ask AI to edit…"}
+              autoComplete="off"
+              className="h-8 rounded-editor-menu-item bg-transparent px-(--editor-menu-item-padding-x) text-editor-menu-foreground outline-none placeholder:text-editor-menu-muted"
+            />
+            <EditorMenuSeparator />
+            <Menu.List aria-label={asked ? "Use the reply" : "Edits"} className="flex flex-col outline-none">
+              {busy ? (
+                <EditorMenuItem label="Stop" closeOnClick={false} onClick={stop}>
+                  Stop
+                </EditorMenuItem>
+              ) : (
+                <>
+                  {(asked ? replyActions(status, reply) : []).map((action) => (
+                    <EditorMenuItem key={action} closeOnClick={false} onClick={() => act(action)}>
+                      {ACTION_LABELS[action]}
+                    </EditorMenuItem>
+                  ))}
+                  {!asked &&
+                    edits.map((edit) => (
+                      <EditorMenuItem key={edit} closeOnClick={false} onClick={() => ask(edit)}>
+                        {edit}
+                      </EditorMenuItem>
+                    ))}
+                  {instruction && (
+                    <EditorMenuItem label={instruction} closeOnClick={false} onClick={() => ask(instruction)}>
+                      Ask AI: {instruction}
+                    </EditorMenuItem>
+                  )}
+                </>
+              )}
+            </Menu.List>
+          </EditorMenuContent>
+        </EditorMenu>
+      </Menu.FilterProvider>
+    </AiEditContext.Provider>
+  );
+}
+
+/** "Ask AI", for the formatting toolbar's `actions`: opens the menu on the selection, where the text can be edited. */
+function Trigger({ className }: { className?: string }) {
+  const context = useContext(AiEditContext);
+  if (!context) throw new Error("AiEdit.Trigger must be inside AiEdit.");
+  const { open } = context;
+  const command = useCallback<Command>(
+    (state, dispatch, view) => {
+      if (state.selection.empty) return false;
+      if (dispatch && view) open(view);
+      return true;
+    },
+    [open],
+  );
+  return (
+    <Toolbar.Button className={cn(toolbarButton, "px-2 font-medium", className)} command={command}>
+      Ask AI
+    </Toolbar.Button>
+  );
+}
+
+export const AiEdit = Object.assign(Root, { Trigger });

@@ -3,7 +3,7 @@ import { setup } from "@editor-components/test-utils";
 import type { Slice } from "prosemirror-model";
 import { AllSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { defineMarkdownCopy, defineMarkdownPaste, looksLikeMarkdown } from "../src";
+import { defineMarkdownCopy, defineMarkdownPaste, looksLikeMarkdown, markdownSlice } from "../src";
 import { everything, page } from "./setup";
 
 /** Paste plain text, as from a Markdown file: no HTML with it. */
@@ -69,6 +69,15 @@ describe("pasting Markdown", () => {
     select(view.state.doc.firstChild!.nodeSize + 1);
     paste(view, "## Sub\n\ntext");
     expect(view.state.doc.content.content.map((n) => n.type.name)).toEqual(["title", "heading", "paragraph"]);
+  });
+
+  test("markdownSlice: one paragraph on a page joins the text around it, its title left out", () => {
+    const { view } = editor("<h1 data-node='title'>Title</h1><p>one two three</p>", page());
+    const start = view.state.doc.firstChild!.nodeSize + 1;
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, start + 4, start + 7)));
+    view.dispatch(view.state.tr.replaceSelection(markdownSlice(view.state, "**2**")));
+    expect(view.state.doc.child(1).toString()).toBe('paragraph("one ", strong("2"), " three")');
+    expect(view.state.doc.childCount).toBe(2);
   });
 
   test("what reads as Markdown", () => {
