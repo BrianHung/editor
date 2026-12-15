@@ -33,7 +33,7 @@ export interface FindEmojiOptions {
  * ranked by relevance and by how often you pick them; by search, emoji whose names or keywords
  * match, in the store's search engine's order, or its answer later, which `signal` cancels.
  * Colons around the query are ignored. Nothing until the store's data has loaded, nor for an
- * empty query. @internal
+ * empty query.
  */
 export function findEmoji(
   store: EmojiStore,
