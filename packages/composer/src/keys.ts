@@ -1,6 +1,6 @@
 import { defineCommand, enter, type Extension, Priority, union } from "@editor-components/core";
 import { continueOrLeaveList } from "@editor-components/extensions/list";
-import { cancel, editLast, intoTray, recallNext, recallPrevious, refuse, send } from "./commands";
+import { cancel, editLast, intoTray, recallNext, recallPrevious, refuse, send, stop } from "./commands";
 import { key } from "./state";
 
 /*
@@ -22,6 +22,9 @@ export const newLine = defineCommand({ name: "newLine", keys: ["Shift-Enter"], p
 
 /** Leave the edit without saving (`onCancel`). Applies only while editing. */
 export const cancelEdit = defineCommand({ name: "cancelEdit", keys: ["Escape"], priority: Priority.high, fallback: cancel });
+
+/** Stop the reply coming in (`onStop`), as the Stop button does. Applies only while one streams. */
+export const stopReply = defineCommand({ name: "stopReply", keys: ["Escape"], priority: Priority.high, fallback: stop });
 
 /**
  * Open your last message to edit (`onEditLast`), from an empty box whose app has an `onEditLast`.

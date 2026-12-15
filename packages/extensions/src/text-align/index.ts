@@ -10,7 +10,7 @@ const isAlignment = (value: unknown): value is Alignment => ALIGNMENTS.some((ali
 /** Options for `defineTextAlign`. */
 export interface TextAlignOptions {
   /** The textblocks that can be aligned. Default paragraphs and headings. */
-  types?: string[];
+  types?: readonly string[];
 }
 
 /**

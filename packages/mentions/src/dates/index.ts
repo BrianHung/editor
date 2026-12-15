@@ -31,6 +31,7 @@ export {
   type InsertDateMentionOptions,
   insertDateMention,
   insertToday,
+  openDatePickerAt,
   setMentionDate,
 } from "./picker";
 

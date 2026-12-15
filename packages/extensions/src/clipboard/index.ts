@@ -6,6 +6,7 @@ import { clipboardSerializer, clipboardText, type PlainText } from "./copy";
 import { NOTION_BLOCKS, notionBlocksToHTML } from "./notion";
 import { normalizePastedHTML, type TableText } from "./paste";
 
+export type { PlainText } from "./copy";
 export type { TableText } from "./paste";
 
 /** Slices ProseMirror read from a paste's plain text (⌘⇧V pastes it so), which Notion's blocks stay out of. */

@@ -60,7 +60,7 @@ export const refuse: Command = (state, dispatch) => {
 };
 
 /** Stop the reply coming in: `onStop`. Applies only while one streams (`composerConfig`'s `streaming`). */
-export const stopReply: Command = (state, dispatch) => {
+export const stop: Command = (state, dispatch) => {
   if (!key.getState(state) || !configOf(state).streaming) return false;
   dispatch?.(ui(addEffects(state.tr, stopped.of(null))));
   return true;

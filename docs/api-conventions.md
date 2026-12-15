@@ -324,6 +324,8 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
   and without taking focus. Never from a
   layout effect, whose dispatch would flush React mid-commit, nor from a `queueMicrotask` of the
   hook's own. `useCommand()` is for event handlers: it gives the text its focus back, as a button does.
+  `Editor.Root`'s own `mode` prop is the one exception: the root owns the store, which it sets
+  synchronously, so it sets the mode from a layout effect and the new mode is drawn in the same paint.
 - A controlled prop is a client of the command that sets the same value, never a second way to write
   it: `Editor.Root`'s `mode` runs `setMode`, so a part that ran `setMode` and the prop never hold the
   mode apart.
@@ -386,6 +388,9 @@ the app's to keep. They render no classes, and no part takes `nodeProps`.
 - A part runs the app's handler first, then does its own work unless the app called
   `e.preventDefault()`, as Base UI's parts do. It never replaces a handler it was given: a part
   that must prevent the default itself (a press that keeps focus in the text) still calls the app's.
+- An app's `disabled` only adds to a part's own reasons: `disabled={busy}` turns a part off while
+  `busy`, but `disabled={false}` never turns on one whose command doesn't apply or whose mode can't
+  edit (`Toolbar.Button`, `LinkPopover.Edit`, `Find.Replace`).
 
 ### `data-*` attributes
 

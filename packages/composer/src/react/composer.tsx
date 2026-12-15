@@ -57,8 +57,11 @@ export interface RootProps extends Omit<PartProps<"div">, "autoFocus">, Composer
   editing?: boolean;
   /** A reply is coming in: nothing sends, `Composer.Stop` shows, and pressing it calls `onStop`. */
   streaming?: boolean;
-  /** Shown while the box is empty, and the text's name (`Composer.Content`) unless it has an `aria-label`. */
-  placeholder?: string;
+  /**
+   * Shown while the box is empty, and the text's name (`Composer.Content`) unless it has an
+   * `aria-label`; null shows none, over `defineComposer`'s.
+   */
+  placeholder?: string | null;
   /**
    * What the box's menus open against, given to them by `useComposer().menuAnchor`: `"caret"` (the
    * default), `"box"`, or an element or anchor of yours. On the box as `data-menu-anchor`.
@@ -187,7 +190,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const settings = { editing: useEditorState(isEditing), streaming: useEditorState(isStreaming), placeholder: useEditorState(placeholderOf) };
   const editing = editingProp ?? settings.editing;
   const streaming = streamingProp ?? settings.streaming;
-  const placeholder = placeholderProp ?? settings.placeholder;
+  const placeholder = placeholderProp === undefined ? settings.placeholder : (placeholderProp ?? undefined);
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const boxRef = useCallback(
     (node: HTMLDivElement | null) => {

@@ -650,8 +650,13 @@ test("while a reply streams, nothing sends, and stopReply calls onStop; not stre
   expect(run(stopReply)).toBe(true);
   await settle();
   expect(onStop).toHaveBeenCalledTimes(1);
+  // Escape is its key, as the Stop button.
+  expect(press("Escape")).toBe(true);
+  await settle();
+  expect(onStop).toHaveBeenCalledTimes(2);
   run(configure({ streaming: false }));
   expect(canSend(view.state)).toBe(true);
+  expect(press("Escape")).toBe(false);
 });
 
 test("cancelEdit runs onCancel only while editing", async () => {

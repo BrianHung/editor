@@ -59,8 +59,8 @@ export const datePickerOf = (state: EditorState): DatePicker | null => {
   return pos != null && value ? { pos, ...value } : null;
 };
 
-/** Open the date picker on the date mention at `pos`. */
-export const openDatePicker =
+/** Open the date picker on the date mention at `pos`, as a click on it does. */
+export const openDatePickerAt =
   (pos: number): Command =>
   (state, dispatch) => {
     if (!hasDatePicker(state) || !isDateMention(state.doc.nodeAt(pos))) return false;
@@ -245,7 +245,7 @@ export const datePickerPlugin = () =>
         const opener = event.key === "ArrowDown" && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
         if (!view.editable || !(selected || opener) || isComposing(view, event)) return false;
         const pos = dateMentionAtCursor(view.state);
-        return pos !== null && openDatePicker(pos)(view.state, view.dispatch);
+        return pos !== null && openDatePickerAt(pos)(view.state, view.dispatch);
       },
     },
   });

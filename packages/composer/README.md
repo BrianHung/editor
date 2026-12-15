@@ -92,7 +92,7 @@ Under `Editor.Provider`, the box serves a view the app made and keeps, such as a
 
 ### Keys
 
-Every key runs a named command, bound at high priority: `sendMessage` (`send()`; while an IME composes, Enter is the IME's and never sends), `newLine` (what Enter is in a page: the next list item, a line in code, a new paragraph), `cancelEdit` (`onCancel`, while editing), `editLastMessage` (`onEditLast`, in an empty box) and `focusAttachments` (← or ↑ from the start of the text, into the tray, by the event `trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener`). With no options, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit.
+Every key runs a named command, bound at high priority: `sendMessage` (`send()`; while an IME composes, Enter is the IME's and never sends), `newLine` (what Enter is in a page: the next list item, a line in code, a new paragraph), `cancelEdit` (`onCancel`, while editing), `stopReply` (Escape, `onStop`, while a reply streams), `editLastMessage` (`onEditLast`, in an empty box) and `focusAttachments` (← or ↑ from the start of the text, into the tray, by the event `trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener`). With no options, Enter and ⌘Enter send, Shift+Enter starts a line, and Escape cancels an edit or stops a reply.
 
 The Send button runs `sendMessage` too, so every send goes through one command. What a key means besides sending is a key handler (`sendMessage.keyHandler`), which the button never runs.
 

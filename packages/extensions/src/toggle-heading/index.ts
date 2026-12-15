@@ -5,6 +5,9 @@ import { Fragment, type Node, NodeRange } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
+
+// Folding is the same as a toggle list's, read and run from here too.
+export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "../toggle-list/fold";
 import { sharedAttrs } from "../utils/schema";
 
 /** The toggle heading whose heading holds the cursor, if any. */

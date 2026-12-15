@@ -4,12 +4,12 @@ import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
 import { addAttachments } from "./commands";
 import { handlersOf } from "./handlers";
-import { cancelEdit, focusAttachments, newLine, sendMessage } from "./keys";
+import { cancelEdit, focusAttachments, newLine, sendMessage, stopReply } from "./keys";
 import { cancelled, composerConfig, configOf, editingLast, refused, rootSettings, stopped } from "./state";
 import type { ComposerOptions } from "./types";
 import { composerListener, composerPlugin } from "./view";
 
-export { addAttachments, convertAttachmentToText, canSend, removeAttachment, retryAttachment, stopReply } from "./commands";
+export { addAttachments, convertAttachmentToText, canSend, removeAttachment, retryAttachment } from "./commands";
 export { attachmentFilesOf, uploadProgressOf } from "./view";
 export { connectComposer } from "./handlers";
 export { definePasteAsAttachment, type PasteAsAttachmentOptions } from "./paste";
@@ -29,6 +29,7 @@ export {
   sendMessage,
   sendOnEnter,
   sendOnModEnter,
+  stopReply,
 } from "./keys";
 export { attachmentsOf, composerConfig, composerOf, isComposerEmpty, isSending, sendRefusalOf, sendRules, trayFocusRequested } from "./state";
 export type {
@@ -75,6 +76,7 @@ export function defineComposer({ attachments = false, placeholderDecoration = tr
     sendMessage.keymap,
     newLine.keymap,
     cancelEdit.keymap,
+    stopReply.keymap,
     attachments ? focusAttachments.keymap : union(),
     definePlaceholder({ text: (_, state) => configOf(state).placeholder, strategy: "doc", decoration: placeholderDecoration }),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.

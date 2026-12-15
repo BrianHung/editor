@@ -355,7 +355,7 @@ export const composerNamedCommands: string[][] = [
   ["`cancelEdit`", "Leaves an edit without saving (`onCancel`). Only while editing; otherwise the key goes on."],
   ["`editLastMessage`", "Opens your last message to edit (`onEditLast`). Only in an empty box; otherwise ↑ moves the caret."],
   ["`focusAttachments`", "From the start of the text, ← or ↑ goes into the tray of files. Only with files in it."],
-  ["`stopReply`", "Stops a streaming reply (`onStop`). Only while `streaming` is set."],
+  ["`stopReply`", "Stops a streaming reply (`onStop`), on Escape too: a named command. Only while `streaming` is set."],
 ];
 
 export const keyBehaviours: string[][] = [

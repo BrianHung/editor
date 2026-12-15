@@ -342,6 +342,7 @@ const creatorsOn = ({
   openCodeLanguageMenuAt: () => [codeBlock.openCodeLanguageMenuAt(codePos)],
   openCompletionWith: () => [autocomplete.openCompletionWith("/")],
   openFindWith: () => [find.openFindWith("one")],
+  openDatePickerAt: () => [dates.openDatePickerAt(datePos)],
   openMathAt: () => [math.openMathAt(mathPos)],
   openMediaPickerAt: () => [media.openMediaPickerAt(imagePos)],
   pasteLinkAs: () => [link.pasteLinkAs("embed", pasted), link.pasteLinkAs("link", pasted)],

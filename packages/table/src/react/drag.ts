@@ -3,7 +3,7 @@ import { tableResizePreviewOf } from "#internal";
 import { isDOMElement } from "@editor-components/core";
 import { TableMap } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
-import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
+import type { DOMAttributes, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { columnsOf, rowsOf, type TableAnchor, tablePos, visibleRect } from "./measure";
 import type { PointerDrag } from "./use-pointer-drag";
 
@@ -16,8 +16,8 @@ export const ROW_STEP = 32;
 /** How far the pointer moves on a "+" bar before the press is a drag rather than a click. */
 export const DRAG_SLOP = 3;
 
-/** What `getDragProps` gives a part to spread on itself. */
-export interface TableDragProps {
+/** What `getDragProps` gives a part to spread on itself: the pointer handlers a drag needs, in an element's props, so more can join them. */
+export interface TableDragProps extends DOMAttributes<Element> {
   onPointerDown: (e: ReactPointerEvent<Element>) => void;
   onPointerMove: (e: ReactPointerEvent<Element>) => void;
   onPointerUp: (e: ReactPointerEvent<Element>) => void;

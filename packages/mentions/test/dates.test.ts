@@ -30,7 +30,7 @@ function formatDate(...args: Parameters<typeof formatDateRange>): string {
   return end === null ? start : `${start} → ${end}`;
 }
 import { hasDatePicker } from "#internal";
-import { openDatePicker } from "../src/dates/picker";
+import { openDatePickerAt } from "../src/dates/picker";
 import { defineMentions } from "../src";
 
 // A Wednesday.
@@ -270,7 +270,7 @@ describe("date mentions", () => {
     const { view, run, select } = page();
     select(4);
     run(insertDateMention("2026-12-09"));
-    run(openDatePicker(4));
+    run(openDatePickerAt(4));
     run((state, dispatch) => {
       dispatch?.(state.tr.insertText("Now ", 1));
       return true;
@@ -278,7 +278,7 @@ describe("date mentions", () => {
     expect(datePickerOf(view.state)?.pos).toBe(8);
     select(2);
     expect(datePickerOf(view.state)).toBeNull();
-    run(openDatePicker(8));
+    run(openDatePickerAt(8));
     run((state, dispatch) => {
       dispatch?.(state.tr.delete(8, 9));
       return true;
@@ -289,18 +289,18 @@ describe("date mentions", () => {
   test("the picker opens only on a date mention", () => {
     const { view, run, select } = page('<p><span data-node="mention" data-kind="person" data-id="u1">@Ada</span> due</p>');
     expect(view.state.doc.nodeAt(1)?.type.name).toBe("mention");
-    expect(openDatePicker(1)(view.state)).toBe(false);
-    expect(openDatePicker(3)(view.state)).toBe(false);
+    expect(openDatePickerAt(1)(view.state)).toBe(false);
+    expect(openDatePickerAt(3)(view.state)).toBe(false);
     select(1);
     expect(run(insertDateMention("2026-12-09"))).toBe(true);
-    expect(openDatePicker(1)(view.state)).toBe(true);
+    expect(openDatePickerAt(1)(view.state)).toBe(true);
   });
 
   test("the picker stays on its mention through another peer's edit written over the whole document, and closes when the edit spans it", () => {
     const { view, run, select } = page("<p>Due</p><p>Later</p>");
     select(4);
     run(insertDateMention("2026-12-09"));
-    run(openDatePicker(4));
+    run(openDatePickerAt(4));
     // As y-prosemirror writes a remote edit: the whole document replaced by a new one, with text
     // put in before the mention and after it.
     const { schema } = view.state;
