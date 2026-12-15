@@ -258,6 +258,21 @@ describe("keys", () => {
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph("Why now"), paragraph("one"), paragraph("two"))))');
   });
 
+  test("Backspace on a toggle's empty only line takes the line away, back to the end of its title", () => {
+    const { type, press, doc } = page();
+    type("> Why now");
+    press("Enter");
+    expect(doc()).toBe('doc(toggle_list(list_item(paragraph("Why now"), paragraph)))');
+    press("Backspace");
+    type("!");
+    expect(doc()).toBe('doc(toggle_list(list_item(paragraph("Why now!"))))');
+    const heading = page("<div data-node='toggle_heading'><h2>Plan</h2><p></p></div>");
+    heading.select(8);
+    heading.press("Backspace");
+    heading.type("!");
+    expect(heading.doc()).toBe('doc(toggle_heading(heading("Plan!")))');
+  });
+
   test("Backspace at a nested toggle's start makes it text, its body following it", () => {
     const { press, select, doc } = page("<ul data-node='toggle_list'><li><p>a</p><ul data-node='toggle_list'><li><p>b</p><p>c</p></li></ul></li></ul>");
     select(8);

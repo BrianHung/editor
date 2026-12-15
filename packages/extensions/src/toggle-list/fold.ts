@@ -5,6 +5,7 @@ import {
   defineEffect,
   defineKeymap,
   definePlugin,
+  deleteBackward,
   effectsOf,
   insertParagraph,
   Priority,
@@ -122,6 +123,22 @@ const enterAtSummaryStart: Command = (state, dispatch) => {
   const $pos = state.doc.resolve(pos);
   if (!line || !$pos.parent.canReplaceWith($pos.index(), $pos.index(), line.type)) return false;
   dispatch?.(state.tr.insert(pos, line).scrollIntoView());
+  return true;
+};
+
+/**
+ * Backspace in a toggle's only line, an empty one, takes the line away and goes back to the end of
+ * the summary, as in Notion, rather than moving the line out of the toggle.
+ */
+const deleteEmptyBody: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  if (!empty || $from.depth < 2 || $from.parent.content.size || $from.index(-1) !== 1) return false;
+  const toggle = $from.node(-1);
+  if (toggle.childCount !== 2 || !toggle.firstChild?.isTextblock || !isToggleNode(toggle, $from.node(-2))) return false;
+  if (dispatch) {
+    const tr = state.tr.delete($from.before(), $from.after());
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, $from.before() - 1)).scrollIntoView());
+  }
   return true;
 };
 
@@ -269,6 +286,9 @@ const foldPlugin = (labels: ToggleLabels) =>
     },
   });
 
-/** Folding, its arrows and ⌘Enter, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
+/** Folding, its arrows, ⌘Enter and Backspace in an empty body, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
 export const defineFolding = (labels: Partial<ToggleLabels> = {}) =>
-  withPriority(union(definePlugin(foldPlugin({ ...english, ...labels })), defineKeymap({ "Mod-Enter": foldAtCursor })), Priority.high);
+  withPriority(
+    union(definePlugin(foldPlugin({ ...english, ...labels })), defineKeymap({ "Mod-Enter": foldAtCursor }), deleteBackward.handler(deleteEmptyBody)),
+    Priority.high,
+  );
