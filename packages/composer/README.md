@@ -176,8 +176,8 @@ No part checks the viewport. Put the controls in `Start` and `End`, and move the
 
 | Import | Contents |
 |---|---|
-| `@editor-components/composer` | `defineComposer`, `definePasteAsAttachment`, `connectComposer`, `composerConfig`, `sendRules`, `sendRefusalOf`, `SendRule`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `trayFocusRequested`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `recallPreviousMessage`, `recallNextMessage`, `recallOnArrows`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `canSend`, `attachmentsOf`, `attachmentFilesOf`, `uploadProgressOf`, `stopReply`, `addAttachments`, `attachmentToText`, `removeAttachment`, `retryAttachment`, `SentMessage`, `SentAttachment`, `UploadProgress`, `PasteAsAttachmentOptions` |
-| `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `ComposerLabels` |
+| `@editor-components/composer` | `defineComposer`, `definePasteAsAttachment`, `connectComposer`, `composerConfig`, `sendRules`, `sendRefusalOf`, `SendRule`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `trayFocusRequested`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `recallPreviousMessage`, `recallNextMessage`, `recallOnArrows`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `canSend`, `attachmentsOf`, `attachmentFilesOf`, `uploadProgressOf`, `stopReply`, `addAttachments`, `attachmentToText`, `removeAttachment`, `retryAttachment`, `SentMessage`, `SentAttachment`, `UploadProgress`, `PasteAsAttachmentOptions`, `Attachment`, `AttachmentFile`, `AttachmentFiles`, `ComposerConfig`, `ComposerHandlers`, `ComposerOptions`, `ComposerState` |
+| `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `ComposerLabels`, `UseAttachment`, `UseComposer` |
 
 ## License
 

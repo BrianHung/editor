@@ -82,7 +82,7 @@ The state is plain ProseMirror: `blockHandleOf(state)` (the menu and dragging), 
 | Import | Contents |
 |---|---|
 | `@editor-components/block-handle` | `defineBlockHandle`, `blockHandleOf`, `blockHoverOf`, `BlockHover`, `BlockHandleState`, `openBlockMenu`, `openBlockMenuAtPointer`, `closeBlockMenu`, `hideBlockHandle`, `dragBlock` |
-| `@editor-components/block-handle/react` | `useBlockHandle`, `BlockHandle` (`Root`, `Add`, `Drag`), `BlockHandleLabels` |
+| `@editor-components/block-handle/react` | `useBlockHandle`, `BlockHandle` (`Root`, `Add`, `Drag`), `BlockHandleLabels`, `UseBlockHandle` |
 
 ## License
 

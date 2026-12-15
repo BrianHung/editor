@@ -1,5 +1,5 @@
 // Fails when a package README's "Entry points" table drifts from the package's API snapshot: a name it
-// lists that the entry point doesn't export, or a function, class or value the entry exports that it omits.
+// lists that the entry point doesn't export, or anything the entry exports (a value or a type) that it omits.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,7 +46,7 @@ for (const dir of readdirSync(root)) {
     // `Composer.*` and `Editor.Root` name the namespace; `BlockHandle` (`Root`, `Add`) lists its parts, which aren't exports.
     const listed = new Set([...m[2].replace(/\([^)]*\)/g, "").matchAll(/`([A-Za-z_$][\w$]*)(?:\.[\w$*]+)?`/g)].map((n) => n[1]));
     const stale = [...listed].filter((n) => !own.values.has(n) && !own.types.has(n));
-    const missing = [...own.values].filter((n) => !listed.has(n));
+    const missing = [...own.values, ...own.types].filter((n) => !listed.has(n));
     for (const [what, names] of [
       ["lists, but doesn't export", stale],
       ["exports, but doesn't list", missing],

@@ -89,8 +89,8 @@ const { open, target, pending, anchor, popupProps, close } = useLinkPreview();
 
 | Import | Contents |
 |---|---|
-| `@editor-components/link-popover` | `defineLinkPopover`, `linkPopoverOf`, `isLinkEditorOpen`, `openLinkEditor`, `closeLinkEditor`, `closeLinkPopover`, `editLink`, `previewTargetAt` |
-| `@editor-components/link-popover/react` | `LinkPopover.*`, `useLinkPopover`, `useLinkPreview`, `LinkPopoverLabels` |
+| `@editor-components/link-popover` | `defineLinkPopover`, `linkPopoverOf`, `isLinkEditorOpen`, `openLinkEditor`, `closeLinkEditor`, `closeLinkPopover`, `editLink`, `previewTargetAt`, `LinkPopoverState`, `LinkPreviewTarget` |
+| `@editor-components/link-popover/react` | `LinkPopover.*`, `useLinkPopover`, `useLinkPreview`, `LinkPopoverLabels`, `UseLinkPopover`, `UseLinkPreview`, `UseLinkPreviewOptions` |
 
 ## License
 
