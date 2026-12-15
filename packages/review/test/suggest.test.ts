@@ -389,3 +389,123 @@ test("an edit inside a block struck out is refused, the block selected to show w
   run(acceptAllChanges);
   expect(view.state.doc.textContent).toBe("Helloonetwo worldnext".replace("Hello", "hello"));
 });
+
+test("an edit reaching over a struck block anywhere in its range, a mark or a join, is refused, so accepting never brings the struck text back", () => {
+  const edits: [string, (editor: ReturnType<typeof setup>) => void][] = [
+    ["Mod-b over everything", ({ view, select, press }) => (select(1, view.state.doc.content.size - 1), press("Mod-b"))],
+    ["Delete at the end of the block before", ({ view, select, press }) => (select(4), press("Delete") || view.dispatch(view.state.tr.delete(4, 5)))],
+  ];
+  for (const [name, edit] of edits) {
+    current?.destroy();
+    const editor = suggesting("<p>one</p><p>two</p><p>three</p>");
+    const { view, select, run } = editor;
+    select(7);
+    paste(view, "<p>X</p><p>Y</p>");
+    const suggested = view.state.doc;
+    const struck = suggested.child(1);
+    expect(
+      struck.marks.map((mark) => mark.type.name),
+      name,
+    ).toEqual(["deletion"]);
+    edit(editor);
+    expect(view.state.doc.eq(suggested), name).toBe(true);
+    expect(view.state.selection instanceof NodeSelection && view.state.selection.node === struck, name).toBe(true);
+    view.updateState(setMode(view.state, "edit"));
+    run(acceptAllChanges);
+    expect(view.state.doc.textContent, name).toBe("onetXYwothree");
+  }
+});
+
+test("an edit beside a list whose type change is suggested, inside it, records without throwing and settles exactly", () => {
+  const { view, select, type, press, run } = suggesting("<hr><ul><li><p>alpha</p></li><li><p>alpha one gamma</p></li></ul>");
+  const before = view.state.doc;
+  select(13);
+  type("> ");
+  select(13);
+  press("Enter");
+  select(36);
+  type("1. ");
+  select(32);
+  expect(() => press("Delete") || view.dispatch(view.state.tr.delete(32, 33))).not.toThrow();
+  view.updateState(setMode(view.state, "edit"));
+  const suggested = view.state;
+  run(rejectAllChanges);
+  expect(view.state.doc.toString()).toBe(before.toString());
+  view.updateState(suggested);
+  run(acceptAllChanges);
+  let marked = false;
+  view.state.doc.descendants((node) => void (marked ||= node.marks.some((mark) => ["insertion", "deletion", "modification"].includes(mark.type.name))));
+  expect(marked).toBe(false);
+});
+
+test("a chain of edits in the suggest mode, accepted, gives what the same chain gives in the edit mode", () => {
+  let seed = 4242;
+  const random = (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return Math.floor((seed / 2 ** 31) * n);
+  };
+  const words = ["alpha", "beta", "gamma", "one", "two", "x"];
+  const text = () => Array.from({ length: 1 + random(3) }, () => words[random(words.length)]).join(" ");
+  const block = () =>
+    [
+      () => `<p>${text()}</p>`,
+      () => `<h2>${text()}</h2>`,
+      () => `<ul><li><p>${text()}</p></li><li><p>${text()}</p></li></ul>`,
+      () => `<blockquote><p>${text()}</p></blockquote>`,
+      () => `<pre><code>${text()}</code></pre>`,
+    ][random(5)]!();
+  type Editor = ReturnType<typeof setup>;
+  // Keys whose effect depends on the blocks around (Enter, the input rules) act otherwise beside a
+  // struck block, which the edit mode doesn't have; these act the same.
+  const edits: ((editor: Editor, from: number, to: number) => unknown)[] = [
+    ({ type }) => type("new "),
+    ({ view }, from, to) => view.dispatch(view.state.tr.delete(from, to)),
+    ({ press }) => press("Delete"),
+    ({ press }) => press("Mod-b"),
+    ({ view }) => paste(view, "<p>pasted</p><p>text</p>"),
+  ];
+  const settled = (state: EditorState) => {
+    let tr = state.tr;
+    acceptAllChanges(setMode(state, "edit"), (made) => void (tr = made));
+    return tr;
+  };
+  let [made, refused] = [0, 0];
+  for (let round = 0; round < 150; round++) {
+    const html = Array.from({ length: 2 + random(4) }, block).join("");
+    const edited = setup(union(defineBasicExtension(), defineMode("edit")), html);
+    current?.destroy();
+    const suggested = suggesting(html);
+    for (let i = 0; i < 1 + random(6); i++) {
+      const accepted = settled(suggested.view.state);
+      // Places in text the edit mode has too: in a block not struck, at the same offset of the same text.
+      const live: number[] = [];
+      suggested.view.state.doc.descendants((node, pos) => {
+        if (!node.isTextblock) return true;
+        for (let offset = 0; offset <= node.content.size; offset++) {
+          const { pos: at, deleted } = accepted.mapping.mapResult(pos + 1 + offset);
+          const $at = !deleted && at <= edited.view.state.doc.content.size ? edited.view.state.doc.resolve(at) : null;
+          if ($at?.parent.isTextblock && $at.parent.textContent === node.textContent && $at.parentOffset === offset) live.push(pos + 1 + offset);
+        }
+        return false;
+      });
+      if (!live.length) break;
+      const [from = 0, to = 0] = [live[random(live.length)], live[random(live.length)]].sort((a = 0, b = 0) => a - b);
+      const edit = edits[random(edits.length)]!;
+      const before = suggested.view.state.doc;
+      suggested.select(from, to);
+      edited.select(accepted.mapping.map(from), accepted.mapping.map(to));
+      edit(suggested, from, to);
+      const { selection } = suggested.view.state;
+      if (suggested.view.state.doc.eq(before) && selection instanceof NodeSelection && selection.node.marks.some((mark) => mark.type.name === "deletion")) {
+        refused++;
+        continue;
+      }
+      edit(edited, accepted.mapping.map(from), accepted.mapping.map(to));
+      made++;
+      expect(settled(suggested.view.state).doc.toString(), `round ${round}, edit ${i} on ${html}`).toBe(edited.view.state.doc.toString());
+    }
+    edited.destroy();
+  }
+  expect(made).toBeGreaterThan(300);
+  expect(refused).toBeLessThan(made / 4);
+});
