@@ -178,8 +178,9 @@
        (223px at 645px tall), with Claude's 1rem of bleed; then it scrolls */
     --editor-composer-max-height: calc(max(1.75rem, min(24rem, 68vh - 14rem, 100vh - 25.5rem)) + 1rem);
     /* The reply box under a conversation stops sooner, as Claude's: seven lines and 1.75rem, 40svh at
-       most, and half a rem of bleed (183px of text) */
-    --editor-composer-docked-max-height: calc(max(1.75rem, min(24rem, 7lh + 1.75rem, 40svh)) + 0.5rem);
+       most (175px of text). Claude's 183px scroller starts at its box's edge, its own half rem of
+       padding where ours is the box's, so the box is 227px at the cap */
+    --editor-composer-docked-max-height: max(1.75rem, min(24rem, 7lh + 1.75rem, 40svh));
     --editor-send-background: #c6613f;
     --editor-send-foreground: #fff;
     --editor-send-radius: 8px;
@@ -324,5 +325,10 @@
     --editor-quote-border: 4px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
     --editor-quote-foreground: light-dark(rgb(0 0 0 / 0.57), rgb(255 255 255 / 0.57));
     --editor-quote-padding: 0 0 0 16px;
+  }
+
+  /* Code at the top of the box keeps its 16px above it, as Claude's does. */
+  .style-claude [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) > :where(pre:first-child) {
+    margin-block-start: var(--editor-code-block-margin-block);
   }
 }

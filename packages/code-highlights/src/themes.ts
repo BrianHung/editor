@@ -51,6 +51,9 @@ const codeTokens = {
   constant: "light-dark(#d5a910, #ffd452)",
   function: "light-dark(#693acf, #9d6afb)",
   type: "light-dark(#a631be, #d568ea)",
+  // A class where one is named or made (`class Foo`, `new Foo`): a type's color unless a style tells them
+  // apart, as Prism colors these and leaves other names (`Math`, `x: Foo`) plain.
+  class: "var(--editor-code-type, light-dark(#a631be, #d568ea))",
   variable: "light-dark(#d47628, #ffa359)",
   property: "light-dark(#d47628, #ffa359)",
   attribute: "light-dark(#18a46c, #60d199)",
@@ -102,6 +105,7 @@ const scopes: [scope: string, token: Scope][] = [
   ["text", "text"],
   ["title", { color: "keyword", font_weight: 700 }],
   ["type", "type"],
+  ["type.class", "class"],
   ["variable", "variable"],
   ["variable.special", "keyword"],
   ["variant", "constant"],

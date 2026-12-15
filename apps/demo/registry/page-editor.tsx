@@ -46,7 +46,7 @@ import { defineTable } from "@editor-components/table";
 import { defineTableOfContents, isHeading } from "@editor-components/toc";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import type { Node } from "prosemirror-model";
-import { TextSelection } from "prosemirror-state";
+import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, type ComponentRef, forwardRef, type ReactNode, useState } from "react";
 import { type CommentHandler, CommentPopover } from "@/components/comment-composer";
@@ -268,10 +268,30 @@ export function definePage({
     definePlaceholder({
       text: (block, state) => {
         if (block.type === "title" || state.schema.nodes[block.type]?.spec.tableRole) return null;
-        return block.type === "heading" ? `Heading ${block.attrs.level}` : placeholder;
+        return block.type === "heading" ? `Heading ${block.attrs.level}` : (itemPlaceholder(block.type, state) ?? placeholder);
       },
     }),
   );
+}
+
+const ITEM_PLACEHOLDERS: Record<string, string> = {
+  bullet: "List",
+  ordered: "List",
+  bullet_list: "List",
+  ordered_list: "List",
+  task: "To-do",
+  toggle: "Toggle",
+  toggle_list: "Toggle",
+};
+
+/** An empty item's own line says what it is, as Notion's: "List", "To-do", "Toggle". Null for any other line. */
+function itemPlaceholder(type: string, state: EditorState): string | null {
+  if (type === "checklist_item") return "To-do";
+  const { $from } = state.selection;
+  if ($from.depth < 2 || $from.index(-1) !== 0) return null;
+  const item = $from.node(-1);
+  const kind = item.type.name === "list" ? String(item.attrs.kind) : item.type.name === "list_item" ? $from.node(-2).type.name : "";
+  return ITEM_PLACEHOLDERS[kind] ?? null;
 }
 
 const page = definePage();

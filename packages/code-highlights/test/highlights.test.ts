@@ -82,6 +82,14 @@ test("with the CSS-variables theme, each token reads its --editor-code-* variabl
   expect(style("const")).toMatch(/;font-style:var\(--editor-code-keyword-font-style, inherit\)$/);
 });
 
+test("with the CSS-variables theme, a class named or made reads --editor-code-class, then the type's; other names the type's", () => {
+  const css = union(defineBasicExtension(), defineCodeHighlights({ highlights, options: { theme: cssVariablesTheme } }));
+  const state = stateWith("class Foo {}\nconst n = Math.max(1, 2);", "typescript", css);
+  const style = (text: string) => tokens(state).find(([from, to]) => state.doc.textBetween(from as number, to as number).trim() === text)?.[2];
+  expect(style("Foo")).toMatch(/^color:var\(--editor-code-class, var\(--editor-code-type, light-dark\(/);
+  expect(style("Math")).toMatch(/^color:var\(--editor-code-type, /);
+});
+
 test("replacing code with text that is partly the same keeps every line colored", () => {
   const before = "const a = 1;\nconst b = 2;\nconst c = 3;";
   const after = "const a = 1;\nconst b = 2;\nconst c = 4;";

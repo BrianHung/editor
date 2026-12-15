@@ -91,6 +91,7 @@ Set the variables on the editor or any ancestor. A class restyles one editor, wi
 | `--editor-code-constant` | Constants, enum members, symbols |
 | `--editor-code-function` | Functions and methods |
 | `--editor-code-type` | Types, classes, namespaces |
+| `--editor-code-class` | A class where one is named or made (`class Foo`, `new Foo`); unset, the type's color |
 | `--editor-code-variable` | Variables |
 | `--editor-code-property` | Properties and object keys |
 | `--editor-code-attribute` | Attributes |

@@ -4,7 +4,16 @@ import { useExtension } from "@editor-components/react";
 import type { ReactNode } from "react";
 import { AutocompleteMenu, type MenuCompletion, MenuSkeleton } from "@/components/ui/autocomplete-menu";
 import { blockIcon } from "@/components/ui/block-types";
-import { applyMention, dateCompletions, type MentionSection, type Mentionable, mentionCompletions, mentionTrigger } from "@/components/ui/mention-menu";
+import {
+  applyMention,
+  dateCompletions,
+  type MentionCompletion,
+  type MentionSection,
+  type Mentionable,
+  MentionRow,
+  mentionCompletions,
+  mentionTrigger,
+} from "@/components/ui/mention-menu";
 import type { BlockType } from "@editor-components/extensions/block-types";
 import { palette } from "./palette";
 import { type BlockCompletion, blockCompletion, slashActions, slashCompletions } from "@/components/ui/slash-menu";
@@ -349,7 +358,14 @@ export function NotionMenus({ people }: { people: Mentionable[] }) {
       <AutocompleteMenu.Root trigger="@" openWhilePending>
         <AutocompleteMenu.Positioner>
           <AutocompleteMenu.Popup menu="people">
-            <AutocompleteMenu.List aria-label="People" />
+            {/* Each row with its icon: a person's avatar, a day's calendar, a page's emoji. */}
+            <AutocompleteMenu.List<MentionCompletion> aria-label="People">
+              {(option) => (
+                <AutocompleteMenu.Item>
+                  <MentionRow option={option} />
+                </AutocompleteMenu.Item>
+              )}
+            </AutocompleteMenu.List>
             <AutocompleteMenu.Pending section={LINK_TO_PAGE}>
               <MenuSkeleton />
             </AutocompleteMenu.Pending>

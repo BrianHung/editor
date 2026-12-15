@@ -89,6 +89,8 @@ export interface MenuCompletion extends Completion {
   shortcut?: string | readonly string[];
   /** A word after the label in a pill: "New", "Beta". */
   badge?: string;
+  /** What picking it does, when not what its label says: "Turn into", after the label and muted in every look. */
+  action?: string;
   /** Shown beside the menu while the row is highlighted, where a style shows previews. */
   preview?: ReactNode;
   /** Tells the row from another with the same label and detail, as React's key: a block's insert and its Turn into. */
@@ -107,7 +109,9 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
         ? keys
         : keys.map((key, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
-            <kbd key={i}>{key}</kbd>
+            <kbd key={i} className="font-[inherit]">
+              {key}
+            </kbd>
           ))}
     </kbd>
   );
@@ -171,7 +175,7 @@ export function MenuBadge({ children }: { children: ReactNode }) {
 
 /** A row's icon, label (with the match marked), detail, badge and shortcut. */
 export function MenuRow({ option }: { option: CompletionOption<MenuCompletion> }) {
-  const { icon, detail, shortcut, badge } = option.completion;
+  const { icon, detail, shortcut, badge, action } = option.completion;
   return (
     <>
       {icon && (
@@ -184,6 +188,7 @@ export function MenuRow({ option }: { option: CompletionOption<MenuCompletion> }
       )}
       <span className="flex min-w-0 flex-1 items-center gap-(--editor-menu-description-gap)">
         <MenuLabel option={option} className="truncate" />
+        {action && <span className="flex-none text-editor-menu-muted"> · {action}</span>}
         {detail && (
           <span className="flex-none text-[length:var(--editor-menu-detail-size,inherit)] text-editor-menu-muted [display:var(--editor-menu-description-display)]">
             {detail}

@@ -37,9 +37,18 @@ const labelOf = (palette: Palette, color: string) => (color in palette ? palette
  * A letter in a text color over a background: what a color looks like, beside its name. Each is a
  * palette's name or a CSS color. Its size and corners are --editor-color-swatch-size and -radius; its
  * 1px inner ring --editor-swatch-ring-<name>, by the background or else the text color, falling back
- * to --editor-menu-border.
+ * to --editor-menu-border. A background alone is a plain tile, as Notion draws one: `letter` shows the
+ * A anyway.
  */
-export function ColorSwatch({ color, background }: { color?: string | null; background?: string | null }) {
+export function ColorSwatch({
+  color,
+  background,
+  letter = color != null || background === undefined,
+}: {
+  color?: string | null;
+  background?: string | null;
+  letter?: boolean;
+}) {
   const tint = background ?? color;
   return (
     <span
@@ -51,7 +60,7 @@ export function ColorSwatch({ color, background }: { color?: string | null; back
         boxShadow: `inset 0 0 0 1px ${tint ? `var(--editor-swatch-ring-${tint}, var(--editor-menu-border))` : "var(--editor-swatch-ring, var(--editor-menu-border))"}`,
       }}
     >
-      A
+      {letter && "A"}
     </span>
   );
 }
@@ -160,7 +169,7 @@ export function ColorItems({ palette = defaultPalette, text, background, onText,
       <EditorMenuGroup>
         <EditorMenuLabel>Background color</EditorMenuLabel>
         <EditorMenuRadioGroup value={background ?? DEFAULT} onValueChange={(value: string) => onBackground(value === DEFAULT ? null : value)}>
-          <EditorMenuRadioItem value={DEFAULT} closeOnClick icon={<ColorSwatch />}>
+          <EditorMenuRadioItem value={DEFAULT} closeOnClick icon={<ColorSwatch background={null} />}>
             Default background
           </EditorMenuRadioItem>
           {names.map((color) => (
@@ -207,7 +216,7 @@ export function ColorMenu({ palette = defaultPalette, className, partProps }: Co
   return (
     <EditorMenu onOpenChange={focus.onOpenChange}>
       <EditorMenuTrigger aria-label={current ? `Color: ${current}` : "Color"} title="Color" className={className}>
-        <ColorSwatch color={text} background={background} />
+        <ColorSwatch color={text} background={background} letter />
         <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />
       </EditorMenuTrigger>
       <EditorMenuContent {...partProps} aria-label="Color" sideOffset={6} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>

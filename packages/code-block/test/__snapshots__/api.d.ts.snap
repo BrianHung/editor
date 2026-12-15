@@ -46,10 +46,11 @@ interface CodeBlockOptions {
     leaveOnClosingFence?: boolean;
     pasteFromEditor?: "code" | "lines";
     fenceOn?: "backticks" | "enter" | "space";
+    lineAfterFence?: boolean;
     indentUnit?: string | null;
     captions?: boolean;
 }
-declare function defineCodeBlock({ defaultLanguage, leaveOnTripleEnter, leaveOnArrowDown, leaveOnClosingFence, pasteFromEditor, fenceOn, indentUnit, captions, }?: CodeBlockOptions): _editor_components_core.Extension<"code_block" | "code_figure" | "code_caption", never>;
+declare function defineCodeBlock({ defaultLanguage, leaveOnTripleEnter, leaveOnArrowDown, leaveOnClosingFence, pasteFromEditor, fenceOn, lineAfterFence, indentUnit, captions, }?: CodeBlockOptions): _editor_components_core.Extension<"code_block" | "code_figure" | "code_caption", never>;
 export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlockSpec, codeBlockToParagraph, codeCaptionSpec, codeFigureSpec, codeLanguages, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, exitCodeBlock, exitCodeCaption, indentCode, indentCodeLines, languageLabel, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, newlineKeepingIndent, normalizeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
 
 // ./react

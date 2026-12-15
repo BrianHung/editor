@@ -81,8 +81,8 @@ test("with leaveOnTripleEnter, Enter on a second blank line at the end leaves th
 });
 
 /** Paragraphs and code blocks, with `options`. */
-const plain = (options?: Parameters<typeof defineCodeBlock>[0]) =>
-  (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock(options))));
+const plain = (options?: Parameters<typeof defineCodeBlock>[0], content?: string) =>
+  (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock(options)), content));
 
 test("with leaveOnClosingFence, Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code", () => {
   const { type, press, doc } = plain({ leaveOnClosingFence: true });
@@ -144,6 +144,24 @@ test('with fenceOn "space", ``` and a space open a block at once, in the languag
   const inline = plain({ fenceOn: "space" });
   inline.type("a ``` b");
   expect(inline.doc()).toBe('doc(paragraph("a ``` b"))');
+});
+
+test("lineAfterFence: a fence's block at the end gets an empty line after it, which leaving the block moves to", () => {
+  const { type, press, doc } = plain({ fenceOn: "space", lineAfterFence: true, leaveOnClosingFence: true });
+  type("``` a");
+  expect(doc()).toBe('doc(code_block("a"), paragraph)');
+  press("Enter");
+  type("```");
+  press("Enter");
+  type("b");
+  expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
+  // Not before a block that follows, and not without the option.
+  const middle = plain({ lineAfterFence: true }, "<p></p><p>x</p>");
+  middle.type("```");
+  expect(middle.doc()).toBe('doc(code_block, paragraph("x"))');
+  const off = plain({ fenceOn: "space" });
+  off.type("``` a");
+  expect(off.doc()).toBe('doc(code_block("a"))');
 });
 
 test("indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null leaves both keys to the page", () => {

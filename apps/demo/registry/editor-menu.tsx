@@ -357,7 +357,9 @@ function Shortcut({ keys }: { keys: string }) {
     >
       {keysOf(keys).map((key, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
-        <kbd key={i}>{key}</kbd>
+        <kbd key={i} className="font-[inherit]">
+          {key}
+        </kbd>
       ))}
     </kbd>
   );

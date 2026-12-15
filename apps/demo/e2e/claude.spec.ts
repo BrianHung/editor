@@ -212,14 +212,33 @@ async function claudeReply(page: Page) {
   return { scene, box };
 }
 
-test("Claude, as measured: the reply box under a conversation stops at seven lines and 1.75rem, with half a rem of bleed: 183px of text", async ({ page }) => {
-  const { box } = await claudeReply(page);
-  expect(await box.evaluate((el) => Number.parseFloat(getComputedStyle(el).maxHeight))).toBeCloseTo(183, 1);
+test("Claude, as measured: the reply box under a conversation stops at seven lines and 1.75rem: 175px of text, 183px from the box's edge, in a 227px box", async ({
+  page,
+}) => {
+  const { scene, box } = await claudeReply(page);
+  const composer = scene.locator("[data-slot=message-composer]");
+  expect(await box.evaluate((el) => Number.parseFloat(getComputedStyle(el).maxHeight))).toBeCloseTo(175, 1);
   for (let i = 0; i < 12; i++) {
     await page.keyboard.type(`line ${i}`);
     await page.keyboard.press("Shift+Enter");
   }
-  await expect.poll(async () => (await box.boundingBox())!.height).toBeCloseTo(183, 0);
+  await expect.poll(async () => (await box.boundingBox())!.height).toBeCloseTo(175, 0);
+  const [outer, text] = [(await composer.boundingBox())!, (await box.boundingBox())!];
+  expect(text.y + text.height - outer.y).toBeCloseTo(183, 0);
+  expect(outer.height).toBeCloseTo(227, 0);
+});
+
+test("Claude, as measured: ``` and a space start code 16px below the text's top, with an empty line after it", async ({ page }) => {
+  const { scene, box } = await claudeReply(page);
+  const composer = scene.locator("[data-slot=message-composer]");
+  await page.keyboard.type("``` // sum it");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("const n = Math.max(1, 2);");
+  await expect(box.locator(":scope > *")).toHaveCount(2);
+  await expect(box.locator(":scope > p")).toHaveText("");
+  const [outer, code] = [(await composer.boundingBox())!, (await box.locator("pre").boundingBox())!];
+  expect(code.y - outer.y).toBeCloseTo(27.5, 0);
+  expect(outer.height).toBeCloseTo(170, 0);
 });
 
 test("Claude, as measured: the reply box's text starts 44px in on its row, and 16px in and 11.5px down once it has a row of its own, in a 101px box", async ({

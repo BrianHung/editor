@@ -334,9 +334,8 @@ export function NotionToolbar({ onComment }: { onComment?: (view: EditorView) =>
         chevron={<SFChevronRight aria-hidden size={10} className="mr-[3px] flex-none text-(--notion-toolbar-muted)" />}
         trigger={(current) => (
           <>
-            <span className={glyph}>
-              <TextGlyph />
-            </span>
+            {/* The block's own icon, as its row in the menu has it; the T for text. */}
+            <span className={glyph}>{current?.icon && current.type.id !== "text" ? <current.icon aria-hidden className="size-5" /> : <TextGlyph />}</span>
             <span className="min-w-0 flex-1 truncate text-left">{current?.type.id === "text" || !current ? "Normal Text" : current.label}</span>
           </>
         )}
