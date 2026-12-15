@@ -14,7 +14,10 @@ interface MathEditing {
 }
 declare const mathOpened: _editor_components_core.EffectType<number>;
 declare const mathEditingOf: (state: EditorState) => MathEditing | null;
-declare const openMath: (pos: number, select?: MathSelect) => Command;
+interface OpenMathOptions {
+    select?: MathSelect;
+}
+declare const openMathAt: (pos: number, { select }?: OpenMathOptions) => Command;
 declare const closeMath: Command;
 declare const closeMathTo: (exit: MathExit) => Command;
 declare const setMathSource: (latex: string) => Command;
@@ -27,7 +30,7 @@ interface MathOptions {
 }
 declare const insertMathInline: _editor_components_core.NamedCommand;
 declare function defineMath({ edit, inline }?: MathOptions): _editor_components_core.Extension<"math_block" | "math_inline", never>;
-export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, closeMath, closeMathTo, defineMath, insertMathBlock, insertMathInline, mathBlockSpec, mathEditingOf, mathInlineSpec, mathOpened, openMath, setMathSource };
+export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, type OpenMathOptions, closeMath, closeMathTo, defineMath, insertMathBlock, insertMathInline, mathBlockSpec, mathEditingOf, mathInlineSpec, mathOpened, openMathAt, setMathSource };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";

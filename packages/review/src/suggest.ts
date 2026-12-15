@@ -25,7 +25,7 @@ import {
 import { isHistoryTransaction } from "prosemirror-history";
 import { Fragment, type Mark, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import { AddMarkStep, Mapping, RemoveMarkStep, ReplaceAroundStep, ReplaceStep, type Step, type Transform } from "prosemirror-transform";
+import { AddMarkStep, Mapping, RemoveMarkStep, ReplaceAroundStep, ReplaceStep, type Step } from "prosemirror-transform";
 
 const KINDS = ["insertion", "deletion", "modification"] as const;
 
@@ -386,8 +386,7 @@ function recordComposition(state: EditorState, { trs }: Composing): Transaction 
   const mapping = new Mapping(steps.map(({ step }) => step.getMap()));
   const tr = state.tr;
   const inverses = new Map<number, number>();
-  for (let i = n - 1; i >= 0; i--) {
-    const { step, doc, composed } = steps[i] as (typeof steps)[number];
+  for (const [i, { step, doc, composed }] of [...steps.entries()].reverse()) {
     if (!composed) continue;
     const inverse = step.invert(doc).map(mapping.slice(i + 1));
     if (!inverse || tr.maybeStep(inverse).failed) continue;

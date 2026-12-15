@@ -61,7 +61,6 @@ interface ComposerConfig {
 }
 type SendRule = (state: EditorState) => string | null;
 declare const canSend: (state: EditorState) => boolean;
-declare const stopReply: Command;
 declare const addAttachments: (files: Iterable<File>) => Command;
 declare const convertAttachmentToText: (id: string) => Command;
 declare const removeAttachment: (id: string) => Command;
@@ -84,6 +83,7 @@ declare function definePasteAsAttachment({ minLength }?: PasteAsAttachmentOption
 declare const sendMessage: _editor_components_core.NamedCommand;
 declare const newLine: _editor_components_core.NamedCommand;
 declare const cancelEdit: _editor_components_core.NamedCommand;
+declare const stopReply: _editor_components_core.NamedCommand;
 declare const editLastMessage: _editor_components_core.NamedCommand;
 declare const recallPreviousMessage: _editor_components_core.NamedCommand;
 declare const recallNextMessage: _editor_components_core.NamedCommand;
@@ -143,7 +143,7 @@ type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
 interface RootProps extends Omit<PartProps<"div">, "autoFocus">, ComposerHandlers {
     editing?: boolean;
     streaming?: boolean;
-    placeholder?: string;
+    placeholder?: string | null;
     menuAnchor?: MenuAnchor;
 }
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;

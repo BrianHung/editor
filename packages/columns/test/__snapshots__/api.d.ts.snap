@@ -4,7 +4,7 @@ import { Command, EditorState } from "prosemirror-state";
 type ColumnSide = "left" | "right";
 declare const insertColumns: (count: number) => Command;
 declare const wrapInColumns: (count: number) => Command;
-declare const setColumnWidths: (widths: number[], listPos: number) => Command;
+declare const setColumnWidths: (widths: readonly number[], pos?: number) => Command;
 interface PlaceBesideOptions {
     from: number;
     to: number;
@@ -21,7 +21,7 @@ interface ColumnWidthsPreview {
     widths: readonly number[];
 }
 declare const columnWidthsPreviewOf: (state: EditorState) => ColumnWidthsPreview | null;
-declare const previewColumnWidths: (pos: number, widths: readonly number[] | null) => Command;
+declare const previewColumnWidths: (widths: readonly number[] | null, pos?: number) => Command;
 declare function defineColumns(): _editor_components_core.Extension<"column_list" | "column", never>;
 export { type ColumnDrop, type ColumnSide, type ColumnWidthsPreview, type PlaceBesideOptions, columnWidthsPreviewOf, defineColumns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns };
 

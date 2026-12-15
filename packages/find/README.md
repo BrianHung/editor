@@ -90,7 +90,7 @@ A replacement can refer to the match with `$&`, to groups of a regular expressio
 
 ## React
 
-`useFind()` returns the find state with actions: `setQuery`, `setOption`, `setReplacement`, `next`, `previous`, `replace`, `replaceAll`, `show` (open find and focus its field), and `close({ focus })`, which by default gives the text its focus back. `anchor` positions a popover against the editor, and `inputRef` is the field `show` focuses: `Find.Input` attaches it, and so can a field of your own.
+`useFind()` returns the find state with actions: `setQuery`, `setOption`, `setReplacement`, `next`, `previous`, `replace`, `replaceAll`, `show` (open find and focus its field), and `close({ focus })`, which by default gives the text its focus back. `total` is how many matches there are, and `canReplace` whether there is one to replace and the mode can edit (Replace and Replace all are off otherwise). `anchor` positions a popover against the editor, and `inputRef` is the field `show` focuses: `Find.Input` attaches it, and so can a field of your own.
 
 The `Find` parts are built on React Aria and render no classes. Style them by `data-slot` and their state attributes.
 

@@ -90,6 +90,7 @@ interface DatePicker extends Required<DateValue> {
 declare const dateValueOf: (node: Node | null | undefined) => Required<DateValue> | null;
 declare const dateMentionAttrs: (value: string | DateValue) => MentionAttrs | null;
 declare const datePickerOf: (state: EditorState) => DatePicker | null;
+declare const openDatePickerAt: (pos: number) => Command;
 declare const closeDatePicker: Command;
 type DateChange = {
     days: {
@@ -108,7 +109,7 @@ type DateChange = {
 } | {
     timeZone: string | null;
 };
-declare const setMentionDate: (pos: number, value: string | DateValue | DateChange) => Command;
+declare const setMentionDate: (value: string | DateValue | DateChange, pos?: number) => Command;
 interface InsertDateMentionOptions {
     range?: {
         from: number;
@@ -122,7 +123,7 @@ interface DateMentionsOptions {
     locale?: Intl.LocalesArgument;
 }
 declare function defineDateMentions({ locale }?: DateMentionsOptions): _editor_components_core.Extension<never, never>;
-export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, closeDatePicker, dateFormats, dateLabel, dateMentionAttrs, datePickerOf, dateSuggestions, dateValueOf, dayAndTime, defineDateMentions, firstDayOfWeek, formatDateRange, formatLongDate, fromISODate, insertDateMention, insertToday, isDateFormat, mentionLocaleOf, setMentionDate, toISODate };
+export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, closeDatePicker, dateFormats, dateLabel, dateMentionAttrs, datePickerOf, dateSuggestions, dateValueOf, dayAndTime, defineDateMentions, firstDayOfWeek, formatDateRange, formatLongDate, fromISODate, insertDateMention, insertToday, isDateFormat, mentionLocaleOf, openDatePickerAt, setMentionDate, toISODate };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";

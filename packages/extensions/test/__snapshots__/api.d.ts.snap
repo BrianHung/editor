@@ -21,12 +21,12 @@ declare const deleteBlock: Command;
 declare const addBlock: (pos: number, { above }?: {
     above?: boolean;
 }) => Command;
-declare const selectBlock: (pos: number) => Command;
+declare const selectBlockAt: (pos: number) => Command;
 declare const moveBlockUp: _editor_components_core.NamedCommand;
 declare const moveBlockDown: _editor_components_core.NamedCommand;
 declare const duplicateBlock: _editor_components_core.NamedCommand;
 declare function defineBlockActions(): _editor_components_core.Extension<never, never>;
-export { type BlockRange, addBlock, blockRangeAt, blockRangeOf, defineBlockActions, deleteBlock, duplicateBlock, isFixed, moveBlockDown, moveBlockUp, selectBlock };
+export { type BlockRange, addBlock, blockRangeAt, blockRangeOf, defineBlockActions, deleteBlock, duplicateBlock, isFixed, moveBlockDown, moveBlockUp, selectBlockAt };
 
 // ./block-keys
 import * as _editor_components_core from "@editor-components/core";
@@ -79,7 +79,7 @@ interface BlockWidthOptions {
     widths?: readonly BlockWidth[];
 }
 declare function defineBlockWidth({ type, widths }: BlockWidthOptions): Extension<never, never>;
-declare const setBlockWidth: (width: BlockWidth | null, pos: number) => Command;
+declare const setBlockWidth: (width: BlockWidth | null, pos?: number) => Command;
 export { type BlockWidth, type BlockWidthOptions, blockWidthOf, defineBlockWidth, setBlockWidth };
 
 // ./blockquote
@@ -170,7 +170,7 @@ interface ClipboardOptions {
     tableText?: TableText;
 }
 declare function defineClipboard({ colors, plainText, tableText }?: ClipboardOptions): _editor_components_core.Extension<never, never>;
-export { type ClipboardOptions, type TableText, defineClipboard };
+export { type ClipboardOptions, type PlainText, type TableText, defineClipboard };
 
 // ./code
 import * as _editor_components_core from "@editor-components/core";
@@ -263,10 +263,13 @@ export { type FileDropOptions, type FileHandler, type FilePasteOptions, defineFi
 
 // ./flat-list
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "prosemirror-state";
+import { EditorState, Command } from "prosemirror-state";
 interface ChecklistLabels {
     checkbox: string;
 }
+declare const toggleFoldAt: (pos: number) => Command;
+declare const isFolded: (state: EditorState, pos: number) => boolean;
+declare const toggleFold: _editor_components_core.NamedCommand;
 interface ToggleLabels {
     toggle: string;
 }
@@ -279,7 +282,7 @@ interface FlatListOptions {
     labels?: Partial<ChecklistLabels & ToggleLabels>;
 }
 declare function defineFlatList({ toggleTrigger, labels }?: FlatListOptions): _editor_components_core.Extension<"list", never>;
-export { type FlatListOptions, type ListKind, defineFlatList, toggleList };
+export { type FlatListOptions, type ListKind, type ToggleLabels, defineFlatList, isFolded, toggleFold, toggleFoldAt, toggleList };
 
 // ./focus-mode
 import * as _editor_components_core from "@editor-components/core";
@@ -518,7 +521,7 @@ declare const ALIGNMENTS: readonly [
 ];
 type Alignment = (typeof ALIGNMENTS)[number];
 interface TextAlignOptions {
-    types?: string[];
+    types?: readonly string[];
 }
 declare const setTextAlign: (align: Alignment | null) => Command;
 declare const textAlignOf: (state: EditorState) => Alignment | null;
@@ -528,6 +531,9 @@ export { type Alignment, type TextAlignOptions, defineTextAlign, setTextAlign, t
 // ./toggle-heading
 import * as _editor_components_core from "@editor-components/core";
 import { EditorState, Command } from "prosemirror-state";
+declare const toggleFoldAt: (pos: number) => Command;
+declare const isFolded: (state: EditorState, pos: number) => boolean;
+declare const toggleFold: _editor_components_core.NamedCommand;
 interface ToggleLabels {
     toggle: string;
 }
@@ -539,14 +545,14 @@ interface ToggleHeadingOptions {
     labels?: Partial<ToggleLabels>;
 }
 declare function defineToggleHeading({ labels }?: ToggleHeadingOptions): _editor_components_core.Extension<"toggle_heading", never>;
-export { type ToggleHeadingOptions, defineToggleHeading, isToggleHeading, setToggleHeading };
+export { type ToggleHeadingOptions, type ToggleLabels, defineToggleHeading, isFolded, isToggleHeading, setToggleHeading, toggleFold, toggleFoldAt };
 
 // ./toggle-list
 import * as _editor_components_core from "@editor-components/core";
 import { EditorState, Command } from "prosemirror-state";
-declare const toggleFold: (pos: number) => Command;
+declare const toggleFoldAt: (pos: number) => Command;
 declare const isFolded: (state: EditorState, pos: number) => boolean;
-declare const toggleFoldAtCursor: _editor_components_core.NamedCommand;
+declare const toggleFold: _editor_components_core.NamedCommand;
 interface ToggleLabels {
     toggle: string;
 }
@@ -556,7 +562,7 @@ interface ToggleListOptions {
     labels?: Partial<ToggleLabels>;
 }
 declare function defineToggleList({ trigger, labels }?: ToggleListOptions): _editor_components_core.Extension<"toggle_list", never>;
-export { type ToggleLabels, type ToggleListOptions, defineToggleList, isFolded, toggleFold, toggleFoldAtCursor, toggleToggleList };
+export { type ToggleLabels, type ToggleListOptions, defineToggleList, isFolded, toggleFold, toggleFoldAt, toggleToggleList };
 
 // ./trailing-node
 import * as _editor_components_core from "@editor-components/core";

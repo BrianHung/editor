@@ -9,7 +9,9 @@ const slash: CompletionSource = (ctx) => {
   return t && { from: t.from, queryFrom: t.queryFrom, options: [{ label: "Heading 1" }, { label: "Quote" }] };
 };
 // An inline atom, as a mention is.
-const chip = defineNodes({ chip: { group: "inline", inline: true, atom: true, toDOM: () => ["span", { "data-chip": "" }, "Ada"], parseDOM: [{ tag: "span[data-chip]" }] } });
+const chip = defineNodes({
+  chip: { group: "inline", inline: true, atom: true, toDOM: () => ["span", { "data-chip": "" }, "Ada"], parseDOM: [{ tag: "span[data-chip]" }] },
+});
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());

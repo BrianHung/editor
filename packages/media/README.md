@@ -198,7 +198,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 | Command | Does |
 |---|---|
 | `insertMedia(name, attrs?)` | Puts in a block, selected, in place of an empty line or after the block the selection is in |
-| `setMediaAttrs(attrs, { pos, name }?)`, `setMediaAlign(align, pos?)` | Changes its attributes; `name` limits it to one kind of block. `setBlockWidth` from `@editor-components/extensions/block-width` sets `layout` |
+| `setMediaAttrs(attrs, { pos, name }?)`, `setMediaAlign(align, pos?)` | Changes its attributes (`SetMediaAttrsOptions`: `pos`, the selected block's by default, and `name`, which limits it to one kind of block). `setBlockWidth` from `@editor-components/extensions/block-width` sets `layout` |
 | `setMediaLink(url, attrs?, pos?)` | Gives the block whose picker is open a link as its source, or turns it into the kind that claims the link |
 | `editMediaCaption`, `editMediaCaptionAt(pos)`, `toggleMediaCaption` | Moves into the caption, or between it and the block |
 | `openMediaPicker`, `openMediaPickerAt(pos)`, `closeMediaPicker` | Opens and closes the picker |

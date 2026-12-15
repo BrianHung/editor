@@ -100,7 +100,7 @@ function EmojiCompletions({ look }: { look: "list" | "grid" }) {
 
 ### `useEmojiMenu({ ownKeys? })`
 
-The open `:` list in the shape emoji-components' suggestion menus take (`UseEmojiMenu`, declared here in the shape of emoji-components' `UseEmojiSuggestionsReturnValue`: `open`, `query`, `suggestions` of `{ record, shortcode, match }`, `highlightedIndex`, `highlight`, `pick`, `insert`, `dismiss`, `anchor`, and the prop getters), so its styled menus draw the editor's completions. Highlighting, picking and dismissing go to the autocomplete; its keys stay with the editor, and `onKeyDown` takes none. Call `useEmojiCompletions()` beside it, where it stays mounted. For a view you own, render the menu under `Editor.Provider` and put `defineEmoji()` and `defineEmojiCompletions()` in the view's state:
+The open `:` list in the shape emoji-components' suggestion menus take (`UseEmojiMenu`, declared here in the shape of emoji-components' `UseEmojiSuggestionsReturnValue`: `open`, `query`, `suggestions` of `{ record, shortcode, match }`, `highlightedIndex`, `highlight`, `pick`, `insert`, `dismiss`, `anchor` (an `EmojiMenuAnchor` at the `:`), and the prop getters, which merge your props as react-aria's `mergeProps` does), so its styled menus draw the editor's completions. Highlighting, picking and dismissing go to the autocomplete; its keys stay with the editor, and `onKeyDown` takes none. Call `useEmojiCompletions()` beside it, where it stays mounted. For a view you own, render the menu under `Editor.Provider` and put `defineEmoji()` and `defineEmojiCompletions()` in the view's state:
 
 ```tsx
 function ComposerEmojiMenu() {

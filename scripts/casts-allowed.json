@@ -53,5 +53,10 @@
     "file": "packages/core/src/transaction.ts",
     "code": "tr as unknown as { meta: Readonly<Record<string, unknown>> }",
     "why": "`metaOf`: a transaction made in place of others (`sequence`, `rebaseTransaction`) keeps every key of their meta, which ProseMirror keeps private and a command may set under any name (`closeHistory`)."
+  },
+  {
+    "file": "packages/emoji/src/react/use-emoji-menu.ts",
+    "code": "mergeProps(props ?? {}, own) as P & O",
+    "why": "`merge`: react-aria's `mergeProps` types its result from a tuple of known props, which a getter's generic `P` can't be shown to be."
   }
 ]

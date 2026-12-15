@@ -658,7 +658,10 @@ export const columnsCommands: [string, string][] = [
     "placeBeside({ from, to, target, side })",
     "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`. Fails where the target's parent can't hold a row in its place, such as a captioned code block's figure.",
   ],
-  ["setColumnWidths(widths, pos?)", "Sets the shares of the columns of the row at `pos`, the selection's by default, scaled to sum to 1; fails when they are those already."],
+  [
+    "setColumnWidths(widths, pos?)",
+    "Sets the shares of the columns of the row at `pos`, the selection's by default, scaled to sum to 1; fails when they are those already.",
+  ],
   [
     "previewColumnWidths(widths | null, pos?)",
     "Shows the row at `pos` (the selection's by default) at `widths` while a resize is dragged, as a decoration that edits nothing; `null`, or any edit, clears it, and widths already shown dispatch nothing. `useColumnResize` previews at most once a frame, drops the preview on a cancelled drag, and stores nothing for a drag released where it started. `columnWidthsPreviewOf(state)` reads it.",
@@ -842,7 +845,10 @@ export const toggleHeadingCommands: [string, string][] = [
     "Makes the block at the cursor a toggle heading. A heading brings its section: the blocks up to the next heading of its level or higher.",
   ],
   ["isToggleHeading(state, level?)", "Whether the cursor is in a toggle heading's heading."],
-  ["toggleFold, toggleFoldAt(pos), isFolded(state, pos)", "Folds or unfolds the cursor's toggle or another, or reports whether one is folded. Toggle lists use the same two."],
+  [
+    "toggleFold, toggleFoldAt(pos), isFolded(state, pos)",
+    "Folds or unfolds the cursor's toggle or another, or reports whether one is folded. Toggle lists use the same two.",
+  ],
 ];
 
 export const toggleTokens: [string, string][] = [

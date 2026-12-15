@@ -1,5 +1,5 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
+import { Extension, NodesOf, MarksOf } from "@editor-components/core";
 import { BlockKeysOptions } from "@editor-components/extensions/block-keys";
 import { ClipboardOptions } from "@editor-components/extensions/clipboard";
 import { CodeBlockOptions } from "@editor-components/code-block";
@@ -12,5 +12,17 @@ interface BasicExtensionOptions {
     clipboard?: ClipboardOptions;
     lists?: "nested" | "flat";
 }
-declare function defineBasicExtension({ quoteTrigger, codeBlock, blockKeys, color, clipboard, lists }?: BasicExtensionOptions): _editor_components_core.Extension<"doc" | "text" | "paragraph" | "heading" | "list" | "bullet_list" | "ordered_list" | "list_item" | "toggle_list" | "checklist_item" | "toggle_heading" | "blockquote" | "code_block" | "code_figure" | "code_caption" | "horizontal_rule" | "hard_break", "color" | "code" | "strong" | "em" | "underline" | "strike" | "subscript" | "superscript" | "link">;
-export { type BasicExtensionOptions, defineBasicExtension };
+declare const blocksBeforeLists: () => Extension<"doc" | "text" | "paragraph" | "heading", never>;
+declare const rest: ({ quoteTrigger, codeBlock, blockKeys, color, clipboard }: Omit<BasicExtensionOptions, "lists">) => Extension<"toggle_heading" | "blockquote" | "code_block" | "code_figure" | "code_caption" | "horizontal_rule" | "hard_break", "color" | "code" | "strong" | "em" | "underline" | "strike" | "subscript" | "superscript" | "link">;
+declare const flatLists: (toggleTrigger: ">" | null) => Extension<"list", never>;
+declare const nestedLists: (toggleTrigger: ">" | null) => Extension<"bullet_list" | "ordered_list" | "list_item" | "toggle_list" | "checklist_item", never>;
+type Parts<Lists> = ReturnType<typeof blocksBeforeLists> | ReturnType<typeof rest> | (Lists extends "flat" ? ReturnType<typeof flatLists> : ReturnType<typeof nestedLists>);
+type BasicExtension<Lists extends "nested" | "flat" = "nested" | "flat"> = Extension<NodesOf<Parts<Lists>>, MarksOf<Parts<Lists>>>;
+declare function defineBasicExtension(options: BasicExtensionOptions & {
+    lists: "flat";
+}): BasicExtension<"flat">;
+declare function defineBasicExtension(options?: BasicExtensionOptions & {
+    lists?: "nested";
+}): BasicExtension<"nested">;
+declare function defineBasicExtension(options?: BasicExtensionOptions): BasicExtension;
+export { type BasicExtension, type BasicExtensionOptions, defineBasicExtension };

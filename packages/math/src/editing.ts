@@ -238,12 +238,14 @@ export const mathArrow =
     }
     if (horizontal) {
       const node = forward ? $cursor.nodeAfter : $cursor.nodeBefore;
-      if (node?.type.name === "math_inline") return openMathAt(forward ? $cursor.pos : $cursor.pos - node.nodeSize, { select: forward ? "start" : "end" })(state, dispatch);
+      if (node?.type.name === "math_inline")
+        return openMathAt(forward ? $cursor.pos : $cursor.pos - node.nodeSize, { select: forward ? "start" : "end" })(state, dispatch);
     }
     if (mathEditModeOf(state) === "in-place" && $cursor.depth > 0 && view?.endOfTextblock(dir)) {
       const $edge = state.doc.resolve(forward ? $cursor.after() : $cursor.before());
       const node = forward ? $edge.nodeAfter : $edge.nodeBefore;
-      if (node?.type.name === "math_block") return openMathAt(forward ? $edge.pos : $edge.pos - node.nodeSize, { select: forward ? "start" : "end" })(state, dispatch);
+      if (node?.type.name === "math_block")
+        return openMathAt(forward ? $edge.pos : $edge.pos - node.nodeSize, { select: forward ? "start" : "end" })(state, dispatch);
     }
     return false;
   };

@@ -16,7 +16,7 @@ reason they stay.
 | react | (none) | `Part`, `PartProps`, `PartTag`, `RenderProp` | One way for every headless part to take Base UI's `render`, an element or a function. |
 | autocomplete | `Option` | `CompletionOption` | `Option` shadows the DOM's `Option` and says nothing of what it holds. |
 | autocomplete | `match`, `Match`, `MatchRanges` | `matchLabel`, `LabelMatch`, `LabelMatchRanges` | Named for what is matched, a completion's label. |
-| autocomplete | `completionOptionId` | `#internal` | Only the package's own parts read it. |
+| autocomplete | `completionOptionId` | `#internal` | Only the package's own parts read it (exported again in the third pass, below). |
 | block-handle | `openBlockMenu` (at the pointer) | `openBlockMenuAtPointer` | Frees the plain name for the command; says where the menu opens. |
 | block-handle | `showBlockMenu` | `openBlockMenu` | Menus open and close; `show` was the only `show` of a menu. |
 | block-handle | `render?: ReactElement` | `render?: RenderProp<"button">` | The shared `Part`: the function form too, and both refs and handlers kept. |
@@ -162,6 +162,40 @@ reason they stay.
 | code-block | `normalizeLanguage`, `languageLabel` | `normalizeCodeLanguage`, `codeLanguageLabel` | Generic names in a large barrel, as `parseAlign` (now `parseMediaAlign`) was. |
 | mentions/dates | `dateMention(value)` | `dateMentionAttrs(value)` | It builds a mention's attributes, as `mediaAttrs` and `uploadAttrs` are named; `dateMention` read as a spec or a node. |
 | markdown | (none) | `skipBlankLine(state)` | Added by audit 20's fixes: a tight list's item writes a fence beside a paragraph with no blank line, so the list reads back tight; prosemirror-markdown's `flushClose` is internal. |
+
+
+### Third pass (audit 21)
+
+Every command that names a block now says where it is one way (`docs/api-conventions.md`, "Where a
+command's block goes"): a value acts on the selection's block, an `…At(pos, …)` creator on another,
+and a setter takes `pos` optional and last. `check-commands.mjs` holds the rule.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| extensions/toggle-list | `toggleFold(pos)` | `toggleFoldAt(pos)` | A required position is first only in an `…At` creator. |
+| extensions/toggle-list | `toggleFoldAtCursor` (named command) | `toggleFold` | The value acts on the selection's toggle; the plain name is the common case. |
+| extensions/toggle-heading, flat-list | (none) | `isFolded`, `toggleFold`, `toggleFoldAt`, `ToggleLabels` re-exported | Both fold as a toggle list does; an editor with only one of them reads and folds from its own entry. |
+| extensions/block-actions | `selectBlock(pos)` | `selectBlockAt(pos)` | Same rule. |
+| extensions/block-width | `setBlockWidth(width, pos)` | `setBlockWidth(width, pos?)` | A setter's `pos` is optional and last: the selected block by default. |
+| extensions/clipboard | `PlainText` (not exported) | exported | `ClipboardOptions.plainText` takes one, as `tableText` takes the exported `TableText`. |
+| extensions/text-align | `TextAlignOptions.types: string[]` | `readonly string[]` | Options are read, never written. |
+| columns | `setColumnWidths(widths, listPos)`, `previewColumnWidths(listPos, widths)` | `setColumnWidths(widths, pos?)`, `previewColumnWidths(widths, pos?)` | One order for the pair, the setter's: the selection's row by default. |
+| embed | `convertEmbed(to, pos)` | `convertEmbed(to, pos?)` | The selected embed by default. |
+| math | `openMath(pos, select?)` | `openMathAt(pos, { select }?)`, `OpenMathOptions` | A required position is first only in an `…At` creator; options are objects, never positional booleans. |
+| mentions/dates | `setMentionDate(pos, value)` | `setMentionDate(value, pos?)` | The picker's mention, else the selected one, by default. |
+| mentions/dates | (none) | `openDatePickerAt(pos)` | Beside `closeDatePicker`: a picker an app opens from its own control. |
+| media | `setMediaAttrs(attrs, pos?, name?)` | `setMediaAttrs(attrs, { pos, name }?)`, `SetMediaAttrsOptions` | No positional optional after another. |
+| collaboration | (none) | `defineYjsSync(fragment, options?)`, `defineLoroSync(options)`, `defineAutomergeSync({ handle, path, adapter })` | Each binding's sync with its own remote test (`remoteTransactions`), so no app writes a predicate over a binding's private meta; Automerge's peers' changes had no way to be told apart. |
+| emoji/react | `UseEmojiMenu extends UseEmojiSuggestionsReturnValue` | `UseEmojiMenu` declared here, with `EmojiMenuAnchor` | Another package's type change would otherwise break this one's API. The shape is the same, so emoji-components' menus still draw it. |
+| autocomplete | `completionOptionId` (`#internal`) | exported | A list drawn its own way (emoji's menu) names its options with the ids the text's `aria-activedescendant` uses, including submenus'. |
+| basic | `defineBasicExtension(options?): Extension<…both lists…>` | overloads on `lists`, `BasicExtension<Lists>` | The type names only the nodes of the lists the editor has. |
+| review | `defineReview(): Extension`, `defineSuggestions(): Extension` | `Extension<never, never>`, `Extension<never, "insertion" \| "deletion" \| "modification">` | Return types name what the extension adds, so a union's schema types stay exact. |
+| block-ids | `defineBlockIds(): Extension` | `Extension<never, never>` | Same. |
+| comments | `commentsAt(): CommentRange[]` | `readonly CommentRange[]` | Every reader returns readonly. |
+| composer | `stopReply: Command` | `stopReply` named command, on Escape | Escape stops a streaming reply, rebindable as every key is. |
+| composer/react | `RootProps.placeholder?: string` | `string \| null` | Null shows none, over `defineComposer`'s, as `composerConfig` takes it. |
+| find/react | (none) | `UseFind.canReplace` | Replace is off where the mode can't edit, not only without matches. |
+| table/react | `TableDragProps` (six handlers) | `TableDragProps extends DOMAttributes<Element>` | Open to more handlers (a keyboard move) without a break. |
 
 ## Kept
 

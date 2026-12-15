@@ -48,7 +48,7 @@ export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableL
 
 // ./react
 import * as react from "react";
-import { PointerEvent, MouseEvent, ReactNode } from "react";
+import { DOMAttributes, PointerEvent, MouseEvent, ReactNode } from "react";
 import { TableAxis, TableLine } from "@editor-components/table";
 import { VirtualAnchor, PartProps } from "@editor-components/react";
 import { Command } from "prosemirror-state";
@@ -69,7 +69,7 @@ interface HoveredTable {
 }
 type TableAnchor = VirtualAnchor;
 declare function tableAnchor(hovered: HoveredTable, part: "grip" | "add" | "corner", axis?: TableAxis, dragging?: readonly TableAxis[] | null): TableAnchor | null;
-interface TableDragProps {
+interface TableDragProps extends DOMAttributes<Element> {
     onPointerDown: (e: PointerEvent<Element>) => void;
     onPointerMove: (e: PointerEvent<Element>) => void;
     onPointerUp: (e: PointerEvent<Element>) => void;

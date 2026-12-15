@@ -21,7 +21,7 @@ const state = createState(defineBasicExtension());
 
 Options:
 
-- `lists`: `"nested"` (the default), ProseMirror's list schema with to-dos and toggle lists of their own, or `"flat"`, one `list` node per item of any kind ([prosemirror-flat-list](https://github.com/ocavue/prosemirror-flat-list)).
+- `lists`: `"nested"` (the default), ProseMirror's list schema with to-dos and toggle lists of their own, or `"flat"`, one `list` node per item of any kind ([prosemirror-flat-list](https://github.com/ocavue/prosemirror-flat-list)). The extension's type, `BasicExtension<"nested">` or `BasicExtension<"flat">`, names only the nodes of the lists given.
 - `quoteTrigger`: `" ` (the default, with `> ` making a toggle list), or `> `, as Markdown has it.
 - `codeBlock`, `blockKeys`, `color` and `clipboard`: options for `defineCodeBlock`, `defineBlockKeys`, `defineColor` and `defineClipboard`.
 

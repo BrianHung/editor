@@ -6,7 +6,7 @@ interface BlockIdsOptions {
     types?: readonly string[] | ((type: NodeType) => boolean);
     generateId?: () => string;
 }
-declare function defineBlockIds({ types, generateId }?: BlockIdsOptions): Extension;
+declare function defineBlockIds({ types, generateId }?: BlockIdsOptions): Extension<never, never>;
 declare function findBlock(state: EditorState, id: string): {
     node: Node;
     pos: number;

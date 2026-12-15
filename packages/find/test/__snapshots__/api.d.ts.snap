@@ -52,6 +52,7 @@ declare const FindLabels: react.Context<Partial<FindLabels>>;
 interface UseFind extends FindState {
     anchor: VirtualAnchor | null;
     total: number;
+    canReplace: boolean;
     setQuery: (query: string) => void;
     setOption: (option: keyof FindOptions, on: boolean) => void;
     show: () => void;

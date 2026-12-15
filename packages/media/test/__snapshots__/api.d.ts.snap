@@ -92,7 +92,11 @@ interface MediaBlockAttrs {
 }
 type MediaBlockAttrsOf<N extends string> = N extends keyof MediaBlockAttrs ? MediaBlockAttrs[N] : Readonly<Record<string, unknown>>;
 declare const insertMedia: <N extends string>(name: N, attrs?: Partial<MediaBlockAttrsOf<N>>) => Command;
-declare const setMediaAttrs: <N extends string = string>(attrs: Partial<MediaBlockAttrsOf<N> & MediaAttrs>, pos?: number, name?: N) => Command;
+interface SetMediaAttrsOptions<N extends string = string> {
+    pos?: number;
+    name?: N;
+}
+declare const setMediaAttrs: <N extends string = string>(attrs: Partial<MediaBlockAttrsOf<N> & MediaAttrs>, { pos, name }?: SetMediaAttrsOptions<N>) => Command;
 declare const setMediaAlign: (align: MediaAlign, pos?: number) => Command;
 declare const removeMedia: Command;
 declare const removeMediaAt: (pos: number) => Command;
@@ -121,7 +125,7 @@ declare function uploadMedia(view: EditorView, files: Iterable<File>, { pos, att
 }): Promise<boolean>;
 declare function replaceMedia(view: EditorView, file: File, pos?: number): Promise<boolean>;
 declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean>;
-export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, closeMediaPicker, defineFile, defineImage, defineMediaBlock, defineMediaUpload, defineUploadPresence, defineVideo, editMediaCaption, editMediaCaptionAt, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaFigureAttrs, openMediaPicker, openMediaPickerAt, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, pasteMediaURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia };
+export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type SetMediaAttrsOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, closeMediaPicker, defineFile, defineImage, defineMediaBlock, defineMediaUpload, defineUploadPresence, defineVideo, editMediaCaption, editMediaCaptionAt, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaFigureAttrs, openMediaPicker, openMediaPickerAt, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, pasteMediaURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia };
 
 // ./react
 import * as react from "react";

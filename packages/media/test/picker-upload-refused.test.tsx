@@ -20,7 +20,10 @@ function Probe() {
 
 test("the picker's upload of a file the block refuses changes nothing: its attributes go in only with the file", async () => {
   render(
-    <Editor.Root extension={union(defineBasicExtension(), defineImage(), defineImageViews())} defaultContent='<figure><img src="https://a.example/a.png" alt="A chart"><figcaption></figcaption></figure>'>
+    <Editor.Root
+      extension={union(defineBasicExtension(), defineImage(), defineImageViews())}
+      defaultContent='<figure><img src="https://a.example/a.png" alt="A chart"><figcaption></figcaption></figure>'
+    >
       <Probe />
       <Editor.Content />
     </Editor.Root>,

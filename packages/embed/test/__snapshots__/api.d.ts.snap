@@ -45,7 +45,7 @@ type EmbedPaste = "menu" | "embed" | "link";
 declare const insertEmbed: (url: string) => Command;
 declare const insertBookmark: (url: string) => Command;
 declare const setEmbedAttrs: (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number) => Command;
-declare const convertEmbed: (to: "embed" | "bookmark", pos: number) => Command;
+declare const convertEmbed: (to: "embed" | "bookmark", pos?: number) => Command;
 interface EmbedOptions {
     providers?: readonly EmbedProvider[];
     generic?: boolean;

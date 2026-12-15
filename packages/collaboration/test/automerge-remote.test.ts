@@ -54,17 +54,16 @@ test("with defineAutomergeSync, another peer's Automerge change is known as remo
   const { nodes, marks } = schema.spec;
   const reported: unknown[] = [];
   const remoteSeen: boolean[] = [];
-  const extension =
-    union(
-      defineNodes(nodes),
-      defineMarks(marks),
-      defineAutomergeSync({ handle, path, adapter: basicSchemaAdapter }),
-      defineAutomergeCursors({ handle, path, adapter: basicSchemaAdapter, presence }),
-      defineComments({ onChange: (comments) => void reported.push(comments) }),
-      transactionListeners.of(({ transactions, state }) => {
-        for (const tr of transactions) if (tr.docChanged) remoteSeen.push(isRemoteTransaction(tr, state));
-      }),
-    );
+  const extension = union(
+    defineNodes(nodes),
+    defineMarks(marks),
+    defineAutomergeSync({ handle, path, adapter: basicSchemaAdapter }),
+    defineAutomergeCursors({ handle, path, adapter: basicSchemaAdapter, presence }),
+    defineComments({ onChange: (comments) => void reported.push(comments) }),
+    transactionListeners.of(({ transactions, state }) => {
+      for (const tr of transactions) if (tr.docChanged) remoteSeen.push(isRemoteTransaction(tr, state));
+    }),
+  );
   view = new EditorView(document.createElement("div"), {
     state: createState(extension, { content: pmDocFromSpans(basicSchemaAdapter, A.spans(doc, path)).toJSON() }),
     dispatchTransaction,
