@@ -32,9 +32,8 @@
     /* Unset, with a fallback: --editor-placeholder (to --editor-muted), the hint in an empty block, an
        empty toggle and a caption. It fades by its color alone, never by opacity. */
     --editor-accent: light-dark(#2563eb, #60a5fa);
-    /* A focused control's ring, a box-shadow: shadcn's 3px in its --ring, darkened toward the text so
-       it holds 3:1 with no border beside it */
-    --editor-focus-ring: 0 0 0 3px color-mix(in oklab, var(--ring, light-dark(#a1a1a1, #737373)) 80%, var(--editor-foreground));
+    /* Unset, with a fallback: --editor-focus-ring, a focused control's ring, a box-shadow: shadcn's 3px
+       in its --ring, darkened toward --editor-foreground so it holds 3:1 with no border beside it */
     /* An error's text: a diagram that doesn't parse */
     --editor-error: light-dark(#b91c1c, #f87171);
     --editor-link: currentColor;

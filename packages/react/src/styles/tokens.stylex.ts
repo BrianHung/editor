@@ -6,7 +6,6 @@ export const tokens = stylex.defineVars({
   "--editor-foreground": "light-dark(#171717, #fafafa)",
   "--editor-muted": "light-dark(#737373, #a3a3a3)",
   "--editor-accent": "light-dark(#2563eb, #60a5fa)",
-  "--editor-focus-ring": "0 0 0 3px color-mix(in oklab, var(--ring, light-dark(#a1a1a1, #737373)) 80%, var(--editor-foreground))",
   "--editor-error": "light-dark(#b91c1c, #f87171)",
   "--editor-link": "currentColor",
   "--editor-link-underline-offset": "3px",
