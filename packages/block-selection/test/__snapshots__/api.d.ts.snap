@@ -1,0 +1,53 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Command, Selection, SelectionBookmark } from "prosemirror-state";
+import { ResolvedPos, Node } from "prosemirror-model";
+import { Mappable } from "prosemirror-transform";
+declare const keepBlockSelection: (command: Command) => Command;
+declare class BlockSelection extends Selection {
+    readonly origin: number;
+    constructor($anchor: ResolvedPos, $head: ResolvedPos, origin?: number);
+    static create(doc: Node, anchor: number, head?: number): BlockSelection;
+    static between($anchor: ResolvedPos, $head: ResolvedPos): BlockSelection | null;
+    static fromRange(doc: Node, range: {
+        from: number;
+        to: number;
+    }): BlockSelection;
+    get anchorBlock(): number;
+    get headBlock(): number;
+    get blocks(): {
+        node: Node;
+        pos: number;
+    }[];
+    map(doc: Node, mapping: Mappable): Selection;
+    eq(other: Selection): boolean;
+    toJSON(): {
+        type: string;
+        anchor: number;
+        head: number;
+        origin?: number;
+    };
+    static fromJSON(doc: Node, json: {
+        anchor?: unknown;
+        head?: unknown;
+        origin?: unknown;
+    }): BlockSelection;
+    getBookmark(): SelectionBookmark;
+}
+declare const isBlockSelection: (selection: Selection) => selection is BlockSelection;
+interface BlockSelectionOptions {
+    marquee?: boolean;
+    margin?: number;
+    typingReplaces?: boolean;
+    announce?: ((count: number) => string) | false;
+}
+declare function defineBlockSelection({ marquee: box, margin, typingReplaces, announce }?: BlockSelectionOptions): _editor_components_core.Extension<never, never>;
+export { BlockSelection, type BlockSelectionOptions, defineBlockSelection, isBlockSelection, keepBlockSelection };
+
+// ./react
+import { BlockRange } from "@editor-components/extensions/block-actions";
+interface UseSelectedBlocks extends BlockRange {
+    count: number;
+}
+declare function useSelectedBlocks(): UseSelectedBlocks | null;
+export { type UseSelectedBlocks, useSelectedBlocks };

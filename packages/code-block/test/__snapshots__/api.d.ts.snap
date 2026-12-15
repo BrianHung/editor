@@ -1,0 +1,116 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { NodeSpec, Node } from "prosemirror-model";
+import { Command, EditorState } from "prosemirror-state";
+declare const codeFigure: NodeSpec;
+declare const codeCaption: NodeSpec;
+declare const setCodeCaption: (caption: string | null, pos?: number) => Command;
+declare const toggleCodeCaption: Command;
+declare const toggleCodeCaptionAt: (pos: number) => Command;
+declare function targetCodeBlock(state: EditorState, pos?: number): {
+    pos: number;
+    node: Node;
+} | null;
+declare const codeBlock: NodeSpec;
+declare const setCodeBlock: Command;
+declare const setCodeLanguage: (language: string, pos?: number) => Command;
+declare const indentCode: Command;
+declare const outdentCode: Command;
+declare const newlineKeepingIndent: Command;
+declare const leaveCodeOnBlankLines: Command;
+declare const leaveCodeOnFence: Command;
+declare const leaveCodeDown: Command;
+declare const codeBlockToParagraph: Command;
+declare const deleteCodeBlock: Command;
+declare const deleteCodeBlockAt: (pos: number) => Command;
+interface CodeLanguage {
+    id: string;
+    label: string;
+}
+declare const CODE_LANGUAGES: readonly CodeLanguage[];
+declare const normalizeLanguage: (language: string | null | undefined) => string;
+declare const languageLabel: (id: string) => string;
+declare const codeLanguageMenuOf: (state: EditorState) => number | null;
+declare const openCodeLanguageMenu: Command;
+declare const openCodeLanguageMenuAt: (pos: number) => Command;
+declare const closeCodeLanguageMenu: Command;
+declare const setCodeWrap: (wrap: boolean, pos?: number) => Command;
+declare const toggleCodeWrap: Command;
+declare const toggleCodeWrapAt: (pos: number) => Command;
+interface CodeBlockOptions {
+    defaultLanguage?: string | (() => string);
+    leaveOnTripleEnter?: boolean;
+    leaveOnArrowDown?: boolean;
+    leaveOnClosingFence?: boolean;
+    pasteFromEditor?: "code" | "lines";
+    fenceOn?: "backticks" | "enter";
+    indentUnit?: string | null;
+    captions?: boolean;
+}
+declare function defineCodeBlock({ defaultLanguage, leaveOnTripleEnter, leaveOnArrowDown, leaveOnClosingFence, pasteFromEditor, fenceOn, indentUnit, captions, }?: CodeBlockOptions): _editor_components_core.Extension<"code_block" | "code_figure" | "code_caption", never>;
+export { CODE_LANGUAGES, type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlock, codeBlockToParagraph, codeCaption, codeFigure, codeLanguageMenuOf, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, indentCode, languageLabel, leaveCodeDown, leaveCodeOnBlankLines, leaveCodeOnFence, newlineKeepingIndent, normalizeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
+
+// ./react
+import * as _editor_components_core from "@editor-components/core";
+import * as react from "react";
+import { ButtonHTMLAttributes, ComponentType } from "react";
+import { Node } from "prosemirror-model";
+import { CodeLanguage } from "@editor-components/code-block";
+import { VirtualAnchor } from "@editor-components/react";
+interface CodeBlockLabels {
+    plainText: string;
+    language: string;
+    copy: string;
+    wrap: string;
+    captionPlaceholder: string;
+}
+declare const CodeBlockLabels: react.Context<Partial<CodeBlockLabels>>;
+interface UseCodeBlock {
+    node: Node;
+    language: string;
+    label: string;
+    editable: boolean;
+    menuOpen: boolean;
+    setMenuOpen: (open: boolean) => void;
+    copied: boolean;
+    copy: () => void;
+    wrap: boolean;
+    toggleWrap: () => void;
+    captioned: boolean;
+    toggleCaption: () => void;
+    remove: () => void;
+    getPos: () => number;
+}
+declare function useCodeBlock(): UseCodeBlock;
+interface UseCodeLanguageMenu {
+    open: boolean;
+    language: string;
+    languages: readonly CodeLanguage[];
+    pick: (language: string) => void;
+    close: (focusText?: boolean) => void;
+    anchor: VirtualAnchor | null;
+}
+interface UseCodeLanguageMenuOptions {
+    languages?: readonly CodeLanguage[];
+    onPick?: (language: string) => void;
+}
+declare function useCodeLanguageMenu({ languages, onPick }?: UseCodeLanguageMenuOptions): UseCodeLanguageMenu;
+type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type">;
+declare const CodeBlockLanguageButton: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
+declare const CodeBlockCopyButton: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
+declare const CodeBlockWrapButton: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
+declare function CodeBlockHeader(): react.JSX.Element;
+interface CodeBlockViewOptions {
+    Header?: ComponentType;
+    Preview?: ComponentType;
+    lineNumbers?: boolean;
+}
+declare function defineCodeBlockViews({ Header, Preview, lineNumbers }?: CodeBlockViewOptions): _editor_components_core.Extension<never, never>;
+export { CodeBlockCopyButton, CodeBlockHeader, CodeBlockLabels, CodeBlockLanguageButton, type CodeBlockViewOptions, CodeBlockWrapButton, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, defineCodeBlockViews, useCodeBlock, useCodeLanguageMenu };
+
+// ./markdown
+import * as _editor_components_core from "@editor-components/core";
+declare const defineCodeBlockMarkdown: ({ captions }?: {
+    captions?: boolean;
+}) => _editor_components_core.Extension<never, never>;
+export { defineCodeBlockMarkdown };

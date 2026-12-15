@@ -2,7 +2,8 @@
 // didn't write. tsup builds a package's configs in parallel, so a stray `clean` in one of them can
 // delete another's output; this catches that, and any other missing entry, before a package can be
 // published without it. It also fails when a package's `src/styles.css` isn't exported as
-// `./styles.css`, or a CSS export isn't layered as scripts/css.mjs says.
+// `./styles.css`, or a CSS export isn't layered as scripts/css.mjs says, or a built declaration file
+// still has an `@internal` one (`stripInternal`, in tsconfig.base.json, should have left it out).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,8 +50,19 @@ for (const dir of readdirSync(root)) {
   }
 }
 
+const declarations = (dir) =>
+  readdirSync(dir, { withFileTypes: true, recursive: true })
+    .filter((f) => f.isFile() && f.name.endsWith(".d.ts"))
+    .map((f) => join(f.parentPath, f.name));
+for (const dir of readdirSync(root)) {
+  const dist = join(root, dir, "dist");
+  if (!existsSync(dist)) continue;
+  for (const file of declarations(dist))
+    if (readFileSync(file, "utf8").includes("@internal")) missing.push(`${file.slice(root.length)} declares something @internal`);
+}
+
 if (missing.length) {
-  console.error(`Exports with no built file, or CSS that isn't layered:\n  ${missing.join("\n  ")}`);
+  console.error(`Exports with no built file, CSS that isn't layered, or @internal declarations:\n  ${missing.join("\n  ")}`);
   process.exit(1);
 }
-console.log("Every export has its built file, and every stylesheet is exported and layered.");
+console.log("Every export has its built file, every stylesheet is exported and layered, and no declaration is @internal.");

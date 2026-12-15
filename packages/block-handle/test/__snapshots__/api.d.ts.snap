@@ -1,0 +1,80 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { BlockRange } from "@editor-components/extensions/block-actions";
+import { EditorState, Command } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+interface BlockHandleState {
+    menu: "pointer" | "keyboard" | null;
+    dragging: boolean;
+}
+declare const blockHandleOf: (state: EditorState) => BlockHandleState | null;
+declare const openBlockMenu: Command;
+declare const showBlockMenu: _editor_components_core.NamedCommand;
+declare const closeBlockMenu: Command;
+declare function hideBlockHandle(view: EditorView): void;
+declare function dragBlock(view: EditorView, dataTransfer: DataTransfer, block: BlockRange): void;
+interface BlockHover {
+    get(): number | null;
+    subscribe(listener: () => void): () => void;
+}
+declare const blockHoverOf: (view: EditorView) => BlockHover | null;
+declare function defineBlockHandle(): _editor_components_core.Extension<string, string>;
+export { type BlockHandleState, type BlockHover, blockHandleOf, blockHoverOf, closeBlockMenu, defineBlockHandle, dragBlock, hideBlockHandle, openBlockMenu, showBlockMenu };
+
+// ./react
+import * as react from "react";
+import { MouseEvent, DragEvent, ComponentPropsWithRef, ReactElement, ReactNode } from "react";
+import { BlockRange } from "@editor-components/extensions/block-actions";
+import { VirtualAnchor } from "@editor-components/react";
+interface UseBlockHandle {
+    open: boolean;
+    block: BlockRange | null;
+    anchor: VirtualAnchor | null;
+    menuOpen: boolean;
+    setMenuOpen: (open: boolean) => void;
+    openedFromKeyboard: boolean;
+    select: () => boolean;
+    dragging: boolean;
+    popupProps: {
+        "data-slot": "block-handle";
+        "data-block-handle-part": "";
+        onPointerLeave: (e: MouseEvent) => void;
+    };
+    partProps: {
+        "data-block-handle-part": "";
+        onPointerLeave: (e: MouseEvent) => void;
+    };
+    dragProps: {
+        draggable: true;
+        onDragStart: (e: DragEvent<HTMLElement>) => void;
+    };
+}
+declare function useBlockHandle(): UseBlockHandle;
+declare function Root({ value, children, }: {
+    value: UseBlockHandle;
+    children?: ReactNode;
+}): react.JSX.Element;
+type ButtonProps = ComponentPropsWithRef<"button">;
+interface AddProps extends ButtonProps {
+    insertText?: string;
+    render?: ReactElement<ButtonProps>;
+}
+declare function Add({ insertText, onMouseDown, onClick, ...props }: AddProps): react.JSX.Element;
+interface DragProps extends ButtonProps {
+    render?: ReactElement<ButtonProps>;
+}
+declare function Drag({ onMouseDown, onDragStart, onClick, ...props }: DragProps): react.JSX.Element;
+declare const parts_Add: typeof Add;
+type parts_AddProps = AddProps;
+declare const parts_Drag: typeof Drag;
+type parts_DragProps = DragProps;
+declare const parts_Root: typeof Root;
+declare namespace parts {
+    export { parts_Add as Add, type parts_AddProps as AddProps, parts_Drag as Drag, type parts_DragProps as DragProps, parts_Root as Root };
+}
+interface BlockHandleLabels {
+    add: string;
+    drag: string;
+}
+declare const BlockHandleLabels: react.Context<Partial<BlockHandleLabels>>;
+export { parts as BlockHandle, type AddProps as BlockHandleAddProps, type DragProps as BlockHandleDragProps, BlockHandleLabels, type UseBlockHandle, useBlockHandle };

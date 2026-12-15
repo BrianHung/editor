@@ -1,0 +1,68 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { EditorState, Command } from "prosemirror-state";
+type PageFont = "default" | "serif" | "mono";
+declare const PAGE_FONTS: readonly PageFont[];
+interface PageAttrs {
+    fullWidth: boolean;
+    cover: string | null;
+    coverPosition: number;
+    icon: string | null;
+    font: PageFont;
+    smallText: boolean;
+}
+interface PageTitleOptions {
+    placeholder?: string;
+}
+declare function definePageTitle({ placeholder }?: PageTitleOptions): _editor_components_core.Extension<"doc" | "title", never>;
+declare const pageTitleOf: (state: EditorState) => string | null;
+declare const isImageIcon: (icon: string) => boolean;
+declare const pageAttrsOf: (state: EditorState) => PageAttrs;
+declare const setPageAttrs: (attrs: Partial<PageAttrs>) => Command;
+declare function definePageAttrs(): _editor_components_core.Extension<never, never>;
+export { PAGE_FONTS, type PageAttrs, type PageFont, type PageTitleOptions, definePageAttrs, definePageTitle, isImageIcon, pageAttrsOf, pageTitleOf, setPageAttrs };
+
+// ./react
+import * as react from "react";
+import { ComponentPropsWithoutRef, ReactNode } from "react";
+import { PageAttrs } from "@editor-components/page";
+interface UsePageAttrs extends PageAttrs {
+    set: (attrs: Partial<PageAttrs>) => boolean;
+    editable: boolean;
+}
+declare function usePageAttrs(): UsePageAttrs;
+interface UsePageHeader extends UsePageAttrs {
+    repositioning: boolean;
+    position: number;
+    reposition: () => void;
+    savePosition: () => void;
+    cancelReposition: () => void;
+    moveBy: (delta: number) => void;
+}
+declare function usePageHeader(): UsePageHeader;
+interface PageHeaderLabels {
+    coverPosition: string;
+    coverPositionValue: (percent: number) => string;
+}
+declare const PageHeaderLabels: react.Context<Partial<PageHeaderLabels>>;
+type PageHeaderRootProps = ComponentPropsWithoutRef<"div"> & {
+    value: UsePageHeader;
+    children?: ReactNode;
+};
+declare function Root({ value, children, ...props }: PageHeaderRootProps): react.JSX.Element;
+type PageCoverProps = Omit<ComponentPropsWithoutRef<"img">, "src">;
+declare function Cover({ style, alt, ...props }: PageCoverProps): react.JSX.Element | null;
+type PageIconProps = ComponentPropsWithoutRef<"span">;
+declare function Icon({ children, ...props }: PageIconProps): react.JSX.Element | null;
+declare const parts_Cover: typeof Cover;
+declare const parts_Icon: typeof Icon;
+declare const parts_Root: typeof Root;
+declare namespace parts {
+    export { parts_Cover as Cover, parts_Icon as Icon, parts_Root as Root };
+}
+export { type PageCoverProps, parts as PageHeader, PageHeaderLabels, type PageHeaderRootProps, type PageIconProps, type UsePageAttrs, type UsePageHeader, usePageAttrs, usePageHeader };
+
+// ./markdown
+import * as _editor_components_core from "@editor-components/core";
+declare const definePageMarkdown: () => _editor_components_core.Extension<never, never>;
+export { definePageMarkdown };

@@ -1,0 +1,69 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { EmojiRecord, EmojiStore } from "@emoji-components/core";
+import { Command, EditorState } from "prosemirror-state";
+import { Completion } from "@editor-components/autocomplete";
+declare const insertEmoji: (emoji: string, range?: {
+    from: number;
+    to: number;
+}) => Command;
+interface EmojiMatch {
+    emoji: string;
+    unified: string;
+    name: string;
+    shortcode: string;
+    match: [
+        number,
+        number
+    ] | null;
+    record: EmojiRecord;
+}
+interface SearchEmojiOptions {
+    limit?: number;
+    matchBy?: "shortcode" | "search";
+}
+declare function searchEmoji(store: EmojiStore, query: string, options?: SearchEmojiOptions): EmojiMatch[];
+interface EmojiCompletion extends Completion {
+    emoji?: EmojiMatch;
+}
+interface EmojiCompletionsOptions {
+    limit?: number;
+    minQuery?: number;
+    matchBy?: SearchEmojiOptions["matchBy"];
+}
+declare function defineEmojiCompletions(options?: EmojiCompletionsOptions): _editor_components_core.Extension<never, never>;
+declare const emojiStoreOf: (state: EditorState) => EmojiStore | null;
+declare const supplyEmojiStore: (store: EmojiStore) => Command;
+declare const configureEmojiCompletions: ({ limit, minQuery, matchBy }: EmojiCompletionsOptions) => Command;
+interface EmojiOptions {
+    store?: EmojiStore;
+    lazy?: boolean;
+}
+declare function defineEmoji({ store, lazy }?: EmojiOptions): _editor_components_core.Extension<never, never>;
+export { type EmojiCompletion, type EmojiCompletionsOptions, type EmojiMatch, type EmojiOptions, type SearchEmojiOptions, configureEmojiCompletions, defineEmoji, defineEmojiCompletions, emojiStoreOf, insertEmoji, searchEmoji, supplyEmojiStore };
+
+// ./react
+import { EmojiCompletionsOptions } from "@editor-components/emoji";
+import { UseEmojiSuggestionsReturnValue, EmojiPicker as EmojiPicker$1, EmojiPickerRootProps, EmojiSelection } from "emoji-components";
+import * as react from "react";
+import { EditorView } from "prosemirror-view";
+import { EmojiStore } from "@emoji-components/core";
+interface UseEmojiCompletionsOptions extends EmojiCompletionsOptions {
+}
+declare function useEmojiCompletions({ limit, minQuery, matchBy }?: UseEmojiCompletionsOptions): void;
+interface UseEmojiMenuOptions {
+    ownKeys?: boolean;
+}
+interface UseEmojiMenu extends UseEmojiSuggestionsReturnValue {
+}
+declare function useEmojiMenu({ ownKeys }?: UseEmojiMenuOptions): UseEmojiMenu;
+interface EmojiPickerProps extends Omit<EmojiPickerRootProps, "onSelect"> {
+    frequent?: EmojiPickerRootProps["frequent"];
+    onSelect?: (selection: EmojiSelection, view: EditorView) => void;
+}
+declare const Root: react.ForwardRefExoticComponent<EmojiPickerProps & react.RefAttributes<HTMLElement>>;
+declare const EmojiPicker: Omit<typeof EmojiPicker$1, "Root"> & {
+    Root: typeof Root;
+};
+declare function useEditorEmojiStore(): EmojiStore;
+export { EmojiPicker, type EmojiPickerProps, type UseEmojiCompletionsOptions, type UseEmojiMenu, type UseEmojiMenuOptions, useEditorEmojiStore, useEmojiCompletions, useEmojiMenu };

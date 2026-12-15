@@ -1,0 +1,142 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+import { Decoration } from "prosemirror-view";
+type TableAxis = "row" | "column";
+interface TableResize {
+    row?: number;
+    column?: number;
+}
+interface TableLine {
+    axis: TableAxis;
+    index: number;
+}
+type TableLineAction = "before" | "after" | "duplicate" | "clear" | "delete";
+declare const selectTableLine: (tablePos: number, line: TableLine) => Command;
+declare const actOnTableLine: (tablePos: number, line: TableLine, action: TableLineAction) => Command;
+declare const appendTableLine: (tablePos: number, axis: TableAxis) => Command;
+declare const resizeTable: (tablePos: number, resize: TableResize) => Command;
+declare const toggleTableHeader: (tablePos: number, axis: TableAxis) => Command;
+declare const moveTableLine: (tablePos: number, { axis, index }: TableLine, to: number) => Command;
+interface TableResizePreview {
+    pos: number;
+    row: number;
+    column: number;
+}
+declare const previewTableResize: (tablePos: number, resize: TableResize | null) => Command;
+type TableCellTag = "td" | "th";
+type TablePreviewPart = {
+    cell: TableCellTag;
+} | {
+    row: readonly TableCellTag[];
+};
+type TablePreviewWidget = (pos: number, part: TablePreviewPart, spec: {
+    side: number;
+    key: string;
+}) => Decoration;
+declare const tablePreviewWidget: _editor_components_core.Facet<TablePreviewWidget, TablePreviewWidget>;
+interface InsertTableOptions {
+    rows: number;
+    columns: number;
+    headerRow?: boolean;
+}
+declare const insertTable: ({ rows, columns, headerRow }: InsertTableOptions) => Command;
+declare const exitTable: Command;
+interface TableOptions {
+    resizable?: boolean;
+    minColumnWidth?: number;
+    stickyHeader?: boolean;
+}
+declare function defineTable({ resizable, minColumnWidth, stickyHeader }?: TableOptions): _editor_components_core.Extension<"table" | "table_row" | "table_cell" | "table_header", never>;
+export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableLineAction, type TableOptions, type TablePreviewPart, type TablePreviewWidget, type TableResize, type TableResizePreview, actOnTableLine, appendTableLine, defineTable, exitTable, insertTable, moveTableLine, previewTableResize, resizeTable, selectTableLine, tablePreviewWidget, toggleTableHeader };
+
+// ./react
+import * as react from "react";
+import { PointerEvent, MouseEvent, ComponentPropsWithoutRef, ReactNode } from "react";
+import { TableAxis, TableLine, TableLineAction } from "@editor-components/table";
+import { VirtualAnchor } from "@editor-components/react";
+interface HoveredTable {
+    pos: number;
+    rect: DOMRect;
+    visible: DOMRect;
+    row: {
+        index: number;
+        count: number;
+        rect: DOMRect;
+    };
+    column: {
+        index: number;
+        count: number;
+        rect: DOMRect;
+    };
+}
+type TableAnchor = VirtualAnchor;
+declare function tableAnchor(hovered: HoveredTable, part: "grip" | "add" | "corner", axis?: TableAxis, dragging?: readonly TableAxis[] | null): TableAnchor | null;
+interface TableDragProps {
+    onPointerDown: (e: PointerEvent<Element>) => void;
+    onPointerMove: (e: PointerEvent<Element>) => void;
+    onPointerUp: (e: PointerEvent<Element>) => void;
+    onPointerCancel: (e: PointerEvent<Element>) => void;
+    onLostPointerCapture: (e: PointerEvent<Element>) => void;
+    onClickCapture: (e: MouseEvent<Element>) => void;
+}
+interface TableMove {
+    axis: TableAxis;
+    from: number;
+    to: number;
+    anchor: TableAnchor;
+}
+interface OpenTableMenu {
+    line: TableLine;
+    anchor: VirtualAnchor;
+}
+interface TableMenuChange {
+    reason?: string;
+    axis?: TableAxis;
+    trigger?: Element | null;
+}
+interface UseTableControls {
+    hovered: HoveredTable | null;
+    header: {
+        row: boolean;
+        column: boolean;
+    } | null;
+    menu: OpenTableMenu | null;
+    menuOpen: boolean;
+    setMenuOpen: (open: boolean, details?: TableMenuChange) => void;
+    can: (action: TableLineAction) => boolean;
+    act: (action: TableLineAction) => void;
+    toggleHeader: (axis: TableAxis) => void;
+    append: (axis: TableAxis) => void;
+    dragging: readonly TableAxis[] | null;
+    moving: TableMove | null;
+    getMoveProps: (axis: TableAxis) => TableDragProps;
+    getDragProps: (axes: readonly TableAxis[]) => TableDragProps;
+}
+declare function useTableControls(): UseTableControls;
+declare function Root({ value, children, }: {
+    value: UseTableControls;
+    children?: ReactNode;
+}): react.JSX.Element;
+declare function Grip({ axis, onClick, ...props }: {
+    axis: TableAxis;
+} & ComponentPropsWithoutRef<"button">): react.JSX.Element | null;
+declare function Add({ axis, onClick, ...props }: {
+    axis: TableAxis;
+} & ComponentPropsWithoutRef<"button">): react.JSX.Element | null;
+declare function Drop(props: ComponentPropsWithoutRef<"div">): react.JSX.Element | null;
+declare function Corner(props: ComponentPropsWithoutRef<"div">): react.JSX.Element | null;
+declare const controls_Add: typeof Add;
+declare const controls_Corner: typeof Corner;
+declare const controls_Drop: typeof Drop;
+declare const controls_Grip: typeof Grip;
+declare const controls_Root: typeof Root;
+declare namespace controls {
+    export { controls_Add as Add, controls_Corner as Corner, controls_Drop as Drop, controls_Grip as Grip, controls_Root as Root };
+}
+export { type HoveredTable, type OpenTableMenu, type TableAnchor, controls as TableControls, type TableDragProps, type TableMenuChange, type TableMove, type UseTableControls, tableAnchor, useTableControls };
+
+// ./markdown
+import * as _editor_components_core from "@editor-components/core";
+declare const defineTableMarkdown: () => _editor_components_core.Extension<never, never>;
+export { defineTableMarkdown };

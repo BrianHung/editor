@@ -1,0 +1,601 @@
+// ./base-keymap
+import * as _editor_components_core from "@editor-components/core";
+declare const defineBaseKeymap: () => _editor_components_core.Extension<string, string>;
+export { defineBaseKeymap };
+
+// ./block-actions
+import * as _editor_components_core from "@editor-components/core";
+import { Node } from "prosemirror-model";
+import { Command, EditorState, Selection } from "prosemirror-state";
+interface BlockRange {
+    from: number;
+    to: number;
+    parent: Node;
+    startIndex: number;
+    endIndex: number;
+}
+declare function blockRangeOf(state: EditorState, selection?: Selection): BlockRange | null;
+declare function blockRangeAt(state: EditorState, pos: number): BlockRange | null;
+declare const moveBlock: (dir: -1 | 1) => Command;
+declare const duplicateBlock: Command;
+declare const deleteBlock: Command;
+declare const addBlock: (pos: number, { above }?: {
+    above?: boolean;
+}) => Command;
+declare const selectBlock: (pos: number) => Command;
+interface BlockActionsOptions {
+    moveUp?: string[];
+    moveDown?: string[];
+    duplicate?: string[];
+}
+declare function defineBlockActions({ moveUp, moveDown, duplicate, }?: BlockActionsOptions): _editor_components_core.Extension<never, never>;
+export { type BlockActionsOptions, type BlockRange, addBlock, blockRangeAt, blockRangeOf, defineBlockActions, deleteBlock, duplicateBlock, moveBlock, selectBlock };
+
+// ./block-keys
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const nestInBlockAbove: Command;
+interface BlockKeysOptions {
+    keepFirstHeading?: boolean;
+    tabNests?: boolean;
+}
+declare function defineBlockKeys({ keepFirstHeading, tabNests }?: BlockKeysOptions): _editor_components_core.Extension<never, never>;
+export { type BlockKeysOptions, defineBlockKeys, nestInBlockAbove };
+
+// ./block-types
+import { Attrs } from "prosemirror-model";
+import { Command, EditorState } from "prosemirror-state";
+import { Facet } from "@editor-components/core";
+declare const setTextblockType: (name: string, attrs?: Attrs) => Command;
+interface TurnIntoOptions {
+    into?: string;
+    children?: boolean;
+}
+declare const turnInto: (command: Command, options?: TurnIntoOptions) => Command;
+interface BlockType {
+    id: string;
+    title: string;
+    description?: string;
+    group: string;
+    keywords?: readonly string[];
+    icon?: string;
+    markdown?: string;
+    keys?: string;
+    node?: string;
+    attrs?: Attrs;
+    insert?: Command;
+    turnInto?: Command;
+    isActive?: (state: EditorState) => boolean;
+}
+declare const blockTypes: Facet<BlockType>;
+declare function blockTypesOf(state: EditorState): readonly BlockType[];
+declare function blockTypeOf(state: EditorState, types?: readonly BlockType[]): BlockType | undefined;
+export { type BlockType, type TurnIntoOptions, blockTypeOf, blockTypes, blockTypesOf, setTextblockType, turnInto };
+
+// ./block-width
+import { Node } from "prosemirror-model";
+import { Command } from "prosemirror-state";
+import { Extension } from "@editor-components/core";
+type BlockWidth = "wide" | "full";
+declare const blockWidthOf: (node: Node) => BlockWidth | null;
+interface BlockWidthOptions {
+    type: string;
+    widths?: readonly BlockWidth[];
+}
+declare function defineBlockWidth({ type, widths }: BlockWidthOptions): Extension<never, never>;
+declare const setBlockWidth: (width: BlockWidth | null, pos: number) => Command;
+export { type BlockWidth, type BlockWidthOptions, blockWidthOf, defineBlockWidth, setBlockWidth };
+
+// ./blockquote
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+interface BlockquoteOptions {
+    trigger?: ">" | "\"";
+}
+declare const toggleBlockquote: Command;
+declare const leaveQuote: Command;
+declare function defineBlockquote({ trigger }?: BlockquoteOptions): _editor_components_core.Extension<"blockquote", never>;
+export { type BlockquoteOptions, defineBlockquote, leaveQuote, toggleBlockquote };
+
+// ./bold
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const toggleBold: Command;
+declare function defineBold(): _editor_components_core.Extension<never, "strong">;
+export { defineBold, toggleBold };
+
+// ./callout
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+interface CalloutAttrs {
+    icon: string;
+    color: string;
+}
+declare const toggleCallout: Command;
+type CalloutOptions = Partial<CalloutAttrs>;
+declare function defineCallout({ icon, color }?: CalloutOptions): _editor_components_core.Extension<"callout", never>;
+export { type CalloutAttrs, type CalloutOptions, defineCallout, toggleCallout };
+
+// ./changes
+import { Node } from "prosemirror-model";
+declare function changedNodes(doc: Node, ranges: readonly {
+    from: number;
+    to: number;
+}[], test: (node: Node) => boolean): {
+    node: Node;
+    pos: number;
+}[];
+export { changedNodes };
+
+// ./checklist
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const toggleChecked: Command;
+declare const setChecklist: Command;
+interface ChecklistLabels {
+    checkbox: string;
+}
+interface ChecklistOptions {
+    labels?: Partial<ChecklistLabels>;
+}
+declare function defineChecklist({ labels }?: ChecklistOptions): _editor_components_core.Extension<"checklist_item", never>;
+export { type ChecklistLabels, type ChecklistOptions, defineChecklist, setChecklist, toggleChecked };
+
+// ./click-below
+import * as _editor_components_core from "@editor-components/core";
+interface ClickBelowOptions {
+    node?: string;
+}
+declare function defineClickBelow({ node }?: ClickBelowOptions): _editor_components_core.Extension<never, never>;
+export { type ClickBelowOptions, defineClickBelow };
+
+// ./clipboard
+import * as _editor_components_core from "@editor-components/core";
+type PaletteValue = string | {
+    light: string;
+    dark: string;
+};
+interface PaletteEntry {
+    label?: string;
+    color?: PaletteValue;
+    background?: PaletteValue;
+}
+type Palette = Readonly<Record<string, PaletteEntry>>;
+type ColorKind = "color" | "background";
+type ColorResolver = (value: string, kind: ColorKind) => string | undefined;
+type PlainText = "blocks" | "lines";
+interface ClipboardOptions {
+    colors?: ColorResolver | {
+        palette: Palette;
+        scheme: "light" | "dark";
+    };
+    plainText?: PlainText;
+}
+declare function defineClipboard({ colors, plainText }?: ClipboardOptions): _editor_components_core.Extension<never, never>;
+export { type ClipboardOptions, defineClipboard };
+
+// ./code
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const toggleCode: Command;
+declare function defineCode(): _editor_components_core.Extension<never, "code">;
+export { defineCode, toggleCode };
+
+// ./color
+import * as _editor_components_core from "@editor-components/core";
+import { EditorState, Command } from "prosemirror-state";
+import { Schema, DOMSerializer } from "prosemirror-model";
+type PaletteValue = string | {
+    light: string;
+    dark: string;
+};
+interface PaletteEntry {
+    label?: string;
+    color?: PaletteValue;
+    background?: PaletteValue;
+}
+type Palette = Readonly<Record<string, PaletteEntry>>;
+declare const paletteLabel: (palette: Palette, name: string) => string;
+declare function paletteCSS(palette: Palette, selector?: string): string;
+type ColorKind = "color" | "background";
+type ColorResolver = (value: string, kind: ColorKind) => string | undefined;
+declare const resolveColor: ColorResolver;
+interface ColorAttrs {
+    color: string | null;
+    background: string | null;
+}
+type PastedColor = (css: string, kind: ColorKind) => string | null;
+declare function matchPalette(palette: Palette, { maxHueDistance }?: {
+    maxHueDistance?: number;
+}): PastedColor;
+type TextRange = {
+    from: number;
+    to: number;
+};
+declare const setColor: (value: string | null, range?: TextRange) => Command;
+declare const setBackground: (value: string | null, range?: TextRange) => Command;
+declare const colorOf: (state: EditorState) => string | null;
+declare const backgroundOf: (state: EditorState) => string | null;
+declare const toggleBackground: (value: string) => Command;
+declare const setBlockColor: (attrs: Partial<ColorAttrs>) => Command;
+declare function blockColorOf(state: EditorState): ColorAttrs;
+declare const toggleHighlight: _editor_components_core.NamedCommand;
+declare function colorSerializer(schema: Schema, colors: ColorResolver | {
+    palette: Palette;
+    scheme: "light" | "dark";
+}): DOMSerializer;
+interface ColorOptions {
+    resolve?: ColorResolver;
+    paste?: PastedColor;
+    blocks?: readonly string[];
+    highlight?: string;
+}
+declare function defineColor({ resolve, paste, blocks, highlight }?: ColorOptions): _editor_components_core.Extension<never, "color">;
+export { type ColorAttrs, type ColorKind, type ColorOptions, type ColorResolver, type Palette, type PaletteEntry, type PaletteValue, type PastedColor, backgroundOf, blockColorOf, colorOf, colorSerializer, defineColor, matchPalette, paletteCSS, paletteLabel, resolveColor, setBackground, setBlockColor, setColor, toggleBackground, toggleHighlight };
+
+// ./doc
+import * as _editor_components_core from "@editor-components/core";
+declare const defineDoc: () => _editor_components_core.Extension<"doc", never>;
+export { defineDoc };
+
+// ./drop-indicator
+import * as _editor_components_core from "@editor-components/core";
+declare function defineDropIndicator(): _editor_components_core.Extension<never, never>;
+export { defineDropIndicator };
+
+// ./files
+import { EditorView } from "prosemirror-view";
+import { Extension } from "@editor-components/core";
+interface FilePasteOptions {
+    view: EditorView;
+    event: ClipboardEvent;
+    files: File[];
+}
+interface FileDropOptions {
+    view: EditorView;
+    event: DragEvent;
+    files: File[];
+    pos: number;
+}
+type FileHandler<Options> = (options: Options) => boolean;
+declare const defineFilePasteHandler: (handler: FileHandler<FilePasteOptions>) => Extension<never, never>;
+declare const defineFileDropHandler: (handler: FileHandler<FileDropOptions>) => Extension<never, never>;
+declare function formatFileSize(bytes: number | null | undefined): string;
+export { type FileDropOptions, type FileHandler, type FilePasteOptions, defineFileDropHandler, defineFilePasteHandler, formatFileSize };
+
+// ./flat-list
+import * as _editor_components_core from "@editor-components/core";
+import { Command, EditorState } from "prosemirror-state";
+declare const toggleChecked: Command;
+interface ChecklistLabels {
+    checkbox: string;
+}
+declare const toggleFold: (pos: number) => Command;
+declare const isFolded: (state: EditorState, pos: number) => boolean;
+interface ToggleLabels {
+    toggle: string;
+}
+type ListKind = "bullet" | "ordered" | "task" | "toggle";
+declare const toggleList: ({ kind }: {
+    kind: ListKind;
+}) => Command;
+declare const indentList: Command;
+declare const outdentList: Command;
+declare function listKindOf(state: EditorState): ListKind | null;
+interface FlatListOptions {
+    toggleTrigger?: ">" | null;
+    labels?: Partial<ChecklistLabels & ToggleLabels>;
+}
+declare function defineFlatList({ toggleTrigger, labels }?: FlatListOptions): _editor_components_core.Extension<"list", never>;
+export { type FlatListOptions, type ListKind, defineFlatList, indentList, isFolded, listKindOf, outdentList, toggleChecked, toggleFold, toggleList };
+
+// ./focus-mode
+import * as _editor_components_core from "@editor-components/core";
+import { EditorState, Command } from "prosemirror-state";
+declare const isFocusMode: (state: EditorState) => boolean;
+declare const setFocusMode: (on: boolean) => Command;
+declare const toggleFocusMode: Command;
+interface FocusModeOptions {
+    enabled?: boolean;
+}
+declare function defineFocusMode({ enabled }?: FocusModeOptions): _editor_components_core.Extension<never, never>;
+export { type FocusModeOptions, defineFocusMode, isFocusMode, setFocusMode, toggleFocusMode };
+
+// ./gap-cursor
+import * as _editor_components_core from "@editor-components/core";
+declare const defineGapCursor: () => _editor_components_core.Extension<never, never>;
+export { defineGapCursor };
+
+// ./hard-break
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const insertHardBreak: Command;
+declare function defineHardBreak(): _editor_components_core.Extension<"hard_break", never>;
+export { defineHardBreak, insertHardBreak };
+
+// ./heading
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+interface HeadingOptions {
+    levels?: number;
+}
+declare const setHeading: (attrs: {
+    level: number;
+}) => Command;
+declare const toggleHeading: (attrs: {
+    level: number;
+}) => Command;
+declare function defineHeading(options?: HeadingOptions): _editor_components_core.Extension<"heading", never>;
+export { type HeadingOptions, defineHeading, setHeading, toggleHeading };
+
+// ./history
+import * as _editor_components_core from "@editor-components/core";
+export { redo, undo } from "@editor-components/core";
+interface HistoryOptions {
+    depth?: number;
+    newGroupDelay?: number;
+    groupWords?: boolean;
+}
+declare function defineHistory({ depth, newGroupDelay, groupWords }?: HistoryOptions): _editor_components_core.Extension<never, never>;
+export { type HistoryOptions, defineHistory };
+
+// ./horizontal-rule
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const insertHorizontalRule: Command;
+declare function defineHorizontalRule(): _editor_components_core.Extension<"horizontal_rule", never>;
+export { defineHorizontalRule, insertHorizontalRule };
+
+// ./ime-span
+import * as _editor_components_core from "@editor-components/core";
+declare const defineImeSpan: () => _editor_components_core.Extension<never, never>;
+export { defineImeSpan };
+
+// ./inactive-selection
+import * as _editor_components_core from "@editor-components/core";
+declare function defineInactiveSelection(): _editor_components_core.Extension<never, never>;
+export { defineInactiveSelection };
+
+// ./invisible-characters
+import * as _editor_components_core from "@editor-components/core";
+import { EditorState, Command } from "prosemirror-state";
+type InvisibleCharacter = "space" | "break" | "paragraph";
+declare const isInvisibleCharacters: (state: EditorState) => boolean;
+declare const setInvisibleCharacters: (visible: boolean) => Command;
+declare const toggleInvisibleCharacters: Command;
+interface InvisibleCharactersOptions {
+    visible?: boolean;
+}
+declare function defineInvisibleCharacters({ visible }?: InvisibleCharactersOptions): _editor_components_core.Extension<never, never>;
+export { type InvisibleCharacter, type InvisibleCharactersOptions, defineInvisibleCharacters, isInvisibleCharacters, setInvisibleCharacters, toggleInvisibleCharacters };
+
+// ./italic
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const toggleItalic: Command;
+declare function defineItalic(): _editor_components_core.Extension<never, "em">;
+export { defineItalic, toggleItalic };
+
+// ./link
+import * as _editor_components_core from "@editor-components/core";
+import { Command, EditorState } from "prosemirror-state";
+interface SafeURLOptions {
+    schemes?: readonly string[];
+    data?: readonly string[] | ((type: string) => boolean);
+    relative?: boolean;
+}
+declare function isSafeURL(url: string, { schemes, data, relative }?: SafeURLOptions): boolean;
+interface PastedLink {
+    from: number;
+    to: number;
+    url: string;
+}
+interface PasteLinkChoice {
+    kind: string;
+    command: (link: PastedLink) => Command;
+}
+declare const pasteLinkChoices: _editor_components_core.Facet<PasteLinkChoice, readonly PasteLinkChoice[]>;
+declare const pastedLinkOf: (state: EditorState) => PastedLink | null;
+declare function pasteLinkChoicesOf(state: EditorState): string[];
+declare const pasteLinkAs: (kind: string, link?: PastedLink) => Command;
+declare function normalizeHref(input: string): string | null;
+interface LinkRange {
+    from: number;
+    to: number;
+    href: string;
+}
+declare function linkAt(state: EditorState, range?: {
+    from: number;
+    to: number;
+}): LinkRange | null;
+interface SetLinkOptions {
+    title?: string | null;
+}
+declare const setLink: (href: string, { title }?: SetLinkOptions) => Command;
+declare const removeLink: Command;
+interface LinkOptions {
+    autolink?: boolean;
+}
+declare function defineLink({ autolink }?: LinkOptions): _editor_components_core.Extension<never, "link">;
+export { type LinkOptions, type LinkRange, type PasteLinkChoice, type PastedLink, type SafeURLOptions, type SetLinkOptions, defineLink, isSafeURL, linkAt, normalizeHref, pasteLinkAs, pasteLinkChoices, pasteLinkChoicesOf, pastedLinkOf, removeLink, setLink };
+
+// ./list
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const outdentListItem: Command;
+declare const toggleBulletList: Command;
+declare const toggleOrderedList: Command;
+declare const continueList: Command;
+declare const continueOrLeaveList: Command;
+declare const indentListItem: Command;
+declare function defineList(): _editor_components_core.Extension<"list_item" | "bullet_list" | "ordered_list", never>;
+export { continueList, continueOrLeaveList, defineList, indentListItem, outdentListItem, toggleBulletList, toggleOrderedList };
+
+// ./markdown
+import * as _editor_components_core from "@editor-components/core";
+declare const defineBlockquoteMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineBoldMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineCalloutMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineChecklistMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineCodeMarkdown: () => _editor_components_core.Extension<never, never>;
+interface ColorMarkdownOptions {
+    highlight?: string;
+}
+declare const defineColorMarkdown: ({ highlight }?: ColorMarkdownOptions) => _editor_components_core.Extension<never, never>;
+declare const defineFlatListMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineHardBreakMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineHeadingMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineHorizontalRuleMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineItalicMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineLinkMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineListMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineParagraphMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineStrikeMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineSubscriptMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineSuperscriptMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineToggleHeadingMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineToggleListMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineUnderlineMarkdown: () => _editor_components_core.Extension<never, never>;
+declare const defineExtensionsMarkdown: () => _editor_components_core.Extension<never, never>;
+export { type ColorMarkdownOptions, defineBlockquoteMarkdown, defineBoldMarkdown, defineCalloutMarkdown, defineChecklistMarkdown, defineCodeMarkdown, defineColorMarkdown, defineExtensionsMarkdown, defineFlatListMarkdown, defineHardBreakMarkdown, defineHeadingMarkdown, defineHorizontalRuleMarkdown, defineItalicMarkdown, defineLinkMarkdown, defineListMarkdown, defineParagraphMarkdown, defineStrikeMarkdown, defineSubscriptMarkdown, defineSuperscriptMarkdown, defineToggleHeadingMarkdown, defineToggleListMarkdown, defineUnderlineMarkdown };
+
+// ./paragraph
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const setParagraph: Command;
+declare function defineParagraph(): _editor_components_core.Extension<"paragraph", never>;
+export { defineParagraph, setParagraph };
+
+// ./placeholder
+import * as _editor_components_core from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
+interface PlaceholderOptions {
+    text: string | ((block: {
+        type: string;
+        attrs: Record<string, unknown>;
+    }, state: EditorState) => string | null);
+    strategy?: "doc" | "block";
+    decoration?: boolean;
+}
+declare function definePlaceholder({ text, strategy, decoration }: PlaceholderOptions): _editor_components_core.Extension<never, never>;
+export { type PlaceholderOptions, definePlaceholder };
+
+// ./scroller
+declare function scrollerOf(el: Element, scrolling?: boolean): HTMLElement | null;
+export { scrollerOf };
+
+// ./selection-sync
+import * as _editor_components_core from "@editor-components/core";
+import { EditorView } from "prosemirror-view";
+declare function syncSelection(view: EditorView): void;
+declare const defineSelectionSync: () => _editor_components_core.Extension<never, never>;
+export { defineSelectionSync, syncSelection };
+
+// ./strike
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const toggleStrike: Command;
+declare function defineStrike(): _editor_components_core.Extension<never, "strike">;
+export { defineStrike, toggleStrike };
+
+// ./subscript
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const toggleSubscript: Command;
+declare function defineSubscript(): _editor_components_core.Extension<never, "subscript">;
+export { defineSubscript, toggleSubscript };
+
+// ./superscript
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const toggleSuperscript: Command;
+declare function defineSuperscript(): _editor_components_core.Extension<never, "superscript">;
+export { defineSuperscript, toggleSuperscript };
+
+// ./text
+import * as _editor_components_core from "@editor-components/core";
+declare const defineText: () => _editor_components_core.Extension<"text", never>;
+export { defineText };
+
+// ./text-align
+import * as _editor_components_core from "@editor-components/core";
+import { Command, EditorState } from "prosemirror-state";
+declare const ALIGNMENTS: readonly [
+    "left",
+    "center",
+    "right",
+    "justify"
+];
+type Alignment = (typeof ALIGNMENTS)[number];
+interface TextAlignOptions {
+    types?: string[];
+}
+declare const setTextAlign: (align: Alignment | null) => Command;
+declare const textAlignOf: (state: EditorState) => Alignment | null;
+declare function defineTextAlign({ types }?: TextAlignOptions): _editor_components_core.Extension<never, never>;
+export { type Alignment, type TextAlignOptions, defineTextAlign, setTextAlign, textAlignOf };
+
+// ./toggle-heading
+import * as _editor_components_core from "@editor-components/core";
+import { EditorState, Command } from "prosemirror-state";
+interface ToggleLabels {
+    toggle: string;
+}
+declare const isToggleHeading: (state: EditorState, level?: number) => boolean;
+declare const setToggleHeading: ({ level }: {
+    level: number;
+}) => Command;
+declare const unsetToggleHeading: Command;
+interface ToggleHeadingOptions {
+    labels?: Partial<ToggleLabels>;
+}
+declare function defineToggleHeading({ labels }?: ToggleHeadingOptions): _editor_components_core.Extension<"toggle_heading", never>;
+export { type ToggleHeadingOptions, defineToggleHeading, isToggleHeading, setToggleHeading, unsetToggleHeading };
+
+// ./toggle-list
+import * as _editor_components_core from "@editor-components/core";
+import { EditorState, Command } from "prosemirror-state";
+declare const toggleFold: (pos: number) => Command;
+declare const isFolded: (state: EditorState, pos: number) => boolean;
+interface ToggleLabels {
+    toggle: string;
+}
+declare const toggleToggleList: Command;
+interface ToggleListOptions {
+    trigger?: ">" | null;
+    labels?: Partial<ToggleLabels>;
+}
+declare function defineToggleList({ trigger, labels }?: ToggleListOptions): _editor_components_core.Extension<"toggle_list", never>;
+export { type ToggleLabels, type ToggleListOptions, defineToggleList, isFolded, toggleFold, toggleToggleList };
+
+// ./trailing-node
+import * as _editor_components_core from "@editor-components/core";
+interface TrailingNodeOptions {
+    node?: string;
+}
+declare function defineTrailingNode({ node }?: TrailingNodeOptions): _editor_components_core.Extension<never, never>;
+export { type TrailingNodeOptions, defineTrailingNode };
+
+// ./typography
+import * as _editor_components_core from "@editor-components/core";
+interface TypographyOptions {
+    quotes?: boolean;
+    dashes?: boolean;
+    ellipsis?: boolean;
+    arrows?: boolean;
+    math?: boolean;
+    symbols?: boolean;
+    fractions?: boolean;
+    guillemets?: boolean;
+    multiplication?: boolean;
+    superscripts?: boolean;
+}
+declare function defineTypography(options?: TypographyOptions): _editor_components_core.Extension<never, never>;
+export { type TypographyOptions, defineTypography };
+
+// ./underline
+import * as _editor_components_core from "@editor-components/core";
+import { Command } from "prosemirror-state";
+declare const toggleUnderline: Command;
+declare function defineUnderline(): _editor_components_core.Extension<never, "underline">;
+export { defineUnderline, toggleUnderline };

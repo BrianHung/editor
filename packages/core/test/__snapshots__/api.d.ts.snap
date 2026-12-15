@@ -1,14 +1,4 @@
-// binding.d.ts
-import { EditorState, Transaction } from "prosemirror-state";
-import { EditorView } from "prosemirror-view";
-declare function logTransactions(view: EditorView, startState: EditorState, applied: {
-    state: EditorState;
-    transactions: readonly Transaction[];
-}): void;
-declare function rebaseTransaction(tr: Transaction, applied: readonly Transaction[], state: EditorState): Transaction | null;
-export { logTransactions, rebaseTransaction };
-
-// index.d.ts
+// .
 import { Command, EditorState, Plugin, Transaction, PluginView } from "prosemirror-state";
 import { AttributeSpec, NodeType, MarkSpec, NodeSpec, Schema, Node as Node$1, DOMSerializer, Fragment, Attrs, MarkType, DOMOutputSpec, Slice } from "prosemirror-model";
 import { InputRule } from "prosemirror-inputrules";
@@ -298,3 +288,13 @@ declare const leafText: (leaf: Node$1) => string;
 declare function textLines(schema: Schema, text: string): Slice;
 declare const randomId: () => string;
 export { type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveOptions, type Resolved, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, asSuggestion, changedMapping, changedRanges, clearFormatting, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectOf, effectsIn, effectsOf, enter, facetValue, facets, filterDispatch, foundPositions, getHTML, getText, hasEffect, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isDOMElement, isDOMNode, isEditable, isInside, isRemoteTransaction, keptPositions, keysOf, leafText, modeOf, onEffect, outdent, parseContent, pluginViewOf, randomId, redo, remote, remotePositionFinder, remoteTransactions, resolve, sequence, setBlockType, setContent, setMode, textLines, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, withPriority, wrapIn };
+
+// ./binding
+import { EditorState, Transaction } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+declare function logTransactions(view: EditorView, startState: EditorState, applied: {
+    state: EditorState;
+    transactions: readonly Transaction[];
+}): void;
+declare function rebaseTransaction(tr: Transaction, applied: readonly Transaction[], state: EditorState): Transaction | null;
+export { logTransactions, rebaseTransaction };
