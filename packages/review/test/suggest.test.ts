@@ -1,11 +1,12 @@
 import { allowDocChange, defineMode, setMode, union } from "@editor-components/core";
 import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/basic";
+import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
 import { Fragment, type Node, Slice } from "prosemirror-model";
-import { NodeSelection, TextSelection } from "prosemirror-state";
-import { AddMarkStep, findWrapping } from "prosemirror-transform";
+import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
+import { findWrapping } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { acceptAllChanges, acceptChange, changesOf, defineSuggestions, proposeEdit, rejectAllChanges, rejectChange } from "../src";
@@ -20,6 +21,16 @@ let id = 0;
 const suggesting = (content: string) =>
   (current = setup(union(defineBasicExtension(), defineSuggestions({ generateId: () => `s${++id}` }), defineMode("suggest")), content));
 const kinds = (state: Parameters<typeof changesOf>[0]) => changesOf(state).map((s) => s.kind);
+
+/** Where the textblock whose text, but for the marks of a suggested break, starts with `text` starts. */
+function start(view: EditorView, text: string): number {
+  let found = -1;
+  view.state.doc.descendants((node, pos) => {
+    if (found < 0 && node.isTextblock && node.textContent.replace(/\u200B/g, "").startsWith(text)) found = pos + 1;
+    return found < 0;
+  });
+  return found;
+}
 
 /** Paste `html`, or `text` when there is no HTML, as the browser hands it over. */
 function paste(view: EditorView, html: string, text = "") {
@@ -52,7 +63,7 @@ test("Enter and Tab are suggested too, not made", () => {
   const before = view.state.doc.textContent;
   select(4);
   press("Enter");
-  expect(view.state.doc.textContent).toContain(before);
+  expect(view.state.doc.textContent.replace(/\u200B/g, "")).toBe(before);
   expect(changesOf(view.state).length).toBeGreaterThan(0);
   const marked = changesOf(view.state).length;
   select(view.state.doc.content.size - 3);
@@ -174,6 +185,13 @@ test("random edits across blocks in the suggest mode (typing, deletes, marks, sp
     doc.descendants((node) => void (found ||= node.marks.some((mark) => ["insertion", "deletion", "modification"].includes(mark.type.name))));
     return found;
   };
+  /** `state` with every suggestion settled by `command`, in the edit mode. */
+  const settled = (state: EditorState, command: Command) => {
+    let doc = state.doc;
+    command(setMode(state, "edit"), (tr) => void (doc = tr.doc));
+    return doc;
+  };
+  let [recorded, refused] = [0, 0];
   for (let round = 0; round < 300; round++) {
     const html = Array.from({ length: 2 + random(4) }, block).join("");
     current?.destroy();
@@ -206,14 +224,19 @@ test("random edits across blocks in the suggest mode (typing, deletes, marks, sp
       if (!tr.docChanged) continue;
       const before = view.state.doc;
       view.dispatch(closeHistory(tr));
-      // A mark on text already suggested for deletion has nothing to suggest.
-      const deleted = tr.steps.every((step) => {
-        let only = step instanceof AddMarkStep;
-        if (step instanceof AddMarkStep)
-          before.nodesBetween(step.from, step.to, (node) => void (only &&= !node.isText || node.marks.some((mark) => mark.type.name === "deletion")));
-        return only;
-      });
-      if (!deleted) expect(view.state.doc.eq(before), `round ${round}: an edit went unrecorded`).toBe(false);
+      const { selection } = view.state;
+      if (view.state.doc.eq(before) && selection instanceof NodeSelection && selection.node.marks.some((mark) => mark.type.name === "deletion")) {
+        refused++;
+        continue;
+      }
+      recorded++;
+      // Accepting gives what the edit made, as the edit mode would have it.
+      expect(
+        settled(view.state, acceptAllChanges).eq(
+          settled(view.state.apply(allowDocChange(view.state.tr.replaceWith(0, view.state.doc.content.size, tr.doc.content))), acceptAllChanges),
+        ),
+        `round ${round}: accepted ${kind} ${a}-${b} on ${before}`,
+      ).toBe(true);
     }
     view.updateState(setMode(view.state, "edit"));
     const suggested = view.state;
@@ -224,6 +247,9 @@ test("random edits across blocks in the suggest mode (typing, deletes, marks, sp
     run(acceptAllChanges);
     expect(marked(view.state.doc), where).toBe(false);
   }
+  // Only edits inside a block already struck out are refused: the random places land in one often,
+  // as struck blocks pile up over a round.
+  expect(refused).toBeLessThan(recorded / 4);
 });
 
 test("an edit of whole blocks is suggested as the blocks replaced: rejecting gives them back as they were, accepting makes the edit", () => {
@@ -259,6 +285,23 @@ test("an edit of whole blocks is suggested as the blocks replaced: rejecting giv
       ({ view, press }) => (view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3, 10))), press("Mod-b")),
     ],
     ["Tab in a list", "<ul><li><p>One</p></li><li><p>Two</p></li></ul>", ({ press, select }) => (select(11), press("Tab"))],
+    [
+      "Shift-Tab on a nested item with items under it",
+      "<ul><li><p>a</p><ul><li><p>b</p></li><li><p>c</p><ul><li><p>d</p></li></ul></li><li><p>e</p></li></ul></li></ul>",
+      ({ view, press, select }) => (select(start(view, "c") + 1), press("Shift-Tab")),
+    ],
+    ["typing in a code block", "<pre><code>let a = 1</code></pre>", ({ type, select }) => (select(5), type("XYZ"))],
+    ["Backspace in a code block", "<pre><code>let a = 1</code></pre>", ({ view }) => view.dispatch(view.state.tr.delete(2, 3))],
+    [
+      "Enter, then Backspace joining the lines again",
+      "<p>hello world</p>",
+      ({ view, press, select }) => (select(6), press("Enter"), select(start(view, " world")), press("Backspace")),
+    ],
+    [
+      "Enter in a second paragraph, then Backspace joining its first half to the paragraph before",
+      "<p>one</p><p>hello world</p>",
+      ({ view, press, select }) => (select(11), press("Enter"), select(start(view, "hello")), press("Backspace")),
+    ],
   ];
   for (const [name, content, edit] of edits) {
     const made = setup(union(defineBasicExtension(), defineMode("edit")), content);
@@ -295,4 +338,54 @@ test("proposeEdit records an edit of whole blocks too: its dry run and its run a
   expect(kinds(view.state)).toEqual(["insert"]);
   run(rejectAllChanges);
   expect(view.state.doc.eq(before)).toBe(true);
+});
+
+test("Turn into any type is suggested, rejected back to what it was and accepted as made", () => {
+  const content = "<p>one</p><p>beta</p>";
+  const types = blockTypesOf(setup(union(defineBasicExtension(), defineSuggestions(), defineMode("suggest")), content).view.state).filter(
+    (type) => type.turnInto,
+  );
+  expect(types.length).toBeGreaterThan(10);
+  for (const { id, turnInto } of types) {
+    const made = setup(union(defineBasicExtension(), defineMode("edit")), content);
+    made.select(7);
+    made.run(turnInto!);
+    const expected = made.view.state.doc;
+    made.destroy();
+    current?.destroy();
+    const { view, run, select } = suggesting(content);
+    const before = view.state.doc;
+    select(7);
+    // The two editors' schemas differ, so their documents compare as text.
+    const same = expected.toString() === before.toString();
+    expect(run(turnInto!), id).toBe(!same);
+    if (same) continue;
+    expect(view.state.doc.eq(before), `${id} changed nothing`).toBe(false);
+    view.updateState(setMode(view.state, "edit"));
+    const suggested = view.state;
+    run(rejectAllChanges);
+    expect(view.state.doc.toString(), `${id}, rejected`).toBe(before.toString());
+    view.updateState(suggested);
+    run(acceptAllChanges);
+    expect(view.state.doc.toString(), `${id}, accepted`).toBe(expected.toString());
+  }
+});
+
+test("an edit inside a block struck out is refused, the block selected to show why; accepting and rejecting are as before it", () => {
+  const { view, type, select, run } = suggesting("<p>hello world</p><p>next</p>");
+  select(6);
+  paste(view, "<p>one</p><p>two</p>");
+  const struck = view.state.doc.firstChild!;
+  expect(struck.marks.map((mark) => mark.type.name)).toEqual(["deletion"]);
+  const suggested = view.state.doc;
+  select(3);
+  type("X");
+  expect(view.state.doc.eq(suggested)).toBe(true);
+  expect(view.state.selection instanceof NodeSelection && view.state.selection.node === struck).toBe(true);
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2, view.state.doc.content.size - 2)));
+  view.dispatch(view.state.tr.addMark(2, view.state.doc.content.size - 2, view.state.schema.marks.strong!.create()));
+  expect(view.state.doc.eq(suggested)).toBe(true);
+  view.updateState(setMode(view.state, "edit"));
+  run(acceptAllChanges);
+  expect(view.state.doc.textContent).toBe("Helloonetwo worldnext".replace("Hello", "hello"));
 });

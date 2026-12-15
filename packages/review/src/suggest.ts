@@ -27,8 +27,7 @@ import {
 } from "@handlewithcare/prosemirror-suggest-changes";
 import { isHistoryTransaction } from "prosemirror-history";
 import { Fragment, type Mark, type Node } from "prosemirror-model";
-import { type Command, EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
-import { ReplaceStep } from "prosemirror-transform";
+import { type Command, EditorState, NodeSelection, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 
 /** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
 const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -65,26 +64,59 @@ const suggestionIds = defineFacet<() => string, () => string>({ combine: (ids) =
 const isSkipped = (tr: Transaction) => "skip" in (tr.getMeta(suggestChangesKey) ?? {});
 
 /**
- * Whether each step of `tr` types: replaces text inside one textblock with text, in none suggested
- * for deletion. prosemirror-suggest-changes records typing so that rejecting it gives the text back
- * exactly. Other edits, a mark's included (which it records as the text replaced), it can't always
- * take back, and it throws on some.
+ * Whether `proposal`, prosemirror-suggest-changes' record of `tr`, settles as `tr` would: rejected,
+ * the document is as rejecting gave before; accepted, as accepting `tr` made as it is. The library
+ * records much exactly (typing, an inserted break, a join), but not all: it can't mark a code
+ * block's text, leaves some edits across blocks unrejectable, and makes some steps that can't be
+ * inverted, so not undone. Compared over the top-level blocks the edit changed and two on each
+ * side (rejecting a break joins it into the block before), so the check costs the edit, not the
+ * document.
  */
-const typing = (tr: Transaction) =>
-  tr.steps.every((step, i) => {
-    const doc = tr.docs[i];
-    if (!(step instanceof ReplaceStep) || !doc || step.slice.openStart || step.slice.openEnd) return false;
-    if (!step.slice.content.content.every((node) => node.isInline)) return false;
-    const $from = doc.resolve(step.from);
-    if (!$from.parent.isTextblock || !$from.sameParent(doc.resolve(step.to))) return false;
-    for (let d = $from.depth; d > 0; d--) if ($from.node(d).marks.some((mark) => mark.type.name === "deletion")) return false;
-    return true;
-  });
+function settlesAsMade(state: EditorState, tr: Transaction, proposal: Transaction): boolean {
+  try {
+    for (const [i, step] of proposal.steps.entries()) step.invert(proposal.docs[i] ?? proposal.doc);
+    const before = state.doc;
+    const ranges = [changedChildren(before, proposal.doc), changedChildren(before, tr.doc)].filter((range) => range !== null);
+    if (!ranges.length) return true;
+    const from = Math.max(0, Math.min(...ranges.map((range) => range.from)) - 2);
+    const tail = Math.max(0, Math.min(...ranges.map((range) => range.tail)) - 2);
+    // Between blocks of no suggestion's, so dropping all of the part doesn't leave it to be filled.
+    const edge = before.type.contentMatch.defaultType?.createAndFill();
+    if (!edge) return false;
+    const part = (doc: Node) => doc.copy(Fragment.from([edge, ...doc.content.content.slice(from, doc.childCount - tail), edge]));
+    const settled = (doc: Node, accept: boolean) =>
+      settle(EditorState.create({ doc: part(doc) }), accept, null, accept ? applySuggestions : revertSuggestions).doc;
+    return settled(proposal.doc, false).eq(settled(before, false)) && settled(proposal.doc, true).eq(settled(tr.doc, true));
+  } catch {
+    return false;
+  }
+}
+
+/** The top-level children of `a` that `b` changes: how many come before them, and after. Null when it changes none. */
+function changedChildren(a: Node, b: Node): { from: number; tail: number } | null {
+  const start = a.content.findDiffStart(b.content);
+  const end = a.content.findDiffEnd(b.content);
+  if (start == null || !end) return null;
+  const $end = a.resolve(Math.max(start, end.a));
+  return { from: a.resolve(start).index(0), tail: a.childCount - ($end.depth ? $end.indexAfter(0) : $end.index(0)) };
+}
 
 /**
- * `tr`, more than typing, recorded as blocks replaced: the blocks it changed, in the deepest
- * node holding them all, stay with a `deletion` mark, and what it made of them follows with an
- * `insertion` mark. Blocks already suggested for insertion go for real, and lend their id. So
+ * The blocks of `parent` from `from` to `to` as rejecting would give them. Settled in the whole of
+ * `parent`, as the blocks alone may not be content it can hold, and only when they suggest anything.
+ */
+function rejected(parent: Node, from: number, to: number): Fragment {
+  let suggests = false;
+  parent.nodesBetween(from, to, (node) => !(suggests ||= node.marks.some((mark) => isSuggestionKind(mark.type.name))));
+  if (!suggests) return parent.content.cut(from, to);
+  const tr = settle(EditorState.create({ doc: parent }), false, null, revertSuggestions);
+  return tr.doc.content.cut(tr.mapping.map(from, 1), tr.mapping.map(to, -1));
+}
+
+/**
+ * `tr` recorded as blocks replaced, where prosemirror-suggest-changes can't record it exactly: the
+ * blocks it changed, in the deepest node holding them all, stay with a `deletion` mark, and what it
+ * made of them follows with an `insertion` mark. Blocks already suggested for insertion go for real, and lend their id. So
  * rejecting gives back the blocks as they were, and accepting leaves what `tr` made.
  */
 function replacingBlocks(tr: Transaction, generateId: () => string): Transaction {
@@ -102,20 +134,26 @@ function replacingBlocks(tr: Transaction, generateId: () => string): Transaction
     const role = parent.type.spec.tableRole;
     // A row's cells and a table's rows line up with the others: one more would break the table.
     if (parent.inlineContent || role === "table" || role === "row") continue;
-    const from = depth < $start.depth ? $start.before(depth + 1) : start;
-    const to = depth < $end.depth ? $end.after(depth + 1) : end;
-    const old: Node[] = [];
+    let from = depth < $start.depth ? $start.before(depth + 1) : start;
+    let to = depth < $end.depth ? $end.after(depth + 1) : end;
+    // A break the library recorded marks both blocks it parts: they settle together, so go together.
+    let joined: Node | null;
+    while ((joined = before.resolve(from).nodeBefore) && breaksAt(joined, false) && breaksAt(before.resolve(from).nodeAfter, true)) from -= joined.nodeSize;
+    while ((joined = before.resolve(to).nodeAfter) && breaksAt(joined, true) && breaksAt(before.resolve(to).nodeBefore, false)) to += joined.nodeSize;
+    const $made = after.resolve(from);
+    // The edit may have moved blocks across this depth (a lift): then the blocks it made aren't siblings here.
+    if ($made.depth !== depth || !$made.sameParent(after.resolve(to + delta))) continue;
     let id: unknown;
-    before.slice(from, to).content.forEach((block) => {
-      const inserted = insertion.isInSet(block.marks);
-      if (inserted) id ??= inserted.attrs.id;
-      else old.push(block);
-    });
+    before.slice(from, to).content.forEach((block) => void (id ??= insertion.isInSet(block.marks)?.attrs.id));
     id ??= generateId();
-    const kept = Fragment.from(old.map((block) => (deletion.isInSet(block.marks) ? block : block.mark(deletion.create({ id }).addToSet(block.marks)))));
+    // Kept as rejecting would give them: suggestions in them (a type changed, a break inserted) are
+    // theirs no longer, and the deletion mark couldn't hold them beside it.
+    const offset = $start.start(depth);
+    const old = rejected(parent, from - offset, to - offset);
+    const kept = Fragment.from(old.content.map((block) => block.mark(deletion.create({ id }).addToSet(block.marks))));
     const made = after.slice(from, to + delta).content;
     const content = kept.append(Fragment.from(made.content.map((block) => block.mark(insertion.create({ id }).addToSet(block.marks)))));
-    if (!parent.canReplace($start.index(depth), before.resolve(to).index(depth), content)) continue;
+    if (!parent.canReplace(before.resolve(from).index(depth), before.resolve(to).index(depth), content)) continue;
     tr.insert(from, kept);
     made.forEach((_, offset) => void tr.addNodeMark(from + kept.size + offset, insertion.create({ id })));
     return tr;
@@ -123,18 +161,40 @@ function replacingBlocks(tr: Transaction, generateId: () => string): Transaction
   return tr;
 }
 
-/** `tr`, recorded as suggestions, which no mode or filter rewrites again. */
+/**
+ * The outermost block suggested for deletion that `tr` edits inside (typing in it, a join into it,
+ * a paste across its edge), if any: where it is in `tr.before`. A struck block is no longer the
+ * document's, so an edit there has nothing to act on, and recorded it would bring the struck text
+ * back on accepting.
+ */
+function struckIn(tr: Transaction): number | null {
+  const { before, doc } = tr;
+  const start = before.content.findDiffStart(doc.content);
+  const end = before.content.findDiffEnd(doc.content);
+  if (start == null || !end) return null;
+  for (const pos of [start, Math.max(start, end.a)]) {
+    const $pos = before.resolve(pos);
+    for (let d = 1; d <= $pos.depth; d++) if ($pos.node(d).marks.some((mark) => mark.type.name === "deletion")) return $pos.before(d);
+  }
+  return null;
+}
+
+/**
+ * `tr`, recorded as suggestions, which no mode or filter rewrites again. An edit inside a struck
+ * block is refused, the block selected to show why.
+ */
 function asProposal(tr: Transaction, state: EditorState): Transaction {
+  const struck = struckIn(tr);
+  if (struck !== null) return state.tr.setSelection(NodeSelection.create(state.doc, struck)).scrollIntoView();
   const generateId = facetValue(state, suggestionIds);
   let proposal: Transaction | null = null;
-  if (typing(tr)) {
-    try {
-      proposal = transformToSuggestionTransaction(tr, state, generateId);
-    } catch {
-      // Recorded as the block replaced, below.
-    }
+  try {
+    proposal = transformToSuggestionTransaction(tr, state, generateId);
+  } catch {
+    // Recorded as the blocks replaced, below.
   }
-  return asSuggestion((proposal ?? replacingBlocks(tr, generateId)).setMeta(suggestChangesKey, { skip: true }));
+  if (!proposal || !settlesAsMade(state, tr, proposal)) proposal = replacingBlocks(tr, generateId);
+  return asSuggestion(proposal.setMeta(suggestChangesKey, { skip: true }));
 }
 
 /**
@@ -261,6 +321,16 @@ const storedId = (state: EditorState, id: string): string | number | null => key
 // it only to dispatch.
 const editing = (state: EditorState) => modeOf(state) === "edit";
 
+/** What prosemirror-suggest-changes marks an inserted or deleted break between blocks with. */
+const BREAK = "\u200B";
+
+/** Whether `block`'s text starts (or ends) with a break's mark. */
+const breaksAt = (block: Node | null, start: boolean) =>
+  !!block && block.isBlock && (start ? block.textContent.startsWith(BREAK) : block.textContent.endsWith(BREAK));
+
+/** Whether `node` is text only marking breaks. */
+const isBreak = (node: Node) => !!node.text && [...node.text].every((char) => char === BREAK);
+
 /**
  * Settle the suggestion stored as `id`, or every one when it is null: accepted, its insertions
  * stay and its deletions go; rejected, the other way round. Whole blocks are settled here, since
@@ -271,17 +341,25 @@ function settle(state: EditorState, accept: boolean, id: string | number | null,
   const tr = state.tr;
   const { insertion, deletion } = state.schema.marks;
   const [drop, keep] = accept ? [deletion, insertion] : [insertion, deletion];
-  const blocks: { pos: number; node: Node; mark: Mark }[] = [];
+  const nodes: { pos: number; node: Node; mark: Mark }[] = [];
   state.doc.descendants((node, pos) => {
-    if (node.isInline) return false;
     const mark = node.marks.find((mark) => (mark.type === drop || mark.type === keep) && (id === null || mark.attrs.id === id));
-    if (mark) blocks.push({ pos, node, mark });
+    // Text to drop goes here too, as it is: the library's own pass takes a space with it when the
+    // text is between two (" b " of "a b c"), unlike the edit. Breaks to drop (zero-width spaces) it
+    // settles itself, joining the blocks around; breaks that stay go here, as it removes only a lone
+    // one, and a break inserted and joined again leaves two.
+    if (node.isInline) {
+      if (mark && (mark.type === drop ? !node.text?.includes(BREAK) : isBreak(node))) nodes.push({ pos, node, mark });
+      return false;
+    }
+    if (mark) nodes.push({ pos, node, mark });
     return mark?.type !== drop;
   });
-  for (const { pos, node, mark } of blocks.reverse()) {
+  for (const { pos, node, mark } of nodes.reverse()) {
     const { pos: at, deleted } = tr.mapping.mapResult(pos, 1);
     if (deleted) continue;
-    if (mark.type === drop) tr.deleteRange(at, at + node.nodeSize);
+    if (node.isInline) tr.delete(at, at + node.nodeSize);
+    else if (mark.type === drop) tr.deleteRange(at, at + node.nodeSize);
     else tr.removeNodeMark(at, mark);
   }
   inline(EditorState.create({ doc: tr.doc }), (inner) => {

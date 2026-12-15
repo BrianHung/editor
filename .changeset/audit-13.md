@@ -9,6 +9,7 @@
 "@editor-components/table": patch
 "@editor-components/review": patch
 "@editor-components/block-selection": patch
+"@editor-components/core": patch
 ---
 
 Media: a width or height under half a pixel, in Markdown or pasted HTML, is read as none rather than throwing; a fractional one is rounded.
@@ -37,7 +38,7 @@ Tables: a row or column covers the whole span of every merged cell in it, not on
 
 Review: rejecting a reviewed block's change closes the history, so it is its own undo step even right after typing in the block, as its documentation says.
 
-Suggestions: every edit in the suggest mode is recorded. Typing is recorded as before; any other edit (a paste, Enter, a join, a list, a mark, a divider) is recorded as the blocks it changed replaced, the old ones marked deleted and the new ones inserted, so rejecting gives the document back exactly and accepting leaves exactly the edit. Accepting and rejecting settle whole blocks themselves, which prosemirror-suggest-changes did by the text around them and threw on at the document's start. Pastes, the list shortcuts and dividers used to leave stray splits on reject or throw.
+Suggestions: every edit in the suggest mode is recorded. prosemirror-suggest-changes records it first (typing, Enter, a join, a type changed), kept where accepting and rejecting it settle exactly; anything else (a code block's text, a paste, a list made, a mark, a divider) is recorded as the blocks it changed replaced, the old ones marked deleted and the new ones inserted, so rejecting gives the document back exactly and accepting leaves exactly the edit. An edit inside a block marked deleted is refused and the block selected, so accepting never brings deleted text back. Accepting and rejecting settle whole blocks themselves, which prosemirror-suggest-changes did by the text around them and threw on at the document's start. `sequence` applies its commands' steps past the mode, which judges the transaction it dispatches whole, so Turn into a list, a toggle or a quote is suggested rather than doing nothing.
 
 Turn into on blocks selected as blocks turns them as a cursor in them would: an item's title is turned and its children stay after it, where the block selection, mapped through the item leaving its list, used to miss the title and leave it a paragraph. And the blocks stay selected when a table or a code block is at an end of them.
 
