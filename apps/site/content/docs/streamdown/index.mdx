@@ -1,0 +1,149 @@
+---
+title: Assistant replies with Streamdown
+description: Streamdown parses a streaming reply; the editor's code block header, links and tables draw it, so a reply looks like a Message. Copy to composer pastes it back in the box.
+---
+
+import { StreamdownDemo } from "@/pages/examples/streamdown/demo";
+import demo from "@/pages/examples/streamdown/demo.tsx?raw";
+import reply from "@/pages/examples/streamdown/parts/reply.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <StreamdownDemo />
+</ComponentPreview>
+
+## Installation
+
+<PackageManagers dlx="shadcn@latest add @editor/ai-chat" />
+
+<PackageManagers install="streamdown@^2.8.3" />
+
+Copy `reply.tsx` into your app:
+
+<CodeTabs collapse={12}>
+  <Code title="components/reply.tsx" label="reply.tsx" code={reply} />
+</CodeTabs>
+
+## Usage
+
+```tsx
+import { DefaultChatTransport } from "ai";
+import { Streamdown } from "streamdown";
+import { AiChat } from "@/components/ai-chat";
+
+<AiChat
+  transport={new DefaultChatTransport({ api: "/api/chat" })}
+  renderReply={(markdown, streaming) => (
+    <div data-slot="message">
+      <Streamdown data-slot="editor-content" isAnimating={streaming}>
+        {markdown}
+      </Streamdown>
+    </div>
+  )}
+/>;
+```
+
+`Reply`, in `reply.tsx`, is that with the components below. It renders `Streamdown` inside the same slots as a [Message](/docs/message/): `[data-slot=message]`, then `[data-slot=editor-content]` on Streamdown's root. The editor's content styles and the `--editor-message-*` tokens apply to what it draws, so a reply from Streamdown and a turn from `Message` look the same.
+
+## Components
+
+Streamdown takes a `components` map, as react-markdown does. A tag given as a string renders as that bare element, without Streamdown's classes, for the content styles to draw:
+
+```tsx
+import type { StreamdownProps } from "streamdown";
+
+const components: StreamdownProps["components"] = {
+  p: "p",
+  li: "li",
+  strong: "strong",
+  a: ({ node: _, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" />,
+  inlineCode: ({ node: _, ...props }) => <code {...props} />,
+  table: ({ node: _, ...props }) => (
+    <div data-node="table">
+      <table {...props} />
+    </div>
+  ),
+};
+```
+
+- **Headings, images, footnotes** (`h1`–`h6`, `img`, `sup`, `sub`, `section`) are bare elements too, so none of Streamdown's own classes or buttons show.
+- **Links** are bare `a` elements, drawn by the editor's link style.
+- **Tables** sit in `[data-node=table]`, the scroll area a table has in the editor, with its borders, header row and column widths.
+- **Code blocks** replace `pre`. Its `node` is the fence's HAST: the language from the `code` element's class, the code from its text. The block renders our header, `[data-slot=code-header]` with the language and Copy, over the code, the markup a `Message`'s code block has. `normalizeLanguage` and `languageLabel` from `@editor-components/code-block` turn `ts` into TypeScript, and `useCopy` from `@editor-components/react` is the Copy button's state.
+
+```tsx
+import { languageLabel, normalizeLanguage } from "@editor-components/code-block";
+import { useCopy } from "@editor-components/react";
+import type { StreamdownProps } from "streamdown";
+
+function CodeBlock({ language, code }: { language: string; code: string }) {
+  const { copied, copy } = useCopy();
+  return (
+    <pre data-language={language || undefined}>
+      <div data-slot="code-header">
+        <button type="button" data-slot="code-language" aria-disabled>
+          {languageLabel(language) || "Plain text"}
+        </button>
+        <span data-slot="code-actions">
+          <button type="button" data-slot="code-copy" data-copied={copied ? "" : undefined} aria-label="Copy code" onClick={() => copy(code)}>
+            Copy
+          </button>
+        </span>
+      </div>
+      <code>{code}</code>
+    </pre>
+  );
+}
+
+const components: StreamdownProps["components"] = {
+  pre: ({ node }) => {
+    const code = node?.children[0];
+    if (code?.type !== "element") return null;
+    const [, language = ""] = /language-([^\s,]+)/.exec(String(code.properties.className ?? "")) ?? [];
+    const text = code.children.map((child) => (child.type === "text" ? child.value : "")).join("");
+    return <CodeBlock language={normalizeLanguage(language)} code={text.replace(/\n$/, "")} />;
+  },
+};
+```
+
+## Streaming
+
+Streamdown completes the Markdown it has so far before it parses it (`parseIncompleteMarkdown`, on by default, through remend): an open `**`, link or fence is closed as it is drawn, and a fence's code shows as it comes. Pass `isAnimating` while the reply streams:
+
+```tsx
+import { Streamdown } from "streamdown";
+
+function Reply({ markdown, streaming }: { markdown: string; streaming: boolean }) {
+  return <Streamdown isAnimating={streaming}>{markdown}</Streamdown>;
+}
+```
+
+Streamdown's root sets `space-y-4`. `Reply` replaces it with the message's block gap, `space-y-[var(--editor-message-block-gap,var(--editor-block-gap))]`.
+
+## Copy to composer
+
+`CopyToComposer`, from `ai-chat.tsx`, puts a reply in the box as a paste of its Markdown. `markdownSlice` reads it with the box's own Markdown rules, as an open slice, so it joins a draft at the cursor:
+
+```tsx
+import { markdownSlice } from "@editor-components/markdown";
+import { useEditorView } from "@editor-components/react";
+import { useComposer } from "@/components/message-composer";
+
+function CopyToComposer({ markdown: reply }: { markdown: string }) {
+  const view = useEditorView();
+  const { focus } = useComposer();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (!view) return;
+        view.dispatch(view.state.tr.replaceSelection(markdownSlice(view.state, reply)).scrollIntoView());
+        focus();
+      }}
+    >
+      Copy to composer
+    </button>
+  );
+}
+```
+
+The reply arrives as nodes: a code block with its language, a quote, a list, bold and links. A table, which the box has no node for, is its Markdown, a paragraph a row, as a pasted table is. It renders anywhere under the box's `Editor.Root`; in `AiChat` that is the whole conversation.

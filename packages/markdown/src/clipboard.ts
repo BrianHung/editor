@@ -1,7 +1,7 @@
 import { definePlugin, facetValue } from "@editor-components/core";
-import { Fragment, type Node, Slice } from "prosemirror-model";
+import { Fragment, type Node, type Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
-import { contentRead, markdownOf } from "./markdown";
+import { markdownOf, markdownSlice } from "./markdown";
 import { markdownRules } from "./rules";
 
 /** Options for `defineMarkdownPaste`. */
@@ -28,7 +28,7 @@ export function defineMarkdownPaste({ test = looksLikeMarkdown }: MarkdownPasteO
           if (plain || $context.parent.type.spec.code || !facetValue(view.state, markdownRules).length || !test(text)) return passOn;
           // Open, so a single line of text joins the line it lands in, as pasted HTML does; a title
           // the schema adds to every document isn't part of what was pasted.
-          return Slice.maxOpen(contentRead(markdownOf(view.state).parse(text)), true);
+          return markdownSlice(view.state, text);
         },
       },
     }),

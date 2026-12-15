@@ -22,6 +22,7 @@ export const DOC_FOR_ITEM: Record<string, string> = {
   "link-preview": "link-popover",
   "page-preview": "link-popover",
   "math-editor": "math",
+  "mock-chat-transport": "ai-chat",
   "page-outline": "table-of-contents",
   "table-controls": "table",
   "video-controls": "video",

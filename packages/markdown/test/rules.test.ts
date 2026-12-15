@@ -52,6 +52,12 @@ describe("rules through the facet", () => {
     expect(markdown.serialize(doc(n("horizontal_rule")))).toBe("***\n");
   });
 
+  test("a table, without a table node, is its Markdown: a paragraph a row", () => {
+    const markdown = markdownFor(union(defineBasicExtension(), defineExtensionsMarkdown()));
+    const read = markdown.parse("Before\n\n| a | b |\n| - | - |\n| 1 | `2` |\n\nAfter");
+    expect(read.toString()).toBe('doc(paragraph("Before"), paragraph("| a | b |"), paragraph("| - | - |"), paragraph("| 1 | `2` |"), paragraph("After"))');
+  });
+
   test("syntax no rule reads stays text: math without the math package, HTML without code blocks, a container no rule knows", () => {
     const markdown = markdownFor(union(defineBasicExtension(), defineExtensionsMarkdown()));
     const read = markdown.parse("Costs $5 or $x$.\n\n<div>raw</div>\n\n:::unknown\nbody\n:::");

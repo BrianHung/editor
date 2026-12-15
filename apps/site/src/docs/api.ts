@@ -940,6 +940,10 @@ export const markdownFunctions: [string, string][] = [
   ],
   ["new Markdown(schema, rules)", "The same, built without an editor. Its `serializer` and `parser` are prosemirror-markdown's own."],
   [
+    "markdownSlice(state, text)",
+    "`text` read by the editor's Markdown as a paste of it is: a slice open at both ends, without a title the schema adds, for `tr.replaceSelection`.",
+  ],
+  [
     "streamMarkdown(markdown)",
     "Reads Markdown as it arrives: `push(chunk)` gives the document so far, reading only the blocks still being written, and `done()` the document as `markdown.parse` reads it.",
   ],
