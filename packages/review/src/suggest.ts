@@ -357,8 +357,62 @@ function asProposal(edit: Transaction, state: EditorState): Transaction {
  */
 const suggest = (tr: Transaction, state: EditorState) => {
   if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isSkipped(tr) || isAllowedDocChange(tr)) return tr;
-  return isHistoryTransaction(tr) ? allowDocChange(tr) : asProposal(tr, state);
+  // What an IME composes goes in as typed, so the composition isn't broken; it is recorded once it ends.
+  return isHistoryTransaction(tr) || isComposed(tr) ? allowDocChange(tr) : asProposal(tr, state);
 };
+
+/** Whether ProseMirror dispatched `tr` for text an IME is composing. */
+const isComposed = (tr: Transaction) => tr.getMeta("composition") != null;
+
+/** A composition the suggest mode let through: the state it started from, and the transactions since. */
+interface Composing {
+  before: EditorState;
+  trs: readonly Transaction[];
+}
+
+const composingKey = new PluginKey<Composing | null>("suggestedComposition");
+
+/**
+ * The composed text, as a suggestion against the document from before the composition: the edit
+ * taken back and recorded again. A peer's edit made during the composition leaves it as typed,
+ * since the composed steps no longer apply to that document.
+ */
+function recordComposition(state: EditorState, { before, trs }: Composing): Transaction | null {
+  if (trs.some((tr) => !isComposed(tr))) return null;
+  const edit = before.tr;
+  for (const tr of trs) for (const step of tr.steps) edit.step(step);
+  const proposal = asProposal(edit, before);
+  const tr = state.tr;
+  for (let i = edit.steps.length - 1; i >= 0; i--) tr.step(edit.steps[i]!.invert(edit.docs[i]!));
+  for (const step of proposal.steps) tr.step(step);
+  tr.setSelection(Selection.fromJSON(tr.doc, proposal.selection.toJSON())).setMeta(composingKey, null);
+  return allowDocChange(tr.setMeta(suggestChangesKey, { skip: true }));
+}
+
+/** Holds what an IME composes in the suggest mode, and records it as a suggestion once the composition ends. */
+const compositionPlugin = () =>
+  new Plugin<Composing | null>({
+    key: composingKey,
+    state: {
+      init: () => null,
+      apply(tr, value, old) {
+        if (tr.getMeta(composingKey) === null) return null;
+        if (value) return tr.docChanged ? { before: value.before, trs: [...value.trs, tr] } : value;
+        return isComposed(tr) && tr.docChanged && modeOf(old) === "suggest" ? { before: old, trs: [tr] } : null;
+      },
+    },
+    view: (view) => ({
+      update() {
+        if (view.composing || !composingKey.getState(view.state)) return;
+        // Not in the update that ended it: ProseMirror is still drawing that one.
+        queueMicrotask(() => {
+          const value = composingKey.getState(view.state);
+          if (view.isDestroyed || view.composing || !value) return;
+          view.dispatch(recordComposition(view.state, value) ?? view.state.tr.setMeta(composingKey, null));
+        });
+      },
+    }),
+  });
 
 /**
  * Suggested edits on prosemirror-suggest-changes: in the `"suggest"` mode, or through
@@ -371,6 +425,7 @@ export function defineSuggestions({ generateId }: SuggestionsOptions = {}): Exte
     facets.blockMarks.of(KINDS),
     definePlugin(suggestChanges()),
     definePlugin(suggestionsPlugin()),
+    definePlugin(compositionPlugin()),
     facets.dispatchFilters.of(suggest),
     generateId ? suggestionIds.of(generateId) : union(),
   );

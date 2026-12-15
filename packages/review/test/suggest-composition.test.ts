@@ -31,3 +31,13 @@ test("the suggest mode never refuses a transaction ProseMirror dispatches during
   view.dispatch(view.state.tr.insertText("你", 3).setMeta("composition", 1));
   expect(view.state.doc.eq(before)).toBe(false);
 });
+
+test("what an IME composed is recorded as a suggestion once the composition ends", async () => {
+  current = setup(union(defineBasicExtension(), defineSuggestions({ generateId: () => "s" }), defineMode({ mode: "suggest" })), "<p>hello</p>");
+  const { view } = current;
+  view.dispatch(view.state.tr.insertText("你", 6).setMeta("composition", 1));
+  expect(view.state.doc.textContent).toBe("hello你");
+  await Promise.resolve();
+  const composed = view.state.doc.firstChild!.lastChild!;
+  expect({ text: composed.text, marks: composed.marks.map((m) => m.type.name) }).toEqual({ text: "你", marks: ["insertion"] });
+});
