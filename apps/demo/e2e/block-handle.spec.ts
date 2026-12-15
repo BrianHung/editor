@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { positioned } from "./position";
 
-test("the handle follows the hovered block and centres on its first line; its menu moves the block", async ({ page }) => {
+test("the handle follows the hovered block and centres on its first line; its menu duplicates the block", async ({ page }) => {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   const options = page.getByRole("button", { name: "Block options" });
@@ -28,14 +28,13 @@ test("the handle follows the hovered block and centres on its first line; its me
       .toBe(0);
   }
 
-  // The heading, moved down one block from its menu, keeps the text focused.
-  const heading = text.locator(":scope > h3").first();
-  const before = await blocks.evaluateAll((els) => els.map((el) => el.tagName));
-  await heading.hover();
+  // The heading, duplicated from its menu, keeps the text focused.
+  const headings = text.locator(":scope > h3");
+  const count = await headings.count();
+  await headings.first().hover();
   await options.click();
-  await page.getByRole("menuitem", { name: /move down/i }).click();
-  const after = await blocks.evaluateAll((els) => els.map((el) => el.tagName));
-  expect(after.indexOf("H3")).toBe(before.indexOf("H3") + 1);
+  await page.getByRole("menuitem", { name: /duplicate/i }).click();
+  await expect(headings).toHaveCount(count + 1);
   await expect(text).toBeFocused();
 });
 

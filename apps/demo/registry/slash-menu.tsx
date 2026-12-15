@@ -175,8 +175,8 @@ export function slashCompletions({
       from: at.from,
       queryFrom: at.queryFrom,
       options: at.query ? (others ? [...found, ...turnInto] : found) : [...first, ...blocks],
-      // Asked again when the query starts or empties, for the suggested rows to come and go.
-      validFor: first.length ? (query: string) => !query === !at.query : /^(?:\S+ )*\S*$/,
+      // Asked again when the query starts or empties, for the suggested and Turn into rows to come and go.
+      validFor: (query: string) => !query === !at.query && /^(?:\S+ )*\S*$/.test(query),
       keepEmpty,
       closeOption,
       placeholder,

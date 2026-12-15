@@ -209,7 +209,7 @@ for (const mode of Object.keys(modes) as Mode[]) {
       await expect(block).toHaveClass(/ProseMirror-selectednode/);
     });
 
-    test("copy and paste: text holds each equation in dollar signs; the HTML pastes as an equation", async ({ page }) => {
+    test("copy and paste: text holds each equation in double dollar signs, as Notion reads it; the HTML pastes as an equation", async ({ page }) => {
       const { editor } = await open(page, mode);
       await newLine(page, editor);
       await page.keyboard.type("a $x^2$ b");
@@ -222,7 +222,7 @@ for (const mode of Object.keys(modes) as Mode[]) {
           return { text: data.getData("text/plain"), html: data.getData("text/html") };
         });
       // Once the editor has read the browser's selection.
-      await expect.poll(async () => (await copy()).text).toBe("a $x^2$ b");
+      await expect.poll(async () => (await copy()).text).toBe("a $$x^2$$ b");
       const copied = await copy();
       await page.keyboard.press(lineEnd);
       await page.keyboard.press("Enter");

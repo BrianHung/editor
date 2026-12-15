@@ -302,9 +302,9 @@ test("`/` opens the block menu at the cursor; typing filters, the arrows and Ent
   await expect(text).not.toHaveAttribute("aria-haspopup");
   await expect(menu.getByRole("group", { name: "Basic blocks" })).toBeVisible();
   await page.keyboard.type("head");
-  // Headings 1 to 4, then toggle headings 1 to 3.
-  await expect(menu.getByRole("option")).toHaveCount(7);
-  await expect(said).toHaveText(["Blocks, 7 results"]);
+  // Headings 1 to 4, then toggle headings 1 to 4.
+  await expect(menu.getByRole("option")).toHaveCount(8);
+  await expect(said).toHaveText(["Blocks, 8 results"]);
   await page.keyboard.press("ArrowDown");
   const highlighted = menu.locator("[role=option][data-highlighted]");
   await expect(highlighted).toHaveText(/Heading 2/);
