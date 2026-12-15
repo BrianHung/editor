@@ -1,10 +1,19 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { focusSettled } from "./keys";
 
-test("⌘K links the selection; the cursor in the link shows it; Tab moves in, Escape goes back; Remove takes it off", async ({ page }) => {
+/** The Notion page's text, with the cursor at its end and the pointer off it. */
+async function atEnd(page: Page) {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
+  // Off the text, so the toolbar a selection opens never comes up under a resting pointer, whose
+  // Turn into row opens its menu on hover and takes focus from the text.
+  await page.mouse.move(0, 0);
+  return text;
+}
+
+test("⌘K links the selection; the cursor in the link shows it; Tab moves in, Escape goes back; Remove takes it off", async ({ page }) => {
+  const text = await atEnd(page);
   await page.keyboard.type("see docs");
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
 
@@ -53,9 +62,7 @@ test("⌘K links the selection; the cursor in the link shows it; Tab moves in, E
 });
 
 test("Notion's ⌘K lists Recents under the field: typing narrows them, Enter links to the highlighted one", async ({ page }) => {
-  await page.goto("/");
-  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
-  await text.locator(":scope > p").last().click();
+  const text = await atEnd(page);
   await page.keyboard.type("see the plan");
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
   await page.keyboard.press("ControlOrMeta+k");

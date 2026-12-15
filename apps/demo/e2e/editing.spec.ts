@@ -15,6 +15,9 @@ async function openStyle(page: import("@playwright/test").Page, name: string) {
 async function atEnd(page: import("@playwright/test").Page) {
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
+  // Off the text, so the toolbar a selection opens never comes up under a resting pointer, whose
+  // Turn into row opens its menu on hover and takes focus from the text.
+  await page.mouse.move(0, 0);
   return text;
 }
 
@@ -195,7 +198,10 @@ test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 
 
   const turnInto = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: /^Turn into/ });
   await expect(turnInto).toHaveAccessibleName("Turn into: Bulleted list");
-  await turnInto.click();
+  // From the keys: the row also opens on hover, and a click landing as the hover opens it closes it.
+  await page.keyboard.press("Alt+F10");
+  await expect(turnInto).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("menuitemradio", { name: "Bulleted list" })).toHaveAttribute("aria-checked", "true");
   await expect(page.getByRole("menuitemradio", { name: "Text", exact: true })).toHaveAttribute("aria-checked", "false");
   await page.getByRole("menuitemradio", { name: "Heading 1", exact: true }).click();
