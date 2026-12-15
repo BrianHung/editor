@@ -24,7 +24,7 @@ import {
 import { isHistoryTransaction } from "prosemirror-history";
 import { Fragment, type Mark, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import { AddMarkStep, RemoveMarkStep } from "prosemirror-transform";
+import { AddMarkStep, RemoveMarkStep, ReplaceAroundStep, type Step } from "prosemirror-transform";
 
 /** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
 const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -65,28 +65,28 @@ const suggestionIds = defineFacet<() => string, () => string>({ combine: (ids) =
 const isSkipped = (tr: Transaction) => "skip" in (tr.getMeta(suggestChangesKey) ?? {});
 
 /**
+ * Whether history can invert `step`: prosemirror-suggest-changes makes some replace-around steps
+ * whose gap lies outside their range, which apply but can't be undone.
+ */
+const invertible = (step: Step) => !(step instanceof ReplaceAroundStep) || (step.from <= step.gapFrom && step.gapFrom <= step.gapTo && step.gapTo <= step.to);
+
+/**
  * Whether `proposal`, prosemirror-suggest-changes' record of `tr`, settles as `tr` would: rejected,
  * the document is as rejecting gave before; accepted, as accepting `tr` made as it is. The library
  * records much exactly (typing, an inserted break, a join), but not all: it can't mark a code
- * block's text, leaves some edits across blocks unrejectable, and makes some steps that can't be
- * inverted, so not undone. Compared over the top-level blocks the edit changed and two on each
- * side (rejecting a break joins it into the block before), so the check costs the edit, not the
- * document.
+ * block's text, and leaves some edits across blocks unrejectable. Compared over the top-level
+ * blocks the edit changed and two on each side (rejecting a break joins it into the block before),
+ * so the check costs the edit, not the document.
  */
 function settlesAsMade(state: EditorState, tr: Transaction, proposal: Transaction): boolean {
-  try {
-    for (const [i, step] of proposal.steps.entries()) step.invert(proposal.docs[i] ?? proposal.doc);
-    const before = state.doc;
-    const ranges = [changedChildren(before, proposal.doc), changedChildren(before, tr.doc)].filter((range) => range !== null);
-    if (!ranges.length) return true;
-    const from = Math.max(0, Math.min(...ranges.map((range) => range.from)) - 2);
-    const tail = Math.max(0, Math.min(...ranges.map((range) => range.tail)) - 2);
-    const part = (doc: Node) => padded(doc, doc.content.content.slice(from, doc.childCount - tail)).doc;
-    const settled = (doc: Node, accept: boolean) => settle(EditorState.create({ doc: part(doc) }), accept, null).doc;
-    return settled(proposal.doc, false).eq(settled(before, false)) && settled(proposal.doc, true).eq(settled(tr.doc, true));
-  } catch {
-    return false;
-  }
+  const before = state.doc;
+  const ranges = [changedChildren(before, proposal.doc), changedChildren(before, tr.doc)].filter((range) => range !== null);
+  if (!ranges.length) return true;
+  const from = Math.max(0, Math.min(...ranges.map((range) => range.from)) - 2);
+  const tail = Math.max(0, Math.min(...ranges.map((range) => range.tail)) - 2);
+  const part = (doc: Node) => padded(doc, doc.content.content.slice(from, doc.childCount - tail)).doc;
+  const settled = (doc: Node, accept: boolean) => settle(EditorState.create({ doc: part(doc) }), accept, null).doc;
+  return settled(proposal.doc, false).eq(settled(before, false)) && settled(proposal.doc, true).eq(settled(tr.doc, true));
 }
 
 /** The top-level children of `a` that `b` changes: how many come before them, and after. Null when it changes none. */
@@ -256,12 +256,16 @@ function asProposal(edit: Transaction, state: EditorState): Transaction {
   } catch {
     // Recorded as the blocks replaced, below.
   }
-  // Its selection is its own too, and may end up in a block it struck out, where typing on is
-  // refused; and it may take a struck block deleted whole into its own suggestion.
-  const keepsStruck = (proposal: Transaction) => struck.every(({ pos, node }) => proposal.doc.nodeAt(proposal.mapping.map(pos, 1))?.eq(node));
-  if (!proposal || isInStruck(proposal.selection.$head) || !keepsStruck(proposal) || !settlesAsMade(state, tr, proposal))
-    proposal = replacingBlocks(tr, generateId);
-  return asSuggestion(proposal.setMeta(suggestChangesKey, { skip: true }));
+  // The library's record is kept where history can undo it, its selection isn't in a block it
+  // struck out (where typing on is refused), it leaves the struck blocks deleted whole as they were
+  // rather than taking them into its own suggestion, and it settles as the edit was made.
+  const exact = (proposal: Transaction) =>
+    proposal.steps.every(invertible) &&
+    !isInStruck(proposal.selection.$head) &&
+    struck.every(({ pos, node }) => proposal.doc.nodeAt(proposal.mapping.map(pos, 1))?.eq(node)) &&
+    settlesAsMade(state, tr, proposal);
+  const recorded = proposal && exact(proposal) ? proposal : replacingBlocks(tr, generateId);
+  return asSuggestion(recorded.setMeta(suggestChangesKey, { skip: true }));
 }
 
 /**
@@ -439,7 +443,8 @@ function unmodified(node: Node, ours: (mark: Mark) => boolean, undo: boolean) {
     if (!undo) continue;
     const { type: what, attrName, previousValue, newValue } = mark.attrs;
     if (what === "nodeType") type = schema.nodes[previousValue] ?? type;
-    else if (what === "attr") attrs[attrName] = previousValue;
+    // An attribute the node's earlier type didn't have is stored as null: its default then.
+    else if (what === "attr") attrs[attrName] = previousValue ?? undefined;
     else if (what === "mark") {
       if (newValue) marks = schema.markFromJSON(newValue).removeFromSet(marks);
       if (previousValue) marks = schema.markFromJSON(previousValue).addToSet(marks);
