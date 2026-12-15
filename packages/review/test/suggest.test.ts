@@ -1,6 +1,7 @@
 import { allowDocChange, defineMode, deleteBackward, setMode, union } from "@editor-components/core";
 import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/basic";
+import { BlockSelection, defineBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
@@ -145,6 +146,40 @@ test("accepting or rejecting one suggestion settles that one alone, of any kind:
   expect(blocks()).toEqual(["paragraph:oXne", "heading:two", "paragraph:three"]);
 });
 
+test("a code block turned into a heading and then split, or turned into a list item, is recorded and settles exactly", () => {
+  const heading = ({ view }: ReturnType<typeof setup>) => view.dispatch(view.state.tr.setBlockType(1, 17, view.state.schema.nodes.heading!, { level: 1 }));
+  const edits: [string, string, (editor: ReturnType<typeof setup>) => void][] = [
+    ["Enter", "<pre><code>gamma beta gamma</code></pre><p>gamma</p>", (editor) => (heading(editor), editor.select(5), editor.press("Enter"))],
+    ["Enter at the start", "<pre><code>gamma beta gamma</code></pre><p>gamma</p>", (editor) => (heading(editor), editor.select(1), editor.press("Enter"))],
+    [
+      "Turn into a bulleted list",
+      "<ol><li><p>a</p><pre><code>b</code></pre></li><li><p>c</p></li></ol><pre><code>d</code></pre>",
+      ({ view, run }) => {
+        view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, 0, view.state.doc.content.size - view.state.doc.lastChild!.nodeSize)));
+        run(keepBlockSelection(blockTypesOf(view.state).find((type) => type.id === "bulleted-list")!.turnInto!));
+      },
+    ],
+  ];
+  for (const [name, content, edit] of edits) {
+    current?.destroy();
+    current = setup(
+      union(
+        defineBasicExtension(),
+        defineSuggestions({ generateId: () => `s${++id}` }),
+        defineBlockSelection({ marquee: false, announce: false }),
+        defineMode("suggest"),
+      ),
+      content,
+    );
+    const before = current.view.state.doc;
+    edit(current);
+    const suggested = current.view.state;
+    expect(suggested.doc.eq(before), name).toBe(false);
+    rejectAllChanges(setMode(suggested, "edit"), (tr) => expect(tr.doc.toString(), name).toBe(before.toString()));
+    acceptAllChanges(setMode(suggested, "edit"), (tr) => tr.doc.check());
+  }
+});
+
 test("random edits, then their suggestions settled one at a time in random order: rejecting each gives back the document, and accepting each what accepting all gives", () => {
   let seed = 9001;
   const random = (n: number) => {
@@ -160,7 +195,8 @@ test("random edits, then their suggestions settled one at a time in random order
       () => `<p><strong>${text()}</strong> ${text()}</p>`,
       () => `<ul><li><p>${text()}</p></li><li><p>${text()}</p></li></ul>`,
       () => `<blockquote><p>${text()}</p></blockquote>`,
-    ][random(5)]!();
+      () => `<pre><code>${text()}</code></pre>`,
+    ][random(6)]!();
   /** `state`'s suggestions settled one at a time by `settle`, in random order, each answering true and settling its own. */
   const oneByOne = (state: EditorState, settle: (id: string) => Command, where: string) => {
     for (let left = changesOf(state); left.length; left = changesOf(state)) {
@@ -190,7 +226,7 @@ test("random edits, then their suggestions settled one at a time in random order
       });
       const [a = 1, b = 1] = [positions[random(positions.length)], positions[random(positions.length)]].sort((x = 0, y = 0) => x - y);
       const { tr } = view.state;
-      const kind = random(6);
+      const kind = random(7);
       if (kind === 0) tr.insertText("ny", a, b);
       else if (kind === 1) {
         view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, tr.doc.resolve(a).start())));
@@ -203,6 +239,7 @@ test("random edits, then their suggestions settled one at a time in random order
         if (range && target != null) tr.lift(range, target);
       } else if (kind === 4 && a < b) tr.removeMark(a, b, schema.marks.strong!);
       else if (kind === 5) tr.split(a);
+      else if (kind === 6) tr.setBlockType(a, b, schema.nodes.code_block!);
       if (tr.docChanged) view.dispatch(closeHistory(tr));
     }
     const suggested = setMode(view.state, "edit");
@@ -630,7 +667,7 @@ test("an edit beside a list whose type change is suggested, inside it, records w
   expect(marked).toBe(false);
 });
 
-test("a chain of edits in the suggest mode, accepted, gives what the same chain gives in the edit mode: exactly, or beside a struck block the same text", () => {
+test("a chain of edits in the suggest mode, accepted, gives what the same chain gives in the edit mode: exactly, or beside a struck block the same text in the same blocks, but for joins left undone", () => {
   let seed = 0;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;
@@ -655,6 +692,11 @@ test("a chain of edits in the suggest mode, accepted, gives what the same chain 
     ({ press }) => press("Delete"),
     ({ press }) => press("Mod-b"),
     ({ view }) => paste(view, "<p>pasted</p><p>text</p>"),
+    ({ view, select, press }, from) => {
+      select(from);
+      view.dispatch(view.state.tr.setBlockType(from, from, view.state.schema.nodes.heading!, { level: 1 }));
+      press("Enter");
+    },
   ];
   const settled = (state: EditorState) => {
     let tr = state.tr;
@@ -662,16 +704,39 @@ test("a chain of edits in the suggest mode, accepted, gives what the same chain 
     return tr;
   };
   /**
-   * `doc`'s text, each character with its marks but whitespace: ProseMirror's toggleMark leaves
-   * whitespace at a selection's ends unmarked, judged by the text node there, and suggestions part
-   * text into more nodes.
+   * `doc`'s textblocks, by type, each character of their text with its marks but whitespace:
+   * ProseMirror's toggleMark leaves whitespace at a selection's ends unmarked, judged by the text
+   * node there, and suggestions part text into more nodes.
    */
-  const textOf = (doc: Node) => {
-    const chars: string[] = [];
-    doc.descendants((node) => {
-      for (const char of node.text ?? "") chars.push(/\s/.test(char) ? char : `${char}${node.marks.map((mark) => mark.type.name).join("+")}`);
+  const blocksOf = (doc: Node) => {
+    const blocks: { type: string; listed: boolean; chars: string[] }[] = [];
+    doc.descendants((node, pos) => {
+      if (!node.isTextblock) return true;
+      const chars: string[] = [];
+      node.forEach((child) => {
+        for (const char of child.text ?? "") chars.push(/\s/.test(char) ? char : `${char}${child.marks.map((mark) => mark.type.name).join("+")}`);
+      });
+      const $pos = doc.resolve(pos);
+      blocks.push({ type: `${node.type.name}${node.attrs.level ?? ""}`, listed: $pos.depth > 0 && $pos.parent.type.name === "list_item", chars });
+      return false;
     });
-    return chars.join(" ");
+    return blocks;
+  };
+  /**
+   * Whether `got`'s textblocks are `want`'s but as the review README allows beside a struck block:
+   * in a list `want` took them out of, as the list's paragraph, or parted where `want` joined them.
+   */
+  const partedAlike = (got: Node, want: Node) => {
+    const [a, b] = [blocksOf(got), blocksOf(want)];
+    let i = 0;
+    for (const block of b) {
+      const first = a[i++];
+      if (!first || (first.type !== block.type && !(first.listed && !block.listed && first.type === "paragraph"))) return false;
+      let chars = first.chars;
+      while (chars.length < block.chars.length && i < a.length) chars = [...chars, ...a[i++]!.chars];
+      if (chars.join(" ") !== block.chars.join(" ")) return false;
+    }
+    return i === a.length;
   };
   let [made, refused, laidOut] = [0, 0, 0];
   for (let round = 0; round < 1000; round++) {
@@ -714,9 +779,9 @@ test("a chain of edits in the suggest mode, accepted, gives what the same chain 
       before.descendants((node) => !(struck ||= node.isBlock && node.marks.some((mark) => mark.type.name === "deletion")));
       if (!struck || got.toString() === want.toString()) expect(got.toString(), where).toBe(want.toString());
       else {
-        // Beside a struck block, the blocks may be parted otherwise: a list keeps its struck items,
-        // and text holding a suggestion can't join a code block.
-        expect(textOf(got), where).toBe(textOf(want));
+        // Beside a struck block, a list keeps the items it was in, and a join across one is left
+        // undone, as the review README says.
+        expect(partedAlike(got, want), `${where}: ${got} for ${want}`).toBe(true);
         laidOut++;
       }
     }

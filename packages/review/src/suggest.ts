@@ -84,7 +84,23 @@ function settlesAsMade(state: EditorState, tr: Transaction, proposal: Transactio
   const tail = Math.max(0, Math.min(...ranges.map((range) => range.tail)) - 2);
   const part = (doc: Node) => padded(doc, doc.content.content.slice(from, doc.childCount - tail)).doc;
   const settled = (doc: Node, accept: boolean) => settle(EditorState.create({ doc: part(doc) }), accept, null).doc;
-  return settled(proposal.doc, false).eq(settled(before, false)) && settled(proposal.doc, true).eq(settled(tr.doc, true));
+  return typesGoBack(part(proposal.doc)) && settled(proposal.doc, false).eq(settled(before, false)) && settled(proposal.doc, true).eq(settled(tr.doc, true));
+}
+
+/**
+ * Whether each block of `doc` whose type is suggested could be given its type back as it is. A code
+ * block made a heading and then split holds a suggested break, a mark a code block can't hold, so
+ * rejecting the heading alone couldn't be done.
+ */
+function typesGoBack(doc: Node): boolean {
+  let back = true;
+  doc.descendants((node) => {
+    for (const mark of node.marks)
+      if (mark.type.name === "modification" && mark.attrs.type === "nodeType")
+        back &&= !!doc.type.schema.nodes[mark.attrs.previousValue]?.validContent(node.content);
+    return back;
+  });
+  return back;
 }
 
 /** The top-level children of `a` that `b` changes: how many come before them, and after. Null when it changes none. */
@@ -533,13 +549,17 @@ function settle(state: EditorState, accept: boolean, id: string | number | null,
   const ours = (mark: Mark) => id === null || mark.attrs.id === id;
   const edits: { pos: number; edit: (at: number) => unknown }[] = [];
   const breaks: { pos: number; mark: Mark }[] = [];
+  const markups: ({ pos: number } & ReturnType<typeof unmodified>)[] = [];
+  const inKept = ($pos: ResolvedPos) => {
+    for (let depth = $pos.depth; depth > 0; depth--) if ($pos.node(depth).marks.some((mark) => mark.type === keep && ours(mark))) return true;
+    return false;
+  };
   state.doc.descendants((node, pos) => {
     if (keepStruck && isStruck(node)) return false;
     const mark = node.marks.find((mark) => (mark.type === drop || mark.type === keep) && ours(mark));
     const end = (at: number) => at + node.nodeSize;
     if (node.marks.some((mark) => mark.type === modification && ours(mark))) {
-      const { type, attrs, marks } = unmodified(node, ours, !accept);
-      edits.push({ pos, edit: (at) => tr.setNodeMarkup(at, type, attrs, marks) });
+      markups.push({ pos, ...unmodified(node, ours, !accept) });
     }
     if (node.isInline) {
       // A break to drop joins its block to the next; one to keep goes, its blocks staying parted.
@@ -554,8 +574,9 @@ function settle(state: EditorState, accept: boolean, id: string | number | null,
       return false;
     }
     if (mark) edits.push({ pos, edit: (at) => tr.removeNodeMark(at, mark) });
-    // A break joined into a block that can't mark its text (a code block) is left there unmarked.
-    if (node.isTextblock && id === null && keep && !node.type.allowsMarkType(keep))
+    // A break joined into a block that can't mark its text (a code block) is left there unmarked,
+    // the suggestion of the block it went into, or of none.
+    if (node.isTextblock && keep && !node.type.allowsMarkType(keep) && (id === null || mark || inKept(state.doc.resolve(pos))))
       node.forEach((child, offset) => {
         for (let i = child.text?.indexOf(BREAK) ?? -1; i >= 0; i = child.text?.indexOf(BREAK, i + 1) ?? -1)
           edits.push({ pos: pos + 1 + offset + i, edit: (at) => tr.delete(at, at + 1) });
@@ -575,6 +596,15 @@ function settle(state: EditorState, accept: boolean, id: string | number | null,
   for (const { pos, mark } of breaks) {
     const at = mapped(pos);
     if (at !== null) tr.delete(at, markEnd(tr.doc, at, mark));
+  }
+  // Last, once each block holds what it will: a type that can't take that back, as a code block
+  // can't take another suggestion's marks, stays suggested.
+  for (const { pos, type, attrs, marks } of markups.reverse()) {
+    const at = mapped(pos);
+    if (at === null) continue;
+    const $at = tr.doc.resolve(at);
+    const node = $at.nodeAfter;
+    if (node && $at.parent.canReplaceWith($at.index(), $at.index() + 1, type) && type.validContent(node.content)) tr.setNodeMarkup(at, type, attrs, marks);
   }
   return tr.setMeta(suggestChangesKey, { skip: true });
 }
