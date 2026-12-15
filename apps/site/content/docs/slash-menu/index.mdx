@@ -9,6 +9,12 @@ import demo from "@/pages/examples/slash-menu/demo.tsx?raw";
 import slashMenu from "@/registry/slash-menu.tsx?raw";
 import { SlashMenuInPopover } from "@/pages/examples/composition/slash-menu-popover";
 import popoverDemo from "@/pages/examples/composition/slash-menu-popover.tsx?raw";
+import { SlashMenuOwnBlock } from "@/pages/examples/slash-menu/own-block";
+import ownBlockDemo from "@/pages/examples/slash-menu/own-block.tsx?raw";
+import { SlashMenuControlled } from "@/pages/examples/slash-menu/controlled";
+import controlledDemo from "@/pages/examples/slash-menu/controlled.tsx?raw";
+import { CompactSlashMenu } from "@/pages/examples/slash-menu/compact";
+import compactDemo from "@/pages/examples/slash-menu/compact.tsx?raw";
 
 <ComponentPreview code={demo}>
   <SlashMenuDemo />
@@ -125,21 +131,25 @@ function MySlashMenu() {
 
 A block of your own is a node and a block type that your extension adds; the `/` menu, Turn into and the toolbar offer it wherever the extension is. Its `icon` names one in `editor-icons`:
 
-```tsx
-import { defineBasicExtension } from "@editor-components/basic";
-import { defineNodes, insertNode, union } from "@editor-components/core";
-import { blockTypes } from "@editor-components/extensions/block-types";
+<ComponentPreview code={ownBlockDemo}>
+  <SlashMenuOwnBlock />
+</ComponentPreview>
 
-const note = defineNodes({
-  note: { group: "block", content: "inline*", parseDOM: [{ tag: "aside" }], toDOM: () => ["aside", { "data-node": "note" }, 0] },
-});
+### Blocks the app chooses
 
-const extension = union(
-  defineBasicExtension(),
-  note,
-  blockTypes.of({ id: "note", title: "Note", group: "text", icon: "callout", keywords: ["aside"], node: "note", insert: insertNode("note") }),
-);
-```
+`filter` is the app's to change: here checkboxes, one per group the editor's block types fall in, decide what the menu offers. Keep `filter` stable (`useCallback`) so it changes only when the choice does.
+
+<ComponentPreview code={controlledDemo}>
+  <SlashMenuControlled />
+</ComponentPreview>
+
+### Compact
+
+The menu's `--editor-menu-*` tokens restyle it: smaller icons, no descriptions or Markdown hints. The menu portals out of the editor, so `PortalContainerProvider` puts it in an element under the same tokens.
+
+<ComponentPreview code={compactDemo}>
+  <CompactSlashMenu />
+</ComponentPreview>
 
 ### Fewer blocks
 
@@ -166,3 +176,9 @@ const noMath = (type: BlockType) => type.group !== "math";
 ### BlockType
 
 <PropsTable rows={api.blockType} />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="slash-menu" />

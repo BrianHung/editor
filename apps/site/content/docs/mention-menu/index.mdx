@@ -7,6 +7,14 @@ import * as api from "@/docs/api";
 import { MentionMenuDemo } from "@/pages/examples/mention-menu/demo";
 import demo from "@/pages/examples/mention-menu/demo.tsx?raw";
 import mentionMenu from "@/registry/mention-menu.tsx?raw";
+import { MentionMenuSearch } from "@/pages/examples/mention-menu/search";
+import searchDemo from "@/pages/examples/mention-menu/search.tsx?raw";
+import { MentionMenuAppPeople } from "@/pages/examples/mention-menu/app-people";
+import appPeopleDemo from "@/pages/examples/mention-menu/app-people.tsx?raw";
+import { MentionMenuOwnRows } from "@/pages/examples/mention-menu/own-rows";
+import ownRowsDemo from "@/pages/examples/mention-menu/own-rows.tsx?raw";
+import { MentionMenuRestyled } from "@/pages/examples/mention-menu/restyled";
+import restyledDemo from "@/pages/examples/mention-menu/restyled.tsx?raw";
 
 <ComponentPreview code={demo}>
   <MentionMenuDemo />
@@ -93,6 +101,40 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 </Editor.Root>
 ```
 
+## Examples
+
+### Search as you type
+
+A section with `search` in place of `items` asks again as the query changes, with an `AbortSignal` for the answer no longer wanted, and shows placeholder rows while it waits. Here a slow stand-in for a server finds issues; `empty` says what shows when none match.
+
+<ComponentPreview code={searchDemo}>
+  <MentionMenuSearch />
+</ComponentPreview>
+
+### People the app owns
+
+The menu lists what its props hold now, so the app keeps the list in its own state and the menu follows it. The button adds someone to the team; type @ before and after.
+
+<ComponentPreview code={appPeopleDemo}>
+  <MentionMenuAppPeople />
+</ComponentPreview>
+
+### Rows of your own
+
+For rows `MentionMenu` doesn't draw, add `mentionCompletions(items)` as a completion source and give `AutocompleteMenu` a row of your own. Picking a row still inserts a mention, because the completion carries it.
+
+<ComponentPreview code={ownRowsDemo}>
+  <MentionMenuOwnRows />
+</ComponentPreview>
+
+### Restyled
+
+A mention in the text reads the `--editor-mention-*` tokens and the menu reads `--editor-menu-*`, so tokens on a wrapping element restyle both inside it alone.
+
+<ComponentPreview code={restyledDemo}>
+  <MentionMenuRestyled />
+</ComponentPreview>
+
 ## Dates
 
 Dates are their own entry, `@editor-components/mentions/dates`, so an editor with `@` mentions alone doesn't load their parsing, words and picker. With `dates`, the menu lists days first: Today and Tomorrow, then what you type (`tom`, `next fri`, `dec 25`). Add `defineDateMentions()` beside `defineMentions()`, and draw mentions with `defineDateMentionViews()` in place of `defineMentionViews()`, so a date shows relative to today and opens its picker:
@@ -148,3 +190,9 @@ Any other string is a kind of your own, shown with its icon and label. A mention
 ### Person
 
 <PropsTable rows={api.person} />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="mention-menu" />

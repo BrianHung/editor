@@ -51,6 +51,10 @@ const rules: MarkdownRules = {
             `### ${family[0]?.toUpperCase()}${family.slice(1)}\n\n${markdownTable(["Token", "Default (light / dark)", "What it styles"], rows)}`,
         )
         .join("\n\n"),
+    CssVariables: ({ page = "" }) =>
+      Object.entries(api.cssVariables[page] ?? {})
+        .map(([part, rows], _, all) => `${all.length > 1 ? `${part}:\n\n` : ""}${markdownTable(["Variable", "Default (light / dark)"], rows)}`)
+        .join("\n\n"),
     RegistryNeeds: ({ items = "" }) => {
       const needs = registryNeeds(items);
       return needs.length ? `Add the items it needs the same way: ${needs.map((n) => `[\`${n}\`](${SITE}/docs/${DOC_FOR_ITEM[n] ?? n}/)`).join(", ")}.` : "";

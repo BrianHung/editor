@@ -10,6 +10,10 @@ import source from "@/registry/block-handle.tsx?raw";
 import blockMenu from "@/registry/block-menu.tsx?raw";
 import { BlockHandleWithOwnMenu } from "@/pages/examples/composition/block-handle-menu";
 import ownMenuDemo from "@/pages/examples/composition/block-handle-menu.tsx?raw";
+import { BlockHandleAppActions } from "@/pages/examples/block-handle/app-actions";
+import appActionsDemo from "@/pages/examples/block-handle/app-actions.tsx?raw";
+import { BlockHandleRestyled } from "@/pages/examples/block-handle/restyled";
+import restyledDemo from "@/pages/examples/block-handle/restyled.tsx?raw";
 
 <ComponentPreview code={demo}>
   <BlockHandleDemo />
@@ -142,27 +146,21 @@ function ShortMenu() {
 
 The menu's keys (⌘⌃L, ⌘⇧M, ⌘⇧⌥X) are `useBlockMenuKeys()`, which `BlockHandle` binds; call it beside a handle of your own that keeps them.
 
-### More actions
+### Actions that change the app
 
-`children` adds actions to the default menu, in a group of their own:
+`children` adds actions to the default menu, in a group of their own. Here Pin to the top writes the block's text into the app's own state, which the list above the editor shows; `lastEdited` fills the menu's footer.
 
-```tsx
-import { useEditorView } from "@editor-components/react";
-import { BlockHandle } from "@/components/ui/block-handle";
-import { useBlockMenu } from "@/components/ui/block-menu";
-import { EditorMenuItem } from "@/components/ui/editor-menu";
+<ComponentPreview code={appActionsDemo}>
+  <BlockHandleAppActions />
+</ComponentPreview>
 
-function CopyTextItem() {
-  const { block } = useBlockMenu();
-  const view = useEditorView();
-  const copy = () => block && view && navigator.clipboard.writeText(view.state.doc.textBetween(block.from, block.to, "\n"));
-  return <EditorMenuItem onClick={copy}>Copy text</EditorMenuItem>;
-}
+### Restyled
 
-<BlockHandle onComment={openThread} lastEdited={() => ({ name: "Ada", when: "Today at 5:03 PM" })}>
-  <CopyTextItem />
-</BlockHandle>;
-```
+The handle, the drop line and selected blocks read `--editor-handle-*`, `--editor-drop-indicator-*` and `--editor-block-selection`, so tokens on a wrapping element restyle them inside it alone. `slash={false}` makes + add an empty block without opening a slash menu.
+
+<ComponentPreview code={restyledDemo}>
+  <BlockHandleRestyled />
+</ComponentPreview>
 
 ## Selecting several blocks
 
@@ -198,3 +196,9 @@ if (isBlockSelection(view.state.selection)) view.state.selection.blocks; // [{ n
 ### BlockHandle
 
 <PropsTable rows={api.blockHandleProps} />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="block-handle" />

@@ -7,6 +7,12 @@ import * as api from "@/docs/api";
 import { TableDemo } from "@/pages/examples/table/demo";
 import demo from "@/pages/examples/table/demo.tsx?raw";
 import source from "@/registry/table-controls.tsx?raw";
+import { TableHeaderSwitches } from "@/pages/examples/table/header-switches";
+import headerSwitchesDemo from "@/pages/examples/table/header-switches.tsx?raw";
+import { TableFixedColumns } from "@/pages/examples/table/fixed-columns";
+import fixedColumnsDemo from "@/pages/examples/table/fixed-columns.tsx?raw";
+import { TableRestyled } from "@/pages/examples/table/restyled";
+import restyledDemo from "@/pages/examples/table/restyled.tsx?raw";
 
 <ComponentPreview code={demo}>
   <TableDemo />
@@ -142,6 +148,30 @@ On a [page](/docs/page-editor/), a table can reach the page's edges and keep its
 
 ## Examples
 
+### Header switches of your own
+
+App buttons can read the table at the cursor with `useEditorState` and run `toggleTableHeader(tablePos, axis)` with `useCommand`. Put the cursor in a cell, then turn the first row or column into headers:
+
+<ComponentPreview code={headerSwitchesDemo}>
+  <TableHeaderSwitches />
+</ComponentPreview>
+
+### Fixed columns
+
+`defineTable({ resizable: false })` leaves out the column resize handles, and `--editor-table-column-width` sets each column's width. A table wider than its box scrolls sideways:
+
+<ComponentPreview code={fixedColumnsDemo}>
+  <TableFixedColumns />
+</ComponentPreview>
+
+### Restyled
+
+The `--editor-table-*` tokens on an element restyle the tables inside it. The header cells, the padding and the borders change here, and the controls take on the accent:
+
+<ComponentPreview code={restyledDemo}>
+  <TableRestyled />
+</ComponentPreview>
+
 ### Your own controls
 
 `useTableControls()` and the `TableControls` parts from `@editor-components/table/react` are unstyled: `[data-slot=table-grip]`, `[data-slot=table-add]`, `[data-slot=table-corner]` and `[data-slot=table-drop]` (where a dragged grip's line lands, at `controls.moving.anchor`), with `data-axis`, `data-active`, `data-near` (a + bar, while the pointer is in the last column or row) and `data-dragging`.
@@ -170,3 +200,9 @@ Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and 
 ### Commands
 
 <DefList rows={api.tableCommands} />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="table" />

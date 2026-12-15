@@ -7,6 +7,12 @@ import * as api from "@/docs/api";
 import { FormattingToolbarDemo } from "@/pages/examples/formatting-toolbar/demo";
 import demo from "@/pages/examples/formatting-toolbar/demo.tsx?raw";
 import source from "@/registry/formatting-toolbar.tsx?raw";
+import { BubbleToolbarAbove } from "@/pages/examples/formatting-toolbar/bubble";
+import bubbleDemo from "@/pages/examples/formatting-toolbar/bubble.tsx?raw";
+import { ToolbarWithOwnButton } from "@/pages/examples/formatting-toolbar/own-button";
+import ownButtonDemo from "@/pages/examples/formatting-toolbar/own-button.tsx?raw";
+import { RestyledToolbar } from "@/pages/examples/formatting-toolbar/restyled";
+import restyledDemo from "@/pages/examples/formatting-toolbar/restyled.tsx?raw";
 
 <ComponentPreview code={demo}>
   <FormattingToolbarDemo />
@@ -54,7 +60,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-`FormattingToolbar` is a row of mark buttons. `BubbleToolbar` shows after selected text, a card below and right of where the selection ends (`placement="above"` centres a bar over it, as Linear's): turn into, the marks, link, equation, color and clear formatting, then quote, code block, lists and, with `onComment`, Comment. Turn into and the other menus that open beside their row open on hover.
+`FormattingToolbar` is a row of mark buttons. `BubbleToolbar` shows after selected text, a card below and right of where the selection ends (`placement="above"` centres a bar over it): turn into, the marks, link, equation, color and clear formatting, then quote, code block, lists and, with `onComment`, Comment. Turn into and the other menus that open beside their row open on hover.
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -99,6 +105,30 @@ import { openLink } from "@/components/page-editor";
 
 ## Examples
 
+### Over the selection
+
+`BubbleToolbar` is the same buttons, shown only while text is selected. `placement="above"` centres it over the selection instead of after it:
+
+<ComponentPreview code={bubbleDemo}>
+  <BubbleToolbarAbove />
+</ComponentPreview>
+
+### A button of your own
+
+`Toolbar.Button` runs any ProseMirror command and is disabled when the command wouldn't apply. Give it the registry's `toolbarButton` classes and it sits in the row like the marks:
+
+<ComponentPreview code={ownButtonDemo}>
+  <ToolbarWithOwnButton />
+</ComponentPreview>
+
+### Restyled
+
+The `--editor-toolbar-*` tokens, set on an element, restyle every toolbar inside it and nothing else: here round, larger buttons with an accent of their own.
+
+<ComponentPreview code={restyledDemo}>
+  <RestyledToolbar />
+</ComponentPreview>
+
 ### Your own buttons
 
 Fewer buttons, and an action of yours:
@@ -123,3 +153,9 @@ import { openLink } from "@/components/page-editor";
 ### BubbleToolbar
 
 <PropsTable rows={api.bubbleToolbarProps} />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="formatting-toolbar" />

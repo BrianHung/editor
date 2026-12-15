@@ -1,0 +1,34 @@
+import { defineBasicExtension } from "@editor-components/basic";
+import { Editor } from "@editor-components/react";
+import { Toolbar } from "@editor-components/toolbar/react";
+import type { Command } from "prosemirror-state";
+import { FormattingToolbar, toolbarButton, toolbarSeparator } from "@/components/ui/formatting-toolbar";
+
+const extension = defineBasicExtension();
+
+/** The app's own command: the selected text in capitals. With nothing selected it can't run, so its button is disabled. */
+const uppercase: Command = (state, dispatch) => {
+  const { from, to, empty } = state.selection;
+  if (empty) return false;
+  dispatch?.(state.tr.insertText(state.doc.textBetween(from, to).toUpperCase(), from, to));
+  return true;
+};
+
+export function ToolbarWithOwnButton() {
+  return (
+    <Editor.Root extension={extension} defaultContent="<p>Select a word, then make it bold, italic, code, or capitals.</p>">
+      <div className="flex w-full max-w-xl flex-col gap-4">
+        <FormattingToolbar
+          marks={["strong", "em", "code"]}
+          className="w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-1 shadow-editor-menu"
+        >
+          <div className={toolbarSeparator} />
+          <Toolbar.Button aria-label="Capitals" command={uppercase} className={toolbarButton}>
+            Aa
+          </Toolbar.Button>
+        </FormattingToolbar>
+        <Editor.Content aria-label="Formatting toolbar with a button of the app's" />
+      </div>
+    </Editor.Root>
+  );
+}

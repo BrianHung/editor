@@ -9,6 +9,12 @@ import demo from "@/pages/examples/page-editor/demo.tsx?raw";
 import pageEditor from "@/registry/page-editor.tsx?raw";
 import { PageWithAppTitle } from "@/pages/examples/composition/page-title";
 import titleDemo from "@/pages/examples/composition/page-title.tsx?raw";
+import { PageEditorViewMode } from "@/pages/examples/page-editor/view-mode";
+import viewModeDemo from "@/pages/examples/page-editor/view-mode.tsx?raw";
+import { PageEditorSavedMarkdown } from "@/pages/examples/page-editor/saved-markdown";
+import savedMarkdownDemo from "@/pages/examples/page-editor/saved-markdown.tsx?raw";
+import { PageEditorRestyled } from "@/pages/examples/page-editor/restyled";
+import restyledDemo from "@/pages/examples/page-editor/restyled.tsx?raw";
 
 <ComponentPreview code={demo} align="start">
   <PageEditorDemo />
@@ -171,6 +177,30 @@ The title here is the app's own field, kept in its state rather than in the docu
   <PageWithAppTitle />
 </ComponentPreview>
 
+### Viewing and editing
+
+`mode` is state the app owns. In `"view"` the page is read-only and draws none of its menus, handles or toolbar. Switching back to `"edit"` keeps the document:
+
+<ComponentPreview code={viewModeDemo} align="start">
+  <PageEditorViewMode />
+</ComponentPreview>
+
+### Saving as Markdown
+
+A part of your own inside `PageEditor` reads the editor with `useEditorState`. This one hands the app the page as Markdown whenever the document changes, using `markdownOf`, which builds the serializer from the page's own extensions:
+
+<ComponentPreview code={savedMarkdownDemo} align="start">
+  <PageEditorSavedMarkdown />
+</ComponentPreview>
+
+### Restyled
+
+Tokens set on an element restyle every editor inside it and leave the rest of the app alone. Here a serif, a warmer accent and rounder menus apply to one page; [Theming](/docs/theming/) lists every token:
+
+<ComponentPreview code={restyledDemo} align="start">
+  <PageEditorRestyled />
+</ComponentPreview>
+
 ### Comments
 
 `onComment` shows Comment in the toolbar and in each block's menu, and is called with the view, the text to comment on selected:
@@ -192,3 +222,9 @@ The title here is the app's own field, kept in its state rather than in the docu
 ### definePage
 
 <PropsTable rows={api.definePageOptions} />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="page-editor" />
