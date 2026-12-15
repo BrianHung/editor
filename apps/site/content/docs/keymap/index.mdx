@@ -25,7 +25,9 @@ import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 
-<Editor.Root extension={union(defineComposer(), defineMessage())}>
+const extension = union(defineComposer(), defineMessage());
+
+<Editor.Root extension={extension}>
   <MessageComposer onSend={({ text }) => post(text)}>
     <MessageComposer.Content />
   </MessageComposer>
@@ -46,7 +48,9 @@ import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 
-<Editor.Root extension={union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())}>
+const extension = union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
+
+<Editor.Root extension={extension}>
   <MessageComposer onSend={({ text }) => post(text)}>…</MessageComposer>
 </Editor.Root>;
 ```
@@ -59,7 +63,9 @@ import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 
-<Editor.Root extension={union(defineComposer(), continueListOnSend(), editLastOnArrowUp(), defineMessage())}>
+const extension = union(defineComposer(), continueListOnSend(), editLastOnArrowUp(), defineMessage());
+
+<Editor.Root extension={extension}>
   <MessageComposer onEditLast={editLast} onSend={({ text }) => post(text)}>…</MessageComposer>
 </Editor.Root>
 ```

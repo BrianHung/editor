@@ -77,6 +77,8 @@ export default function Page() {
 }
 ```
 
+The extension is made once, outside the component (or with `useMemo` where it depends on props): the editor builds its state from it as it mounts, and ignores a new one a later render hands it, with a warning in development.
+
 Import only the CSS you use: `tokens.css`, `base.css` for the text, and the `styles.css` of each package you install that draws something (here `extensions` and `code-block`, which `defineBasicExtension` uses). Add a package, add its stylesheet: `@editor-components/table/styles.css` with `@editor-components/table`. [Styling](/docs/styling/#import-only-what-you-use) lists them.
 
 `prosemirror-model`, `prosemirror-state` and `prosemirror-view` are peer dependencies; npm, pnpm and Yarn install them for you.

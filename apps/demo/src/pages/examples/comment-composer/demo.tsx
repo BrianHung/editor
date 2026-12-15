@@ -59,8 +59,8 @@ const plain = (text: string) => ({ type: "doc", content: [{ type: "paragraph", c
 
 /** A thread: its comments, each of which can be edited in place, and a box for the next. */
 function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; keys: () => Extension; placeholder: string }) {
-  // One host's keys and blocks, made once for each box.
-  const extension = keys;
+  // One host's keys and blocks, made once: each box's editor reads its extension as it mounts.
+  const extension = React.useMemo(keys, [keys]);
   const [comments, setComments] = React.useState<Comment[]>([{ id: 1, text: "Can we ship this on Friday?" }]);
   const [editing, setEditing] = React.useState<number | null>(null);
   return (
@@ -68,7 +68,7 @@ function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; 
       <StylePortal styleId={styleId}>
         {comments.map((c) =>
           editing === c.id ? (
-            <Editor.Root key={c.id} extension={extension()} defaultContent={c.doc ?? plain(c.text)}>
+            <Editor.Root key={c.id} extension={extension} defaultContent={c.doc ?? plain(c.text)}>
               <CommentComposer
                 editing
                 autoFocus
@@ -88,7 +88,7 @@ function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; 
             </p>
           ),
         )}
-        <Editor.Root extension={extension()}>
+        <Editor.Root extension={extension}>
           <CommentComposer
             placeholder={placeholder}
             onSend={({ text, doc }) => setComments((cs) => [...cs, { id: Date.now(), text, doc }])}

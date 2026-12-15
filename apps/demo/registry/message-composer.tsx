@@ -402,7 +402,8 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
 
 /**
  * The box and its parts, in an editor of yours:
- * `<Editor.Root extension={union(defineComposer(), defineMessage())}><MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer></Editor.Root>`.
+ * `<Editor.Root extension={extension}><MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer></Editor.Root>`.
+ * where `extension` is made once, outside the component: `union(defineComposer(), defineMessage())`.
  * With `defineComposer({ attachments: true })`, files pasted or dropped go to `MessageComposer.Attachments`, through `upload`.
  */
 export const MessageComposer = Object.assign(Root, {

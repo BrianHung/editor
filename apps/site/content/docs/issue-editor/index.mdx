@@ -44,6 +44,7 @@ import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/u
 
 const page = definePage({ title: "Issue title" });
 const view = defineMessageView();
+const comment = defineCommentComposer();
 
 <div>
   <PageEditor extension={page} />
@@ -55,7 +56,7 @@ const view = defineMessageView();
   </aside>
   <section>
     <Message extension={view} markdown="A comment" />
-    <Editor.Root extension={defineCommentComposer()}>
+    <Editor.Root extension={comment}>
       <CommentComposer>
         <MentionMenu />
       </CommentComposer>

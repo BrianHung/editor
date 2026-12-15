@@ -10,8 +10,8 @@ import { type ReactNode, useContext, useMemo, useState } from "react";
 import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
 
 /**
- * A comment box's editor: a message box where ⌘Enter sends and Enter starts a line, for
- * `<Editor.Root extension={defineCommentComposer()}>`. Pass your own (`union(defineComposer(),
+ * A comment box's editor: a message box where ⌘Enter sends and Enter starts a line, made once
+ * (`const comment = defineCommentComposer()`, outside the component) for `<Editor.Root extension={comment}>`. Pass your own (`union(defineComposer(),
  * defineMessage())` for Enter to send) to change its keys or what it takes.
  */
 export const defineCommentComposer = (): Extension => union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
@@ -40,7 +40,7 @@ function CommentSend() {
 
 /**
  * A comment box for an issue or a page, inside an editor of yours as `MessageComposer` is
- * (`<Editor.Root extension={defineCommentComposer()}>`): `MessageComposer`'s parts in a comment's
+ * (`<Editor.Root extension={comment}>`): `MessageComposer`'s parts in a comment's
  * arrangement, the text, then its actions, Cancel and send at the end. Menus open below the line, and
  * with `editing` and the comment as the editor's `defaultContent` it has Cancel and Save, and Escape
  * cancels.

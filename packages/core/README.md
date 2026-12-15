@@ -119,7 +119,8 @@ const controller = {
     return () => listeners.delete(hear);
   },
 };
-<Editor.Root extension={union(extension, controller.extension)} />;
+const withController = union(extension, controller.extension);
+<Editor.Root extension={withController} />;
 ```
 
 `addTransactionListener(view, fn)` adds one to a running view and returns its removal, for something that comes and goes while one view runs: `useEffectListener` in `@editor-components/react` is built on it.

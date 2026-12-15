@@ -77,7 +77,9 @@ import { Editor } from "@editor-components/react";
 import { CommentComposer, defineCommentComposer } from "@/components/comment-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-<Editor.Root extension={defineCommentComposer()}>
+const comment = defineCommentComposer();
+
+<Editor.Root extension={comment}>
   <CommentComposer actions={<button type="button">Attach</button>}>
     <MentionMenu sections={[{ items: people }]} />
   </CommentComposer>
@@ -116,7 +118,9 @@ See [Keymap](/docs/keymap/) for the keys each behavior binds.
 ### Editing a comment
 
 ```tsx
-<Editor.Root extension={defineCommentComposer()} defaultContent={doc.toJSON()}>
+const comment = defineCommentComposer();
+
+<Editor.Root extension={comment} defaultContent={doc.toJSON()}>
   <CommentComposer editing autoFocus onSend={({ doc }) => save(doc.toJSON())} onCancel={() => save(null)} />
 </Editor.Root>
 ```

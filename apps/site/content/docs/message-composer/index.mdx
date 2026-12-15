@@ -213,7 +213,9 @@ import { defineMessage, MessageComposer } from "@/components/message-composer";
 
 const upload: MediaUpload = async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) });
 
-<Editor.Root extension={union(defineComposer({ attachments: true }), defineMessage())}>
+const extension = union(defineComposer({ attachments: true }), defineMessage());
+
+<Editor.Root extension={extension}>
   <MessageComposer upload={upload} onSend={({ text, attachments }) => save({ text, files: attachments.flatMap((a) => a.src ?? []) })}>
     <MessageComposer.Attachments />
     <MessageComposer.Content />
@@ -240,7 +242,9 @@ import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 
-<Editor.Root extension={union(defineComposer({ attachments: true }), defineMessage(), definePasteAsAttachment({ minLength: 10000 }))}>
+const extension = union(defineComposer({ attachments: true }), defineMessage(), definePasteAsAttachment({ minLength: 10000 }));
+
+<Editor.Root extension={extension}>
   <MessageComposer onSend={({ text }) => post(text)}>
     <MessageComposer.Attachments>{(a) => (a.pasted ? <MessageComposer.PastedAttachment /> : <MessageComposer.Attachment />)}</MessageComposer.Attachments>
     <MessageComposer.Content />
