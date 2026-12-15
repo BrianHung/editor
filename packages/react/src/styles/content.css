@@ -1844,6 +1844,12 @@
       background: var(--editor-file-hover-background);
     }
   }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-row"]) {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="file-link"]) {
     display: flex;
     flex: 1;
