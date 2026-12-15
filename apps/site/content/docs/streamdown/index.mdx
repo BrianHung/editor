@@ -1,6 +1,6 @@
 ---
 title: Assistant replies with Streamdown
-description: Streamdown parses a streaming reply; the editor's code block header, links and tables draw it, so a reply looks like a Message. Copy to composer puts it back in the box as nodes.
+description: Streamdown parses a streaming reply; the editor's code block header, links and tables draw it, so a reply looks like a Message. Copy to composer pastes it back in the box.
 ---
 
 import { StreamdownDemo } from "@/pages/examples/streamdown/demo";
@@ -120,21 +120,25 @@ Streamdown's root sets `space-y-4`. `Reply` replaces it with the message's block
 
 ## Copy to composer
 
-The message box reads Markdown with its own rules. `CopyToComposer`, from `ai-chat.tsx`, parses a reply with `markdownOf` of the box's state and puts the document in the box:
+`CopyToComposer`, from `ai-chat.tsx`, renders a reply to HTML and pastes it in the box, so the box's paste rules read it as they read any paste:
 
 ```tsx
-import { markdownOf } from "@editor-components/markdown";
-import { useEditorState } from "@editor-components/react";
+import { useEditorView } from "@editor-components/react";
+import MarkdownIt from "markdown-it";
 import { useComposer } from "@/components/message-composer";
 
+const html = MarkdownIt({ linkify: true });
+
 function CopyToComposer({ markdown: reply }: { markdown: string }) {
-  const markdown = useEditorState(markdownOf);
-  const { setContent, focus } = useComposer();
+  const view = useEditorView();
+  const { clear, focus } = useComposer();
   return (
     <button
       type="button"
       onClick={() => {
-        setContent(markdown.parse(reply));
+        if (!view) return;
+        clear();
+        view.pasteHTML(html.render(reply));
         focus();
       }}
     >
@@ -144,4 +148,4 @@ function CopyToComposer({ markdown: reply }: { markdown: string }) {
 }
 ```
 
-The reply arrives as nodes: a code block with its language, a quote, a list, bold and links. A table, which the box has no node for, arrives as paragraphs. It renders anywhere under the box's `Editor.Root`; in `AiChat` that is the whole conversation.
+The reply arrives as nodes: a code block with its language, a quote, a list, bold and links. A table, which the box has no node for, arrives as a Markdown table, a paragraph a row, as a pasted table does. It renders anywhere under the box's `Editor.Root`; in `AiChat` that is the whole conversation.

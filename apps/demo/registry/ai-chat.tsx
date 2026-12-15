@@ -4,8 +4,9 @@ import { useChat } from "@ai-sdk/react";
 import { defineComposer, type SentAttachment } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { markdownOf } from "@editor-components/markdown";
-import { Editor, useEditorState } from "@editor-components/react";
+import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import type { ChatTransport, FileUIPart, UIMessage } from "ai";
+import MarkdownIt from "markdown-it";
 import type { ReactNode } from "react";
 import { defineMessageView, Message } from "@/components/message";
 import { MessageComposer, useComposer, useFilePicker } from "@/components/message-composer";
@@ -164,15 +165,24 @@ async function filePart({ file, src, type, name }: SentAttachment): Promise<File
   return { type: "file", mediaType: type, filename: name, url };
 }
 
-/** Puts a reply in the message box, read by the box's own Markdown rules, so its lists and code are nodes there, not text. Inside `AiChat`. */
+// GitHub's Markdown as HTML, tables kept: the box's own Markdown reads only the nodes it has.
+const html = MarkdownIt({ linkify: true });
+
+/**
+ * Puts a reply in the message box as nodes: its lists, quotes and code. Inside `AiChat`. The reply goes
+ * in as a paste of its HTML, so the box's paste rules read it, and a table, which the box has no node
+ * for, arrives as a Markdown table, as a pasted one does.
+ */
 export function CopyToComposer({ markdown: reply, className }: { markdown: string; className?: string }) {
-  const markdown = useEditorState(markdownOf);
-  const { setContent, focus } = useComposer();
+  const view = useEditorView();
+  const { clear, focus } = useComposer();
   return (
     <button
       type="button"
       onClick={() => {
-        setContent(markdown.parse(reply));
+        if (!view) return;
+        clear();
+        view.pasteHTML(html.render(reply));
         focus();
       }}
       className={cn(

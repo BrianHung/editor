@@ -817,7 +817,8 @@
         "@editor-components/core",
         "@editor-components/markdown",
         "@editor-components/react",
-        "ai"
+        "ai",
+        "markdown-it"
       ],
       "registryDependencies": ["@editor/init", "utils", "@editor/message", "@editor/message-composer", "@editor/mock-chat-transport", "@editor/editor-icons"],
       "files": [

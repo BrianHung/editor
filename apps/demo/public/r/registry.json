@@ -1104,7 +1104,8 @@
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/markdown@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
-        "ai@^7.1.5"
+        "ai@^7.1.5",
+        "markdown-it@^15.0.3"
       ],
       "registryDependencies": [
         "@editor/init",
