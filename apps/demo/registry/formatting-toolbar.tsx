@@ -72,8 +72,18 @@ export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: stri
   ));
 }
 
+export interface FormattingToolbarProps {
+  className?: string;
+  /** More buttons, after the marks. */
+  children?: ReactNode;
+  /** The marks to offer, in order; those the schema lacks are left out. Default bold, italic, underline, strikethrough and code. */
+  marks?: string[];
+  /** The colors the color menu offers. Default `palette` from color-palette. */
+  palette?: Palette;
+}
+
 /** A formatting row, for above a message box or anywhere: the marks, then color when the editor has it. */
-export function FormattingToolbar({ className, children, marks, palette }: { className?: string; children?: ReactNode; marks?: string[]; palette?: Palette }) {
+export function FormattingToolbar({ className, children, marks, palette }: FormattingToolbarProps) {
   return (
     <Toolbar.Root aria-label="Formatting" className={cn("flex items-center gap-(--editor-toolbar-gap)", className)}>
       <MarkButtons marks={marks} />

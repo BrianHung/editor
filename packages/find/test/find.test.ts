@@ -143,7 +143,7 @@ test("a match selected while the text lacks focus is scrolled clear of its scrol
 });
 
 test("in the suggest mode, a replaced match is struck out and no longer found, so Replace moves on", () => {
-  current = setup(union(defineBasicExtension(), defineFind(), defineSuggestions(), defineMode("suggest")), "<p>cat cat</p>");
+  current = setup(union(defineBasicExtension(), defineFind(), defineSuggestions(), defineMode({ mode: "suggest" })), "<p>cat cat</p>");
   const { run, view } = current;
   run(openFindWith("cat"));
   run(setFindReplacement("dog"));

@@ -202,8 +202,8 @@ test("each change made here is reported once, when the view is shown several at 
 
 test("in the comment mode a comment is added, replied to and resolved while the text stays as it is, and another peer's edit moves it", () => {
   const { peers, sync } = collabPeers("<p>hello world</p>", {
-    ada: union(defineBasicExtension(), defineMode("edit")),
-    bo: union(defineBasicExtension(), defineComments(), defineMode("comment")),
+    ada: union(defineBasicExtension(), defineMode({ mode: "edit" })),
+    bo: union(defineBasicExtension(), defineComments(), defineMode({ mode: "comment" })),
   });
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
   const run = (command: Command) => command(bo.state, (tr) => bo.edit(() => tr));

@@ -345,7 +345,7 @@ test("a block brought back by the binding (y-prosemirror's own undo and redo) is
 test("in every mode, an upload under way still puts its address in, and never as a suggestion", async () => {
   for (const mode of ["suggest", "comment", "view"] satisfies EditorMode[]) {
     const { upload, calls } = controlled();
-    const { view, select, destroy } = setup(union(kinds(upload), defineMode("edit")), "<p></p>");
+    const { view, select, destroy } = setup(union(kinds(upload), defineMode({ mode: "edit" })), "<p></p>");
     select(1);
     const done = uploadMedia(view, [png()]);
     await settled();
@@ -361,7 +361,7 @@ test("in every mode, an upload under way still puts its address in, and never as
 test("in the comment and view modes, nothing uploads", async () => {
   for (const mode of ["comment", "view"] satisfies EditorMode[]) {
     const { upload, calls } = controlled();
-    const { view, destroy } = setup(union(kinds(upload), defineMode(mode)), "<p></p>");
+    const { view, destroy } = setup(union(kinds(upload), defineMode({ mode })), "<p></p>");
     expect(await uploadMedia(view, [png()])).toBe(false);
     expect(view.state.doc.toString()).toBe("doc(paragraph)");
     expect(calls).toHaveLength(0);

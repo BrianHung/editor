@@ -26,7 +26,7 @@ Outside React, `defineMode` puts it in the extension and `setMode` changes it. I
 ```ts
 import { createState, defineMode, dispatchTransaction, setMode, union } from "@editor-components/core";
 
-const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode("view"))), dispatchTransaction });
+const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode({ mode: "view" }))), dispatchTransaction });
 view.updateState(setMode(view.state, "edit"));
 ```
 

@@ -34,7 +34,7 @@ As in [Message Composer](/docs/message-composer/): a message is drawn with the s
 
 <Step title="Install the following dependencies:">
 
-<PackageManagers install="-E @editor-components/message@alpha @editor-components/markdown@alpha @editor-components/code-block@alpha" />
+<RegistryInstall items="message" />
 
 </Step>
 
@@ -51,6 +51,8 @@ As in [Message Composer](/docs/message-composer/): a message is drawn with the s
 <CodeTabs collapse={10}>
   <Code title="components/message.tsx" label="message.tsx" code={message} />
 </CodeTabs>
+
+<RegistryNeeds items="message" />
 
 </Step>
 

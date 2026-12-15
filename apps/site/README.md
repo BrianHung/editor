@@ -39,7 +39,8 @@ the JavaScript the pages hydrate with.
 
 - **The pages** are `content/`: each page's MDX (`docs/<id>/index.mdx`) and the page tree,
   `content/meta.json`, which is the sidebar's groups and order. A new page is a folder there and a
-  line in `meta.json`. The API tables are `src/docs/api.ts`.
+  line in `meta.json`. The props tables are generated from the types (`scripts/props.ts`); the other API tables are
+  `src/docs/api.ts`. `npm test -w site` type-checks every code sample (`scripts/check-samples.ts`).
 - **The packages** are read from source, through the `@editor-components/source` export condition,
   so the site shows a change to a package without a build.
 - **The demos are `apps/demo`'s**: the registry's components (`apps/demo/registry`, as

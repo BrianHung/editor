@@ -77,7 +77,7 @@ const modeFacet = defineFacet<EditorMode, EditorMode>({
 const modeCompartment = defineCompartment("mode");
 
 /** The editor's mode, `"edit"` by default, which `setMode` switches while it runs. */
-export function defineMode(mode: EditorMode = "edit"): Extension<never, never> {
+export function defineMode({ mode = "edit" }: { mode?: EditorMode } = {}): Extension<never, never> {
   return modeCompartment.of(modeFacet.of(mode));
 }
 

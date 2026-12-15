@@ -77,6 +77,7 @@ import { TableControls } from "@/components/ui/table-controls";
 import { VideoControls } from "@/components/ui/video-controls";
 
 export interface PageOptions {
+  /** Shown in an empty paragraph; a heading shows "Heading 1" and so on. Default `"Write, or type '/' for commands…"`. */
   placeholder?: string;
   /** Options for `defineMentions`: whether a mention can be selected, what Backspace after one does. */
   mentions?: MentionsOptions;
@@ -89,7 +90,7 @@ export interface PageOptions {
    * list), and `fetchBookmark` for a bookmark's card. No site embeds when unset: a pasted link offers a bookmark.
    */
   embeds?: EmbedOptions;
-  /** Ids on every block, for links to a block (Copy link). Default true; false gives only headings ids, for the table of contents. */
+  /** Ids on every block, for links to a block (Copy link); false gives only headings ids, for the table of contents. Default true. */
   blockIds?: boolean;
   /** Blocks selected as blocks: Escape, Shift-↑ and ↓, and a box dragged from the margin. Default true. */
   blockSelection?: boolean;
@@ -281,9 +282,14 @@ export const openLink = (view: EditorView) => openLinkEditor(view.state, view.di
 
 /** Props for `PageEditor.Root`. */
 export interface PageEditorRootProps {
+  /**
+   * The first document, as HTML or ProseMirror JSON, read on mount. HTML is parsed in the browser, so a
+   * server renders the editor empty; pass JSON to render the content on the server.
+   */
   defaultContent?: DocContent;
   /** Your own extensions instead of `definePage()`. Read once. */
   extension?: Extension;
+  /** Called with each new document. */
   onDocChange?: (doc: Node) => void;
   /**
    * What the person may do: `"edit"` (the default), `"suggest"` (needs `defineSuggestions` from

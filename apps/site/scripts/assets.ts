@@ -7,6 +7,8 @@ import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type MarkdownRules, mdxPage, pageMarkdown, robotsTxt, sitemapXml, writeFiles } from "@brianhung/docs-ui/markdown";
 import * as api from "../src/docs/api.ts";
+import { DOC_FOR_ITEM } from "../src/docs/items.ts";
+import { registryInstall, registryNeeds } from "../src/docs/registry.ts";
 
 const SITE = "https://editor-components.brianhung.me";
 const NAME = "Editor Components";
@@ -38,7 +40,15 @@ const rules: MarkdownRules = {
       : path.startsWith("@/pages/") || path.startsWith("@/styles/")
         ? join(demo, "src", path.slice(2))
         : posix.join(dir, path),
-  blocks: { ComponentLinks: () => docIndex(group("Components")), ComponentGrid: () => docIndex(group("Components")) },
+  blocks: {
+    ComponentLinks: () => docIndex(group("Components")),
+    ComponentGrid: () => docIndex(group("Components")),
+    RegistryInstall: ({ items = "" }) => `\`\`\`bash\nnpm install ${registryInstall(items)}\n\`\`\``,
+    RegistryNeeds: ({ items = "" }) => {
+      const needs = registryNeeds(items);
+      return needs.length ? `Add the items it needs the same way: ${needs.map((n) => `[\`${n}\`](${SITE}/docs/${DOC_FOR_ITEM[n] ?? n}/)`).join(", ")}.` : "";
+    },
+  },
 };
 
 const page = (path: string) => mdxPage(join(content, path), rules);

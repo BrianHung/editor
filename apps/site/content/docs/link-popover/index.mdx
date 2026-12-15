@@ -32,7 +32,7 @@ import pagePreviewSource from "@/registry/page-preview.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/link-popover@alpha @base-ui/react sf-symbols-lib react-aria" />
+<RegistryInstall items="link-popover" />
 
 </Step>
 
@@ -42,7 +42,7 @@ import pagePreviewSource from "@/registry/page-preview.tsx?raw";
   <Code title="components/ui/link-popover.tsx" label="link-popover.tsx" code={source} />
 </CodeTabs>
 
-It uses `editor-icons`; add it the same way.
+<RegistryNeeds items="link-popover" />
 
 </Step>
 

@@ -33,7 +33,7 @@ import claude from "@/styles/claude/composer.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/composer@alpha @editor-components/autocomplete@alpha @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/mentions@alpha @editor-components/emoji@alpha emoji-components @base-ui/react sf-symbols-lib" />
+<RegistryInstall items="message-composer,mention-menu" />
 
 </Step>
 
@@ -43,7 +43,7 @@ import claude from "@/styles/claude/composer.tsx?raw";
   <Code title="components/message-composer.tsx" label="message-composer.tsx" code={composer} />
 </CodeTabs>
 
-It uses `editor-icons`, `autocomplete-menu`, `emoji-menu` and `link-popover`; add them the same way.
+<RegistryNeeds items="message-composer,mention-menu" />
 
 </Step>
 

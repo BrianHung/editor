@@ -322,7 +322,7 @@ test("a lookup that finds a title fills in the card, outside the undo history, a
 test("a lookup settles, and fills the card, in every mode: the fill is the editor's own write", async () => {
   let answer: (meta: BookmarkMetadata | null) => void = () => {};
   current = setup(
-    union(defineBasicExtension(), defineEmbed({ fetchBookmark: () => new Promise((resolve) => (answer = resolve)) }), defineMode("edit")),
+    union(defineBasicExtension(), defineEmbed({ fetchBookmark: () => new Promise((resolve) => (answer = resolve)) }), defineMode({ mode: "edit" })),
     "<p></p>",
   );
   const { view } = current;

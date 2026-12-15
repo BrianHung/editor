@@ -90,24 +90,24 @@ export function EmojiPickerPanel({ className, autoFocus = true, ...props }: Omit
   );
 }
 
+export interface EmojiPickerButtonProps extends Omit<EmojiPickerProps, "children" | "className"> {
+  /** The button's content, such as an icon. */
+  children: ReactNode;
+  /** Classes for the button. */
+  className?: string;
+  /** The button's accessible name. Default `"Emoji"`. */
+  "aria-label"?: string;
+  /** Which side of the button the picker opens on. Default `"top"`. */
+  side?: "top" | "bottom";
+  /** How the picker lines up with the button. Default `"start"`. */
+  align?: "start" | "center" | "end";
+}
+
 /**
  * A toolbar or composer button that opens the picker in a Base UI popover; picking an emoji inserts
  * it, closes the popover, and returns focus to the text. Put it inside `Editor.Root`.
  */
-export function EmojiPickerButton({
-  children,
-  className,
-  "aria-label": label = "Emoji",
-  side = "top",
-  align = "start",
-  ...props
-}: Omit<EmojiPickerProps, "children" | "className"> & {
-  children: ReactNode;
-  className?: string;
-  "aria-label"?: string;
-  side?: "top" | "bottom";
-  align?: "start" | "center" | "end";
-}) {
+export function EmojiPickerButton({ children, className, "aria-label": label = "Emoji", side = "top", align = "start", ...props }: EmojiPickerButtonProps) {
   const [open, setOpen] = useState(false);
   const escaped = useRef(false);
   const popup = useRef<HTMLDivElement>(null);

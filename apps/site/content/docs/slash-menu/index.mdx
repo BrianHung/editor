@@ -30,7 +30,7 @@ import popoverDemo from "@/pages/examples/composition/slash-menu-popover.tsx?raw
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/autocomplete@alpha @editor-components/table@alpha @editor-components/math@alpha @base-ui/react sf-symbols-lib" />
+<RegistryInstall items="slash-menu" />
 
 </Step>
 
@@ -40,7 +40,7 @@ import popoverDemo from "@/pages/examples/composition/slash-menu-popover.tsx?raw
   <Code title="components/ui/slash-menu.tsx" label="slash-menu.tsx" code={slashMenu} />
 </CodeTabs>
 
-It uses `autocomplete-menu`, `block-types`, `editor-menu` and `editor-icons`; add them the same way.
+<RegistryNeeds items="slash-menu" />
 
 </Step>
 

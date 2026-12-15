@@ -435,7 +435,7 @@ test("applying a transaction without a view asks no source; the view asks once t
 });
 
 test.each(["view", "comment"] as const)("in the %s mode the slash menu neither opens nor inserts, and the text is unchanged", async (mode) => {
-  const { view, type, press } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode(mode)), "<p></p>"));
+  const { view, type, press } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode({ mode })), "<p></p>"));
   type("/h1");
   expect(autocompleteOf(view.state)).toBeNull();
   press("Enter");
@@ -601,7 +601,7 @@ test("openCompletionWith(trigger) types the trigger, after a space past a word, 
   // Only where the editor can edit.
   current?.destroy();
   current = undefined;
-  const ro = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode("view")));
+  const ro = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] }), defineMode({ mode: "view" })));
   expect(openCompletionWith("/")(ro.view.state)).toBe(false);
   ro.destroy();
 });

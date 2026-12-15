@@ -30,7 +30,7 @@ Adds `components/ui/find-bar.tsx` and installs the packages it uses.
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/find@alpha @base-ui/react sf-symbols-lib react-aria react-stately @react-aria/live-announcer" />
+<RegistryInstall items="find-bar" />
 
 </Step>
 
@@ -40,7 +40,7 @@ Adds `components/ui/find-bar.tsx` and installs the packages it uses.
   <Code title="components/ui/find-bar.tsx" label="find-bar.tsx" code={source} />
 </CodeTabs>
 
-It uses `editor-icons`; add it the same way.
+<RegistryNeeds items="find-bar" />
 
 </Step>
 

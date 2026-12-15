@@ -76,6 +76,7 @@ export function CodeLanguageMenu({
   onPick,
   className,
 }: {
+  /** The languages offered, in order. Default `CODE_LANGUAGES` from `@editor-components/code-block`. */
   languages?: readonly CodeLanguage[];
   /** Hears each choice, to start the next block in it. */
   onPick?: (language: string) => void;

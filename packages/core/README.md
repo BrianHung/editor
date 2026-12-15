@@ -181,7 +181,7 @@ view.updateState(spelling.reconfigure(view.state, union()));
 
 ## Modes
 
-`defineMode(mode)` sets what the person may do with the document, as a shared document's access levels do. `setMode(state, mode)` changes it while the editor runs (it holds the mode in a compartment), and `modeOf(state)` reads it. `Editor.Root` takes it as its `mode` prop.
+`defineMode({ mode })` sets what the person may do with the document, as a shared document's access levels do. `setMode(state, mode)` changes it while the editor runs (it holds the mode in a compartment), and `modeOf(state)` reads it. `Editor.Root` takes it as its `mode` prop.
 
 | Mode | The person can | The document |
 |---|---|---|
@@ -193,7 +193,7 @@ view.updateState(spelling.reconfigure(view.state, union()));
 ```ts
 import { createState, defineMode, setMode, union } from "@editor-components/core";
 
-const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode("view"))), dispatchTransaction });
+const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode({ mode: "view" }))), dispatchTransaction });
 view.updateState(setMode(view.state, "comment"));
 ```
 

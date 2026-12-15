@@ -31,7 +31,7 @@ import ownMenuDemo from "@/pages/examples/composition/block-handle-menu.tsx?raw"
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/block-handle@alpha @base-ui/react sf-symbols-lib prosemirror-dropcursor" />
+<RegistryInstall items="block-handle" />
 
 </Step>
 
@@ -42,7 +42,7 @@ import ownMenuDemo from "@/pages/examples/composition/block-handle-menu.tsx?raw"
   <Code title="components/ui/block-menu.tsx" label="block-menu.tsx" code={blockMenu} />
 </CodeTabs>
 
-They use `editor-menu`, `color-menu`, `editor-tooltip`, `editor-icons`, `block-types` and `formatting-toolbar`; add them the same way.
+<RegistryNeeds items="block-handle" />
 
 </Step>
 

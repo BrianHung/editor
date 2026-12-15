@@ -30,7 +30,7 @@ Adds `components/ui/page-header.tsx` and installs the packages it uses.
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/page@alpha @base-ui/react sf-symbols-lib react-aria" />
+<RegistryInstall items="page-header" />
 
 </Step>
 
@@ -40,7 +40,7 @@ Adds `components/ui/page-header.tsx` and installs the packages it uses.
   <Code title="components/ui/page-header.tsx" label="page-header.tsx" code={source} />
 </CodeTabs>
 
-It uses `editor-icons`, `editor-menu`, `emoji-picker` and `media-controls`; add them the same way.
+<RegistryNeeds items="page-header" />
 
 </Step>
 

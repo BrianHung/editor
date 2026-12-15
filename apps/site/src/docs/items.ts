@@ -1,0 +1,27 @@
+// The docs page of each registry item documented on a page of another name; any other item's page is
+// `/docs/<item>/`.
+export const DOC_FOR_ITEM: Record<string, string> = {
+  "code-language-menu": "code-block",
+  "column-controls": "columns",
+  "embed-controls": "embed",
+  "embed-providers": "embed",
+  "embed-provider-codepen": "embed",
+  "embed-provider-figma": "embed",
+  "embed-provider-google-maps": "embed",
+  "embed-provider-loom": "embed",
+  "embed-provider-spotify": "embed",
+  "embed-provider-vimeo": "embed",
+  "embed-provider-x": "embed",
+  "embed-provider-youtube": "embed",
+  "emoji-menu": "emoji",
+  "emoji-picker": "emoji",
+  "file-block": "file",
+  "find-bar": "find",
+  "image-controls": "image",
+  "link-preview": "link-popover",
+  "page-preview": "link-popover",
+  "math-editor": "math",
+  "page-outline": "table-of-contents",
+  "table-controls": "table",
+  "video-controls": "video",
+};

@@ -33,7 +33,7 @@ Adds `components/ui/embed-controls.tsx` and `media-controls.tsx`, the [provider 
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/embed@alpha @editor-components/media@alpha @editor-components/autocomplete@alpha @editor-components/toolbar@alpha @base-ui/react sf-symbols-lib" />
+<RegistryInstall items="embed-controls,embed-providers" />
 
 </Step>
 
@@ -43,6 +43,8 @@ Adds `components/ui/embed-controls.tsx` and `media-controls.tsx`, the [provider 
   <Code title="components/ui/embed-controls.tsx" label="embed-controls.tsx" code={source} />
   <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
 </CodeTabs>
+
+<RegistryNeeds items="embed-controls,embed-providers" />
 
 </Step>
 

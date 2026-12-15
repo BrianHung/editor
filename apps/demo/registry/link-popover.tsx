@@ -41,7 +41,9 @@ export function LinkPopover(props: LinkPopoverProps) {
 
 export interface LinkPopoverProps {
   className?: string;
+  /** Pages offered under the field while it is empty or matches them; none when unset. */
   suggestions?: LinkSuggestion[];
+  /** The suggestions' heading. Default `"Recents"`. */
   suggestionsLabel?: string;
 }
 

@@ -28,7 +28,7 @@ import mentionMenu from "@/registry/mention-menu.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/autocomplete@alpha @editor-components/mentions@alpha @base-ui/react sf-symbols-lib" />
+<RegistryInstall items="mention-menu" />
 
 </Step>
 
@@ -38,7 +38,7 @@ import mentionMenu from "@/registry/mention-menu.tsx?raw";
   <Code title="components/ui/mention-menu.tsx" label="mention-menu.tsx" code={mentionMenu} />
 </CodeTabs>
 
-It uses `autocomplete-menu`, `editor-menu` and `editor-icons`; add them the same way.
+<RegistryNeeds items="mention-menu" />
 
 </Step>
 
