@@ -267,16 +267,16 @@ export const Previous = forwardRef<HTMLButtonElement, ButtonProps>(function Prev
   return <ActionButton {...props} ref={ref} slot="find-previous" label={useFindLabels().previous} disabled={!find.total} action={find.previous} />;
 });
 
-/** Replaces the current match with the replacement text. Disabled while there are no matches. */
+/** Replaces the current match with the replacement text. Disabled while there are no matches, or the mode can't edit. */
 export const Replace = forwardRef<HTMLButtonElement, ButtonProps>(function Replace(props, ref) {
   const { find } = useFindContext("Replace");
-  return <ActionButton {...props} ref={ref} slot="find-replace" label={useFindLabels().replace} disabled={!find.total} action={find.replace} />;
+  return <ActionButton {...props} ref={ref} slot="find-replace" label={useFindLabels().replace} disabled={!find.canReplace} action={find.replace} />;
 });
 
-/** Replaces every match, as one undoable change. Disabled while there are no matches. */
+/** Replaces every match, as one undoable change. Disabled while there are no matches, or the mode can't edit. */
 export const ReplaceAll = forwardRef<HTMLButtonElement, ButtonProps>(function ReplaceAll(props, ref) {
   const { find } = useFindContext("ReplaceAll");
-  return <ActionButton {...props} ref={ref} slot="find-replace-all" label={useFindLabels().replaceAll} disabled={!find.total} action={find.replaceAll} />;
+  return <ActionButton {...props} ref={ref} slot="find-replace-all" label={useFindLabels().replaceAll} disabled={!find.canReplace} action={find.replaceAll} />;
 });
 
 /** Closes find and gives the text its focus back, with the current match selected. */

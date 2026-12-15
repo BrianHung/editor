@@ -35,7 +35,8 @@ export type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "on
 
 /**
  * The href field, focused with its text selected as it mounts. Enter submits (`enterHref`'s, when
- * it gives one), Escape closes and gives the text its focus back. `aria-invalid` and
+ * it gives one), Escape closes and gives the text its focus back, unless the app's `onKeyDown`
+ * prevented the default. `aria-invalid` and
  * `data-invalid` after an href that isn't a link.
  */
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ "aria-label": label, placeholder, enterHref, render, ...props }, forwarded) {
@@ -51,7 +52,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ "
       onChange: popover.setHref,
       isInvalid: popover.invalid,
       onKeyDown: (e) => {
-        if (e.nativeEvent.isComposing) return e.continuePropagation();
+        // Composing, or taken by the app's own handler, which runs first (a suggestion list over the field).
+        if (e.nativeEvent.isComposing || e.nativeEvent.defaultPrevented) return e.continuePropagation();
         if (e.key === "Enter") {
           e.preventDefault();
           popover.submit(enterHref?.());

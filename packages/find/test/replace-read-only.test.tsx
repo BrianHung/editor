@@ -32,7 +32,8 @@ test("in a mode that can't edit, Replace and Replace all are disabled and the co
   await act(async () => void openFind(view.state, view.dispatch));
   await act(async () => void setFindQuery("tea")(view.state, view.dispatch));
   expect(replaceAllMatches(view.state)).toBe(false);
-  expect(screen.getByRole("button", { name: "All" }).getAttribute("aria-disabled")).toBe("true");
+  expect(screen.getByRole("button", { name: "Replace all" }).hasAttribute("data-disabled")).toBe(true);
+  expect(screen.getByRole("button", { name: "Replace" }).hasAttribute("data-disabled")).toBe(true);
 });
 
 function Bar() {

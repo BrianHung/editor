@@ -15,7 +15,7 @@ export const openCompletion: Command = (state, dispatch) => {
 /**
  * Type `trigger` at the cursor and open the list, as a button that opens a menu does:
  * `openCompletionWith("/")` opens the `/` menu, as typing `/` would. The trigger goes in after a
- * space where the cursor follows a word, as one undo step, and the sources answer it as they answer
+ * space where the cursor follows a word or an inline node, as one undo step, and the sources answer it as they answer
  * typing it, so which menu opens is theirs to say. Applies with `defineAutocomplete`, where the
  * editor can edit.
  */
@@ -24,7 +24,9 @@ export const openCompletionWith =
   (state, dispatch) => {
     if (!key.getState(state) || !isEditable(state)) return false;
     if (dispatch) {
-      const before = state.selection.$from.nodeBefore?.text?.slice(-1);
+      // An inline node before it (a mention) counts as a word, as its placeholder character does to `trigger`.
+      const { $from } = state.selection;
+      const before = $from.parent.textBetween(Math.max(0, $from.parentOffset - 1), $from.parentOffset, undefined, "\ufffc");
       const text = before && !/\s/.test(before) ? ` ${trigger}` : trigger;
       dispatch(addEffects(state.tr.insertText(text), startEffect.of(null)).scrollIntoView());
     }

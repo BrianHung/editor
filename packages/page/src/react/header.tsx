@@ -92,14 +92,18 @@ export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ s
     },
   });
   if (!header.cover) return null;
+  const { onKeyDown: moveKeyDown, ...move } = moveProps;
+  // After the app's own handler, which merges first: a key it took is left to it.
   const keyDown = (e: KeyboardEvent<HTMLImageElement>) => {
+    if (e.defaultPrevented) return;
     if (e.key === "Enter") header.savePosition();
     else if (e.key === "Escape") header.cancelReposition();
-    else return;
+    else return moveKeyDown?.(e);
     e.preventDefault();
   };
   const slider = header.repositioning
-    ? mergeProps(moveProps, {
+    ? {
+        ...move,
         role: "slider",
         tabIndex: 0,
         "aria-label": labels.coverPosition,
@@ -109,18 +113,15 @@ export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ s
         "aria-valuenow": Math.round(header.position),
         "aria-valuetext": labels.coverPositionValue(Math.round(header.position)),
         onKeyDown: keyDown,
-      })
+      }
     : {};
   return (
     <Part render={render}>
       <img
+        {...mergeProps({ "data-slot": "page-cover", draggable: false }, props, slider)}
         ref={img}
         src={header.cover}
         alt={alt}
-        draggable={false}
-        data-slot="page-cover"
-        {...props}
-        {...slider}
         style={{ objectPosition: `center ${header.position}%`, ...style }}
       />
     </Part>

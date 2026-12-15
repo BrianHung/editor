@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, effectOf, isRemoteTransaction, transactionListeners } from "@editor-components/core";
+import { addEffects, defineEffect, effectOf, isEditable, isRemoteTransaction, transactionListeners } from "@editor-components/core";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
@@ -241,10 +241,10 @@ export const setFindReplacement =
  * Replace the selected match with find's replacement (`setFindReplacement`), then select the next;
  * with no match selected, select the next one. prosemirror-search's `replaceNext`.
  */
-export const replaceMatch: Command = (state, dispatch, view) => !!key.getState(state)?.open && replaceNext(state, dispatch, view);
+export const replaceMatch: Command = (state, dispatch, view) => !!key.getState(state)?.open && isEditable(state) && replaceNext(state, dispatch, view);
 
 /** Replace every match with find's replacement, as one change that a single undo takes back. prosemirror-search's `replaceAll`. */
-export const replaceAllMatches: Command = (state, dispatch, view) => !!key.getState(state)?.open && replaceAll(state, dispatch, view);
+export const replaceAllMatches: Command = (state, dispatch, view) => !!key.getState(state)?.open && isEditable(state) && replaceAll(state, dispatch, view);
 
 /** Close find (Escape), leaving the current match selected. The query is kept for next time. */
 export const closeFind: Command = (state, dispatch) => {

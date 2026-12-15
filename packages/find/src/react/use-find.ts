@@ -12,6 +12,7 @@ import {
   setFindReplacement,
 } from "@editor-components/find";
 import { type CloseOptions, elementAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { isEditable } from "@editor-components/core";
 import type { Command } from "prosemirror-state";
 import { type RefObject, useCallback, useMemo, useRef } from "react";
 
@@ -21,6 +22,8 @@ export interface UseFind extends FindState {
   anchor: VirtualAnchor | null;
   /** How many matches there are. */
   total: number;
+  /** Whether there is a match to replace and the editor's mode can edit. */
+  canReplace: boolean;
   /** Look for this instead. */
   setQuery: (query: string) => void;
   /** Turn an option on or off. */
@@ -53,6 +56,7 @@ export const focusField = (input: HTMLInputElement | null) => {
 export function useFind(): UseFind {
   const view = useEditorView();
   const find = useEditorState(findOf, shallowEqual);
+  const editable = useEditorState(isEditable);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const run = useCallback((command: Command) => !!view && command(view.state, view.dispatch, view), [view]);
   const { query } = find;
@@ -62,6 +66,7 @@ export function useFind(): UseFind {
       ...find,
       anchor,
       total: find.matches.length,
+      canReplace: editable && find.matches.length > 0,
       setQuery: (next: string) => void run(setFindQuery(next)),
       setOption: (option: keyof FindOptions, on: boolean) => void run(setFindQuery(query, { [option]: on })),
       show: () => {
@@ -77,6 +82,6 @@ export function useFind(): UseFind {
       },
       inputRef,
     }),
-    [find, run, query, view, anchor],
+    [find, editable, run, query, view, anchor],
   );
 }

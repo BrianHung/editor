@@ -81,7 +81,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const view = useEditorView();
   // Asked, without dispatch, on every change, as prosemirror-menu's `enable` is.
   const runs = useEditorState(useCallback((state: EditorState) => (keepsDocument || isEditable(state)) && command(state), [command, keepsDocument]));
-  const disabled = off ?? !runs;
+  const disabled = !!off || !runs;
   return (
     <Part render={render}>
       <button
