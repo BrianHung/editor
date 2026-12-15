@@ -206,7 +206,9 @@ type EditorMode = "edit" | "suggest" | "comment" | "view";
 declare function allowDocChange(tr: Transaction): Transaction;
 declare const isAllowedDocChange: (tr: Transaction) => boolean;
 declare function asSuggestion(tr: Transaction): Transaction;
-declare function defineMode(mode?: EditorMode): Extension<never, never>;
+declare function defineMode({ mode }?: {
+    mode?: EditorMode;
+}): Extension<never, never>;
 declare function setMode(state: EditorState, mode: EditorMode): EditorState;
 declare function modeOf(state: EditorState): EditorMode;
 declare const isEditable: (state: EditorState) => boolean;
