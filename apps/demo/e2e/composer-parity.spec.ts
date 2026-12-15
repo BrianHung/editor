@@ -227,6 +227,45 @@ test("ChatGPT: code is highlighted as what it looks like, the fence's word kept 
   await expect.poll(() => code.locator("[data-code-token]").count()).toBeGreaterThan(0);
 });
 
+test("ChatGPT: code on one line takes the box's own row, full width, its buttons under it, and Expand shows; its colors are ChatGPT's", async ({ page }) => {
+  const { scene, text } = await box(page, "ChatGPT");
+  // ChatGPT's fence opens as the third backtick goes in.
+  await page.keyboard.type("```");
+  await page.keyboard.type('const a = "x"; // hi');
+  const code = text.locator("pre");
+  await expect(code).toHaveText('const a = "x"; // hi');
+  await expect(scene.getByRole("button", { name: "Expand" })).toBeVisible();
+  const composer = (await scene.locator("[data-slot=message-composer]").boundingBox())!;
+  const block = (await code.boundingBox())!;
+  const send = (await scene.locator("[data-slot=composer-send]").boundingBox())!;
+  expect(block.width).toBeGreaterThan(composer.width * 0.85);
+  expect(send.y).toBeGreaterThan(block.y + block.height);
+  const token = async (word: string) => {
+    const span = code.locator("[data-code-token]", { hasText: word }).first();
+    await expect(span).toBeVisible();
+    return span.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).fontStyle]);
+  };
+  expect(await token("const")).toEqual(["rgb(171, 79, 122)", "normal"]);
+  expect(await token('"x"')).toEqual(["rgb(58, 132, 63)", "normal"]);
+  expect(await token("// hi")).toEqual(["rgb(79, 79, 79)", "italic"]);
+  expect(await code.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(252, 252, 252)");
+});
+
+for (const style of ["Claude", "ChatGPT"] as const) {
+  test(`${style}: a message of only a pasted chip shows the file, with no empty bubble`, async ({ page }) => {
+    const { scene, text } = await box(page, style, 1);
+    const log = Array.from({ length: 400 }, (_, i) => `Line ${i} of a long pasted log, with enough words to be long`).join("\n");
+    await paste(text, { "text/plain": log });
+    await expect(scene.locator("[data-slot=composer-attachment][data-pasted]")).toHaveCount(1);
+    const bubbles = scene.locator("[data-variant=bubble]");
+    const before = await bubbles.count();
+    await text.press("Enter");
+    const sent = scene.getByRole("list", { name: "Files sent" }).last();
+    await expect(sent.getByRole("listitem", { name: "Line 0 of a long pasted log, with enough words to be long" })).toBeVisible();
+    await expect(bubbles).toHaveCount(before);
+  });
+}
+
 test("Claude: undo takes back a word at a time", async ({ page }) => {
   const { text } = await box(page, "Claude");
   await page.keyboard.type("one two three");

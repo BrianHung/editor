@@ -74,9 +74,12 @@ test("with the CSS-variables theme, each token reads its --editor-code-* variabl
   const css = union(defineBasicExtension(), defineCodeHighlights({ highlights, options: { theme: cssVariablesTheme } }));
   const state = stateWith('const s = "a"; // b', "typescript", css);
   const style = (text: string) => tokens(state).find(([from, to]) => state.doc.textBetween(from as number, to as number).trim() === text)?.[2];
-  expect(style("const")).toMatch(/^color:var\(--editor-code-keyword, light-dark\(#[0-9a-f]+, #[0-9a-f]+\)\)$/);
+  expect(style("const")).toMatch(/^color:var\(--editor-code-keyword, light-dark\(#[0-9a-f]+, #[0-9a-f]+\)\);/);
   expect(style('"a"')).toMatch(/^color:var\(--editor-code-string, /);
   expect(style("// b")).toMatch(/^color:var\(--editor-code-comment, /);
+  // Each token's font style is a variable too, as its color: italic comments are a style's choice.
+  expect(style("// b")).toMatch(/;font-style:var\(--editor-code-comment-font-style, inherit\)$/);
+  expect(style("const")).toMatch(/;font-style:var\(--editor-code-keyword-font-style, inherit\)$/);
 });
 
 test("replacing code with text that is partly the same keeps every line colored", () => {

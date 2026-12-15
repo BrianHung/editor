@@ -39,6 +39,18 @@ test("Notion's / menu: Suggested, then Basic blocks in Notion's order, each with
   await expect.poll(() => groups(page, "Blocks")).toEqual(["Filtered results"]);
 });
 
+test("Notion's / menu on a line with text: the best insert, then the best Turn into, then the rest", async ({ page }) => {
+  await atEnd(page, "Notion");
+  await page.keyboard.type("Plan /head");
+  const options = page.getByRole("listbox", { name: "Blocks" }).getByRole("option");
+  await expect(options.nth(0)).toHaveText(/^Heading 1(?! · )/);
+  await expect(options.nth(1)).toHaveText(/^Heading 1 · Turn into/);
+  await expect(options.nth(2)).toHaveText(/^Heading 2(?! · )/);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "Notion" }).getByLabel("Page text").locator(":scope > h1").last()).toHaveText("Plan");
+});
+
 test("Notion's preview follows the highlighted block and sits beside its row", async ({ page }) => {
   await atEnd(page, "Notion");
   await page.keyboard.type("/");

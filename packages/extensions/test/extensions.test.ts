@@ -315,6 +315,21 @@ describe("keys", () => {
     expect(doc()).toBe('doc(paragraph("c"), paragraph("d"), bullet_list(list_item(paragraph("a"), paragraph("b"))))');
   });
 
+  test("with tabNests, Tab on a list's first item moves it into the toggle above, joining the toggle's own list, and keeps the caret", () => {
+    const { press, doc, select, view } = (current = setup(
+      defineBasicExtension({ blockKeys: { tabNests: true } }),
+      "<ul data-node='toggle_list'><li><p>t</p></li></ul><ul><li><p>ab</p></li><li><p>c</p></li></ul>",
+    ));
+    select(11);
+    press("Tab");
+    expect(doc()).toBe('doc(toggle_list(list_item(paragraph("t"), bullet_list(list_item(paragraph("ab"))))), bullet_list(list_item(paragraph("c"))))');
+    expect(view.state.doc.textBetween(view.state.selection.from - 1, view.state.selection.from)).toBe("a");
+    select(view.state.doc.content.size - 4);
+    press("Tab");
+    expect(doc()).toBe('doc(toggle_list(list_item(paragraph("t"), bullet_list(list_item(paragraph("ab")), list_item(paragraph("c"))))))');
+    expect(view.state.doc.textBetween(view.state.selection.from, view.state.selection.from + 1)).toBe("c");
+  });
+
   test("⌘A selects the block's text, then the page", () => {
     const { press, view } = page(d(p("one"), p("t<a>wo")));
     press("Mod-a");

@@ -13,8 +13,10 @@ import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
+import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
 import { type Turn, useConversation } from "../conversation";
 import { ld, SceneFrame } from "../kit";
+import { hasText, SentFiles } from "../sent-files";
 import { TEXT, SECONDARY, HOVER, PAGE } from "./colors";
 import { Message, defineMessageView } from "@/components/message";
 import { ChatGPTComposer } from "./composer";
@@ -68,7 +70,7 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [messages]);
-  const composer = <ChatGPTComposer menuSide={messages.length ? "top" : "bottom"} onSend={({ doc }) => send(doc)} streaming={streaming} onStop={stop} />;
+  const composer = <ChatGPTComposer menuSide={messages.length ? "top" : "bottom"} onSend={send} streaming={streaming} onStop={stop} />;
   return (
     <SceneFrame label="ChatGPT" styleId="chatgpt" className="flex-row border-black/10 dark:border-white/10" style={{ background: PAGE, color: TEXT }}>
       <Sidebar active={view === "chat" ? 2 : -1} />
@@ -95,7 +97,19 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
               <div className="mx-auto flex max-w-[768px] flex-col gap-6 pt-4 pb-6">
                 {messages.map((m) =>
                   m.role === "user" ? (
-                    <Message key={m.id} variant="bubble" extension={VIEW} content={m.doc} markdown={m.markdown} />
+                    <div key={m.id} className="flex flex-col gap-2">
+                      <SentFiles
+                        files={m.files}
+                        className="flex w-64 items-center gap-2 rounded-2xl border border-black/10 p-2 dark:border-white/10"
+                        icon={
+                          <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-[10px] bg-black text-white">
+                            <SFTextAlignleft size={14} />
+                          </span>
+                        }
+                        kind={(file) => (file.pasted ? "Pasted text" : "File")}
+                      />
+                      {(hasText(m.doc) || m.markdown) && <Message variant="bubble" extension={VIEW} content={m.doc} markdown={m.markdown} />}
+                    </div>
                   ) : (
                     <div key={m.id}>
                       <Message extension={VIEW} markdown={m.markdown ?? ""} streaming={m.streaming} />

@@ -212,3 +212,30 @@ test("a preview is read from the document: the link or mention an element draws,
   await act(async () => void view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
   expect(preview.open).toBe(false);
 });
+
+test("the pointer's card waits while text over its link is selected, the selection's toolbar being up", async () => {
+  vi.useFakeTimers();
+  const matchMedia = window.matchMedia;
+  window.matchMedia = ((query: string) => ({ matches: query === "(hover: hover)" })) as typeof window.matchMedia;
+  try {
+    render(
+      <Editor.Root extension={extension} defaultContent='<p>see <a href="https://a.com">here</a> now</p>'>
+        <Probe />
+        <Editor.Content />
+        <Preview />
+      </Editor.Root>,
+    );
+    await act(async () => {});
+    const hover = () => act(async () => void view.dom.querySelector("a")!.dispatchEvent(new Event("pointerover", { bubbles: true })));
+    await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2, 8))));
+    await hover();
+    await act(async () => void vi.advanceTimersByTime(500));
+    expect(preview.open).toBe(false);
+    // Text elsewhere selected leaves it be.
+    await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 10, 13))));
+    expect(preview.open).toBe(true);
+    expect(preview.target).toMatchObject({ kind: "link", href: "https://a.com" });
+  } finally {
+    window.matchMedia = matchMedia;
+  }
+});

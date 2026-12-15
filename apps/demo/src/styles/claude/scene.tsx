@@ -16,6 +16,7 @@ import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp
 import { defineMessageView, Message } from "@/components/message";
 import { type Turn, useConversation } from "../conversation";
 import { ld, SceneFrame } from "../kit";
+import { hasText, SentFiles } from "../sent-files";
 import type { StyleComposerProps } from "../style";
 import { TEXT, MUTED, BORDER, HOVER, ACCENT, SERIF } from "./colors";
 import { ClaudeComposer, ClaudeMention, ClaudeTools, ModelChoiceProvider, ModelMenu, PermissionMenu } from "./composer";
@@ -66,7 +67,7 @@ const REPLY = [
 
 export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
   const { messages, send: reply, stop, streaming } = useConversation(view === "chat" ? CONVERSATION : [], REPLY);
-  const send: StyleComposerProps["onSend"] = ({ doc }) => reply(doc);
+  const send: StyleComposerProps["onSend"] = reply;
   const composer = messages.length ? (
     <div className="@container/claude-box flex w-full flex-col gap-2">
       <ClaudeComposer docked placeholder="Reply" onSend={send} streaming={streaming} onStop={stop} />
@@ -110,7 +111,14 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
             <div className="mx-auto flex max-w-[768px] flex-col gap-6 pt-4 pb-6">
               {messages.map((m, index) =>
                 m.role === "user" ? (
-                  <Message key={m.id} variant="bubble" extension={VIEW} content={m.doc} markdown={m.markdown} />
+                  <div key={m.id} className="flex flex-col gap-2">
+                    <SentFiles
+                      files={m.files}
+                      className="flex w-56 items-center rounded-xl border border-black/10 px-3.5 py-2.5 dark:border-white/10"
+                      kind={(file) => (file.pasted ? "Pasted" : "File")}
+                    />
+                    {(hasText(m.doc) || m.markdown) && <Message variant="bubble" extension={VIEW} content={m.doc} markdown={m.markdown} />}
+                  </div>
                 ) : (
                   <div key={m.id}>
                     <Message extension={VIEW} markdown={m.markdown ?? ""} streaming={m.streaming} />

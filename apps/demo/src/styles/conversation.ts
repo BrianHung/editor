@@ -1,8 +1,19 @@
+import type { SentAttachment } from "@editor-components/composer";
 import type { Node } from "prosemirror-model";
 import { useEffect, useRef, useState } from "react";
 
-/** A message: your own as the box's document, or Markdown, as a reply comes; `streaming` while more of it is coming. */
-export type Turn = { id: number; role: "user" | "assistant"; doc?: Node; markdown?: string; streaming?: boolean };
+/**
+ * A message: your own as the box's document and the files sent with it, or Markdown, as a reply
+ * comes; `streaming` while more of it is coming.
+ */
+export type Turn = {
+  id: number;
+  role: "user" | "assistant";
+  doc?: Node;
+  files?: readonly SentAttachment[];
+  markdown?: string;
+  streaming?: boolean;
+};
 
 /** How many characters each tick of the stream adds: a model's tokens, a few characters each. */
 const TOKENS = [3, 5, 2, 4, 6, 3];
@@ -24,10 +35,10 @@ export function useConversation(initial: Turn[], reply: string) {
     current.current = null;
     write(stream.id, stream.at, true);
   };
-  const send = (doc: Node) => {
+  const send = ({ doc, attachments }: { doc: Node; attachments?: readonly SentAttachment[] }) => {
     stop();
     const id = Date.now();
-    setMessages((m) => [...m, { id, role: "user", doc }, { id: id + 1, role: "assistant", markdown: "", streaming: true }]);
+    setMessages((m) => [...m, { id, role: "user", doc, files: attachments }, { id: id + 1, role: "assistant", markdown: "", streaming: true }]);
     let tick = 0;
     const stream = {
       id: id + 1,

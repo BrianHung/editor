@@ -95,12 +95,14 @@ function focusWhenShown(view: EditorView, at: "start" | "end"): () => void {
 }
 
 /**
- * The text has a line break or a second block, or has wrapped: it is taller than one line. Measured
+ * The text has a line break, a second block or a block other than a paragraph (code, a quote), which
+ * takes a row of its own as in the apps, or has wrapped: it is taller than one line. Measured
  * from the element, not with `coordsAtPos`, which flushes the DOM observer, and so would read a key
  * the browser has typed in the middle of React's commit.
  */
 function spansLines(view: EditorView): boolean {
-  if (getText(view.state.doc, "\n").includes("\n")) return true;
+  const { doc } = view.state;
+  if (getText(doc, "\n").includes("\n") || doc.firstChild?.type !== doc.type.contentMatch.defaultType) return true;
   const style = view.dom.ownerDocument.defaultView?.getComputedStyle(view.dom);
   if (!style) return false;
   const line = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.2;
@@ -109,8 +111,8 @@ function spansLines(view: EditorView): boolean {
   return text > line * 1.5;
 }
 
-/** One empty block: the box as it starts, and as sending leaves it. */
-const emptied = (doc: Node) => doc.childCount === 1 && doc.firstChild?.content.size === 0;
+/** One empty paragraph: the box as it starts, and as sending leaves it. */
+const emptied = (doc: Node) => doc.childCount === 1 && doc.firstChild?.type === doc.type.contentMatch.defaultType && doc.firstChild.content.size === 0;
 
 /**
  * Whether the text runs past one line. It stays so until the box is emptied: a layout that gives

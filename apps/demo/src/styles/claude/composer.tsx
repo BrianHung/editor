@@ -51,7 +51,6 @@ import { SFPuzzlepiece } from "sf-symbols-lib/monochrome/SFPuzzlepiece";
 import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
 import { SFScroll } from "sf-symbols-lib/monochrome/SFScroll";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
-import { SFWaveform } from "sf-symbols-lib/monochrome/SFWaveform";
 import { AutocompleteMenu, Match, type MenuCompletion } from "@/components/ui/autocomplete-menu";
 import {
   EditorMenu,
@@ -84,6 +83,42 @@ interface Item extends Omit<MenuCompletion, "apply"> {
 /** Hover fills it; pressed, or open and hovered, fills it darker. */
 const BUTTON = `inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#2c84db] ${HOVER} data-popup-open:bg-(--claude-button-hover) active:bg-(--claude-button-active) data-popup-open:hover:bg-(--claude-button-active)`;
 const ICON = `${BUTTON} size-7 rounded-[8px]`;
+
+/** Claude's own line glyphs: a 20px box, 1.25px strokes with round ends. */
+function Glyph({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      aria-hidden
+      width={20}
+      height={20}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.25}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  );
+}
+const PlusGlyph = () => (
+  <Glyph>
+    <path d="M10 3v14M3 10h14" />
+  </Glyph>
+);
+const MicrophoneGlyph = () => (
+  <Glyph>
+    <rect x="7" y="2.5" width="6" height="10" rx="3" />
+    <path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5" />
+  </Glyph>
+);
+/** Five bars, dots at the ends, as Claude's voice mode draws them. */
+const VoiceGlyph = () => (
+  <Glyph>
+    <path d="M2.5 10h0M6.25 7.5v5M10 3.5v13M13.75 6.5v7M17.5 10h0" />
+  </Glyph>
+);
 
 /** What `/` lists: commands, then skills, in one list with no headings. */
 interface Entry extends Item {
@@ -360,8 +395,7 @@ function AddMenu({ trigger, side = "bottom", phone, onUpload }: { trigger: strin
     <EditorMenu>
       <Tip label="Add files, connectors, and more" keys="/">
         <EditorMenuTrigger aria-label="Add files, connectors, and more" className={trigger}>
-          {/* Its ink 13px square, as Claude's. */}
-          <SFPlus size={13} />
+          <PlusGlyph />
         </EditorMenuTrigger>
       </Tip>
       <EditorMenuContent side={side} className="w-[311px]">
@@ -615,7 +649,7 @@ function Voice() {
   return (
     <Tip label="Use voice mode">
       <button type="button" aria-label="Use voice mode" className={ICON}>
-        <SFWaveform size={14} />
+        <VoiceGlyph />
       </button>
     </Tip>
   );
@@ -631,8 +665,7 @@ function Dictate() {
   return (
     <Tip label="Dictate">
       <button type="button" aria-label="Dictate" className={ICON}>
-        {/* Its ink 16px tall, as Claude's. */}
-        <SFMicrophone size={16} />
+        <MicrophoneGlyph />
       </button>
     </Tip>
   );
