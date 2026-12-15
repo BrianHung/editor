@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, type Plugin } from "vite";
+import { defaultClientConditions, defineConfig, type Plugin } from "vite";
 
 const registry = fileURLToPath(new URL("./registry/", import.meta.url));
 // The collaboration example's CRDTs, with their WebAssembly inlined, so the app needs no wasm loader.
@@ -71,7 +71,8 @@ const components: Plugin = {
 export default defineConfig({
   plugins: [components, examplePages, react(), tailwindcss()],
   resolve: {
-    conditions: ["@editor-components/source"],
+    // Vite's own still apply after ours, so a package's `browser` entry is the one a page loads.
+    conditions: ["@editor-components/source", ...defaultClientConditions],
     // The registry's files import each other as they will once installed: `@/components/ui/…`,
     // which the plugin above resolves.
     alias: [
