@@ -138,9 +138,9 @@ function lines(content: Fragment): string[] {
  */
 export function clipboardText(slice: Slice, as: PlainText = "blocks"): string {
   if (as === "blocks") return slice.content.textBetween(0, slice.content.size, "\n\n", leafText);
-  // Down through the nodes the slice opens into while each holds one: a word copied from a list item has no marker.
-  let { content } = slice;
-  for (let depth = 0; depth < slice.openStart && content.childCount === 1 && !content.firstChild?.isTextblock; depth++)
-    content = content.firstChild?.content ?? content;
-  return lines(content).join("\n");
+  // Part of one block is its words: a word copied from a list item has no marker. Anything more keeps
+  // the nodes around it, which its markers are read from.
+  let inner = slice.content;
+  for (let depth = 0; depth < slice.openStart && inner.childCount === 1 && !inner.firstChild?.isTextblock; depth++) inner = inner.firstChild?.content ?? inner;
+  return lines(inner.childCount === 1 && inner.firstChild?.isTextblock ? inner : slice.content).join("\n");
 }

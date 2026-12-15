@@ -567,6 +567,12 @@ describe("in a message box: no tables, a line per block", () => {
     expect(copyAll(ed).text).toBe("- a\n  - sub\n- b\n1. c\n2. d\nafter");
   });
 
+  test("two items selected from one's text to the other's, the usual drag, keep their markers", () => {
+    const ed = (current = setup(message, "<ul><li><p>one</p></li><li><p>two</p></li></ul>"));
+    ed.select(3, 13);
+    expect(clipboardText(ed.view.state.selection.content(), "lines")).toBe("- one\n- two");
+  });
+
   test("part of one list item is its words alone", () => {
     const ed = (current = setup(message, "<ul><li><p>item</p></li></ul>"));
     ed.select(5, 7);

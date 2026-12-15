@@ -1,6 +1,6 @@
 import { definePlugin, facets, redo, undo, union } from "@editor-components/core";
 import type { EditorState, Transaction } from "prosemirror-state";
-import { ReplaceStep } from "prosemirror-transform";
+import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
 import { closeHistory, history, redo as historyRedo, undo as historyUndo } from "prosemirror-history";
 
 /** Options for `defineHistory`. */
@@ -15,9 +15,13 @@ export interface HistoryOptions {
 
 export { redo, undo } from "@editor-components/core";
 
-/** A space typed after a word starts an undo step: the word before it is one of its own. */
+/**
+ * A space typed after a word starts an undo step: the word before it is one of its own. The space may
+ * come with marks the same keystroke set (an autolink on the word before it).
+ */
 function closeAtWord(tr: Transaction, state: EditorState): Transaction {
-  const step = tr.steps.length === 1 ? tr.steps[0] : null;
+  const [step, ...rest] = tr.steps;
+  if (rest.some((s) => !(s instanceof AddMarkStep || s instanceof RemoveMarkStep))) return tr;
   if (!(step instanceof ReplaceStep) || step.from !== step.to || step.slice.content.childCount !== 1) return tr;
   const typed = step.slice.content.firstChild;
   if (!typed?.isText || !/^\s/.test(typed.text ?? "") || !/\S$/.test(state.doc.textBetween(Math.max(0, step.from - 1), step.from))) return tr;
