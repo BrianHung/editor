@@ -2,8 +2,8 @@
 
 import { usePortalContainer } from "@editor-components/react";
 import { Popover } from "@base-ui/react/popover";
-import type { TableAxis, TableLineAction } from "@editor-components/table";
-import { TableControls as Parts, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
+import { clearTableLine, deleteTableLine, duplicateTableLine, insertTableLine, type TableAxis } from "@editor-components/table";
+import { TableControls as Parts, type TableLineCommand, tableAnchor, type UseTableControls, useTableControls } from "@editor-components/table/react";
 import type { ReactNode } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuItem, EditorMenuSeparator } from "@/components/ui/editor-menu";
@@ -92,16 +92,19 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
  * and columns at once. Needs `defineTable()`. Styled by the --editor-menu-* tokens, the bars by
  * --editor-table-add-*.
  */
+const insertBefore: TableLineCommand = (pos, line) => insertTableLine(pos, line, "before");
+const insertAfter: TableLineCommand = (pos, line) => insertTableLine(pos, line, "after");
+
 export function TableControls() {
   const controls = useTableControls();
   const { menu, header } = controls;
   const row = menu?.line.axis === "row";
-  const actions: { action: TableLineAction; label: string; icon: EditorIcon }[] = [
-    { action: "before", label: row ? "Insert above" : "Insert left", icon: row ? EditorIcons.moveUp : EditorIcons.moveLeft },
-    { action: "after", label: row ? "Insert below" : "Insert right", icon: row ? EditorIcons.moveDown : EditorIcons.moveRight },
-    { action: "duplicate", label: "Duplicate", icon: EditorIcons.copy },
-    { action: "clear", label: "Clear contents", icon: EditorIcons.clearFormatting },
-    { action: "delete", label: "Delete", icon: EditorIcons.trash },
+  const actions: { command: TableLineCommand; label: string; icon: EditorIcon }[] = [
+    { command: insertBefore, label: row ? "Insert above" : "Insert left", icon: row ? EditorIcons.moveUp : EditorIcons.moveLeft },
+    { command: insertAfter, label: row ? "Insert below" : "Insert right", icon: row ? EditorIcons.moveDown : EditorIcons.moveRight },
+    { command: duplicateTableLine, label: "Duplicate", icon: EditorIcons.copy },
+    { command: clearTableLine, label: "Clear contents", icon: EditorIcons.clearFormatting },
+    { command: deleteTableLine, label: "Delete", icon: EditorIcons.trash },
   ];
   return (
     <>
@@ -182,9 +185,9 @@ export function TableControls() {
           </EditorMenuCheckboxItem>
           <EditorMenuSeparator />
           {actions
-            .filter(({ action }) => controls.can(action))
-            .map(({ action, label, icon: Icon }) => (
-              <EditorMenuItem key={action} icon={<Icon className="size-4" />} onClick={() => controls.act(action)}>
+            .filter(({ command }) => controls.can(command))
+            .map(({ command, label, icon: Icon }) => (
+              <EditorMenuItem key={label} icon={<Icon className="size-4" />} onClick={() => controls.run(command)}>
                 {label}
               </EditorMenuItem>
             ))}

@@ -1,6 +1,7 @@
 import { elementAnchor, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
-import { appendTableLine, selectTableLine, type TableAxis, type TableLine, type TableLineAction, toggleTableHeader } from "@editor-components/table";
-import { actOnTableLine, hasTableHeader } from "#internal";
+import { appendTableLine, selectTableLine, type TableAxis, type TableLine, toggleTableHeader } from "@editor-components/table";
+import { hasTableHeader } from "#internal";
+import type { Command } from "prosemirror-state";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Drag, Move, TableDragProps, TableMove } from "./drag";
 import { type HoveredTable, measureTable, reaches, same, tableAtPoint, tableElement, tablePos } from "./measure";
@@ -16,7 +17,7 @@ const previewViews = defineTablePreviewViews();
 
 /**
  * A row's or column's menu, open: which line, and the grip it hangs from. The hook keeps its table's
- * element, so `act` finds the table wherever edits meanwhile have moved it.
+ * element, so `run` finds the table wherever edits meanwhile have moved it.
  */
 export interface OpenTableMenu {
   line: TableLine;
@@ -33,6 +34,12 @@ export interface TableMenuChange {
   axis?: TableAxis;
   trigger?: Element | null;
 }
+
+/**
+ * A command for a line of the table at `tablePos`: one of the root's (`duplicateTableLine`,
+ * `deleteTableLine`), or `(pos, line) => insertTableLine(pos, line, "before")`.
+ */
+export type TableLineCommand = (tablePos: number, line: TableLine) => Command;
 
 /** The hovered table and its open menu, and what can be done to them; what `TableControls`' parts are built from. */
 export interface UseTableControls {
@@ -51,12 +58,12 @@ export interface UseTableControls {
    */
   setMenuOpen: (open: boolean, details?: TableMenuChange) => void;
   /**
-   * Whether an action can run on the open menu's line: the only row or column can't be deleted, and
-   * nothing goes in before a header row or column.
+   * Whether `command` can run on the open menu's line, for its item: the only row or column can't
+   * be deleted, and nothing goes in before a header row or column.
    */
-  can: (action: TableLineAction) => boolean;
-  /** Run an action on the open menu's line, close the menu, and give the text its focus back. */
-  act: (action: TableLineAction) => void;
+  can: (command: TableLineCommand) => boolean;
+  /** Run `command` on the open menu's line, close the menu, and give the text its focus back. */
+  run: (command: TableLineCommand) => void;
   /** Turn the header row or header column on or off: of the open menu's table, or else the hovered one. */
   toggleHeader: (axis: TableAxis) => void;
   /** Add a row under the hovered table, or a column at its right. */
@@ -183,18 +190,18 @@ export function useTableControls(): UseTableControls {
     [view, hovered, closeMenu],
   );
   const can = useCallback(
-    (action: TableLineAction) => {
+    (command: TableLineCommand) => {
       const pos = view && menu && menuTable.current ? tablePos(view, menuTable.current) : -1;
-      return pos >= 0 && !!view && !!menu && actOnTableLine(pos, menu.line, action)(view.state);
+      return pos >= 0 && !!view && !!menu && command(pos, menu.line)(view.state);
     },
     [view, menu],
   );
-  const act = useCallback(
-    (action: TableLineAction) => {
+  const run = useCallback(
+    (command: TableLineCommand) => {
       if (!view || !menu) return;
       const pos = menuTable.current ? tablePos(view, menuTable.current) : -1;
       closeMenu(false);
-      if (pos >= 0) actOnTableLine(pos, menu.line, action)(view.state, view.dispatch);
+      if (pos >= 0) command(pos, menu.line)(view.state, view.dispatch);
       view.focus();
     },
     [view, menu, closeMenu],
@@ -229,5 +236,5 @@ export function useTableControls(): UseTableControls {
     [table],
   );
 
-  return { hovered, header, menu, menuOpen: menu !== null, setMenuOpen, can, act, toggleHeader, append, dragging, getDragProps, moving, getMoveProps };
+  return { hovered, header, menu, menuOpen: menu !== null, setMenuOpen, can, run, toggleHeader, append, dragging, getDragProps, moving, getMoveProps };
 }

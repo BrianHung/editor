@@ -116,7 +116,7 @@ The parts are unstyled: `[data-slot=table-grip]` with `data-axis`, `data-active`
 
 Dragging a grip along the table moves its row or column, as in Notion: `controls.moving` says which line, where it would land (`to`) and the edge between lines it lands on (`anchor`), where `[data-slot=table-drop]` goes; the release moves it with `moveTableLine`, in one undo step, and Escape leaves it. Nothing moves above a header row or column. A press that doesn't move is still a click, which opens the menu.
 
-The menu is yours to draw. Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, and anchor it to `controls.menu.anchor`. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`. Show the actions for which `controls.can(action)` is true, each calling `controls.act(action)`. The registry's `table-controls` does this with Base UI.
+The menu is yours to draw. Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, and anchor it to `controls.menu.anchor`. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`. Give each item a command of the root's for the menu's line (`duplicateTableLine`, `deleteTableLine`, or `(pos, line) => insertTableLine(pos, line, "before")`): show it where `controls.can(command)` is true, and call `controls.run(command)`. The registry's `table-controls` does this with Base UI.
 
 ## Markdown
 

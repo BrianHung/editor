@@ -4,6 +4,7 @@ export {
   type OpenTableMenu,
   type TableAnchor,
   type TableDragProps,
+  type TableLineCommand,
   type TableMenuChange,
   type TableMove,
   tableAnchor,

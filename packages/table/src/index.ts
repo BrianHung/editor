@@ -29,7 +29,6 @@ export {
   selectTableLine,
   type TableAxis,
   type TableLine,
-  type TableLineAction,
   type TableResize,
   toggleTableHeader,
 } from "./lines";

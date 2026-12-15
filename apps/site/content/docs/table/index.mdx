@@ -193,7 +193,7 @@ function Controls() {
 }
 ```
 
-Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, anchor it to `controls.menu.anchor`, and give it items that call `controls.act("before" | "after" | "duplicate" | "clear" | "delete")`, shown where `controls.can(action)` is true. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`.
+Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and `onOpenChange`, anchor it to `controls.menu.anchor`, and give it items that call `controls.run(command)` with a command of the root's for the menu's line (`duplicateTableLine`, `clearTableLine`, `deleteTableLine`, or `(pos, line) => insertTableLine(pos, line, "after")`), shown where `controls.can(command)` is true. `controls.header` says whether the table has a header row and a header column, for two switches that call `controls.toggleHeader(axis)`.
 
 ## API Reference
 
