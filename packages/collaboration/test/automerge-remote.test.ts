@@ -1,5 +1,5 @@
 import * as A from "@automerge/automerge";
-import { basicSchemaAdapter, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
+import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { addComment, defineComments } from "@editor-components/comments";
 import { createState, defineMarks, defineNodes, dispatchTransaction, isRemoteTransaction, transactionListeners, union } from "@editor-components/core";
 import { EditorView } from "prosemirror-view";
@@ -11,23 +11,20 @@ type Text = { text: string };
 
 /** A handle of the shape @automerge/prosemirror's `syncPlugin` edits through, and a way for another peer to change it. */
 function handleOf(doc: A.Doc<Text>) {
-  const listeners = new Set<(e: unknown) => void>();
-  const change = (fn: (d: Text) => void) => {
-    const before = doc;
-    let patches: A.Patch[] = [];
-    doc = A.change(doc, { patchCallback: (p) => void (patches = p) }, fn);
-    for (const listener of listeners) listener({ doc, patches, patchInfo: { before, after: doc, source: "change" } });
-  };
-  return {
-    handle: {
-      doc: () => doc,
-      change,
-      on: (_: string, l: (e: unknown) => void) => void listeners.add(l),
-      off: (_: string, l: (e: unknown) => void) => void listeners.delete(l),
+  const listeners = new Set<Parameters<DocHandle<A.Doc<Text>>["on"]>[1]>();
+  const handle: DocHandle<A.Doc<Text>> = {
+    doc: () => doc,
+    change: (fn) => {
+      const before = doc;
+      let patches: A.Patch[] = [];
+      doc = A.change(doc, { patchCallback: (p) => void (patches = p) }, fn);
+      for (const listener of listeners) listener({ handle, doc, patches, patchInfo: { before, after: doc, source: "change" } });
     },
-    // Another peer's edit, as a sync message merged into this replica.
-    remote: (fn: (d: Text) => void) => change(fn),
+    on: (_, listener) => void listeners.add(listener),
+    off: (_, listener) => void listeners.delete(listener),
   };
+  // Another peer's edit, as a sync message merged into this replica.
+  return { handle, remote: (fn: (d: Text) => void) => handle.change(fn) };
 }
 
 const presence: AutomergePresence = {
