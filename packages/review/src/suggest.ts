@@ -36,10 +36,14 @@ type SuggestionKind = (typeof KINDS)[number];
 /** Whether a mark's name is a suggestion's. */
 const isSuggestionKind = (name: string): name is SuggestionKind => KINDS.some((kind) => kind === name);
 
-/** A suggestion in the document: its id, what its mark does, and the range it covers (all its pieces, end to end). */
+/**
+ * A suggestion in the document: its id, what it does, and the range it covers (all its pieces, end
+ * to end). It puts content in, takes it out, replaces it, or only formats it: a mark or an attribute
+ * changed, or the same text taken out and put back otherwise marked or in other blocks.
+ */
 export interface Suggestion {
   id: string;
-  kind: SuggestionKind;
+  kind: "insert" | "delete" | "replace" | "format";
   from: number;
   to: number;
 }
@@ -268,6 +272,7 @@ interface Piece {
   kind: SuggestionKind;
   from: number;
   to: number;
+  text: string;
 }
 
 /** The suggestions in a document: each node carrying a suggestion's mark, and the suggestions they make up. */
@@ -282,7 +287,8 @@ function piecesIn(doc: Node, from: number, to: number): Piece[] {
   doc.nodesBetween(from, to, (node, pos) => {
     for (const mark of node.marks) {
       const kind = mark.type.name;
-      if (isSuggestionKind(kind)) out.push({ id: String(mark.attrs.id), stored: mark.attrs.id, kind, from: pos, to: pos + node.nodeSize });
+      if (isSuggestionKind(kind))
+        out.push({ id: String(mark.attrs.id), stored: mark.attrs.id, kind, from: pos, to: pos + node.nodeSize, text: node.textContent });
     }
   });
   return out;
@@ -290,15 +296,21 @@ function piecesIn(doc: Node, from: number, to: number): Piece[] {
 
 /** The suggestions the pieces make up, each covering all its pieces end to end, in document order. */
 function suggestionsOf(pieces: readonly Piece[]): Suggestion[] {
-  const found = new Map<string, Suggestion>();
-  for (const { id, kind, from, to } of pieces) {
-    const seen = found.get(id);
-    if (seen) {
-      seen.from = Math.min(seen.from, from);
-      seen.to = Math.max(seen.to, to);
-    } else found.set(id, { id, kind, from, to });
+  const found = new Map<string, { id: string; from: number; to: number; text: Record<SuggestionKind, string | null> }>();
+  for (const { id, kind, from, to, text } of pieces) {
+    const seen = found.get(id) ?? { id, from, to, text: { insertion: null, deletion: null, modification: null } };
+    seen.from = Math.min(seen.from, from);
+    seen.to = Math.max(seen.to, to);
+    seen.text[kind] = (seen.text[kind] ?? "") + text;
+    found.set(id, seen);
   }
-  return [...found.values()].sort((a, b) => a.from - b.from);
+  return [...found.values()]
+    .map(({ id, from, to, text: { insertion, deletion } }): Suggestion => {
+      const kind =
+        insertion === null ? (deletion === null ? "format" : "delete") : deletion === null ? "insert" : insertion === deletion ? "format" : "replace";
+      return { id, kind, from, to };
+    })
+    .sort((a, b) => a.from - b.from);
 }
 
 const found = (pieces: Piece[]): Found => ({ pieces: pieces.sort((a, b) => a.from - b.from), suggestions: suggestionsOf(pieces) });

@@ -12,8 +12,8 @@ import { acceptSuggestion, acceptSuggestions, rejectSuggestion, rejectSuggestion
 export interface Change {
   id: string;
   /**
-   * What it does: puts content in, takes it out, replaces a block's content (a reviewed block that
-   * changed), or changes only marks or attributes (a suggested format).
+   * What it does: puts content in, takes it out, replaces content (text typed over, a reviewed
+   * block that changed), or only formats it (a mark, an attribute or a block's type suggested).
    */
   kind: "insert" | "delete" | "replace" | "format";
   /** Where it is in the current document; a deleted block is a point where it was. */
@@ -22,7 +22,6 @@ export interface Change {
   source: "suggestion" | "diff";
 }
 
-const SUGGESTED = { insertion: "insert", deletion: "delete", modification: "format" } as const;
 const DIFFED = { inserted: "insert", deleted: "delete", changed: "replace" } as const;
 
 /** Each state's changes, worked out once however many readers ask. */
@@ -32,7 +31,7 @@ const known = new WeakMap<EditorState, readonly Change[]>();
 export function changesOf(state: EditorState): readonly Change[] {
   const cached = known.get(state);
   if (cached) return cached;
-  const suggested = suggestionsIn(state).map(({ id, kind, from, to }): Change => ({ id, kind: SUGGESTED[kind], from, to, source: "suggestion" }));
+  const suggested = suggestionsIn(state).map((suggestion): Change => ({ ...suggestion, source: "suggestion" }));
   const diffed = (reviewOf(state)?.changes ?? []).map(
     ({ id, kind, after }): Change => ({ id, kind: DIFFED[kind], from: after.from, to: after.to, source: "diff" }),
   );

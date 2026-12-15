@@ -75,7 +75,7 @@ proposeEdit(setHeading({ level: 2 })); // an agent's edit, as a suggestion, in a
 
 | API | Does |
 |---|---|
-| `changesOf(state)` | Every change, `{ id, kind, from, to, source }`, in document order. `kind` is `"insert"`, `"delete"`, `"replace"` (a reviewed block whose content changed) or `"format"` (a suggested mark or attribute). `from` and `to` are in the current document; a deleted block is a point where it was. |
+| `changesOf(state)` | Every change, `{ id, kind, from, to, source }`, in document order. `kind` is `"insert"`, `"delete"`, `"replace"` (text typed or pasted over, a reviewed block whose content changed) or `"format"` (a suggested mark, attribute or Turn into, which keeps the text). `from` and `to` are in the current document; a deleted block is a point where it was. |
 | `currentChangeOf(state)` | The change last moved to, or the one the cursor is in. |
 | `acceptChange(id)`, `acceptAllChanges` | A suggestion is made (its insertion stays, its deletion goes). A reviewed block's change is taken into the base, so it no longer shows; the document doesn't change. `undoAccept` takes it back, and so does ⌘Z (see below). |
 | `rejectChange(id)`, `rejectAllChanges` | A suggestion is dropped (its insertion goes, its deletion stays, its format is undone). A reviewed block goes back to how it was in the base. One undoable step, in the `"edit"` mode only. |

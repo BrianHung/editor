@@ -9,7 +9,7 @@ import { type Command, type EditorState, NodeSelection, TextSelection } from "pr
 import { findWrapping, liftTarget } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { acceptAllChanges, acceptChange, changesOf, defineSuggestions, proposeEdit, rejectAllChanges, rejectChange } from "../src";
+import { acceptAllChanges, acceptChange, type Change, changesOf, defineSuggestions, proposeEdit, rejectAllChanges, rejectChange } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => {
@@ -56,6 +56,27 @@ test("typing is an insertion and Backspace a deletion: the text stays, marked, u
   expect(kinds(view.state)).toEqual(["insert", "delete"]);
   expect(view.dom.querySelector("ins")?.textContent).toBe(" there");
   expect(view.dom.querySelector("del")?.textContent).toBe("d");
+});
+
+test("a suggestion's kind says what it does: text typed over is a replacement, a mark or a Turn into a format", () => {
+  const edits: [string, string, (editor: ReturnType<typeof setup>) => void, Change["kind"]][] = [
+    ["typed over", "<p>one two</p>", ({ type, select }) => (select(1, 4), type("X")), "replace"],
+    ["made bold", "<p>one two</p>", ({ press, select }) => (select(1, 4), press("Mod-b")), "format"],
+    [
+      "turned into a heading",
+      "<p>one</p>",
+      ({ view }) => view.dispatch(view.state.tr.setBlockType(1, 4, view.state.schema.nodes.heading!, { level: 1 })),
+      "format",
+    ],
+    ["turned into a list", "<p>one</p>", ({ press, select }) => (select(2), press("Mod-Shift-8")), "format"],
+    ["pasted over", "<p>one two</p>", ({ view, select }) => (select(1, 4), paste(view, "<p>a</p><p>b</p>")), "replace"],
+  ];
+  for (const [name, content, edit, kind] of edits) {
+    current?.destroy();
+    const editor = suggesting(content);
+    edit(editor);
+    expect(kinds(editor.view.state), name).toEqual([kind]);
+  }
 });
 
 test("Enter and Tab are suggested too, not made", () => {
