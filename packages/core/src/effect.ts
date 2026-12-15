@@ -93,7 +93,7 @@ const effectsKey = new PluginKey("effects");
 export const effectsIn = (tr: Transaction): readonly AnyEffect[] => tr.getMeta(effectsKey) ?? [];
 
 /** Set the effects a transaction carries. Internal. */
-export const setEffects = (tr: Transaction, effects: readonly AnyEffect[]): Transaction => (effects.length ? tr.setMeta(effectsKey, effects) : tr);
+export const setEffects = (tr: Transaction, effects: readonly AnyEffect[]): Transaction => tr.setMeta(effectsKey, effects.length ? effects : undefined);
 
 /** Add effects to a transaction, after any it carries. Returns the transaction. */
 export function addEffects(tr: Transaction, ...effects: AnyEffect[]): Transaction {

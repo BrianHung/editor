@@ -4,7 +4,7 @@ import { history, undo } from "prosemirror-history";
 import { keymap } from "prosemirror-keymap";
 import { Schema } from "prosemirror-model";
 import { marks, nodes } from "prosemirror-schema-basic";
-import { type Command, NodeSelection, TextSelection } from "prosemirror-state";
+import { type Command, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { tableEditing, tableNodes } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
@@ -15,11 +15,13 @@ import {
   defineEffect,
   defineKeymap,
   defineMarks,
+  defineMode,
   defineNodes,
   definePlugin,
   getHTML,
   getText,
   isActive,
+  isAllowedDocChange,
   onEffect,
   resolve,
   sequence,
@@ -104,6 +106,17 @@ describe("helpers: sequence, isActive, content in and out", () => {
     expect(sequence(toggleMark("strong"), () => false, toggleMark("em"))(view.state, view.dispatch)).toBe(false);
     expect(getHTML(view.state.doc)).toBe("<p>hello world</p>");
     view.destroy();
+  });
+
+  test("in a mode that rewrites or refuses edits, sequence still makes every step, for the mode to judge the transaction it dispatches", () => {
+    const state = createState(union(defineNodes(nodes), defineMarks(marks), defineMode("suggest")), { content: "<p>ab</p>" });
+    const type =
+      (text: string): Command =>
+      (state, dispatch) => (dispatch?.(state.tr.insertText(text, 2)), true);
+    let made: Transaction | undefined;
+    expect(sequence(type("x"), type("y"))(state, (tr) => (made = tr))).toBe(true);
+    expect(made?.doc.textContent).toBe("ayxb");
+    expect(made && isAllowedDocChange(made)).toBe(false);
   });
 
   test("run, each command is given the real state the ones before it left; asked without dispatch, none runs", () => {

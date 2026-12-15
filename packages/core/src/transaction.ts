@@ -2,6 +2,7 @@ import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { Mapping, StepMap } from "prosemirror-transform";
 import { changedMapping } from "./changes";
 import { effectsIn, mapEffects, setEffects } from "./effect";
+import { applyPastMode } from "./mode";
 
 // Transactions made from others: several commands' as one, and one moved onto a newer state.
 
@@ -79,7 +80,7 @@ export function sequence(...commands: Command[]): Command {
       if (!command(current, (t) => made.push(t), view)) return false;
       for (const t of made) {
         // What plugins append to it (a normalizer) is in the state the next command is given, so in the transaction too.
-        const applied = current.applyTransaction(t);
+        const applied = applyPastMode(current, t);
         for (const each of applied.transactions) extendWith(tr, each, state);
         current = applied.state;
       }
