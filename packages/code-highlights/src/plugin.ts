@@ -139,6 +139,8 @@ class HighlightsView implements PluginView {
   private asked = new Set<string>();
   private idle = false;
   private waiting = false;
+  /** Set once the editor lets this view go, which may be with the editor still running (its plugins reconfigured). */
+  private destroyed = false;
   private cancelPreload: (() => void) | null = null;
   private sweep: ReturnType<typeof setTimeout> | null = null;
   /** The state this view last drew, whose tokenizers it frees when it goes. */
@@ -177,6 +179,7 @@ class HighlightsView implements PluginView {
    * freed only once that turns out not to be so: the editor destroyed, or its state another's.
    */
   destroy() {
+    this.destroyed = true;
     this.cancelPreload?.();
     if (this.sweep) clearTimeout(this.sweep);
     const { drawn, view } = this;
@@ -202,7 +205,7 @@ class HighlightsView implements PluginView {
       );
       painting.push(painted);
     }
-    if (painting.length) Promise.all(painting).then(() => !this.view.isDestroyed && this.schedulePreload());
+    if (painting.length) Promise.all(painting).then(() => !this.destroyed && this.schedulePreload());
   }
 
   /** Once the first paint is done, load Pierre while nothing else is happening. */
@@ -245,7 +248,7 @@ class HighlightsView implements PluginView {
 
   /** Bring what loaded into the state, unless Pierre beat it there. */
   private dispatch(effect: Effect<unknown>) {
-    if (!this.view.isDestroyed && !this.current?.pierre) this.view.dispatch(addEffects(this.view.state.tr, effect));
+    if (!this.destroyed && !this.current?.pierre) this.view.dispatch(addEffects(this.view.state.tr, effect));
   }
 }
 

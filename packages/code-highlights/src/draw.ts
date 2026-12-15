@@ -36,7 +36,6 @@ export const blockOf = (root: Decoration | undefined): Block | null => root?.spe
 
 /** Whether Pierre highlights `language`. */
 const supported = (pierre: Highlights, language: string) => pierre.isSupportedLanguage(language) || pierre.isRegisteredLanguage(language);
-/** A code block's language, as Pierre names them. */
 /** What a block without a language is highlighted as, from its code: `CodeHighlightsOptions.guessLanguage`. */
 export type GuessLanguage = (code: string) => string | null;
 
@@ -170,12 +169,14 @@ export function settle(doc: Node, { decorations, remove, add }: Redraw): Decorat
   // `remove` looks each decoration up in its node's list, so past 64 it is cheaper to build the
   // set again from what stays.
   if (remove.length <= 64) return decorations.remove(remove).add(doc, add);
-  const gone = new Set(remove);
+  // `find` hands back copies, which keep the range and the spec: match what goes by those.
+  const gone = new Map<string, Decoration[]>();
+  for (const d of remove) gone.set(`${d.from}:${d.to}`, [...(gone.get(`${d.from}:${d.to}`) ?? []), d]);
   return DecorationSet.create(
     doc,
     decorations
       .find()
-      .filter((d) => !gone.has(d))
+      .filter((d) => !gone.get(`${d.from}:${d.to}`)?.some((r) => r.spec === d.spec))
       .concat(add),
   );
 }
