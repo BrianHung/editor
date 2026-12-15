@@ -113,33 +113,36 @@ export function blockCompletion(type: BlockType, completion: Partial<BlockComple
 const FILTERED = { name: "Filtered results" };
 const filtered = (rows: readonly BlockCompletion[]) => rows.map((row) => ({ ...row, section: FILTERED }));
 
-/** How well `query` finds `row`, as the menu ranks rows: by its label, else (well below) a keyword; null for not at all. */
+/** How well `query` finds `row`, as the menu scores rows: by its label, else (well below) its first keyword that matches; null for not at all. */
 function scoreOf(row: BlockCompletion, query: string): number | null {
   const label = matchLabel(row.label, query);
   if (label) return label.score + (row.boost ?? 0) * 10;
-  const words = (row.keywords ?? []).flatMap((k) => matchKeyword(k, query)?.score ?? []);
-  return words.length ? Math.max(...words) - 500 + (row.boost ?? 0) * 10 : null;
+  const word = (row.keywords ?? []).map((k) => matchKeyword(k, query)).find(Boolean);
+  return word ? word.score - 500 + (row.boost ?? 0) * 10 : null;
 }
 
-/** The rows `query` finds, best first, ties in the order given. */
-function ranked(rows: readonly BlockCompletion[], query: string): BlockCompletion[] {
-  return rows
-    .flatMap((row, i) => {
-      const score = scoreOf(row, query);
-      return score === null ? [] : [{ row, score, i }];
-    })
-    .sort((a, b) => b.score - a.score || a.i - b.i)
-    .map(({ row }) => row);
+/** The row `query` finds best, the first of equals, and its score. */
+function best(rows: readonly BlockCompletion[], query: string) {
+  let found: { row: BlockCompletion; score: number } | null = null;
+  for (const row of rows) {
+    const score = scoreOf(row, query);
+    if (score !== null && (!found || score > found.score)) found = { row, score };
+  }
+  return found;
 }
 
 /**
- * On a line with text, the best insert, then the best Turn into, then the other inserts and the
- * other Turn intos, as Notion's `/head` lists "Heading 1 · Turn into" second.
+ * On a line with text, the inserts and the Turn intos, the best Turn into ranked just after the best
+ * insert, as Notion's `/head` lists "Heading 1 · Turn into" second: boosted to tie with it, and
+ * given after it (ties keep the order given). The menu still ranks them, among the other sources' rows.
  */
 function withTurnInto(found: readonly BlockCompletion[], turnInto: readonly BlockCompletion[], query: string): BlockCompletion[] {
-  const [best, ...inserts] = ranked(found, query);
-  const [turn, ...turns] = ranked(turnInto, query);
-  return [best, turn, ...inserts, ...turns].filter((row) => row !== undefined);
+  const insert = best(found, query);
+  const turn = best(turnInto, query);
+  if (!insert || !turn) return [...found, ...turnInto];
+  const lifted = { ...turn.row, boost: (turn.row.boost ?? 0) + (insert.score - turn.score) / 10 };
+  const at = found.indexOf(insert.row) + 1;
+  return [...found.slice(0, at), lifted, ...found.slice(at), ...turnInto.filter((row) => row !== turn.row)];
 }
 
 export interface SlashCompletionsOptions {
@@ -222,9 +225,9 @@ export function slashCompletions({
       from: at.from,
       queryFrom: at.queryFrom,
       options: at.query ? (others ? withTurnInto(found, turnInto, at.query) : found) : [...first, ...blocks],
-      // Ranked here with the Turn into rows, so asked again on every key; otherwise when the query starts
-      // or empties, for the suggested rows to come and go.
-      ...(at.query && others ? { filter: false } : { validFor: (query: string) => !query === !at.query && /^(?:\S+ )*\S*$/.test(query) }),
+      // The best Turn into is lifted for this query, so asked again on every key; otherwise when the
+      // query starts or empties, for the suggested and Turn into rows to come and go.
+      validFor: (query: string) => !(at.query && others) && !query === !at.query && /^(?:\S+ )*\S*$/.test(query),
       keepEmpty,
       closeOption,
       placeholder,
