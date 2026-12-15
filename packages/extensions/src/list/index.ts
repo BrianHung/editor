@@ -10,6 +10,7 @@ import { forListItem, holdsItems, indentListItem, isItemOf, joinAfterList, outde
 import { liftAtLineStart } from "../utils/lift";
 import { isTaskList } from "../utils/task";
 import { nodeType, sharedAttrs } from "../utils/schema";
+import { listTypes } from "../utils/list-types";
 
 /** Whether a node is a list item. */
 const isItem = (node: Node) => node.type === node.type.schema.nodes.list_item;
@@ -167,27 +168,15 @@ export function defineList() {
       ),
     ]),
     blockTypes.of({
-      id: "bulleted-list",
-      title: "Bulleted list",
-      description: "Create a simple bulleted list.",
+      ...listTypes.bullet,
       group: "list",
-      keywords: ["ul", "unordered"],
-      icon: "bulletList",
-      markdown: "-",
-      keys: "Mod-Shift-8",
       node: "bullet_list",
       turnInto: turnInto(toggleBulletList, { into: "bullet_list", children: true }),
       isActive: (state) => isItemOf(state, "bullet_list"),
     }),
     blockTypes.of({
-      id: "numbered-list",
-      title: "Numbered list",
-      description: "Create a list with numbering.",
+      ...listTypes.ordered,
       group: "list",
-      keywords: ["ol", "ordered"],
-      icon: "orderedList",
-      markdown: "1.",
-      keys: "Mod-Shift-7",
       node: "ordered_list",
       turnInto: turnInto(toggleOrderedList, { into: "ordered_list", children: true }),
       isActive: (state) => isItemOf(state, "ordered_list"),

@@ -44,7 +44,7 @@ export const previewColumnWidths =
     const list = state.doc.nodeAt(pos);
     if (list?.type.name !== "column_list" || (widths && widths.length !== list.childCount)) return false;
     const next = widths && { pos, widths };
-    if (dispatch && !samePreview(columnWidthsPreviewOf(state), next)) dispatch(addEffects(state.tr, setPreview.of(next)));
+    if (dispatch && !samePreview(columnWidthsPreviewOf(state), next)) dispatch(addEffects(state.tr, setPreview.of(next)).setMeta("addToHistory", false));
     return true;
   };
 
@@ -75,7 +75,8 @@ class DropBeside implements PluginView {
 
   private set(drop: ColumnDrop | null) {
     const current = columnDrop(this.view.state);
-    if (current?.pos !== drop?.pos || current?.side !== drop?.side) this.view.dispatch(addEffects(this.view.state.tr, setDrop.of(drop)));
+    if (current?.pos !== drop?.pos || current?.side !== drop?.side)
+      this.view.dispatch(addEffects(this.view.state.tr, setDrop.of(drop)).setMeta("addToHistory", false));
   }
 
   private over = (event: DragEvent) => {

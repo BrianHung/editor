@@ -1,7 +1,7 @@
 import { isDOMElement } from "@editor-components/core";
 import type { Command } from "prosemirror-state";
 
-/**
+/*
  * List items that are to-dos in HTML from elsewhere: a checkbox first in the item (GitHub, Markdown
  * renderers, Notion, this editor's copied HTML), or `role="checkbox"` (Google Docs).
  */
@@ -64,3 +64,22 @@ export const toggleChecked: Command = (state, dispatch) => {
   dispatch?.(state.tr.setNodeAttribute($from.before(depth), "checked", !$from.node(depth).attrs.checked));
   return true;
 };
+
+/** A checkbox input, ticked or not, as GitHub's task lists have it: what to-dos are in HTML. */
+export function checkboxInput(doc: Document, checked: boolean): HTMLInputElement {
+  const box = doc.createElement("input");
+  box.type = "checkbox";
+  if (checked) box.setAttribute("checked", "");
+  return box;
+}
+
+/** The attributes of a to-do's box as the editor draws it: a checkbox for assistive tech, ticked from the keyboard on its line. */
+export const checkboxAttrs = (checked: boolean, label: string): Record<string, string> => ({
+  "data-slot": "checklist-box",
+  role: "checkbox",
+  "aria-checked": String(checked),
+  "aria-label": label,
+  // Focusable, but not a tab stop, as Tab stays in the text.
+  tabindex: "-1",
+  "aria-keyshortcuts": "Meta+Enter Control+Enter",
+});

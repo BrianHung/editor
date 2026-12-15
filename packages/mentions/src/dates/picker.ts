@@ -64,14 +64,14 @@ export const openDatePicker =
   (pos: number): Command =>
   (state, dispatch) => {
     if (!hasDatePicker(state) || !isDateMention(state.doc.nodeAt(pos))) return false;
-    dispatch?.(addEffects(state.tr, setOpen.of(pos)));
+    dispatch?.(addEffects(state.tr, setOpen.of(pos)).setMeta("addToHistory", false));
     return true;
   };
 
 /** Close the date picker. */
 export const closeDatePicker: Command = (state, dispatch) => {
   if (key.getState(state) == null) return false;
-  dispatch?.(addEffects(state.tr, setOpen.of(null)));
+  dispatch?.(addEffects(state.tr, setOpen.of(null)).setMeta("addToHistory", false));
   return true;
 };
 
@@ -177,7 +177,9 @@ export const insertToday: Command = (state, dispatch) => insertDateMention(toISO
 /** A click on a date mention opens its picker. Selectable or not, the cursor goes after it, where Escape and a pick leave it. */
 function openOnClick(view: EditorView, _pos: number, node: Node, nodePos: number, _event: MouseEvent, direct: boolean): boolean {
   if (!direct || !view.editable || !isDateMention(node)) return false;
-  view.dispatch(addEffects(view.state.tr.setSelection(TextSelection.create(view.state.doc, nodePos + node.nodeSize)), setOpen.of(nodePos)));
+  view.dispatch(
+    addEffects(view.state.tr.setSelection(TextSelection.create(view.state.doc, nodePos + node.nodeSize)), setOpen.of(nodePos)).setMeta("addToHistory", false),
+  );
   return true;
 }
 

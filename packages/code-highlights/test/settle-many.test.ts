@@ -9,7 +9,9 @@ import { defineCodeHighlights } from "../src";
 
 const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights }));
 const tokens = (state: EditorState) =>
-  state.plugins.flatMap((p) => (p.props.decorations?.call(p, state) as DecorationSet | null)?.find(undefined, undefined, (spec) => spec.highlights === "token") ?? []);
+  state.plugins.flatMap(
+    (p) => (p.props.decorations?.call(p, state) as DecorationSet | null)?.find(undefined, undefined, (spec) => spec.highlights === "token") ?? [],
+  );
 const block = (language: string, text: string) => ({ type: "doc", content: [{ type: "code_block", attrs: { language }, content: [{ type: "text", text }] }] });
 // Well over 64 tokens: `settle` then rebuilds the set from `find()`, whose decorations are copies,
 // so its identity check (`new Set(remove)`) removes none of them.

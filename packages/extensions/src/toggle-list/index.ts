@@ -5,6 +5,7 @@ import { wrappingInputRule } from "prosemirror-inputrules";
 import { isItemOf, toggleList } from "../utils/list";
 import { defineFolding, type ToggleLabels } from "./fold";
 import { nodeType } from "../utils/schema";
+import { listTypes } from "../utils/list-types";
 
 export { isFolded, type ToggleLabels, toggleFold } from "./fold";
 
@@ -39,12 +40,8 @@ export function defineToggleList({ trigger = ">", labels }: ToggleListOptions = 
     defineFolding(labels),
     trigger ? defineInputRule(({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))) : union(),
     blockTypes.of({
-      id: "toggle-list",
-      title: "Toggle list",
-      description: "Toggles can hide and show content inside.",
+      ...listTypes.toggle,
       group: "list",
-      keywords: ["collapse", "expand", "fold"],
-      icon: "toggleList",
       markdown: trigger ?? undefined,
       node: "toggle_list",
       turnInto: turnInto(toggleToggleList, { into: "toggle_list", children: true }),

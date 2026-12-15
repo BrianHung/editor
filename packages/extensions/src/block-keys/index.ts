@@ -38,7 +38,7 @@ const selectBlockThenAll: Command = (state, dispatch) => {
   const start = $from.start();
   const end = $from.end();
   if ($from.pos === start && $to.pos === end) return false;
-  dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, start, end)));
+  dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, start, end)).setMeta("addToHistory", false));
   return true;
 };
 

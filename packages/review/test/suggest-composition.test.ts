@@ -20,7 +20,10 @@ function paste(view: ReturnType<typeof setup>["view"], html: string) {
 // composing transaction for a selection-only one when it lands in a struck block: the composed
 // text is in the DOM and never in the state.
 test("the suggest mode never refuses a transaction ProseMirror dispatches during composition", () => {
-  current = setup(union(defineBasicExtension(), defineSuggestions({ generateId: () => "s" }), defineMode({ mode: "suggest" })), "<p>hello world</p><p>next</p>");
+  current = setup(
+    union(defineBasicExtension(), defineSuggestions({ generateId: () => "s" }), defineMode({ mode: "suggest" })),
+    "<p>hello world</p><p>next</p>",
+  );
   const { view, select } = current;
   select(6);
   paste(view, "<p>one</p><p>two</p>");

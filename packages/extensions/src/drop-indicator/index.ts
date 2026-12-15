@@ -87,6 +87,7 @@ export function defineDropIndicator() {
         },
       },
     }),
+    // A class, the one hook prosemirror-dropcursor gives its element: no data-slot can be put on it.
     dropCursor({ color: false, width: 2, class: "editor-drop-cursor" }),
   ]);
 }

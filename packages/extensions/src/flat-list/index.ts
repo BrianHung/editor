@@ -20,7 +20,8 @@ import { InputRule } from "prosemirror-inputrules";
 import type { Command, EditorState } from "prosemirror-state";
 import type { ChecklistLabels } from "../checklist";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
-import { englishCheckbox, isTaskChecked, isTaskItem, toggleChecked } from "../utils/task";
+import { checkboxAttrs, englishCheckbox, isTaskChecked, isTaskItem, toggleChecked } from "../utils/task";
+import { listTypes } from "../utils/list-types";
 
 /** The kinds of item a flat list has: prosemirror-flat-list's own. */
 export type ListKind = "bullet" | "ordered" | "task" | "toggle";
@@ -42,22 +43,7 @@ function listKindOf(state: EditorState): ListKind | null {
  * markers are drawn in CSS, in the same box; a toggle's arrow is its fold's.
  */
 const markers = (node: Node, labels: ChecklistLabels): DOMOutputSpec[] =>
-  node.attrs.kind === "task"
-    ? [
-        [
-          "span",
-          {
-            "data-slot": "checklist-box",
-            role: "checkbox",
-            "aria-checked": String(!!node.attrs.checked),
-            "aria-label": labels.checkbox,
-            // Ticked from the keyboard on its line: focusable, but not a tab stop, as Tab stays in the text.
-            tabindex: "-1",
-            "aria-keyshortcuts": "Meta+Enter Control+Enter",
-          },
-        ],
-      ]
-    : [];
+  node.attrs.kind === "task" ? [["span", checkboxAttrs(!!node.attrs.checked, labels.checkbox)]] : [];
 
 /**
  * This editor's other lists, read as items of a flat list: a to-do block, a toggle list's items, and
@@ -129,48 +115,10 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
       listInputRule(/^\s?\[([ xX]?)\]\s$/, ({ match }) => ({ kind: "task", checked: match[1] === "x" || match[1] === "X" })),
       ...(toggleTrigger ? [listInputRule(/^\s?>\s$/, { kind: "toggle" })] : []),
     ]),
-    blockTypes.of(
-      kindType("bullet", {
-        id: "bulleted-list",
-        title: "Bulleted list",
-        description: "Create a simple bulleted list.",
-        keywords: ["ul", "unordered"],
-        icon: "bulletList",
-        markdown: "-",
-        keys: "Mod-Shift-8",
-      }),
-    ),
-    blockTypes.of(
-      kindType("ordered", {
-        id: "numbered-list",
-        title: "Numbered list",
-        description: "Create a list with numbering.",
-        keywords: ["ol", "ordered"],
-        icon: "orderedList",
-        markdown: "1.",
-        keys: "Mod-Shift-7",
-      }),
-    ),
-    blockTypes.of(
-      kindType("task", {
-        id: "to-do-list",
-        title: "To-do list",
-        description: "Track tasks with a to-do list.",
-        keywords: ["todo", "checkbox", "task"],
-        icon: "todoList",
-        markdown: "[]",
-      }),
-    ),
-    blockTypes.of(
-      kindType("toggle", {
-        id: "toggle-list",
-        title: "Toggle list",
-        description: "Toggles can hide and show content inside.",
-        keywords: ["collapse", "expand", "fold"],
-        icon: "toggleList",
-        markdown: toggleTrigger ?? undefined,
-      }),
-    ),
+    blockTypes.of(kindType("bullet", listTypes.bullet)),
+    blockTypes.of(kindType("ordered", listTypes.ordered)),
+    blockTypes.of(kindType("task", listTypes.task)),
+    blockTypes.of(kindType("toggle", { ...listTypes.toggle, markdown: toggleTrigger ?? undefined })),
   );
 }
 

@@ -26,12 +26,13 @@ export function defineInactiveSelection() {
           return DecorationSet.create(state.doc, [Decoration.inline(selection.from, selection.to, { "data-inactive-selection": "" })]);
         },
         handleDOMEvents: {
-          focus: (view) => (view.dispatch(addEffects(view.state.tr, setFocused.of(true))), false),
-          blur: (view) => (view.dispatch(addEffects(view.state.tr, setFocused.of(false))), false),
+          focus: (view) => (view.dispatch(addEffects(view.state.tr, setFocused.of(true)).setMeta("addToHistory", false)), false),
+          blur: (view) => (view.dispatch(addEffects(view.state.tr, setFocused.of(false)).setMeta("addToHistory", false)), false),
         },
       },
       view: (view) => {
-        if (view.hasFocus()) queueMicrotask(() => !view.isDestroyed && view.dispatch(addEffects(view.state.tr, setFocused.of(true))));
+        if (view.hasFocus())
+          queueMicrotask(() => !view.isDestroyed && view.dispatch(addEffects(view.state.tr, setFocused.of(true)).setMeta("addToHistory", false)));
         return {};
       },
     }),

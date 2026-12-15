@@ -25,7 +25,8 @@ function controlled() {
 function files(view: import("prosemirror-view").EditorView) {
   const out: { src: unknown; name: unknown; upload: unknown; status: unknown }[] = [];
   view.state.doc.descendants((node, pos) => {
-    if (node.type.name === "file") out.push({ src: node.attrs.src, name: node.attrs.name, upload: node.attrs.upload, status: mediaUploadAt(view.state, pos)?.status ?? null });
+    if (node.type.name === "file")
+      out.push({ src: node.attrs.src, name: node.attrs.name, upload: node.attrs.upload, status: mediaUploadAt(view.state, pos)?.status ?? null });
     return false;
   });
   return out;

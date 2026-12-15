@@ -253,7 +253,8 @@ function withSwaps(state: EditorState, given: ReadonlyMap<CompartmentRef, Extens
   if (!built) return given;
   let out: Map<CompartmentRef, Extension> | null = null;
   for (const [compartment, extension] of contentsOf(state))
-    if (extension !== built.given.get(compartment) && given.get(compartment) === built.given.get(compartment)) (out ??= new Map(given)).set(compartment, extension);
+    if (extension !== built.given.get(compartment) && given.get(compartment) === built.given.get(compartment))
+      (out ??= new Map(given)).set(compartment, extension);
   return out ?? given;
 }
 

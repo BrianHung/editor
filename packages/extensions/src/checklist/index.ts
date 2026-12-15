@@ -3,8 +3,9 @@ import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
-import { englishCheckbox, isTaskChecked, isTaskItem, taskText, toggleChecked } from "../utils/task";
+import { checkboxAttrs, englishCheckbox, isTaskChecked, isTaskItem, taskText, toggleChecked } from "../utils/task";
 import { nodeType } from "../utils/schema";
+import { listTypes } from "../utils/list-types";
 
 /**
  * Enter in a to-do starts the next one, unticked, over a selection too (which it deletes first); with
@@ -94,19 +95,7 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
         toDOM: (node) => [
           "div",
           { "data-node": "checklist_item", "data-checked": String(!!node.attrs.checked) },
-          [
-            "span",
-            {
-              "data-slot": "checklist-box",
-              contenteditable: "false",
-              role: "checkbox",
-              "aria-checked": String(!!node.attrs.checked),
-              "aria-label": checkbox,
-              // Ticked from the keyboard on its line: focusable, but not a tab stop, as Tab stays in the text.
-              tabindex: "-1",
-              "aria-keyshortcuts": "Meta+Enter Control+Enter",
-            },
-          ],
+          ["span", { ...checkboxAttrs(!!node.attrs.checked, checkbox), contenteditable: "false" }],
           ["div", { "data-slot": "checklist-text" }, 0],
         ],
       },
@@ -116,13 +105,8 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
     defineInputRule(({ schema }) => textblockRule(/^\[( |x)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" }))),
     definePlugin(pressToTick()),
     blockTypes.of({
-      id: "to-do-list",
-      title: "To-do list",
-      description: "Track tasks with a to-do list.",
+      ...listTypes.task,
       group: "list",
-      keywords: ["todo", "checkbox", "task"],
-      icon: "todoList",
-      markdown: "[]",
       node: "checklist_item",
       turnInto: turnInto(setChecklist),
       isActive: (state) => isActive(state, "checklist_item"),

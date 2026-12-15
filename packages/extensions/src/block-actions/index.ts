@@ -206,7 +206,7 @@ export const selectBlock =
     if (!range || range.endIndex - range.startIndex !== 1) return false;
     const node = state.doc.nodeAt(range.from);
     if (!node || !NodeSelection.isSelectable(node)) return false;
-    dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, range.from)));
+    dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, range.from)).setMeta("addToHistory", false));
     return true;
   };
 

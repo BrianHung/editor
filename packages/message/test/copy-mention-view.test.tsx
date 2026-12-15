@@ -28,9 +28,11 @@ function copyBack(attrs: Record<string, unknown>) {
   const holder = document.createElement("div");
   holder.innerHTML = copied?.html ?? "";
   let pasted: Record<string, unknown> | null = null;
-  DOMParser.fromSchema(schema).parse(holder).descendants((node) => {
-    if (node.type.name === "mention") pasted = node.attrs;
-  });
+  DOMParser.fromSchema(schema)
+    .parse(holder)
+    .descendants((node) => {
+      if (node.type.name === "mention") pasted = node.attrs;
+    });
   return pasted as Record<string, unknown> | null;
 }
 

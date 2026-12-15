@@ -66,7 +66,9 @@ const mediaBase: Extension<never, never> =
         return mediaKeys((node) => names.has(node.type.name)).keys;
       }),
       mediaFiles,
-      definePlugin(new Plugin({ props: { handlePaste: (view, _event, slice) => isMedia(view.state, view.state.selection.$from.parent) && pasteOneLine(view, slice) } })),
+      definePlugin(
+        new Plugin({ props: { handlePaste: (view, _event, slice) => isMedia(view.state, view.state.selection.$from.parent) && pasteOneLine(view, slice) } }),
+      ),
       enter.handler((state, dispatch, view) => keysIn(state).enter(state, dispatch, view)),
       deleteBackward.handler((state, dispatch, view) => keysIn(state).backspace(state, dispatch, view)),
     ),

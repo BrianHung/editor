@@ -380,10 +380,15 @@ const composingKey = new PluginKey<Composing | null>("suggestedComposition");
 function recordComposition(state: EditorState, { before, trs }: Composing): Transaction | null {
   if (trs.some((tr) => !isComposed(tr))) return null;
   const edit = before.tr;
-  for (const tr of trs) for (const step of tr.steps) edit.step(step);
+  const undo: Step[] = [];
+  for (const tr of trs)
+    for (const step of tr.steps) {
+      undo.push(step.invert(edit.doc));
+      edit.step(step);
+    }
   const proposal = asProposal(edit, before);
   const tr = state.tr;
-  for (let i = edit.steps.length - 1; i >= 0; i--) tr.step(edit.steps[i]!.invert(edit.docs[i]!));
+  for (const step of undo.reverse()) tr.step(step);
   for (const step of proposal.steps) tr.step(step);
   tr.setSelection(Selection.fromJSON(tr.doc, proposal.selection.toJSON())).setMeta(composingKey, null);
   return allowDocChange(tr.setMeta(suggestChangesKey, { skip: true }));

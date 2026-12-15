@@ -2,7 +2,7 @@ import { monospaceCode } from "./code";
 import { cleanGoogleDocs } from "./google-docs";
 import { cleanNotionHTML } from "./notion";
 import { cleanWord } from "./word";
-import { isTaskItem } from "../utils/task";
+import { checkboxInput, isTaskItem } from "../utils/task";
 
 const HEADING = ":is(h1, h2, h3, h4, h5, h6)";
 
@@ -88,10 +88,7 @@ function todoItems(doc: Document) {
       if (child.tagName === "DIV") child.replaceWith(...child.childNodes);
       else if (child.tagName === "SPAN" && !child.textContent) child.remove();
     }
-    const box = doc.createElement("input");
-    box.type = "checkbox";
-    if (li.getAttribute("data-done") === "true") box.setAttribute("checked", "");
-    li.prepend(box);
+    li.prepend(checkboxInput(doc, li.getAttribute("data-done") === "true"));
   }
 }
 

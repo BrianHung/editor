@@ -19,17 +19,40 @@ const content =
 
 const ops: [string, (s: EditorState) => Transaction][] = [
   ["split ts block mid-string", (s) => s.tr.split(12)],
-  ["split then make second paragraph", (s) => { const tr = s.tr.split(12); return tr.setBlockType(tr.doc.child(0).nodeSize + 1, tr.doc.child(0).nodeSize + 1, s.schema.nodes.paragraph!); }],
+  [
+    "split then make second paragraph",
+    (s) => {
+      const tr = s.tr.split(12);
+      return tr.setBlockType(tr.doc.child(0).nodeSize + 1, tr.doc.child(0).nodeSize + 1, s.schema.nodes.paragraph!);
+    },
+  ],
   ["join paragraph into ts block", (s) => s.tr.join(s.doc.child(0).nodeSize)],
   ["join python into paragraph", (s) => s.tr.join(s.doc.child(0).nodeSize + s.doc.child(1).nodeSize)],
-  ["paragraph to code", (s) => s.tr.setBlockType(s.doc.child(0).nodeSize + 1, s.doc.child(0).nodeSize + 1, s.schema.nodes.code_block!, { language: "typescript" })],
+  [
+    "paragraph to code",
+    (s) => s.tr.setBlockType(s.doc.child(0).nodeSize + 1, s.doc.child(0).nodeSize + 1, s.schema.nodes.code_block!, { language: "typescript" }),
+  ],
   ["change language", (s) => s.tr.setNodeAttribute(0, "language", "python")],
   ["delete across lines", (s) => s.tr.delete(8, 20)],
   ["open a string", (s) => s.tr.insertText('"', 1)],
   ["replace whole doc", (s) => s.tr.replaceWith(0, s.doc.content.size, s.doc.content)],
-  ["caption", (s) => { let tr!: Transaction; setCodeCaption("hi", 0)(s, (t) => (tr = t)); return tr; }],
+  [
+    "caption",
+    (s) => {
+      let tr!: Transaction;
+      setCodeCaption("hi", 0)(s, (t) => (tr = t));
+      return tr;
+    },
+  ],
   ["delete ts block", (s) => s.tr.delete(0, s.doc.child(0).nodeSize)],
-  ["move python block first", (s) => { const at = s.doc.child(0).nodeSize + s.doc.child(1).nodeSize; const node = s.doc.child(2); return s.tr.delete(at, at + node.nodeSize).insert(0, node); }],
+  [
+    "move python block first",
+    (s) => {
+      const at = s.doc.child(0).nodeSize + s.doc.child(1).nodeSize;
+      const node = s.doc.child(2);
+      return s.tr.delete(at, at + node.nodeSize).insert(0, node);
+    },
+  ],
 ];
 
 test.each(ops)("%s: the incremental decorations are a fresh highlight's", (_name, op) => {
@@ -54,10 +77,15 @@ test("random edit sequences match a fresh highlight", () => {
       const $pos = state.doc.resolve(pos);
       try {
         if (kind < 5 && $pos.parent.isTextblock) tr.insertText(pieces[rand(pieces.length)]!, pos);
-        else if (kind < 7) { const to = Math.min(size - 1, pos + rand(6)); tr.delete(pos, to); }
-        else if (kind < 8 && $pos.parent.isTextblock) tr.split(pos);
-        else if (kind < 9 && $pos.depth > 0) { const at = $pos.before(1); if (at > 0) tr.join(at); }
-        else if ($pos.parent.isTextblock && $pos.depth === 1) tr.setBlockType(pos, pos, state.schema.nodes.code_block!, { language: ["typescript", "python", ""][rand(3)] });
+        else if (kind < 7) {
+          const to = Math.min(size - 1, pos + rand(6));
+          tr.delete(pos, to);
+        } else if (kind < 8 && $pos.parent.isTextblock) tr.split(pos);
+        else if (kind < 9 && $pos.depth > 0) {
+          const at = $pos.before(1);
+          if (at > 0) tr.join(at);
+        } else if ($pos.parent.isTextblock && $pos.depth === 1)
+          tr.setBlockType(pos, pos, state.schema.nodes.code_block!, { language: ["typescript", "python", ""][rand(3)] });
       } catch {
         continue;
       }

@@ -14,8 +14,7 @@ export const withFlatList =
  */
 function selectedTo(state: EditorState): number | undefined {
   const { $to } = state.selection;
-  for (let depth = $to.depth; depth > 0; depth--)
-    if (isListNode($to.node(depth))) return isFolded(state, $to.before(depth)) ? $to.end(depth) - 1 : undefined;
+  for (let depth = $to.depth; depth > 0; depth--) if (isListNode($to.node(depth))) return isFolded(state, $to.before(depth)) ? $to.end(depth) - 1 : undefined;
   return undefined;
 }
 

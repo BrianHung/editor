@@ -102,7 +102,8 @@ export function renderMermaid(code: string, { load = () => import("mermaid"), th
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) };
     } finally {
-      // Mermaid leaves the element it measured in, `d` and the id, when a diagram fails.
+      // Mermaid leaves the element it measured in, `d` and the id, when a diagram fails. It renders in
+      // the global document whatever the editor's, so that is where to look.
       document.getElementById(`d${id}`)?.remove();
     }
   };

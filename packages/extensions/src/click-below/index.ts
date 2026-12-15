@@ -38,7 +38,12 @@ export function defineClickBelow({ node = "paragraph" }: ClickBelowOptions = {})
               if (!type || !last || !view.editable || event.button !== 0 || !isBelowLastBlock(view, event.clientY)) return false;
               const end = doc.content.size;
               if (last.type === type && last.content.size === 0) {
-                view.dispatch(view.state.tr.setSelection(TextSelection.create(doc, end - 1)).scrollIntoView());
+                view.dispatch(
+                  view.state.tr
+                    .setSelection(TextSelection.create(doc, end - 1))
+                    .scrollIntoView()
+                    .setMeta("addToHistory", false),
+                );
                 return true;
               }
               return insertParagraph(end, { type })(view.state, view.dispatch);

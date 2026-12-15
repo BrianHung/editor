@@ -26,7 +26,7 @@ function syncSelection(view: EditorView): void {
   const $anchor = doc.resolve(anchor);
   const $head = doc.resolve(head);
   if (!$anchor.parent.inlineContent || !$head.parent.inlineContent) return;
-  view.dispatch(view.state.tr.setSelection(TextSelection.between($anchor, $head)));
+  view.dispatch(view.state.tr.setSelection(TextSelection.between($anchor, $head)).setMeta("addToHistory", false));
 }
 
 /**

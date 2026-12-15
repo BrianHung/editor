@@ -61,7 +61,8 @@ export class CompletionView implements PluginView {
     clearTimeout(this.blurTimer);
     this.blurTimer = setTimeout(() => {
       const { view } = this;
-      if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open) view.dispatch(addEffects(view.state.tr, closeEffect.of(false)));
+      if (!view.isDestroyed && !view.hasFocus() && key.getState(view.state)?.open)
+        view.dispatch(addEffects(view.state.tr, closeEffect.of(false)).setMeta("addToHistory", false));
     }, 10);
   }
 
@@ -126,14 +127,14 @@ export class CompletionView implements PluginView {
       if (view.isDestroyed || query.context.aborted || !this.queries.has(query)) return;
       this.queries.delete(query);
     }
-    view.dispatch(addEffects(view.state.tr, answerEffect.of(answers)));
+    view.dispatch(addEffects(view.state.tr, answerEffect.of(answers)).setMeta("addToHistory", false));
     this.release();
   }
 
   /** Keep Enter or Tab, the key `event` pressed, until the sources have answered. */
   hold(event: KeyboardEvent): true {
     this.held = event;
-    this.view.dispatch(addEffects(this.view.state.tr, holdEffect.of(true)));
+    this.view.dispatch(addEffects(this.view.state.tr, holdEffect.of(true)).setMeta("addToHistory", false));
     return true;
   }
 
@@ -148,7 +149,7 @@ export class CompletionView implements PluginView {
     if (!value?.held || value.active.some((a) => a.state === PENDING)) return;
     const event = this.held;
     this.held = null;
-    view.dispatch(addEffects(view.state.tr, holdEffect.of(false)));
+    view.dispatch(addEffects(view.state.tr, holdEffect.of(false)).setMeta("addToHistory", false));
     if (acceptCompletion(view.state, view.dispatch, view)) return;
     if (key.getState(view.state)?.open || !event) closeCompletion(view.state, view.dispatch, view);
     else view.someProp("handleKeyDown", (f) => f(view, event));

@@ -1,4 +1,5 @@
 import { isDOMElement } from "@editor-components/core";
+import { checkboxInput } from "../utils/task";
 /**
  * Notion. Its HTML is its Markdown export as HTML: a to-do is an item that starts `[x]`, a callout is
  * the text `<aside>`, and colors and toggles aren't in it. The blocks themselves are on the clipboard
@@ -41,10 +42,7 @@ export function cleanNotionHTML(doc: Document) {
     const match = text && /^\s*\[( |x)\]\s*/i.exec(text.data);
     if (!text || !match) continue;
     text.data = text.data.slice(match[0].length);
-    const box = doc.createElement("input");
-    box.type = "checkbox";
-    if (match[1] !== " ") box.setAttribute("checked", "");
-    text.before(box);
+    text.before(checkboxInput(doc, match[1] !== " "));
   }
   for (const start of [...doc.body.querySelectorAll(":scope > p")]) {
     if (!start.isConnected || !/^<aside>/.test(start.textContent ?? "")) continue;

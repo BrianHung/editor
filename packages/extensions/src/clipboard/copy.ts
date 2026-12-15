@@ -1,14 +1,7 @@
 import { leafText } from "@editor-components/core";
 import { DOMSerializer, type Fragment, type Node, type ResolvedPos, type Schema, type Slice } from "prosemirror-model";
 import { type ColorResolver, colorSerializer, type Palette } from "../color";
-
-/** A checkbox input, ticked or not, as GitHub's task lists have it. */
-function checkbox(doc: Document, checked: boolean): HTMLInputElement {
-  const box = doc.createElement("input");
-  box.type = "checkbox";
-  if (checked) box.setAttribute("checked", "");
-  return box;
-}
+import { checkboxInput } from "../utils/task";
 
 /** To-dos in a row as one `<ul>` of checkbox items, which GitHub, Markdown and Notion read. */
 function todosAsList(root: DocumentFragment | HTMLElement, doc: Document) {
@@ -23,7 +16,7 @@ function todosAsList(root: DocumentFragment | HTMLElement, doc: Document) {
     const li = doc.createElement("li");
     // The to-do's other attributes (a block color, its alignment) go with it, for pasting back here.
     for (const { name, value } of todo.attributes) if (name !== "data-node" && name !== "data-checked") li.setAttribute(name, value);
-    li.append(checkbox(doc, todo.getAttribute("data-checked") === "true"), " ", ...(todo.querySelector("[data-slot=checklist-text]")?.childNodes ?? []));
+    li.append(checkboxInput(doc, todo.getAttribute("data-checked") === "true"), " ", ...(todo.querySelector("[data-slot=checklist-text]")?.childNodes ?? []));
     list.append(li);
     todo.remove();
   }
@@ -49,7 +42,7 @@ function flatItemsAsLists(root: DocumentFragment | HTMLElement, doc: Document) {
     // What the list and the checkbox don't say, for pasting back here: a toggle, and whether it is folded.
     if (kind === "toggle") li.setAttribute("data-list-kind", "toggle");
     if (item.hasAttribute("data-list-collapsed")) li.setAttribute("data-list-collapsed", "");
-    if (kind === "task") li.append(checkbox(doc, item.hasAttribute("data-list-checked")));
+    if (kind === "task") li.append(checkboxInput(doc, item.hasAttribute("data-list-checked")));
     li.append(...(item.querySelector(":scope > .list-content")?.childNodes ?? []));
     list.append(li);
     item.replaceWith(list);
