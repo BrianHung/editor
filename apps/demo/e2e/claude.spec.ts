@@ -202,6 +202,57 @@ test("Claude, as measured: the text's cap scales with the window, as Claude's, t
   }
 });
 
+/** Claude's conversation, its reply box focused: the gallery's second Claude scene. */
+async function claudeReply(page: Page) {
+  await page.goto("/gallery/#claude");
+  const scene = page.getByRole("region", { name: "Claude" }).nth(1);
+  const box = scene.getByLabel("Reply");
+  await box.scrollIntoViewIfNeeded();
+  await box.click();
+  return { scene, box };
+}
+
+test("Claude, as measured: the reply box under a conversation stops at seven lines and 1.75rem, with half a rem of bleed: 183px of text", async ({ page }) => {
+  const { box } = await claudeReply(page);
+  expect(await box.evaluate((el) => Number.parseFloat(getComputedStyle(el).maxHeight))).toBeCloseTo(183, 1);
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.type(`line ${i}`);
+    await page.keyboard.press("Shift+Enter");
+  }
+  await expect.poll(async () => (await box.boundingBox())!.height).toBeCloseTo(183, 0);
+});
+
+test("Claude, as measured: the reply box's text starts 44px in on its row, and 16px in and 11.5px down once it has a row of its own, in a 101px box", async ({
+  page,
+}) => {
+  const { scene, box } = await claudeReply(page);
+  const composer = scene.locator("[data-slot=message-composer]");
+  await page.keyboard.type("one");
+  const line = box.locator("p").first();
+  const at = async () => {
+    const [outer, text] = [(await composer.boundingBox())!, (await line.boundingBox())!];
+    return { left: text.x - outer.x, top: text.y - outer.y, height: outer.height };
+  };
+  expect((await at()).left).toBeCloseTo(44, 0);
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("two");
+  await expect(composer).toHaveAttribute("data-multiline", "");
+  const stacked = await at();
+  expect(stacked.left).toBeCloseTo(16, 0);
+  expect(stacked.top).toBeCloseTo(11.5, 0);
+  expect(stacked.height).toBeCloseTo(101, 0);
+});
+
+test("Claude: a sent message comes into view, the conversation scrolled to it", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Claude", exact: true }).click();
+  const scene = page.getByRole("region", { name: "Claude" });
+  await scene.getByLabel("Reply").click();
+  await page.keyboard.type("Where do I start?");
+  await page.keyboard.press("Enter");
+  await expect(scene.locator("[data-variant=bubble]", { hasText: "Where do I start?" })).toBeInViewport();
+});
+
 test("Claude, as measured: each list level 2.5em in, items 0.25em apart; a to-do's 13px box 0.625em in, 0.5em before its text, struck through when done", async ({
   page,
 }) => {

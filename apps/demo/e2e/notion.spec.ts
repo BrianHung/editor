@@ -149,7 +149,20 @@ test("the selection's panel opens 16px after where the selection ends, Turn into
   const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
   await expect(bar).toBeVisible();
   const labels = await bar.getByRole("button").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
-  expect(labels).toEqual(["Turn into: Text", "Color", "Bold", "Italic", "Underline", "Clear format", "Link", "Strikethrough", "Code", "Equation", "Comment"]);
+  expect(labels).toEqual([
+    "Turn into: Text",
+    "Color",
+    "Bold",
+    "Italic",
+    "Underline",
+    "Clear format",
+    "Link",
+    "Strikethrough",
+    "Code",
+    "Equation",
+    "More formatting",
+    "Comment",
+  ]);
   const end = await page.evaluate(() => {
     const r = getSelection()!.getRangeAt(0).getBoundingClientRect();
     return { right: r.right, bottom: r.bottom };
@@ -157,6 +170,10 @@ test("the selection's panel opens 16px after where the selection ends, Turn into
   const box = await positioned(bar);
   expect(box.x - end.right).toBeCloseTo(16, 0);
   expect(box.y - end.bottom).toBeCloseTo(16, 0);
+  // "More" holds the marks the grid has no room for.
+  await bar.getByRole("button", { name: "More formatting" }).click();
+  await page.getByRole("menuitem", { name: /^Superscript/ }).click();
+  await expect(text.locator("p").last().locator("sup")).toHaveText("end");
 });
 
 test.describe("motion", () => {

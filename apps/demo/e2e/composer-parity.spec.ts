@@ -217,6 +217,23 @@ test("Claude: ``` and a space open code at once, dark in light mode as Claude's,
   ]);
 });
 
+test("Claude: a bare fence is highlighted as what it looks like, in Claude's colors: names and numbers orange, strings green, comments grey and italic", async ({
+  page,
+}) => {
+  const { text } = await box(page, "Claude");
+  await page.keyboard.type('``` const a = "x"; // hi');
+  const code = text.locator("pre");
+  await expect(code).toHaveText('const a = "x"; // hi');
+  const token = async (word: string) => {
+    const span = code.locator("[data-code-token]", { hasText: word }).first();
+    await expect(span).toBeVisible();
+    return span.evaluate((el) => [getComputedStyle(el).color, getComputedStyle(el).fontStyle]);
+  };
+  expect(await token('"x"')).toEqual(["rgb(152, 195, 121)", "normal"]);
+  expect(await token("// hi")).toEqual(["rgb(92, 99, 112)", "italic"]);
+  expect(await token("const")).toEqual(["rgb(171, 178, 191)", "normal"]);
+});
+
 test("ChatGPT: code is highlighted as what it looks like, the fence's word kept in it", async ({ page }) => {
   const { text } = await box(page, "ChatGPT");
   await page.keyboard.type("```js");
@@ -240,6 +257,8 @@ test("ChatGPT: code on one line takes the box's own row, full width, its buttons
   const send = (await scene.locator("[data-slot=composer-send]").boundingBox())!;
   expect(block.width).toBeGreaterThan(composer.width * 0.85);
   expect(send.y).toBeGreaterThan(block.y + block.height);
+  // Stacked, the text is at least two of its lines tall, as ChatGPT's: a 127px box.
+  expect(composer.height).toBeCloseTo(127, 0);
   const token = async (word: string) => {
     const span = code.locator("[data-code-token]", { hasText: word }).first();
     await expect(span).toBeVisible();
