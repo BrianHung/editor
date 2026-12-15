@@ -1,4 +1,4 @@
-import { imageAttrsOf } from "@editor-components/media";
+import { imageAttrsOf } from "#internal";
 import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
 import { type ComponentType, forwardRef } from "react";
 import { Caption, Frame, Placeholder, Resize, Root, Status } from "./block";

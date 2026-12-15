@@ -6,12 +6,12 @@ import { defineMediaBlock, insertMedia } from "@editor-components/media";
 import { frameAttrs, pasteAs, resolveIn } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
 import { type EmbedProvider, embedProviders, genericProvider } from "./providers";
-import { bookmark, embed } from "./schema";
+import { bookmarkSpec, embedSpec } from "./schema";
 
 export { convertEmbed, insertBookmark, insertEmbed, setEmbedAttrs } from "./commands";
 export type { BookmarkMetadata, FetchBookmark } from "./plugin";
 export { type EmbedMatch, type EmbedProvider, embedProviders, genericProvider } from "./providers";
-export { type BookmarkAttrs, bookmark, bookmarkAttrsOf, type EmbedAttrs, embed, embedAttrsOf, embedSerializer } from "./schema";
+export { type BookmarkAttrs, bookmarkSpec, type EmbedAttrs, embedSerializer, embedSpec } from "./schema";
 
 /** Options for `defineEmbed`. */
 export interface EmbedOptions {
@@ -28,7 +28,7 @@ export interface EmbedOptions {
    * Bookmark, and Embed when a provider takes it, in the paste menu (`pasteLinkChoices` from
    * `@editor-components/extensions/link`); `"embed"` embeds it at once when a provider takes it;
    * `"link"` leaves it to the text, offering neither. Undo after either turns it back into the link.
-   * Image and video addresses go first (media's `pasteURL`). Default `"menu"`.
+   * Image and video addresses go first (media's `pasteMediaURL`). Default `"menu"`.
    */
   paste?: EmbedPaste;
   /**
@@ -44,7 +44,7 @@ export interface EmbedOptions {
  */
 export function defineEmbed({ providers: given = [], generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}) {
   return union(
-    defineNodes({ embed, bookmark }),
+    defineNodes({ embed: embedSpec, bookmark: bookmarkSpec }),
     // On a page, past the text column: `layout` `wide` or `full`, as tables and code blocks have.
     defineBlockWidth({ type: "embed" }),
     defineMediaBlock({

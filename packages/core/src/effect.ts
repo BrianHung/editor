@@ -89,8 +89,19 @@ type AnyEffect = Effect<unknown>;
 
 const effectsKey = new PluginKey("effects");
 
-/** The effects a transaction carries, in the order they were added: CodeMirror's `tr.effects`. */
-export const effectsIn = (tr: Transaction): readonly AnyEffect[] => tr.getMeta(effectsKey) ?? [];
+/**
+ * The effects a transaction carries, in the order they were added: CodeMirror's `tr.effects`. Given
+ * a `type`, the values of that kind's effects, in order (none is `[]`).
+ */
+export function effectsIn(tr: Transaction): readonly AnyEffect[];
+export function effectsIn<T>(tr: Transaction, type: EffectType<T>): T[];
+export function effectsIn<T>(tr: Transaction, type?: EffectType<T>): readonly AnyEffect[] | T[] {
+  const effects: readonly AnyEffect[] = tr.getMeta(effectsKey) ?? [];
+  if (!type) return effects;
+  const values: T[] = [];
+  for (const effect of effects) if (isEffect(effect, type)) values.push(effect.value);
+  return values;
+}
 
 /** Set the effects a transaction carries. Internal. */
 export const setEffects = (tr: Transaction, effects: readonly AnyEffect[]): Transaction => tr.setMeta(effectsKey, effects.length ? effects : undefined);
@@ -98,13 +109,6 @@ export const setEffects = (tr: Transaction, effects: readonly AnyEffect[]): Tran
 /** Add effects to a transaction, after any it carries. Returns the transaction. */
 export function addEffects(tr: Transaction, ...effects: AnyEffect[]): Transaction {
   return setEffects(tr, [...effectsIn(tr), ...effects]);
-}
-
-/** The values of the effects of `type` a transaction carries, in order. */
-export function effectsOf<T>(tr: Transaction, type: EffectType<T>): T[] {
-  const values: T[] = [];
-  for (const effect of effectsIn(tr)) if (isEffect(effect, type)) values.push(effect.value);
-  return values;
 }
 
 /**
@@ -117,8 +121,5 @@ export function effectOf<T>(tr: Transaction, type: SetEffectType<T>): T | undefi
   for (const effect of effectsIn(tr)) if (isEffect(effect, type)) value = effect.value;
   return value;
 }
-
-/** Whether a transaction carries an effect of `type`. */
-export const hasEffect = (tr: Transaction, type: EffectType<unknown>): boolean => effectsIn(tr).some((effect) => effect.type === type);
 
 const isEffect = <T>(effect: AnyEffect, type: EffectType<T>): effect is Effect<T> => effect.is(type);

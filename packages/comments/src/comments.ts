@@ -4,7 +4,6 @@ import {
   defineEffect,
   type Effect,
   effectsIn,
-  hasEffect,
   isRemoteTransaction,
   type KeptPosition,
   positionFinderOf,
@@ -546,8 +545,8 @@ export function commentsPlugin(): Plugin<PluginState> {
  * to report. A gap, which can't say whose it was, is reported when the anchors changed.
  */
 function changedHere({ transactions, startState, state }: TransactionUpdate): boolean {
-  if (transactions.some((tr) => hasEffect(tr, setEffect))) return false;
-  if (transactions.some((tr) => hasEffect(tr, addEffect) || hasEffect(tr, removeEffect))) return true;
+  if (transactions.some((tr) => effectsIn(tr, setEffect).length > 0)) return false;
+  if (transactions.some((tr) => effectsIn(tr, addEffect).length > 0 || effectsIn(tr, removeEffect).length > 0)) return true;
   const [root] = transactions;
   return key.getState(state)?.comments !== key.getState(startState)?.comments && !(root && isRemoteTransaction(root, state));
 }

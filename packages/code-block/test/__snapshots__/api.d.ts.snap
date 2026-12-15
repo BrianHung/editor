@@ -2,17 +2,19 @@
 import * as _editor_components_core from "@editor-components/core";
 import { NodeSpec, Node } from "prosemirror-model";
 import { Command, EditorState } from "prosemirror-state";
-declare const codeFigure: NodeSpec;
-declare const codeCaption: NodeSpec;
+declare const codeFigureSpec: NodeSpec;
+declare const codeCaptionSpec: NodeSpec;
 declare const setCodeCaption: (caption: string | null, pos?: number) => Command;
-declare const toggleCodeCaption: Command;
+declare const toggleCodeCaption: _editor_components_core.NamedCommand;
 declare const toggleCodeCaptionAt: (pos: number) => Command;
+declare const exitCodeCaption: _editor_components_core.NamedCommand;
 declare function targetCodeBlock(state: EditorState, pos?: number): {
     pos: number;
     node: Node;
 } | null;
-declare const codeBlock: NodeSpec;
-declare const setCodeBlock: Command;
+declare const codeBlockSpec: NodeSpec;
+declare const setCodeBlock: _editor_components_core.NamedCommand;
+declare const exitCodeBlock: _editor_components_core.NamedCommand;
 declare const setCodeLanguage: (language: string, pos?: number) => Command;
 declare const indentCodeLines: (unit: string) => Command;
 declare const indentCode: Command;
@@ -31,7 +33,6 @@ interface CodeLanguage {
 declare const codeLanguages: readonly CodeLanguage[];
 declare const normalizeLanguage: (language: string | null | undefined) => string;
 declare const languageLabel: (id: string) => string;
-declare const codeLanguageMenuOf: (state: EditorState) => number | null;
 declare const openCodeLanguageMenu: Command;
 declare const openCodeLanguageMenuAt: (pos: number) => Command;
 declare const closeCodeLanguageMenu: Command;
@@ -49,7 +50,7 @@ interface CodeBlockOptions {
     captions?: boolean;
 }
 declare function defineCodeBlock({ defaultLanguage, leaveOnTripleEnter, leaveOnArrowDown, leaveOnClosingFence, pasteFromEditor, fenceOn, indentUnit, captions, }?: CodeBlockOptions): _editor_components_core.Extension<"code_block" | "code_figure" | "code_caption", never>;
-export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlock, codeBlockToParagraph, codeCaption, codeFigure, codeLanguageMenuOf, codeLanguages, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, indentCode, indentCodeLines, languageLabel, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, newlineKeepingIndent, normalizeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
+export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlockSpec, codeBlockToParagraph, codeCaptionSpec, codeFigureSpec, codeLanguages, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, exitCodeBlock, exitCodeCaption, indentCode, indentCodeLines, languageLabel, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, newlineKeepingIndent, normalizeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";
@@ -97,17 +98,25 @@ interface UseCodeLanguageMenuOptions {
 }
 declare function useCodeLanguageMenu({ languages, onPick }?: UseCodeLanguageMenuOptions): UseCodeLanguageMenu;
 type ButtonProps = Omit<PartProps<"button">, "type">;
-declare const CodeBlockLanguageButton: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
-declare const CodeBlockCopyButton: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
-declare const CodeBlockWrapButton: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
-declare function CodeBlockHeader(): react.JSX.Element;
+declare const LanguageButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const CopyButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const WrapButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare function Header(): react.JSX.Element;
+type parts_ButtonProps = ButtonProps;
+declare const parts_CopyButton: typeof CopyButton;
+declare const parts_Header: typeof Header;
+declare const parts_LanguageButton: typeof LanguageButton;
+declare const parts_WrapButton: typeof WrapButton;
+declare namespace parts {
+    export { type parts_ButtonProps as ButtonProps, parts_CopyButton as CopyButton, parts_Header as Header, parts_LanguageButton as LanguageButton, parts_WrapButton as WrapButton };
+}
 interface CodeBlockViewOptions {
     header?: ComponentType;
     preview?: ComponentType;
     lineNumbers?: boolean;
 }
 declare function defineCodeBlockViews({ header, preview, lineNumbers }?: CodeBlockViewOptions): _editor_components_core.Extension<never, never>;
-export { CodeBlockCopyButton, CodeBlockHeader, CodeBlockLabels, CodeBlockLanguageButton, type CodeBlockViewOptions, CodeBlockWrapButton, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, defineCodeBlockViews, useCodeBlock, useCodeLanguageMenu };
+export { parts as CodeBlock, CodeBlockLabels, type CodeBlockViewOptions, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, defineCodeBlockViews, useCodeBlock, useCodeLanguageMenu };
 
 // ./markdown
 import * as _editor_components_core from "@editor-components/core";

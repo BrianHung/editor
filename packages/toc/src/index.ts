@@ -8,7 +8,7 @@ import { Decoration, DecorationSet } from "prosemirror-view";
 
 /**
  * A heading in the document, as a table of contents lists it. It holds no position, so typing above
- * it keeps the same object: `headingPos(state, heading)` is where it is now.
+ * it keeps the same object: `headingPosOf(state, heading)` is where it is now.
  */
 export interface Heading {
   /** The heading's block id, from `@editor-components/block-ids`; null until it has one. */
@@ -133,7 +133,7 @@ export function headingsOf(state: EditorState): readonly Heading[] {
 }
 
 /** The position before `heading` in `state`, or null when it isn't one of `headingsOf(state)`. */
-export function headingPos(state: EditorState, heading: Heading): number | null {
+export function headingPosOf(state: EditorState, heading: Heading): number | null {
   const outline = outlineIn(state);
   const i = outline.headings.indexOf(heading);
   return i < 0 ? null : (outline.positions[i] ?? null);
@@ -163,7 +163,7 @@ const reducedMotion = (el: Element) => !!el.ownerDocument.defaultView?.matchMedi
 
 /** Scroll only the box `el` scrolls in, not the page around it, so `el` sits its `scroll-margin-top` below the box's top. */
 function scrollToTop(el: Element, behavior: ScrollBehavior) {
-  const box = scrollerOf(el, true);
+  const box = scrollerOf(el, { overflowing: true });
   const margin = Number.parseFloat(el.ownerDocument.defaultView?.getComputedStyle(el).scrollMarginTop ?? "") || 0;
   const offset = el.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : 0) - margin;
   (box ?? el.ownerDocument.defaultView)?.scrollBy({ top: offset, behavior });
@@ -206,7 +206,7 @@ export const scrollToHeading =
   (target: Heading | string, { behavior = "auto" }: ScrollToHeadingOptions = {}): Command =>
   (state, dispatch) => {
     const heading = typeof target === "string" ? headingsOf(state).find((h) => h.id === target) : target;
-    const pos = heading ? headingPos(state, heading) : null;
+    const pos = heading ? headingPosOf(state, heading) : null;
     if (pos === null) return false;
     dispatch?.(addEffects(state.tr.setSelection(Selection.near(state.doc.resolve(pos + 1))), setTarget.of({ pos, behavior })).scrollIntoView());
     return true;
@@ -223,7 +223,7 @@ export interface TableOfContentsAttrs {
  * from the headings as they are. In HTML it is an empty `<nav data-node="table_of_contents">`; its view
  * (`defineTableOfContentsViews` from `@editor-components/toc/react`) fills it in.
  */
-export const tableOfContents: NodeSpec = {
+export const tableOfContentsSpec: NodeSpec = {
   group: "block",
   atom: true,
   selectable: true,
@@ -286,7 +286,7 @@ export const setTableOfContentsColor =
  */
 export function defineTableOfContents() {
   return union(
-    defineNodes({ table_of_contents: tableOfContents }),
+    defineNodes({ table_of_contents: tableOfContentsSpec }),
     definePlugin(outlinePlugin),
     definePlugin(targetPlugin),
     blockTypes.of({

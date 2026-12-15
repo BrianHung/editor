@@ -89,18 +89,17 @@ export const Frame = forwardRef<
   );
 });
 
+/** Props for `MediaBlock.Resize`. */
+export interface ResizeProps extends PartProps<"div"> {
+  /** The side it resizes from: `left`, `right` or `bottom`. */
+  side: MediaResizeSide;
+}
+
 /**
  * A handle to resize the block from one side, `[data-slot=media-resize][data-side]`. Not drawn
  * while the block can't be edited, isn't showing its source, or spans the column.
  */
-export function Resize({
-  side,
-  render,
-  ...props
-}: PartProps<"div"> & {
-  /** The side it resizes from: `left`, `right` or `bottom`. */
-  side: MediaResizeSide;
-}) {
+export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ side, render, ...props }, ref) {
   const block = useMediaBlock();
   const labels = useMediaLabels();
   if (!block.editable || block.status !== "ready" || (side !== "bottom" && block.spans)) return null;
@@ -115,6 +114,7 @@ export function Resize({
         aria-valuenow={(vertical ? (typeof block.width === "number" ? block.width : null) : block.height) ?? undefined}
         aria-valuemin={vertical ? block.minWidth : block.minHeight}
         {...props}
+        ref={ref}
         data-slot="media-resize"
         data-side={side}
         onPointerDown={block.startResize(side)}
@@ -122,7 +122,7 @@ export function Resize({
       />
     </Part>
   );
-}
+});
 
 /**
  * Over a player or a page, `[data-slot=media-shield]`: it takes the pointer while the block isn't
@@ -130,24 +130,25 @@ export function Resize({
  * and a drop lands in the editor. Selects on click, not press: once the block is selected the shield
  * is gone, and the release must still land on this page rather than in the frame.
  */
-export function Shield({ render, ...props }: PartProps<"div">) {
+export const Shield = forwardRef<HTMLDivElement, PartProps<"div">>(function Shield({ render, ...props }, ref) {
   const block = useMediaBlock();
   if (block.selected && !block.dragging && !block.resizing) return null;
   return (
     <Part render={render}>
-      <div {...props} data-slot="media-shield" aria-hidden onMouseDown={(e) => e.preventDefault()} onClick={block.select} />
+      <div {...props} ref={ref} data-slot="media-shield" aria-hidden onMouseDown={(e) => e.preventDefault()} onClick={block.select} />
     </Part>
   );
-}
+});
 
 /** The button an empty block shows, `[data-slot=media-placeholder]`, that opens its picker. */
-export function Placeholder({ children, render, ...props }: PartProps<"button">) {
+export const Placeholder = forwardRef<HTMLButtonElement, PartProps<"button">>(function Placeholder({ children, render, ...props }, ref) {
   const block = useMediaBlock();
   return (
     <Part render={render}>
       <button
         type="button"
         {...props}
+        ref={ref}
         data-slot="media-placeholder"
         aria-haspopup="dialog"
         aria-expanded={block.pickerOpen}
@@ -160,7 +161,7 @@ export function Placeholder({ children, render, ...props }: PartProps<"button">)
       </button>
     </Part>
   );
-}
+});
 
 /**
  * Where the block's upload is, `[data-slot=media-status][data-state]`, drawn only while it uploads,
@@ -169,14 +170,14 @@ export function Placeholder({ children, render, ...props }: PartProps<"button">)
  * (`[data-slot=media-retry]`) on the peer that has the file, Remove (`[data-slot=media-remove]`) on
  * the others; stale (its uploader went away), an alert and Remove. `children` replace what it says.
  */
-export function Status({ children, render, ...props }: PartProps<"div">) {
+export const Status = forwardRef<HTMLDivElement, PartProps<"div">>(function Status({ children, render, ...props }, ref) {
   const block = useMediaBlock();
   const labels = useMediaLabels();
   const name = block.uploadName && <span data-slot="media-upload-name">{block.uploadName}</span>;
   if (block.status === "uploading")
     return (
       <Part render={render}>
-        <div role="status" {...props} data-slot="media-status" data-state="uploading">
+        <div role="status" {...props} ref={ref} data-slot="media-status" data-state="uploading">
           {children ?? (
             <>
               <span>{labels.uploading}</span>
@@ -189,7 +190,7 @@ export function Status({ children, render, ...props }: PartProps<"div">) {
     );
   if (block.status === "failed" || block.status === "stale")
     return (
-      <div {...props} data-slot="media-status" data-state={block.status}>
+      <div {...props} ref={ref} data-slot="media-status" data-state={block.status}>
         {children ?? (
           <>
             <span role="alert">{block.status === "stale" ? labels.stale : labels.failed}</span>
@@ -208,7 +209,7 @@ export function Status({ children, render, ...props }: PartProps<"div">) {
       </div>
     );
   return null;
-}
+});
 
 /**
  * The caption, the node's content: a `figcaption` with `data-placeholder` (`placeholder`, or

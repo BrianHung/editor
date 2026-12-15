@@ -66,20 +66,24 @@ declare function Root({ value, children, }: {
 type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
     enterHref?: () => string | undefined;
 };
-declare function Input({ "aria-label": label, placeholder, enterHref, render, ...props }: InputProps): react.JSX.Element;
-declare function Open({ children, render, ...props }: Omit<PartProps<"a">, "href">): react.JSX.Element | null;
+declare const Input: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
+type OpenProps = Omit<PartProps<"a">, "href">;
+declare const Open: react.ForwardRefExoticComponent<Omit<OpenProps, "ref"> & react.RefAttributes<HTMLAnchorElement>>;
 type ButtonProps = Omit<PartProps<"button">, "onClick" | "type">;
-declare function Edit({ disabled, ...props }: ButtonProps): react.JSX.Element;
-declare function Remove({ disabled, ...props }: ButtonProps): react.JSX.Element;
-declare function Copy({ disabled, ...props }: ButtonProps): react.JSX.Element;
+declare const Edit: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Remove: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Copy: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+type parts_ButtonProps = ButtonProps;
 declare const parts_Copy: typeof Copy;
 declare const parts_Edit: typeof Edit;
 declare const parts_Input: typeof Input;
+type parts_InputProps = InputProps;
 declare const parts_Open: typeof Open;
+type parts_OpenProps = OpenProps;
 declare const parts_Remove: typeof Remove;
 declare const parts_Root: typeof Root;
 declare namespace parts {
-    export { parts_Copy as Copy, parts_Edit as Edit, parts_Input as Input, parts_Open as Open, parts_Remove as Remove, parts_Root as Root };
+    export { type parts_ButtonProps as ButtonProps, parts_Copy as Copy, parts_Edit as Edit, parts_Input as Input, type parts_InputProps as InputProps, parts_Open as Open, type parts_OpenProps as OpenProps, parts_Remove as Remove, parts_Root as Root };
 }
 interface LinkPopoverLabels {
     field: string;

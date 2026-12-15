@@ -1,5 +1,6 @@
 import { isDOMElement } from "@editor-components/core";
-import { codeLanguages, type CodeLanguage, closeCodeLanguageMenu, codeLanguageMenuOf, languageLabel, setCodeLanguage } from "@editor-components/code-block";
+import { codeLanguages, type CodeLanguage, closeCodeLanguageMenu, languageLabel, setCodeLanguage } from "@editor-components/code-block";
+import { codeLanguageMenuOf } from "#internal";
 import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 

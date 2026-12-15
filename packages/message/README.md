@@ -58,7 +58,7 @@ A code block's Copy works, and its language menu and Wrap don't show.
 
 The text selects as any page's does. A copy from inside one block gives that block's text: a code block's code, exactly, with none of its header. A copy across blocks gives Markdown, with each mention as its text. Either way the HTML goes beside it, for an editor to paste with its marks and mentions.
 
-`copyOf(range, root, schema)` is the same without React: it returns `{ text, html }` for a DOM range inside a message's content, or null when the range leaves it.
+`copyOf(range, { root, schema, markdown? })` is the same without React: it returns `{ text, html }` for a DOM range inside a message's content, or null when the range leaves it.
 
 ## Styling
 
@@ -77,7 +77,7 @@ The registry's `message` item is a styled `Message`, plain or in a bubble, and `
 
 | Import | Contents |
 |---|---|
-| `@editor-components/message` | `copyOf`, `Copied` |
+| `@editor-components/message` | `copyOf`, `Copied`, `CopyOptions` |
 | `@editor-components/message/react` | `Message.Root`, `Message.Content`, `useMessage`, `UseMessage` |
 | `@editor-components/message/styles.css` | The message's text and caret |
 

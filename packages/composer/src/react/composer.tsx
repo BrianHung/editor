@@ -3,17 +3,18 @@ import {
   attachmentsOf,
   type ComposerHandlers,
   composerOf,
-  configureComposer,
   connectComposer,
   isEmpty,
   isPending,
   sendRefusalOf,
+  composerConfig,
 } from "@editor-components/composer";
+import { rootSettings } from "#internal";
 import {
   Editor,
   Part,
   type PartProps,
-  useCommandEffect,
+  useCompartment,
   useEditable,
   useEditorState,
   useEditorView,
@@ -21,7 +22,7 @@ import {
   type VirtualAnchor,
 } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
-import { Selection } from "prosemirror-state";
+import { type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentProps, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useComposerLabels } from "./labels";
@@ -137,6 +138,10 @@ function useMultiline(view: EditorView | null): boolean {
 }
 
 /** Whether the text has focus: unlike `:focus-within`, not while a button in the box does. */
+const isEditing = (state: EditorState) => !!composerOf(state)?.editing;
+const isStreaming = (state: EditorState) => !!composerOf(state)?.streaming;
+const placeholderOf = (state: EditorState) => composerOf(state)?.placeholder ?? undefined;
+
 function useTextFocus(): boolean {
   const [focused, setFocused] = useState(false);
   useFocusChange(setFocused);
@@ -148,7 +153,21 @@ function useTextFocus(): boolean {
  * and setting its state as `data-*` attributes.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
-  { onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload, editing = false, streaming = false, placeholder, menuAnchor = "caret", render, ...props },
+  {
+    onSend,
+    onRefused,
+    onCancel,
+    onEditLast,
+    onStop,
+    onFiles,
+    upload,
+    editing: editingProp,
+    streaming: streamingProp,
+    placeholder: placeholderProp,
+    menuAnchor = "caret",
+    render,
+    ...props
+  },
   ref,
 ) {
   const view = useEditorView();
@@ -159,7 +178,19 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
     () => (view ? connectComposer(view, { onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload }) : undefined),
     [view, onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload],
   );
-  useCommandEffect(() => configureComposer({ editing, streaming, placeholder: placeholder ?? null }), [editing, streaming, placeholder]);
+  // The props given win over `defineComposer`'s options: swapped in under `Editor.Provider`, as under `Editor.Root`.
+  useCompartment(
+    rootSettings,
+    useMemo(
+      () => composerConfig.of({ editing: editingProp, streaming: streamingProp, placeholder: placeholderProp }),
+      [editingProp, streamingProp, placeholderProp],
+    ),
+  );
+  // What the box shows: a prop at once, else the editor's settings.
+  const settings = { editing: useEditorState(isEditing), streaming: useEditorState(isStreaming), placeholder: useEditorState(placeholderOf) };
+  const editing = editingProp ?? settings.editing;
+  const streaming = streamingProp ?? settings.streaming;
+  const placeholder = placeholderProp ?? settings.placeholder;
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const boxRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -276,7 +307,7 @@ export const End = forwardRef<HTMLDivElement, PartProps<"div">>(function End({ r
 /**
  * Sends the message, or saves the edit: named Send, or Save while editing (`ComposerLabels`). It runs
  * `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there
- * is nothing to send or a send is pending (`data-pending`). A message a `refuseSend` rule holds back
+ * is nothing to send or a send is pending (`data-pending`). A message one of the `sendRules` holds back
  * leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why.
  * Pressing it leaves focus in the text.
  */

@@ -8,7 +8,8 @@ import type { Node } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
 import { CellSelection, mergeCells, TableMap } from "prosemirror-tables";
 import { describe, expect, test } from "vitest";
-import { actOnTableLine, defineTable, moveTableLine } from "../src";
+import { defineTable, moveTableLine } from "../src";
+import { actOnTableLine } from "#internal";
 import { defineTableMarkdown } from "../src/markdown";
 
 const extension = union(defineBasicExtension(), defineTable(), defineExtensionsMarkdown(), defineTableMarkdown());

@@ -1,4 +1,4 @@
-import { addEffects, allowDocChange, changedRanges, defineEffect, effectsOf, facetValue, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, allowDocChange, changedRanges, defineEffect, effectsIn, facetValue, isRemoteTransaction } from "@editor-components/core";
 import type { PastedLink } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
@@ -96,7 +96,7 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
       init: () => ({ pending: new Set() }),
       apply(tr, lookups, _old, state) {
         let { pending } = lookups;
-        const settled = effectsOf(tr, bookmarkSettled);
+        const settled = effectsIn(tr, bookmarkSettled);
         if (settled.length) pending = new Set([...pending].filter((url) => !settled.includes(url)));
         if (tr.docChanged && !isRemoteTransaction(tr, state)) {
           const urls = new Set(

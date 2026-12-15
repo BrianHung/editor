@@ -1,8 +1,20 @@
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
-import { addTransactionListener, defineKeymap, effectsOf, type Extension, Priority, sequence, undo, union, withPriority } from "@editor-components/core";
+import {
+  addTransactionListener,
+  defineCompartment,
+  defineKeymap,
+  effectsIn,
+  type Extension,
+  Priority,
+  sequence,
+  undo,
+  union,
+  withPriority,
+} from "@editor-components/core";
 import { recordTransactions } from "@editor-components/core/binding";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
+import { attachText } from "../src/commands";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { MediaUpload } from "@editor-components/media";
@@ -11,13 +23,13 @@ import {
   attachmentFilesOf,
   attachmentsOf,
   attachmentToText,
-  attachText,
   type ComposerHandlers,
   type ComposerOptions,
   cancelEdit,
   cancelOnEscape,
   composerOf,
-  configureComposer,
+  composerConfig,
+  type ComposerConfig,
   connectComposer,
   continueListOnSend,
   defineComposer,
@@ -25,7 +37,6 @@ import {
   editLastMessage,
   editLastOnArrowUp,
   focusAttachments,
-  ignoreKeys,
   isEmpty,
   isPending,
   type SentMessage,
@@ -35,7 +46,7 @@ import {
   newLineOnEnter,
   newLineOnShiftEnter,
   recallOnArrows,
-  refuseSend,
+  sendRules,
   canSend,
   sendMessage,
   sendRefusalOf,
@@ -75,11 +86,20 @@ beforeAll(() => {
 /** What a test's box is: its tray and edit mode, and what it calls. */
 type BoxOptions = ComposerHandlers & Pick<ComposerOptions, "attachments"> & { editing?: boolean };
 
+/** How the app shows the box, in a compartment of the test's own, as an app without React holds it. */
+const settings = defineCompartment();
+let shown: ComposerConfig = {};
+/** Show the box another way, over how it is shown now: a swap, not an edit. */
+const configure = (config: ComposerConfig) => settings.swap(composerConfig.of((shown = { ...shown, ...config })));
+
 /** A box in an editor of its own: `defineComposer` beside the text's extensions, connected to `handlers`. */
 function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
-  current = setup(union(defineComposer({ attachments }), defineBasicExtension(), ...more), editing ? "<p>first draft</p>" : undefined);
+  shown = { editing };
+  current = setup(
+    union(defineComposer({ attachments }), settings.of(composerConfig.of(shown)), defineBasicExtension(), ...more),
+    editing ? "<p>first draft</p>" : undefined,
+  );
   connectComposer(current.view, handlers);
-  if (editing) current.run(configureComposer({ editing }));
   return current;
 }
 
@@ -475,13 +495,13 @@ test("recallOnArrows leaves ↑ to the tray while it has files, and to the caret
   run(addAttachments([file("a.txt")]));
   expect(press("ArrowUp")).toBe(true);
   expect(view.state.doc.textContent).toBe("");
-  run(configureComposer({ editing: true }));
+  run(configure({ editing: true }));
   run(removeAttachment(attachmentsOf(view.state)[0]?.id ?? ""));
   expect(press("ArrowUp")).toBe(false);
 });
 
-test("ignoreKeys: a key does nothing in the box, neither a command nor the browser's own", () => {
-  const { view, type, press } = box({}, ignoreKeys(["Mod-b"]));
+test("a key that does nothing above the box's keymaps is swallowed: neither a command nor the browser's own", () => {
+  const { view, type, press } = box({}, withPriority(defineKeymap({ "Mod-b": () => true }), Priority.high));
   type("word");
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5)));
   expect(press("Mod-b")).toBe(true);
@@ -536,28 +556,35 @@ test("what the box calls is read when it is needed: connecting again changes it,
   expect(view.state.doc.textContent).toBe("");
 });
 
-test("configureComposer sets the edit mode and the placeholder, live, and neither is an edit", () => {
+test("composerConfig swapped in a compartment sets the edit mode and the placeholder, live, and neither is an edit", () => {
   const { view, run } = box();
   const placeholder = () => view.dom.querySelector("[data-placeholder]")?.getAttribute("data-placeholder") ?? null;
   expect(placeholder()).toBeNull();
-  expect(run(configureComposer({ placeholder: "Message #general" }))).toBe(true);
+  const general = composerConfig.of({ placeholder: "Message #general" });
+  expect(run(settings.swap(general))).toBe(true);
   expect(placeholder()).toBe("Message #general");
   expect(view.dom.getAttribute("aria-placeholder")).toBe("Message #general");
   // The same again changes nothing, so it doesn't apply.
-  expect(configureComposer({ placeholder: "Message #general" })(view.state)).toBe(false);
-  run(configureComposer({ editing: true }));
+  expect(settings.swap(general)(view.state)).toBe(false);
+  shown = { placeholder: "Message #general" };
+  run(configure({ editing: true }));
   expect(composerOf(view.state)).toMatchObject({ editing: true, placeholder: "Message #general" });
-  run(configureComposer({ placeholder: null }));
+  run(configure({ placeholder: null }));
   expect(placeholder()).toBeNull();
   // Not an undo step: undo has nothing to take back.
+  expect(undo(view.state)).toBe(false);
   expect(view.state.doc.textContent).toBe("");
   expect(composerOf(view.state)?.editing).toBe(true);
 });
 
+test("defineComposer's own editing, placeholder and streaming are where the box starts", () => {
+  current = setup(union(defineComposer({ editing: true, placeholder: "Reply", streaming: true }), defineBasicExtension()));
+  expect(composerOf(current.view.state)).toMatchObject({ editing: true, placeholder: "Reply", streaming: true });
+});
+
 test("placeholderDecoration: false keeps the placeholder as the text's aria-placeholder only, for a box that draws its own", () => {
-  current = setup(union(defineComposer({ placeholderDecoration: false }), defineBasicExtension()));
-  const { view, run } = current;
-  run(configureComposer({ placeholder: "Message #general" }));
+  current = setup(union(defineComposer({ placeholderDecoration: false, placeholder: "Message #general" }), defineBasicExtension()));
+  const { view } = current;
   expect(view.dom.getAttribute("aria-placeholder")).toBe("Message #general");
   expect(view.dom.querySelector("[data-placeholder]")).toBeNull();
 });
@@ -574,14 +601,14 @@ test("continueListOnSend is the keys' only: sendMessage run another way (a butto
   expect(texts(onSend)).toEqual(["one\ntwo"]);
 });
 
-test("refuseSend holds a message back from every send: a dry run only answers, and a refused send tells onRefused why, once", async () => {
+test("sendRules hold a message back from every send: a dry run only answers, and a refused send tells onRefused why, once", async () => {
   const onSend = sender();
   const onRefused = vi.fn();
   const rule = vi.fn((state: import("prosemirror-state").EditorState) => (state.doc.textContent.length > 5 ? "Too long" : null));
   const { view, type, press, run } = box(
     { onSend, onRefused },
-    refuseSend(rule),
-    refuseSend((state) => (state.doc.textContent.length > 5 ? "Second" : null)),
+    sendRules.of(rule),
+    sendRules.of((state) => (state.doc.textContent.length > 5 ? "Second" : null)),
   );
   // Nothing to send: no rule is asked, and nothing is refused.
   expect(sendRefusalOf(view.state)).toBeNull();
@@ -612,7 +639,7 @@ test("while a reply streams, nothing sends, and stopReply calls onStop; not stre
   const onStop = vi.fn();
   const { view, run, type, press } = box({ onSend, onStop });
   expect(run(stopReply)).toBe(false);
-  run(configureComposer({ streaming: true }));
+  run(configure({ streaming: true }));
   expect(composerOf(view.state)?.streaming).toBe(true);
   type("next");
   expect(canSend(view.state)).toBe(false);
@@ -623,7 +650,7 @@ test("while a reply streams, nothing sends, and stopReply calls onStop; not stre
   expect(run(stopReply)).toBe(true);
   await settle();
   expect(onStop).toHaveBeenCalledTimes(1);
-  run(configureComposer({ streaming: false }));
+  run(configure({ streaming: false }));
   expect(canSend(view.state)).toBe(true);
 });
 
@@ -631,7 +658,7 @@ test("cancelEdit runs onCancel only while editing", async () => {
   const onCancel = vi.fn();
   const { view, run } = box({ onCancel });
   expect(cancelEdit(view.state, undefined, view)).toBe(false);
-  run(configureComposer({ editing: true }));
+  run(configure({ editing: true }));
   expect(run(cancelEdit)).toBe(true);
   await settle();
   expect(onCancel).toHaveBeenCalledTimes(1);
@@ -640,7 +667,7 @@ test("cancelEdit runs onCancel only while editing", async () => {
 test("each cancelEdit runs onCancel once, when the view is shown several states at once, and a dry run never", () => {
   const onCancel = vi.fn();
   const { view, run } = box({ onCancel });
-  run(configureComposer({ editing: true }));
+  run(configure({ editing: true }));
   let state = view.state;
   expect(cancelEdit(state, undefined, view)).toBe(true);
   // Two Escapes before the view is drawn again, as React draws only the newest state.
@@ -662,7 +689,7 @@ test("each cancelEdit runs onCancel once, when the view is shown several states 
 test("focusAttachments: ← or ↑ from the start of the text, with files, asks the tray for focus; bind moves it", async () => {
   const { view, run, press, type } = box({ attachments: true });
   let requested = 0;
-  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => effectsOf(tr, trayFocusRequested)).length));
+  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => effectsIn(tr, trayFocusRequested)).length));
   const requests = () => requested;
   // No files: the arrows are the caret's.
   expect(press("ArrowLeft")).toBe(false);

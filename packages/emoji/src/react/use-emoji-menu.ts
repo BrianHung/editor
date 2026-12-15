@@ -5,7 +5,8 @@ import type { ShortcodeCompletion } from "@emoji-components/core";
 import { useEmojiLabels, type EmojiSuggestionsAnchor, type UseEmojiSuggestionsReturnValue } from "emoji-components";
 import type { EditorState } from "prosemirror-state";
 import { type MouseEvent, type PointerEvent, useCallback, useId, useMemo } from "react";
-import { type EmojiCompletion, emojiStoreOf, insertEmoji } from "@editor-components/emoji";
+import { type EmojiCompletion, insertEmoji } from "@editor-components/emoji";
+import { emojiStoreOf } from "#internal";
 import { useEditorEmojiStore } from "./use-editor-emoji-store";
 
 /** The `:` the cursor is after and the query typed since, as the emoji source reads them: another source's list may start earlier. */

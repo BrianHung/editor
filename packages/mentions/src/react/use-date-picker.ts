@@ -1,15 +1,14 @@
 import { isDOMElement } from "@editor-components/core";
 import {
-  changeMentionDate,
   closeDatePicker,
   type DateChange,
   type DatePicker,
   type DateValue,
   datePickerOf,
-  hasDatePicker,
   mentionLocaleOf,
   setMentionDate,
 } from "@editor-components/mentions/dates";
+import { hasDatePicker } from "#internal";
 import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type FocusEvent, useCallback, useEffect, useMemo, useRef } from "react";
 
@@ -23,7 +22,7 @@ export interface UseDatePicker {
   locale: Intl.LocalesArgument;
   /** Point it at another date (`setMentionDate`) and close the picker, focus back in the text. */
   setDate: (date: string | DateValue) => void;
-  /** Change it and keep the picker open (`changeMentionDate`): days, a time, an end, times, a format, a time zone. */
+  /** Change it and keep the picker open (`setMentionDate` with a `DateChange`): days, a time, an end, times, a format, a time zone. */
   change: (change: DateChange) => void;
   /** Close it. The text gets focus back unless `focusText` is false (a click went elsewhere). */
   close: (focusText?: boolean) => void;
@@ -77,7 +76,7 @@ export function useDatePicker(): UseDatePicker {
   );
   const change = useCallback(
     (change: DateChange) => {
-      if (view && pos !== null) changeMentionDate(pos, change)(view.state, view.dispatch);
+      if (view && pos !== null) setMentionDate(pos, change)(view.state, view.dispatch);
     },
     [view, pos],
   );

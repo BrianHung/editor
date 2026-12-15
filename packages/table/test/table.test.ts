@@ -5,7 +5,8 @@ import { Plugin, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { TableMap } from "prosemirror-tables";
-import { defineTable, exitTable, insertTable, moveTableLine, resizeTable, actOnTableLine, toggleTableHeader } from "../src";
+import { defineTable, exitTable, insertTable, moveTableLine, resizeTable, toggleTableHeader } from "../src";
+import { actOnTableLine } from "#internal";
 
 let view: EditorView | undefined;
 afterEach(() => {

@@ -157,6 +157,7 @@ function removeLine(tr: Transaction, rect: TableRect, axis: TableAxis) {
  * Act on a row or column of the table at `tablePos`, as its menu does, with prosemirror-tables' line
  * helpers on one transaction: the line is selected, and the action is its own undo step. A header
  * row (or column) stays first: nothing goes in before it. The only row or column can't be deleted.
+ * Not API: the commands below are, and the `/react` entry reaches it as `#internal` for its menu.
  */
 export const actOnTableLine =
   (tablePos: number, line: TableLine, action: TableLineAction): Command =>
@@ -179,6 +180,21 @@ export const actOnTableLine =
     dispatch(closeHistory(tr));
     return true;
   };
+
+/**
+ * Insert an empty row (or column) before or after a line of the table at `tablePos`, as one undo
+ * step, with the new line selected. A header row (or column) stays first: nothing goes in before it.
+ */
+export const insertTableLine = (tablePos: number, line: TableLine, side: "before" | "after"): Command => actOnTableLine(tablePos, line, side);
+
+/** Copy a row (or column) of the table at `tablePos` in after itself, as one undo step. */
+export const duplicateTableLine = (tablePos: number, line: TableLine): Command => actOnTableLine(tablePos, line, "duplicate");
+
+/** Empty the cells of a row (or column) of the table at `tablePos`, as one undo step. */
+export const clearTableLine = (tablePos: number, line: TableLine): Command => actOnTableLine(tablePos, line, "clear");
+
+/** Delete a row (or column) of the table at `tablePos`, as one undo step. The only row or column can't be deleted. */
+export const deleteTableLine = (tablePos: number, line: TableLine): Command => actOnTableLine(tablePos, line, "delete");
 
 /** Add a row under the table at `tablePos`, or a column at its right. */
 export const appendTableLine =

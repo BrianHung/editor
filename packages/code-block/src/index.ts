@@ -12,7 +12,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { blockTypes, setTextblockType, turnInto } from "@editor-components/extensions/block-types";
+import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
@@ -20,7 +20,9 @@ import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
 import {
   codeBlockToParagraph,
+  exitCodeBlock,
   indentCodeWith,
+  makeCodeBlock,
   leaveCodeAfterBlankLines,
   leaveCodeBelow,
   leaveCodeAfterFence,
@@ -30,16 +32,27 @@ import {
 } from "./commands";
 import { normalizeLanguage } from "./languages";
 import { languageMenuPlugin } from "./menu";
-import { codeCaption, codeFigure, deleteCodeCaptionBackward, exitCodeFigure, leaveCaptionToCode, leaveCodeCaption, toggleCodeCaption } from "./caption";
+import {
+  codeCaptionSpec,
+  codeFigureSpec,
+  deleteCodeCaptionBackward,
+  exitCodeCaption,
+  exitCodeFigure,
+  leaveCaptionToCode,
+  leaveCodeCaption,
+  toggleCodeCaption,
+  toggleSelectedCodeCaption,
+} from "./caption";
 import { vscodePastePlugin } from "./paste";
-import { codeBlock } from "./schema";
+import { codeBlockSpec } from "./schema";
 
-export { codeCaption, codeFigure, setCodeCaption, toggleCodeCaption, toggleCodeCaptionAt } from "./caption";
-export { codeBlock, targetCodeBlock } from "./schema";
+export { codeCaptionSpec, codeFigureSpec, exitCodeCaption, setCodeCaption, toggleCodeCaption, toggleCodeCaptionAt } from "./caption";
+export { codeBlockSpec, targetCodeBlock } from "./schema";
 
 export {
   codeBlockToParagraph,
   deleteCodeBlock,
+  exitCodeBlock,
   deleteCodeBlockAt,
   indentCode,
   indentCodeLines,
@@ -52,7 +65,7 @@ export {
   setCodeLanguage,
 } from "./commands";
 export { codeLanguages, type CodeLanguage, languageLabel, normalizeLanguage } from "./languages";
-export { closeCodeLanguageMenu, codeLanguageMenuOf, openCodeLanguageMenu, openCodeLanguageMenuAt } from "./menu";
+export { closeCodeLanguageMenu, openCodeLanguageMenu, openCodeLanguageMenuAt } from "./menu";
 export { setCodeWrap, toggleCodeWrap, toggleCodeWrapAt } from "./options";
 
 /**
@@ -135,7 +148,7 @@ export function defineCodeBlock({
 }: CodeBlockOptions = {}) {
   const language = (named = "") => normalizeLanguage(named || (typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage));
   return union(
-    defineNodes({ code_block: codeBlock }),
+    defineNodes({ code_block: codeBlockSpec }),
     defineBlockWidth({ type: "code_block" }),
     captions ? defineCaptions() : union(),
     !indentUnit ? union() : union(indent.handler(indentCodeWith(indentUnit)), outdent.handler(outdentCodeWith(indentUnit))),
@@ -143,7 +156,8 @@ export function defineCodeBlock({
     leaveOnClosingFence ? enter.handler(leaveCodeAfterFence) : union(),
     enter.handler(newlineKeepingIndent),
     deleteBackward.handler(codeBlockToParagraph),
-    defineKeymap({ "Mod-Enter": exitCode, "Mod-Alt-c": setCodeBlock }),
+    setCodeBlock.handler(makeCodeBlock),
+    exitCodeBlock.handler(exitCode),
     leaveOnArrowDown ? defineKeymap({ ArrowDown: leaveCodeBelow }) : union(),
     definePlugin(languageMenuPlugin()),
     fenceOn === "enter"
@@ -161,7 +175,7 @@ export function defineCodeBlock({
       markdown: "```",
       keys: "Mod-Alt-c",
       node: "code_block",
-      turnInto: turnInto((state, dispatch, view) => setTextblockType("code_block", { language: language() })(state, dispatch, view)),
+      turnInto: turnInto((state, dispatch, view) => setBlockTypeKeepingAttrs("code_block", { language: language() })(state, dispatch, view)),
       isActive: (state) => isActive(state, "code_block"),
     }),
   );
@@ -170,11 +184,13 @@ export function defineCodeBlock({
 /** A code block's caption: its nodes, and the keys in and around one. */
 function defineCaptions() {
   return union(
-    defineNodes({ code_figure: codeFigure, code_caption: codeCaption }),
+    defineNodes({ code_figure: codeFigureSpec, code_caption: codeCaptionSpec }),
     defineBlockWidth({ type: "code_figure" }),
     enter.handler(leaveCodeCaption),
     deleteBackward.handler(deleteCodeCaptionBackward),
     // Before the code's own ⌘Enter, which would leave the code for a line inside the figure.
-    withPriority(defineKeymap({ "Mod-Enter": exitCodeFigure, "Mod-Alt-m": toggleCodeCaption, Escape: leaveCaptionToCode }), Priority.high),
+    withPriority(exitCodeBlock.handler(exitCodeFigure), Priority.high),
+    toggleCodeCaption.handler(toggleSelectedCodeCaption),
+    exitCodeCaption.handler(leaveCaptionToCode),
   );
 }

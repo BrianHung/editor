@@ -5,7 +5,7 @@ import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
 import { addComment, defineComments } from "@editor-components/comments";
-import { parseContent, resolve, union } from "@editor-components/core";
+import { parseContent, resolveExtension, union } from "@editor-components/core";
 import { pageTitleOf } from "@editor-components/page";
 import { isImageIcon, usePageAttrs } from "@editor-components/page/react";
 import { useEditorState } from "@editor-components/react";
@@ -77,7 +77,7 @@ export function NotionScene() {
   const comment = () => setCommenting(true);
   // The page's title is its first node, and its icon a setting on the document.
   const content = useMemo(() => {
-    const doc = parseContent(resolve(page).schema, `<h1 data-node="title">Launch plan</h1>${CONTENT}`).toJSON();
+    const doc = parseContent(resolveExtension(page).schema, `<h1 data-node="title">Launch plan</h1>${CONTENT}`).toJSON();
     return { ...doc, attrs: { ...doc.attrs, icon: "🚀" } };
   }, []);
   return (

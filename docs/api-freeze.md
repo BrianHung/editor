@@ -56,6 +56,62 @@ reason they stay.
 | registry | `toolbarSeparator` (a class string) | `ToolbarSeparator` (a part) | A styled part, as every other toolbar piece. |
 | registry | `UseAutocompleteMenu` | removed | An alias of `UseAutocomplete<C>`. |
 
+### Second pass (audit 17)
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `effectsOf(tr, type)`, `hasEffect(tr, type)` | `effectsIn(tr, type)` (`.length > 0` to ask) | Four readers that differed by a preposition; `effectsIn` is CodeMirror's `tr.effects`, and with a type it filters. |
+| core | `resolve`, `Resolved`, `ResolveOptions` | `resolveExtension`, `ResolvedExtension`, `ResolveExtensionOptions` | `resolve` collided with `path.resolve` and `Promise.resolve` in every import list. |
+| core | `isInside` | not exported | Only `toggleWrap` uses it. |
+| core | `asSuggestion` | removed; review marks what it rewrites `allowDocChange` | Core's mode knew review's concept. One marker lets a change through every mode. |
+| core | (none) | `compartment.swap(extension)` | A part under `Editor.Provider` can't replace the state, so a compartment's facet values change in a transaction, as CodeMirror's `compartment.reconfigure` effect does. `useCompartment` swaps there. |
+| react | `useCopy(duration?)` | `useCopy({ duration })` (`UseCopyOptions`) | Options are objects. |
+| react | `Editor.Root`'s `extension`, `schema` | unchanged, and a dev warning when either changes | Read once, as documented; a new one made in render was ignored silently. |
+| react | `PartProps<T>` = `ComponentPropsWithoutRef<T>` & `render` | `ComponentPropsWithRef<T>` & `render` | Every part forwards a ref to the element it draws, as Base UI's do. |
+| find, autocomplete, link-popover, page, table, block-handle, toolbar, media, math | plain-function parts (`Find.*`, `Autocomplete.List/Group/Item/CloseItem/Label/Status`, `LinkPopover.Input/Open/Edit/Remove/Copy`, `PageHeader.Root/Cover/Icon`, `TableControls.Grip/Add/Drop/Corner`, `BlockHandle.Add/Drag`, `Toolbar.Separator`, `MediaBlock.Resize/Shield/Placeholder/Status`, `MathEditor.Input/Done/ErrorMessage`) | `forwardRef` | Under the React 18 peer a function part couldn't take a `ref` at all. |
+| find | `FindRootProps`, `FindToggleProps` | `Find.RootProps`, `Find.ToggleProps` | Part prop types are exported one way, through the namespace. |
+| find | `FindCloseOptions` | removed; `UseFind`'s `close(options?: { focus?: boolean })` | The options of one hook method, not a part's props. |
+| block-handle | `BlockHandleAddProps`, `BlockHandleDragProps` | `BlockHandle.AddProps`, `BlockHandle.DragProps` | Namespace only. |
+| page | `PageHeaderRootProps`, `PageCoverProps`, `PageIconProps` | `PageHeader.RootProps`, `PageHeader.CoverProps`, `PageHeader.IconProps` | Namespace only. |
+| composer | `ComposerMenuAnchor` | `Composer.MenuAnchor` | An alias of the namespace's own type. |
+| autocomplete, link-popover, table, media, toolbar | inline prop types | `Autocomplete.LabelProps`, `Autocomplete.StatusProps`, `LinkPopover.InputProps`, `LinkPopover.OpenProps`, `LinkPopover.ButtonProps`, `TableControls.GripProps`, `TableControls.AddProps`, `MediaBlock.ResizeProps`, `Toolbar.SeparatorProps` | Every part's props are named in its namespace. |
+| composer | `configureComposer(config)` | the `composerConfig` facet: `defineComposer({ editing, placeholder, streaming })`, or `compartment.swap(composerConfig.of({ … }))` in a compartment of the app's | Settings that change while the editor runs are a facet in a compartment, CodeMirror's way, not an effect into a plugin-state slot. `Composer.Root` swaps its props in, under `Editor.Provider` too. |
+| emoji | `supplyEmojiStore(store)`, `configureEmojiCompletions(options)` | removed: the React parts swap the store and the `:` list's options into compartments `defineEmoji` holds; without React they are `defineEmoji`'s and `defineEmojiCompletions`' options | Same reason. Nothing outside the package called either. |
+| composer | `refuseSend(rule)` | `sendRules.of(rule)` | A rule is an input to a facet named for what it collects, as `completionSources.of` is; it is neither a `define*` nor a key behaviour. |
+| composer | `ignoreKeys(keys)` | removed | One way to unbind a key (`null` in a keymap: the browser has it). A key that does nothing at all is a binding to `() => true`. |
+| composer | `attachText` | not exported | Only `definePasteAsAttachment` calls it. |
+| emoji | `emojiStoreOf`, `searchEmoji`, `SearchEmojiOptions` | `#internal` | Only the package's own `:` list and `/react` read them. |
+| emoji/react | `useEditorEmojiStore` | not exported | `useEmojiCompletions`, `useEmojiMenu` and `EmojiPicker` supply the store themselves. |
+| message | `copyOf(range, root, schema, markdown?)` | `copyOf(range, { root, schema, markdown })` (`CopyOptions`) | Options are objects. It stays: the README documents it for use without React. |
+| extensions/flat-list | re-exported `toggleChecked`, `isFolded`, `toggleFold` | removed (`/checklist`, `/toggle-list` only) | One import path for each name. |
+| extensions | `indentList`, `outdentList` (`/flat-list`), `indentListItem`, `outdentListItem` (`/list`) | not exported; core's `indent`, `outdent` | Two names for one meaning; both list models are handlers of those named commands. |
+| extensions/block-actions | `defineBlockActions({ moveUp, moveDown, duplicate })`, `moveBlock(dir)` | `defineBlockActions()`; named commands `moveBlockUp`, `moveBlockDown`, `duplicateBlock` | A feature's own shortcut is a named command, never a `key` option. |
+| extensions/block-types | `setTextblockType(name, attrs)` | `setBlockTypeKeepingAttrs` | A letter-case from core's `setBlockType`, which keeps no attributes. |
+| extensions/scroller | `scrollerOf(el, scrolling?)` | `scrollerOf(el, { overflowing })` | Options are objects, never positional booleans. |
+| extensions | `defineImeSpan` (`/ime-span`) | `defineCompositionSpan` (`/composition-span`) | Named for what it does; the audit's `defineSafariCompositionFix` names a product. |
+| extensions/toggle-heading | `unsetToggleHeading` | not exported | Backspace at its start does it; it was the only `unset` verb. |
+| extensions | `listKindOf`, `syncSelection`, `nestInBlockAbove` | not exported | No caller outside their entry; `defineSelectionSync` and `defineBlockKeys({ tabNests })` cover them. |
+| table | `actOnTableLine(pos, line, action)` | `insertTableLine(pos, line, side)`, `duplicateTableLine`, `clearTableLine`, `deleteTableLine` | A command each, as `appendTableLine`, `moveTableLine` and `selectTableLine` are, not a string-switched dispatcher. |
+| collaboration/automerge | `DocLike`, `PresenceLike`, `PresenceEvent` | `AutomergeDocHandle`, `AutomergePresence`, `AutomergePresenceEvent` | Generic names in the automerge entry. |
+| toc | `headingPos(state, heading)` | `headingPosOf` | The reader naming rule. |
+| toc | `tableOfContents` | `tableOfContentsSpec` | Every exported node spec is `<node>Spec`. |
+| code-block | `codeBlock`, `codeFigure`, `codeCaption` | `codeBlockSpec`, `codeFigureSpec`, `codeCaptionSpec` | Spec naming; a bare noun read as a value or a command. |
+| code-block/react | `CodeBlockLanguageButton`, `CodeBlockCopyButton`, `CodeBlockWrapButton`, `CodeBlockHeader` | `CodeBlock.LanguageButton`, `CodeBlock.CopyButton`, `CodeBlock.WrapButton`, `CodeBlock.Header` (`CodeBlock.ButtonProps`) | Parts sit in their feature's namespace. |
+| code-block | ⌘⌥C, ⌘Enter, ⌘⌥M, the caption's Escape (a plain keymap) | named commands `setCodeBlock`, `exitCodeBlock`, `toggleCodeCaption`, `exitCodeCaption` | A host rebinds a feature's shortcut with `.bind()`. |
+| code-block | `codeLanguageMenuOf` | `#internal` | Only its own `/react` reads it. |
+| embed | `embed`, `bookmark` | `embedSpec`, `bookmarkSpec` | Spec naming; `embed` shadowed the natural local name. |
+| embed | `embedAttrsOf`, `bookmarkAttrsOf` | `#internal` | No outside caller. |
+| math | `mathInline`, `mathBlock` | `mathInlineSpec`, `mathBlockSpec` | Spec naming. |
+| math | `MathEditing.opened` | removed; the `mathOpened` event | Events: never a counter in plugin state. |
+| media | `parseAlign`, `parseSize`, `parseWidth` | `parseMediaAlign`, `parseMediaSize`, `parseMediaWidth` | Generic names in a large barrel; embed uses them. |
+| media | `pasteURL` | `pasteMediaURL` | It only handles media. |
+| media/react | `FileRow` | `MediaBlock.FileRow` (`MediaBlock.FileRowProps`) | Parts sit in their namespace. |
+| media | `imageAttrsOf`, `videoAttrsOf`, `fileAttrsOf` | `#internal` | `mediaAttrsOf` with `MediaBlockAttrsOf<N>` types a block's attributes. |
+| media | `selectedMediaOf`, `SelectedMedia`, `mediaPickerOf`, `acceptsMediaLink` | `#internal` | No outside caller. |
+| mentions | `setMentionDate(pos, value)`, `changeMentionDate(pos, change)` | `setMentionDate(pos, value \| DateChange)` | One verb per meaning. |
+| mentions | `mentionBeforeToText` | `unmentionBackward` | Verb first, named for what Backspace does. |
+| mentions/dates | `hasDatePicker` | `#internal` | Only `useDatePicker` reads it. |
+
 ## Kept
 
 | Package | Name | Reason |
@@ -65,11 +121,18 @@ reason they stay.
 | core | `isDOMElement`, `isDOMNode` | A dozen packages use them, and the conventions document them for cross-realm checks. |
 | core | `leafText`, `randomId` | Used across packages (block ids, composer, media, review); small and stable. |
 | math | `closeMath`, `closeMathTo(exit)` | A command with no arguments is a value, and a creator always takes one (`check-commands`). |
-| composer | `configureComposer` | Its move to a compartment is a behaviour change, not a rename; deferred. |
-| emoji | `configureEmojiCompletions`, `supplyEmojiStore` | Same: the compartment refactor is deferred. |
 | markdown | `Token`, `StateCore`, `MarkdownSerializer`, `MarkdownSerializerState` | Type-only exports that rule authors need. |
 | mentions | `dateValueOf` | The reader of a date mention, as `mentionAttrsOf` is of the others. |
-| media | `isSafeMediaSrc`, `uploadAttrs` | Documented for custom media blocks. |
+| media | `isSafeMediaSrc`, `mediaAttrs`, `uploadAttrs` | Documented for custom media blocks; attribute maps, not node specs. |
 | mermaid | `renderMermaid` | Draws a diagram without React, for servers and exports. |
 | react | `shallowEqual` | It is `useEditorState`'s `equal` argument. |
+| extensions/toggle-list | `toggleToggleList` | `toggle` plus the node `toggle_list`, as `toggleBulletList` is; `toggleToggle` would read as folding (`toggleFold`), and core's `toggleBlockType` doesn't wrap lists. |
+| extensions | `changedNodes`, `formatFileSize` | Mentions, media and composer use them. |
+| collaboration | `collaboratorsOf`, `defineYjsPositions` | Documented in the README: the reader of who is here, and positions under y-prosemirror. |
+| code-block | `targetCodeBlock` | Mermaid calls it. |
+| mentions/dates | `dateFormats`, `dayAndTime`, `firstDayOfWeek`, `formatLongDate`, `fromISODate`, `toISODate`, `isDateFormat`, `dateLabel`, `formatDateRange` | The `/dates` entry, not the mentions barrel: the registry's date picker and a date view of your own draw with them. |
+| composer | `recallPreviousMessage`, `recallNextMessage` | Named commands a host rebinds, as `editLastMessage` is. |
+| table | `TableDragProps` | What `getDragProps`/`getMoveProps` return, not a part's props. |
+| mermaid/react | `MermaidPreview` | A whole view given to `defineCodeBlockViews({ preview })`, kept beside the node views. |
+| autocomplete/react | `CompletionGroup` | A type of the hook's result, not a part. |
 | media, react, toc, mentions, math, embed | node views, `Editor.Content` | Not `render`: ProseMirror owns their elements. |

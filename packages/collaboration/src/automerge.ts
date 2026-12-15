@@ -24,38 +24,38 @@ export interface AutomergeCursorPresence {
  * The part of automerge-repo's `Presence` this uses, so any version with it (or a presence of your
  * own of the same shape) fits.
  */
-export interface PresenceLike {
+export interface AutomergePresence {
   broadcast(channel: string, value: unknown): void;
   getLocalState(): Record<string, unknown> | undefined;
   getPeerStates(): { value: Record<string, { value: AutomergeCursorPresence }> };
-  on(event: "update", listener: (e: PresenceEvent) => void): unknown;
+  on(event: "update", listener: (e: AutomergePresenceEvent) => void): unknown;
   on(event: "snapshot" | "goodbye" | "pruning", listener: () => void): unknown;
-  off(event: "update", listener: (e: PresenceEvent) => void): unknown;
+  off(event: "update", listener: (e: AutomergePresenceEvent) => void): unknown;
   off(event: "snapshot" | "goodbye" | "pruning", listener: () => void): unknown;
 }
 
 /** What a presence event says: an `update` names the peer and the channel it changed. */
-export interface PresenceEvent {
+export interface AutomergePresenceEvent {
   peerId?: string;
   channel?: string;
   value?: unknown;
 }
 
 /** The document the text is in: a `DocHandle`, or anything with its `doc()`. */
-export interface DocLike {
+export interface AutomergeDocHandle {
   doc(): A.Doc<unknown> | undefined;
 }
 
 /** Options for `defineAutomergeCursors`. */
 export interface AutomergeCursorsOptions {
   /** The handle @automerge/prosemirror's `syncPlugin` edits through. */
-  handle: DocLike;
+  handle: AutomergeDocHandle;
   /** The path to the text in the document, as given to `syncPlugin`. */
   path: A.Prop[];
   /** The schema adapter given to `syncPlugin`. */
   adapter: SchemaAdapter;
   /** automerge-repo's `Presence` for the document (started by the app). */
-  presence: PresenceLike;
+  presence: AutomergePresence;
   /** Who is at this editor, broadcast on the `user` channel. Leave it out if the app broadcasts it. */
   user?: { name: string; color: string };
   /** How long, in ms, a caret's name stays after its person last moved or typed. Default 3000. */
@@ -66,7 +66,7 @@ export interface AutomergeCursorsOptions {
 type Text = Pick<AutomergeCursorsOptions, "handle" | "path" | "adapter">;
 
 /** The people in `presence`, by id, each placed where their cursor points in a document of `size`. */
-function peersIn({ handle, path, adapter }: Text, presence: PresenceLike, size: number): Collaborator[] {
+function peersIn({ handle, path, adapter }: Text, presence: AutomergePresence, size: number): Collaborator[] {
   const doc = handle.doc();
   const spans = doc && A.spans(doc, path);
   const place = (cursor: A.Cursor) => {
@@ -112,7 +112,7 @@ class CursorPublisher implements PluginView {
   constructor(
     private readonly view: EditorView,
     private readonly text: Text,
-    private readonly presence: PresenceLike,
+    private readonly presence: AutomergePresence,
   ) {
     view.dom.addEventListener("focusin", this.focus);
     view.dom.addEventListener("focusout", this.focus);
@@ -157,7 +157,7 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
     (view) => peersIn(text, presence, view.state.doc.content.size),
     (_view, changed) => {
       if (user) presence.broadcast("user", user);
-      const update = (e: PresenceEvent) => {
+      const update = (e: AutomergePresenceEvent) => {
         // A cursor sent again unchanged is someone typing at it: their name shows.
         if (e.peerId && e.channel === "cursor" && e.value) activity.touch(e.peerId);
         changed();

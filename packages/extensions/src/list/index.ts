@@ -3,10 +3,10 @@ import { blockTypes, turnInto } from "../block-types";
 import { chainCommands, splitBlock } from "prosemirror-commands";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
 import { type Attrs, type Node, NodeRange, type NodeType } from "prosemirror-model";
-import { splitListItem as pmSplitListItem, sinkListItem } from "prosemirror-schema-list";
+import { splitListItem as pmSplitListItem } from "prosemirror-schema-list";
 import type { Command, EditorState } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { forListItem, holdsItems, isItemOf, joinAfterList, outdentListItem, toggleList } from "../utils/list";
+import { forListItem, holdsItems, indentListItem, isItemOf, joinAfterList, outdentListItem, toggleList } from "../utils/list";
 import { liftAtLineStart } from "../utils/lift";
 import { isTaskList } from "../utils/task";
 import { nodeType, sharedAttrs } from "../utils/schema";
@@ -108,16 +108,12 @@ export const toggleOrderedList: Command = toggleList("ordered_list");
 export const continueList: Command = chainCommands(splitItem, liftEmpty);
 /** Start the next list item at the selection, or take an empty one out of the whole list, as a chat box's Enter does. */
 export const continueOrLeaveList: Command = chainCommands(leaveEmpty, splitItem);
-/** Nest the list item at the selection one level deeper (Tab). */
-export const indentListItem: Command = forListItem(sinkListItem);
-
-export { outdentListItem };
 
 /**
  * Bulleted and numbered lists: `- `, `* ` or `1. ` as you type (in an item of the other kind, turning
  * its list into that kind); Enter starts the next item (on an empty item, leaves the list); Backspace
  * at an item's start takes it out of the list, with the lines under it, and at a later line's start
- * moves that line out of the item; Tab and Shift+Tab nest and un-nest; ⌘⇧8 and ⌘⇧7.
+ * moves that line out of the item; Tab and Shift+Tab nest and un-nest (core's `indent` and `outdent`); ⌘⇧8 and ⌘⇧7.
  */
 export function defineList() {
   return union(

@@ -49,9 +49,6 @@ interface FindLabels {
     count: (current: number, total: number) => string;
 }
 declare const FindLabels: react.Context<Partial<FindLabels>>;
-interface CloseOptions {
-    focus?: boolean;
-}
 interface UseFind extends FindState {
     anchor: VirtualAnchor | null;
     total: number;
@@ -63,33 +60,36 @@ interface UseFind extends FindState {
     setReplacement: (replacement: string) => void;
     replace: () => void;
     replaceAll: () => void;
-    close: (options?: CloseOptions) => void;
+    close: (options?: {
+        focus?: boolean;
+    }) => void;
     inputRef: RefObject<HTMLInputElement | null>;
 }
 declare function useFind(): UseFind;
 interface RootProps extends PartProps<"div"> {
     value: UseFind;
-}
-declare function Root({ value: find, children, onKeyDown, render, ...props }: RootProps & {
     children?: ReactNode;
-}): react.JSX.Element;
+}
+declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange">;
-declare function Input({ render, ...props }: InputProps): react.JSX.Element;
-declare function ReplaceInput({ render, ...props }: InputProps): react.JSX.Element;
-declare function Count({ render, ...props }: PartProps<"span">): react.JSX.Element;
+declare const Input: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
+declare const ReplaceInput: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
+declare const Count: react.ForwardRefExoticComponent<Omit<PartProps<"span">, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 type ButtonProps = Omit<PartProps<"button">, "onClick" | "disabled" | "type">;
-declare function Next(props: ButtonProps): react.JSX.Element;
-declare function Previous(props: ButtonProps): react.JSX.Element;
-declare function Replace(props: ButtonProps): react.JSX.Element;
-declare function ReplaceAll(props: ButtonProps): react.JSX.Element;
-declare function Close(props: ButtonProps): react.JSX.Element;
+declare const Next: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Previous: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Replace: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const ReplaceAll: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Close: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 interface ToggleProps extends ButtonProps {
     option: keyof FindOptions;
 }
-declare function Toggle({ option, render, ...props }: ToggleProps): react.JSX.Element;
+declare const Toggle: react.ForwardRefExoticComponent<Omit<ToggleProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+type parts_ButtonProps = ButtonProps;
 declare const parts_Close: typeof Close;
 declare const parts_Count: typeof Count;
 declare const parts_Input: typeof Input;
+type parts_InputProps = InputProps;
 declare const parts_Next: typeof Next;
 declare const parts_Previous: typeof Previous;
 declare const parts_Replace: typeof Replace;
@@ -100,6 +100,6 @@ type parts_RootProps = RootProps;
 declare const parts_Toggle: typeof Toggle;
 type parts_ToggleProps = ToggleProps;
 declare namespace parts {
-    export { parts_Close as Close, parts_Count as Count, parts_Input as Input, parts_Next as Next, parts_Previous as Previous, parts_Replace as Replace, parts_ReplaceAll as ReplaceAll, parts_ReplaceInput as ReplaceInput, parts_Root as Root, type parts_RootProps as RootProps, parts_Toggle as Toggle, type parts_ToggleProps as ToggleProps };
+    export { type parts_ButtonProps as ButtonProps, parts_Close as Close, parts_Count as Count, parts_Input as Input, type parts_InputProps as InputProps, parts_Next as Next, parts_Previous as Previous, parts_Replace as Replace, parts_ReplaceAll as ReplaceAll, parts_ReplaceInput as ReplaceInput, parts_Root as Root, type parts_RootProps as RootProps, parts_Toggle as Toggle, type parts_ToggleProps as ToggleProps };
 }
-export { parts as Find, type CloseOptions as FindCloseOptions, FindLabels, type RootProps as FindRootProps, type ToggleProps as FindToggleProps, type UseFind, useFind };
+export { parts as Find, FindLabels, type UseFind, useFind };

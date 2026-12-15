@@ -1,6 +1,6 @@
 import type { InputRule } from "prosemirror-inputrules";
 import type { MarkSpec, NodeSpec } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
 import type { Made } from "./resolve";
@@ -101,8 +101,19 @@ const builtOf = new WeakMap<Plugin, Built>();
  * A configuration, marked by a plugin of its own that every state made from it holds. A new
  * configuration gets a new plugin, so `state.reconfigure` never mistakes it for the old one.
  */
-export function configuration(values: Map<AnyFacet, unknown>, root: Extension, contents: ReadonlyMap<CompartmentRef, Extension>, made: Made): Built {
-  const plugin = new Plugin({});
+export function configuration(
+  values: Map<AnyFacet, unknown>,
+  root: Extension,
+  contents: ReadonlyMap<CompartmentRef, Extension>,
+  made: Made,
+  swap: (built: Built, tr: Transaction, swapped: Swapped | null) => Swapped | null,
+): Built {
+  // Its state is what transactions swapped into the configuration's compartments (`compartment.swap`).
+  // `state.reconfigure` hands a new configuration's plugin the old one's state, by key: start afresh.
+  const plugin = new Plugin<Swapped | null>({
+    key: swappedKey,
+    state: { init: () => null, apply: (tr, swapped) => swap(built, tr, swapped?.built === built ? swapped : null) },
+  });
   const built: Built = { plugin, values, root, contents, plugins: [], made };
   builtOf.set(plugin, built);
   return built;
@@ -127,9 +138,33 @@ export function locate(state: EditorState): Built | null {
   return built;
 }
 
+/**
+ * What transactions have put in a configuration's compartments since it was made
+ * (`compartment.swap`), and the facet values that gives. A new configuration starts from these
+ * contents, with none of its own.
+ */
+export interface Swapped {
+  built: Built;
+  contents: ReadonlyMap<CompartmentRef, Extension>;
+  values: Map<AnyFacet, unknown>;
+}
+
+export const swappedKey = new PluginKey<Swapped | null>("swapped");
+
+/** The swaps made in a state's configuration, or null when there are none. */
+function swappedIn(state: EditorState): Swapped | null {
+  const swapped = swappedKey.getState(state);
+  return swapped && swapped.built === locate(state) ? swapped : null;
+}
+
+const noContents: ReadonlyMap<CompartmentRef, Extension> = new Map();
+
+/** What each compartment of a state's configuration holds where it isn't what the tree gives it, swaps included. */
+export const contentsOf = (state: EditorState): ReadonlyMap<CompartmentRef, Extension> => swappedIn(state)?.contents ?? locate(state)?.contents ?? noContents;
+
 /** A facet's value in a state: CodeMirror's `state.facet(f)`. */
 export function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O {
-  const values = locate(state)?.values;
+  const values = (swappedIn(state) ?? locate(state))?.values;
   return values?.has(facet) ? outputOf(facet, values.get(facet)) : facet.default;
 }
 

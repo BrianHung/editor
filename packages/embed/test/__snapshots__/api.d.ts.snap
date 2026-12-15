@@ -1,7 +1,7 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
 import { MediaAttrs, MediaWidth } from "@editor-components/media";
-import { NodeSpec, Node, DOMSerializer } from "prosemirror-model";
+import { NodeSpec, DOMSerializer } from "prosemirror-model";
 import { Command } from "prosemirror-state";
 interface EmbedMatch {
     src: string;
@@ -36,11 +36,9 @@ declare module "@editor-components/media" {
         bookmark: BookmarkAttrs;
     }
 }
-declare const embedAttrsOf: (node: Node) => EmbedAttrs;
-declare const bookmarkAttrsOf: (node: Node) => BookmarkAttrs;
-declare const embed: NodeSpec;
+declare const embedSpec: NodeSpec;
 declare function embedSerializer(base: DOMSerializer, providers: readonly EmbedProvider[]): DOMSerializer;
-declare const bookmark: NodeSpec;
+declare const bookmarkSpec: NodeSpec;
 type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title" | "description" | "image" | "icon">>;
 type FetchBookmark = (url: string, signal: AbortSignal) => Promise<BookmarkMetadata | null>;
 type EmbedPaste = "menu" | "embed" | "link";
@@ -55,7 +53,7 @@ interface EmbedOptions {
     fetchBookmark?: FetchBookmark;
 }
 declare function defineEmbed({ providers: given, generic, paste, fetchBookmark }?: EmbedOptions): _editor_components_core.Extension<"embed" | "bookmark", never>;
-export { type BookmarkAttrs, type BookmarkMetadata, type EmbedAttrs, type EmbedMatch, type EmbedOptions, type EmbedProvider, type FetchBookmark, bookmark, bookmarkAttrsOf, convertEmbed, defineEmbed, embed, embedAttrsOf, embedProviders, embedSerializer, genericProvider, insertBookmark, insertEmbed, setEmbedAttrs };
+export { type BookmarkAttrs, type BookmarkMetadata, type EmbedAttrs, type EmbedMatch, type EmbedOptions, type EmbedProvider, type FetchBookmark, bookmarkSpec, convertEmbed, defineEmbed, embedProviders, embedSerializer, embedSpec, genericProvider, insertBookmark, insertEmbed, setEmbedAttrs };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";

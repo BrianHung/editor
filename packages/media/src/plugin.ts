@@ -15,7 +15,7 @@ import type { Node } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { isMedia, type MediaBlockSpec, mediaSpec } from "./spec";
-import { isCopiedImage, pastedURL, pasteURL } from "./paste";
+import { isCopiedImage, pastedURL, pasteMediaURL } from "./paste";
 import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./presence";
 import { optionalTextAttr } from "./schema";
 import {
@@ -316,7 +316,7 @@ export function mediaPlugin(): Plugin<MediaState> {
         const data = event.clipboardData;
         if (!data || isCopiedImage(data)) return false;
         const url = pastedURL(data);
-        return !!url && pasteURL(view, url);
+        return !!url && pasteMediaURL(view, url);
       },
     },
   });

@@ -56,9 +56,9 @@ export interface UseComposer {
    * menu opens at its own anchor (`anchor={menuAnchor ?? useAutocomplete().anchor}`).
    */
   menuAnchor: Element | VirtualAnchor | null;
-  /** Whether `send()` would send: something to send, every file uploaded, nothing pending, not disabled, and no `refuseSend` rule holding it back. */
+  /** Whether `send()` would send: something to send, every file uploaded, nothing pending, not disabled, and none of the `sendRules` holding it back. */
   canSend: boolean;
-  /** Why the message can't go, from a `refuseSend` rule, or null: for a hint beside the box ("1 character too long"). */
+  /** Why the message can't go, from one of the `sendRules`, or null: for a hint beside the box ("1 character too long"). */
   refusal: string | null;
   /** The files in the tray, each with its upload's status; how far each has got is `uploadProgressOf(view)`. */
   attachments: readonly Attachment[];
@@ -70,7 +70,7 @@ export interface UseComposer {
   retry(id: string): boolean;
   /**
    * Send the message, or save the edit, as the send key does: it runs `sendMessage`, so the command's
-   * handlers apply, and a message a `refuseSend` rule holds back is refused, for `onRefused` to say
+   * handlers apply, and a message one of the `sendRules` holds back is refused, for `onRefused` to say
    * why. Returns whether it went.
    */
   send(): boolean;

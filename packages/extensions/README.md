@@ -35,10 +35,10 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 |---|---|
 | `defineHeading` | Levels 1–6, each with its own size; `#`–`####` then space (up to `levels`, 4 by default as in Notion, at most 6); ⌘⌥1–⌘⌥4 |
 | `defineParagraph` | The default block; ⌘⌥0 |
-| `defineList` | `-`, `*`, `1.` then space; ⌘⇧8, ⌘⇧7; Tab and Shift+Tab nest (`indentListItem`, `outdentListItem`) |
+| `defineList` | `-`, `*`, `1.` then space; ⌘⇧8, ⌘⇧7; Tab and Shift+Tab nest, as core's `indent` and `outdent` |
 | `defineChecklist` | `[]` then space; ⌘Enter or a click on the box ticks, in an editable editor |
 | `defineToggleList` | `>` then space; ⌘Enter folds |
-| `defineFlatList` | In place of the three above: `-`, `1.`, `[]` and `>` then space make an item of that kind; Tab and Shift+Tab nest (`indentList`, `outdentList`, which does nothing at the top level); ⌘⇧8, ⌘⇧7; ⌘Enter ticks a to-do or folds a toggle; `toggleList({ kind })` and `listKindOf(state)` |
+| `defineFlatList` | In place of the three above: `-`, `1.`, `[]` and `>` then space make an item of that kind; Tab and Shift+Tab nest, as core's `indent` and `outdent` (`outdent` does nothing at the top level); ⌘⇧8, ⌘⇧7; ⌘Enter ticks a to-do or folds a toggle; `toggleList({ kind })` |
 | `defineToggleHeading` | `>` then space at the start of a heading; ⌘Enter folds; Backspace at its start makes it a plain heading |
 | `defineBlockquote` | `>` then space, or `"` with `trigger: '"'`; ⌘⇧9 |
 | `defineCallout` | Blocks in a tinted box with an emoji; `toggleCallout` |
@@ -50,10 +50,10 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineLink` | Links; a URL pasted over selected text links it; a web address typed and followed by a space becomes one; where the text can't be edited (the `"comment"` and `"view"` modes), a click opens a link in a new tab |
 | `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are core's commands; with `defineHistory` they run prosemirror-history's. `groupWords: true` undoes a word typed at a time. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
 | `defineBlockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |
-| `defineBlockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
+| `defineBlockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them. The keys are the named commands `moveBlockUp`, `moveBlockDown` and `duplicateBlock`: move one with `duplicateBlock.bind(["Mod-Shift-d"])` |
 | `defineBaseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins. Backspace's and Delete's other keys (⌘Backspace, Shift-Backspace, ⌘Delete, and on macOS Ctrl-h, Alt-Backspace and Ctrl-d) run `deleteBackward` and `deleteForward`, so they reach the same handlers |
 | `defineSelectionSync` | Input right after a click (`beforeinput`, as Android types) acts where you clicked; keys already do |
-| `defineImeSpan` | In Safari, keeps an input method from deleting an empty block with `position: relative` (a toggle's first line, a table cell) when its composition ends ([prosemirror-safari-ime-span](https://github.com/ocavue/prosemirror-safari-ime-span)) |
+| `defineCompositionSpan` | Keeps an empty span after the cursor while an input method composes, so Safari doesn't delete an empty block with `position: relative` (a toggle's first line, a table cell) when the composition ends ([prosemirror-safari-ime-span](https://github.com/ocavue/prosemirror-safari-ime-span)) |
 | `defineInactiveSelection` | Selected text stays shaded while focus is in a popover or menu |
 | `defineDropIndicator` | Shows where a drag will drop. Dragged blocks get a line between blocks ([prosemirror-drop-indicator](https://github.com/prosekit/prosemirror-drop-indicator)), placed at any depth and only where they fit; text and files get ProseMirror's drop cursor. Drawn as `[data-slot="editor-drop-indicator"]` and `.editor-drop-cursor` with the `--editor-drop-indicator-*` tokens |
 | `defineGapCursor` | The arrows and a click reach the places between blocks that hold no text, such as before an image or table that starts the page; typing there starts a paragraph. Drawn as `.ProseMirror-gapcursor` |
@@ -103,7 +103,7 @@ They show from the start unless `visible: false`. `setInvisibleCharacters(visibl
 
 ### Lists
 
-`continueList` is the list's Enter: it starts the next item, or moves an empty one out a level. `continueOrLeaveList` takes an empty one out of every list instead, as a chat box's Enter does. `indentListItem` and `outdentListItem` are its Tab and Shift+Tab.
+`continueList` is the list's Enter: it starts the next item, or moves an empty one out a level. `continueOrLeaveList` takes an empty one out of every list instead, as a chat box's Enter does. Its Tab and Shift+Tab are core's `indent` and `outdent`.
 
 ### Links
 
@@ -140,13 +140,13 @@ pasteLinkAs("mention")(state, dispatch); // one undo step: undo gives the link b
 
 ### Blocks
 
-A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. Whole blocks selected as such, as a block selection holds them, are those blocks. `blockRangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `moveBlock(-1 | 1)`, `duplicateBlock` and `deleteBlock` act on them and keep the selection with them, `selectBlock(pos)` selects one as a node, and `addBlock(pos, { above })` adds an empty block beside one, as a handle's + does: another item beside a list item, to-do or flat list item, of its kind and unticked, and a paragraph beside anything else. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
+A block, to the block actions, is what a person sees as one: a list item rather than its first paragraph, and a quote rather than its only paragraph. Whole blocks selected as such, as a block selection holds them, are those blocks. `blockRangeOf(state)` returns the blocks the selection is in, `{ from, to, parent, startIndex, endIndex }`, and `blockRangeAt(state, pos)` the block starting at `pos`. `moveBlockUp`, `moveBlockDown`, `duplicateBlock` and `deleteBlock` act on them and keep the selection with them, `selectBlock(pos)` selects one as a node, and `addBlock(pos, { above })` adds an empty block beside one, as a handle's + does: another item beside a list item, to-do or flat list item, of its kind and unticked, and a paragraph beside anything else. Each is one undo step. `@editor-components/block-handle/react`'s `useBlockHandle()` builds a drag handle and block menu on these.
 
 Each block extension adds its kinds of block to the `blockTypes` facet (below), with the words, keys, Markdown and commands a `/` menu, "Turn into" and a toolbar's block menu need: `defineParagraph` adds `"text"`, `defineHeading` `"heading-1"` and the other levels it offers, `defineList` and `defineFlatList` `"bulleted-list"` and `"numbered-list"`, `defineChecklist` `"to-do-list"`, `defineToggleList` `"toggle-list"`, `defineToggleHeading` `"toggle-heading-1"` to `"toggle-heading-4"`, `defineBlockquote` `"quote"`, `defineCallout` `"callout"` and `defineHorizontalRule` `"divider"`. Each one's `turnInto` is made with `turnInto`, so it works from any block.
 
 ### Toggles
 
-A toggle list's items and toggle headings fold away the blocks under their first line. The arrow before the first line is a button named "Contents"; pass `labels: { toggle }` to `defineToggleList` or `defineToggleHeading` to name it in another language. A to-do's box is named "Done", and `defineChecklist({ labels: { checkbox } })` renames it. Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the content. `toggleFold(pos)` and `isFolded(state, pos)` work on both. `setToggleHeading({ level })` makes the block at the cursor a toggle heading; a heading brings its section, the blocks up to the next heading of its level or higher. `unsetToggleHeading` makes it a plain heading, followed by what was inside, and `isToggleHeading(state, level?)` reports whether the cursor is in one. Selecting text in a folded toggle unfolds it.
+A toggle list's items and toggle headings fold away the blocks under their first line. The arrow before the first line is a button named "Contents"; pass `labels: { toggle }` to `defineToggleList` or `defineToggleHeading` to name it in another language. A to-do's box is named "Done", and `defineChecklist({ labels: { checkbox } })` renames it. Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the content. `toggleFold(pos)` and `isFolded(state, pos)` work on both. `setToggleHeading({ level })` makes the block at the cursor a toggle heading; a heading brings its section, the blocks up to the next heading of its level or higher. Backspace at its start makes it a plain heading, followed by what was inside, and `isToggleHeading(state, level?)` reports whether the cursor is in one. Selecting text in a folded toggle unfolds it.
 
 ### Colors
 
@@ -209,7 +209,7 @@ blockTypes.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node
 
 `blockTypeOf(state, types?)` is the kind the selection is in: the list whose item's line it is (not the paragraph in it), a toggle heading's heading as the toggle heading, a heading in a quote as the heading, and a paragraph in a quote as the quote.
 
-`turnInto(command, { into?, children? })` makes a block command work from any block, as each block type's `turnInto` does. A block whose text is a list item's or toggle heading's first line leaves it, with its children following it one level out and the items around it staying in their list; a block in a quote or callout leaves it alone. Then `command` makes it the new kind, all in one undo step. With `children`, a command that wraps (a list, a quote, a toggle heading) takes the children in too; `into` names the wrapper it makes, so a block already in one stays: Turn into a quote, bulleted list or other kind a block already is does nothing, rather than toggling it off, and a flat list's item or toggle heading takes the new kind or level where it is. `turnInto(setHeading({ level: 1 }))` makes a bulleted item a top-level heading, and `turnInto(toggleOrderedList, { into: "ordered_list", children: true })` makes it a numbered item that keeps its nested items: an item turned into another kind of list stays where it is, the list split around it and changed, so the item and its block id are kept. Every block keeps its id, as the commands that change a textblock's type keep the attributes both types have; `setTextblockType(name, attrs)` is that command, prosemirror-commands' `setBlockType` keeping them, for a block type of your own. A dry run, `command(state)`, says whether it can run, for a menu's enabled state. `hasTitle(wrapper)` says whether a wrapper's first block is its title, with what follows as its children (a list item, a flat list's item, a toggle heading), as Turn into and the block actions read it.
+`turnInto(command, { into?, children? })` makes a block command work from any block, as each block type's `turnInto` does. A block whose text is a list item's or toggle heading's first line leaves it, with its children following it one level out and the items around it staying in their list; a block in a quote or callout leaves it alone. Then `command` makes it the new kind, all in one undo step. With `children`, a command that wraps (a list, a quote, a toggle heading) takes the children in too; `into` names the wrapper it makes, so a block already in one stays: Turn into a quote, bulleted list or other kind a block already is does nothing, rather than toggling it off, and a flat list's item or toggle heading takes the new kind or level where it is. `turnInto(setHeading({ level: 1 }))` makes a bulleted item a top-level heading, and `turnInto(toggleOrderedList, { into: "ordered_list", children: true })` makes it a numbered item that keeps its nested items: an item turned into another kind of list stays where it is, the list split around it and changed, so the item and its block id are kept. Every block keeps its id, as the commands that change a textblock's type keep the attributes both types have; `setBlockTypeKeepingAttrs(name, attrs)` is that command, prosemirror-commands' `setBlockType` keeping them, for a block type of your own. A dry run, `command(state)`, says whether it can run, for a menu's enabled state. `hasTitle(wrapper)` says whether a wrapper's first block is its title, with what follows as its children (a list item, a flat list's item, a toggle heading), as Turn into and the block actions read it.
 
 ### Block widths
 
@@ -233,7 +233,7 @@ A paste with no files, and a drag that moves content inside the editor, never re
 
 ### Scrolling
 
-`scrollerOf(element, scrolling?)`, from `@editor-components/extensions/scroller`, is the nearest element above that scrolls vertically, or null for the page; with `scrolling`, only one whose content overflows it.
+`scrollerOf(element, { overflowing? })`, from `@editor-components/extensions/scroller`, is the nearest element above that scrolls vertically, or null for the page; with `overflowing`, only one whose content overflows it.
 
 ## License
 

@@ -1,4 +1,4 @@
-import { defineCommand, defineKeymap, enter, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { defineCommand, enter, type Extension, Priority, union } from "@editor-components/core";
 import { continueOrLeaveList } from "@editor-components/extensions/list";
 import { cancel, editLast, intoTray, recallNext, recallPrevious, refuse, send } from "./commands";
 import { key } from "./state";
@@ -8,7 +8,7 @@ import { key } from "./state";
  * arrows, below an open menu's.
  */
 
-/** Send the message, or tell `onRefused` why a `refuseSend` rule holds it back; the Send button runs it too. */
+/** Send the message, or tell `onRefused` why one of the `sendRules` holds it back; the Send button runs it too. */
 export const sendMessage = defineCommand({
   name: "sendMessage",
   keys: ["Enter", "Mod-Enter"],
@@ -67,13 +67,6 @@ export const cancelOnEscape = (): Extension => cancelEdit.bind(["Escape"]);
  * and changed is a draft, whose arrows move the caret.
  */
 export const recallOnArrows = (): Extension => union(recallPreviousMessage.bind(["ArrowUp"]), recallNextMessage.bind(["ArrowDown"]));
-
-/**
- * Keys that do nothing in the box: neither a command of the editor's nor the browser's own (⌘B
- * bolds an editable element by itself). For a box that leaves a shortcut unbound.
- */
-export const ignoreKeys = (keys: readonly string[]): Extension =>
-  withPriority(defineKeymap(Object.fromEntries(keys.map((key) => [key, () => true]))), Priority.high);
 
 /** ↑ in an empty box opens your last message to edit (`onEditLast`); with text, or without `onEditLast`, it moves the caret. */
 export const editLastOnArrowUp = (): Extension => editLastMessage.bind(["ArrowUp"]);

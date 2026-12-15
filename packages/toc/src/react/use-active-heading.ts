@@ -1,7 +1,7 @@
 import { isDOMElement } from "@editor-components/core";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { useEditorView } from "@editor-components/react";
-import { type Heading, headingPos } from "@editor-components/toc";
+import { type Heading, headingPosOf } from "@editor-components/toc";
 import { useEffect, useState } from "react";
 
 /** Options for `useActiveHeading`. */
@@ -28,7 +28,7 @@ export function useActiveHeading({ headings: list, line = 1 / 3 }: UseActiveHead
     if (!view || !list.length || !win?.IntersectionObserver) return;
     // Where each heading is now: the list stays the same while typing moves them.
     const targets = list.map((h) => {
-      const pos = headingPos(view.state, h);
+      const pos = headingPosOf(view.state, h);
       const dom = pos === null ? null : view.nodeDOM(pos);
       return isDOMElement(dom) ? dom : null;
     });

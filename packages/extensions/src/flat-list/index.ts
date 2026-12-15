@@ -2,8 +2,6 @@ import { defineInputRule, defineKeymap, defineNodes, definePlugin, deleteBackwar
 import { type BlockType, blockTypes, turnInto } from "../block-types";
 import type { DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
 import {
-  createDedentListCommand,
-  createIndentListCommand,
   createListEventPlugin,
   createListInputRuleHandler,
   createListSpec,
@@ -17,20 +15,12 @@ import {
   listToDOM,
 } from "prosemirror-flat-list";
 import { joinAfterList } from "../utils/list";
+import { indentList, outdentList, withFlatList } from "./commands";
 import { InputRule } from "prosemirror-inputrules";
-import type { Command, EditorState, Transaction } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
 import type { ChecklistLabels } from "../checklist";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
 import { englishCheckbox, isTaskChecked, isTaskItem, toggleChecked } from "../utils/task";
-
-export { toggleChecked };
-export { isFolded, toggleFold } from "../toggle-list/fold";
-
-/** `command` in an editor with `defineFlatList`'s `list`, and false in one without, where prosemirror-flat-list's own throw. */
-const withFlatList =
-  (command: Command): Command =>
-  (state, dispatch, view) =>
-    !!state.schema.nodes.list && command(state, dispatch, view);
 
 /** The kinds of item a flat list has: prosemirror-flat-list's own. */
 export type ListKind = "bullet" | "ordered" | "task" | "toggle";
@@ -40,34 +30,8 @@ export type ListKind = "bullet" | "ordered" | "task" | "toggle";
  * they already are, take them out of their list (⌘⇧8, ⌘⇧7).
  */
 export const toggleList = ({ kind }: { kind: ListKind }): Command => withFlatList(createToggleListCommand({ kind }));
-// Strict, as a page of blocks has it: an item is never more than one level under the line above.
-/** Nest the selected items one level deeper, under the item before them (Tab). */
-export const indentList: Command = withFlatList(createIndentListCommand({ strict: true }));
-const dedent = withFlatList(createDedentListCommand({ strict: true }));
-/**
- * Move the selected items one level out (Shift+Tab). An item at the top stays where it is: it leaves
- * its list by Backspace, or by Enter when empty.
- */
-export const outdentList: Command = withFlatList((state, dispatch, view) => {
-  const { $from } = state.selection;
-  let depth = $from.depth;
-  while (depth > 0 && !isListNode($from.node(depth))) depth--;
-  // At the top of its lists, in the page or in a quote, callout or cell.
-  if (depth > 0 && !isListNode($from.node(depth - 1)) && $from.index(depth) === 0) return true;
-  // prosemirror-flat-list's dedent throws on some items holding a code figure ("Content does not
-  // fit in gap"), though asked it says yes: it is run to answer, and an edit it can't make is none.
-  let tr: Transaction | undefined;
-  try {
-    if (!dedent(state, (made) => (tr = made), view)) return false;
-  } catch {
-    return false;
-  }
-  if (tr) dispatch?.(tr);
-  return true;
-});
-
 /** The kind of item whose first line holds the selection's start, or null outside a list. */
-export function listKindOf(state: EditorState): ListKind | null {
+function listKindOf(state: EditorState): ListKind | null {
   const { $from } = state.selection;
   const item = $from.depth >= 2 && $from.index(-1) === 0 ? $from.node(-1) : null;
   return item && isListNode(item) ? item.attrs.kind : null;

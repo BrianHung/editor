@@ -144,7 +144,7 @@ The view is `[data-node=table_of_contents]`, with `data-empty`; inside are `[dat
 
 ### Your own block
 
-`useTableOfContents()` reads the block its view draws, and gives the headings, the block's color and `getLinkProps(heading)` for each link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. `useTableOfContents({ filter })` lists only the headings a filter keeps, and `defineTableOfContentsViews({ filter })` does the same for the package's own view: `(heading) => heading.level > 1` leaves out a page's title. The headings are kept as the document changes, mapped through each edit, with only what it touched read again, so typing anywhere keeps the same list until a heading changes. A heading holds no position; `headingPos(state, heading)` is where it is now.
+`useTableOfContents()` reads the block its view draws, and gives the headings, the block's color and `getLinkProps(heading)` for each link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. `useTableOfContents({ filter })` lists only the headings a filter keeps, and `defineTableOfContentsViews({ filter })` does the same for the package's own view: `(heading) => heading.level > 1` leaves out a page's title. The headings are kept as the document changes, mapped through each edit, with only what it touched read again, so typing anywhere keeps the same list until a heading changes. A heading holds no position; `headingPosOf(state, heading)` is where it is now.
 
 ```tsx
 import { defineBasicExtension } from "@editor-components/basic";

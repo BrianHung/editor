@@ -13,7 +13,7 @@ import {
   facetValue,
   facets,
   Priority,
-  resolve,
+  resolveExtension,
   union,
   withPriority,
 } from "../src";
@@ -39,7 +39,7 @@ describe("facets", () => {
       return new Plugin({});
     });
     const items = defineFacet<string>({ enables: plugin });
-    const { plugins } = resolve(union(base, items.of("a"), items.of("b"), withPriority(items.of("c"), Priority.high)));
+    const { plugins } = resolveExtension(union(base, items.of("a"), items.of("b"), withPriority(items.of("c"), Priority.high)));
     expect(made).toBe(1);
     // That plugin, the click count, the transaction log and the configuration's own.
     expect(plugins).toHaveLength(4);
@@ -50,8 +50,8 @@ describe("facets", () => {
     const a = union(base, names.of("a"));
     const state = createState(a);
     // The same configuration resolves to the same plugins, so they keep their state.
-    expect(resolve(a, { schema: state.schema, state }).plugins).toEqual(state.plugins);
-    const other = state.reconfigure({ plugins: resolve(union(base, names.of("b"), names.of("c")), { schema: state.schema }).plugins });
+    expect(resolveExtension(a, { schema: state.schema, state }).plugins).toEqual(state.plugins);
+    const other = state.reconfigure({ plugins: resolveExtension(union(base, names.of("b"), names.of("c")), { schema: state.schema }).plugins });
     expect(facetValue(other, names)).toEqual(["b", "c"]);
     expect(facetValue(state, names)).toEqual(["a"]);
     const none = state.reconfigure({ plugins: [] });
@@ -67,7 +67,7 @@ describe("reading facets while plugins are made", () => {
       bound = ctx.facet(facets.keymaps).flatMap((k) => Object.keys(k));
       return [];
     });
-    resolve(union(base, help, defineKeymap({ "Mod-b": () => true }), defineKeymap({ "Mod-i": () => true })));
+    resolveExtension(union(base, help, defineKeymap({ "Mod-b": () => true }), defineKeymap({ "Mod-i": () => true })));
     expect(bound).toEqual(["Mod-b", "Mod-i"]);
   });
 });
@@ -86,6 +86,33 @@ describe("compartments", () => {
     expect(facetValue(mode.reconfigure(next, label.of("edit")), label)).toBe("edit");
   });
 
+  test("a transaction swaps a compartment's facet values, out of history, and a reconfiguration starts from the swap", () => {
+    const mode = defineCompartment();
+    const label = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+    const state = createState(union(base, mode.of(label.of("edit"))));
+    const plugins = state.plugins;
+    expect(mode.swap(label.of("view"))(state)).toBe(true);
+    let tr = state.tr;
+    mode.swap(label.of("view"))(state, (t) => (tr = t));
+    const next = state.apply(tr);
+    expect(facetValue(next, label)).toBe("view");
+    expect(next.plugins).toBe(plugins);
+    expect(tr.getMeta("addToHistory")).toBe(false);
+    const held = mode.get(next);
+    expect(held && mode.swap(held)(next)).toBe(false);
+    expect(facetValue(mode.reconfigure(next, label.of("comment")), label)).toBe("comment");
+    expect(facetValue(next.reconfigure({ plugins: resolveExtension(union(base, mode.of(label.of("edit"))), { schema: next.schema }).plugins }), label)).toBe(
+      "edit",
+    );
+    expect(defineCompartment().swap(label.of("x"))(state)).toBe(false);
+  });
+
+  test("a swap that would change plugins or keys throws: only a reconfiguration makes those", () => {
+    const slot = defineCompartment();
+    const state = createState(union(base, slot.of(defineKeymap({}))));
+    expect(() => slot.swap(defineKeymap({ "Mod-b": () => true }))(state)).toThrow(/reconfigure/);
+  });
+
   test("a plugin that read a facet is made again when a compartment changes it", () => {
     const names = defineFacet<string>();
     const slot = defineCompartment();
@@ -102,7 +129,7 @@ describe("compartments", () => {
 
 describe("types", () => {
   test("the schema knows the names of its nodes and marks", () => {
-    const { schema } = resolve(union(base, defineMarks({ strong: { toDOM: () => ["strong", 0] } })));
+    const { schema } = resolveExtension(union(base, defineMarks({ strong: { toDOM: () => ["strong", 0] } })));
     expectTypeOf(schema).toEqualTypeOf<Schema<"doc" | "paragraph" | "text", "strong">>();
   });
 });
@@ -135,7 +162,7 @@ describe("named commands", () => {
 
   test("a handler alone binds the command's keys, once", () => {
     const go = defineCommand({ name: "go", keys: ["Mod-g"] });
-    const { plugins } = resolve(
+    const { plugins } = resolveExtension(
       union(
         base,
         go.handler(() => true),
@@ -146,6 +173,6 @@ describe("named commands", () => {
     expect(plugins).toHaveLength(4);
     // Every editor has the click count, the transaction log (for listeners added while it runs), and
     // a plugin that marks its configuration, so facets and compartments can find it.
-    expect(resolve(base).plugins).toHaveLength(3);
+    expect(resolveExtension(base).plugins).toHaveLength(3);
   });
 });

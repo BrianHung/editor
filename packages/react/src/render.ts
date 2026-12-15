@@ -1,4 +1,4 @@
-import { type ComponentPropsWithoutRef, type ComponentPropsWithRef, createElement, type JSX, type ReactElement } from "react";
+import { type ComponentPropsWithRef, createElement, type JSX, type ReactElement } from "react";
 
 /** The element a part draws: `"button"`, `"div"`. */
 export type PartTag = keyof JSX.IntrinsicElements;
@@ -11,8 +11,11 @@ export type PartTag = keyof JSX.IntrinsicElements;
  */
 export type RenderProp<T extends PartTag = PartTag> = ReactElement | ((props: ComponentPropsWithRef<T>) => ReactElement);
 
-/** A part's props: its element's, and `render` to draw another element in its place. */
-export type PartProps<T extends PartTag> = ComponentPropsWithoutRef<T> & {
+/**
+ * A part's props: its element's, its `ref` (every part forwards one to the element it draws, as Base
+ * UI's do), and `render` to draw another element in its place.
+ */
+export type PartProps<T extends PartTag> = ComponentPropsWithRef<T> & {
   /** What to draw in place of the part's element, as Base UI's `render`: see `RenderProp`. */
   render?: RenderProp<T>;
 };

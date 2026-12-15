@@ -51,7 +51,7 @@ browser: `npx playwright install chromium` in `apps/demo`.
 
 ## Layout
 
-- `packages/core`: extensions, facets, `resolve`, `createState`, commands and helpers. ProseMirror
+- `packages/core`: extensions, facets, `resolveExtension`, `createState`, commands and helpers. ProseMirror
   only, no React.
 - `packages/extensions`: one extension per feature, each its own entry (`/bold`, `/list`).
 - `packages/react`: `Editor.Root`, `Editor.Content`, the hooks, and the CSS tokens and content

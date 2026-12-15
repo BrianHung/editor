@@ -7,7 +7,7 @@ import {
   createState,
   defineCompartment,
   defineEffect,
-  effectsOf,
+  effectsIn,
   defineNodes,
   definePlugin,
   dispatchTransaction,
@@ -204,7 +204,7 @@ test("a listener that throws doesn't keep the others from hearing", async () => 
 test("a controller outside any view listens through its extension: every view made from it is heard, with no view to attach to", () => {
   // As an app's controller does: one set of its own listeners, fed by a facet input in the editor's extension.
   const heard: string[] = [];
-  const controller = { extension: transactionListeners.of(({ transactions }) => heard.push(...transactions.flatMap((tr) => effectsOf(tr, ping)))) };
+  const controller = { extension: transactionListeners.of(({ transactions }) => heard.push(...transactions.flatMap((tr) => effectsIn(tr, ping)))) };
   const first = mount(controller.extension);
   first.dispatch(pinged(first.state, "one"));
   first.destroy();

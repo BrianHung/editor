@@ -1,9 +1,10 @@
 import { completionSources } from "@editor-components/autocomplete";
 import { facetValue } from "@editor-components/core";
-import { useCommandEffect, useEditorState, useExtension } from "@editor-components/react";
+import { useCompartment, useEditorState, useExtension } from "@editor-components/react";
+import { useMemo } from "react";
 import type { EditorState } from "prosemirror-state";
-import { configureEmojiCompletions, type EmojiCompletionsOptions } from "@editor-components/emoji";
-import { definedEmojiCompletions, emojiCompletions } from "#internal";
+import type { EmojiCompletionsOptions } from "@editor-components/emoji";
+import { completionOptions, definedEmojiCompletions, emojiCompletions, listOptions } from "#internal";
 import { useEditorEmojiStore } from "./use-editor-emoji-store";
 
 /** Options for `useEmojiCompletions`: `emojiCompletions`' own. */
@@ -22,6 +23,9 @@ const ownedByEditor = (state: EditorState) => facetValue(state, definedEmojiComp
  */
 export function useEmojiCompletions({ limit, minQuery, matchBy }: UseEmojiCompletionsOptions = {}): void {
   useEditorEmojiStore();
-  useCommandEffect(() => configureEmojiCompletions({ limit, minQuery, matchBy }), [limit, minQuery, matchBy]);
+  useCompartment(
+    listOptions,
+    useMemo(() => completionOptions.of({ limit, minQuery, matchBy }), [limit, minQuery, matchBy]),
+  );
   useExtension(useEditorState(ownedByEditor) ? null : addedCompletions);
 }

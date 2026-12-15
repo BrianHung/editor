@@ -1,8 +1,8 @@
-import { emojiStoreOf, supplyEmojiStore } from "@editor-components/emoji";
+import { emojiConfig, emojiStoreOf, suppliedStore } from "#internal";
 import type { EmojiStore } from "@emoji-components/core";
-import { useCommandEffect, useEditorState, useEditorView } from "@editor-components/react";
+import { useCompartment, useEditorState, useEditorView } from "@editor-components/react";
 import { useEmojiStore } from "emoji-components";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 
 /**
  * The emoji data this editor uses: the store `defineEmoji({ store })` was given, else
@@ -15,7 +15,10 @@ export function useEditorEmojiStore(): EmojiStore {
   const view = useEditorView();
   const context = useEmojiStore();
   const store = useEditorState(emojiStoreOf) ?? context;
-  useCommandEffect(() => supplyEmojiStore(context), [context]);
+  useCompartment(
+    suppliedStore,
+    useMemo(() => emojiConfig.of({ store: context, lazy: undefined }), [context]),
+  );
   useEffect(() => {
     if (!view) store.load().catch(() => {});
   }, [view, store]);

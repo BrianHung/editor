@@ -179,7 +179,7 @@ A `MediaBlockSpec` says how a node takes its source:
 | `fileURL(url)` | Whether a pasted link is the address of a file this kind shows, so it becomes the block |
 | `pasteLink(view, url)` | Puts in what a pasted link becomes (an embed), or returns `false` to pass it on |
 
-`mediaAttrs` adds `width`, `align` and `aspectRatio`, and `uploadAttrs` adds `upload` and `uploadName`. `parseMediaFigure(element)` and `mediaFigureAttrs(attrs)` read and write them on a `<figure>`.
+`mediaAttrs` adds `width`, `align` and `aspectRatio`, and `uploadAttrs` adds `upload` and `uploadName`. `parseMediaFigure(element)` and `mediaFigureAttrs(attrs)` read and write them on a `<figure>`, and `parseMediaWidth`, `parseMediaSize` and `parseMediaAlign` read one attribute's value, for a node of your own that stores them elsewhere (an embed's frame).
 
 ### Pasted links
 
@@ -189,7 +189,7 @@ A link pasted alone on an empty line goes, in order:
 2. To the first kind whose `pasteLink` takes it: it becomes an embed, or a link a menu offers to turn into one.
 3. To the text, as a link pasted anywhere else does.
 
-`pasteURL(view, url)` runs these steps, and `isSafeMediaSrc(src, kind?)` says whether a block may load an address.
+`pasteMediaURL(view, url)` runs these steps, and `isSafeMediaSrc(src, kind?)` says whether a block may load an address.
 
 ## Commands
 
@@ -206,7 +206,7 @@ Every command that takes `pos` works on the selected block when `pos` is left ou
 | `uploadMedia(view, files, { pos, attrs })` | Uploads files as new blocks, at `pos` or the selection (in place of an empty line, as `insertMedia`) |
 | `insertImageInline(attrs)` | An image in the line, in place of the selection |
 
-`selectedMediaOf(state, names?)` gives the selected block, `mediaPickerOf(state)` the block whose picker is open, and `acceptsMediaLink(state, url, pos?)` whether it would take a link. `mediaAttrsOf(node)`, `imageAttrsOf`, `videoAttrsOf` and `fileAttrsOf` read a block's attributes, typed.
+`mediaAttrsOf(node)` reads a block's `width`, `align` and `aspectRatio`; `MediaBlockAttrsOf<N>` types the rest of a kind's attributes (`ImageAttrs`, `VideoAttrs`, `FileAttrs`).
 
 ## React
 
@@ -221,7 +221,7 @@ The views are built from the headless parts in `MediaBlock`: `Root`, `Frame`, `R
 - `aria-busy` while the block uploads.
 - Its size, in `--editor-media-width`, `--editor-media-height` and `--editor-media-aspect`.
 
-`Status` says how far an upload has got and the file's name, or that it failed (with Retry on the peer that has the file, Remove elsewhere) or didn't finish (with Remove). `useMediaBlock()` has `uploadName`, `canRetry`, `retry` and `remove` for a status of your own. A file's row is `FileRow`, and `useFileBlock()` gives its state and actions (`download`, `rename`, `replace`, `retry`, `remove`). `@editor-components/media/styles.css` styles every part from the `--editor-media-*` and `--editor-file-*` tokens. For other words, wrap the editor in `<MediaLabels.Provider value={…}>`.
+`Status` says how far an upload has got and the file's name, or that it failed (with Retry on the peer that has the file, Remove elsewhere) or didn't finish (with Remove). `useMediaBlock()` has `uploadName`, `canRetry`, `retry` and `remove` for a status of your own. A file's row is `MediaBlock.FileRow`, and `useFileBlock()` gives its state and actions (`download`, `rename`, `replace`, `retry`, `remove`). `@editor-components/media/styles.css` styles every part from the `--editor-media-*` and `--editor-file-*` tokens. For other words, wrap the editor in `<MediaLabels.Provider value={…}>`.
 
 Resize handles are focusable separators. The arrow keys move one ten pixels a press, or fifty with Shift, and a centered block grows on both sides.
 

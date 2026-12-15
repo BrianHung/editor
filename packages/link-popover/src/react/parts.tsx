@@ -1,8 +1,8 @@
-import { createContext, type ReactNode, useContext, useEffect, useRef } from "react";
+import { createContext, forwardRef, type ReactNode, useContext, useEffect } from "react";
 import { isSafeURL } from "@editor-components/extensions/link";
 import { useCopy, Part, type PartProps } from "@editor-components/react";
 import { normalizeHref } from "@editor-components/extensions/link";
-import { mergeProps, useButton, useLink, useTextField } from "react-aria";
+import { mergeProps, useButton, useLink, useObjectRef, useTextField } from "react-aria";
 import { useLinkPopoverLabels } from "./labels";
 import type { UseLinkPopover } from "./use-link-popover";
 
@@ -27,7 +27,8 @@ export function Root({
   return <PopoverContext.Provider value={value}>{children}</PopoverContext.Provider>;
 }
 
-type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
+/** Props for `LinkPopover.Input`. */
+export type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
   /** What Enter links to instead of the typed href, when something is picked: a highlighted suggestion's href. */
   enterHref?: () => string | undefined;
 };
@@ -37,10 +38,10 @@ type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange"
  * it gives one), Escape closes and gives the text its focus back. `aria-invalid` and
  * `data-invalid` after an href that isn't a link.
  */
-export function Input({ "aria-label": label, placeholder, enterHref, render, ...props }: InputProps) {
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ "aria-label": label, placeholder, enterHref, render, ...props }, forwarded) {
   const popover = usePopover("Input");
   const labels = useLinkPopoverLabels();
-  const ref = useRef<HTMLInputElement>(null);
+  const ref = useObjectRef(forwarded);
   const { inputProps } = useTextField(
     {
       "aria-label": label ?? labels.field,
@@ -62,6 +63,7 @@ export function Input({ "aria-label": label, placeholder, enterHref, render, ...
     },
     ref,
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, as it mounts, whatever ref the caller passes.
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
     ref.current?.select();
@@ -80,15 +82,18 @@ export function Input({ "aria-label": label, placeholder, enterHref, render, ...
       />
     </Part>
   );
-}
+});
+
+/** Props for `LinkPopover.Open`. */
+export type OpenProps = Omit<PartProps<"a">, "href">;
 
 /**
  * The link itself, opening in a new tab. Its text is the href unless you give children. Renders
  * nothing for an href `isSafeURL` refuses (a `javascript:` link from stored JSON, or one being typed).
  */
-export function Open({ children, render, ...props }: Omit<PartProps<"a">, "href">) {
+export const Open = forwardRef<HTMLAnchorElement, OpenProps>(function Open({ children, render, ...props }, forwarded) {
   const popover = usePopover("Open");
-  const ref = useRef<HTMLAnchorElement>(null);
+  const ref = useObjectRef(forwarded);
   const { linkProps } = useLink({ elementType: "a" }, ref);
   const href = popover.link?.href ?? (popover.href ? normalizeHref(popover.href) : null);
   if (!href || !isSafeURL(href)) return null;
@@ -99,12 +104,16 @@ export function Open({ children, render, ...props }: Omit<PartProps<"a">, "href"
       </a>
     </Part>
   );
-}
+});
 
-type ButtonProps = Omit<PartProps<"button">, "onClick" | "type">;
+/** Props for the popover's buttons: `LinkPopover.Edit`, `Remove` and `Copy`. */
+export type ButtonProps = Omit<PartProps<"button">, "onClick" | "type">;
 
-function Action({ slot, onPress, disabled, label, children, render, ...props }: ButtonProps & { slot: string; onPress: () => void; label: string }) {
-  const ref = useRef<HTMLButtonElement>(null);
+const Action = forwardRef<HTMLButtonElement, ButtonProps & { slot: string; onPress: () => void; label: string }>(function Action(
+  { slot, onPress, disabled, label, children, render, ...props },
+  forwarded,
+) {
+  const ref = useObjectRef(forwarded);
   const { buttonProps } = useButton({ onPress, isDisabled: disabled, "aria-label": props["aria-label"] ?? label }, ref);
   return (
     <Part render={render}>
@@ -113,29 +122,37 @@ function Action({ slot, onPress, disabled, label, children, render, ...props }: 
       </button>
     </Part>
   );
-}
+});
 
 /** Switches to edit mode. Disabled in an editor that can't be changed. */
-export function Edit({ disabled, ...props }: ButtonProps) {
+export const Edit = forwardRef<HTMLButtonElement, ButtonProps>(function Edit({ disabled, ...props }, ref) {
   const popover = usePopover("Edit");
   const labels = useLinkPopoverLabels();
-  return <Action {...props} slot="link-popover-edit" label={labels.edit} onPress={popover.edit} disabled={disabled || !popover.editable} />;
-}
+  return <Action {...props} ref={ref} slot="link-popover-edit" label={labels.edit} onPress={popover.edit} disabled={disabled || !popover.editable} />;
+});
 
 /** Takes the link off, all of it. Disabled in an editor that can't be changed. */
-export function Remove({ disabled, ...props }: ButtonProps) {
+export const Remove = forwardRef<HTMLButtonElement, ButtonProps>(function Remove({ disabled, ...props }, ref) {
   const popover = usePopover("Remove");
   const labels = useLinkPopoverLabels();
-  return <Action {...props} slot="link-popover-remove" label={labels.remove} onPress={popover.remove} disabled={disabled || !popover.editable} />;
-}
+  return <Action {...props} ref={ref} slot="link-popover-remove" label={labels.remove} onPress={popover.remove} disabled={disabled || !popover.editable} />;
+});
 
 /** Copies the href. `data-copied` for two seconds after. */
-export function Copy({ disabled, ...props }: ButtonProps) {
+export const Copy = forwardRef<HTMLButtonElement, ButtonProps>(function Copy({ disabled, ...props }, ref) {
   const popover = usePopover("Copy");
   const labels = useLinkPopoverLabels();
   const href = popover.link?.href ?? popover.href;
-  const { copied, copy } = useCopy(2000);
+  const { copied, copy } = useCopy({ duration: 2000 });
   return (
-    <Action {...props} slot="link-popover-copy" label={labels.copy} onPress={() => copy(href)} disabled={disabled || !href} data-copied={copied || undefined} />
+    <Action
+      {...props}
+      ref={ref}
+      slot="link-popover-copy"
+      label={labels.copy}
+      onPress={() => copy(href)}
+      disabled={disabled || !href}
+      data-copied={copied || undefined}
+    />
   );
-}
+});

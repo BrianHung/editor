@@ -21,13 +21,16 @@ import { TableView } from "./view";
 
 export {
   appendTableLine,
+  clearTableLine,
+  deleteTableLine,
+  duplicateTableLine,
+  insertTableLine,
   resizeTable,
   selectTableLine,
   type TableAxis,
   type TableLine,
   type TableLineAction,
   type TableResize,
-  actOnTableLine,
   toggleTableHeader,
 } from "./lines";
 export { moveTableLine } from "./move";

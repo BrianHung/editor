@@ -9,7 +9,7 @@ interface Heading {
 }
 declare function isHeading(type: NodeType): boolean;
 declare function headingsOf(state: EditorState): readonly Heading[];
-declare function headingPos(state: EditorState, heading: Heading): number | null;
+declare function headingPosOf(state: EditorState, heading: Heading): number | null;
 interface ScrollToHeadingOptions {
     behavior?: ScrollBehavior;
 }
@@ -17,11 +17,11 @@ declare const scrollToHeading: (target: Heading | string, { behavior }?: ScrollT
 interface TableOfContentsAttrs {
     color: string | null;
 }
-declare const tableOfContents: NodeSpec;
+declare const tableOfContentsSpec: NodeSpec;
 declare const insertTableOfContents: Command;
 declare const setTableOfContentsColor: (color: string | null, pos?: number) => Command;
 declare function defineTableOfContents(): _editor_components_core.Extension<"table_of_contents", never>;
-export { type Heading, type ScrollToHeadingOptions, type TableOfContentsAttrs, defineTableOfContents, headingPos, headingsOf, insertTableOfContents, isHeading, scrollToHeading, setTableOfContentsColor, tableOfContents };
+export { type Heading, type ScrollToHeadingOptions, type TableOfContentsAttrs, defineTableOfContents, headingPosOf, headingsOf, insertTableOfContents, isHeading, scrollToHeading, setTableOfContentsColor, tableOfContentsSpec };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";

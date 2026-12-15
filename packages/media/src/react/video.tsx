@@ -1,4 +1,5 @@
-import { isSafeMediaSrc, videoAttrsOf } from "@editor-components/media";
+import { isSafeMediaSrc } from "@editor-components/media";
+import { videoAttrsOf } from "#internal";
 import { defineNodeComponents, type NodeViewComponentProps } from "@editor-components/react";
 import { type ComponentType, forwardRef } from "react";
 import { Caption, Frame, Placeholder, Resize, Root, Shield, Status } from "./block";

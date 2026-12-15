@@ -18,7 +18,7 @@ import {
   setEmbedAttrs,
 } from "../src";
 import { embedFrameAttrs, isBookmarkPending, parseEmbedURL, resolveEmbed } from "#internal";
-import { createState, facetValue, resolve } from "@editor-components/core";
+import { createState, facetValue, resolveExtension } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 
 /** An app's own provider, as the package has none: `https://video.example/v/<id>` plays from `https://player.example/<id>`. */
@@ -103,7 +103,7 @@ test("a provider's unsafe frame is refused, and its sandbox and allow are cut to
     "https://localhost/x",
   ])
     expect(resolveEmbed(VIDEO, [unsafe(src), player])?.provider.name, src).toBe("player");
-  const { schema } = resolve(union(defineBasicExtension(), defineEmbed({ providers: [unsafe("javascript:alert(1)")] })));
+  const { schema } = resolveExtension(union(defineBasicExtension(), defineEmbed({ providers: [unsafe("javascript:alert(1)")] })));
   expect(getHTML(schema.node("doc", null, [schema.node("embed", { url: VIDEO })]))).not.toContain("<iframe");
 
   const greedy: EmbedProvider = {

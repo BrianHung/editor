@@ -96,7 +96,7 @@ test("message: a copy across two list items in the frame keeps their list", () =
   range.setStart(one, 1);
   range.setEnd(two, 2);
   const { schema } = createState(defineBasicExtension());
-  expect(copyOf(range, root, schema)?.html).toContain("<ol");
+  expect(copyOf(range, { root, schema })?.html).toContain("<ol");
 });
 
 test("math: KaTeX pasted from the frame keeps its TeX", () => {

@@ -2,7 +2,7 @@ import type { Node, Schema } from "prosemirror-model";
 import { type Command, EditorState, Selection } from "prosemirror-state";
 import { type Content, parseContent } from "./content";
 import type { Extension } from "./extension";
-import { resolve } from "./resolve";
+import { resolveExtension } from "./resolve";
 
 /*
  * Thin helpers over ProseMirror's EditorState: there is no editor object of ours. Make a state from
@@ -21,7 +21,7 @@ export interface CreateStateOptions {
 
 /** An `EditorState` with the schema and plugins `extension` makes. */
 export function createState(extension: Extension, { schema: given, content, selection }: CreateStateOptions = {}): EditorState {
-  const { schema, plugins } = resolve(extension, { schema: given });
+  const { schema, plugins } = resolveExtension(extension, { schema: given });
   const doc = content === undefined ? emptyDoc(schema) : parseContent(schema, content);
   const at = selection === "end" ? Selection.atEnd(doc) : selection === "start" ? Selection.atStart(doc) : undefined;
   return EditorState.create({ schema, plugins, doc, selection: at });

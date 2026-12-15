@@ -1,4 +1,4 @@
-import { addEffects, effectsIn, effectsOf, pluginViewOf, type TransactionUpdate, transactionListeners, ViewPlugin } from "@editor-components/core";
+import { addEffects, effectsIn, pluginViewOf, type TransactionUpdate, transactionListeners, ViewPlugin } from "@editor-components/core";
 import type { MediaUploadProgress } from "@editor-components/media";
 import { Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -7,7 +7,7 @@ import { ProgressStore } from "./progress";
 import {
   attached,
   attachmentsOf,
-  configured,
+  configOf,
   detached,
   key,
   none,
@@ -42,7 +42,7 @@ class ComposerView {
   constructor(private readonly view: EditorView) {}
 
   heard({ transactions, startState, state }: TransactionUpdate) {
-    for (const tr of transactions) for (const added of effectsOf(tr, attached)) for (const { id, file, text } of added) this.files.add(id, file, text);
+    for (const tr of transactions) for (const added of effectsIn(tr, attached)) for (const { id, file, text } of added) this.files.add(id, file, text);
     const now = key.getState(state);
     const before = key.getState(startState);
     if (!now || !before) return;
@@ -134,7 +134,7 @@ class ComposerView {
       const { view } = this;
       const value = key.getState(view.state);
       if (view.isDestroyed || value?.pending !== sent) return;
-      const back = failed && !value.editing && !textOf(view.state.doc) && !value.attachments?.length;
+      const back = failed && !configOf(view.state).editing && !textOf(view.state.doc) && !value.attachments?.length;
       const tr = ui(addEffects(view.state.tr, settled.of(back ? sent : null)));
       if (back) tr.replaceWith(0, view.state.doc.content.size, doc.content);
       view.dispatch(tr);
@@ -201,14 +201,12 @@ export function composerPlugin(attachments: boolean) {
       init: () => ({
         pending: null,
         attachments: attachments ? none : null,
-        editing: false,
-        placeholder: null,
-        streaming: false,
         history: [],
         recalled: null,
       }),
-      apply(tr, value) {
-        let { pending, editing, placeholder, streaming, history } = value;
+      apply(tr, value, before) {
+        const { editing } = configOf(before);
+        let { pending, history } = value;
         // A message recalled stays one only until it is changed.
         let recalled = tr.docChanged ? null : value.recalled;
         let sent = false;
@@ -216,27 +214,13 @@ export function composerPlugin(attachments: boolean) {
           if (effect.is(sending)) {
             pending = effect.value;
             sent = true;
-            if (!value.editing) history = [...history.slice(1 - HISTORY), effect.value.doc];
+            if (!editing) history = [...history.slice(1 - HISTORY), effect.value.doc];
           } else if (effect.is(settled)) pending = null;
           else if (effect.is(recalling)) recalled = effect.value;
-          else if (effect.is(configured)) {
-            editing = effect.value.editing ?? editing;
-            streaming = effect.value.streaming ?? streaming;
-            if (effect.value.placeholder !== undefined) placeholder = effect.value.placeholder;
-          }
         }
-        const tray = value.attachments && trayAfter(tr, value.attachments, sent && !value.editing);
-        if (
-          pending === value.pending &&
-          tray === value.attachments &&
-          editing === value.editing &&
-          placeholder === value.placeholder &&
-          streaming === value.streaming &&
-          history === value.history &&
-          recalled === value.recalled
-        )
-          return value;
-        return { pending, attachments: tray, editing, placeholder, streaming, history, recalled };
+        const tray = value.attachments && trayAfter(tr, value.attachments, sent && !editing);
+        if (pending === value.pending && tray === value.attachments && history === value.history && recalled === value.recalled) return value;
+        return { pending, attachments: tray, history, recalled };
       },
     },
     view: composers.view,

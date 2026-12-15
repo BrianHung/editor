@@ -2,7 +2,7 @@ import { type Completion, type CompletionContext, type CompletionResult, type Co
 import { defineFacet, union } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { insertEmoji } from "./commands";
-import { type EmojiMatch, findEmoji, type SearchEmojiOptions } from "./search";
+import { type EmojiMatch, findEmoji } from "./search";
 import { configuredCompletionsOf, emojiStoreOf } from "./store";
 
 /** An emoji as `@editor-components/autocomplete` offers it: its shortcode as the label, and the match. */
@@ -18,10 +18,10 @@ export interface EmojiCompletionsOptions {
   minQuery?: number;
   /**
    * What follows the colon is matched against: the shortcodes it starts (`"shortcode"`, the
-   * default), or names and keywords (`"search"`, for a menu like Notion's or Slack's that finds 😄
-   * for `:happy`). See `searchEmoji`.
+   * default), or names and keywords, through the store's search engine (`"search"`, for a menu
+   * that finds 😄 for `:happy`).
    */
-  matchBy?: SearchEmojiOptions["matchBy"];
+  matchBy?: "shortcode" | "search";
 }
 
 /** Whether the editor has `defineEmojiCompletions`, so `useEmojiCompletions` adds no source of its own. */
@@ -32,7 +32,7 @@ const SHORTCODE_TEXT = /^[\p{L}\p{M}\p{N}_+\-']*$/u;
 
 /**
  * The `:` completions for `@editor-components/autocomplete`, emoji matching what follows the colon,
- * best first; `options` are defaults that `configureEmojiCompletions` overrides.
+ * best first; `options` are defaults that `useEmojiCompletions`' options win over.
  */
 export function emojiCompletions(options: EmojiCompletionsOptions = {}): CompletionSource<EmojiCompletion> {
   const source = (ctx: CompletionContext) => {
@@ -71,7 +71,7 @@ export function emojiCompletions(options: EmojiCompletionsOptions = {}): Complet
 /**
  * The `:` completions as an extension, which turns autocomplete on: `emojiCompletions(options)`
  * as one of its `completionSources`. Put it in the state of a view you own, where `useEmojiCompletions`
- * then supplies and configures it rather than adding its own.
+ * supplies the store and sets the options of this one, rather than adding its own.
  */
 export function defineEmojiCompletions(options: EmojiCompletionsOptions = {}) {
   return union(completionSources.of(emojiCompletions(options)), definedEmojiCompletions.of(true));

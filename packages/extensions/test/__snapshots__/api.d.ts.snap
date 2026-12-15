@@ -16,37 +16,31 @@ interface BlockRange {
 }
 declare function blockRangeOf(state: EditorState, selection?: Selection): BlockRange | null;
 declare function blockRangeAt(state: EditorState, pos: number): BlockRange | null;
-declare const moveBlock: (dir: -1 | 1) => Command;
-declare const duplicateBlock: Command;
 declare const deleteBlock: Command;
 declare const addBlock: (pos: number, { above }?: {
     above?: boolean;
 }) => Command;
 declare const selectBlock: (pos: number) => Command;
-interface BlockActionsOptions {
-    moveUp?: string[];
-    moveDown?: string[];
-    duplicate?: string[];
-}
-declare function defineBlockActions({ moveUp, moveDown, duplicate, }?: BlockActionsOptions): _editor_components_core.Extension<never, never>;
-export { type BlockActionsOptions, type BlockRange, addBlock, blockRangeAt, blockRangeOf, defineBlockActions, deleteBlock, duplicateBlock, moveBlock, selectBlock };
+declare const moveBlockUp: _editor_components_core.NamedCommand;
+declare const moveBlockDown: _editor_components_core.NamedCommand;
+declare const duplicateBlock: _editor_components_core.NamedCommand;
+declare function defineBlockActions(): _editor_components_core.Extension<string, string>;
+export { type BlockRange, addBlock, blockRangeAt, blockRangeOf, defineBlockActions, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp, selectBlock };
 
 // ./block-keys
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "prosemirror-state";
-declare const nestInBlockAbove: Command;
 interface BlockKeysOptions {
     keepFirstHeading?: boolean;
     tabNests?: boolean;
 }
 declare function defineBlockKeys({ keepFirstHeading, tabNests }?: BlockKeysOptions): _editor_components_core.Extension<never, never>;
-export { type BlockKeysOptions, defineBlockKeys, nestInBlockAbove };
+export { type BlockKeysOptions, defineBlockKeys };
 
 // ./block-types
 import { Attrs, Node } from "prosemirror-model";
 import { Command, EditorState } from "prosemirror-state";
 import { Facet } from "@editor-components/core";
-declare const setTextblockType: (name: string, attrs?: Attrs) => Command;
+declare const setBlockTypeKeepingAttrs: (name: string, attrs?: Attrs) => Command;
 interface TurnIntoOptions {
     into?: string;
     children?: boolean;
@@ -71,7 +65,7 @@ interface BlockType {
 declare const blockTypes: Facet<BlockType>;
 declare function blockTypesOf(state: EditorState): readonly BlockType[];
 declare function blockTypeOf(state: EditorState, types?: readonly BlockType[]): BlockType | undefined;
-export { type BlockType, type TurnIntoOptions, blockTypeOf, blockTypes, blockTypesOf, hasTitle, setTextblockType, turnInto };
+export { type BlockType, type TurnIntoOptions, blockTypeOf, blockTypes, blockTypesOf, hasTitle, setBlockTypeKeepingAttrs, turnInto };
 
 // ./block-width
 import { Node } from "prosemirror-model";
@@ -268,13 +262,10 @@ export { type FileDropOptions, type FileHandler, type FilePasteOptions, defineFi
 
 // ./flat-list
 import * as _editor_components_core from "@editor-components/core";
-import { Command, EditorState } from "prosemirror-state";
-declare const toggleChecked: Command;
+import { Command } from "prosemirror-state";
 interface ChecklistLabels {
     checkbox: string;
 }
-declare const toggleFold: (pos: number) => Command;
-declare const isFolded: (state: EditorState, pos: number) => boolean;
 interface ToggleLabels {
     toggle: string;
 }
@@ -282,15 +273,12 @@ type ListKind = "bullet" | "ordered" | "task" | "toggle";
 declare const toggleList: ({ kind }: {
     kind: ListKind;
 }) => Command;
-declare const indentList: Command;
-declare const outdentList: Command;
-declare function listKindOf(state: EditorState): ListKind | null;
 interface FlatListOptions {
     toggleTrigger?: ">" | null;
     labels?: Partial<ChecklistLabels & ToggleLabels>;
 }
 declare function defineFlatList({ toggleTrigger, labels }?: FlatListOptions): _editor_components_core.Extension<"list", never>;
-export { type FlatListOptions, type ListKind, defineFlatList, indentList, isFolded, listKindOf, outdentList, toggleChecked, toggleFold, toggleList };
+export { type FlatListOptions, type ListKind, defineFlatList, toggleList };
 
 // ./focus-mode
 import * as _editor_components_core from "@editor-components/core";
@@ -348,10 +336,10 @@ declare const insertHorizontalRule: Command;
 declare function defineHorizontalRule(): _editor_components_core.Extension<"horizontal_rule", never>;
 export { defineHorizontalRule, insertHorizontalRule };
 
-// ./ime-span
+// ./composition-span
 import * as _editor_components_core from "@editor-components/core";
-declare const defineImeSpan: () => _editor_components_core.Extension<never, never>;
-export { defineImeSpan };
+declare const defineCompositionSpan: () => _editor_components_core.Extension<never, never>;
+export { defineCompositionSpan };
 
 // ./inactive-selection
 import * as _editor_components_core from "@editor-components/core";
@@ -424,14 +412,12 @@ export { type LinkOptions, type LinkRange, type PasteLinkChoice, type PastedLink
 // ./list
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "prosemirror-state";
-declare const outdentListItem: Command;
 declare const toggleBulletList: Command;
 declare const toggleOrderedList: Command;
 declare const continueList: Command;
 declare const continueOrLeaveList: Command;
-declare const indentListItem: Command;
 declare function defineList(): _editor_components_core.Extension<"list_item" | "bullet_list" | "ordered_list", never>;
-export { continueList, continueOrLeaveList, defineList, indentListItem, outdentListItem, toggleBulletList, toggleOrderedList };
+export { continueList, continueOrLeaveList, defineList, toggleBulletList, toggleOrderedList };
 
 // ./markdown
 import * as _editor_components_core from "@editor-components/core";
@@ -483,15 +469,16 @@ declare function definePlaceholder({ text, strategy, decoration }: PlaceholderOp
 export { type PlaceholderOptions, definePlaceholder };
 
 // ./scroller
-declare function scrollerOf(el: Element, scrolling?: boolean): HTMLElement | null;
-export { scrollerOf };
+interface ScrollerOptions {
+    overflowing?: boolean;
+}
+declare function scrollerOf(el: Element, { overflowing }?: ScrollerOptions): HTMLElement | null;
+export { type ScrollerOptions, scrollerOf };
 
 // ./selection-sync
 import * as _editor_components_core from "@editor-components/core";
-import { EditorView } from "prosemirror-view";
-declare function syncSelection(view: EditorView): void;
 declare const defineSelectionSync: () => _editor_components_core.Extension<never, never>;
-export { defineSelectionSync, syncSelection };
+export { defineSelectionSync };
 
 // ./strike
 import * as _editor_components_core from "@editor-components/core";
@@ -547,12 +534,11 @@ declare const isToggleHeading: (state: EditorState, level?: number) => boolean;
 declare const setToggleHeading: ({ level }: {
     level: number;
 }) => Command;
-declare const unsetToggleHeading: Command;
 interface ToggleHeadingOptions {
     labels?: Partial<ToggleLabels>;
 }
 declare function defineToggleHeading({ labels }?: ToggleHeadingOptions): _editor_components_core.Extension<"toggle_heading", never>;
-export { type ToggleHeadingOptions, defineToggleHeading, isToggleHeading, setToggleHeading, unsetToggleHeading };
+export { type ToggleHeadingOptions, defineToggleHeading, isToggleHeading, setToggleHeading };
 
 // ./toggle-list
 import * as _editor_components_core from "@editor-components/core";

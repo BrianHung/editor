@@ -1,5 +1,5 @@
-import { insertParagraph, sequence } from "@editor-components/core";
-import { setTextblockType } from "@editor-components/extensions/block-types";
+import { defineCommand, insertParagraph, Priority, sequence } from "@editor-components/core";
+import { setBlockTypeKeepingAttrs } from "@editor-components/extensions/block-types";
 import type { Command, EditorState } from "prosemirror-state";
 import { Fragment, type ResolvedPos, Slice } from "prosemirror-model";
 import { Selection, TextSelection } from "prosemirror-state";
@@ -11,8 +11,20 @@ import { isCodeBlock, targetCodeBlock } from "./schema";
 /** One level of indent in code: two spaces. */
 const INDENT = "  ";
 
-/** Make the selected blocks code, in no language: ⌘⌥C. Set one with `setCodeLanguage(language)`. */
-export const setCodeBlock: Command = setTextblockType("code_block");
+/**
+ * Make the selected blocks code, in no language: ⌘⌥C. Set one with `setCodeLanguage(language)`.
+ * Move its key with `setCodeBlock.bind(keys)`, or take it off with `setCodeBlock.bind([])`.
+ */
+export const setCodeBlock = defineCommand({ name: "setCodeBlock", keys: ["Mod-Alt-c"], priority: Priority.default });
+
+/** What `setCodeBlock` runs: `defineCodeBlock` adds it as its handler. */
+export const makeCodeBlock: Command = setBlockTypeKeepingAttrs("code_block");
+
+/**
+ * Leave the code for a paragraph after it (after its figure, from a caption): ⌘Enter, ProseMirror's
+ * `exitCode`. Move its key with `exitCodeBlock.bind(keys)`, or take it off with `exitCodeBlock.bind([])`.
+ */
+export const exitCodeBlock = defineCommand({ name: "exitCodeBlock", keys: ["Mod-Enter"], priority: Priority.default });
 
 /** Set the language of the code block at `pos`, or the selection's. Fails when it has that language. */
 export const setCodeLanguage =

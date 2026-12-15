@@ -215,7 +215,7 @@ export function marquee(view: EditorView, margin: number) {
   const down = (e: MouseEvent) => {
     if (!startsBox(e)) return;
     e.preventDefault();
-    scroll = scrollerOf(view.dom, true);
+    scroll = scrollerOf(view.dom, { overflowing: true });
     start = { x: e.clientX + scrollLeft(), y: e.clientY + scrollTop() };
     pointer = { x: e.clientX, y: e.clientY };
     doc.addEventListener("mousemove", move);

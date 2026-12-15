@@ -1,6 +1,6 @@
 import { bookmarkPicture, parseEmbedURL } from "#internal";
 import { defineMarkdown, leafContainer, tokenAttrs, writeContainer } from "@editor-components/markdown";
-import { parseAlign, parseSize, parseWidth } from "@editor-components/media";
+import { parseMediaAlign, parseMediaSize, parseMediaWidth } from "@editor-components/media";
 
 /** A link as every path into an embed takes it (`parseEmbedURL`), or "" for none or an unsafe one. */
 const urlOf = (url: string | undefined) => (url ? (parseEmbedURL(url)?.href ?? "") : "");
@@ -24,7 +24,7 @@ export const defineEmbedMarkdown = () =>
         block: "embed",
         getAttrs: (token) => {
           const { url, width, height, align } = tokenAttrs(token);
-          return { url: urlOf(url), width: parseWidth(width ?? null), height: parseSize(height ?? null), align: parseAlign(align ?? null) };
+          return { url: urlOf(url), width: parseMediaWidth(width ?? null), height: parseMediaSize(height ?? null), align: parseMediaAlign(align ?? null) };
         },
       },
       container_bookmark: {

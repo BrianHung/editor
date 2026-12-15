@@ -106,7 +106,7 @@ export const helpers: [string, string][] = [
   ["union(...extensions)", "One extension from several."],
   ["withPriority(extension, Priority.high)", "Orders an extension's keys and plugins before or after others."],
   [
-    "resolve(extension, { schema?, state? })",
+    "resolveExtension(extension, { schema?, state? })",
     "ProseMirror's `{ schema, plugins }`; given a `schema`, checked against it; given a `state`, the plugins its configuration made, for `state.reconfigure`.",
   ],
   ["createState(extension, { content })", "An `EditorState`, from HTML or JSON content."],
@@ -247,7 +247,7 @@ export const composerParts: string[][] = [
   ["`MessageComposer.Start`, `.End`", "The footer's two ends: actions, and send."],
   [
     "`MessageComposer.Send`",
-    "Sends, by running `sendMessage` as the key does, so its handlers (a length limit) apply. Named Send, or Save while editing; disabled while empty, pending, uploading or disabled, and enabled with `data-refused` while a `refuseSend` rule holds the message back, so pressing it calls `onRefused`. `idle` is shown in its place while the box is empty, such as a voice button.",
+    "Sends, by running `sendMessage` as the key does, so its handlers (a length limit) apply. Named Send, or Save while editing; disabled while empty, pending, uploading or disabled, and enabled with `data-refused` while one of the `sendRules` holds the message back, so pressing it calls `onRefused`. `idle` is shown in its place while the box is empty, such as a voice button.",
   ],
   [
     "`MessageComposer.Stop`",
@@ -276,7 +276,7 @@ export const composerAttrs: string[][] = [
   ["`data-disabled`", "The editor isn't editable (`mode` other than `edit`)."],
   ["`data-editing`", "`editing` is set."],
   ["`data-pending`", "`onSend`'s promise hasn't settled. Also on `Send`."],
-  ["`data-refused`", "A `refuseSend` rule holds the message back. Also on `Send`."],
+  ["`data-refused`", "One of the `sendRules` holds the message back. Also on `Send`."],
   ["`data-attachments`", "How many files are in the tray."],
   ["`data-expanded`", "`Expand` is pressed."],
   ["`data-streaming`", "`streaming` is set: a reply is coming in, and the box doesn't send."],
@@ -286,8 +286,8 @@ export const composerAttrs: string[][] = [
 export const useComposerFields: string[][] = [
   ["`isEmpty`, `isMultiline`, `isFocused`, `isDisabled`, `isEditing`, `isPending`, `isStreaming`", "The state the root's `data-*` attributes show."],
   ["`stop()`", "While a reply streams, calls `onStop`, as Stop does."],
-  ["`canSend`", "Something to send, every file uploaded, nothing pending, not disabled, and no `refuseSend` rule holding it back."],
-  ["`refusal`", "A `refuseSend` rule's reason the message can't go, or null: for a hint by the box."],
+  ["`canSend`", "Something to send, every file uploaded, nothing pending, not disabled, and none of the `sendRules` holding it back."],
+  ["`refusal`", "The reason one of the `sendRules` gives the message can't go, or null: for a hint by the box."],
   [
     "`menuAnchor`",
     "What a menu opens against: an element or anchor, or null for the caret. Give it to the positioner: `anchor={menuAnchor ?? useAutocomplete().anchor}`.",
@@ -316,21 +316,24 @@ export const composerCommands: string[][] = [
   ],
   [
     "`sendMessage`",
-    "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `refuseSend(rule)`; what a key means besides sending, `sendMessage.keyHandler(fn)`.",
+    "The named command every send runs: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `sendRules.of(rule)`; what a key means besides sending, `sendMessage.keyHandler(fn)`.",
   ],
   [
-    "`refuseSend(rule)`",
+    "`sendRules.of(rule)`",
     "Holds a message back: `rule(state)` gives the reason it can't go, or null. It only answers, so it can be asked any number of times; `onRefused` hears a refused send. `sendRefusalOf(state)` reads the reason.",
   ],
   [
     "`canSend(state)`",
-    "Whether the box would send now: something to send, nothing pending, and no `refuseSend` rule holding it back. `sendMessage` is the one command that sends.",
+    "Whether the box would send now: something to send, nothing pending, and none of the `sendRules` holding it back. `sendMessage` is the one command that sends.",
   ],
   [
     "`connectComposer(view, handlers)`",
     "Gives a view `onSend`, `onRefused`, `onCancel`, `onEditLast`, `onFiles` and `upload`, without React; returns the disconnect.",
   ],
-  ["`configureComposer({ editing, placeholder, streaming })`", "Sets the edit mode, the placeholder and whether a reply streams, without React."],
+  [
+    "`composerConfig`",
+    "The edit mode, the placeholder and whether a reply streams, without React: give them to `defineComposer`, or swap `composerConfig.of({ … })` in a compartment of your own while it runs.",
+  ],
   [
     "`definePasteAsAttachment({ minLength })`",
     "A paste of `minLength` characters or more (5,000 by default) goes to the tray as `Pasted text.txt`, not into the text. Needs `attachments`.",
@@ -356,7 +359,6 @@ export const keyBehaviours: string[][] = [
   ["`editLastOnArrowUp()`", "↑ in an empty box edits your last message; with text, it moves the caret."],
   ["`continueListOnSend()`", "In a list, the send and new-line keys start the next item, and on an empty item leave the list."],
   ["`recallOnArrows()`", "↑ in an empty box brings back the messages sent from it, newest first; ↓ goes forward, back to an empty box."],
-  ["`ignoreKeys(keys)`", "The keys do nothing in the box, the browser's own (⌘B) included."],
 ];
 
 export const featureCommands: string[][] = [
@@ -446,8 +448,8 @@ export const tableCommands: [string, string][] = [
   ["insertTable({ rows, columns, headerRow })", "Inserts a table at the selection; with `headerRow`, its first row is header cells."],
   ["toggleTableHeader(tablePos, axis)", "Turns a table's header row or header column on or off, with prosemirror-tables' `toggleHeader`."],
   [
-    "selectTableLine(tablePos, line), actOnTableLine(tablePos, line, action)",
-    "Selects a whole row or column, or inserts before or after it, duplicates, clears or deletes it, as one undo step.",
+    "selectTableLine(tablePos, line), insertTableLine(tablePos, line, side), duplicateTableLine(tablePos, line), clearTableLine(tablePos, line), deleteTableLine(tablePos, line)",
+    "Selects a whole row or column, or inserts one before or after it, duplicates, clears or deletes it, as one undo step.",
   ],
   ["appendTableLine(tablePos, axis)", "Adds a row or column at the end."],
   [
@@ -831,7 +833,6 @@ export const toggleHeadingCommands: [string, string][] = [
     "setToggleHeading({ level })",
     "Makes the block at the cursor a toggle heading. A heading brings its section: the blocks up to the next heading of its level or higher.",
   ],
-  ["unsetToggleHeading", "Makes the toggle heading at the cursor a plain heading, followed by what was inside."],
   ["isToggleHeading(state, level?)", "Whether the cursor is in a toggle heading's heading."],
   ["toggleFold(pos), isFolded(state, pos)", "Folds or unfolds a toggle, or reports whether it is folded. Toggle lists use the same two."],
 ];
@@ -848,8 +849,8 @@ export const toggleTokens: [string, string][] = [
 export const tocFunctions: [string, string][] = [
   ["defineTableOfContents()", "The `table_of_contents` block, the headings as a facet, and the mark on the heading last scrolled to."],
   [
-    "headingsOf(state), headingPos(state, heading)",
-    "The headings, `[{ id, level, text }]`, kept as the document changes: an edit that adds, removes or changes none, typing above one included, gives the same array. `headingPos` is where one is now.",
+    "headingsOf(state), headingPosOf(state, heading)",
+    "The headings, `[{ id, level, text }]`, kept as the document changes: an edit that adds, removes or changes none, typing above one included, gives the same array. `headingPosOf` is where one is now.",
   ],
   [
     "scrollToHeading(headingOrId, { behavior? })",

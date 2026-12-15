@@ -135,7 +135,7 @@ export function Content({ onCopy, ...props }: ContentProps) {
     onCopy?.(event);
     const selection = event.currentTarget.ownerDocument.getSelection();
     if (event.defaultPrevented || !selection?.rangeCount) return;
-    const copied = copyOf(selection.getRangeAt(0), event.currentTarget, doc.type.schema, markdown);
+    const copied = copyOf(selection.getRangeAt(0), { root: event.currentTarget, schema: doc.type.schema, markdown });
     if (!copied) return;
     event.clipboardData.setData("text/plain", copied.text);
     event.clipboardData.setData("text/html", copied.html);

@@ -32,7 +32,7 @@ const rendered = (tag: string, accept: (dom: HTMLElement) => boolean = () => tru
 });
 
 /** Math inside a line, its TeX source the node's text: a `code` atom, rendered in HTML as a span holding the source. */
-export const mathInline: NodeSpec = {
+export const mathInlineSpec: NodeSpec = {
   group: "inline",
   inline: true,
   content: "text*",
@@ -49,8 +49,8 @@ export const mathInline: NodeSpec = {
   toDOM: () => ["span", { "data-node": "math_inline" }, 0],
 };
 
-/** Math on its own line, displayed and centered; otherwise as `mathInline`. Its source can span lines. */
-export const mathBlock: NodeSpec = {
+/** Math on its own line, displayed and centered; otherwise as `mathInlineSpec`. Its source can span lines. */
+export const mathBlockSpec: NodeSpec = {
   group: "block",
   content: "text*",
   marks: "",

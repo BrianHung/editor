@@ -1,1 +1,1 @@
-export { Cover, Icon, Root } from "./header";
+export { Cover, type CoverProps, Icon, type IconProps, Root, type RootProps } from "./header";

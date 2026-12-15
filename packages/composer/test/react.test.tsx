@@ -11,7 +11,8 @@ import { Profiler, useLayoutEffect, useRef, useState } from "react";
 import { Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { addAttachments, attachText, continueListOnSend, defineComposer, type SentMessage, refuseSend, sendMessage } from "../src";
+import { addAttachments, continueListOnSend, defineComposer, type SentMessage, sendMessage, sendRules } from "../src";
+import { attachText } from "../src/commands";
 import { Composer, ComposerLabels, useComposer } from "../src/react";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
@@ -149,7 +150,7 @@ test("Send sends and empties the box; a promise holds it pending, send off, unti
 test("a refused message: Send stays enabled with data-refused, and pressing it calls onRefused, never while the box only asks", async () => {
   const onSend = vi.fn();
   const onRefused = vi.fn();
-  const tooLong = refuseSend((state) => (state.doc.textContent.length > 5 ? "Too long" : null));
+  const tooLong = sendRules.of((state) => (state.doc.textContent.length > 5 ? "Too long" : null));
   render(<Box onSend={onSend} onRefused={onRefused} more={tooLong} />);
   await commit();
   type("far too long");

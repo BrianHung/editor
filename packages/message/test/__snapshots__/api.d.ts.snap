@@ -5,8 +5,13 @@ interface Copied {
     text: string;
     html: string;
 }
-declare function copyOf(range: Range, root: Element, schema: Schema, markdown?: Markdown | null): Copied | null;
-export { type Copied, copyOf };
+interface CopyOptions {
+    root: Element;
+    schema: Schema;
+    markdown?: Markdown | null;
+}
+declare function copyOf(range: Range, { root, schema, markdown }: CopyOptions): Copied | null;
+export { type Copied, type CopyOptions, copyOf };
 
 // ./react
 import * as react from "react";
@@ -21,7 +26,7 @@ interface RootProps extends Omit<PartProps<"div">, "content"> {
     markdown?: string;
     streaming?: boolean;
 }
-declare const Root: react.ForwardRefExoticComponent<RootProps & react.RefAttributes<HTMLDivElement>>;
+declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 type ContentProps = ComponentProps<typeof Editor.Content>;
 declare function Content({ onCopy, ...props }: ContentProps): react.JSX.Element;
 declare const message_Content: typeof Content;

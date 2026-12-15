@@ -18,7 +18,7 @@ import { defineHardBreak } from "@editor-components/extensions/hard-break";
 import { defineHeading } from "@editor-components/extensions/heading";
 import { defineHistory } from "@editor-components/extensions/history";
 import { defineHorizontalRule } from "@editor-components/extensions/horizontal-rule";
-import { defineImeSpan } from "@editor-components/extensions/ime-span";
+import { defineCompositionSpan } from "@editor-components/extensions/composition-span";
 import { defineInactiveSelection } from "@editor-components/extensions/inactive-selection";
 import { defineItalic } from "@editor-components/extensions/italic";
 import { defineLink } from "@editor-components/extensions/link";
@@ -91,7 +91,7 @@ export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys,
     defineBlockKeys(blockKeys),
     defineBlockActions(),
     defineInactiveSelection(),
-    defineImeSpan(),
+    defineCompositionSpan(),
     defineGapCursor(),
     defineDropIndicator(),
     defineClickBelow(),

@@ -5,11 +5,11 @@ import type { EditorView } from "prosemirror-view";
 import { addAttachments } from "./commands";
 import { handlersOf } from "./handlers";
 import { cancelEdit, focusAttachments, newLine, sendMessage } from "./keys";
-import { cancelled, editingLast, key, refused, stopped } from "./state";
+import { cancelled, composerConfig, configOf, editingLast, refused, rootSettings, stopped } from "./state";
 import type { ComposerOptions } from "./types";
 import { composerListener, composerPlugin } from "./view";
 
-export { addAttachments, attachmentToText, attachText, canSend, configureComposer, removeAttachment, retryAttachment, stopReply } from "./commands";
+export { addAttachments, attachmentToText, canSend, removeAttachment, retryAttachment, stopReply } from "./commands";
 export { attachmentFilesOf, uploadProgressOf } from "./view";
 export { connectComposer } from "./handlers";
 export { definePasteAsAttachment, type PasteAsAttachmentOptions } from "./paste";
@@ -20,7 +20,6 @@ export {
   editLastMessage,
   editLastOnArrowUp,
   focusAttachments,
-  ignoreKeys,
   newLine,
   newLineOnEnter,
   newLineOnShiftEnter,
@@ -31,7 +30,7 @@ export {
   sendOnEnter,
   sendOnModEnter,
 } from "./keys";
-export { attachmentsOf, composerOf, isEmpty, isPending, refuseSend, sendRefusalOf, trayFocusRequested } from "./state";
+export { attachmentsOf, composerConfig, composerOf, isEmpty, isPending, sendRefusalOf, sendRules, trayFocusRequested } from "./state";
 export type {
   Attachment,
   AttachmentFile,
@@ -57,9 +56,14 @@ function takeFiles(files: File[], view: EditorView): boolean {
 /**
  * A message box's behaviour for any schema: its keys, a pending send, an edit mode, a placeholder
  * and a tray of uploading files, calling what `Composer.Root` or `connectComposer` connects.
+ * `editing`, `placeholder` and `streaming` are where the box starts; see `composerConfig` to change
+ * them while it runs.
  */
-export function defineComposer({ attachments = false, placeholderDecoration = true }: ComposerOptions = {}): Extension {
+export function defineComposer({ attachments = false, placeholderDecoration = true, editing, placeholder, streaming }: ComposerOptions = {}): Extension {
   return union(
+    // What `Composer.Root` swaps in from its props, ahead of the options here.
+    rootSettings.of(union()),
+    composerConfig.of({ editing, placeholder, streaming }),
     definePlugin(composerPlugin(attachments)),
     composerListener,
     // `cancelEdit`, `editLastMessage` and a refused send are events: the handler connected to the view now hears each, once.
@@ -72,7 +76,7 @@ export function defineComposer({ attachments = false, placeholderDecoration = tr
     newLine.keymap,
     cancelEdit.keymap,
     attachments ? focusAttachments.keymap : union(),
-    definePlaceholder({ text: (_, state) => key.getState(state)?.placeholder ?? null, strategy: "doc", decoration: placeholderDecoration }),
+    definePlaceholder({ text: (_, state) => configOf(state).placeholder, strategy: "doc", decoration: placeholderDecoration }),
     // Before a media block's handlers: in a message box, files are the message's, not its text's.
     withPriority(
       union(

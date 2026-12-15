@@ -165,36 +165,40 @@ declare function Root<C extends Completion>({ value, children, }: {
 interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
     "aria-label": string;
 }
-declare function List({ onMouseDown, children, render, ...props }: ListProps): react.JSX.Element;
+declare const List: react.ForwardRefExoticComponent<Omit<ListProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface GroupProps extends PartProps<"div"> {
     label?: ReactNode;
     labelProps?: PartProps<"div">;
 }
-declare function Group({ label, labelProps, children, render, ...props }: GroupProps): react.JSX.Element;
+declare const Group: react.ForwardRefExoticComponent<Omit<GroupProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
     index: number;
 }
-declare function Item({ index, onMouseMove, onClick, render, ...props }: ItemProps): react.JSX.Element;
-declare function CloseItem({ onMouseDown, ...props }: Omit<ItemProps, "index">): react.JSX.Element | null;
-declare function Label({ option, render, ...props }: {
+declare const Item: react.ForwardRefExoticComponent<Omit<ItemProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const CloseItem: react.ForwardRefExoticComponent<Omit<Omit<ItemProps, "index">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+interface LabelProps extends PartProps<"span"> {
     option: CompletionOption;
-} & PartProps<"span">): react.JSX.Element;
-declare function Status({ pending, empty, render, ...props }: {
+}
+declare const Label: react.ForwardRefExoticComponent<Omit<LabelProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+interface StatusProps extends PartProps<"div"> {
     pending?: ReactNode;
     empty?: ReactNode;
-} & PartProps<"div">): react.JSX.Element;
+}
+declare const Status: react.ForwardRefExoticComponent<Omit<StatusProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const parts_CloseItem: typeof CloseItem;
 declare const parts_Group: typeof Group;
 type parts_GroupProps = GroupProps;
 declare const parts_Item: typeof Item;
 type parts_ItemProps = ItemProps;
 declare const parts_Label: typeof Label;
+type parts_LabelProps = LabelProps;
 declare const parts_List: typeof List;
 type parts_ListProps = ListProps;
 declare const parts_Root: typeof Root;
 declare const parts_Status: typeof Status;
+type parts_StatusProps = StatusProps;
 declare namespace parts {
-    export { parts_CloseItem as CloseItem, parts_Group as Group, type parts_GroupProps as GroupProps, parts_Item as Item, type parts_ItemProps as ItemProps, parts_Label as Label, parts_List as List, type parts_ListProps as ListProps, parts_Root as Root, parts_Status as Status };
+    export { parts_CloseItem as CloseItem, parts_Group as Group, type parts_GroupProps as GroupProps, parts_Item as Item, type parts_ItemProps as ItemProps, parts_Label as Label, type parts_LabelProps as LabelProps, parts_List as List, type parts_ListProps as ListProps, parts_Root as Root, parts_Status as Status, type parts_StatusProps as StatusProps };
 }
 interface UseCompletionListOptions {
     id: string;

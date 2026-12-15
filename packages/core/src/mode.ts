@@ -2,7 +2,7 @@ import { Plugin, type EditorState, type Transaction } from "prosemirror-state";
 import { definePlugin } from "./builtins";
 import { defineCompartment } from "./compartment";
 import type { Extension } from "./extension";
-import { addEffects, defineEffect, effectsIn, hasEffect, setEffects } from "./effect";
+import { addEffects, defineEffect, effectsIn, setEffects } from "./effect";
 import { defineFacet, facetValue } from "./facet";
 import { isRemoteTransaction } from "./remote";
 
@@ -14,8 +14,6 @@ export type EditorMode = "edit" | "suggest" | "comment" | "view";
 
 /** Lets a local change through in any mode. */
 const allowed = defineEffect<true>();
-/** On a change rewritten as suggestions. */
-const suggested = defineEffect<true>();
 
 /** Whether `mode` lets the person change the document (directly or as suggestions). */
 export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode === "suggest";
@@ -24,8 +22,9 @@ export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode 
 function allows(state: EditorState, tr: Transaction): boolean {
   const mode = modeOf(state);
   if (mode === "edit" || isAllowedDocChange(tr) || isRemoteTransaction(tr, state)) return true;
-  // ProseMirror's own meta on what a plugin appends.
-  if (mode === "suggest") return !tr.docChanged || hasEffect(tr, suggested) || tr.getMeta("appendedTransaction") != null;
+  // An edit rewritten as suggestions is marked `allowDocChange` by the filter that rewrote it, and
+  // ProseMirror's own meta is on what a plugin appends.
+  if (mode === "suggest") return !tr.docChanged || tr.getMeta("appendedTransaction") != null;
   return !tr.docChanged && !tr.storedMarksSet;
 }
 
@@ -35,7 +34,7 @@ export function allowDocChange(tr: Transaction): Transaction {
 }
 
 /** Whether `tr` is marked with `allowDocChange`. */
-export const isAllowedDocChange = (tr: Transaction): boolean => hasEffect(tr, allowed);
+export const isAllowedDocChange = (tr: Transaction): boolean => effectsIn(tr, allowed).length > 0;
 
 /**
  * `tr` applied to `state` past the mode's guard, and left as it was: a step on the way to the
@@ -47,11 +46,6 @@ export function applyPastMode(state: EditorState, tr: Transaction): ReturnType<E
   const applied = state.applyTransaction(allowDocChange(tr));
   setEffects(tr, effects);
   return applied;
-}
-
-/** Mark `tr` as an edit rewritten as suggestions, which the `"suggest"` mode lets through. Returns `tr`. */
-export function asSuggestion(tr: Transaction): Transaction {
-  return addEffects(tr, suggested.of(true));
 }
 
 /** The filter that keeps each mode's changes, and the view's editable and ARIA attributes. */

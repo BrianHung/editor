@@ -6,7 +6,7 @@ import {
   defineNodeAttr,
   definePlugin,
   type Extension,
-  hasEffect,
+  effectsIn,
   isRemoteTransaction,
   randomId,
   union,
@@ -71,7 +71,7 @@ function blockIdsPlugin(carriers: ReadonlySet<NodeType>, generateId: () => strin
     state: {
       init: (_, state) => (complete(state.doc, carriers) ? clean : dirty),
       apply(tr, value, _before, state) {
-        if (hasEffect(tr, assigned)) return clean;
+        if (effectsIn(tr, assigned).length > 0) return clean;
         // Another peer's edit carries the ids its writer gave. It can still leave a repeat (two peers
         // moved the same block at once) or a block without one (a peer without block-ids), which the
         // next edit made here repairs.

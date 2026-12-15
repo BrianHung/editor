@@ -3,7 +3,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { defineComposer, definePasteAsAttachment, ignoreKeys, newLineOnShiftEnter, recallOnArrows, sendOnEnter } from "@editor-components/composer";
+import { defineComposer, definePasteAsAttachment, newLineOnShiftEnter, recallOnArrows, sendOnEnter } from "@editor-components/composer";
 import { Composer as ComposerPrimitive } from "@editor-components/composer/react";
 import { indentCodeLines } from "@editor-components/code-block";
 import { Priority, defineKeymap, indent, union, withPriority } from "@editor-components/core";
@@ -109,7 +109,7 @@ export function ChatGPTComposer({
       sendOnEnter(),
       newLineOnShiftEnter(),
       recallOnArrows(),
-      ignoreKeys(["Mod-e"]),
+      withPriority(defineKeymap({ "Mod-e": () => true }), Priority.high),
       editLink.bind([]),
       defineTable({ resizable: false, stickyHeader: false }),
       defineMessage({

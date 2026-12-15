@@ -343,15 +343,15 @@ export function Channel({ messages, post, update }: { messages: Post[]; post: (d
 
 ### Rules about sending
 
-Every send runs the named command `sendMessage`: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `refuseSend(rule)`: the rule gives the reason the message can't go, or null, and `onRefused` says it when someone tries:
+Every send runs the named command `sendMessage`: the key, `MessageComposer.Send` and `useComposer().send()`. A rule that holds a message back is `sendRules.of(rule)`: the rule gives the reason the message can't go, or null, and `onRefused` says it when someone tries:
 
 ```tsx
-import { defineComposer, refuseSend } from "@editor-components/composer";
+import { defineComposer, sendRules } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 
 // Over 4,000 characters, nothing sends, and trying says why.
-const message = union(defineComposer(), refuseSend((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), defineMessage());
+const message = union(defineComposer(), sendRules.of((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), defineMessage());
 
 <MessageComposer onSend={({ text }) => post(text)} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
 ```
@@ -385,7 +385,7 @@ import { Editor } from "@editor-components/react";
 </Editor.Provider>
 ```
 
-Without React, `connectComposer(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers and `configureComposer({ editing, placeholder })` sets the rest.
+Without React, `connectComposer(view, { onSend, onRefused, onCancel, onEditLast, upload })` gives a view its handlers. `defineComposer({ editing, placeholder, streaming })` sets where the box starts; to change them while it runs, hold `composerConfig.of({ … })` in a compartment of your own and swap it (`settings.swap(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`), which is not an edit.
 
 ### Layouts from state
 

@@ -1,5 +1,6 @@
 import {
   addEffects,
+  createState,
   defineCommand,
   defineCompartment,
   defineEffect,
@@ -22,13 +23,13 @@ import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
 import { defineBasicExtension } from "@editor-components/basic";
-import { StrictMode, startTransition, useState } from "react";
+import { StrictMode, startTransition, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { type EditorState, TextSelection, type Transaction } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
+import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   defineNodeComponents,
@@ -312,7 +313,10 @@ const mode = defineCompartment();
 const label = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
 
 function Mode({ value }: { value: string }) {
-  useCompartment(mode, label.of(value));
+  useCompartment(
+    mode,
+    useMemo(() => label.of(value), [value]),
+  );
   return null;
 }
 
@@ -334,6 +338,57 @@ test("useCompartment swaps what a compartment holds, and unmounting gives back t
   );
   await act(async () => {});
   expect(facetValue(view.state, label)).toBe("tree");
+});
+
+function Owned({ show, value }: { show: boolean; value: string }) {
+  const [initial] = useState(() => createState(union(extension, mode.of(label.of("tree"))), { content: "<p>hi</p>" }));
+  const [state, setState] = useState(initial);
+  const [owned, setOwned] = useState<EditorView | null>(null);
+  const mount = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const made: EditorView = new EditorView(mount.current, {
+      state: initial,
+      dispatchTransaction: (tr) => {
+        made.updateState(made.state.apply(tr));
+        setState(made.state);
+      },
+    });
+    view = made;
+    setOwned(made);
+    return () => made.destroy();
+  }, [initial]);
+  return (
+    <>
+      <div ref={mount} />
+      <Editor.Provider view={owned} state={state}>
+        {show && <Mode value={value} />}
+      </Editor.Provider>
+    </>
+  );
+}
+
+test("under Editor.Provider, useCompartment swaps a compartment's facet values in a transaction and gives them back", async () => {
+  const { rerender } = render(<Owned show value="view" />);
+  await act(async () => {});
+  expect(facetValue(view.state, label)).toBe("view");
+  const plugins = view.state.plugins;
+  rerender(<Owned show value="comment" />);
+  await act(async () => {});
+  expect(facetValue(view.state, label)).toBe("comment");
+  expect(view.state.plugins).toBe(plugins);
+  rerender(<Owned show={false} value="comment" />);
+  await act(async () => {});
+  expect(facetValue(view.state, label)).toBe("tree");
+});
+
+test("a new extension after mount is ignored, and said so once in development", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const { rerender } = render(<Editor.Root extension={extension} defaultContent="<p>hi</p>" />);
+  rerender(<Editor.Root extension={defineBasicExtension()} defaultContent="<p>hi</p>" />);
+  rerender(<Editor.Root extension={defineBasicExtension()} defaultContent="<p>hi</p>" />);
+  await act(async () => {});
+  expect(warn.mock.calls.filter(([message]) => String(message).includes("reads `extension` and `schema` once"))).toHaveLength(1);
+  warn.mockRestore();
 });
 
 test("hydrating a server render of HTML content matches it, then fills in the content, outside the undo history", async () => {

@@ -6,7 +6,6 @@
  */
 export { defineMediaBlock, isSafeMediaSrc } from "./blocks";
 export {
-  acceptsMediaLink,
   closeMediaPicker,
   editMediaCaption,
   editMediaCaptionAt,
@@ -18,16 +17,14 @@ export {
   placeMedia,
   removeMedia,
   removeMediaAt,
-  type SelectedMedia,
-  selectedMediaOf,
   setMediaAlign,
   setMediaAttrs,
   setMediaLink,
   toggleMediaCaption,
 } from "./commands";
-export { defineFile, type FileAttrs, fileAttrsOf } from "./file";
-export { defineImage, type ImageAttrs, imageAttrsOf, insertImageInline } from "./image";
-export { pasteURL } from "./paste";
+export { defineFile, type FileAttrs } from "./file";
+export { defineImage, type ImageAttrs, insertImageInline } from "./image";
+export { pasteMediaURL } from "./paste";
 export type { MediaBlockSpec, MediaFileOptions, MediaSize } from "./spec";
 export {
   type MediaAlign,
@@ -36,14 +33,13 @@ export {
   mediaAttrs,
   mediaAttrsOf,
   mediaFigureAttrs,
-  parseAlign,
+  parseMediaAlign,
   parseMediaFigure,
-  parseSize,
-  parseWidth,
+  parseMediaSize,
+  parseMediaWidth,
   uploadAttrs,
 } from "./schema";
 export { defineUploadPresence, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus } from "./presence";
-export { mediaPickerOf } from "./state";
 export { replaceMedia, retryMediaUpload, uploadMedia } from "./upload";
 export { defineMediaUpload, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress } from "./uploader";
-export { defineVideo, type VideoAttrs, videoAttrsOf } from "./video";
+export { defineVideo, type VideoAttrs } from "./video";

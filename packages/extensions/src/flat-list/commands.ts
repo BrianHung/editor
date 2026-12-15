@@ -1,0 +1,34 @@
+import { createDedentListCommand, createIndentListCommand, isListNode } from "prosemirror-flat-list";
+import type { Command, Transaction } from "prosemirror-state";
+
+/** `command` in an editor with `defineFlatList`'s `list`, and false in one without, where prosemirror-flat-list's own throw. */
+export const withFlatList =
+  (command: Command): Command =>
+  (state, dispatch, view) =>
+    !!state.schema.nodes.list && command(state, dispatch, view);
+
+// Strict, as a page of blocks has it: an item is never more than one level under the line above.
+/** Nest the selected items one level deeper, under the item before them (Tab). */
+export const indentList: Command = withFlatList(createIndentListCommand({ strict: true }));
+const dedent = withFlatList(createDedentListCommand({ strict: true }));
+/**
+ * Move the selected items one level out (Shift+Tab). An item at the top stays where it is: it leaves
+ * its list by Backspace, or by Enter when empty.
+ */
+export const outdentList: Command = withFlatList((state, dispatch, view) => {
+  const { $from } = state.selection;
+  let depth = $from.depth;
+  while (depth > 0 && !isListNode($from.node(depth))) depth--;
+  // At the top of its lists, in the page or in a quote, callout or cell.
+  if (depth > 0 && !isListNode($from.node(depth - 1)) && $from.index(depth) === 0) return true;
+  // prosemirror-flat-list's dedent throws on some items holding a code figure ("Content does not
+  // fit in gap"), though asked it says yes: it is run to answer, and an edit it can't make is none.
+  let tr: Transaction | undefined;
+  try {
+    if (!dedent(state, (made) => (tr = made), view)) return false;
+  } catch {
+    return false;
+  }
+  if (tr) dispatch?.(tr);
+  return true;
+});

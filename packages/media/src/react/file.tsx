@@ -4,11 +4,17 @@ import { Frame, Placeholder, Root } from "./block";
 import { useMediaLabels } from "./labels";
 import { useFileBlock } from "./use-file";
 
+/** Props for `MediaBlock.FileRow`. */
+export interface FileRowProps {
+  /** What follows the row: a menu of your own, say. */
+  children?: ReactNode;
+}
+
 /**
  * The row of a file block: its picker's button, its upload's `[data-slot=file-progress]` and
  * failure, or a link that downloads it, with `children` after it.
  */
-export function FileRow({ children }: { children?: ReactNode }) {
+export function FileRow({ children }: FileRowProps) {
   const file = useFileBlock();
   const labels = useMediaLabels();
   const name = <span data-slot="file-name">{file.name}</span>;
@@ -52,7 +58,7 @@ export function FileRow({ children }: { children?: ReactNode }) {
 }
 
 /**
- * A file block, on `MediaBlock`'s parts: its `FileRow` in a frame. Unstyled (`@editor-components/media/styles.css` draws the
+ * A file block, on `MediaBlock`'s parts: its `MediaBlock.FileRow` in a frame. Unstyled (`@editor-components/media/styles.css` draws the
  * icon before the name); `[data-slot=media-block][data-node=file]` has the `MediaBlock.Root` attributes.
  */
 export const FileView = forwardRef<HTMLElement, NodeViewComponentProps>(function FileView({ nodeProps: _, children: __, ...props }, ref) {
@@ -67,7 +73,7 @@ export const FileView = forwardRef<HTMLElement, NodeViewComponentProps>(function
 
 /**
  * File blocks drawn with React: `FileView`, or a view of your own (`component`) built on
- * `MediaBlock`'s parts, `FileRow` and `useFileBlock`. Add with `defineFile()`; build the picker from `useFilePicker`.
+ * `MediaBlock`'s parts (`MediaBlock.FileRow` among them) and `useFileBlock`. Add with `defineFile()`; build the picker from `useFilePicker`.
  */
 export function defineFileViews({ component = FileView }: { component?: ComponentType<NodeViewComponentProps> } = {}) {
   return defineNodeComponents({ file: component });

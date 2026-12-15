@@ -10,12 +10,12 @@ import {
   type MediaSize,
   type MediaUpload,
   mediaAttrs,
-  mediaPickerOf,
   openMediaPickerAt,
   replaceMedia,
   setMediaLink,
   uploadMedia,
 } from "../src";
+import { mediaPickerOf } from "#internal";
 import { mediaUploadAt } from "../src/placeholder";
 
 let current: ReturnType<typeof setup> | undefined;

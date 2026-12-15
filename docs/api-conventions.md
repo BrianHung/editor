@@ -75,6 +75,16 @@ defineCodeBlock();
   extension: `union(defineMath(), defineMathViews())`.
 - An extension that has state an app reads exports functions of a state for it, never a mutable
   object.
+- What an app changes while the editor runs (a placeholder, a limit, a data store) is a facet
+  value the extension holds in a compartment (`defineCompartment`), read with `facetValue(state,
+  facet)`, never a "configure" command over plugin state. The state's owner reconfigures the
+  compartment (`compartment.reconfigure(state, extension)`, or `useCompartment` under
+  `Editor.Root`); one that can only dispatch (a part under `Editor.Provider`) swaps its facet
+  values in a transaction (`compartment.swap(extension)`), as CodeMirror's `compartment.reconfigure`
+  effect does. `useCompartment` does whichever its editor allows.
+- Every exported `NodeSpec` is named `<node>Spec` (`codeBlockSpec`, `embedSpec`), for a schema of
+  your own; one that makes a spec from options is `<node>Spec(options)` (`mentionSpec`). A spec that
+  only its `define*` reads isn't exported.
 - A package with a React interface has a root `define<Feature>` that owns its plugin state and keys
   (`defineLinkPopover`, `defineBlockHandle`, `defineBubbleMenu`), so they don't depend on a component
   being mounted. Its hooks read that state, and throw when the extension is missing.
@@ -122,6 +132,8 @@ acceptChange(id);
   with a view in no document. It fails on one that throws, makes a state, dispatches or focuses the
   view, or reads `state.tr` or steps a transform outside an upstream command listed by name with its
   reason (`splitListItem`, say).
+- One command per action, each named for it (`insertTableLine`, `deleteTableLine`), never one
+  command switched by a string argument.
 - Commands of several steps compose with `sequence(a, b)`: each runs on the real state the one
   before it left, they go out as one transaction and one undo step, and if one fails none apply.
   Asked without `dispatch`, each is asked of the state as it is, and none runs. A step that only
@@ -159,6 +171,8 @@ A key a higher keymap handles never reaches a lower one.
   `keysOf(state, command)`, so it says the key the host chose.
 - **Unbind a key with `null`**: `withPriority(defineKeymap({ Tab: null }), Priority.high)` takes Tab
   from every keymap below it, so the browser has it (focus moves on). Modifier order doesn't matter.
+  A key that should do nothing at all, the browser's own action included (⌘B in a box without
+  bold), is bound to a command that does nothing: `defineKeymap({ "Mod-b": () => true })`.
 - **Priority decides who gets a key first**: an open menu's keys are bound at `highest`, a message
   box's named commands at `high`, an extension's own keys at `default`, and a named command's keys
   by default at `low`, under anything bound to the same key. That is why an open `@` menu's Enter
@@ -192,7 +206,8 @@ A plugin's state changes through effects: `defineEffect<T>()` makes one, a comma
 
 A transaction can carry several effects of one kind (`sequence(addComment(a), addComment(b))`), so
 a plugin whose state an effect changes reads them all, in order, as CodeMirror's `StateField.update`
-loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`. Only a kind
+loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`, or, for one kind,
+`for (const value of effectsIn(tr, addEffect)) …`. Only a kind
 declared to set one whole value, `defineEffect<T>({ set: true })`, may be read last-wins with
 `effectOf(tr, effect)`; the types refuse `effectOf` on any other, so an effect that adds or changes
 part of a value can't lose one of two.
@@ -325,6 +340,12 @@ the app's to keep. They render no classes, and no part takes `nodeProps`.
   it.
 - State a style depends on is a `data-*` attribute: `data-highlighted`, `data-mode="edit"`,
   `data-dragging`.
+- Every part that draws an element forwards a `ref` to it (`forwardRef`, so it works under React 18
+  too), as Base UI's parts do; `PartProps<T>` includes `ref`. A `Root` that draws nothing takes none.
+- A part's props type is exported only in its namespace (`Find.RootProps`, `CodeBlock.ButtonProps`),
+  never as a top-level alias beside it. What a hook returns (`UseFind`, `TableDragProps`) is
+  top-level, as the hook is. Node views (`…View`) and whole views given to an option
+  (`MermaidPreview`) are top-level too: they are not composed from parts.
 - Every part that draws an element takes `render`, as Base UI's: an element of yours drawn in its
   place with the part's props merged over (class names joined, styles merged, both handlers and both
   refs kept), or a function of the part's props. A part draws through `Part` from

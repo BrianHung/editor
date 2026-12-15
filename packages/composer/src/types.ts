@@ -71,8 +71,11 @@ export interface SentMessage {
   attachments: readonly SentAttachment[];
 }
 
-/** Options for `defineComposer`: what the box can do. What it calls is `connectComposer`'s. */
-export interface ComposerOptions {
+/**
+ * Options for `defineComposer`: what the box can do, and how it is shown to start with (`ComposerConfig`).
+ * What it calls is `connectComposer`'s.
+ */
+export interface ComposerOptions extends ComposerConfig {
   /**
    * A tray of files that go with the message: files pasted or dropped go to it, and
    * `addAttachments(files)` adds them. The message can be sent with no text once each has uploaded.
@@ -98,7 +101,7 @@ export interface ComposerHandlers {
    */
   onSend?: (message: SentMessage) => unknown;
   /**
-   * Called with the reason when a send is refused (`refuseSend`): the send key, the Send button or
+   * Called with the reason when a send is refused (`sendRules`): the send key, the Send button or
    * `send()` was pressed with a message a rule holds back. Say why here (a toast); the rule itself
    * only answers.
    */
@@ -128,15 +131,15 @@ export interface ComposerState {
   pending: boolean;
   /** The files in the tray, in the order they were added. */
   attachments: readonly Attachment[];
-  /** Editing a message already sent (`configureComposer({ editing })`). */
+  /** Editing a message already sent (`composerConfig`'s `editing`). */
   editing: boolean;
-  /** Shown while the box is empty (`configureComposer({ placeholder })`). */
+  /** Shown while the box is empty (`composerConfig`'s `placeholder`). */
   placeholder: string | null;
-  /** A reply is coming in (`configureComposer({ streaming })`): nothing sends, and `stopReply` applies. */
+  /** A reply is coming in (`composerConfig`'s `streaming`): nothing sends, and `stopReply` applies. */
   streaming: boolean;
 }
 
-/** What `configureComposer` sets: what the app shows the box as, which can change while it runs. */
+/** What the app shows the box as, which can change while it runs: `composerConfig`'s input. */
 export interface ComposerConfig {
   /**
    * Editing a message already sent: sending saves it, and the text stays while the save lands, for
@@ -152,5 +155,5 @@ export interface ComposerConfig {
   streaming?: boolean;
 }
 
-/** Why the message can't go, or null: a rule `refuseSend` adds. */
+/** A rule in `sendRules`: why the message can't go, or null. */
 export type SendRule = (state: EditorState) => string | null;

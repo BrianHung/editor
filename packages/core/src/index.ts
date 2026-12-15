@@ -21,12 +21,10 @@ export {
   type EffectType,
   effectOf,
   effectsIn,
-  effectsOf,
-  hasEffect,
   type SetEffectType,
 } from "./effect";
 export { addTransactionListener, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./listen";
-export { allowDocChange, asSuggestion, defineMode, type EditorMode, isAllowedDocChange, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
+export { allowDocChange, defineMode, type EditorMode, isAllowedDocChange, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
 export {
   type ComponentTypes,
   defineFacet,
@@ -43,7 +41,7 @@ export { dispatchTransaction, filterDispatch } from "./dispatch";
 export { sequence } from "./transaction";
 export { changedMapping, changedRanges } from "./changes";
 export { positionFinders, isRemoteTransaction, type KeptPosition, keptPositions, remoteEffect, positionFinderOf, remoteTransactions } from "./remote";
-export { type Components, resolve, type ResolveOptions, type Resolved } from "./resolve";
+export { type Components, resolveExtension, type ResolveExtensionOptions, type ResolvedExtension } from "./resolve";
 export {
   clearFormatting,
   type CommandOptions,
@@ -56,7 +54,6 @@ export {
   type InsertParagraphOptions,
   insertParagraph,
   isActive,
-  isInside,
   keysOf,
   type NamedCommand,
   outdent,

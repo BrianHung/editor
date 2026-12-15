@@ -1,5 +1,5 @@
 // .
-import { Command, EditorState, Plugin, Transaction, PluginView } from "prosemirror-state";
+import { Command, Transaction, EditorState, Plugin, PluginView } from "prosemirror-state";
 import { AttributeSpec, NodeType, MarkSpec, NodeSpec, Schema, Node as Node$1, DOMSerializer, Fragment, Attrs, MarkType, DOMOutputSpec, Slice } from "prosemirror-model";
 import { InputRule } from "prosemirror-inputrules";
 import { NodeViewConstructor, EditorView } from "prosemirror-view";
@@ -24,21 +24,46 @@ declare function definePlugin(plugin: PluginSource): Extension<never, never>;
 type KeyBindings = Readonly<Record<string, Command | null>>;
 declare function defineKeymap(keys: KeyBindings | ((ctx: ExtensionContext) => KeyBindings)): Extension<never, never>;
 declare function defineNodeViews(views: Readonly<Record<string, NodeViewConstructor>>): Extension<never, never>;
+interface EffectType<T> {
+    of(value: T): Effect<T>;
+}
+interface SetEffectType<T> extends EffectType<T> {
+    readonly set: true;
+}
+interface Effect<T> {
+    readonly type: EffectType<T>;
+    readonly value: T;
+    map(mapping: Mappable): Effect<T> | undefined;
+    is<U>(type: EffectType<U>): this is Effect<U>;
+}
+interface EffectSpec<T> {
+    map?: (value: T, mapping: Mappable) => T | undefined;
+    set?: boolean;
+}
+declare function defineEffect<T>(spec: EffectSpec<T> & {
+    set: true;
+}): SetEffectType<T>;
+declare function defineEffect<T>(spec?: EffectSpec<T>): EffectType<T>;
+type AnyEffect = Effect<unknown>;
+declare function effectsIn(tr: Transaction): readonly AnyEffect[];
+declare function effectsIn<T>(tr: Transaction, type: EffectType<T>): T[];
+declare function addEffects(tr: Transaction, ...effects: AnyEffect[]): Transaction;
+declare function effectOf<T>(tr: Transaction, type: SetEffectType<T>): T | undefined;
 interface Components {
     nodes: Readonly<Record<string, NodeComponent>>;
     marks: Readonly<Record<string, MarkComponent>>;
 }
-interface Resolved<Nodes extends string = string, Marks extends string = string> {
+interface ResolvedExtension<Nodes extends string = string, Marks extends string = string> {
     schema: Schema<Nodes, Marks>;
     plugins: Plugin[];
     components: Components;
 }
-interface ResolveOptions {
+interface ResolveExtensionOptions {
     schema?: Schema;
     compartments?: ReadonlyMap<CompartmentRef, Extension>;
     state?: EditorState;
 }
-declare function resolve<E extends Extension>(extension: E, { schema: existing, compartments, state }?: ResolveOptions): Resolved<NodesOf<E>, MarksOf<E>>;
+declare function resolveExtension<E extends Extension>(extension: E, { schema: existing, compartments, state }?: ResolveExtensionOptions): ResolvedExtension<NodesOf<E>, MarksOf<E>>;
 interface FacetConfig<I, O> {
     combine?: (inputs: readonly I[]) => O;
     enables?: Extension;
@@ -152,35 +177,10 @@ declare function defineInputRule(make: InputRule | InputRule[] | ((ctx: Extensio
 interface Compartment extends CompartmentRef {
     of<Nodes extends string, Marks extends string>(extension: Extension<Nodes, Marks>): Extension<Nodes, Marks>;
     reconfigure(state: EditorState, extension: Extension): EditorState;
+    swap(extension: Extension): Command;
     get(state: EditorState): Extension | undefined;
 }
 declare function defineCompartment(name?: string): Compartment;
-interface EffectType<T> {
-    of(value: T): Effect<T>;
-}
-interface SetEffectType<T> extends EffectType<T> {
-    readonly set: true;
-}
-interface Effect<T> {
-    readonly type: EffectType<T>;
-    readonly value: T;
-    map(mapping: Mappable): Effect<T> | undefined;
-    is<U>(type: EffectType<U>): this is Effect<U>;
-}
-interface EffectSpec<T> {
-    map?: (value: T, mapping: Mappable) => T | undefined;
-    set?: boolean;
-}
-declare function defineEffect<T>(spec: EffectSpec<T> & {
-    set: true;
-}): SetEffectType<T>;
-declare function defineEffect<T>(spec?: EffectSpec<T>): EffectType<T>;
-type AnyEffect = Effect<unknown>;
-declare const effectsIn: (tr: Transaction) => readonly AnyEffect[];
-declare function addEffects(tr: Transaction, ...effects: AnyEffect[]): Transaction;
-declare function effectsOf<T>(tr: Transaction, type: EffectType<T>): T[];
-declare function effectOf<T>(tr: Transaction, type: SetEffectType<T>): T | undefined;
-declare const hasEffect: (tr: Transaction, type: EffectType<unknown>) => boolean;
 interface TransactionUpdate {
     readonly view: EditorView;
     readonly transactions: readonly Transaction[];
@@ -195,7 +195,6 @@ declare function addTransactionListener(view: EditorView, listener: TransactionL
 type EditorMode = "edit" | "suggest" | "comment" | "view";
 declare function allowDocChange(tr: Transaction): Transaction;
 declare const isAllowedDocChange: (tr: Transaction) => boolean;
-declare function asSuggestion(tr: Transaction): Transaction;
 interface ModeOptions {
     mode?: EditorMode;
 }
@@ -250,7 +249,6 @@ interface InsertParagraphOptions {
 }
 declare const insertParagraph: (pos: number, { type, content }?: InsertParagraphOptions) => Command;
 declare const clearFormatting: Command;
-declare function isInside(source: StateLike, type: NodeType | string): boolean;
 declare function isActive(source: StateLike, type: NodeType | MarkType | string, attrs?: Attrs): boolean;
 interface NamedCommand extends Command {
     readonly name: string;
@@ -287,7 +285,7 @@ declare function pluginViewOf<V extends PluginView>(view: EditorView, plugin: Vi
 declare const leafText: (leaf: Node$1) => string;
 declare function textSlice(schema: Schema, text: string): Slice;
 declare const randomId: () => string;
-export { type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveOptions, type Resolved, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, asSuggestion, changedMapping, changedRanges, clearFormatting, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectOf, effectsIn, effectsOf, enter, facetValue, facets, filterDispatch, getHTML, getText, hasEffect, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isDOMElement, isDOMNode, isEditable, isInside, isRemoteTransaction, keptPositions, keysOf, leafText, modeOf, onEffect, outdent, parseContent, pluginViewOf, positionFinderOf, positionFinders, randomId, redo, remoteEffect, remoteTransactions, resolve, sequence, setBlockType, setContent, setMode, textSlice, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, withPriority, wrapIn };
+export { type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveExtensionOptions, type ResolvedExtension, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, changedMapping, changedRanges, clearFormatting, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectOf, effectsIn, enter, facetValue, facets, filterDispatch, getHTML, getText, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isDOMElement, isDOMNode, isEditable, isRemoteTransaction, keptPositions, keysOf, leafText, modeOf, onEffect, outdent, parseContent, pluginViewOf, positionFinderOf, positionFinders, randomId, redo, remoteEffect, remoteTransactions, resolveExtension, sequence, setBlockType, setContent, setMode, textSlice, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, withPriority, wrapIn };
 
 // ./binding
 import { EditorState, Transaction } from "prosemirror-state";

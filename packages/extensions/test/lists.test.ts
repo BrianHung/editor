@@ -4,10 +4,11 @@ import { markdownOf } from "@editor-components/markdown";
 import { apply, type Builder, collabPeers, setup, tagged } from "@editor-components/test-utils";
 import { TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
-import { continueList, continueOrLeaveList, indentListItem, outdentListItem, toggleBulletList, toggleOrderedList } from "../src/list";
+import { continueList, continueOrLeaveList, toggleBulletList, toggleOrderedList } from "../src/list";
 import { defineExtensionsMarkdown } from "../src/markdown";
 import { toggleFold, toggleToggleList } from "../src/toggle-list";
 import { liftAtLineStart } from "../src/utils/lift";
+import { indentListItem, outdentListItem } from "../src/utils/list";
 
 const extension = defineBasicExtension();
 const builders = tagged(extension);
@@ -64,7 +65,7 @@ describe("continueOrLeaveList", () => {
     apply(extension, doc(ul(li(p("one"), ul(li(p("<a>")))))), continueOrLeaveList, doc(ul(li(p("one"))), p("<a>"))));
 });
 
-describe("indentListItem and outdentListItem", () => {
+describe("indentListItem and outdentListItem, indent and outdent in a list", () => {
   test("indent puts the item under the one before it", () =>
     apply(extension, doc(ul(li(p("one")), li(p("t<a>wo")))), indentListItem, doc(ul(li(p("one"), ul(li(p("t<a>wo"))))))));
 

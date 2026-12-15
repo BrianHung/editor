@@ -30,7 +30,7 @@ export function pastedURL(data: DataTransfer | null): string | null {
  * Put a link pasted alone on an empty line into the block that takes it, a media block of its file
  * or one that takes links, returning whether one did.
  */
-export function pasteURL(view: EditorView, url: string): boolean {
+export function pasteMediaURL(view: EditorView, url: string): boolean {
   if (!onEmptyLine(view.state)) return false;
   const specs = facetValue(view.state, mediaBlocks);
   const file = specs.find((spec) => spec.fileURL?.(url));

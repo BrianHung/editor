@@ -15,7 +15,7 @@ import {
   mediaFigureAttrs,
   optionalTextAttr,
   parseMediaFigure,
-  parseWidth,
+  parseMediaWidth,
   textAttr,
   uploadAttrs,
 } from "./schema";
@@ -55,7 +55,7 @@ const videoAttrs = (video: Element) => ({
   // A poster is a picture: a `data:` one is an image.
   poster: safe(video.getAttribute("poster"), "image"),
   title: video.getAttribute("title"),
-  width: parseWidth(video.getAttribute("width") ?? /(?:^|;)\s*width:\s*([\d.]+%)/.exec(video.getAttribute("style") ?? "")?.[1] ?? null),
+  width: parseMediaWidth(video.getAttribute("width") ?? /(?:^|;)\s*width:\s*([\d.]+%)/.exec(video.getAttribute("style") ?? "")?.[1] ?? null),
 });
 
 /**

@@ -46,22 +46,25 @@ interface PageHeaderLabels {
     coverPositionValue: (percent: number) => string;
 }
 declare const PageHeaderLabels: react.Context<Partial<PageHeaderLabels>>;
-type PageHeaderRootProps = PartProps<"div"> & {
+interface RootProps extends PartProps<"div"> {
     value: UsePageHeader;
     children?: ReactNode;
-};
-declare function Root({ value, children, render, ...props }: PageHeaderRootProps): react.JSX.Element;
-type PageCoverProps = Omit<PartProps<"img">, "src">;
-declare function Cover({ style, alt, render, ...props }: PageCoverProps): react.JSX.Element | null;
-type PageIconProps = PartProps<"span">;
-declare function Icon({ children, render, ...props }: PageIconProps): react.JSX.Element | null;
-declare const parts_Cover: typeof Cover;
-declare const parts_Icon: typeof Icon;
-declare const parts_Root: typeof Root;
-declare namespace parts {
-    export { parts_Cover as Cover, parts_Icon as Icon, parts_Root as Root };
 }
-export { type PageCoverProps, parts as PageHeader, PageHeaderLabels, type PageHeaderRootProps, type PageIconProps, type UsePageAttrs, type UsePageHeader, isImageIcon, usePageAttrs, usePageHeader };
+declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+type CoverProps = Omit<PartProps<"img">, "src">;
+declare const Cover: react.ForwardRefExoticComponent<Omit<CoverProps, "ref"> & react.RefAttributes<HTMLImageElement>>;
+type IconProps = PartProps<"span">;
+declare const Icon: react.ForwardRefExoticComponent<Omit<IconProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const parts_Cover: typeof Cover;
+type parts_CoverProps = CoverProps;
+declare const parts_Icon: typeof Icon;
+type parts_IconProps = IconProps;
+declare const parts_Root: typeof Root;
+type parts_RootProps = RootProps;
+declare namespace parts {
+    export { parts_Cover as Cover, type parts_CoverProps as CoverProps, parts_Icon as Icon, type parts_IconProps as IconProps, parts_Root as Root, type parts_RootProps as RootProps };
+}
+export { parts as PageHeader, PageHeaderLabels, type UsePageAttrs, type UsePageHeader, isImageIcon, usePageAttrs, usePageHeader };
 
 // ./markdown
 import * as _editor_components_core from "@editor-components/core";

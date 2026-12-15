@@ -47,7 +47,7 @@ const selectBlockThenAll: Command = (state, dispatch) => {
  * last item, into a toggle, a toggle heading, a quote or a callout. False where the block above
  * holds no blocks (a paragraph, a heading), and in a list item, a table cell or code, whose Tab is their own.
  */
-export const nestInBlockAbove: Command = (state, dispatch) => {
+const nestInBlockAbove: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
   const block = $from.parent;
   if (!block.isTextblock || block.type.spec.code || !$from.sameParent($to) || $from.depth < 1) return false;
@@ -75,7 +75,7 @@ export const nestInBlockAbove: Command = (state, dispatch) => {
 export interface BlockKeysOptions {
   /** Backspace at the start of a heading that is the first block leaves it a heading, rather than turning it into text. */
   keepFirstHeading?: boolean;
-  /** Tab moves a block into the block above it, under a list's last item or into a toggle or quote (`nestInBlockAbove`). */
+  /** Tab moves a block into the block above it, under a list's last item or into a toggle or quote, as `indent`'s last handler. */
   tabNests?: boolean;
 }
 

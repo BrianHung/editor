@@ -23,7 +23,7 @@ export {
   useNodeProps,
 } from "./components";
 export { elementAnchor, lineAnchor, rangeAnchor, rectOf, type VirtualAnchor } from "./anchor";
-export { type UseCopy, useCopy } from "./copy";
+export { type UseCopy, type UseCopyOptions, useCopy } from "./copy";
 export { Part, type PartProps, type PartTag, type RenderProp } from "./render";
 export { PortalContainerProvider, type PortalContainerProviderProps, usePortalContainer } from "./portal";
 export { ModeLabels } from "./content";

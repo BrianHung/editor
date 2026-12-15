@@ -4,8 +4,8 @@ import { type Completion, type CompletionSource, defineAutocomplete, type Comple
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
-import { attachmentsOf, defineComposer, definePasteAsAttachment, ignoreKeys, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
-import { Priority, union, withPriority } from "@editor-components/core";
+import { attachmentsOf, defineComposer, definePasteAsAttachment, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
+import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
 import { defineNodeComponents, Editor, type NodeViewComponentProps, useEditorState, useFocusChange, usePortalContainer } from "@editor-components/react";
@@ -234,7 +234,7 @@ const claudeMessage = () =>
     definePasteAsAttachment(),
     sendOnEnter(),
     newLineOnShiftEnter(),
-    ignoreKeys(["Mod-b", "Mod-i"]),
+    withPriority(defineKeymap({ "Mod-b": () => true, "Mod-i": () => true }), Priority.high),
     editLink.bind([]),
     defineMessage({
       blocks: ["list", "quote", "code"],

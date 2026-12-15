@@ -9,15 +9,7 @@ import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
 import { afterEach, expect, test } from "vitest";
-import {
-  CodeBlockCopyButton,
-  CodeBlockLabels,
-  CodeBlockLanguageButton,
-  CodeBlockWrapButton,
-  defineCodeBlockViews,
-  type UseCodeLanguageMenu,
-  useCodeLanguageMenu,
-} from "../src/react";
+import { CodeBlock, CodeBlockLabels, defineCodeBlockViews, type UseCodeLanguageMenu, useCodeLanguageMenu } from "../src/react";
 
 afterEach(cleanup);
 
@@ -118,11 +110,11 @@ const clicks: string[] = [];
 function Header() {
   return (
     <>
-      <CodeBlockLanguageButton className="lang" onClick={() => clicks.push("language")}>
+      <CodeBlock.LanguageButton className="lang" onClick={() => clicks.push("language")}>
         TS
-      </CodeBlockLanguageButton>
-      <CodeBlockCopyButton onClick={() => clicks.push("copy")}>Copy</CodeBlockCopyButton>
-      <CodeBlockWrapButton onClick={() => clicks.push("wrap")}>Wrap</CodeBlockWrapButton>
+      </CodeBlock.LanguageButton>
+      <CodeBlock.CopyButton onClick={() => clicks.push("copy")}>Copy</CodeBlock.CopyButton>
+      <CodeBlock.WrapButton onClick={() => clicks.push("wrap")}>Wrap</CodeBlock.WrapButton>
     </>
   );
 }

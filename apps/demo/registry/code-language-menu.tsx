@@ -3,7 +3,7 @@
 import { useEditorView, usePortalContainer } from "@editor-components/react";
 import { Combobox } from "@base-ui/react/combobox";
 import type { CodeLanguage } from "@editor-components/code-block";
-import { CodeBlockCopyButton, CodeBlockLanguageButton, CodeBlockWrapButton, useCodeBlock, useCodeLanguageMenu } from "@editor-components/code-block/react";
+import { CodeBlock, useCodeBlock, useCodeLanguageMenu } from "@editor-components/code-block/react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { menuMotion, tokenPx } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -16,10 +16,10 @@ export const codeHeaderButton = "inline-flex size-(--editor-code-header-height) 
 export function CodeHeaderLanguage() {
   const { label } = useCodeBlock();
   return (
-    <CodeBlockLanguageButton className="inline-flex items-center gap-1 whitespace-nowrap">
+    <CodeBlock.LanguageButton className="inline-flex items-center gap-1 whitespace-nowrap">
       {label}
       <EditorIcons.chevronDown aria-hidden className="size-2.5" />
-    </CodeBlockLanguageButton>
+    </CodeBlock.LanguageButton>
   );
 }
 
@@ -28,9 +28,9 @@ export function CodeHeaderCopy() {
   const { copied } = useCodeBlock();
   return (
     <EditorTooltip label={copied ? "Copied" : "Copy code"}>
-      <CodeBlockCopyButton className={codeHeaderButton}>
+      <CodeBlock.CopyButton className={codeHeaderButton}>
         {copied ? <EditorIcons.check aria-hidden className="size-4" /> : <EditorIcons.copy aria-hidden className="size-4" />}
-      </CodeBlockCopyButton>
+      </CodeBlock.CopyButton>
     </EditorTooltip>
   );
 }
@@ -41,9 +41,9 @@ export function CodeHeaderWrap() {
   if (!editable) return null;
   return (
     <EditorTooltip label="Wrap code">
-      <CodeBlockWrapButton className={codeHeaderButton}>
+      <CodeBlock.WrapButton className={codeHeaderButton}>
         <EditorIcons.wrap aria-hidden className="size-4" />
-      </CodeBlockWrapButton>
+      </CodeBlock.WrapButton>
     </EditorTooltip>
   );
 }

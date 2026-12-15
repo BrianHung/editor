@@ -23,7 +23,7 @@ import {
   isActive,
   isAllowedDocChange,
   onEffect,
-  resolve,
+  resolveExtension,
   sequence,
   setContent,
   toggleMark,
@@ -48,7 +48,7 @@ describe("ProseMirror from the wild drops in as it is", () => {
 
   test("another editor's schema, whole", () => {
     const theirs = new Schema({ nodes, marks });
-    const { schema } = resolve(union(defineNodes(theirs.spec.nodes), defineMarks(theirs.spec.marks)));
+    const { schema } = resolveExtension(union(defineNodes(theirs.spec.nodes), defineMarks(theirs.spec.marks)));
     expect(Object.keys(schema.nodes)).toEqual(Object.keys(theirs.nodes));
     expect(Object.keys(schema.marks)).toEqual(Object.keys(theirs.marks));
   });
@@ -75,9 +75,9 @@ describe("adding an extension to a running editor", () => {
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2, 4)));
     const seen: string[] = [];
     const more = union(extension, defineKeymap({ F2: () => (seen.push("F2"), true) }));
-    view.updateState(view.state.reconfigure({ plugins: resolve(more, { schema: view.state.schema }).plugins }));
+    view.updateState(view.state.reconfigure({ plugins: resolveExtension(more, { schema: view.state.schema }).plugins }));
     expect(press(view)).toBe(true);
-    view.updateState(view.state.reconfigure({ plugins: resolve(extension, { schema: view.state.schema }).plugins }));
+    view.updateState(view.state.reconfigure({ plugins: resolveExtension(extension, { schema: view.state.schema }).plugins }));
     expect(press(view)).toBeFalsy();
     expect(seen).toEqual(["F2"]);
     expect([view.state.selection.from, view.state.selection.to]).toEqual([2, 4]);

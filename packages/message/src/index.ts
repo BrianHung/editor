@@ -66,13 +66,23 @@ function sliceOf(range: Range, root: Element, schema: Schema): Slice | null {
   return DOMParser.fromSchema(schema).parseSlice(holder);
 }
 
+/** Options for `copyOf`. */
+export interface CopyOptions {
+  /** The element the document is drawn in: an `Editor.Content` under `Editor.Static`. */
+  root: Element;
+  /** The document's schema, which reads the copy back. */
+  schema: Schema;
+  /** Writes the plain text across blocks: `@editor-components/markdown`'s `markdownOf`. Without it, the blocks' text a blank line apart. */
+  markdown?: Markdown | null;
+}
+
 /**
  * What copying `range` of a document drawn in `root` puts on the clipboard, or null when `range`
  * isn't inside it (a selection across several messages copies as the page's). Within one block the
- * plain text is its text, a code block's code exactly; across blocks it is written by `markdown`
- * (`@editor-components/markdown`'s `markdownOf`), or is the blocks' text a blank line apart without it.
+ * plain text is its text, a code block's code exactly; across blocks it is written by `markdown`, or
+ * is the blocks' text a blank line apart without it.
  */
-export function copyOf(range: Range, root: Element, schema: Schema, markdown: Markdown | null = null): Copied | null {
+export function copyOf(range: Range, { root, schema, markdown = null }: CopyOptions): Copied | null {
   const slice = sliceOf(range, root, schema);
   if (!slice?.content.size) return null;
   const holder = root.ownerDocument.createElement("div");

@@ -37,7 +37,7 @@ A cell holds inline content. Blocks pasted into one (paragraphs, a heading, a li
 
 A header row is a first row of `table_header` cells, and a header column a first column of them. `toggleTableHeader(tablePos, "row" | "column")` turns one on or off for the table at a position: the line's cells become `table_header` cells, or `table_cell`s again, and a header column's corner cell stays a header when the header row goes.
 
-A header row stays first. `actOnTableLine` inserts nothing before it, and `moveTableLine` moves nothing above it and doesn't move it. A row added below it is a body row.
+A header row stays first. `insertTableLine` inserts nothing before it, and `moveTableLine` moves nothing above it and doesn't move it. A row added below it is a body row.
 
 While a long table scrolls, its header row stays at the top of the box it scrolls in, or of the window when that box is partly out of view. `defineTable({ stickyHeader: false })` turns this off.
 
@@ -48,7 +48,9 @@ These act on a table by its position, as a table's controls do:
 | Command | What it does |
 |---|---|
 | `selectTableLine(tablePos, { axis, index })` | Selects a whole row or column |
-| `actOnTableLine(tablePos, line, action)` | `"before"`, `"after"`, `"duplicate"`, `"clear"` or `"delete"`, as one undo step. A line covers the whole span of every merged cell in it, so a duplicate goes after them rather than into one |
+| `insertTableLine(tablePos, line, "before" \| "after")` | Inserts an empty row or column beside the line, as one undo step |
+| `duplicateTableLine(tablePos, line)` | Copies the line in after itself, as one undo step. A line covers the whole span of every merged cell in it, so a duplicate goes after them rather than into one |
+| `clearTableLine(tablePos, line)`, `deleteTableLine(tablePos, line)` | Empties the line's cells, or deletes it (never the only row or column), as one undo step |
 | `appendTableLine(tablePos, axis)` | Adds a row at the bottom or a column at the right |
 | `moveTableLine(tablePos, line, to)` | Moves a row or column so it is at `to`, selected, as one undo step. A line a merged cell spans moves with the lines it spans, and goes past the lines merged with the one at `to`. The lines are deleted and inserted again, so another peer typing in the table keeps the typing, except in the moved lines. A row or column another peer adds at the same moment isn't lined up with the moved lines: the table stays valid and the same for both, its new cells where the peer put them, as with prosemirror-tables' own `addColumn`. A comment on the moved lines is orphaned |
 | `resizeTable(tablePos, { row, column })` | Adds lines at the end, or removes empty ones from it, as one undo step |

@@ -1,12 +1,12 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState, deleteBackward, union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { NodeSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { blockColorOf, setBackground, setBlockColor, setColor } from "../src/color";
 import { continueOrLeaveList } from "../src/list";
 import { defineTextAlign, setTextAlign } from "../src/text-align";
-import { setToggleHeading, unsetToggleHeading } from "../src/toggle-heading";
+import { setToggleHeading } from "../src/toggle-heading";
 
 const extension = union(defineBasicExtension({ color: { blocks: ["paragraph", "heading"] } }), defineTextAlign());
 const builders = tagged(extension);
@@ -79,8 +79,8 @@ describe("setToggleHeading", () => {
 
   test("fails on a toggle heading of that level", () => apply(extension, doc(toggle(h1("A<a>"), p("body"))), setToggleHeading({ level: 1 }), null));
 
-  test("unsetToggleHeading leaves a plain heading with what was inside after it", () =>
-    apply(extension, doc(toggle(h1("A<a>"), p("body"))), unsetToggleHeading, doc(h1("A<a>"), p("body"))));
+  test("Backspace at its start leaves a plain heading with what was inside after it", () =>
+    apply(extension, doc(toggle(h1("<a>A"), p("body"))), deleteBackward, doc(h1("<a>A"), p("body"))));
 });
 
 describe("continueOrLeaveList", () => {

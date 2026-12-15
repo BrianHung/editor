@@ -20,27 +20,28 @@ import { PartProps, VirtualAnchor } from "@editor-components/react";
 interface RootProps extends PartProps<"div"> {
     "aria-orientation"?: "horizontal" | "vertical";
 }
-declare const Root: react.ForwardRefExoticComponent<RootProps & react.RefAttributes<HTMLDivElement>>;
-declare const Group: react.ForwardRefExoticComponent<RootProps & react.RefAttributes<HTMLDivElement>>;
+declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Group: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface ButtonProps extends PartProps<"button"> {
     command: Command;
     active?: boolean;
     keepsDocument?: boolean;
 }
-declare const Button: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
+declare const Button: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 interface MarkProps extends Omit<ButtonProps, "command" | "active"> {
     mark: string;
     attrs?: Attrs;
 }
-declare const Mark: react.ForwardRefExoticComponent<MarkProps & react.RefAttributes<HTMLButtonElement>>;
+declare const Mark: react.ForwardRefExoticComponent<Omit<MarkProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 interface BlockProps extends Omit<ButtonProps, "command" | "active"> {
     node: string;
     attrs?: Attrs;
 }
-declare const Block: react.ForwardRefExoticComponent<BlockProps & react.RefAttributes<HTMLButtonElement>>;
-declare function Separator({ orientation, render, ...props }: PartProps<"div"> & {
+declare const Block: react.ForwardRefExoticComponent<Omit<BlockProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+interface SeparatorProps extends PartProps<"div"> {
     orientation?: "horizontal" | "vertical";
-}): react.JSX.Element;
+}
+declare const Separator: react.ForwardRefExoticComponent<Omit<SeparatorProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const toolbar_Block: typeof Block;
 type toolbar_BlockProps = BlockProps;
 declare const toolbar_Button: typeof Button;
@@ -51,8 +52,9 @@ type toolbar_MarkProps = MarkProps;
 declare const toolbar_Root: typeof Root;
 type toolbar_RootProps = RootProps;
 declare const toolbar_Separator: typeof Separator;
+type toolbar_SeparatorProps = SeparatorProps;
 declare namespace toolbar {
-    export { toolbar_Block as Block, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, type toolbar_ButtonProps as ButtonProps, toolbar_Group as Group, toolbar_Mark as Mark, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, type toolbar_RootProps as RootProps, toolbar_Separator as Separator };
+    export { toolbar_Block as Block, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, type toolbar_ButtonProps as ButtonProps, toolbar_Group as Group, toolbar_Mark as Mark, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, type toolbar_RootProps as RootProps, toolbar_Separator as Separator, type toolbar_SeparatorProps as SeparatorProps };
 }
 interface UseBubbleMenuOptions {
     shouldShow?: (state: EditorState) => boolean;

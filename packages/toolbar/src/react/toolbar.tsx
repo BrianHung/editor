@@ -138,19 +138,18 @@ export const Block = forwardRef<HTMLButtonElement, BlockProps>(function Block({ 
   return <Button {...props} ref={ref} data-block={node} command={command} active={active} />;
 });
 
-/** A line between groups of buttons: React Aria's `useSeparator`, across the toolbar's direction. */
-export function Separator({
-  orientation = "vertical",
-  render,
-  ...props
-}: PartProps<"div"> & {
+/** Props for `Toolbar.Separator`. */
+export interface SeparatorProps extends PartProps<"div"> {
   /** Which way the line runs; a toolbar's row needs a vertical one. Default `"vertical"`. */
   orientation?: "horizontal" | "vertical";
-}) {
+}
+
+/** A line between groups of buttons: React Aria's `useSeparator`, across the toolbar's direction. */
+export const Separator = forwardRef<HTMLDivElement, SeparatorProps>(function Separator({ orientation = "vertical", render, ...props }, ref) {
   const { separatorProps } = useSeparator({ orientation, elementType: "div" });
   return (
     <Part render={render}>
-      <div data-slot="toolbar-separator" {...mergeProps(separatorProps, props)} />
+      <div data-slot="toolbar-separator" {...mergeProps(separatorProps, props)} ref={ref} />
     </Part>
   );
-}
+});

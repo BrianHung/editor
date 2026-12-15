@@ -1,14 +1,6 @@
 import { elementAnchor, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
-import {
-  actOnTableLine,
-  appendTableLine,
-  selectTableLine,
-  type TableAxis,
-  type TableLine,
-  type TableLineAction,
-  toggleTableHeader,
-} from "@editor-components/table";
-import { hasTableHeader } from "#internal";
+import { appendTableLine, selectTableLine, type TableAxis, type TableLine, type TableLineAction, toggleTableHeader } from "@editor-components/table";
+import { actOnTableLine, hasTableHeader } from "#internal";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Drag, Move, TableDragProps, TableMove } from "./drag";
 import { type HoveredTable, measureTable, reaches, same, tableAtPoint, tableElement, tablePos } from "./measure";

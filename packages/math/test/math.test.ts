@@ -1,10 +1,21 @@
-import { union } from "@editor-components/core";
+import { onEffect, union } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
-import { closeMath, closeMathTo, defineMath, insertMathBlock, insertMathInline, mathEditingOf, type MathEditMode, openMath, setMathSource } from "../src";
+import {
+  closeMath,
+  closeMathTo,
+  defineMath,
+  insertMathBlock,
+  insertMathInline,
+  mathEditingOf,
+  type MathEditMode,
+  mathOpened,
+  openMath,
+  setMathSource,
+} from "../src";
 import { mathClipboardText } from "../src/editing";
 import { deleteCodeBlock, setCodeLanguage } from "@editor-components/code-block";
 
@@ -233,19 +244,25 @@ describe("block equations only", () => {
   });
 });
 
-test("each opening in a popover is counted per editor, so a field knows the same equation opened again", () => {
-  const { view, run } = page('<p>a <span data-node="math_inline">x</span> b</p>');
-  const pos = 3;
-  run(openMath(pos));
-  expect(mathEditingOf(view.state)?.opened).toBe(1);
+test("each opening in a popover is an event, the same equation opened again included, and nothing keeps it", () => {
+  const opened: number[] = [];
+  const { view, run, destroy } = setup(
+    union(
+      defineBasicExtension(),
+      defineMath(),
+      onEffect(mathOpened, (pos) => opened.push(pos)),
+    ),
+    '<p>a <span data-node="math_inline">x</span> b</p>',
+  );
+  run(openMath(3));
   run(closeMath);
-  run(openMath(pos));
-  expect(mathEditingOf(view.state)?.opened).toBe(2);
-  // Another editor counts its own, from the start.
-  const other = setup(union(defineBasicExtension(), defineMath()), '<p><span data-node="math_inline">y</span></p>');
-  other.run(openMath(1));
-  expect(mathEditingOf(other.view.state)?.opened).toBe(1);
-  other.destroy();
+  run(openMath(3));
+  expect(opened).toEqual([3, 3]);
+  expect(mathEditingOf(view.state)).not.toHaveProperty("opened");
+  // Asked without dispatch, it opens nothing, so nothing hears of it.
+  openMath(3)(view.state);
+  expect(opened).toEqual([3, 3]);
+  destroy();
 });
 
 describe("code-block's commands leave an equation alone, whichever extension comes first", () => {

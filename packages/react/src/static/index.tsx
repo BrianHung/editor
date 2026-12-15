@@ -1,4 +1,4 @@
-import { addEffects, type Extension, createState, parseContent, remoteEffect, resolve } from "@editor-components/core";
+import { addEffects, type Extension, createState, parseContent, remoteEffect, resolveExtension } from "@editor-components/core";
 import { ProseMirror, reactKeys } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
@@ -32,7 +32,7 @@ const schemas = new WeakMap<Extension, Schema>();
 
 function schemaFor(extension: Extension): Schema {
   let schema = schemas.get(extension);
-  if (!schema) schemas.set(extension, (schema = resolve(extension).schema));
+  if (!schema) schemas.set(extension, (schema = resolveExtension(extension).schema));
   return schema;
 }
 
@@ -89,7 +89,7 @@ export function Static({ extension: given, schema: givenSchema, content, decorat
   // A store for each document, rather than one set while rendering: the node views drawn for a new
   // document read it, and documents change seldom.
   const store = useMemo(() => createEditorStore(state), [state]);
-  const resolved = useMemo(() => resolve(extension, { schema }), [extension, schema]);
+  const resolved = useMemo(() => resolveExtension(extension, { schema }), [extension, schema]);
   // Nothing edits it: `useEditable()` is false and `useMode()` is `"view"` for the parts and node views.
   const context = useMemo(() => ({ store, view: null, addExtension: noPlugins, reconfigure: noPlugins, drawnOnly: true }), [store]);
   return (

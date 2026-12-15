@@ -107,20 +107,15 @@ A code block is a node view with a header, the code, and an optional preview und
 import { Editor } from "@editor-components/react";
 import { defineBasicExtension } from "@editor-components/basic";
 import { union } from "@editor-components/core";
-import {
-  CodeBlockCopyButton,
-  CodeBlockLanguageButton,
-  CodeBlockWrapButton,
-  defineCodeBlockViews,
-} from "@editor-components/code-block/react";
+import { CodeBlock, defineCodeBlockViews } from "@editor-components/code-block/react";
 import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
 
 function Header() {
   return (
     <>
-      <CodeBlockLanguageButton />
-      <CodeBlockCopyButton />
-      <CodeBlockWrapButton />
+      <CodeBlock.LanguageButton />
+      <CodeBlock.CopyButton />
+      <CodeBlock.WrapButton />
     </>
   );
 }

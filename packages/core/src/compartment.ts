@@ -1,7 +1,7 @@
-import type { EditorState } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
 import { type CompartmentRef, type Extension, makeExtension, nodeOf } from "./extension";
-import { locate } from "./facet";
-import { resolve } from "./resolve";
+import { contentsOf, locate } from "./facet";
+import { addSwap, resolveExtension, swappedValues } from "./resolve";
 
 /**
  * A part of the configuration that can be swapped while the editor runs: CodeMirror's
@@ -12,6 +12,15 @@ export interface Compartment extends CompartmentRef {
   of<Nodes extends string, Marks extends string>(extension: Extension<Nodes, Marks>): Extension<Nodes, Marks>;
   /** `state` with the compartment holding `extension`, plugins in both keeping their state. */
   reconfigure(state: EditorState, extension: Extension): EditorState;
+  /**
+   * Swap what the compartment holds for `extension` in a transaction, as CodeMirror's
+   * `compartment.reconfigure` effect does, for whoever can dispatch but doesn't own the state (a
+   * part under `Editor.Provider`). Only facet values change this way: a plugin reads them with
+   * `facetValue(state, facet)` as it runs, not from `ctx.facet` as it is made. Throws when the swap
+   * would change plugins, keys, rules, nodes or views, which `reconfigure` makes; fails when the
+   * compartment isn't in the state or already holds `extension`. Not an edit.
+   */
+  swap(extension: Extension): Command;
   /** What the compartment holds in `state`, or undefined when it isn't in it. */
   get(state: EditorState): Extension | undefined;
 }
@@ -27,7 +36,8 @@ export function defineCompartment(name = `compartment${++count}`): Compartment {
     get(state) {
       const built = locate(state);
       if (!built) return undefined;
-      if (built.contents.has(compartment)) return built.contents.get(compartment);
+      const contents = contentsOf(state);
+      if (contents.has(compartment)) return contents.get(compartment);
       let found: Extension | undefined;
       const walk = (ext: Extension) => {
         if (found) return;
@@ -40,11 +50,22 @@ export function defineCompartment(name = `compartment${++count}`): Compartment {
     },
     reconfigure(state, extension) {
       const built = locate(state);
-      if (!built) throw new Error(`"${name}" can't be reconfigured: this state wasn't made from an extension (createState or resolve).`);
-      const contents = new Map(built.contents).set(compartment, extension);
-      const { plugins } = resolve(built.root, { schema: state.schema, compartments: contents, state });
+      if (!built) throw new Error(`"${name}" can't be reconfigured: this state wasn't made from an extension (createState or resolveExtension).`);
+      const contents = new Map(contentsOf(state)).set(compartment, extension);
+      const { plugins } = resolveExtension(built.root, { schema: state.schema, compartments: contents, state });
       const outside = state.plugins.filter((p) => !built.plugins.includes(p));
       return state.reconfigure({ plugins: [...plugins, ...outside] });
+    },
+    swap: (extension) => (state, dispatch) => {
+      const built = locate(state);
+      const held = compartment.get(state);
+      if (!built || held === undefined || held === extension) return false;
+      if (!swappedValues(built, new Map(contentsOf(state)).set(compartment, extension)))
+        throw new Error(
+          `"${name}" can't be swapped in a transaction: it would change plugins, keys, rules, nodes or views. Reconfigure the state: compartment.reconfigure(state, extension).`,
+        );
+      dispatch?.(addSwap(state.tr, compartment, extension));
+      return true;
     },
   };
   return compartment;

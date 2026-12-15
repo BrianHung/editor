@@ -12,7 +12,7 @@ import { hasTitle } from "../utils/titled";
  * keeping the attributes both types have (a block id, say), so each stays the same block. Applies
  * when a selected textblock that can be one isn't one with them already.
  */
-export const setTextblockType =
+export const setBlockTypeKeepingAttrs =
   (name: string, attrs: Attrs = {}): Command =>
   (state, dispatch) => {
     const type = state.schema.nodes[name];

@@ -1,4 +1,4 @@
-import { imageAttrsOf } from "@editor-components/media";
+import { imageAttrsOf } from "#internal";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { type EditorState, NodeSelection } from "prosemirror-state";
 import { useCallback } from "react";

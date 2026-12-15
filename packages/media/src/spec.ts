@@ -48,13 +48,13 @@ export interface MediaBlockSpec {
   claimLinks?: boolean;
   /**
    * Whether a link pasted alone on an empty line is the address of a file this block shows (an
-   * image's, a video's): it becomes the block, with the link as its source. See `pasteURL`.
+   * image's, a video's): it becomes the block, with the link as its source. See `pasteMediaURL`.
    */
   fileURL?: (url: string) => boolean;
   /**
    * A link pasted alone on an empty line that no block's `fileURL` takes: put in what it becomes
    * (an embed, or a link a menu offers to turn into one) and return true, or return false to leave
-   * it to the text. See `pasteURL`.
+   * it to the text. See `pasteMediaURL`.
    */
   pasteLink?: (view: EditorView, url: string) => boolean;
 }

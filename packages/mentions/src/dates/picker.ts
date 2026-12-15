@@ -75,23 +75,7 @@ export const closeDatePicker: Command = (state, dispatch) => {
   return true;
 };
 
-/**
- * Point the date mention at `pos` at another day or time, or range: an ISO string, or a `DateValue`,
- * whose `end`, `timeZone` and `format` are kept when left out. Doesn't apply to a value that isn't a
- * date (`normalizeDate`), or to the date it has.
- */
-export const setMentionDate =
-  (pos: number, value: string | DateValue): Command =>
-  (state, dispatch) => {
-    const node = state.doc.nodeAt(pos);
-    const old = dateValueOf(node);
-    const attrs = old && dateMention(typeof value === "string" ? { ...old, date: value } : { ...old, ...value });
-    if (!node || !attrs || Object.entries(attrs).every(([name, value]) => node.attrs[name] === value)) return false;
-    dispatch?.(state.tr.setNodeMarkup(pos, null, { ...node.attrs, ...attrs }));
-    return true;
-  };
-
-/** A change a date picker makes to a date mention; see `changeMentionDate`. */
+/** A change a date picker makes to a date mention; see `setMentionDate`. */
 export type DateChange =
   /** The days picked on the calendar, as ISO days, keeping their times: `to` the end's, null for none, left out to keep it. */
   | { days: { from: string; to?: string | null } }
@@ -151,16 +135,22 @@ function changed(value: Required<DateValue>, change: DateChange): DateValue | nu
 }
 
 /**
- * Change the date mention at `pos` as its picker does (`DateChange`): pick days on the calendar, set
- * a time, add or take off an end or times, pick a format or a time zone. Doesn't apply to what isn't
- * a date mention, nor to a change that makes no date (a time for a mention of days) or leaves it as it is.
+ * Point the date mention at `pos` at another day or time, or range, or change it as its picker does:
+ * an ISO string; a `DateValue`, whose `end`, `timeZone` and `format` are kept when left out; or a
+ * `DateChange`: days picked on the calendar, a time, an end or times added or taken off, a format or
+ * a time zone. Doesn't apply to what isn't a date mention, to a value that isn't a date
+ * (`normalizeDate`) or a change that makes none (a time for a mention of days), or to the date it has.
  */
-export const changeMentionDate =
-  (pos: number, change: DateChange): Command =>
+export const setMentionDate =
+  (pos: number, value: string | DateValue | DateChange): Command =>
   (state, dispatch) => {
-    const value = dateValueOf(state.doc.nodeAt(pos));
-    const next = value && changed(value, change);
-    return !!next && setMentionDate(pos, next)(state, dispatch);
+    const node = state.doc.nodeAt(pos);
+    const old = dateValueOf(node);
+    const next = !old ? null : typeof value === "string" ? { ...old, date: value } : "date" in value ? { ...old, ...value } : changed(old, value);
+    const attrs = next && dateMention(next);
+    if (!node || !attrs || Object.entries(attrs).every(([name, value]) => node.attrs[name] === value)) return false;
+    dispatch?.(state.tr.setNodeMarkup(pos, null, { ...node.attrs, ...attrs }));
+    return true;
   };
 
 /** Options for `insertDateMention`. */

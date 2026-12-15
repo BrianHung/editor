@@ -5,7 +5,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import type { EditorState } from "prosemirror-state";
-import { defineTableOfContents, headingPos, headingsOf, insertTableOfContents, scrollToHeading, setTableOfContentsColor } from "../src";
+import { defineTableOfContents, headingPosOf, headingsOf, insertTableOfContents, scrollToHeading, setTableOfContentsColor } from "../src";
 
 const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents());
 const page = "<h1>Plan</h1><p>Intro</p><h2>Goals</h2><p>Grow</p><h3>Detail</h3><h2></h2><p>End</p>";
@@ -14,7 +14,7 @@ let view: EditorView | undefined;
 afterEach(() => view?.destroy());
 
 /** Each heading with its level, words and position. */
-const outline = (state: EditorState) => headingsOf(state).map((h) => [h.level, h.text, headingPos(state, h)]);
+const outline = (state: EditorState) => headingsOf(state).map((h) => [h.level, h.text, headingPosOf(state, h)]);
 
 /** The outline of a state made afresh from `state`'s document: what keeping it as edits come must equal. */
 const fromScratch = (state: EditorState) => outline(createState(extension, { content: state.doc.toJSON() }));
@@ -55,13 +55,13 @@ test("typing above a heading keeps the same list, and its position follows", () 
   state = state.apply(state.tr.insertText("!", 8));
   const before = headingsOf(state);
   const goals = before[1]!;
-  expect(headingPos(state, goals)).toBe(14);
+  expect(headingPosOf(state, goals)).toBe(14);
   state = state.apply(state.tr.insertText("more ", 8));
   expect(headingsOf(state)).toBe(before);
-  expect(headingPos(state, goals)).toBe(19);
+  expect(headingPosOf(state, goals)).toBe(19);
   expect(outline(state)).toEqual(fromScratch(state));
   // A heading no longer listed has no position.
-  expect(headingPos(state, { id: null, level: 2, text: "Goals" })).toBeNull();
+  expect(headingPosOf(state, { id: null, level: 2, text: "Goals" })).toBeNull();
 });
 
 test("kept as edits come, the outline is the one read from scratch: new, gone, joined, split, relevelled and remote", () => {
@@ -71,9 +71,9 @@ test("kept as edits come, the outline is the one read from scratch: new, gone, j
     (s) => s.apply(s.tr.setBlockType(8, 8, s.schema.nodes.heading!, { level: 2 })),
     (s) => s.apply(s.tr.setBlockType(2, 2, s.schema.nodes.paragraph!)),
     // A level changed in place.
-    (s) => s.apply(s.tr.setNodeAttribute(headingPos(s, headingsOf(s)[1]!)!, "level", 4)),
+    (s) => s.apply(s.tr.setNodeAttribute(headingPosOf(s, headingsOf(s)[1]!)!, "level", 4)),
     // A heading deleted with the paragraph before it.
-    (s) => s.apply(s.tr.delete(0, headingPos(s, headingsOf(s)[1]!)! + 3)),
+    (s) => s.apply(s.tr.delete(0, headingPosOf(s, headingsOf(s)[1]!)! + 3)),
     // Text typed into the empty heading, which then lists.
     (s) => {
       let empty = -1;
@@ -83,8 +83,8 @@ test("kept as edits come, the outline is the one read from scratch: new, gone, j
       return s.apply(s.tr.insertText("Late", empty + 1));
     },
     // A heading split in two, and joined back.
-    (s) => s.apply(s.tr.split(headingPos(s, headingsOf(s)[0]!)! + 2)),
-    (s) => s.apply(s.tr.join(headingPos(s, headingsOf(s)[1]!)!)),
+    (s) => s.apply(s.tr.split(headingPosOf(s, headingsOf(s)[0]!)! + 2)),
+    (s) => s.apply(s.tr.join(headingPosOf(s, headingsOf(s)[1]!)!)),
     // A remote edit as y-prosemirror sends it: one replace of the whole document, two headings apart.
     (s) => {
       const html = "<h1>Top</h1><p>Intro</p><h2>Goals, again</h2><p>Grow</p><h3>Detail</h3><h2>Last</h2><p>End</p>";

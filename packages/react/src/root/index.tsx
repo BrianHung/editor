@@ -9,7 +9,7 @@ import {
   defineMode,
   filterDispatch,
   parseContent,
-  resolve,
+  resolveExtension,
   union,
 } from "@editor-components/core";
 import { recordTransactions, rebaseTransaction } from "@editor-components/core/binding";
@@ -25,7 +25,8 @@ import { useIsomorphicLayoutEffect } from "../layout-effect";
 export interface RootProps {
   /**
    * What the editor is made of: its nodes, marks, keys and plugins. Read once, when the Root
-   * mounts, like `defaultContent`; to change the plugins of a running editor, use `useExtension`.
+   * mounts, like `defaultContent` (a new one later is ignored, with a warning in development); to
+   * change the plugins of a running editor, use `useExtension` or `useCompartment`.
    */
   extension: Extension;
   /**
@@ -196,7 +197,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   // What the base and the added extensions resolve to, reusing the editor's plugins and components
   // until an extension comes or goes.
   const resolved = useMemo(
-    () => resolve(union(extension, ...added), { schema: state.schema, compartments: contents, state: store.get() }),
+    () => resolveExtension(union(extension, ...added), { schema: state.schema, compartments: contents, state: store.get() }),
     [extension, added, contents, state.schema, store],
   );
   // Before paint, as useExtension adds them, so a menu's keys are in the state before a key can come.
@@ -205,6 +206,18 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
     if (added === NONE && contents === NO_CONTENTS) return;
     update(store.get().reconfigure({ plugins: [...resolved.plugins, keys] }));
   }, [added, contents, resolved, keys, update]);
+
+  // `extension` and `schema` are read once: a new one later (made in the render, say) is ignored,
+  // which a reader can't tell, so say it once, in development.
+  const [first] = useState(() => ({ initial, schema }));
+  const warned = useRef(false);
+  useIsomorphicLayoutEffect(() => {
+    if (process.env.NODE_ENV === "production" || warned.current || (initial === first.initial && schema === first.schema)) return;
+    warned.current = true;
+    console.warn(
+      "Editor.Root reads `extension` and `schema` once, when it mounts, and ignored a new one. Make the extension outside the component or with useMemo; add to it while the editor runs with useExtension or useCompartment, or give the Root a new `key` to start again with another.",
+    );
+  }, [initial, schema, first]);
 
   // The tree holds the mode the Root mounted with; another is swapped in, and given back when the
   // prop returns to it.

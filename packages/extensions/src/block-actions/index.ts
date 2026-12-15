@@ -1,4 +1,4 @@
-import { defineKeymap, insertParagraph } from "@editor-components/core";
+import { defineCommand, insertParagraph, Priority, union } from "@editor-components/core";
 import { type Attrs, Fragment, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
@@ -85,7 +85,7 @@ const shiftSelection = (tr: Transaction, selection: Selection, offset: number) =
  * them. Doesn't apply at the start or end of their container, but in a flat list's item, where they
  * move out to the item's own level, above or below it.
  */
-export const moveBlock =
+const moveBlock =
   (dir: -1 | 1): Command =>
   (state, dispatch) => {
     const range = blockRangeOf(state);
@@ -128,8 +128,8 @@ function moveOut(state: EditorState, range: BlockRange, dir: -1 | 1, dispatch?: 
   return true;
 }
 
-/** Copy the selected blocks below themselves and select the copy, as ⌘D does. */
-export const duplicateBlock: Command = (state, dispatch) => {
+/** Copy the selected blocks below themselves and select the copy. */
+const duplicate: Command = (state, dispatch) => {
   const range = blockRangeOf(state);
   if (!range) return false;
   const slice = state.doc.slice(range.from, range.to);
@@ -208,27 +208,34 @@ export const selectBlock =
     return true;
   };
 
-/** Options for `defineBlockActions`. */
-export interface BlockActionsOptions {
-  /** Keys that move the selected blocks up and down. Default ⌘⇧↑ and ⌘⇧↓, and ⌥⇧↑ and ⌥⇧↓. */
-  moveUp?: string[];
-  moveDown?: string[];
-  /** Keys that duplicate them. Default ⌘D. */
-  duplicate?: string[];
-}
+/**
+ * Move the selected blocks above the block before them, keeping the selection on them (⌘⇧↑, ⌥⇧↑).
+ * Doesn't apply at the start of their container, but in a flat list's item, where they move out
+ * to the item's own level, above it. A named command: move its keys with `moveBlockUp.bind(keys)`.
+ */
+export const moveBlockUp = defineCommand({
+  name: "moveBlockUp",
+  keys: ["Mod-Shift-ArrowUp", "Alt-Shift-ArrowUp"],
+  priority: Priority.default,
+  fallback: moveBlock(-1),
+});
+
+/** Move the selected blocks below the block after them, as `moveBlockUp` moves them up (⌘⇧↓, ⌥⇧↓). */
+export const moveBlockDown = defineCommand({
+  name: "moveBlockDown",
+  keys: ["Mod-Shift-ArrowDown", "Alt-Shift-ArrowDown"],
+  priority: Priority.default,
+  fallback: moveBlock(1),
+});
+
+/** Copy the selected blocks below themselves and select the copy (⌘D). A named command, as `moveBlockUp` is. */
+export const duplicateBlock = defineCommand({ name: "duplicateBlock", keys: ["Mod-d"], priority: Priority.default, fallback: duplicate });
 
 /**
  * Keys for whole blocks, so everything a block's handle does by dragging can be done from the
- * keyboard: ⌘⇧↑ and ⌘⇧↓ move the blocks the selection is in, ⌘D duplicates them.
+ * keyboard: `moveBlockUp` (⌘⇧↑) and `moveBlockDown` (⌘⇧↓) move the blocks the selection is in,
+ * `duplicateBlock` (⌘D) duplicates them. Rebind one with its `bind`: `duplicateBlock.bind(["Mod-Shift-d"])`.
  */
-export function defineBlockActions({
-  moveUp = ["Mod-Shift-ArrowUp", "Alt-Shift-ArrowUp"],
-  moveDown = ["Mod-Shift-ArrowDown", "Alt-Shift-ArrowDown"],
-  duplicate = ["Mod-d"],
-}: BlockActionsOptions = {}) {
-  const keys: Record<string, Command> = {};
-  for (const key of moveUp) keys[key] = moveBlock(-1);
-  for (const key of moveDown) keys[key] = moveBlock(1);
-  for (const key of duplicate) keys[key] = duplicateBlock;
-  return defineKeymap(keys);
+export function defineBlockActions() {
+  return union(moveBlockUp.keymap, moveBlockDown.keymap, duplicateBlock.keymap);
 }

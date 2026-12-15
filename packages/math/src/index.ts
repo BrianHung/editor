@@ -11,7 +11,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { blockTypes, setTextblockType, turnInto } from "@editor-components/extensions/block-types";
+import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { Plugin } from "prosemirror-state";
 import { insertMathBlock, mathInlineFromSelection } from "./commands";
 import {
@@ -27,10 +27,10 @@ import {
   undoMathRule,
 } from "./editing";
 import { blockMathOnEnter, blockMathRule, inlineMathRules } from "./rules";
-import { isDisplayed, mathBlock, mathInline, texOf } from "./schema";
+import { isDisplayed, mathBlockSpec, mathInlineSpec, texOf } from "./schema";
 
 export { insertMathBlock } from "./commands";
-export { mathBlock, mathInline } from "./schema";
+export { mathBlockSpec, mathInlineSpec } from "./schema";
 export {
   closeMath,
   closeMathTo,
@@ -39,6 +39,7 @@ export {
   type MathExit,
   type MathSelect,
   mathEditingOf,
+  mathOpened,
   openMath,
   setMathSource,
 } from "./editing";
@@ -74,7 +75,7 @@ export const insertMathInline = defineCommand({ name: "insertMathInline", keys: 
  */
 export function defineMath({ edit = "popover", inline = true }: MathOptions = {}) {
   return union(
-    defineNodes({ math_block: mathBlock }),
+    defineNodes({ math_block: mathBlockSpec }),
     defineInputRule(() => [blockMathRule()]),
     withPriority(deleteBackward.handler(undoMathRule), Priority.highest),
     // Below the history's Backspace, which takes a conversion back first.
@@ -111,7 +112,7 @@ export function defineMath({ edit = "popover", inline = true }: MathOptions = {}
       node: "math_block",
       insert: insertMathBlock,
       // The block's text becomes the equation's TeX.
-      turnInto: turnInto(setTextblockType("math_block")),
+      turnInto: turnInto(setBlockTypeKeepingAttrs("math_block")),
     }),
     inline ? defineInlineMath() : definePlugin(inlineMathAsTex),
   );
@@ -138,7 +139,7 @@ const inlineMathAsTex = new Plugin({
 /** Inline equations: the node, its rules, ⌘⌥E and its block type. */
 const defineInlineMath = () =>
   union(
-    defineNodes({ math_inline: mathInline }),
+    defineNodes({ math_inline: mathInlineSpec }),
     defineInputRule(({ schema }) => inlineMathRules(schema)),
     insertMathInline.keymap,
     blockTypes.of({

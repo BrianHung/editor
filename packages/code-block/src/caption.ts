@@ -1,6 +1,7 @@
 import { Fragment, type Node, type NodeSpec, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
+import { defineCommand, Priority } from "@editor-components/core";
 import { targetCodeBlock } from "./schema";
 
 /*
@@ -14,7 +15,7 @@ import { targetCodeBlock } from "./schema";
  * caption. It is what sits on the page, so it takes the block's width (`layout`). Its sides isolate,
  * so Backspace and Delete never join the code or the caption with what is around them.
  */
-export const codeFigure: NodeSpec = {
+export const codeFigureSpec: NodeSpec = {
   content: "code_block code_caption",
   group: "block",
   defining: true,
@@ -28,7 +29,7 @@ export const codeFigure: NodeSpec = {
 };
 
 /** The words under a code block, in its figure: plain text, no marks. */
-export const codeCaption: NodeSpec = {
+export const codeCaptionSpec: NodeSpec = {
   content: "text*",
   marks: "",
   isolating: true,
@@ -115,9 +116,13 @@ export const setCodeCaption =
 
 /**
  * ⌘⌥M. With no caption, start one and go to it. An empty caption is taken away. Otherwise go
- * between the code and its caption.
+ * between the code and its caption. Move its key with `toggleCodeCaption.bind(keys)`, or take it off
+ * with `toggleCodeCaption.bind([])`.
  */
-export const toggleCodeCaption: Command = toggleCaption();
+export const toggleCodeCaption = defineCommand({ name: "toggleCodeCaption", keys: ["Mod-Alt-m"], priority: Priority.high });
+
+/** What `toggleCodeCaption` runs, for the selection's block. */
+export const toggleSelectedCodeCaption: Command = toggleCaption();
 
 /** `toggleCodeCaption` for the code block at `pos`. */
 export const toggleCodeCaptionAt = (pos: number): Command => toggleCaption(pos);
@@ -177,6 +182,12 @@ export const leaveCaptionToCode: Command = (state, dispatch) => {
   dispatch?.(state.tr.setSelection(inCode(state.doc, $from.before(-1))).scrollIntoView());
   return true;
 };
+
+/**
+ * Leave a caption for the end of its code: Escape. Move its key with `exitCodeCaption.bind(keys)`,
+ * or take it off with `exitCodeCaption.bind([])`.
+ */
+export const exitCodeCaption = defineCommand({ name: "exitCodeCaption", keys: ["Escape"], priority: Priority.high });
 
 /** ⌘Enter in code or its caption: a paragraph after the figure, for a code block that has one. */
 export const exitCodeFigure: Command = (state, dispatch) => {

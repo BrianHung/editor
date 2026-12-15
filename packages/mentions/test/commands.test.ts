@@ -2,7 +2,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
-import { defineMentions, insertMention, mentionBeforeToText } from "../src";
+import { defineMentions, insertMention, unmentionBackward } from "../src";
 import { deleteMentionBefore, selectMentionBefore } from "../src/commands";
 
 const extension = union(defineBasicExtension(), defineMentions());
@@ -34,10 +34,10 @@ describe("Backspace after a mention", () => {
 
   test("deleteMentionBefore deletes it whole", () => apply(extension, doc(p("hi ", mention(ada), "<a>!")), deleteMentionBefore, doc(p("hi <a>!"))));
 
-  test("mentionBeforeToText turns it back into its text, less the last character", () =>
-    apply(extension, doc(p("hi ", mention(ada), "<a>")), mentionBeforeToText, doc(p("hi @Ada Lovelac<a>"))));
+  test("unmentionBackward turns it back into its text, less the last character", () =>
+    apply(extension, doc(p("hi ", mention(ada), "<a>")), unmentionBackward, doc(p("hi @Ada Lovelac<a>"))));
 
   test("each fails with no mention just before the cursor", () => {
-    for (const command of [selectMentionBefore, deleteMentionBefore, mentionBeforeToText]) apply(extension, doc(p("hi<a> ", mention(ada))), command, null);
+    for (const command of [selectMentionBefore, deleteMentionBefore, unmentionBackward]) apply(extension, doc(p("hi<a> ", mention(ada))), command, null);
   });
 });

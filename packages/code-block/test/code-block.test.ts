@@ -1,4 +1,4 @@
-import { undo, union } from "@editor-components/core";
+import { keysOf, undo, union } from "@editor-components/core";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
@@ -11,18 +11,21 @@ import { afterEach, expect, test, vi } from "vitest";
 import {
   indentCodeLines,
   closeCodeLanguageMenu,
-  codeLanguageMenuOf,
   defineCodeBlock,
   deleteCodeBlockAt,
+  exitCodeBlock,
+  exitCodeCaption,
   languageLabel,
   normalizeLanguage,
   openCodeLanguageMenu,
   openCodeLanguageMenuAt,
+  setCodeBlock,
   setCodeCaption,
   setCodeLanguage,
   toggleCodeCaption,
   toggleCodeWrapAt,
 } from "../src";
+import { codeLanguageMenuOf } from "#internal";
 
 // jsdom measures no text; ProseMirror asks whether the caret is on a block's last line.
 Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
@@ -337,6 +340,23 @@ test("languageLabel and normalizeLanguage are the package's own, for a header of
   expect(languageLabel("typescript")).toBe("TypeScript");
   // One not in the list is called by its id.
   expect(languageLabel("zig-ish")).toBe("zig-ish");
+});
+
+test("the package's keys are named commands, so a host moves or takes off each one", () => {
+  const moved = union(defineBasicExtension(), toggleCodeCaption.bind(["Mod-Shift-m"]), exitCodeBlock.bind([]), setCodeBlock.bind([]));
+  const { view, select, press, doc } = (current = setup(moved, "<pre><code>x</code></pre>"));
+  expect(keysOf(view.state, toggleCodeCaption)).toEqual(["Mod-Shift-m"]);
+  expect(keysOf(view.state, exitCodeCaption)).toEqual(["Escape"]);
+  select(2);
+  press("Mod-Alt-m");
+  expect(view.state.doc.toString()).not.toContain("code_caption");
+  press("Mod-Shift-m");
+  expect(view.state.doc.toString()).toContain("code_caption");
+  press("Escape");
+  expect(view.state.selection.$from.parent.type.name).toBe("code_block");
+  press("Mod-Enter");
+  expect(doc()).not.toContain("paragraph");
+  expect(keysOf(view.state, setCodeBlock)).toEqual([]);
 });
 
 test("a language named like an Object member is a language like any other", () => {

@@ -11,32 +11,32 @@ interface MathEditing {
     latex: string;
     edit: MathEditMode;
     select: MathSelect;
-    opened: number;
 }
+declare const mathOpened: _editor_components_core.EffectType<number>;
 declare const mathEditingOf: (state: EditorState) => MathEditing | null;
 declare const openMath: (pos: number, select?: MathSelect) => Command;
 declare const closeMath: Command;
 declare const closeMathTo: (exit: MathExit) => Command;
 declare const setMathSource: (latex: string) => Command;
 declare const insertMathBlock: Command;
-declare const mathInline: NodeSpec;
-declare const mathBlock: NodeSpec;
+declare const mathInlineSpec: NodeSpec;
+declare const mathBlockSpec: NodeSpec;
 interface MathOptions {
     edit?: MathEditMode;
     inline?: boolean;
 }
 declare const insertMathInline: _editor_components_core.NamedCommand;
 declare function defineMath({ edit, inline }?: MathOptions): _editor_components_core.Extension<string, string>;
-export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, closeMath, closeMathTo, defineMath, insertMathBlock, insertMathInline, mathBlock, mathEditingOf, mathInline, openMath, setMathSource };
+export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, closeMath, closeMathTo, defineMath, insertMathBlock, insertMathInline, mathBlockSpec, mathEditingOf, mathInlineSpec, mathOpened, openMath, setMathSource };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";
 import * as react from "react";
 import { PartProps, VirtualAnchor, NodeViewComponentProps } from "@editor-components/react";
 import { MathExit } from "@editor-components/math";
-declare function Input(props: PartProps<"textarea">): react.JSX.Element;
-declare function Done({ children, onClick, render, ...props }: PartProps<"button">): react.JSX.Element;
-declare function ErrorMessage({ render, ...props }: PartProps<"p">): react.JSX.Element | null;
+declare const Input: react.ForwardRefExoticComponent<Omit<PartProps<"textarea">, "ref"> & react.RefAttributes<HTMLTextAreaElement>>;
+declare const Done: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const ErrorMessage: react.ForwardRefExoticComponent<Omit<PartProps<"p">, "ref"> & react.RefAttributes<HTMLParagraphElement>>;
 declare const editor_Done: typeof Done;
 declare const editor_ErrorMessage: typeof ErrorMessage;
 declare const editor_Input: typeof Input;

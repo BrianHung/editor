@@ -91,7 +91,7 @@ export const setToggleHeading =
   };
 
 /** Make the toggle heading at the cursor a plain heading again: what was inside follows it. */
-export const unsetToggleHeading: Command = (state, dispatch) => {
+const unsetToggleHeading: Command = (state, dispatch) => {
   const at = toggleHeadingAt(state);
   if (!at) return false;
   if (dispatch) {

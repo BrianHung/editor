@@ -1,7 +1,7 @@
 import { defineCodeBlock } from "@editor-components/code-block";
 import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
 import { defineCodeBlockViews } from "@editor-components/code-block/react";
-import { createState, resolve, union } from "@editor-components/core";
+import { createState, resolveExtension, union } from "@editor-components/core";
 import { defineBold } from "@editor-components/extensions/bold";
 import { defineCode } from "@editor-components/extensions/code";
 import { defineDoc } from "@editor-components/extensions/doc";
@@ -95,7 +95,7 @@ test("a document, its JSON and its Markdown draw the same message, with the comp
 });
 
 /** A schema of the extension's: the same nodes and marks as the messages', if not their very schema. */
-const docSchema = () => resolve(extension).schema;
+const docSchema = () => resolveExtension(extension).schema;
 
 test("it renders on a server, Markdown and node views and all", () => {
   const html = renderToString(
@@ -220,7 +220,7 @@ test("copy: without Markdown, blocks are their text a blank line apart, a divide
   const range = document.createRange();
   range.setStart(textIn(root.querySelector("p")), 0);
   range.setEnd(textIn(root.querySelector("p:last-child")), 3);
-  expect(copyOf(range, root, docSchema())?.text).toBe("One\n\nTwo");
+  expect(copyOf(range, { root, schema: docSchema() })?.text).toBe("One\n\nTwo");
 });
 
 test("copy: a selection that leaves the message is the page's to copy", () => {
@@ -229,7 +229,7 @@ test("copy: a selection that leaves the message is the page's to copy", () => {
   const range = document.createRange();
   range.setStart(textIn(root), 0);
   range.setEndAfter(container);
-  expect(copyOf(range, root, docSchema())).toBeNull();
+  expect(copyOf(range, { root, schema: docSchema() })).toBeNull();
 });
 
 test("a code block's Copy copies its code with no view", async () => {

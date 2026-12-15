@@ -1,4 +1,4 @@
-import { defineEffect, defineFacet, getText, isEditable, type Extension, facetValue } from "@editor-components/core";
+import { defineCompartment, defineEffect, defineFacet, getText, isEditable, facetValue } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import type { Attachment, ComposerConfig, ComposerState, SendRule } from "./types";
@@ -16,10 +16,6 @@ export interface PluginState {
   pending: Sent | null;
   /** The tray, or null with no `attachments` option. */
   attachments: readonly Attachment[] | null;
-  editing: boolean;
-  placeholder: string | null;
-  /** A reply to the conversation is coming in: nothing sends until it is done or stopped. */
-  streaming: boolean;
   /** The messages sent from the box, oldest first, for `recallPrevious` to bring back; not saved edits. */
   history: readonly Node[];
   /** Which of `history` the box shows, unchanged since it was recalled; null for anything else. */
@@ -43,7 +39,33 @@ export const refused = defineEffect<string>();
 /** The box shows this message of its history again, or, null, is empty again after the newest. */
 export const recalling = defineEffect<number | null>();
 
+/**
+ * Rules that hold a message back, each giving the reason it can't go or null; the first reason, in
+ * priority order, wins: `sendRules.of((state) => (tooLong(state) ? "Too long" : null))`.
+ */
 export const sendRules = defineFacet<SendRule>({ name: "sendRules" });
+
+/**
+ * What the app shows the box as: whether it edits a message already sent, its placeholder, and
+ * whether a reply is streaming. Each field is the first (highest) input's that sets it. Give the
+ * values to `defineComposer`, or hold them in a compartment of your own to change them while the
+ * editor runs: `settings.swap(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`,
+ * which is not an edit. `Composer.Root` sets them from its props, above both.
+ */
+export const composerConfig = defineFacet<ComposerConfig, Required<ComposerConfig>>({
+  name: "composerConfig",
+  combine: (inputs) => ({
+    editing: inputs.find((input) => input.editing !== undefined)?.editing ?? false,
+    placeholder: inputs.find((input) => input.placeholder !== undefined)?.placeholder ?? null,
+    streaming: inputs.find((input) => input.streaming !== undefined)?.streaming ?? false,
+  }),
+});
+
+/** The settings `Composer.Root` swaps in from its props, ahead of `defineComposer`'s own. */
+export const rootSettings = defineCompartment("composer-root");
+
+/** What the box is shown as in `state`. */
+export const configOf = (state: EditorState): Required<ComposerConfig> => facetValue(state, composerConfig);
 
 /**
  * The tray was asked to take focus (`focusAttachments`, ← or ↑ from the start of the text): an event,
@@ -51,8 +73,6 @@ export const sendRules = defineFacet<SendRule>({ name: "sendRules" });
  * with `useEffectListener(trayFocusRequested, …)`.
  */
 export const trayFocusRequested = defineEffect<null>();
-/** What the app shows the box as. */
-export const configured = defineEffect<ComposerConfig>();
 /** A file going into the tray: with its text when it is text pasted. */
 export interface Attaching {
   file: File;
@@ -74,8 +94,8 @@ export const none: readonly Attachment[] = [];
 export function composerOf(state: EditorState): ComposerState | null {
   const value = key.getState(state);
   if (!value) return null;
-  const { pending, attachments, editing, placeholder, streaming } = value;
-  return { pending: !!pending, attachments: attachments ?? none, editing, placeholder, streaming };
+  const { pending, attachments } = value;
+  return { pending: !!pending, attachments: attachments ?? none, ...configOf(state) };
 }
 
 /** The files in the tray: none without `defineComposer`'s `attachments`. */
@@ -95,11 +115,18 @@ export const isPending = (state: EditorState): boolean => !!key.getState(state)?
 /** Whether a message would go but for the rules: there is something to send, every file is in, nothing is pending or streaming, and the editor can edit. */
 export function ready(state: EditorState): boolean {
   const value = key.getState(state);
-  return !!value && !value.pending && !value.streaming && !isEmpty(state) && isEditable(state) && (value.attachments ?? none).every((a) => a.status === "done");
+  return (
+    !!value &&
+    !value.pending &&
+    !configOf(state).streaming &&
+    !isEmpty(state) &&
+    isEditable(state) &&
+    (value.attachments ?? none).every((a) => a.status === "done")
+  );
 }
 
 /**
- * Why the message can't go, from the first `refuseSend` rule that says, or null. Null too while
+ * Why the message can't go, from the first of the `sendRules` that says, or null. Null too while
  * there is nothing to send: a rule is asked only about a message that would otherwise go.
  */
 export function sendRefusalOf(state: EditorState): string | null {
@@ -110,9 +137,3 @@ export function sendRefusalOf(state: EditorState): string | null {
   }
   return null;
 }
-
-/**
- * A rule that holds a message back, giving the reason it can't go or null; the first reason, in
- * priority order, wins.
- */
-export const refuseSend = (rule: SendRule): Extension<never, never> => sendRules.of(rule);

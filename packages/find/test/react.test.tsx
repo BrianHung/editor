@@ -4,6 +4,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { openFind } from "@editor-components/find";
 import type { EditorView } from "prosemirror-view";
+import { createRef } from "react";
 import { afterEach, expect, test } from "vitest";
 import { defineFind } from "../src";
 import { Find, useFind } from "../src/react";
@@ -66,4 +67,39 @@ test("the find bar: typing finds, Enter and Shift-Enter move, options toggle, Es
   await act(async () => void fireEvent.keyDown(input, { key: "Escape" }));
   expect(document.activeElement).toBe(view.dom);
   expect(input.value).toBe("tea");
+});
+
+const root = createRef<HTMLDivElement>();
+const input = createRef<HTMLInputElement>();
+const count = createRef<HTMLSpanElement>();
+const next = createRef<HTMLButtonElement>();
+const toggle = createRef<HTMLButtonElement>();
+
+function Refs() {
+  return (
+    <Find.Root value={useFind()} ref={root}>
+      <Find.Input ref={input} />
+      <Find.Count ref={count} />
+      <Find.Next ref={next}>Down</Find.Next>
+      <Find.Toggle option="caseSensitive" ref={toggle}>
+        Aa
+      </Find.Toggle>
+    </Find.Root>
+  );
+}
+
+test("every part takes a ref to the element it draws, as Base UI's parts do", async () => {
+  render(
+    <Editor.Root extension={union(defineBasicExtension(), defineFind())} defaultContent="<p>Tea</p>">
+      <Editor.Content />
+      <Refs />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  expect(root.current?.dataset.slot).toBe("find");
+  // The field's ref is find's own too, which ⌘F focuses.
+  expect(input.current?.dataset.slot).toBe("find-input");
+  expect(count.current?.dataset.slot).toBe("find-count");
+  expect(next.current?.dataset.slot).toBe("find-next");
+  expect(toggle.current?.dataset.slot).toBe("find-toggle");
 });

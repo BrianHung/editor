@@ -1,5 +1,5 @@
 import {
-  asSuggestion,
+  allowDocChange,
   changedMapping,
   changedRanges,
   defineFacet,
@@ -347,7 +347,7 @@ function asProposal(edit: Transaction, state: EditorState): Transaction {
     struck.every(({ pos, node }) => proposal.doc.nodeAt(proposal.mapping.map(pos, 1))?.eq(node)) &&
     settlesAsMade(state, tr, proposal);
   const recorded = proposal && exact(proposal) ? placing(proposal, tr) : replacingBlocks(tr, generateId);
-  return asSuggestion(recorded.setMeta(suggestChangesKey, { skip: true }));
+  return allowDocChange(recorded.setMeta(suggestChangesKey, { skip: true }));
 }
 
 /**
@@ -357,7 +357,7 @@ function asProposal(edit: Transaction, state: EditorState): Transaction {
  */
 const suggest = (tr: Transaction, state: EditorState) => {
   if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isSkipped(tr) || isAllowedDocChange(tr)) return tr;
-  return isHistoryTransaction(tr) ? asSuggestion(tr) : asProposal(tr, state);
+  return isHistoryTransaction(tr) ? allowDocChange(tr) : asProposal(tr, state);
 };
 
 /**

@@ -6,12 +6,18 @@ export interface UseCopy {
   copy: (text: string) => void;
 }
 
+/** Options for `useCopy`. */
+export interface UseCopyOptions {
+  /** How long `copied` stays true after a copy, in ms. Default 1500. */
+  duration?: number;
+}
+
 /**
  * Copy text to the clipboard, with `copied` true for `duration` ms after (for a "Copied" label or a
  * check), from the last copy. A refused copy (no permission, or the page isn't focused) copied
  * nothing, so nothing shows.
  */
-export function useCopy(duration = 1500): UseCopy {
+export function useCopy({ duration = 1500 }: UseCopyOptions = {}): UseCopy {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);

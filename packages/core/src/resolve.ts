@@ -1,7 +1,7 @@
 import { inputRules, type InputRule } from "prosemirror-inputrules";
 import { keymap } from "prosemirror-keymap";
 import type { Schema } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, type PluginKey } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, type PluginKey, type Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import { clickCount } from "./clicks";
 import {
@@ -16,7 +16,21 @@ import {
   Priority,
 } from "./extension";
 import { transactionLog } from "./listen";
-import { byFacet, configuration, type Facet, facets, isInput, locate, type MarkComponent, type NodeComponent, outputOf, sameItems } from "./facet";
+import { addEffects, defineEffect, effectsIn } from "./effect";
+import {
+  type Built,
+  byFacet,
+  configuration,
+  type Facet,
+  facets,
+  isInput,
+  locate,
+  type MarkComponent,
+  type NodeComponent,
+  outputOf,
+  sameItems,
+  type Swapped,
+} from "./facet";
 import { assertIn, schemaOf } from "./schema";
 
 /**
@@ -47,15 +61,15 @@ export interface Components {
 }
 
 /** What an editor is made of, resolved from its extensions: ProseMirror's own schema and plugins. */
-export interface Resolved<Nodes extends string = string, Marks extends string = string> {
+export interface ResolvedExtension<Nodes extends string = string, Marks extends string = string> {
   schema: Schema<Nodes, Marks>;
   plugins: Plugin[];
   /** Framework components that draw nodes and marks; the same objects while their contents are the same. */
   components: Components;
 }
 
-/** Options for `resolve`. */
-export interface ResolveOptions {
+/** Options for `resolveExtension`. */
+export interface ResolveExtensionOptions {
   /** The schema to use, which must hold the tree's nodes and marks. Made from them by default. */
   schema?: Schema;
   /** What each compartment holds, where it isn't what the tree gives it. */
@@ -121,10 +135,10 @@ const NO_CONTENTS: ReadonlyMap<CompartmentRef, Extension> = new Map();
  * tree's nodes and marks must already be in it. Given a `state`, the plugins its configuration made
  * are handed back where their parts are unchanged, so `state.reconfigure` keeps their state.
  */
-export function resolve<E extends Extension>(
+export function resolveExtension<E extends Extension>(
   extension: E,
-  { schema: existing, compartments = NO_CONTENTS, state }: ResolveOptions = {},
-): Resolved<NodesOf<E>, MarksOf<E>> {
+  { schema: existing, compartments = NO_CONTENTS, state }: ResolveExtensionOptions = {},
+): ResolvedExtension<NodesOf<E>, MarksOf<E>> {
   const parts = flatten(extension, compartments);
   const groups = byFacet(parts);
   const schema = existing ?? schemaOf(groups);
@@ -220,7 +234,7 @@ export function resolve<E extends Extension>(
   const marks = Object.keys(markComponents).length ? markComponents : NONE;
   const components = old && sameRecord(old.components.nodes, nodes) && sameRecord(old.components.marks, marks) ? old.components : { nodes, marks };
   // A new configuration gets a new plugin to mark it, so its states are found to have its values.
-  const built = configuration(values, extension, compartments, { parts, ...made, keymaps, rulesPlugin, viewsPlugin, components });
+  const built = configuration(values, extension, compartments, { parts, ...made, keymaps, rulesPlugin, viewsPlugin, components }, applySwaps);
   plugins.push(built.plugin);
   const out = firstOfEachKey(plugins);
   built.plugins = out;
@@ -241,3 +255,32 @@ function firstOfEachKey(plugins: Plugin[]): Plugin[] {
     return true;
   });
 }
+
+/** A compartment given other contents by a transaction: `compartment.swap`. */
+export const swapped = defineEffect<{ compartment: CompartmentRef; extension: Extension }>();
+
+/**
+ * The facet values `built`'s tree has with `contents` in its compartments, or null when the change
+ * reaches past facet values (plugins, keys, rules, nodes, views), which only a new configuration
+ * makes.
+ */
+export function swappedValues(built: Built, contents: ReadonlyMap<CompartmentRef, Extension>): Swapped | null {
+  const groups = byFacet(flatten(built.root, contents));
+  const before = byFacet(built.made.parts);
+  for (const facet of Object.values(facets)) if (!sameItems(groups.get(facet) ?? [], before.get(facet) ?? [])) return null;
+  const values = new Map<AnyFacet, unknown>();
+  for (const [facet, list] of groups) values.set(facet, facet.combine(list.map((p) => p.value)));
+  return { built, contents, values };
+}
+
+/** What `built`'s compartments hold after `tr`'s swaps: its marking plugin's state, which `facetValue` reads. */
+function applySwaps(built: Built, tr: Transaction, value: Swapped | null): Swapped | null {
+  let next = value;
+  for (const { compartment, extension } of effectsIn(tr, swapped))
+    next = swappedValues(built, new Map(next?.contents ?? built.contents).set(compartment, extension)) ?? next;
+  return next;
+}
+
+/** Add the effect that swaps what `compartment` holds for `extension`. Returns `tr`. */
+export const addSwap = (tr: Transaction, compartment: CompartmentRef, extension: Extension): Transaction =>
+  addEffects(tr, swapped.of({ compartment, extension })).setMeta("addToHistory", false);

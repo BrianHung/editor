@@ -4,7 +4,7 @@ import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
 import { afterEach, describe, expect, test } from "vitest";
-import { addBlock, blockRangeAt, deleteBlock, duplicateBlock, moveBlock, selectBlock } from "../src/block-actions";
+import { addBlock, blockRangeAt, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp, selectBlock } from "../src/block-actions";
 import { backgroundOf, colorOf, colorSerializer, defineColor, paletteCSS, setBackground, setBlockColor, setColor } from "../src/color";
 import { defineDoc } from "../src/doc";
 import { defineParagraph } from "../src/paragraph";
@@ -90,13 +90,13 @@ describe("moving blocks from the keyboard", () => {
       },
     ]);
     select(posOf(view, "t"));
-    run(moveBlock(1));
+    run(moveBlockDown);
     expect(view.state.doc.firstChild!.type.name).toBe("bullet_list");
     expect(run(selectBlock(posOf(view, "t") - 1))).toBe(true);
-    run(moveBlock(-1));
+    run(moveBlockUp);
     expect(view.state.doc.firstChild!.type.name).toBe("toggle_heading");
     select(posOf(view, "h"));
-    expect(run(moveBlock(-1))).toBe(false);
+    expect(run(moveBlockUp)).toBe(false);
     expect(view.state.doc.child(1).toString()).toBe('bullet_list(list_item(paragraph("p"), heading("h")))');
   });
 });
@@ -159,7 +159,7 @@ class Span extends Selection {
 test("moving a block keeps a selection of any kind on it, mapped by its own map", () => {
   const { view, run } = page("<p>one</p><p>two</p>");
   view.dispatch(view.state.tr.setSelection(new Span(view.state.doc.resolve(1), view.state.doc.resolve(3))));
-  run(moveBlock(1));
+  run(moveBlockDown);
   expect(blocks(view)).toEqual(["two", "one"]);
   expect(view.state.selection).toBeInstanceOf(Span);
   expect([view.state.selection.anchor, view.state.selection.head]).toEqual([6, 8]);

@@ -3,14 +3,13 @@ import {
   closeMediaPicker,
   type MediaAlign,
   mediaAttrsOf,
-  mediaPickerOf,
   type MediaWidth,
   openMediaPickerAt,
   removeMediaAt,
   retryMediaUpload,
   setMediaAttrs,
 } from "@editor-components/media";
-import { mediaUploadAt, spansWidth } from "#internal";
+import { mediaPickerOf, mediaUploadAt, spansWidth } from "#internal";
 import { shallowEqual, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";

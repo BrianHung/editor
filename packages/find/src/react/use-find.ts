@@ -15,12 +15,6 @@ import { elementAnchor, shallowEqual, useEditorState, useEditorView, type Virtua
 import type { Command } from "prosemirror-state";
 import { type RefObject, useCallback, useMemo, useRef } from "react";
 
-/** Options for `UseFind.close`. */
-export interface CloseOptions {
-  /** Give the text its focus back. Default true. */
-  focus?: boolean;
-}
-
 /** Find in the nearest `<Editor.Root>`, and what can be done with it; what `Find`'s parts are built from. */
 export interface UseFind extends FindState {
   /** The editor's element, to position a find bar against. */
@@ -43,8 +37,8 @@ export interface UseFind extends FindState {
   replace: () => void;
   /** Replace every match, as one undoable change. */
   replaceAll: () => void;
-  /** Close find, leaving the current match selected. By default the text gets its focus back. */
-  close: (options?: CloseOptions) => void;
+  /** Close find, leaving the current match selected. The text gets its focus back unless `focus` is false. */
+  close: (options?: { focus?: boolean }) => void;
   /** The find field, which `Find.Input` attaches; a field of your own attaches it to take focus from `show`. */
   inputRef: RefObject<HTMLInputElement | null>;
 }
@@ -78,7 +72,7 @@ export function useFind(): UseFind {
       setReplacement: (replacement: string) => void run(setFindReplacement(replacement)),
       replace: () => void run(replaceMatch),
       replaceAll: () => void run(replaceAllMatches),
-      close: ({ focus = true }: CloseOptions = {}) => {
+      close: ({ focus = true } = {}) => {
         if (run(closeFind) && focus) view?.focus();
       },
       inputRef,

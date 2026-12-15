@@ -22,14 +22,12 @@ export {
 } from "./dates";
 export { mentionLocaleOf } from "./locale";
 export {
-  changeMentionDate,
   closeDatePicker,
   type DateChange,
   type DatePicker,
   dateMention,
   datePickerOf,
   dateValueOf,
-  hasDatePicker,
   type InsertDateMentionOptions,
   insertDateMention,
   insertToday,

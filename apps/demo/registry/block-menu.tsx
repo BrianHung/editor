@@ -4,7 +4,7 @@ import { Menu } from "@base-ui/react/menu";
 import { findBlock } from "@editor-components/block-ids";
 import { codeLanguages, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
 import { defineKeymap, sequence } from "@editor-components/core";
-import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
+import { type BlockRange, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf, type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { shallowEqual, useEditorState, useEditorView, useExtension } from "@editor-components/react";
@@ -460,7 +460,7 @@ function Items({
               icon={<EditorIcons.moveUp className={icon} />}
               shortcut="⌘⇧↑"
               disabled={block.startIndex === 0}
-              onClick={() => run(onBlock(block, moveBlock(-1)))}
+              onClick={() => run(onBlock(block, moveBlockUp))}
             >
               Move up
             </EditorMenuItem>
@@ -468,7 +468,7 @@ function Items({
               icon={<EditorIcons.moveDown className={icon} />}
               shortcut="⌘⇧↓"
               disabled={block.endIndex >= block.parent.childCount}
-              onClick={() => run(onBlock(block, moveBlock(1)))}
+              onClick={() => run(onBlock(block, moveBlockDown))}
             >
               Move down
             </EditorMenuItem>

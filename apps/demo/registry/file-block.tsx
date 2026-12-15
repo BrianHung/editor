@@ -2,7 +2,7 @@
 
 import { Field } from "@base-ui/react/field";
 import { Popover } from "@base-ui/react/popover";
-import { defineFileViews, FileRow, MediaBlock, type UseFileBlock, useFileBlock, useFilePicker } from "@editor-components/media/react";
+import { defineFileViews, MediaBlock, type UseFileBlock, useFileBlock, useFilePicker } from "@editor-components/media/react";
 import { type NodeViewComponentProps, usePortalContainer } from "@editor-components/react";
 import { type FormEvent, forwardRef, useCallback, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -133,9 +133,9 @@ export const FileBlock = forwardRef<HTMLElement, NodeViewComponentProps>(functio
   return (
     <MediaBlock.Root {...props} ref={ref} fill>
       <MediaBlock.Frame ref={frame}>
-        <FileRow>
+        <MediaBlock.FileRow>
           <FileMenu anchor={anchor} />
-        </FileRow>
+        </MediaBlock.FileRow>
       </MediaBlock.Frame>
     </MediaBlock.Root>
   );

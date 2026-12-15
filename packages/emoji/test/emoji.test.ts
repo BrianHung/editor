@@ -2,7 +2,8 @@ import { autocompleteOf } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { configureEmojiCompletions, defineEmoji, defineEmojiCompletions, emojiStoreOf, searchEmoji } from "../src";
+import { defineEmoji, defineEmojiCompletions } from "../src";
+import { completionOptions, emojiStoreOf, listOptions, searchEmoji } from "#internal";
 import { createEmojiStore } from "@emoji-components/core";
 import data from "@emoji-components/data/en/iamcal.json";
 import { emojiStore } from "./data";
@@ -120,19 +121,20 @@ test("`:` completes emoji after two characters, best first; an emoticon offers n
   expect(autocompleteOf(view.state)).toBeNull();
 });
 
-test("configureEmojiCompletions sets how the : list offers emoji over the source's own options, option by option", async () => {
+test("options swapped in say how the : list offers emoji over the source's own, option by option", async () => {
   const { type, view, press } = editor();
   const labels = () => autocompleteOf(view.state)?.options.map((o) => o.completion.label);
-  expect(configureEmojiCompletions({ limit: 2 })(view.state)).toBe(true);
-  configureEmojiCompletions({ limit: 2 })(view.state, view.dispatch);
+  const two = completionOptions.of({ limit: 2 });
+  expect(listOptions.swap(two)(view.state)).toBe(true);
+  listOptions.swap(two)(view.state, view.dispatch);
   // The same again changes nothing, so it doesn't apply.
-  expect(configureEmojiCompletions({ limit: 2 })(view.state)).toBe(false);
+  expect(listOptions.swap(two)(view.state)).toBe(false);
   type("hi :smi");
   await settle();
   expect(labels()).toHaveLength(2);
   press("Escape");
   // Left out, an option is the source's own again: three, from `defineEmojiCompletions({ limit: 3 })`.
-  configureEmojiCompletions({ minQuery: 1 })(view.state, view.dispatch);
+  listOptions.swap(completionOptions.of({ minQuery: 1 }))(view.state, view.dispatch);
   type(" :s");
   await settle();
   expect(labels()).toHaveLength(3);

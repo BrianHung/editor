@@ -155,7 +155,7 @@ const around = (state: EditorState, test: (node: Node) => boolean) => {
 };
 
 /** Whether the selection is inside a node of `type`. */
-export function isInside(source: StateLike, type: NodeType | string): boolean {
+function isInside(source: StateLike, type: NodeType | string): boolean {
   const state = stateOf(source);
   const node = nodeType(state.schema, type);
   return !!node && around(state, (n) => n.type === node);

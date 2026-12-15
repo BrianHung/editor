@@ -21,7 +21,7 @@ CSS tokens for the style, and components you copy into your project and own.
    ProseMirror left out:
    - `union`, `withPriority` and ten facets: node, mark, node attribute, block marks, plugin, dispatch
      filter, keymap, input rule, node view and component (a React node view, drawn by
-     react-prosemirror). `resolve` turns them into a schema and plugins; `createState` into an
+     react-prosemirror). `resolveExtension` turns them into a schema and plugins; `createState` into an
      `EditorState`.
    - A mode (`defineMode`: edit, suggest, comment or view) in a compartment, enforced by one
      `filterTransaction`, as CodeMirror's `readOnly` facet with its transaction filter.
@@ -75,7 +75,7 @@ Like shadcn, the library gets you started and then gets out of your way. Leaving
 - **Your documents are ProseMirror JSON**, with ProseMirror's own node names. No block format of
   ours is stored anywhere.
 - **The editor is ProseMirror.** `useEditorView()` is a plain `EditorView`, `useEditorState()` a
-  plain `EditorState`, and `resolve(extension)` gives you `{ schema, plugins }`. Hand those to any
+  plain `EditorState`, and `resolveExtension(extension)` gives you `{ schema, plugins }`. Hand those to any
   ProseMirror setup and drop our core.
 - **The extensions are plain plugins, keymaps and input rules.** Each is a short file you can copy
   out.
@@ -173,7 +173,7 @@ rules, with examples, are in [API conventions](docs/api-conventions.md).
 - **Dry runs.** A command with no `dispatch` only answers, from the state it is given, building no
   state of its own, as prosemirror-commands' do; a test runs every exported command so.
 - **Per-editor state.** A plugin factory (`definePlugin(() => …)`) runs once per editor, and
-  `resolve(extension, { schema, state })` hands the editor's own plugins back when it is
+  `resolveExtension(extension, { schema, state })` hands the editor's own plugins back when it is
   reconfigured, as CodeMirror's `Configuration.resolve` reads the old state's configuration and
   builds a new one, leaving the old as it was; no table keyed by schema shares them between editors. A plugin given as an object is in every editor
   made from the extension, so what changes per editor lives in plugin state or the plugin's view,
@@ -243,14 +243,14 @@ reasons live here.
   Every mode lets through another peer's edit, so the documents never part, and a change marked
   with `allowDocChange`: the app's own (loading a newer version, an upload putting its address in),
   which a suggest mode makes as it is. `"suggest"` lets through what leaves the document alone, a
-  change marked `asSuggestion` (a package that records suggestions rewrites each local change in a
-  dispatch filter), and what plugins append to those. `"comment"` and `"view"` let through what
+  change marked `allowDocChange` (a package that records suggestions rewrites each local change in a
+  dispatch filter and marks what it wrote), and what plugins append to those. `"comment"` and `"view"` let through what
   leaves the document and the stored marks alone. A read-only mode isn't editable and says so to
   assistive technology; it can still take focus, so its text can be selected and copied.
   The modes stay in core, a closed union, on purpose. They are the access levels a shared document
   has (edit, suggest, comment, view, as Google Docs and Notion have them), not one package's policy:
   every package that edits asks `isEditable`, `Editor.Root` takes a `mode` while depending on core
-  alone, and the filter that enforces them knows only markers (`asSuggestion`, `allowDocChange`),
+  alone, and the filter that enforces them knows only one marker (`allowDocChange`),
   not how review records a suggestion. `"comment"` behaves as `"view"` in core; it differs in what
   the app shows and in which features (comments) work. A fifth mode is a breaking change, made
   knowingly, since an exhaustive `switch` over `EditorMode` stops compiling.
@@ -416,7 +416,7 @@ features, without a cycle); `scripts/check-deps.mjs` holds it. The [README](READ
 
 | Package | What | Runs in |
 |---|---|---|
-| `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, commands and helpers over a state or view; `/binding` has `rebaseTransaction` and `recordTransactions`, for a view whose state is kept outside it (`Editor.Root`): a transaction rebase is about a view that lags its state, which a plain `EditorView` never does, so the main entry reads as a state and a view. It stays in core rather than `react` because nothing in it is React's: any binding that keeps state outside the view needs it | any JS, ProseMirror only |
+| `@editor-components/core` | `union`, facets, priority, `resolveExtension`, `createState`, commands and helpers over a state or view; `/binding` has `rebaseTransaction` and `recordTransactions`, for a view whose state is kept outside it (`Editor.Root`): a transaction rebase is about a view that lags its state, which a plain `EditorView` never does, so the main entry reads as a state and a view. It stays in core rather than `react` because nothing in it is React's: any binding that keeps state outside the view needs it | any JS, ProseMirror only |
 | `@editor-components/markdown` | Markdown in and out, from each package's rules | any JS |
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, anchors for popovers (`VirtualAnchor`), and `tokens.css`, `base.css`, `content.css` (every package's styles), `theme.css`, `shadcn.css` | React |
 | `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/link`) | any JS |

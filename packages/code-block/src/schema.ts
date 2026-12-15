@@ -99,9 +99,9 @@ const parseDOM: TagParseRule[] = [
 
 /**
  * A block of code in a language (`attrs.language`, '' for plain text), with no marks. `wrap` says
- * whether long lines wrap or scroll. A caption puts it in a `code_figure` (see `codeFigure`).
+ * whether long lines wrap or scroll. A caption puts it in a `code_figure` (see `codeFigureSpec`).
  */
-export const codeBlock: NodeSpec = {
+export const codeBlockSpec: NodeSpec = {
   attrs: { language: { default: "", validate: "string" }, wrap: { default: false, validate: "boolean" } },
   content: "text*",
   marks: "",

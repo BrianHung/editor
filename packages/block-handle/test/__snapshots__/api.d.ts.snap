@@ -23,8 +23,8 @@ export { type BlockHandleState, type BlockHover, blockHandleOf, blockHoverOf, cl
 
 // ./react
 import * as react from "react";
-import { MouseEvent, DragEvent, ComponentPropsWithRef, ReactNode } from "react";
-import { VirtualAnchor, RenderProp } from "@editor-components/react";
+import { MouseEvent, DragEvent, ReactNode } from "react";
+import { VirtualAnchor, PartProps, RenderProp } from "@editor-components/react";
 import { BlockRange } from "@editor-components/extensions/block-actions";
 interface UseBlockHandle {
     open: boolean;
@@ -54,17 +54,14 @@ declare function Root({ value, children, }: {
     value: UseBlockHandle;
     children?: ReactNode;
 }): react.JSX.Element;
-type ButtonProps = ComponentPropsWithRef<"button"> & {
-    render?: RenderProp<"button">;
-};
-interface AddProps extends ButtonProps {
+interface AddProps extends PartProps<"button"> {
     insertText?: string;
 }
-declare function Add({ insertText, onMouseDown, onClick, ...props }: AddProps): react.JSX.Element;
-interface DragProps extends ButtonProps {
+declare const Add: react.ForwardRefExoticComponent<Omit<AddProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+interface DragProps extends PartProps<"button"> {
     render?: RenderProp<"button">;
 }
-declare function Drag({ onMouseDown, onDragStart, onClick, ...props }: DragProps): react.JSX.Element;
+declare const Drag: react.ForwardRefExoticComponent<Omit<DragProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const parts_Add: typeof Add;
 type parts_AddProps = AddProps;
 declare const parts_Drag: typeof Drag;
@@ -78,4 +75,4 @@ interface BlockHandleLabels {
     drag: string;
 }
 declare const BlockHandleLabels: react.Context<Partial<BlockHandleLabels>>;
-export { parts as BlockHandle, type AddProps as BlockHandleAddProps, type DragProps as BlockHandleDragProps, BlockHandleLabels, type UseBlockHandle, useBlockHandle };
+export { parts as BlockHandle, BlockHandleLabels, type UseBlockHandle, useBlockHandle };

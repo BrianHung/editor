@@ -5,7 +5,7 @@ import { undo } from "prosemirror-history";
 import type { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { expect, test } from "vitest";
-import { moveBlock } from "@editor-components/extensions/block-actions";
+import { moveBlockUp } from "@editor-components/extensions/block-actions";
 import { TextSelection } from "prosemirror-state";
 import { definePageAttrs, definePageTitle, pageAttrsOf, pageTitleOf, setPageAttrs } from "../src";
 import { DEFAULT_PAGE_ATTRS } from "#internal";
@@ -61,7 +61,7 @@ test("a title is the page's first node: every page has one, and blocks don't mov
   expect(pageTitleOf(parsed)).toBe("Notes");
   expect(pageTitleOf(createState(defineBasicExtension()))).toBe(null);
   const inFirst = parsed.apply(parsed.tr.setSelection(TextSelection.create(parsed.doc, parsed.doc.firstChild!.nodeSize + 1)));
-  expect(moveBlock(-1)(inFirst)).toBe(false);
+  expect(moveBlockUp(inFirst)).toBe(false);
 });
 
 test("Backspace at the start of the first block never selects or erases the title", () => {

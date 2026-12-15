@@ -7,7 +7,7 @@ import { defineHeading } from "@editor-components/extensions/heading";
 import { defineHorizontalRule, insertHorizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { toggleBulletList, toggleOrderedList } from "@editor-components/extensions/list";
 import { openLinkEditor } from "@editor-components/link-popover";
-import { defaultMentionKinds, mentionBeforeToText } from "@editor-components/mentions";
+import { defaultMentionKinds, unmentionBackward } from "@editor-components/mentions";
 import { Editor, shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { MediaUpload } from "@editor-components/media";
@@ -49,7 +49,7 @@ export function slackMessage() {
     withPriority(
       defineKeymap({
         Backspace: (state, dispatch, view) => {
-          if (!mentionBeforeToText(state, dispatch)) return false;
+          if (!unmentionBackward(state, dispatch)) return false;
           if (view) openCompletion(view.state, view.dispatch, view);
           return true;
         },

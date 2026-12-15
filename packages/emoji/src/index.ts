@@ -1,12 +1,17 @@
-import { defineInputRule, definePlugin, union } from "@editor-components/core";
+import { defineInputRule, definePlugin, Priority, union, withPriority } from "@editor-components/core";
 import type { EmojiStore } from "@emoji-components/core";
 import { emojiShortcodeRule } from "./rules";
-import { emojiConfig, emojiPlugin, emojiStoreOf, recordTypedEmoji } from "./store";
+import { emojiConfig, emojiPlugin, emojiStoreOf, listOptions, recordTypedEmoji, suppliedStore } from "./store";
 
 export { insertEmoji } from "./commands";
 export { defineEmojiCompletions, type EmojiCompletion, type EmojiCompletionsOptions } from "./completions";
-export { type EmojiMatch, type SearchEmojiOptions, searchEmoji } from "./search";
-export { configureEmojiCompletions, emojiStoreOf, supplyEmojiStore } from "./store";
+export type { EmojiMatch } from "./search";
+
+/**
+ * What the React parts swap in while they are mounted: emoji-components' store, under every
+ * `defineEmoji`'s own, and `useEmojiCompletions`' options. One value, so two `defineEmoji` hold it once.
+ */
+const swapped = withPriority(union(suppliedStore.of(union()), listOptions.of(union())), Priority.lowest);
 
 /** Options for `defineEmoji`. */
 export interface EmojiOptions {
@@ -25,11 +30,12 @@ export interface EmojiOptions {
 
 /**
  * Emoji as plain text: `:smile:` turns into 😄 as its closing colon is typed. Offer them after `:`
- * with `defineEmojiCompletions`, insert one with `insertEmoji` from a picker, and find them with `searchEmoji`.
+ * with `defineEmojiCompletions`, and insert one with `insertEmoji` from a picker.
  */
 export function defineEmoji({ store, lazy }: EmojiOptions = {}) {
   return union(
     emojiConfig.of({ store, lazy }),
+    swapped,
     definePlugin(emojiPlugin),
     defineInputRule(() => emojiShortcodeRule(emojiStoreOf)),
     recordTypedEmoji,

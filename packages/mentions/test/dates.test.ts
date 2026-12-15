@@ -5,7 +5,6 @@ import { Fragment } from "prosemirror-model";
 import { type Command, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import {
-  changeMentionDate,
   closeDatePicker,
   dateLabel,
   dateMention,
@@ -18,13 +17,13 @@ import {
   formatDateRange,
   formatLongDate,
   fromISODate,
-  hasDatePicker,
   insertDateMention,
   insertToday,
   setMentionDate,
   toISODate,
 } from "../src/dates";
 import { formatDate, fromISODateTime, normalizeDate, parseDate, toISODateTime } from "../src/dates/dates";
+import { hasDatePicker } from "#internal";
 import { openDatePicker } from "../src/dates/picker";
 import { defineMentions } from "../src";
 
@@ -362,35 +361,35 @@ describe("date mentions", () => {
     run(insertDateMention("2026-12-09"));
     const value = () => dateValueOf(view.state.doc.nodeAt(4));
     // A time on a mention of days isn't one.
-    expect(run(changeMentionDate(4, { time: "15:00" }))).toBe(false);
-    run(changeMentionDate(4, { includeEnd: true }));
+    expect(run(setMentionDate(4, { time: "15:00" }))).toBe(false);
+    run(setMentionDate(4, { includeEnd: true }));
     expect(value()).toMatchObject({ date: "2026-12-09", end: "2026-12-09" });
-    run(changeMentionDate(4, { days: { from: "2026-12-12", to: "2026-12-10" } }));
+    run(setMentionDate(4, { days: { from: "2026-12-12", to: "2026-12-10" } }));
     expect(value()).toMatchObject({ date: "2026-12-10", end: "2026-12-12" });
-    run(changeMentionDate(4, { timeZone: "America/New_York" }));
-    run(changeMentionDate(4, { includeTime: true }));
+    run(setMentionDate(4, { timeZone: "America/New_York" }));
+    run(setMentionDate(4, { includeTime: true }));
     expect(value()).toEqual({ date: "2026-12-10T09:00-05:00", end: "2026-12-12T10:00-05:00", timeZone: "America/New_York", format: null });
     // A new start takes the end with it.
-    run(changeMentionDate(4, { time: "15:30" }));
+    run(setMentionDate(4, { time: "15:30" }));
     expect(value()).toMatchObject({ date: "2026-12-10T15:30-05:00", end: "2026-12-12T16:30-05:00" });
-    run(changeMentionDate(4, { time: "18:00", of: "end" }));
+    run(setMentionDate(4, { time: "18:00", of: "end" }));
     expect(view.state.doc.nodeAt(4)?.attrs).toMatchObject({
       id: "2026-12-10T15:30-05:00/2026-12-12T18:00-05:00",
       label: "December 10, 2026 3:30 PM UTC-5 → December 12, 2026 6:00 PM UTC-5",
     });
     // Another zone keeps what the clock reads, at that zone's offset.
-    run(changeMentionDate(4, { timeZone: "Asia/Tokyo" }));
+    run(setMentionDate(4, { timeZone: "Asia/Tokyo" }));
     expect(value()).toMatchObject({ date: "2026-12-10T15:30+09:00", end: "2026-12-12T18:00+09:00" });
-    run(changeMentionDate(4, { format: "full" }));
+    run(setMentionDate(4, { format: "full" }));
     const html = getHTML(view.state.doc);
     expect(html).toContain('data-time-zone="Asia/Tokyo"');
     expect(html).toContain('data-format="full"');
     const back = page(html);
     expect(dateValueOf(back.view.state.doc.nodeAt(4))).toEqual(value());
     // Days alone again, each on the day it is on in its zone; then no end.
-    run(changeMentionDate(4, { includeTime: false }));
+    run(setMentionDate(4, { includeTime: false }));
     expect(value()).toMatchObject({ date: "2026-12-10", end: "2026-12-12" });
-    run(changeMentionDate(4, { includeEnd: false }));
+    run(setMentionDate(4, { includeEnd: false }));
     expect(value()).toMatchObject({ date: "2026-12-10", end: null });
   });
 
@@ -398,7 +397,7 @@ describe("date mentions", () => {
     const { view, run, select } = page();
     select(4);
     run(insertDateMention({ date: "2026-12-09T23:30-08:00", timeZone: "America/Los_Angeles" }));
-    run(changeMentionDate(4, { includeEnd: true }));
+    run(setMentionDate(4, { includeEnd: true }));
     expect(dateValueOf(view.state.doc.nodeAt(4))).toMatchObject({ date: "2026-12-09T23:30-08:00", end: "2026-12-10T00:30-08:00" });
     run(setMentionDate(4, "2026-12-09T22:00-08:00"));
     expect(dateValueOf(view.state.doc.nodeAt(4))).toMatchObject({

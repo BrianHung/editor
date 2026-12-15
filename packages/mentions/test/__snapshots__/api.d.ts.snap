@@ -35,7 +35,7 @@ declare const insertMention: (attrs: MentionAttrs, range?: {
     from: number;
     to: number;
 }) => Command;
-declare const mentionBeforeToText: Command;
+declare const unmentionBackward: Command;
 interface MentionsOptions {
     kinds?: Record<string, MentionKind>;
     resolvePage?: ResolvePage;
@@ -44,7 +44,7 @@ interface MentionsOptions {
     selectable?: boolean;
 }
 declare function defineMentions({ kinds, resolvePage, resolveLink, backspace, selectable }?: MentionsOptions): _editor_components_core.Extension<string, string>;
-export { type LinkMetadata, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type ResolveLink, type ResolvePage, defaultMentionKinds, defineMentions, insertMention, mentionAttrsOf, mentionBeforeToText, mentionSpec };
+export { type LinkMetadata, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type ResolveLink, type ResolvePage, defaultMentionKinds, defineMentions, insertMention, mentionAttrsOf, mentionSpec, unmentionBackward };
 
 // ./dates
 import * as _editor_components_core from "@editor-components/core";
@@ -89,10 +89,8 @@ interface DatePicker extends Required<DateValue> {
 }
 declare const dateValueOf: (node: Node | null | undefined) => Required<DateValue> | null;
 declare const dateMention: (value: string | DateValue) => MentionAttrs | null;
-declare const hasDatePicker: (state: EditorState) => boolean;
 declare const datePickerOf: (state: EditorState) => DatePicker | null;
 declare const closeDatePicker: Command;
-declare const setMentionDate: (pos: number, value: string | DateValue) => Command;
 type DateChange = {
     days: {
         from: string;
@@ -110,7 +108,7 @@ type DateChange = {
 } | {
     timeZone: string | null;
 };
-declare const changeMentionDate: (pos: number, change: DateChange) => Command;
+declare const setMentionDate: (pos: number, value: string | DateValue | DateChange) => Command;
 interface InsertDateMentionOptions {
     range?: {
         from: number;
@@ -124,7 +122,7 @@ interface DateMentionsOptions {
     locale?: Intl.LocalesArgument;
 }
 declare function defineDateMentions({ locale }?: DateMentionsOptions): _editor_components_core.Extension<never, never>;
-export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, changeMentionDate, closeDatePicker, dateFormats, dateLabel, dateMention, datePickerOf, dateSuggestions, dateValueOf, dayAndTime, defineDateMentions, firstDayOfWeek, formatDateRange, formatLongDate, fromISODate, hasDatePicker, insertDateMention, insertToday, isDateFormat, mentionLocaleOf, setMentionDate, toISODate };
+export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, closeDatePicker, dateFormats, dateLabel, dateMention, datePickerOf, dateSuggestions, dateValueOf, dayAndTime, defineDateMentions, firstDayOfWeek, formatDateRange, formatLongDate, fromISODate, insertDateMention, insertToday, isDateFormat, mentionLocaleOf, setMentionDate, toISODate };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";

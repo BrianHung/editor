@@ -5,8 +5,8 @@ import {
   mediaAttrsOf,
   mediaFigureAttrs,
   parseMediaFigure,
-  parseSize,
-  parseWidth,
+  parseMediaSize,
+  parseMediaWidth,
 } from "@editor-components/media";
 import { type DOMOutputSpec, DOMSerializer, type Node, type NodeSpec } from "prosemirror-model";
 import {
@@ -72,7 +72,7 @@ export const bookmarkAttrsOf = (node: Node): BookmarkAttrs => ({
 const safe = (value: string | null): string | null => (value && isSafeEmbedSrc(value) ? value : null);
 
 /** A page from another site in a frame, with its caption as content: `<figure data-node="embed">`. */
-export const embed: NodeSpec = {
+export const embedSpec: NodeSpec = {
   group: "block",
   content: "inline*",
   marks: "_",
@@ -94,8 +94,8 @@ export const embed: NodeSpec = {
         return {
           // The stored frame is never trusted: only its address is kept, as the link.
           url: parseEmbedURL(dom.getAttribute("data-url") ?? "")?.href ?? safe(frame?.getAttribute("src") ?? null) ?? "",
-          width: parseWidth(dom.getAttribute("data-width")),
-          height: parseSize(dom.getAttribute("data-height")),
+          width: parseMediaWidth(dom.getAttribute("data-width")),
+          height: parseMediaSize(dom.getAttribute("data-height")),
           ...parseMediaFigure(dom),
         };
       },
@@ -105,7 +105,7 @@ export const embed: NodeSpec = {
       tag: "iframe[src]",
       getAttrs: (dom) => {
         const url = safe(dom.getAttribute("src"));
-        return url ? { url, width: parseWidth(dom.getAttribute("width")), height: parseSize(dom.getAttribute("height")) } : false;
+        return url ? { url, width: parseMediaWidth(dom.getAttribute("width")), height: parseMediaSize(dom.getAttribute("height")) } : false;
       },
     },
   ],
@@ -146,7 +146,7 @@ export function embedSerializer(base: DOMSerializer, providers: readonly EmbedPr
 }
 
 /** A link as a card, with its caption as content: `<figure data-node="bookmark">`. */
-export const bookmark: NodeSpec = {
+export const bookmarkSpec: NodeSpec = {
   group: "block",
   content: "inline*",
   marks: "_",

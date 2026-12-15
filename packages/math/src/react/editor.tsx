@@ -1,7 +1,7 @@
 import { deleteBackward, redo, undo } from "@editor-components/core";
-import { useEditorState, useEditorView, Part, type PartProps } from "@editor-components/react";
-import { mathEditingOf } from "@editor-components/math";
-import { type KeyboardEvent, useEffect, useLayoutEffect, useRef } from "react";
+import { useEditorState, useEditorView, useEffectListener, Part, type PartProps } from "@editor-components/react";
+import { mathEditingOf, mathOpened } from "@editor-components/math";
+import { forwardRef, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Command } from "prosemirror-state";
 import { sharedEnds } from "#internal";
 import { useMathEditor } from "./use-math-editor";
@@ -20,17 +20,26 @@ function editorCommand(e: KeyboardEvent): Command | null {
  * The open equation's TeX source, for a popover of your own: each change is an edit of the
  * document, and Enter, Escape or an arrow past either end closes it.
  */
-export function Input(props: PartProps<"textarea">) {
+export const Input = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Input(props, ref) {
   // A new field for each opening, which places its cursor as it mounts.
-  const opened = useEditorState((state) => mathEditingOf(state)?.opened ?? 0);
-  return <Field key={opened} {...props} />;
-}
+  const [opened, setOpened] = useState(0);
+  useEffectListener(mathOpened, () => setOpened((n) => n + 1));
+  return <Field key={opened} {...props} ref={ref} />;
+});
 
-function Field({ onKeyDown, placeholder, render, ...props }: PartProps<"textarea">) {
+const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Field({ onKeyDown, placeholder, render, ...props }, forwarded) {
   const view = useEditorView();
   const select = useEditorState((state) => mathEditingOf(state)?.select ?? "all");
   const { latex, block, error, setLatex, close } = useMathEditor();
-  const ref = useRef<HTMLTextAreaElement>(null);
+  const ref = useRef<HTMLTextAreaElement | null>(null);
+  const refs = useCallback(
+    (node: HTMLTextAreaElement | null) => {
+      ref.current = node;
+      if (typeof forwarded === "function") forwarded(node);
+      else if (forwarded) forwarded.current = node;
+    },
+    [forwarded],
+  );
   // Where the cursor lands: the field is made anew for each opening, so this runs as it mounts.
   useEffect(() => {
     const input = ref.current;
@@ -99,7 +108,7 @@ function Field({ onKeyDown, placeholder, render, ...props }: PartProps<"textarea
         rows={1}
         placeholder={placeholder ?? (block ? blockPlaceholder : "E = mc^2")}
         {...props}
-        ref={ref}
+        ref={refs}
         data-slot="math-editor-input"
         defaultValue={latex}
         onChange={(e) => setLatex(e.target.value)}
@@ -107,16 +116,17 @@ function Field({ onKeyDown, placeholder, render, ...props }: PartProps<"textarea
       />
     </Part>
   );
-}
+});
 
 /** Closes the equation, as Enter does. */
-export function Done({ children = "Done", onClick, render, ...props }: PartProps<"button">) {
+export const Done = forwardRef<HTMLButtonElement, PartProps<"button">>(function Done({ children = "Done", onClick, render, ...props }, ref) {
   const { close } = useMathEditor();
   return (
     <Part render={render}>
       <button
         type="button"
         {...props}
+        ref={ref}
         data-slot="math-editor-done"
         // Keep focus in the input, so the click isn't first a blur that closes the popover.
         onMouseDown={(e) => e.preventDefault()}
@@ -129,17 +139,17 @@ export function Done({ children = "Done", onClick, render, ...props }: PartProps
       </button>
     </Part>
   );
-}
+});
 
 /** KaTeX's message when the source doesn't parse; renders nothing when it does. */
-export function ErrorMessage({ render, ...props }: PartProps<"p">) {
+export const ErrorMessage = forwardRef<HTMLParagraphElement, PartProps<"p">>(function ErrorMessage({ render, ...props }, ref) {
   const { error } = useMathEditor();
   if (!error) return null;
   return (
     <Part render={render}>
-      <p role="status" {...props} data-slot="math-editor-error">
+      <p role="status" {...props} ref={ref} data-slot="math-editor-error">
         {error}
       </p>
     </Part>
   );
-}
+});

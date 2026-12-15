@@ -9,9 +9,9 @@ test("scrollerOf finds the nearest box that scrolls up and down; with scrolling,
   const outer = document.getElementById("outer")!;
   expect(scrollerOf(text)).toBe(outer);
   // jsdom lays nothing out: the box is as tall as its content, so it has nothing to scroll.
-  expect(scrollerOf(text, true)).toBe(null);
+  expect(scrollerOf(text, { overflowing: true })).toBe(null);
   Object.defineProperty(outer, "scrollHeight", { value: 500 });
   Object.defineProperty(outer, "clientHeight", { value: 100 });
-  expect(scrollerOf(text, true)).toBe(outer);
+  expect(scrollerOf(text, { overflowing: true })).toBe(outer);
   expect(scrollerOf(outer)).toBe(null);
 });

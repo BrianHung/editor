@@ -1,6 +1,6 @@
 import { addBlock } from "@editor-components/extensions/block-actions";
-import { Part, type RenderProp, useEditorView } from "@editor-components/react";
-import { type ComponentPropsWithRef, createContext, type ReactNode, useContext, useRef } from "react";
+import { Part, type PartProps, type RenderProp, useEditorView } from "@editor-components/react";
+import { createContext, forwardRef, type ReactNode, useContext, useRef } from "react";
 import { useBlockHandleLabels } from "./labels";
 import type { UseBlockHandle } from "./use-block-handle";
 
@@ -29,22 +29,17 @@ export function Root({
   return <HandleContext.Provider value={value}>{children}</HandleContext.Provider>;
 }
 
-type ButtonProps = ComponentPropsWithRef<"button"> & {
-  /** What to draw in place of the `<button>`, as Base UI's `render`: a button of your own, or a tooltip's trigger. */
-  render?: RenderProp<"button">;
-};
-
 /** A `<button>` with the part's props, or what `render` draws with them. */
-function Button({ render, ...props }: ButtonProps) {
+const Button = forwardRef<HTMLButtonElement, PartProps<"button">>(function Button({ render, ...props }, ref) {
   return (
     <Part render={render}>
-      <button type="button" {...props} />
+      <button type="button" {...props} ref={ref} />
     </Part>
   );
-}
+});
 
 /** Props for `BlockHandle.Add`. */
-export interface AddProps extends ButtonProps {
+export interface AddProps extends PartProps<"button"> {
   /**
    * Text typed into the new block, as a person would type it: `"/"` opens a slash menu on it.
    * Nothing by default.
@@ -57,7 +52,7 @@ export interface AddProps extends ButtonProps {
  * its kind beside a list item, and puts the cursor in it. A press keeps the text's focus.
  * `data-slot="block-handle-add"`.
  */
-export function Add({ insertText, onMouseDown, onClick, ...props }: AddProps) {
+export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ insertText, onMouseDown, onClick, ...props }, ref) {
   const handle = useHandle("Add");
   const labels = useBlockHandleLabels();
   const view = useEditorView();
@@ -66,6 +61,7 @@ export function Add({ insertText, onMouseDown, onClick, ...props }: AddProps) {
       aria-label={labels.add}
       data-slot="block-handle-add"
       {...props}
+      ref={ref}
       onMouseDown={(e) => {
         e.preventDefault();
         onMouseDown?.(e);
@@ -81,10 +77,10 @@ export function Add({ insertText, onMouseDown, onClick, ...props }: AddProps) {
       }}
     />
   );
-}
+});
 
 /** Props for `BlockHandle.Drag`. */
-export interface DragProps extends ButtonProps {
+export interface DragProps extends PartProps<"button"> {
   /**
    * What to render instead of a `<button>`, as Base UI's `render`: the trigger of the block's menu
    * (`<Menu.Trigger />`), so the same button drags and opens it.
@@ -98,7 +94,7 @@ export interface DragProps extends ButtonProps {
  * when the press found it open. `data-slot="block-handle-drag"`, `data-dragging` while a block is
  * dragged.
  */
-export function Drag({ onMouseDown, onDragStart, onClick, ...props }: DragProps) {
+export const Drag = forwardRef<HTMLButtonElement, DragProps>(function Drag({ onMouseDown, onDragStart, onClick, ...props }, ref) {
   const handle = useHandle("Drag");
   const labels = useBlockHandleLabels();
   // Whether the menu was open when the handle was pressed, so the click that ends the press toggles it.
@@ -109,6 +105,7 @@ export function Drag({ onMouseDown, onDragStart, onClick, ...props }: DragProps)
       data-slot="block-handle-drag"
       data-dragging={handle.dragging || undefined}
       {...props}
+      ref={ref}
       draggable
       onMouseDown={(e) => {
         openAtPress.current = handle.menuOpen;
@@ -126,4 +123,4 @@ export function Drag({ onMouseDown, onDragStart, onClick, ...props }: DragProps)
       }}
     />
   );
-}
+});

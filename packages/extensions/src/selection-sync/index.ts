@@ -5,9 +5,9 @@ import type { EditorView } from "prosemirror-view";
 /**
  * Read the browser's selection into the editor's state now. ProseMirror reads it on `selectionchange`,
  * which fires a moment after a click, so a key pressed right away would act where the cursor was
- * before. Exported for commands that run from outside the editor (a toolbar button) to call first.
+ * before.
  */
-export function syncSelection(view: EditorView): void {
+function syncSelection(view: EditorView): void {
   if (!(view.state.selection instanceof TextSelection) || view.composing || !view.hasFocus()) return;
   // A shadow root has getSelection in Chromium, though the DOM types give it only to a document.
   const root: { activeElement: Element | null; getSelection?(): Selection | null } = view.root;

@@ -2,7 +2,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
-import { actOnTableLine, defineTable, resizeTable, selectTableLine, toggleTableHeader } from "../src";
+import { clearTableLine, defineTable, deleteTableLine, duplicateTableLine, insertTableLine, resizeTable, selectTableLine, toggleTableHeader } from "../src";
 
 const extension = union(defineBasicExtension(), defineTable());
 const builders = tagged(extension);
@@ -23,25 +23,24 @@ const h = (text: string) => (text ? th(text) : th());
 /** A table of one row per array, a cell per string, and a paragraph after it. */
 const grid = (...rows: string[][]) => doc(table(...rows.map((row) => tr(...row.map(c)))), p());
 
-describe("actOnTableLine", () => {
+describe("insertTableLine, duplicateTableLine, clearTableLine and deleteTableLine", () => {
   test("inserts a row after", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), actOnTableLine(0, { axis: "row", index: 0 }, "after"), grid(["a", "b"], ["", ""], ["c", "d"])));
+    apply(extension, grid(["a", "b"], ["c", "d"]), insertTableLine(0, { axis: "row", index: 0 }, "after"), grid(["a", "b"], ["", ""], ["c", "d"])));
 
   test("inserts a column before", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), actOnTableLine(0, { axis: "column", index: 1 }, "before"), grid(["a", "", "b"], ["c", "", "d"])));
+    apply(extension, grid(["a", "b"], ["c", "d"]), insertTableLine(0, { axis: "column", index: 1 }, "before"), grid(["a", "", "b"], ["c", "", "d"])));
 
   test("duplicates a row", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), actOnTableLine(0, { axis: "row", index: 0 }, "duplicate"), grid(["a", "b"], ["a", "b"], ["c", "d"])));
+    apply(extension, grid(["a", "b"], ["c", "d"]), duplicateTableLine(0, { axis: "row", index: 0 }), grid(["a", "b"], ["a", "b"], ["c", "d"])));
 
-  test("clears a column", () =>
-    apply(extension, grid(["a", "b"], ["c", "d"]), actOnTableLine(0, { axis: "column", index: 0 }, "clear"), grid(["", "b"], ["", "d"])));
+  test("clears a column", () => apply(extension, grid(["a", "b"], ["c", "d"]), clearTableLine(0, { axis: "column", index: 0 }), grid(["", "b"], ["", "d"])));
 
-  test("deletes a row", () => apply(extension, grid(["a", "b"], ["c", "d"]), actOnTableLine(0, { axis: "row", index: 1 }, "delete"), grid(["a", "b"])));
+  test("deletes a row", () => apply(extension, grid(["a", "b"], ["c", "d"]), deleteTableLine(0, { axis: "row", index: 1 }), grid(["a", "b"])));
 
-  test("won't delete the only column", () => apply(extension, grid(["a"], ["b"]), actOnTableLine(0, { axis: "column", index: 0 }, "delete"), null));
+  test("won't delete the only column", () => apply(extension, grid(["a"], ["b"]), deleteTableLine(0, { axis: "column", index: 0 }), null));
 
   test("inserts nothing above a header row", () =>
-    apply(extension, doc(table(tr(h("a")), tr(c("b"))), p()), actOnTableLine(0, { axis: "row", index: 0 }, "before"), null));
+    apply(extension, doc(table(tr(h("a")), tr(c("b"))), p()), insertTableLine(0, { axis: "row", index: 0 }, "before"), null));
 });
 
 describe("resizeTable", () => {
@@ -65,12 +64,12 @@ describe("toggleTableHeader", () => {
     ));
 });
 
-describe("actOnTableLine under merged cells", () => {
+describe("table line commands under merged cells", () => {
   test("clears only the column a rowspan starts in", () =>
     apply(
       extension,
       doc(table(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
-      actOnTableLine(0, { axis: "column", index: 0 }, "clear"),
+      clearTableLine(0, { axis: "column", index: 0 }),
       doc(table(tr(td({ rowspan: 2 }), td("b")), tr(td("c"))), p()),
     ));
 
@@ -78,7 +77,7 @@ describe("actOnTableLine under merged cells", () => {
     apply(
       extension,
       doc(table(tr(td({ rowspan: 2 }, "a"), td("b")), tr(td("c"))), p()),
-      actOnTableLine(0, { axis: "column", index: 0 }, "delete"),
+      deleteTableLine(0, { axis: "column", index: 0 }),
       doc(table(tr(td("b")), tr(td("c"))), p()),
     ));
 
@@ -87,7 +86,7 @@ describe("actOnTableLine under merged cells", () => {
     apply(
       extension,
       doc(table(tr(td("a"), td({ rowspan: 2 }, "b")), tr(td("c"))), p("z")),
-      actOnTableLine(0, { axis: "row", index: 1 }, "clear"),
+      clearTableLine(0, { axis: "row", index: 1 }),
       doc(table(tr(td(), td({ rowspan: 2 })), tr(td())), p("z")),
     ));
 

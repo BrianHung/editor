@@ -31,6 +31,8 @@ const extension = union(
 
 `user` is written to the awareness's `user` field; leave it out if your provider sets it.
 
+`defineYjsPositions()`, after `ySyncPlugin`, finds the positions other packages keep (a comment's ends, through core's `keptPositions`) again after another peer's change and after Yjs's own undo, through Yjs relative positions. Without it they are found by a diff of the document, which can only guess beside a repeated character, and loses text an undo puts back.
+
 ## Loro
 
 `defineLoroCursors` is loro-prosemirror's `LoroEphemeralCursorPlugin`, drawing this package's caret and selection. Add it beside `LoroSyncPlugin`, with the `CursorEphemeralStore` your network syncs:

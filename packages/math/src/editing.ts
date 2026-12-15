@@ -31,26 +31,21 @@ export interface MathEditing {
   edit: MathEditMode;
   /** What of the source the cursor landed on as it opened: a popover's field selects it. */
   select: MathSelect;
-  /** Counts openings, so a popover's field knows another one (or the same equation again) opened. */
-  opened: number;
 }
 
 interface Open {
   pos: number;
   select: MathSelect;
-  opened: number;
 }
 
 interface PluginState {
   edit: MathEditMode;
   /** In a popover: the open equation, open only while it is the selected node. In place, the selection says. */
   open: Open | null;
-  /** How many times an equation has opened in this editor: the next opening's `opened`. */
-  openings: number;
 }
 
 /** Opens an equation in a popover, or with `null` closes it. */
-const setOpen = defineEffect<Omit<Open, "opened"> | null>({
+const setOpen = defineEffect<Open | null>({
   set: true,
   map: (open, mapping) => {
     if (!open) return null;
@@ -60,6 +55,18 @@ const setOpen = defineEffect<Omit<Open, "opened"> | null>({
 });
 
 const key = new PluginKey<PluginState>("math-editing");
+
+/**
+ * An equation opened in a popover, at its position: an event, heard with `onEffect` or
+ * `useEffectListener`, so a popover's field starts afresh each time one opens, the same one again
+ * included.
+ */
+export const mathOpened = defineEffect<number>({
+  map: (pos, mapping) => {
+    const moved = mapping.mapResult(pos, 1);
+    return moved.deletedAfter ? undefined : moved.pos;
+  },
+});
 
 /** An equation node, inline or block. */
 export const isMath = (node: PMNode | null | undefined): node is PMNode => node?.type.name === "math_inline" || node?.type.name === "math_block";
@@ -73,7 +80,7 @@ function openOf(state: EditorState): Open | null {
   const { $from, $to } = selection;
   if (!(selection instanceof TextSelection) || !$from.sameParent($to) || !isMath($from.parent)) return null;
   const all = $from.parentOffset === 0 && $to.parentOffset === $to.parent.content.size && !selection.empty;
-  return { pos: $from.before(), select: all ? "all" : $from.parentOffset === 0 ? "start" : "end", opened: 0 };
+  return { pos: $from.before(), select: all ? "all" : $from.parentOffset === 0 ? "start" : "end" };
 }
 
 const shown = new WeakMap<PMNode, MathEditing>();
@@ -85,8 +92,8 @@ export const mathEditingOf = (state: EditorState): MathEditing | null => {
   const node = open && state.doc.nodeAt(open.pos);
   if (!plugin || !open || !isMath(node)) return null;
   const cached = shown.get(node);
-  if (cached && cached.pos === open.pos && cached.edit === plugin.edit && cached.select === open.select && cached.opened === open.opened) return cached;
-  const editing: MathEditing = { pos: open.pos, block: node.isBlock, latex: node.textContent, edit: plugin.edit, select: open.select, opened: open.opened };
+  if (cached && cached.pos === open.pos && cached.edit === plugin.edit && cached.select === open.select) return cached;
+  const editing: MathEditing = { pos: open.pos, block: node.isBlock, latex: node.textContent, edit: plugin.edit, select: open.select };
   shown.set(node, editing);
   return editing;
 };
@@ -101,7 +108,7 @@ export const mathEditModeOf = (state: EditorState): MathEditMode => key.getState
 export function enterMathIn(tr: Transaction, pos: number, select: MathSelect, edit: MathEditMode): Transaction {
   const node = tr.doc.nodeAt(pos);
   if (!isMath(node)) throw new RangeError(`No equation at ${pos}.`);
-  if (edit === "popover") return addEffects(tr.setSelection(NodeSelection.create(tr.doc, pos)), setOpen.of({ pos, select }));
+  if (edit === "popover") return addEffects(tr.setSelection(NodeSelection.create(tr.doc, pos)), setOpen.of({ pos, select }), mathOpened.of(pos));
   const from = pos + 1;
   const to = pos + node.nodeSize - 1;
   return tr.setSelection(TextSelection.create(tr.doc, select === "start" ? from : to, select === "all" ? from : undefined));
@@ -319,12 +326,12 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
       },
     },
     state: {
-      init: () => ({ edit, open: null, openings: 0 }),
+      init: () => ({ edit, open: null }),
       apply(tr, value, _old, state) {
         if (value.edit === "in-place") return value;
         const set = effectOf(tr, setOpen);
         if (set === null) return value.open ? { ...value, open: null } : value;
-        if (set) return { ...value, open: { ...set, opened: value.openings + 1 }, openings: value.openings + 1 };
+        if (set) return { ...value, open: set };
         if (!value.open) return value;
         const mapped = changedMapping(tr).mapResult(value.open.pos);
         // Open only while it is the selected node: a click or a key that moves the selection

@@ -1,7 +1,7 @@
 import { chainCommands, joinTextblockBackward } from "prosemirror-commands";
 import { type Node, NodeRange, type NodeType } from "prosemirror-model";
 import { findWrapping } from "prosemirror-transform";
-import { liftListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
+import { liftListItem, sinkListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
 import { sharedAttrs } from "./schema";
 
@@ -32,7 +32,10 @@ export const forListItem =
     return !!item && make(item)(state, dispatch, view);
   };
 
-/** Move the list item at the selection one level out, or out of its list (Shift+Tab). */
+/** Nest the list item at the selection one level deeper: `indent`'s handler in a list (Tab). */
+export const indentListItem: Command = forListItem(sinkListItem);
+
+/** Move the list item at the selection one level out, or out of its list: `outdent`'s handler (Shift+Tab). */
 export const outdentListItem: Command = forListItem(liftListItem);
 
 /**

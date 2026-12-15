@@ -3,7 +3,7 @@ import * as _editor_components_core from "@editor-components/core";
 import { Extension } from "@editor-components/core";
 import { EditorState, Command, Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { Node, AttributeSpec } from "prosemirror-model";
+import { AttributeSpec, Node } from "prosemirror-model";
 interface MediaUploadProgress {
     loaded: number;
     total: number;
@@ -36,11 +36,6 @@ interface MediaBlockSpec {
 type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "naturalWidth">;
 declare const isSafeMediaSrc: (src: string, kind?: string) => boolean;
 declare const defineMediaBlock: (spec: MediaBlockSpec) => Extension<never, never>;
-interface CaptionedBlock {
-    pos: number;
-    node: Node;
-    inCaption: boolean;
-}
 interface FileAttrs {
     src: string;
     name: string;
@@ -48,7 +43,6 @@ interface FileAttrs {
     mimeType: string | null;
     upload: string | null;
 }
-declare const fileAttrsOf: (node: Node) => FileAttrs;
 declare function defineFile({ upload, accept }?: MediaFileOptions): _editor_components_core.Extension<"file", never>;
 type MediaAlign = "start" | "center" | "end";
 type MediaWidth = number | `${number}%` | null;
@@ -60,9 +54,9 @@ interface MediaAttrs {
 declare const mediaAttrsOf: (node: Node) => MediaAttrs;
 declare const mediaAttrs: Record<keyof MediaAttrs, AttributeSpec>;
 declare const uploadAttrs: Record<"upload" | "uploadName", AttributeSpec>;
-declare const parseSize: (value: string | null) => number | null;
-declare const parseWidth: (value: string | null) => MediaWidth;
-declare const parseAlign: (value: string | null) => MediaAlign;
+declare const parseMediaSize: (value: string | null) => number | null;
+declare const parseMediaWidth: (value: string | null) => MediaWidth;
+declare const parseMediaAlign: (value: string | null) => MediaAlign;
 declare function parseMediaFigure(dom: Element): Pick<MediaAttrs, "align" | "aspectRatio">;
 declare const mediaFigureAttrs: ({ align, aspectRatio }: Pick<MediaAttrs, "align" | "aspectRatio">) => Record<string, string>;
 interface ImageAttrs extends MediaAttrs {
@@ -72,7 +66,6 @@ interface ImageAttrs extends MediaAttrs {
     width: MediaWidth;
     upload: string | null;
 }
-declare const imageAttrsOf: (node: Node) => ImageAttrs;
 declare function defineImage({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension<"image" | "image_inline", never>;
 declare const insertImageInline: (attrs: {
     src: string;
@@ -86,10 +79,7 @@ interface VideoAttrs extends MediaAttrs {
     width: MediaWidth;
     upload: string | null;
 }
-declare const videoAttrsOf: (node: Node) => VideoAttrs;
 declare function defineVideo({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension<"video", never>;
-type SelectedMedia = CaptionedBlock;
-declare const selectedMediaOf: (state: EditorState, name?: string | readonly string[]) => SelectedMedia | null;
 declare function placeMedia(tr: Transaction, from: number, to: number, block: Node): Transaction;
 interface MediaBlockAttrs {
     image: ImageAttrs;
@@ -109,8 +99,7 @@ declare const openMediaPicker: Command;
 declare const openMediaPickerAt: (pos: number) => Command;
 declare const closeMediaPicker: Command;
 declare const setMediaLink: (url: string, attrs?: Record<string, unknown>, pos?: number) => Command;
-declare const acceptsMediaLink: (state: EditorState, url: string, pos?: number) => boolean;
-declare function pasteURL(view: EditorView, url: string): boolean;
+declare function pasteMediaURL(view: EditorView, url: string): boolean;
 type UploadPresenceStatus = "uploading" | "failed";
 interface UploadPresenceEntry {
     id: string;
@@ -122,14 +111,13 @@ interface UploadPresence {
     subscribe(changed: () => void): () => void;
 }
 declare const defineUploadPresence: (presence: UploadPresence) => Extension<never, never>;
-declare const mediaPickerOf: (state: EditorState) => number | null;
 declare function uploadMedia(view: EditorView, files: Iterable<File>, { pos, attrs }?: {
     pos?: number;
     attrs?: Record<string, unknown>;
 }): Promise<boolean>;
 declare function replaceMedia(view: EditorView, file: File, pos?: number): Promise<boolean>;
 declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean>;
-export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type SelectedMedia, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, acceptsMediaLink, closeMediaPicker, defineFile, defineImage, defineMediaBlock, defineMediaUpload, defineUploadPresence, defineVideo, editMediaCaption, editMediaCaptionAt, fileAttrsOf, imageAttrsOf, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaFigureAttrs, mediaPickerOf, openMediaPicker, openMediaPickerAt, parseAlign, parseMediaFigure, parseSize, parseWidth, pasteURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, selectedMediaOf, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia, videoAttrsOf };
+export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, closeMediaPicker, defineFile, defineImage, defineMediaBlock, defineMediaUpload, defineUploadPresence, defineVideo, editMediaCaption, editMediaCaptionAt, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaFigureAttrs, openMediaPicker, openMediaPickerAt, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, pasteMediaURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia };
 
 // ./react
 import * as _editor_components_react from "@editor-components/react";
@@ -183,22 +171,33 @@ type RootProps = Omit<NodeViewComponentProps, "nodeProps"> & MediaBlockOptions &
     "data-placeholder"?: string;
 };
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLElement>>;
-declare const Frame: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & {
+declare const Frame: react.ForwardRefExoticComponent<Omit<react.ClassAttributes<HTMLDivElement> & react.HTMLAttributes<HTMLDivElement> & {
     render?: _editor_components_react.RenderProp<"div"> | undefined;
 } & {
     selectOnPress?: boolean;
-} & react.RefAttributes<HTMLDivElement>>;
-declare function Resize({ side, render, ...props }: PartProps<"div"> & {
+}, "ref"> & react.RefAttributes<HTMLDivElement>>;
+interface ResizeProps extends PartProps<"div"> {
     side: MediaResizeSide;
-}): react.JSX.Element | null;
-declare function Shield({ render, ...props }: PartProps<"div">): react.JSX.Element | null;
-declare function Placeholder({ children, render, ...props }: PartProps<"button">): react.JSX.Element;
-declare function Status({ children, render, ...props }: PartProps<"div">): react.JSX.Element | null;
+}
+declare const Resize: react.ForwardRefExoticComponent<Omit<ResizeProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Shield: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const Placeholder: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Status: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare function Caption({ placeholder, children, }: {
     placeholder?: string;
     children?: ReactNode;
 }): react.JSX.Element;
+interface FileRowProps {
+    children?: ReactNode;
+}
+declare function FileRow({ children }: FileRowProps): react.JSX.Element;
+declare const FileView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
+declare function defineFileViews({ component }?: {
+    component?: ComponentType<NodeViewComponentProps>;
+}): _editor_components_core.Extension<never, never>;
 declare const parts_Caption: typeof Caption;
+declare const parts_FileRow: typeof FileRow;
+type parts_FileRowProps = FileRowProps;
 declare const parts_Frame: typeof Frame;
 declare const parts_Placeholder: typeof Placeholder;
 declare const parts_Resize: typeof Resize;
@@ -206,15 +205,8 @@ declare const parts_Root: typeof Root;
 declare const parts_Shield: typeof Shield;
 declare const parts_Status: typeof Status;
 declare namespace parts {
-    export { parts_Caption as Caption, parts_Frame as Frame, parts_Placeholder as Placeholder, parts_Resize as Resize, parts_Root as Root, parts_Shield as Shield, parts_Status as Status };
+    export { parts_Caption as Caption, parts_FileRow as FileRow, type parts_FileRowProps as FileRowProps, parts_Frame as Frame, parts_Placeholder as Placeholder, parts_Resize as Resize, parts_Root as Root, parts_Shield as Shield, parts_Status as Status };
 }
-declare function FileRow({ children }: {
-    children?: ReactNode;
-}): react.JSX.Element;
-declare const FileView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
-declare function defineFileViews({ component }?: {
-    component?: ComponentType<NodeViewComponentProps>;
-}): _editor_components_core.Extension<never, never>;
 declare const ImageView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
 declare function defineImageViews({ component }?: {
     component?: ComponentType<NodeViewComponentProps>;
@@ -308,7 +300,7 @@ declare const VideoView: react.ForwardRefExoticComponent<Omit<NodeViewComponentP
 declare function defineVideoViews({ component }?: {
     component?: ComponentType<NodeViewComponentProps>;
 }): _editor_components_core.Extension<never, never>;
-export { FileRow, FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, MediaLabels, type MediaResizeSide, type MediaStatus, type UseFileBlock, type UseFilePicker, type UseImagePicker, type UseImageToolbar, type UseMediaBlock, type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, type UseVideoPicker, type UseVideoToolbar, VideoView, defineFileViews, defineImageViews, defineVideoViews, useFileBlock, useFilePicker, useImagePicker, useImageToolbar, useMediaBlock, useMediaPicker, useMediaToolbar, useVideoPicker, useVideoToolbar };
+export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, MediaLabels, type MediaResizeSide, type MediaStatus, type UseFileBlock, type UseFilePicker, type UseImagePicker, type UseImageToolbar, type UseMediaBlock, type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, type UseVideoPicker, type UseVideoToolbar, VideoView, defineFileViews, defineImageViews, defineVideoViews, useFileBlock, useFilePicker, useImagePicker, useImageToolbar, useMediaBlock, useMediaPicker, useMediaToolbar, useVideoPicker, useVideoToolbar };
 
 // ./markdown
 import * as _editor_components_core from "@editor-components/core";

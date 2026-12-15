@@ -63,7 +63,7 @@ interface AutomergeCursorPresence {
     };
     cursor?: AutomergeCursor | null;
 }
-interface PresenceLike {
+interface AutomergePresence {
     broadcast(channel: string, value: unknown): void;
     getLocalState(): Record<string, unknown> | undefined;
     getPeerStates(): {
@@ -71,24 +71,24 @@ interface PresenceLike {
             value: AutomergeCursorPresence;
         }>;
     };
-    on(event: "update", listener: (e: PresenceEvent) => void): unknown;
+    on(event: "update", listener: (e: AutomergePresenceEvent) => void): unknown;
     on(event: "snapshot" | "goodbye" | "pruning", listener: () => void): unknown;
-    off(event: "update", listener: (e: PresenceEvent) => void): unknown;
+    off(event: "update", listener: (e: AutomergePresenceEvent) => void): unknown;
     off(event: "snapshot" | "goodbye" | "pruning", listener: () => void): unknown;
 }
-interface PresenceEvent {
+interface AutomergePresenceEvent {
     peerId?: string;
     channel?: string;
     value?: unknown;
 }
-interface DocLike {
+interface AutomergeDocHandle {
     doc(): A.Doc<unknown> | undefined;
 }
 interface AutomergeCursorsOptions {
-    handle: DocLike;
+    handle: AutomergeDocHandle;
     path: A.Prop[];
     adapter: SchemaAdapter;
-    presence: PresenceLike;
+    presence: AutomergePresence;
     user?: {
         name: string;
         color: string;
@@ -96,7 +96,7 @@ interface AutomergeCursorsOptions {
     idleAfter?: number;
 }
 declare function defineAutomergeCursors({ handle, path, adapter, presence, user, idleAfter }: AutomergeCursorsOptions): Extension;
-export { type AutomergeCursor, type AutomergeCursorPresence, type AutomergeCursorsOptions, type DocLike, type PresenceEvent, type PresenceLike, defineAutomergeCursors };
+export { type AutomergeCursor, type AutomergeCursorPresence, type AutomergeCursorsOptions, type AutomergeDocHandle, type AutomergePresence, type AutomergePresenceEvent, defineAutomergeCursors };
 
 // ./react
 import { Collaborator } from "@editor-components/collaboration";

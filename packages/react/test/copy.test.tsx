@@ -8,7 +8,7 @@ test("useCopy puts text on the clipboard and says so for a moment after the last
   vi.useFakeTimers();
   const writeText = vi.fn(async (_: string) => {});
   Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-  const { result } = renderHook(() => useCopy(1000));
+  const { result } = renderHook(() => useCopy({ duration: 1000 }));
   await act(async () => result.current.copy("one"));
   expect(writeText).toHaveBeenLastCalledWith("one");
   expect(result.current.copied).toBe(true);

@@ -147,10 +147,10 @@
       "types": "./dist/horizontal-rule/index.d.ts",
       "default": "./dist/horizontal-rule/index.js"
     },
-    "./ime-span": {
-      "@editor-components/source": "./src/ime-span/index.ts",
-      "types": "./dist/ime-span/index.d.ts",
-      "default": "./dist/ime-span/index.js"
+    "./composition-span": {
+      "@editor-components/source": "./src/composition-span/index.ts",
+      "types": "./dist/composition-span/index.d.ts",
+      "default": "./dist/composition-span/index.js"
     },
     "./inactive-selection": {
       "@editor-components/source": "./src/inactive-selection/index.ts",

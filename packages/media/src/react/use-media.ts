@@ -1,20 +1,17 @@
 import { isDOMElement } from "@editor-components/core";
 import {
-  acceptsMediaLink,
   closeMediaPicker,
   editMediaCaptionAt,
   type MediaAlign,
   mediaAttrsOf,
-  mediaPickerOf,
   type MediaWidth,
   openMediaPickerAt,
   removeMediaAt,
   replaceMedia,
-  selectedMediaOf,
   setMediaAttrs,
   setMediaLink,
 } from "@editor-components/media";
-import { isMedia, mediaSourceOf, spansWidth } from "#internal";
+import { acceptsMediaLink, isMedia, mediaPickerOf, mediaSourceOf, selectedMediaOf, spansWidth } from "#internal";
 import { type BlockWidth, blockWidthOf, setBlockWidth } from "@editor-components/extensions/block-width";
 import { elementAnchor, shallowEqual, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";

@@ -1,6 +1,6 @@
-import { createContext, type KeyboardEvent, type ReactNode, type RefObject, useContext, useMemo, useRef } from "react";
+import { createContext, forwardRef, type KeyboardEvent, type ReactNode, type RefObject, useContext, useMemo } from "react";
 import { Part, type PartProps } from "@editor-components/react";
-import { mergeProps, useMove } from "react-aria";
+import { mergeProps, useMove, useObjectRef } from "react-aria";
 import type { UsePageHeader } from "./use-page-header";
 
 /** Whether a page's icon is an image's URL rather than an emoji: what the header draws it as. */
@@ -30,11 +30,12 @@ export function usePageHeaderLabels(): PageHeaderLabels {
 }
 
 /** Props for `PageHeader.Root`. */
-export type PageHeaderRootProps = PartProps<"div"> & {
+export interface RootProps extends PartProps<"div"> {
   /** The header's state, from `usePageHeader()`. */
   value: UsePageHeader;
+  /** The cover, the icon and the buttons that add them. */
   children?: ReactNode;
-};
+}
 
 const HeaderContext = createContext<UsePageHeader | null>(null);
 
@@ -48,7 +49,7 @@ function useHeader(part: string): UsePageHeader {
  * The page's header above its title, with its cover, its icon and the buttons that add them; put it
  * just before `Editor.Content`.
  */
-export function Root({ value, children, render, ...props }: PageHeaderRootProps) {
+export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value, children, render, ...props }, ref) {
   return (
     <HeaderContext.Provider value={value}>
       <Part render={render}>
@@ -59,16 +60,17 @@ export function Root({ value, children, render, ...props }: PageHeaderRootProps)
           data-full-width={value.fullWidth ? "" : undefined}
           data-repositioning={value.repositioning ? "" : undefined}
           {...props}
+          ref={ref}
         >
           {children}
         </div>
       </Part>
     </HeaderContext.Provider>
   );
-}
+});
 
 /** Props for `PageHeader.Cover`. */
-export type PageCoverProps = Omit<PartProps<"img">, "src">;
+export type CoverProps = Omit<PartProps<"img">, "src">;
 
 /** How far one arrow key moves the cover while repositioning, as a share of what can move. */
 const KEY_STEP = 5;
@@ -78,10 +80,10 @@ const KEY_STEP = 5;
  * repositioning it is a vertical slider: drag it, or press ↑ and ↓, then Enter keeps the position
  * and Escape puts it back.
  */
-export function Cover({ style, alt = "", render, ...props }: PageCoverProps) {
+export const Cover = forwardRef<HTMLImageElement, CoverProps>(function Cover({ style, alt = "", render, ...props }, forwarded) {
   const header = useHeader("Cover");
   const labels = usePageHeaderLabels();
-  const img = useRef<HTMLImageElement>(null);
+  const img = useObjectRef(forwarded);
   const { moveProps } = useMove({
     onMove: ({ deltaY, pointerType }) => {
       if (pointerType === "keyboard") return header.moveBy(-Math.sign(deltaY) * KEY_STEP);
@@ -124,7 +126,7 @@ export function Cover({ style, alt = "", render, ...props }: PageCoverProps) {
       />
     </Part>
   );
-}
+});
 
 /** How much of an `object-fit: cover` image is cut off above and below. */
 function hiddenHeight(ref: RefObject<HTMLImageElement | null>): number {
@@ -134,22 +136,22 @@ function hiddenHeight(ref: RefObject<HTMLImageElement | null>): number {
 }
 
 /** Props for `PageHeader.Icon`. */
-export type PageIconProps = PartProps<"span">;
+export type IconProps = PartProps<"span">;
 
 /**
  * The page's icon, an emoji or an image (`data-image`); nothing without one. It and its children are
  * drawn for the eye (`aria-hidden`): put it in a button that names what it does, such as "Change icon".
  */
-export function Icon({ children, render, ...props }: PageIconProps) {
+export const Icon = forwardRef<HTMLSpanElement, IconProps>(function Icon({ children, render, ...props }, ref) {
   const { icon } = useHeader("Icon");
   if (!icon) return null;
   const image = isImageIcon(icon);
   return (
     <Part render={render}>
-      <span aria-hidden data-slot="page-icon" data-image={image ? "" : undefined} {...props}>
+      <span aria-hidden data-slot="page-icon" data-image={image ? "" : undefined} {...props} ref={ref}>
         {image ? <img src={icon} alt="" draggable={false} /> : icon}
         {children}
       </span>
     </Part>
   );
-}
+});

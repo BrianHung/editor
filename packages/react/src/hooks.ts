@@ -4,7 +4,7 @@ import {
   defineKeymap,
   type EditorMode,
   type EffectType,
-  effectsOf,
+  effectsIn,
   type Extension,
   isEditable,
   type KeyBindings,
@@ -159,7 +159,9 @@ export function useKeymap(keys: KeyBindings, { priority = Priority.default }: Us
 
 /**
  * Hold `extension` in `compartment` while the component is mounted, giving the compartment back
- * what the Root put in it when it unmounts.
+ * what the Root put in it when it unmounts. Under `Editor.Provider`, whose owner makes the plugins,
+ * the compartment holds facet values only, swapped in a transaction (`compartment.swap`). Pass a
+ * stable extension (memoized), as to `useExtension`.
  */
 export function useCompartment(compartment: Compartment, extension: Extension): void {
   const { reconfigure } = useEditorContext("useCompartment");
@@ -180,7 +182,7 @@ export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, u
     () =>
       view
         ? addTransactionListener(view, (update) => {
-            for (const tr of update.transactions) for (const value of effectsOf(tr, type)) latest.current(value, update);
+            for (const tr of update.transactions) for (const value of effectsIn(tr, type)) latest.current(value, update);
           })
         : undefined,
     [view, type],

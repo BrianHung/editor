@@ -1,6 +1,6 @@
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type EffectType, effectsOf } from "./effect";
+import { type EffectType, effectsIn } from "./effect";
 import type { Extension } from "./extension";
 import { defineFacet, facetValue } from "./facet";
 import { pluginViewOf, ViewPlugin } from "./plugin-view";
@@ -33,7 +33,7 @@ export const transactionListeners = defineFacet<TransactionListener>({ name: "tr
  */
 export function onEffect<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): Extension<never, never> {
   return transactionListeners.of((update) => {
-    for (const tr of update.transactions) for (const value of effectsOf(tr, type)) listener(value, update);
+    for (const tr of update.transactions) for (const value of effectsIn(tr, type)) listener(value, update);
   });
 }
 
@@ -129,7 +129,7 @@ export function recordTransactions(view: EditorView, startState: EditorState, ap
   pluginViewOf(view, logs)?.record({ transactions: applied.transactions, startState, state: applied.state, from, to });
 }
 
-/** The plugin that tells each view's listeners what it applied; `resolve` adds it to every editor. */
+/** The plugin that tells each view's listeners what it applied; `resolveExtension` adds it to every editor. */
 export const transactionLog = new Plugin<Place>({
   key,
   state: {
@@ -142,7 +142,7 @@ export const transactionLog = new Plugin<Place>({
 /** Add a listener to a running view, returning its removal. */
 export function addTransactionListener(view: EditorView, listener: TransactionListener): () => void {
   const log = pluginViewOf(view, logs);
-  if (!log) throw new Error("addTransactionListener needs a state made with resolve() or createState(), whose views tell of their transactions.");
+  if (!log) throw new Error("addTransactionListener needs a state made with resolveExtension() or createState(), whose views tell of their transactions.");
   log.added.add(listener);
   return () => {
     log.added.delete(listener);

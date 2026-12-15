@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
-import { createEmojiStore } from "@emoji-components/core";
 import * as autocomplete from "@editor-components/autocomplete";
 import { defineBasicExtension } from "@editor-components/basic";
 import * as blockSelection from "@editor-components/block-selection";
@@ -24,6 +23,7 @@ import * as invisibleCharacters from "@editor-components/extensions/invisible-ch
 import * as link from "@editor-components/extensions/link";
 import * as textAlign from "@editor-components/extensions/text-align";
 import * as toggleHeading from "@editor-components/extensions/toggle-heading";
+import * as toggleList from "@editor-components/extensions/toggle-list";
 import * as find from "@editor-components/find";
 import * as math from "@editor-components/math";
 import * as media from "@editor-components/media";
@@ -309,19 +309,17 @@ const creatorsOn = ({
 }: Page): Record<string, () => Command[]> => ({
   acceptChange: () => [review.acceptChange(suggestionId)],
   acceptCompletionAt: () => [autocomplete.acceptCompletionAt(0)],
-  actOnTableLine: () =>
-    lists.flatMap((line) => (["before", "after", "duplicate", "clear", "delete"] as const).map((action) => table.actOnTableLine(tablePos, line, action))),
   addAttachments: () => [composer.addAttachments([new File(["a"], "a.txt")])],
   indentCodeLines: () => [codeBlock.indentCodeLines("\t")],
-  attachText: () => [composer.attachText("pasted")],
   attachmentToText: () => [composer.attachmentToText(attachmentId)],
   addBlock: () => [blockActions.addBlock(headingPos), blockActions.addBlock(headingPos, { above: true })],
   addComment: () => [comments.addComment(commentId)],
   appendTableLine: () => [table.appendTableLine(tablePos, "row"), table.appendTableLine(tablePos, "column")],
-  changeMentionDate: () => [dates.changeMentionDate(datePos, { days: { from: "2026-01-02" } })],
+  clearTableLine: () => lists.map((line) => table.clearTableLine(tablePos, line)),
+  deleteTableLine: () => lists.map((line) => table.deleteTableLine(tablePos, line)),
+  duplicateTableLine: () => lists.map((line) => table.duplicateTableLine(tablePos, line)),
+  insertTableLine: () => lists.flatMap((line) => [table.insertTableLine(tablePos, line, "before"), table.insertTableLine(tablePos, line, "after")]),
   closeMathTo: () => (["before", "after", "select"] as const).map((exit) => math.closeMathTo(exit)),
-  configureComposer: () => [composer.configureComposer({ editing: true, placeholder: "Message" })],
-  configureEmojiCompletions: () => [emoji.configureEmojiCompletions({ limit: 3 })],
   convertEmbed: () => [embed.convertEmbed("bookmark", embedPos), embed.convertEmbed("embed", bookmarkPos)],
   defineCommand: () => [core.defineCommand({ name: "dryRunCheck" })],
   deleteCodeBlockAt: () => [codeBlock.deleteCodeBlockAt(codePos)],
@@ -340,7 +338,6 @@ const creatorsOn = ({
   insertParagraph: () => [core.insertParagraph(headingPos)],
   insertTable: () => [table.insertTable({ rows: 2, columns: 2 })],
   keepBlockSelection: () => [blockSelection.keepBlockSelection(heading.setHeading({ level: 2 }))],
-  moveBlock: () => [blockActions.moveBlock(-1), blockActions.moveBlock(1)],
   moveTableLine: () => (["row", "column"] as const).map((axis) => table.moveTableLine(tablePos, { axis, index: 1 }, 0)),
   openCodeLanguageMenuAt: () => [codeBlock.openCodeLanguageMenuAt(codePos)],
   openCompletionWith: () => [autocomplete.openCompletionWith("/")],
@@ -389,19 +386,18 @@ const creatorsOn = ({
   setMediaAlign: () => [media.setMediaAlign("start", imagePos)],
   setMediaAttrs: () => [media.setMediaAttrs({ align: "end" }, imagePos)],
   setMediaLink: () => [media.setMediaLink("https://example.com/a.png")],
-  setMentionDate: () => [dates.setMentionDate(datePos, "2026-01-02")],
+  setMentionDate: () => [dates.setMentionDate(datePos, "2026-01-02"), dates.setMentionDate(datePos, { days: { from: "2026-01-02" } })],
   setPageAttrs: () => [pageAttrs.setPageAttrs({ fullWidth: true }), pageAttrs.setPageAttrs({})],
   setTableOfContentsColor: () => [toc.setTableOfContentsColor("red", first("table_of_contents"))],
   setTextAlign: () => [textAlign.setTextAlign("center"), textAlign.setTextAlign(null)],
-  setTextblockType: () => [blockTypes.setTextblockType("heading", { level: 2 }), blockTypes.setTextblockType("paragraph")],
+  setBlockTypeKeepingAttrs: () => [blockTypes.setBlockTypeKeepingAttrs("heading", { level: 2 }), blockTypes.setBlockTypeKeepingAttrs("paragraph")],
   setToggleHeading: () => [toggleHeading.setToggleHeading({ level: 2 })],
   showReview: () => [review.showReview("<p>Before</p>")],
-  supplyEmojiStore: () => [emoji.supplyEmojiStore(createEmojiStore({ deferStorage: true }))],
   toggleBackground: () => [color.toggleBackground("red")],
   toggleBlockType: () => [core.toggleBlockType("heading", { level: 2 })],
   toggleCodeCaptionAt: () => [codeBlock.toggleCodeCaptionAt(codePos)],
   toggleCodeWrapAt: () => [codeBlock.toggleCodeWrapAt(codePos)],
-  toggleFold: () => [flatList.toggleFold(togglePos), flatList.toggleFold(toggleHeadingPos)],
+  toggleFold: () => [toggleList.toggleFold(togglePos), toggleList.toggleFold(toggleHeadingPos)],
   toggleHeading: () => [heading.toggleHeading({ level: 2 })],
   toggleList: () => [flatList.toggleList({ kind: "bullet" })],
   toggleMark: () => [core.toggleMark("bold")],

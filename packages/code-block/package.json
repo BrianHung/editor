@@ -30,6 +30,13 @@
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "imports": {
+    "#internal": {
+      "@editor-components/source": "./src/internal.ts",
+      "types": "./dist/internal.d.ts",
+      "default": "./dist/internal.js"
+    }
+  },
   "exports": {
     ".": {
       "@editor-components/source": "./src/index.ts",

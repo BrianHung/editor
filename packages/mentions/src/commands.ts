@@ -51,7 +51,7 @@ export const deleteMentionBefore: Command = (state, dispatch) => {
  * (`@Ada Lovelac`). Follow it with autocomplete's `openCompletion` to open the list on that text,
  * so the next pick replaces it.
  */
-export const mentionBeforeToText: Command = (state, dispatch) => {
+export const unmentionBackward: Command = (state, dispatch) => {
   const before = mentionBefore(state);
   if (!before) return false;
   const { selection } = state;

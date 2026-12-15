@@ -8,7 +8,7 @@ import {
   attached,
   attachmentsOf,
   cancelled,
-  configured,
+  configOf,
   detached,
   editingLast,
   stopped,
@@ -24,28 +24,10 @@ import {
   ui,
   uploaded,
 } from "./state";
-import type { ComposerConfig } from "./types";
-
-/**
- * Set what the app shows the box as: whether it edits a message already sent, its placeholder, and
- * whether a reply is streaming. Not an edit. `Composer.Root` sets them from its props.
- */
-export const configureComposer =
-  (config: ComposerConfig): Command =>
-  (state, dispatch) => {
-    const value = key.getState(state);
-    if (!value) return false;
-    const editing = config.editing ?? value.editing;
-    const placeholder = config.placeholder === undefined ? value.placeholder : config.placeholder;
-    const streaming = config.streaming ?? value.streaming;
-    if (editing === value.editing && placeholder === value.placeholder && streaming === value.streaming) return false;
-    dispatch?.(ui(addEffects(state.tr, configured.of({ editing, placeholder, streaming }))));
-    return true;
-  };
 
 /**
  * Whether the message can go now: there is something to send, every file has uploaded, nothing is
- * pending, the editor can edit, and no `refuseSend` rule holds it back. What a Send button's
+ * pending, the editor can edit, and none of the `sendRules` holds it back. What a Send button's
  * `disabled` reads; `sendMessage` sends.
  */
 export const canSend = (state: EditorState): boolean => !!key.getState(state) && ready(state) && sendRefusalOf(state) === null;
@@ -53,7 +35,7 @@ export const canSend = (state: EditorState): boolean => !!key.getState(state) &&
 /**
  * Send the message: `onSend` gets it, and the box and its tray empty (or, editing, keep it until the
  * save lands). Applies when there is something to send, every file has uploaded, nothing is pending,
- * the editor can edit, and no `refuseSend` rule holds it back.
+ * the editor can edit, and none of the `sendRules` holds it back.
  */
 export const send: Command = (state, dispatch) => {
   const value = key.getState(state);
@@ -61,7 +43,7 @@ export const send: Command = (state, dispatch) => {
   if (dispatch) {
     const tr = addEffects(state.tr, sending.of({ doc: state.doc, attachments: value.attachments ?? none }));
     // Undo brings a sent message back, as it would any deleted text.
-    dispatch(value.editing ? ui(tr) : tr.delete(0, state.doc.content.size));
+    dispatch(configOf(state).editing ? ui(tr) : tr.delete(0, state.doc.content.size));
   }
   return true;
 };
@@ -74,16 +56,16 @@ export const refuse: Command = (state, dispatch) => {
   return true;
 };
 
-/** Stop the reply coming in: `onStop`. Applies only while one streams (`configureComposer({ streaming })`). */
+/** Stop the reply coming in: `onStop`. Applies only while one streams (`composerConfig`'s `streaming`). */
 export const stopReply: Command = (state, dispatch) => {
-  if (!key.getState(state)?.streaming) return false;
+  if (!key.getState(state) || !configOf(state).streaming) return false;
   dispatch?.(ui(addEffects(state.tr, stopped.of(null))));
   return true;
 };
 
 /** Leave the edit without saving: `onCancel`. Applies only while editing. */
 export const cancel: Command = (state, dispatch) => {
-  if (!key.getState(state)?.editing) return false;
+  if (!key.getState(state) || !configOf(state).editing) return false;
   dispatch?.(ui(addEffects(state.tr, cancelled.of(null))));
   return true;
 };
@@ -91,7 +73,7 @@ export const cancel: Command = (state, dispatch) => {
 /** Open your last message to edit: `onEditLast`. Applies in an empty box, not itself editing, whose app has an `onEditLast`. */
 export const editLast: Command = (state, dispatch, view) => {
   const value = key.getState(state);
-  if (!value || !handlersOf(view).onEditLast || value.editing || value.pending || !isEmpty(state)) return false;
+  if (!value || !handlersOf(view).onEditLast || configOf(state).editing || value.pending || !isEmpty(state)) return false;
   dispatch?.(ui(addEffects(state.tr, editingLast.of(null))));
   return true;
 };
@@ -126,7 +108,7 @@ function atEdge(state: EditorState, view: EditorView | undefined, dir: "up" | "d
 /** Where the box's history can be recalled: a box that isn't editing, pending, or holding files. */
 function recallable(state: EditorState) {
   const value = key.getState(state);
-  return value && !value.editing && !value.pending && !attachmentsOf(state).length && isEditable(state) ? value : null;
+  return value && !configOf(state).editing && !value.pending && !attachmentsOf(state).length && isEditable(state) ? value : null;
 }
 
 /**

@@ -4,7 +4,7 @@
  * views of images, videos and files on them, and the hooks a toolbar and a picker are built from.
  */
 export * as MediaBlock from "./parts";
-export { defineFileViews, FileRow, FileView } from "./file";
+export { defineFileViews, FileView } from "./file";
 export { defineImageViews, ImageView } from "./image";
 export { MediaLabels } from "./labels";
 export { type UseFileBlock, type UseFilePicker, useFileBlock, useFilePicker } from "./use-file";
