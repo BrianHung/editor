@@ -45,7 +45,7 @@ For a view you own (a composer's or a field's, mounted by your own code), `<Edit
 
 | Import | Contents |
 |---|---|
-| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `shallowEqual` |
+| `@editor-components/react` | `Editor.Root`, `Editor.Content`, `Editor.Provider`, `Editor.Static`, `useEditorState`, `useEditorView`, `useMode`, `useEditable`, `useCommand`, `useCommandEffect`, `useCompartment`, `useExtension`, `useKeymap`, `useEffectListener`, `useFocusChange`, `defineNodeComponents`, `defineMarkComponents`, `useNodeProps`, `rangeAnchor`, `lineAnchor`, `elementAnchor`, `rectOf`, `useCopy`, `PortalContainerProvider`, `usePortalContainer`, `ModeLabels`, `shallowEqual`, `Part`, `PartProps`, `RenderProp` |
 | `/tokens.css` | Design tokens (`--editor-*`), light and dark |
 | `/base.css` | The text: paragraphs, headings, lists, quotes, code, dividers, links, tables (prosemirror-tables' nodes) and the selection, at zero specificity |
 | `/content.css` | `base.css` and every package's `styles.css` in one file |
@@ -97,7 +97,7 @@ Import only what you use: `tokens.css`, `base.css` for the text, and the `styles
 @import "@editor-components/table/styles.css";
 ```
 
-`autocomplete`, `block-selection`, `code-block`, `collaboration`, `columns`, `comments`, `embed` (with `media`'s), `extensions`, `math` (with its `katex.css`), `media`, `mentions`, `mermaid`, `page`, `review`, `table` and `toc` each ship `styles.css`. `content.css` is all of them in one file, for an app that uses most. Tables are prosemirror-tables' schema, so `base.css` draws their cells, borders, header cells and column resize handle: an app that uses prosemirror-tables directly needs no package for them. `@editor-components/table/styles.css` adds what its own behaviour draws: the scroll area, a page's breakout, the sticky header row and a resize being previewed.
+`autocomplete`, `block-selection`, `code-block`, `collaboration`, `columns`, `comments`, `embed` (with `media`'s), `extensions`, `math` (with its `katex.css`), `media`, `mentions`, `mermaid`, `page`, `review`, `table` and `toc` each ship `styles.css`. `content.css` is all of them in one file, for an app that uses most. Tables are prosemirror-tables' schema, so `base.css` draws their cells, borders, header cells and column resize handle: an app that uses prosemirror-tables directly needs no package for them. `@editor-components/table/styles.css` adds what its own behavior draws: the scroll area, a page's breakout, the sticky header row and a resize being previewed.
 
 An editor whose text a style of yours draws whole, such as a message box styled like the app's messages, opts out of every one of these stylesheets with `<Editor.Content unstyled />` (or `Composer.Content`'s), even when the page imports them for its other editors. It renders `data-unstyled`, and every rule on the text leaves that out (`[data-slot="editor-content"]:not([data-unstyled])`). Tokens are values, not rules, so they still reach a part you draw with them; the parts beside the text (menus, toolbars) keep their styles.
 

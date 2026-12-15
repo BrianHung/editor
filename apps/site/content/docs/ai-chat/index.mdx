@@ -88,6 +88,8 @@ export async function POST(request: Request) {
 }
 ```
 
+A model id such as `"openai/gpt-5-mini"` goes through the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway), which reads `AI_GATEWAY_API_KEY`. To call a provider directly, pass its model instead: `openai("gpt-5-mini")` from `@ai-sdk/openai`.
+
 ## Wiring
 
 `AiChat` is a page of code over `useChat` and the [Message Composer](/docs/message-composer/). Each part below is in `ai-chat.tsx`; change it there.

@@ -223,7 +223,7 @@ The views are built from the headless parts in `MediaBlock`: `Root`, `Frame`, `R
 
 `Status` says how far an upload has got and the file's name, or that it failed (with Retry on the peer that has the file, Remove elsewhere) or didn't finish (with Remove). `useMediaBlock()` has `uploadName`, `canRetry`, `retry` and `remove` for a status of your own. A file's row is `FileRow`, and `useFileBlock()` gives its state and actions (`download`, `rename`, `replace`, `retry`, `remove`). `@editor-components/media/styles.css` styles every part from the `--editor-media-*` and `--editor-file-*` tokens. For other words, wrap the editor in `<MediaLabels.Provider value={…}>`.
 
-Resize handles are focusable separators. The arrow keys move one ten pixels a press, or fifty with Shift, and a centred block grows on both sides.
+Resize handles are focusable separators. The arrow keys move one ten pixels a press, or fifty with Shift, and a centered block grows on both sides.
 
 `useMediaToolbar({ types? })` gives the block selected or under the pointer, with `anchor`, `popupProps`, `setAlign`, `setSize` (a share of the column), `setWidth`, `setLayout`, `toggleCaption`, `replace` and `remove`. `useMediaPicker({ types? })` gives the open picker, with `submit(url, attrs?)`, `upload(file, attrs?)` and `close`. `useImageToolbar` and `useImagePicker` add alt text. `useVideoToolbar`, `useVideoPicker` and `useFilePicker` are the same for their kinds. The registry's `image-controls`, `video-controls`, `media-controls` and `file-block` build toolbars, pickers and a file menu from them, on Base UI.
 

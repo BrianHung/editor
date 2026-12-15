@@ -19,11 +19,24 @@ Editor Components is a rich-text editor for React made of small parts: extension
 
 Add the page editor with the shadcn/ui CLI. In a project without shadcn/ui, set it up first with `npx shadcn@latest init`; it needs Tailwind CSS v4 and an `@/` import alias, which [shadcn/ui's installation guide](https://ui.shadcn.com/docs/installation) sets up for Next.js, Vite and the rest.
 
+Name the registry in `components.json` once, as the namespace `@editor`:
+
+```json title="components.json"
+{
+  "registries": {
+    "@editor": "https://editor-components.brianhung.me/r/{name}.json"
+  }
+}
+```
+
+Then add the page editor:
+
 <PackageManagers dlx="shadcn@latest add @editor/page-editor" />
 
-Then import the stylesheets into your CSS (`src/index.css` in Vite):
+The CLI also adds `@editor/init`, which imports the editor's stylesheets into your CSS. Its first line puts the editor's layers between Tailwind's base and its utilities ([Installation](/docs/installation/#components)):
 
 ```css title="app/globals.css"
+@layer theme, base, components, editor-components, utilities;
 @import "tailwindcss";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";

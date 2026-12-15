@@ -12,7 +12,7 @@ npm install @editor-components/composer @editor-components/core @editor-componen
 
 ## Usage
 
-The composer is a behaviour and parts, in any editor. `defineComposer()` goes in the editor's extension, beside the text's nodes and marks: it brings the keys that send, a pending send, an edit mode, a placeholder and the tray. `Composer.Root` is a part inside an `Editor.Root`, or inside an `Editor.Provider` for a view you own: it gives the box what it calls (`onSend`, `upload`, …) and lays it out. `Composer.Content` is the editable text. Anything else, the app's own dropdowns, a model select, buttons, goes anywhere in the editor and reads and drives the box through `useComposer()`, or `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react`. There is no model picker part: a model control is the app's, placed where it likes.
+The composer is a behavior and parts, in any editor. `defineComposer()` goes in the editor's extension, beside the text's nodes and marks: it brings the keys that send, a pending send, an edit mode, a placeholder and the tray. `Composer.Root` is a part inside an `Editor.Root`, or inside an `Editor.Provider` for a view you own: it gives the box what it calls (`onSend`, `upload`, …) and lays it out. `Composer.Content` is the editable text. Anything else, the app's own dropdowns, a model select, buttons, goes anywhere in the editor and reads and drives the box through `useComposer()`, or `useEditorState`, `useCommand` and `useEditorView` from `@editor-components/react`. There is no model picker part: a model control is the app's, placed where it likes.
 
 ```tsx
 import { openCompletion } from "@editor-components/autocomplete";
@@ -21,7 +21,7 @@ import { Composer, useComposer } from "@editor-components/composer/react";
 import { union } from "@editor-components/core";
 import { Editor, useCommand } from "@editor-components/react";
 
-/** The box's editor: the composer's behaviour, with a tray, and the message's nodes and marks. */
+/** The box's editor: the composer's behavior, with a tray, and the message's nodes and marks. */
 const message = union(defineComposer({ attachments: true }), messageSchema);
 
 /** The app's own button: opens the `/` menu, as typing `/` would. */
@@ -104,9 +104,9 @@ const extension = union(defineComposer(), refuseSend((state) => (state.doc.textC
 <Composer.Root onSend={send} onRefused={(reason) => toast(reason)}>…</Composer.Root>;
 ```
 
-Which key runs which command is a key behaviour: a plain extension that binds one command, to `union` into the editor's extension, beside `defineComposer()`. Pick one per command.
+Which key runs which command is a key behavior: a plain extension that binds one command, to `union` into the editor's extension, beside `defineComposer()`. Pick one per command.
 
-| Behaviour | Keys |
+| Behavior | Keys |
 |---|---|
 | `sendOnEnter()` | Enter sends, and ⌘Enter too. The default. |
 | `sendOnModEnter()` | ⌘Enter sends; Enter is the text's. |
@@ -136,7 +136,7 @@ import { useKeymap } from "@editor-components/react";
 
 // ⌘Enter sends, Enter starts a line.
 union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
-// Alt+Enter sends too: a bind above the behaviour's wins.
+// Alt+Enter sends too: a bind above the behavior's wins.
 union(defineComposer(), sendOnModEnter(), newLineOnEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high), defineMessage());
 // Shift+Enter does nothing special: take the command off its keys.
 union(defineComposer(), withPriority(newLine.bind([]), Priority.high), defineMessage());
@@ -175,7 +175,7 @@ No part checks the viewport. Put the controls in `Start` and `End`, and move the
 
 | Import | Contents |
 |---|---|
-| `@editor-components/composer` | `defineComposer`, `definePasteAsAttachment`, `connectComposer`, `configureComposer`, `refuseSend`, `sendRefusalOf`, `SendRule`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `trayFocusRequested`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `recallPreviousMessage`, `recallNextMessage`, `recallOnArrows`, `ignoreKeys`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `addAttachments`, `attachText`, `attachmentToText`, `removeAttachment`, `retryAttachment` |
+| `@editor-components/composer` | `defineComposer`, `definePasteAsAttachment`, `connectComposer`, `configureComposer`, `refuseSend`, `sendRefusalOf`, `SendRule`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `trayFocusRequested`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `recallPreviousMessage`, `recallNextMessage`, `recallOnArrows`, `ignoreKeys`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `canSend`, `attachmentsOf`, `attachmentFilesOf`, `uploadProgressOf`, `stopReply`, `addAttachments`, `attachText`, `attachmentToText`, `removeAttachment`, `retryAttachment`, `SentMessage`, `SentAttachment`, `UploadProgress`, `PasteAsAttachmentOptions` |
 | `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `ComposerLabels` |
 
 ## License

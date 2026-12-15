@@ -1,0 +1,102 @@
+---
+title: Comments
+description: Comment anchors, ranges of text that follow every edit, and a hook to show each comment's thread beside its text.
+---
+
+## Installation
+
+<PackageManagers install="@editor-components/comments" />
+
+`content.css` already highlights commented text. With the packages' styles imported one by one, add this one:
+
+```css title="app/globals.css"
+@import "@editor-components/comments/styles.css";
+```
+
+## Usage
+
+`defineComments` keeps the anchors, `addComment(id)` anchors a comment to the selection, and `useComments()` reads them, each with an `anchor` to place its thread by. The threads, and where they're stored, are your app's:
+
+```tsx
+import { Popover } from "@base-ui/react/popover";
+import { addComment, defineComments } from "@editor-components/comments";
+import { useComments } from "@editor-components/comments/react";
+import { defineBasicExtension } from "@editor-components/basic";
+import { union } from "@editor-components/core";
+import { Editor, useCommand } from "@editor-components/react";
+
+const extension = union(defineBasicExtension(), defineComments({ onChange: (anchors) => save(anchors) }));
+
+function CommentButton() {
+  const run = useCommand();
+  return <button onClick={() => run(addComment(crypto.randomUUID()))}>Comment</button>;
+}
+
+function ActiveThread() {
+  const { comments, active, setActive } = useComments();
+  const comment = comments.find((c) => c.id === active);
+  return (
+    <Popover.Root open={!!comment} onOpenChange={(open) => !open && setActive(null)}>
+      <Popover.Portal>
+        <Popover.Positioner anchor={comment?.anchor} side="bottom" align="start" sideOffset={8}>
+          <Popover.Popup initialFocus={false}>{comment && <Thread id={comment.id} />}</Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+export function Page() {
+  return (
+    <Editor.Root extension={extension}>
+      <CommentButton />
+      <Editor.Content aria-label="Page" />
+      <ActiveThread />
+    </Editor.Root>
+  );
+}
+```
+
+Load the anchors your app has with `setComments(anchors)` once the editor is ready, and again whenever they change in storage. With the [Page Editor](/docs/page-editor/#comments), pass the extension and anchor the comment in `onCommentSend`.
+
+## Anchors
+
+An anchor is `{ id, from, to }`, held in plugin state and mapped through every transaction, another peer's included, so adding one never changes the document. Text typed at either edge stays outside it.
+
+When its text is deleted, the anchor collapses to where the text was and is reported with `orphaned: true`. It isn't removed, so your app decides what happens to the thread. Undoing the deletion puts the anchor back on its text. Adding, moving and removing anchors isn't part of the undo history.
+
+## Storing comments
+
+`onChange(comments)` reports only what this peer changed: its own edits that move or orphan an anchor, `addComment` and `removeComment`. Another peer's edit moves the anchors here too but isn't reported, so with several peers each change is written once, by the peer that made it.
+
+- **A document you save whole**, such as JSON on a server: store what `onChange` reports, and load it with `setComments`.
+- **A CRDT** (Yjs, Automerge, Loro): store each anchor as the CRDT's own cursors, which follow concurrent edits by themselves. When the document or the threads change, resolve the cursors to positions and call `setComments`. Leave `onChange` out.
+
+## Styling
+
+Commented text has `data-comment`, and the ids of every comment on it in `data-comment-ids`. The active comment's text has `data-active`. Clicking commented text makes its comment active, and clicking other text clears it.
+
+The styles color both with tokens, so a [theme](/docs/theming/) can change them:
+
+```css
+:root {
+  --editor-comment-background: color-mix(in oklab, #f5c400 25%, transparent);
+  --editor-comment-active-background: color-mix(in oklab, #f5c400 55%, transparent);
+}
+```
+
+## API Reference
+
+| Command | Does |
+|---|---|
+| `addComment(id, range?)` | Anchors a comment to `{ from, to }`, the selection by default. Fails on an empty range. An id already in use moves. |
+| `removeComment(id)` | Removes an anchor. |
+| `setComments(anchors)` | Replaces every anchor with your app's. |
+| `setActiveComment(id \| null)` | Makes a comment active, or none. |
+
+| Helper | Returns |
+|---|---|
+| `commentsOf(state)` | `{ comments, active }`: every comment as `{ id, from, to, orphaned }`, in the order added, and the active comment's id or null. |
+| `commentsAt(state, pos)` | The comments whose text covers `pos`. |
+
+`useComments()` returns `comments`, each with an `anchor` for a popover or a margin (`anchor?.getBoundingClientRect().top`), `active`, `setActive(id | null)` and `remove(id)`. It re-renders only when an anchor moves or the active comment changes.

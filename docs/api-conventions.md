@@ -163,7 +163,7 @@ A key a higher keymap handles never reaches a lower one.
   box's named commands at `high`, an extension's own keys at `default`, and a named command's keys
   by default at `low`, under anything bound to the same key. That is why an open `@` menu's Enter
   picks rather than sends: it is above the send.
-- A **key behaviour** is a small extension that binds one named command, named
+- A **key behavior** is a small extension that binds one named command, named
   `<command>On<Key>()` for what it does: `sendOnModEnter()`, `newLineOnEnter()`,
   `editLastOnArrowUp()`, or for the key handler it adds (`continueListOnSend()`). It is not a `define*`,
   because it adds no feature, only says which key runs one. Compose them with `union`, one per

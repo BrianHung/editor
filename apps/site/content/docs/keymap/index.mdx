@@ -1,6 +1,6 @@
 ---
 title: Keymap
-description: Which key does what, in any editor. Keys run named commands; small key behaviours move them, a null key unbinds one, and priority decides who gets a key first.
+description: Which key does what, in any editor. Keys run named commands; small key behaviors move them, a null key unbinds one, and priority decides who gets a key first.
 ---
 
 import * as api from "@/docs/api";
@@ -32,11 +32,11 @@ import { defineMessage, MessageComposer } from "@/components/message-composer";
 </Editor.Root>
 ```
 
-## Key behaviours
+## Key behaviors
 
-Which key runs which command is a key behaviour: a small extension that binds one command. Put it in the editor's extension with `union`, one per command.
+Which key runs which command is a key behavior: a small extension that binds one command. Put it in the editor's extension with `union`, one per command.
 
-<AttrTable head={["Behaviour", "Keys"]} rows={api.keyBehaviours} />
+<AttrTable head={["Behavior", "Keys"]} rows={api.keyBehaviours} />
 
 A box that sends on ⌘Enter, with Enter starting a line:
 
@@ -76,7 +76,7 @@ Which blocks a box takes is its schema's, not its keys': `defineMessage({ blocks
 
 ## Moving a command: `command.bind(keys)`
 
-`command.bind(keys)` binds a named command to other keys in place of its defaults. The highest `bind` wins, so put yours above the behaviour it replaces:
+`command.bind(keys)` binds a named command to other keys in place of its defaults. The highest `bind` wins, so put yours above the behavior it replaces:
 
 ```ts
 import { sendMessage, sendOnModEnter } from "@editor-components/composer";
@@ -168,4 +168,4 @@ Enter never sends while an input method is composing. In Japanese, Chinese or Ko
 
 ## Underneath
 
-It is all plain ProseMirror keymaps. `defineKeymap(keys)` takes prosemirror-keymap's bindings (`"Mod-Enter"`, `"Shift-Tab"`), and a named command's keys are one more keymap at its priority. A key behaviour is a `bind`, `useKeymap` is `useExtension(withPriority(defineKeymap(keys), priority))`, and nothing replaces ProseMirror's own key handling. See [API conventions](/docs/api-conventions/) for how named commands work across the packages.
+It is all plain ProseMirror keymaps. `defineKeymap(keys)` takes prosemirror-keymap's bindings (`"Mod-Enter"`, `"Shift-Tab"`), and a named command's keys are one more keymap at its priority. A key behavior is a `bind`, `useKeymap` is `useExtension(withPriority(defineKeymap(keys), priority))`, and nothing replaces ProseMirror's own key handling. See [API conventions](/docs/api-conventions/) for how named commands work across the packages.

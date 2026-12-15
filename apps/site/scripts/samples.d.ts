@@ -31,3 +31,4 @@ declare function stopReply(): void;
 declare const myStorage: {
   put(file: File, options?: { onProgress?: (progress: { loaded: number; total: number }) => void; signal?: AbortSignal }): Promise<string>;
 };
+declare function Thread(props: { id: string }): import("react").ReactElement;

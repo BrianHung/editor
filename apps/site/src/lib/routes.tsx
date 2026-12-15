@@ -4,6 +4,7 @@ import { ComponentGrid } from "@/components/component-grid";
 import { RegistryInstall, RegistryNeeds } from "@/components/registry-install";
 import { CssVariables } from "@/components/css-variables";
 import { PartsData } from "@/components/parts-data";
+import { PropsTable } from "@/components/props-table";
 import { TokenTables } from "@/components/token-tables";
 import { REPO, site } from "@/lib/site";
 import { docPage } from "@/lib/source";
@@ -21,7 +22,7 @@ export function docRoute(id: string, mdx: Mdx) {
         title={title}
         description={description}
         md={`/docs/${id}.md`}
-        components={{ ...components, ComponentGrid, RegistryInstall, RegistryNeeds, TokenTables, CssVariables, PartsData }}
+        components={{ ...components, ComponentGrid, RegistryInstall, RegistryNeeds, TokenTables, CssVariables, PartsData, PropsTable }}
       >
         <JsonLd data={articleLd(site, meta, REPO)} />
       </MdxPage>
