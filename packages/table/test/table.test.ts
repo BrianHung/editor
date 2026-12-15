@@ -5,8 +5,19 @@ import { Plugin, TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { TableMap } from "prosemirror-tables";
-import { defineTable, exitTable, insertTable, moveTableLine, resizeTable, toggleTableHeader } from "../src";
-import { actOnTableLine } from "#internal";
+import {
+  type TableLine,
+  clearTableLine,
+  defineTable,
+  deleteTableLine,
+  duplicateTableLine,
+  exitTable,
+  insertTable,
+  insertTableLine,
+  moveTableLine,
+  resizeTable,
+  toggleTableHeader,
+} from "../src";
 
 let view: EditorView | undefined;
 afterEach(() => {
@@ -67,6 +78,15 @@ const marksCells = union(
     }),
   ),
 );
+
+/** The menu's commands on a line, by name. */
+const lineCommands = {
+  before: (line: TableLine) => insertTableLine(0, line, "before"),
+  after: (line: TableLine) => insertTableLine(0, line, "after"),
+  duplicate: (line: TableLine) => duplicateTableLine(0, line),
+  clear: (line: TableLine) => clearTableLine(0, line),
+  delete: (line: TableLine) => deleteTableLine(0, line),
+};
 
 test("Tab in a table's last cell adds a row and moves into it, as one undo step, beside a plugin that changes new cells", () => {
   const { view, type, press } = setup(union(defineBasicExtension(), defineTable(), marksCells), grid([["a", "b"]]));
@@ -131,10 +151,10 @@ test("headers are prosemirror-tables' table_header cells, written <th>; turning 
 
 test("a header row stays first: nothing is inserted or moved above it, and a row inserted below it is a body row", () => {
   const { view } = page("<table><tr><th>h</th></tr><tr><td>a</td></tr><tr><td>b</td></tr></table>");
-  expect(actOnTableLine(0, { axis: "row", index: 0 }, "before")(view.state)).toBe(false);
+  expect(insertTableLine(0, { axis: "row", index: 0 }, "before")(view.state)).toBe(false);
   expect(moveTableLine(0, { axis: "row", index: 2 }, 0)(view.state)).toBe(false);
   expect(moveTableLine(0, { axis: "row", index: 0 }, 1)(view.state)).toBe(false);
-  actOnTableLine(0, { axis: "row", index: 0 }, "after")(view.state, view.dispatch);
+  insertTableLine(0, { axis: "row", index: 0 }, "after")(view.state, view.dispatch);
   moveTableLine(0, { axis: "row", index: 3 }, 1)(view.state, view.dispatch);
   expect(cells(view)).toEqual([["#h"], ["b"], [""], ["a"]]);
 });
@@ -146,8 +166,7 @@ test("row and column actions are each one undo step, and a duplicate beside merg
       ["c", "d"],
     ]),
   );
-  const run = (axis: "row" | "column", index: number, action: Parameters<typeof actOnTableLine>[2]) =>
-    actOnTableLine(0, { axis, index }, action)(view.state, view.dispatch);
+  const run = (axis: "row" | "column", index: number, action: keyof typeof lineCommands) => lineCommands[action]({ axis, index })(view.state, view.dispatch);
   run("row", 0, "duplicate");
   run("column", 0, "clear");
   run("row", 1, "delete");
@@ -166,13 +185,13 @@ test("row and column actions are each one undo step, and a duplicate beside merg
   view.destroy();
 
   const merged = page('<table><tr><td colspan="2">ab</td><td>c</td></tr><tr><td>d</td><td>e</td><td>f</td></tr></table>');
-  actOnTableLine(0, { axis: "column", index: 0 }, "duplicate")(merged.view.state, merged.view.dispatch);
+  duplicateTableLine(0, { axis: "column", index: 0 })(merged.view.state, merged.view.dispatch);
   expect(merged.view.state.doc.firstChild!.textContent).toBe("ababcdedf");
 });
 
 test("a duplicate under a merged cell copies each cell into its own column, leaving the merged cell's place empty", () => {
   const { view } = page('<table><tr><td>a</td><td rowspan="2">b</td><td>c</td></tr><tr><td>d</td><td>e</td></tr></table>');
-  actOnTableLine(0, { axis: "row", index: 1 }, "duplicate")(view.state, view.dispatch);
+  duplicateTableLine(0, { axis: "row", index: 1 })(view.state, view.dispatch);
   expect(cells(view)).toEqual([
     ["a", "b", "c"],
     ["d", "e"],
@@ -180,7 +199,7 @@ test("a duplicate under a merged cell copies each cell into its own column, leav
   ]);
   view.destroy();
   const wide = page('<table><tr><td>a</td><td>b</td></tr><tr><td colspan="2">c</td></tr><tr><td>d</td><td>e</td></tr></table>');
-  actOnTableLine(0, { axis: "column", index: 1 }, "duplicate")(wide.view.state, wide.view.dispatch);
+  duplicateTableLine(0, { axis: "column", index: 1 })(wide.view.state, wide.view.dispatch);
   expect(cells(wide.view)).toEqual([
     ["a", "b", "b"],
     ["c", ""],
@@ -190,7 +209,7 @@ test("a duplicate under a merged cell copies each cell into its own column, leav
 
 test("a line with a merged cell in its middle covers the cell's whole span, so a duplicate goes after it", () => {
   const { view } = page('<table><tr><td>a</td><td rowspan="2">b</td><td>c</td></tr><tr><td>d</td><td>e</td></tr></table>');
-  actOnTableLine(0, { axis: "row", index: 0 }, "duplicate")(view.state, view.dispatch);
+  duplicateTableLine(0, { axis: "row", index: 0 })(view.state, view.dispatch);
   expect(cells(view)).toEqual([
     ["a", "b", "c"],
     ["d", "e"],
@@ -198,7 +217,7 @@ test("a line with a merged cell in its middle covers the cell's whole span, so a
   ]);
   view.destroy();
   const wide = page('<table><tr><td>a</td><td>b</td></tr><tr><td colspan="2">c</td></tr><tr><td>d</td><td>e</td></tr></table>');
-  actOnTableLine(0, { axis: "column", index: 0 }, "duplicate")(wide.view.state, wide.view.dispatch);
+  duplicateTableLine(0, { axis: "column", index: 0 })(wide.view.state, wide.view.dispatch);
   expect(cells(wide.view)).toEqual([
     ["a", "b", "a"],
     ["c", "c"],

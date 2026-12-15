@@ -81,18 +81,18 @@ const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Fi
     } else if (!block && collapsed && plain) {
       if (e.key === "ArrowLeft" && input.selectionStart === 0) {
         e.preventDefault();
-        close("before");
+        close({ exit: "before" });
       } else if (e.key === "ArrowRight" && input.selectionEnd === input.value.length) {
         e.preventDefault();
-        close("after");
+        close({ exit: "after" });
       }
     } else if (block && collapsed && plain) {
       if (e.key === "ArrowUp" && !input.value.slice(0, input.selectionStart).includes("\n")) {
         e.preventDefault();
-        close("before");
+        close({ exit: "before" });
       } else if (e.key === "ArrowDown" && !input.value.slice(input.selectionEnd).includes("\n")) {
         e.preventDefault();
-        close("after");
+        close({ exit: "after" });
       }
     }
   };

@@ -44,6 +44,7 @@ export { changedMapping, changedRanges } from "./changes";
 export { positionFinders, isRemoteTransaction, type KeptPosition, keptPositions, remoteEffect, positionFinderOf, remoteTransactions } from "./remote";
 export { type Components, resolveExtension, type ResolveExtensionOptions, type ResolvedExtension } from "./resolve";
 export {
+  ariaKeyShortcuts,
   clearFormatting,
   type CommandOptions,
   defineCommand,

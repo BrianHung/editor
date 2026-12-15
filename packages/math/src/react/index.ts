@@ -3,7 +3,7 @@ import { MathBlockView, MathInlineView } from "./views";
 
 export * as MathEditor from "./editor";
 export { MathLabels } from "./labels";
-export { type UseMathEditor, useMathEditor } from "./use-math-editor";
+export { type MathCloseOptions, type UseMathEditor, useMathEditor } from "./use-math-editor";
 export { MathBlockView, MathInlineView } from "./views";
 
 /**

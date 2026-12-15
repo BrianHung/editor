@@ -1,15 +1,18 @@
 import {
   addEffects,
+  ariaKeyShortcuts,
   changedMapping,
   changedRanges,
+  defineCommand,
   defineEffect,
-  defineKeymap,
   definePlugin,
   deleteBackward,
+  deleteForward,
   effectValues,
   enter,
   insertParagraph,
   isInCode,
+  keysOf,
   Priority,
   union,
   withPriority,
@@ -81,13 +84,21 @@ function summaryAt(state: EditorState) {
   return isToggleNode($from.node(-1), $from.node(-2)) ? { pos, node: $from.node(-1) } : null;
 }
 
-/** ⌘Enter in a toggle's summary folds or unfolds it. */
-const foldAtCursor: Command = (state, dispatch) => {
-  const summary = summaryAt(state);
-  // In code, ⌘Enter is the code block's own (it leaves the block).
-  if (!summary || isInCode(state.selection.$from)) return false;
-  return toggleFold(summary.pos)(state, dispatch);
-};
+/**
+ * Fold or unfold the toggle whose summary holds the cursor. ⌘Enter; move it with
+ * `toggleFoldAtCursor.bind(keys)`.
+ */
+export const toggleFoldAtCursor = defineCommand({
+  name: "toggleFoldAtCursor",
+  keys: ["Mod-Enter"],
+  priority: Priority.high,
+  fallback: (state, dispatch) => {
+    const summary = summaryAt(state);
+    // In code, ⌘Enter is the code block's own (it leaves the block).
+    if (!summary || isInCode(state.selection.$from)) return false;
+    return toggleFold(summary.pos)(state, dispatch);
+  },
+});
 
 /**
  * Enter at the end of a summary: on an open toggle it starts the first block inside, on a folded
@@ -145,6 +156,57 @@ const deleteEmptyBody: Command = (state, dispatch) => {
   return true;
 };
 
+/**
+ * A folded toggle reads as its summary: what is next to it joins the summary, never a line folded
+ * away. The end of the summary of the outermost folded toggle that the content before `pos` ends
+ * in, or null.
+ */
+function foldedSummaryBefore(state: EditorState, pos: number): number | null {
+  let node = state.doc.resolve(pos).nodeBefore;
+  let at = pos - (node?.nodeSize ?? 0);
+  while (node && !node.isTextblock) {
+    if (isFolded(state, at) && node.firstChild) return at + node.firstChild.nodeSize;
+    const last: Node | null = node.lastChild;
+    at += node.nodeSize - 1 - (last?.nodeSize ?? 0);
+    node = last;
+  }
+  return null;
+}
+
+/** Move the textblock at `from` to the end of the summary ending at `end`, which is before it. */
+function joinToSummary(state: EditorState, end: number, from: number, dispatch?: (tr: Transaction) => void) {
+  const block = state.doc.nodeAt(from);
+  if (!block?.isTextblock) return false;
+  if (dispatch) {
+    const tr = state.tr.insert(end, block.content);
+    tr.deleteRange(tr.mapping.map(from), tr.mapping.map(from + block.nodeSize));
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, end)).scrollIntoView());
+  }
+  return true;
+}
+
+/** Backspace at the start of a block right after a folded toggle joins the block to the summary. */
+const joinBackwardToFold: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  if (!empty || $from.parentOffset > 0 || !$from.parent.isTextblock || $from.index(-1) === 0) return false;
+  const end = foldedSummaryBefore(state, $from.before());
+  return end !== null && joinToSummary(state, end, $from.before(), dispatch);
+};
+
+/**
+ * Delete at the end of a folded summary joins the block after the toggle to it; with no textblock
+ * there, it does nothing.
+ */
+const joinForwardFromFold: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  const summary = summaryAt(state);
+  if (!summary || !empty || $from.parentOffset < $from.parent.content.size || !isFolded(state, summary.pos)) return false;
+  let $after = state.doc.resolve(summary.pos + summary.node.nodeSize);
+  while ($after.depth && $after.index() === $after.parent.childCount) $after = state.doc.resolve($after.after());
+  if (!$after.nodeAfter?.isTextblock) return true;
+  return joinToSummary(state, $from.pos, $after.pos, dispatch);
+};
+
 /** Words the arrow before a toggle's summary has, for people who can't see it. */
 export interface ToggleLabels {
   /** The arrow's name, read with whether it is expanded. Default "Contents". */
@@ -166,7 +228,8 @@ function arrow(folded: boolean, labels: ToggleLabels) {
     // Pressed from the keyboard on its line, as a to-do's box is: focusable, but not a tab stop, as
     // Tab stays in the text.
     button.tabIndex = -1;
-    button.setAttribute("aria-keyshortcuts", "Meta+Enter Control+Enter");
+    const keys = keysOf(view.state, toggleFoldAtCursor);
+    if (keys.length) button.setAttribute("aria-keyshortcuts", ariaKeyShortcuts(keys));
     button.addEventListener("mousedown", (event) => {
       if (event.button !== 0) return;
       // The text keeps its focus and its cursor.
@@ -243,6 +306,33 @@ function reveal(tr: Transaction, folded: ReadonlySet<number>): ReadonlySet<numbe
   return out ?? folded;
 }
 
+/**
+ * The folds after `tr`: each mapped, and one whose toggle was deleted kept on the very same node
+ * where the change put it back. A fold is the reader's, outside the document, so every change that
+ * rebuilds a range around a toggle (moving a block past it, lifting it out of a list, an undo)
+ * would drop it; a node is a value, so the one put back is the toggle as it was.
+ */
+function keptFolds(tr: Transaction, folded: ReadonlySet<number>): Set<number> {
+  const mapping = changedMapping(tr);
+  const kept = new Set<number>();
+  const lost = new Set<Node>();
+  for (const pos of folded) {
+    const moved = mapping.mapResult(pos, 1);
+    if (!moved.deletedAfter) {
+      if (isToggleAt(tr.doc, moved.pos)) kept.add(moved.pos);
+    } else {
+      const node = tr.before.nodeAt(pos);
+      if (node) lost.add(node);
+    }
+  }
+  for (const { from, to } of lost.size ? changedRanges([tr]) : [])
+    tr.doc.nodesBetween(from, to, (node, pos) => {
+      if (lost.delete(node)) kept.add(pos);
+      return lost.size > 0 && !node.isTextblock;
+    });
+  return kept;
+}
+
 const decorateAll = (doc: Node, folded: ReadonlySet<number>, labels: ToggleLabels) =>
   DecorationSet.create(doc, decorationsBetween(doc, 0, doc.content.size, folded, labels));
 
@@ -257,15 +347,7 @@ const foldPlugin = (labels: ToggleLabels) =>
         let folded: ReadonlySet<number> = prev.folded;
         let refold = false;
         if (tr.docChanged && folded.size) {
-          const mapping = changedMapping(tr);
-          const kept = new Set(
-            [...folded]
-              .flatMap((p) => {
-                const moved = mapping.mapResult(p, 1);
-                return moved.deletedAfter ? [] : [moved.pos];
-              })
-              .filter((p) => isToggleAt(tr.doc, p)),
-          );
+          const kept = keptFolds(tr, folded);
           refold = kept.size !== folded.size;
           folded = kept;
         }
@@ -292,14 +374,15 @@ const foldPlugin = (labels: ToggleLabels) =>
     },
   });
 
-/** Folding, its arrows, Enter on a summary, ⌘Enter and Backspace in an empty body, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
+/** Folding, its arrows, Enter on a summary, ⌘Enter, Backspace in an empty body and joins beside a folded toggle, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
 export const defineFolding = (labels: Partial<ToggleLabels> = {}) =>
   withPriority(
     union(
       definePlugin(foldPlugin({ ...english, ...labels })),
-      defineKeymap({ "Mod-Enter": foldAtCursor }),
+      toggleFoldAtCursor.keymap,
       enter.handler(chainCommands(enterAtSummaryStart, enterAtSummaryEnd)),
-      deleteBackward.handler(deleteEmptyBody),
+      deleteBackward.handler(chainCommands(deleteEmptyBody, joinBackwardToFold)),
+      deleteForward.handler(joinForwardFromFold),
     ),
     Priority.high,
   );

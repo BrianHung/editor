@@ -224,6 +224,24 @@ export function keysOf(source: StateLike, command: NamedCommand): readonly strin
   return boundKeys.get(command)?.(stateOf(source)) ?? [];
 }
 
+// prosemirror-keymap's own test for what `Mod` means, which it doesn't export.
+const mac = typeof navigator !== "undefined" && /Mac|iP(hone|[oa]d)/.test(navigator.platform);
+const ARIA_MODIFIERS: Record<string, string> = { Mod: mac ? "Meta" : "Control", Cmd: "Meta", Ctrl: "Control" };
+
+/**
+ * Keys as ProseMirror names them (`Alt-F10`, `Mod-Shift-b`), as `aria-keyshortcuts` writes them
+ * (`Alt+F10 Meta+Shift+B`): what tells people the keys `keysOf` reads.
+ */
+export function ariaKeyShortcuts(keys: readonly string[]): string {
+  return keys
+    .map((name) => {
+      const modifiers = name.split(/-(?!$)/);
+      const key = modifiers.pop() ?? "";
+      return [...modifiers.map((m) => ARIA_MODIFIERS[m] ?? m), key.length === 1 ? key.toUpperCase() : key].join("+");
+    })
+    .join(" ");
+}
+
 /** Define a named command: `defineCommand({ name: "toggleFold", keys: ["Mod-."] })`. */
 export function defineCommand({ name, keys = [], priority = Priority.low, fallback }: CommandOptions): NamedCommand {
   const command: Command = (state, dispatch, view) => {

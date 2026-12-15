@@ -27,7 +27,8 @@ export function textSlice(schema: Schema, text: string): Slice {
 export function pasteOneLine(view: EditorView, slice: Slice): boolean {
   if (!slice.content.firstChild?.isBlock) return false;
   const line = slice.content
-    .textBetween(0, slice.content.size, "\n")
+    // A hard break is a line too, so its words stay apart.
+    .textBetween(0, slice.content.size, "\n", (leaf) => leaf.type.spec.leafText?.(leaf) ?? "\n")
     .trim()
     .replace(/\s*\n\s*/g, " ");
   const tr = line ? view.state.tr.insertText(line) : view.state.tr.deleteSelection();

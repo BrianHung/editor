@@ -90,8 +90,9 @@ export function monospaceCode(doc: Document) {
   }
   for (const el of doc.body.querySelectorAll<HTMLElement>("[style]")) {
     if (!MONOSPACE.test(el.style.fontFamily) || el.closest("pre, code") || !el.textContent?.trim()) continue;
+    // Around its children, so the element keeps its place: a table's cell stays in its row.
     const wrap = doc.createElement("code");
-    el.replaceWith(wrap);
-    wrap.append(el);
+    wrap.append(...el.childNodes);
+    el.append(wrap);
   }
 }

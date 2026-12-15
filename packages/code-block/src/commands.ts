@@ -138,8 +138,11 @@ function atCodeEnd(state: EditorState) {
  * Enter on a second blank line at the end of a code block leaves it: the blank lines go, and a
  * paragraph starts after the block (after its figure, when it has a caption).
  */
-export const leaveCodeAfterBlankLines: Command = (state, dispatch, view) =>
-  !!atCodeEnd(state)?.textContent.endsWith("\n\n") && leaveDropping(2)(state, dispatch, view);
+export const leaveCodeAfterBlankLines: Command = (state, dispatch, view) => {
+  // Blank as it shows: a new line keeps the indent of the one before.
+  const blank = /\n[ \t]*\n[ \t]*$/.exec(atCodeEnd(state)?.textContent ?? "");
+  return !!blank && leaveDropping(blank[0].length)(state, dispatch, view);
+};
 
 /**
  * Enter on a last line of only ```` ``` ```` leaves the code block, as a closing fence ends one in
@@ -147,7 +150,7 @@ export const leaveCodeAfterBlankLines: Command = (state, dispatch, view) =>
  * the fence, takes its place.
  */
 export const leaveCodeAfterFence: Command = (state, dispatch, view) => {
-  const fence = /(?:^|\n)```$/.exec(atCodeEnd(state)?.textContent ?? "");
+  const fence = /(?:^|\n)[ \t]*```$/.exec(atCodeEnd(state)?.textContent ?? "");
   if (!fence) return false;
   return (fence.index === 0 ? sequence(dropBefore(fence[0].length), codeBlockToParagraph) : leaveDropping(fence[0].length))(state, dispatch, view);
 };

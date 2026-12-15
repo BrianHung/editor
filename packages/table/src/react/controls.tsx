@@ -2,6 +2,7 @@ import type { TableAxis } from "@editor-components/table";
 import { Part, type PartProps } from "@editor-components/react";
 import { createContext, forwardRef, type ReactNode, useContext } from "react";
 import { mergeProps } from "react-aria";
+import { useTableControlsLabels } from "./labels";
 import type { UseTableControls } from "./use-table-controls";
 
 const Context = createContext<UseTableControls | null>(null);
@@ -40,6 +41,7 @@ export interface GripProps extends PartProps<"button"> {
  */
 export const Grip = forwardRef<HTMLButtonElement, GripProps>(function Grip({ axis, onClick, render, ...props }, ref) {
   const { hovered: h, menu, setMenuOpen, dragging, moving, getMoveProps } = useControls("Grip");
+  const labels = useTableControlsLabels();
   if (!h || dragging) return null;
   const line = axis === "row" ? h.row : h.column;
   return (
@@ -48,7 +50,7 @@ export const Grip = forwardRef<HTMLButtonElement, GripProps>(function Grip({ axi
         type="button"
         aria-haspopup="menu"
         aria-expanded={menu?.line.axis === axis}
-        aria-label={`${axis === "row" ? "Row" : "Column"} ${line.index + 1} options`}
+        aria-label={labels.grip(axis, line.index)}
         {...mergeProps(props, getMoveProps(axis))}
         ref={ref}
         data-slot="table-grip"
@@ -79,6 +81,7 @@ export interface AddProps extends PartProps<"button"> {
  */
 export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ axis, onClick, render, ...props }, ref) {
   const { hovered: h, append, dragging, getDragProps } = useControls("Add");
+  const labels = useTableControlsLabels();
   if (!h) return null;
   const lastColumn = h.column.index === h.column.count - 1;
   const near = axis === "column" ? lastColumn : h.row.index === h.row.count - 1 && !lastColumn;
@@ -86,7 +89,7 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ axis, 
     <Part render={render}>
       <button
         type="button"
-        aria-label={axis === "row" ? "Add a row" : "Add a column"}
+        aria-label={axis === "row" ? labels.addRow : labels.addColumn}
         {...mergeProps(props, getDragProps([axis]))}
         ref={ref}
         data-slot="table-add"

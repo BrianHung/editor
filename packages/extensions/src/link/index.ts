@@ -163,8 +163,22 @@ const openOnClick = () =>
     },
   });
 
-/** Punctuation that ends a sentence rather than a URL typed before it: `see example.com.` */
-const TRAILING_PUNCTUATION = /[.,;:!?'")\]]+$/;
+/**
+ * `url` less the punctuation that ends the sentence after it (`see example.com.`). A `)` closing one
+ * the address opened stays: `…/Rust_(programming_language)`.
+ */
+function trimURL(url: string): string {
+  let end = url.length;
+  for (;;) {
+    const c = url[end - 1];
+    if (c === ")") {
+      const kept = url.slice(0, end);
+      if (kept.split("(").length >= kept.split(")").length) break;
+    } else if (!c || !/[.,;:!?'"\]]/.test(c)) break;
+    end--;
+  }
+  return url.slice(0, end);
+}
 
 /**
  * A web address typed and followed by a space becomes a link: `https://…`, `http://…` or `www.…`.
@@ -177,7 +191,7 @@ const autolinkRule = (type: MarkType) =>
     (state, match, start, end) => {
       const typed = match[1];
       if (!typed) return null;
-      const url = typed.replace(TRAILING_PUNCTUATION, "");
+      const url = trimURL(typed);
       const href = normalizeHref(url);
       // The rule fires on the space, which isn't in the document yet: the address ends just before it.
       const space = start + match[0].length - 1;
@@ -208,7 +222,7 @@ function linkify(fragment: Fragment, type: MarkType): Fragment {
     }
     let at = 0;
     for (const match of text.matchAll(URLS)) {
-      const url = match[0].replace(TRAILING_PUNCTUATION, "");
+      const url = trimURL(match[0]);
       const href = normalizeHref(url);
       if (!href) continue;
       if (match.index > at) nodes.push(node.cut(at, match.index));

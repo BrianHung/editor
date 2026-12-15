@@ -1,0 +1,73 @@
+import { defineBasicExtension } from "@editor-components/basic";
+import { createState, union } from "@editor-components/core";
+import { splitBlock } from "prosemirror-commands";
+import { closeHistory, undo } from "prosemirror-history";
+import { type Command, type EditorState, TextSelection } from "prosemirror-state";
+import { expect, test } from "vitest";
+import { addComment, commentsOf, defineComments, setComments } from "../src";
+
+const extension = union(defineBasicExtension(), defineComments());
+const run = (state: EditorState, command: Command) => {
+  let next = state;
+  command(state, (tr) => (next = next.apply(tr)));
+  return next;
+};
+const all = (state: EditorState) =>
+  commentsOf(state)
+    .comments.map(({ id, from, to }) => `${id} ${from}-${to}`)
+    .sort();
+/** What an app does with `onChange`: store the anchors, then load them back with `setComments`. */
+/** An app that stores anchors by id and loads them back in another order (newest first). */
+const reload = (state: EditorState) => run(state, setComments([...commentsOf(state).comments].reverse().map(({ id, from, to }) => ({ id, from, to }))));
+
+function failures(loading: boolean) {
+  let seed = 11;
+  const random = (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return Math.floor((seed / 2 ** 31) * n);
+  };
+  const out: string[] = [];
+  for (let round = 0; round < 400; round++) {
+    let state = createState(extension, { content: "<p>abc de fgh</p><p>ij abc de</p><p>fgh ij</p>" });
+    const textAt = () => {
+      const at: number[] = [];
+      state.doc.descendants((node, pos) => {
+        if (node.isTextblock) for (let i = 0; i <= node.content.size; i++) at.push(pos + 1 + i);
+      });
+      return at;
+    };
+    for (let i = 0; i < 2; i++) {
+      const at = textAt();
+      const [a = 1, b = 2] = [at[random(at.length)], at[random(at.length)]].sort((x = 0, y = 0) => x - y);
+      if (a < b) state = run(state, addComment(`c${i}`, { from: a, to: b }));
+    }
+    const seen = [all(state)];
+    for (let step = 0; step < 4; step++) {
+      const at = textAt();
+      const a = at[random(at.length)] ?? 1;
+      const b = at[Math.min(at.length - 1, at.indexOf(a) + random(6))] ?? a;
+      const kind = random(2);
+      state = state.apply(closeHistory(state.tr).setSelection(TextSelection.create(state.doc, a, b)));
+      if (kind === 0) state = run(state, splitBlock);
+      else state = state.apply(state.tr.insertText("Q"));
+      if (loading) state = reload(state);
+      seen.push(all(state));
+    }
+    for (let i = seen.length - 2; i >= 0; i--) {
+      state = run(state, undo);
+      if (JSON.stringify(all(state)) !== JSON.stringify(seen[i])) {
+        out.push(`round ${round} undo to ${i}: ${JSON.stringify(all(state))} vs ${JSON.stringify(seen[i])}`);
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+// `same` in comments.ts compares by index: the same anchors in another order count as new, and
+// setComments empties the undo journal, though its doc promises loading after every change costs nothing.
+test("loading the unchanged anchors back in another order doesn't change what undo puts back", () => {
+  expect(failures(false)).toEqual([]);
+  const loaded = failures(true);
+  expect(loaded.length, loaded.slice(0, 3).join("\n")).toBe(0);
+});

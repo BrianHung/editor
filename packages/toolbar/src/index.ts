@@ -1,4 +1,15 @@
-import { addEffects, changedMapping, defineCommand, defineEffect, definePlugin, effectOf, keysOf, Priority, union } from "@editor-components/core";
+import {
+  addEffects,
+  ariaKeyShortcuts,
+  changedMapping,
+  defineCommand,
+  defineEffect,
+  definePlugin,
+  effectOf,
+  keysOf,
+  Priority,
+  union,
+} from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey, type SelectionBookmark } from "prosemirror-state";
 
 /** What `bubbleMenuOf` reads. */
@@ -44,17 +55,6 @@ export const closeBubbleMenu: Command = (state, dispatch) => {
   return true;
 };
 
-// prosemirror-keymap's own test for what `Mod` means, which it doesn't export.
-const mac = typeof navigator !== "undefined" && /Mac|iP(hone|[oa]d)/.test(navigator.platform);
-const MODIFIERS: Record<string, string> = { Mod: mac ? "Meta" : "Control", Cmd: "Meta", Ctrl: "Control" };
-
-/** A key as ProseMirror names it, `Alt-F10` or `Mod-Shift-b`, as `aria-keyshortcuts` does: `Alt+F10`, `Meta+Shift+B`. */
-function ariaKey(name: string) {
-  const modifiers = name.split(/-(?!$)/);
-  const key = modifiers.pop() ?? "";
-  return [...modifiers.map((m) => MODIFIERS[m] ?? m), key.length === 1 ? key.toUpperCase() : key].join("+");
-}
-
 /**
  * Move focus from the text into the toolbar over the selection: Alt+F10, as in
  * most editors. Move it with `focusToolbar.bind(keys)`, or take it off with `focusToolbar.bind([])`.
@@ -64,7 +64,7 @@ export const focusToolbar = defineCommand({ name: "focusToolbar", keys: ["Alt-F1
 /** The editable's `aria-keyshortcuts` while something is selected: the keys `focusToolbar` is bound to. */
 function shortcuts(state: EditorState): Record<string, string> {
   const keys = state.selection.empty ? [] : keysOf(state, focusToolbar);
-  return keys.length ? { "aria-keyshortcuts": keys.map(ariaKey).join(" ") } : {};
+  return keys.length ? { "aria-keyshortcuts": ariaKeyShortcuts(keys) } : {};
 }
 
 /**

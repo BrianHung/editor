@@ -38,11 +38,11 @@ function plainText(content: Fragment, schema: Schema, markdown: Markdown | null)
 }
 
 /**
- * A part drawn beside a node's content, never part of it: a code block's header, a caret. A node
- * drawn whole (a mention) has `data-node`, and a line break is a `<br>`, which the view also makes
- * uneditable.
+ * A part drawn beside a node's content, never part of it: a code block's header, a caret, and the
+ * view's own `<br>` and `<img>` after an uneditable node ending a line. A node drawn whole (a
+ * mention) has `data-node`, and a line break is a `<br>`, which the view also makes uneditable.
  */
-const CHROME = '[contenteditable="false"]:not([data-node], br)';
+const CHROME = '[contenteditable="false"]:not([data-node], br), br.ProseMirror-trailingBreak, img.ProseMirror-separator';
 
 /** The element of a leaf node drawn whole (a mention) that `node` is inside, if any. */
 function atomAt(node: globalThis.Node, root: Element, schema: Schema): Element | null {

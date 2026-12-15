@@ -94,13 +94,50 @@ export function embedPlugins({ fetchBookmark }: { fetchBookmark: FetchBookmark |
   return fetchBookmark ? [bookmarkPlugin(fetchBookmark)] : [];
 }
 
+/** Each bookmark plugin's `fetchBookmark`, read by the one view of them all as the state holds it. */
+const fetchers = new WeakMap<Plugin, FetchBookmark>();
+
+/**
+ * The lookups, made once for every `defineEmbed`: kept through a reconfigure (a mode change, a
+ * menu's keys, a new `defineEmbed` in a compartment), so a lookup under way goes on.
+ */
+const lookupViews = new ViewPlugin((): PluginView => {
+  const controller = new AbortController();
+  return {
+    update(view, prevState) {
+      const before = bookmarkLookups.getState(prevState)?.pending;
+      const now = bookmarkLookups.getState(view.state)?.pending;
+      if (!now || now === before) return;
+      const plugin = bookmarkLookups.get(view.state);
+      const fetchBookmark = plugin && fetchers.get(plugin);
+      if (!fetchBookmark) return;
+      for (const url of now) {
+        if (before?.has(url)) continue;
+        // Null when the lookup failed: the card stays as it was.
+        const settle = (meta: BookmarkMetadata | null) => {
+          if (view.isDestroyed) return;
+          // The editor's own write, not the person's: every mode lets it through, and undo skips it.
+          const tr = allowDocChange(view.state.tr).setMeta("addToHistory", false);
+          if (meta) fill(tr, url, meta);
+          view.dispatch(addEffects(tr, bookmarkSettled.of(url)));
+        };
+        fetchBookmark(url, controller.signal).then(
+          (meta) => settle(meta ?? {}),
+          () => settle(null),
+        );
+      }
+    },
+    destroy: () => controller.abort(),
+  };
+});
+
 /**
  * The plugin that fills in the cards of bookmarks put in or edited here without a title, one lookup
  * of a link at a time. A link found to have no card gets an empty title, so it isn't asked again; a
  * lookup that failed leaves the title out, to be asked again by the next bookmark of it put in.
  */
 function bookmarkPlugin(fetchBookmark: FetchBookmark) {
-  return new Plugin<Lookups>({
+  const plugin = new Plugin<Lookups>({
     key: bookmarkLookups,
     state: {
       init: () => ({ pending: new Set() }),
@@ -127,34 +164,10 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
         return pending === lookups.pending ? lookups : { pending };
       },
     },
-    // Kept through a reconfigure (a mode change, a menu's keys), so a lookup under way goes on.
-    view: new ViewPlugin((): PluginView => {
-      const controller = new AbortController();
-      return {
-        update(view, prevState) {
-          const before = bookmarkLookups.getState(prevState)?.pending;
-          const now = bookmarkLookups.getState(view.state)?.pending;
-          if (!now || now === before) return;
-          for (const url of now) {
-            if (before?.has(url)) continue;
-            // Null when the lookup failed: the card stays as it was.
-            const settle = (meta: BookmarkMetadata | null) => {
-              if (view.isDestroyed) return;
-              // The editor's own write, not the person's: every mode lets it through, and undo skips it.
-              const tr = allowDocChange(view.state.tr).setMeta("addToHistory", false);
-              if (meta) fill(tr, url, meta);
-              view.dispatch(addEffects(tr, bookmarkSettled.of(url)));
-            };
-            fetchBookmark(url, controller.signal).then(
-              (meta) => settle(meta ?? {}),
-              () => settle(null),
-            );
-          }
-        },
-        destroy: () => controller.abort(),
-      };
-    }).view,
+    view: lookupViews.view,
   });
+  fetchers.set(plugin, fetchBookmark);
+  return plugin;
 }
 
 /** Every bookmark of `url` still without a title gets what was found, outside the undo history. */

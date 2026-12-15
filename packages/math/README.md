@@ -30,7 +30,7 @@ const extension = union(defineBasicExtension(), defineMath(), defineMathViews())
 function EquationPopover() {
   const { open, anchor, close } = useMathEditor();
   return (
-    <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close(undefined, reason === "escape-key")}>
+    <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close({ focus: reason === "escape-key" })}>
       <Popover.Portal>
         <Popover.Positioner anchor={anchor} side="bottom" align="start" sideOffset={8}>
           <Popover.Popup aria-label="Equation" initialFocus={false} finalFocus={false}>

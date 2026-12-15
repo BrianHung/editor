@@ -49,6 +49,8 @@ function rewrite(state: StateCore, tokens: Token[]): Token[] {
       todo.level = done.level = token.level;
       inline.level = token.level + 1;
       todo.attrs = [["checked", String(task === "checked")]];
+      // The item's lines, so a reader of the lines (a stream) takes the paragraphs lifted after it as its own.
+      todo.map = item[0]?.map ?? null;
       out.push(todo, inline, done, ...rewrite(state, item.slice(4, -1)));
     }
     flush();

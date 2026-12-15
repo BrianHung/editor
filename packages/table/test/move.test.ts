@@ -8,8 +8,7 @@ import type { Node } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
 import { CellSelection, mergeCells, TableMap } from "prosemirror-tables";
 import { describe, expect, test } from "vitest";
-import { defineTable, moveTableLine } from "../src";
-import { actOnTableLine } from "#internal";
+import { type TableLine, clearTableLine, defineTable, deleteTableLine, duplicateTableLine, insertTableLine, moveTableLine } from "../src";
 import { defineTableMarkdown } from "../src/markdown";
 
 const extension = union(defineBasicExtension(), defineTable(), defineExtensionsMarkdown(), defineTableMarkdown());
@@ -64,6 +63,15 @@ const cellsOf = (doc: Node) => {
     return node.type.spec.tableRole !== "cell";
   });
   return out.sort();
+};
+
+/** The menu's commands on a line, by name. */
+const lineCommands = {
+  before: (line: TableLine) => insertTableLine(0, line, "before"),
+  after: (line: TableLine) => insertTableLine(0, line, "after"),
+  duplicate: (line: TableLine) => duplicateTableLine(0, line),
+  clear: (line: TableLine) => clearTableLine(0, line),
+  delete: (line: TableLine) => deleteTableLine(0, line),
 };
 
 describe("moveTableLine", () => {
@@ -210,7 +218,7 @@ describe("moveTableLine", () => {
   });
 });
 
-describe("actOnTableLine", () => {
+describe("the line commands", () => {
   test("random merges, then every action on every line: the dry run agrees, the table stays whole, a duplicate goes after the line's merged cells rather than stretching one, and undo puts it back", () => {
     let seed = 5;
     const random = (n: number) => {
@@ -242,7 +250,7 @@ describe("actOnTableLine", () => {
         for (let index = 0; index < (axis === "row" ? map.height : map.width); index++)
           for (const action of ["before", "after", "duplicate", "clear", "delete"] as const) {
             const where = `round ${round}, ${action} ${axis} ${index}, ${state.doc.firstChild}`;
-            const command = actOnTableLine(0, { axis, index }, action);
+            const command = lineCommands[action]({ axis, index });
             let after = state;
             const answer = command(state);
             const ran = command(state, (tr) => (after = state.apply(tr)));

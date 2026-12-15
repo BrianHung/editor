@@ -60,7 +60,8 @@ export const unmentionBackward: Command = (state, dispatch) => {
     // Less a character, not a UTF-16 unit: an emoji's two halves go together.
     const text = [...(before.type.spec.leafText?.(before) ?? before.attrs.label)].slice(0, -1).join("");
     const tr = state.tr.delete(from, selection.from);
-    if (text) tr.insertText(text, from);
+    // With the mention's marks, so a bold one stays bold rather than taking the text before it's.
+    if (text) tr.insert(from, state.schema.text(text, before.marks));
     dispatch(tr.scrollIntoView());
   }
   return true;

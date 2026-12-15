@@ -190,15 +190,10 @@ export function notionBlocksToHTML(json: string, doc: Document, { lists = "neste
     const attrs = colorAttrs(block.format?.block_color);
     return Object.keys(attrs).length ? [el("span", attrs, ...title(block))] : title(block);
   };
-  // The blocks being written out, so one listed under itself (the JSON is untrusted) is left out there.
-  const open = new Set<NotionBlock>();
-  const children = (block: NotionBlock) => {
-    if (open.has(block)) return [];
-    open.add(block);
-    const out = blocks(block.content ?? []);
-    open.delete(block);
-    return out;
-  };
+  const children = (block: NotionBlock) => blocks(block.content ?? []);
+  // The blocks written out, each once: the JSON is untrusted, and a block listed under itself, or
+  // many times over at each level, would never end.
+  const written = new Set<NotionBlock>();
 
   /** One block's nodes, none for one with nothing to show. */
   const block = (b: NotionBlock): Node[] => {
@@ -310,7 +305,8 @@ export function notionBlocksToHTML(json: string, doc: Document, { lists = "neste
     let listKind: string | null = null;
     for (const id of ids) {
       const b = all.get(id);
-      if (!b) continue;
+      if (!b || written.has(b)) continue;
+      written.add(b);
       const kind = { bulleted_list: "ul", numbered_list: "ol", toggle: "toggle" }[b.type];
       if (!kind) {
         list = listKind = null;

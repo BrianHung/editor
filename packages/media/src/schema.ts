@@ -98,6 +98,18 @@ export const uploadAttrs: Record<"upload" | "uploadName", AttributeSpec> = {
   uploadName: { default: null, validate: "string|null" },
 };
 
+/**
+ * A block's upload as its element's `data-upload` and `data-upload-name`: the clipboard holds HTML,
+ * so a copy of a block still uploading reads back as one, and takes the file when it lands.
+ */
+export function uploadDOMAttrs({ attrs }: Node): Record<string, string> {
+  if (typeof attrs.upload !== "string") return {};
+  return typeof attrs.uploadName === "string" ? { "data-upload": attrs.upload, "data-upload-name": attrs.uploadName } : { "data-upload": attrs.upload };
+}
+
+/** A block's `upload` and `uploadName` from its element's `data-upload` and `data-upload-name`. */
+export const parseUpload = (dom: Element) => ({ upload: dom.getAttribute("data-upload"), uploadName: dom.getAttribute("data-upload-name") });
+
 /** A positive number from an attribute, rounded to whole pixels, or `null`. */
 export const parseMediaSize = (value: string | null): number | null => {
   const n = value === null ? Number.NaN : Math.round(Number.parseFloat(value));

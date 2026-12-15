@@ -490,16 +490,18 @@ export function commentsPlugin(): Plugin<PluginState> {
           if (effect.is(setEffect)) {
             const held = comments;
             const loaded = effect.value.map(comment);
-            // The anchors loaded back as they are (an app storing them on every change): undo keeps what it knows.
-            if (same(loaded, held)) continue;
+            // Compared by id: an app storing the anchors on every change can load them back in another order.
+            const [was, now] = [anchorsOf(held), anchorsOf(loaded)];
+            const moved = [...new Set([...was.keys(), ...now.keys()])].filter((id) => {
+              const [a, b] = [was.get(id), now.get(id)];
+              return !a || !b || a.from !== b.from || a.to !== b.to;
+            });
+            if (!moved.length && same(loaded, held)) continue;
             comments = loaded;
-            // An anchor loaded where it already was keeps its cuts; a moved or new one has none.
-            const kept = (id: string) => {
-              const [was, now] = [held, loaded].map((list) => list.find((c) => c.id === id));
-              return !!was && !!now && was.from === now.from && was.to === now.to;
-            };
-            cuts = new Map([...cuts].filter(([id]) => kept(id)));
-            journal = emptyJournal;
+            // An anchor loaded where it already was keeps its cuts, and undo keeps what it knows of it; a
+            // moved, new or removed one has neither.
+            cuts = new Map([...cuts].filter(([id]) => !moved.includes(id)));
+            for (const id of moved) journal = forget(journal, id);
           } else if (effect.is(addEffect)) {
             const added = comment(effect.value);
             comments = comments.some((c) => c.id === added.id) ? comments.map((c) => (c.id === added.id ? added : c)) : [...comments, added];

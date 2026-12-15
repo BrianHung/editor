@@ -27,6 +27,8 @@ export const MentionChip = forwardRef<HTMLSpanElement, MentionChipProps>(functio
       ref={ref}
       contentEditable={false}
       {...mentionDOMAttrs(node)}
+      // A label drawn in place of its own (a date's words for today) isn't it: the HTML says what it is.
+      {...(labelElement ? { "data-label": label } : null)}
       data-selected={selected ? "" : undefined}
       data-loading={loading ? "" : undefined}
     >

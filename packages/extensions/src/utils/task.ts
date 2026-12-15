@@ -1,5 +1,5 @@
-import { isDOMElement } from "@editor-components/core";
-import type { Command } from "prosemirror-state";
+import { ariaKeyShortcuts, defineCommand, definePlugin, isDOMElement, keysOf, Priority } from "@editor-components/core";
+import { type Command, Plugin } from "prosemirror-state";
 
 /*
  * List items that are to-dos in HTML from elsewhere: a checkbox first in the item (GitHub, Markdown
@@ -52,11 +52,8 @@ export function taskText(li: HTMLElement): HTMLElement {
   return text;
 }
 
-/**
- * Tick or untick the to-do the cursor is in: a to-do block, or a to-do item of a flat list whose
- * first line holds the cursor.
- */
-export const toggleChecked: Command = (state, dispatch) => {
+/** Tick or untick the to-do the cursor is in. */
+const tickAtCursor: Command = (state, dispatch) => {
   const { $from } = state.selection;
   const item = $from.depth >= 2 && $from.index(-1) === 0 ? $from.node(-1) : null;
   const depth = $from.parent.type.name === "checklist_item" ? $from.depth : item?.type.name === "list" && item.attrs.kind === "task" ? $from.depth - 1 : 0;
@@ -64,6 +61,24 @@ export const toggleChecked: Command = (state, dispatch) => {
   dispatch?.(state.tr.setNodeAttribute($from.before(depth), "checked", !$from.node(depth).attrs.checked));
   return true;
 };
+
+/**
+ * Tick or untick the to-do the cursor is in: a to-do block, or a to-do item of a flat list whose
+ * first line holds the cursor. ⌘Enter; move it with `toggleChecked.bind(keys)`.
+ */
+export const toggleChecked = defineCommand({ name: "toggleChecked", keys: ["Mod-Enter"], priority: Priority.default, fallback: tickAtCursor });
+
+/** The editable's `aria-keyshortcuts` while the cursor is on a to-do's line: the keys `toggleChecked` is bound to. */
+export const todoShortcuts = definePlugin(
+  new Plugin({
+    props: {
+      attributes: (state): Record<string, string> => {
+        const keys = state.selection.empty && tickAtCursor(state) ? keysOf(state, toggleChecked) : [];
+        return keys.length ? { "aria-keyshortcuts": ariaKeyShortcuts(keys) } : {};
+      },
+    },
+  }),
+);
 
 /** A checkbox input, ticked or not, as GitHub's task lists have it: what to-dos are in HTML. */
 export function checkboxInput(doc: Document, checked: boolean): HTMLInputElement {
@@ -79,7 +94,6 @@ export const checkboxAttrs = (checked: boolean, label: string): Record<string, s
   role: "checkbox",
   "aria-checked": String(checked),
   "aria-label": label,
-  // Focusable, but not a tab stop, as Tab stays in the text.
+  // Focusable, but not a tab stop, as Tab stays in the text, where its keys are (`todoShortcuts`).
   tabindex: "-1",
-  "aria-keyshortcuts": "Meta+Enter Control+Enter",
 });

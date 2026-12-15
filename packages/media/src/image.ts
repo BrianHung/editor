@@ -18,7 +18,9 @@ import {
   parseMediaFigure,
   parseMediaWidth,
   textAttr,
+  parseUpload,
   uploadAttrs,
+  uploadDOMAttrs,
 } from "./schema";
 
 /** An image's attributes, as they are in its JSON. */
@@ -112,11 +114,12 @@ export const imageNode: NodeSpec = {
     {
       tag: "figure",
       getAttrs: (dom) => {
-        const img = dom.querySelector<HTMLElement>("img[src]");
+        // A picture, or one still uploading, which has none yet.
+        const img = dom.querySelector<HTMLElement>(dom.hasAttribute("data-upload") ? "img" : "img[src]");
         // Another block's figure with a picture in it, a bookmark's, is that block's.
         if (!img || (dom.hasAttribute("data-node") && dom.getAttribute("data-node") !== "image")) return false;
         const figure = parseMediaFigure(dom);
-        return { ...loneImgAttrs(img), ...figure, aspectRatio: figure.aspectRatio ?? ratioOf(img) };
+        return { ...loneImgAttrs(img), ...figure, aspectRatio: figure.aspectRatio ?? ratioOf(img), ...parseUpload(dom) };
       },
       // The caption's words are the content; with no caption, nothing is.
       contentElement: (dom) => dom.querySelector("figcaption") ?? dom.ownerDocument.createElement("figcaption"),
@@ -148,7 +151,7 @@ export const imageNode: NodeSpec = {
       ...(title ? { title } : {}),
       ...htmlSize(width, aspectRatio),
     };
-    return ["figure", { "data-node": "image", ...mediaFigureAttrs(attrs) }, ["img", img], ["figcaption", 0]];
+    return ["figure", { "data-node": "image", ...mediaFigureAttrs(attrs), ...uploadDOMAttrs(node) }, ["img", img], ["figcaption", 0]];
   },
 };
 

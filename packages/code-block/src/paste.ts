@@ -37,7 +37,10 @@ export const vscodePastePlugin = (as: "code" | "lines" = "code") =>
           view.dispatch(tr.scrollIntoView());
           return true;
         }
-        if (!$from.node(-1).canReplaceWith($from.index(-1), $from.index(-1) + 1, type)) return false;
+        // In place of the textblock, or after it where the paste splits it (a list item's first block is its paragraph).
+        const parent = $from.node(-1);
+        const index = $from.index(-1);
+        if (!parent.canReplaceWith(index, index + 1, type) && !parent.canReplaceWith(index + 1, index + 1, type)) return false;
         const block = type.create({ language: normalizeLanguage(mode) }, view.state.schema.text(text));
         view.dispatch(view.state.tr.replaceSelectionWith(block).scrollIntoView());
         return true;

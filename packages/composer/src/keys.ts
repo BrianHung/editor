@@ -13,7 +13,8 @@ export const sendMessage = defineCommand({
   name: "sendMessage",
   keys: ["Enter", "Mod-Enter"],
   priority: Priority.high,
-  fallback: (state, dispatch, view) => !view?.composing && (send(state, dispatch) || refuse(state, dispatch) || !!key.getState(state)),
+  // Not refused while an IME composes: the keys are kept from it already (`composingKeymap`), and the button sends the word it holds.
+  fallback: (state, dispatch) => send(state, dispatch) || refuse(state, dispatch) || !!key.getState(state),
 });
 
 /** A new line: what Enter is in a page (`enter`), the next list item, a line in code, else a new paragraph. */

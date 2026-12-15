@@ -20,7 +20,7 @@ export function MathEditor({ className }: { className?: string }) {
       open={open}
       onOpenChange={(next, { reason }) => {
         // A click elsewhere leaves focus where it went; Escape gives it back to the text.
-        if (!next) close(undefined, reason === "escape-key");
+        if (!next) close({ focus: reason === "escape-key" });
       }}
     >
       <Popover.Portal container={container}>

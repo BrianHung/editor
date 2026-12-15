@@ -85,20 +85,28 @@ export class Activity {
     let carets = this.#carets.get(id);
     if (!carets) this.#carets.set(id, (carets = new Set()));
     carets.add(caret);
-    caret.toggleAttribute("data-idle", this.isIdle(id));
+    const idle = this.isIdle(id);
+    caret.toggleAttribute("data-idle", idle);
+    // Their name is shown with no timer to hide it when every editor let go since they moved.
+    const since = this.#since.get(id);
+    if (!idle && since !== undefined && !this.#timers.has(id)) this.#hideAfter(id, since + this.idleAfter - Date.now());
   }
 
   /** They moved: show their name, and hide it `idleAfter` ms from now. */
   touch(id: string) {
     this.#since.set(id, Date.now());
     this.#mark(id, false);
+    this.#hideAfter(id, this.idleAfter);
+  }
+
+  #hideAfter(id: string, ms: number) {
     clearTimeout(this.#timers.get(id));
     this.#timers.set(
       id,
       setTimeout(() => {
         this.#timers.delete(id);
         this.#mark(id, true);
-      }, this.idleAfter),
+      }, ms),
     );
   }
 

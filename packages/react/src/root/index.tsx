@@ -5,11 +5,11 @@ import {
   type Extension,
   changedMapping,
   createState,
-  defineCompartment,
   defineMode,
   filterDispatch,
   parseContent,
   resolveExtension,
+  setMode,
   union,
 } from "@editor-components/core";
 import { recordTransactions, rebaseTransaction } from "@editor-components/core/binding";
@@ -78,11 +78,9 @@ function ViewBridge({ onView }: { onView: (view: EditorView | null) => void }) {
  * `useEditorState` and run commands on the view.
  */
 export function Root({ extension: initial, schema, defaultContent, onDocChange, onStateChange, mode = "edit", children }: RootProps) {
-  // The mode sits in a compartment of the Root's own, in front of the base extension, so it wins
-  // over a mode the extension sets; a new `mode` swaps what it holds.
-  const [modes] = useState(() => defineCompartment("root-mode"));
-  // The base extension, as it was on mount; a new value of the prop later is not read.
-  const [extension] = useState(() => union(modes.of(defineMode({ mode })), initial));
+  // The base extension, as it was on mount; a new value of the prop later is not read. The mode
+  // comes first, so it wins over a mode the extension sets.
+  const [extension] = useState(() => union(defineMode({ mode }), initial));
   // react-prosemirror keys its React node views with this plugin; one instance, so its state is kept.
   const [keys] = useState(() => reactKeys());
   // HTML can't be parsed on a server, and hydrating must render what the server did: until the
@@ -233,10 +231,16 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
     );
   }, [initial, schema, first]);
 
-  // The tree holds the mode the Root mounted with; another is swapped in, and given back when the
-  // prop returns to it.
-  const [mounted] = useState(mode);
-  useIsomorphicLayoutEffect(() => (mode === mounted ? undefined : reconfigure(modes, defineMode({ mode }))), [mode, mounted, modes, reconfigure]);
+  // A new `mode` is set as a part would set it, with `setMode`: one way to write the mode, so the
+  // prop and a part that switched it never hold it apart.
+  useIsomorphicLayoutEffect(() => {
+    const prev = store.get();
+    setMode(mode)(prev, (tr) => {
+      const result = prev.applyTransaction(tr);
+      if (view) recordTransactions(view, prev, result);
+      update(result.state, result.transactions);
+    });
+  }, [mode]);
 
   const context = useMemo(() => ({ store, view, addExtension, reconfigure }), [store, view, addExtension, reconfigure]);
   return (

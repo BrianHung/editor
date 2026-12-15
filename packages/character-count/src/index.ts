@@ -1,4 +1,5 @@
 import { defineFacet, definePlugin, type Extension, type Facet, facetValue, isRemoteTransaction, leafText } from "@editor-components/core";
+import { isHistoryTransaction } from "prosemirror-history";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 
@@ -106,14 +107,15 @@ const within = (count: CharacterCount, { maxCharacters, maxWords }: Limits) =>
 
 /**
  * The filter that turns down a change taking the document past a limit, except one that doesn't add
- * to a count over it, another peer's, or an IME's composition.
+ * to a count over it, another peer's, an IME's composition, or an undo or redo: refused, it would
+ * stay the history's next step, and nothing before it could be undone either.
  */
 function limitPlugin(limits: Limits): Plugin[] {
   if (limits.maxCharacters === null && limits.maxWords === null) return [];
   return [
     new Plugin({
       filterTransaction(tr, state) {
-        if (!tr.docChanged || isRemoteTransaction(tr, state) || tr.getMeta("composition") !== undefined) return true;
+        if (!tr.docChanged || isRemoteTransaction(tr, state) || tr.getMeta("composition") !== undefined || isHistoryTransaction(tr)) return true;
         const after = countText(tr.doc);
         if (within(after, limits)) return true;
         // Each count on its own: one already over its limit may not grow, the other may grow to its own.

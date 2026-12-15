@@ -20,7 +20,7 @@ import { InputRule } from "prosemirror-inputrules";
 import type { Command, EditorState } from "prosemirror-state";
 import type { ChecklistLabels } from "../checklist";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
-import { checkboxAttrs, englishCheckbox, isTaskChecked, isTaskItem, toggleChecked } from "../utils/task";
+import { checkboxAttrs, englishCheckbox, isTaskChecked, isTaskItem, todoShortcuts, toggleChecked } from "../utils/task";
 import { listTypes } from "../utils/list-types";
 
 /** The kinds of item a flat list has: prosemirror-flat-list's own. */
@@ -105,7 +105,9 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
     deleteBackward.handler(joinAfterList(isListNode)),
     indent.handler(indentList),
     outdent.handler(outdentList),
-    defineKeymap({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }), "Mod-Enter": toggleChecked }),
+    defineKeymap({ "Mod-Shift-8": toggleList({ kind: "bullet" }), "Mod-Shift-7": toggleList({ kind: "ordered" }) }),
+    toggleChecked.keymap,
+    todoShortcuts,
     defineInputRule(() => [
       listInputRule(/^\s?[-+*]\s$/, { kind: "bullet" }),
       listInputRule(/^\s?(\d{1,9})\.\s$/, ({ match }) => {

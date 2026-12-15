@@ -48,14 +48,15 @@ function rowPlace(state: EditorState, list: NodeType): { pos: number; replace: b
   const inList = columnListDepth($from);
   if (inList) return { pos: $from.after(inList), replace: false };
   // A block selected whole: $from is before it, in its parent.
-  if (selection instanceof NodeSelection && $from.parent.canReplaceWith($from.index(), $from.index(), list)) return { pos: selection.to, replace: false };
+  if (selection instanceof NodeSelection && $from.parent.canReplaceWith($from.index() + 1, $from.index() + 1, list))
+    return { pos: selection.to, replace: false };
+  // Checked where it goes: in an empty line's place, or after the block (a page's title takes nothing before it).
   for (let d = $from.depth; d >= 1; d--) {
     const parent = $from.node(d - 1);
     const index = $from.index(d - 1);
-    if (!parent.canReplaceWith(index, index, list)) continue;
     const node = $from.node(d);
-    const empty = node.isTextblock && !node.content.size;
-    return { pos: empty ? $from.before(d) : $from.after(d), replace: empty };
+    if (node.isTextblock && !node.content.size && parent.canReplaceWith(index, index + 1, list)) return { pos: $from.before(d), replace: true };
+    if (parent.canReplaceWith(index + 1, index + 1, list)) return { pos: $from.after(d), replace: false };
   }
   return null;
 }

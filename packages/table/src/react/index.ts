@@ -1,4 +1,5 @@
 export * as TableControls from "./controls";
+export { TableControlsLabels } from "./labels";
 export {
   type HoveredTable,
   type OpenTableMenu,

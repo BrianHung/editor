@@ -5,6 +5,14 @@ import { useCallback, useMemo } from "react";
 import { renderMath } from "./render";
 import { useKatex } from "./use-katex";
 
+/** How `UseMathEditor.close` closes the equation. */
+export interface MathCloseOptions {
+  /** Where the cursor goes: by default after an inline equation, onto a block one. */
+  exit?: MathExit;
+  /** Give the text its focus back. Default true; false when a click went elsewhere. */
+  focus?: boolean;
+}
+
 /** The equation open in a popover and what can be done to it; what `MathEditor`'s parts are built from. */
 export interface UseMathEditor {
   /** An equation is open, edited in a popover (with `defineMath({ edit: "in-place" })`, never). */
@@ -17,11 +25,8 @@ export interface UseMathEditor {
   error: string | null;
   /** Change the source; the equation previews it. Each change is an edit, undone with ⌘Z. */
   setLatex: (latex: string) => void;
-  /**
-   * Close it, the cursor `exit` (by default after an inline equation, onto a block one). The text
-   * gets focus back unless `focusText` is false (a click went elsewhere).
-   */
-  close: (exit?: MathExit, focusText?: boolean) => void;
+  /** Close it, the cursor going to `exit`. The text gets its focus back unless `focus` is false. */
+  close: (options?: MathCloseOptions) => void;
   /** The open equation, to position a popover against (Base UI's `anchor`, Floating UI's reference). */
   anchor: VirtualAnchor | null;
 }
@@ -39,9 +44,9 @@ export function useMathEditor(): UseMathEditor {
   const ready = useKatex();
   const error = ready && latex.trim() ? (renderMath(latex, block)?.error ?? null) : null;
   const close = useCallback(
-    (exit?: MathExit, focusText = true) => {
+    ({ exit, focus = true }: MathCloseOptions = {}) => {
       if (!view || !(exit ? closeMathTo(exit) : closeMath)(view.state, view.dispatch)) return;
-      if (focusText) view.focus();
+      if (focus) view.focus();
     },
     [view],
   );

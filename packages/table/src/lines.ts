@@ -25,9 +25,6 @@ export interface TableLine {
   index: number;
 }
 
-/** What a row's or column's menu does: insert one before or after it, duplicate it, clear its cells, delete it. */
-type TableLineAction = "before" | "after" | "duplicate" | "clear" | "delete";
-
 /** Whether `table`'s first row (or column) is a header: prosemirror-tables' `table_header` cells, as its `rowIsHeader` reads them. Not API: the `/react` entry reaches it as `#internal`. */
 export function hasTableHeader(table: Node, axis: TableAxis): boolean {
   const map = TableMap.get(table);
@@ -158,48 +155,60 @@ function removeLine(tr: Transaction, rect: TableRect, axis: TableAxis) {
 }
 
 /**
- * Act on a row or column of the table at `tablePos`, as its menu does, with prosemirror-tables' line
- * helpers on one transaction: the line is selected, and the action is its own undo step. A header
- * row (or column) stays first: nothing goes in before it. The only row or column can't be deleted.
- * Not API: the commands below are, and the `/react` entry reaches it as `#internal` for its menu.
+ * A command on a row or column of the table at `tablePos`, as its menu runs it: where the line is
+ * there and `applies` to it, `edit` changes it, selected first, on one transaction, which is its own
+ * undo step.
  */
-export const actOnTableLine =
-  (tablePos: number, line: TableLine, action: TableLineAction): Command =>
+const onLine =
+  (tablePos: number, line: TableLine, applies: (rect: TableRect) => boolean, edit: (tr: Transaction, rect: TableRect) => void): Command =>
   (state, dispatch) => {
     const selection = lineSelection(state.doc, tablePos, line);
     const rect = selection && lineRect(state.doc, tablePos, line);
-    if (!selection || !rect) return false;
-    const row = line.axis === "row";
-    const at = action === "before" ? (row ? rect.top : rect.left) : row ? rect.bottom : rect.right;
-    if (action === "before" && at === 0 && hasTableHeader(rect.table, line.axis)) return false;
-    const whole = row ? rect.top === 0 && rect.bottom === rect.map.height : rect.left === 0 && rect.right === rect.map.width;
-    if (action === "delete" && whole) return false;
-    if (!dispatch) return true;
-    const tr = state.tr.setSelection(selection);
-    if (action === "before" || action === "after") {
-      if (row) addRow(tr, rect, at);
-      else addColumn(tr, rect, at);
-    } else if (action === "duplicate") duplicateLine(tr, rect, line);
-    else if (action === "clear") clearLine(tr, rect, line);
-    else removeLine(tr, rect, line.axis);
-    dispatch(closeHistory(tr));
+    if (!selection || !rect || !applies(rect)) return false;
+    if (dispatch) {
+      const tr = state.tr.setSelection(selection);
+      edit(tr, rect);
+      dispatch(closeHistory(tr));
+    }
     return true;
   };
+
+const always = () => true;
 
 /**
  * Insert an empty row (or column) before or after a line of the table at `tablePos`, as one undo
  * step, with the new line selected. A header row (or column) stays first: nothing goes in before it.
  */
-export const insertTableLine = (tablePos: number, line: TableLine, side: "before" | "after"): Command => actOnTableLine(tablePos, line, side);
+export const insertTableLine = (tablePos: number, line: TableLine, side: "before" | "after"): Command => {
+  const row = line.axis === "row";
+  const at = (rect: TableRect) => (side === "before" ? (row ? rect.top : rect.left) : row ? rect.bottom : rect.right);
+  return onLine(
+    tablePos,
+    line,
+    (rect) => side === "after" || at(rect) > 0 || !hasTableHeader(rect.table, line.axis),
+    (tr, rect) => {
+      if (row) addRow(tr, rect, at(rect));
+      else addColumn(tr, rect, at(rect));
+      const added = lineSelection(tr.doc, tablePos, { axis: line.axis, index: at(rect) });
+      if (added) tr.setSelection(added);
+    },
+  );
+};
 
 /** Copy a row (or column) of the table at `tablePos` in after itself, as one undo step. */
-export const duplicateTableLine = (tablePos: number, line: TableLine): Command => actOnTableLine(tablePos, line, "duplicate");
+export const duplicateTableLine = (tablePos: number, line: TableLine): Command => onLine(tablePos, line, always, (tr, rect) => duplicateLine(tr, rect, line));
 
 /** Empty the cells of a row (or column) of the table at `tablePos`, as one undo step. */
-export const clearTableLine = (tablePos: number, line: TableLine): Command => actOnTableLine(tablePos, line, "clear");
+export const clearTableLine = (tablePos: number, line: TableLine): Command => onLine(tablePos, line, always, (tr, rect) => clearLine(tr, rect, line));
 
 /** Delete a row (or column) of the table at `tablePos`, as one undo step. The only row or column can't be deleted. */
-export const deleteTableLine = (tablePos: number, line: TableLine): Command => actOnTableLine(tablePos, line, "delete");
+export const deleteTableLine = (tablePos: number, line: TableLine): Command =>
+  onLine(
+    tablePos,
+    line,
+    (rect) => (line.axis === "row" ? rect.top > 0 || rect.bottom < rect.map.height : rect.left > 0 || rect.right < rect.map.width),
+    (tr, rect) => removeLine(tr, rect, line.axis),
+  );
 
 /** Add a row under the table at `tablePos`, or a column at its right. */
 export const appendTableLine =
@@ -208,7 +217,7 @@ export const appendTableLine =
     const table = tableNodeAt(state.doc, tablePos);
     if (!table) return false;
     const map = TableMap.get(table);
-    return actOnTableLine(tablePos, { axis, index: axis === "row" ? map.height - 1 : map.width - 1 }, "after")(state, dispatch);
+    return insertTableLine(tablePos, { axis, index: axis === "row" ? map.height - 1 : map.width - 1 }, "after")(state, dispatch);
   };
 
 /**

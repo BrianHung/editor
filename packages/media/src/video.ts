@@ -17,7 +17,9 @@ import {
   parseMediaFigure,
   parseMediaWidth,
   textAttr,
+  parseUpload,
   uploadAttrs,
+  uploadDOMAttrs,
 } from "./schema";
 
 /** A video's attributes, as they are in its JSON. */
@@ -84,7 +86,7 @@ export const videoNode: NodeSpec = {
       tag: "figure[data-node=video]",
       getAttrs: (dom) => {
         const video = dom.querySelector("video");
-        return { ...(video ? videoAttrs(video) : { src: "" }), ...parseMediaFigure(dom) };
+        return { ...(video ? videoAttrs(video) : { src: "" }), ...parseMediaFigure(dom), ...parseUpload(dom) };
       },
       contentElement: (dom) => dom.querySelector("figcaption") ?? dom.ownerDocument.createElement("figcaption"),
     },
@@ -101,7 +103,7 @@ export const videoNode: NodeSpec = {
     if (poster && isSafeMediaSrc(poster, "image")) video.poster = poster;
     if (title) video.title = title;
     Object.assign(video, htmlSize(width, aspectRatio));
-    return ["figure", { "data-node": "video", ...mediaFigureAttrs(attrs) }, ["video", video], ["figcaption", 0]];
+    return ["figure", { "data-node": "video", ...mediaFigureAttrs(attrs), ...uploadDOMAttrs(node) }, ["video", video], ["figcaption", 0]];
   },
 };
 

@@ -4,7 +4,7 @@ import { insertMedia } from "./commands";
 import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { defineMediaBlock, isSafeMediaSrc } from "./blocks";
 import type { MediaFileOptions } from "./spec";
-import { optionalNumberAttr, optionalTextAttr, textAttr, uploadAttrs } from "./schema";
+import { optionalNumberAttr, optionalTextAttr, parseUpload, textAttr, uploadAttrs, uploadDOMAttrs } from "./schema";
 
 /** A file block's attributes, as they are in its JSON. */
 export interface FileAttrs {
@@ -75,13 +75,14 @@ export const fileNode: NodeSpec = {
           name: link?.getAttribute("download") ?? (link?.textContent?.trim() || (src ? fileNameOf(src) : "")),
           size: byteSize(dom.getAttribute("data-size")),
           mimeType: dom.getAttribute("data-mime-type"),
+          ...parseUpload(dom),
         };
       },
     },
   ],
   toDOM: (node): DOMOutputSpec => {
     const { src, name, size, mimeType } = fileAttrsOf(node);
-    const attrs: Record<string, string> = { "data-node": "file" };
+    const attrs: Record<string, string> = { "data-node": "file", ...uploadDOMAttrs(node) };
     if (size !== null) attrs["data-size"] = String(size);
     if (mimeType) attrs["data-mime-type"] = mimeType;
     return ["div", attrs, ["a", { ...(isSafeMediaSrc(src) ? { href: src } : {}), download: name }, name || src]];
