@@ -29,7 +29,7 @@ for (const style of ["Claude", "ChatGPT"] as const) {
     await expect(text).toHaveText("short");
     await paste(text, { "text/plain": log });
     const chip = scene.getByRole("listitem", { name: "Line 0 of a long pasted log, with enough words to be long" });
-    await expect(chip).toContainText("Pasted · 400 lines");
+    await expect(chip).toContainText(/Pasted ·\s*400 lines/);
     await expect(text).toHaveText("short");
     await chip.hover();
     await chip.getByRole("button", { name: /^Edit/ }).click();
@@ -42,7 +42,7 @@ for (const style of ["Claude", "ChatGPT"] as const) {
     await paste(text, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ada</td><td>36</td></tr></table>" });
     await expect(text.locator(":scope > p")).toHaveText(["| Name | Age |", "| --- | --- |", "| Ada | 36 |"]);
     await paste(text, { "text/html": `<table>${"<tr><td>A row of a long table</td><td>with two cells</td></tr>".repeat(200)}</table>` });
-    await expect(scene.locator("[data-slot=composer-attachment][data-pasted]")).toContainText("Pasted · 201 lines");
+    await expect(scene.locator("[data-slot=composer-attachment][data-pasted]")).toContainText(/Pasted ·\s*201 lines/);
     await expect(text.locator(":scope > p")).toHaveCount(3);
   });
 
