@@ -6,7 +6,7 @@ import { union } from "@editor-components/core";
 import { Editor, useCommand, useEditorState } from "@editor-components/react";
 import * as React from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
-import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
+import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
@@ -29,8 +29,10 @@ const useMessage = (attachments = false) => React.useState(() => union(defineCom
  * not a part of the composer. Sending reads it.
  */
 function ModelDropdown({ value, onChange }: { value: string; onChange: (model: string) => void }) {
+  // A pick closes the menu and puts focus back in the text.
+  const focus = useMenuFocus();
   return (
-    <EditorMenu>
+    <EditorMenu onOpenChange={focus.onOpenChange}>
       <EditorMenuTrigger
         aria-label={`Model: ${value}`}
         className="inline-flex h-8 items-center gap-1 rounded-full px-3 text-muted-foreground text-sm hover:bg-muted"
@@ -38,10 +40,10 @@ function ModelDropdown({ value, onChange }: { value: string; onChange: (model: s
         {value}
         <EditorIcons.chevronDown aria-hidden className="size-3" />
       </EditorMenuTrigger>
-      <EditorMenuContent side="top" align="end" className="w-40">
+      <EditorMenuContent side="top" align="end" className="w-40" finalFocus={focus.finalFocus}>
         <EditorMenuRadioGroup value={value} onValueChange={(model) => onChange(model as string)}>
           {MODELS.map((model) => (
-            <EditorMenuRadioItem key={model} value={model}>
+            <EditorMenuRadioItem key={model} value={model} closeOnClick>
               {model}
             </EditorMenuRadioItem>
           ))}

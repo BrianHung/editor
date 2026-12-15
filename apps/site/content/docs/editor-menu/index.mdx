@@ -20,7 +20,7 @@ The menus the toolbar, the [Block Menu](/docs/block-menu/), the [Color Menu](/do
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/editor-menu.json" />
+<PackageManagers dlx="shadcn@latest add @editor/editor-menu" />
 
 Adds `components/ui/editor-menu.tsx` and installs the packages and items it uses.
 
@@ -116,7 +116,26 @@ import {
 
 <AttrTable head={["Part", "What it is"]} rows={api.editorMenuParts} />
 
-`useMenuFocus()` sends focus back to the text after a pick, and to the button after Escape in a menu the keys opened. `useMenuFilter()` filters a menu as you type in a search field at its top, as the Block Menu does.
+`useMenuFocus()` sends focus back to the text after a pick, and to the button after Escape in a menu the keys opened: pass its `onOpenChange` to `EditorMenu` and its `finalFocus` to `EditorMenuContent`. A radio item stays open after a pick, as Base UI's do, for a menu that sets several things; give a menu of one choice, such as a model picker, `closeOnClick` on its items:
+
+```tsx
+const focus = useMenuFocus();
+
+<EditorMenu onOpenChange={focus.onOpenChange}>
+  <EditorMenuTrigger>{model}</EditorMenuTrigger>
+  <EditorMenuContent finalFocus={focus.finalFocus}>
+    <EditorMenuRadioGroup value={model} onValueChange={setModel}>
+      {MODELS.map((m) => (
+        <EditorMenuRadioItem key={m} value={m} closeOnClick>
+          {m}
+        </EditorMenuRadioItem>
+      ))}
+    </EditorMenuRadioGroup>
+  </EditorMenuContent>
+</EditorMenu>;
+```
+
+`useMenuFilter()` filters a menu as you type in a search field at its top, as the Block Menu does.
 
 ## API Reference
 

@@ -20,5 +20,8 @@
       "type": "registry:ui"
     }
   ],
+  "css": {
+    "@import \"@editor-components/math/katex.css\"": {}
+  },
   "type": "registry:ui"
 }

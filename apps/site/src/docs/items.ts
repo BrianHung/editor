@@ -2,6 +2,7 @@
 // `/docs/<item>/`.
 export const DOC_FOR_ITEM: Record<string, string> = {
   "code-language-menu": "code-block",
+  init: "installation",
   "column-controls": "columns",
   "embed-controls": "embed",
   "embed-providers": "embed",

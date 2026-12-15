@@ -24,7 +24,7 @@ import restyledDemo from "@/pages/examples/formatting-toolbar/restyled.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/formatting-toolbar.json" />
+<PackageManagers dlx="shadcn@latest add @editor/formatting-toolbar" />
 
 </TabPanel>
 
@@ -60,7 +60,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-`FormattingToolbar` is a row of mark buttons. `BubbleToolbar` shows after selected text, a card below and right of where the selection ends (`placement="above"` centres a bar over it): turn into, the marks, link, equation, color and clear formatting, then quote, code block, lists and, with `onComment`, Comment. Turn into and the other menus that open beside their row open on hover.
+`FormattingToolbar` is a row of mark buttons and color, or the buttons you give it. `BubbleToolbar` shows after selected text, a card below and right of where the selection ends (`placement="above"` centres a bar over it): turn into, the marks, link, equation, color and clear formatting, then quote, code block, lists and, with `onComment`, Comment. Turn into and the other menus that open beside their row open on hover.
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -76,6 +76,22 @@ import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-too
 Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar (the named command `focusToolbar`, which `focusToolbar.bind(keys)` moves, and the editable's `aria-keyshortcuts` names); Escape returns it. The command asks with the event `toolbarFocusRequested`, which `useBubbleMenu` hears; a toolbar of your own listens with `useEffectListener(toolbarFocusRequested, …)`. Escape in one of its menus goes back to the text, so a second Escape selects the block. A button for a mark the schema lacks is left out.
 
 ## Anatomy
+
+`FormattingToolbar`'s default row is `MarkButtons` and the color menu. Give it children and they are the row instead, so a toolbar above an issue's description can offer lists and a link and leave color out:
+
+```tsx
+import { FormattingToolbar, LinkButton, ListButtons, MarkButtons, toolbarSeparator } from "@/components/ui/formatting-toolbar";
+import { openLink } from "@/components/page-editor";
+
+<FormattingToolbar>
+  <MarkButtons marks={["strong", "em", "code"]} />
+  <LinkButton onLink={openLink} />
+  <div className={toolbarSeparator} />
+  <ListButtons />
+</FormattingToolbar>;
+```
+
+`ListButtons` is a button for each list the editor has: bulleted, numbered and to-do. `BlockTypeButton id="heading-2"` is one for any [block type](/docs/block-types/#block-type-ids): on while the selection is in one, and pressed again, back to text. `ColorMenu` (from `@/components/ui/color-menu`) is the color menu, given `className={toolbarButton}`. A link is `LinkButton`, not a mark: `marks={["link"]}` offers nothing.
 
 `BubbleToolbar`'s default row is its parts; give your own as its children, in any order, with your actions after them:
 

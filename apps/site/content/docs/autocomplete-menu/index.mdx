@@ -20,7 +20,7 @@ The menu the [Slash Menu](/docs/slash-menu/), [Mention Menu](/docs/mention-menu/
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/autocomplete-menu.json" />
+<PackageManagers dlx="shadcn@latest add @editor/autocomplete-menu" />
 
 Adds `components/ui/autocomplete-menu.tsx` and installs the packages and items it uses.
 
@@ -63,7 +63,8 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 
-const editor = union(defineBasicExtension(), defineAutocomplete({ sources: [/* your completion sources */] }));
+// `commands` is a completion source, as in "Commands of your own" below.
+const editor = union(defineBasicExtension(), defineAutocomplete({ sources: [commands] }));
 
 export function Notes() {
   return (
@@ -76,6 +77,45 @@ export function Notes() {
 ```
 
 `AutocompleteMenu` alone is the usual arrangement: the card, its rows under their sections, and the highlighted row's preview. It closes when nothing matches. Each source is a completion source from `@editor-components/autocomplete`, such as the Slash Menu's `useSlashCompletions()`; `trigger` picks which lists this menu shows, so one editor can have a menu per character.
+
+## Commands of your own
+
+A completion source is a function from where the cursor is to what it offers there. `ctx.trigger("/")` finds a `/` the cursor is after, at the start of a block or after a space, and the query typed since; the source returns the options, the range they replace, and while what is typed still matches `validFor`, the menu filters the same options rather than asking again:
+
+```tsx
+import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+
+const commands: CompletionSource = (ctx) => {
+  const slash = ctx.trigger("/");
+  if (!slash) return null;
+  return {
+    from: slash.from,
+    queryFrom: slash.queryFrom,
+    validFor: /^\w*$/,
+    options: [
+      { label: "explain", detail: "Explain the code", apply: "Explain " },
+      { label: "summarize", detail: "Summarize the thread", apply: "Summarize " },
+      { label: "clear", apply: (view, _completion, from, to) => view.dispatch(view.state.tr.delete(from, to)) },
+    ],
+  };
+};
+
+const editor = union(defineBasicExtension(), defineAutocomplete({ sources: [commands] }));
+
+<AutocompleteMenu trigger="/" aria-label="Commands" />;
+```
+
+`apply` as a string replaces the trigger and the query with it; as a function it is given the range and does the rest. Without one, the label is inserted. `ctx.trigger("@", { spaced: true })` lets the query hold single spaces, for a full name; `ctx.matchBefore(/:\w+/)` matches anything else that ends at the cursor. A source may return a promise, for options from a server; return `filter: false` with ones it has already matched. Give the options fields of your own by extending `Completion`.
+
+### Completion
+
+<PropsTable rows={api.completion} />
+
+### CompletionResult
+
+<PropsTable rows={api.completionResult} />
 
 ## Anatomy
 

@@ -60,6 +60,8 @@ const TABLES: Record<string, Spec> = {
   autocompleteMenuPendingProps: { from: "@/components/ui/autocomplete-menu", type: "$.AutocompleteMenuPendingProps", rest: "a `div`'s" },
   autocompleteMenuCloseItemProps: { from: "@/components/ui/autocomplete-menu", type: "$.AutocompleteMenuCloseItemProps", rest: "`AutocompleteMenu.Item`'s" },
   menuCompletion: { from: "@/components/ui/autocomplete-menu", type: "$.MenuCompletion" },
+  completion: { from: "@editor-components/autocomplete", type: "$.Completion" },
+  completionResult: { from: "@editor-components/autocomplete", type: "$.CompletionResult" },
   blockMenuItemsProps: { from: "@/components/ui/block-menu", type: "$.BlockMenuItemsProps" },
   blockActionsButtonProps: { from: "@/components/ui/block-menu", type: "Props<typeof $.BlockActionsButton>" },
   lastEdited: { from: "@/components/ui/block-menu", type: "$.LastEdited" },

@@ -48,7 +48,7 @@ function Choice<T extends string>({ label, value, options, onChange }: { label: 
         <EditorMenuContent>
           <EditorMenuRadioGroup value={value} onValueChange={(next) => onChange(next as T)}>
             {options.map((option) => (
-              <EditorMenuRadioItem key={option} value={option}>
+              <EditorMenuRadioItem key={option} value={option} closeOnClick>
                 {option}
               </EditorMenuRadioItem>
             ))}

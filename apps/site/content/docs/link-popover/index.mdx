@@ -22,7 +22,7 @@ import pagePreviewSource from "@/registry/page-preview.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/link-popover.json" />
+<PackageManagers dlx="shadcn@latest add @editor/link-popover" />
 
 </TabPanel>
 
@@ -117,7 +117,7 @@ A card for the link or mention the pointer rests on, or the mention the selectio
   <LinkPreviewDemo />
 </ComponentPreview>
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/link-preview.json" />
+<PackageManagers dlx="shadcn@latest add @editor/link-preview" />
 
 <CodeTabs collapse={10}>
   <Code title="components/ui/link-preview.tsx" label="link-preview.tsx" code={previewSource} />
@@ -143,7 +143,7 @@ A mention gives its `id`, `mentionKind` and `label`; a link gives its `href` and
 
 `PagePreview` draws a linked page small: a read-only editor of its content at 40% scale, fading out at the bottom. Give it the page's content and, so its blocks draw as on the page, the page's extensions.
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-preview.json" />
+<PackageManagers dlx="shadcn@latest add @editor/page-preview" />
 
 ```tsx
 import { definePage } from "@/components/page-editor";

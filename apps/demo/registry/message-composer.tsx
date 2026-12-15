@@ -164,9 +164,9 @@ function Start({ className, ...props }: ComponentProps<typeof ComposerPrimitive.
   return <ComposerPrimitive.Start data-slot="message-composer-start" className={cn("flex min-w-0 flex-1 items-center gap-1", className)} {...props} />;
 }
 
-/** The footer's end: a model picker, then send. */
+/** The footer's end, at the end with a `Start` or without: a model picker, then send. */
 function End({ className, ...props }: ComponentProps<typeof ComposerPrimitive.End>) {
-  return <ComposerPrimitive.End data-slot="message-composer-end" className={cn("flex flex-none items-center", className)} {...props} />;
+  return <ComposerPrimitive.End data-slot="message-composer-end" className={cn("ms-auto flex flex-none items-center", className)} {...props} />;
 }
 
 /**
@@ -227,14 +227,19 @@ export interface MessageComposerSendProps extends ComponentProps<typeof Composer
   idle?: ReactNode;
 }
 
-/** Send, by the --editor-send-* tokens: an arrow in a circle, off while there's nothing to send. */
+/**
+ * Send, by the --editor-send-* tokens: an arrow in a circle, off while there's nothing to send.
+ * Given words (`<Send>Save</Send>`), it is as wide as they are.
+ */
 function Send({ className, idle, children, ...props }: MessageComposerSendProps) {
   const { isEmpty } = useComposer();
   if (idle && isEmpty) return idle;
+  const words = typeof children === "string" || typeof children === "number";
   return (
     <ComposerPrimitive.Send
       className={cn(
         "inline-flex h-(--editor-send-size) w-[var(--editor-send-width,var(--editor-send-size))] flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97] disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:[display:var(--editor-send-disabled-display)]",
+        words && "w-auto px-3 font-medium text-[13px]",
         className,
       )}
       {...props}

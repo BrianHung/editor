@@ -26,7 +26,7 @@ import restyledDemo from "@/pages/examples/page-editor/restyled.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-editor.json" />
+<PackageManagers dlx="shadcn@latest add @editor/page-editor" />
 
 Adds `components/page-editor.tsx` with the slash menu, formatting toolbar, block handle, link popover, table controls, math editor, code language menu and find bar it uses, and installs the packages they build on.
 
@@ -73,6 +73,8 @@ import { PageEditor } from "@/components/page-editor";
 ```
 
 `defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `getHTML` or as JSON.
+
+`className` sizes and places the page: `min-h-[70vh]` makes the whole box take a click below the last block, which starts a line there. A class wins over the editor's own CSS because `@editor/init` puts the editor's layers before Tailwind's utilities ([Installation](/docs/installation/#components)); set up by hand, add that line too, or the class has no effect.
 
 ## Anatomy
 

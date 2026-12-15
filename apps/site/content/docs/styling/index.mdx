@@ -43,7 +43,7 @@ It renders `data-unstyled`, which every rule on the text leaves out. Tokens are 
 
 ## Layers and overrides
 
-Every rule is in a [cascade layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) under `editor-components`, so any CSS of yours that isn't in a layer wins over the editor's, whatever its specificity and wherever it comes. Each file declares the layers' order before its rules, so they stack the same whichever you import first:
+Every rule is in a [cascade layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) under `editor-components`, so any CSS of yours that isn't in a layer wins over the editor's, whatever its specificity and wherever it comes. Tailwind's utilities are in a layer, so with Tailwind, name the order as in [Tailwind CSS](#tailwind-css). Each file declares the layers' order before its rules, so they stack the same whichever you import first:
 
 <AttrTable head={["Layer", "Rules"]} rows={api.styleLayers} />
 
@@ -84,9 +84,10 @@ Text colors and backgrounds are your palette's, not tokens: a color named `red` 
 
 ## Tailwind CSS
 
-Import `theme.css` after Tailwind and the tokens, and the editor's stylesheets after `tailwindcss` too, so its layers come after Tailwind's and the text keeps its styles over Tailwind's preflight:
+Import `theme.css` after Tailwind and the tokens, and the editor's stylesheets after `tailwindcss` too. Name the layers' order first, before `@import "tailwindcss"`: the editor's after Tailwind's `base`, so the text keeps its styles over the preflight, and before its `utilities`, so a class on an editor or a part (`min-h-96`, `px-4`) wins over what the editor sets. Without the line the editor's layers come after all of Tailwind's, and a utility that sets what the editor sets has no effect. `@editor/init` writes it for you.
 
 ```css title="app/globals.css"
+@layer theme, base, components, editor-components, utilities;
 @import "tailwindcss";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
@@ -107,6 +108,7 @@ import { Autocomplete } from "@editor-components/autocomplete/react";
 `shadcn.css` points the tokens at shadcn/ui's theme variables, `--background`, `--popover`, `--primary` and the rest, so the editor follows your theme and its `.dark` class:
 
 ```css title="app/globals.css"
+@layer theme, base, components, editor-components, utilities;
 @import "tailwindcss";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";

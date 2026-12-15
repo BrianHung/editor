@@ -2,7 +2,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { Command } from "prosemirror-state";
-import { FormattingToolbar, toolbarButton, toolbarSeparator } from "@/components/ui/formatting-toolbar";
+import { FormattingToolbar, ListButtons, MarkButtons, toolbarButton, toolbarSeparator } from "@/components/ui/formatting-toolbar";
 
 const extension = defineBasicExtension();
 
@@ -16,12 +16,12 @@ const uppercase: Command = (state, dispatch) => {
 
 export function ToolbarWithOwnButton() {
   return (
-    <Editor.Root extension={extension} defaultContent="<p>Select a word, then make it bold, italic, code, or capitals.</p>">
+    <Editor.Root extension={extension} defaultContent="<p>Select a word, then make it bold, italic, code, or capitals, or make the line a list.</p>">
       <div className="flex w-full max-w-xl flex-col gap-4">
-        <FormattingToolbar
-          marks={["strong", "em", "code"]}
-          className="w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-1 shadow-editor-menu"
-        >
+        <FormattingToolbar className="w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-1 shadow-editor-menu">
+          <MarkButtons marks={["strong", "em", "code"]} />
+          <div className={toolbarSeparator} />
+          <ListButtons />
           <div className={toolbarSeparator} />
           <Toolbar.Button aria-label="Capitals" command={uppercase} className={toolbarButton}>
             Aa

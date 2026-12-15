@@ -23,7 +23,7 @@ import claude from "@/styles/claude/composer.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/message-composer.json https://editor-components.brianhung.me/r/mention-menu.json" />
+<PackageManagers dlx="shadcn@latest add @editor/message-composer @editor/mention-menu" />
 
 </TabPanel>
 
@@ -206,7 +206,7 @@ import { defineMessage, MessageComposer } from "@/components/message-composer";
 const upload: MediaUpload = async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) });
 
 <Editor.Root extension={union(defineComposer({ attachments: true }), defineMessage())}>
-  <MessageComposer upload={upload} onSend={({ text, attachments }) => save({ text, files: attachments.map((a) => a.src) })}>
+  <MessageComposer upload={upload} onSend={({ text, attachments }) => save({ text, files: attachments.flatMap((a) => a.src ?? []) })}>
     <MessageComposer.Attachments />
     <MessageComposer.Content />
     <MessageComposer.Footer>
@@ -218,7 +218,7 @@ const upload: MediaUpload = async (file, { onProgress, signal }) => ({ src: awai
 </Editor.Root>
 ```
 
-`upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. A picker of yours adds files with `useComposer().addFiles(files)`.
+`upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. Each sent attachment's `src` is where its upload put it; it is null only without `upload`, when the app sends the `file` itself. A picker of yours adds files with `useComposer().addFiles(files)`.
 
 The tray's files are the box's state, not its text: they never become nodes, and undo doesn't touch them. How far each upload has got isn't in the editor's state either, so a progress tick never redraws the text. `MessageComposer.Attachment` draws its bar with `Composer.AttachmentProgress`, which redraws only itself; outside React, `uploadProgressOf(view)` is a store to subscribe to.
 
@@ -239,6 +239,64 @@ The tray's files are the box's state, not its text: they never become nodes, and
 ```
 
 Escape cancels; the send key saves and leaves the text in place. `autoFocus`, on the text as on an input, focuses it as it mounts (after the box too, as a reply field shown on demand), and puts the caret at the end of the text, as an edit goes on from what was sent (`autoFocus="start"` puts it before), and in a popover that is still opening it tries again each frame until the text can take focus.
+
+### Edit your last message
+
+↑ in an empty box edits your last message, as in a chat app: `editLastOnArrowUp()` in the box's extension calls `onEditLast`, and the app opens that message in an edit box of its own. Save and Cancel close it, and the channel's box takes focus back:
+
+```tsx
+import { defineComposer, editLastOnArrowUp } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import { useRef, useState } from "react";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
+
+const box = union(defineComposer(), editLastOnArrowUp(), defineMessage());
+const edit = union(defineComposer(), defineMessage());
+
+export function Channel({ messages, post, update }: ChannelProps) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const text = useRef<HTMLDivElement>(null);
+  const close = () => {
+    setEditing(null);
+    text.current?.focus();
+  };
+  const mine = messages.filter((m) => m.mine);
+  return (
+    <>
+      {messages.map((m) =>
+        m.id === editing ? (
+          <Editor.Root key={m.id} extension={edit} defaultContent={m.doc}>
+            <MessageComposer editing onSend={({ doc }) => (update(m.id, doc), close())} onCancel={close}>
+              <MessageComposer.Content autoFocus />
+              <MessageComposer.Footer>
+                <MessageComposer.End>
+                  <MessageComposer.Cancel />
+                  <MessageComposer.Send>Save</MessageComposer.Send>
+                </MessageComposer.End>
+              </MessageComposer.Footer>
+            </MessageComposer>
+          </Editor.Root>
+        ) : (
+          <MessageText key={m.id} message={m} />
+        ),
+      )}
+      <Editor.Root extension={box}>
+        <MessageComposer onSend={({ doc }) => post(doc)} onEditLast={() => setEditing(mine.at(-1)?.id ?? null)}>
+          <MessageComposer.Content ref={text} />
+          <MessageComposer.Footer>
+            <MessageComposer.End>
+              <MessageComposer.Send />
+            </MessageComposer.End>
+          </MessageComposer.Footer>
+        </MessageComposer>
+      </Editor.Root>
+    </>
+  );
+}
+```
+
+`onEditLast` runs only while the box is empty; with no message of yours to edit, leave `editing` null and ↑ does nothing more. The edit box's `defaultContent` is the message's document, so marks, lists and mentions come back as they were sent.
 
 ### Rules about sending
 

@@ -26,7 +26,7 @@ import restyledDemo from "@/pages/examples/mention-menu/restyled.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/mention-menu.json" />
+<PackageManagers dlx="shadcn@latest add @editor/mention-menu" />
 
 </TabPanel>
 
@@ -168,6 +168,12 @@ Each row and mention follows its kind:
 | `date` | Icon, label | `@Today` |
 
 Any other string is a kind of your own, shown with its icon and label. A mention keeps `id`, `kind` and `label`, and an emoji `icon`, `identifier`, `status` and `url` when it has them. It is a `[data-node=mention]` span with `data-kind`, `data-id` and `data-status`; inside it, `[data-slot=mention-icon]`, `[data-slot=mention-identifier]` and `[data-slot=mention-label]`. The `--editor-mention-*` tokens style it.
+
+An issue's `status` is any string of yours (`"todo"`, `"started"`, `"done"`): the menu draws nothing for it by itself, and every issue shows the kind's dashed ring unless you give it an `icon`. Pass the status's icon as `icon`, and the mention keeps `status` as `data-status` for your CSS, such as `[data-kind="issue"][data-status="done"] { text-decoration: line-through }`:
+
+```tsx
+const issues = rows.map((r) => ({ id: r.id, kind: "issue", label: r.title, identifier: r.key, status: r.status, icon: <StatusIcon status={r.status} /> }));
+```
 
 ## Sources of your own
 

@@ -11,7 +11,7 @@ import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { createContext, type ReactElement, type ReactNode, useContext } from "react";
+import { createContext, type ReactElement, type ReactNode, useContext, useMemo } from "react";
 import { type BlockChoice, type BlockLooks, currentChoice, LIST_TYPES, useBlockChoices } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
@@ -74,23 +74,58 @@ export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: stri
 
 export interface FormattingToolbarProps {
   className?: string;
-  /** More buttons, after the marks. */
+  /**
+   * Your own buttons instead of the default row: `MarkButtons`, `ListButtons`, `BlockTypeButton`,
+   * `LinkButton`, `ColorMenu` and the rest, in any order. Leave `ColorMenu` out for a row without color.
+   */
   children?: ReactNode;
-  /** The marks to offer, in order; those the schema lacks are left out. Default bold, italic, underline, strikethrough and code. */
+  /** The marks to offer, in order; those the schema lacks are left out. Default bold, italic, underline, strikethrough and code. A link is `LinkButton`, not a mark here. */
   marks?: string[];
   /** The colors the color menu offers. Default `palette` from color-palette. */
   palette?: Palette;
 }
 
-/** A formatting row, for above a message box or anywhere: the marks, then color when the editor has it. */
+/** A formatting row, for above a message box or anywhere: the marks, then color when the editor has it, or the buttons you give it. */
 export function FormattingToolbar({ className, children, marks, palette }: FormattingToolbarProps) {
   return (
     <Toolbar.Root aria-label="Formatting" className={cn("flex items-center gap-(--editor-toolbar-gap)", className)}>
-      <MarkButtons marks={marks} />
-      <ColorMenu palette={palette} className={toolbarButton} />
-      {children}
+      {children ?? (
+        <>
+          <MarkButtons marks={marks} />
+          <ColorMenu palette={palette} className={toolbarButton} />
+        </>
+      )}
     </Toolbar.Root>
   );
+}
+
+const TEXT = ["text"];
+
+/**
+ * A button for one block type, by its id (`"bulleted-list"`, `"heading-2"`; Block Types lists
+ * them): on while the selection is in one, and pressed again, back to text. Shown when the editor
+ * has the type.
+ */
+export function BlockTypeButton({ id, title }: { id: string; title?: string }) {
+  const ids = useMemo(() => [id], [id]);
+  const [choice] = useBlockChoices({ ids });
+  const [text] = useBlockChoices({ ids: TEXT });
+  const on = useEditorState((state) => (choice ? currentChoice(state, [choice]) === choice : false));
+  const command = on ? text?.type.turnInto : choice?.type.turnInto;
+  if (!choice?.type.turnInto) return null;
+  const Icon = choice.icon;
+  return (
+    <Hint title={title ?? (choice.shortcut ? `${choice.label} ${choice.shortcut}` : choice.label)}>
+      <Toolbar.Button aria-label={choice.label} className={toolbarButton} active={on} command={command ?? (() => false)}>
+        {Icon ? <Icon className={icon} /> : choice.label}
+      </Toolbar.Button>
+    </Hint>
+  );
+}
+
+/** A button for each list the editor has: bulleted, numbered, to-do. */
+export function ListButtons() {
+  return LIST_TYPES.map((id) => <BlockTypeButton key={id} id={id} />);
 }
 
 /** What marks a menu as part of the bubble toolbar, so focus moving into it doesn't close the toolbar. */

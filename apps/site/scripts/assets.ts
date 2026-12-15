@@ -137,7 +137,7 @@ export default function Page() {
 ${groups()
   .map((label) => `${label === "Get started" ? "" : `\n## ${label}\n\n`}${docIndex(group(label))}`)
   .join("\n")}
-- [Registry index](${SITE}/r/registry.json): every shadcn/ui item; add one with \`npx shadcn@latest add ${SITE}/r/<item>.json\`.
+- [Registry index](${SITE}/r/registry.json): every shadcn/ui item; name the registry in components.json, \`"registries": { "@editor": "${SITE}/r/{name}.json" }\`, then add one with \`npx shadcn@latest add @editor/<item>\`.
 
 ## Source
 

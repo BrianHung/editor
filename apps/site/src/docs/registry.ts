@@ -5,7 +5,7 @@ import registry from "../../../demo/public/r/registry.json" with { type: "json" 
 type Item = { name: string; dependencies?: string[]; registryDependencies?: string[] };
 
 const items = new Map<string, Item>((registry.items as Item[]).map((item) => [item.name, item]));
-const nameOf = (dep: string) => dep.replace(/^.*\/r\//, "").replace(/\.json$/, "");
+const nameOf = (dep: string) => dep.replace(/^@editor\//, "");
 
 /** `names` and every registry item they need, in the order they are reached. */
 export function registryItems(names: string[]): string[] {

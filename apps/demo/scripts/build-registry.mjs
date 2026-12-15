@@ -27,10 +27,7 @@ const NAMESPACE = "@editor/";
  * narrowest, so a second `shadcn add` doesn't find the first one's install too new (prosemirror-view,
  * which @handlewithcare/react-prosemirror peers on exactly).
  */
-const manifests = [
-  ...readdirSync(join(root, "packages")).map((dir) => json(join(root, "packages", dir, "package.json"))),
-  json(join(demo, "package.json")),
-];
+const manifests = [...readdirSync(join(root, "packages")).map((dir) => json(join(root, "packages", dir, "package.json"))), json(join(demo, "package.json"))];
 const ranges = new Map();
 const want = (name, range, by) => (name in versions ? null : ranges.set(name, [...(ranges.get(name) ?? []), { range, by }]));
 for (const m of manifests) for (const [name, range] of Object.entries({ ...m.dependencies, ...m.peerDependencies })) want(name, range, m.name);

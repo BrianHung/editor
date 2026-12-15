@@ -21,7 +21,7 @@ import all from "@/registry/embed-providers.ts?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/embed-controls.json https://editor-components.brianhung.me/r/embed-providers.json" />
+<PackageManagers dlx="shadcn@latest add @editor/embed-controls @editor/embed-providers" />
 
 Adds `components/ui/embed-controls.tsx` and `media-controls.tsx`, the [provider recipes](#providers) and `embed-providers.ts`, which lists them, and installs the packages they use. For one site, add its recipe alone (`embed-provider-youtube.json`).
 
@@ -107,7 +107,7 @@ The package names no site: which links embed is yours to say, as `defineEmbed({ 
 
 <AttrTable head={["Item", "Export", "Links"]} rows={api.embedProviders} />
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/embed-provider-youtube.json" />
+<PackageManagers dlx="shadcn@latest add @editor/embed-provider-youtube" />
 
 <CodeTabs collapse={12}>
   <Code title="components/ui/embed-provider-youtube.ts" label="embed-provider-youtube.ts" code={youtube} />

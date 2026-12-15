@@ -3,15 +3,22 @@
 // - Headless: the Installation page's "Headless parts" sample, with the packages it names.
 // - Components: the page editor as its Manual tab adds it: every registry item it needs, copied where
 //   shadcn puts them, the packages the registry pins, and the Installation page's CSS and page.
+// - Registry: the shadcn CLI, from the registry served on localhost as the `@editor` namespace, adds
+//   the page editor, then the message composer, then the Code Block page's packages, one after
+//   another as an app would, then every other item; any of them failing to resolve against the ones
+//   before fails the check, as does the built CSS putting Tailwind's utilities under the editor's.
 // The @editor-components packages come from the tarballs (npm `overrides`); everything else from npm.
-// `--keep` leaves the app in place and prints where.
-import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// `--keep` leaves the apps in place and prints where; `--only <app>` checks one of them.
+import { execFile, execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
+import { promisify } from "node:util";
 import { publicPackages, publishedManifest, root } from "./manifest.mjs";
 
 const keep = process.argv.includes("--keep");
+const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
 const site = join(root, "apps/site");
 const registry = join(root, "apps/demo/public/r");
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -39,6 +46,39 @@ function installArgs(page, heading) {
   return m[1].split(/\s+/).filter((arg) => arg !== "-E");
 }
 
+/** The `shadcn add` arguments of the first PackageManagers on `page` that runs it. */
+function dlxArgs(page) {
+  const text = readFileSync(join(site, "content/docs", page, "index.mdx"), "utf8");
+  const m = /<PackageManagers dlx="shadcn@latest (add [^"]+)" \/>/.exec(text);
+  if (!m) throw new Error(`${page}: no shadcn add`);
+  return m[1];
+}
+
+/** Runs `cmd`, echoing it; fails if it fails, or if npm couldn't resolve the tree (the CLI may carry on). */
+async function cli(cmd, args, cwd) {
+  const { stdout, stderr } = await promisify(execFile)(cmd, args, { cwd, maxBuffer: 1 << 26 }).catch((error) => {
+    console.error(error.stdout, error.stderr);
+    throw error;
+  });
+  process.stdout.write(stdout + stderr);
+  if (/ERESOLVE|Could not resolve dependency|Failed to install/i.test(stdout + stderr))
+    throw new Error(`${cmd} ${args.join(" ")}: the dependencies didn't resolve`);
+}
+
+/** Fails unless the built CSS puts the editor's layers between Tailwind's base and its utilities, so a class wins over the editor. */
+function layered(dir) {
+  const assets = join(dir, "dist/assets");
+  const css = readdirSync(assets)
+    .filter((file) => file.endsWith(".css"))
+    .map((file) => readFileSync(join(assets, file), "utf8"))
+    .join("\n");
+  // Layers stack in the order they are first named, in a statement or a block.
+  const order = [...new Set([...css.matchAll(/@layer\s+([^;{]+)[;{]/g)].flatMap((m) => m[1].split(",").map((name) => name.trim().split(".")[0])))];
+  const at = (layer) => order.indexOf(layer);
+  if (!(at("base") < at("editor-components") && at("editor-components") < at("utilities")))
+    throw new Error(`${dir}: the CSS's layers are ${order.join(", ")}; the editor's must be after base and before utilities`);
+}
+
 const work = mkdtempSync(join(tmpdir(), "editor-install-"));
 try {
   // The tarballs, each with the manifest it is published with.
@@ -63,7 +103,15 @@ try {
     return [name, tarballs[name] ?? (at > 0 ? arg.slice(at + 1) : "latest")];
   };
 
-  function app(name, dependencies, files) {
+  const VITE_TAILWIND =
+    'import tailwindcss from "@tailwindcss/vite";\nimport react from "@vitejs/plugin-react";\nimport { fileURLToPath } from "node:url";\nimport { defineConfig } from "vite";\n\nexport default defineConfig({\n  plugins: [react(), tailwindcss()],\n  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },\n});\n';
+  const UTILS =
+    'import { type ClassValue, clsx } from "clsx";\nimport { twMerge } from "tailwind-merge";\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs));\n}\n';
+  const main = (css) =>
+    `import { createRoot } from "react-dom/client";\n${css ? `import "./${css}";\n` : ""}import Page from "./page";\n\ncreateRoot(document.getElementById("root")!).render(<Page />);\n`;
+
+  /** A Vite app in `work/name` with `dependencies` and `files`, not yet installed. */
+  function scaffold(name, dependencies, files, overrides = tarballs) {
     const dir = join(work, name);
     write(
       join(dir, "package.json"),
@@ -74,7 +122,7 @@ try {
           type: "module",
           dependencies: { react: "^19.2.0", "react-dom": "^19.2.0", ...dependencies },
           devDependencies: { vite: "^7.0.0", "@vitejs/plugin-react": "^5.0.0", typescript: "^5.9.3", "@types/react": "^19.2.0", "@types/react-dom": "^19.2.0" },
-          overrides: tarballs,
+          overrides,
         },
         null,
         2,
@@ -93,6 +141,7 @@ try {
           skipLibCheck: true,
           noEmit: true,
           types: ["vite/client"],
+          baseUrl: ".",
           paths: { "@/*": ["./src/*"] },
         },
         include: ["src"],
@@ -100,54 +149,144 @@ try {
     );
     write(join(dir, "index.html"), '<!doctype html><html><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>\n');
     for (const [file, text] of Object.entries(files)) write(join(dir, file), text);
+    return dir;
+  }
+  const install = (name, dir) => {
     console.log(`\n${name}: installing`);
     run("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error"], dir);
+  };
+  const build = (name, dir) => {
     console.log(`${name}: type-checking and building`);
     run("npx", ["tsc", "-p", "."], dir);
     run("npx", ["vite", "build", "--logLevel", "error"], dir);
-  }
-
-  // Headless parts
-  const headless = Object.fromEntries(installArgs("installation", "## Headless parts").map(spec));
-  app("headless", headless, {
-    "vite.config.ts":
-      'import react from "@vitejs/plugin-react";\nimport { defineConfig } from "vite";\n\nexport default defineConfig({ plugins: [react()] });\n',
-    "src/page.tsx": sample("installation", "## Headless parts", "app/page.tsx"),
-    "src/main.tsx":
-      'import { createRoot } from "react-dom/client";\nimport Page from "./page";\n\ncreateRoot(document.getElementById("root")!).render(<Page />);\n',
-  });
-
-  // Components: the page editor and every item it needs, as `shadcn add` would lay them out
-  const items = new Map(json(join(registry, "registry.json")).items.map((item) => [item.name, item]));
-  const needed = new Set();
-  const visit = (name) => {
-    if (name === "utils" || needed.has(name)) return;
-    if (!items.has(name)) throw new Error(`no registry item ${name}`);
-    needed.add(name);
-    for (const dep of items.get(name).registryDependencies ?? []) visit(dep.replace(/^.*\/r\//, "").replace(/\.json$/, ""));
   };
-  visit("page-editor");
-  const components = {};
-  const dependencies = { clsx: "^2.1.1", "tailwind-merge": "^3.0.0", tailwindcss: "^4.0.0", "@tailwindcss/vite": "^4.0.0" };
-  for (const name of needed) {
-    const item = json(join(registry, `${name}.json`));
-    for (const dep of item.dependencies ?? []) Object.assign(dependencies, Object.fromEntries([spec(dep)]));
-    for (const file of item.files) {
-      const folder = file.type === "registry:ui" ? "src/components/ui" : "src/components";
-      components[`${folder}/${file.path.split("/").at(-1)}`] = file.content;
-    }
-  }
-  app("components", dependencies, {
-    ...components,
-    "vite.config.ts":
-      'import tailwindcss from "@tailwindcss/vite";\nimport react from "@vitejs/plugin-react";\nimport { fileURLToPath } from "node:url";\nimport { defineConfig } from "vite";\n\nexport default defineConfig({\n  plugins: [react(), tailwindcss()],\n  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },\n});\n',
-    "src/lib/utils.ts":
-      'import { type ClassValue, clsx } from "clsx";\nimport { twMerge } from "tailwind-merge";\n\nexport function cn(...inputs: ClassValue[]) {\n  return twMerge(clsx(inputs));\n}\n',
-    "src/globals.css": `@import "tailwindcss";\n${sample("installation", "## Components", "app/globals.css")}`,
-    "src/page.tsx": sample("installation", "## Components", "app/page.tsx"),
-    "src/main.tsx":
-      'import { createRoot } from "react-dom/client";\nimport "./globals.css";\nimport Page from "./page";\n\ncreateRoot(document.getElementById("root")!).render(<Page />);\n',
-  });
+  const checks = {
+    // Headless parts
+    headless() {
+      const dir = scaffold("headless", Object.fromEntries(installArgs("installation", "## Headless parts").map(spec)), {
+        "vite.config.ts":
+          'import react from "@vitejs/plugin-react";\nimport { defineConfig } from "vite";\n\nexport default defineConfig({ plugins: [react()] });\n',
+        "src/page.tsx": sample("installation", "## Headless parts", "app/page.tsx"),
+        "src/main.tsx": main(),
+      });
+      install("headless", dir);
+      build("headless", dir);
+    },
+
+    // Components: the page editor and every item it needs, as `shadcn add` would lay them out
+    components() {
+      const items = new Map(json(join(registry, "registry.json")).items.map((item) => [item.name, item]));
+      const needed = new Set();
+      const visit = (name) => {
+        if (name === "utils" || needed.has(name)) return;
+        if (!items.has(name)) throw new Error(`no registry item ${name}`);
+        needed.add(name);
+        for (const dep of items.get(name).registryDependencies ?? []) visit(dep.replace(/^@editor\//, ""));
+      };
+      visit("page-editor");
+      const components = {};
+      const dependencies = { clsx: "^2.1.1", "tailwind-merge": "^3.0.0", tailwindcss: "^4.0.0", "@tailwindcss/vite": "^4.0.0" };
+      for (const name of needed) {
+        const item = json(join(registry, `${name}.json`));
+        for (const dep of item.dependencies ?? []) Object.assign(dependencies, Object.fromEntries([spec(dep)]));
+        for (const file of item.files) {
+          const folder = file.type === "registry:ui" ? "src/components/ui" : "src/components";
+          components[`${folder}/${file.path.split("/").at(-1)}`] = file.content;
+        }
+      }
+      const dir = scaffold("components", dependencies, {
+        ...components,
+        "vite.config.ts": VITE_TAILWIND,
+        "src/lib/utils.ts": UTILS,
+        "src/globals.css": sample("installation", "## Components", "app/globals.css"),
+        "src/page.tsx": sample("installation", "## Components", "app/page.tsx"),
+        "src/main.tsx": main("globals.css"),
+      });
+      install("components", dir);
+      build("components", dir);
+      layered(dir);
+    },
+
+    // Registry: the shadcn CLI adding item after item from the `@editor` namespace
+    async registry() {
+      // The registry as the site serves it, with our packages as this release's tarballs, named from the
+      // app as npm saves them, so the CLI's installs match the app's overrides.
+      const app = join(work, "registry");
+      const tarball = Object.fromEntries(Object.entries(tarballs).map(([name, file]) => [name, `file:${relative(app, file.slice("file:".length))}`]));
+      const localDep = (dep) => {
+        const [name, version] = spec(dep);
+        return `${name}@${tarball[name] ?? version}`;
+      };
+      const served = join(work, "served");
+      mkdirSync(served);
+      for (const file of readdirSync(registry)) {
+        const item = json(join(registry, file));
+        const local = (i) => ({ ...i, ...(i.dependencies && { dependencies: i.dependencies.map(localDep) }) });
+        writeFileSync(join(served, file), JSON.stringify(file === "registry.json" ? { ...item, items: item.items.map(local) } : local(item)));
+      }
+      const server = createServer((req, res) => {
+        try {
+          res.end(readFileSync(join(served, new URL(req.url, "http://localhost").pathname.replace(/^\/r\//, ""))));
+        } catch {
+          res.statusCode = 404;
+          res.end();
+        }
+      });
+      await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+      const { port } = server.address();
+      try {
+        const config = JSON.parse(sample("installation", "## Components", "components.json"));
+        const dir = scaffold(
+          "registry",
+          { tailwindcss: "^4.0.0", "@tailwindcss/vite": "^4.0.0" },
+          {
+            "vite.config.ts": VITE_TAILWIND,
+            "src/index.css": '@import "tailwindcss";\n',
+            "components.json": JSON.stringify(
+              {
+                $schema: "https://ui.shadcn.com/schema.json",
+                style: "new-york",
+                rsc: false,
+                tsx: true,
+                tailwind: { config: "", css: "src/index.css", baseColor: "neutral", cssVariables: true, prefix: "" },
+                aliases: { components: "@/components", utils: "@/lib/utils", ui: "@/components/ui", lib: "@/lib", hooks: "@/hooks" },
+                iconLibrary: "lucide",
+                registries: Object.fromEntries(Object.keys(config.registries).map((ns) => [ns, `http://127.0.0.1:${port}/r/{name}.json`])),
+              },
+              null,
+              2,
+            ),
+            "src/page.tsx": `${sample("installation", "## Components", "app/page.tsx")}`,
+            "src/main.tsx": main("index.css"),
+          },
+          tarball,
+        );
+        install("registry", dir);
+        const shadcn = (args) => cli(join(root, "node_modules/.bin/shadcn"), args, dir);
+        for (const page of ["installation", "message-composer"]) {
+          const [, ...names] = dlxArgs(page).split(/\s+/);
+          console.log(`\nregistry: shadcn add ${names.join(" ")}`);
+          await shadcn(["add", ...names, "--yes", "--overwrite"]);
+        }
+        console.log("\nregistry: the Code Block page's packages");
+        await cli(
+          "npm",
+          ["install", "--no-audit", "--no-fund", "--loglevel=error", ...installArgs("code-block", '<TabPanel label="Headless">').map(localDep)],
+          dir,
+        );
+        // Then every other item, so each one's imports type-check against what the rest installed.
+        const all = json(join(registry, "registry.json")).items.map((item) => `@editor/${item.name}`);
+        console.log("\nregistry: shadcn add every item");
+        await shadcn(["add", ...all, "--yes", "--overwrite"]);
+        install("registry", dir);
+        build("registry", dir);
+        layered(dir);
+      } finally {
+        server.close();
+      }
+    },
+  };
+  for (const [name, check] of Object.entries(checks)) if (!only || only === name) await check();
   console.log("\nThe documented quickstarts install, type-check and build.");
 } finally {
   if (keep) console.log(`Left in ${work}`);
