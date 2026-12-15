@@ -40,7 +40,57 @@ interface PluginState extends CommentsState {
   decorations: DecorationSet;
   /** Content deleted from under each comment's ends, so undo can put the ends back with it. */
   cuts: ReadonlyMap<string, Cuts>;
+  /** The anchors at each document this peer's edits went through, for undo and redo to put back. */
+  journal: Journal;
 }
+
+/**
+ * The documents this peer's own edits went through, oldest first, and where each comment was in
+ * each; `at` is the current one. An undo or redo that brings back one of these documents brings
+ * back its anchors, exactly: putting back what was cut, which mapping alone can't, is only a guess
+ * when equal content is put back in more than one place. Another peer's edit, or one kept out of
+ * the history, leaves documents the history can't return to, and clears it: `cuts` then answer.
+ */
+interface Journal {
+  docs: readonly { doc: Node; anchors: ReadonlyMap<string, CommentAnchor> }[];
+  at: number;
+}
+
+const emptyJournal: Journal = { docs: [], at: -1 };
+
+const anchorsOf = (comments: readonly Comment[]) => new Map(comments.map((c) => [c.id, c] as const));
+
+/** The journal after `tr`, which took the anchors from `before` to `after`. */
+function record(journal: Journal, tr: Transaction, state: EditorState, before: readonly Comment[], after: readonly Comment[]): Journal {
+  if (!tr.docChanged || isHistoryTransaction(tr)) return journal;
+  if (tr.getMeta("addToHistory") === false || isRemoteTransaction(tr, state)) return emptyJournal;
+  let docs = journal.docs.slice(0, journal.at + 1);
+  if (docs.at(-1)?.doc !== tr.before) docs = [{ doc: tr.before, anchors: anchorsOf(before) }];
+  docs = [...docs, { doc: tr.doc, anchors: anchorsOf(after) }].slice(-(MAX_CUTS + 1));
+  return { docs, at: docs.length - 1 };
+}
+
+/** The document `tr` (an undo or redo) brought back, nearest the current one, and its anchors put back on the comments. */
+function recall(journal: Journal, tr: Transaction, comments: readonly Comment[]): { journal: Journal; comments: readonly Comment[] } | null {
+  const { docs, at } = journal;
+  if (docs[at]?.doc !== tr.before) return null;
+  let found = -1;
+  for (let i = at - 1; i >= 0 && found < 0; i--) if (docs[i]?.doc.eq(tr.doc)) found = i;
+  for (let i = at + 1; i < docs.length && found < 0; i++) if (docs[i]?.doc.eq(tr.doc)) found = i;
+  const entry = docs[found];
+  if (!entry) return null;
+  const back = comments.map((c) => {
+    const was = entry.anchors.get(c.id);
+    return was && (was.from !== c.from || was.to !== c.to) ? comment(was) : c;
+  });
+  return { journal: { docs: docs.map((d, i) => (i === found ? { ...d, doc: tr.doc } : d)), at: found }, comments: back };
+}
+
+/** The journal without `id`'s anchors, for a comment added, moved or removed: undo doesn't take that back. */
+const forget = (journal: Journal, id: string): Journal => ({
+  ...journal,
+  docs: journal.docs.map((d) => (d.anchors.has(id) ? { ...d, anchors: new Map([...d.anchors].filter(([other]) => other !== id)) } : d)),
+});
 
 /**
  * Content a step deleted from under an end of a comment: `slice`, deleted at `at` (mapped on as the
@@ -254,10 +304,19 @@ export function commentsPlugin(): Plugin<PluginState> {
   return new Plugin<PluginState>({
     key,
     state: {
-      init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, cuts: new Map() }),
+      init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, cuts: new Map(), journal: emptyJournal }),
       apply(tr, prev, _old, state) {
         const mapped = tr.docChanged ? mapComments(tr, prev.comments, prev.cuts) : { comments: prev.comments, cuts: prev.cuts, restored: false };
-        let { comments, cuts } = mapped;
+        let { comments, cuts, restored } = mapped;
+        let journal = prev.journal;
+        const recalled = tr.docChanged && isHistoryTransaction(tr) ? recall(journal, tr, comments) : null;
+        if (recalled) {
+          journal = recalled.journal;
+          if (recalled.comments.some((c, i) => c !== comments[i])) {
+            comments = recalled.comments;
+            restored = true;
+          }
+        } else journal = record(journal, tr, state, prev.comments, comments);
         let active = prev.active;
         // Every effect, in order: `sequence(addComment(a), addComment(b))` adds both.
         let told = false;
@@ -272,14 +331,17 @@ export function commentsPlugin(): Plugin<PluginState> {
               return !!was && !!now && was.from === now.from && was.to === now.to;
             };
             cuts = new Map([...cuts].filter(([id]) => kept(id)));
+            journal = emptyJournal;
           } else if (effect.is(addEffect)) {
             const added = comment(effect.value);
             comments = comments.some((c) => c.id === added.id) ? comments.map((c) => (c.id === added.id ? added : c)) : [...comments, added];
             cuts = without(cuts, added.id);
+            journal = forget(journal, added.id);
           } else if (effect.is(removeEffect)) {
             const removed = effect.value;
             comments = comments.filter((c) => c.id !== removed);
             cuts = without(cuts, removed);
+            journal = forget(journal, removed);
           } else if (effect.is(activeEffect)) {
             active = effect.value;
           } else continue;
@@ -287,15 +349,19 @@ export function commentsPlugin(): Plugin<PluginState> {
         }
         if (active && !comments.some((c) => c.id === active)) active = null;
         if (comments === prev.comments && active === prev.active) {
-          return tr.docChanged ? { ...prev, cuts, decorations: prev.decorations.map(changedMapping(tr), tr.doc) } : prev;
+          return tr.docChanged
+            ? { ...prev, cuts, journal, decorations: prev.decorations.map(changedMapping(tr), tr.doc) }
+            : journal === prev.journal
+              ? prev
+              : { ...prev, journal };
         }
         // An edit only moves the decorations with the text, unless it put an orphaned comment back
         // or wrote where one comment's stretch meets another's inside a comment.
         const decorations =
-          !told && tr.docChanged && !mapped.restored && !wroteAtInnerEdge(tr, prev.comments)
+          !told && tr.docChanged && !restored && !wroteAtInnerEdge(tr, prev.comments)
             ? prev.decorations.map(changedMapping(tr), tr.doc)
             : decorate(state.doc, comments, active);
-        return { comments, active, decorations, cuts };
+        return { comments, active, decorations, cuts, journal };
       },
     },
     props: {
