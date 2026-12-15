@@ -1,0 +1,26 @@
+import { defineBasicExtension } from "@editor-components/basic";
+import { enter } from "@editor-components/core";
+import { setup } from "@editor-components/test-utils";
+import { expect, test } from "vitest";
+import { isFolded, toggleFold } from "../src/toggle-list";
+
+// The toggle's Enter lives in a `handleKeyDown` prop, so only a keydown reaches it: the named
+// `enter` command (a button, a host's rebinding, `enter.bind`) runs the list's split instead.
+
+test("`enter` at the start of a toggle heading's title puts a line above, as the Enter key does", () => {
+  const ed = setup(defineBasicExtension(), `<div data-node="toggle_heading"><h2>Title</h2><p>body</p></div>`);
+  ed.select(2);
+  ed.run(enter);
+  expect(ed.doc()).toBe('doc(paragraph, toggle_heading(heading("Title"), paragraph("body")))');
+  ed.destroy();
+});
+
+test("`enter` at the end of a folded toggle's summary starts the next toggle, keeping the body folded", () => {
+  const ed = setup(defineBasicExtension(), `<ul data-node="toggle_list"><li><p>A</p><p>a body</p></li></ul>`);
+  expect(ed.run(toggleFold(1))).toBe(true);
+  ed.select(4);
+  ed.run(enter);
+  expect(ed.doc()).toBe('doc(toggle_list(list_item(paragraph("A"), paragraph("a body")), list_item(paragraph)))');
+  expect(isFolded(ed.view.state, 1)).toBe(true);
+  ed.destroy();
+});
