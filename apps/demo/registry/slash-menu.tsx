@@ -142,7 +142,9 @@ function withTurnInto(found: readonly BlockCompletion[], turnInto: readonly Bloc
   if (!insert || !turn) return [...found, ...turnInto];
   const lifted = { ...turn.row, boost: (turn.row.boost ?? 0) + (insert.score - turn.score) / 10 };
   const at = found.indexOf(insert.row) + 1;
-  return [...found.slice(0, at), lifted, ...found.slice(at), ...turnInto.filter((row) => row !== turn.row)];
+  // The other Turn intos after every insert, as Notion's: a boost below any match's score.
+  const rest = turnInto.filter((row) => row !== turn.row).map((row) => ({ ...row, boost: (row.boost ?? 0) - 1000 }));
+  return [...found.slice(0, at), lifted, ...found.slice(at), ...rest];
 }
 
 export interface SlashCompletionsOptions {
@@ -202,8 +204,8 @@ export function slashCompletions({
                 ...row,
                 id: `turn-into-${row.id}`,
                 keywords: [...(row.keywords ?? []), "turn into"],
-                // In the label, so every look's row says it: "Heading 1 · Turn into".
-                displayLabel: `${row.label} · Turn into`,
+                // After the label, muted, in every look: "Heading 1 · Turn into".
+                action: "Turn into",
                 // The Markdown and keys make a block; Notion's Turn into rows show neither.
                 markdown: undefined,
                 shortcut: undefined,
@@ -240,7 +242,7 @@ export function slashCompletions({
 
 /** A block's row: its icon on a tile, its label and description, and its Markdown and keys. */
 export function BlockRow({ option }: { option: CompletionOption<BlockCompletion> }) {
-  const { icon, description, shortcut, markdown, detail } = option.completion;
+  const { icon, description, shortcut, markdown, action } = option.completion;
   return (
     <>
       <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background text-editor-menu-icon-foreground">
@@ -249,8 +251,7 @@ export function BlockRow({ option }: { option: CompletionOption<BlockCompletion>
       {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
       <span className="min-w-0 flex-1 truncate">
         <MenuLabel option={option} />
-        {/* What it does to the line, when not making a block: "Turn into". */}
-        {detail && <span className="text-editor-menu-muted"> · {detail}</span>}
+        {action && <span className="text-editor-menu-muted"> · {action}</span>}
         {description && (
           <>
             {" "}

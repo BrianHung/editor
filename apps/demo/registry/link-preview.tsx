@@ -38,6 +38,7 @@ type Shown = { key: string; anchor: VirtualAnchor | null; content: ReactNode };
  * while the pointer moves onto it, and closes it on Escape or when typing starts. Each link's or
  * mention's content is kept, so the next one is ready at once. With a link popover in the editor,
  * the cursor's link is the popover's, and the card is for the pointer's links and selected mentions.
+ * Its size is the --editor-link-preview-* tokens: a 20rem card padded 0.75rem by default.
  */
 export function LinkPreview({ children, fallback, maxWait = 1000, className, delay, closeDelay }: LinkPreviewProps) {
   const preview = useLinkPreview({ delay, closeDelay });
@@ -105,8 +106,9 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
           <PreviewCard.Popup
             {...preview.popupProps}
             className={cn(
-              "w-[min(var(--available-width),20rem)] origin-(--transform-origin) overflow-hidden outline-none",
-              "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-3 text-editor-menu-foreground text-sm shadow-editor-menu",
+              "w-[var(--editor-link-preview-width,20rem)] max-w-(--available-width) origin-(--transform-origin) overflow-hidden outline-none",
+              "rounded-[var(--editor-link-preview-radius,var(--editor-menu-radius))] border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background p-[var(--editor-link-preview-padding,0.75rem)] text-editor-menu-foreground shadow-editor-menu",
+              "text-[length:var(--editor-link-preview-font-size,0.875rem)] leading-[var(--editor-link-preview-line-height,1.25rem)]",
               "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-starting-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:opacity-0",
               className,
             )}

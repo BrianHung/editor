@@ -73,22 +73,30 @@ export { setCodeWrap, toggleCodeWrap, toggleCodeWrapAt } from "./options";
 /**
  * The fence from `start` to `end` goes, and its line becomes a code block. It stays the same block:
  * attributes both types have (a block id, say) are kept, so making it code never makes a new block.
+ * With `lineAfter`, a block that ends what holds it gets an empty paragraph after it.
  */
-function fenceToCode(state: EditorState, start: number, end: number, attrs: Attrs): Transaction | null {
+function fenceToCode(state: EditorState, start: number, end: number, attrs: Attrs, lineAfter = false): Transaction | null {
   const type = state.schema.nodes.code_block;
   const $start = state.doc.resolve(start);
   if (!type || isInCode($start) || !$start.node(-1).canReplaceWith($start.index(-1), $start.indexAfter(-1), type)) return null;
   const kept = Object.fromEntries(Object.entries($start.parent.attrs).filter(([name]) => name in (type.spec.attrs ?? {})));
-  return state.tr.delete(start, end).setBlockType(start, start, type, { ...kept, ...attrs });
+  const tr = state.tr.delete(start, end).setBlockType(start, start, type, { ...kept, ...attrs });
+  const $code = tr.doc.resolve(start);
+  const paragraph = state.schema.nodes.paragraph;
+  const last = $code.indexAfter(-1) === $code.node(-1).childCount;
+  if (lineAfter && last && paragraph && $code.node(-1).canReplaceWith($code.indexAfter(-1), $code.indexAfter(-1), paragraph)) {
+    tr.insert($code.after(), paragraph.create());
+  }
+  return tr;
 }
 
 /** Enter at the end of a line of ```` ```lang ```` makes it a code block in that language. */
 const fenceOnEnter =
-  (language: (named: string) => string): Command =>
+  (language: (named: string) => string, lineAfter: boolean): Command =>
   (state, dispatch) => {
     const { $from, empty } = state.selection;
     const match = empty && $from.parentOffset === $from.parent.content.size ? /^```([\w+#.-]*)$/.exec($from.parent.textContent) : null;
-    const tr = match && fenceToCode(state, $from.start(), $from.pos, { language: language(match[1] ?? "") });
+    const tr = match && fenceToCode(state, $from.start(), $from.pos, { language: language(match[1] ?? "") }, lineAfter);
     if (!tr) return false;
     dispatch?.(tr.scrollIntoView());
     return true;
@@ -122,6 +130,12 @@ export interface CodeBlockOptions {
    */
   fenceOn?: "backticks" | "enter" | "space";
   /**
+   * A block a fence makes at the end of the document (or of what holds it) gets an empty paragraph
+   * after it, a line to leave the code for, as some chat boxes have. Leaving the block from the
+   * keyboard then moves to that line rather than adding another. Default false.
+   */
+  lineAfterFence?: boolean;
+  /**
    * What Tab indents code by, and Shift+Tab takes off: two spaces by default, or `"\t"`; null leaves
    * both keys to the page, where Tab moves focus on (and so does `""`).
    */
@@ -146,6 +160,7 @@ export function defineCodeBlock({
   leaveOnClosingFence = false,
   pasteFromEditor = "code",
   fenceOn = "backticks",
+  lineAfterFence = false,
   indentUnit = "  ",
   captions = true,
 }: CodeBlockOptions = {}) {
@@ -164,11 +179,14 @@ export function defineCodeBlock({
     leaveOnArrowDown ? defineKeymap({ ArrowDown: leaveCodeBelow }) : union(),
     definePlugin(languageMenuPlugin()),
     fenceOn === "backticks"
-      ? defineInputRule(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() })))
-      : enter.handler(fenceOnEnter(language)),
+      ? defineInputRule(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }, lineAfterFence)))
+      : enter.handler(fenceOnEnter(language, lineAfterFence)),
     fenceOn === "space"
       ? defineInputRule(
-          () => new InputRule(/^```([\w+#.-]*) $/, (state, match, start, end) => fenceToCode(state, start, end, { language: language(match[1] ?? "") })),
+          () =>
+            new InputRule(/^```([\w+#.-]*) $/, (state, match, start, end) =>
+              fenceToCode(state, start, end, { language: language(match[1] ?? "") }, lineAfterFence),
+            ),
         )
       : union(),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.

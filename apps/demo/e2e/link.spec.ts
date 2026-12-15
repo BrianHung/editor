@@ -65,8 +65,11 @@ test("Notion's ⌘K lists Recents under the field: typing narrows them, Enter li
   await page.keyboard.press("ControlOrMeta+k");
   const recents = page.getByRole("listbox", { name: "Recents" });
   await expect(recents.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Recents", { exact: true })).toBeVisible();
   await page.keyboard.type("r");
   await expect(recents.getByRole("option")).toHaveText(["Roadmap", "Reading list"]);
+  // Searching, the list has no heading, as Notion's.
+  await expect(page.getByText("Recents", { exact: true })).toBeHidden();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(text.locator('a[href="https://www.notion.so/reading-list"]')).toHaveText("plan");
@@ -99,6 +102,16 @@ test("Notion's card under a link the pointer rests on has the address, Copy and 
   await text.locator('a[href="https://example.com"]').hover();
   const card = page.locator("[data-base-ui-portal]").filter({ hasText: "https://example.com" });
   await expect(card.getByRole("button", { name: "Copy link" })).toBeVisible();
+  // A pill as wide as what it holds, 4px in, its text 12/16px, as Notion's (200 by 32px).
+  const popup = card.locator("[data-side]").last();
+  // Once it has grown in from 98%.
+  await expect.poll(async () => (await popup.boundingBox())!.height).toBeCloseTo(32, 0);
+  expect((await popup.boundingBox())!.width).toBeLessThan(240);
+  expect(await popup.evaluate((el) => [getComputedStyle(el).padding, getComputedStyle(el).fontSize, getComputedStyle(el).lineHeight])).toEqual([
+    "4px",
+    "12px",
+    "16px",
+  ]);
   await card.getByRole("button", { name: "Edit link" }).click();
   const field = page.getByRole("combobox", { name: "Link" });
   await expect(field).toBeFocused();

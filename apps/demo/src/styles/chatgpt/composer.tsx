@@ -134,8 +134,9 @@ export function ChatGPTComposer({
   // The text keeps the caret when a menu closes, as it does in the app, not the button that opened it.
   const backToText = () => box?.querySelector<HTMLElement>("[data-slot=editor-content]") ?? true;
   // Multiline, or under files (after their row), the text takes a row of its own and the buttons wrap under it.
+  // Multiline, it ends 50px short of the box's edge, clear of ⤢ in the corner.
   const twoRows =
-    "group-data-multiline/composer:order-first group-data-multiline/composer:mx-[10px] group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0 " +
+    "group-data-multiline/composer:order-first group-data-multiline/composer:ml-[10px] group-data-multiline/composer:mr-[50px] group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0 " +
     "group-data-attachments/composer:order-[-1] group-data-attachments/composer:mx-[10px] group-data-attachments/composer:mb-4 group-data-attachments/composer:basis-full group-data-attachments/composer:py-0";
 
   return (
@@ -336,7 +337,7 @@ function ModelPicker({
       <Hint label="Thinking effort" keys="⌃⇧M">
         <Popover.Trigger
           aria-label="Select ChatGPT model"
-          className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-(--editor-muted) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
+          className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-(--chatgpt-model-foreground) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
         >
           {open ? "Thinking effort" : EFFORTS[effort]?.label}
         </Popover.Trigger>

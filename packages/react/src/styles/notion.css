@@ -216,6 +216,11 @@
     --editor-link-popover-padding: 14px 12px;
     --editor-link-popover-align: center;
     --editor-link-popover-offset: 8px;
+    /* A link's card, measured: a pill as wide as its address, Copy and Edit, 4px in, 12/16px text (200 by 32px) */
+    --editor-link-preview-width: max-content;
+    --editor-link-preview-padding: 4px;
+    --editor-link-preview-font-size: 12px;
+    --editor-link-preview-line-height: 16px;
     --editor-link-input-radius: 6px;
     --editor-link-input-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
     --editor-link-input-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
@@ -334,7 +339,9 @@
     --editor-code-number: light-dark(#990055, #d1949e);
     --editor-code-constant: light-dark(#990055, currentColor);
     --editor-code-function: light-dark(#dd4a68, #ecec93);
-    --editor-code-type: light-dark(#dd4a68, #f8c555);
+    /* As Prism: a class where one is named or made, and other names (`Math`, a type annotation) plain */
+    --editor-code-type: currentColor;
+    --editor-code-class: light-dark(#dd4a68, #f8c555);
     --editor-code-variable: currentColor;
     --editor-code-property: light-dark(#990055, #f8c555);
     --editor-code-attribute: light-dark(#669900, #e2777a);

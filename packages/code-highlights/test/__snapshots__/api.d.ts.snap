@@ -25,6 +25,7 @@ declare const codeTokens: {
     readonly constant: "light-dark(#d5a910, #ffd452)";
     readonly function: "light-dark(#693acf, #9d6afb)";
     readonly type: "light-dark(#a631be, #d568ea)";
+    readonly class: "var(--editor-code-type, light-dark(#a631be, #d568ea))";
     readonly variable: "light-dark(#d47628, #ffa359)";
     readonly property: "light-dark(#d47628, #ffa359)";
     readonly attribute: "light-dark(#18a46c, #60d199)";

@@ -59,6 +59,8 @@ test("`@` lists people under the line; a mention is one unit the caret steps ove
   await page.keyboard.type("ask @ada");
   const menu = page.getByRole("listbox", { name: "People" });
   await expect(menu.getByRole("group", { name: "People" })).toBeVisible();
+  // Each person with their avatar, as Notion's rows: the initial before the name.
+  await expect(menu.getByRole("group", { name: "People" }).getByRole("option").first()).toHaveText(/^AAda Lovelace/);
   const line = (await text.locator("p").last().boundingBox())!;
   expect((await positioned(menu)).y).toBeGreaterThanOrEqual(line.y + line.height - 1);
   await page.keyboard.press("Enter");
@@ -87,6 +89,20 @@ test("`@` lists people under the line; a mention is one unit the caret steps ove
 test("an empty line asks for `/`", async ({ page }) => {
   const text = await atEnd(page);
   await expect(text.locator(":scope > p").last()).toHaveAttribute("data-placeholder", "Press / to insert blocks");
+});
+
+test("an empty item's line says what it is: List, To-do, Toggle", async ({ page }) => {
+  for (const [markdown, placeholder] of [
+    ["- ", "List"],
+    ["1. ", "List"],
+    ["[] ", "To-do"],
+    ["> ", "Toggle"],
+  ] as const) {
+    await page.goto("/");
+    const text = await atEnd(page);
+    await page.keyboard.type(markdown);
+    await expect(text.locator("[data-placeholder]")).toHaveAttribute("data-placeholder", placeholder);
+  }
 });
 
 test("the `/` menu has Notion's toggle list, toggle headings and callout", async ({ page }) => {
@@ -337,6 +353,39 @@ test("past an image that ends the page, ↓ shows a gap cursor in the text's col
   await expect(gap).toHaveCount(0);
   await expect(text.locator(":scope > *").last()).toHaveText("next");
   await expect(text.locator(":scope > p").last().locator("xpath=preceding-sibling::*[1]")).toHaveJSProperty("tagName", "FIGURE");
+});
+
+test("a comment sent keeps its thread: a count in the margin, and a click on its text opens it, with a box to reply", async ({ page }) => {
+  const scene = page.getByRole("region", { name: "Notion" });
+  const text = await atEnd(page);
+  await page.keyboard.type("worth a word");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("ControlOrMeta+Shift+m");
+  await page.keyboard.type("Which word?");
+  await page.keyboard.press("Enter");
+  const margin = scene.getByRole("group", { name: "Comments in the margin" });
+  const count = margin.getByRole("button", { name: "1 comment" });
+  await expect(count).toBeVisible();
+  // Beside its block, past the text's column.
+  const [line, marker] = [(await text.locator("p", { hasText: "worth a word" }).boundingBox())!, (await count.boundingBox())!];
+  expect(Math.abs(marker.y - line.y)).toBeLessThan(8);
+  expect(marker.x).toBeGreaterThanOrEqual(line.x + line.width);
+
+  await text.locator("[data-comment]").click();
+  const thread = page.getByRole("dialog", { name: "Comments" });
+  await expect(thread.getByRole("article")).toHaveText([/Which word\?/]);
+  await expect(text).toBeFocused();
+  await thread.getByRole("textbox").click();
+  await page.keyboard.type("This one");
+  await page.keyboard.press("Enter");
+  await expect(thread.getByRole("article")).toHaveText([/Which word\?/, /This one/]);
+  await expect(margin.getByRole("button", { name: "2 comments" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(thread).toBeHidden();
+
+  // The count opens the thread too.
+  await margin.getByRole("button", { name: "2 comments" }).click();
+  await expect(thread).toBeVisible();
 });
 
 test("Comment under the panel's grid, or ⌘⇧M, marks the text selected with the comment", async ({ page }) => {

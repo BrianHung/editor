@@ -125,6 +125,7 @@
     --editor-code-constant: light-dark(#d5a910, #ffd452);
     --editor-code-function: light-dark(#693acf, #9d6afb);
     --editor-code-type: light-dark(#a631be, #d568ea);
+    /* Unset, with a fallback: --editor-code-class, a class where one is named or made, `class Foo` and `new Foo` (to --editor-code-type) */
     --editor-code-variable: light-dark(#d47628, #ffa359);
     --editor-code-property: light-dark(#d47628, #ffa359);
     --editor-code-attribute: light-dark(#18a46c, #60d199);
@@ -498,6 +499,9 @@
        -padding (to --editor-toolbar-padding), and --editor-link-input-radius (to
        --editor-toolbar-button-radius) */
     --editor-link-popover-width: 22rem;
+    /* The card under a link or mention the pointer rests on. Unset, with fallbacks:
+       --editor-link-preview-width (20rem; max-content to fit what it holds), -padding (0.75rem),
+       -font-size (0.875rem), -line-height (1.25rem) and -radius (to --editor-menu-radius) */
     --editor-link-input-background: transparent;
     --editor-link-input-focus-shadow: none;
     /* The block menu: its width. Unset, with fallbacks: its search field's --editor-block-menu-search-margin

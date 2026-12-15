@@ -34,7 +34,7 @@ export interface LinkSuggestion {
  * ⌘K, or Edit, shows a field for the href: Enter saves it, Escape goes back to the text. Styled by
  * the --editor-menu-* and --editor-link-* tokens. Needs defineLink; adds defineLinkPopover while mounted.
  *
- * Given `suggestions`, the field has a list under it ("Recents"), narrowed by the typed title, and an
+ * Given `suggestions`, the field has a list under it ("Recents", a heading until a search), narrowed by the typed title, and an
  * address typed in last ("Link to web page"): the arrows move its highlight, from the first row, and
  * Enter or a click links to the highlighted one.
  */
@@ -188,13 +188,16 @@ function EditWithSuggestions({ link, suggestions, label }: { link: UseLinkPopove
       </div>
       {shown.length > 0 && (
         <div className="p-1">
-          <div
-            id={`${id}-label`}
-            className="mx-2 mt-1.5 mb-2 font-medium text-[12px] leading-[1.2] text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))]"
-          >
-            {label}
-          </div>
-          <div role="listbox" id={`${id}-list`} aria-labelledby={`${id}-label`} className="flex flex-col gap-px">
+          {/* A heading over the suggestions until a search narrows them, as Notion's. */}
+          {!query && (
+            <div
+              aria-hidden
+              className="mx-2 mt-1.5 mb-2 font-medium text-[12px] leading-[1.2] text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))]"
+            >
+              {label}
+            </div>
+          )}
+          <div role="listbox" id={`${id}-list`} aria-label={label} className="flex flex-col gap-px">
             {shown.map((s, i) => (
               <div
                 key={"web" in s ? "web" : s.href}

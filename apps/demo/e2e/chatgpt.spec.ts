@@ -177,7 +177,7 @@ test("ChatGPT: a list taller than its menu fades 16px at each end with more past
  * fails a test rather than drifts: the box's text and its corners (352ff413, measured again in
  * 1b6af02e), where it starts to scroll (440dbf73), and its lists and to-dos (styles/chatgpt.css).
  */
-test("ChatGPT, as measured: the box's 16/26px text, 26px corners (28px once it grows), 8px in, scrolling past a quarter of the window in whole lines", async ({
+test("ChatGPT, as measured: the box's 16/26px text, 26px corners however tall, 8px in, scrolling past a quarter of the window in whole lines", async ({
   page,
 }) => {
   const { scene, box } = await chatgpt(page);
@@ -193,7 +193,23 @@ test("ChatGPT, as measured: the box's 16/26px text, 26px corners (28px once it g
   await page.keyboard.type("one");
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("two");
-  await expect(composer).toHaveCSS("border-radius", "28px");
+  await expect(composer).toHaveCSS("border-radius", "26px");
+});
+
+test("ChatGPT, as measured: stacked, the text ends 58px from the box's edge, clear of ⤢ in its corner", async ({ page }) => {
+  const { scene, box } = await chatgpt(page);
+  const composer = scene.locator("[data-slot=message-composer]");
+  await page.keyboard.type("```");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("const n = Math.max(1, 2);");
+  const expand = composer.locator("[data-slot=composer-expand]");
+  await expect(expand).toBeVisible();
+  const outer = (await composer.boundingBox())!;
+  const text = (await box.boundingBox())!;
+  const code = (await box.locator("pre").boundingBox())!;
+  const corner = (await expand.boundingBox())!;
+  expect(Math.round(outer.x + outer.width - (text.x + text.width))).toBe(58);
+  expect(code.x + code.width).toBeLessThanOrEqual(corner.x);
 });
 
 test("ChatGPT, as measured: the text's cap is a quarter of the window in whole lines, 182px at 807px tall", async ({ page }) => {

@@ -121,8 +121,17 @@ const dropBefore =
     return true;
   };
 
-/** A paragraph after the cursor's code block, read from the state it is given: earlier steps moved the block's end. */
-const paragraphAfter: Command = (state, dispatch, view) => insertParagraph(afterCode(state.selection.$from))(state, dispatch, view);
+/**
+ * A paragraph after the cursor's code block, read from the state it is given: earlier steps moved the
+ * block's end. An empty one already there takes the caret instead, as the line a fence leaves does.
+ */
+const paragraphAfter: Command = (state, dispatch, view) => {
+  const after = afterCode(state.selection.$from);
+  const next = state.doc.resolve(after).nodeAfter;
+  if (next?.type.name !== "paragraph" || next.content.size > 0) return insertParagraph(after)(state, dispatch, view);
+  dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, after + 1)).scrollIntoView());
+  return true;
+};
 
 /** Leave the code block from its end, dropping the `count` characters before the cursor, for a paragraph after it. */
 const leaveDropping = (count: number): Command => sequence(dropBefore(count), paragraphAfter);

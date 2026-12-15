@@ -46,6 +46,15 @@ test("Notion's / menu on a line with text: the best insert, then the best Turn i
   await expect(options.nth(0)).toHaveText(/^Heading 1(?! · )/);
   await expect(options.nth(1)).toHaveText(/^Heading 1 · Turn into/);
   await expect(options.nth(2)).toHaveText(/^Heading 2(?! · )/);
+  // The other Turn intos come after every insert, and "· Turn into" is muted, as Notion's.
+  const texts = await options.allTextContents();
+  const turns = texts.map((text, i) => (text.includes("· Turn into") ? i : -1)).filter((i) => i > 1);
+  const inserts = texts.map((text, i) => (text.includes("· Turn into") || text.startsWith("Close menu") ? -1 : i)).filter((i) => i >= 0);
+  expect(turns.length).toBeGreaterThan(0);
+  expect(Math.min(...turns)).toBeGreaterThan(Math.max(...inserts));
+  const label = options.nth(1).locator("[data-slot=autocomplete-label]");
+  const action = options.nth(1).getByText("· Turn into");
+  expect(await action.evaluate((el) => getComputedStyle(el).color)).not.toBe(await label.evaluate((el) => getComputedStyle(el).color));
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("region", { name: "Notion" }).getByLabel("Page text").locator(":scope > h1").last()).toHaveText("Plan");

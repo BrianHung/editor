@@ -60,11 +60,15 @@
     --editor-code-background: light-dark(#ececec, #424242);
     --editor-math-hover-background: light-dark(#f5f5f5, #262626);
     --editor-code-foreground: inherit;
-    /* Code's colors in light, measured in ChatGPT: keywords and operators one plum, names violet,
-     * strings green, punctuation the text's, comments grey and italic. Dark keeps the defaults. */
+    /* Code's colors in light, measured in ChatGPT: keywords and operators one plum, names, types and
+     * calls violet, numbers rust, strings green, punctuation the text's, comments grey and italic.
+     * Dark keeps the defaults. */
     --editor-code-keyword: light-dark(#ab4f7a, #ff678d);
     --editor-code-operator: light-dark(#ab4f7a, #08c0ef);
     --editor-code-variable: light-dark(#643cae, #ffa359);
+    --editor-code-type: light-dark(#643cae, #d568ea);
+    --editor-code-function: light-dark(#643cae, #9d6afb);
+    --editor-code-number: light-dark(#ac4f23, #68cdf2);
     --editor-code-string: light-dark(#3a843f, #5ecc71);
     --editor-code-punctuation: light-dark(currentColor, #636363);
     --editor-code-comment: light-dark(#4f4f4f, #737373);
@@ -157,6 +161,8 @@
     /* The model's panel: lighter than the menus, and a little less round. */
     --chatgpt-panel-background: light-dark(rgb(255 255 255 / 0.9), #303030);
     --chatgpt-panel-shadow: var(--editor-composer-shadow);
+    /* The model's name on its button, darker than the box's icons, as ChatGPT's: light measured, dark the muted text */
+    --chatgpt-model-foreground: light-dark(#5d5d5d, #afafaf);
   }
 
   .dark .style-chatgpt {
@@ -182,12 +188,8 @@
     padding-top: 4px;
   }
 
-  /* Once the text has the top row to itself, the box rounds a little more, and the text is at least
-     two lines tall, as ChatGPT's `clamp(1lh, …, 2lh)` (a one-line code block's box is 127px). */
-  .style-chatgpt [data-slot="message-composer"][data-multiline] {
-    --editor-composer-radius: 28px;
-  }
-
+  /* Once the text has the top row to itself, it is at least two lines tall, as ChatGPT's
+     `clamp(1lh, …, 2lh)` (a one-line code block's box is 127px); the box keeps its 26px radius. */
   .style-chatgpt [data-slot="message-composer"][data-multiline] :where([data-slot="editor-content"]:not([data-unstyled])) {
     min-height: 2lh;
   }
