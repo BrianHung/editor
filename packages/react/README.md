@@ -6,10 +6,8 @@ The editor's root and content, and the hooks the other React packages build on, 
 
 ## Installation
 
-**Alpha.** The packages are at `1.0.0-alpha`, and APIs may change between alphas. Pin exact versions: install the `alpha` tag with `-E`, as below, so `package.json` names the version you tested, and move every `@editor-components/*` package together.
-
 ```bash
-npm i -E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha
+npm install @editor-components/react @editor-components/core @editor-components/extensions @editor-components/code-block
 ```
 
 `prosemirror-model`, `prosemirror-state` and `prosemirror-view` are peer dependencies.
@@ -179,7 +177,7 @@ Override tokens with `stylex.createTheme(tokens, { ... })`. The file ships as `d
 
 ## Registry
 
-Styled components are in a shadcn registry on the docs site, not in this package: `npx shadcn@latest add https://editor-components.brianhung.me/r/page-editor.json`. Each item names the package versions it was built for. The editors are `page-editor` and `message-composer`, with `comment-composer` composed from its parts. The menus are `slash-menu`, `mention-menu`, `emoji-menu`, `emoji-picker`, `color-menu` (with the colors it offers in `color-palette`), `code-language-menu` and `autocomplete-menu`, with `editor-menu` and `editor-tooltip` beneath them. The controls are `formatting-toolbar`, `block-handle`, `link-popover`, `find-bar`, `math-editor`, `media-controls` (with `image-controls`, `video-controls`, `file-block` and `embed-controls` on it), `table-controls`, `column-controls` and `diagram-viewer`. The cards are `link-preview` and `page-preview`, the outlines `table-of-contents` and `page-outline`, `editor-icons` has the icons, and `block-types` how the editor's block types look in the toolbar, the block menu and the slash menu (their icons and order); the block types themselves come from the extensions. The floating ones are built on [Base UI](https://base-ui.com); the toolbar's keyboard handling is React Aria's.
+Styled components are in a shadcn registry on the docs site, not in this package. Name it in `components.json`, `"registries": { "@editor": "https://editor-components.brianhung.me/r/{name}.json" }`, then `npx shadcn@latest add @editor/page-editor`. Each item names the package versions it was built for. The editors are `page-editor` and `message-composer`, with `comment-composer` composed from its parts. The menus are `slash-menu`, `mention-menu`, `emoji-menu`, `emoji-picker`, `color-menu` (with the colors it offers in `color-palette`), `code-language-menu` and `autocomplete-menu`, with `editor-menu` and `editor-tooltip` beneath them. The controls are `formatting-toolbar`, `block-handle`, `link-popover`, `find-bar`, `math-editor`, `media-controls` (with `image-controls`, `video-controls`, `file-block` and `embed-controls` on it), `table-controls`, `column-controls` and `diagram-viewer`. The cards are `link-preview` and `page-preview`, the outlines `table-of-contents` and `page-outline`, `editor-icons` has the icons, and `block-types` how the editor's block types look in the toolbar, the block menu and the slash menu (their icons and order); the block types themselves come from the extensions. The floating ones are built on [Base UI](https://base-ui.com); the toolbar's keyboard handling is React Aria's.
 
 ## License
 

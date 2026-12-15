@@ -18,6 +18,8 @@ Breaking: `useAttachmentProgress` is no longer exported; `Composer.AttachmentPro
 
 Breaking: `attachmentFilesOf(view)` and `uploadProgressOf(view)` are the composer's plugin view's stores, null in an editor without `defineComposer`.
 
-`definePasteAsAttachment({ minLength })` takes text pasted at 5,000 characters or more into the tray as `Pasted text.txt`, as chat apps do (a table pasted without tables counts as the Markdown table it becomes); an attachment's `pasted`, `AttachmentLines` and `AttachmentEdit` (`attachmentToText(id)`) draw its chip, and `attachText(text)` attaches text. `recallOnArrows()` brings back messages sent from the box, and `ignoreKeys(keys)` makes keys do nothing in the box, the browser's own (⌘B) included.
+`definePasteAsAttachment({ minLength })` takes text pasted at 5,000 characters or more into the tray as `Pasted text.txt`, as chat apps do (a table pasted without tables counts as the text it becomes); an attachment's `pasted`, `AttachmentLines` and `AttachmentEdit` (`attachmentToText(id)`) draw its chip, and `attachText(text)` attaches text. `recallOnArrows()` brings back messages sent from the box, and `ignoreKeys(keys)` makes keys do nothing in the box, the browser's own (⌘B) included.
 
 `Composer.Expand` gives the box more room: a toggle that sets `data-expanded` on `Composer.Root`, which goes back when the box is emptied.
+
+While a reply streams, `configureComposer({ streaming: true })` (`Composer.Root`'s `streaming`) keeps the box from sending, sets `data-streaming`, and draws `Composer.Stop` (in `useComposer()`, `isStreaming` and `stop()`); Stop and the `stopReply` command call `onStop`.

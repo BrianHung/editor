@@ -50,7 +50,13 @@ function insetOf(element: Element) {
  * `findHighlights` on `Editor.Content` to see the matches. Styled by the --editor-menu-*,
  * --editor-toolbar-* and --editor-find-inset tokens.
  */
-export function FindBar({ replace = true, className }: { replace?: boolean; className?: string }) {
+export interface FindBarProps {
+  /** Whether it offers Replace and Replace all. Default true. */
+  replace?: boolean;
+  className?: string;
+}
+
+export function FindBar({ replace = true, className }: FindBarProps) {
   const find = useFind();
   const container = usePortalContainer();
   const { anchor } = find;

@@ -33,3 +33,5 @@ Code-block commands act on `code_block` only (`targetCodeBlock`, Backspace at a 
 Leaving a block from the keyboard, each off by default: `leaveOnTripleEnter` (was `leaveOnBlankLines`), `leaveOnArrowDown` (↓ from the last line of a block that ends the document), and `leaveOnClosingFence` (Enter after a last line of ```` ``` ````). Their commands are `leaveCodeOnBlankLines` (was `leaveAfterBlankLines`), `leaveCodeDown` and `leaveCodeOnFence`. For Tiptap users, these are `exitOnTripleEnter` and `exitOnArrowDown`. `fenceOn: "enter"` makes a block on Enter after ```` ```lang ````, taking the language, and `indentUnit` is what Tab indents by.
 
 `pasteFromEditor: "lines"` takes code copied from VS Code as a paragraph a line, its indent kept, where it would be a code block in its language.
+
+`indentCodeLines(unit)` indents each line the selection touches at its start, the caret's line alone too, where `indentUnit` inserts at the caret.

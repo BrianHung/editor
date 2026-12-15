@@ -1,0 +1,84 @@
+---
+title: Editor
+description: The editor's root, its text, a read-only rendering and a provider for a view of your own.
+---
+
+import * as api from "@/docs/api";
+import { EditorPartsDemo } from "@/pages/examples/editor-parts/demo";
+import demo from "@/pages/examples/editor-parts/demo.tsx?raw";
+
+`Editor.Root` holds an editor's state and gives it to every part and hook inside; `Editor.Content` is the text. They render no styles: the text's state is in ARIA and `data-*` attributes. [Installation](/docs/installation/#headless-parts) shows them in an app.
+
+<ComponentPreview code={demo}>
+  <EditorPartsDemo />
+</ComponentPreview>
+
+## Installation
+
+<PackageManagers install="@editor-components/react @editor-components/core @editor-components/basic" />
+
+## Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { defineBasicExtension } from "@editor-components/basic";
+import { Editor } from "@editor-components/react";
+
+const basic = defineBasicExtension();
+
+<Editor.Root extension={basic} defaultContent="<p>Hello</p>">
+  <Editor.Content aria-label="Page text" />
+</Editor.Root>;
+```
+
+`Editor.Static` renders a document without a view, for a page that only shows it. `Editor.Provider` gives the parts a view and state you made yourself.
+
+## Hook
+
+Inside `Editor.Root`, hooks read the editor: `useEditorState` re-renders when what it selects changes, `useEditorView` gives the view, and `useCommand` runs a command.
+
+```tsx
+import { isActive, toggleMark } from "@editor-components/core";
+import { useEditorState, useEditorView } from "@editor-components/react";
+
+function BoldButton() {
+  const view = useEditorView();
+  const bold = useEditorState((state) => isActive(state, "strong"));
+  return (
+    <button type="button" aria-pressed={bold} onMouseDown={(e) => e.preventDefault()} onClick={() => view && toggleMark("strong")(view.state, view.dispatch)}>
+      Bold
+    </button>
+  );
+}
+```
+
+## API Reference
+
+<AttrTable head={["Part", "What it is"]} rows={api.editorParts} />
+
+### Root
+
+The editor: a ProseMirror state made from `extension`, and its view, for the parts inside: `<Editor.Content>` for the text, and any toolbar or menu, which read the state with `useEditorState` and run commands on the view.
+
+<PropsTable rows={api.editorRootProps} />
+
+### Content
+
+The editable text, `role="textbox"` with `aria-multiline` and `[data-slot=editor-content]`, read-only in the `"comment"` and `"view"` modes.
+
+<PropsTable rows={api.editorContentProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.editorContentData} />
+
+### Provider
+
+The hooks and parts for a view you own rather than one `Editor.Root` mounts; render it with the view's state on every change.
+
+<PropsTable rows={api.editorProviderProps} />
+
+### Static
+
+A document drawn, not edited, with an editor's node views and styles and no `EditorView`; put `Editor.Content` inside.
+
+<PropsTable rows={api.editorStaticProps} />

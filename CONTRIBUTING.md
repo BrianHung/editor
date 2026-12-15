@@ -32,6 +32,19 @@ npm run verify      # all of the above, plus the registry check: what CI runs
 `npm run verify` has to pass before a pull request is merged. CI runs the same steps on every pull
 request.
 
+`npm run check` also holds the packages to the API conventions
+([docs/api-conventions.md](docs/api-conventions.md)):
+
+- `scripts/check-commands.mjs`: a command with no arguments is a `Command` value, a creator's
+  arguments are required, and `…At(pos)`, `…With` and `…To` name the targeted and configured forms.
+- `scripts/check-data-attrs.mjs`: a bare `data-*` flag is a known state; an element is named by
+  `data-node` or `data-slot`.
+- `test/dry-runs.test.ts` (in `npm test`) asks every exported command, without `dispatch`, on many
+  selections, and fails on one that throws, makes a state, or builds a transaction it doesn't need.
+
+The docs site's `npm test -w site` type-checks every code sample in its pages against the real
+exports.
+
 The end-to-end tests start the demo on port 5180. If that port is taken (another checkout's dev
 server, say), pick another: `E2E_PORT=5190 npm run verify`. The first run needs Playwright's
 browser: `npx playwright install chromium` in `apps/demo`.
@@ -70,7 +83,7 @@ comes from a private package, `@brianhung/docs-ui`, so installing it needs a Git
 All `@editor-components/*` packages version together (changesets' `fixed` group): a release moves
 every package to the same version, so any two packages of one version work together. The last
 published version is `1.0.0-alpha.0`, of `core`, `extensions` and `react` only; the next release,
-`1.0.0-alpha.1`, is the first of the other 25.
+`1.0.0-alpha.1`, is the first of the other 27.
 
 | Stage | Versions | What may change |
 |---|---|---|

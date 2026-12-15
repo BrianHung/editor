@@ -47,6 +47,8 @@ jobs:
         run: npm run check:exports
       - name: Every tarball holds what it should
         run: npm run check:pack
+      - name: The documented quickstarts install from the tarballs and build
+        run: npm run check:install
       - name: Registry is up to date
         run: npm run check:registry
 

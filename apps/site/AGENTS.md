@@ -4,8 +4,13 @@ The docs site at editor-components.brianhung.me; README.md has how it is built, 
 
 - The demos, the registry, the gallery and its looks are `apps/demo`'s. Change them there, never by
   copying them here; the site imports them (`next.config.ts`'s `alias`, `tsconfig.json`'s `paths`).
-- The pages are `content/` (MDX, and `meta.json` for the sidebar). The props tables are
-  `src/docs/api.ts`, hand-written: keep them in step with the package READMEs.
+- The pages are `content/` (MDX, and `meta.json` for the sidebar). Props and options
+  tables are generated from the types' doc comments (`scripts/props.ts`, listed there); edit the doc
+  comment, never the table. Other tables are `src/docs/api.ts`. A Manual tab's install list comes from
+  the registry (`<RegistryInstall items="…" />`).
+- Every ```ts and ```tsx sample type-checks against the real exports (`npm test -w site`,
+  `scripts/check-samples.ts`): import what a sample uses; a sample without imports may use the page's
+  earlier imports and the reader's names in `scripts/samples.d.ts`.
 - The chrome is `@brianhung/docs-ui` (BrianHung/docs), a private GitHub package. A change to the
   chrome is made there and published as a new version, then raised here.
 - `src/app/(docs)/docs/`, `src/app/(docs)/examples/*/` and `public/` are generated

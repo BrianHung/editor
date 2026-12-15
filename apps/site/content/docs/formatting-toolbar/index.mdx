@@ -7,6 +7,12 @@ import * as api from "@/docs/api";
 import { FormattingToolbarDemo } from "@/pages/examples/formatting-toolbar/demo";
 import demo from "@/pages/examples/formatting-toolbar/demo.tsx?raw";
 import source from "@/registry/formatting-toolbar.tsx?raw";
+import { BubbleToolbarAbove } from "@/pages/examples/formatting-toolbar/bubble";
+import bubbleDemo from "@/pages/examples/formatting-toolbar/bubble.tsx?raw";
+import { ToolbarWithOwnButton } from "@/pages/examples/formatting-toolbar/own-button";
+import ownButtonDemo from "@/pages/examples/formatting-toolbar/own-button.tsx?raw";
+import { RestyledToolbar } from "@/pages/examples/formatting-toolbar/restyled";
+import restyledDemo from "@/pages/examples/formatting-toolbar/restyled.tsx?raw";
 
 <ComponentPreview code={demo}>
   <FormattingToolbarDemo />
@@ -18,7 +24,7 @@ import source from "@/registry/formatting-toolbar.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/formatting-toolbar.json" />
+<PackageManagers dlx="shadcn@latest add @editor/formatting-toolbar" />
 
 </TabPanel>
 
@@ -28,7 +34,7 @@ import source from "@/registry/formatting-toolbar.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/toolbar@alpha @base-ui/react sf-symbols-lib react-aria" />
+<RegistryInstall items="formatting-toolbar" />
 
 </Step>
 
@@ -38,7 +44,7 @@ import source from "@/registry/formatting-toolbar.tsx?raw";
   <Code title="components/ui/formatting-toolbar.tsx" label="formatting-toolbar.tsx" code={source} />
 </CodeTabs>
 
-It uses `editor-menu`, `color-menu`, `editor-tooltip` and `editor-icons`; add them the same way.
+<RegistryNeeds items="formatting-toolbar" />
 
 </Step>
 
@@ -54,34 +60,105 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
+`FormattingToolbar` is a row of mark buttons and color, or the buttons you give it. `BubbleToolbar` shows after selected text, a card below and right of where the selection ends (`placement="above"` centres a bar over it): turn into, the marks, link, equation, color and clear formatting, then quote, code block, lists and, with `onComment`, Comment. Turn into and the other menus that open beside their row open on hover.
+
 ```tsx
+import { Editor } from "@editor-components/react";
 import { BubbleToolbar, FormattingToolbar } from "@/components/ui/formatting-toolbar";
-```
 
-`FormattingToolbar` is a row of mark buttons. `BubbleToolbar` shows after selected text, a card below and right of where the selection ends, as Notion's does (`placement="above"` centres a bar over it, as Linear's): turn into, the marks, link, equation, color and clear formatting, then quote, code block, lists and, with `onComment`, Comment. Turn into and the other menus that open beside their row open on hover.
-
-```tsx
 <Editor.Root extension={extension}>
   <FormattingToolbar />
   <Editor.Content />
   <BubbleToolbar />
-</Editor.Root>
+</Editor.Root>;
 ```
 
-Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar (the named command `focusToolbar`, which `focusToolbar.bind(keys)` moves, and the editable's `aria-keyshortcuts` names); Escape returns it. The command asks with the event `toolbarFocusRequested`, which `useBubbleMenu` hears; a toolbar of your own listens with `useEffectListener(toolbarFocusRequested, …)`. Escape in one of its menus goes back to the text, so a second Escape selects the block, as in Notion. A button for a mark the schema lacks is left out.
+Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 in the text moves focus into the bubble toolbar (the named command `focusToolbar`, which `focusToolbar.bind(keys)` moves, and the editable's `aria-keyshortcuts` names); Escape returns it. The command asks with the event `toolbarFocusRequested`, which `useBubbleMenu` hears; a toolbar of your own listens with `useEffectListener(toolbarFocusRequested, …)`. Escape in one of its menus goes back to the text, so a second Escape selects the block. A button for a mark the schema lacks is left out.
+
+## Anatomy
+
+`FormattingToolbar`'s default row is `MarkButtons` and the color menu. Give it children and they are the row instead, so a toolbar above an issue's description can offer lists and a link and leave color out:
+
+```tsx
+import { Toolbar } from "@editor-components/toolbar/react";
+import { FormattingToolbar, LinkButton, ListButtons, MarkButtons, toolbarSeparator } from "@/components/ui/formatting-toolbar";
+import { openLink } from "@/components/page-editor";
+
+<FormattingToolbar>
+  <MarkButtons marks={["strong", "em", "code"]} />
+  <LinkButton onLink={openLink} />
+  <Toolbar.Separator className={toolbarSeparator} />
+  <ListButtons />
+</FormattingToolbar>;
+```
+
+`ListButtons` is a button for each list the editor has: bulleted, numbered and to-do. `BlockTypeButton id="heading-2"` is one for any [block type](/docs/block-types/#block-type-ids): on while the selection is in one, and pressed again, back to text. `ColorMenu` (from `@/components/ui/color-menu`) is the color menu, given `className={toolbarButton}`. A link is `LinkButton`, not a mark: `marks={["link"]}` offers nothing.
+
+`BubbleToolbar`'s default row is its parts; give your own as its children, in any order, with your actions after them:
+
+```tsx
+import {
+  BlockMenu,
+  BubbleToolbar,
+  ClearFormattingButton,
+  CodeBlockButton,
+  EquationButton,
+  LinkButton,
+  MarkButtons,
+  QuoteButton,
+} from "@/components/ui/formatting-toolbar";
+import { openLink } from "@/components/page-editor";
+
+<BubbleToolbar actions={<button type="button">Comment</button>}>
+  <BlockMenu label="Turn into" trigger={(current) => current?.label ?? "Text"} />
+  <MarkButtons />
+  <LinkButton onLink={openLink} />
+  <EquationButton />
+  <ClearFormattingButton />
+  <QuoteButton />
+  <CodeBlockButton />
+</BubbleToolbar>
+```
 
 ## Examples
 
+### Over the selection
+
+`BubbleToolbar` is the same buttons, shown only while text is selected. `placement="above"` centres it over the selection instead of after it:
+
+<ComponentPreview code={bubbleDemo}>
+  <BubbleToolbarAbove />
+</ComponentPreview>
+
+### A button of your own
+
+`Toolbar.Button` runs any ProseMirror command and is disabled when the command wouldn't apply. Give it the registry's `toolbarButton` classes and it sits in the row like the marks:
+
+<ComponentPreview code={ownButtonDemo}>
+  <ToolbarWithOwnButton />
+</ComponentPreview>
+
+### Restyled
+
+The `--editor-toolbar-*` tokens, set on an element, restyle every toolbar inside it and nothing else: here round, larger buttons with an accent of their own.
+
+<ComponentPreview code={restyledDemo}>
+  <RestyledToolbar />
+</ComponentPreview>
+
 ### Your own buttons
 
-Compose the parts in any order, and add your actions after them:
+Fewer buttons, and an action of yours:
 
 ```tsx
+import { BlockMenu, BubbleToolbar, LinkButton, MarkButtons } from "@/components/ui/formatting-toolbar";
+import { openLink } from "@/components/page-editor";
+
 <BubbleToolbar onLink={openLink} actions={<button type="button">Comment</button>}>
-  <BlockMenu />
+  <BlockMenu label="Turn into" trigger={(current) => current?.label ?? "Text"} />
   <MarkButtons marks={["strong", "em", "code"]} />
   <LinkButton onLink={openLink} />
-</BubbleToolbar>
+</BubbleToolbar>;
 ```
 
 ## API Reference
@@ -93,3 +170,15 @@ Compose the parts in any order, and add your actions after them:
 ### BubbleToolbar
 
 <PropsTable rows={api.bubbleToolbarProps} />
+
+### Data attributes
+
+Built on the [Toolbar parts](/docs/toolbar-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="toolbar" />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="formatting-toolbar" />

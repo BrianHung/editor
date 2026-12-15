@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/character-count",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Characters and words for @editor-components/core: a count of the document or the selection, and an optional limit on what can be typed.",
   "keywords": [
     "prosemirror",
@@ -48,8 +48,8 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
     "react": "^18.2.0 || ^19.0.0"
@@ -63,19 +63,19 @@
     }
   },
   "devDependencies": {
-    "@editor-components/basic": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/mentions": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/basic": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/mentions": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "@editor-components/test-utils": "*",
-    "@handlewithcare/react-prosemirror": "^3.4.1",
+    "@handlewithcare/react-prosemirror": "3.4.1",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "jsdom": "^26.1.0",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.44.3",
+    "prosemirror-view": "1.44.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tsup": "^8.5.0",

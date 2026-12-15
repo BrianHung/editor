@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/block-selection",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Blocks selected as blocks in @editor-components/core: Escape, Shift-arrows, ⌘A twice and a box dragged from the margin select them, then delete, move, copy or turn them into something else together.",
   "keywords": [
     "prosemirror",
@@ -52,9 +52,9 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.8",
@@ -70,12 +70,12 @@
     }
   },
   "devDependencies": {
-    "@editor-components/basic": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/basic": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "@editor-components/test-utils": "*",
-    "@handlewithcare/react-prosemirror": "^3.4.1",
+    "@handlewithcare/react-prosemirror": "3.4.1",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
@@ -84,7 +84,7 @@
     "prosemirror-state": "^1.4.4",
     "prosemirror-test-builder": "^1.1.1",
     "prosemirror-transform": "^1.12.8",
-    "prosemirror-view": "^1.44.3",
+    "prosemirror-view": "1.44.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tsup": "^8.5.0",

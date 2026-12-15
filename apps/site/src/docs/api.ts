@@ -2,6 +2,9 @@
 
 import type { PropRow } from "@brianhung/docs-ui";
 
+// The props and options tables, from the types (scripts/props.ts).
+export * from "./props.ts";
+
 export const shortcuts: string[][] = [
   ["Heading", "`#`–`######` then space"],
   ["Lists", "`-`, `1.` then space; Tab and Shift+Tab nest"],
@@ -214,45 +217,6 @@ export const tokens: string[][] = [
 
 // Component pages: each registry component's props
 
-export const pageEditorProps: PropRow[] = [
-  {
-    name: "defaultContent",
-    type: "Content",
-    description:
-      "The first document, as HTML or ProseMirror JSON. Read on mount. HTML is parsed in the browser, so a server renders the editor empty; pass JSON to render the content on the server.",
-  },
-  { name: "extension", type: "Extension", default: "`definePage()`", description: "Your own extensions. Read on mount." },
-  { name: "onDocChange", type: "(doc: Node) => void", description: "Called with each new document." },
-  {
-    name: "mode",
-    type: '"edit" | "suggest" | "comment" | "view"',
-    default: '`"edit"`',
-    description: "What the person may do; read-only modes hide the handle, the menus and the formatting. See [Modes](/docs/modes/).",
-  },
-  { name: "label", type: "string", default: '`"Page text"`', description: "The text's accessible name." },
-  {
-    name: "onComment",
-    type: "(view: EditorView) => void",
-    description:
-      "Comment on the selection, as Notion's toolbar and block menu do: anchor a thread to it (`addComment`) and open your composer. Shows Comment in the toolbar and in each block's menu, where the block's text is selected first.",
-  },
-  { name: "palette", type: "Palette", default: "`palette` from color-palette", description: "The colors the toolbar's and the block menu's Color offer." },
-  {
-    name: "mentions",
-    type: "MentionSection[]",
-    description: "The people and pages the default `@` menu offers after the days (@today, @next friday), each listed or searched for.",
-  },
-  {
-    name: "mediaBreakout",
-    type: "boolean",
-    default: "`true`",
-    description: "Whether an image's align menu offers Wide and Full width, past the text column (its `layout`).",
-  },
-  { name: "linkSuggestions", type: "LinkSuggestion[]", description: "Pages offered under the link field (⌘K), as Recents." },
-  { name: "className", type: "string", description: "Classes for the text." },
-  { name: "children", type: "ReactNode", description: "More parts inside the editor, such as an `EmojiPickerButton` or a page outline." },
-];
-
 export const pageEditorParts: string[][] = [
   [
     "`PageEditor.Root`",
@@ -267,73 +231,6 @@ export const pageEditorParts: string[][] = [
     "The menus",
     "Registry items of their own, placed as children: `SlashMenu`, `MentionMenu`, `BlockHandle`, `EmojiMenu` and `BubbleToolbar`, or menus of yours in their place.",
   ],
-];
-
-export const definePageOptions: PropRow[] = [
-  { name: "placeholder", type: "string", default: "`\"Write, or type '/' for commands…\"`", description: "Shown in an empty paragraph." },
-  {
-    name: "triggers",
-    type: "Record<string, string>",
-    default: '`{ "/": "slash", "@": "mention", ":": "emoji" }`',
-    description: "The menus typing opens, by character.",
-  },
-  { name: "mentions", type: "MentionsOptions", description: "Options for `defineMentions`." },
-  { name: "images", type: "MediaFileOptions", description: "Options for `defineImage`: `upload`, for pasted, dropped and chosen files." },
-  { name: "videos", type: "MediaFileOptions", description: "Options for `defineVideo`, as `images` for `defineImage`." },
-  {
-    name: "embeds",
-    type: "EmbedOptions",
-    description: "Options for `defineEmbed`: `providers`, the sites whose links embed (none when unset), and `fetchBookmark`.",
-  },
-  { name: "title", type: "string", description: "A title as the page's first node, with this placeholder. None when unset." },
-];
-
-export const messageComposerProps: PropRow[] = [
-  {
-    name: "onSend",
-    type: "(message: { text: string; doc: Node; attachments: SentAttachment[] }) => unknown",
-    description:
-      "Called with the text, line breaks as `\\n`, the document and the files in the tray, each uploaded, with its `src`, `file` and `preview`; the box then empties. Return a promise to keep the send pending (`data-pending`, send disabled) until it settles; if it rejects, the text and its files come back.",
-  },
-  {
-    name: "placeholder",
-    type: "string",
-    description:
-      "Shown while the box is empty, and the text's accessible name. `defineComposer({ placeholderDecoration: false })` keeps only the name, for a box that draws its own.",
-  },
-  { name: "editing", type: "boolean", description: "Edit mode: Send is named Save, `Cancel` shows, and Escape cancels. Send keeps the text." },
-  { name: "onCancel", type: "() => void", description: "Called on Cancel or Escape while editing." },
-  {
-    name: "onEditLast",
-    type: "() => void",
-    description: "Open your last message to edit: ↑ in an empty box, with `editLastOnArrowUp()` in the editor's extension.",
-  },
-  {
-    name: "onRefused",
-    type: "(reason: string) => void",
-    description:
-      "Called with the reason when a send is refused by a `refuseSend` rule: the key, Send or `send()` pressed with a message the rule holds back. Never on a dry run.",
-  },
-  {
-    name: "upload",
-    type: "MediaUpload",
-    description:
-      "Uploads each file put in the tray (`defineComposer({ attachments: true })`): report `onProgress`, stop when `signal` aborts, resolve with `{ src }`. Send waits until every file is in. Without it, files are ready as they go in, for `onSend` to upload.",
-  },
-  {
-    name: "onFiles",
-    type: "(files: File[]) => void",
-    description: "Files pasted or dropped on the text, for an app that keeps files itself. Unset, they go to the tray, or to the editor.",
-  },
-  {
-    name: "menuAnchor",
-    type: '"caret" | "box" | Element | VirtualAnchor',
-    default: '`"caret"`',
-    description: "What the `@`, `/` and `:` menus open against: each at its query, the whole box at its edge, or an element or anchor of yours.",
-  },
-  { name: "menuSide", type: '"top" | "bottom"', default: '`"top"`', description: "Which side the menus open on." },
-  { name: "emoji", type: "boolean", default: "`true`", description: "The built-in `:` emoji menu." },
-  { name: "children", type: "ReactNode", description: "The parts, controls of your own and menus, in any arrangement." },
 ];
 
 export const composerParts: string[][] = [
@@ -449,10 +346,10 @@ export const featureCommands: string[][] = [
 ];
 
 export const keymapRecipes: string[][] = [
-  ["ChatGPT, Claude", "The defaults", '`defineMessage({ blocks: ["list", "code"] })`'],
-  ["Slack", "`continueListOnSend()`, `editLastOnArrowUp()`", "`defineMessage()`"],
-  ["A Linear comment", "`sendOnModEnter()`, `newLineOnEnter()`", "`defineMessage()`"],
-  ["A Notion comment", "The defaults", "`defineMessage({ blocks: [] })`"],
+  ["A prompt box: Enter sends, lists and code", "The defaults", '`defineMessage({ blocks: ["list", "code"] })`'],
+  ["A chat box: lists go on after a send, ↑ edits the last", "`continueListOnSend()`, `editLastOnArrowUp()`", "`defineMessage()`"],
+  ["A comment: ⌘Enter sends", "`sendOnModEnter()`, `newLineOnEnter()`", "`defineMessage()`"],
+  ["A comment, text only", "The defaults", "`defineMessage({ blocks: [] })`"],
 ];
 
 export const keyPriorities: string[][] = [
@@ -460,230 +357,6 @@ export const keyPriorities: string[][] = [
   ["`high`", "The box's commands: `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`."],
   ["`default`", "An extension's own keys, and `useKeymap` unless given a priority."],
   ["`low`", "A named command's keys by default, such as the page's `enter`, under anything bound to the same key."],
-];
-
-export const commentComposerProps: PropRow[] = [
-  {
-    name: "extension",
-    type: "Extension",
-    default: "`union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`",
-    description:
-      "The editor's extension: the box (`defineComposer()`), its keys and its schema. By default ⌘Enter sends and Enter starts a line; `union(defineComposer(), defineMessage())` sends on Enter. Read on mount.",
-  },
-  { name: "menuSide", type: '"top" | "bottom"', default: '`"bottom"`', description: "A comment box sits in a page, so menus open under the line." },
-  { name: "actions", type: "ReactNode", description: "Before Cancel and send, such as an attach button." },
-  { name: "attached", type: "ReactNode", description: "Above the text, such as the files attached." },
-  { name: "defaultContent", type: "Content", description: "The text to start with, such as the comment being edited. Read on mount." },
-  {
-    name: "autoFocus",
-    type: 'boolean | "start" | "end"',
-    description: "Focuses the text as it mounts (`MessageComposer.Content`'s): the caret at the end, as an edit goes on, or at the start. Read on mount.",
-  },
-  { name: "…", type: "MessageComposerProps", description: "Everything `MessageComposer` takes: `editing`, `onCancel`, `onRefused`." },
-];
-
-export const messageProps: PropRow[] = [
-  {
-    name: "variant",
-    type: '"plain" | "bubble"',
-    default: '`"plain"`',
-    description:
-      "`plain`: text on the page, a reply or a channel's message. `bubble`: at the end of its row in a bubble, your own message in a conversation, by the `--editor-message-bubble-*` tokens.",
-  },
-  {
-    name: "children",
-    type: "ReactNode",
-    default: "`<Message.Content />`",
-    description: "What the message holds: its text, and a name, a time or actions around it.",
-  },
-  { name: "…", type: "Message.Root's props", description: "`extension`, `content`, `markdown` and `streaming`, below, and a `div`'s." },
-];
-
-export const messageRootProps: PropRow[] = [
-  {
-    name: "extension",
-    type: "Extension",
-    description:
-      "What the message is drawn with: the composer's nodes and marks, the node views to draw, and for `markdown` each package's Markdown rules (`defineMessageView()`). Read on mount; messages given the same value share one schema, so make it once, outside the component.",
-  },
-  {
-    name: "content",
-    type: "Node | object",
-    description:
-      "The message as a document, such as the composer's `onSend` gives, or its JSON. A document of another schema with the same nodes is read into the message's.",
-  },
-  { name: "markdown", type: "string", description: "The message as Markdown. While streaming, the whole text so far, with more on the end each time." },
-  {
-    name: "streaming",
-    type: "boolean",
-    default: "`false`",
-    description:
-      "More of `markdown` is coming: only the block being written is read again, it reads as it will once finished, a caret follows the text, and the root has `data-streaming`. Set it false when the text is complete.",
-  },
-];
-
-export const useMessageResult: PropRow[] = [
-  { name: "doc", type: "Node", description: "The document drawn: as given, or as the Markdown so far reads." },
-  { name: "streaming", type: "boolean", description: "Whether more is coming." },
-];
-
-export const slashMenuProps: PropRow[] = [
-  {
-    name: "filter",
-    type: "(type: BlockType) => boolean",
-    description: "Which of the editor's block types to offer; every one by default. Keep it the same between renders.",
-  },
-  {
-    name: "empty",
-    type: "ReactNode",
-    default: '`"No results"`',
-    description: "Shown when nothing matches; Enter then closes the menu and keeps the text, as do two more characters, as in Notion.",
-  },
-  { name: "className", type: "string", description: "Classes for the menu." },
-];
-
-export const blockType: PropRow[] = [
-  {
-    name: "id",
-    type: "string",
-    description: 'The kind, the same whichever extension makes it (`"heading-1"`, `"bulleted-list"`). Labels, icons and a menu\'s order key on it.',
-  },
-  { name: "title", type: "string", description: "Its name in English, and what typing matches first. `BlockTypeLabels` says it in other words." },
-  { name: "description", type: "string", description: "A line under the label." },
-  { name: "group", type: "string", description: "Its kind, for the menu's sections: `text`, `list`, `block`, `media`, `math`, `inline` or `layout`." },
-  { name: "keywords", type: "readonly string[]", description: "Other words it is found by." },
-  { name: "icon", type: "string", description: "The icon's name in your set (`heading1`); `block-types` draws it from `editor-icons`." },
-  {
-    name: "markdown",
-    type: "string",
-    description: "The Markdown that makes it as you type, such as `##` or `[]`, shown at the row's end as Notion shows it (`--editor-menu-markdown-display`).",
-  },
-  { name: "keys", type: "string", description: "The keys that do the same, as ProseMirror writes them, such as `Mod-Alt-1`." },
-  { name: "node", type: "string", description: "The node it makes." },
-  { name: "insert", type: "Command", description: "What `/` runs; without it, `turnInto`." },
-  {
-    name: "turnInto",
-    type: "Command",
-    description: "What Turn into runs, from any block (`turnInto` from `@editor-components/extensions/block-types`); without it, Turn into doesn't offer it.",
-  },
-  { name: "isActive", type: "(state) => boolean", description: "Whether the selection is in one." },
-];
-
-export const mentionMenuProps: PropRow[] = [
-  { name: "sections", type: "MentionSection[]", description: "Sections in order, each with its heading and its things, or a search for them." },
-  { name: "entities", type: "Mentionable[]", description: "Things of any kind, grouped by kind under each kind's heading." },
-  { name: "people", type: "Person[]", description: "People, under `group`'s heading if given." },
-  { name: "group", type: "string", description: "A heading over `people`." },
-  {
-    name: "dates",
-    type: "boolean",
-    description: 'Days first, under "Date": Today and Tomorrow, then what the query names (`tom`, `next fri`, `dec 25`). Needs `defineDateMentions()`.',
-  },
-  { name: "empty", type: "ReactNode", default: '"No results"', description: "Shown when nothing matches." },
-  { name: "className", type: "string", description: "Classes for the menu." },
-];
-
-export const mentionSection: PropRow[] = [
-  { name: "name", type: "string", description: "The heading. None for a list without headings." },
-  { name: "items", type: "Mentionable[]", description: "The things to mention, filtered by what follows `@`." },
-  {
-    name: "search",
-    type: "(query: string, signal: AbortSignal) => Promise<Mentionable[]>",
-    description: "Finds them instead, asked again as the query changes; its order is kept.",
-  },
-];
-
-export const mentionable: PropRow[] = [
-  { name: "id", type: "string", description: "Stored in the mention's `attrs.id`." },
-  { name: "kind", type: "string", description: "`person`, `group`, `page`, `issue`, `project`, `channel`, `date`, or a kind of your own." },
-  { name: "label", type: "string", description: "Shown, and stored as the mention's label." },
-  { name: "detail", type: "string", description: "Muted text after the label." },
-  { name: "avatar", type: "string", description: "A person's picture's URL. Their initial shows without one." },
-  {
-    name: "icon",
-    type: "ReactNode",
-    description: "An emoji, which the mention shows too, or a node for the row, such as a status. The kind's icon shows without one.",
-  },
-  { name: "identifier", type: "string", description: "A short reference before the label, such as `ENG-123`." },
-  { name: "status", type: "string", description: "Kept on the mention as `data-status`, for styling." },
-  { name: "url", type: "string", description: "Where it lives, kept on the mention." },
-  { name: "badge", type: "string", description: "A word after the label in a pill: `Agent`." },
-];
-
-export const person: PropRow[] = [
-  { name: "id", type: "string", description: "Stored in the mention's `attrs.id`." },
-  { name: "name", type: "string", description: "Shown, and stored as the mention's label." },
-  { name: "avatar", type: "string", description: "A picture's URL. Their initials show without one." },
-  { name: "detail", type: "string", description: "Shown after the name, such as a team." },
-];
-
-export const formattingToolbarProps: PropRow[] = [
-  {
-    name: "marks",
-    type: "string[]",
-    default: "Bold, italic, underline, strikethrough, code",
-    description: "The marks to offer, in order. Marks the schema lacks are left out.",
-  },
-  { name: "className", type: "string", description: "Classes for the toolbar." },
-  { name: "children", type: "ReactNode", description: "More buttons, after the marks." },
-];
-
-export const bubbleToolbarProps: PropRow[] = [
-  { name: "marks", type: "string[]", description: "The marks to offer, in order. Marks the schema lacks are left out." },
-  {
-    name: "onLink",
-    type: "(view: EditorView) => void",
-    description: "Opens your link popover for the selection. The Link button shows when this is set and the schema has links.",
-  },
-  {
-    name: "placement",
-    type: '"after" | "above"',
-    default: '`"after"`',
-    description:
-      "Where it opens: `after`, a card below and right of where the selection ends, as Notion's; `above`, a bar centred over the selection, as Linear's.",
-  },
-  { name: "offset", type: "number", default: "`16` after, `8` above", description: "Its distance from the selection, in pixels." },
-  {
-    name: "onComment",
-    type: "(view: EditorView) => void",
-    description: "Comments on the selection: anchor a thread to it and open your composer. The Comment button shows when this is set, in the comment mode too.",
-  },
-  { name: "actions", type: "ReactNode", description: "Your actions after the formatting." },
-  {
-    name: "children",
-    type: "ReactNode",
-    description:
-      "Your own buttons in place of the default row: `BlockMenu`, `MarkButtons`, `LinkButton`, `EquationButton`, `ClearFormattingButton`, in any order.",
-  },
-  { name: "className", type: "string", description: "Classes for the toolbar." },
-];
-
-export const blockHandleProps: PropRow[] = [
-  { name: "slash", type: "boolean", default: "`true`", description: "Whether + types `/` in the new block, to open a slash menu." },
-  { name: "className", type: "string", description: "Classes for the handle." },
-  {
-    name: "onComment",
-    type: "(block: BlockRange, view: EditorView) => void",
-    description: "Comment on the block, from its menu and ⌘⇧M: open your thread, say with `addComment`.",
-  },
-  { name: "onSuggestEdits", type: "(block: BlockRange) => void", description: "Suggest edits to the block, from its menu and ⌘⇧⌥X." },
-  {
-    name: "lastEdited",
-    type: "(block: BlockRange) => LastEdited | null",
-    description: "Who last edited the block and when, for the menu's footer: `{ name, avatar?, when }`.",
-  },
-  {
-    name: "linkTo",
-    type: "(id: string) => string",
-    default: "this page with `#id`",
-    description: "The address Copy link to block (⌘⌃L) copies, from the block's id.",
-  },
-  { name: "palette", type: "Palette", default: "`palette` from color-palette", description: "The colors the menu's Color offers." },
-  {
-    name: "children",
-    type: "ReactNode",
-    description: "More actions in their own group of the menu: `EditorMenuItem`s, which read the block from `useBlockMenu()`.",
-  },
 ];
 
 export const blockHandleParts: string[][] = [
@@ -746,57 +419,6 @@ export const autocompleteMenuParts: string[][] = [
 ];
 
 export const classNameOnly: PropRow[] = [{ name: "className", type: "string", description: "Classes for the popup." }];
-
-export const linkPreviewProps: PropRow[] = [
-  {
-    name: "children",
-    type: "(target: LinkPreviewTarget) => ReactNode | Promise<ReactNode>",
-    description:
-      "What the card holds for a link (`href`, `text`) or a mention (`id`, `mentionKind`, `label`). Called once per link or mention, as the pointer comes to rest on it. Null for no card.",
-  },
-  { name: "fallback", type: "ReactNode", description: "Shown in a card whose promise from `children` is still loading after `maxWait`." },
-  {
-    name: "maxWait",
-    type: "number",
-    default: "`1000`",
-    description: "How long past `delay` a card waits for a slow lookup before it opens with `fallback`, in ms.",
-  },
-  { name: "delay", type: "number", default: "`500`", description: "How long the pointer rests before the card opens, in ms." },
-  { name: "closeDelay", type: "number", default: "`150`", description: "How long the pointer may be off the link and the card before it closes, in ms." },
-  { name: "className", type: "string", description: "Classes for the card." },
-];
-
-export const pagePreviewProps: PropRow[] = [
-  { name: "content", type: "Content", description: "The page's content: HTML, ProseMirror JSON or a node. A new value redraws it." },
-  { name: "label", type: "string", description: "The page's name, for assistive technology." },
-  { name: "extension", type: "Extension", default: "`defineBasicExtension()`", description: "The page's extensions, so its blocks draw as on the page." },
-  { name: "className", type: "string", description: "Classes for the preview; `--page-preview-width` and `--page-preview-height` size it (16rem by 10rem)." },
-];
-
-export const findBarProps: PropRow[] = [
-  { name: "replace", type: "boolean", default: "`true`", description: "Whether to show the replace field and buttons." },
-  { name: "className", type: "string", description: "Classes for the bar." },
-];
-
-export const codeLanguageMenuProps: PropRow[] = [
-  { name: "languages", type: "readonly CodeLanguage[]", default: "`CODE_LANGUAGES`", description: "The languages to offer." },
-  { name: "onPick", type: "(language: string) => void", description: "Hears each choice, to start the next block in it." },
-  { name: "className", type: "string", description: "Classes for the popup." },
-];
-
-export const emojiPickerButtonProps: PropRow[] = [
-  { name: "children", type: "ReactNode", description: "The button's content, such as an icon." },
-  { name: "aria-label", type: "string", default: '`"Emoji"`', description: "The button's accessible name." },
-  { name: "side", type: '"top" | "bottom"', default: '`"top"`', description: "Which side of the button the picker opens on." },
-  { name: "align", type: '"start" | "center" | "end"', default: '`"start"`', description: "How the picker lines up with the button." },
-  {
-    name: "frequent",
-    type: "number | false | readonly string[]",
-    default: "`16`",
-    description: "A Frequently used section first: how many it shows, which ones, or `false` for none.",
-  },
-  { name: "className", type: "string", description: "Classes for the button." },
-];
 
 export const tableCommands: [string, string][] = [
   ["insertTable({ rows, columns, headerRow })", "Inserts a table at the selection; with `headerRow`, its first row is header cells."],
@@ -865,11 +487,6 @@ export const pageHeaderTokens: string[][] = [
   ["`--editor-page-small-font-size`", "`0.875rem`", "The text's size with Small text."],
 ];
 
-export const pageHeaderProps: PropRow[] = [
-  { name: "covers", type: "PageCover[]", default: "`PAGE_COVERS`", description: "The covers the gallery offers, and Add cover picks from: `{ label, url }`." },
-  { name: "className", type: "string", description: "Classes for the header." },
-];
-
 export const pageHeaderParts: [string, string][] = [
   [
     "PageHeader.Root",
@@ -923,22 +540,6 @@ export const embedProviders: string[][] = [
   ["`embed-provider-x`", "`x`", "Posts (`x.com/<user>/status/<id>`), through X's embed page"],
 ];
 
-export const embedProviderFields: PropRow[] = [
-  { name: "name", type: "string", description: 'A stable id, given as `data-provider`: `"youtube"`.' },
-  { name: "title", type: "string", description: 'Its name for people: "View on YouTube".' },
-  {
-    name: "match",
-    type: "(url: URL) => { src, aspectRatio?, height? } | null",
-    description: "The frame for an `https:` link it takes, or null. A `src` that isn't `https:` is refused.",
-  },
-  {
-    name: "sandbox",
-    type: "string[]",
-    description: "The frame's `sandbox` allowances. `allow-top-navigation`, `allow-modals` and `allow-downloads` are dropped.",
-  },
-  { name: "allow", type: "string[]", description: "Features the frame may use, by name (`fullscreen`), for its own origin only." },
-];
-
 export const embedCommands: [string, string][] = [
   ["insertEmbed(url)", 'Inserts an embed of a link. `insertMedia("embed")` inserts an empty one with its picker open, as `/embed` does.'],
   ["insertBookmark(url)", "Inserts a bookmark card."],
@@ -970,16 +571,6 @@ export const mediaCommands: [string, string][] = [
   ["retryMediaUpload(view, pos?)", "Uploads a failed block's file again."],
 ];
 
-export const videoOptions: PropRow[] = [
-  {
-    name: "upload",
-    type: "(file: File, { onProgress, signal }) => Promise<{ src: string }>",
-    default: "the app's `defineMediaUpload`, else `readAsDataURL`",
-    description: "Where a pasted, dropped or chosen file uploads, returning the URL the video keeps, in the shape of `defineMediaUpload`.",
-  },
-  { name: "accept", type: "(file: File) => boolean", default: "any `video/*`", description: "Which files are videos to take." },
-];
-
 export const videoInput: string[][] = [
   ["/ menu, Video", "An empty video block, its picker open: Upload or Link"],
   ["A link to a video file in the picker", "The file, in the browser's player"],
@@ -997,23 +588,6 @@ export const mathKeys: string[][] = [
   ["Shift+Enter", "Closes it", "New line"],
   ["← at the start, → at the end", "Leaves on that side", "↑ on the first line, ↓ on the last"],
   ["Backspace in an empty equation", "Removes it", "An empty line"],
-];
-
-export const imageOptions: PropRow[] = [
-  {
-    name: "upload",
-    type: "(file: File, { onProgress, signal }) => Promise<{ src: string }>",
-    default: "the app's `defineMediaUpload`, else `readAsDataURL`",
-    description: "Where a pasted, dropped or chosen file uploads, returning the URL the image keeps, in the shape of `defineMediaUpload`.",
-  },
-  { name: "accept", type: "(file: File) => boolean", default: "any `image/*`", description: "Which files are images to take." },
-  {
-    name: "naturalWidth",
-    type: "boolean",
-    default: "`false`",
-    description:
-      "Leave `width` unset as a file or link goes in, so the image shows at its own width (never wider than the column) until resized; its shape is still stored. By default the measured width is stored.",
-  },
 ];
 
 export const imageInput: string[][] = [
@@ -1127,7 +701,7 @@ export const blockSelectionKeys: string[][] = [
   ["Drag from the margin, or the editor's padding", "Selects the blocks the box crosses"],
   ["Return", "Puts the cursor at the end of the last block"],
   ["Delete, Backspace", "Deletes the blocks"],
-  ["Typing", "Does nothing, as in Notion; with `defineBlockSelection({ typingReplaces: true })`, replaces the blocks with what you type"],
+  ["Typing", "Does nothing; with `defineBlockSelection({ typingReplaces: true })`, replaces the blocks with what you type"],
   ["⌘C, ⌘X, ⌘D, ⌘⇧↑, ⌘⇧↓", "Copies, cuts, duplicates and moves them"],
 ];
 
@@ -1290,32 +864,6 @@ export const tocReact: [string, string][] = [
   ["useActiveHeading({ headings, line? })", "The heading being read: the last above a line a third of the way down. Watched with an IntersectionObserver."],
 ];
 
-export const pageOutlineProps: PropRow[] = [
-  {
-    name: "container",
-    type: "HTMLElement | null",
-    description: "A positioned box to draw it in, such as the one around the page's scrolling area. By default, where it is.",
-  },
-  { name: "minHeadings", type: "number", default: "`2`", description: "Fewer headings than this, and it shows nothing." },
-  { name: "label", type: "string", default: '`"Outline"`', description: "The outline's name, for screen readers." },
-  { name: "className", type: "string", description: "Its place: it sits at the top right of its box." },
-];
-
-export const fileOptions: PropRow[] = [
-  {
-    name: "upload",
-    type: "(file: File, { onProgress, signal }) => Promise<{ src: string }>",
-    default: "the app's `defineMediaUpload`, else `readAsDataURL`",
-    description: "Where a pasted, dropped or chosen file uploads, returning the URL the block keeps.",
-  },
-  {
-    name: "accept",
-    type: "(file: File) => boolean",
-    default: "any file",
-    description: "Which files become file blocks. Images and videos go to their own blocks first, when the editor has them.",
-  },
-];
-
 export const mediaUploadOptions: PropRow[] = [
   {
     name: "upload",
@@ -1338,23 +886,6 @@ export const fileCommands: [string, string][] = [
   ['insertMedia("file", attrs?)', "An empty file block, selected, with its picker open; with `attrs`, that file."],
   ['setMediaAttrs(attrs, pos?, "file")', "Changes a file block's attributes: `{ name }` renames it."],
   ["formatFileSize(bytes)", "From `@editor-components/extensions/files`: a size as people read it, `18 B`, `24.5 KB`."],
-];
-
-export const characterCountOptions: PropRow[] = [
-  {
-    name: "maxCharacters",
-    type: "number",
-    description: "The most characters the document takes. A change past it doesn't happen; one that shortens a document already over it does.",
-  },
-  { name: "maxWords", type: "number", description: "The most words the document takes, held the same way." },
-];
-
-export const useCharacterCountResult: PropRow[] = [
-  { name: "characters", type: "number", description: "Characters in the document, counted as people see them." },
-  { name: "words", type: "number", description: "Words in the document, by the language's own word breaks." },
-  { name: "selection", type: "{ characters, words } | null", description: "The same for the selection; null when nothing is selected." },
-  { name: "maxCharacters", type: "number | null", description: "The character limit, or null without one." },
-  { name: "maxWords", type: "number | null", description: "The word limit, or null without one." },
 ];
 
 export const markdownEntries: string[][] = [
@@ -1443,7 +974,7 @@ export const modes: string[][] = [
 ];
 
 export const modeApi: string[][] = [
-  ["`defineMode(mode)`", "The mode, in a compartment. `Editor.Root` adds it from its `mode` prop."],
+  ["`defineMode({ mode })`", "The mode, in a compartment. `Editor.Root` adds it from its `mode` prop."],
   ["`setMode(state, mode)`", "The state in another mode."],
   ["`modeOf(state)`, `isEditable(state)`", "The mode, and whether the person can change the document in it."],
   ["`allowDocChange(tr)`", "Lets the app's own change through in any mode."],
@@ -1470,4 +1001,78 @@ export const popoverFields: string[][] = [
   ["`popupProps`", "Spread on the popover's popup."],
   ["`partProps`", "Spread on any other popup it opens, such as a submenu."],
   ["`close()`", "Closes a popover that the editor opened."],
+];
+
+// The registry items' own pages
+
+export const datePickerKeys: string[][] = [
+  ["Click, or Enter on a selected date mention", "Opens the picker under it"],
+  ["Alt+↓ beside a date mention", "Opens the picker, for mentions that aren't selectable"],
+  ["Arrows", "Move between days"],
+  ["Enter", "Picks the focused day"],
+  ["Tab", "Goes through the switches and selects"],
+  ["Escape", "Closes the picker and gives focus back to the text"],
+];
+
+export const editorMenuParts: string[][] = [
+  ["`EditorMenu`", "Base UI's `Menu.Root`, not modal, so the editor keeps its selection painted while it is open."],
+  ["`EditorMenuTrigger`", "The button that opens it."],
+  ["`EditorMenuContent`", "The popup, positioned by its trigger (or `anchor`) and kept on screen."],
+  ["`EditorMenuItem`", "One action, with an `icon`, a `description` and a `shortcut`."],
+  ["`EditorMenuGroup`, `EditorMenuLabel`", "Items that belong together, and their heading."],
+  ["`EditorMenuSeparator`", "A line between groups."],
+  ["`EditorMenuRadioGroup`, `EditorMenuRadioItem`", "One of a set, checked while it is the current one."],
+  ["`EditorMenuCheckboxItem`", 'Turns something on and off: a check, or with `indicator="switch"` a switch.'],
+  ["`EditorSubmenu`, `EditorSubmenuTrigger`", "An item that opens another `EditorMenuContent` to its side."],
+];
+
+export const mediaControlsParts: string[][] = [
+  ["`MediaToolbar`", "The toolbar inside a media block's top corner, while the pointer is on it or it is selected."],
+  ["`MediaAlignMenu`", "Start, Center, End or the column's width; with `sizes`, a share of it; with `breakout`, Wide and Full width."],
+  ["`MediaCaptionButton`", "Caption (⌘⌥M): to the caption, or back to the block."],
+  ["`MediaViewOriginal`", "The source, opened in a new tab (`http(s)` sources only)."],
+  ["`MediaReplaceButton`, `MediaDeleteButton`", "Replace, which opens the picker, and Delete."],
+  ["`MediaPicker`", "A popover flush under an empty block, with its `tabs` over their panels."],
+  ["`MediaUploadButton`", "Chooses a file from the device."],
+  ["`MediaLinkForm`", "A link field and the button that submits it, with a hint and an error."],
+];
+
+export const shippedStyles: string[][] = [
+  ["`@editor-components/react/styles/notion.css`", "`.style-notion`: a document page"],
+  ["`@editor-components/react/styles/linear.css`", "`.style-linear`: an issue's description"],
+  ["`@editor-components/react/styles/slack.css`", "`.style-slack`: a message composer"],
+  ["`@editor-components/react/styles/claude.css`", "`.style-claude`: a prompt box"],
+  ["`@editor-components/react/styles/chatgpt.css`", "`.style-chatgpt`: a prompt box"],
+];
+
+export const completionKeys: string[][] = [
+  ["`/`, `@`, `:`", "Opens the menu at the caret, filtered by what follows"],
+  ["↑, ↓, Page Up, Page Down", "Moves the highlight"],
+  ["Enter, Tab", "Picks the highlighted option"],
+  ["→, ←", "Opens or closes a submenu, where the menu has them"],
+  ["Escape", "Closes the menu and keeps the text"],
+  ["Ctrl+Space", "Opens the menu where the cursor is"],
+];
+
+export const turnIntoKeys: string[][] = [
+  ["⌘⌥0", "Text"],
+  ["⌘⌥1 to ⌘⌥6", "Heading 1 to 6"],
+  ["⌘⇧8, ⌘⇧7", "Bulleted and numbered list"],
+  ["⌘⇧9", "Quote"],
+  ["Alt+F10", "Moves focus into the formatting toolbar, whose first control is Turn into; Escape goes back to the text"],
+];
+
+export const blockHandleKeys: string[][] = [
+  ["⌘/", "Opens the block's menu: Turn into, Color, Duplicate, Move, Delete and your actions"],
+  ["⌘⇧↑, ⌘⇧↓", "Moves the block up or down, as dragging its handle does"],
+  ["⌘D", "Duplicates the block"],
+  ["⌘⌃L", "Copies a link to the block"],
+];
+
+export const composerKeys: string[][] = [
+  ["Enter", "Sends; with `sendOnModEnter()`, starts a line"],
+  ["Shift+Enter", "Starts a line"],
+  ["⌘Enter", "Sends, with `sendOnModEnter()`"],
+  ["Escape", "Cancels an edit"],
+  ["↑ in an empty box", "Edits your last message, with `editLastOnArrowUp()`"],
 ];

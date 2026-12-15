@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/columns",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "Columns for @editor-components/core: blocks side by side, made by dropping a block beside another or from the / menu, with widths you drag.",
   "keywords": [
     "prosemirror",
@@ -57,10 +57,10 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/markdown": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/markdown": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.8",
@@ -83,11 +83,11 @@
     }
   },
   "devDependencies": {
-    "@editor-components/basic": "^1.0.0-alpha.0",
-    "@editor-components/core": "^1.0.0-alpha.0",
-    "@editor-components/extensions": "^1.0.0-alpha.0",
-    "@editor-components/markdown": "^1.0.0-alpha.0",
-    "@editor-components/react": "^1.0.0-alpha.0",
+    "@editor-components/basic": "^1.0.0-alpha.1",
+    "@editor-components/core": "^1.0.0-alpha.1",
+    "@editor-components/extensions": "^1.0.0-alpha.1",
+    "@editor-components/markdown": "^1.0.0-alpha.1",
+    "@editor-components/react": "^1.0.0-alpha.1",
     "@editor-components/test-utils": "*",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
@@ -95,7 +95,7 @@
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.8",
-    "prosemirror-view": "^1.44.3",
+    "prosemirror-view": "1.44.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tsup": "^8.5.0",

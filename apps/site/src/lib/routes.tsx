@@ -1,6 +1,10 @@
 import { components } from "@brianhung/docs-ui/mdx";
 import { articleLd, JsonLd, type Mdx, MdxPage, pageMetadata } from "@brianhung/docs-ui/server";
 import { ComponentGrid } from "@/components/component-grid";
+import { RegistryInstall, RegistryNeeds } from "@/components/registry-install";
+import { CssVariables } from "@/components/css-variables";
+import { PartsData } from "@/components/parts-data";
+import { TokenTables } from "@/components/token-tables";
 import { REPO, site } from "@/lib/site";
 import { docPage } from "@/lib/source";
 
@@ -12,7 +16,13 @@ export function docRoute(id: string, mdx: Mdx) {
     metadata: pageMetadata(site, meta),
     // biome-ignore lint/correctness/noComponentHookFactories: made once, at the top of the page's generated route module
     Page: () => (
-      <MdxPage mdx={mdx} title={title} description={description} md={`/docs/${id}.md`} components={{ ...components, ComponentGrid }}>
+      <MdxPage
+        mdx={mdx}
+        title={title}
+        description={description}
+        md={`/docs/${id}.md`}
+        components={{ ...components, ComponentGrid, RegistryInstall, RegistryNeeds, TokenTables, CssVariables, PartsData }}
+      >
         <JsonLd data={articleLd(site, meta, REPO)} />
       </MdxPage>
     ),

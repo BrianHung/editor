@@ -5,7 +5,7 @@ A message box for an `@editor-components/react` editor: the key that sends, a pe
 ## Installation
 
 ```bash
-npm i -E @editor-components/composer@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/react@alpha
+npm install @editor-components/composer @editor-components/core @editor-components/extensions @editor-components/react
 ```
 
 `@editor-components/react` is for the parts in `/react`; `@editor-components/media` is optional, for the `MediaUpload` type an `upload` has. Menus (`/`, `@`, `:`) come from `@editor-components/autocomplete` and the packages that add sources to it, when you want them.

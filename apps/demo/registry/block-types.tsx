@@ -40,12 +40,15 @@ export const blockIcon = (type: BlockType): EditorIcon | undefined => (type.icon
 
 /** A block type as a menu's row: its type, and how the row says it. */
 export interface BlockChoice {
+  /** The block type the row is for. */
   type: BlockType;
+  /** The row's words: the type's title, or what `looks` says. */
   label: string;
   /** Shown instead of the label: the label in its heading's size. */
   content?: ReactNode;
   /** The keys that do the same, as shown: ⌘⌥1. */
   shortcut?: string;
+  /** The row's icon: the one the type names (`blockIcon`), or what `looks` says. */
   icon?: EditorIcon;
 }
 
@@ -91,6 +94,7 @@ export const inOrder = (types: readonly BlockType[], order: readonly string[]): 
 export interface BlockChoicesOptions {
   /** Only the types of these ids, in this order. By default every type that "Turn into" can make, in `TURN_INTO_ORDER`. */
   ids?: readonly string[];
+  /** How a style says some types, by id: a label, a shortcut or an icon of its own. */
   looks?: BlockLooks;
 }
 

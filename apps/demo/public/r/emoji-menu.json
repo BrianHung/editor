@@ -4,13 +4,14 @@
   "title": "Emoji Menu",
   "description": "The : menu of emoji, matched by shortcode and keyword, on Autocomplete Menu. Needs defineEmoji.",
   "dependencies": [
-    "@editor-components/autocomplete@1.0.0-alpha.0",
-    "@editor-components/emoji@1.0.0-alpha.0",
+    "@editor-components/autocomplete@1.0.0-alpha.1",
+    "@editor-components/emoji@1.0.0-alpha.1",
     "emoji-components@1.0.0-alpha.4"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils",
-    "https://editor-components.brianhung.me/r/autocomplete-menu.json"
+    "@editor/autocomplete-menu"
   ],
   "files": [
     {

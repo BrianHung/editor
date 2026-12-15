@@ -78,6 +78,7 @@ function clearOf(chip: VirtualAnchor, box: Element | VirtualAnchor): VirtualAnch
 
 /** A completion as a menu row shows it: an icon, a shortcut, a badge and a preview, beside `Completion`'s label and detail. */
 export interface MenuCompletion extends Completion {
+  /** The row's icon, before its label. */
   icon?: ReactNode;
   /**
    * Keys that do the same, shown at the row's end where a style shows them: one string as it is
@@ -276,6 +277,7 @@ export interface AutocompleteMenuRootProps {
   openWhenEmpty?: boolean;
   /** Stay open while a source answers with nothing listed yet, to show `AutocompleteMenu.Pending`. Closed by default. */
   openWhilePending?: boolean;
+  /** The menu's parts: a `Positioner`, or a popover of your own that reads `useAutocompleteMenu()`. */
   children?: ReactNode;
 }
 
@@ -336,6 +338,7 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
 export interface AutocompleteMenuPositionerProps extends MenuPlacementProps {
   /** Classes for the popup the menu's card and preview sit in. */
   className?: string;
+  /** The card (`Popup`) and, beside it, `Preview`. */
   children?: ReactNode;
 }
 

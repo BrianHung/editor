@@ -26,6 +26,7 @@ export interface FindState {
   open: boolean;
   /** What is being looked for. Kept when find closes, for the next time it opens. */
   query: string;
+  /** Case, whole words and regular expressions, each on or off. */
   options: FindOptions;
   /** Every match, in document order. Empty while closed. */
   matches: readonly FindMatch[];

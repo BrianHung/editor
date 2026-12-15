@@ -1,0 +1,97 @@
+---
+title: Editor Icons
+description: Every icon the editor's components draw, by what it means, in one file you can point at another set.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/editor-icons.tsx?raw";
+import { EditorIconsDemo } from "@/pages/examples/editor-icons/demo";
+import demo from "@/pages/examples/editor-icons/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <EditorIconsDemo />
+</ComponentPreview>
+
+The components import their icons from here and nowhere else, so this file is the one place to change them. Each icon is named for what it means (`bold`, `chevronDown`, `gripVertical`), drawn from SF Symbols (`sf-symbols-lib`) fitted to the same square, and takes a `className` for its size and color. Almost every other item uses it.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/editor-icons" />
+
+Adds `components/ui/editor-icons.tsx` and installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="editor-icons" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/editor-icons.tsx" label="editor-icons.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="editor-icons" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { EditorIcons } from "@/components/ui/editor-icons";
+
+<EditorIcons.bold className="size-4" />;
+```
+
+An icon is `aria-hidden` unless told otherwise: give the button around it an `aria-label`.
+
+## Anatomy
+
+To use another set, point entries at its components. Every toolbar, menu and handle follows:
+
+```tsx title="components/ui/editor-icons.tsx"
+import type { ComponentType } from "react";
+
+export interface EditorIconProps {
+  className?: string;
+  "aria-hidden"?: boolean | "true" | "false";
+}
+
+export type EditorIcon = ComponentType<EditorIconProps>;
+
+declare const Bold: EditorIcon; // from your icon set, such as lucide-react
+declare const Italic: EditorIcon;
+
+export const EditorIcons = {
+  bold: Bold,
+  italic: Italic,
+  // …the rest, by the same names
+};
+```
+
+See [Styling](/docs/styling/) for swapping the set with lucide-react.
+
+## API Reference
+
+### An icon
+
+<PropsTable rows={api.editorIconProps} />

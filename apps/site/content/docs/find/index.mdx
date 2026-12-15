@@ -18,7 +18,7 @@ import source from "@/registry/find-bar.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/find-bar.json" />
+<PackageManagers dlx="shadcn@latest add @editor/find-bar" />
 
 Adds `components/ui/find-bar.tsx` and installs the packages it uses.
 
@@ -30,7 +30,7 @@ Adds `components/ui/find-bar.tsx` and installs the packages it uses.
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/find@alpha @base-ui/react sf-symbols-lib react-aria react-stately @react-aria/live-announcer" />
+<RegistryInstall items="find-bar" />
 
 </Step>
 
@@ -40,7 +40,7 @@ Adds `components/ui/find-bar.tsx` and installs the packages it uses.
   <Code title="components/ui/find-bar.tsx" label="find-bar.tsx" code={source} />
 </CodeTabs>
 
-It uses `editor-icons`; add it the same way.
+<RegistryNeeds items="find-bar" />
 
 </Step>
 
@@ -52,7 +52,7 @@ It uses `editor-icons`; add it the same way.
 
 <TabPanel label="Headless">
 
-<PackageManagers install="-E @editor-components/find@alpha" />
+<PackageManagers install="@editor-components/find" />
 
 `@editor-components/find/react` has `useFind()` and the unstyled `Find` parts, on React Aria, for a bar of your own: `<Find.Root value={useFind()}>`. Their words come from `FindLabels`, in English by default.
 
@@ -65,6 +65,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineFind } from "@editor-components/find";
@@ -86,6 +87,34 @@ const extension = union(defineBasicExtension(), defineFind());
 
 Next and previous wrap around, and the current match scrolls into view. Matches stay within a block. In regular expression mode, a replacement can use `$&`, `$1` and `$<name>`.
 
+## Anatomy
+
+`FindBar` puts the headless `Find` parts from `@editor-components/find/react` in a popover at the editor's top corner. Assemble them yourself for a bar of your own:
+
+```tsx
+import { Find, useFind } from "@editor-components/find/react";
+
+export function MyFindBar() {
+  const find = useFind();
+  if (!find.open) return null;
+  return (
+    <Find.Root value={find}>
+      <Find.Input />
+      <Find.Toggle option="caseSensitive" />
+      <Find.Toggle option="wholeWord" />
+      <Find.Toggle option="regex" />
+      <Find.Count />
+      <Find.Previous />
+      <Find.Next />
+      <Find.Close />
+      <Find.ReplaceInput />
+      <Find.Replace />
+      <Find.ReplaceAll />
+    </Find.Root>
+  );
+}
+```
+
 ## API Reference
 
 ### FindBar
@@ -95,3 +124,15 @@ Next and previous wrap around, and the current match scrolls into view. Matches 
 ### Commands
 
 <DefList rows={api.findCommands} />
+
+### Data attributes
+
+Built on the [Find parts](/docs/find-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="find" />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="find" />

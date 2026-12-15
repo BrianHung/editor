@@ -4,7 +4,10 @@
   "title": "Embed Provider: Loom",
   "description": "An EmbedProvider recipe: Loom share links as the recording's player. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
   "dependencies": [
-    "@editor-components/embed@1.0.0-alpha.0"
+    "@editor-components/embed@1.0.0-alpha.1"
+  ],
+  "registryDependencies": [
+    "@editor/init"
   ],
   "files": [
     {

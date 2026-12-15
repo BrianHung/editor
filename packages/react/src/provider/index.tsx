@@ -10,6 +10,7 @@ export interface ProviderProps {
   view: EditorView | null;
   /** The view's state, as you render it: a new one on every transaction. */
   state: EditorState;
+  /** The parts and hooks that read the view. */
   children?: ReactNode;
 }
 

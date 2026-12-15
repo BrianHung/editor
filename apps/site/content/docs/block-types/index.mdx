@@ -1,0 +1,134 @@
+---
+title: Block Types
+description: Each block type's icon and label, and the order Turn into and the toolbar's block menu list them in.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/block-types.tsx?raw";
+import { BlockTypesDemo } from "@/pages/examples/block-types/demo";
+import demo from "@/pages/examples/block-types/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <BlockTypesDemo />
+</ComponentPreview>
+
+Each extension adds its block types to `blockTypes` (from `@editor-components/extensions/block-types`), with their words, Markdown, keys and commands. This file is how they look: the icon each one names, the order of a block's Turn into and of the [Formatting Toolbar](/docs/formatting-toolbar/)'s block menu, and other words for them. The [Slash Menu](/docs/slash-menu/), the [Block Menu](/docs/block-menu/) and the toolbar read it.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/block-types" />
+
+Adds `components/ui/block-types.tsx` and installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="block-types" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/block-types.tsx" label="block-types.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="block-types" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { useBlockChoices } from "@/components/ui/block-types";
+
+export function TurnIntoList() {
+  const choices = useBlockChoices();
+  return (
+    <ul>
+      {choices.map(({ type, label, icon: Icon }) => (
+        <li key={type.id}>
+          {Icon && <Icon className="size-4" />}
+          {label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+`useBlockTypes()` is the block types the editor offers; `useBlockChoices()` is the same as rows, in Turn into's order (`TURN_INTO_ORDER`), each with a label and an icon. `currentChoice(state, choices)` is the row the selection is in. All three come from the file this page adds, not the package:
+
+```tsx
+import { currentChoice, useBlockChoices, useBlockTypes } from "@/components/ui/block-types";
+```
+
+## Block type ids
+
+A type's `id` names the kind of block, whichever extension makes it: a nested list's bulleted list and a flat list's are both `bulleted-list`. `useBlockChoices({ ids })`, `looks`, `BlockTypeLabels` and the Formatting Toolbar's `BlockTypeButton` take these:
+
+| Id | Block | From |
+| --- | --- | --- |
+| `text` | Text | `@editor-components/extensions` |
+| `heading-1` to `heading-6` | Heading 1 to 6, as many as `defineHeading({ levels })` | `@editor-components/extensions` |
+| `bulleted-list`, `numbered-list` | Bulleted and numbered list | `@editor-components/extensions` (lists, flat lists) |
+| `to-do-list` | To-do list | `@editor-components/extensions` (checklists, flat lists) |
+| `toggle-list` | Toggle list | `@editor-components/extensions` |
+| `toggle-heading-1` to `toggle-heading-3` | Toggle heading 1 to 3 | `@editor-components/extensions` |
+| `quote` | Quote | `@editor-components/extensions` |
+| `callout` | Callout | `@editor-components/extensions` |
+| `divider` | Divider | `@editor-components/extensions` |
+| `code` | Code | `@editor-components/code-block` |
+| `table` | Table | `@editor-components/table` |
+| `math-block`, `math-inline` | Block and inline equation | `@editor-components/math` |
+| `image`, `video`, `file` | Image, video, file | `@editor-components/media` |
+| `embed` | Embed | `@editor-components/embed` |
+| `columns-2` to `columns-5` | 2 to 5 columns | `@editor-components/columns` |
+| `table-of-contents` | Table of contents | `@editor-components/toc` |
+| `date` | Date | `@editor-components/mentions` |
+
+## Anatomy
+
+Words of your own for the block types, such as a translation, come from a provider around the editor:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { BlockTypeLabels } from "@/components/ui/block-types";
+
+<BlockTypeLabels.Provider value={{ "heading-1": { title: "Titre 1" } }}>
+  <Editor.Root extension={extension}>
+    <Editor.Content />
+  </Editor.Root>
+</BlockTypeLabels.Provider>;
+```
+
+A style that names some types its own way passes `looks`, keyed by id, to `useBlockChoices({ looks })`: a label, a shortcut or an icon in place of the default.
+
+## API Reference
+
+### useBlockChoices
+
+<PropsTable rows={api.blockChoicesOptions} />
+
+### BlockChoice
+
+<PropsTable rows={api.blockChoice} />
+
+Each `type` is a `BlockType`; its fields are in [Slash Menu](/docs/slash-menu/#api-reference).

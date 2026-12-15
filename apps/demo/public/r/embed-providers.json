@@ -4,17 +4,18 @@
   "title": "Embed Providers",
   "description": "Every embed provider recipe in one list (YouTube, Vimeo, Loom, Figma, CodePen, Google Maps, Spotify, X), for defineEmbed({ providers }), imported from beside it: plain TypeScript to copy into any folder. The package names no site; leave out the ones you don't want.",
   "dependencies": [
-    "@editor-components/embed@1.0.0-alpha.0"
+    "@editor-components/embed@1.0.0-alpha.1"
   ],
   "registryDependencies": [
-    "https://editor-components.brianhung.me/r/embed-provider-youtube.json",
-    "https://editor-components.brianhung.me/r/embed-provider-vimeo.json",
-    "https://editor-components.brianhung.me/r/embed-provider-loom.json",
-    "https://editor-components.brianhung.me/r/embed-provider-figma.json",
-    "https://editor-components.brianhung.me/r/embed-provider-codepen.json",
-    "https://editor-components.brianhung.me/r/embed-provider-google-maps.json",
-    "https://editor-components.brianhung.me/r/embed-provider-spotify.json",
-    "https://editor-components.brianhung.me/r/embed-provider-x.json"
+    "@editor/init",
+    "@editor/embed-provider-youtube",
+    "@editor/embed-provider-vimeo",
+    "@editor/embed-provider-loom",
+    "@editor/embed-provider-figma",
+    "@editor/embed-provider-codepen",
+    "@editor/embed-provider-google-maps",
+    "@editor/embed-provider-spotify",
+    "@editor/embed-provider-x"
   ],
   "files": [
     {

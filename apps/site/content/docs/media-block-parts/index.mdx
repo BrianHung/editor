@@ -1,0 +1,124 @@
+---
+title: Media Block
+description: The parts of an image, video or file block, with its frame, resize handles, caption and upload state.
+---
+
+import * as api from "@/docs/api";
+import { MediaBlockPartsDemo } from "@/pages/examples/media-block-parts/demo";
+import demo from "@/pages/examples/media-block-parts/demo.tsx?raw";
+
+The parts of a media block's node view: the frame that selects it, the handles that resize it, its caption, its placeholder while empty and its upload's state. They render no styles; state is in `data-*` attributes. [Image](/docs/image/) and [Video](/docs/video/) are built on them.
+
+<ComponentPreview code={demo}>
+  <MediaBlockPartsDemo />
+</ComponentPreview>
+
+## Installation
+
+<PackageManagers install="@editor-components/media @editor-components/react @editor-components/core" />
+
+## Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
+import type { NodeViewComponentProps } from "@editor-components/react";
+import { forwardRef } from "react";
+
+function Picture() {
+  const block = useMediaBlock();
+  if (block.status === "empty") return <MediaBlock.Placeholder>Add an image</MediaBlock.Placeholder>;
+  return (
+    <>
+      <img src={block.src} alt="" draggable={false} />
+      <MediaBlock.Status />
+      <MediaBlock.Resize side="left" />
+      <MediaBlock.Resize side="right" />
+    </>
+  );
+}
+
+export const MyImageView = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: _, children, ...props }, ref) => (
+  <MediaBlock.Root {...props} ref={ref}>
+    <MediaBlock.Frame>
+      <Picture />
+    </MediaBlock.Frame>
+    <MediaBlock.Caption>{children}</MediaBlock.Caption>
+  </MediaBlock.Root>
+));
+```
+
+Give it to the editor with `defineImageViews({ component: MyImageView })`.
+
+## Hook
+
+Inside `MediaBlock.Root`, `useMediaBlock` reads the block:
+
+```tsx
+import { useMediaBlock } from "@editor-components/media/react";
+
+const block = useMediaBlock();
+```
+
+<PropsTable rows={api.useMediaBlockResult} />
+
+## API Reference
+
+<AttrTable head={["Part", "What it is"]} rows={api.mediaBlockParts} />
+
+### Root
+
+A media block's `<figure>` for a node view, given the view's props but `nodeProps`, with `data-*` attributes for its state and `--editor-media-*` for its size.
+
+<PropsTable rows={api.mediaBlockRootProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockRootData} />
+
+### Frame
+
+What the block shows, `[data-slot=media-frame]`: the picture, the player or the page, and the handles. A press on it selects the block whole, as clicking an atom does; from the keyboard, the arrows select it.
+
+<PropsTable rows={api.mediaBlockFrameProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockFrameData} />
+
+### Placeholder
+
+The button an empty block shows, `[data-slot=media-placeholder]`, that opens its picker.
+
+<PropsTable rows={api.mediaBlockPlaceholderProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockPlaceholderData} />
+
+### Status
+
+Where the block's upload is, `[data-slot=media-status][data-state]`, drawn only while it uploads, after it failed, or when it didn't finish. Uploading, a status with `MediaLabels`' uploading, the file's name (`[data-slot=media-upload-name]`) and, here, a `<progress>`; failed, an alert and Retry (`[data-slot=media-retry]`) on the peer that has the file, Remove (`[data-slot=media-remove]`) on the others; stale (its uploader went away), an alert and Remove. `children` replace what it says.
+
+<PropsTable rows={api.mediaBlockStatusProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockStatusData} />
+
+### Resize
+
+A handle to resize the block from one side, `[data-slot=media-resize][data-side]`. Not drawn while the block can't be edited, isn't showing its source, or spans the column.
+
+<PropsTable rows={api.mediaBlockResizeProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockResizeData} />
+
+### Shield
+
+Over a player or a page, `[data-slot=media-shield]`: it takes the pointer while the block isn't selected (or something is dragged over it, or it is being resized), so a click selects the block and a drop lands in the editor. Selects on click, not press: once the block is selected the shield is gone, and the release must still land on this page rather than in the frame.
+
+<PropsTable rows={api.mediaBlockShieldProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockShieldData} />
+
+### Caption
+
+The caption, the node's content: a `figcaption` with `data-placeholder` (`placeholder`, or `MediaLabels`' caption) while the cursor is in an empty one.
+
+<PropsTable rows={api.mediaBlockCaptionProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.mediaBlockCaptionData} />

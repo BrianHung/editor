@@ -1,6 +1,6 @@
 # Releasing
 
-How the 28 `@editor-components/*` packages get to npm, for the maintainer. Nothing here runs on its
+How the 30 `@editor-components/*` packages get to npm, for the maintainer. Nothing here runs on its
 own: the Release workflow is started by hand, and its publish job refuses to run until the
 repository variable `RELEASE_ENABLED` is `true`. CONTRIBUTING.md has the version plan (alpha, beta,
 1.0) and how changesets are written.
@@ -8,10 +8,12 @@ repository variable `RELEASE_ENABLED` is `true`. CONTRIBUTING.md has the version
 ## Where things stand
 
 - **On npm:** `1.0.0-alpha.0` of `core`, `extensions` and `react`, published by hand on 2026-12-05,
-  maintainer `brianhung`. Their `latest` dist-tag points at it. The other 25 names have never been
+  maintainer `brianhung`. Their `latest` dist-tag points at it. The other 27 names have never been
   published.
-- **Pending:** one changeset per package (`.changeset/*.md`). Applied, they make every package
-  `1.0.0-alpha.1`, under the `alpha` dist-tag.
+- **Versioned, not published:** branch `v3-release` applies the changesets: every package is
+  `1.0.0-alpha.1`, with a `CHANGELOG.md`, and the registry in `apps/demo/public/r` pins it. Every
+  `@editor-components/*` peer range is `^1.0.0-alpha.1`, so the `1.0.0-alpha.0` on npm, whose API
+  differs, can't satisfy one. It publishes under the `alpha` dist-tag.
 - **GitHub:** the repository has no `npm` environment, no `NPM_TOKEN` and no `RELEASE_ENABLED`
   variable yet. Releases come from `v3` (`.changeset/config.json`'s `baseBranch`, and the workflow
   refuses any other branch); when v3 becomes `main`, change both.
@@ -31,6 +33,7 @@ npx changeset version                   # versions and changelogs, as the versio
 npm run build:packages
 npm run check:exports
 npm run check:pack                      # what each tarball holds, its size, and publint
+npm run check:install                   # the docs' quickstarts, installed from the tarballs into fresh apps, built
 npm run release:prepare                 # exports resolve to dist, as published
 npm run release:dry-run                 # npm publish --dry-run for each package, under the alpha tag
 ```
@@ -48,7 +51,7 @@ unversioned packages.
    yourself as a required reviewer, and limit its deployment branches to `v3`. The publish job
    waits for your approval there.
 3. **A token for the first publish.** Trusted publishing is set per package on npmjs.com, and a
-   package has to exist before it can be set, so the 25 new packages are first published with a
+   package has to exist before it can be set, so the 27 new packages are first published with a
    token. Create a granular access token on npmjs.com: read and write, only the `@editor-components`
    scope, expiring in a few days. Add it to the `npm` environment as the secret `NPM_TOKEN`. The
    workflow publishes with provenance either way.
@@ -66,7 +69,7 @@ unversioned packages.
 5. Check it: `npm view @editor-components/<name>@alpha version` for each package, and the
    provenance badge on each package's npm page.
 6. **Dist-tags.** npm gives a new package a `latest` tag on its first publish, whatever tag it was
-   published under, so after this the 25 new
+   published under, so after this the 27 new
    packages' `latest` is `1.0.0-alpha.1`, while `core`, `extensions` and `react` still have
    `latest` on `1.0.0-alpha.0`. Move those three with
    `npm dist-tag add @editor-components/<name>@1.0.0-alpha.1 latest`, so a plain `npm i` doesn't
@@ -80,7 +83,7 @@ unversioned packages.
 
 ## Then: trusted publishing for every package
 
-1. For each of the 28 packages, on npmjs.com → the package → Settings → Trusted publishing, add a
+1. For each of the 30 packages, on npmjs.com → the package → Settings → Trusted publishing, add a
    GitHub Actions publisher: owner `BrianHung`, repository `editor`, workflow `release.yml`,
    environment `npm`.
 2. In the same settings, set publishing access to require two-factor authentication and disallow

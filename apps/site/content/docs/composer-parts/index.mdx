@@ -1,0 +1,219 @@
+---
+title: Composer
+description: The parts of a message box, with its text, header and footer, send and cancel, and a tray of attached files.
+---
+
+import * as api from "@/docs/api";
+import { ComposerPartsDemo } from "@/pages/examples/composer-parts/demo";
+import demo from "@/pages/examples/composer-parts/demo.tsx?raw";
+
+The parts of a box you write a message in. `Composer.Root` sends on its keys and empties after a send; its state (empty, focused, pending, editing) is in `data-*` attributes. They render no styles. [Message Composer](/docs/message-composer/) is built on them.
+
+<ComponentPreview code={demo}>
+  <ComposerPartsDemo />
+</ComponentPreview>
+
+## Installation
+
+<PackageManagers install="@editor-components/composer @editor-components/basic @editor-components/react @editor-components/core @editor-components/extensions @editor-components/media" />
+
+## Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { defineBasicExtension } from "@editor-components/basic";
+import { union } from "@editor-components/core";
+import { defineComposer } from "@editor-components/composer";
+import { Composer } from "@editor-components/composer/react";
+import { Editor } from "@editor-components/react";
+
+const box = union(defineBasicExtension(), defineComposer({ attachments: true }));
+
+<Editor.Root extension={box}>
+  <Composer.Root placeholder="Write a message" onSend={({ text }) => post(text)}>
+    <Composer.Header>
+      <Composer.Attachments>
+        {() => (
+          <Composer.Attachment>
+            <Composer.AttachmentPreview />
+            <Composer.AttachmentName />
+            <Composer.AttachmentSize />
+            <Composer.AttachmentError />
+            <Composer.AttachmentProgress />
+            <Composer.AttachmentRetry>Retry</Composer.AttachmentRetry>
+            <Composer.AttachmentRemove>Remove</Composer.AttachmentRemove>
+          </Composer.Attachment>
+        )}
+      </Composer.Attachments>
+    </Composer.Header>
+    <Composer.Content />
+    <Composer.Footer>
+      <Composer.Start />
+      <Composer.End>
+        <Composer.Cancel>Cancel</Composer.Cancel>
+        <Composer.Send>Send</Composer.Send>
+      </Composer.End>
+    </Composer.Footer>
+  </Composer.Root>
+</Editor.Root>;
+```
+
+## Hook
+
+A control of your own inside `Composer.Root` reads the box with `useComposer`:
+
+```tsx
+import { useComposer } from "@editor-components/composer/react";
+
+const composer = useComposer();
+```
+
+<PropsTable rows={api.useComposerResult} />
+
+## Examples
+
+### Styling a state
+
+```css
+[data-slot="composer"][data-focused] { border-color: var(--editor-accent); }
+[data-slot="composer"][data-pending] { opacity: 0.6; }
+```
+
+## API Reference
+
+<AttrTable head={["Part", "What it is"]} rows={api.composerParts} />
+
+### Root
+
+A message box's layout inside an editor with `defineComposer()`, connecting what the box calls and setting its state as `data-*` attributes.
+
+<PropsTable rows={api.composerRootProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerRootData} />
+
+### Header
+
+Above the text: a formatting toolbar, files attached, the message being replied to.
+
+<PropsTable rows={api.composerHeaderProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerHeaderData} />
+
+### Content
+
+The text: `Editor.Content`, named by the box's placeholder unless it has an `aria-label` of its own, and focused as it mounts with `autoFocus`. For a view you own and draw yourself, leave it out, and focus your view yourself.
+
+<PropsTable rows={api.composerContentProps} />
+
+### Footer
+
+Below the text, or beside it in a one-line layout: the box's buttons, in `Start` and `End`.
+
+<PropsTable rows={api.composerFooterProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerFooterData} />
+
+### Start
+
+The buttons at the start: attach, formatting, emoji.
+
+<PropsTable rows={api.composerStartProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerStartData} />
+
+### End
+
+The buttons at the end: a model picker, then `Send`.
+
+<PropsTable rows={api.composerEndProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerEndData} />
+
+### Send
+
+Sends the message, or saves the edit: named Send, or Save while editing (`ComposerLabels`). It runs `sendMessage`, as the send key does, so the command's handlers apply to it too. Disabled while there is nothing to send or a send is pending (`data-pending`). A message a `refuseSend` rule holds back leaves it enabled, with `data-refused`: pressing it refuses the send, and `onRefused` says why. Pressing it leaves focus in the text.
+
+<PropsTable rows={api.composerSendProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerSendData} />
+
+### Cancel
+
+Leaves the edit without saving: `onCancel`, as Escape does. Drawn only while editing.
+
+<PropsTable rows={api.composerCancelProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerCancelData} />
+
+### Attachments
+
+The tray: the files that go with the message, as a list, drawn only while there are any. From the start of the text, ← or ↑ goes into it, to the last file (`focusAttachments`); in it the arrows, Home and End move between the files, Backspace or Delete removes one, and → past the last, or Escape, goes back to the text. Each item is a `Composer.Attachment`.
+
+<PropsTable rows={api.composerAttachmentsProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentsData} />
+
+### Attachment
+
+One file in the tray: a list item the arrows focus, named by the file. `data-status` is `uploading`, `failed` or `done`, and `data-image` is set when it has a preview. Without children, its preview, name, size, progress, error, retry and remove.
+
+<PropsTable rows={api.composerAttachmentProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentData} />
+
+### AttachmentPreview
+
+An image's thumbnail, from its preview; nothing for other files, unless given children to show instead (an icon).
+
+<PropsTable rows={api.composerAttachmentPreviewProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentPreviewData} />
+
+### AttachmentName
+
+The file's name.
+
+<PropsTable rows={api.composerAttachmentNameProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentNameData} />
+
+### AttachmentSize
+
+The file's size: `24.5 KB`.
+
+<PropsTable rows={api.composerAttachmentSizeProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentSizeData} />
+
+### AttachmentProgress
+
+A `<progress>` while it uploads, indeterminate until the upload says how far it has got.
+
+<PropsTable rows={api.composerAttachmentProgressProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentProgressData} />
+
+### AttachmentError
+
+Says the upload failed, as an alert; drawn only then.
+
+<PropsTable rows={api.composerAttachmentErrorProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentErrorData} />
+
+### AttachmentRetry
+
+Uploads it again; drawn only once its upload failed. Named "Retry" and the file's name.
+
+<PropsTable rows={api.composerAttachmentRetryProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentRetryData} />
+
+### AttachmentRemove
+
+Takes it out of the tray, stopping its upload; focus goes back to the text. Named "Remove" and the file's name.
+
+<PropsTable rows={api.composerAttachmentRemoveProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentRemoveData} />

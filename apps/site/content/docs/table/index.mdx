@@ -7,6 +7,12 @@ import * as api from "@/docs/api";
 import { TableDemo } from "@/pages/examples/table/demo";
 import demo from "@/pages/examples/table/demo.tsx?raw";
 import source from "@/registry/table-controls.tsx?raw";
+import { TableHeaderSwitches } from "@/pages/examples/table/header-switches";
+import headerSwitchesDemo from "@/pages/examples/table/header-switches.tsx?raw";
+import { TableFixedColumns } from "@/pages/examples/table/fixed-columns";
+import fixedColumnsDemo from "@/pages/examples/table/fixed-columns.tsx?raw";
+import { TableRestyled } from "@/pages/examples/table/restyled";
+import restyledDemo from "@/pages/examples/table/restyled.tsx?raw";
 
 <ComponentPreview code={demo}>
   <TableDemo />
@@ -18,7 +24,7 @@ import source from "@/registry/table-controls.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/table-controls.json" />
+<PackageManagers dlx="shadcn@latest add @editor/table-controls" />
 
 Adds `components/ui/table-controls.tsx` and installs the packages it uses.
 
@@ -30,7 +36,7 @@ Adds `components/ui/table-controls.tsx` and installs the packages it uses.
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/table@alpha @base-ui/react sf-symbols-lib react-aria" />
+<RegistryInstall items="table-controls" />
 
 </Step>
 
@@ -44,7 +50,7 @@ Adds `components/ui/table-controls.tsx` and installs the packages it uses.
 
 <Step title="Update the import paths to match your project setup." />
 
-It uses `editor-tooltip` and `editor-icons`; add them the same way.
+<RegistryNeeds items="table-controls" />
 
 </Steps>
 
@@ -52,7 +58,7 @@ It uses `editor-tooltip` and `editor-icons`; add them the same way.
 
 <TabPanel label="Headless">
 
-<PackageManagers install="-E @editor-components/table@alpha" />
+<PackageManagers install="@editor-components/table" />
 
 The package alone is the extension and its commands, and `@editor-components/table/react` the unstyled controls, for a look of your own.
 
@@ -65,6 +71,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineTable, insertTable } from "@editor-components/table";
@@ -86,11 +93,35 @@ Insert a table with a command, from a button or a slash menu item:
 insertTable({ rows: 3, columns: 3, headerRow: true })(view.state, view.dispatch);
 ```
 
-Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. Drag a grip to move its row or column, as in Notion: a line shows where it will land, and letting go moves it in one undo step (`moveTableLine`); Escape leaves it where it was. The + bars add a row or column at the end; drag one out to add several as you go, or back in to remove the empty ones at the end (never a line with something in it), and drag the corner for rows and columns at once. While you drag, the new rows and columns are a preview drawn in your editor alone; the table changes once, when you let go, so other people see one change and the whole drag is one undo step. `previewTableResize(tablePos, { row, column })` shows such a preview from your own controls, and `resizeTable` makes it.
+Point at a table for its controls. A grip on the hovered row or column selects it and opens its menu: insert above or below, duplicate, clear or delete. Drag a grip to move its row or column: a line shows where it will land, and letting go moves it in one undo step (`moveTableLine`); Escape leaves it where it was. The + bars add a row or column at the end; drag one out to add several as you go, or back in to remove the empty ones at the end (never a line with something in it), and drag the corner for rows and columns at once. While you drag, the new rows and columns are a preview drawn in your editor alone; the table changes once, when you let go, so other people see one change and the whole drag is one undo step. `previewTableResize(tablePos, { row, column })` shows such a preview from your own controls, and `resizeTable` makes it.
 
 <AttrTable head={["Keys", "Action"]} rows={api.tableKeys} />
 
 The table's keys run before other extensions' Tab, wherever it comes in the union. The nodes are [prosemirror-tables](https://github.com/ProseMirror/prosemirror-tables)' own, `table`, `table_row`, `table_cell` and `table_header`, so its commands work as they are.
+
+## Anatomy
+
+`TableControls` places the headless `TableControls` parts from `@editor-components/table/react` at the hovered table, and opens a row or column menu from a grip:
+
+```tsx
+import { TableControls, useTableControls } from "@editor-components/table/react";
+
+export function MyTableControls() {
+  const controls = useTableControls();
+  return (
+    <TableControls.Root value={controls}>
+      <TableControls.Grip axis="row" />
+      <TableControls.Grip axis="column" />
+      <TableControls.Add axis="row" />
+      <TableControls.Add axis="column" />
+      <TableControls.Corner />
+      <TableControls.Drop />
+    </TableControls.Root>
+  );
+}
+```
+
+`controls.menu` is the line whose grip was clicked, and `controls.menuOpen` whether its menu shows.
 
 ## Headers
 
@@ -116,6 +147,30 @@ On a [page](/docs/page-editor/), a table can reach the page's edges and keep its
 ```
 
 ## Examples
+
+### Header switches of your own
+
+App buttons can read the table at the cursor with `useEditorState` and run `toggleTableHeader(tablePos, axis)` with `useCommand`. Put the cursor in a cell, then turn the first row or column into headers:
+
+<ComponentPreview code={headerSwitchesDemo}>
+  <TableHeaderSwitches />
+</ComponentPreview>
+
+### Fixed columns
+
+`defineTable({ resizable: false })` leaves out the column resize handles, and `--editor-table-column-width` sets each column's width. A table wider than its box scrolls sideways:
+
+<ComponentPreview code={fixedColumnsDemo}>
+  <TableFixedColumns />
+</ComponentPreview>
+
+### Restyled
+
+The `--editor-table-*` tokens on an element restyle the tables inside it. The header cells, the padding and the borders change here, and the controls take on the accent:
+
+<ComponentPreview code={restyledDemo}>
+  <TableRestyled />
+</ComponentPreview>
 
 ### Your own controls
 
@@ -145,3 +200,15 @@ Give `controls.menuOpen` and `controls.setMenuOpen` to a menu as its `open` and 
 ### Commands
 
 <DefList rows={api.tableCommands} />
+
+### Data attributes
+
+Built on the [Table Controls parts](/docs/table-controls-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="tableControls" />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="table" />

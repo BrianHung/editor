@@ -4,7 +4,10 @@
   "title": "Embed Provider: YouTube",
   "description": "An EmbedProvider recipe: YouTube links (watch, youtu.be, Shorts, live) as the no-cookie player, with their start time and playlist. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
   "dependencies": [
-    "@editor-components/embed@1.0.0-alpha.0"
+    "@editor-components/embed@1.0.0-alpha.1"
+  ],
+  "registryDependencies": [
+    "@editor/init"
   ],
   "files": [
     {

@@ -33,7 +33,9 @@ export interface UseFind extends FindState {
   setOption: (option: keyof FindOptions, on: boolean) => void;
   /** Open find, keeping the query, and focus the find field with its text selected. */
   show: () => void;
+  /** Select the next match, wrapping to the first. */
   next: () => void;
+  /** Select the previous match, wrapping to the last. */
   previous: () => void;
   /** Replace matches with this from here on. */
   setReplacement: (replacement: string) => void;

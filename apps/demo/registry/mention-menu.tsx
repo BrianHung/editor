@@ -16,7 +16,9 @@ export type MentionKindName = "person" | "group" | "page" | "issue" | "project" 
 
 /** Something to mention: a person, a page, an issue, a channel, or anything else with an id. */
 export interface Mentionable {
+  /** Stored in the mention's `attrs.id`. */
   id: string;
+  /** `person`, `group`, `page`, `issue`, `project`, `channel`, `date`, or a kind of your own. */
   kind: MentionKindName;
   /** A person's name, a page's title, an issue's title. */
   label: string;
@@ -42,7 +44,9 @@ export interface Mentionable {
 }
 
 export interface Person {
+  /** Stored in the mention's `attrs.id`. */
   id: string;
+  /** Shown, and stored as the mention's label. */
   name: string;
   /** A picture's URL; their initial is shown without one. */
   avatar?: string;

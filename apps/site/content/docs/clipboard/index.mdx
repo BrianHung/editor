@@ -27,6 +27,7 @@ Pasted colors are dropped by default, since a document stores colors by palette 
 ```ts title="editor.ts"
 import { matchPalette } from "@editor-components/extensions/color";
 import { defineBasicExtension } from "@editor-components/basic";
+import { palette } from "@/components/ui/color-palette";
 
 defineBasicExtension({ color: { paste: matchPalette(palette) } });
 ```
@@ -38,6 +39,9 @@ Copied HTML has lists as `<ul>` and `<ol>`, to-dos as checkbox lists, code as `<
 Colors are written as the editor draws them, which is a CSS variable. Pass your palette to write the colors themselves, for apps without your CSS:
 
 ```ts title="editor.ts"
+import { defineBasicExtension } from "@editor-components/basic";
+import { palette } from "@/components/ui/color-palette";
+
 defineBasicExtension({ clipboard: { colors: { palette, scheme: "light" } } });
 ```
 

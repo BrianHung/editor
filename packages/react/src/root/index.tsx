@@ -50,6 +50,7 @@ export interface RootProps {
    * arrive. It can change while the editor runs.
    */
   mode?: EditorMode;
+  /** The parts: `Editor.Content` for the text, and the toolbars and menus that read the editor. */
   children?: ReactNode;
 }
 
@@ -79,7 +80,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   // over a mode the extension sets; a new `mode` swaps what it holds.
   const [modes] = useState(() => defineCompartment("root-mode"));
   // The base extension, as it was on mount; a new value of the prop later is not read.
-  const [extension] = useState(() => union(modes.of(defineMode(mode)), initial));
+  const [extension] = useState(() => union(modes.of(defineMode({ mode })), initial));
   // react-prosemirror keys its React node views with this plugin; one instance, so its state is kept.
   const [keys] = useState(() => reactKeys());
   // HTML can't be parsed on a server, and hydrating must render what the server did: until the
@@ -208,7 +209,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   // The tree holds the mode the Root mounted with; another is swapped in, and given back when the
   // prop returns to it.
   const [mounted] = useState(mode);
-  useIsomorphicLayoutEffect(() => (mode === mounted ? undefined : reconfigure(modes, defineMode(mode))), [mode, mounted, modes, reconfigure]);
+  useIsomorphicLayoutEffect(() => (mode === mounted ? undefined : reconfigure(modes, defineMode({ mode }))), [mode, mounted, modes, reconfigure]);
 
   const context = useMemo(() => ({ store, view, addExtension, reconfigure }), [store, view, addExtension, reconfigure]);
   return (

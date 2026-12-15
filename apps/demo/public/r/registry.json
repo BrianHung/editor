@@ -4,14 +4,40 @@
   "homepage": "https://github.com/BrianHung/editor/tree/v3",
   "items": [
     {
+      "name": "init",
+      "type": "registry:style",
+      "title": "Init",
+      "description": "What every other item needs, added once: the editor core and React bindings, ProseMirror and react-prosemirror at the versions they are built for, and in your CSS the tokens, Tailwind theme, shadcn/ui colors and content styles, with the editor's layers between Tailwind's base and its utilities so a class wins over the editor.",
+      "dependencies": [
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "@handlewithcare/react-prosemirror@3.4.1",
+        "prosemirror-model@^1.25.13",
+        "prosemirror-state@^1.4.4",
+        "prosemirror-view@1.44.3"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "css": {
+        "@layer theme, base, components, editor-components, utilities": {},
+        "@import \"@editor-components/react/tokens.css\"": {},
+        "@import \"@editor-components/react/theme.css\"": {},
+        "@import \"@editor-components/react/shadcn.css\"": {},
+        "@import \"@editor-components/react/content.css\"": {}
+      },
+      "files": []
+    },
+    {
       "name": "editor-icons",
       "type": "registry:ui",
       "title": "Editor Icons",
       "description": "Every icon the editor's components draw, by what it means (bold, chevronDown, gripVertical), from sf-symbols-lib. The one file to edit to use lucide-react or your own set.",
       "dependencies": [
-        "sf-symbols-lib"
+        "sf-symbols-lib@^2.0.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils"
       ],
       "files": [
@@ -27,12 +53,13 @@
       "title": "Block Types",
       "description": "How the editor's block types look (blockTypes from @editor-components/extensions/block-types, which each extension adds to): the icon each names, and the order and rows of the toolbar's block menu and a block's Turn into, with looks keyed by id for a style's own words, keys and icons.",
       "dependencies": [
-        "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "prosemirror-state"
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "prosemirror-state@^1.4.4"
       ],
       "registryDependencies": [
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/init",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -47,13 +74,14 @@
       "title": "Editor Menu",
       "description": "A menu in the editor's look, on Base UI's Menu: items with an icon, description and shortcut, radio items, submenus. The + menu of a message box, a toolbar's Turn into.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/editor-icons.json",
-        "https://editor-components.brianhung.me/r/editor-tooltip.json"
+        "@editor/editor-icons",
+        "@editor/editor-tooltip"
       ],
       "files": [
         {
@@ -68,10 +96,11 @@
       "title": "Editor Tooltip",
       "description": "A hint over an editor button after the pointer rests on it, with its keys in boxes: Base UI's Tooltip, its delay, side and look from the --editor-tooltip-* tokens.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils"
       ],
       "files": [
@@ -87,13 +116,14 @@
       "title": "Autocomplete Menu",
       "description": "The list a trigger opens (/, @, :) in a Base UI popover under its query, ready-made or from its parts (Root, Positioner, Popup, List, Item, Empty, Pending, Footer, CloseItem, Preview): sections, a preview beside the highlighted row, placeholder rows while a source searches, and a footer, in your own popover too. On @editor-components/autocomplete.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/autocomplete@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/autocomplete@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/editor-menu.json"
+        "@editor/editor-menu"
       ],
       "files": [
         {
@@ -108,19 +138,20 @@
       "title": "Slash Menu",
       "description": "A / menu of the editor's block types, on Autocomplete Menu: whatever its extensions add, in their sections. slashCompletions and blockCompletion for a menu of your own, and slashActions for a page's colors, Duplicate and Delete.",
       "dependencies": [
-        "@editor-components/autocomplete@1.0.0-alpha.0",
-        "@editor-components/core@1.0.0-alpha.0",
-        "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "prosemirror-state",
-        "prosemirror-view"
+        "@editor-components/autocomplete@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "prosemirror-state@^1.4.4",
+        "prosemirror-view@1.44.3"
       ],
       "registryDependencies": [
-        "https://editor-components.brianhung.me/r/autocomplete-menu.json",
-        "https://editor-components.brianhung.me/r/block-types.json",
-        "https://editor-components.brianhung.me/r/color-menu.json",
-        "https://editor-components.brianhung.me/r/color-palette.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/init",
+        "@editor/autocomplete-menu",
+        "@editor/block-types",
+        "@editor/color-menu",
+        "@editor/color-palette",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -135,16 +166,17 @@
       "title": "Mention Menu",
       "description": "An @ menu of people, pages, issues, channels or any kind of your own, under their headings, and with dates, days first (@today, @tomorrow, @next friday, @dec 25), on Autocomplete Menu. mentionCompletions, searchMentions, dateCompletions and applyMention for sources of your own.",
       "dependencies": [
-        "@editor-components/autocomplete@1.0.0-alpha.0",
-        "@editor-components/core@1.0.0-alpha.0",
-        "@editor-components/mentions@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "prosemirror-view"
+        "@editor-components/autocomplete@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/mentions@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "prosemirror-view@1.44.3"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/autocomplete-menu.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/autocomplete-menu",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -159,13 +191,14 @@
       "title": "Emoji Menu",
       "description": "The : menu of emoji, matched by shortcode and keyword, on Autocomplete Menu. Needs defineEmoji.",
       "dependencies": [
-        "@editor-components/autocomplete@1.0.0-alpha.0",
-        "@editor-components/emoji@1.0.0-alpha.0",
+        "@editor-components/autocomplete@1.0.0-alpha.1",
+        "@editor-components/emoji@1.0.0-alpha.1",
         "emoji-components@1.0.0-alpha.4"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/autocomplete-menu.json"
+        "@editor/autocomplete-menu"
       ],
       "files": [
         {
@@ -180,14 +213,15 @@
       "title": "Emoji Picker",
       "description": "An emoji picker in a Base UI popover, opened from a toolbar or composer button; it inserts at the selection.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/emoji@1.0.0-alpha.0",
+        "@base-ui/react@^1.9.0",
+        "@editor-components/emoji@1.0.0-alpha.1",
         "emoji-components@1.0.0-alpha.4",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -202,13 +236,16 @@
       "title": "Color Palette",
       "description": "Nine named colors for text and backgrounds, light and dark, and PaletteStyle, which writes them as the CSS variables defineColor's names resolve to. Edit it, or bring your own.",
       "dependencies": [
-        "@editor-components/extensions@1.0.0-alpha.0"
+        "@editor-components/extensions@1.0.0-alpha.1"
       ],
       "files": [
         {
           "path": "registry/color-palette.tsx",
           "type": "registry:ui"
         }
+      ],
+      "registryDependencies": [
+        "@editor/init"
       ]
     },
     {
@@ -217,16 +254,17 @@
       "title": "Color Menu",
       "description": "A palette's text colors and backgrounds, as radio items with a swatch: a toolbar button for the selection, and ColorItems for a menu of your own. Needs defineColor.",
       "dependencies": [
-        "@editor-components/core@1.0.0-alpha.0",
-        "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "prosemirror-state",
-        "prosemirror-view"
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "prosemirror-state@^1.4.4",
+        "prosemirror-view@1.44.3"
       ],
       "registryDependencies": [
-        "https://editor-components.brianhung.me/r/color-palette.json",
-        "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/init",
+        "@editor/color-palette",
+        "@editor/editor-menu",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -241,16 +279,17 @@
       "title": "Block Handle",
       "description": "The + and ⋮⋮ beside the block under the pointer: drag to move with a drop line, or open the block's menu, also with ⌘/ from the text. Parts (Root, Positioner, Add, Menu, Drag, MenuContent) on @editor-components/block-handle's, for a menu of your own; Block Menu by default.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/block-handle@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/block-handle@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/block-menu.json",
-        "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/editor-tooltip.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/block-menu",
+        "@editor/editor-menu",
+        "@editor/editor-tooltip",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -265,24 +304,25 @@
       "title": "Block Menu",
       "description": "A block's actions: Turn into, Color (or a code block's caption, wrap and language), Copy link, Duplicate, Move, Delete, the host's comment and own actions, and who last edited it. In the block handle's menu or a ⋯ button (BlockActionsButton), with their keys.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/block-ids@1.0.0-alpha.0",
-        "@editor-components/block-selection@1.0.0-alpha.0",
-        "@editor-components/code-block@1.0.0-alpha.0",
-        "@editor-components/core@1.0.0-alpha.0",
-        "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "prosemirror-model",
-        "prosemirror-state",
-        "prosemirror-view"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/block-ids@1.0.0-alpha.1",
+        "@editor-components/block-selection@1.0.0-alpha.1",
+        "@editor-components/code-block@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "prosemirror-model@^1.25.13",
+        "prosemirror-state@^1.4.4",
+        "prosemirror-view@1.44.3"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/color-menu.json",
-        "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json",
-        "https://editor-components.brianhung.me/r/formatting-toolbar.json",
-        "https://editor-components.brianhung.me/r/block-types.json"
+        "@editor/color-menu",
+        "@editor/editor-menu",
+        "@editor/editor-icons",
+        "@editor/formatting-toolbar",
+        "@editor/block-types"
       ],
       "files": [
         {
@@ -297,23 +337,24 @@
       "title": "Formatting Toolbar",
       "description": "Mark buttons as a toolbar row, or a toolbar after the selection (BubbleToolbar): turn into, marks, link, equation, color, clear formatting, quote, code block, lists, comment and your actions, in Base UI popovers and menus.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/core@1.0.0-alpha.0",
-        "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/math@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "@editor-components/toolbar@1.0.0-alpha.0",
-        "prosemirror-state",
-        "prosemirror-view",
-        "react-aria"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/math@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "@editor-components/toolbar@1.0.0-alpha.1",
+        "prosemirror-state@^1.4.4",
+        "prosemirror-view@1.44.3",
+        "react-aria@^3.54.0"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/color-menu.json",
-        "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/editor-tooltip.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json",
-        "https://editor-components.brianhung.me/r/block-types.json"
+        "@editor/color-menu",
+        "@editor/editor-menu",
+        "@editor/editor-tooltip",
+        "@editor/editor-icons",
+        "@editor/block-types"
       ],
       "files": [
         {
@@ -328,14 +369,18 @@
       "title": "Math Editor",
       "description": "A Base UI popover for an equation's TeX, previewed in place as you type. Needs defineMath and defineMathViews.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/math@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/math@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/editor-icons"
       ],
+      "css": {
+        "@import \"@editor-components/math/katex.css\"": {}
+      },
       "files": [
         {
           "path": "registry/math-editor.tsx",
@@ -349,11 +394,12 @@
       "title": "Calendar",
       "description": "A month of days to pick from: shadcn's Base UI Calendar (react-day-picker, as shadcn composes it), drawn with the editor's menu tokens.",
       "dependencies": [
-        "react-day-picker"
+        "react-day-picker@^10.0.2"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -368,15 +414,16 @@
       "title": "Date Picker",
       "description": "The picker for a date mention, as Notion's, under it when it is clicked, selected and Enter pressed, or put in with /date: the Calendar (a range while it has an end), a time field while it has times, switches for End date and Include time, and selects for the format and time zone, in a Base UI popover. Needs defineMentions, and defineDateMentions and defineDateMentionViews from @editor-components/mentions/dates and /react.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/mentions@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "react-day-picker"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/mentions@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "react-day-picker@^10.0.2"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/calendar.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/calendar",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -391,17 +438,18 @@
       "title": "Media Controls",
       "description": "The parts image, video and embed controls are made of: a toolbar in a media block's top corner (alignment, caption, the original, replace, delete), and a picker under an empty block with tabs, a link field and an upload button. On Base UI.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/media@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "@editor-components/toolbar@1.0.0-alpha.0",
-        "react-aria"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/media@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "@editor-components/toolbar@1.0.0-alpha.1",
+        "react-aria@^3.54.0"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/editor-tooltip.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/editor-menu",
+        "@editor/editor-tooltip",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -416,15 +464,16 @@
       "title": "Image Controls",
       "description": "An image's toolbar (alignment and size, caption, alt text, the original, replace, delete) and the picker of an image block waiting for one, on Media Controls. Needs defineImage and defineImageViews from @editor-components/media.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/media@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/media@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/media-controls.json",
-        "https://editor-components.brianhung.me/r/editor-tooltip.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/media-controls",
+        "@editor/editor-tooltip",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -439,10 +488,11 @@
       "title": "Video Controls",
       "description": "A video's toolbar (alignment and size, caption, the original, replace, delete) and the picker of a video block waiting for one: Upload, or a link to a file or a video site. On Media Controls. Needs defineVideo and defineVideoViews from @editor-components/media.",
       "dependencies": [
-        "@editor-components/media@1.0.0-alpha.0"
+        "@editor-components/media@1.0.0-alpha.1"
       ],
       "registryDependencies": [
-        "https://editor-components.brianhung.me/r/media-controls.json"
+        "@editor/init",
+        "@editor/media-controls"
       ],
       "files": [
         {
@@ -457,15 +507,16 @@
       "title": "File Block",
       "description": "A file block: the file's icon, name and size in a row that downloads it, a ⋯ menu (Download, View original, Rename, Replace, Delete), the upload's progress and Retry, and the picker of a block waiting for a file: Upload, or a link. On Media Controls. Needs defineFile from @editor-components/media.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/media@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/media@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/media-controls.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json",
-        "https://editor-components.brianhung.me/r/editor-menu.json"
+        "@editor/media-controls",
+        "@editor/editor-icons",
+        "@editor/editor-menu"
       ],
       "files": [
         {
@@ -480,13 +531,16 @@
       "title": "Embed Provider: YouTube",
       "description": "An EmbedProvider recipe: YouTube links (watch, youtu.be, Shorts, live) as the no-cookie player, with their start time and playlist. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": [
-        "@editor-components/embed@1.0.0-alpha.0"
+        "@editor-components/embed@1.0.0-alpha.1"
       ],
       "files": [
         {
           "path": "registry/embed-provider-youtube.ts",
           "type": "registry:ui"
         }
+      ],
+      "registryDependencies": [
+        "@editor/init"
       ]
     },
     {
@@ -495,13 +549,16 @@
       "title": "Embed Provider: Vimeo",
       "description": "An EmbedProvider recipe: Vimeo links, unlisted ones included, as the player asked not to track. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": [
-        "@editor-components/embed@1.0.0-alpha.0"
+        "@editor-components/embed@1.0.0-alpha.1"
       ],
       "files": [
         {
           "path": "registry/embed-provider-vimeo.ts",
           "type": "registry:ui"
         }
+      ],
+      "registryDependencies": [
+        "@editor/init"
       ]
     },
     {
@@ -510,13 +567,16 @@
       "title": "Embed Provider: Loom",
       "description": "An EmbedProvider recipe: Loom share links as the recording's player. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": [
-        "@editor-components/embed@1.0.0-alpha.0"
+        "@editor-components/embed@1.0.0-alpha.1"
       ],
       "files": [
         {
           "path": "registry/embed-provider-loom.ts",
           "type": "registry:ui"
         }
+      ],
+      "registryDependencies": [
+        "@editor/init"
       ]
     },
     {
@@ -525,13 +585,16 @@
       "title": "Embed Provider: Figma",
       "description": "An EmbedProvider recipe: Figma design, prototype, FigJam and slides links, through Figma's embed page. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": [
-        "@editor-components/embed@1.0.0-alpha.0"
+        "@editor-components/embed@1.0.0-alpha.1"
       ],
       "files": [
         {
           "path": "registry/embed-provider-figma.ts",
           "type": "registry:ui"
         }
+      ],
+      "registryDependencies": [
+        "@editor/init"
       ]
     },
     {
@@ -540,13 +603,16 @@
       "title": "Embed Provider: CodePen",
       "description": "An EmbedProvider recipe: CodePen pens, showing their result. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": [
-        "@editor-components/embed@1.0.0-alpha.0"
+        "@editor-components/embed@1.0.0-alpha.1"
       ],
       "files": [
         {
           "path": "registry/embed-provider-codepen.ts",
           "type": "registry:ui"
         }
+      ],
+      "registryDependencies": [
+        "@editor/init"
       ]
     },
     {
@@ -555,13 +621,16 @@
       "title": "Embed Provider: Google Maps",
       "description": "An EmbedProvider recipe: Google Maps places, searches and coordinates, with no API key. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": [
-        "@editor-components/embed@1.0.0-alpha.0"
+        "@editor-components/embed@1.0.0-alpha.1"
       ],
       "files": [
         {
           "path": "registry/embed-provider-google-maps.ts",
           "type": "registry:ui"
         }
+      ],
+      "registryDependencies": [
+        "@editor/init"
       ]
     },
     {
@@ -570,13 +639,16 @@
       "title": "Embed Provider: Spotify",
       "description": "An EmbedProvider recipe: Spotify tracks, albums, playlists, episodes, shows and artists in Spotify's player. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": [
-        "@editor-components/embed@1.0.0-alpha.0"
+        "@editor-components/embed@1.0.0-alpha.1"
       ],
       "files": [
         {
           "path": "registry/embed-provider-spotify.ts",
           "type": "registry:ui"
         }
+      ],
+      "registryDependencies": [
+        "@editor/init"
       ]
     },
     {
@@ -585,13 +657,16 @@
       "title": "Embed Provider: X",
       "description": "An EmbedProvider recipe: Posts on x.com and twitter.com, through X's embed page, asked not to track. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
       "dependencies": [
-        "@editor-components/embed@1.0.0-alpha.0"
+        "@editor-components/embed@1.0.0-alpha.1"
       ],
       "files": [
         {
           "path": "registry/embed-provider-x.ts",
           "type": "registry:ui"
         }
+      ],
+      "registryDependencies": [
+        "@editor/init"
       ]
     },
     {
@@ -600,17 +675,18 @@
       "title": "Embed Providers",
       "description": "Every embed provider recipe in one list (YouTube, Vimeo, Loom, Figma, CodePen, Google Maps, Spotify, X), for defineEmbed({ providers }), imported from beside it: plain TypeScript to copy into any folder. The package names no site; leave out the ones you don't want.",
       "dependencies": [
-        "@editor-components/embed@1.0.0-alpha.0"
+        "@editor-components/embed@1.0.0-alpha.1"
       ],
       "registryDependencies": [
-        "https://editor-components.brianhung.me/r/embed-provider-youtube.json",
-        "https://editor-components.brianhung.me/r/embed-provider-vimeo.json",
-        "https://editor-components.brianhung.me/r/embed-provider-loom.json",
-        "https://editor-components.brianhung.me/r/embed-provider-figma.json",
-        "https://editor-components.brianhung.me/r/embed-provider-codepen.json",
-        "https://editor-components.brianhung.me/r/embed-provider-google-maps.json",
-        "https://editor-components.brianhung.me/r/embed-provider-spotify.json",
-        "https://editor-components.brianhung.me/r/embed-provider-x.json"
+        "@editor/init",
+        "@editor/embed-provider-youtube",
+        "@editor/embed-provider-vimeo",
+        "@editor/embed-provider-loom",
+        "@editor/embed-provider-figma",
+        "@editor/embed-provider-codepen",
+        "@editor/embed-provider-google-maps",
+        "@editor/embed-provider-spotify",
+        "@editor/embed-provider-x"
       ],
       "files": [
         {
@@ -625,13 +701,14 @@
       "title": "Embed Controls",
       "description": "Embeds and bookmarks: the link picker of an empty embed and the toolbar of one (alignment, caption, the original, convert, replace, delete). On Media Controls. Paste Menu offers a pasted link as one. Its hint names the sites the editor's providers embed. Needs defineEmbed and defineEmbedViews.",
       "dependencies": [
-        "@editor-components/core@1.0.0-alpha.0",
-        "@editor-components/embed@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/embed@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
-        "https://editor-components.brianhung.me/r/media-controls.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/init",
+        "@editor/media-controls",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -646,13 +723,14 @@
       "title": "Paste Menu",
       "description": "The menu under a web address pasted over no selection, as Notion's: Mention, URL, Bookmark and Embed, as the editor's extensions offer them (defineMentions with resolveLink, defineEmbed). The arrows move, Enter picks, Escape or typing keeps the link. On Autocomplete Menu.",
       "dependencies": [
-        "@editor-components/autocomplete@1.0.0-alpha.0",
-        "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@editor-components/autocomplete@1.0.0-alpha.1",
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
-        "https://editor-components.brianhung.me/r/autocomplete-menu.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json",
+        "@editor/init",
+        "@editor/autocomplete-menu",
+        "@editor/editor-icons",
         "utils"
       ],
       "files": [
@@ -668,18 +746,19 @@
       "title": "Find Bar",
       "description": "Find and replace in a Base UI popover at the editor's top right, with options for case, whole words and regular expressions. Needs defineFind.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/find@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "@editor-components/toolbar@1.0.0-alpha.0",
-        "react-aria",
-        "react-stately",
-        "@react-aria/live-announcer"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/find@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "@editor-components/toolbar@1.0.0-alpha.1",
+        "react-aria@^3.54.0",
+        "react-stately@^3.52.0",
+        "@react-aria/live-announcer@^3.5.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -694,15 +773,16 @@
       "title": "Code Language Menu",
       "description": "A code block's header, its language with Copy and Wrap as icon buttons, and a Base UI combobox for its language under the language button. Needs defineCodeBlockViews.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/code-block@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/code-block@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json",
-        "https://editor-components.brianhung.me/r/editor-tooltip.json"
+        "@editor/editor-menu",
+        "@editor/editor-icons",
+        "@editor/editor-tooltip"
       ],
       "files": [
         {
@@ -717,15 +797,16 @@
       "title": "Table Controls",
       "description": "Grips on the hovered table's row and column, each with a menu of the table's header row and header column switches and what to do to the line, and + bars that add a line on click or several on a drag. Needs defineTable.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/react@1.0.0-alpha.0",
-        "@editor-components/table@1.0.0-alpha.0",
-        "react-aria"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/react@1.0.0-alpha.1",
+        "@editor-components/table@1.0.0-alpha.1",
+        "react-aria@^3.54.0"
       ],
       "registryDependencies": [
-        "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/editor-tooltip.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/init",
+        "@editor/editor-menu",
+        "@editor/editor-tooltip",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -740,12 +821,13 @@
       "title": "Link Preview",
       "description": "A card under the link or mention the pointer rests on, or the selection is on, in a Base UI preview card. You say what it holds, from the link's address or the mention's id; it can load.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/link-popover@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "react-aria"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/link-popover@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "react-aria@^3.54.0"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils"
       ],
       "files": [
@@ -761,11 +843,12 @@
       "title": "Page Preview",
       "description": "A linked page drawn small: a read-only editor of its content at 40% scale that fades out at the bottom. For a link preview's card on a page mention or link.",
       "dependencies": [
-        "@editor-components/basic@1.0.0-alpha.0",
-        "@editor-components/core@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@editor-components/basic@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils"
       ],
       "files": [
@@ -781,14 +864,15 @@
       "title": "Link Popover",
       "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink; adds defineLinkPopover.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/link-popover@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "react-aria"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/link-popover@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "react-aria@^3.54.0"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -803,14 +887,15 @@
       "title": "Diagram Viewer",
       "description": "Expand and Download for a diagram's code block: the diagram over the page in Base UI's Dialog, zoomed by a click or the bar near the bottom (a Base UI Toolbar), and saved as a JPEG. Its style is the --editor-diagram-* tokens. Needs defineMermaid and MermaidPreview.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/mermaid@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/mermaid@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/editor-tooltip.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/editor-tooltip",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -825,17 +910,18 @@
       "title": "Page Header",
       "description": "A page's header above its title: a cover across the page (Change cover, Reposition), an icon over its edge, and Add icon and Add cover on hover; and the page's appearance settings (typeface, small text, full width) for a menu. On Base UI.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/page@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "react-aria"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/page@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "react-aria@^3.54.0"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/editor-icons.json",
-        "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/emoji-picker.json",
-        "https://editor-components.brianhung.me/r/media-controls.json"
+        "@editor/editor-icons",
+        "@editor/editor-menu",
+        "@editor/emoji-picker",
+        "@editor/media-controls"
       ],
       "files": [
         {
@@ -850,61 +936,62 @@
       "title": "Page Editor",
       "description": "A page: the text, a / menu, a toolbar over the selection and a handle beside each block, ready-made or from its parts (Root, Content, Controls) with a header, a title or menus of your own.",
       "dependencies": [
-        "@editor-components/basic@1.0.0-alpha.0",
-        "@editor-components/code-block@1.0.0-alpha.0",
-        "@editor-components/code-highlights@1.0.0-alpha.0",
-        "@editor-components/core@1.0.0-alpha.0",
-        "@editor-components/emoji@1.0.0-alpha.0",
-        "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/find@1.0.0-alpha.0",
-        "@editor-components/link-popover@1.0.0-alpha.0",
-        "@editor-components/media@1.0.0-alpha.0",
-        "@editor-components/math@1.0.0-alpha.0",
-        "@editor-components/mentions@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "@editor-components/table@1.0.0-alpha.0",
-        "prosemirror-model",
-        "prosemirror-state",
-        "prosemirror-view",
-        "@pierre/highlights",
-        "@editor-components/columns@1.0.0-alpha.0",
-        "@editor-components/block-ids@1.0.0-alpha.0",
-        "@editor-components/block-selection@1.0.0-alpha.0",
-        "@editor-components/mermaid@1.0.0-alpha.0",
-        "mermaid",
-        "@editor-components/markdown@1.0.0-alpha.0",
-        "@editor-components/toc@1.0.0-alpha.0",
-        "@editor-components/page@1.0.0-alpha.0",
-        "@editor-components/embed@1.0.0-alpha.0"
+        "@editor-components/basic@1.0.0-alpha.1",
+        "@editor-components/code-block@1.0.0-alpha.1",
+        "@editor-components/code-highlights@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/emoji@1.0.0-alpha.1",
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/find@1.0.0-alpha.1",
+        "@editor-components/link-popover@1.0.0-alpha.1",
+        "@editor-components/media@1.0.0-alpha.1",
+        "@editor-components/math@1.0.0-alpha.1",
+        "@editor-components/mentions@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "@editor-components/table@1.0.0-alpha.1",
+        "prosemirror-model@^1.25.13",
+        "prosemirror-state@^1.4.4",
+        "prosemirror-view@1.44.3",
+        "@pierre/highlights@^0.6.0",
+        "@editor-components/columns@1.0.0-alpha.1",
+        "@editor-components/block-ids@1.0.0-alpha.1",
+        "@editor-components/block-selection@1.0.0-alpha.1",
+        "@editor-components/mermaid@1.0.0-alpha.1",
+        "mermaid@^12.4.1",
+        "@editor-components/markdown@1.0.0-alpha.1",
+        "@editor-components/toc@1.0.0-alpha.1",
+        "@editor-components/page@1.0.0-alpha.1",
+        "@editor-components/embed@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/block-handle.json",
-        "https://editor-components.brianhung.me/r/block-menu.json",
-        "https://editor-components.brianhung.me/r/comment-composer.json",
-        "https://editor-components.brianhung.me/r/code-language-menu.json",
-        "https://editor-components.brianhung.me/r/emoji-menu.json",
-        "https://editor-components.brianhung.me/r/find-bar.json",
-        "https://editor-components.brianhung.me/r/formatting-toolbar.json",
-        "https://editor-components.brianhung.me/r/image-controls.json",
-        "https://editor-components.brianhung.me/r/video-controls.json",
-        "https://editor-components.brianhung.me/r/embed-controls.json",
-        "https://editor-components.brianhung.me/r/mention-menu.json",
-        "https://editor-components.brianhung.me/r/link-popover.json",
-        "https://editor-components.brianhung.me/r/math-editor.json",
-        "https://editor-components.brianhung.me/r/date-picker.json",
-        "https://editor-components.brianhung.me/r/paste-menu.json",
-        "https://editor-components.brianhung.me/r/slash-menu.json",
-        "https://editor-components.brianhung.me/r/table-controls.json",
-        "https://editor-components.brianhung.me/r/column-controls.json",
-        "https://editor-components.brianhung.me/r/file-block.json",
-        "https://editor-components.brianhung.me/r/table-of-contents.json",
-        "https://editor-components.brianhung.me/r/color-menu.json",
-        "https://editor-components.brianhung.me/r/color-palette.json",
-        "https://editor-components.brianhung.me/r/diagram-viewer.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json",
-        "https://editor-components.brianhung.me/r/editor-menu.json",
-        "https://editor-components.brianhung.me/r/editor-tooltip.json"
+        "@editor/block-handle",
+        "@editor/block-menu",
+        "@editor/comment-composer",
+        "@editor/code-language-menu",
+        "@editor/emoji-menu",
+        "@editor/find-bar",
+        "@editor/formatting-toolbar",
+        "@editor/image-controls",
+        "@editor/video-controls",
+        "@editor/embed-controls",
+        "@editor/mention-menu",
+        "@editor/link-popover",
+        "@editor/math-editor",
+        "@editor/date-picker",
+        "@editor/paste-menu",
+        "@editor/slash-menu",
+        "@editor/table-controls",
+        "@editor/column-controls",
+        "@editor/file-block",
+        "@editor/table-of-contents",
+        "@editor/color-menu",
+        "@editor/color-palette",
+        "@editor/diagram-viewer",
+        "@editor/editor-icons",
+        "@editor/editor-menu",
+        "@editor/editor-tooltip"
       ],
       "files": [
         {
@@ -919,20 +1006,21 @@
       "title": "Message Composer",
       "description": "A message box from parts: MessageComposer owns the editor and the key that sends; put MessageComposer.Content, .Send and controls of your own anywhere inside. @, / and : menus, an edit mode, a pending send.",
       "dependencies": [
-        "@editor-components/code-block@1.0.0-alpha.0",
-        "@editor-components/composer@1.0.0-alpha.0",
-        "@editor-components/core@1.0.0-alpha.0",
-        "@editor-components/emoji@1.0.0-alpha.0",
-        "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/mentions@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@editor-components/code-block@1.0.0-alpha.1",
+        "@editor-components/composer@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/emoji@1.0.0-alpha.1",
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/mentions@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/autocomplete-menu.json",
-        "https://editor-components.brianhung.me/r/emoji-menu.json",
-        "https://editor-components.brianhung.me/r/link-popover.json",
-        "https://editor-components.brianhung.me/r/editor-icons.json"
+        "@editor/autocomplete-menu",
+        "@editor/emoji-menu",
+        "@editor/link-popover",
+        "@editor/editor-icons"
       ],
       "files": [
         {
@@ -947,14 +1035,15 @@
       "title": "Comment Composer",
       "description": "A comment box for an issue or a page, from MessageComposer's parts: ⌘Enter sends, menus open below the line, and an edit mode with Cancel and Save. CommentPopover opens one under an editor's selection, for a comment on it.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/composer@1.0.0-alpha.0",
-        "@editor-components/core@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "prosemirror-view"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/composer@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "prosemirror-view@1.44.3"
       ],
       "registryDependencies": [
-        "https://editor-components.brianhung.me/r/message-composer.json"
+        "@editor/init",
+        "@editor/message-composer"
       ],
       "files": [
         {
@@ -969,17 +1058,18 @@
       "title": "Message",
       "description": "A message shown, not edited: a document or Markdown, finished or streaming token by token, with the composer's schema and node views (mentions, code blocks with Copy). Plain, or in a bubble. defineMessageView() is defineMessage() with its Markdown and code block views.",
       "dependencies": [
-        "@editor-components/code-block@1.0.0-alpha.0",
-        "@editor-components/core@1.0.0-alpha.0",
-        "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/markdown@1.0.0-alpha.0",
-        "@editor-components/mentions@1.0.0-alpha.0",
-        "@editor-components/message@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@editor-components/code-block@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/markdown@1.0.0-alpha.1",
+        "@editor-components/mentions@1.0.0-alpha.1",
+        "@editor-components/message@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils",
-        "https://editor-components.brianhung.me/r/message-composer.json"
+        "@editor/message-composer"
       ],
       "files": [
         {
@@ -994,11 +1084,12 @@
       "title": "Column Controls",
       "description": "The handle between two columns, on Base UI: a line down the gap that drags to share the row between them. Needs defineColumns.",
       "dependencies": [
-        "@base-ui/react",
-        "@editor-components/columns@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/columns@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils"
       ],
       "files": [
@@ -1014,11 +1105,12 @@
       "title": "Table of Contents",
       "description": "The table of contents block: a link to each heading, indented by its level, that scrolls to it. Needs defineTableOfContents.",
       "dependencies": [
-        "@editor-components/extensions@1.0.0-alpha.0",
-        "@editor-components/react@1.0.0-alpha.0",
-        "@editor-components/toc@1.0.0-alpha.0"
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "@editor-components/toc@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils"
       ],
       "files": [
@@ -1034,11 +1126,11 @@
       "title": "Page Outline",
       "description": "A line for each heading at the page's right edge, the one being read lit; pointing or tabbing opens the list of headings to jump to. Needs defineTableOfContents.",
       "dependencies": [
-        "@editor-components/react@1.0.0-alpha.0",
-        "@editor-components/toc@1.0.0-alpha.0",
-        "react-dom"
+        "@editor-components/react@1.0.0-alpha.1",
+        "@editor-components/toc@1.0.0-alpha.1"
       ],
       "registryDependencies": [
+        "@editor/init",
         "utils"
       ],
       "files": [

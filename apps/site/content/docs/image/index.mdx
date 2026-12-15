@@ -19,7 +19,7 @@ import media from "@/registry/media-controls.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/image-controls.json" />
+<PackageManagers dlx="shadcn@latest add @editor/image-controls" />
 
 Adds `components/ui/image-controls.tsx` and `media-controls.tsx`, and installs the packages they use.
 
@@ -31,7 +31,7 @@ Adds `components/ui/image-controls.tsx` and `media-controls.tsx`, and installs t
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/media@alpha @editor-components/toolbar@alpha @base-ui/react sf-symbols-lib react-aria" />
+<RegistryInstall items="image-controls" />
 
 </Step>
 
@@ -46,7 +46,7 @@ Adds `components/ui/image-controls.tsx` and `media-controls.tsx`, and installs t
 
 <Step title="Update the import paths to match your project setup." />
 
-It uses `editor-menu`, `editor-tooltip` and `editor-icons`; add them the same way.
+<RegistryNeeds items="image-controls" />
 
 </Steps>
 
@@ -54,7 +54,7 @@ It uses `editor-menu`, `editor-tooltip` and `editor-icons`; add them the same wa
 
 <TabPanel label="Headless">
 
-<PackageManagers install="-E @editor-components/media@alpha" />
+<PackageManagers install="@editor-components/media" />
 
 The package alone is the image, video and file nodes, paste and drop, uploads and commands, with no React. `@editor-components/media/react` adds their views and the `useImageToolbar` and `useImagePicker` hooks.
 
@@ -65,6 +65,7 @@ The package alone is the image, video and file nodes, paste and drop, uploads an
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineImage } from "@editor-components/media";
@@ -96,6 +97,57 @@ An image has handles on its sides: drag one to resize it, keeping its shape. A c
 The nodes are `image` and `image_inline`. An image's caption is its inline content; its attributes are `src`, `alt`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`), `aspectRatio`, `layout` (`null`, or on a page `wide` or `full`) and `upload`; see [Media blocks](/docs/video/#media-blocks). In HTML an image is `<figure data-node="image" data-align="…" data-aspect-ratio="…"><img width="…" height="…"><figcaption>…</figcaption></figure>`, and an image in a line is `<img data-node="image_inline">`.
 
 `alt` is `null` until someone writes it, and `""` for a decorative image. Once an image is in, its toolbar's alt text button asks for one or the other, and marks an image that has neither.
+
+## Anatomy
+
+An image has two layers: the block, a node view on the headless `MediaBlock` parts from `@editor-components/media/react`, and the controls around it. `ImageView` is the block, and `defineImageViews({ component })` takes one of your own:
+
+```tsx
+import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
+import type { NodeViewComponentProps } from "@editor-components/react";
+import { forwardRef } from "react";
+
+function Picture() {
+  const block = useMediaBlock();
+  if (block.status === "empty") return <MediaBlock.Placeholder>Add an image</MediaBlock.Placeholder>;
+  return (
+    <>
+      <img src={block.src} alt="" draggable={false} />
+      <MediaBlock.Status />
+      <MediaBlock.Resize side="left" />
+      <MediaBlock.Resize side="right" />
+    </>
+  );
+}
+
+export const ImageView = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: _, children, ...props }, ref) => (
+  <MediaBlock.Root {...props} ref={ref}>
+    <MediaBlock.Frame>
+      <Picture />
+    </MediaBlock.Frame>
+    <MediaBlock.Caption>{children}</MediaBlock.Caption>
+  </MediaBlock.Root>
+));
+```
+
+`ImageControls` is `ImageToolbar` and `ImagePicker`. The toolbar is Media Controls' parts on `useImageToolbar()`; the picker is `MediaPicker`, with an Upload and a Link tab, on `useImagePicker()`:
+
+```tsx
+import { useImageToolbar } from "@editor-components/media/react";
+import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaReplaceButton, MediaToolbar } from "@/components/ui/media-controls";
+
+export function MyImageToolbar() {
+  const toolbar = useImageToolbar();
+  return (
+    <MediaToolbar toolbar={toolbar} label="Image">
+      <MediaAlignMenu toolbar={toolbar} sizes />
+      <MediaCaptionButton toolbar={toolbar} />
+      <MediaReplaceButton toolbar={toolbar} />
+      <MediaDeleteButton toolbar={toolbar} />
+    </MediaToolbar>
+  );
+}
+```
 
 ## Examples
 
@@ -129,3 +181,15 @@ The view is `[data-slot=media-block][data-node=image]`, built from `MediaBlock`'
 What every media block shares, from `@editor-components/media`:
 
 <DefList rows={api.mediaCommands} />
+
+### Data attributes
+
+Built on the [Media Block parts](/docs/media-block-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="mediaBlock" />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="image" />

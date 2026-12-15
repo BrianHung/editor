@@ -5,14 +5,14 @@ description: The styled components, as shadcn/ui registry items you copy into yo
 
 import * as api from "@/docs/api";
 
-The styled components are a shadcn/ui registry, at `https://editor-components.brianhung.me/r/<item>.json`. Each item is one file, in `components/ui` (the page editor and the composers in `components`), written with Tailwind CSS and the [token utilities](/docs/styling/#tailwind-css), on Base UI's popovers and menus. Once added, the file is yours to edit.
+The styled components are a shadcn/ui registry, the namespace `@editor` once [Installation](/docs/installation/#components) names it in `components.json`. Each item is one file, in `components/ui` (the page editor and the composers in `components`), written with Tailwind CSS and the [token utilities](/docs/styling/#tailwind-css), on Base UI's popovers and menus. Once added, the file is yours to edit.
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/message-composer.json" />
+<PackageManagers dlx="shadcn@latest add @editor/message-composer" />
 
-An item installs the packages and the other items it uses. The page editor brings the slash menu, the formatting toolbar, the block handle and the rest.
+An item installs the packages and the other items it uses. The page editor brings the slash menu, the formatting toolbar, the block handle and the rest. Every item needs `@editor/init`, the setup the first `add` brings: the core packages, ProseMirror, and the editor's stylesheets imported in your CSS.
 
 ## Items
 
 <DefList rows={api.registry} />
 
-The index is at [`/r/registry.json`](/r/registry.json). This site is the one place the registry is served from: the npm packages don't carry it. Each item names the package versions it was built for in its `dependencies`.
+The index is at [`/r/registry.json`](/r/registry.json). This site is the one place the registry is served from: the npm packages don't carry it. Each item names the package versions it was built for in its `dependencies`, so one `add` after another installs into the same tree.

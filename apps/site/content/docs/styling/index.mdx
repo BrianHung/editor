@@ -34,6 +34,8 @@ Import the tokens, the text's styles, and the stylesheet of each package you ins
 An editor whose text a style of yours draws whole, such as a message box drawn like the app's messages, takes none of the library's rules with `unstyled`, even on a page that imports `content.css` for its other editors:
 
 ```tsx
+import { Editor } from "@editor-components/react";
+
 <Editor.Content unstyled className="my-message-text" />
 ```
 
@@ -41,7 +43,7 @@ It renders `data-unstyled`, which every rule on the text leaves out. Tokens are 
 
 ## Layers and overrides
 
-Every rule is in a [cascade layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) under `editor-components`, so any CSS of yours that isn't in a layer wins over the editor's, whatever its specificity and wherever it comes. Each file declares the layers' order before its rules, so they stack the same whichever you import first:
+Every rule is in a [cascade layer](https://developer.mozilla.org/en-US/docs/Web/CSS/@layer) under `editor-components`, so any CSS of yours that isn't in a layer wins over the editor's, whatever its specificity and wherever it comes. Tailwind's utilities are in a layer, so with Tailwind, name the order as in [Tailwind CSS](#tailwind-css). Each file declares the layers' order before its rules, so they stack the same whichever you import first:
 
 <AttrTable head={["Layer", "Rules"]} rows={api.styleLayers} />
 
@@ -82,9 +84,10 @@ Text colors and backgrounds are your palette's, not tokens: a color named `red` 
 
 ## Tailwind CSS
 
-Import `theme.css` after Tailwind and the tokens, and the editor's stylesheets after `tailwindcss` too, so its layers come after Tailwind's and the text keeps its styles over Tailwind's preflight:
+Import `theme.css` after Tailwind and the tokens, and the editor's stylesheets after `tailwindcss` too. Name the layers' order first, before `@import "tailwindcss"`: the editor's after Tailwind's `base`, so the text keeps its styles over the preflight, and before its `utilities`, so a class on an editor or a part (`min-h-96`, `px-4`) wins over what the editor sets. Without the line the editor's layers come after all of Tailwind's, and a utility that sets what the editor sets has no effect. `@editor/init` writes it for you.
 
 ```css title="app/globals.css"
+@layer theme, base, components, editor-components, utilities;
 @import "tailwindcss";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
@@ -95,7 +98,9 @@ Import `theme.css` after Tailwind and the tokens, and the editor's stylesheets a
 It adds a utility for each token, such as `bg-editor-menu-background`, `rounded-editor-menu`, `shadow-editor-menu` and `font-editor`. It uses `@theme inline`, so it adds no CSS until a class is used.
 
 ```tsx
-<Autocomplete.List className="rounded-editor-menu border border-editor-menu-border bg-editor-menu-background shadow-editor-menu" />
+import { Autocomplete } from "@editor-components/autocomplete/react";
+
+<Autocomplete.List aria-label="Blocks" className="rounded-editor-menu border border-editor-menu-border bg-editor-menu-background shadow-editor-menu" />
 ```
 
 ### shadcn/ui
@@ -103,6 +108,7 @@ It adds a utility for each token, such as `bg-editor-menu-background`, `rounded-
 `shadcn.css` points the tokens at shadcn/ui's theme variables, `--background`, `--popover`, `--primary` and the rest, so the editor follows your theme and its `.dark` class:
 
 ```css title="app/globals.css"
+@layer theme, base, components, editor-components, utilities;
 @import "tailwindcss";
 @import "@editor-components/react/tokens.css";
 @import "@editor-components/react/theme.css";
@@ -146,6 +152,7 @@ To use another set, point the entries at its components. Each takes a `className
 
 ```tsx title="components/ui/editor-icons.tsx"
 import { Bold, ChevronDown, GripVertical, Italic } from "lucide-react";
+import type { EditorIcon } from "@/components/ui/editor-icons";
 
 export const EditorIcons = {
   bold: Bold,

@@ -14,7 +14,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const page = (mode: EditorMode, content: string) => (current = setup(union(defineBasicExtension(), defineMode(mode)), content));
+const page = (mode: EditorMode, content: string) => (current = setup(union(defineBasicExtension(), defineMode({ mode })), content));
 
 describe.each(["view", "comment"] as const)("the %s mode", (mode) => {
   const CONTENT = "<p>Hello world</p><ul><li><p>One</p></li><li><p>Two</p></li></ul>";
@@ -84,8 +84,8 @@ describe.each(["view", "comment"] as const)("the %s mode", (mode) => {
 
   test("another peer's edits still arrive, and the documents stay the same", () => {
     const { peers, sync } = collabPeers("<p>Hello</p>", {
-      ada: union(defineBasicExtension(), defineMode("edit")),
-      bo: union(defineBasicExtension(), defineMode(mode)),
+      ada: union(defineBasicExtension(), defineMode({ mode: "edit" })),
+      bo: union(defineBasicExtension(), defineMode({ mode })),
     });
     const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
     ada.edit((s) => s.tr.insertText(" there", 6));

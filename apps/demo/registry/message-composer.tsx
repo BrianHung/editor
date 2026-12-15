@@ -25,7 +25,7 @@ import { defineUnderline } from "@editor-components/extensions/underline";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
-import { type ComponentProps, type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactElement, type ReactNode, useRef, useState } from "react";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -201,9 +201,9 @@ function Start({ className, ...props }: ComponentProps<typeof ComposerPrimitive.
   return <ComposerPrimitive.Start data-slot="message-composer-start" className={cn("flex min-w-0 flex-1 items-center gap-1", className)} {...props} />;
 }
 
-/** The footer's end: a model picker, then send. */
+/** The footer's end, at the end with a `Start` or without: a model picker, then send. */
 function End({ className, ...props }: ComponentProps<typeof ComposerPrimitive.End>) {
-  return <ComposerPrimitive.End data-slot="message-composer-end" className={cn("flex flex-none items-center", className)} {...props} />;
+  return <ComposerPrimitive.End data-slot="message-composer-end" className={cn("ms-auto flex flex-none items-center", className)} {...props} />;
 }
 
 /**
@@ -331,11 +331,13 @@ export interface MessageComposerSendProps extends ComponentProps<typeof Composer
 }
 
 const SEND =
-  "inline-flex h-(--editor-send-size) w-[var(--editor-send-width,var(--editor-send-size))] flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97]";
+  "inline-flex h-(--editor-send-size) min-w-(--editor-send-size) flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97]";
 
 /**
- * Send, by the --editor-send-* tokens: an arrow in a circle, off while there's nothing to send. While
- * a reply streams, `Stop` in its place, with its look.
+ * Send, by the --editor-send-* tokens: an arrow in a circle, off while there's nothing to send.
+ * An icon of yours (an `svg` alone) keeps the circle; anything else (`<Send>Save</Send>`,
+ * `<Send>{t("save")}</Send>`) makes it as wide as its content. While a reply streams, `Stop` in its
+ * place, with its look.
  */
 function Send({ className, idle, children, ...props }: MessageComposerSendProps) {
   const { isEmpty, isStreaming } = useComposer();
@@ -346,6 +348,7 @@ function Send({ className, idle, children, ...props }: MessageComposerSendProps)
       className={cn(
         SEND,
         "disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:[display:var(--editor-send-disabled-display)]",
+        "px-3 font-medium text-[13px] has-[>svg:only-child]:w-[var(--editor-send-width,var(--editor-send-size))] has-[>svg:only-child]:px-0",
         className,
       )}
       {...props}
@@ -358,7 +361,7 @@ function Send({ className, idle, children, ...props }: MessageComposerSendProps)
 /** Stop, while a reply streams (`MessageComposer`'s `streaming`): a square in Send's circle, calling `onStop`. */
 function Stop({ className, children, ...props }: ComponentProps<typeof ComposerPrimitive.Stop>) {
   return (
-    <ComposerPrimitive.Stop className={cn(SEND, className)} {...props}>
+    <ComposerPrimitive.Stop className={cn(SEND, "w-[var(--editor-send-width,var(--editor-send-size))]", className)} {...props}>
       {children ?? <span aria-hidden className="size-[calc(var(--editor-send-icon-size)*0.75)] rounded-[2px] bg-current" />}
     </ComposerPrimitive.Stop>
   );
@@ -375,6 +378,29 @@ function Cancel({ className, ...props }: ComponentProps<typeof ComposerPrimitive
       {...props}
     />
   );
+}
+
+/**
+ * A hidden file input whose files go to the box's tray, and what opens it: for an attach button or
+ * a menu item of yours. Render `input` anywhere inside the box; `open` shows the system's picker.
+ */
+export function useFilePicker(): [open: () => void, input: ReactElement] {
+  const { addFiles } = useComposer();
+  const input = useRef<HTMLInputElement>(null);
+  return [
+    () => input.current?.click(),
+    <input
+      key="file-picker"
+      ref={input}
+      type="file"
+      multiple
+      hidden
+      onChange={(e) => {
+        addFiles(e.target.files ?? []);
+        e.target.value = "";
+      }}
+    />,
+  ];
 }
 
 /**

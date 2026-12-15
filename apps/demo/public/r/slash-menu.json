@@ -4,19 +4,20 @@
   "title": "Slash Menu",
   "description": "A / menu of the editor's block types, on Autocomplete Menu: whatever its extensions add, in their sections. slashCompletions and blockCompletion for a menu of your own, and slashActions for a page's colors, Duplicate and Delete.",
   "dependencies": [
-    "@editor-components/autocomplete@1.0.0-alpha.0",
-    "@editor-components/core@1.0.0-alpha.0",
-    "@editor-components/extensions@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0",
-    "prosemirror-state",
-    "prosemirror-view"
+    "@editor-components/autocomplete@1.0.0-alpha.1",
+    "@editor-components/core@1.0.0-alpha.1",
+    "@editor-components/extensions@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1",
+    "prosemirror-state@^1.4.4",
+    "prosemirror-view@1.44.3"
   ],
   "registryDependencies": [
-    "https://editor-components.brianhung.me/r/autocomplete-menu.json",
-    "https://editor-components.brianhung.me/r/block-types.json",
-    "https://editor-components.brianhung.me/r/color-menu.json",
-    "https://editor-components.brianhung.me/r/color-palette.json",
-    "https://editor-components.brianhung.me/r/editor-icons.json"
+    "@editor/init",
+    "@editor/autocomplete-menu",
+    "@editor/block-types",
+    "@editor/color-menu",
+    "@editor/color-palette",
+    "@editor/editor-icons"
   ],
   "files": [
     {

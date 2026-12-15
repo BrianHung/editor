@@ -5,7 +5,7 @@ Nodes, marks, keys and input rules for `@editor-components/core`, one extension 
 ## Installation
 
 ```bash
-npm i -E @editor-components/extensions@alpha @editor-components/core@alpha
+npm install @editor-components/extensions @editor-components/core
 ```
 
 For every feature at once, with code blocks, use [`@editor-components/basic`](../basic/README.md).

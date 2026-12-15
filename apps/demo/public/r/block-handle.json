@@ -4,16 +4,17 @@
   "title": "Block Handle",
   "description": "The + and ⋮⋮ beside the block under the pointer: drag to move with a drop line, or open the block's menu, also with ⌘/ from the text. Parts (Root, Positioner, Add, Menu, Drag, MenuContent) on @editor-components/block-handle's, for a menu of your own; Block Menu by default.",
   "dependencies": [
-    "@base-ui/react",
-    "@editor-components/block-handle@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0"
+    "@base-ui/react@^1.9.0",
+    "@editor-components/block-handle@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils",
-    "https://editor-components.brianhung.me/r/block-menu.json",
-    "https://editor-components.brianhung.me/r/editor-menu.json",
-    "https://editor-components.brianhung.me/r/editor-tooltip.json",
-    "https://editor-components.brianhung.me/r/editor-icons.json"
+    "@editor/block-menu",
+    "@editor/editor-menu",
+    "@editor/editor-tooltip",
+    "@editor/editor-icons"
   ],
   "files": [
     {

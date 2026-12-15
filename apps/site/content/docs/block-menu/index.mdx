@@ -1,0 +1,113 @@
+---
+title: Block Menu
+description: A block's actions, such as Turn into, Color, Copy link, Duplicate, Move and Delete, and your own.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/block-menu.tsx?raw";
+import { BlockMenuDemo } from "@/pages/examples/block-menu/demo";
+import demo from "@/pages/examples/block-menu/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <BlockMenuDemo />
+</ComponentPreview>
+
+The menu the [Block Handle](/docs/block-handle/) opens, and a code block's ⋯ button in the [Page Editor](/docs/page-editor/). It starts with a search field, then a section for the block's kind (Turn into and Color; for code, its caption, Copy code, Wrap code and Language), then Copy link, Duplicate, Move, Delete, your comment and suggestion actions and your own, and a footer with who last edited the block. While you search, the kinds Turn into offers become rows of their own.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/block-menu" />
+
+Adds `components/ui/block-menu.tsx` and installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="block-menu" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/block-menu.tsx" label="block-menu.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="block-menu" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+`BlockMenuItems` are the menu's rows; `BlockHandle` puts them in its menu. For a ⋯ button on a block of your own, such as a node view's header, use `BlockActionsButton`:
+
+```tsx
+import { BlockActionsButton } from "@/components/ui/block-menu";
+
+export function CardHeader({ getPos }: { getPos: () => number }) {
+  return (
+    <div className="flex justify-end">
+      <BlockActionsButton getPos={getPos} />
+    </div>
+  );
+}
+```
+
+It needs `defineBlockActions` and `defineColor`, as `defineBasicExtension` has; Copy link needs `defineBlockIds`.
+
+## Anatomy
+
+```tsx
+import { EditorMenuItem } from "@/components/ui/editor-menu";
+import { BlockActionsButton, BlockMenuItems, useBlockMenu } from "@/components/ui/block-menu";
+
+function MoveTo() {
+  const { block } = useBlockMenu();
+  return <EditorMenuItem onClick={() => block && openThread(block)}>Move to…</EditorMenuItem>;
+}
+
+<BlockActionsButton getPos={() => 0}>
+  <BlockMenuItems linkTo={(id) => `/doc#${id}`}>
+    <MoveTo />
+  </BlockMenuItems>
+</BlockActionsButton>;
+```
+
+Items of your own go in `BlockMenuItems`' `children`, in a group of their own, and read the block from `useBlockMenu()`. `useBlockMenuKeys` binds the menu's keys without the menu: ⌘⌃L copies a link to the block at the cursor, and ⌘⇧M and ⌘⇧⌥X comment and suggest when you pass `onComment` and `onSuggestEdits`.
+
+## API Reference
+
+### BlockMenuItems
+
+<PropsTable rows={api.blockMenuItemsProps} />
+
+### BlockActionsButton
+
+<PropsTable rows={api.blockActionsButtonProps} />
+
+### LastEdited
+
+<PropsTable rows={api.lastEdited} />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="block-menu" />

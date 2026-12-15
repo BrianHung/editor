@@ -5,7 +5,7 @@
 #
 # - Without `publish` (the default) it publishes nothing. One job opens or updates a "Version
 #   packages" pull request that applies the changesets (versions and changelogs). The other applies
-#   them in its own checkout, builds the 28 packages, checks every tarball (`check:pack`) and runs
+#   them in its own checkout, builds the 30 packages, checks every tarball (`check:pack`) and runs
 #   `npm publish --dry-run` for each, as the publish would.
 # - With `publish`, after the version pull request is merged, it publishes every version that isn't
 #   on npm yet, under the prerelease's dist-tag (`alpha`), and pushes the release's git tags. That

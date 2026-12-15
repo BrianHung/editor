@@ -57,8 +57,11 @@ export function MediaToolbar(props: MediaToolbarProps) {
 }
 
 export interface MediaToolbarProps {
+  /** The block's toolbar state: `useMediaToolbar()` from `@editor-components/media/react`. */
   toolbar: UseMediaToolbar;
+  /** The toolbar's accessible name: "Image". */
   label: string;
+  /** Its buttons: `MediaAlignMenu`, `MediaCaptionButton`, `MediaReplaceButton`, `MediaDeleteButton` and your own. */
   children: ReactNode;
   className?: string;
 }
@@ -240,8 +243,11 @@ export function MediaDeleteButton({ toolbar }: { toolbar: UseMediaToolbar }) {
 
 /** A tab of a media picker: what it is called, and what it shows. */
 export interface MediaPickerTab {
+  /** The tab's id. */
   value: string;
+  /** What the tab says: "Upload", "Link". */
   label: string;
+  /** Its panel: a `MediaUploadButton`, a `MediaLinkForm` or your own. */
   content: ReactNode;
 }
 
@@ -258,9 +264,13 @@ export function MediaPicker({
   width = 300,
   className,
 }: {
+  /** The picker's state: `useMediaPicker()` from `@editor-components/media/react`. */
   picker: UseMediaPicker;
+  /** The popup's accessible name. */
   label: string;
+  /** Its tabs, the first open. */
   tabs: MediaPickerTab[];
+  /** Its width in pixels: 540 for images, 300 otherwise. Default `300`. */
   width?: number;
   className?: string;
 }) {
@@ -326,11 +336,17 @@ export function MediaLinkForm({
   onSubmit,
   children,
 }: {
+  /** The field's first value: the block's own link, when it has one. */
   initial?: string;
+  /** The field's placeholder: "Paste the image link…". */
   placeholder: string;
+  /** The button's words: "Embed image". */
   submitLabel: string;
+  /** A line under the field. */
   hint?: string;
+  /** What the field says when `onSubmit` refuses the link. */
   error: string;
+  /** Puts the link in; returns whether it went in. */
   onSubmit: (url: string) => boolean;
   /** More fields, between the link and the button (alt text). */
   children?: ReactNode;
@@ -382,7 +398,18 @@ export function MediaLinkForm({
 }
 
 /** A button that chooses a file from the device, as wide as the picker, drawn by the --editor-media-upload-* tokens. */
-export function MediaUploadButton({ accept, label, onFile }: { accept: string; label: string; onFile: (file: File) => void }) {
+export function MediaUploadButton({
+  accept,
+  label,
+  onFile,
+}: {
+  /** The file input's `accept`: `"image/*"`. */
+  accept: string;
+  /** The button's words: "Upload file". */
+  label: string;
+  /** Called with the file chosen. */
+  onFile: (file: File) => void;
+}) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <div className="p-(--editor-media-upload-margin)">

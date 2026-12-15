@@ -451,7 +451,7 @@
     /* What a menu item shows besides its label: a style turns these on and off */
     --editor-menu-description-display: block;
     --editor-menu-shortcut-display: none;
-    /* The Markdown a `/` menu's block is typed as (`##`, `-`), shown as Notion shows it, to teach it */
+    /* The Markdown a `/` menu's block is typed as (`##`, `-`), shown to teach it */
     --editor-menu-markdown-display: block;
     --editor-menu-separator-display: block;
     /* Between a menu's rows */

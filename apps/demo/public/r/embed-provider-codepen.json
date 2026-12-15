@@ -4,7 +4,10 @@
   "title": "Embed Provider: CodePen",
   "description": "An EmbedProvider recipe: CodePen pens, showing their result. Its match, sandbox and allow, each permission said why. Pass it to defineEmbed({ providers }); edit it as you like.",
   "dependencies": [
-    "@editor-components/embed@1.0.0-alpha.0"
+    "@editor-components/embed@1.0.0-alpha.1"
+  ],
+  "registryDependencies": [
+    "@editor/init"
   ],
   "files": [
     {

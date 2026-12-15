@@ -13,7 +13,7 @@ import demo from "@/pages/examples/markdown/demo.tsx?raw";
 
 ## Installation
 
-<PackageManagers install="-E @editor-components/markdown@alpha prosemirror-markdown" />
+<PackageManagers install="@editor-components/markdown prosemirror-markdown" />
 
 ## Usage
 
@@ -60,11 +60,15 @@ const doc = markdown.parse("# Plan\n\n- [ ] Ship");
 An AI reply comes as Markdown a few characters at a time. `streamMarkdown(markdown)` reads it as it arrives: `push(chunk)` gives the document so far, reading only the blocks still being written, so the finished blocks stay the same nodes. The block being written reads as it will once finished: an open `**` or link is closed, and a line that is only `-` or `#` waits for its text. `done()` gives the document exactly as `markdown.parse` reads the whole text. Into a page, whose title comes first, each document so far is a valid page.
 
 ```ts
-import { streamMarkdown } from "@editor-components/markdown";
+import { markdownOf, streamMarkdown } from "@editor-components/markdown";
+import type { Node } from "prosemirror-model";
 
-const stream = streamMarkdown(markdownOf(view.state));
-for await (const chunk of reply) show(stream.push(chunk));
-show(stream.done());
+// `reply` is the model's text as it arrives; `show` draws each document so far.
+async function stream(reply: AsyncIterable<string>, show: (doc: Node) => void) {
+  const markdown = streamMarkdown(markdownOf(view.state));
+  for await (const chunk of reply) show(markdown.push(chunk));
+  show(markdown.done());
+}
 ```
 
 [Message](/docs/message/) draws it.

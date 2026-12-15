@@ -5,7 +5,7 @@ A ready editor for `@editor-components/core`: the blocks, marks, keys and clipbo
 ## Installation
 
 ```bash
-npm i -E @editor-components/basic@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha @editor-components/core@alpha
+npm install @editor-components/basic @editor-components/extensions @editor-components/code-block @editor-components/core
 ```
 
 ## Usage

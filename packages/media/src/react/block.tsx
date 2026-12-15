@@ -9,6 +9,7 @@ import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMed
 
 type RootProps = Omit<NodeViewComponentProps, "nodeProps"> &
   MediaBlockOptions & {
+    /** Taken off the node view's props, so the `<figure>` doesn't get it; `Caption` shows the placeholder. */
     "data-placeholder"?: string;
   };
 
@@ -56,10 +57,13 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
  * handles. A press on it selects the block whole, as clicking an atom does; from the keyboard, the
  * arrows select it.
  */
-export const Frame = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div"> & { selectOnPress?: boolean }>(function MediaBlockFrame(
-  { selectOnPress = true, onMouseDown, ...props },
-  ref,
-) {
+export const Frame = forwardRef<
+  HTMLDivElement,
+  ComponentPropsWithoutRef<"div"> & {
+    /** Pressing it selects the block, unless the press is on a button, a link or a resize handle. Default true. */
+    selectOnPress?: boolean;
+  }
+>(function MediaBlockFrame({ selectOnPress = true, onMouseDown, ...props }, ref) {
   const block = useMediaBlock();
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: a press selects the block, as clicking an atom does; from the keyboard the arrows select it.
@@ -87,7 +91,13 @@ export const Frame = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div"> 
  * A handle to resize the block from one side, `[data-slot=media-resize][data-side]`. Not drawn
  * while the block can't be edited, isn't showing its source, or spans the column.
  */
-export function Resize({ side, ...props }: ComponentPropsWithoutRef<"div"> & { side: MediaResizeSide }) {
+export function Resize({
+  side,
+  ...props
+}: ComponentPropsWithoutRef<"div"> & {
+  /** The side it resizes from: `left`, `right` or `bottom`. */
+  side: MediaResizeSide;
+}) {
   const block = useMediaBlock();
   const labels = useMediaLabels();
   if (!block.editable || block.status !== "ready" || (side !== "bottom" && block.spans)) return null;
@@ -191,7 +201,15 @@ export function Status({ children, ...props }: ComponentPropsWithoutRef<"div">) 
  * The caption, the node's content: a `figcaption` with `data-placeholder` (`placeholder`, or
  * `MediaLabels`' caption) while the cursor is in an empty one.
  */
-export function Caption({ placeholder, children }: { placeholder?: string; children?: ReactNode }) {
+export function Caption({
+  placeholder,
+  children,
+}: {
+  /** Shown while the cursor is in an empty caption. Default `MediaLabels`' caption. */
+  placeholder?: string;
+  /** The caption's text: the node view's `children`. */
+  children?: ReactNode;
+}) {
   const block = useMediaBlock();
   const { contentDOMRef } = useNodeProps();
   const labels = useMediaLabels();

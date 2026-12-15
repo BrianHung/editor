@@ -93,7 +93,9 @@ import { cn } from "@/lib/utils";
  * An icon takes a `className` (its size, a color) and is `aria-hidden` unless told otherwise.
  */
 export interface EditorIconProps {
+  /** Its size and color: `size-4`, `text-muted-foreground`. */
   className?: string;
+  /** Hidden from screen readers unless set false, for an icon that is the only content of a labelled control. Default true. */
   "aria-hidden"?: boolean | "true" | "false";
 }
 

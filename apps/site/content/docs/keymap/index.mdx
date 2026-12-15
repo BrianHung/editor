@@ -1,6 +1,6 @@
 ---
 title: Keymap
-description: Which key does what in a message box. Keys run named commands; small key behaviours move them, a null key unbinds one, and priority decides who gets a key first.
+description: Which key does what, in any editor. Keys run named commands; small key behaviours move them, a null key unbinds one, and priority decides who gets a key first.
 ---
 
 import * as api from "@/docs/api";
@@ -17,11 +17,16 @@ Each is a plain ProseMirror `Command`, so `useCommand()(sendMessage)` or a butto
 
 ## Defaults
 
-With no options, Enter sends (⌘Enter too), Shift+Enter starts a line, and Escape cancels an edit. That is how ChatGPT, Claude, Slack and Notion's comments behave, so most boxes need nothing:
+With no options, Enter sends (⌘Enter too), Shift+Enter starts a line, and Escape cancels an edit. That is how most chat and comment boxes behave, so most need nothing. `defineMessage` and `MessageComposer` are the [message composer](/docs/message-composer/)'s registry file, copied into your project, not a package:
 
 ```tsx
+import { defineComposer } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
+
 <Editor.Root extension={union(defineComposer(), defineMessage())}>
-  <MessageComposer onSend={post}>
+  <MessageComposer onSend={({ text }) => post(text)}>
     <MessageComposer.Content />
   </MessageComposer>
 </Editor.Root>
@@ -36,27 +41,36 @@ Which key runs which command is a key behaviour: a small extension that binds on
 A box that sends on ⌘Enter, with Enter starting a line:
 
 ```tsx
-import { newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
 
 <Editor.Root extension={union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())}>
-  <MessageComposer onSend={post}>…</MessageComposer>
+  <MessageComposer onSend={({ text }) => post(text)}>…</MessageComposer>
 </Editor.Root>;
 ```
 
 One where Enter in a list starts the next item, and ↑ in an empty box edits your last message:
 
 ```tsx
+import { continueListOnSend, defineComposer, editLastOnArrowUp } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
+
 <Editor.Root extension={union(defineComposer(), continueListOnSend(), editLastOnArrowUp(), defineMessage())}>
-  <MessageComposer onEditLast={editLast} onSend={post}>…</MessageComposer>
+  <MessageComposer onEditLast={editLast} onSend={({ text }) => post(text)}>…</MessageComposer>
 </Editor.Root>
 ```
 
-### The familiar boxes
+`onEditLast` opens your last message to edit; [Message Composer](/docs/message-composer/#edit-your-last-message) has the whole recipe, the edit box and focus coming back included.
 
-The same parts build each app's box. The app names are only examples; nothing in the API is named for one.
+### Common boxes
 
-<AttrTable head={["A box like", "Its keys", "Its blocks"]} rows={api.keymapRecipes} />
+The same parts build each kind of box:
+
+<AttrTable head={["A box", "Its keys", "Its blocks"]} rows={api.keymapRecipes} />
 
 Which blocks a box takes is its schema's, not its keys': `defineMessage({ blocks: ["list", "code"] })` leaves quotes out, and a block left out loses its Markdown shortcut and its `/` item with it.
 
@@ -67,6 +81,7 @@ Which blocks a box takes is its schema's, not its keys': `defineMessage({ blocks
 ```ts
 import { sendMessage, sendOnModEnter } from "@editor-components/composer";
 import { Priority, union, withPriority } from "@editor-components/core";
+import { defineMessage } from "@/components/message-composer";
 
 // ⌘Enter and Alt+Enter both send.
 union(sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]), Priority.high), defineMessage());
@@ -75,6 +90,10 @@ union(sendOnModEnter(), withPriority(sendMessage.bind(["Mod-Enter", "Alt-Enter"]
 `bind([])` takes the command off its keys, so they reach whatever is bound below. Here Shift+Enter falls through to a hard break:
 
 ```ts
+import { newLine } from "@editor-components/composer";
+import { Priority, union, withPriority } from "@editor-components/core";
+import { defineMessage } from "@/components/message-composer";
+
 union(withPriority(newLine.bind([]), Priority.high), defineMessage());
 ```
 
@@ -85,8 +104,9 @@ The same `bind` moves any feature's shortcut, page or box: each is a named comma
 <AttrTable head={["Command", "Package", "Default"]} rows={api.featureCommands} />
 
 ```ts
-import { editLink } from "@editor-components/link-popover";
-import { focusToolbar } from "@editor-components/toolbar";
+import { union } from "@editor-components/core";
+import { defineLinkPopover, editLink } from "@editor-components/link-popover";
+import { defineBubbleMenu, focusToolbar } from "@editor-components/toolbar";
 
 // ⌘⇧K edits a link, ⌘K is left to the app, and no key moves into the toolbar.
 union(defineLinkPopover(), editLink.bind(["Mod-Shift-k"]), defineBubbleMenu(), focusToolbar.bind([]));
@@ -100,6 +120,7 @@ A key bound to `null` reaches no keymap below it, whatever the modifier order. T
 
 ```ts
 import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
+import { defineMessage } from "@/components/message-composer";
 
 union(withPriority(defineKeymap({ Tab: null }), Priority.highest), defineMessage());
 ```
@@ -116,6 +137,8 @@ The menu's keys are named commands too, `completionKeys` from `@editor-component
 
 ```ts
 import { completionKeys } from "@editor-components/autocomplete";
+import { defineComposer } from "@editor-components/composer";
+import { union } from "@editor-components/core";
 
 // Tab picks; Enter goes on to the box, even with a menu open.
 union(defineComposer(), completionKeys.pick.bind(["Tab"]));
@@ -127,6 +150,7 @@ union(defineComposer(), completionKeys.pick.bind(["Tab"]));
 
 ```tsx
 import { useKeymap } from "@editor-components/react";
+import { useState } from "react";
 
 function ModelSelect() {
   const [open, setOpen] = useState(false);

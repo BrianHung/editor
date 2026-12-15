@@ -19,7 +19,7 @@ import media from "@/registry/media-controls.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/video-controls.json" />
+<PackageManagers dlx="shadcn@latest add @editor/video-controls" />
 
 Adds `components/ui/video-controls.tsx` and `media-controls.tsx`, and installs the packages they use.
 
@@ -31,7 +31,7 @@ Adds `components/ui/video-controls.tsx` and `media-controls.tsx`, and installs t
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/media@alpha @editor-components/toolbar@alpha @base-ui/react sf-symbols-lib react-aria" />
+<RegistryInstall items="video-controls" />
 
 </Step>
 
@@ -46,7 +46,7 @@ Adds `components/ui/video-controls.tsx` and `media-controls.tsx`, and installs t
 
 <Step title="Update the import paths to match your project setup." />
 
-It uses `editor-menu`, `editor-tooltip` and `editor-icons`; add them the same way.
+<RegistryNeeds items="video-controls" />
 
 </Steps>
 
@@ -54,7 +54,7 @@ It uses `editor-menu`, `editor-tooltip` and `editor-icons`; add them the same wa
 
 <TabPanel label="Headless">
 
-<PackageManagers install="-E @editor-components/media@alpha" />
+<PackageManagers install="@editor-components/media" />
 
 The package alone is the image, video and file nodes, their uploads and commands, with no React. `@editor-components/media/react` adds their views and the `useVideoToolbar` and `useVideoPicker` hooks.
 
@@ -65,6 +65,7 @@ The package alone is the image, video and file nodes, their uploads and commands
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineVideo } from "@editor-components/media";
@@ -93,6 +94,29 @@ The node is `video`. Its caption is its inline content; its attributes are `src`
 
 A link to a video site isn't a file the browser can play. Given to a video's picker, it becomes an embed when the editor has [Embed](/docs/embed/), which plays it in the site's own player.
 
+## Anatomy
+
+A video has the same two layers as an [image](/docs/image/#anatomy): `VideoView`, a node view on the `MediaBlock` parts (`defineVideoViews({ component })` takes one of your own), and `VideoControls`, which is `VideoToolbar` and `VideoPicker`. The toolbar is Media Controls' parts on `useVideoToolbar()`:
+
+```tsx
+import { useVideoToolbar } from "@editor-components/media/react";
+import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaReplaceButton, MediaToolbar } from "@/components/ui/media-controls";
+
+export function MyVideoToolbar() {
+  const toolbar = useVideoToolbar();
+  return (
+    <MediaToolbar toolbar={toolbar} label="Video">
+      <MediaAlignMenu toolbar={toolbar} sizes />
+      <MediaCaptionButton toolbar={toolbar} />
+      <MediaReplaceButton toolbar={toolbar} />
+      <MediaDeleteButton toolbar={toolbar} />
+    </MediaToolbar>
+  );
+}
+```
+
+`VideoPicker` is `MediaPicker`, with an Upload and a Link tab, on `useVideoPicker()`.
+
 ## Media blocks
 
 Images, videos, files and embeds are media blocks, from `@editor-components/media`: each is selected whole, has a picker for its source and the same keys, and all but files have a caption, a width and an alignment.
@@ -108,3 +132,15 @@ A file uploads into a block that is already in the document. Its `upload` attrib
 ### defineVideo
 
 <PropsTable rows={api.videoOptions} />
+
+### Data attributes
+
+Built on the [Media Block parts](/docs/media-block-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="mediaBlock" />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="video" />

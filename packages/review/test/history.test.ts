@@ -22,7 +22,7 @@ import {
 } from "../src";
 import { reviewBaseOf, reviewOf } from "../src/review";
 
-const extension = union(defineBasicExtension(), defineReview(), defineMode("edit"));
+const extension = union(defineBasicExtension(), defineReview(), defineMode({ mode: "edit" }));
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
@@ -253,7 +253,10 @@ test("with prosemirror-collab, an accept sends nothing, so a peer without review
 });
 
 test("the review doesn't read the history's state: with the history after it, at the lowest priority, âŒ˜Z still takes back an accept", () => {
-  current = setup(union(defineReview(), defineMode("edit"), withPriority(defineBasicExtension(), Priority.lowest)), "<p>Hello brave world</p><p>Other</p>");
+  current = setup(
+    union(defineReview(), defineMode({ mode: "edit" }), withPriority(defineBasicExtension(), Priority.lowest)),
+    "<p>Hello brave world</p><p>Other</p>",
+  );
   const { run, view } = current;
   run(showReview("<p>Hello world</p><p>Other</p>"));
   view.dispatch(view.state.tr.insertText("!", view.state.doc.content.size - 1));
@@ -365,7 +368,7 @@ test("random accepts, edits, undos and redos: an accept is never taken back by â
 });
 
 test("acceptAllChanges with suggestions and reviewed blocks: undo takes the blocks back first, then the suggestions, each step a state that was", () => {
-  current = setup(union(defineBasicExtension(), defineReview(), defineSuggestions(), defineMode("edit")), "<p>Hello brave world</p><p>Other</p>");
+  current = setup(union(defineBasicExtension(), defineReview(), defineSuggestions(), defineMode({ mode: "edit" })), "<p>Hello brave world</p><p>Other</p>");
   const { run, view } = current;
   run(showReview("<p>Hello world</p><p>Other</p>"));
   run(proposeEdit((state, dispatch) => (dispatch?.(state.tr.insertText("!", state.doc.content.size - 1)), true)));

@@ -18,7 +18,7 @@ import source from "@/registry/page-header.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-header.json" />
+<PackageManagers dlx="shadcn@latest add @editor/page-header" />
 
 Adds `components/ui/page-header.tsx` and installs the packages it uses.
 
@@ -30,7 +30,7 @@ Adds `components/ui/page-header.tsx` and installs the packages it uses.
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/page@alpha @base-ui/react sf-symbols-lib react-aria" />
+<RegistryInstall items="page-header" />
 
 </Step>
 
@@ -40,7 +40,7 @@ Adds `components/ui/page-header.tsx` and installs the packages it uses.
   <Code title="components/ui/page-header.tsx" label="page-header.tsx" code={source} />
 </CodeTabs>
 
-It uses `editor-icons`, `editor-menu`, `emoji-picker` and `media-controls`; add them the same way.
+<RegistryNeeds items="page-header" />
 
 </Step>
 
@@ -52,7 +52,7 @@ It uses `editor-icons`, `editor-menu`, `emoji-picker` and `media-controls`; add 
 
 <TabPanel label="Headless">
 
-<PackageManagers install="-E @editor-components/page@alpha" />
+<PackageManagers install="@editor-components/page" />
 
 `@editor-components/page/react` has the unstyled `PageHeader` parts and the `usePageHeader()` and `usePageAttrs()` hooks, for a header of your own.
 
@@ -86,6 +86,22 @@ Without `PageEditor`, add `definePageAttrs()` and `definePageTitle()` from `@edi
 
 Add icon and Add cover show while the pointer is on the header or the title, and pick an emoji and a cover from the gallery. The icon opens a picker of emoji or an image link. The cover has Change cover and Reposition: drag the image, or press ↑ and ↓, then Save position. `PageSettingsMenu` sets the typeface (Default, Serif or Mono), Small text and Full width; `PageAppearanceItems` puts the same items in a menu of your own.
 
+## Anatomy
+
+The header goes in the page editor's root, right before the text; the settings menu anywhere inside it:
+
+```tsx
+import { definePage, PageEditor } from "@/components/page-editor";
+import { PageHeader, PageSettingsMenu } from "@/components/ui/page-header";
+
+<PageEditor.Root extension={definePage({ title: "Untitled" })}>
+  <PageHeader />
+  <PageEditor.Content />
+  <PageSettingsMenu />
+  <PageEditor.Controls />
+</PageEditor.Root>
+```
+
 ## Settings
 
 The settings are attributes of the `doc` node, so they save with the document's JSON, undo like any edit, and merge one by one in collaboration. `setPageAttrs` changes any of them in one step:
@@ -112,3 +128,9 @@ The editor's element gets `data-font` and `data-small-text`, which the styleshee
 ### Parts
 
 <DefList rows={api.pageHeaderParts} />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="page-header" />

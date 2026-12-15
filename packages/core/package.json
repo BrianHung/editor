@@ -1,6 +1,6 @@
 {
   "name": "@editor-components/core",
-  "version": "1.0.0-alpha.0",
+  "version": "1.0.0-alpha.1",
   "description": "A ProseMirror editor made of extensions (nodes, marks, keys, input rules, plugins) combined with union(), and helpers over ProseMirror's state and view.",
   "keywords": [
     "prosemirror",
@@ -68,7 +68,7 @@
     "prosemirror-tables": "^1.8.5",
     "prosemirror-test-builder": "^1.1.1",
     "prosemirror-transform": "^1.12.8",
-    "prosemirror-view": "^1.44.3",
+    "prosemirror-view": "1.44.3",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"

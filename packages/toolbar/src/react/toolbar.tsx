@@ -102,6 +102,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 export interface MarkProps extends Omit<ButtonProps, "command" | "active"> {
   /** The mark's name in the schema: `"strong"`, `"em"`, `"code"`. */
   mark: string;
+  /** The mark's attributes, to toggle one with these only. */
   attrs?: Attrs;
 }
 
@@ -116,6 +117,7 @@ export const Mark = forwardRef<HTMLButtonElement, MarkProps>(function Mark({ mar
 export interface BlockProps extends Omit<ButtonProps, "command" | "active"> {
   /** The textblock's name: `"heading"`, `"code_block"`. Pressed again, it turns back into a paragraph. */
   node: string;
+  /** The node's attributes: `{ level: 2 }` for a second-level heading. */
   attrs?: Attrs;
 }
 
@@ -127,7 +129,13 @@ export const Block = forwardRef<HTMLButtonElement, BlockProps>(function Block({ 
 });
 
 /** A line between groups of buttons: React Aria's `useSeparator`, across the toolbar's direction. */
-export function Separator({ orientation = "vertical", ...props }: ComponentPropsWithoutRef<"div"> & { orientation?: "horizontal" | "vertical" }) {
+export function Separator({
+  orientation = "vertical",
+  ...props
+}: ComponentPropsWithoutRef<"div"> & {
+  /** Which way the line runs; a toolbar's row needs a vertical one. Default `"vertical"`. */
+  orientation?: "horizontal" | "vertical";
+}) {
   const { separatorProps } = useSeparator({ orientation, elementType: "div" });
   return <div data-slot="toolbar-separator" {...mergeProps(separatorProps, props)} />;
 }

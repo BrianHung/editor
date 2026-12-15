@@ -19,7 +19,7 @@ import media from "@/registry/media-controls.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/file-block.json" />
+<PackageManagers dlx="shadcn@latest add @editor/file-block" />
 
 Adds `components/ui/file-block.tsx` and `media-controls.tsx`, and installs the packages they use.
 
@@ -31,7 +31,7 @@ Adds `components/ui/file-block.tsx` and `media-controls.tsx`, and installs the p
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/media@alpha @base-ui/react sf-symbols-lib" />
+<RegistryInstall items="file-block" />
 
 </Step>
 
@@ -46,7 +46,7 @@ Adds `components/ui/file-block.tsx` and `media-controls.tsx`, and installs the p
 
 <Step title="Update the import paths to match your project setup." />
 
-It uses `editor-menu` and `editor-icons`; add them the same way.
+<RegistryNeeds items="file-block" />
 
 </Steps>
 
@@ -54,7 +54,7 @@ It uses `editor-menu` and `editor-icons`; add them the same way.
 
 <TabPanel label="Headless">
 
-<PackageManagers install="-E @editor-components/media@alpha" />
+<PackageManagers install="@editor-components/media" />
 
 The package alone is the image, video and file nodes, their uploads and commands, with no React. `@editor-components/media/react` adds their views, `FileRow` and `useFileBlock` for a view of your own, and `useFilePicker`.
 
@@ -65,6 +65,7 @@ The package alone is the image, video and file nodes, their uploads and commands
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineFile, defineImage, defineMediaUpload } from "@editor-components/media";
@@ -94,6 +95,34 @@ The node is `file`, an atom with `src`, `name`, `size` (bytes), `mimeType` and `
 
 While a file uploads, the block is already in the document with its name and size, and its `upload` attribute says so, so a collaborator sees it uploading. The progress and a failure live beside the document, on the peer that uploads it.
 
+## Anatomy
+
+`defineFileBlock()` draws a file with `FileBlock`, a node view on the headless `MediaBlock` parts: the file's icon, name and size in the frame, and its upload's status. `FilePicker` is a Base UI popover on `useFilePicker()`, for a file block waiting for its file:
+
+```tsx
+import { MediaBlock, useFileBlock } from "@editor-components/media/react";
+import type { NodeViewComponentProps } from "@editor-components/react";
+import { forwardRef } from "react";
+
+function Row() {
+  const { name, sizeLabel } = useFileBlock();
+  return (
+    <span>
+      {name} · {sizeLabel}
+    </span>
+  );
+}
+
+export const FileView = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: _, children: __, ...props }, ref) => (
+  <MediaBlock.Root {...props} ref={ref} fill>
+    <MediaBlock.Frame>
+      <Row />
+      <MediaBlock.Status />
+    </MediaBlock.Frame>
+  </MediaBlock.Root>
+));
+```
+
 ## API Reference
 
 ### defineFile
@@ -107,3 +136,15 @@ While a file uploads, the block is already in the document with its name and siz
 ### Commands
 
 <DefList rows={api.fileCommands} />
+
+### Data attributes
+
+Built on the [Media Block parts](/docs/media-block-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="mediaBlock" />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="file" />

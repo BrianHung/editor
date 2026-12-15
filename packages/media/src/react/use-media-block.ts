@@ -59,7 +59,9 @@ export interface MediaBlockOptions {
 
 /** A media block's node view: its state, and the props for each of its parts. */
 export interface UseMediaBlock {
+  /** The block's node. */
   node: Node;
+  /** Where the block is in the document now. */
   getPos: () => number;
   /** Selected whole. */
   selected: boolean;
@@ -67,7 +69,9 @@ export interface UseMediaBlock {
   inCaption: boolean;
   /** Its picker is open. */
   pickerOpen: boolean;
+  /** Whether the editor's mode can change it. */
   editable: boolean;
+  /** `empty`, `uploading`, `failed`, `stale` (its upload went away) or `ready`. */
   status: MediaStatus;
   /** The name of the file uploading into it, here or on another peer, as the document keeps it. */
   uploadName: string | null;
@@ -79,6 +83,7 @@ export interface UseMediaBlock {
   progress: number | null;
   /** What it shows: the file uploading here, else its source; empty when there is neither. */
   src: string;
+  /** Where it sits in its column: `start`, `center` or `end`. */
   align: MediaAlign;
   /** Its width now, live while a handle is dragged: CSS pixels, a share of the column (`"100%"`), or null for its default. */
   width: MediaWidth;
@@ -90,6 +95,7 @@ export interface UseMediaBlock {
   aspectRatio: number | null;
   /** The least width and height its handles give, in CSS pixels. */
   minWidth: number;
+  /** The least height the bottom handle gives, in CSS pixels. */
   minHeight: number;
   /** A handle is being dragged. */
   resizing: boolean;

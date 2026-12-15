@@ -1,0 +1,164 @@
+---
+title: Concepts
+description: How the editor is put together, from the document and its schema to extensions, commands and modes.
+---
+
+The editor is ProseMirror with a small layer on top. ProseMirror keeps the document, the selection and the history; this layer decides how an editor is configured. Read this page top to bottom once; the other pages assume it.
+
+## Document and schema
+
+A document is a tree of nodes, with marks on its text. The **schema** says which nodes and marks exist and how they nest: a `paragraph` holds text, a `bullet_list` holds `list_item`s, `strong` marks bold text. Names are ProseMirror's own where one exists, so documents stay portable.
+
+You don't write the schema by hand. Each feature brings its nodes and marks, and the editor's schema is what its extensions add up to:
+
+```ts
+import { createState } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+
+const state = createState(defineBasicExtension(), { content: "<h1>Notes</h1><p>Hello</p>" });
+state.schema.nodes.heading; // the heading node type
+```
+
+The schema is fixed once a state exists. To use a schema you already have (a collaboration document's, or a Tiptap app's), pass it: `createState(extension, { schema })`. See [Use with ProseMirror](/docs/prosemirror/).
+
+## State and transactions
+
+An `EditorState` is a value: the document, the selection and every plugin's state. It never changes in place. A **transaction** describes a change, and applying it gives the next state:
+
+```ts
+const tr = state.tr.insertText("Hi ", 1);
+const next = state.apply(tr);
+```
+
+A view shows a state and turns what the person does into transactions. In React, `Editor.Root` owns the view and its state; `useEditorState` reads it, and re-renders only when what you select changes:
+
+```tsx
+import { Editor, useEditorState } from "@editor-components/react";
+import { defineBasicExtension } from "@editor-components/basic";
+
+const extension = defineBasicExtension();
+
+function WordCount() {
+  const words = useEditorState((state) => state.doc.textContent.split(/\s+/).filter(Boolean).length);
+  return <span>{words} words</span>;
+}
+
+export function Notes() {
+  return (
+    <Editor.Root extension={extension}>
+      <Editor.Content aria-label="Notes" />
+      <WordCount />
+    </Editor.Root>
+  );
+}
+```
+
+## Commands
+
+A **command** is ProseMirror's: a function `(state, dispatch?, view?) => boolean`. Called without `dispatch`, it only answers whether it would apply, which is how a button knows to disable itself. Called with it, it applies.
+
+```ts
+import { toggleBold } from "@editor-components/extensions/bold";
+
+const canBold = toggleBold(view.state); // asks
+toggleBold(view.state, view.dispatch); // does
+```
+
+A command that needs arguments is a creator that returns one: `insertTable({ rows: 3, columns: 3 })`. A command that takes none is the command itself: `toggleBold`, never `toggleBold()`. `sequence(a, b)` runs commands as one transaction, and one undo step.
+
+In React, `useCommand()` runs a command on the editor it is inside, and a toolbar's `Toolbar.Button` takes one as its `command`.
+
+## Extensions
+
+An **extension** is a value that configures an editor: nodes, marks, plugins, keys, input rules, node views. Each feature is a function named `define<Feature>` that takes one optional options object and returns one. `union` combines them into one, which is what an editor is given:
+
+```ts
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineTable } from "@editor-components/table";
+import { defineMath } from "@editor-components/math";
+
+const extension = union(defineBasicExtension(), defineTable(), defineMath({ inline: false }));
+```
+
+`union` flattens nested unions, and a part added twice (the same value) is kept once. Make an extension once, outside your components: a new value each render would reconfigure the editor each render.
+
+### Priority
+
+Where two extensions both want the same thing (a key, a paste), the one with the higher **priority** goes first. By default, the one listed first wins. `withPriority` moves an extension up or down:
+
+```ts
+import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+
+const mine = withPriority(defineKeymap({ "Mod-s": () => true }), Priority.high);
+const withSave = union(defineBasicExtension(), mine);
+```
+
+[Keymap](/docs/keymap/) covers keys, named commands and rebinding.
+
+### Facets
+
+A **facet** is an extension point that any package can define and any extension can add to. Nodes, marks, plugins and keymaps are themselves facets (`facets.nodes`, `facets.plugins` …). `facetValue(state, facet)` reads what was added, combined, highest priority first:
+
+```ts
+import { defineFacet, facetValue, union } from "@editor-components/core";
+
+const toolbarButtons = defineFacet<string>();
+const withButtons = union(toolbarButtons.of("bold"), toolbarButtons.of("link"));
+
+facetValue(state, toolbarButtons); // ["bold", "link"] in an editor made from withButtons
+```
+
+### Compartments
+
+A **compartment** is a part of the configuration you can swap while the editor runs, without making a new state: turn a feature on or off, change an option. It holds plugins, keys, rules and facet inputs, never nodes or marks, since the schema is fixed.
+
+```ts
+import { createState, defineCompartment, union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineTypography } from "@editor-components/extensions/typography";
+
+const typography = defineCompartment();
+const start = createState(union(defineBasicExtension(), typography.of(defineTypography())));
+
+view.updateState(typography.reconfigure(view.state, union()));
+```
+
+Plugins in both configurations keep their state. In React, `useCompartment(compartment, extension)` does this while a component is mounted.
+
+## Effects and events
+
+A transaction can carry typed **effects** to a plugin's state, in place of an untyped `setMeta`. An effect no state keeps is an **event**, which listeners hear once the view has applied it:
+
+```ts
+import { addEffects, defineEffect, onEffect, transactionListeners, union } from "@editor-components/core";
+
+const cancelled = defineEffect<null>();
+const listening = union(
+  onEffect(cancelled, () => console.log("cancelled")),
+  transactionListeners.of(({ startState, state }) => {
+    if (state.doc !== startState.doc) save(state.doc.toJSON());
+  }),
+);
+
+view.dispatch(addEffects(view.state.tr, cancelled.of(null)));
+```
+
+## Modes
+
+A **mode** says what the person may do: `"edit"` (the default), `"suggest"` (edits become suggestions, with `@editor-components/review`), `"comment"` or `"view"`. It is held in a compartment, so it changes without a new state:
+
+```ts
+import { createState, defineMode, setMode, union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+
+const readOnly = createState(union(defineBasicExtension(), defineMode({ mode: "view" })));
+const commenting = setMode(readOnly, "comment");
+```
+
+`Editor.Root` takes it as its `mode` prop, and puts `data-mode` on the text. [Modes](/docs/modes/) has the details.
+
+## Parts and styles
+
+The React parts render no styles. Each exposes its state as ARIA and `data-*` attributes (`data-highlighted`, `data-empty`), and names itself with `data-slot`. The registry's components are those parts with Tailwind classes, copied into your project. The [headless parts](/docs/editor-parts/) document each part, and [Theming](/docs/theming/) how to restyle them.

@@ -10,6 +10,10 @@ import source from "@/registry/block-handle.tsx?raw";
 import blockMenu from "@/registry/block-menu.tsx?raw";
 import { BlockHandleWithOwnMenu } from "@/pages/examples/composition/block-handle-menu";
 import ownMenuDemo from "@/pages/examples/composition/block-handle-menu.tsx?raw";
+import { BlockHandleAppActions } from "@/pages/examples/block-handle/app-actions";
+import appActionsDemo from "@/pages/examples/block-handle/app-actions.tsx?raw";
+import { BlockHandleRestyled } from "@/pages/examples/block-handle/restyled";
+import restyledDemo from "@/pages/examples/block-handle/restyled.tsx?raw";
 
 <ComponentPreview code={demo}>
   <BlockHandleDemo />
@@ -21,7 +25,7 @@ import ownMenuDemo from "@/pages/examples/composition/block-handle-menu.tsx?raw"
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/block-handle.json" />
+<PackageManagers dlx="shadcn@latest add @editor/block-handle" />
 
 </TabPanel>
 
@@ -31,7 +35,7 @@ import ownMenuDemo from "@/pages/examples/composition/block-handle-menu.tsx?raw"
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/block-handle@alpha @base-ui/react sf-symbols-lib prosemirror-dropcursor" />
+<RegistryInstall items="block-handle" />
 
 </Step>
 
@@ -42,7 +46,7 @@ import ownMenuDemo from "@/pages/examples/composition/block-handle-menu.tsx?raw"
   <Code title="components/ui/block-menu.tsx" label="block-menu.tsx" code={blockMenu} />
 </CodeTabs>
 
-They use `editor-menu`, `color-menu`, `editor-tooltip`, `editor-icons`, `block-types` and `formatting-toolbar`; add them the same way.
+<RegistryNeeds items="block-handle" />
 
 </Step>
 
@@ -59,23 +63,25 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
-```
 
-```tsx
 <Editor.Root extension={extension}>
   <Editor.Content className="pl-12" />
   <BlockHandle />
-</Editor.Root>
+</Editor.Root>;
 ```
 
-Leave room beside the text for the handle. Drag ⋮⋮ to move the block, with a line where it will drop. Click it, or press ⌘/ in the text (the named command `showBlockMenu`, which `showBlockMenu.bind(keys)` moves), for the block's menu (`BlockMenuItems`, from `block-menu`): Turn into, Color, Copy link to block, Duplicate, Move, Delete, Comment (with `onComment`), Suggest edits (with `onSuggestEdits`), your own actions as `children`, and who last edited the block (`lastEdited`). + adds a block below and types `/` in it, for a slash menu; beside a list item or a to-do, the new block is another item of that list, as in Notion (`addBlock` from `@editor-components/extensions/block-actions`).
+Leave room beside the text for the handle. Drag ⋮⋮ to move the block, with a line where it will drop. Click it, or press ⌘/ in the text (the named command `showBlockMenu`, which `showBlockMenu.bind(keys)` moves), for the block's menu (`BlockMenuItems`, from `block-menu`): Turn into, Color, Copy link to block, Duplicate, Move, Delete, Comment (with `onComment`), Suggest edits (with `onSuggestEdits`), your own actions as `children`, and who last edited the block (`lastEdited`). + adds a block below and types `/` in it, for a slash menu; beside a list item or a to-do, the new block is another item of that list (`addBlock` from `@editor-components/extensions/block-actions`).
 
 ## Anatomy
 
 `BlockHandle` is an arrangement of its parts. Arrange them yourself to leave out +, or to give the handle a menu of your own:
 
 ```tsx
+import { BlockHandle } from "@/components/ui/block-handle";
+import { BlockMenuItems } from "@/components/ui/block-menu";
+
 <BlockHandle.Root>
   <BlockHandle.Positioner>
     <BlockHandle.Add />
@@ -108,6 +114,24 @@ The handle here has no +, and its menu is the app's: three actions on `useBlockM
 </ComponentPreview>
 
 ```tsx
+import { Menu } from "@base-ui/react/menu";
+import { duplicateBlock } from "@editor-components/extensions/block-actions";
+import { useEditorView } from "@editor-components/react";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { onBlock, useBlockMenu } from "@/components/ui/block-menu";
+import { EditorMenuItem } from "@/components/ui/editor-menu";
+
+function ShortMenu() {
+  const { block } = useBlockMenu();
+  const view = useEditorView();
+  if (!block || !view) return null;
+  return (
+    <Menu.List aria-label="Block">
+      <EditorMenuItem onClick={() => onBlock(block, duplicateBlock)(view.state, view.dispatch, view)}>Duplicate</EditorMenuItem>
+    </Menu.List>
+  );
+}
+
 <BlockHandle.Root>
   <BlockHandle.Positioner>
     <BlockHandle.Menu>
@@ -122,24 +146,32 @@ The handle here has no +, and its menu is the app's: three actions on `useBlockM
 
 The menu's keys (⌘⌃L, ⌘⇧M, ⌘⇧⌥X) are `useBlockMenuKeys()`, which `BlockHandle` binds; call it beside a handle of your own that keeps them.
 
-### More actions
+### Actions that change the app
 
-`children` adds actions to the default menu, in a group of their own:
+`children` adds actions to the default menu, in a group of their own. Here Pin to the top writes the block's text into the app's own state, which the list above the editor shows; `lastEdited` fills the menu's footer.
 
-```tsx
-<BlockHandle onComment={openThread} lastEdited={(block) => authorOf(block)}>
-  <MoveToItem />
-</BlockHandle>
-```
+<ComponentPreview code={appActionsDemo}>
+  <BlockHandleAppActions />
+</ComponentPreview>
+
+### Restyled
+
+The handle, the drop line and selected blocks read `--editor-handle-*`, `--editor-drop-indicator-*` and `--editor-block-selection`, so tokens on a wrapping element restyle them inside it alone. `slash={false}` makes + add an empty block without opening a slash menu.
+
+<ComponentPreview code={restyledDemo}>
+  <BlockHandleRestyled />
+</ComponentPreview>
 
 ## Selecting several blocks
 
 With `defineBlockSelection` from `@editor-components/block-selection`, blocks can be selected as blocks rather than as their text. Each one gets `data-block-selected`, which `@editor-components/block-selection/styles.css` shades with `--editor-block-selection`. The handle of any selected block acts on all of them: dragging moves them together, and the menu's actions apply to each.
 
 ```tsx
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineBlockSelection } from "@editor-components/block-selection";
+import { union } from "@editor-components/core";
 
-const extension = union(defineBasicExtension(), defineBlockSelection());
+const blocks = union(defineBasicExtension(), defineBlockSelection());
 ```
 
 <AttrTable head={["Keys", "Action"]} rows={api.blockSelectionKeys} />
@@ -164,3 +196,15 @@ if (isBlockSelection(view.state.selection)) view.state.selection.blocks; // [{ n
 ### BlockHandle
 
 <PropsTable rows={api.blockHandleProps} />
+
+### Data attributes
+
+Built on the [Block Handle parts](/docs/block-handle-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="blockHandle" />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="block-handle" />

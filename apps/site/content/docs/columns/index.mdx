@@ -18,7 +18,7 @@ import source from "@/registry/column-controls.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/column-controls.json" />
+<PackageManagers dlx="shadcn@latest add @editor/column-controls" />
 
 Adds `components/ui/column-controls.tsx` and installs the packages it uses.
 
@@ -30,7 +30,7 @@ Adds `components/ui/column-controls.tsx` and installs the packages it uses.
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/columns@alpha @base-ui/react" />
+<RegistryInstall items="column-controls" />
 
 </Step>
 
@@ -39,6 +39,8 @@ Adds `components/ui/column-controls.tsx` and installs the packages it uses.
 <CodeTabs collapse={10}>
   <Code title="components/ui/column-controls.tsx" label="column-controls.tsx" code={source} />
 </CodeTabs>
+
+<RegistryNeeds items="column-controls" />
 
 </Step>
 
@@ -50,7 +52,7 @@ Adds `components/ui/column-controls.tsx` and installs the packages it uses.
 
 <TabPanel label="Headless">
 
-<PackageManagers install="-E @editor-components/columns@alpha" />
+<PackageManagers install="@editor-components/columns" />
 
 The package alone is the nodes, the drop beside a block, the keys and the commands, with no React. `@editor-components/columns/react` adds the `useColumnResize` hook.
 
@@ -61,6 +63,7 @@ The package alone is the nodes, the drop beside a block, the keys and the comman
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineColumns } from "@editor-components/columns";
@@ -88,6 +91,30 @@ The nodes are `column_list`, a row of two or more columns, and `column`, which h
 
 `@editor-components/columns/styles.css` lays them out from the `--editor-column-*` tokens: the gap, the line shown where a dragged block will go (`[data-column-drop="left"]` or `"right"` on that block), and the resize handle. Below 40rem the columns stand one under another.
 
+## Anatomy
+
+Columns are nodes, drawn by the editor, and one control: `ColumnControls`, a Base UI popover over the gap between two columns, holding the resize handle from `useColumnResize()`:
+
+```tsx
+import { Popover } from "@base-ui/react/popover";
+import { useColumnResize } from "@editor-components/columns/react";
+
+export function MyColumnControls() {
+  const resize = useColumnResize();
+  return (
+    <Popover.Root open={resize.open}>
+      <Popover.Portal>
+        <Popover.Positioner anchor={resize.anchor}>
+          <Popover.Popup {...resize.handleProps} />
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+```
+
+The drop beside a block, which makes a row, comes from the [block handle](/docs/block-handle/)'s drag.
+
 ## Examples
 
 ### Your own handle
@@ -108,3 +135,9 @@ function ResizeHandle() {
 ### Commands
 
 <DefList rows={api.columnsCommands} />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="columns" />

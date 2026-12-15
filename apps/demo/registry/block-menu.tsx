@@ -150,6 +150,7 @@ export function BlockMenuContent({
 
 /** Who last changed a block and when, as the host knows it: authorship lives outside the document. */
 export interface LastEdited {
+  /** Who: a person's or an agent's name. */
   name: string;
   /** A picture beside the name: an `<img>` or initials. */
   avatar?: ReactNode;
@@ -542,7 +543,18 @@ function useBlockKinds(block: BlockRange, open: boolean) {
  * A ⋯ button that opens the menu of the block at `getPos()`: `children`, the same actions as the
  * handle's (`BlockMenuItems`) by default. For a block's own header: a code block's.
  */
-export function BlockActionsButton({ getPos, className, children = <BlockMenuItems /> }: { getPos: () => number; className?: string; children?: ReactNode }) {
+export function BlockActionsButton({
+  getPos,
+  className,
+  children = <BlockMenuItems />,
+}: {
+  /** The block's position, as a node view's `getPos` gives it. */
+  getPos: () => number;
+  /** Classes for the ⋯ button. */
+  className?: string;
+  /** The menu's items. Default `<BlockMenuItems />`. */
+  children?: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const block = useEditorState(
     (state) => (open ? nodeRangeAt(state, getPos()) : null),

@@ -109,7 +109,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
   });
 
   test("in a mode that rewrites or refuses edits, sequence still makes every step, for the mode to judge the transaction it dispatches", () => {
-    const state = createState(union(defineNodes(nodes), defineMarks(marks), defineMode("suggest")), { content: "<p>ab</p>" });
+    const state = createState(union(defineNodes(nodes), defineMarks(marks), defineMode({ mode: "suggest" })), { content: "<p>ab</p>" });
     const type =
       (text: string): Command =>
       (state, dispatch) => (dispatch?.(state.tr.insertText(text, 2)), true);

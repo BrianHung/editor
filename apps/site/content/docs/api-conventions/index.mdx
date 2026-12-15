@@ -16,13 +16,22 @@ A package's root entry is plain TypeScript over ProseMirror and never imports Re
 An extension comes from a function named `define<Feature>`. It takes one optional options object, never positional arguments, and returns an `Extension` you combine with `union`.
 
 ```ts
+import { union } from "@editor-components/core";
+import { defineHeading } from "@editor-components/extensions/heading";
+import { defineMath } from "@editor-components/math";
+import { defineMathViews } from "@editor-components/math/react";
+
 union(defineHeading({ levels: 4 }), defineMath(), defineMathViews());
 ```
 
 Where what it defines is keyed by node or mark name, the one argument is that map, as ProseMirror's `nodeViews` prop is:
 
 ```ts
-defineNodeViews({ table: (node) => new TableView(node) });
+import { defineNodeViews } from "@editor-components/core";
+import { ImageView } from "@editor-components/media/react";
+import { defineNodeComponents } from "@editor-components/react";
+
+defineNodeViews({ horizontal_rule: () => ({ dom: document.createElement("hr") }) });
 defineNodeComponents({ image: ImageView });
 ```
 
@@ -30,14 +39,17 @@ React node views come from `define<Feature>Views()` in the `/react` entry, plura
 
 ## Commands
 
-Commands follow ProseMirror's own packages: a command with no arguments is a `Command` value, as `joinBackward` and `undo` are, and one with arguments is a creator that returns one. A house rule goes further than prosemirror-commands, whose `splitBlockAs(splitNode?)` can be called with nothing: a creator's caller always gives it something, a command whose arguments would all be optional is the value, acting on the selection or with its defaults, and the configured form is a creator of its own with the argument required. `…At(pos)` names one for an explicit target (`toggleCodeWrap` and `toggleCodeWrapAt(pos)`), and `…With` or `…To` one for a configured form (`openFind` and `openFindWith(query)`, `closeMath` and `closeMathTo(exit)`). A setter may keep an optional trailing position: `setCodeLanguage(language, pos?)`. `scripts/check-commands.mjs` holds every package to it.
+Commands follow ProseMirror's own packages: a command with no arguments is a `Command` value, as `joinBackward` and `undo` are, and one with arguments is a creator that returns one. A house rule goes further than prosemirror-commands, whose `splitBlockAs(splitNode?)` can be called with nothing: a creator's caller always gives it something, a command whose arguments would all be optional is the value, acting on the selection or with its defaults, and the configured form is a creator of its own with the argument required. `…At(pos)` names one for an explicit target (`toggleCodeWrap` and `toggleCodeWrapAt(pos)`), and `…With` or `…To` one for a configured form (`openFind` and `openFindWith(query)`, `closeMath` and `closeMathTo(exit)`). A setter may keep an optional trailing position: `setCodeLanguage(language, pos?)`.
 
 ```ts
+import { toggleBold } from "@editor-components/extensions/bold";
+import { setHeading } from "@editor-components/extensions/heading";
+
 toggleBold(view.state, view.dispatch);
 setHeading({ level: 2 })(state, dispatch);
 ```
 
-Called without `dispatch`, a command only answers whether it applies, from the state it is given, building no state of its own, as prosemirror-commands' commands do; the repo's `test/dry-runs.test.ts` asks every exported command so on many selections, and fails on one that throws, makes a state, or builds a transaction it doesn't need for its answer. Several commands compose into one transaction and one undo step with `sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, not of the state the ones before it would leave, and none runs: where one applies only after another, or no longer does, the answer and the run differ, so a step that may have nothing left to do returns true either way.
+Called without `dispatch`, a command only answers whether it applies, from the state it is given, building no state of its own, as prosemirror-commands' commands do. Several commands compose into one transaction and one undo step with `sequence(a, b)`: each runs on the state the one before left, and if one fails none apply. Asked without `dispatch`, each is asked of the state as it is, not of the state the ones before it would leave, and none runs: where one applies only after another, or no longer does, the answer and the run differ, so a step that may have nothing left to do returns true either way.
 
 Named commands follow the same rule. Core's `enter`, `deleteBackward`, `deleteForward`, `indent` and `outdent`, and those made with `defineCommand({ name, keys, fallback })` (`toggleHighlight`, `editLink`, `sendMessage`, autocomplete's `completionKeys`), are `Command` values that other extensions extend with `command.handler(fn)`.
 
@@ -66,13 +78,19 @@ A plugin given as an object is shared by every editor made from the extension, a
 Something that happens because of a transaction, such as a callback running or focus moving into a toolbar, is an event: an effect that no state keeps, heard by a listener. It is never a counter in plugin state for a hook to compare with the last one it saw.
 
 ```ts
+import { addEffects, onEffect } from "@editor-components/core";
+import { useEffectListener } from "@editor-components/react";
+import { toolbarFocusRequested } from "@editor-components/toolbar";
+
 // The command dispatches the effect; nothing stores it.
 dispatch(addEffects(state.tr, toolbarFocusRequested.of(null)));
 
 // Heard in an extension…
-onEffect(cancelled, (_, { view }) => onCancel(view));
+onEffect(toolbarFocusRequested, (_, { view }) => console.log("toolbar asked for", view.dom));
 // …or in a component, with the latest render's closure.
-useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
+function useToolbarFocus(toolbar: { current: HTMLElement | null }) {
+  useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
+}
 ```
 
 `transactionListeners` is core's one listener facet, as `updateListener` is CodeMirror's: each listener hears every dispatch a view applies (its `transactions`, `startState` and `state`), once, in order, after the view has drawn it, and never one a command was only asked about. A view shown several states at once (React draws only the newest of those dispatched in one task) still tells of each. The view records what it applies where it dispatches, never in a plugin's `apply`: `Editor.Root` does, a plain view takes core's `dispatchTransaction`, and a view whose state you keep calls `logTransactions` from `@editor-components/core/binding`. A state given to the view any other way is heard of as one update with `gap: true`, not missed. `onEffect(effect, fn)` listens for one kind of effect, and `useEffectListener(effect, fn)` is the same in a component, under `Editor.Root` or `Editor.Provider`. An effect stays on the peer that dispatched it: another peer's edit arrives as a transaction of its own, without it.
@@ -90,7 +108,11 @@ A hook or part inside a node view reads its node from context with `useNodeProps
 Headless parts are grouped under the feature's name, such as `Toolbar.Root` and `Find.Root`. A `Root` takes its hook's result as `value`:
 
 ```tsx
-<TableControls.Root value={useTableControls()}>…</TableControls.Root>
+import { TableControls, useTableControls } from "@editor-components/table/react";
+
+function Controls() {
+  return <TableControls.Root value={useTableControls()}>…</TableControls.Root>;
+}
 ```
 
 Parts render no classes. One `data-*` convention covers parts, node views, `toDOM` and the stylesheets:
@@ -98,8 +120,6 @@ Parts render no classes. One `data-*` convention covers parts, node views, `toDO
 - An element that draws a node has `data-node="<node name>"`, the ProseMirror name: `<aside data-node="callout">`, `[data-node="checklist_item"]`.
 - A part, inside a node or beside it, has `data-slot="<feature>-<part>"`: `checklist-box`, `mention-icon`, `media-block`, `autocomplete-item`.
 - Every other `data-*` is a state or a value, such as `data-highlighted`, `data-checked="true"` or `data-kind="person"`.
-
-`npm run check` in the editor's repository fails on a bare flag that isn't a known state.
 
 ## Popovers
 
@@ -109,4 +129,4 @@ Nothing in the packages positions itself, dismisses itself or traps focus. A hoo
 
 ## Options and names
 
-Options are objects, never positional booleans: `insertTable({ rows: 3, columns: 3, headerRow: true })`. An option, an extension or a key behaviour is named for what it does, never for the product it imitates: `sendOnModEnter()`, not a Linear preset. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.
+Options are objects, never positional booleans: `insertTable({ rows: 3, columns: 3, headerRow: true })`. An option, an extension or a key behaviour is named for what it does, never for a product: `sendOnModEnter()`, not a preset named for an app. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.

@@ -9,6 +9,12 @@ import demo from "@/pages/examples/page-editor/demo.tsx?raw";
 import pageEditor from "@/registry/page-editor.tsx?raw";
 import { PageWithAppTitle } from "@/pages/examples/composition/page-title";
 import titleDemo from "@/pages/examples/composition/page-title.tsx?raw";
+import { PageEditorViewMode } from "@/pages/examples/page-editor/view-mode";
+import viewModeDemo from "@/pages/examples/page-editor/view-mode.tsx?raw";
+import { PageEditorSavedMarkdown } from "@/pages/examples/page-editor/saved-markdown";
+import savedMarkdownDemo from "@/pages/examples/page-editor/saved-markdown.tsx?raw";
+import { PageEditorRestyled } from "@/pages/examples/page-editor/restyled";
+import restyledDemo from "@/pages/examples/page-editor/restyled.tsx?raw";
 
 <ComponentPreview code={demo} align="start">
   <PageEditorDemo />
@@ -20,7 +26,7 @@ import titleDemo from "@/pages/examples/composition/page-title.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-editor.json" />
+<PackageManagers dlx="shadcn@latest add @editor/page-editor" />
 
 Adds `components/page-editor.tsx` with the slash menu, formatting toolbar, block handle, link popover, table controls, math editor, code language menu and find bar it uses, and installs the packages they build on.
 
@@ -32,7 +38,7 @@ Adds `components/page-editor.tsx` with the slash menu, formatting toolbar, block
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/table@alpha @editor-components/math@alpha @editor-components/code-block@alpha @editor-components/code-highlights@alpha @pierre/highlights @editor-components/find@alpha @editor-components/emoji@alpha @editor-components/mentions@alpha @base-ui/react sf-symbols-lib react-aria react-stately @react-aria/live-announcer" />
+<RegistryInstall items="page-editor" />
 
 </Step>
 
@@ -42,7 +48,7 @@ Adds `components/page-editor.tsx` with the slash menu, formatting toolbar, block
   <Code title="components/page-editor.tsx" label="page-editor.tsx" code={pageEditor} />
 </CodeTabs>
 
-Add the items it imports the same way: `slash-menu`, `formatting-toolbar`, `block-handle`, `emoji-menu`, `link-popover`, `math-editor`, `code-language-menu`, `table-controls` and `find-bar`, and the ones those import.
+<RegistryNeeds items="page-editor" />
 
 </Step>
 
@@ -68,11 +74,23 @@ import { PageEditor } from "@/components/page-editor";
 
 `defaultContent` is read on mount. Save the document from `onDocChange`, as HTML with `getHTML` or as JSON.
 
+`className` sizes and places the page: `min-h-[70vh]` makes the whole box take a click below the last block, which starts a line there. A class wins over the editor's own CSS because `@editor/init` puts the editor's layers before Tailwind's utilities ([Installation](/docs/installation/#components)); set up by hand, add that line too, or the class has no effect.
+
 ## Anatomy
 
-`PageEditor` is an arrangement of its parts and the menus, each a registry item of its own. Arrange them yourself to put a header or a title before the text, or menus of your own in place of the defaults:
+`PageEditor` is its parts and the menus, each a registry item of its own. Assemble them yourself to put a header or a title before the text, or your own menus in place of the defaults:
 
 ```tsx
+import { definePage, openLink, PageEditor } from "@/components/page-editor";
+import { PageHeader } from "@/components/ui/page-header";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
+import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+import { MentionMenu } from "@/components/ui/mention-menu";
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+const page = definePage({ title: "Untitled" });
+
 <PageEditor.Root extension={page} defaultContent={content}>
   <PageHeader />
   <PageEditor.Content />
@@ -120,9 +138,10 @@ pageAttrsOf(view.state).fullWidth; // true
 
 ### Your own blocks
 
-`definePage()` is the page's extensions; its options change the placeholder and the menus typing opens. The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension. A `/` menu that offers fewer goes in the default one's place:
+`definePage()` is the page's extensions. It lives in the `page-editor.tsx` you copied, not in a package, so it is yours to change; its options set the placeholder, a title, uploads, embeds, mentions and which blocks and lists the page has ([definePage](#definepage)). The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension. A `/` menu that offers fewer goes in the default one's place:
 
 ```tsx
+import type { BlockType } from "@editor-components/extensions/block-types";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
@@ -138,9 +157,12 @@ const noMath = (type: BlockType) => type.group !== "math";
 
 ### Mentions
 
-`@` opens a mention menu, as in Notion: days first (@today, @next friday), then the people and pages you pass as `mentions`, each section listed or searched for. With the parts, a `MentionMenu` of your own goes in its place, or none.
+`@` opens a mention menu: days first (@today, @next friday), then the people and pages you pass as `mentions`, each section listed or searched for. With the parts, a `MentionMenu` of your own goes in its place, or none.
 
 ```tsx
+import { PageEditor } from "@/components/page-editor";
+import { personMention } from "@/components/ui/mention-menu";
+
 <PageEditor
   mentions={[
     { name: "People", items: people.map(personMention) },
@@ -155,6 +177,30 @@ The title here is the app's own field, kept in its state rather than in the docu
 
 <ComponentPreview code={titleDemo} align="start">
   <PageWithAppTitle />
+</ComponentPreview>
+
+### Viewing and editing
+
+`mode` is state the app owns. In `"view"` the page is read-only and draws none of its menus, handles or toolbar. Switching back to `"edit"` keeps the document:
+
+<ComponentPreview code={viewModeDemo} align="start">
+  <PageEditorViewMode />
+</ComponentPreview>
+
+### Saving as Markdown
+
+A part of your own inside `PageEditor` reads the editor with `useEditorState`. This one hands the app the page as Markdown whenever the document changes, using `markdownOf`, which builds the serializer from the page's own extensions:
+
+<ComponentPreview code={savedMarkdownDemo} align="start">
+  <PageEditorSavedMarkdown />
+</ComponentPreview>
+
+### Restyled
+
+Tokens set on an element restyle every editor inside it and leave the rest of the app alone. Here a serif, a warmer accent and rounder menus apply to one page; [Theming](/docs/theming/) lists every token:
+
+<ComponentPreview code={restyledDemo} align="start">
+  <PageEditorRestyled />
 </ComponentPreview>
 
 ### Comments
@@ -178,3 +224,15 @@ The title here is the app's own field, kept in its state rather than in the docu
 ### definePage
 
 <PropsTable rows={api.definePageOptions} />
+
+### Data attributes
+
+Built on the [Editor parts](/docs/editor-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="editor" />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="page-editor" />

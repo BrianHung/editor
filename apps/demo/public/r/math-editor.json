@@ -4,13 +4,14 @@
   "title": "Math Editor",
   "description": "A Base UI popover for an equation's TeX, previewed in place as you type. Needs defineMath and defineMathViews.",
   "dependencies": [
-    "@base-ui/react",
-    "@editor-components/math@1.0.0-alpha.0",
-    "@editor-components/react@1.0.0-alpha.0"
+    "@base-ui/react@^1.9.0",
+    "@editor-components/math@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils",
-    "https://editor-components.brianhung.me/r/editor-icons.json"
+    "@editor/editor-icons"
   ],
   "files": [
     {
@@ -19,5 +20,8 @@
       "type": "registry:ui"
     }
   ],
+  "css": {
+    "@import \"@editor-components/math/katex.css\"": {}
+  },
   "type": "registry:ui"
 }

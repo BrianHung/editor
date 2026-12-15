@@ -1,0 +1,108 @@
+---
+title: Date Picker
+description: The picker a date mention opens, with a calendar, an end date, times, a format and a time zone.
+---
+
+import * as api from "@/docs/api";
+import { DatePickerDemo } from "@/pages/examples/date-picker/demo";
+import demo from "@/pages/examples/date-picker/demo.tsx?raw";
+import source from "@/registry/date-picker.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <DatePickerDemo />
+</ComponentPreview>
+
+Opens under a date mention when it is clicked, when one is selected and Enter is pressed, or when one is put in with `/date`. At its top the date written out, with a field for its time while it has one; under it the [Calendar](/docs/calendar/), which picks a range while the date has an end; then switches for End date and Include time, and selects for the format and the time zone. A day picked for a date with neither an end nor a time closes it. The [Mention Menu](/docs/mention-menu/)'s dates and the [Page Editor](/docs/page-editor/) use it.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/date-picker" />
+
+Adds `components/ui/date-picker.tsx` and installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="date-picker" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/date-picker.tsx" label="date-picker.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="date-picker" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineMentions } from "@editor-components/mentions";
+import { defineDateMentions } from "@editor-components/mentions/dates";
+import { defineDateMentionViews } from "@editor-components/mentions/react";
+import { Editor } from "@editor-components/react";
+import { DatePicker } from "@/components/ui/date-picker";
+
+const editor = union(defineBasicExtension(), defineMentions(), defineDateMentions(), defineDateMentionViews());
+
+export function Notes() {
+  return (
+    <Editor.Root extension={editor}>
+      <Editor.Content />
+      <DatePicker />
+    </Editor.Root>
+  );
+}
+```
+
+Its words and weeks follow `defineDateMentions({ locale })`; its look is the `--editor-menu-*` tokens.
+
+## Anatomy
+
+`DatePicker` is one part, inside `Editor.Root`, after the content:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { DatePicker } from "@/components/ui/date-picker";
+
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <DatePicker />
+</Editor.Root>;
+```
+
+## Keyboard
+
+<AttrTable head={["Key", "What it does"]} rows={api.datePickerKeys} />
+
+## API Reference
+
+<PropsTable rows={api.datePickerProps} />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="date-picker" />

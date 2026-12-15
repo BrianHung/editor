@@ -5,6 +5,7 @@ import { useMode } from "../hooks";
 
 /** Props for `Editor.Content`: `ProseMirrorDoc`'s, and `unstyled`. */
 export type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
+  /** The element the text is rendered as. Default a `div`. */
   as?: ComponentProps<typeof ProseMirrorDoc>["as"];
   /**
    * Take none of the library's CSS (base.css, content.css, a package's styles.css, a look), though the

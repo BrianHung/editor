@@ -10,21 +10,21 @@ import { openLinkEditor } from "@editor-components/link-popover";
 import { defaultMentionKinds, mentionBeforeToText } from "@editor-components/mentions";
 import { Editor, shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
+import type { MediaUpload } from "@editor-components/media";
 import { type ReactElement, useEffect, useState } from "react";
 import { useBlockTypes } from "@/components/ui/block-types";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
 import { FormattingToolbar, markTypes, toolbarButton } from "@/components/ui/formatting-toolbar";
-import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
+import { defineMessage, MessageComposer, useComposer, useFilePicker } from "@/components/message-composer";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
-import { useFilePicker } from "@/lib/file-picker";
-import { demoUpload } from "@/lib/upload";
+
 import type { StyleComposerProps } from "../style";
 import { loadDirectory, SlackMenus, slackSource } from "./menus";
 import { type Tip, Tips, WithTip } from "./tips";
 
-/** Where the box's files go: the demo's stand-in for Slack's storage. */
-const upload = demoUpload();
+/** Where the box's files go: your storage; here, the page keeps each as a blob: URL. */
+const upload: MediaUpload = async (file) => ({ src: URL.createObjectURL(file) });
 
 /** A line between groups of buttons: 1px of --editor-toolbar-border, 20px tall. */
 const DIVIDER_LINE = "h-5 w-px flex-none bg-editor-toolbar-border";
@@ -155,7 +155,6 @@ function Formatting() {
   const canLink = useEditorState((state) => !state.selection.empty || isActive(state, "link"));
   return (
     <FormattingToolbar
-      marks={[]}
       // Faded until the box has focus; a hover changes nothing, but on a button that's on. On a phone
       // the row scrolls, fading out at the ends there's more to scroll to.
       className="h-[38px] items-start gap-1 rounded-t-[8px] p-1 *:mt-0.5 max-sm:editor-scroll-fade max-sm:overflow-x-auto max-sm:overflow-y-hidden max-sm:[scrollbar-width:none] max-sm:*:shrink-0 [&>button]:opacity-30 group-focus-within/composer:[&>button]:opacity-100"

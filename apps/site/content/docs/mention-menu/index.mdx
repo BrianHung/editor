@@ -7,6 +7,14 @@ import * as api from "@/docs/api";
 import { MentionMenuDemo } from "@/pages/examples/mention-menu/demo";
 import demo from "@/pages/examples/mention-menu/demo.tsx?raw";
 import mentionMenu from "@/registry/mention-menu.tsx?raw";
+import { MentionMenuSearch } from "@/pages/examples/mention-menu/search";
+import searchDemo from "@/pages/examples/mention-menu/search.tsx?raw";
+import { MentionMenuAppPeople } from "@/pages/examples/mention-menu/app-people";
+import appPeopleDemo from "@/pages/examples/mention-menu/app-people.tsx?raw";
+import { MentionMenuOwnRows } from "@/pages/examples/mention-menu/own-rows";
+import ownRowsDemo from "@/pages/examples/mention-menu/own-rows.tsx?raw";
+import { MentionMenuRestyled } from "@/pages/examples/mention-menu/restyled";
+import restyledDemo from "@/pages/examples/mention-menu/restyled.tsx?raw";
 
 <ComponentPreview code={demo}>
   <MentionMenuDemo />
@@ -18,7 +26,7 @@ import mentionMenu from "@/registry/mention-menu.tsx?raw";
 
 <TabPanel label="Command">
 
-<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/mention-menu.json" />
+<PackageManagers dlx="shadcn@latest add @editor/mention-menu" />
 
 </TabPanel>
 
@@ -28,7 +36,7 @@ import mentionMenu from "@/registry/mention-menu.tsx?raw";
 
 <Step title="Install the packages.">
 
-<PackageManagers install="-E @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha @editor-components/autocomplete@alpha @editor-components/mentions@alpha @base-ui/react sf-symbols-lib" />
+<RegistryInstall items="mention-menu" />
 
 </Step>
 
@@ -38,7 +46,7 @@ import mentionMenu from "@/registry/mention-menu.tsx?raw";
   <Code title="components/ui/mention-menu.tsx" label="mention-menu.tsx" code={mentionMenu} />
 </CodeTabs>
 
-It uses `autocomplete-menu`, `editor-menu` and `editor-icons`; add them the same way.
+<RegistryNeeds items="mention-menu" />
 
 </Step>
 
@@ -54,22 +62,19 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds a completion source per section to the editor, which turns on `@editor-components/autocomplete`. `defineMentions()` adds the mention node, and `defineMentionViews()` draws it.
+The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds a completion source per section to the editor, which turns on `@editor-components/autocomplete`. `defineMentions()` adds the mention node, and `defineMentionViews()` draws it. Give the menu sections, each with a heading and the things under it:
 
 ```tsx
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineMentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
+import { Editor } from "@editor-components/react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
-```
+const mentions = union(defineBasicExtension(), defineMentions(), defineMentionViews());
 
-Give it sections, each with a heading and the things under it:
-
-```tsx
-<Editor.Root extension={extension}>
+<Editor.Root extension={mentions}>
   <Editor.Content />
   <MentionMenu
     sections={[
@@ -77,28 +82,79 @@ Give it sections, each with a heading and the things under it:
       { name: "Issues", search: (query, signal) => searchIssues(query, signal) },
     ]}
   />
-</Editor.Root>
+</Editor.Root>;
 ```
 
 A section's `items` are filtered as you type; its `search` is asked again as the query changes, with an `AbortSignal` for the answer that is no longer wanted, and shows placeholder rows while it runs. `entities` takes a single list and groups it by kind, under each kind's heading. `people` takes a list of people, as before.
 
-### Dates
+## Anatomy
+
+The menu goes inside an editor whose extension has `defineMentions()`; it renders `AutocompleteMenu`'s parts, which [Slash Menu](/docs/slash-menu/#anatomy) shows:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { MentionMenu } from "@/components/ui/mention-menu";
+
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <MentionMenu people={people} dates />
+</Editor.Root>
+```
+
+## Examples
+
+### Search as you type
+
+A section with `search` in place of `items` asks again as the query changes, with an `AbortSignal` for the answer no longer wanted, and shows placeholder rows while it waits. Here a slow stand-in for a server finds issues; `empty` says what shows when none match.
+
+<ComponentPreview code={searchDemo}>
+  <MentionMenuSearch />
+</ComponentPreview>
+
+### People the app owns
+
+The menu lists what its props hold now, so the app keeps the list in its own state and the menu follows it. The button adds someone to the team; type @ before and after.
+
+<ComponentPreview code={appPeopleDemo}>
+  <MentionMenuAppPeople />
+</ComponentPreview>
+
+### Rows of your own
+
+For rows `MentionMenu` doesn't draw, add `mentionCompletions(items)` as a completion source and give `AutocompleteMenu` a row of your own. Picking a row still inserts a mention, because the completion carries it.
+
+<ComponentPreview code={ownRowsDemo}>
+  <MentionMenuOwnRows />
+</ComponentPreview>
+
+### Restyled
+
+A mention in the text reads the `--editor-mention-*` tokens and the menu reads `--editor-menu-*`, so tokens on a wrapping element restyle both inside it alone.
+
+<ComponentPreview code={restyledDemo}>
+  <MentionMenuRestyled />
+</ComponentPreview>
+
+## Dates
 
 Dates are their own entry, `@editor-components/mentions/dates`, so an editor with `@` mentions alone doesn't load their parsing, words and picker. With `dates`, the menu lists days first: Today and Tomorrow, then what you type (`tom`, `next fri`, `dec 25`). Add `defineDateMentions()` beside `defineMentions()`, and draw mentions with `defineDateMentionViews()` in place of `defineMentionViews()`, so a date shows relative to today and opens its picker:
 
 ```tsx
+import { defineBasicExtension } from "@editor-components/basic";
+import { union } from "@editor-components/core";
 import { defineMentions } from "@editor-components/mentions";
 import { defineDateMentions } from "@editor-components/mentions/dates";
 import { defineDateMentionViews } from "@editor-components/mentions/react";
+import { MentionMenu, personMention } from "@/components/ui/mention-menu";
 
-const extension = union(defineBasicExtension(), defineMentions(), defineDateMentions({ locale: "en-US" }), defineDateMentionViews());
+const mentions = union(defineBasicExtension(), defineMentions(), defineDateMentions({ locale: "en-US" }), defineDateMentionViews());
 
-<MentionMenu sections={sections} dates />
+<MentionMenu sections={[{ name: "People", items: people.map(personMention) }]} dates />;
 ```
 
 `defineDateMentions({ locale })` sets the locale dates are shown in. The registry's `date-picker` is the picker a date mention opens; the [Page Editor](/docs/page-editor/) has both. Without `defineDateMentions()`, a date mention still reads and shows as its date written out ("December 25, 2026").
 
-### Kinds
+## Kinds
 
 Each row and mention follows its kind:
 
@@ -113,7 +169,24 @@ Each row and mention follows its kind:
 
 Any other string is a kind of your own, shown with its icon and label. A mention keeps `id`, `kind` and `label`, and an emoji `icon`, `identifier`, `status` and `url` when it has them. It is a `[data-node=mention]` span with `data-kind`, `data-id` and `data-status`; inside it, `[data-slot=mention-icon]`, `[data-slot=mention-identifier]` and `[data-slot=mention-label]`. The `--editor-mention-*` tokens style it.
 
-### Sources of your own
+An issue's `status` is any string of yours (`"todo"`, `"started"`, `"done"`): the menu draws nothing for it by itself, and every issue shows the kind's dashed ring unless you give it an `icon`. Pass the status's icon as `icon`, and the mention keeps `status` as `data-status` for your CSS, such as `[data-kind="issue"][data-status="done"] { text-decoration: line-through }`:
+
+```tsx
+import type { Mentionable } from "@/components/ui/mention-menu";
+
+const StatusIcon = ({ status }: { status: string }) => <span data-status={status} className="size-3.5 rounded-full border-2 data-[status=done]:bg-current" />;
+
+const issue = (row: { id: string; key: string; title: string; status: string }): Mentionable => ({
+  id: row.id,
+  kind: "issue",
+  label: row.title,
+  identifier: row.key,
+  status: row.status,
+  icon: <StatusIcon status={row.status} />,
+});
+```
+
+## Sources of your own
 
 `mentionCompletions(items, { section })` and `searchMentions(search, { section })` are the sources the menu makes, for an `AutocompleteMenu` of your own; `MentionRow` draws their rows, and `applyMention(mentionAttrs(item))` inserts one.
 
@@ -134,3 +207,15 @@ Any other string is a kind of your own, shown with its icon and label. A mention
 ### Person
 
 <PropsTable rows={api.person} />
+
+### Data attributes
+
+Built on the [Autocomplete parts](/docs/autocomplete-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="autocomplete" />
+
+### CSS variables
+
+The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.
+
+<CssVariables page="mention-menu" />

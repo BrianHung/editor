@@ -72,15 +72,74 @@ export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: stri
   ));
 }
 
-/** A formatting row, for above a message box or anywhere: the marks, then color when the editor has it. */
-export function FormattingToolbar({ className, children, marks, palette }: { className?: string; children?: ReactNode; marks?: string[]; palette?: Palette }) {
+export interface FormattingToolbarProps {
+  className?: string;
+  /**
+   * Your own buttons instead of the default row: `MarkButtons`, `ListButtons`, `BlockTypeButton`,
+   * `LinkButton`, `ColorMenu` and the rest, in any order. Leave `ColorMenu` out for a row without color.
+   */
+  children?: ReactNode;
+  /**
+   * The marks the default row offers, in order; those the schema lacks are left out. A link is
+   * `LinkButton`, not a mark here. Not read when you give `children`: give `MarkButtons` its own
+   * `marks`. Default bold, italic, underline, strikethrough and code.
+   */
+  marks?: string[];
+  /**
+   * The colors the default row's color menu offers. Not read when you give `children`: give
+   * `ColorMenu` its own `palette`. Default `palette` from color-palette.
+   */
+  palette?: Palette;
+}
+
+/** A formatting row, for above a message box or anywhere: the marks, then color when the editor has it, or the buttons you give it. */
+export function FormattingToolbar({ className, children, marks, palette }: FormattingToolbarProps) {
   return (
     <Toolbar.Root aria-label="Formatting" className={cn("flex items-center gap-(--editor-toolbar-gap)", className)}>
-      <MarkButtons marks={marks} />
-      <ColorMenu palette={palette} className={toolbarButton} />
-      {children}
+      {children ?? (
+        <>
+          <MarkButtons marks={marks} />
+          <ColorMenu palette={palette} className={toolbarButton} />
+        </>
+      )}
     </Toolbar.Root>
   );
+}
+
+const TEXT = ["text"];
+
+export interface BlockTypeButtonProps {
+  /** The block type's id: `"bulleted-list"`, `"heading-2"`. */
+  id: string;
+  /** Its tooltip. Default the type's label and shortcut. */
+  title?: string;
+}
+
+/**
+ * A button for one block type, by its id (`"bulleted-list"`, `"heading-2"`; Block Types lists
+ * them): on while the selection is in one, and pressed again, back to text. Shown when the editor
+ * has the type.
+ */
+export function BlockTypeButton({ id, title }: BlockTypeButtonProps) {
+  const ids = useMemo(() => [id], [id]);
+  const [choice] = useBlockChoices({ ids });
+  const [text] = useBlockChoices({ ids: TEXT });
+  const on = useEditorState((state) => (choice ? currentChoice(state, [choice]) === choice : false));
+  const command = on ? text?.type.turnInto : choice?.type.turnInto;
+  if (!choice?.type.turnInto) return null;
+  const Icon = choice.icon;
+  return (
+    <Hint title={title ?? (choice.shortcut ? `${choice.label} ${choice.shortcut}` : choice.label)}>
+      <Toolbar.Button aria-label={choice.label} className={toolbarButton} active={on} command={command ?? (() => false)}>
+        {Icon ? <Icon className={icon} /> : choice.label}
+      </Toolbar.Button>
+    </Hint>
+  );
+}
+
+/** A button for each list the editor has: bulleted, numbered, to-do. */
+export function ListButtons() {
+  return LIST_TYPES.map((id) => <BlockTypeButton key={id} id={id} />);
 }
 
 /** What marks a menu as part of the bubble toolbar, so focus moving into it doesn't close the toolbar. */
@@ -212,8 +271,8 @@ function ChoiceItems({ items, current }: { items: BlockChoice[]; current?: strin
 export interface BubbleToolbarProps {
   className?: string;
   /**
-   * After the selection (the default): below where it ends, `offset` from its end on both axes, where
-   * Notion opens its toolbar, so it never covers the line above. Or centered over the selection.
+   * After the selection (the default): below where it ends, `offset` from its end on both axes, so it never
+   * covers the line above. Or centered over the selection.
    */
   placement?: "after" | "above";
   /** How far from the selection, in pixels. Default 16 after, 8 above. */

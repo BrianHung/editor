@@ -54,6 +54,7 @@ export interface CompletionResult<C extends Completion = Completion> {
   to?: number;
   /** Where the query starts, after the trigger. Defaults to `from`. */
   queryFrom?: number;
+  /** What it offers here, matched against the query and ordered unless `filter` is false. */
   options: readonly C[];
   /**
    * While the text from `queryFrom` to the cursor still matches this, the result is kept and

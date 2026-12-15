@@ -79,6 +79,7 @@ import { TableControls } from "@/components/ui/table-controls";
 import { VideoControls } from "@/components/ui/video-controls";
 
 export interface PageOptions {
+  /** Shown in an empty paragraph; a heading shows "Heading 1" and so on. Default `"Write, or type '/' for commands…"`. */
   placeholder?: string;
   /** Options for `defineMentions`: whether a mention can be selected, what Backspace after one does. */
   mentions?: MentionsOptions;
@@ -91,7 +92,7 @@ export interface PageOptions {
    * list), and `fetchBookmark` for a bookmark's card. No site embeds when unset: a pasted link offers a bookmark.
    */
   embeds?: EmbedOptions;
-  /** Ids on every block, for links to a block (Copy link). Default true; false gives only headings ids, for the table of contents. */
+  /** Ids on every block, for links to a block (Copy link); false gives only headings ids, for the table of contents. Default true. */
   blockIds?: boolean;
   /** Blocks selected as blocks: Escape, Shift-↑ and ↓, and a box dragged from the margin. Default true. */
   blockSelection?: boolean;
@@ -285,9 +286,14 @@ export const openLink = (view: EditorView) => openLinkEditor(view.state, view.di
 
 /** Props for `PageEditor.Root`. */
 export interface PageEditorRootProps {
+  /**
+   * The first document, as HTML or ProseMirror JSON, read on mount. HTML is parsed in the browser, so a
+   * server renders the editor empty; pass JSON to render the content on the server.
+   */
   defaultContent?: DocContent;
   /** Your own extensions instead of `definePage()`. Read once. */
   extension?: Extension;
+  /** Called with each new document. */
   onDocChange?: (doc: Node) => void;
   /**
    * What the person may do: `"edit"` (the default), `"suggest"` (needs `defineSuggestions` from
@@ -360,15 +366,15 @@ export interface PageEditorProps extends Omit<PageEditorRootProps, "children">, 
   label?: string;
   /**
    * What the `@` menu offers after the days: people and pages, each a section listed or searched
-   * for (`MentionSection`), as Notion's offers. Only days when unset.
+   * for (`MentionSection`). Only days when unset.
    */
   mentions?: MentionSection[];
   /**
-   * A comment written on the selection, as Notion's toolbar and block menu take one: Comment in the
-   * toolbar, and in each block's menu (the block's text selected first), opens a box under the text
-   * (`CommentPopover`), and sending calls this with the text still selected in `view`. Anchor a
-   * thread to it (`addComment` from `@editor-components/comments`). `{ open }` opens a composer of
-   * your own instead, a thread in the margin say. No Comment when unset.
+   * A comment written on the selection: Comment in the toolbar, and in each block's menu (the
+   * block's text selected first), opens a box under the text (`CommentPopover`), and sending calls
+   * this with the text still selected in `view`. Anchor a thread to it (`addComment` from
+   * `@editor-components/comments`). `{ open }` opens a composer of your own instead, a thread in
+   * the margin say. No Comment when unset.
    */
   onComment?: CommentHandler | OwnComposer;
   /** The colors the toolbar's and the block menu's Color offer. Default `palette` from color-palette. */

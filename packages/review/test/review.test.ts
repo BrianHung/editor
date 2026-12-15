@@ -363,7 +363,7 @@ test("accepting a reviewed block is one undoable step, and redo accepts it again
 });
 
 test("accepting a removed block that is the base's only block leaves the base an empty paragraph, not an invalid document, and undo puts it back", () => {
-  current = setup(union(extension, defineMode("edit")), "<p>Brand new text</p>");
+  current = setup(union(extension, defineMode({ mode: "edit" })), "<p>Brand new text</p>");
   const { run } = current;
   run(showReview("<p>Old words</p>"));
   expect(changesOf(current.view.state).map((c) => c.id)).toEqual(["deleted:0", "inserted:0"]);
@@ -386,7 +386,7 @@ test("accepting and rejecting in every order on small documents never throws, en
   const some = () => Array.from({ length: 1 + random(3) }, () => blocks[random(blocks.length)]).join("");
   for (let round = 0; round < 400; round++) {
     const [now, before] = [some(), some()];
-    current = setup(union(extension, defineMode("edit")), now);
+    current = setup(union(extension, defineMode({ mode: "edit" })), now);
     const { run, view } = current;
     const start = view.state.doc;
     run(showReview(before));
@@ -409,7 +409,7 @@ test("with prosemirror-collab, accepting the base's only removed block while a p
   const {
     peers: [a, b],
     sync,
-  } = collabPeers("<p>Brand new text</p>", { a: union(extension, defineMode("edit")), b: extension });
+  } = collabPeers("<p>Brand new text</p>", { a: union(extension, defineMode({ mode: "edit" })), b: extension });
   const on = (command: Command) =>
     a!.edit((state) => {
       let made: Transaction | undefined;

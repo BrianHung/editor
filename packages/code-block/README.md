@@ -5,7 +5,7 @@ Code blocks for `@editor-components/core`, with a language, indenting, soft wrap
 ## Installation
 
 ```bash
-npm i -E @editor-components/code-block@alpha
+npm install @editor-components/code-block
 ```
 
 `defineBasicExtension()` from `@editor-components/basic` already includes `defineCodeBlock()`.
