@@ -27,9 +27,12 @@ const rangeAt = ($from: ResolvedPos, $to: ResolvedPos, depth: number): BlockRang
 /**
  * A node at the document's top outside the `block` group, such as a page's title, is no block: it
  * has no handle, and blocks don't move past it. Nor is a table's row or cell: they move as lines.
+ * The table itself is a block.
  */
-export const isFixed = (node: Node, parent: Node): boolean =>
-  node.type.spec.tableRole != null || (parent.type === parent.type.schema.topNodeType && !node.type.spec.group?.split(" ").includes("block"));
+export const isFixed = (node: Node, parent: Node): boolean => {
+  const role = node.type.spec.tableRole;
+  return (role != null && role !== "table") || (parent.type === parent.type.schema.topNodeType && !node.type.spec.group?.split(" ").includes("block"));
+};
 
 /**
  * The blocks a selection is in, as a person sees them: a list item rather than its first paragraph,
@@ -176,7 +179,7 @@ function nextOfKind(node: Node, $at: ResolvedPos): Node | null {
 
 /**
  * Add an empty block beside the block at `pos`, below it or with `above` above it, and put the
- * cursor in it, as a block's + does in Notion. Beside a list item it is another item of the same
+ * cursor in it, as a block handle's add button does. Beside a list item it is another item of the same
  * list, and beside a to-do or a flat list's item another of its kind, unticked; beside anything else
  * a paragraph. A list takes the new item inside it, at its end or start, as a list of one item
  * stands for the item.
@@ -199,7 +202,7 @@ export const addBlock =
   };
 
 /** Select the block at `pos` as a node, as a click on its handle does before a drag or a menu. */
-export const selectBlock =
+export const selectBlockAt =
   (pos: number): Command =>
   (state, dispatch) => {
     const range = blockRangeAt(state, pos);

@@ -588,7 +588,7 @@ export const mediaCommands: [string, string][] = [
   ["setMediaLink(url, attrs?, pos?)", "Gives a block a link from its picker; a link another kind claims (a YouTube link to a video) turns it into that kind."],
   [
     "setMediaAttrs(attrs, pos?), setMediaAlign(align, pos?)",
-    'Changes a block\'s width (pixels, or `"100%"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected; it fails when the block has every attribute given. `setBlockWidth("wide" | "full" | null, pos)` from `@editor-components/extensions/block-width` sets its `layout` past the text column.',
+    'Changes a block\'s width (pixels, or `"100%"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected; it fails when the block has every attribute given. `setBlockWidth("wide" | "full" | null, pos?)` from `@editor-components/extensions/block-width` sets its `layout` past the text column.',
   ],
   ["openMediaPicker, openMediaPickerAt(pos), closeMediaPicker", "Opens the selected block's picker, or the one at `pos`, selecting it; closes it."],
   [
@@ -842,7 +842,7 @@ export const toggleHeadingCommands: [string, string][] = [
     "Makes the block at the cursor a toggle heading. A heading brings its section: the blocks up to the next heading of its level or higher.",
   ],
   ["isToggleHeading(state, level?)", "Whether the cursor is in a toggle heading's heading."],
-  ["toggleFold(pos), isFolded(state, pos)", "Folds or unfolds a toggle, or reports whether it is folded. Toggle lists use the same two."],
+  ["toggleFold, toggleFoldAt(pos), isFolded(state, pos)", "Folds or unfolds the cursor's toggle or another, or reports whether one is folded. Toggle lists use the same two."],
 ];
 
 export const toggleTokens: [string, string][] = [

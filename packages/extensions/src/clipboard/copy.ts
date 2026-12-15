@@ -39,8 +39,12 @@ function flatItemsAsLists(root: DocumentFragment | HTMLElement, doc: Document) {
       list.setAttribute("start", order);
       li.setAttribute("data-list-order", order);
     }
-    // What the list and the checkbox don't say, for pasting back here: a toggle, and the list's own `collapsed`.
-    if (kind === "toggle") li.setAttribute("data-list-kind", "toggle");
+    // What the list and the checkbox don't say, for pasting back here: a toggle, and the list's own
+    // `collapsed`. A toggle's list is a toggle list too, so a nested-list editor reads it as one.
+    if (kind === "toggle") {
+      li.setAttribute("data-list-kind", "toggle");
+      list.setAttribute("data-node", "toggle_list");
+    }
     if (item.hasAttribute("data-list-collapsed")) li.setAttribute("data-list-collapsed", "");
     if (kind === "task") li.append(checkboxInput(doc, item.hasAttribute("data-list-checked")));
     li.append(...(item.querySelector(":scope > .list-content")?.childNodes ?? []));
@@ -51,10 +55,17 @@ function flatItemsAsLists(root: DocumentFragment | HTMLElement, doc: Document) {
   for (const list of made) {
     const before = list.previousElementSibling;
     if (!before || !made.has(before) || before.tagName !== list.tagName || list.hasAttribute("start")) continue;
+    if (before.getAttribute("data-node") !== list.getAttribute("data-node")) continue;
     before.append(...list.childNodes);
     list.remove();
   }
 }
+
+/**
+ * Marks HTML as copied from an editor of these packages, whose paste takes it as it is. ProseMirror's
+ * own `data-pm-slice` doesn't say so: every ProseMirror app's copies have it.
+ */
+export const COPIED_FROM = "data-copied-from";
 
 /**
  * Copied HTML in the shapes other apps read: to-dos and a flat list's items as lists, a code block's
@@ -63,6 +74,7 @@ function flatItemsAsLists(root: DocumentFragment | HTMLElement, doc: Document) {
 function portable(root: DocumentFragment | HTMLElement) {
   const doc = root.ownerDocument;
   if (!doc) return;
+  root.firstElementChild?.setAttribute(COPIED_FROM, "editor-components");
   todosAsList(root, doc);
   flatItemsAsLists(root, doc);
   for (const pre of root.querySelectorAll("pre[data-language]")) {

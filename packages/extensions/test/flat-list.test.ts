@@ -7,7 +7,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { NodeSelection } from "prosemirror-state";
 import { moveBlockUp } from "../src/block-actions";
 import { outdentList } from "../src/flat-list/commands";
-import { isFolded, toggleFold } from "../src/toggle-list";
+import { isFolded, toggleFoldAt } from "../src/toggle-list";
 import { defineExtensionsMarkdown } from "../src/markdown";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -165,7 +165,7 @@ describe("flat list keys", () => {
     type("inside");
     const before = view.state.doc;
     expect(outline(before)).toBe('toggle("title" "inside")');
-    run(toggleFold(0));
+    run(toggleFoldAt(0));
     expect(isFolded(view.state, 0)).toBe(true);
     expect(view.state.doc.eq(before)).toBe(true);
   });
@@ -181,9 +181,9 @@ describe("flat list keys", () => {
     press("Enter");
     type("inside");
     const second = view.state.doc.firstChild?.nodeSize ?? 0;
-    expect(run(sequence(toggleFold(0), toggleFold(0)))).toBe(true);
+    expect(run(sequence(toggleFoldAt(0), toggleFoldAt(0)))).toBe(true);
     expect(isFolded(view.state, 0)).toBe(false);
-    expect(run(sequence(toggleFold(0), toggleFold(second)))).toBe(true);
+    expect(run(sequence(toggleFoldAt(0), toggleFoldAt(second)))).toBe(true);
     expect([isFolded(view.state, 0), isFolded(view.state, second)]).toEqual([true, true]);
   });
 });

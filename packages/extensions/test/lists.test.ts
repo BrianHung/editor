@@ -6,7 +6,7 @@ import { TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
 import { continueList, continueOrLeaveList, toggleBulletList, toggleOrderedList } from "../src/list";
 import { defineExtensionsMarkdown } from "../src/markdown";
-import { toggleFold, toggleToggleList } from "../src/toggle-list";
+import { toggleFoldAt, toggleToggleList } from "../src/toggle-list";
 import { liftAtLineStart } from "../src/utils/lift";
 import { indentListItem, outdentListItem } from "../src/utils/list";
 
@@ -91,11 +91,11 @@ describe("indentListItem and outdentListItem, indent and outdent in a list", () 
     ));
 });
 
-describe("toggleFold", () => {
+describe("toggleFoldAt", () => {
   test("folding moves a cursor in the body to the summary's end", () =>
-    apply(extension, doc(toggles(li(p("Sum"), p("bo<a>dy")))), toggleFold(1), doc(toggles(li(p("Sum<a>"), p("body"))))));
+    apply(extension, doc(toggles(li(p("Sum"), p("bo<a>dy")))), toggleFoldAt(1), doc(toggles(li(p("Sum<a>"), p("body"))))));
 
-  test("fails where there is no toggle", () => apply(extension, doc(p("o<a>ne")), toggleFold(0), null));
+  test("fails where there is no toggle", () => apply(extension, doc(p("o<a>ne")), toggleFoldAt(0), null));
 });
 
 describe("Backspace at an item's start makes it text where it is", () => {

@@ -56,10 +56,10 @@ const isToggleAt = (doc: Node, pos: number) => {
 };
 
 /**
- * Fold or unfold the toggle (a toggle list's item, a flat list's toggle, or a toggle heading) at `pos`. A cursor inside
- * what folds away moves to the end of the summary.
+ * Fold or unfold the toggle (a toggle list's item, a flat list's toggle, or a toggle heading) at `pos`, as `toggleFold`
+ * does the cursor's. A cursor inside what folds away moves to the end of the summary.
  */
-export const toggleFold =
+export const toggleFoldAt =
   (pos: number): Command =>
   (state, dispatch) => {
     const node = state.doc.nodeAt(pos);
@@ -87,17 +87,17 @@ function summaryAt(state: EditorState) {
 
 /**
  * Fold or unfold the toggle whose summary holds the cursor. ⌘Enter; move it with
- * `toggleFoldAtCursor.bind(keys)`.
+ * `toggleFold.bind(keys)`.
  */
-export const toggleFoldAtCursor = defineCommand({
-  name: "toggleFoldAtCursor",
+export const toggleFold = defineCommand({
+  name: "toggleFold",
   keys: ["Mod-Enter"],
   priority: Priority.high,
   fallback: (state, dispatch) => {
     const summary = summaryAt(state);
     // In code, ⌘Enter is the code block's own (it leaves the block).
     if (!summary || isInCode(state.selection.$from)) return false;
-    return toggleFold(summary.pos)(state, dispatch);
+    return toggleFoldAt(summary.pos)(state, dispatch);
   },
 });
 
@@ -119,6 +119,29 @@ const enterAtSummaryEnd: Command = (state, dispatch) => {
     // The next toggle: another item, or another toggle of a flat list.
     const tr = state.tr.insert(at, node.type.create(node.type.name === "list" ? { kind: "toggle" } : null, paragraph.create()));
     dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 2)).scrollIntoView());
+  }
+  return true;
+};
+
+/**
+ * Enter inside a folded summary: what is after the cursor starts the next block after the toggle,
+ * as Enter at its end does, and the body stays folded under what is before it. The list's own split
+ * would take the body along into the second half, open.
+ */
+const splitFoldedSummary: Command = (state, dispatch) => {
+  const { $from, $to } = state.selection;
+  const summary = summaryAt(state);
+  const paragraph = state.schema.nodes.paragraph;
+  if (!summary || !paragraph || !$from.sameParent($to) || !isFolded(state, summary.pos)) return false;
+  if ($from.parentOffset === 0 || $to.parentOffset === $to.parent.content.size) return false;
+  if (dispatch) {
+    const { pos, node } = summary;
+    const line = paragraph.create(null, $to.parent.content.cut($to.parentOffset));
+    const heading = node.type.name === "toggle_heading";
+    const tr = state.tr.delete($from.pos, $from.end());
+    const at = tr.mapping.map(pos + node.nodeSize);
+    tr.insert(at, heading ? line : node.type.create(node.type.name === "list" ? { kind: "toggle" } : null, line));
+    dispatch(tr.setSelection(TextSelection.create(tr.doc, at + (heading ? 1 : 2))).scrollIntoView());
   }
   return true;
 };
@@ -245,7 +268,7 @@ function arrow(folded: boolean, labels: ToggleLabels) {
     // Pressed from the keyboard on its line, as a to-do's box is: focusable, but not a tab stop, as
     // Tab stays in the text.
     button.tabIndex = -1;
-    const keys = keysOf(view.state, toggleFoldAtCursor);
+    const keys = keysOf(view.state, toggleFold);
     if (keys.length) button.setAttribute("aria-keyshortcuts", ariaKeyShortcuts(keys));
     button.addEventListener("mousedown", (event) => {
       if (event.button !== 0) return;
@@ -254,7 +277,7 @@ function arrow(folded: boolean, labels: ToggleLabels) {
       const at = getPos();
       if (at === undefined) return;
       const $at = view.state.doc.resolve(at);
-      toggleFold($at.before($at.depth - 1))(view.state, view.dispatch);
+      toggleFoldAt($at.before($at.depth - 1))(view.state, view.dispatch);
     });
     return button;
   };
@@ -375,7 +398,8 @@ const foldPlugin = (labels: ToggleLabels) =>
           folded = out;
           refold = true;
         }
-        if (tr.selectionSet && !flips.length) {
+        // An edit can carry the cursor in too, by mapping: Tab moving its line under a folded toggle.
+        if ((tr.selectionSet || tr.docChanged) && !flips.length) {
           const shown = reveal(tr, folded);
           refold ||= shown !== folded;
           folded = shown;
@@ -396,8 +420,8 @@ export const defineFolding = (labels: Partial<ToggleLabels> = {}) =>
   withPriority(
     union(
       definePlugin(foldPlugin({ ...english, ...labels })),
-      toggleFoldAtCursor.keymap,
-      enter.handler(chainCommands(enterAtSummaryStart, enterAtSummaryEnd)),
+      toggleFold.keymap,
+      enter.handler(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
       deleteBackward.handler(chainCommands(deleteEmptyBody, joinBackwardToFold)),
       deleteForward.handler(chainCommands(joinForwardFromFold, selectFoldAfter)),
     ),

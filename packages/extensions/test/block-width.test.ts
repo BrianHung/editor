@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { TextSelection } from "prosemirror-state";
 import { Decoration, type DecorationSet, EditorView } from "prosemirror-view";
 import { expect, test, vi } from "vitest";
 import { createState, defineNodes, defineNodeViews, getHTML, union } from "@editor-components/core";
@@ -38,6 +39,10 @@ test("a block's width is its layout attribute, in and out of HTML, and data-layo
   expect(setBlockWidth(null, 0)(view.state, () => expect.unreachable())).toBe(false);
   // A block inside another isn't on the page's grid: no width for it.
   expect(setBlockWidth("wide", 1)(view.state, view.dispatch)).toBe(false);
+  // Without a position, the block the cursor is in, at any depth in it.
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, second + 2)));
+  expect(setBlockWidth("wide")(view.state, view.dispatch)).toBe(true);
+  expect(view.state.doc.child(1).attrs.layout).toBe("wide");
   view.destroy();
 });
 

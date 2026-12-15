@@ -79,7 +79,7 @@ export function hideBlockHandle(view: EditorView): void {
 
 /**
  * Start dragging `block` from the handle: put the selected blocks on `dataTransfer` and in
- * ProseMirror's `view.dragging`, so its drop moves them. Select the blocks first (`selectBlock`).
+ * ProseMirror's `view.dragging`, so its drop moves them. Select the blocks first (`selectBlockAt`).
  */
 export function dragBlock(view: EditorView, dataTransfer: DataTransfer, block: BlockRange): void {
   const slice = view.state.selection.content();

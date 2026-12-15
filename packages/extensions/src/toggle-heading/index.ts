@@ -3,6 +3,7 @@ import { blockTypes, turnInto } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { Fragment, type Node, NodeRange } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
+import { liftTarget } from "prosemirror-transform";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
 import { sharedAttrs } from "../utils/schema";
 
@@ -95,7 +96,10 @@ const unsetToggleHeading: Command = (state, dispatch) => {
   const at = toggleHeadingAt(state);
   if (!at) return false;
   if (dispatch) {
-    const tr = state.tr.replaceWith(at.pos, at.pos + at.node.nodeSize, at.node.content);
+    // Lifted out rather than rebuilt, so positions inside it (a comment, a peer's cursor) map through.
+    const range = new NodeRange(state.doc.resolve(at.pos + 1), state.doc.resolve(at.pos + at.node.nodeSize - 1), state.doc.resolve(at.pos + 1).depth);
+    const target = liftTarget(range);
+    const tr = target === null ? state.tr.replaceWith(at.pos, at.pos + at.node.nodeSize, at.node.content) : state.tr.lift(range, target);
     dispatch(tr.setSelection(TextSelection.create(tr.doc, at.pos + 1 + state.selection.$from.parentOffset)).scrollIntoView());
   }
   return true;

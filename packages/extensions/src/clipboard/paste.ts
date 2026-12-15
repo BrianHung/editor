@@ -1,3 +1,4 @@
+import { COPIED_FROM } from "./copy";
 import { monospaceCode } from "./code";
 import { cleanGoogleDocs } from "./google-docs";
 import { cleanNotionHTML } from "./notion";
@@ -155,7 +156,7 @@ export function normalizePastedHTML(
   if (!Parser) return html;
   const doc = new Parser().parseFromString(html, "text/html");
   const asText = !tables && !!doc.querySelector("table");
-  if (doc.querySelector("[data-pm-slice]")) {
+  if (doc.querySelector(`[${COPIED_FROM}]`)) {
     if (!asText) return html;
   } else {
     cleanWord(doc);

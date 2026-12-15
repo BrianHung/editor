@@ -1,7 +1,7 @@
 import { createState, definePlugin, filterDispatch, parseContent, remoteTransactions, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { BlockSelection, defineBlockSelection, isBlockSelection } from "@editor-components/block-selection";
-import { isFolded, toggleFold } from "@editor-components/extensions/toggle-list";
+import { isFolded, toggleFoldAt } from "@editor-components/extensions/toggle-list";
 import { prosemirrorToYXmlFragment, ySyncPlugin, ySyncPluginKey } from "y-prosemirror";
 import { EditorView } from "prosemirror-view";
 import * as Y from "yjs";
@@ -50,7 +50,7 @@ test("with y-prosemirror, another peer's keystroke keeps folds and cursors here 
   const { ada, bob } = await peers("<p>intro</p><ul data-node='toggle_list'><li><p>summary</p><p>body</p></li></ul>");
   expect(bob.state.doc.toJSON()).toEqual(ada.state.doc.toJSON());
   // Bob folds the toggle and sees Ada's cursor on "summary".
-  toggleFold(8)(bob.state, bob.dispatch);
+  toggleFoldAt(8)(bob.state, bob.dispatch);
   setCollaborators([{ id: "ada", name: "Ada", color: "#2383e2", anchor: 10, head: 17 }])(bob.state, bob.dispatch);
   // Ada types before both; y-prosemirror writes it to Bob as one step over the whole document.
   ada.dispatch(ada.state.tr.insertText("x", 1));

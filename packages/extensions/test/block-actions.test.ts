@@ -4,7 +4,7 @@ import type { Node } from "prosemirror-model";
 import { NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
 import { afterEach, describe, expect, test } from "vitest";
-import { addBlock, blockRangeAt, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp, selectBlock } from "../src/block-actions";
+import { addBlock, blockRangeAt, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp, selectBlockAt } from "../src/block-actions";
 import { backgroundOf, colorOf, colorSerializer, defineColor, paletteCSS, setBackground, setBlockColor, setColor } from "../src/color";
 import { defineDoc } from "../src/doc";
 import { defineParagraph } from "../src/paragraph";
@@ -92,7 +92,7 @@ describe("moving blocks from the keyboard", () => {
     select(posOf(view, "t"));
     run(moveBlockDown);
     expect(view.state.doc.firstChild!.type.name).toBe("bullet_list");
-    expect(run(selectBlock(posOf(view, "t") - 1))).toBe(true);
+    expect(run(selectBlockAt(posOf(view, "t") - 1))).toBe(true);
     run(moveBlockUp);
     expect(view.state.doc.firstChild!.type.name).toBe("toggle_heading");
     select(posOf(view, "h"));
@@ -134,10 +134,10 @@ describe("duplicating and deleting blocks", () => {
     );
   });
 
-  test("selectBlock selects a list item from its paragraph's position", () => {
+  test("selectBlockAt selects a list item from its paragraph's position", () => {
     const { view, run } = page("<ul><li><p>a</p></li><li><p>b</p></li></ul>");
     expect(blockRangeAt(view.state, 2)?.from).toBe(1);
-    run(selectBlock(2));
+    run(selectBlockAt(2));
     expect(view.state.selection).toBeInstanceOf(NodeSelection);
     expect((view.state.selection as NodeSelection).node.type.name).toBe("list_item");
   });

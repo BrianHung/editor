@@ -7,7 +7,7 @@ import { defineFolding, type ToggleLabels } from "./fold";
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
 
-export { isFolded, type ToggleLabels, toggleFold, toggleFoldAtCursor } from "./fold";
+export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "./fold";
 
 /** Wrap the selection in a toggle list, or lift it out of one. */
 export const toggleToggleList: Command = toggleList("toggle_list");

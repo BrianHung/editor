@@ -77,14 +77,15 @@ function span(doc: Node, origin: number, head: number): BlockSelection {
 
 /**
  * The block after (1) or before (-1) the one at `pos` in reading order, into it and out of it: after
- * an item's title is its first child.
+ * an item's title is its first child. Not into a folded toggle, whose body no one sees, or an
+ * isolating node (a table).
  */
 function nextInOrder(state: EditorState, pos: number, dir: -1 | 1): number | null {
   const { doc } = state;
   let at = pos;
   if (dir > 0) {
     let node = doc.nodeAt(pos);
-    while (node && !node.isTextblock && !node.isAtom && node.firstChild?.isBlock) {
+    while (node && !node.isTextblock && !node.isAtom && node.firstChild?.isBlock && !node.type.spec.isolating && !isFolded(state, at)) {
       at += 1;
       node = node.firstChild;
     }

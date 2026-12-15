@@ -1,5 +1,5 @@
 import type { Node } from "prosemirror-model";
-import { type Command, Plugin, PluginKey } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { changedMapping, changedRanges, defineFacet, defineNodeAttr, definePlugin, type Extension, type Facet, union } from "@editor-components/core";
 
@@ -100,18 +100,29 @@ export function defineBlockWidth({ type, widths = widthsAll }: BlockWidthOptions
   );
 }
 
-/** Set the width of the top-level block at `pos`, or put it back in the column with null. Fails where the block takes no such width or has it already. */
+/** The top-level block the selection is in, or that it selects. */
+function selectedBlock({ selection }: EditorState): number | null {
+  const { $from } = selection;
+  return $from.depth ? $from.before(1) : selection instanceof NodeSelection ? selection.from : null;
+}
+
+/**
+ * Set the width of the top-level block at `pos`, the selection's by default, or put it back in the
+ * column with null. Fails where the block takes no such width or has it already.
+ */
 export const setBlockWidth =
-  (width: BlockWidth | null, pos: number): Command =>
+  (width: BlockWidth | null, pos?: number): Command =>
   (state, dispatch) => {
-    const node = state.doc.nodeAt(pos);
-    if (!node || !("layout" in node.attrs) || state.doc.resolve(pos).depth !== 0) return false;
+    const at = pos ?? selectedBlock(state);
+    if (at === null) return false;
+    const node = state.doc.nodeAt(at);
+    if (!node || !("layout" in node.attrs) || state.doc.resolve(at).depth !== 0) return false;
     if (node.attrs.layout === width) return false;
     try {
       node.type.create({ ...node.attrs, layout: width });
     } catch {
       return false;
     }
-    dispatch?.(state.tr.setNodeAttribute(pos, "layout", width));
+    dispatch?.(state.tr.setNodeAttribute(at, "layout", width));
     return true;
   };

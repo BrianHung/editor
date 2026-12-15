@@ -12,7 +12,7 @@ import { linkAt, normalizeHref, removeLink, setLink } from "../src/link";
 import { continueOrLeaveList, toggleBulletList, toggleOrderedList } from "../src/list";
 import { definePlaceholder } from "../src/placeholder";
 import { setToggleHeading } from "../src/toggle-heading";
-import { isFolded, toggleFold } from "../src/toggle-list";
+import { isFolded, toggleFoldAt } from "../src/toggle-list";
 import { EditorView } from "prosemirror-view";
 import { defineTrailingNode } from "../src/trailing-node";
 import { defineTypography } from "../src/typography";
@@ -609,7 +609,7 @@ test("two edits far apart in one whole-document replace keep the toggle between 
     { wholeDocument: true },
   );
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
-  toggleFold(8)(bo.state, (tr) => bo.edit(() => tr));
+  toggleFoldAt(8)(bo.state, (tr) => bo.edit(() => tr));
   // Before the toggle and after it, delivered to Bo as one replace.
   ada.edit((s) => s.tr.insertText("x", 1));
   ada.edit((s) => s.tr.insertText("y", s.doc.content.size - 1));
@@ -627,7 +627,7 @@ test("a binding that replaces the whole document on a remote keystroke (y-prosem
   const [ada, bo] = peers as [(typeof peers)[number], (typeof peers)[number]];
   const view = new EditorView(document.createElement("div"), { state: bo.state });
   // Bo folds the toggle; folding is his own, not the document's.
-  toggleFold(8)(bo.state, (tr) => bo.edit(() => tr));
+  toggleFoldAt(8)(bo.state, (tr) => bo.edit(() => tr));
   ada.edit((s) => s.tr.insertText("x", 1));
   sync();
   view.updateState(bo.state);
@@ -684,7 +684,7 @@ describe("keys at a block's start", () => {
 
   test("Enter at the start of a folded toggle heading puts a line above it, leaving the heading and its fold", () => {
     const { view, run, press, doc } = page(b.doc(p("x"), node("toggle_heading")(node("heading")("<a>a"), p("body"))));
-    run(toggleFold(3));
+    run(toggleFoldAt(3));
     press("Enter");
     expect(doc()).toBe('doc(paragraph("x"), paragraph, toggle_heading(heading("a"), paragraph("body")))');
     expect(isFolded(view.state, 5)).toBe(true);
@@ -693,7 +693,7 @@ describe("keys at a block's start", () => {
 
   test("Enter at the start of a folded toggle's summary puts an empty toggle above, and the fold stays on its own", () => {
     const { view, run, press, doc } = page(b.doc(node("toggle_list")(li(p("<a>a"), p("body")))));
-    run(toggleFold(1));
+    run(toggleFoldAt(1));
     press("Enter");
     expect(doc()).toBe('doc(toggle_list(list_item(paragraph), list_item(paragraph("a"), paragraph("body"))))');
     expect(isFolded(view.state, 1)).toBe(false);

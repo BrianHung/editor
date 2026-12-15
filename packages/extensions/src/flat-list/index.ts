@@ -55,7 +55,11 @@ const parseRules: TagParseRule[] = [
     contentElement: "[data-slot=checklist-text]",
     getAttrs: (dom): ListAttributes => ({ kind: "task", checked: dom.getAttribute("data-checked") === "true" }),
   },
-  { tag: "ul[data-node=toggle_list] > li", priority: 60, getAttrs: (): ListAttributes => ({ kind: "toggle" }) },
+  {
+    tag: "ul[data-node=toggle_list] > li",
+    priority: 60,
+    getAttrs: (dom): ListAttributes => ({ kind: "toggle", collapsed: dom.hasAttribute("data-list-collapsed") }),
+  },
   { tag: "li", priority: 60, getAttrs: (dom): ListAttributes | false => isTaskItem(dom) && { kind: "task", checked: isTaskChecked(dom) } },
   checkboxImageRule,
 ];

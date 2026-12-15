@@ -1,6 +1,6 @@
 import { blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenuAtPointer } from "@editor-components/block-handle";
 import { sequence, isDOMElement, isDOMNode } from "@editor-components/core";
-import { type BlockRange, blockRangeAt, blockRangeOf, selectBlock } from "@editor-components/extensions/block-actions";
+import { type BlockRange, blockRangeAt, blockRangeOf, selectBlockAt } from "@editor-components/extensions/block-actions";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -54,11 +54,11 @@ function blockFor(state: EditorState, pos: number, whole = wholeOf(state)): Bloc
   return one && whole && whole.from <= one.from && one.to <= whole.to ? whole : one;
 }
 
-/** Select `block` as a node (`selectBlock`), so the menu's actions and a drag act on it; blocks already selected whole stay so. */
+/** Select `block` as a node (`selectBlockAt`), so the menu's actions and a drag act on it; blocks already selected whole stay so. */
 const selectHandleBlock =
   (block: BlockRange): Command =>
   (state, dispatch, view) =>
-    sameRange(block, wholeOf(state)) || selectBlock(block.from)(state, dispatch, view);
+    sameRange(block, wholeOf(state)) || selectBlockAt(block.from)(state, dispatch, view);
 
 /** Whether `target` is the handle or a popup it opened (`popupProps`, `partProps`). */
 const isPart = (target: EventTarget | null) => isDOMElement(target) && !!target.closest("[data-block-handle-part]");

@@ -4,7 +4,7 @@ import { Fragment, Slice } from "prosemirror-model";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { toggleChecked } from "../src/checklist";
-import { isFolded, toggleFold } from "../src/toggle-list";
+import { isFolded, toggleFoldAt } from "../src/toggle-list";
 import { defineBasicExtension } from "@editor-components/basic";
 
 /** `state` in `mode`, as the `setMode` command leaves it. */
@@ -78,7 +78,7 @@ describe.each(["view", "comment"] as const)("the %s mode", (mode) => {
     expect(doc()).not.toContain("checked=true");
     // The toggle is the list's item.
     const toggle = view.state.doc.child(0).nodeSize + 1;
-    expect(current!.run(toggleFold(toggle))).toBe(true);
+    expect(current!.run(toggleFoldAt(toggle))).toBe(true);
     expect(isFolded(view.state, toggle)).toBe(true);
   });
 

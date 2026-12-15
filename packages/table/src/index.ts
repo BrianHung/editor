@@ -271,7 +271,8 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
     withPriority(
       union(
         resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
-        definePlugin(tableEditing()),
+        // A table selected whole is a block (the block handle selects it so), not all its cells.
+        definePlugin(tableEditing({ allowTableNodeSelection: true })),
         definePlugin(selectionEdges),
         definePlugin(new Plugin({ props: { transformPasted: intoCell } })),
         definePlugin(previewPlugin),
