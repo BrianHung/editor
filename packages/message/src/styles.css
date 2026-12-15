@@ -33,6 +33,7 @@
     font-size: var(--editor-message-font-size, var(--editor-font-size));
     line-height: var(--editor-message-line-height, var(--editor-line-height));
     font-weight: var(--editor-message-font-weight, var(--editor-font-weight));
+    letter-spacing: var(--editor-message-letter-spacing, var(--editor-letter-spacing, inherit));
   }
   :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
     margin-block-start: var(--editor-message-block-gap, var(--editor-block-gap));

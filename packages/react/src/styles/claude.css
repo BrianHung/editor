@@ -27,6 +27,15 @@
   editor-components.styles;
 
 @layer editor-components.styles {
+  /* Georgia with Noto Serif's metrics (@capsizecss/core's createFontStack), so a reply doesn't move as the serif loads. */
+  @font-face {
+    font-family: "Noto Serif Fallback";
+    src: local("Georgia");
+    ascent-override: 99.0771%;
+    descent-override: 27.1558%;
+    size-adjust: 107.8957%;
+  }
+
   .style-claude {
     /* Motion, measured in Claude: its menus, `/` and +, open and close at once; the box's shadow deepens
      * over 200ms as it takes focus. */
@@ -63,11 +72,14 @@
     --editor-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
     --editor-font-size: 15px;
     --editor-line-height: 21px;
-    /* Messages, as Claude shows them: a reply in its serif (Literata stands in for Anthropic Serif) at
-     * 400, its blocks 11.25px apart; your own in a gray bubble, 12px corners, 12px by 16px in, at most
-     * 85% wide, in the box's sans. */
-    --editor-message-font: Literata, ui-serif, Georgia, "Times New Roman", serif;
-    --editor-message-font-weight: 400;
+    /* Messages, as Claude shows them: a reply in its serif (Noto Serif stands in for Anthropic Serif,
+     * Georgia sized to it while it loads) at 15px on 21px, 380, -0.02em, its blocks 11.25px apart;
+     * your own in a gray bubble, 12px corners, 12px by 16px in, at most 85% wide, in the box's sans. */
+    --editor-message-font: "Noto Serif", "Noto Serif Fallback", Georgia, serif;
+    --editor-message-font-size: 15px;
+    --editor-message-line-height: 21px;
+    --editor-message-font-weight: 380;
+    --editor-message-letter-spacing: -0.02em;
     --editor-message-block-gap: 11.25px;
     --editor-message-bubble-background: light-dark(hsl(0 0% 4.3% / 0.05), hsl(0 0% 100% / 0.05));
     --editor-message-bubble-foreground: inherit;

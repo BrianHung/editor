@@ -586,8 +586,8 @@
     /* A message shown, from @editor-components/message. Its text is the editor's; unset, with
        fallbacks: --editor-message-font (to --editor-font), --editor-message-font-size (to
        --editor-font-size), --editor-message-line-height (to --editor-line-height),
-       --editor-message-font-weight (to --editor-font-weight) and --editor-message-block-gap (to
-       --editor-block-gap) */
+       --editor-message-font-weight (to --editor-font-weight), --editor-message-letter-spacing (to
+       --editor-letter-spacing) and --editor-message-block-gap (to --editor-block-gap) */
     /* A message in a bubble (the registry's `variant="bubble"`): one's own, in a conversation */
     --editor-message-bubble-background: light-dark(#f5f5f5, #262626);
     --editor-message-bubble-foreground: inherit;
