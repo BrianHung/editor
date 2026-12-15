@@ -11,12 +11,14 @@
 // An import in `src` of a package the manifest doesn't list is refused too.
 //
 // @handlewithcare/react-prosemirror reaches into EditorView's internals, so each of its releases
-// peers on exactly one prosemirror-view. Every manifest depends on that release exactly and asks for
-// exactly its prosemirror-view, so no resolver (npm, pnpm, Bun) can put another beside it.
+// peers on exactly one prosemirror-view. A package that depends on it names that release exactly, so
+// its next one can't arrive asking for another prosemirror-view, and a peer range of ours (a range,
+// as check-pack wants) takes the release and its prosemirror-view.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import semver from "semver";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const LAYERS = { core: 0, markdown: 1, react: 1, "test-utils": 1, extensions: 2, basic: 4 };
@@ -61,18 +63,20 @@ for (const [name, { declared, imported }] of packages) {
 }
 
 const REACT_PM = "@handlewithcare/react-prosemirror";
-const view = JSON.parse(readFileSync(join(repo, "node_modules", REACT_PM, "package.json"), "utf8"));
+const reactPm = JSON.parse(readFileSync(join(repo, "node_modules", REACT_PM, "package.json"), "utf8"));
+const view = reactPm.peerDependencies["prosemirror-view"];
 for (const dir of [...packages.keys()].map((name) => `packages/${name}`).concat("apps/demo", "apps/site")) {
   const file = join(repo, dir, "package.json");
   if (!existsSync(file)) continue;
   const manifest = JSON.parse(readFileSync(file, "utf8"));
   for (const field of ["dependencies", "peerDependencies", "devDependencies"]) {
     const deps = manifest[field] ?? {};
-    if (REACT_PM in deps && deps[REACT_PM] !== view.version)
-      problems.push(`${dir}/package.json: ${field} has ${REACT_PM}@${deps[REACT_PM]}, not exactly ${view.version}`);
-    const want = view.peerDependencies["prosemirror-view"];
-    if ("prosemirror-view" in deps && deps["prosemirror-view"] !== want)
-      problems.push(`${dir}/package.json: ${field} has prosemirror-view@${deps["prosemirror-view"]}; ${REACT_PM}@${view.version} needs exactly ${want}`);
+    // A peer is a range (check-pack), one that takes the release; an installed one is the release.
+    const fits = (range, version) => (field === "peerDependencies" ? semver.satisfies(version, range) : range === version);
+    if (REACT_PM in deps && !fits(deps[REACT_PM], reactPm.version))
+      problems.push(`${dir}/package.json: ${field} has ${REACT_PM}@${deps[REACT_PM]}; it must be ${reactPm.version}`);
+    if ("prosemirror-view" in deps && !fits(deps["prosemirror-view"], view))
+      problems.push(`${dir}/package.json: ${field} has prosemirror-view@${deps["prosemirror-view"]}; ${REACT_PM}@${reactPm.version} needs exactly ${view}`);
   }
 }
 
