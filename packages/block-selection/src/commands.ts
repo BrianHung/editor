@@ -1,6 +1,6 @@
 import { blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { BlockSelection, isBlockSelection } from "./selection";
 
 /** Select the blocks the selection is in, as Escape does: a list item rather than its paragraph. */
@@ -44,26 +44,64 @@ const ancestorAt = (doc: Node, pos: number, depth: number) => {
   return $pos.depth === depth ? pos : $pos.before(depth + 1);
 };
 
+/** The blocks from the one at `origin` to the one at `head`, both ends lifted to their shared level. */
+function span(doc: Node, origin: number, head: number): BlockSelection {
+  const [a, b] = origin <= head ? [origin, head] : [head, origin];
+  const depth = doc.resolve(a).sharedDepth(b);
+  const from = ancestorAt(doc, a, depth);
+  const last = ancestorAt(doc, b, depth);
+  const $from = doc.resolve(from);
+  const $to = doc.resolve(last + (doc.nodeAt(last)?.nodeSize ?? 0));
+  return origin <= head ? new BlockSelection($from, $to, origin) : new BlockSelection($to, $from, origin);
+}
+
+/**
+ * The block after (1) or before (-1) the one at `pos` in reading order, into it and out of it: after
+ * an item's title is its first child.
+ */
+function nextInOrder(state: EditorState, pos: number, dir: -1 | 1): number | null {
+  const { doc } = state;
+  let at = pos;
+  if (dir > 0) {
+    let node = doc.nodeAt(pos);
+    while (node && !node.isTextblock && !node.isAtom && node.firstChild?.isBlock) {
+      at += 1;
+      node = node.firstChild;
+    }
+    at += node?.nodeSize ?? 0;
+  }
+  const found = Selection.findFrom(doc.resolve(at), dir);
+  if (!found) return null;
+  return blockAt(state, found instanceof NodeSelection ? found.from : found.$from.before());
+}
+
 /**
  * Grow or shrink the selected blocks by one at their head, as Shift-↑ and Shift-↓ do. Past the edge
  * of a list it takes in the whole list and the block beside it, and up past an item's first child
- * the whole item.
+ * the whole item. Shrinking retraces the blocks it grew over, back to the one it started from.
  */
 export const extendBlockSelection =
   (dir: -1 | 1): Command =>
   (state, dispatch) => {
     const { selection, doc } = state;
     if (!isBlockSelection(selection)) return false;
-    const next = beside(doc, selection.headBlock, dir);
-    const head = next === null ? null : blockAt(state, next);
-    if (head !== null && dispatch) {
-      // Both ends at the shallower of the two levels.
-      const depth = Math.min(doc.resolve(head).depth, selection.$from.depth);
-      const anchor = ancestorAt(doc, selection.anchorBlock, depth);
-      const to = ancestorAt(doc, head, depth);
-      // Shrinking back onto the anchor's level: the head steps toward the anchor.
-      dispatch(state.tr.setSelection(BlockSelection.create(doc, anchor, to)).scrollIntoView());
+    const { origin, headBlock } = selection;
+    let next: BlockSelection | null = null;
+    if (headBlock !== origin && Math.sign(origin - headBlock) === dir) {
+      // Toward the origin: block by block in reading order until fewer are selected.
+      for (let at: number | null = headBlock; at !== null && !next; ) {
+        at = nextInOrder(state, at, dir);
+        if (at === null) break;
+        if (dir > 0 ? at >= origin : at <= origin) at = origin;
+        const step = span(doc, origin, at);
+        if (step.anchor !== selection.anchor || step.head !== selection.head || at === origin) next = step;
+      }
+    } else {
+      const last = selection.to - (selection.$to.nodeBefore?.nodeSize ?? 0);
+      const beyond = beside(doc, dir < 0 ? selection.from : last, dir);
+      if (beyond !== null) next = span(doc, origin, blockAt(state, beyond));
     }
+    if (next && dispatch) dispatch(state.tr.setSelection(next).scrollIntoView());
     return true;
   };
 

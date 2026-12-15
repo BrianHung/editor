@@ -10,9 +10,16 @@ const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $he
  * from positions that may be anywhere, `between`. Its JSON is `{ type: "block", anchor, head }`.
  */
 export class BlockSelection extends Selection {
-  constructor($anchor: ResolvedPos, $head: ResolvedPos) {
+  /**
+   * Where the block Shift-↑ and Shift-↓ grow from starts, which may be inside the selected blocks:
+   * a nested item's, once growing took in the item around it. The anchor's block by default.
+   */
+  readonly origin: number;
+
+  constructor($anchor: ResolvedPos, $head: ResolvedPos, origin?: number) {
     if (!bounds($anchor, $head)) throw new RangeError(`A block selection needs two positions between sibling blocks, not ${$anchor.pos} and ${$head.pos}`);
     super($anchor, $head);
+    this.origin = origin ?? this.anchorBlock;
   }
 
   /**
@@ -73,30 +80,32 @@ export class BlockSelection extends Selection {
   }
 
   map(doc: Node, mapping: Mappable): Selection {
-    const down = this.anchor < this.head;
-    // Blocks inserted at either edge stay outside.
-    const $anchor = doc.resolve(mapping.map(this.anchor, down ? 1 : -1));
-    const $head = doc.resolve(mapping.map(this.head, down ? -1 : 1));
-    return bounds($anchor, $head) ? new BlockSelection($anchor, $head) : Selection.near($head, down ? -1 : 1);
+    // Blocks inserted at either edge stay outside; with none left, the cursor goes back toward the anchor.
+    return new BlockBookmark(this.anchor, this.head, this.origin).map(mapping).resolve(doc, this.anchor < this.head ? -1 : 1);
   }
 
   eq(other: Selection): boolean {
-    return other instanceof BlockSelection && other.anchor === this.anchor && other.head === this.head;
+    return other instanceof BlockSelection && other.anchor === this.anchor && other.head === this.head && other.origin === this.origin;
   }
 
   toJSON() {
-    return { type: "block", anchor: this.anchor, head: this.head };
+    const json: { type: string; anchor: number; head: number; origin?: number } = { type: "block", anchor: this.anchor, head: this.head };
+    if (this.origin !== this.anchorBlock) json.origin = this.origin;
+    return json;
   }
 
-  static fromJSON(doc: Node, json: { anchor?: unknown; head?: unknown }): BlockSelection {
+  static fromJSON(doc: Node, json: { anchor?: unknown; head?: unknown; origin?: unknown }): BlockSelection {
     if (typeof json.anchor !== "number" || typeof json.head !== "number") throw new RangeError("Invalid input for BlockSelection.fromJSON");
-    return new BlockSelection(doc.resolve(json.anchor), doc.resolve(json.head));
+    return new BlockSelection(doc.resolve(json.anchor), doc.resolve(json.head), blockStart(doc, json.origin));
   }
 
   getBookmark(): SelectionBookmark {
-    return new BlockBookmark(this.anchor, this.head);
+    return new BlockBookmark(this.anchor, this.head, this.origin);
   }
 }
+
+/** `pos` when a block starts there, for an origin; otherwise none, and the anchor's block stands in. */
+const blockStart = (doc: Node, pos: unknown) => (typeof pos === "number" && pos >= 0 && pos < doc.content.size && doc.nodeAt(pos)?.isBlock ? pos : undefined);
 
 // The browser's selection is hidden; `data-block-selected` draws it.
 BlockSelection.prototype.visible = false;
@@ -107,16 +116,20 @@ class BlockBookmark implements SelectionBookmark {
   constructor(
     readonly anchor: number,
     readonly head: number,
+    readonly origin: number,
   ) {}
-  /** Blocks inserted at either edge stay outside, as `BlockSelection.map` keeps them. */
+  /** Blocks inserted at either edge stay outside. */
   map(mapping: Mappable) {
     const down = this.anchor < this.head;
-    return new BlockBookmark(mapping.map(this.anchor, down ? 1 : -1), mapping.map(this.head, down ? -1 : 1));
+    return new BlockBookmark(mapping.map(this.anchor, down ? 1 : -1), mapping.map(this.head, down ? -1 : 1), mapping.map(this.origin, 1));
   }
-  resolve(doc: Node): Selection {
+  resolve(doc: Node, bias: -1 | 1 = 1): Selection {
     const $anchor = doc.resolve(this.anchor);
     const $head = doc.resolve(this.head);
-    return bounds($anchor, $head) ? new BlockSelection($anchor, $head) : Selection.near($head);
+    if (!bounds($anchor, $head)) return Selection.near($head, bias);
+    // An origin no longer inside the blocks is dropped: the anchor's block stands in for it.
+    const inside = this.origin >= Math.min(this.anchor, this.head) && this.origin < Math.max(this.anchor, this.head);
+    return new BlockSelection($anchor, $head, inside ? blockStart(doc, this.origin) : undefined);
   }
 }
 

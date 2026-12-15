@@ -1,5 +1,6 @@
 import { createState, definePlugin, filterDispatch, parseContent, remoteTransactions, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
+import { BlockSelection, defineBlockSelection, isBlockSelection } from "@editor-components/block-selection";
 import { isFolded, toggleFold } from "@editor-components/extensions/toggle-list";
 import { prosemirrorToYXmlFragment, ySyncPlugin, ySyncPluginKey } from "y-prosemirror";
 import { EditorView } from "prosemirror-view";
@@ -22,6 +23,7 @@ async function peers(content: string) {
   const extension = (doc: Y.Doc) =>
     union(
       defineBasicExtension(),
+      defineBlockSelection({ marquee: false }),
       definePlugin(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
       remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
       defineCollaborationCursors(),
@@ -58,4 +60,14 @@ test("with y-prosemirror, another peer's keystroke keeps folds and cursors here 
   expect(bob.dom.querySelector("ul[data-node=toggle_list] > li")?.hasAttribute("data-folded")).toBe(true);
   expect(collaboratorsOf(bob.state)).toEqual([{ id: "ada", name: "Ada", color: "#2383e2", anchor: 11, head: 18 }]);
   expect(bob.dom.querySelector("[data-collaborator-selection]")?.textContent).toBe("summary");
+});
+
+test("blocks selected as blocks stay so, mapped, when a peer types elsewhere", async () => {
+  const { ada, bob } = await peers("<p>one</p><p>two</p><p>three</p>");
+  ada.dispatch(ada.state.tr.setSelection(BlockSelection.create(ada.state.doc, 5, 10)));
+  bob.dispatch(bob.state.tr.insertText("x", 1));
+  await settle();
+  expect(ada.state.doc.firstChild?.textContent).toBe("xone");
+  const selection = ada.state.selection;
+  expect(isBlockSelection(selection) && selection.blocks.map((block) => block.node.textContent)).toEqual(["two", "three"]);
 });

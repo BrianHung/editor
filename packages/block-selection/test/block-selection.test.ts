@@ -460,3 +460,40 @@ test("a block of text selected as a node is marked as selected blocks are", () =
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 5)));
   expect([...view.dom.querySelectorAll("[data-block-selected]")].map((el) => el.textContent)).toEqual(["two"]);
 });
+
+test("Shift-↓ then Shift-↑, or the reverse, goes back to the blocks it started from, though the ends lifted a level", () => {
+  const nested =
+    "<p>a</p><ul><li><p>b</p><ul><li><p>c</p></li><li><p>d</p><ul><li><p>e</p></li></ul></li></ul></li><li><p>f</p></li></ul><p>g</p><blockquote><p>i</p><p>j</p></blockquote><p>k</p>";
+  const { view, press } = page(nested);
+  const failures: string[] = [];
+  view.state.doc.descendants((node, pos) => {
+    if (!node.isTextblock) return;
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos + 1)));
+    press("Escape");
+    const start = view.state.selection;
+    for (const [grow, shrink] of [
+      ["Shift-ArrowDown", "Shift-ArrowUp"],
+      ["Shift-ArrowUp", "Shift-ArrowDown"],
+    ] as const) {
+      view.dispatch(view.state.tr.setSelection(start));
+      press(grow);
+      if (view.state.selection.eq(start)) continue;
+      press(shrink);
+      if (!view.state.selection.eq(start)) failures.push(`${node.textContent} ${grow}: ${texts(view.state.selection)}`);
+    }
+  });
+  expect(failures).toEqual([]);
+  // "c" under "b": up takes in all of "b", down gives back "c" alone, and down again adds "d".
+  const c = view.state.doc.child(1).child(0).child(1).child(0);
+  let at = 0;
+  view.state.doc.descendants((node, pos) => {
+    if (node === c) at = pos;
+  });
+  view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, at)));
+  press("Shift-ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["bcde"]);
+  press("Shift-ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["c"]);
+  press("Shift-ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["c", "de"]);
+});
