@@ -75,7 +75,7 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 const mentions = union(defineBasicExtension(), defineMentions(), defineMentionViews());
 
 <Editor.Root extension={mentions}>
-  <Editor.Content />
+  <Editor.Content aria-label="Page text" />
   <MentionMenu
     sections={[
       { name: "People", items: [{ id: "ada", kind: "person", label: "Ada Lovelace", detail: "Engineering" }] },
@@ -96,7 +96,7 @@ import { Editor } from "@editor-components/react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
 <Editor.Root extension={extension}>
-  <Editor.Content />
+  <Editor.Content aria-label="Page text" />
   <MentionMenu sections={[{ items: people }]} dates />
 </Editor.Root>
 ```

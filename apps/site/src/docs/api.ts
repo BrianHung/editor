@@ -294,9 +294,10 @@ export const useComposerFields: string[][] = [
   ["`refusal`", "The reason one of the `sendRules` gives the message can't go, or null: for a hint by the box."],
   [
     "`menuAnchor`",
-    "What a menu opens against: an element or anchor, or null for the caret. Give it to the positioner: `anchor={menuAnchor ?? useAutocomplete().anchor}`.",
+    "What a menu opens against: an element or anchor, or null for the caret. Give it to the positioner, with both hooks called every render: `const { anchor } = useAutocomplete();` … `anchor={menuAnchor ?? anchor}`.",
   ],
   ["`attachments`", "The files in the tray, each with its `status`: `uploading`, `failed` or `done`."],
+  ["`canAttach`", "Whether the box takes files: made with `defineComposer({ attachments: true })`. `MessageComposer.Attach` shows only then."],
   ["`addFiles(files)`", "Puts files in the tray, from a picker of yours; they start uploading."],
   ["`removeAttachment(id)`, `retry(id)`", "Takes a file out, stopping its upload; uploads a failed one again."],
   ["`send()`", "Runs `sendMessage`, as the key and Send do (a refused message calls `onRefused`); returns whether the message went."],

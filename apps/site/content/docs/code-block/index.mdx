@@ -84,7 +84,7 @@ const extension = union(
 
 ```tsx
 <Editor.Root extension={extension}>
-  <Editor.Content />
+  <Editor.Content aria-label="Page text" />
   <CodeLanguageMenu />
 </Editor.Root>
 ```
@@ -123,7 +123,7 @@ function Header() {
 const withHeader = union(defineBasicExtension(), defineCodeBlockViews({ header: Header }));
 
 <Editor.Root extension={withHeader}>
-  <Editor.Content />
+  <Editor.Content aria-label="Page text" />
   <CodeLanguageMenu />
 </Editor.Root>;
 ```

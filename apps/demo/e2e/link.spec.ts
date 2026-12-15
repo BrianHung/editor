@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { focusSettled } from "./keys";
+import { focusSettled, lineEnd } from "./keys";
 
 /** The Notion page's text, with the cursor at its end. */
 async function atEnd(page: Page) {
@@ -71,4 +71,36 @@ test("Notion's ⌘K lists Recents under the field: typing narrows them, Enter li
   await page.keyboard.press("Enter");
   await expect(text.locator('a[href="https://www.notion.so/reading-list"]')).toHaveText("plan");
   await expect(text).toBeFocused();
+});
+
+test("Notion's ⌘K offers an address typed in as a web page, after the pages, and Enter links to it", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("see the site");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("example.com");
+  const rows = page.getByRole("listbox", { name: "Recents" }).getByRole("option");
+  await expect(rows.last()).toHaveText(/example\.com\s*Link to web page/);
+  await expect(rows.last()).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Enter");
+  await expect(text.locator('a[href="https://example.com"]')).toHaveText("site");
+});
+
+test("Notion's card under a link the pointer rests on has the address, Copy and Edit; Edit opens the link's field", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("see the site");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("example.com");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press(lineEnd);
+  await page.keyboard.press("Enter");
+  await focusSettled(page);
+  await text.locator('a[href="https://example.com"]').hover();
+  const card = page.locator("[data-base-ui-portal]").filter({ hasText: "https://example.com" });
+  await expect(card.getByRole("button", { name: "Copy link" })).toBeVisible();
+  await card.getByRole("button", { name: "Edit link" }).click();
+  const field = page.getByRole("combobox", { name: "Link" });
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("https://example.com");
 });

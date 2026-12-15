@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { defineComposer, type SentAttachment } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { markdownOf, markdownSlice } from "@editor-components/markdown";
-import { Editor, useEditorState, useEditorView } from "@editor-components/react";
+import { Editor, useCommand, useEditorState } from "@editor-components/react";
 import { type ChatTransport, type FileUIPart, isTextUIPart, type UIMessage } from "ai";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { defineMessageView, Message } from "@/components/message";
@@ -167,14 +167,13 @@ export async function filePart({ file, src, type, name, preview }: SentAttachmen
  * a table as its Markdown. In an empty box it is the draft; otherwise it goes in at the cursor. Inside `AiChat`.
  */
 export function CopyToComposer({ markdown: reply, className }: { markdown: string; className?: string }) {
-  const view = useEditorView();
+  const run = useCommand();
   const { focus } = useComposer();
   return (
     <button
       type="button"
       onClick={() => {
-        if (!view) return;
-        view.dispatch(view.state.tr.replaceSelection(markdownSlice(view.state, reply)).scrollIntoView());
+        run((state, dispatch) => (dispatch?.(state.tr.replaceSelection(markdownSlice(state, reply)).scrollIntoView()), true));
         focus();
       }}
       className={cn(

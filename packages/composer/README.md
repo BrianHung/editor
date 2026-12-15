@@ -88,7 +88,7 @@ Under `Editor.Provider`, the box serves a view the app made and keeps, such as a
 | `Composer.Attachments` | `div role="list"` | The tray, drawn while it has files. Children: a function of each attachment; a `Composer.Attachment` by default. |
 | `Composer.Attachment` | `div role="listitem"` | One file, named by it (pasted text by its first line), with `data-status` (`uploading`, `failed`, `done`), `data-image` and `data-pasted`. Inside: `AttachmentPreview`, `AttachmentName`, `AttachmentSize`, `AttachmentLines` (a text file's `400 lines`), `AttachmentProgress` (a `<progress>`), `AttachmentError` (an alert), `AttachmentRetry`, `AttachmentEdit` (pasted text back into the box) and `AttachmentRemove` (named "Remove" and the file). `useAttachment()` reads it. |
 
-`useComposer()`, anywhere in the editor, gives `isEmpty`, `isMultiline`, `isPending`, `isEditing`, `isFocused`, `isDisabled`, `canSend`, `refusal` (the reason one of the `sendRules` gives, or null), `menuAnchor`, `attachments`, and `send()` (`sendMessage`, as the key and `Composer.Send` run it; it returns whether the message went), `cancel()`, `clear()`, `focus()`, `setContent(content)`, `addFiles(files)`, `removeAttachment(id)` and `retry(id)`. `ComposerLabels` names the buttons and the tray in another language.
+`useComposer()`, anywhere in the editor, gives `isEmpty`, `isMultiline`, `isPending`, `isEditing`, `isFocused`, `isDisabled`, `canSend`, `refusal` (the reason one of the `sendRules` gives, or null), `menuAnchor`, `attachments`, `canAttach` (whether the box takes files), and `send()` (`sendMessage`, as the key and `Composer.Send` run it; it returns whether the message went), `cancel()`, `clear()`, `focus()`, `setContent(content)`, `addFiles(files)`, `removeAttachment(id)` and `retry(id)`. `ComposerLabels` names the buttons and the tray in another language.
 
 ### Keys
 
@@ -156,7 +156,7 @@ Who gets a key is priority: a menu's keys are `highest`, so an open `@` menu's E
 
 The box knows no menu and no trigger: which menus there are, and what opens them (`/`, `@`, `:`, `#`, or `+`), are the editor's completion sources (`@editor-components/autocomplete`'s `completionSources`, or `defineAutocomplete({ sources })`). An open menu binds Enter and Escape at a higher priority, so it takes Enter before the composer sends. A button opens one as typing its trigger would, with `openCompletionWith("/")`.
 
-`menuAnchor` says what they open against: `"caret"` (the default), `"box"` (the whole box, at its edge, as Slack's and Claude's open above it), or an element or virtual anchor of the app's. A menu reads it from `useComposer().menuAnchor` and hands it to Base UI's positioner: `anchor={menuAnchor ?? useAutocomplete().anchor}`.
+`menuAnchor` says what they open against: `"caret"` (the default), `"box"` (the whole box, at its edge, as Slack's and Claude's open above it), or an element or virtual anchor of the app's. A menu of your own reads it from `useComposer()` and gives it to its positioner, calling both hooks every render: `const { menuAnchor } = useComposer(); const { anchor } = useAutocomplete();` … `anchor={menuAnchor ?? anchor}`. Or wrap the menu in `<MenuPlacement anchor={menuAnchor}>`, as `MessageComposer` does.
 
 ### Attachments
 

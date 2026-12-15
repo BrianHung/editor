@@ -39,7 +39,7 @@ import { defineMessage, MessageComposer, useFilePicker } from "@/components/mess
 
 import type { StyleComposerProps } from "../style";
 import { HOVER } from "./colors";
-import { guessLanguage } from "./guess-language";
+import { guessLanguage } from "../guess-language";
 import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, EFFORTS, insertApp, SearchHint, TOOLS, type Tool } from "./menus";
 
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#0285ff]";

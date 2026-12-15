@@ -204,6 +204,9 @@ export function slashCompletions({
                 keywords: [...(row.keywords ?? []), "turn into"],
                 // In the label, so every look's row says it: "Heading 1 · Turn into".
                 displayLabel: `${row.label} · Turn into`,
+                // The Markdown and keys make a block; Notion's Turn into rows show neither.
+                markdown: undefined,
+                shortcut: undefined,
                 apply: runBlock(command),
               },
             ]

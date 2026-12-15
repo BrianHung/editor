@@ -68,7 +68,7 @@ const editor = union(defineBasicExtension(), defineAutocomplete({ sources: [/* c
 export function Notes() {
   return (
     <Editor.Root extension={editor}>
-      <Editor.Content />
+      <Editor.Content aria-label="Page text" />
       <AutocompleteMenu trigger="/" aria-label="Commands" />
     </Editor.Root>
   );

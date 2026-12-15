@@ -36,7 +36,7 @@ An editor whose text a style of yours draws whole, such as a message box drawn l
 ```tsx
 import { Editor } from "@editor-components/react";
 
-<Editor.Content unstyled className="my-message-text" />
+<Editor.Content aria-label="Message" unstyled className="my-message-text" />
 ```
 
 It renders `data-unstyled`, which every rule on the text leaves out. Tokens are values, not rules, so a part you draw can still use them, and the parts beside the text (menus, toolbars) keep their styles.

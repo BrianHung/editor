@@ -17,6 +17,7 @@ import { type Command, type EditorState, Plugin, Selection, TextSelection, type 
 import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, tableEditing, tableNodes } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
 import { previewPlugin } from "./preview";
+import { selectionEdges } from "./selection";
 import { TableView } from "./view";
 
 export {
@@ -271,6 +272,7 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
       union(
         resizable ? definePlugin(columnResizing({ View, cellMinWidth: minColumnWidth })) : union(),
         definePlugin(tableEditing()),
+        definePlugin(selectionEdges),
         definePlugin(new Plugin({ props: { transformPasted: intoCell } })),
         definePlugin(previewPlugin),
         indent.handler(tabAddingRows),

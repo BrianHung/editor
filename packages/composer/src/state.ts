@@ -98,6 +98,9 @@ export function composerOf(state: EditorState): ComposerState | null {
   return { pending: !!pending, attachments: attachments ?? none, ...configOf(state) };
 }
 
+/** Whether the box takes files: `defineComposer`'s `attachments`. */
+export const takesFiles = (state: EditorState): boolean => !!key.getState(state)?.attachments;
+
 /** The files in the tray: none without `defineComposer`'s `attachments`. */
 export const attachmentsOf = (state: EditorState): readonly Attachment[] => key.getState(state)?.attachments ?? none;
 

@@ -76,7 +76,7 @@ const extension = union(defineBasicExtension(), defineFind());
 
 ```tsx
 <Editor.Root extension={extension}>
-  <Editor.Content className={findHighlights} />
+  <Editor.Content aria-label="Page text" className={findHighlights} />
   <FindBar />
 </Editor.Root>
 ```

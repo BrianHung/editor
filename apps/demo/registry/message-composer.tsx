@@ -98,6 +98,11 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
   menuSide?: "top" | "bottom";
   /** Whether `:` offers emoji. Default true. */
   emoji?: boolean;
+  /**
+   * Whether the box sits under a conversation, as a reply box (`data-docked`): its text then scrolls
+   * past --editor-composer-docked-max-height, where a style sets one.
+   */
+  docked?: boolean;
 }
 
 /**
@@ -111,7 +116,7 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
  * against `menuAnchor`.
  */
 const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComposerProps>(function Root(
-  { className, menuSide = "top", emoji = true, children, ...props },
+  { className, menuSide = "top", emoji = true, docked, children, ...props },
   ref,
 ) {
   // Menus above the text open above the whole box, not over its top edge.
@@ -128,6 +133,7 @@ const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComp
     <ComposerPrimitive.Root
       ref={boxRef}
       data-slot="message-composer"
+      data-docked={docked ? "" : undefined}
       className={cn(
         "group/composer flex flex-col gap-(--editor-composer-gap) rounded-editor-composer border-(length:--editor-composer-border-width) border-editor-composer-border bg-editor-composer-background p-(--editor-composer-padding) shadow-editor-composer transition-[border-color,box-shadow] duration-(--editor-composer-duration) ease-(--editor-composer-easing) focus-within:border-editor-composer-focus-border focus-within:shadow-editor-composer-focus motion-reduce:transition-none",
         className,
@@ -135,18 +141,18 @@ const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComp
       {...props}
     >
       <MenuPlacement side={menuSide} clearance={menuSide === "top" ? box : null}>
-        <ComposerMenuAnchor>
+        <MenuAnchorPlacement>
           {children}
           <LinkPopover />
           {emoji && <EmojiMenu />}
-        </ComposerMenuAnchor>
+        </MenuAnchorPlacement>
       </MenuPlacement>
     </ComposerPrimitive.Root>
   );
 });
 
 /** Menus inside open against the box's `menuAnchor`; at the caret, where an outer `MenuPlacement` says. */
-function ComposerMenuAnchor({ children }: { children: ReactNode }) {
+function MenuAnchorPlacement({ children }: { children: ReactNode }) {
   const { menuAnchor } = useComposer();
   if (!menuAnchor) return children;
   return (
@@ -156,7 +162,7 @@ function ComposerMenuAnchor({ children }: { children: ReactNode }) {
   );
 }
 
-/** The text, scrolling past --editor-composer-max-height; expanded (`Expand`), as tall as --editor-composer-expanded-height. */
+/** The text, scrolling past --editor-composer-max-height (--editor-composer-docked-max-height in a docked box); expanded (`Expand`), as tall as --editor-composer-expanded-height. */
 const Content = forwardRef<ComponentRef<typeof ComposerPrimitive.Content>, ComponentProps<typeof ComposerPrimitive.Content>>(function Content(
   { className, ...props },
   ref,
@@ -166,7 +172,7 @@ const Content = forwardRef<ComponentRef<typeof ComposerPrimitive.Content>, Compo
       ref={ref}
       // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does; a list's items keep a little air.
       className={cn(
-        "max-h-(--editor-composer-max-height) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
+        "max-h-(--editor-composer-max-height) group-data-docked/composer:max-h-(--editor-composer-docked-max-height,var(--editor-composer-max-height)) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-(--editor-composer-min-height,0) flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
         className as string,
       )}
       {...props}
@@ -433,7 +439,7 @@ const Cancel = forwardRef<ComponentRef<typeof ComposerPrimitive.Cancel>, Compone
  * a menu item of yours. Render `input` anywhere inside the box; `open` shows the system's picker.
  */
 export function useFilePicker(): [open: () => void, input: ReactElement] {
-  const { addFiles } = useComposer();
+  const { addFiles, canAttach } = useComposer();
   const input = useRef<HTMLInputElement>(null);
   return [
     () => input.current?.click(),
@@ -444,6 +450,8 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
       multiple
       hidden
       onChange={(e) => {
+        if (!canAttach && process.env.NODE_ENV !== "production")
+          console.warn("useFilePicker: the box takes no files. Make its extension with defineComposer({ attachments: true }).");
         addFiles(e.target.files ?? []);
         e.target.value = "";
       }}
@@ -453,11 +461,14 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
 
 /**
  * Attach, beside the text: a plus that opens the system's file picker, whose files go to the tray
- * (`useFilePicker`). Named by `ComposerLabels`' `attach`, "Attach files" in English.
+ * (`useFilePicker`). Named by `ComposerLabels`' `attach`, "Attach files" in English. Not there in a box
+ * that takes no files (`defineComposer` without `attachments`).
  */
 const Attach = forwardRef<HTMLButtonElement, ComponentProps<"button">>(function Attach({ className, children, onClick, onMouseDown, ...props }, ref) {
   const [pick, input] = useFilePicker();
   const label = useContext(ComposerLabels).attach ?? "Attach files";
+  const { canAttach } = useComposer();
+  if (!canAttach) return null;
   return (
     <>
       <button

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { focusSettled, lineStart } from "./keys";
 import { positioned } from "./position";
 
 test("blocks selected from the keyboard or a box in the margin move together by the handle, and delete together", async ({ page, browserName }) => {
@@ -169,4 +170,32 @@ test("a second Escape clears the selected blocks, as Notion's does: none stays s
   await page.keyboard.press("Escape");
   await expect(text.locator("[data-block-selected]")).toHaveCount(0);
   await expect(text).not.toBeFocused();
+});
+
+test("Shift-↑ from the block under an open toggle steps into it, taking its last line first, then each line above, then the toggle", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("Some words");
+  await focusSettled(page);
+  await page.keyboard.press(lineStart);
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.type("> Details");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("inside");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("- item");
+  await text.getByText("Some words").click();
+  await page.keyboard.press("Escape");
+  const selected = text.locator("[data-block-selected]");
+  await expect(selected).toHaveText(["Some words"]);
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(selected).toHaveText(["item", "Some words"]);
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(selected).toHaveText(["inside", "item", "Some words"]);
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(selected).toHaveText([/^Details/, "Some words"]);
+  await page.keyboard.press("Shift+ArrowDown");
+  await expect(selected).toHaveText(["inside", "item", "Some words"]);
 });

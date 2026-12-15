@@ -1,4 +1,5 @@
 import { blockRangeAt, blockRangeOf, isFixed } from "@editor-components/extensions/block-actions";
+import { isFolded } from "@editor-components/extensions/toggle-list";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { BlockSelection, isBlockSelection } from "./selection";
@@ -59,12 +60,16 @@ const ancestorAt = (doc: Node, pos: number, depth: number) => {
   return $pos.depth === depth ? pos : $pos.before(depth + 1);
 };
 
-/** The blocks from the one at `origin` to the one at `head`, both ends lifted to their shared level. */
+/**
+ * The blocks from the one at `origin` to the one at `head`, both ends lifted to their shared level;
+ * but a head above the origin that is inside the block before it keeps its own level, so the blocks
+ * run from it to the origin in reading order, as Notion's grow up into an open toggle.
+ */
 function span(doc: Node, origin: number, head: number): BlockSelection {
   const [a, b] = origin <= head ? [origin, head] : [head, origin];
   const depth = doc.resolve(a).sharedDepth(b);
-  const from = ancestorAt(doc, a, depth);
   const last = ancestorAt(doc, b, depth);
+  const from = head < origin && last === origin ? head : ancestorAt(doc, a, depth);
   const $from = doc.resolve(from);
   const $to = doc.resolve(last + (doc.nodeAt(last)?.nodeSize ?? 0));
   return origin <= head ? new BlockSelection($from, $to, origin) : new BlockSelection($to, $from, origin);
@@ -91,9 +96,25 @@ function nextInOrder(state: EditorState, pos: number, dir: -1 | 1): number | nul
 }
 
 /**
+ * The last block a reader sees in the block at `pos`, which Shift-↑ from below steps to first: down
+ * through its last children, but not into a folded toggle or an isolating node (a table, a column);
+ * the block itself when it shows nothing below its first line.
+ */
+function lastShownIn(state: EditorState, pos: number): number {
+  let at = pos;
+  for (let node = state.doc.nodeAt(at); node && !node.isTextblock && !node.isAtom && node.lastChild?.isBlock; ) {
+    if (node.type.spec.isolating || isFolded(state, at)) break;
+    at += node.nodeSize - 1 - node.lastChild.nodeSize;
+    node = node.lastChild;
+  }
+  return blockAt(state, at);
+}
+
+/**
  * Grow or shrink the selected blocks by one at their head, as Shift-↑ and Shift-↓ do. Past the edge
  * of a list it takes in the whole list and the block beside it, and up past an item's first child
- * the whole item. Shrinking retraces the blocks it grew over, back to the one it started from.
+ * the whole item. Up into an open list or toggle above, it steps through its lines from the last, as
+ * Notion's does. Shrinking retraces the blocks it grew over, back to the one it started from.
  */
 export const extendBlockSelection =
   (dir: -1 | 1): Command =>
@@ -114,7 +135,7 @@ export const extendBlockSelection =
     } else {
       const last = selection.to - (selection.$to.nodeBefore?.nodeSize ?? 0);
       const beyond = beside(doc, dir < 0 ? selection.from : last, dir);
-      if (beyond !== null) next = span(doc, origin, blockAt(state, beyond));
+      if (beyond !== null) next = span(doc, origin, dir < 0 ? lastShownIn(state, beyond) : blockAt(state, beyond));
     }
     if (next && dispatch) dispatch(state.tr.setSelection(next).scrollIntoView());
     return true;
@@ -159,6 +180,8 @@ export const selectAllBlocks: Command = (state, dispatch) => {
  */
 export function withoutFixed(selection: BlockSelection): BlockSelection | null {
   const { $from, $to, anchor, head } = selection;
+  // Fixed blocks lead their parent, so one that starts inside a block has none.
+  if (!$from.sameParent($to)) return selection;
   const { parent, doc } = $from;
   let from = $from.pos;
   for (let i = $from.index(); i < $to.index() && isFixed(parent.child(i), parent); i++) from += parent.child(i).nodeSize;

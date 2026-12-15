@@ -1,7 +1,7 @@
 /**
  * What code typed in the box looks like, for highlighting a fence that names no language, as
- * ChatGPT's box does: the first pattern that matches, or null for plain text. A fence's own word
- * (```js) stays in the code there, so it is a hint too.
+ * ChatGPT's and Claude's boxes do: the first pattern that matches, or null for plain text. A fence's
+ * own word (```js) stays in the code in ChatGPT's, so it is a hint too.
  */
 const patterns: [string, RegExp][] = [
   ["json", /^\s*[[{]\s*"[^"]*"\s*:/],

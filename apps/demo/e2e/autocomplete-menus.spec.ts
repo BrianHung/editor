@@ -51,6 +51,22 @@ test("Notion's / menu on a line with text: the best insert, then the best Turn i
   await expect(page.getByRole("region", { name: "Notion" }).getByLabel("Page text").locator(":scope > h1").last()).toHaveText("Plan");
 });
 
+test("Notion's / menu on a line with text lists each row once while the query grows", async ({ page }) => {
+  await atEnd(page, "Notion");
+  await page.keyboard.type("Plan /");
+  const options = page.getByRole("listbox", { name: "Blocks" }).getByRole("option");
+  for (const key of "head") {
+    await page.keyboard.type(key);
+    await expect(options.first()).toBeVisible();
+  }
+  await expect(options.first()).toHaveText(/^Heading 1(?! · )/);
+  const rows = await options.evaluateAll((els) => els.map((el) => ({ id: el.id, text: el.textContent })));
+  expect(new Set(rows.map((row) => row.text)).size).toBe(rows.length);
+  expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length);
+  // A Turn into row shows neither Markdown nor keys, as Notion's has none.
+  await expect(options.filter({ hasText: "Heading 2 · Turn into" }).locator("[data-slot=markdown], [data-slot=shortcut]")).toHaveCount(0);
+});
+
 test("Notion's preview follows the highlighted block and sits beside its row", async ({ page }) => {
   await atEnd(page, "Notion");
   await page.keyboard.type("/");

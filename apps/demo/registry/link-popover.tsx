@@ -34,8 +34,9 @@ export interface LinkSuggestion {
  * ⌘K, or Edit, shows a field for the href: Enter saves it, Escape goes back to the text. Styled by
  * the --editor-menu-* and --editor-link-* tokens. Needs defineLink; adds defineLinkPopover while mounted.
  *
- * Given `suggestions`, the field has a list under it ("Recents"), narrowed by the typed title: the
- * arrows move its highlight, from the first row, and Enter or a click links to the highlighted one.
+ * Given `suggestions`, the field has a list under it ("Recents"), narrowed by the typed title, and an
+ * address typed in last ("Link to web page"): the arrows move its highlight, from the first row, and
+ * Enter or a click links to the highlighted one.
  */
 export function LinkPopover(props: LinkPopoverProps) {
   useExtension(linkPopover);
@@ -130,6 +131,9 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents" }: LinkPop
   );
 }
 
+/** Whether `text` reads as a web address rather than a page's title: one word with a dot, a colon or a slash. */
+const isAddress = (text: string) => /^\S+$/.test(text) && /[.:/]/.test(text);
+
 /**
  * The field over its suggestions: the popover's padding goes around the field alone, 8px over the
  * list, and the list keeps 4px to the popover's edges. Rows are 28px (45 with a description), 1px apart.
@@ -137,7 +141,15 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents" }: LinkPop
 function EditWithSuggestions({ link, suggestions, label }: { link: UseLinkPopover; suggestions: LinkSuggestion[]; label: string }) {
   const id = useId();
   const query = link.href.trim().toLowerCase();
-  const shown = useMemo(() => suggestions.filter((s) => !query || s.title.toLowerCase().includes(query)), [suggestions, query]);
+  // An address typed in is offered last, as Notion's "Link to web page".
+  const typed = link.href.trim();
+  const shown = useMemo(
+    () => [
+      ...suggestions.filter((s) => !query || s.title.toLowerCase().includes(query)),
+      ...(isAddress(typed) ? [{ title: typed, href: typed, description: "Link to web page", web: true }] : []),
+    ],
+    [suggestions, query, typed],
+  );
   const [active, setActive] = useState(0);
   const latest = useRef({ shown, active });
   latest.current = { shown, active };
@@ -162,7 +174,9 @@ function EditWithSuggestions({ link, suggestions, label }: { link: UseLinkPopove
           aria-activedescendant={highlighted ? `${id}-${shown.indexOf(highlighted)}` : undefined}
           enterHref={() => {
             const { shown, active } = latest.current;
-            return shown[Math.min(active, shown.length - 1)]?.href;
+            const row = shown[Math.min(active, shown.length - 1)];
+            // The typed address goes as it was typed, through the field's own check.
+            return row && !("web" in row) ? row.href : undefined;
           }}
           onKeyDown={(e) => {
             const count = latest.current.shown.length;
@@ -183,7 +197,7 @@ function EditWithSuggestions({ link, suggestions, label }: { link: UseLinkPopove
           <div role="listbox" id={`${id}-list`} aria-labelledby={`${id}-label`} className="flex flex-col gap-px">
             {shown.map((s, i) => (
               <div
-                key={s.href}
+                key={"web" in s ? "web" : s.href}
                 id={`${id}-${i}`}
                 role="option"
                 aria-selected={s === highlighted}
@@ -191,14 +205,14 @@ function EditWithSuggestions({ link, suggestions, label }: { link: UseLinkPopove
                 tabIndex={-1}
                 onMouseDown={keepFocus()}
                 onMouseMove={() => setActive(i)}
-                onClick={() => link.submit(s.href)}
+                onClick={() => link.submit("web" in s ? undefined : s.href)}
                 className="flex min-h-7 cursor-default items-center gap-[9px] rounded-(--editor-menu-item-radius) py-1 pr-2 pl-[9px] data-highlighted:bg-editor-menu-highlight"
               >
                 <span
                   aria-hidden
                   className="flex size-[18px] flex-none items-center justify-center text-[var(--editor-link-suggestion-icon,var(--editor-menu-muted))]"
                 >
-                  {s.icon ?? <EditorIcons.page className="size-[18px]" />}
+                  {"web" in s ? <EditorIcons.open className="size-[18px]" /> : (s.icon ?? <EditorIcons.page className="size-[18px]" />)}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-[14px] leading-5">{s.title}</span>

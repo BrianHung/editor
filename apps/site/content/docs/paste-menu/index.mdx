@@ -71,7 +71,7 @@ const editor = union(
 export function Notes() {
   return (
     <Editor.Root extension={editor}>
-      <Editor.Content />
+      <Editor.Content aria-label="Page text" />
       <PasteMenu />
     </Editor.Root>
   );
@@ -89,7 +89,7 @@ import { Editor } from "@editor-components/react";
 import { PasteMenu } from "@/components/ui/paste-menu";
 
 <Editor.Root extension={extension}>
-  <Editor.Content />
+  <Editor.Content aria-label="Page text" />
   <PasteMenu />
 </Editor.Root>;
 ```

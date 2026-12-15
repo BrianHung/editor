@@ -88,7 +88,7 @@ const extension = union(defineBasicExtension(), defineEmbed({ providers }), defi
 
 ```tsx
 <Editor.Root extension={extension}>
-  <Editor.Content />
+  <Editor.Content aria-label="Page text" />
   <EmbedControls />
 </Editor.Root>
 ```

@@ -1,6 +1,8 @@
 import { Menu } from "@base-ui/react/menu";
 import { clearFormatting } from "@editor-components/core";
 import { paletteLabel, resolveColor, setBackground, setColor } from "@editor-components/extensions/color";
+import { toggleSubscript } from "@editor-components/extensions/subscript";
+import { toggleSuperscript } from "@editor-components/extensions/superscript";
 import { insertMathInline } from "@editor-components/math";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
@@ -10,7 +12,15 @@ import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { colorName, type PickedColor, rememberColor, useRecentColors, useSelectionColors } from "@/components/ui/color-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
-import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuRadioGroup, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
+import {
+  EditorMenu,
+  EditorMenuContent,
+  EditorMenuGroup,
+  EditorMenuItem,
+  EditorMenuRadioGroup,
+  EditorMenuTrigger,
+  useMenuFocus,
+} from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { BlockMenu, BubbleToolbar, useBubblePart } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/ui/link-popover";
@@ -62,6 +72,48 @@ function MarkButton({ mark }: { mark: string }) {
     </Hint>
   );
 }
+
+/** Notion's "T" for the block's type, and its "Tx" for clear format: drawn, as SF Symbols has neither. */
+function TextGlyph({ clear }: { clear?: boolean }) {
+  return (
+    <svg aria-hidden viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round">
+      {clear ? <path d="M3.5 4.5h9M8 4.5V15.5M12.5 11.5l4 4.5M16.5 11.5l-4 4.5" /> : <path d="M4.5 4.5h11M10 4.5v11" />}
+    </svg>
+  );
+}
+
+/** "More", after the equation: the marks the grid has no room for, superscript and subscript, where the editor has them. */
+function MoreButton() {
+  const view = useEditorView();
+  const partProps = useBubblePart();
+  const focus = useMenuFocus();
+  const schema = useEditorState((state) => state.schema);
+  const marks = MORE.filter((m) => schema.marks[m.mark]);
+  if (!marks.length) return null;
+  return (
+    <EditorMenu onOpenChange={focus.onOpenChange}>
+      <Hint label="More">
+        <EditorMenuTrigger aria-label="More formatting" className={button}>
+          <span className={glyph}>
+            <EditorIcons.more className="size-[18px]" />
+          </span>
+        </EditorMenuTrigger>
+      </Hint>
+      <EditorMenuContent {...partProps} aria-label="More formatting" sideOffset={4} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
+        {marks.map((m) => (
+          <EditorMenuItem key={m.mark} shortcut={m.keys} onClick={() => view && m.command(view.state, view.dispatch, view)}>
+            {m.name}
+          </EditorMenuItem>
+        ))}
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+
+const MORE: { mark: string; name: string; keys: string; command: Command }[] = [
+  { mark: "superscript", name: "Superscript", keys: "⌘.", command: toggleSuperscript },
+  { mark: "subscript", name: "Subscript", keys: "⌘,", command: toggleSubscript },
+];
 
 const DEFAULT = "default";
 const name = (color: string) => paletteLabel(palette, color);
@@ -265,7 +317,7 @@ function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
 
 /**
  * The panel by the selection: "Turn into" on top, then a grid of text color, bold, italic,
- * underline, clear format, link, strikethrough, code and equation, and Comment with `onComment`.
+ * underline, clear format, link, strikethrough, code, equation and more, and Comment with `onComment`.
  * It opens 16px right of and below where the selection ends. Alt+F10 from the text moves into it,
  * the arrows move along it, Escape goes back.
  */
@@ -283,7 +335,7 @@ export function NotionToolbar({ onComment }: { onComment?: (view: EditorView) =>
         trigger={(current) => (
           <>
             <span className={glyph}>
-              <EditorIcons.text className="size-[18px]" />
+              <TextGlyph />
             </span>
             <span className="min-w-0 flex-1 truncate text-left">{current?.type.id === "text" || !current ? "Normal Text" : current.label}</span>
           </>
@@ -298,7 +350,7 @@ export function NotionToolbar({ onComment }: { onComment?: (view: EditorView) =>
         <Hint label="Clear format">
           <Toolbar.Button aria-label="Clear format" className={`${button} w-7`} command={clearFormatting}>
             <span className={glyph}>
-              <EditorIcons.clearFormatting className="size-[19px]" />
+              <TextGlyph clear />
             </span>
           </Toolbar.Button>
         </Hint>
@@ -306,6 +358,7 @@ export function NotionToolbar({ onComment }: { onComment?: (view: EditorView) =>
         <MarkButton mark="strike" />
         <MarkButton mark="code" />
         <EquationButton />
+        <MoreButton />
       </Toolbar.Group>
       {onComment && (
         <>

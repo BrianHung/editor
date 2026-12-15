@@ -17,9 +17,11 @@ export function useSelectedBlocks(): UseSelectedBlocks | null {
     ({ selection }): UseSelectedBlocks | null => {
       if (!isBlockSelection(selection)) return null;
       const { from, to, $from, $to } = selection;
-      const startIndex = $from.index();
-      const endIndex = $to.index();
-      return { from, to, parent: $from.parent, startIndex, endIndex, count: endIndex - startIndex };
+      // Grown up into the block above, it spans their shared parent's children from that block on.
+      const depth = $from.sharedDepth(to);
+      const startIndex = $from.index(depth);
+      const endIndex = $to.indexAfter(depth);
+      return { from, to, parent: $from.node(depth), startIndex, endIndex, count: selection.blocks.length };
     },
     (a, b) => a?.from === b?.from && a?.to === b?.to && a?.parent === b?.parent,
   );

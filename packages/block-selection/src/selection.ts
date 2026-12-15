@@ -2,12 +2,14 @@ import type { Node, ResolvedPos } from "prosemirror-model";
 import { Selection, type SelectionBookmark } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
 
-/** Whether two positions bound a run of whole sibling blocks: between blocks, in one parent, apart. */
-const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $head.pos && $anchor.sameParent($head) && !$anchor.parent.inlineContent;
+/** Whether two positions bound a run of whole blocks: between blocks, apart. */
+const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $head.pos && !$anchor.parent.inlineContent && !$head.parent.inlineContent;
 
 /**
- * A selection of whole sibling blocks, its anchor and head between blocks, made by `create` or,
- * from positions that may be anywhere, `between`. Its JSON is `{ type: "block", anchor, head }`.
+ * A selection of whole blocks, its anchor and head between blocks, made by `create` or, from
+ * positions that may be anywhere, `between`. Its blocks are siblings, except where Shift-↑ grew it
+ * up into the end of the block above (an open toggle's last lines): it starts at that level then,
+ * and takes the blocks from there to its end in reading order. Its JSON is `{ type: "block", anchor, head }`.
  */
 export class BlockSelection extends Selection {
   /**
@@ -66,16 +68,15 @@ export class BlockSelection extends Selection {
     return this.head > this.anchor ? this.head - (this.$head.nodeBefore?.nodeSize ?? 0) : this.head;
   }
 
-  /** The selected blocks and where each starts. */
+  /** The selected blocks and where each starts, in reading order: each the outermost wholly inside it. */
   get blocks(): { node: Node; pos: number }[] {
-    const parent = this.$from.parent;
+    const { from, to } = this;
     const blocks: { node: Node; pos: number }[] = [];
-    let pos = this.from;
-    for (let i = this.$from.index(); i < this.$to.index(); i++) {
-      const node = parent.child(i);
+    this.$from.doc.nodesBetween(from, to, (node, pos) => {
+      if (pos < from || pos + node.nodeSize > to) return true;
       blocks.push({ node, pos });
-      pos += node.nodeSize;
-    }
+      return false;
+    });
     return blocks;
   }
 

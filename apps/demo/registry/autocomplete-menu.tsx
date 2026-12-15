@@ -91,6 +91,8 @@ export interface MenuCompletion extends Completion {
   badge?: string;
   /** Shown beside the menu while the row is highlighted, where a style shows previews. */
   preview?: ReactNode;
+  /** Tells the row from another with the same label and detail, as React's key: a block's insert and its Turn into. */
+  id?: string;
 }
 
 /** A row's shortcut: one string as typed, or each key in its own `<kbd>`, which a style can box. Hidden from the option's name, which is its label. */
@@ -515,7 +517,10 @@ function Collection<C extends MenuCompletion = MenuCompletion>({ children }: { c
       <Autocomplete.Group className="flex flex-col gap-(--editor-menu-item-spacing)">
         {group.section && <Autocomplete.GroupLabel className={groupLabel}>{group.section.name}</Autocomplete.GroupLabel>}
         {group.options.map(({ option, index }) => (
-          <ItemIndex.Provider key={`${option.source}-${option.section?.name ?? ""}-${option.completion.label}-${option.completion.detail ?? ""}`} value={index}>
+          <ItemIndex.Provider
+            key={`${option.source}-${option.section?.name ?? ""}-${option.completion.id ?? option.completion.label}-${option.completion.detail ?? ""}`}
+            value={index}
+          >
             {children ? (
               // The list's completions are the sources' own; the app names their type, as for `useAutocomplete<C>()`.
               children(option as CompletionOption<C>)

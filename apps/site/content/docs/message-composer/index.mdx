@@ -194,7 +194,7 @@ The `/`, `@` and `:` menus open at the caret by default. `menuAnchor="box"` open
 <MessageComposer menuAnchor="box">…</MessageComposer>
 ```
 
-A menu of your own reads it from `useComposer().menuAnchor` and gives it to its positioner: `anchor={menuAnchor ?? useAutocomplete().anchor}`.
+A menu of your own reads it from `useComposer()` and gives it to its positioner, calling both hooks every render: `const { menuAnchor } = useComposer(); const { anchor } = useAutocomplete();` … `anchor={menuAnchor ?? anchor}`. Or wrap the menu in `<MenuPlacement anchor={menuAnchor}>`, as `MessageComposer` does.
 
 ### Attachments
 
@@ -231,7 +231,7 @@ const extension = union(defineComposer({ attachments: true }), defineMessage());
 </Editor.Root>
 ```
 
-`upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. Each sent attachment's `src` is where its upload put it; it is null only without `upload`, when the app sends the `file` itself. `<MessageComposer.Attach />` is the attach button: it opens the system's picker and puts the files in the tray. A button of your own calls `useFilePicker()`, from the same file, which returns `[open, input]`: render `input` inside the box and call `open`. A picker of your own adds files with `useComposer().addFiles(files)`.
+`upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. Each sent attachment's `src` is where its upload put it; it is null only without `upload`, when the app sends the `file` itself. `<MessageComposer.Attach />` is the attach button: it opens the system's picker and puts the files in the tray, and isn't there in a box made without `attachments` (`useComposer().canAttach`). A button of your own calls `useFilePicker()`, from the same file, which returns `[open, input]`: render `input` inside the box and call `open`. A picker of your own adds files with `useComposer().addFiles(files)`.
 
 The tray's files are the box's state, not its text: they never become nodes, and undo doesn't touch them. How far each upload has got isn't in the editor's state either, so a progress tick never redraws the text. `MessageComposer.Attachment` draws its bar with `Composer.AttachmentProgress`, which redraws only itself; outside React, `uploadProgressOf(view)` is a store to subscribe to.
 
@@ -317,7 +317,10 @@ export function Channel({ messages, post, update }: { messages: Post[]; post: (d
       {messages.map((m) =>
         m.id === editing ? (
           <Editor.Root key={m.id} extension={edit} defaultContent={m.doc}>
-            <MessageComposer editing onSend={({ doc }) => (update(m.id, doc), close())} onCancel={close}>
+            <MessageComposer editing onSend={({ doc }) => {
+              update(m.id, doc);
+              close();
+            }} onCancel={close}>
               <MessageComposer.Content autoFocus />
               <MessageComposer.Footer>
                 <MessageComposer.End>

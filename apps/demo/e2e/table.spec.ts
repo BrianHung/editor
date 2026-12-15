@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { positioned, toMiddle } from "./position";
 
 test("a row's grip opens its menu under it; an item acts on that row; Escape closes into the text", async ({ page }) => {
@@ -233,7 +233,7 @@ test("dragging a row's grip moves the row, and a column's the column, with a lin
   expect((await cells())[0]).toEqual(["b", "a", ""]);
 });
 
-test("a row's grip selects the row's cells, tinted as selected blocks are, without scrolling the page", async ({ page }) => {
+test("a row's grip selects the row's cells, ringed in blue with no tint as Notion's are, without scrolling the page", async ({ page }) => {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -248,7 +248,13 @@ test("a row's grip selects the row's cells, tinted as selected blocks are, witho
   await page.getByRole("button", { name: "Row 1 options" }).click();
   const cells = table.locator("tr").first().locator(".selectedCell");
   await expect(cells).toHaveCount(await table.locator("tr").first().locator("td, th").count());
-  const tint = await cells.first().evaluate((el) => getComputedStyle(el, "::after").backgroundColor);
-  expect(tint).not.toBe("rgba(0, 0, 0, 0)");
+  const ring = (cell: Locator) =>
+    cell.evaluate((el) => {
+      const after = getComputedStyle(el, "::after");
+      return [after.backgroundColor, after.borderTopWidth, after.borderBottomWidth, after.borderLeftWidth, after.borderRightWidth, after.borderTopColor];
+    });
+  // The ring goes around the whole row: top and bottom on every cell, the ends on the first and last.
+  expect(await ring(cells.first())).toEqual(["rgba(0, 0, 0, 0)", "2px", "2px", "2px", "0px", "rgb(35, 131, 226)"]);
+  expect(await ring(cells.nth(1))).toEqual(["rgba(0, 0, 0, 0)", "2px", "2px", "0px", "0px", "rgb(35, 131, 226)"]);
   expect(await scrolled()).toBe(before);
 });

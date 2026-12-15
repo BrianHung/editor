@@ -15,7 +15,7 @@ export function announcer(view: EditorView, say: (count: number) => string) {
   return {
     update(view: EditorView) {
       const { selection } = view.state;
-      const next = isBlockSelection(selection) ? selection.$to.index() - selection.$from.index() : 0;
+      const next = isBlockSelection(selection) ? selection.blocks.length : 0;
       if (next === count) return;
       count = next;
       region.textContent = next ? say(next) : "";

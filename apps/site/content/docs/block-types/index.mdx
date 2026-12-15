@@ -114,7 +114,7 @@ import { BlockTypeLabels } from "@/components/ui/block-types";
 
 <BlockTypeLabels.Provider value={{ "heading-1": { title: "Titre 1" } }}>
   <Editor.Root extension={extension}>
-    <Editor.Content />
+    <Editor.Content aria-label="Page text" />
   </Editor.Root>
 </BlockTypeLabels.Provider>;
 ```

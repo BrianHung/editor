@@ -216,6 +216,7 @@ interface UseComposer {
     canSend: boolean;
     refusal: string | null;
     attachments: readonly Attachment$1[];
+    canAttach: boolean;
     addFiles(files: Iterable<File>): boolean;
     removeAttachment(id: string): boolean;
     retry(id: string): boolean;

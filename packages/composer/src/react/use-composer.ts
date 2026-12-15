@@ -14,6 +14,7 @@ import {
   sendRefusalOf,
   stopReply,
 } from "@editor-components/composer";
+import { takesFiles } from "#internal";
 import { useCommand, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { Command, EditorState } from "prosemirror-state";
 import { createContext, useContext, useMemo } from "react";
@@ -53,7 +54,8 @@ export interface UseComposer {
   /**
    * What the box's menus open against, for Base UI's `anchor`: the box, or the app's element, as
    * `Composer.Root`'s `menuAnchor` says; null for the caret, and outside a `Composer.Root`, where a
-   * menu opens at its own anchor (`anchor={menuAnchor ?? useAutocomplete().anchor}`).
+   * menu opens at its own anchor: call both hooks, then `anchor={menuAnchor ?? anchor}` with `anchor` from
+   * `useAutocomplete()`.
    */
   menuAnchor: Element | VirtualAnchor | null;
   /** Whether `send()` would send: something to send, every file uploaded, nothing pending, not disabled, and none of the `sendRules` holding it back. */
@@ -62,6 +64,8 @@ export interface UseComposer {
   refusal: string | null;
   /** The files in the tray, each with its upload's status; how far each has got is `uploadProgressOf(view)`. */
   attachments: readonly Attachment[];
+  /** Whether the box takes files: it was made with `defineComposer({ attachments: true })`. Without, `addFiles` takes none. */
+  canAttach: boolean;
   /** Put files in the tray, from a picker of yours: they start uploading. Returns whether they went in. */
   addFiles(files: Iterable<File>): boolean;
   /** Take a file out of the tray, stopping its upload. */
@@ -115,6 +119,7 @@ export function useComposer(): UseComposer {
   const canSend = useEditorState(canSendOf);
   const refusal = useEditorState(sendRefusalOf);
   const attachments = useEditorState(attachmentsOf);
+  const canAttach = useEditorState(takesFiles);
   return useMemo(
     () => ({
       isEmpty: empty,
@@ -129,6 +134,7 @@ export function useComposer(): UseComposer {
       canSend,
       refusal,
       attachments,
+      canAttach,
       addFiles: (files: Iterable<File>) => run(addAttachments(files)),
       removeAttachment: (id: string) => run(removeAttachment(id)),
       retry: (id: string) => run(retryAttachment(id)),
@@ -150,6 +156,6 @@ export function useComposer(): UseComposer {
         run(setContent(content));
       },
     }),
-    [context, empty, pending, editing, streaming, editable, canSend, refusal, attachments, run, view],
+    [context, empty, pending, editing, streaming, editable, canSend, refusal, attachments, canAttach, run, view],
   );
 }
