@@ -149,6 +149,8 @@ const DATA: Record<string, string> = {
   "MediaBlock.Root.data-empty": "Present while the block has no file yet.",
   "Composer.data-id": "The file's id.",
   "Composer.data-image": "Present when the file has an image preview.",
+  "Composer.data-pasted": "Present when the file is text that was pasted.",
+  "Composer.data-expanded": "Present while `Composer.Expand` gives the box more room.",
   "Composer.Attachment.data-status": "Where its upload is: `uploading`, `failed` or `done`.",
   "data-unstyled": "Present when it draws nothing of its own.",
   "Composer.data-multiline": "Present while the text runs past one line.",
