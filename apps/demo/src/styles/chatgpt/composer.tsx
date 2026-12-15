@@ -3,8 +3,9 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { defineComposer, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
+import { defineComposer, definePasteAsAttachment, ignoreKeys, newLineOnShiftEnter, recallOnArrows, sendOnEnter } from "@editor-components/composer";
 import { Priority, defineKeymap, union, withPriority } from "@editor-components/core";
+import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponents, Editor, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { MediaUpload } from "@editor-components/media";
@@ -85,11 +86,21 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
         onEffort: setEffort,
       }),
       withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
-      // ChatGPT's keys and blocks: Enter sends, Shift+Enter is a new line; lists and code, no quotes.
+      // ChatGPT's keys and blocks: Enter sends, Shift+Enter is a new line, ↑ in an empty box brings
+      // back the last message; ⌘E does nothing, and ⌘K is the app's search; a long paste is a file;
+      // lists, quotes, code (Tab a tab) and headings.
       defineComposer({ attachments: true }),
+      definePasteAsAttachment(),
       sendOnEnter(),
       newLineOnShiftEnter(),
-      defineMessage({ mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } }, blocks: ["list", "code"] }),
+      recallOnArrows(),
+      ignoreKeys(["Mod-e"]),
+      editLink.bind([]),
+      defineMessage({
+        mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
+        blocks: ["list", "quote", "code", "heading"],
+        code: { indentUnit: "\t", pasteFromEditor: "lines" },
+      }),
     );
   });
 
@@ -109,10 +120,12 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
             emoji={false}
             menuSide={menuSide}
             upload={upload}
-            className="flex-row flex-wrap items-center border-0"
+            className="relative flex-row flex-wrap items-center border-0"
           >
             {/* Files above the row, as ChatGPT's: a row of their own. */}
-            <MessageComposer.Attachments className="order-first mx-[10px] mt-[7px] mb-1 basis-full" />
+            <MessageComposer.Attachments className="order-first mx-[10px] mt-[7px] mb-1 basis-full">
+              {(attachment) => (attachment.pasted ? <MessageComposer.PastedAttachment /> : <MessageComposer.Attachment />)}
+            </MessageComposer.Attachments>
             <MessageComposer.Start className="contents">
               <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} effort={effort} onEffortChange={setEffort} />
               {tool && <ToolPill tool={tool} onRemove={() => setTool(null)} />}
@@ -139,6 +152,8 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
                 <SFArrowUp size={18} />
               </MessageComposer.Send>
             </MessageComposer.End>
+            {/* ⤢ at the top corner once the text runs past a line, as ChatGPT's. */}
+            <MessageComposer.Expand className="absolute top-2 right-2 hidden group-data-multiline/composer:flex" />
             <ChatGPTMenus anchor={box} side={menuSide} />
             {children}
           </MessageComposer>

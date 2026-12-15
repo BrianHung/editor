@@ -18,6 +18,12 @@ export interface ComposerLabels {
   uploading: string;
   /** A file that didn't upload. */
   failed: string;
+  /** The expand button's name. */
+  expand: string;
+  /** Before pasted text's name: its edit button's name, and its text. */
+  edit: string;
+  /** How many lines a text file has. */
+  lines: (count: number) => string;
 }
 
 /** The English words. */
@@ -30,6 +36,9 @@ const english: ComposerLabels = {
   retry: "Retry",
   uploading: "Uploading",
   failed: "Upload failed",
+  expand: "Expand",
+  edit: "Edit",
+  lines: (count) => (count === 1 ? "1 line" : `${count.toLocaleString("en")} lines`),
 };
 
 /** Other words for any of them: `<ComposerLabels.Provider value={{ … }}>`; the rest stay English. */

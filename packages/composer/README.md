@@ -86,7 +86,7 @@ Under `Editor.Provider`, the box serves a view the app made and keeps, such as a
 | `Composer.Send` | `button` | Named Send, or Save while editing; disabled while empty, pending, uploading or disabled. Runs `sendMessage`, as the send key does, so its handlers apply. Keeps focus in the text. |
 | `Composer.Cancel` | `button` | Rendered only while editing; runs `onCancel`. |
 | `Composer.Attachments` | `div role="list"` | The tray, drawn while it has files. Children: a function of each attachment; a `Composer.Attachment` by default. |
-| `Composer.Attachment` | `div role="listitem"` | One file, named by it, with `data-status` (`uploading`, `failed`, `done`) and `data-image`. Inside: `AttachmentPreview`, `AttachmentName`, `AttachmentSize`, `AttachmentProgress` (a `<progress>`), `AttachmentError` (an alert), `AttachmentRetry` and `AttachmentRemove` (named "Remove" and the file). `useAttachment()` reads it. |
+| `Composer.Attachment` | `div role="listitem"` | One file, named by it (pasted text by its first line), with `data-status` (`uploading`, `failed`, `done`), `data-image` and `data-pasted`. Inside: `AttachmentPreview`, `AttachmentName`, `AttachmentSize`, `AttachmentLines` (a text file's `400 lines`), `AttachmentProgress` (a `<progress>`), `AttachmentError` (an alert), `AttachmentRetry`, `AttachmentEdit` (pasted text back into the box) and `AttachmentRemove` (named "Remove" and the file). `useAttachment()` reads it. |
 
 `useComposer()`, anywhere in the editor, gives `isEmpty`, `isMultiline`, `isPending`, `isEditing`, `isFocused`, `isDisabled`, `canSend`, `refusal` (a `refuseSend` rule's reason, or null), `menuAnchor`, `attachments`, and `send()` (`sendMessage`, as the key and `Composer.Send` run it; it returns whether the message went), `cancel()`, `clear()`, `focus()`, `setContent(content)`, `addFiles(files)`, `removeAttachment(id)` and `retry(id)`. `ComposerLabels` names the buttons and the tray in another language.
 
@@ -114,17 +114,20 @@ Which key runs which command is a key behaviour: a plain extension that binds on
 | `newLineOnEnter()` | Enter starts a line, and Shift+Enter too. |
 | `cancelOnEscape()` | Escape leaves an edit (`onCancel`). The default. |
 | `editLastOnArrowUp()` | ↑ in an empty box edits your last message (`onEditLast`); with text, it moves the caret. |
+| `recallOnArrows()` | ↑ in an empty box brings back the last message sent from it, and again the one before; ↓ goes forward, to an empty box. A message recalled and changed is a draft. |
+| `ignoreKeys(keys)` | The keys do nothing in the box, neither a command nor the browser's own (⌘B bolds an editable element by itself). |
 | `continueListOnSend()` | In a list, the send and new-line keys start the next item, and on an empty one leave the list. The Send button still sends: it is a key handler. |
 
 The familiar boxes, from these parts:
 
 | A box like | Its keys |
 |---|---|
-| ChatGPT, Claude, a Notion comment | none: the defaults |
+| Claude, a Notion comment | none: the defaults; Claude's has `ignoreKeys(["Mod-b", "Mod-i"])` |
+| ChatGPT | `recallOnArrows()`, `ignoreKeys(["Mod-e"])` |
 | Slack | `continueListOnSend()`, `editLastOnArrowUp()` |
 | A Linear comment | `sendOnModEnter()`, `newLineOnEnter()` |
 
-Tab indents a list item or a line of code and otherwise moves focus. Which blocks a message takes is its schema's, not its keys': the registry's `defineMessage({ blocks: ["list", "code"] })` leaves quotes out, and a block left out loses its Markdown shortcut and its `/` item with it.
+Tab indents a list item or a line of code and otherwise moves focus. Which blocks a message takes is its schema's, not its keys': the registry's `defineMessage({ blocks: ["list", "code"] })` leaves quotes out, and `"heading"` adds headings, and a block left out loses its Markdown shortcut and its `/` item with it.
 
 ```tsx
 import { defineComposer, newLine, newLineOnEnter, sendMessage, sendOnModEnter } from "@editor-components/composer";
@@ -158,11 +161,11 @@ The box knows no menu and no trigger: which menus there are, and what opens them
 
 ### Attachments
 
-Files are the box's state, not its text: they never become nodes, and undo doesn't touch them. With `defineComposer({ attachments: true })`, files pasted or dropped go to the tray, ahead of a media block's file handlers, and `addFiles` adds a picker's. Each uploads as it goes in, through the same `MediaUpload` an app gives `defineMediaUpload`: report `onProgress`, stop when `signal` aborts (the file was removed), resolve with `{ src }`. Send waits until every file is in; `onSend`'s message has `attachments`, and a send that fails brings them back with the text. ← or ↑ at the start of the text goes into the tray; there the arrows, Home and End move, Backspace or Delete removes a file, and → past the last, or Escape, goes back.
+Files are the box's state, not its text: they never become nodes, and undo doesn't touch them. With `defineComposer({ attachments: true })`, files pasted or dropped go to the tray, ahead of a media block's file handlers, and `addFiles` adds a picker's. Each uploads as it goes in, through the same `MediaUpload` an app gives `defineMediaUpload`: report `onProgress`, stop when `signal` aborts (the file was removed), resolve with `{ src }`. Send waits until every file is in; `onSend`'s message has `attachments`, and a send that fails brings them back with the text. Add `definePasteAsAttachment({ minLength })` and text pasted at 5,000 characters or more goes to the tray as `Pasted text.txt`, as claude.ai and chatgpt.com take a long paste (a table pasted into a box without tables counts as the Markdown table it becomes); `attachmentToText(id)` puts it back, and the chip is yours to draw (`data-pasted`, `AttachmentLines`, `AttachmentEdit`). A text file's text is its `AttachmentFile`'s `text`: pasted text's at once, a `text/*` file's once read. ← or ↑ at the start of the text goes into the tray; there the arrows, Home and End move, Backspace or Delete removes a file, and → past the last, or Escape, goes back.
 
 The placeholder is the text's `aria-placeholder` and, by default, `data-placeholder` on its empty block, which `base.css` draws. A box that draws its own (from `[data-slot=composer][data-empty]`, say) leaves the second out with `defineComposer({ placeholderDecoration: false })`.
 
-Without React: `defineComposer({ attachments: true })`, `connectComposer(view, { onSend, onRefused, upload })` for what the box calls (`Composer.Root` does this from its props), `configureComposer({ editing, placeholder })`, `addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)` and `attachmentsOf(state)`. How far each upload has got is not in the editor's state, so a tick never redraws the editor: `uploadProgressOf(view)` is a store in the composer's plugin view to subscribe to (`get(id)`, `subscribe(listener)`), null in an editor without a composer.
+Without React: `defineComposer({ attachments: true })`, `connectComposer(view, { onSend, onRefused, upload })` for what the box calls (`Composer.Root` does this from its props), `configureComposer({ editing, placeholder })`, `addAttachments(files)`, `attachText(text)`, `attachmentToText(id)`, `removeAttachment(id)`, `retryAttachment(id)` and `attachmentsOf(state)`. How far each upload has got is not in the editor's state, so a tick never redraws the editor: `uploadProgressOf(view)` is a store in the composer's plugin view to subscribe to (`get(id)`, `subscribe(listener)`), null in an editor without a composer.
 
 ### On a phone
 
@@ -172,7 +175,7 @@ No part checks the viewport. Put the controls in `Start` and `End`, and move the
 
 | Import | Contents |
 |---|---|
-| `@editor-components/composer` | `defineComposer`, `connectComposer`, `configureComposer`, `refuseSend`, `sendRefusalOf`, `SendRule`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `trayFocusRequested`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `addAttachments`, `removeAttachment`, `retryAttachment` |
+| `@editor-components/composer` | `defineComposer`, `definePasteAsAttachment`, `connectComposer`, `configureComposer`, `refuseSend`, `sendRefusalOf`, `SendRule`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `trayFocusRequested`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `recallPreviousMessage`, `recallNextMessage`, `recallOnArrows`, `ignoreKeys`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `addAttachments`, `attachText`, `attachmentToText`, `removeAttachment`, `retryAttachment` |
 | `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `ComposerLabels` |
 
 ## License

@@ -23,6 +23,9 @@ export interface ComposerContextValue {
   placeholder?: string;
   multiline: boolean;
   focused: boolean;
+  /** Given more room by `Composer.Expand`. */
+  expanded: boolean;
+  setExpanded(expanded: boolean): void;
   /** `menuAnchor`, resolved: null for the caret. */
   menuAnchor: Element | VirtualAnchor | null;
 }

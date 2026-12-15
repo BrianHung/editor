@@ -9,9 +9,10 @@ import { cancelled, editingLast, key, refused } from "./state";
 import type { ComposerOptions } from "./types";
 import { composerListener, composerPlugin } from "./view";
 
-export { addAttachments, canSend, configureComposer, removeAttachment, retryAttachment } from "./commands";
+export { addAttachments, attachmentToText, attachText, canSend, configureComposer, removeAttachment, retryAttachment } from "./commands";
 export { attachmentFilesOf, uploadProgressOf } from "./view";
 export { connectComposer } from "./handlers";
+export { definePasteAsAttachment, type PasteAsAttachmentOptions } from "./paste";
 export {
   cancelEdit,
   cancelOnEscape,
@@ -19,9 +20,13 @@ export {
   editLastMessage,
   editLastOnArrowUp,
   focusAttachments,
+  ignoreKeys,
   newLine,
   newLineOnEnter,
   newLineOnShiftEnter,
+  recallNextMessage,
+  recallOnArrows,
+  recallPreviousMessage,
   sendMessage,
   sendOnEnter,
   sendOnModEnter,

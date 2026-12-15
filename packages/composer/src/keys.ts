@@ -1,6 +1,6 @@
-import { defineCommand, enter, type Extension, Priority, union } from "@editor-components/core";
+import { defineCommand, defineKeymap, enter, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { continueOrLeaveList } from "@editor-components/extensions/list";
-import { cancel, editLast, intoTray, refuse, send } from "./commands";
+import { cancel, editLast, intoTray, recallNext, recallPrevious, refuse, send } from "./commands";
 import { key } from "./state";
 
 /*
@@ -29,6 +29,13 @@ export const cancelEdit = defineCommand({ name: "cancelEdit", keys: ["Escape"], 
 export const editLastMessage = defineCommand({ name: "editLastMessage", keys: ["ArrowUp"], priority: Priority.high, fallback: editLast });
 
 /**
+ * Bring back the message sent before the one the box shows (`recallPrevious`), and the one after
+ * (`recallNext`): from an empty box, the last one sent. Bound only by `recallOnArrows()`.
+ */
+export const recallPreviousMessage = defineCommand({ name: "recallPreviousMessage", keys: ["ArrowUp"], priority: Priority.high, fallback: recallPrevious });
+export const recallNextMessage = defineCommand({ name: "recallNextMessage", keys: ["ArrowDown"], priority: Priority.high, fallback: recallNext });
+
+/**
  * Move focus from the start of the text into the tray, to its last file (`Composer.Attachments`
  * takes it). Bound to ← and ↑ in a box with `attachments`.
  */
@@ -53,6 +60,20 @@ export const newLineOnEnter = (): Extension => newLine.bind(["Enter", "Shift-Ent
 
 /** Escape leaves an edit without saving (`onCancel`), and is the editor's own otherwise. The default. */
 export const cancelOnEscape = (): Extension => cancelEdit.bind(["Escape"]);
+
+/**
+ * ↑ in an empty box brings back the last message sent from it, and again, on its first line, the
+ * one before; ↓ on its last line goes forward, to an empty box after the newest. A message recalled
+ * and changed is a draft, whose arrows move the caret.
+ */
+export const recallOnArrows = (): Extension => union(recallPreviousMessage.bind(["ArrowUp"]), recallNextMessage.bind(["ArrowDown"]));
+
+/**
+ * Keys that do nothing in the box: neither a command of the editor's nor the browser's own (⌘B
+ * bolds an editable element by itself). For a box that leaves a shortcut unbound.
+ */
+export const ignoreKeys = (keys: readonly string[]): Extension =>
+  withPriority(defineKeymap(Object.fromEntries(keys.map((key) => [key, () => true]))), Priority.high);
 
 /** ↑ in an empty box opens your last message to edit (`onEditLast`); with text, or without `onEditLast`, it moves the caret. */
 export const editLastOnArrowUp = (): Extension => editLastMessage.bind(["ArrowUp"]);

@@ -4,7 +4,22 @@ import { Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { FileStore } from "./files";
 import { ProgressStore } from "./progress";
-import { attached, attachmentsOf, configured, detached, key, none, type PluginState, type Sent, sending, settled, textOf, ui, uploaded } from "./state";
+import {
+  attached,
+  attachmentsOf,
+  configured,
+  detached,
+  key,
+  none,
+  type PluginState,
+  recalling,
+  type Sent,
+  sending,
+  settled,
+  textOf,
+  ui,
+  uploaded,
+} from "./state";
 import type { Attachment, AttachmentFiles, ComposerHandlers, SentAttachment, UploadProgress } from "./types";
 
 /**
@@ -27,7 +42,7 @@ class ComposerView {
   constructor(private readonly view: EditorView) {}
 
   heard({ transactions, startState, state }: TransactionUpdate) {
-    for (const tr of transactions) for (const added of effectsOf(tr, attached)) for (const { id, file } of added) this.files.add(id, file);
+    for (const tr of transactions) for (const added of effectsOf(tr, attached)) for (const { id, file, text } of added) this.files.add(id, file, text);
     const now = key.getState(state);
     const before = key.getState(startState);
     if (!now || !before) return;
@@ -153,7 +168,17 @@ function trayAfter(tr: Transaction, tray: readonly Attachment[], sent: boolean):
     if (effect.is(settled)) {
       if (effect.value && !next.length) next = effect.value.attachments;
     } else if (effect.is(attached)) {
-      const added = effect.value.map(({ id, file }): Attachment => ({ id, name: file.name, size: file.size, type: file.type, status: "uploading", src: null }));
+      const added = effect.value.map(
+        ({ id, file, text }): Attachment => ({
+          id,
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          status: "uploading",
+          src: null,
+          pasted: text !== undefined,
+        }),
+      );
       next = [...next, ...added];
     } else if (effect.is(detached)) {
       const gone = effect.value;
@@ -166,6 +191,9 @@ function trayAfter(tr: Transaction, tray: readonly Attachment[], sent: boolean):
   return next;
 }
 
+/** How many messages sent the box keeps to recall. */
+const HISTORY = 100;
+
 export function composerPlugin(attachments: boolean) {
   return new Plugin<PluginState>({
     key,
@@ -175,23 +203,37 @@ export function composerPlugin(attachments: boolean) {
         attachments: attachments ? none : null,
         editing: false,
         placeholder: null,
+        history: [],
+        recalled: null,
       }),
       apply(tr, value) {
-        let { pending, editing, placeholder } = value;
+        let { pending, editing, placeholder, history } = value;
+        // A message recalled stays one only until it is changed.
+        let recalled = tr.docChanged ? null : value.recalled;
         let sent = false;
         for (const effect of effectsIn(tr)) {
           if (effect.is(sending)) {
             pending = effect.value;
             sent = true;
+            if (!value.editing) history = [...history.slice(1 - HISTORY), effect.value.doc];
           } else if (effect.is(settled)) pending = null;
+          else if (effect.is(recalling)) recalled = effect.value;
           else if (effect.is(configured)) {
             editing = effect.value.editing ?? editing;
             if (effect.value.placeholder !== undefined) placeholder = effect.value.placeholder;
           }
         }
         const tray = value.attachments && trayAfter(tr, value.attachments, sent && !value.editing);
-        if (pending === value.pending && tray === value.attachments && editing === value.editing && placeholder === value.placeholder) return value;
-        return { ...value, pending, attachments: tray, editing, placeholder };
+        if (
+          pending === value.pending &&
+          tray === value.attachments &&
+          editing === value.editing &&
+          placeholder === value.placeholder &&
+          history === value.history &&
+          recalled === value.recalled
+        )
+          return value;
+        return { pending, attachments: tray, editing, placeholder, history, recalled };
       },
     },
     view: composers.view,

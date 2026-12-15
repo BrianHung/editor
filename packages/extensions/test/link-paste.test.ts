@@ -3,7 +3,10 @@ import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
-import { type PasteLinkChoice, pasteLinkAs, pasteLinkChoices, pasteLinkChoicesOf, pastedLinkOf } from "../src/link";
+import { defineDoc } from "../src/doc";
+import { defineParagraph } from "../src/paragraph";
+import { defineText } from "../src/text";
+import { defineLink, type PasteLinkChoice, pasteLinkAs, pasteLinkChoices, pasteLinkChoicesOf, pastedLinkOf } from "../src/link";
 import { defineBasicExtension } from "@editor-components/basic";
 
 /** A choice that writes the link's address out in capitals, where its line is only the link. */
@@ -98,5 +101,49 @@ describe("a pasted link", () => {
     expect(pastedLinkOf(view.state)).toEqual({ from: 6, to: 6 + URL.length, url: URL });
     view.dispatch(addEffects(view.state.tr.delete(8, 10), remote.of(true)));
     expect(pastedLinkOf(view.state)).toBeNull();
+  });
+});
+
+describe("web addresses in pasted text", () => {
+  /** Paste plain text through the view's own paste handling, as a browser's paste event goes. */
+  const pasteEvent = (view: EditorView, text: string) => {
+    const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
+      clipboardData: { types: ["text/plain"], files: [], items: [], getData: (type: string) => (type === "text/plain" ? text : "") },
+    });
+    view.dom.dispatchEvent(event);
+  };
+
+  test("are links, as typed ones become with autolink: not their trailing punctuation, nor in code", () => {
+    const { view, doc, select } = (current = setup(defineBasicExtension(), "<p>a</p><pre><code>b</code></pre>"));
+    select(2);
+    pasteEvent(view, " see https://example.com/a. or www.prosemirror.net");
+    expect(doc()).toContain('paragraph("a see ", link("https://example.com/a"), ". or ", link("www.prosemirror.net"))');
+    expect(view.state.doc.firstChild?.child(3).marks[0]?.attrs.href).toBe("https://www.prosemirror.net");
+    select(view.state.doc.content.size - 1);
+    pasteEvent(view, " https://example.com");
+    expect(view.state.doc.lastChild?.textContent).toBe("b https://example.com");
+    expect(doc()).not.toContain('link("https://example.com")');
+  });
+
+  test("are links inside quotes and lists too", () => {
+    const { view } = (current = setup(defineBasicExtension(), "<p></p>"));
+    const html = "<blockquote><p>see https://a.com/</p></blockquote><ul><li><p>go www.b.org</p></li></ul><p>top https://c.com</p>";
+    const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
+      clipboardData: { types: ["text/html"], files: [], items: [], getData: (type: string) => (type === "text/html" ? html : "") },
+    });
+    view.dom.dispatchEvent(event);
+    const links: string[] = [];
+    view.state.doc.descendants((node) => {
+      const link = node.marks.find((mark) => mark.type.name === "link");
+      if (link) links.push(link.attrs.href);
+    });
+    expect(links).toEqual(["https://a.com/", "https://www.b.org", "https://c.com"]);
+  });
+
+  test("stay text without autolink", () => {
+    const { view, doc, select } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineLink({ autolink: false })), "<p>a</p>"));
+    select(2);
+    pasteEvent(view, " https://example.com/a");
+    expect(doc()).toBe('doc(paragraph("a https://example.com/a"))');
   });
 });

@@ -1,16 +1,18 @@
 "use client";
 
-import { defineCodeBlock } from "@editor-components/code-block";
+import { type CodeBlockOptions, defineCodeBlock } from "@editor-components/code-block";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
 import { union } from "@editor-components/core";
 import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
 import { defineBlockquote } from "@editor-components/extensions/blockquote";
 import { defineBold } from "@editor-components/extensions/bold";
+import { defineClipboard } from "@editor-components/extensions/clipboard";
 import { defineCode } from "@editor-components/extensions/code";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineGapCursor } from "@editor-components/extensions/gap-cursor";
 import { defineHardBreak } from "@editor-components/extensions/hard-break";
-import { defineHistory } from "@editor-components/extensions/history";
+import { defineHeading } from "@editor-components/extensions/heading";
+import { defineHistory, type HistoryOptions } from "@editor-components/extensions/history";
 import { defineItalic } from "@editor-components/extensions/italic";
 import { defineLink } from "@editor-components/extensions/link";
 import { defineList } from "@editor-components/extensions/list";
@@ -31,34 +33,43 @@ import { cn } from "@/lib/utils";
 
 export { useComposer };
 
-/** A block a message can hold beyond paragraphs: lists, quotes and code blocks. */
-export type MessageBlock = "list" | "quote" | "code";
+/** A block a message can hold beyond paragraphs: lists, quotes, code blocks and headings. */
+export type MessageBlock = "list" | "quote" | "code" | "heading";
 
 export interface MessageOptions {
   /** Options for `defineMentions`: more kinds (`channel`), what Backspace after one does. */
   mentions?: MentionsOptions;
   /**
-   * The blocks it holds, beyond paragraphs: all three by default. A block left out isn't in the
-   * schema, so neither its Markdown shortcut (`- `, `> `, ```` ``` ````) nor its `/` item is there,
-   * and pasted ones come in as paragraphs.
+   * The blocks it holds, beyond paragraphs: lists, quotes and code by default. A block left out isn't
+   * in the schema, so neither its Markdown shortcut (`- `, `> `, ```` ``` ````, `# `) nor its `/` item
+   * is there, and pasted ones come in as paragraphs.
    */
   blocks?: readonly MessageBlock[];
+  /**
+   * Options for its code blocks (`defineCodeBlock`). ⌘Enter sends, so a box wants a key out of one:
+   * `leaveOnTripleEnter`, `leaveOnClosingFence` or `leaveOnArrowDown`, run by the line key (Enter, or
+   * Shift+Enter where Enter sends) and ↓. Over a default of Enter on two blank lines, and ↓, as most editors.
+   */
+  code?: CodeBlockOptions;
+  /** Options for `defineHistory`: undo a word at a time (`groupWords`). */
+  history?: HistoryOptions;
 }
 
 /**
- * A message's text: the page's blocks, fewer of them (no headings, tables or to-dos), with mentions
+ * A message's text: the page's blocks, fewer of them (no tables or to-dos), with mentions
  * and `:shortcode:` emoji. The `@`, `/` and `:` menus add their own completions. Put it beside
  * `defineComposer()`, whose keys send: Enter sends and Shift+Enter starts a line, unless a key
  * behaviour beside it moves them: `union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`.
  */
-export function defineMessage({ mentions, blocks = ["list", "quote", "code"] }: MessageOptions = {}) {
+export function defineMessage({ mentions, blocks = ["list", "quote", "code"], code, history }: MessageOptions = {}) {
   return union(
     defineDoc(),
     defineText(),
     defineParagraph(),
     blocks.includes("list") ? defineList() : union(),
     blocks.includes("quote") ? defineBlockquote() : union(),
-    blocks.includes("code") ? defineCodeBlock() : union(),
+    blocks.includes("code") ? defineCodeBlock({ leaveOnTripleEnter: true, leaveOnArrowDown: true, ...code }) : union(),
+    blocks.includes("heading") ? defineHeading({ levels: 3 }) : union(),
     defineHardBreak(),
     defineBold(),
     defineItalic(),
@@ -69,9 +80,11 @@ export function defineMessage({ mentions, blocks = ["list", "quote", "code"] }: 
     defineEmoji(),
     defineMentions(mentions),
     defineMentionViews(),
-    defineHistory(),
+    // Copied out a line per block, as Shift+Enter makes them; a pasted table as a Markdown table.
+    defineClipboard({ plainText: "lines" }),
+    defineHistory(history),
     defineSelectionSync(),
-    // A cursor before or after a code block that starts or ends the message.
+    // A cursor before a code block that starts the message.
     defineGapCursor(),
     defineBaseKeymap(),
   );
@@ -129,13 +142,13 @@ function ComposerMenuAnchor({ children }: { children: ReactNode }) {
   );
 }
 
-/** The text, scrolling past --editor-composer-max-height. */
+/** The text, scrolling past --editor-composer-max-height; expanded (`Expand`), as tall as --editor-composer-expanded-height. */
 function Content({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Content>) {
   return (
     <ComposerPrimitive.Content
       // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does; a list's items keep a little air.
       className={cn(
-        "max-h-(--editor-composer-max-height) [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
+        "max-h-(--editor-composer-max-height) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
         className as string,
       )}
       {...props}
@@ -146,6 +159,25 @@ function Content({ className, ...props }: ComponentProps<typeof ComposerPrimitiv
 /** Above the text: a formatting toolbar, files attached. */
 function Header(props: ComponentProps<typeof ComposerPrimitive.Header>) {
   return <ComposerPrimitive.Header data-slot="message-composer-header" {...props} />;
+}
+
+/**
+ * Gives the text more room, and takes it back, its icon turning: ⤢, then ⤡. The box goes back to its
+ * size when it is emptied. Place it, and when it shows (once the text is multiline, say), in the box's style.
+ */
+function Expand({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Expand>) {
+  return (
+    <ComposerPrimitive.Expand
+      className={cn(
+        "group/expand flex size-7 items-center justify-center rounded-full text-(--editor-muted) outline-none hover:bg-(--editor-toolbar-hover) hover:text-(--editor-foreground) focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        className,
+      )}
+      {...props}
+    >
+      <EditorIcons.expand className="size-3.5 group-aria-pressed/expand:hidden" />
+      <EditorIcons.collapse className="hidden size-3.5 group-aria-pressed/expand:block" />
+    </ComposerPrimitive.Expand>
+  );
 }
 
 /** A row for buttons, under the text or beside it: `Start`, then `End`. */
@@ -182,12 +214,15 @@ function Attachments({ className, children, ...props }: ComponentProps<typeof Co
   );
 }
 
-/**
- * One file in the tray: an image as its square thumbnail, any other file as a card with its name and
- * size. While it uploads, a bar along its bottom; failed, a red edge and Retry. Remove, its × at the
- * corner, shows on hover and focus, and always where there is no hover.
- */
-function Attachment({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Attachment>) {
+interface AttachmentCardProps extends ComponentProps<typeof ComposerPrimitive.Attachment> {
+  /** Under the name: its size, or what else says what it is. */
+  meta: ReactNode;
+  /** A button of its own, after the name. */
+  action?: ReactNode;
+}
+
+/** A file's card in the tray, for `Attachment` and `PastedAttachment`: its preview, name, `meta`, progress, retry and remove. */
+function AttachmentCard({ className, meta, action, ...props }: AttachmentCardProps) {
   return (
     <ComposerPrimitive.Attachment
       className={cn(
@@ -208,17 +243,56 @@ function Attachment({ className, ...props }: ComponentProps<typeof ComposerPrimi
       </ComposerPrimitive.AttachmentPreview>
       <span className="flex min-w-0 flex-col group-data-image/attachment:sr-only">
         <ComposerPrimitive.AttachmentName className="truncate font-medium text-[13px] leading-[18px]" />
-        <span className="flex gap-1.5 text-(--editor-muted) text-[12px] leading-4">
-          <ComposerPrimitive.AttachmentSize className="group-data-[status=failed]/attachment:hidden" />
-          <ComposerPrimitive.AttachmentError className="text-(--editor-error)" />
-        </span>
+        <span className="flex gap-1.5 text-(--editor-muted) text-[12px] leading-4">{meta}</span>
       </span>
+      {action}
       <ComposerPrimitive.AttachmentProgress className="absolute inset-x-2 bottom-1.5 h-1 appearance-none overflow-hidden rounded-full bg-[light-dark(rgb(0_0_0/0.1),rgb(255_255_255/0.15))] [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current" />
       <ComposerPrimitive.AttachmentRetry className="ml-1 font-medium text-(--editor-error) text-[12px] group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-[light-dark(rgb(255_255_255/0.6),rgb(0_0_0/0.5))]" />
       <ComposerPrimitive.AttachmentRemove className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-(--editor-foreground) text-(--editor-background) opacity-0 outline-none focus-visible:opacity-100 focus-visible:editor-focus-ring group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">
         <EditorIcons.close className="size-2.5" />
       </ComposerPrimitive.AttachmentRemove>
     </ComposerPrimitive.Attachment>
+  );
+}
+
+/**
+ * One file in the tray: an image as its square thumbnail, any other file as a card with its name and
+ * size. While it uploads, a bar along its bottom; failed, a red edge and Retry. Remove, its × at the
+ * corner, shows on hover and focus, and always where there is no hover.
+ */
+function Attachment(props: ComponentProps<typeof ComposerPrimitive.Attachment>) {
+  return (
+    <AttachmentCard
+      meta={
+        <>
+          <ComposerPrimitive.AttachmentSize className="group-data-[status=failed]/attachment:hidden" />
+          <ComposerPrimitive.AttachmentError className="text-(--editor-error)" />
+        </>
+      }
+      {...props}
+    />
+  );
+}
+
+/**
+ * Text pasted into the tray (`definePasteAsAttachment`), as both chat apps draw it: named by its
+ * first line, "Pasted · 400 lines" under it, and Edit, which puts it back as text, on hover and focus.
+ * Its words ("Pasted") are the app's, as the rest of this block's are. Put it in `Attachments`' children for a pasted file: `{(a) => (a.pasted ? <PastedAttachment /> : <Attachment />)}`.
+ */
+function PastedAttachment(props: ComponentProps<typeof ComposerPrimitive.Attachment>) {
+  return (
+    <AttachmentCard
+      meta={
+        <>
+          Pasted ·
+          <ComposerPrimitive.AttachmentLines />
+        </>
+      }
+      action={
+        <ComposerPrimitive.AttachmentEdit className="ml-1 rounded-sm font-medium text-(--editor-muted) text-[12px] opacity-0 outline-none hover:text-(--editor-foreground) focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100" />
+      }
+      {...props}
+    />
   );
 }
 
@@ -290,4 +364,4 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
  * `<Editor.Root extension={union(defineComposer(), defineMessage())}><MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer></Editor.Root>`.
  * With `defineComposer({ attachments: true })`, files pasted or dropped go to `MessageComposer.Attachments`, through `upload`.
  */
-export const MessageComposer = Object.assign(Root, { Content, Header, Footer, Start, End, Send, Cancel, Attachments, Attachment });
+export const MessageComposer = Object.assign(Root, { Content, Header, Footer, Start, End, Send, Cancel, Expand, Attachments, Attachment, PastedAttachment });
