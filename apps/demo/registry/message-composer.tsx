@@ -1,16 +1,18 @@
 "use client";
 
-import { defineCodeBlock } from "@editor-components/code-block";
+import { type CodeBlockOptions, defineCodeBlock } from "@editor-components/code-block";
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
 import { union } from "@editor-components/core";
 import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
 import { defineBlockquote } from "@editor-components/extensions/blockquote";
 import { defineBold } from "@editor-components/extensions/bold";
+import { defineClipboard } from "@editor-components/extensions/clipboard";
 import { defineCode } from "@editor-components/extensions/code";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineGapCursor } from "@editor-components/extensions/gap-cursor";
 import { defineHardBreak } from "@editor-components/extensions/hard-break";
-import { defineHistory } from "@editor-components/extensions/history";
+import { defineHeading } from "@editor-components/extensions/heading";
+import { defineHistory, type HistoryOptions } from "@editor-components/extensions/history";
 import { defineItalic } from "@editor-components/extensions/italic";
 import { defineLink } from "@editor-components/extensions/link";
 import { defineList } from "@editor-components/extensions/list";
@@ -31,34 +33,42 @@ import { cn } from "@/lib/utils";
 
 export { useComposer };
 
-/** A block a message can hold beyond paragraphs: lists, quotes and code blocks. */
-export type MessageBlock = "list" | "quote" | "code";
+/** A block a message can hold beyond paragraphs: lists, quotes, code blocks and headings. */
+export type MessageBlock = "list" | "quote" | "code" | "heading";
 
 export interface MessageOptions {
   /** Options for `defineMentions`: more kinds (`channel`), what Backspace after one does. */
   mentions?: MentionsOptions;
   /**
-   * The blocks it holds, beyond paragraphs: all three by default. A block left out isn't in the
-   * schema, so neither its Markdown shortcut (`- `, `> `, ```` ``` ````) nor its `/` item is there,
-   * and pasted ones come in as paragraphs.
+   * The blocks it holds, beyond paragraphs: lists, quotes and code by default. A block left out isn't
+   * in the schema, so neither its Markdown shortcut (`- `, `> `, ```` ``` ````, `# `) nor its `/` item
+   * is there, and pasted ones come in as paragraphs.
    */
   blocks?: readonly MessageBlock[];
+  /**
+   * Options for its code blocks, over a message's: the line key (Enter, or Shift+Enter where Enter
+   * sends) on a second blank line at the end, or on a closing ```` ``` ````, leaves one, as ⌘Enter sends.
+   */
+  code?: CodeBlockOptions;
+  /** Options for `defineHistory`: undo a word at a time (`groupWords`). */
+  history?: HistoryOptions;
 }
 
 /**
- * A message's text: the page's blocks, fewer of them (no headings, tables or to-dos), with mentions
+ * A message's text: the page's blocks, fewer of them (no tables or to-dos), with mentions
  * and `:shortcode:` emoji. The `@`, `/` and `:` menus add their own completions. Put it beside
  * `defineComposer()`, whose keys send: Enter sends and Shift+Enter starts a line, unless a key
  * behaviour beside it moves them: `union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`.
  */
-export function defineMessage({ mentions, blocks = ["list", "quote", "code"] }: MessageOptions = {}) {
+export function defineMessage({ mentions, blocks = ["list", "quote", "code"], code, history }: MessageOptions = {}) {
   return union(
     defineDoc(),
     defineText(),
     defineParagraph(),
     blocks.includes("list") ? defineList() : union(),
     blocks.includes("quote") ? defineBlockquote() : union(),
-    blocks.includes("code") ? defineCodeBlock() : union(),
+    blocks.includes("code") ? defineCodeBlock({ leaveOnBlankLines: true, leaveOnClosingFence: true, ...code }) : union(),
+    blocks.includes("heading") ? defineHeading({ levels: 3 }) : union(),
     defineHardBreak(),
     defineBold(),
     defineItalic(),
@@ -69,9 +79,11 @@ export function defineMessage({ mentions, blocks = ["list", "quote", "code"] }: 
     defineEmoji(),
     defineMentions(mentions),
     defineMentionViews(),
-    defineHistory(),
+    // Copied out a line per block, as Shift+Enter makes them; a pasted table as tab-separated lines.
+    defineClipboard({ plainText: "lines" }),
+    defineHistory(history),
     defineSelectionSync(),
-    // A cursor before or after a code block that starts or ends the message.
+    // A cursor before a code block that starts the message; ↓ leaves one that ends it (`leaveCodeDown`).
     defineGapCursor(),
     defineBaseKeymap(),
   );
@@ -184,8 +196,10 @@ function Attachments({ className, children, ...props }: ComponentProps<typeof Co
 
 /**
  * One file in the tray: an image as its square thumbnail, any other file as a card with its name and
- * size. While it uploads, a bar along its bottom; failed, a red edge and Retry. Remove, its × at the
- * corner, shows on hover and focus, and always where there is no hover.
+ * size, a text file's lines in place of its size. Pasted text is named by its first line, says
+ * "Pasted · N lines", and has Edit, which puts it back as text. While it uploads, a bar along its
+ * bottom; failed, a red edge and Retry. Remove, its × at the corner, shows on hover and focus, and
+ * always where there is no hover; Edit too.
  */
 function Attachment({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Attachment>) {
   return (
@@ -208,11 +222,15 @@ function Attachment({ className, ...props }: ComponentProps<typeof ComposerPrimi
       </ComposerPrimitive.AttachmentPreview>
       <span className="flex min-w-0 flex-col group-data-image/attachment:sr-only">
         <ComposerPrimitive.AttachmentName className="truncate font-medium text-[13px] leading-[18px]" />
-        <span className="flex gap-1.5 text-(--editor-muted) text-[12px] leading-4">
+        {/* A text file's lines in place of its size; pasted text's after "Pasted", as both chat apps say. */}
+        <span className="flex gap-1.5 text-(--editor-muted) text-[12px] leading-4 [&:has([data-slot=composer-attachment-lines])>[data-slot=composer-attachment-size]]:hidden">
           <ComposerPrimitive.AttachmentSize className="group-data-[status=failed]/attachment:hidden" />
+          <span className="hidden group-data-pasted/attachment:inline">Pasted ·</span>
+          <ComposerPrimitive.AttachmentLines />
           <ComposerPrimitive.AttachmentError className="text-(--editor-error)" />
         </span>
       </span>
+      <ComposerPrimitive.AttachmentEdit className="ml-1 rounded-sm font-medium text-(--editor-muted) text-[12px] opacity-0 outline-none hover:text-(--editor-foreground) focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100" />
       <ComposerPrimitive.AttachmentProgress className="absolute inset-x-2 bottom-1.5 h-1 appearance-none overflow-hidden rounded-full bg-[light-dark(rgb(0_0_0/0.1),rgb(255_255_255/0.15))] [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current" />
       <ComposerPrimitive.AttachmentRetry className="ml-1 font-medium text-(--editor-error) text-[12px] group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-[light-dark(rgb(255_255_255/0.6),rgb(0_0_0/0.5))]" />
       <ComposerPrimitive.AttachmentRemove className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-(--editor-foreground) text-(--editor-background) opacity-0 outline-none focus-visible:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">

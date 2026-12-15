@@ -3,8 +3,9 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { defineComposer, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
+import { defineComposer, ignoreKeys, newLineOnShiftEnter, recallOnArrowUp, sendOnEnter } from "@editor-components/composer";
 import { Priority, defineKeymap, union, withPriority } from "@editor-components/core";
+import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponents, Editor, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { Command as PMCommand } from "prosemirror-state";
@@ -85,11 +86,20 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
         onEffort: setEffort,
       }),
       withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
-      // ChatGPT's keys and blocks: Enter sends, Shift+Enter is a new line; lists and code, no quotes.
-      defineComposer({ attachments: true }),
+      // ChatGPT's keys and blocks: Enter sends, Shift+Enter is a new line, ↑ in an empty box brings
+      // back the last message; ⌘E does nothing, and ⌘K is the app's search; a long paste is a file;
+      // lists, quotes, code (Tab a tab) and headings.
+      defineComposer({ attachments: true, pasteLongTextAsAttachment: true }),
       sendOnEnter(),
       newLineOnShiftEnter(),
-      defineMessage({ mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } }, blocks: ["list", "code"] }),
+      recallOnArrowUp(),
+      ignoreKeys(["Mod-e"]),
+      editLink.bind([]),
+      defineMessage({
+        mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
+        blocks: ["list", "quote", "code", "heading"],
+        code: { indentUnit: "\t" },
+      }),
     );
   });
 

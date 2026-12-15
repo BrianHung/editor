@@ -2,8 +2,11 @@ import { Popover } from "@base-ui/react/popover";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { type Completion, type CompletionSource, defineAutocomplete, type Option } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { defineComposer, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
+import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+import { pierreLanguage } from "@editor-components/code-highlights/languages";
+import { defineComposer, ignoreKeys, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
 import { Priority, union, withPriority } from "@editor-components/core";
+import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
 import { defineNodeComponents, Editor, type NodeViewComponentProps, useEditorState, usePortalContainer } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
@@ -198,11 +201,16 @@ const claudeMessage = () =>
     withPriority(defineMentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
     withPriority(defineNodeComponents({ mention: ClaudeMention }), Priority.high),
     // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
-    // sends, Shift+Enter is a new line; lists and code, no quotes.
-    defineComposer({ attachments: true }),
+    // sends, Shift+Enter is a new line; ⌘B and ⌘I do nothing, and ⌘K is the app's search; a long
+    // paste is a file; lists, quotes and code, which ```lang and Shift+Enter starts, highlighted;
+    // undo a word at a time.
+    defineComposer({ attachments: true, pasteLongTextAsAttachment: true }),
     sendOnEnter(),
     newLineOnShiftEnter(),
-    defineMessage({ blocks: ["list", "code"] }),
+    ignoreKeys(["Mod-b", "Mod-i"]),
+    editLink.bind([]),
+    defineMessage({ blocks: ["list", "quote", "code"], code: { fenceOn: "enter" }, history: { groupWords: true } }),
+    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),
   );
 
 /** A button's name under it, near-black in both modes, after 300ms; then the key that does the same, dimmed. */
