@@ -41,7 +41,7 @@ const TABLES: Record<string, Spec> = {
   pagePreviewProps: { from: "@/components/ui/page-preview", type: "$.PagePreviewProps" },
   findBarProps: { from: "@/components/ui/find-bar", type: "Props<typeof $.FindBar>" },
   codeLanguageMenuProps: { from: "@/components/ui/code-language-menu", type: "Props<typeof $.CodeLanguageMenu>" },
-  pageHeaderProps: { from: "@/components/page-header", type: "$.PageHeaderProps" },
+  pageHeaderProps: { from: "@/components/ui/page-header", type: "$.PageHeaderProps" },
   pageOutlineProps: { from: "@/components/ui/page-outline", type: "$.PageOutlineProps" },
   embedProviderFields: { from: "@editor-components/embed", type: "$.EmbedProvider" },
   imageOptions: { from: "@editor-components/media", type: "Props<typeof $.defineImage>" },

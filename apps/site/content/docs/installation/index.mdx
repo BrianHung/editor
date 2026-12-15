@@ -5,7 +5,7 @@ description: Add the editor to a React app, with the shadcn/ui CLI or by hand.
 
 import * as api from "@/docs/api";
 
-**Alpha.** The packages are at `1.0.0-alpha`, and APIs may change between alphas. Pin exact versions: the commands here install the `alpha` tag with `-E`, so your `package.json` names the version you tested.
+**Alpha.** The packages are at `1.0.0-alpha`, and APIs may change between alphas, so keep exact versions in your `package.json`: the version you tested, not a range a later install can move. The manual commands here pass `-E`; for the CLI, see [Components](#components).
 
 ## Requirements
 
@@ -28,6 +28,14 @@ Name the registry in `components.json` once, as the namespace `@editor`:
 Then add components by name:
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor" />
+
+The CLI hands each item's versions to your package manager, which writes them as it saves any other: pnpm and bun keep them exact, and npm writes a `^` range unless you tell it to save exact versions. Do that once, before the first `add`:
+
+```bash
+npm config set save-exact true --location=project
+```
+
+It writes `save-exact=true` to the project's `.npmrc`, so `@editor-components/*` stays at the alpha the item was built for and `prosemirror-view` at `1.44.3`, the release `@handlewithcare/react-prosemirror` is built against.
 
 Every item needs `@editor/init`, which the CLI adds with the first one: `@editor-components/core` and `@editor-components/react`, ProseMirror at the versions they are built for, and the editor's stylesheets, imported in your CSS (`app/globals.css` in Next.js, `src/index.css` in Vite). Its first line puts the editor's [layers](/docs/styling/#layers-and-overrides) after Tailwind's preflight and before its utilities, so the text keeps its styles and a class such as `min-h-96` on an editor wins over the editor's own CSS:
 

@@ -7,8 +7,9 @@
 //   served on localhost as the `@editor` namespace the page editor, then the message composer, then
 //   the Code Block page's packages, one after another as an app would, then every other item. Then
 //   the app is installed afresh from its package.json alone, without the lockfile. Any install that
-//   fails to resolve fails the check, as does a second prosemirror-view, or the built CSS putting
-//   Tailwind's utilities under the editor's.
+//   fails to resolve fails the check, as does a prosemirror-view saved as a range (npm after the
+//   Installation page's save-exact), a second one installed, or the built CSS putting Tailwind's
+//   utilities under the editor's.
 // The @editor-components packages come from the tarballs (npm `overrides`); everything else from npm.
 // `--keep` leaves the apps in place and prints where; `--only <app>` checks one of them.
 import { execFile, execFileSync } from "node:child_process";
@@ -266,6 +267,8 @@ try {
       await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
       const { port } = server.address();
       const config = JSON.parse(sample("installation", "## Components", "components.json"));
+      const saveExact = /^npm config set save-exact[^\n]*$/m.exec(readFileSync(join(site, "content/docs/installation/index.mdx"), "utf8"))?.[0];
+      if (!saveExact) throw new Error("installation: no npm config set save-exact");
       const all = json(join(registry, "registry.json")).items.map((item) => `@editor/${item.name}`);
       // react-prosemirror's one prosemirror-view, which every copy in the app must be.
       const view = json(join(root, "node_modules/@handlewithcare/react-prosemirror/package.json")).peerDependencies["prosemirror-view"];
@@ -305,6 +308,11 @@ try {
           );
           // A lockfile of the package manager's own, which is how the CLI picks it.
           install(name, dir, pm);
+          // npm saves exact versions only as the Installation page has it set them.
+          if (pm === "npm") {
+            const [cmd, ...args] = saveExact.split(/\s+/);
+            run(cmd, args, dir);
+          }
           const shadcn = (args) => cli(join(root, "node_modules/.bin/shadcn"), args, dir);
           for (const page of ["installation", "message-composer"]) {
             const [, ...names] = dlxArgs(page).split(/\s+/);
@@ -316,6 +324,8 @@ try {
           // Then every other item, so each one's imports type-check against what the rest installed.
           console.log(`\n${name}: shadcn add every item`);
           await shadcn(["add", ...all, "--yes", "--overwrite"]);
+          const saved = json(join(dir, "package.json")).dependencies["prosemirror-view"];
+          if (saved !== view) throw new Error(`${name}: package.json has prosemirror-view ${saved}, not exactly ${view}`);
           // Then afresh, from package.json alone, as a clone or CI installs it: no lockfile to hold a version.
           console.log(`\n${name}: installing afresh, without the lockfile`);
           for (const file of ["node_modules", ...LOCKFILES]) rmSync(join(dir, file), { recursive: true, force: true });

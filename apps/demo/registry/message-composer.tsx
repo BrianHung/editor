@@ -22,7 +22,7 @@ import { defineUnderline } from "@editor-components/extensions/underline";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
-import { type ComponentProps, type ReactNode, useState } from "react";
+import { type ComponentProps, type ReactElement, type ReactNode, useRef, useState } from "react";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -260,6 +260,29 @@ function Cancel({ className, ...props }: ComponentProps<typeof ComposerPrimitive
       {...props}
     />
   );
+}
+
+/**
+ * A hidden file input whose files go to the box's tray, and what opens it: for an attach button or
+ * a menu item of yours. Render `input` anywhere inside the box; `open` shows the system's picker.
+ */
+export function useFilePicker(): [open: () => void, input: ReactElement] {
+  const { addFiles } = useComposer();
+  const input = useRef<HTMLInputElement>(null);
+  return [
+    () => input.current?.click(),
+    <input
+      key="file-picker"
+      ref={input}
+      type="file"
+      multiple
+      hidden
+      onChange={(e) => {
+        addFiles(e.target.files ?? []);
+        e.target.value = "";
+      }}
+    />,
+  ];
 }
 
 /**

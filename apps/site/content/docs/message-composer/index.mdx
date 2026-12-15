@@ -4,10 +4,18 @@ description: A message box from parts, inside any editor. The editor holds the t
 ---
 
 import * as api from "@/docs/api";
-import { AttachmentsDemo, CustomControlsDemo, MenuAnchorDemo, MessageComposerDemo } from "@/pages/examples/message-composer/demo";
+import { AttachmentsDemo } from "@/pages/examples/message-composer/attachments";
+import attachments from "@/pages/examples/message-composer/attachments.tsx?raw";
+import { CustomControlsDemo } from "@/pages/examples/message-composer/custom-controls";
+import customControls from "@/pages/examples/message-composer/custom-controls.tsx?raw";
+import { MessageComposerDemo } from "@/pages/examples/message-composer/demo";
 import demo from "@/pages/examples/message-composer/demo.tsx?raw";
-import { OwnedViewDemo, OwnSchemaDemo } from "@/pages/examples/message-composer/own-editor";
-import ownEditor from "@/pages/examples/message-composer/own-editor.tsx?raw";
+import { MenuAnchorDemo } from "@/pages/examples/message-composer/menu-anchor";
+import menuAnchor from "@/pages/examples/message-composer/menu-anchor.tsx?raw";
+import { OwnSchemaDemo } from "@/pages/examples/message-composer/own-schema";
+import ownSchema from "@/pages/examples/message-composer/own-schema.tsx?raw";
+import { OwnedViewDemo } from "@/pages/examples/message-composer/owned-view";
+import ownedView from "@/pages/examples/message-composer/owned-view.tsx?raw";
 import composer from "@/registry/message-composer.tsx?raw";
 import slack from "@/styles/slack/composer.tsx?raw";
 import chatgpt from "@/styles/chatgpt/composer.tsx?raw";
@@ -135,7 +143,7 @@ import { MessageComposer } from "@/components/message-composer";
 
 A select that reads the text through `useEditorState`, and a button that opens the `/` menu with autocomplete's `openCompletionWith("/")`, as typing `/` would. The box knows no menu and no trigger of its own: the menus, and the characters that open them, are the editor's completion sources.
 
-<ComponentPreview code={demo}>
+<ComponentPreview code={customControls}>
   <CustomControlsDemo />
 </ComponentPreview>
 
@@ -178,7 +186,7 @@ Enter then starts a line. Every key runs a named command, and [Keymap](/docs/key
 
 The `/`, `@` and `:` menus open at the caret by default. `menuAnchor="box"` opens them against the whole box, at its edge; an element of yours works too:
 
-<ComponentPreview code={demo}>
+<ComponentPreview code={menuAnchor}>
   <MenuAnchorDemo />
 </ComponentPreview>
 
@@ -192,7 +200,7 @@ A menu of your own reads it from `useComposer().menuAnchor` and gives it to its 
 
 With `defineComposer({ attachments: true })` and `upload`, files pasted, dropped or picked go to a tray above the text. Each uploads as it goes in, with a bar while it does, and the message goes out once they are all in. From the start of the text, ← goes into the tray, where Backspace removes a file. The arrow asks with the event `trayFocusRequested`, which `Composer.Attachments` hears; a tray of your own listens with `useEffectListener(trayFocusRequested, …)`.
 
-<ComponentPreview code={demo}>
+<ComponentPreview code={attachments}>
   <AttachmentsDemo />
 </ComponentPreview>
 
@@ -218,7 +226,7 @@ const upload: MediaUpload = async (file, { onProgress, signal }) => ({ src: awai
 </Editor.Root>
 ```
 
-`upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. Each sent attachment's `src` is where its upload put it; it is null only without `upload`, when the app sends the `file` itself. A picker of yours adds files with `useComposer().addFiles(files)`.
+`upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. Each sent attachment's `src` is where its upload put it; it is null only without `upload`, when the app sends the `file` itself. An attach button of yours opens the system's picker with `useFilePicker()`, from the same file, which returns `[open, input]`: render `input` inside the box and call `open`; a picker of your own adds files with `useComposer().addFiles(files)`.
 
 The tray's files are the box's state, not its text: they never become nodes, and undo doesn't touch them. How far each upload has got isn't in the editor's state either, so a progress tick never redraws the text. `MessageComposer.Attachment` draws its bar with `Composer.AttachmentProgress`, which redraws only itself; outside React, `uploadProgressOf(view)` is a store to subscribe to.
 
@@ -330,11 +338,11 @@ What a key means besides sending is a key handler, `sendMessage.keyHandler(fn)`,
 
 The box is a part, so it works in any editor that has `defineComposer()` in its extension: one with a schema of the app's own (`Editor.Root schema`, as long as it has a message's nodes), or a ProseMirror view the app owns, under `Editor.Provider`. The headless parts from `@editor-components/composer/react` take the same props:
 
-<ComponentPreview code={ownEditor}>
+<ComponentPreview code={ownedView}>
   <OwnedViewDemo />
 </ComponentPreview>
 
-<ComponentPreview code={ownEditor}>
+<ComponentPreview code={ownSchema}>
   <OwnSchemaDemo />
 </ComponentPreview>
 

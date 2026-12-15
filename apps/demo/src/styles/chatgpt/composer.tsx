@@ -7,6 +7,7 @@ import { defineComposer, newLineOnShiftEnter, sendOnEnter } from "@editor-compon
 import { Priority, defineKeymap, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponents, Editor, useEditorView, usePortalContainer } from "@editor-components/react";
+import type { MediaUpload } from "@editor-components/media";
 import type { Command as PMCommand } from "prosemirror-state";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
@@ -28,9 +29,8 @@ import {
   EditorMenuSeparator,
   EditorMenuTrigger,
 } from "@/components/ui/editor-menu";
-import { defineMessage, MessageComposer } from "@/components/message-composer";
-import { useFilePicker } from "@/lib/file-picker";
-import { demoUpload } from "@/lib/upload";
+import { defineMessage, MessageComposer, useFilePicker } from "@/components/message-composer";
+
 import type { StyleComposerProps } from "../style";
 import { HOVER } from "./colors";
 import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, EFFORTS, insertApp, SearchHint, TOOLS, type Tool } from "./menus";
@@ -41,8 +41,8 @@ const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-f
 /** Send and voice: a filled circle, which doesn't shrink as it's pressed. */
 const SEND = `ml-1 size-(--editor-send-size) active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
 const OPEN = "data-popup-open:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_255/0.1))]";
-/** Where the box's files go: the demo's stand-in for ChatGPT's storage. */
-const upload = demoUpload();
+/** Where the box's files go: your storage; here, the page keeps each as a blob: URL. */
+const upload: MediaUpload = async (file) => ({ src: URL.createObjectURL(file) });
 
 const MODELS = [
   { id: "gpt-6.2", label: "GPT-6.2" },

@@ -6,6 +6,7 @@ import { defineComposer, newLineOnShiftEnter, sendOnEnter } from "@editor-compon
 import { Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
 import { defineNodeComponents, Editor, type NodeViewComponentProps, useEditorState, usePortalContainer } from "@editor-components/react";
+import type { MediaUpload } from "@editor-components/media";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import {
@@ -61,10 +62,9 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
-import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
+import { defineMessage, MessageComposer, useComposer, useFilePicker } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
-import { useFilePicker } from "@/lib/file-picker";
-import { demoUpload } from "@/lib/upload";
+
 import type { StyleComposerProps } from "../style";
 import { HOVER, MUTED, TEXT } from "./colors";
 
@@ -615,8 +615,8 @@ export interface ClaudeComposerProps extends StyleComposerProps {
   docked?: boolean;
 }
 
-/** Where the box's files go: the demo's stand-in for Claude's storage. */
-const upload = demoUpload();
+/** Where the box's files go: your storage; here, the page keeps each as a blob: URL. */
+const upload: MediaUpload = async (file) => ({ src: URL.createObjectURL(file) });
 
 export function ClaudeComposer({ placeholder = "How can I help you today?", onSend, docked, children }: ClaudeComposerProps) {
   const [extension] = useState(claudeMessage);
