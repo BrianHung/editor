@@ -64,7 +64,8 @@ export function usePointerDrag<D extends PointerDrag>(
       return {
         onPointerDown: (e) => {
           justDragged.current = false;
-          if (e.button !== 0 || e.pointerType === "touch" || current.current || !view?.editable) return;
+          // The app's own handler runs first, and may take the press.
+          if (e.defaultPrevented || e.button !== 0 || e.pointerType === "touch" || current.current || !view?.editable) return;
           const drag = start(e, view);
           if (!drag) return;
           e.currentTarget.setPointerCapture?.(e.pointerId);

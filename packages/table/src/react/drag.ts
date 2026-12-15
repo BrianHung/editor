@@ -1,5 +1,7 @@
 import type { TableAxis } from "@editor-components/table";
 import { tableResizePreviewOf } from "#internal";
+import { isDOMElement } from "@editor-components/core";
+import { TableMap } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { columnsOf, rowsOf, type TableAnchor, tablePos, visibleRect } from "./measure";
@@ -50,8 +52,33 @@ export interface Drag extends PointerDrag {
 export interface Move extends PointerDrag {
   table: HTMLTableElement;
   axis: TableAxis;
+  /** The index of the line pressed, and the first cell of it, which finds it again after another peer's edit. */
   from: number;
+  cell: Element;
+  /** The index of the line it goes beside, and the first cell of that. */
   to: number;
+  over: Element;
+}
+
+/** The first cell of the row or column at `index` in the table at `pos`, as drawn. */
+export function lineCell(view: EditorView, pos: number, axis: TableAxis, index: number): Element | null {
+  const table = view.state.doc.nodeAt(pos);
+  if (!table) return null;
+  const map = TableMap.get(table);
+  const offset = axis === "row" ? map.map[index * map.width] : map.map[index];
+  const dom = offset === undefined ? null : view.nodeDOM(pos + 1 + offset);
+  return dom && isDOMElement(dom) ? dom : null;
+}
+
+/** The index now of the row or column whose first cell is `cell` in the table at `pos`, or null once it is gone. */
+export function lineIndex(view: EditorView, pos: number, axis: TableAxis, cell: Element): number | null {
+  const table = view.state.doc.nodeAt(pos);
+  if (!table || !cell.isConnected || !view.dom.contains(cell)) return null;
+  const at = view.posAtDOM(cell, 0) - 1 - (pos + 1);
+  const map = TableMap.get(table);
+  if (!map.map.includes(at)) return null;
+  const rect = map.findCell(at);
+  return axis === "row" ? rect.top : rect.left;
 }
 
 /**
