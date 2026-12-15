@@ -1,7 +1,17 @@
-import { addEffects, allowDocChange, changedMapping, changedRanges, defineEffect, effectsIn, facetValue, isRemoteTransaction } from "@editor-components/core";
+import {
+  addEffects,
+  allowDocChange,
+  changedMapping,
+  changedRanges,
+  defineEffect,
+  effectsIn,
+  facetValue,
+  isRemoteTransaction,
+  ViewPlugin,
+} from "@editor-components/core";
 import type { PastedLink } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, PluginKey, type PluginView, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { bookmarkPicture, embedProviders, genericProvider, parseEmbedURL, resolveEmbed } from "./providers";
 import { type BookmarkAttrs, bookmarkAttrsOf } from "./schema";
@@ -117,7 +127,8 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
         return pending === lookups.pending ? lookups : { pending };
       },
     },
-    view() {
+    // Kept through a reconfigure (a mode change, a menu's keys), so a lookup under way goes on.
+    view: new ViewPlugin((view): PluginView => {
       const controller = new AbortController();
       return {
         update(view, prevState) {
@@ -142,7 +153,7 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
         },
         destroy: () => controller.abort(),
       };
-    },
+    }).view,
   });
 }
 
