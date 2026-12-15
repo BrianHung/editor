@@ -4,7 +4,7 @@ import {
   changedMapping,
   changedRanges,
   defineEffect,
-  effectsIn,
+  effectValues,
   facetValue,
   isRemoteTransaction,
   ViewPlugin,
@@ -106,7 +106,7 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
       init: () => ({ pending: new Set() }),
       apply(tr, lookups, _old, state) {
         let { pending } = lookups;
-        const settled = effectsIn(tr, bookmarkSettled);
+        const settled = effectValues(tr, bookmarkSettled);
         if (settled.length) pending = new Set([...pending].filter((url) => !settled.includes(url)));
         if (tr.docChanged && !isRemoteTransaction(tr, state)) {
           const back = changedMapping(tr).invert();

@@ -21,6 +21,7 @@ export {
   type EffectType,
   effectOf,
   effectsIn,
+  effectValues,
   type SetEffectType,
 } from "./effect";
 export { addTransactionListener, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./listen";

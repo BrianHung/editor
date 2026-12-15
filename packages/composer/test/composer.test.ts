@@ -3,7 +3,7 @@ import {
   addTransactionListener,
   defineCompartment,
   defineKeymap,
-  effectsIn,
+  effectValues,
   type Extension,
   Priority,
   sequence,
@@ -689,7 +689,7 @@ test("each cancelEdit runs onCancel once, when the view is shown several states 
 test("focusAttachments: ← or ↑ from the start of the text, with files, asks the tray for focus; bind moves it", async () => {
   const { view, run, press, type } = box({ attachments: true });
   let requested = 0;
-  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => effectsIn(tr, trayFocusRequested)).length));
+  addTransactionListener(view, ({ transactions }) => void (requested += transactions.flatMap((tr) => effectValues(tr, trayFocusRequested)).length));
   const requests = () => requested;
   // No files: the arrows are the caret's.
   expect(press("ArrowLeft")).toBe(false);

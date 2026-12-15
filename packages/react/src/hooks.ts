@@ -4,7 +4,7 @@ import {
   defineKeymap,
   type EditorMode,
   type EffectType,
-  effectsIn,
+  effectValues,
   type Extension,
   isEditable,
   type KeyBindings,
@@ -182,7 +182,7 @@ export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, u
     () =>
       view
         ? addTransactionListener(view, (update) => {
-            for (const tr of update.transactions) for (const value of effectsIn(tr, type)) latest.current(value, update);
+            for (const tr of update.transactions) for (const value of effectValues(tr, type)) latest.current(value, update);
           })
         : undefined,
     [view, type],

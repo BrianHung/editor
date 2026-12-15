@@ -6,10 +6,10 @@ import {
   defineKeymap,
   definePlugin,
   deleteBackward,
-  effectsIn,
+  effectValues,
   enter,
-  isInCode,
   insertParagraph,
+  isInCode,
   Priority,
   union,
   withPriority,
@@ -252,7 +252,7 @@ const foldPlugin = (labels: ToggleLabels) =>
     state: {
       init: (_, state) => ({ folded: new Set(), decorations: decorateAll(state.doc, new Set(), labels) }),
       apply(tr, prev) {
-        const flips = effectsIn(tr, flipFold);
+        const flips = effectValues(tr, flipFold);
         if (!tr.docChanged && !tr.selectionSet && !flips.length) return prev;
         let folded: ReadonlySet<number> = prev.folded;
         let refold = false;

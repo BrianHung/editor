@@ -4,11 +4,12 @@ import {
   defineEffect,
   type Effect,
   effectsIn,
+  effectValues,
   isRemoteTransaction,
   type KeptPosition,
   positionFinderOf,
-  type TransactionUpdate,
   transactionListeners,
+  type TransactionUpdate,
 } from "@editor-components/core";
 import type { Node, Slice } from "prosemirror-model";
 import { isHistoryTransaction } from "prosemirror-history";
@@ -552,8 +553,8 @@ export function commentsPlugin(): Plugin<PluginState> {
  * to report. A gap, which can't say whose it was, is reported when the anchors changed.
  */
 function changedHere({ transactions, startState, state }: TransactionUpdate): boolean {
-  if (transactions.some((tr) => effectsIn(tr, setEffect).length > 0)) return false;
-  if (transactions.some((tr) => effectsIn(tr, addEffect).length > 0 || effectsIn(tr, removeEffect).length > 0)) return true;
+  if (transactions.some((tr) => effectValues(tr, setEffect).length > 0)) return false;
+  if (transactions.some((tr) => effectValues(tr, addEffect).length > 0 || effectValues(tr, removeEffect).length > 0)) return true;
   const [root] = transactions;
   return key.getState(state)?.comments !== key.getState(startState)?.comments && !(root && isRemoteTransaction(root, state));
 }

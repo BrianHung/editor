@@ -1,4 +1,4 @@
-import { addEffects, createState, defineEffect, effectsIn, remoteEffect, union } from "@editor-components/core";
+import { addEffects, createState, defineEffect, effectValues, remoteEffect, union } from "@editor-components/core";
 import { defineColor, setColor } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setHeading } from "@editor-components/extensions/heading";
@@ -187,7 +187,7 @@ test("an action on their text goes out as its own transaction, meta and effects 
   applyTransaction.mockRestore();
   expect(seen).toEqual(["one|two", "one|two"]);
   expect(sent?.getMeta("noted")).toBe(true);
-  expect(sent && effectsIn(sent, noted)).toEqual(["turned"]);
+  expect(sent && effectValues(sent, noted)).toEqual(["turned"]);
   expect(view.state.doc.content.content.map((b) => b.type.name)).toEqual(["heading", "heading", "paragraph"]);
   expect(texts(view.state.selection)).toEqual(["one", "two"]);
 });

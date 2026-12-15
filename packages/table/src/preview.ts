@@ -1,4 +1,4 @@
-import { addEffects, changedMapping, defineEffect, defineFacet, effectOf, facetValue, effectsIn } from "@editor-components/core";
+import { addEffects, changedMapping, defineEffect, defineFacet, effectOf, effectValues, facetValue } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { columnIsHeader, rowIsHeader, TableMap } from "prosemirror-tables";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -156,7 +156,7 @@ export const previewPlugin = new Plugin<TableResizePreview | null>({
   state: {
     init: () => null,
     apply(tr, value) {
-      if (effectsIn(tr, setPreview).length > 0) return effectOf(tr, setPreview) ?? null;
+      if (effectValues(tr, setPreview).length > 0) return effectOf(tr, setPreview) ?? null;
       if (!value || !tr.docChanged) return value;
       const pos = changedMapping(tr).mapResult(value.pos, 1);
       if (pos.deleted) return null;

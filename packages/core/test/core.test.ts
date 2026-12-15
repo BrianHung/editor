@@ -6,37 +6,37 @@ import { tagged } from "@editor-components/test-utils";
 import { EditorView } from "prosemirror-view";
 import { describe, expect, test } from "vitest";
 import {
-  Priority,
-  type Content,
   addEffects,
-  defineEffect,
-  effectOf,
-  effectsIn,
-  type Extension,
   changedMapping,
   changedRanges,
+  type Content,
   createState,
-  isRemoteTransaction,
-  remoteEffect,
-  remoteTransactions,
-  textSlice,
-  facets,
-  filterDispatch,
+  defineEffect,
   defineInputRule,
-  deleteBackward,
-  facetValue,
   defineKeymap,
   defineMarks,
   defineNodeAttr,
-  defineNodeViews,
   defineNodes,
+  defineNodeViews,
   definePlugin,
+  deleteBackward,
+  effectOf,
+  effectValues,
+  type Extension,
+  facets,
+  facetValue,
+  filterDispatch,
   getText,
   isActive,
+  isRemoteTransaction,
+  Priority,
   randomId,
+  remoteEffect,
+  remoteTransactions,
   resolveExtension,
   sequence,
   setBlockType,
+  textSlice,
   toggleMark,
   union,
   withPriority,
@@ -246,7 +246,7 @@ test("an effect with a map moves through the steps after it; one whose place is 
   const type: Command = (s, dispatch) => (dispatch?.(s.tr.insertText("Oh, ", 1)), true);
   let sent: Transaction | undefined;
   sequence(mark, type)(state, (t) => (sent = t));
-  expect(sent && effectsIn(sent, at)).toEqual([11]);
+  expect(sent && effectValues(sent, at)).toEqual([11]);
 });
 
 test("rebaseTransaction: steps and effects over what was applied since; its meta kept, a plugin's own refused", () => {
@@ -261,7 +261,7 @@ test("rebaseTransaction: steps and effects over what was applied since; its meta
   const stale = addEffects(state.tr.insertText("big ", 7), at.of(11)).setMeta("addToHistory", false).setMeta("mine", true);
   const rebased = rebaseTransaction(stale, transactions, now);
   expect(rebased && now.apply(rebased).doc.textContent).toBe("Oh, hello big world");
-  expect(rebased && [effectsIn(rebased, at), rebased.getMeta("addToHistory"), rebased.getMeta("mine")]).toEqual([[15], false, true]);
+  expect(rebased && [effectValues(rebased, at), rebased.getMeta("addToHistory"), rebased.getMeta("mine")]).toEqual([[15], false, true]);
   // Not reached by what was applied since.
   expect(rebaseTransaction(stale, [], now)).toBeNull();
   // An undo carries the history it leaves, for the older document: it can't be moved.
@@ -420,16 +420,16 @@ test("effects: typed values a transaction carries, read back by their kind, in o
   const state = createState(basics());
   const tr = addEffects(state.tr, open.of(1), close.of(null));
   addEffects(tr, open.of(2));
-  expect(effectsIn(tr, open)).toEqual([1, 2]);
+  expect(effectValues(tr, open)).toEqual([1, 2]);
   expect(effectOf(tr, open)).toBe(2);
   expect(effectOf(tr, close)).toBeNull();
-  expect(effectsIn(tr, close).length > 0).toBe(true);
-  expect(effectsIn(state.tr, close).length > 0).toBe(false);
+  expect(effectValues(tr, close).length > 0).toBe(true);
+  expect(effectValues(state.tr, close).length > 0).toBe(false);
   // Only a kind that sets one value is read last-wins; one that adds is read in order.
   const add = defineEffect<number>();
   // @ts-expect-error: `effectOf` takes only a kind declared `set`.
   effectOf(tr, add);
-  expect(effectsIn(state.tr, open)).toEqual([]);
+  expect(effectValues(state.tr, open)).toEqual([]);
 });
 
 test("a dispatch filter replaces a transaction, or drops it by returning null, and the filters after never see a dropped one", () => {

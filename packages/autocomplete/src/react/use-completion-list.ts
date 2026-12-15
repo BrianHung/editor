@@ -21,8 +21,5 @@ export function useCompletionList({ id, label, ownKeys = false }: UseCompletionL
   useCommandEffect(() => setCompletionList(id, { ownKeys, label }), [id, ownKeys, label]);
   // Let the list go only when it goes, not when its name changes (a submenu's), so the text never
   // points nowhere between. From a passive effect, after React's commit, which a dispatch would flush inside.
-  useEffect(
-    () => (view ? () => void (view.isDestroyed || setCompletionList(null, { ifCurrent: id })(view.state, view.dispatch)) : undefined),
-    [view, id],
-  );
+  useEffect(() => (view ? () => void (view.isDestroyed || setCompletionList(null, { ifCurrent: id })(view.state, view.dispatch)) : undefined), [view, id]);
 }

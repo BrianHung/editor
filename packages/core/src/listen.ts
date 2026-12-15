@@ -1,6 +1,6 @@
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type EffectType, effectsIn } from "./effect";
+import { type EffectType, effectValues } from "./effect";
 import type { Extension } from "./extension";
 import { defineFacet, facetValue } from "./facet";
 import { pluginViewOf, ViewPlugin } from "./plugin-view";
@@ -33,7 +33,7 @@ export const transactionListeners = defineFacet<TransactionListener>({ name: "tr
  */
 export function onEffect<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): Extension<never, never> {
   return transactionListeners.of((update) => {
-    for (const tr of update.transactions) for (const value of effectsIn(tr, type)) listener(value, update);
+    for (const tr of update.transactions) for (const value of effectValues(tr, type)) listener(value, update);
   });
 }
 

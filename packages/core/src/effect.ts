@@ -89,17 +89,15 @@ type AnyEffect = Effect<unknown>;
 
 const effectsKey = new PluginKey("effects");
 
-/**
- * The effects a transaction carries, in the order they were added: CodeMirror's `tr.effects`. Given
- * a `type`, the values of that kind's effects, in order (none is `[]`).
- */
-export function effectsIn(tr: Transaction): readonly AnyEffect[];
-export function effectsIn<T>(tr: Transaction, type: EffectType<T>): T[];
-export function effectsIn<T>(tr: Transaction, type?: EffectType<T>): readonly AnyEffect[] | T[] {
-  const effects: readonly AnyEffect[] = tr.getMeta(effectsKey) ?? [];
-  if (!type) return effects;
+/** The effects a transaction carries, in the order they were added: CodeMirror's `tr.effects`. */
+export function effectsIn(tr: Transaction): readonly AnyEffect[] {
+  return tr.getMeta(effectsKey) ?? [];
+}
+
+/** The values of a transaction's effects of `type`, in order (none is `[]`). */
+export function effectValues<T>(tr: Transaction, type: EffectType<T>): T[] {
   const values: T[] = [];
-  for (const effect of effects) if (isEffect(effect, type)) values.push(effect.value);
+  for (const effect of effectsIn(tr)) if (isEffect(effect, type)) values.push(effect.value);
   return values;
 }
 

@@ -1,4 +1,4 @@
-import { addEffects, changedRanges, defineEffect, effectOf, effectsIn, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, changedRanges, defineEffect, effectOf, effectValues, isRemoteTransaction } from "@editor-components/core";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { placeBeside } from "./commands";
@@ -136,7 +136,7 @@ export function columnsPlugin() {
         if (dropped !== undefined) drop = dropped;
         const previewed = effectOf(tr, setPreview);
         if (previewed !== undefined) preview = previewed;
-        if (effectsIn(tr, repaired).length > 0) stale = false;
+        if (effectValues(tr, repaired).length > 0) stale = false;
         return drop === prev.drop && preview === prev.preview && stale === prev.stale ? prev : { drop, preview, stale };
       },
     },

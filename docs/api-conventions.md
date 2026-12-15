@@ -212,7 +212,7 @@ A plugin's state changes through effects: `defineEffect<T>()` makes one, a comma
 A transaction can carry several effects of one kind (`sequence(addComment(a), addComment(b))`), so
 a plugin whose state an effect changes reads them all, in order, as CodeMirror's `StateField.update`
 loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`, or, for one kind,
-`for (const value of effectsIn(tr, addEffect)) …`. Only a kind
+`for (const value of effectValues(tr, addEffect)) …`. Only a kind
 declared to set one whole value, `defineEffect<T>({ set: true })`, may be read last-wins with
 `effectOf(tr, effect)`; the types refuse `effectOf` on any other, so an effect that adds or changes
 part of a value can't lose one of two.

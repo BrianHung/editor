@@ -1,11 +1,12 @@
 import {
   addEffects,
-  type Content,
   changedMapping,
   changedRanges,
+  type Content,
   defineEffect,
   definePlugin,
   effectsIn,
+  effectValues,
   type Extension,
   isRemoteTransaction,
   modeOf,
@@ -282,7 +283,7 @@ function afterEffects(review: Review | null, tr: Transaction): { review: Review 
 function currentAfter(review: Review, chosen: string | null | undefined, tr: Transaction, state: EditorState): Pick<Review, "current" | "chosen"> {
   let current = chosen === undefined ? review.current : chosen;
   let wasChosen = chosen === undefined ? review.chosen : chosen !== null;
-  if (chosen === undefined && effectsIn(tr, setBase).length === 0 && tr.selectionSet && !isRemoteTransaction(tr, state)) {
+  if (chosen === undefined && effectValues(tr, setBase).length === 0 && tr.selectionSet && !isRemoteTransaction(tr, state)) {
     current = review.changes.find((c) => contains(c, tr.selection.head))?.id ?? null;
     wasChosen = false;
   }
@@ -294,8 +295,8 @@ function currentAfter(review: Review, chosen: string | null | undefined, tr: Tra
  * the review is new or its base moved.
  */
 function reviewAfter(prev: Review | null, tr: Transaction, state: EditorState): { review: Review | null; stale: ReadonlySet<string> | null } {
-  const moving = effectsIn(tr, moveBase).length > 0;
-  const kept = prev && effectsIn(tr, setBase).length === 0 && !moving ? afterEdit(prev, tr, state) : null;
+  const moving = effectValues(tr, moveBase).length > 0;
+  const kept = prev && effectValues(tr, setBase).length === 0 && !moving ? afterEdit(prev, tr, state) : null;
   // An accept with an edit (`acceptAllChanges` making suggestions) doesn't follow the accept before.
   const start = prev && moving && tr.docChanged ? keptAfter(prev, tr, state) : prev;
   const { review, chosen } = afterEffects(kept?.review ?? start, tr);

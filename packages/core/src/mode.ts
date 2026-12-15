@@ -2,7 +2,7 @@ import { type Command, type EditorState, Plugin, type Transaction } from "prosem
 import { definePlugin } from "./builtins";
 import { defineCompartment } from "./compartment";
 import type { Extension } from "./extension";
-import { addEffects, defineEffect, effectsIn } from "./effect";
+import { addEffects, defineEffect, effectValues } from "./effect";
 import { defineFacet, facetValue } from "./facet";
 import { isRemoteTransaction } from "./remote";
 
@@ -34,7 +34,7 @@ export function allowDocChange(tr: Transaction): Transaction {
 }
 
 /** Whether `tr` is marked with `allowDocChange`. */
-export const isAllowedDocChange = (tr: Transaction): boolean => effectsIn(tr, allowed).length > 0;
+export const isAllowedDocChange = (tr: Transaction): boolean => effectValues(tr, allowed).length > 0;
 
 /** The filter that keeps each mode's changes, and the view's editable and ARIA attributes. */
 const guard = new Plugin({

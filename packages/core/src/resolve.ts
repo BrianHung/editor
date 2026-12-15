@@ -16,7 +16,7 @@ import {
   Priority,
 } from "./extension";
 import { transactionLog } from "./listen";
-import { addEffects, defineEffect, effectsIn } from "./effect";
+import { addEffects, defineEffect, effectValues } from "./effect";
 import {
   type Built,
   byFacet,
@@ -296,7 +296,7 @@ export function swappedValues(built: Built, contents: ReadonlyMap<CompartmentRef
 /** What `built`'s compartments hold after `tr`'s swaps: its marking plugin's state, which `facetValue` reads. */
 function applySwaps(built: Built, tr: Transaction, value: Swapped | null): Swapped | null {
   let next = value;
-  for (const { compartment, extension } of effectsIn(tr, swapped))
+  for (const { compartment, extension } of effectValues(tr, swapped))
     next = swappedValues(built, new Map(next?.contents ?? built.contents).set(compartment, extension)) ?? next;
   return next;
 }

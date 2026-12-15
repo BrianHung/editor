@@ -34,7 +34,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 |---|---|
 | `defineFacet`, `facetValue` | Extension points, and their values in a state. |
 | `defineCompartment` | A part of the configuration that can change while the editor runs. |
-| `defineEffect`, `addEffects`, `effectsIn`, `effectOf` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
+| `defineEffect`, `addEffects`, `effectsIn`, `effectValues`, `effectOf` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
 | `transactionListeners`, `onEffect`, `addTransactionListener` | Listeners told of each dispatch a view applies, and of each effect of a kind: events. See [Events](#events). |
 | `defineMode`, `setMode`, `modeOf`, `isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `dispatchTransaction` | A plain view's `dispatchTransaction`: through the dispatch filters, applied, and recorded for the listeners. |
@@ -76,7 +76,7 @@ const menu = new Plugin<boolean>({
 view.dispatch(addEffects(view.state.tr, setOpen.of(true)));
 ```
 
-`effectOf(tr, kind)` is the last value of a kind declared `{ set: true }`, whose each effect sets the whole value (the types refuse it for any other kind), and `effectsIn(tr, kind)` the values of every effect of a kind in order (`effectsIn(tr, kind).length > 0` asks whether there is one, for an effect with no value, `defineEffect<null>()`). A state that several kinds change reads `effectsIn(tr)`, every effect in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`, so `sequence(add(a), add(b))` keeps both.
+`effectOf(tr, kind)` is the last value of a kind declared `{ set: true }`, whose each effect sets the whole value (the types refuse it for any other kind), and `effectValues(tr, kind)` the values of every effect of a kind in order (`effectValues(tr, kind).length > 0` asks whether there is one, for an effect with no value, `defineEffect<null>()`). A state that several kinds change reads `effectsIn(tr)`, every effect in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`, so `sequence(add(a), add(b))` keeps both.
 
 Positions in an effect are in the document its transaction makes. An effect that holds one has a `map`, as CodeMirror's `StateEffect.define({ map })`, so it moves when its transaction applies after other changes: `sequence` maps each command's effects through the steps of the commands after it, and `Editor.Root` maps those of a transaction it rebases. Return `undefined` when what it points at is gone, which drops the effect; an effect without `map` is carried as it is.
 
@@ -114,7 +114,7 @@ const listeners = new Set<(tr: Transaction) => void>();
 const controller = {
   extension: transactionListeners.of(({ transactions }) => transactions.forEach((tr) => listeners.forEach((listener) => listener(tr)))),
   onEffect: <T>(type: EffectType<T>, fn: (value: T) => void) => {
-    const hear = (tr: Transaction) => effectsIn(tr, type).forEach(fn);
+    const hear = (tr: Transaction) => effectValues(tr, type).forEach(fn);
     listeners.add(hear);
     return () => listeners.delete(hear);
   },
