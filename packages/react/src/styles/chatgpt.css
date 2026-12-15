@@ -186,7 +186,10 @@
      two lines tall, as ChatGPT's `clamp(1lh, …, 2lh)` (a one-line code block's box is 127px). */
   .style-chatgpt [data-slot="message-composer"][data-multiline] {
     --editor-composer-radius: 28px;
-    --editor-composer-min-height: 2lh;
+  }
+
+  .style-chatgpt [data-slot="message-composer"][data-multiline] :where([data-slot="editor-content"]:not([data-unstyled])) {
+    min-height: 2lh;
   }
 
   .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) :where(a) {

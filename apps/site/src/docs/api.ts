@@ -298,7 +298,10 @@ export const useComposerFields: string[][] = [
   ],
   ["`attachments`", "The files in the tray, each with its `status`: `uploading`, `failed` or `done`."],
   ["`canAttach`", "Whether the box takes files: made with `defineComposer({ attachments: true })`. `MessageComposer.Attach` shows only then."],
-  ["`addFiles(files)`", "Puts files in the tray, from a picker of yours; they start uploading."],
+  [
+    "`addFiles(files)`",
+    "Puts files in the tray, from a picker of yours; they start uploading. In a box that takes no files it adds none, and warns in development.",
+  ],
   ["`removeAttachment(id)`, `retry(id)`", "Takes a file out, stopping its upload; uploads a failed one again."],
   ["`send()`", "Runs `sendMessage`, as the key and Send do (a refused message calls `onRefused`); returns whether the message went."],
   ["`cancel()`", "Cancels an edit."],

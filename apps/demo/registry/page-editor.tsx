@@ -350,8 +350,8 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
     const at = view && linkNear(view.state.doc, href, from);
     if (!view || at === null) return;
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, at + 1)));
-    openLink(view);
-    view.focus();
+    // Once this click is over: the field would take it for a press outside it, and lose its focus.
+    setTimeout(() => !view.isDestroyed && openLink(view));
   };
   const button =
     "flex h-6 flex-none items-center gap-1 rounded-editor-toolbar-button px-1 text-editor-menu-muted outline-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:editor-focus-ring";

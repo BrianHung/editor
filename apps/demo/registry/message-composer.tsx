@@ -172,7 +172,7 @@ const Content = forwardRef<ComponentRef<typeof ComposerPrimitive.Content>, Compo
       ref={ref}
       // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does; a list's items keep a little air.
       className={cn(
-        "max-h-(--editor-composer-max-height) group-data-docked/composer:max-h-(--editor-composer-docked-max-height,var(--editor-composer-max-height)) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-(--editor-composer-min-height,0) flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
+        "max-h-(--editor-composer-max-height) group-data-docked/composer:max-h-(--editor-composer-docked-max-height,var(--editor-composer-max-height)) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
         className as string,
       )}
       {...props}
@@ -439,7 +439,7 @@ const Cancel = forwardRef<ComponentRef<typeof ComposerPrimitive.Cancel>, Compone
  * a menu item of yours. Render `input` anywhere inside the box; `open` shows the system's picker.
  */
 export function useFilePicker(): [open: () => void, input: ReactElement] {
-  const { addFiles, canAttach } = useComposer();
+  const { addFiles } = useComposer();
   const input = useRef<HTMLInputElement>(null);
   return [
     () => input.current?.click(),
@@ -450,8 +450,6 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
       multiple
       hidden
       onChange={(e) => {
-        if (!canAttach && process.env.NODE_ENV !== "production")
-          console.warn("useFilePicker: the box takes no files. Make its extension with defineComposer({ attachments: true }).");
         addFiles(e.target.files ?? []);
         e.target.value = "";
       }}

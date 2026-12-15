@@ -95,16 +95,16 @@ const clearAll: Command = (state, dispatch) => {
   return true;
 };
 
+/** What `useComposer` and `Composer.Root` read of the settings in the state. */
+export const isEditing = (state: EditorState) => !!composerOf(state)?.editing;
+export const isStreaming = (state: EditorState) => !!composerOf(state)?.streaming;
+
 /**
  * The box's state and what it can do, for a part of your own anywhere in an editor with
  * `defineComposer()`: a send button that turns into a voice button while empty, inside the box or
  * outside it. What `Composer.Root` measures (`isMultiline`, `isFocused`, `menuAnchor`) is its own,
  * and false or null outside one.
  */
-/** What `useComposer` and `Composer.Root` read of the settings in the state. */
-export const isEditing = (state: EditorState) => !!composerOf(state)?.editing;
-export const isStreaming = (state: EditorState) => !!composerOf(state)?.streaming;
-
 export function useComposer(): UseComposer {
   const context = useContext(ComposerContext);
   const view = useEditorView();
@@ -135,7 +135,11 @@ export function useComposer(): UseComposer {
       refusal,
       attachments,
       canAttach,
-      addFiles: (files: Iterable<File>) => run(addAttachments(files)),
+      addFiles: (files: Iterable<File>) => {
+        if (!canAttach && process.env.NODE_ENV !== "production")
+          console.warn("useComposer().addFiles: the box takes no files. Make its extension with defineComposer({ attachments: true }).");
+        return run(addAttachments(files));
+      },
       removeAttachment: (id: string) => run(removeAttachment(id)),
       retry: (id: string) => run(retryAttachment(id)),
       send: () => {

@@ -590,8 +590,7 @@
     --editor-composer-gap: 0.5rem;
     --editor-composer-text-inset: 0.25rem;
     --editor-composer-max-height: 12rem;
-    /* Unset, with fallbacks: --editor-composer-docked-max-height, a reply box's cap (`docked`), to
-       --editor-composer-max-height; --editor-composer-min-height, the text's least height, to 0 */
+    /* Unset, with a fallback: --editor-composer-docked-max-height, a reply box's cap (`docked`), to --editor-composer-max-height */
     /* Around the row of buttons under the text, inside the box's own padding */
     --editor-composer-footer-padding: 0;
     /* How its border and shadow change as it takes and loses focus (0ms: at once) */
