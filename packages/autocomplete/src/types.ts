@@ -93,6 +93,6 @@ export interface Option<C extends Completion = Completion> {
   section: CompletionSection | null;
   /** @internal */
   score: number;
-  /** @internal */
+  /** Which of the editor's completion sources it came from, by index: with its label, a key for the option. */
   source: number;
 }

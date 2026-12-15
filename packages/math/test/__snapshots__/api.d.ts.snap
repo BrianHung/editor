@@ -1,0 +1,72 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Command, EditorState } from "prosemirror-state";
+import { NodeSpec } from "prosemirror-model";
+type MathEditMode = "popover" | "in-place";
+type MathSelect = "start" | "end" | "all";
+type MathExit = "before" | "after" | "select";
+interface MathEditing {
+    pos: number;
+    block: boolean;
+    latex: string;
+    edit: MathEditMode;
+    select: MathSelect;
+    opened: number;
+}
+declare const mathEditingOf: (state: EditorState) => MathEditing | null;
+declare const openMath: (pos: number, select?: MathSelect) => Command;
+declare const closeMath: Command;
+declare const closeMathTo: (exit: MathExit) => Command;
+declare const setMathSource: (latex: string) => Command;
+declare const insertMathInline: Command;
+declare const insertMathBlock: Command;
+declare const mathInline: NodeSpec;
+declare const mathBlock: NodeSpec;
+interface MathOptions {
+    edit?: MathEditMode;
+    inline?: boolean;
+}
+declare const makeInlineMath: _editor_components_core.NamedCommand;
+declare function defineMath({ edit, inline }?: MathOptions): _editor_components_core.Extension<string, string>;
+export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, closeMath, closeMathTo, defineMath, insertMathBlock, insertMathInline, makeInlineMath, mathBlock, mathEditingOf, mathInline, openMath, setMathSource };
+
+// ./react
+import * as _editor_components_core from "@editor-components/core";
+import * as react from "react";
+import { ComponentPropsWithoutRef } from "react";
+import { MathExit } from "@editor-components/math";
+import { VirtualAnchor, NodeViewComponentProps } from "@editor-components/react";
+declare function Input(props: ComponentPropsWithoutRef<"textarea">): react.JSX.Element;
+declare function Done({ children, onClick, ...props }: ComponentPropsWithoutRef<"button">): react.JSX.Element;
+declare function ErrorMessage(props: ComponentPropsWithoutRef<"p">): react.JSX.Element | null;
+declare const editor_Done: typeof Done;
+declare const editor_ErrorMessage: typeof ErrorMessage;
+declare const editor_Input: typeof Input;
+declare namespace editor {
+    export { editor_Done as Done, editor_ErrorMessage as ErrorMessage, editor_Input as Input };
+}
+interface MathLabels {
+    emptyInline: string;
+    emptyBlock: string;
+    invalidInline: string;
+}
+declare const MathLabels: react.Context<Partial<MathLabels>>;
+interface UseMathEditor {
+    open: boolean;
+    latex: string;
+    block: boolean;
+    error: string | null;
+    setLatex: (latex: string) => void;
+    close: (exit?: MathExit, focusText?: boolean) => void;
+    anchor: VirtualAnchor | null;
+}
+declare function useMathEditor(): UseMathEditor;
+declare const MathInlineView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+declare const MathBlockView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare function defineMathViews(): _editor_components_core.Extension<never, never>;
+export { MathBlockView, editor as MathEditor, MathInlineView, MathLabels, type UseMathEditor, defineMathViews, useMathEditor };
+
+// ./markdown
+import * as _editor_components_core from "@editor-components/core";
+declare const defineMathMarkdown: () => _editor_components_core.Extension<never, never>;
+export { defineMathMarkdown };

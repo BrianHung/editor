@@ -5,7 +5,8 @@
   "description": "The packages' test setup: a ProseMirror view of an extension, a person at its keyboard, and peers editing one document.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./api": "./src/api.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

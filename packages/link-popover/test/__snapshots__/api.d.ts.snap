@@ -1,0 +1,109 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Command, EditorState } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+interface LinkPopoverState {
+    editing: boolean;
+    dismissed: boolean;
+}
+declare function linkPopoverOf(state: EditorState): LinkPopoverState | null;
+declare const isLinkEditorOpen: (state: EditorState) => boolean;
+declare const openLinkEditor: Command;
+declare const closeLinkEditor: Command;
+declare const closeLinkPopover: Command;
+declare const editLink: _editor_components_core.NamedCommand;
+declare function defineLinkPopover(): _editor_components_core.Extension<string, string>;
+type LinkPreviewTarget = {
+    kind: "link";
+    href: string;
+    text: string;
+    from: number;
+    to: number;
+} | {
+    kind: "mention";
+    id: string;
+    mentionKind: string;
+    label: string;
+    pos: number;
+};
+declare function previewTargetAt(view: EditorView, element: Element): LinkPreviewTarget | null;
+export { type LinkPopoverState, type LinkPreviewTarget, closeLinkEditor, closeLinkPopover, defineLinkPopover, editLink, isLinkEditorOpen, linkPopoverOf, openLinkEditor, previewTargetAt };
+
+// ./react
+import * as react from "react";
+import { FocusEvent, ComponentPropsWithoutRef, ReactNode, PointerEvent } from "react";
+import { VirtualAnchor } from "@editor-components/react";
+import { LinkPreviewTarget } from "@editor-components/link-popover";
+interface UseLinkPopover {
+    open: boolean;
+    mode: "view" | "edit";
+    href: string;
+    link: {
+        from: number;
+        to: number;
+        href: string;
+    } | null;
+    invalid: boolean;
+    editable: boolean;
+    anchor: VirtualAnchor | null;
+    setHref: (href: string) => void;
+    submit: (href?: string) => boolean;
+    remove: () => void;
+    edit: () => void;
+    close: (focusText?: boolean) => void;
+    popupProps: {
+        ref: (element: HTMLElement | null) => void;
+        "data-slot": "link-popover";
+        "data-mode": "view" | "edit";
+        onBlur: (e: FocusEvent<HTMLElement>) => void;
+    };
+}
+declare function useLinkPopover(): UseLinkPopover;
+declare function Root({ value, children, }: {
+    value: UseLinkPopover;
+    children?: ReactNode;
+}): react.JSX.Element;
+type InputProps = Omit<ComponentPropsWithoutRef<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
+    enterHref?: () => string | undefined;
+};
+declare function Input({ "aria-label": label, placeholder, enterHref, ...props }: InputProps): react.JSX.Element;
+declare function Open({ children, ...props }: Omit<ComponentPropsWithoutRef<"a">, "href">): react.JSX.Element | null;
+type ButtonProps = Omit<ComponentPropsWithoutRef<"button">, "onClick" | "type">;
+declare function Edit({ disabled, ...props }: ButtonProps): react.JSX.Element;
+declare function Remove({ disabled, ...props }: ButtonProps): react.JSX.Element;
+declare function Copy({ disabled, ...props }: ButtonProps): react.JSX.Element;
+declare const parts_Copy: typeof Copy;
+declare const parts_Edit: typeof Edit;
+declare const parts_Input: typeof Input;
+declare const parts_Open: typeof Open;
+declare const parts_Remove: typeof Remove;
+declare const parts_Root: typeof Root;
+declare namespace parts {
+    export { parts_Copy as Copy, parts_Edit as Edit, parts_Input as Input, parts_Open as Open, parts_Remove as Remove, parts_Root as Root };
+}
+interface LinkPopoverLabels {
+    field: string;
+    placeholder: string;
+    edit: string;
+    remove: string;
+    copy: string;
+}
+declare const LinkPopoverLabels: react.Context<Partial<LinkPopoverLabels>>;
+interface UseLinkPreviewOptions {
+    delay?: number;
+    closeDelay?: number;
+}
+interface UseLinkPreview {
+    open: boolean;
+    target: LinkPreviewTarget | null;
+    pending: LinkPreviewTarget | null;
+    anchor: VirtualAnchor | null;
+    popupProps: {
+        "data-slot": "link-preview";
+        onPointerEnter: () => void;
+        onPointerLeave: (e: PointerEvent) => void;
+    };
+    close: () => void;
+}
+declare function useLinkPreview({ delay, closeDelay }?: UseLinkPreviewOptions): UseLinkPreview;
+export { parts as LinkPopover, LinkPopoverLabels, type UseLinkPopover, type UseLinkPreview, type UseLinkPreviewOptions, useLinkPopover, useLinkPreview };

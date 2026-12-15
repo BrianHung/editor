@@ -1,0 +1,40 @@
+// .
+import { Markdown } from "@editor-components/markdown";
+import { Schema } from "prosemirror-model";
+interface Copied {
+    text: string;
+    html: string;
+}
+declare function copyOf(range: Range, root: Element, schema: Schema, markdown?: Markdown | null): Copied | null;
+export { type Copied, copyOf };
+
+// ./react
+import * as react from "react";
+import { ComponentProps, ComponentPropsWithoutRef } from "react";
+import { Extension } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import { Node } from "prosemirror-model";
+import { Markdown } from "@editor-components/markdown";
+interface RootProps extends Omit<ComponentPropsWithoutRef<"div">, "content"> {
+    extension: Extension;
+    content?: Node | Record<string, unknown>;
+    markdown?: string;
+    streaming?: boolean;
+}
+declare const Root: react.ForwardRefExoticComponent<RootProps & react.RefAttributes<HTMLDivElement>>;
+type ContentProps = ComponentProps<typeof Editor.Content>;
+declare function Content({ onCopy, ...props }: ContentProps): react.JSX.Element;
+declare const message_Content: typeof Content;
+type message_ContentProps = ContentProps;
+declare const message_Root: typeof Root;
+type message_RootProps = RootProps;
+declare namespace message {
+    export { message_Content as Content, type message_ContentProps as ContentProps, message_Root as Root, type message_RootProps as RootProps };
+}
+interface UseMessage {
+    doc: Node;
+    streaming: boolean;
+    markdown: Markdown | null;
+}
+declare function useMessage(): UseMessage;
+export { message as Message, type UseMessage, useMessage };

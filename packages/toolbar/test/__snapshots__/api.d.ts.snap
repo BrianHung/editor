@@ -1,0 +1,77 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { SelectionBookmark, EditorState, Command } from "prosemirror-state";
+interface BubbleMenuState {
+    dismissed: SelectionBookmark | null;
+}
+declare const toolbarFocusRequested: _editor_components_core.EffectType<null>;
+declare const bubbleMenuOf: (state: EditorState) => BubbleMenuState | null;
+declare const dismissBubbleMenu: Command;
+declare const focusToolbar: _editor_components_core.NamedCommand;
+declare function defineBubbleMenu(): _editor_components_core.Extension<string, string>;
+export { type BubbleMenuState, bubbleMenuOf, defineBubbleMenu, dismissBubbleMenu, focusToolbar, toolbarFocusRequested };
+
+// ./react
+import * as react from "react";
+import { ComponentPropsWithoutRef, RefCallback, KeyboardEvent } from "react";
+import { Attrs } from "prosemirror-model";
+import { Command, EditorState } from "prosemirror-state";
+import { VirtualAnchor } from "@editor-components/react";
+interface RootProps extends ComponentPropsWithoutRef<"div"> {
+    "aria-orientation"?: "horizontal" | "vertical";
+}
+declare const Root: react.ForwardRefExoticComponent<RootProps & react.RefAttributes<HTMLDivElement>>;
+declare const Group: react.ForwardRefExoticComponent<RootProps & react.RefAttributes<HTMLDivElement>>;
+interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
+    command: Command;
+    active?: boolean;
+    keepsDocument?: boolean;
+}
+declare const Button: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
+interface MarkProps extends Omit<ButtonProps, "command" | "active"> {
+    mark: string;
+    attrs?: Attrs;
+}
+declare const Mark: react.ForwardRefExoticComponent<MarkProps & react.RefAttributes<HTMLButtonElement>>;
+interface BlockProps extends Omit<ButtonProps, "command" | "active"> {
+    node: string;
+    attrs?: Attrs;
+}
+declare const Block: react.ForwardRefExoticComponent<BlockProps & react.RefAttributes<HTMLButtonElement>>;
+declare function Separator({ orientation, ...props }: ComponentPropsWithoutRef<"div"> & {
+    orientation?: "horizontal" | "vertical";
+}): react.JSX.Element;
+declare const toolbar_Block: typeof Block;
+type toolbar_BlockProps = BlockProps;
+declare const toolbar_Button: typeof Button;
+type toolbar_ButtonProps = ButtonProps;
+declare const toolbar_Group: typeof Group;
+declare const toolbar_Mark: typeof Mark;
+type toolbar_MarkProps = MarkProps;
+declare const toolbar_Root: typeof Root;
+type toolbar_RootProps = RootProps;
+declare const toolbar_Separator: typeof Separator;
+declare namespace toolbar {
+    export { toolbar_Block as Block, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, type toolbar_ButtonProps as ButtonProps, toolbar_Group as Group, toolbar_Mark as Mark, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, type toolbar_RootProps as RootProps, toolbar_Separator as Separator };
+}
+interface UseBubbleMenuOptions {
+    shouldShow?: (state: EditorState) => boolean;
+}
+interface UseBubbleMenu {
+    open: boolean;
+    anchor: VirtualAnchor | null;
+    endAnchor: VirtualAnchor | null;
+    popupProps: {
+        "data-slot": "bubble-menu";
+        ref: RefCallback<HTMLElement>;
+        onFocus: () => void;
+        onBlur: () => void;
+        onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
+    };
+    partProps: {
+        onFocus: () => void;
+        onBlur: () => void;
+    };
+}
+declare function useBubbleMenu({ shouldShow }?: UseBubbleMenuOptions): UseBubbleMenu;
+export { toolbar as Toolbar, type UseBubbleMenu, type UseBubbleMenuOptions, useBubbleMenu };
