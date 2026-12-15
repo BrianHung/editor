@@ -406,19 +406,11 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
         {kindItems}
         {!searching && <EditorMenuSeparator />}
         {info.id && (
-          <EditorMenuItem
-            icon={<EditorIcons.link className={icon} />}
-            shortcut="⌘⌃L"
-            onClick={() => view && copyLink(view.state, block, linkTo)}
-          >
+          <EditorMenuItem icon={<EditorIcons.link className={icon} />} shortcut="⌘⌃L" onClick={() => view && copyLink(view.state, block, linkTo)}>
             Copy link to block
           </EditorMenuItem>
         )}
-        <EditorMenuItem
-          icon={<EditorIcons.copy className={icon} />}
-          shortcut="⌘D"
-          onClick={() => run(onBlock(block, duplicateBlock))}
-        >
+        <EditorMenuItem icon={<EditorIcons.copy className={icon} />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock))}>
           Duplicate
         </EditorMenuItem>
         <EditorMenuItem
@@ -437,20 +429,12 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
         >
           Move down
         </EditorMenuItem>
-        <EditorMenuItem
-          icon={<EditorIcons.trash className={icon} />}
-          shortcut="Del"
-          onClick={() => run(onBlock(block, deleteBlock))}
-        >
+        <EditorMenuItem icon={<EditorIcons.trash className={icon} />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock))}>
           Delete
         </EditorMenuItem>
         {(onComment || onSuggestEdits) && !searching && <EditorMenuSeparator />}
         {onComment && (
-          <EditorMenuItem
-            icon={<EditorIcons.comment className={icon} />}
-            shortcut="⌘⇧M"
-            onClick={() => view && onComment(block, view)}
-          >
+          <EditorMenuItem icon={<EditorIcons.comment className={icon} />} shortcut="⌘⇧M" onClick={() => view && onComment(block, view)}>
             Comment
           </EditorMenuItem>
         )}

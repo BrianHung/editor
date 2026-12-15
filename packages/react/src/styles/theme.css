@@ -102,7 +102,9 @@
 /* --editor-focus-ring, beside whatever shadow the control has, as Tailwind's own rings go. */
 @utility editor-focus-ring {
   --tw-ring-shadow: var(--editor-focus-ring);
-  box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow),
+    var(--tw-shadow, 0 0 #0000);
 }
 @utility editor-scroll-fade {
   @supports (animation-timeline: scroll()) {

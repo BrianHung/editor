@@ -302,10 +302,12 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
     return () => dom.removeEventListener("keydown", keys);
   }, [dom]);
   // Each list starts afresh, whatever the keys did while none was open.
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(list.open);
+  if (wasOpen !== list.open) {
+    setWasOpen(list.open);
     setPointer(false);
     setArrowed(false);
-  }, [list.open]);
+  }
   // Which trigger the open list's range starts with.
   const mine = useEditorState((state) => {
     if (!trigger) return true;
