@@ -22,14 +22,16 @@ const paste = (editor: Locator, data: Record<string, string>) =>
   }, data);
 
 for (const style of ["Claude", "ChatGPT"] as const) {
-  test(`${style}: a long paste is a chip named by its first line, "Pasted · N lines"; Edit puts it back`, async ({ page }) => {
+  test(`${style}: a long paste is a chip named by its first line, ${style === "Claude" ? '"Pasted · N lines"' : '"Show in text field"'}; Edit puts it back`, async ({
+    page,
+  }) => {
     const { scene, text } = await box(page, style);
     const log = Array.from({ length: 400 }, (_, i) => `Line ${i} of a long pasted log, with enough words to be long`).join("\n");
     await paste(text, { "text/plain": "short" });
     await expect(text).toHaveText("short");
     await paste(text, { "text/plain": log });
     const chip = scene.getByRole("listitem", { name: "Line 0 of a long pasted log, with enough words to be long" });
-    await expect(chip).toContainText(/Pasted ·\s*400 lines/);
+    await expect(chip).toContainText(style === "Claude" ? /Pasted ·\s*400 lines/ : "Show in text field");
     await expect(text).toHaveText("short");
     await chip.hover();
     await chip.getByRole("button", { name: /^Edit/ }).click();
@@ -123,8 +125,8 @@ test("Claude: the pasted chip has no file icon; Edit and Remove sit over its cor
   expect(edit!.y).toBeLessThan(c!.y);
 });
 
-test("Claude: two lines put the text above the buttons, and Send is ↵", async ({ page }) => {
-  const { scene, text } = await box(page, "Claude");
+test("Claude: in a conversation, two lines put the text above the buttons", async ({ page }) => {
+  const { scene, text } = await box(page, "Claude", 1);
   await page.keyboard.type("one");
   const send = scene.locator("[data-slot=composer-send]");
   const oneLine = await send.boundingBox();
