@@ -30,7 +30,6 @@ export interface ComposerLabels {
   lines: (count: number) => string;
 }
 
-/** The English words. */
 const english: ComposerLabels = {
   send: "Send",
   save: "Save",

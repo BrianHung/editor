@@ -1,3 +1,4 @@
+import { closeHistory } from "prosemirror-history";
 import { addEffects, isInCode, isEditable, randomId, textSlice } from "@editor-components/core";
 import { type Command, type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -43,8 +44,9 @@ export const send: Command = (state, dispatch) => {
   if (!value || !canSend(state)) return false;
   if (dispatch) {
     const tr = addEffects(state.tr, sending.of({ doc: state.doc, attachments: value.attachments ?? none }));
-    // Undo brings a sent message back, as it would any deleted text.
-    dispatch(configOf(state).editing ? ui(tr) : tr.delete(0, state.doc.content.size));
+    // Undo brings a sent message back, as it would any deleted text: the whole of it, as its own
+    // step, not with the typing just before.
+    dispatch(configOf(state).editing ? ui(tr) : closeHistory(tr).delete(0, state.doc.content.size));
   }
   return true;
 };

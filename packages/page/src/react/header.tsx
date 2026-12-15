@@ -14,7 +14,6 @@ export interface PageHeaderLabels {
   coverPositionValue: (percent: number) => string;
 }
 
-/** The English words. */
 const english: PageHeaderLabels = {
   coverPosition: "Cover position",
   coverPositionValue: (percent) => `${percent}% from the top`,

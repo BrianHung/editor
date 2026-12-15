@@ -15,7 +15,6 @@ export interface EmbedLabels {
   loading: string;
 }
 
-/** The English words. */
 const english: EmbedLabels = {
   addEmbed: "Embed a link",
   unsupported: "This link can't be embedded",

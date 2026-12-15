@@ -39,7 +39,10 @@ class ComposerView {
   /** Each upload running, by its file's id. */
   private readonly running = new Map<string, AbortController>();
 
-  constructor(private readonly view: EditorView) {}
+  constructor(private readonly view: EditorView) {
+    // A view made on a state another had (a box remounted) takes the files its tray already shows.
+    this.adopt(key.getState(view.state)?.attachments ?? none);
+  }
 
   heard({ startState, state }: TransactionUpdate) {
     const now = key.getState(state);
@@ -56,6 +59,14 @@ class ComposerView {
     for (const id of this.files.ids()) this.files.delete(id, !sent.has(id));
   }
 
+  /** Take each attachment's file from the attachment itself, not the transaction that attached it, which a gap doesn't hand over. */
+  private adopt(tray: readonly Attachment[]) {
+    for (const a of tray) {
+      const held = attachedFiles.get(a);
+      if (held && !this.files.get(a.id)) this.files.add(a.id, held.file, held.text);
+    }
+  }
+
   /**
    * Start the uploads the tray wants and stop those it no longer has. A file is kept while it is in
    * the tray or in a message being sent; one let go after its message went out leaves its preview
@@ -63,11 +74,7 @@ class ComposerView {
    */
   private sync(before: PluginState, now: PluginState) {
     const tray = now.attachments ?? none;
-    // From the attachment itself, not the transaction that attached it, which a gap doesn't hand over.
-    for (const a of tray) {
-      const held = attachedFiles.get(a);
-      if (held && !this.files.get(a.id)) this.files.add(a.id, held.file, held.text);
-    }
+    this.adopt(tray);
     const ids = new Set(tray.map((a) => a.id));
     for (const a of before.attachments ?? none) if (!ids.has(a.id)) this.progress.set(a.id, null);
     for (const [id, controller] of this.running)
@@ -186,7 +193,14 @@ function trayAfter(tr: Transaction, tray: readonly Attachment[], sent: boolean):
       next = next.filter((a) => a.id !== gone);
     } else if (effect.is(uploaded)) {
       const news = effect.value;
-      next = next.map((a) => (a.id === news.id ? { ...a, ...news } : a));
+      next = next.map((a) => {
+        if (a.id !== news.id) return a;
+        const updated = { ...a, ...news };
+        // The file goes with the attachment that now stands for it.
+        const held = attachedFiles.get(a);
+        if (held) attachedFiles.set(updated, held);
+        return updated;
+      });
     }
   }
   return next;
