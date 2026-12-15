@@ -85,6 +85,9 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
   );
 }
 
+const insertBefore: TableLineCommand = (pos, line) => insertTableLine(pos, line, "before");
+const insertAfter: TableLineCommand = (pos, line) => insertTableLine(pos, line, "after");
+
 /**
  * Grips on the hovered table's row and column, each opening a menu with the table's "Header row" and
  * "Header column" switches and what to do to that line, or dragged to move it, and "+" bars to add a row or column at the
@@ -92,9 +95,6 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
  * and columns at once. Needs `defineTable()`. Styled by the --editor-menu-* tokens, the bars by
  * --editor-table-add-*.
  */
-const insertBefore: TableLineCommand = (pos, line) => insertTableLine(pos, line, "before");
-const insertAfter: TableLineCommand = (pos, line) => insertTableLine(pos, line, "after");
-
 export function TableControls() {
   const controls = useTableControls();
   const { menu, header } = controls;
