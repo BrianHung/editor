@@ -191,7 +191,7 @@ function Attachment({ className, ...props }: ComponentProps<typeof ComposerPrimi
   return (
     <ComposerPrimitive.Attachment
       className={cn(
-        "group/attachment relative flex h-(--editor-attachment-size) flex-none items-center gap-2 rounded-editor-attachment border border-editor-attachment-border bg-editor-attachment-background text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "group/attachment relative flex h-(--editor-attachment-size) flex-none items-center gap-2 rounded-editor-attachment border border-editor-attachment-border bg-editor-attachment-background text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "max-w-60 pr-3 pl-2 data-image:w-(--editor-attachment-size) data-image:max-w-none data-image:p-0",
         "data-[status=failed]:border-(--editor-error)",
         className,
@@ -215,7 +215,7 @@ function Attachment({ className, ...props }: ComponentProps<typeof ComposerPrimi
       </span>
       <ComposerPrimitive.AttachmentProgress className="absolute inset-x-2 bottom-1.5 h-1 appearance-none overflow-hidden rounded-full bg-[light-dark(rgb(0_0_0/0.1),rgb(255_255_255/0.15))] [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current" />
       <ComposerPrimitive.AttachmentRetry className="ml-1 font-medium text-(--editor-error) text-[12px] group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-[light-dark(rgb(255_255_255/0.6),rgb(0_0_0/0.5))]" />
-      <ComposerPrimitive.AttachmentRemove className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-(--editor-foreground) text-(--editor-background) opacity-0 outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">
+      <ComposerPrimitive.AttachmentRemove className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-(--editor-foreground) text-(--editor-background) opacity-0 outline-none focus-visible:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">
         <EditorIcons.close className="size-2.5" />
       </ComposerPrimitive.AttachmentRemove>
     </ComposerPrimitive.Attachment>

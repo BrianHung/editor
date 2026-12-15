@@ -89,7 +89,7 @@
     --editor-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
     --editor-code-caption-foreground: light-dark(#737373, #a3a3a3);
     --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
-    --editor-placeholder: var(--claude-faint);
+    --editor-placeholder: light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.455));
     --editor-code-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
     --editor-math-hover-background: light-dark(#f5f5f5, #262626);
     --editor-code-foreground: inherit;
@@ -154,6 +154,14 @@
     --editor-toolbar-radius: 14px;
     --editor-toolbar-button-size: 28px;
     --editor-toolbar-button-radius: 8px;
+    --editor-toolbar-button-duration: 0ms;
+    --editor-tooltip-radius: 6px;
+    --editor-tooltip-padding-x: 8px;
+    --editor-tooltip-padding-y: 4px;
+    --editor-tooltip-line-height: 1.4;
+    --editor-tooltip-duration: 0ms;
+    --editor-tooltip-arrow-display: none;
+    --editor-menu-shortcut-tracking: normal;
     --editor-link-input-radius: 4px;
     --editor-toolbar-foreground: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
     --editor-toolbar-hover: light-dark(rgb(0 0 0 / 0.075), rgb(255 255 255 / 0.075));

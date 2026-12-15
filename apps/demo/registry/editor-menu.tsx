@@ -18,15 +18,16 @@ import { cn } from "@/lib/utils";
  * An option's row: shared with the suggestion menus, so `/`, `@` and `+` line up. The pointer's
  * highlight is --editor-menu-hover, the keys' --editor-menu-highlight (`:focus-visible` in a Base UI
  * menu, `data-keys` on a filtered one, `data-focus-visible` in a completion list); they are the same
- * unless a style tells them apart. The keys' row also has --editor-menu-highlight-ring, a box-shadow
- * (unset, none).
+ * unless a style tells them apart. Once an arrow key has moved it (`data-arrowed` on the list), the
+ * keys' row also has --editor-menu-highlight-ring, a box-shadow (unset, none).
  */
 export const menuItem =
-  "group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding-x) py-[var(--editor-menu-item-padding-y,4px)] text-(length:--editor-menu-font-size) leading-(--editor-menu-line-height) outline-none data-disabled:opacity-50 data-highlighted:bg-editor-menu-hover data-highlighted:text-editor-menu-hover-foreground data-highlighted:focus-visible:bg-editor-menu-highlight data-highlighted:focus-visible:text-editor-menu-highlight-foreground data-highlighted:focus-visible:[box-shadow:var(--editor-menu-highlight-ring,none)] data-highlighted:data-focus-visible:bg-editor-menu-highlight data-highlighted:data-focus-visible:text-editor-menu-highlight-foreground data-highlighted:data-focus-visible:[box-shadow:var(--editor-menu-highlight-ring,none)] in-data-keys:data-highlighted:bg-editor-menu-highlight in-data-keys:data-highlighted:text-editor-menu-highlight-foreground in-data-keys:data-highlighted:[box-shadow:var(--editor-menu-highlight-ring,none)] data-popup-open:bg-editor-menu-hover";
+  "group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding-x) py-[var(--editor-menu-item-padding-y,4px)] text-(length:--editor-menu-font-size) leading-(--editor-menu-line-height) outline-none data-disabled:opacity-50 data-highlighted:bg-editor-menu-hover data-highlighted:text-editor-menu-hover-foreground data-highlighted:focus-visible:bg-editor-menu-highlight data-highlighted:focus-visible:text-editor-menu-highlight-foreground data-highlighted:focus-visible:[box-shadow:var(--editor-menu-highlight-ring,none)] data-highlighted:data-focus-visible:bg-editor-menu-highlight data-highlighted:data-focus-visible:text-editor-menu-highlight-foreground in-data-arrowed:data-highlighted:data-focus-visible:[box-shadow:var(--editor-menu-highlight-ring,none)] in-data-keys:data-highlighted:bg-editor-menu-highlight in-data-keys:data-highlighted:text-editor-menu-highlight-foreground in-data-arrowed:data-highlighted:[box-shadow:var(--editor-menu-highlight-ring,none)] data-popup-open:bg-editor-menu-hover";
 
 /** A muted part of a row (shortcut, chevron), in --editor-menu-highlight-muted while the keys highlight it. */
-const mutedPart =
-  "text-editor-menu-muted group-focus-visible/item:text-editor-menu-highlight-muted group-data-focus-visible/item:text-editor-menu-highlight-muted in-data-keys:group-data-highlighted/item:text-editor-menu-highlight-muted";
+const highlightedMuted =
+  "group-focus-visible/item:text-editor-menu-highlight-muted group-data-focus-visible/item:text-editor-menu-highlight-muted in-data-keys:group-data-highlighted/item:text-editor-menu-highlight-muted";
+const mutedPart = `text-editor-menu-muted ${highlightedMuted}`;
 
 /**
  * A length token's value in pixels where `element` sits, or `fallback`: the gap a style puts between
@@ -134,11 +135,17 @@ export function EditorMenu({ modal = false, ...props }: ComponentProps<typeof Me
 export function useMenuFilter() {
   const [query, setQuery] = useState("");
   const [keys, setKeys] = useState(false);
+  const [arrowed, setArrowed] = useState(false);
   return {
     query,
     provider: { value: query, onValueChange: setQuery, autoHighlight: true },
-    root: { onItemHighlighted: (_: HTMLElement | undefined, { reason }: Menu.Root.HighlightEventDetails) => setKeys(reason !== "pointer") },
-    popup: { "data-keys": keys || undefined },
+    root: {
+      onItemHighlighted: (_: HTMLElement | undefined, { reason }: Menu.Root.HighlightEventDetails) => {
+        setKeys(reason !== "pointer");
+        setArrowed(reason === "keyboard");
+      },
+    },
+    popup: { "data-keys": keys || undefined, "data-arrowed": arrowed || undefined },
   };
 }
 
@@ -272,7 +279,7 @@ function Shortcut({ keys }: { keys: string }) {
     <kbd
       aria-hidden
       data-slot="shortcut"
-      className={`ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) ${mutedPart}`}
+      className={`ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) tracking-(--editor-menu-shortcut-tracking) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] ${highlightedMuted}`}
     >
       {[...keys].map((key, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
@@ -288,7 +295,7 @@ export function EditorMenuSeparator({ className, ...props }: ComponentProps<type
     <Menu.Separator
       {...props}
       className={cn(
-        "mx-(--editor-menu-item-padding-x) mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator",
+        "mx-[var(--editor-menu-separator-inset,calc(var(--editor-menu-padding-inline)*-1))] mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator",
         className as string,
       )}
     />

@@ -26,7 +26,7 @@ const OPTIONS: { option: "caseSensitive" | "wholeWord" | "regex"; label: string;
 ];
 
 const button =
-  "inline-flex size-(--editor-toolbar-button-size) flex-none items-center justify-center rounded-editor-toolbar-button text-editor-toolbar-foreground outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-disabled:opacity-40 data-disabled:hover:bg-transparent";
+  "inline-flex size-(--editor-toolbar-button-size) flex-none items-center justify-center rounded-editor-toolbar-button text-editor-toolbar-foreground outline-none hover:bg-editor-toolbar-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 data-disabled:opacity-40 data-disabled:hover:bg-transparent";
 
 const field =
   "flex h-(--editor-toolbar-button-size) min-w-0 flex-1 items-center rounded-editor-menu-item border border-editor-menu-border bg-transparent focus-within:border-editor-accent";
@@ -35,7 +35,7 @@ const input =
   "h-full min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-editor-menu-muted sm:text-sm [&::-webkit-search-cancel-button]:hidden";
 
 const text =
-  "inline-flex h-(--editor-toolbar-button-size) flex-none items-center rounded-editor-toolbar-button px-2 text-editor-toolbar-foreground text-sm outline-none hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-disabled:opacity-40 data-disabled:hover:bg-transparent";
+  "inline-flex h-(--editor-toolbar-button-size) flex-none items-center rounded-editor-toolbar-button px-2 text-editor-toolbar-foreground text-sm outline-none hover:bg-editor-toolbar-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 data-disabled:opacity-40 data-disabled:hover:bg-transparent";
 
 /** How far the bar sits in from the frame's top right corner: --editor-find-inset, 8px by default. */
 function insetOf(element: Element) {

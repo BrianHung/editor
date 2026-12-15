@@ -57,6 +57,10 @@
     --editor-menu-border: transparent;
     --editor-menu-border-width: 0px;
     --editor-menu-radius: 6px;
+    --editor-menu-group-label-weight: 400;
+    --editor-menu-shortcut-tracking: normal;
+    /* Guaranteed-invalid, so an option takes the menu's own line height */
+    --editor-menu-line-height: initial;
     --editor-toolbar-radius: 8px;
     --editor-menu-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);
     --editor-toolbar-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
@@ -102,6 +106,7 @@
     --editor-avatar-foreground: #fff;
     --editor-toolbar-button-size: 28px;
     --editor-toolbar-button-radius: 4px;
+    --editor-toolbar-button-duration: 80ms;
     --editor-toolbar-icon-size: 18px;
     --editor-toolbar-gap: 4px;
     --editor-toolbar-foreground: light-dark(#454447, #b9babd);
@@ -116,6 +121,7 @@
     --editor-composer-border: light-dark(rgb(94 93 96 / 0.13), #565856);
     --editor-composer-focus-border: light-dark(rgb(94 93 96 / 0.45), #797c81);
     --editor-composer-shadow: none;
+    --editor-composer-focus-shadow: 0 1px 2px rgb(0 0 0 / 0.047);
     --editor-composer-padding: 0;
     --editor-composer-gap: 0;
     --editor-composer-text-inset: 12px;
@@ -144,6 +150,10 @@
     --editor-tooltip-muted: light-dark(#fff, #f8f8f8);
     --editor-tooltip-key-background: #000;
     --editor-tooltip-radius: 8px;
+    --editor-tooltip-padding-x: 8px;
+    --editor-tooltip-padding-y: 4px;
+    --editor-tooltip-line-height: 1.4;
+    --editor-tooltip-arrow-display: none;
     /* A 1px glow that sets it off a surface of its own color. */
     --editor-tooltip-outline: light-dark(transparent, #797c81);
     /* A sent message's mention of @channel, @here or @everyone (light: --dt_color-surf-hgl-3). */

@@ -54,7 +54,7 @@ export const SLASH_ORDER = [
 
 /** The heading each group is listed under. Groups show in the order their first block comes. */
 export const SLASH_GROUPS: Readonly<Record<string, string>> = {
-  text: "Headings",
+  text: "Basic blocks",
   list: "Lists",
   block: "Blocks",
   math: "Math",
@@ -194,7 +194,7 @@ export function BlockRow({ option }: { option: Option<BlockCompletion> }) {
             <kbd
               aria-hidden
               data-slot="markdown"
-              className="font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted [display:var(--editor-menu-markdown-display)]"
+              className="font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] [display:var(--editor-menu-markdown-display)]"
             >
               {markdown}
             </kbd>
@@ -203,7 +203,7 @@ export function BlockRow({ option }: { option: Option<BlockCompletion> }) {
             <kbd
               aria-hidden
               data-slot="shortcut"
-              className="font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted tracking-[0.2em] [display:var(--editor-menu-shortcut-display)]"
+              className="font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-[0.2em] [display:var(--editor-menu-shortcut-display)]"
             >
               {typeof shortcut === "string" ? shortcut : shortcut.join("")}
             </kbd>

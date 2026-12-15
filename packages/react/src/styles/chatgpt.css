@@ -107,6 +107,14 @@
     --editor-toolbar-shadow: 0 4px 16px rgb(0 0 0 / 0.08), 0 0 1px rgb(0 0 0 / 0.62);
     --editor-toolbar-button-size: 36px;
     --editor-toolbar-button-radius: 9999px;
+    --editor-toolbar-button-duration: 0ms;
+    --editor-tooltip-radius: 6px;
+    --editor-tooltip-padding-x: 8px;
+    --editor-tooltip-padding-y: 4px;
+    --editor-tooltip-line-height: 1.4;
+    --editor-tooltip-duration: 0ms;
+    --editor-tooltip-arrow-display: none;
+    --editor-menu-shortcut-tracking: normal;
     --editor-link-input-radius: 4px;
     --editor-toolbar-foreground: light-dark(#5d5d5d, #afafaf);
     --editor-toolbar-hover: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
@@ -132,6 +140,9 @@
     --editor-menu-item-gap: 12px;
     --editor-menu-icon-glyph-size: 20px;
     --editor-menu-group-label-size: 14px;
+    --editor-menu-group-label-weight: 400;
+    /* Guaranteed-invalid, so an option takes the menu's own line height */
+    --editor-menu-line-height: initial;
     --editor-menu-separator-margin: 0px;
     --editor-composer-max-height: 286px;
     /* The model's panel: lighter than the menus, and a little less round. */
@@ -142,7 +153,9 @@
   .dark .style-chatgpt {
     --editor-menu-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
     --editor-toolbar-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    --editor-composer-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    /* Measured in a conversation: 95% of #1b1b1b, ringed inside by --color-border-heavy */
+    --editor-composer-background: rgb(27 27 27 / 0.95);
+    --editor-composer-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
     --chatgpt-panel-shadow: inset 0 0 1px rgb(255 255 255 / 0.25), 0 8px 16px -4px rgb(0 0 0 / 0.12);
   }
 

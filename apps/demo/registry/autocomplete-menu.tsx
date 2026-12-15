@@ -96,7 +96,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
     <kbd
       aria-hidden
       data-slot="shortcut"
-      className="ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) [font-weight:var(--editor-menu-shortcut-weight)] font-sans text-(length:--editor-menu-shortcut-size) text-editor-menu-muted [display:var(--editor-menu-shortcut-display)]"
+      className="ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) [font-weight:var(--editor-menu-shortcut-weight)] font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-(--editor-menu-shortcut-tracking) [display:var(--editor-menu-shortcut-display)]"
     >
       {typeof keys === "string"
         ? keys
@@ -231,6 +231,8 @@ interface MenuState {
   /** Whether the pointer, rather than the keys, highlights rows: it moved in the list since the last key. */
   pointer: boolean;
   setPointer: (pointer: boolean) => void;
+  /** Whether an arrow key has moved the highlight since the list opened: the keys' row is ringed only then. */
+  arrowed: boolean;
   pending: PendingRows | null;
   setPending: (pending: PendingRows | null) => void;
   /** The menu's card, which a preview lines up with. */
@@ -288,15 +290,22 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
   const view = useEditorView();
   // The pointer moving in the list highlights rows its way; a key in the text hands them back to the keys.
   const [pointer, setPointer] = useState(false);
+  const [arrowed, setArrowed] = useState(false);
   const dom = view?.dom;
   useEffect(() => {
     if (!dom) return;
-    const keys = () => setPointer(false);
+    const keys = (event: KeyboardEvent) => {
+      setPointer(false);
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") setArrowed(true);
+    };
     dom.addEventListener("keydown", keys);
     return () => dom.removeEventListener("keydown", keys);
   }, [dom]);
   useEffect(() => {
-    if (!list.open) setPointer(false);
+    if (!list.open) {
+      setPointer(false);
+      setArrowed(false);
+    }
   }, [list.open]);
   // Which trigger the open list's range starts with.
   const mine = useEditorState((state) => {
@@ -312,8 +321,8 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
   const bare = !list.options.length && !(list.pending ? openWhilePending : openWhenEmpty);
   const open = list.open && mine && !(bare && !list.closeOption);
   const value = useMemo(
-    (): MenuState => ({ list, open, bare, pointer, setPointer, pending, setPending, card, setCard }),
-    [list, open, bare, pointer, pending, card],
+    (): MenuState => ({ list, open, bare, pointer, setPointer, arrowed, pending, setPending, card, setCard }),
+    [list, open, bare, pointer, arrowed, pending, card],
   );
   return (
     <MenuContext.Provider value={value}>
@@ -445,10 +454,11 @@ export interface AutocompleteMenuListProps<C extends MenuCompletion = MenuComple
  * is on isn't (--editor-menu-hover), as in an `EditorMenu`.
  */
 function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove, className, ...props }: AutocompleteMenuListProps<C>) {
-  const { setPointer } = useMenu("List");
+  const { setPointer, arrowed } = useMenu("List");
   return (
     <Autocomplete.List
       {...props}
+      data-arrowed={arrowed || undefined}
       onMouseMove={(e) => {
         if (e.movementX || e.movementY) setPointer(true);
         onMouseMove?.(e);
