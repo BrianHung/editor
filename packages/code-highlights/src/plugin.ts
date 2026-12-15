@@ -2,7 +2,7 @@ import { addEffects, changedMapping, changedRanges, defineEffect, type Effect, e
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { DecorationSet, type EditorView } from "prosemirror-view";
-import { blockOf, highlight, isRoot, languageOf, paint, type Redraw, settle, type Theme, themeOf, unhighlight } from "./draw";
+import { blockOf, highlight, isRoot, languageOf, paint, type Redraw, settle, type Theme, themeOf, unhighlight, unpaint } from "./draw";
 import { codeBlocks, codeBlocksTouched } from "./lines";
 import type { CodeHighlightsOptions, Highlights, HighlightsOptions } from "./options";
 import { defaultOptions, painter, type Tokens } from "./themes";
@@ -21,6 +21,11 @@ interface HighlightState {
   edited: boolean;
   /** This editor's live tokenizers, made with its first state and handed on to the next. */
   tokenizers: Tokenizers;
+  /**
+   * The options it was drawn with. A reconfigure keeps the state but brings other options, which
+   * it is drawn again with.
+   */
+  config: CodeHighlightsOptions;
 }
 
 const key = new PluginKey<HighlightState>("code-highlights");
@@ -29,8 +34,8 @@ const loadedEffect = defineEffect<Highlights>();
 /** A language's tokens came before Pierre, with the options they were made with: paint its blocks. */
 const paintEffect = defineEffect<{ language: string; tokens: Tokens; options: HighlightsOptions }>();
 
-function init(doc: Node, { highlights, options, guessLanguage: guess }: CodeHighlightsOptions): HighlightState {
-  const tokenizers = new Tokenizers();
+function init(doc: Node, config: CodeHighlightsOptions, tokenizers = new Tokenizers()): HighlightState {
+  const { highlights, options, guessLanguage: guess } = config;
   if (typeof highlights !== "function") {
     const highlighter = { pierre: highlights, theme: themeOf(highlights, options ?? defaultOptions(highlights)), tokenizers, guess };
     const redraw: Redraw = { decorations: DecorationSet.empty, remove: [], add: [] };
@@ -42,6 +47,7 @@ function init(doc: Node, { highlights, options, guessLanguage: guess }: CodeHigh
       languages: new Set(),
       edited: false,
       tokenizers,
+      config,
     };
   }
   const languages = new Set<string>();
@@ -49,10 +55,20 @@ function init(doc: Node, { highlights, options, guessLanguage: guess }: CodeHigh
     const language = languageOf(node, guess);
     if (language) languages.add(language);
   });
-  return { decorations: DecorationSet.empty, pierre: null, theme: null, languages, edited: false, tokenizers };
+  return { decorations: DecorationSet.empty, pierre: null, theme: null, languages, edited: false, tokenizers, config };
 }
 
-function apply(tr: Transaction, value: HighlightState, { options, guessLanguage: guess }: CodeHighlightsOptions): HighlightState {
+/**
+ * The state for options another configuration brought: drawn again from scratch with them, with
+ * Pierre if it is here, keeping the tokenizers, which it frees as blocks no longer hold them.
+ */
+function reconfigured(doc: Node, value: HighlightState, config: CodeHighlightsOptions): HighlightState {
+  return init(doc, value.pierre ? { ...config, highlights: value.pierre } : config, value.tokenizers);
+}
+
+function apply(tr: Transaction, previous: HighlightState, config: CodeHighlightsOptions): HighlightState {
+  const value = previous.config === config ? previous : reconfigured(tr.before, previous, config);
+  const { options, guessLanguage: guess } = config;
   let { pierre, theme } = value;
   const painted: { language: string; tokens: Tokens }[] = [];
   for (const effect of effectsIn(tr)) {
@@ -74,17 +90,18 @@ function apply(tr: Transaction, value: HighlightState, { options, guessLanguage:
     const highlighter = { pierre, theme, tokenizers, guess };
     if (!value.pierre) codeBlocks(tr.doc, (node, pos) => highlight(highlighter, node, pos, null, redraw));
     else codeBlocksTouched(tr.doc, touched, (node, pos) => highlight(highlighter, node, pos, touched, redraw));
-    return { decorations: settle(tr.doc, redraw), pierre, theme, languages: value.languages, edited: false, tokenizers };
+    return { decorations: settle(tr.doc, redraw), pierre, theme, languages: value.languages, edited: false, tokenizers, config };
   }
   // Before Pierre: an edited block keeps its colors, mapped through the edit, and asks for it.
   let { languages, edited } = value;
-  codeBlocksTouched(tr.doc, touched, (node) => {
+  codeBlocksTouched(tr.doc, touched, (node, pos) => {
     edited = true;
+    unpaint(node, pos, redraw, guess);
     const language = languageOf(node, guess);
     if (language && !languages.has(language)) languages = new Set(languages).add(language);
   });
   if (theme) for (const { language, tokens } of painted) paint(tr.doc, language, tokens, theme, redraw, guess);
-  return { decorations: settle(tr.doc, redraw), pierre: null, theme, languages, edited, tokenizers };
+  return { decorations: settle(tr.doc, redraw), pierre: null, theme, languages, edited, tokenizers, config };
 }
 
 /** Free the tokenizers no block of `state` holds: of blocks that went, or of states never shown. With `all`, every one. */
@@ -151,6 +168,10 @@ class HighlightsView implements PluginView {
     private readonly loader: Loader,
   ) {
     this.drawn = this.current;
+    // Made for a reconfigure that brought other options: the next transaction draws with them, so
+    // one goes now, once ProseMirror has finished taking the new plugins.
+    if (this.drawn && this.drawn.config !== loader.options)
+      queueMicrotask(() => !this.destroyed && !this.view.isDestroyed && this.view.dispatch(this.view.state.tr.setMeta("addToHistory", false)));
     this.paintLanguages();
     this.load();
   }

@@ -87,6 +87,11 @@ defineCodeBlock();
 - A plugin view reads such a facet in `update`, not only in its constructor: a swap keeps the
   plugin view, so a value it read once (a presence, a callback) would stay the old one. When the
   value changes, the view lets go of the old one and takes up the new.
+- **Construction options are never plugin state.** A reconfigure keeps a plugin's state by its key,
+  so an option kept there (`defineMath({ edit })`, a theme) outlives the extension that set it. The
+  plugin reads its options from its own closure, or keeps them beside the plugin
+  (`WeakMap<Plugin, …>`); state drawn from them (highlighted lines) notes which options it was
+  drawn with and is drawn again when the plugin's differ.
 - Every exported `NodeSpec` is named `<node>Spec` (`codeBlockSpec`, `embedSpec`), for a schema of
   your own; one that makes a spec from options is `<node>Spec(options)` (`mentionSpec`). A spec that
   only its `define*` reads isn't exported.
