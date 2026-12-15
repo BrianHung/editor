@@ -4,6 +4,7 @@ import { closeLinkEditor, closeLinkPopover, linkPopoverOf, openLinkEditor } from
 import type { EditorState } from "prosemirror-state";
 import { type FocusEvent as ReactFocusEvent, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
+  type CloseOptions,
   rangeAnchor,
   shallowEqual,
   useEditable,
@@ -47,9 +48,9 @@ export interface UseLinkPopover {
   edit: () => void;
   /**
    * Close without changing anything, until the cursor moves to another link. The text gets focus
-   * back unless `focusText` is false (a click went elsewhere).
+   * back unless `focus` is false (a click went elsewhere).
    */
-  close: (focusText?: boolean) => void;
+  close: (options?: CloseOptions) => void;
   /** Spread on the popover's popup: its ref, `data-slot`, `data-mode`, and the blur that closes it. */
   popupProps: {
     ref: (element: HTMLElement | null) => void;
@@ -114,10 +115,10 @@ export function useLinkPopover(): UseLinkPopover {
   const open = !!view && (s.editing || viewing);
 
   const close = useCallback(
-    (focusText = true) => {
+    ({ focus = true }: CloseOptions = {}) => {
       if (!view) return;
       closeLinkPopover(view.state, view.dispatch);
-      if (focusText) view.focus();
+      if (focus) view.focus();
     },
     [view],
   );

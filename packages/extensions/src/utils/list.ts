@@ -1,8 +1,9 @@
-import { chainCommands, joinTextblockBackward } from "prosemirror-commands";
-import { Fragment, type Node, NodeRange, type NodeType } from "prosemirror-model";
+import { chainCommands } from "prosemirror-commands";
+import { type Attrs, type Node, NodeRange, type NodeType } from "prosemirror-model";
 import { findWrapping } from "prosemirror-transform";
 import { liftListItem, sinkListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
 import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import { joinTextblockTo } from "./join";
 import { sharedAttrs } from "./schema";
 
 /** Whether `node` is a list that holds `list_item`s: bullets, numbers, a toggle list. */
@@ -55,24 +56,24 @@ export const outdentListItem: Command = (state, dispatch, view) => {
 
 /** `tr` with the items it lifted, where its selection is, split out of their new list into one like `own`. */
 function keepListKind(tr: Transaction, own: Node): Transaction {
-  const { $from, $to, from, to } = tr.selection;
+  const { $from, $to } = tr.selection;
   const depth = $from.depth - 2;
-  if (depth < 0 || $from.node(depth + 1).type !== own.type.schema.nodes.list_item || $from.sharedDepth(to) < depth) return tr;
-  const list = $from.node(depth);
-  const first = $from.index(depth);
-  const last = $to.index(depth);
-  const items: Node[] = [];
-  list.forEach((child) => {
-    items.push(child);
-  });
-  const before = items.slice(0, first);
-  const after = items.slice(last + 1);
-  const parts = [...(before.length ? [list.copy(Fragment.from(before))] : []), own.copy(Fragment.from(items.slice(first, last + 1)))];
-  if (after.length) parts.push(list.copy(Fragment.from(after)));
-  // The lifted items move by the new list's opening, and the close and open of the list split before them.
-  const shift = before.length ? 2 : 0;
-  tr.replaceWith($from.before(depth), $from.after(depth), parts);
-  return tr.setSelection(TextSelection.between(tr.doc.resolve(from + shift), tr.doc.resolve(to + shift)));
+  if (depth < 0 || $from.node(depth + 1).type !== own.type.schema.nodes.list_item || $from.sharedDepth($to.pos) < depth) return tr;
+  return setItemsListType(tr, { pos: $from.before(depth), start: $from.before(depth + 1), end: $to.after(depth + 1) }, own.type, own.attrs);
+}
+
+/**
+ * Make the items from `start` to `end` of the list at `pos` a list of `type` where they are: the
+ * list split around them, and the piece holding them given the type. Split rather than rebuilt, so
+ * every position in the list maps on, a comment or another peer's cursor in an item left alone included.
+ */
+export function setItemsListType(tr: Transaction, { pos, start, end }: { pos: number; start: number; end: number }, type: NodeType, attrs: Attrs | null): Transaction {
+  const list = tr.doc.nodeAt(pos);
+  if (!list) return tr;
+  const first = start === pos + 1;
+  if (end < pos + list.nodeSize - 1) tr.split(end);
+  if (!first) tr.split(start);
+  return tr.setNodeMarkup(first ? pos : start + 1, type, attrs);
 }
 
 /**
@@ -140,9 +141,23 @@ export const toggleList =
  */
 export const joinAfterList =
   (isList: (node: Node) => boolean): Command =>
-  (state, dispatch, view) => {
+  (state, dispatch) => {
     const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
     if (!$cursor || $cursor.parentOffset > 0) return false;
     const before = $cursor.node(-1).maybeChild($cursor.index(-1) - 1);
-    return !!before && isList(before) && joinTextblockBackward(state, dispatch, view);
+    if (!before || !isList(before)) return false;
+    // The end of the list's last line: down its last children to a textblock.
+    let end = $cursor.before();
+    let last: Node | null = before;
+    while (last && !last.isTextblock) {
+      end--;
+      last = last.lastChild;
+    }
+    if (!last) return false;
+    end--;
+    if (dispatch) {
+      const tr = joinTextblockTo(state.tr, end, $cursor.before());
+      dispatch(tr.setSelection(TextSelection.create(tr.doc, end)).scrollIntoView());
+    }
+    return true;
   };

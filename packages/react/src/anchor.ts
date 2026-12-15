@@ -28,7 +28,10 @@ export function elementAnchor(find: () => Element | null | undefined, fallback?:
 }
 
 /** A range of the document; a position is a range whose `from` and `to` are the same. */
-type DocRange = { from: number; to: number };
+export interface DocRange {
+  from: number;
+  to: number;
+}
 
 /** The screen box of a document range, or null where the view has no layout (tests, hidden). */
 export function rectOf(view: EditorView, { from, to }: DocRange): DOMRect | null {

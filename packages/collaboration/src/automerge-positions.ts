@@ -1,14 +1,15 @@
 import type { Span } from "@automerge/automerge/slim";
 import { pmDocFromSpans, pmNodeToSpans, type SchemaAdapter } from "@automerge/prosemirror";
+import type { Node } from "prosemirror-model";
 import { Selection } from "prosemirror-state";
 
 // @automerge/prosemirror 0.2 maps positions with traversal helpers it doesn't export. These give
 // the same answers from its public conversions, since the spans before an index convert to the
 // document before the matching position.
 
-/** A position in the editor as an index into the Automerge text. */
-export function textIndexAt(adapter: SchemaAdapter, spans: Span[], pos: number): number {
-  const before = pmNodeToSpans(adapter, pmDocFromSpans(adapter, spans).cut(0, pos));
+/** A position in the editor as an index into the Automerge text; `doc` is what `spans` make, when already made. */
+export function textIndexAt(adapter: SchemaAdapter, spans: Span[], pos: number, doc: Node = pmDocFromSpans(adapter, spans)): number {
+  const before = pmNodeToSpans(adapter, doc.cut(0, pos));
   // Text ahead of the first block marker renders as a paragraph, which converts back with a marker.
   const implicit = spans[0]?.type === "text" && before[0]?.type === "block";
   return lengthOf(before) - (implicit ? 1 : 0);

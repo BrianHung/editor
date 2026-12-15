@@ -32,7 +32,7 @@ import {
   outdentCodeWith,
   setCodeBlock,
 } from "./commands";
-import { normalizeLanguage } from "./languages";
+import { normalizeCodeLanguage } from "./languages";
 import { languageMenuPlugin } from "./menu";
 import {
   codeCaptionSpec,
@@ -66,7 +66,7 @@ export {
   setCodeBlock,
   setCodeLanguage,
 } from "./commands";
-export { codeLanguages, type CodeLanguage, languageLabel, normalizeLanguage } from "./languages";
+export { codeLanguages, type CodeLanguage, codeLanguageLabel, normalizeCodeLanguage } from "./languages";
 export { closeCodeLanguageMenu, openCodeLanguageMenu, openCodeLanguageMenuAt } from "./menu";
 export { setCodeWrap, toggleCodeWrap, toggleCodeWrapAt } from "./options";
 
@@ -149,7 +149,7 @@ export function defineCodeBlock({
   indentUnit = "  ",
   captions = true,
 }: CodeBlockOptions = {}) {
-  const language = (named = "") => normalizeLanguage(named || (typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage));
+  const language = (named = "") => normalizeCodeLanguage(named || (typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage));
   return union(
     defineNodes({ code_block: codeBlockSpec }),
     defineBlockWidth({ type: "code_block" }),

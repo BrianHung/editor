@@ -1,1 +1,1 @@
-export { type CommentWithAnchor, type UseComments, useComments } from "./use-comments";
+export { type CommentRangeWithAnchor, type UseComments, useComments } from "./use-comments";

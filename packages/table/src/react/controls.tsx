@@ -1,5 +1,5 @@
 import type { TableAxis } from "@editor-components/table";
-import { Part, type PartProps } from "@editor-components/react";
+import { keepFocus, Part, type PartProps } from "@editor-components/react";
 import { createContext, forwardRef, type ReactNode, useContext } from "react";
 import { mergeProps } from "react-aria";
 import { useTableControlsLabels } from "./labels";
@@ -39,7 +39,7 @@ export interface GripProps extends PartProps<"button"> {
  * The grip of the hovered row (axis "row") or column (axis "column"): clicked, it opens its menu;
  * dragged, it moves its line. `data-dragging` while it's dragged.
  */
-export const Grip = forwardRef<HTMLButtonElement, GripProps>(function Grip({ axis, onClick, render, ...props }, ref) {
+export const Grip = forwardRef<HTMLButtonElement, GripProps>(function Grip({ axis, onClick, onMouseDown, render, ...props }, ref) {
   const { hovered: h, menu, setMenuOpen, dragging, moving, getMoveProps } = useControls("Grip");
   const labels = useTableControlsLabels();
   if (!h || dragging) return null;
@@ -58,7 +58,7 @@ export const Grip = forwardRef<HTMLButtonElement, GripProps>(function Grip({ axi
         data-active={menu?.line.axis === axis ? "" : undefined}
         data-dragging={moving?.axis === axis ? "" : undefined}
         // Clicking keeps the text's focus, so the line it selects shows as selected.
-        onMouseDown={(e) => e.preventDefault()}
+        onMouseDown={keepFocus(onMouseDown)}
         onClick={(e) => {
           onClick?.(e);
           if (!e.defaultPrevented) setMenuOpen(true, { axis, trigger: e.currentTarget });
@@ -79,7 +79,7 @@ export interface AddProps extends PartProps<"button"> {
  * ("column"); dragged, it adds several, or back in removes the empty ones at the end. `data-near`
  * while the pointer is in the last column (or the last row, outside the last column); `data-dragging` while it's dragged.
  */
-export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ axis, onClick, render, ...props }, ref) {
+export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ axis, onClick, onMouseDown, render, ...props }, ref) {
   const { hovered: h, append, dragging, getDragProps } = useControls("Add");
   const labels = useTableControlsLabels();
   if (!h) return null;
@@ -96,7 +96,7 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ axis, 
         data-axis={axis}
         data-near={near ? "" : undefined}
         data-dragging={dragging?.includes(axis) ? "" : undefined}
-        onMouseDown={(e) => e.preventDefault()}
+        onMouseDown={keepFocus(onMouseDown)}
         onClick={(e) => {
           onClick?.(e);
           if (!e.defaultPrevented) append(axis);

@@ -9,6 +9,7 @@ import {
   isRemoteTransaction,
   ViewPlugin,
 } from "@editor-components/core";
+import { changedNodes } from "@editor-components/extensions/changes";
 import type { PastedLink } from "@editor-components/extensions/link";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type PluginView, TextSelection, type Transaction } from "prosemirror-state";
@@ -58,21 +59,6 @@ export function pasteEmbedLink(toEmbed: (link: PastedLink) => Command): (view: E
     toEmbed(link)(view.state, view.dispatch);
     return true;
   };
-}
-
-/** Every node of a type in the ranges, once each. */
-function nodesIn(doc: Node, ranges: { from: number; to: number }[], name: string): { node: Node; pos: number }[] {
-  const seen = new Set<number>();
-  const out: { node: Node; pos: number }[] = [];
-  for (const { from, to } of ranges)
-    doc.nodesBetween(Math.max(0, from - 1), Math.min(doc.content.size, to + 1), (node, pos) => {
-      if (node.type.name === name && !seen.has(pos)) {
-        seen.add(pos);
-        out.push({ node, pos });
-      }
-      return node.isBlock && !node.isTextblock;
-    });
-  return out;
 }
 
 /** The bookmark links put in here without a card that are being looked up. */
@@ -148,12 +134,14 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
         if (tr.docChanged && !isRemoteTransaction(tr, state)) {
           const back = changedMapping(tr).invert();
           // A bookmark only edited (its caption typed in) keeps its link: a failed lookup isn't asked again.
+          // One put in just before a bookmark of the same link maps onto it, but nothing was there before it.
           const sameLink = (node: Node, pos: number) => {
-            const was = tr.before.nodeAt(back.map(pos));
-            return was?.type === node.type && was.attrs.url === node.attrs.url;
+            const was = back.mapResult(pos, 1);
+            const old = was.deletedAfter ? null : tr.before.nodeAt(was.pos);
+            return old?.type === node.type && old.attrs.url === node.attrs.url;
           };
           const urls = new Set(
-            nodesIn(tr.doc, changedRanges([tr]), "bookmark")
+            changedNodes(tr.doc, changedRanges([tr]), (node) => node.type.name === "bookmark")
               .filter(({ node, pos }) => !sameLink(node, pos))
               .map(({ node }) => bookmarkAttrsOf(node))
               .filter(({ url, title }) => url && title === null && !pending.has(url))

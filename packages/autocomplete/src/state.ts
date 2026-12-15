@@ -73,9 +73,9 @@ export const answerEffect = defineEffect<readonly Answer[]>();
 export const key = new PluginKey<PluginState>("autocomplete");
 
 /** A source asked nothing. */
-export const inactive: Active = { state: INACTIVE, explicit: false, result: null, request: null, maps: [] };
+const inactive: Active = { state: INACTIVE, explicit: false, result: null, request: null, maps: [] };
 /** A source to be asked (again), its last answer shown meanwhile. */
-export const pending = (explicit: boolean, result: CompletionResult | null = null): Active => ({
+const pending = (explicit: boolean, result: CompletionResult | null = null): Active => ({
   state: PENDING,
   explicit,
   result,

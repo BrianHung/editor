@@ -82,6 +82,8 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
     return () => {
       stopDoc?.();
       stopStore();
+      // Let go of the document with the view, unless a later view of this extension has taken it.
+      if (ownerDocument === view.dom.ownerDocument) ownerDocument = null;
     };
   });
 

@@ -7,8 +7,6 @@ import type { AttributeSpec, Node } from "prosemirror-model";
  */
 export type MediaAlign = "start" | "center" | "end";
 
-export const MEDIA_ALIGNS: readonly MediaAlign[] = ["start", "center", "end"];
-
 const isMediaAlign = (value: unknown): value is MediaAlign => value === "start" || value === "center" || value === "end";
 
 /** A media block's width: CSS pixels, a share of its column (`"100%"` fills it), or `null` for its default. */

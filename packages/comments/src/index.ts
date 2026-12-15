@@ -3,8 +3,8 @@ import { type CommentsOptions, commentsListener, commentsPlugin, keptEnds } from
 
 export {
   addComment,
-  type Comment,
   type CommentAnchor,
+  type CommentRange,
   type CommentsOptions,
   type CommentsState,
   commentsAt,

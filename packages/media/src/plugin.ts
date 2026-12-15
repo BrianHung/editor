@@ -213,8 +213,8 @@ class MediaView implements PluginView {
   readonly measuring = new Set<string>();
   /** Aborts the measures it started when the editor goes. */
   readonly measures = new AbortController();
-  private readonly presence: UploadPresence | undefined;
-  private readonly unsubscribe: (() => void) | undefined;
+  private presence: UploadPresence | undefined;
+  private unsubscribe: (() => void) | undefined;
   private queued = false;
   private destroyed = false;
 
@@ -229,6 +229,16 @@ class MediaView implements PluginView {
   }
 
   update(view: EditorView, prevState: EditorState) {
+    // A compartment swapped in another presence (another room, a reconnect): listen there, and leave the old one.
+    const presence = facetValue(view.state, uploadPresence);
+    if (presence !== this.presence) {
+      const old = this.presence;
+      this.unsubscribe?.();
+      this.presence = presence;
+      this.unsubscribe = presence?.subscribe(this.heard);
+      this.uploads.movePresence(old);
+      this.heard();
+    }
     const before = mediaKey.getState(prevState);
     const now = mediaKey.getState(view.state);
     if (!before || !now) return;
@@ -266,12 +276,12 @@ class MediaView implements PluginView {
 
   /** Other peers' uploads, read again after each change their presence says, once the current update is done. */
   private readonly heard = () => {
-    const { presence, view } = this;
-    if (this.queued || !presence) return;
+    if (this.queued || !this.presence) return;
     this.queued = true;
     queueMicrotask(() => {
       this.queued = false;
-      if (this.destroyed || view.isDestroyed) return;
+      const { presence, view } = this;
+      if (this.destroyed || view.isDestroyed || !presence) return;
       const read = presence.read();
       // Offline: keep what was last known, rather than take every peer as gone.
       if (!read) return;

@@ -1,5 +1,5 @@
 import { deleteBackward, redo, undo } from "@editor-components/core";
-import { useEditorState, useEditorView, useEffectListener, Part, type PartProps } from "@editor-components/react";
+import { keepFocus, Part, type PartProps, useEditorState, useEditorView, useEffectListener } from "@editor-components/react";
 import { mathEditingOf, mathOpened } from "@editor-components/math";
 import { forwardRef, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Command } from "prosemirror-state";
@@ -27,7 +27,7 @@ export const Input = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(func
   return <Field key={opened} {...props} ref={ref} />;
 });
 
-const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Field({ onKeyDown, placeholder, render, ...props }, forwarded) {
+const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Field({ onChange, onKeyDown, placeholder, render, ...props }, forwarded) {
   const view = useEditorView();
   const select = useEditorState((state) => mathEditingOf(state)?.select ?? "all");
   const { latex, block, error, setLatex, close } = useMathEditor();
@@ -111,7 +111,10 @@ const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Fi
         ref={refs}
         data-slot="math-editor-input"
         defaultValue={latex}
-        onChange={(e) => setLatex(e.target.value)}
+        onChange={(e) => {
+          onChange?.(e);
+          setLatex(e.target.value);
+        }}
         onKeyDown={keyDown}
       />
     </Part>
@@ -119,7 +122,7 @@ const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Fi
 });
 
 /** Closes the equation, as Enter does. */
-export const Done = forwardRef<HTMLButtonElement, PartProps<"button">>(function Done({ children = "Done", onClick, render, ...props }, ref) {
+export const Done = forwardRef<HTMLButtonElement, PartProps<"button">>(function Done({ children = "Done", onClick, onMouseDown, render, ...props }, ref) {
   const { close } = useMathEditor();
   return (
     <Part render={render}>
@@ -129,7 +132,7 @@ export const Done = forwardRef<HTMLButtonElement, PartProps<"button">>(function 
         ref={ref}
         data-slot="math-editor-done"
         // Keep focus in the input, so the click isn't first a blur that closes the popover.
-        onMouseDown={(e) => e.preventDefault()}
+        onMouseDown={keepFocus(onMouseDown)}
         onClick={(e) => {
           onClick?.(e);
           if (!e.defaultPrevented) close();

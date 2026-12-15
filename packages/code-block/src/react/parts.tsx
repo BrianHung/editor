@@ -8,7 +8,7 @@ export type ButtonProps = Omit<PartProps<"button">, "type">;
 
 const then = (onClick: MouseEventHandler<HTMLButtonElement> | undefined, action: () => void) => (e: MouseEvent<HTMLButtonElement>) => {
   onClick?.(e);
-  action();
+  if (!e.defaultPrevented) action();
 };
 
 /**

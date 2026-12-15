@@ -129,6 +129,19 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   useIsomorphicLayoutEffect(() => {
     callbacks.current = { onDocChange, onStateChange };
   });
+  // Apply a transaction to the newest state, and tell the view's listeners and the app.
+  const commit = useCallback(
+    (view: EditorView | null, prev: EditorState, tr: Transaction) => {
+      const result = prev.applyTransaction(tr);
+      // Refused (by the mode, or another filter): nothing happened.
+      if (result.state === prev) return;
+      if (view) recordTransactions(view, prev, result);
+      update(result.state, result.transactions);
+      callbacks.current.onStateChange?.(result.state, tr);
+      if (result.state.doc !== prev.doc) callbacks.current.onDocChange?.(result.state.doc, result.state);
+    },
+    [update],
+  );
   const dispatchTransaction = useCallback(
     function dispatchTransaction(this: EditorView, dispatched: Transaction) {
       const prev = store.get();
@@ -158,15 +171,9 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
           tr.setSelection(selection).setStoredMarks(marks);
         }
       }
-      const result = prev.applyTransaction(tr);
-      // Refused (by the mode, or another filter): nothing happened.
-      if (result.state === prev) return;
-      recordTransactions(this, prev, result);
-      update(result.state, result.transactions);
-      callbacks.current.onStateChange?.(result.state, tr);
-      if (result.state.doc !== prev.doc) callbacks.current.onDocChange?.(result.state.doc, result.state);
+      commit(this, prev, tr);
     },
-    [store, update],
+    [store, commit],
   );
 
   // Extensions added while the editor runs (a menu's keys, from useExtension). Their plugins are
@@ -232,14 +239,11 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   }, [initial, schema, first]);
 
   // A new `mode` is set as a part would set it, with `setMode`: one way to write the mode, so the
-  // prop and a part that switched it never hold it apart.
+  // prop and a part that switched it never hold it apart. Applied as every transaction is, so
+  // `onStateChange` hears it.
   useIsomorphicLayoutEffect(() => {
     const prev = store.get();
-    setMode(mode)(prev, (tr) => {
-      const result = prev.applyTransaction(tr);
-      if (view) recordTransactions(view, prev, result);
-      update(result.state, result.transactions);
-    });
+    setMode(mode)(prev, (tr) => commit(view, prev, tr));
   }, [mode]);
 
   const context = useMemo(() => ({ store, view, addExtension, reconfigure }), [store, view, addExtension, reconfigure]);

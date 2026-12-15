@@ -1,4 +1,4 @@
-import { defineMarkdown, type Token } from "@editor-components/markdown";
+import { defineMarkdown, skipBlankLine, type Token } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 
 /**
@@ -59,6 +59,9 @@ function looseWhereNeeded(list: Node): Node {
   return interrupts && list.attrs.tight ? list.type.create({ ...list.attrs, tight: false }, list.content, list.marks) : list;
 }
 
+/** Whether `node` is written as a fence: code, captioned or not. */
+const isFence = (node: Node) => node.type.name === "code_block" || node.type.name === "code_figure";
+
 /**
  * Bulleted lists as `- `, numbered lists from their first number (`3. `), tight or loose as the
  * list's `tight` says. A list right after one of its kind takes the other marker (`*`, `1)`), so the
@@ -77,7 +80,15 @@ export const defineListMarkdown = () =>
         const width = String(start + node.childCount - 1).length;
         state.renderList(looseWhereNeeded(node), " ".repeat(width + 2), (i) => `${String(start + i).padStart(width, " ")}${end}`);
       },
-      list_item: (state, node) => state.renderContent(node),
+      list_item: (state, node, parent) => {
+        if (!parent.attrs.tight) return state.renderContent(node);
+        // The blank line between an item's blocks would make markdown-it read the list as loose; a
+        // fence needs none, as it interrupts a paragraph and ends itself.
+        node.forEach((child, _, i) => {
+          if (i && (isFence(child) || isFence(node.child(i - 1)))) skipBlankLine(state);
+          state.render(child, node, i);
+        });
+      },
     },
     tokens: {
       bullet_list: { block: "bullet_list", getAttrs: (_, tokens, i) => ({ tight: listIsTight(tokens, i) }) },

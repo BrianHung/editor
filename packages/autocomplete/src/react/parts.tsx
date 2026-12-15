@@ -148,13 +148,13 @@ export const Item = forwardRef<HTMLDivElement, ItemProps>(function Item({ index,
         aria-haspopup={submenu ? "listbox" : undefined}
         data-highlighted={highlighted || undefined}
         onMouseMove={(e) => {
-          // A real move, not the list scrolling under a still pointer.
-          if (!highlighted && (e.movementX || e.movementY)) list.highlight(index);
           onMouseMove?.(e);
+          // A real move, not the list scrolling under a still pointer.
+          if (!e.defaultPrevented && !highlighted && (e.movementX || e.movementY)) list.highlight(index);
         }}
         onClick={(e) => {
-          list.accept(index);
           onClick?.(e);
+          if (!e.defaultPrevented) list.accept(index);
         }}
       />
     </Part>

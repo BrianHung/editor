@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import {
   closeDatePicker,
   dateLabel,
-  dateMention,
+  dateMentionAttrs,
   datePickerOf,
   dateSuggestions,
   dateValueOf,
@@ -217,7 +217,7 @@ describe("date mentions", () => {
     expect(getText(view.state.doc)).toBe("Due@December 25, 2026 ");
     const back = page(html);
     expect(back.view.state.doc.child(0).child(1).attrs).toEqual(view.state.doc.child(0).child(1).attrs);
-    expect(dateMention("2026-12-25")).toEqual({
+    expect(dateMentionAttrs("2026-12-25")).toEqual({
       id: "2026-12-25",
       kind: "date",
       label: "December 25, 2026",
@@ -226,7 +226,7 @@ describe("date mentions", () => {
       timeZone: null,
       format: null,
     });
-    expect(dateMention("2026-02-30")).toBeNull();
+    expect(dateMentionAttrs("2026-02-30")).toBeNull();
   });
 
   test("insertToday puts in the day it runs on, with its picker open, as /date does", () => {

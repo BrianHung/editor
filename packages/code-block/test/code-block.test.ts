@@ -15,8 +15,8 @@ import {
   deleteCodeBlockAt,
   exitCodeBlock,
   exitCodeCaption,
-  languageLabel,
-  normalizeLanguage,
+  codeLanguageLabel,
+  normalizeCodeLanguage,
   openCodeLanguageMenu,
   openCodeLanguageMenuAt,
   setCodeBlock,
@@ -355,13 +355,13 @@ test("Delete at the end of captioned code joins nothing, and ⌘Enter leaves the
   expect(view.state.selection.$from.parent.type.name).toBe("paragraph");
 });
 
-test("languageLabel and normalizeLanguage are the package's own, for a header of yours", () => {
-  expect(normalizeLanguage(" TS ")).toBe("typescript");
-  expect(normalizeLanguage("text")).toBe("");
-  expect(normalizeLanguage(null)).toBe("");
-  expect(languageLabel("typescript")).toBe("TypeScript");
+test("codeLanguageLabel and normalizeCodeLanguage are the package's own, for a header of yours", () => {
+  expect(normalizeCodeLanguage(" TS ")).toBe("typescript");
+  expect(normalizeCodeLanguage("text")).toBe("");
+  expect(normalizeCodeLanguage(null)).toBe("");
+  expect(codeLanguageLabel("typescript")).toBe("TypeScript");
   // One not in the list is called by its id.
-  expect(languageLabel("zig-ish")).toBe("zig-ish");
+  expect(codeLanguageLabel("zig-ish")).toBe("zig-ish");
 });
 
 test("the package's keys are named commands, so a host moves or takes off each one", () => {
@@ -382,7 +382,7 @@ test("the package's keys are named commands, so a host moves or takes off each o
 });
 
 test("a language named like an Object member is a language like any other", () => {
-  for (const name of ["constructor", "__proto__", "toString"]) expect(normalizeLanguage(name)).toBe(name.toLowerCase());
+  for (const name of ["constructor", "__proto__", "toString"]) expect(normalizeCodeLanguage(name)).toBe(name.toLowerCase());
   const { doc } = page('<pre data-language="constructor"><code>x</code></pre><pre data-language="__proto__"><code>y</code></pre>');
   expect(doc()).toBe('doc(code_block("x"), code_block("y"))');
 });

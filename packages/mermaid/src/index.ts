@@ -3,9 +3,6 @@ import { defineNodeAttr } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 
-/** How many renders have started: each one's element takes the next id. */
-let renders = 0;
-
 export { type DiagramImageOptions, diagramSize, downloadDiagram } from "./image";
 
 /** How a diagram's code block shows: its code, the diagram, or both, the diagram under the code. */
@@ -84,6 +81,8 @@ export interface MermaidApi {
 
 // One render at a time: Mermaid's configuration is global, and each render sets the theme.
 let queue: Promise<unknown> = Promise.resolve();
+/** How many renders have started: each one's element takes the next id. */
+let renders = 0;
 
 /**
  * Draw Mermaid `code` as SVG, loading Mermaid the first time. Mermaid runs at its `strict` security

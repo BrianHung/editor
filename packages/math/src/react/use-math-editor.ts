@@ -1,16 +1,14 @@
 import { isDOMElement } from "@editor-components/core";
 import { closeMath, closeMathTo, type MathExit, mathEditingOf, setMathSource } from "@editor-components/math";
-import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 import { renderMath } from "./render";
 import { useKatex } from "./use-katex";
 
 /** How `UseMathEditor.close` closes the equation. */
-export interface MathCloseOptions {
+export interface MathCloseOptions extends CloseOptions {
   /** Where the cursor goes: by default after an inline equation, onto a block one. */
   exit?: MathExit;
-  /** Give the text its focus back. Default true; false when a click went elsewhere. */
-  focus?: boolean;
 }
 
 /** The equation open in a popover and what can be done to it; what `MathEditor`'s parts are built from. */

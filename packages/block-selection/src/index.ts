@@ -43,8 +43,7 @@ export interface BlockSelectionOptions {
   margin?: number;
   /**
    * Whether typing a character replaces the selected blocks with it. Default false: the key does
-   * nothing, as in Notion, where Escape out of a menu selects the block and a stray key would
-   * otherwise erase it.
+   * nothing, since Escape out of a menu selects the block and a stray key would otherwise erase it.
    */
   typingReplaces?: boolean;
   /**

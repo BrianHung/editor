@@ -19,9 +19,10 @@ import {
 } from "@editor-components/core";
 import { chainCommands } from "prosemirror-commands";
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { blockOfFirstLine } from "../utils/first-line";
+import { joinTextblockTo } from "../utils/join";
 
 /**
  * What toggle lists, flat lists' toggles and toggle headings share: a toggle is a block whose first child is its
@@ -178,8 +179,7 @@ function joinToSummary(state: EditorState, end: number, from: number, dispatch?:
   const block = state.doc.nodeAt(from);
   if (!block?.isTextblock) return false;
   if (dispatch) {
-    const tr = state.tr.insert(end, block.content);
-    tr.deleteRange(tr.mapping.map(from), tr.mapping.map(from + block.nodeSize));
+    const tr = joinTextblockTo(state.tr, end, from);
     dispatch(tr.setSelection(TextSelection.create(tr.doc, end)).scrollIntoView());
   }
   return true;
@@ -207,13 +207,30 @@ const joinForwardFromFold: Command = (state, dispatch) => {
   return joinToSummary(state, $from.pos, $after.pos, dispatch);
 };
 
+/**
+ * Delete at the end of the line before a folded toggle selects the toggle, as ProseMirror selects a
+ * block it can't join into: joining would lift the summary out and show the first line folded under it.
+ */
+const selectFoldAfter: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  if (!empty || !$from.parent.isTextblock || $from.parentOffset < $from.parent.content.size) return false;
+  let $after = state.doc.resolve($from.after());
+  while ($after.depth && $after.index() === $after.parent.childCount) $after = state.doc.resolve($after.after());
+  // Down the first children of what comes next to its first line: a folded toggle on the way is what Delete reaches.
+  for (let pos = $after.pos, node = $after.nodeAfter; node && !node.isTextblock; pos++, node = node.firstChild)
+    if (isFolded(state, pos)) {
+      dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, pos)).scrollIntoView());
+      return true;
+    }
+  return false;
+};
+
 /** Words the arrow before a toggle's summary has, for people who can't see it. */
 export interface ToggleLabels {
   /** The arrow's name, read with whether it is expanded. Default "Contents". */
   toggle: string;
 }
 
-/** The English words. */
 const english: ToggleLabels = { toggle: "Contents" };
 
 /** The arrow before a summary: a button that says whether its toggle is open, and folds it when pressed. */
@@ -382,7 +399,7 @@ export const defineFolding = (labels: Partial<ToggleLabels> = {}) =>
       toggleFoldAtCursor.keymap,
       enter.handler(chainCommands(enterAtSummaryStart, enterAtSummaryEnd)),
       deleteBackward.handler(chainCommands(deleteEmptyBody, joinBackwardToFold)),
-      deleteForward.handler(joinForwardFromFold),
+      deleteForward.handler(chainCommands(joinForwardFromFold, selectFoldAfter)),
     ),
     Priority.high,
   );

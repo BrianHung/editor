@@ -1,6 +1,7 @@
 import * as A from "@automerge/automerge/slim";
-import type { SchemaAdapter } from "@automerge/prosemirror";
+import { pmDocFromSpans, type SchemaAdapter } from "@automerge/prosemirror";
 import { definePlugin, type Extension, isRemoteTransaction, pluginViewOf, transactionListeners, union, ViewPlugin } from "@editor-components/core";
+import type { Node } from "prosemirror-model";
 import { Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { editorPosAt, textIndexAt } from "./automerge-positions";
@@ -65,39 +66,69 @@ export interface AutomergeCursorsOptions {
 /** Where the text is: the handle, the path to it, and the adapter, as given to `syncPlugin`. */
 type Text = Pick<AutomergeCursorsOptions, "handle" | "path" | "adapter">;
 
-/** The people in `presence`, by id, each placed where their cursor points in a document of `size`. */
-function peersIn({ handle, path, adapter }: Text, presence: AutomergePresence, size: number): Collaborator[] {
-  const doc = handle.doc();
-  const spans = doc && A.spans(doc, path);
-  const place = (cursor: A.Cursor) => {
-    if (!doc || !spans) return null;
+/**
+ * One version of the Automerge document as the editor reads it: its spans, the editor document they
+ * make, and the positions of the cursors placed in it so far. Made once per version, so a selection
+ * moving, or one peer's cursor, converts nothing the last call already did.
+ */
+interface Version {
+  doc: A.Doc<unknown>;
+  spans: A.Span[];
+  pm: Node;
+  placed: Map<A.Cursor, number | null>;
+}
+
+const versions = new WeakMap<Text, Version>();
+
+function versionOf(text: Text): Version | null {
+  const doc = text.handle.doc();
+  if (!doc) return null;
+  let version = versions.get(text);
+  if (version?.doc !== doc) {
+    const spans = A.spans(doc, text.path);
+    version = { doc, spans, pm: pmDocFromSpans(text.adapter, spans), placed: new Map() };
+    versions.set(text, version);
+  }
+  return version;
+}
+
+/** Where an Automerge cursor points in the editor, or null for text this replica hasn't received yet. */
+function place(text: Text, version: Version, cursor: A.Cursor): number | null {
+  let pos = version.placed.get(cursor);
+  if (pos === undefined) {
     try {
-      return editorPosAt(adapter, spans, A.getCursorPosition(doc, path, cursor));
+      pos = editorPosAt(text.adapter, version.spans, A.getCursorPosition(version.doc, text.path, cursor));
     } catch {
-      // A cursor into text this replica hasn't received yet.
-      return null;
+      pos = null;
     }
-  };
+    version.placed.set(cursor, pos);
+  }
+  return pos;
+}
+
+/** The people in `presence`, by id, each placed where their cursor points in a document of `size`. */
+function peersIn(text: Text, presence: AutomergePresence, size: number): Collaborator[] {
+  const version = versionOf(text);
   const here: Collaborator[] = [];
   for (const [id, { value }] of Object.entries(presence.getPeerStates().value)) {
     const who = identify(id, value.user);
-    const anchor = value.cursor ? place(value.cursor.anchor) : null;
-    const head = value.cursor ? place(value.cursor.head) : null;
+    const anchor = version && value.cursor ? place(text, version, value.cursor.anchor) : null;
+    const head = version && value.cursor ? place(text, version, value.cursor.head) : null;
     here.push(anchor != null && head != null && anchor <= size && head <= size ? { ...who, anchor, head } : who);
   }
   return here.sort((a, b) => a.id.localeCompare(b.id));
 }
 
 /** `view`'s selection as Automerge cursors, or null where it has none in the text yet. */
-function cursorOf({ handle, path, adapter }: Text, view: EditorView): AutomergeCursor | null {
-  const doc = handle.doc();
-  if (!doc) return null;
-  const spans = A.spans(doc, path);
+function cursorOf(text: Text, view: EditorView): AutomergeCursor | null {
+  const version = versionOf(text);
+  if (!version) return null;
+  const { doc, spans, pm } = version;
   const { anchor, head } = view.state.selection;
-  const a = textIndexAt(adapter, spans, anchor);
-  const h = anchor === head ? a : textIndexAt(adapter, spans, head);
+  const a = textIndexAt(text.adapter, spans, anchor, pm);
+  const h = anchor === head ? a : textIndexAt(text.adapter, spans, head, pm);
   try {
-    return { anchor: A.getCursor(doc, path, a), head: A.getCursor(doc, path, h) };
+    return { anchor: A.getCursor(doc, text.path, a), head: A.getCursor(doc, text.path, h) };
   } catch {
     // An index past the text's end, while the binding catches up.
     return null;

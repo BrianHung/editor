@@ -25,7 +25,7 @@ import {
 import { isHistoryTransaction } from "prosemirror-history";
 import { Fragment, type Mark, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import { AddMarkStep, RemoveMarkStep, ReplaceAroundStep, ReplaceStep, type Step } from "prosemirror-transform";
+import { AddMarkStep, Mapping, RemoveMarkStep, ReplaceAroundStep, ReplaceStep, type Step, type Transform } from "prosemirror-transform";
 
 const KINDS = ["insertion", "deletion", "modification"] as const;
 
@@ -373,22 +373,42 @@ interface Composing {
 const composingKey = new PluginKey<Composing | null>("suggestedComposition");
 
 /**
- * The composed text, as a suggestion against the document from before the composition: the edit
- * taken back and recorded again. A peer's edit made during the composition leaves it as typed,
- * since the composed steps no longer apply to that document.
+ * The composed text, as a suggestion: every step since the composition began taken back, then
+ * those it didn't compose (a peer's edit, a block id appended) put in again, rebased past the
+ * composed ones as prosemirror-collab rebases a peer's, and the composed ones recorded against
+ * that. Null when one it didn't compose no longer applies, which leaves the text as typed rather
+ * than lose another's edit.
  */
 function recordComposition(state: EditorState, { before, trs }: Composing): Transaction | null {
-  if (trs.some((tr) => !isComposed(tr))) return null;
-  const edit = before.tr;
+  const steps = trs.flatMap((tr) => tr.steps.map((step) => ({ step, composed: isComposed(tr) })));
+  const replay = before.tr;
   const undo: Step[] = [];
-  for (const tr of trs)
-    for (const step of tr.steps) {
-      undo.push(step.invert(edit.doc));
-      edit.step(step);
-    }
-  const proposal = asProposal(edit, before);
+  for (const { step } of steps) {
+    undo.push(step.invert(replay.doc));
+    replay.step(step);
+  }
+  const n = steps.length;
+  // From the document now: each step taken back, then the rebased ones, each the mirror of its inverse.
+  const mapping = new Mapping();
   const tr = state.tr;
-  for (const step of undo.reverse()) tr.step(step);
+  for (const step of undo.reverse()) {
+    tr.step(step);
+    mapping.appendMap(step.getMap());
+  }
+  // Step `i` maps from its own document through the inverses of those before it, then what went in again.
+  const rebase = (i: number, onto: Transform) => {
+    const step = steps[i]!.step.map(mapping.slice(n - i));
+    if (!step || onto.maybeStep(step).failed) return false;
+    mapping.appendMap(step.getMap(), n - i - 1);
+    return true;
+  };
+  for (let i = 0; i < n; i++) if (!steps[i]!.composed && !rebase(i, tr)) return null;
+  const base = tr.steps.length === n ? before : EditorState.create({ doc: tr.doc, selection: before.selection.map(tr.doc, mapping.slice(n)), plugins: state.plugins });
+  // The composed steps on that document, recorded as a suggestion against it.
+  const edit = base.tr;
+  for (let i = 0; i < n; i++) if (steps[i]!.composed && !rebase(i, edit)) return null;
+  edit.setSelection(state.selection.map(edit.doc, mapping));
+  const proposal = asProposal(edit, base);
   for (const step of proposal.steps) tr.step(step);
   tr.setSelection(Selection.fromJSON(tr.doc, proposal.selection.toJSON())).setMeta(composingKey, null);
   return allowDocChange(tr.setMeta(suggestChangesKey, { skip: true }));

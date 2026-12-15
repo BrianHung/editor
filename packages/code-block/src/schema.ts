@@ -1,6 +1,6 @@
 import { Fragment, type Node, type NodeSpec, type Schema, type TagParseRule } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
-import { normalizeLanguage } from "./languages";
+import { normalizeCodeLanguage } from "./languages";
 
 /**
  * Whether `node` is a code block: `code_block` itself, not any node whose text is code (an equation's
@@ -79,7 +79,7 @@ const code = (attrs: (dom: HTMLElement) => string | undefined | false, rule: Omi
     const language = attrs(dom);
     if (language === false) return false;
     // Ours also keep whether lines wrap.
-    return { language: normalizeLanguage(language), wrap: dom.hasAttribute("data-wrap") };
+    return { language: normalizeCodeLanguage(language), wrap: dom.hasAttribute("data-wrap") };
   },
 });
 

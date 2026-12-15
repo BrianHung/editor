@@ -501,7 +501,7 @@ describe("pasted text that needs a closer read", () => {
     into.destroy();
   });
 
-  test("a folded toggle of a flat list pastes back folded", () => {
+  test("a flat list item's `collapsed` attribute survives a copy and a paste back", () => {
     const ed = (current = setup(
       defineBasicExtension({ lists: "flat" }),
       '<ul><li data-list-kind="toggle" data-list-collapsed><p>t</p><p>hidden</p></li></ul>',

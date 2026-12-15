@@ -1,7 +1,7 @@
 import { isDOMElement } from "@editor-components/core";
-import { codeLanguages, type CodeLanguage, closeCodeLanguageMenu, languageLabel, setCodeLanguage } from "@editor-components/code-block";
+import { codeLanguages, type CodeLanguage, closeCodeLanguageMenu, codeLanguageLabel, setCodeLanguage } from "@editor-components/code-block";
 import { codeLanguageMenuOf } from "#internal";
-import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 
 /**
@@ -17,8 +17,8 @@ export interface UseCodeLanguageMenu {
   languages: readonly CodeLanguage[];
   /** Set the block's language, remember it for `onPick`, close, and give the text its focus back. */
   pick: (language: string) => void;
-  /** Close. The text gets focus back unless `focusText` is false (a click went elsewhere). */
-  close: (focusText?: boolean) => void;
+  /** Close. The text gets focus back unless `focus` is false (a click went elsewhere). */
+  close: (options?: CloseOptions) => void;
   /** The open block's language button, to position the menu against. */
   anchor: VirtualAnchor | null;
 }
@@ -46,14 +46,14 @@ export function useCodeLanguageMenu({ languages = codeLanguages, onPick }: UseCo
   const language = open?.language ?? "";
   // One the list lacks (pasted, or set by an agent) still shows, at the top.
   const offered = useMemo(
-    () => (language && !languages.some((l) => l.id === language) ? [{ id: language, label: languageLabel(language) }, ...languages] : languages),
+    () => (language && !languages.some((l) => l.id === language) ? [{ id: language, label: codeLanguageLabel(language) }, ...languages] : languages),
     [languages, language],
   );
   const close = useCallback(
-    (focusText = true) => {
+    ({ focus = true }: CloseOptions = {}) => {
       if (!view) return;
       closeCodeLanguageMenu(view.state, view.dispatch);
-      if (focusText) view.focus();
+      if (focus) view.focus();
     },
     [view],
   );

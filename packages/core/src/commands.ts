@@ -4,7 +4,7 @@ import { type Command, type EditorState, NodeSelection, TextSelection } from "pr
 import { liftTarget } from "prosemirror-transform";
 import { defineKeymap } from "./builtins";
 import { type Extension, Priority, union, withPriority } from "./extension";
-import { defineFacet, type Facet, facetValue } from "./facet";
+import { defineFacet, type Facet, facetValue, locate } from "./facet";
 
 // Commands over node and mark types. Each also takes a type's name, looked up in the state's
 // schema, and doesn't apply where the schema has no such type.
@@ -219,7 +219,10 @@ export interface CommandOptions {
 /** Each named command's keys in a state, for `keysOf`. */
 const boundKeys = new WeakMap<Command, (state: EditorState) => readonly string[]>();
 
-/** The keys bound to a named command in a state, as ProseMirror names them (`Mod-k`). */
+/**
+ * The keys bound to a named command in a state, as ProseMirror names them (`Mod-k`): none that a
+ * higher keymap took away with `null`.
+ */
 export function keysOf(source: StateLike, command: NamedCommand): readonly string[] {
   return boundKeys.get(command)?.(stateOf(source)) ?? [];
 }
@@ -264,7 +267,11 @@ export function defineCommand({ name, keys = [], priority = Priority.low, fallba
     ),
     keyed.of(true),
   );
-  boundKeys.set(command, (state) => (facetValue(state, keyed) ? facetValue(state, bound) : []));
+  boundKeys.set(command, (state) => {
+    if (!facetValue(state, keyed)) return [];
+    const kept = locate(state)?.made.commandKeys.get(pressed);
+    return facetValue(state, bound).filter((key) => kept?.has(key));
+  });
   const handlers = defineFacet<Command>({ name: `${name} handlers`, enables: keys.length ? keymap : undefined });
   const keyHandlers = defineFacet<Command>({ name: `${name} key handlers`, enables: keys.length ? keymap : undefined });
   Object.defineProperty(command, "name", { value: name });

@@ -25,7 +25,7 @@ export {
   closeDatePicker,
   type DateChange,
   type DatePicker,
-  dateMention,
+  dateMentionAttrs,
   datePickerOf,
   dateValueOf,
   type InsertDateMentionOptions,
@@ -45,7 +45,7 @@ export interface DateMentionsOptions {
 }
 
 /**
- * Date mentions: a `mention` of `kind: "date"` (`dateMention`, `insertDateMention`) holding a day or
+ * Date mentions: a `mention` of `kind: "date"` (`dateMentionAttrs`, `insertDateMention`) holding a day or
  * a time, or a range, as ISO 8601, and its picker's state. A click on a date mention, Enter while it
  * is selected, or Alt+↓ beside it opens its picker (`datePickerOf`). Add it beside
  * `defineMentions()`, which has the node; in React, `defineDateMentionViews()` draws dates relative

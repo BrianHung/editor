@@ -20,6 +20,7 @@ export {
   inlineMarkdown,
   leafContainer,
   parseAttrs,
+  skipBlankLine,
   tokenAttrs,
   writeContainer,
 } from "./syntax";

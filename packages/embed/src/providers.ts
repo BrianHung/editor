@@ -13,9 +13,9 @@ export interface EmbedMatch {
 
 /** A site whose links can be embedded: how a link becomes a frame, and what that frame may do. */
 export interface EmbedProvider {
-  /** A stable id, as views and HTML give it in `data-provider`: `"youtube"`. */
+  /** A stable id, as views and HTML give it in `data-provider`: `"video-site"`. */
   name: string;
-  /** Its name for people: `"YouTube"`. */
+  /** Its name for people: `"Video Site"`. */
   title: string;
   /** The frame for an `https:` link, or null when the link isn't this provider's. */
   match(url: URL): EmbedMatch | null;

@@ -24,8 +24,8 @@ export interface CommentAnchor {
   to: number;
 }
 
-/** An anchor as the editor holds it now. */
-export interface Comment extends CommentAnchor {
+/** A comment's range as the editor holds it now, mapped through every edit since its anchor was set. */
+export interface CommentRange extends CommentAnchor {
   /** Its text was deleted: the range has collapsed to the point where the text was. */
   orphaned: boolean;
 }
@@ -33,7 +33,7 @@ export interface Comment extends CommentAnchor {
 /** What `commentsOf` returns. */
 export interface CommentsState {
   /** Every comment, in the order they were added, orphaned ones included. */
-  comments: readonly Comment[];
+  comments: readonly CommentRange[];
   /** The comment open for reading or replying, or null. */
   active: string | null;
 }
@@ -83,7 +83,7 @@ function item<T>(list: readonly T[], i: number): T {
 
 const emptyJournal: Journal = { docs: [], edits: [], at: -1, others: null, head: null };
 
-const anchorsOf = (comments: readonly Comment[]) => new Map(comments.map((c) => [c.id, c] as const));
+const anchorsOf = (comments: readonly CommentRange[]) => new Map(comments.map((c) => [c.id, c] as const));
 
 /**
  * `path`, steps from `docs[at]`, rebased over `others`, from there to `head`: each step mapped past
@@ -116,7 +116,7 @@ function rebasePath(path: readonly Step[], others: Mapping, head: Node) {
  * The journal with its documents rebased over `others`, to `head` and the anchors there: each
  * entry's document as the history would bring it back now, and its anchors mapped there.
  */
-function rebase(journal: Journal, anchors: readonly Comment[]): Journal {
+function rebase(journal: Journal, anchors: readonly CommentRange[]): Journal {
   const { docs, edits, at, others, head } = journal;
   if (!others || !head) return journal;
   const entryAt = (i: number, doc: Node, map: Mapping): Entry => ({
@@ -171,9 +171,10 @@ function rebase(journal: Journal, anchors: readonly Comment[]): Journal {
 }
 
 /** The journal after `tr`, which took the anchors from `before` to `after`. */
-function record(journal: Journal, tr: Transaction, state: EditorState, before: readonly Comment[], after: readonly Comment[]): Journal {
+function record(journal: Journal, tr: Transaction, state: EditorState, before: readonly CommentRange[], after: readonly CommentRange[]): Journal {
   if (!tr.docChanged) return journal;
-  if (isHistoryTransaction(tr)) return emptyJournal;
+  // With no comments, an undo has no anchors to put back: nothing to keep, or rebase, as text is typed.
+  if (isHistoryTransaction(tr) || (!before.length && !after.length)) return emptyJournal;
   const mine = tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state);
   if (!mine) {
     if (!journal.docs.length || journal.head !== tr.before) return emptyJournal;
@@ -200,9 +201,9 @@ function record(journal: Journal, tr: Transaction, state: EditorState, before: r
 function recall(
   journal: Journal,
   tr: Transaction,
-  before: readonly Comment[],
-  comments: readonly Comment[],
-): { journal: Journal; comments: readonly Comment[] } | null {
+  before: readonly CommentRange[],
+  comments: readonly CommentRange[],
+): { journal: Journal; comments: readonly CommentRange[] } | null {
   if (journal.head !== tr.before) return null;
   const { docs, at, edits } = rebase(journal, before);
   let found = -1;
@@ -274,16 +275,16 @@ export function commentsOf(state: EditorState): CommentsState {
 }
 
 /** The comments whose text covers `pos`, its ends included; orphaned ones have no text, so never. */
-export const commentsAt = (state: EditorState, pos: number): Comment[] => commentsOf(state).comments.filter((c) => !c.orphaned && c.from <= pos && pos <= c.to);
+export const commentsAt = (state: EditorState, pos: number): CommentRange[] => commentsOf(state).comments.filter((c) => !c.orphaned && c.from <= pos && pos <= c.to);
 
-const comment = ({ id, from, to }: CommentAnchor): Comment => ({ id, from, to, orphaned: from === to });
+const comment = ({ id, from, to }: CommentAnchor): CommentRange => ({ id, from, to, orphaned: from === to });
 
 /** Throw a `RangeError` for an anchor outside `doc`, or one that ends before it starts. */
 function checkAnchor(doc: Node, { from, to }: CommentAnchor) {
   if (from < 0 || to > doc.content.size || from > to) throw new RangeError(`Comment range ${from}-${to} is outside the document`);
 }
 
-const same = (a: readonly Comment[], b: readonly Comment[]) =>
+const same = (a: readonly CommentRange[], b: readonly CommentRange[]) =>
   a.length === b.length &&
   a.every((c, i) => {
     const d = b[i];
@@ -294,7 +295,7 @@ const same = (a: readonly Comment[], b: readonly Comment[]) =>
  * One inline decoration per stretch of text with the same comments on it, so overlapping comments
  * split into pieces that each list all of theirs.
  */
-function decorate(doc: Node, comments: readonly Comment[], active: string | null): DecorationSet {
+function decorate(doc: Node, comments: readonly CommentRange[], active: string | null): DecorationSet {
   const live = comments.filter((c) => !c.orphaned);
   if (live.length === 0) return DecorationSet.empty;
   const edges = [...new Set(live.flatMap((c) => [c.from, c.to]))].sort((a, b) => a - b);
@@ -315,7 +316,7 @@ function decorate(doc: Node, comments: readonly Comment[], active: string | null
  * Whether `tr` put text at an edge between two stretches inside a comment: text there is that
  * comment's, but a mapped decoration on either side leaves it out, so they are drawn again.
  */
-function wroteAtInnerEdge(tr: Transaction, comments: readonly Comment[]): boolean {
+function wroteAtInnerEdge(tr: Transaction, comments: readonly CommentRange[]): boolean {
   const live = comments.filter((c) => !c.orphaned);
   const mapping = changedMapping(tr);
   return live.some((c) =>
@@ -388,7 +389,7 @@ function mapEnd(map: StepMap, [before, after]: [Node, Node], end: End, side: -1 
  * An undo or redo that puts back text deleted from under an end puts the end back (`mapEnd`), so a
  * comment comes back whole, orphaned or only cut short.
  */
-function mapComments(tr: Transaction, comments: readonly Comment[], cuts: ReadonlyMap<string, Cuts>) {
+function mapComments(tr: Transaction, comments: readonly CommentRange[], cuts: ReadonlyMap<string, Cuts>) {
   const history = isHistoryTransaction(tr);
   const { maps } = changedMapping(tr);
   const nextCuts = new Map(cuts);
@@ -418,7 +419,7 @@ function mapComments(tr: Transaction, comments: readonly Comment[], cuts: Readon
  * The anchors after another peer's change where the binding found their ends (`positionFinders`),
  * rather than where `changedMapping` mapped them: as a peer wrote it, not as a diff reads it.
  */
-function foundAgain(tr: Transaction, state: EditorState, before: readonly Comment[], mapped: readonly Comment[]): readonly Comment[] {
+function foundAgain(tr: Transaction, state: EditorState, before: readonly CommentRange[], mapped: readonly CommentRange[]): readonly CommentRange[] {
   const find = positionFinderOf(tr, state);
   if (!find) return mapped;
   let changed = false;
@@ -451,7 +452,7 @@ export interface CommentsOptions {
    * `addComment` or `removeComment`. Never for another peer's edit, which moves the anchors here
    * too but is that peer's to report, and never for `setComments`, which loads what the app has.
    */
-  onChange?: (comments: readonly Comment[]) => void;
+  onChange?: (comments: readonly CommentRange[]) => void;
 }
 
 /**
@@ -538,7 +539,7 @@ export function commentsPlugin(): Plugin<PluginState> {
       decorations: (state) => key.getState(state)?.decorations,
       handleClick(view, pos) {
         const under = commentsAt(view.state, pos);
-        const shortest = under.reduce<Comment | null>((best, c) => (!best || c.to - c.from < best.to - best.from ? c : best), null);
+        const shortest = under.reduce<CommentRange | null>((best, c) => (!best || c.to - c.from < best.to - best.from ? c : best), null);
         const id = shortest?.id ?? null;
         if (id !== commentsOf(view.state).active) setActiveComment(id)(view.state, view.dispatch);
         // The click still places the cursor.

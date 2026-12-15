@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 import { setCodeLanguage } from "../src";
 import { defineCodeBlockMarkdown } from "../src/markdown";
 
-// `normalizeLanguage` keeps inner spaces, and the fence writes the language bare, so a language
+// `normalizeCodeLanguage` keeps inner spaces, and the fence writes the language bare, so a language
 // with a space ("Objective C", from an agent or a page's `data-language`) reads back as its first word.
 test("a language with a space survives a Markdown round trip", () => {
   const state = createState(union(defineBasicExtension(), defineExtensionsMarkdown(), defineCodeBlockMarkdown()), {

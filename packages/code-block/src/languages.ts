@@ -63,11 +63,14 @@ const ALIASES = new Map<string, string>([
   ["txt", ""],
 ]);
 
-/** A language as stored: lower case, spaces as hyphens (a fence's info string ends at a space), with its alias resolved ("TS" is "typescript"). */
-export const normalizeLanguage = (language: string | null | undefined): string => {
-  const id = (language ?? "").trim().toLowerCase().replace(/\s+/g, "-");
+/**
+ * A language as stored: lower case, with its alias resolved ("TS" is "typescript"), and any run of
+ * characters a fence's info string can't hold as one word (a space, a backtick, a `{`) as a hyphen.
+ */
+export const normalizeCodeLanguage = (language: string | null | undefined): string => {
+  const id = (language ?? "").trim().toLowerCase().replace(/[^\w+#.-]+/g, "-");
   return ALIASES.get(id) ?? id;
 };
 
 /** What a header shows for a language: its label, or the id itself for one not in the list. */
-export const languageLabel = (id: string): string => codeLanguages.find((l) => l.id === id)?.label ?? id;
+export const codeLanguageLabel = (id: string): string => codeLanguages.find((l) => l.id === id)?.label ?? id;

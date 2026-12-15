@@ -2,7 +2,7 @@ import { union } from "@editor-components/core";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineMentions } from "@editor-components/mentions";
-import { type DateValue, dateMention, defineDateMentions, toISODate } from "@editor-components/mentions/dates";
+import { type DateValue, dateMentionAttrs, defineDateMentions, toISODate } from "@editor-components/mentions/dates";
 import { defineDateMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -21,7 +21,7 @@ const line = (text: string, value: string | DateValue) => ({
   type: "paragraph",
   content: [
     { type: "text", text },
-    { type: "mention", attrs: dateMention(value) },
+    { type: "mention", attrs: dateMentionAttrs(value) },
     { type: "text", text: "." },
   ],
 });

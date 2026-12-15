@@ -9,12 +9,14 @@ export const withFlatList =
     !!state.schema.nodes.list && command(state, dispatch, view);
 
 /**
- * Where the selection ends, as Tab and Shift+Tab take it: past a folded toggle's hidden body, which
- * prosemirror-flat-list moves along only with an item it knows as `collapsed`.
+ * Where the selection ends, as Tab and Shift+Tab take it: past the blocks under an item whose line it
+ * ends on, so the item moves with them as a nested list's does, and past a folded toggle's hidden
+ * body wherever in it the selection ends.
  */
 function selectedTo(state: EditorState): number | undefined {
   const { $to } = state.selection;
-  for (let depth = $to.depth; depth > 0; depth--) if (isListNode($to.node(depth))) return isFolded(state, $to.before(depth)) ? $to.end(depth) - 1 : undefined;
+  for (let depth = $to.depth; depth > 0; depth--)
+    if (isListNode($to.node(depth))) return $to.index(depth) === 0 || isFolded(state, $to.before(depth)) ? $to.end(depth) - 1 : undefined;
   return undefined;
 }
 

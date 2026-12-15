@@ -5,13 +5,13 @@ import { collabPeers } from "@editor-components/test-utils";
 import { redo, undo } from "prosemirror-history";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
-import { addComment, type Comment, commentsAt, commentsOf, defineComments, removeComment, setActiveComment, setComments } from "../src";
+import { addComment, type CommentRange, commentsAt, commentsOf, defineComments, removeComment, setActiveComment, setComments } from "../src";
 
 let view: EditorView;
 afterEach(() => view?.destroy());
 
 // "<p>hello world</p>": h is at 1, the space at 6, w at 7.
-function setup(onChange?: (comments: readonly Comment[]) => void) {
+function setup(onChange?: (comments: readonly CommentRange[]) => void) {
   const extension = union(defineBasicExtension(), defineComments({ onChange }));
   view = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>hello world</p>" }), dispatchTransaction });
   return (command: ReturnType<typeof addComment>) => command(view.state, view.dispatch);

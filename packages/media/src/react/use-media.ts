@@ -13,7 +13,7 @@ import {
 } from "@editor-components/media";
 import { acceptsMediaLink, isMedia, mediaPickerOf, mediaSourceOf, selectedMediaOf, spansWidth } from "#internal";
 import { type BlockWidth, blockWidthOf, setBlockWidth } from "@editor-components/extensions/block-width";
-import { elementAnchor, shallowEqual, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { type CloseOptions, elementAnchor, shallowEqual, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -233,8 +233,8 @@ export interface UseMediaPicker {
   submit: (url: string, attrs?: Record<string, unknown>) => boolean;
   /** Upload a file as the block's source (with its `upload`), showing it meanwhile, and close. */
   upload: (file: File, attrs?: Record<string, unknown>) => void;
-  /** Close. The text gets focus back unless `focusText` is false (a click went elsewhere). */
-  close: (focusText?: boolean) => void;
+  /** Close. The text gets focus back unless `focus` is false (a click went elsewhere). */
+  close: (options?: CloseOptions) => void;
   /** The block, to position the picker against. */
   anchor: VirtualAnchor | null;
 }
@@ -256,10 +256,10 @@ export function useMediaPicker({ types }: UseMediaOptions = {}): UseMediaPicker 
   );
   const pos = picker?.pos ?? null;
   const close = useCallback(
-    (focusText = true) => {
+    ({ focus = true }: CloseOptions = {}) => {
       if (!view) return;
       closeMediaPicker(view.state, view.dispatch);
-      if (focusText) view.focus();
+      if (focus) view.focus();
     },
     [view],
   );

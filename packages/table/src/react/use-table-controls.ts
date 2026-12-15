@@ -1,7 +1,8 @@
 import { elementAnchor, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
 import { appendTableLine, selectTableLine, type TableAxis, type TableLine, toggleTableHeader } from "@editor-components/table";
 import { hasTableHeader } from "#internal";
-import type { Command } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
+import { CellSelection, type Rect, TableMap } from "prosemirror-tables";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Drag, Move, TableDragProps, TableMove } from "./drag";
 import { type HoveredTable, measureTable, reaches, same, tableAtPoint, tableElement, tablePos } from "./measure";
@@ -11,6 +12,17 @@ import { useTableResize } from "./use-table-resize";
 
 export type { TableDragProps, TableMove } from "./drag";
 export { type HoveredTable, type TableAnchor, tableAnchor } from "./measure";
+
+/** The cells selected in the table at `tablePos`, or null when the selection isn't cells of it. */
+function selectedCells(state: EditorState, tablePos: number): Rect | null {
+  const { selection } = state;
+  if (!(selection instanceof CellSelection) || selection.$anchorCell.start(-1) !== tablePos + 1) return null;
+  const map = TableMap.get(selection.$anchorCell.node(-1));
+  return map.rectBetween(selection.$anchorCell.pos - tablePos - 1, selection.$headCell.pos - tablePos - 1);
+}
+
+/** Where a line is in a rectangle of cells: rows count from its top, columns from its left. */
+const lineStart = (rect: Rect, axis: TableAxis) => (axis === "row" ? rect.top : rect.left);
 
 /** The preview's widgets as React elements, one extension for every hook. */
 const previewViews = defineTablePreviewViews();
@@ -103,6 +115,9 @@ export function useTableControls(): UseTableControls {
   // after an action already sees the menu closed.
   const menuOpen = useRef(false);
   const menuTable = useRef<HTMLTableElement | null>(null);
+  // How far the menu's line is into the cells it selected, which follow the line through another
+  // peer's edits: its index when the menu opened may be another line's by the time it runs.
+  const menuOffset = useRef(0);
   // The table the controls are on, so a change measures it alone rather than looking through every table.
   const hoveredTable = useRef<HTMLTableElement | null>(null);
 
@@ -183,28 +198,39 @@ export function useTableControls(): UseTableControls {
       const at = axis === "row" ? hovered.row : hovered.column;
       const line = { axis, index: at.index };
       if (!selectTableLine(hovered.pos, line)(view.state, view.dispatch)) return;
+      const cells = selectedCells(view.state, hovered.pos);
+      menuOffset.current = cells ? line.index - lineStart(cells, axis) : 0;
       menuOpen.current = true;
       menuTable.current = tableElement(view, hovered.pos);
       setMenu({ line, anchor: elementAnchor(() => trigger) });
     },
     [view, hovered, closeMenu],
   );
+  /** The open menu's table and line as they are now, or null once its cells are no longer selected. */
+  const menuLine = useCallback((): { pos: number; line: TableLine } | null => {
+    if (!view?.editable || !menu || !menuTable.current) return null;
+    const pos = tablePos(view, menuTable.current);
+    const cells = pos >= 0 ? selectedCells(view.state, pos) : null;
+    if (!cells) return null;
+    const { axis } = menu.line;
+    return { pos, line: { axis, index: lineStart(cells, axis) + menuOffset.current } };
+  }, [view, menu]);
   const can = useCallback(
     (command: TableLineCommand) => {
-      const pos = view && menu && menuTable.current ? tablePos(view, menuTable.current) : -1;
-      return pos >= 0 && !!view && !!menu && command(pos, menu.line)(view.state);
+      const at = menuLine();
+      return !!view && !!at && command(at.pos, at.line)(view.state);
     },
-    [view, menu],
+    [view, menuLine],
   );
   const run = useCallback(
     (command: TableLineCommand) => {
       if (!view || !menu) return;
-      const pos = menuTable.current ? tablePos(view, menuTable.current) : -1;
+      const at = menuLine();
       closeMenu(false);
-      if (pos >= 0) command(pos, menu.line)(view.state, view.dispatch);
+      if (at) command(at.pos, at.line)(view.state, view.dispatch);
       view.focus();
     },
-    [view, menu, closeMenu],
+    [view, menu, menuLine, closeMenu],
   );
   const toggleHeader = useCallback(
     (axis: TableAxis) => {

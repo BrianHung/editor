@@ -18,7 +18,7 @@ export interface UseEmbedToolbar extends UseMediaToolbar {
   kind: "embed" | "bookmark" | null;
   /** The link, as `src` has it. */
   url: string;
-  /** The provider's name for people (`"YouTube"`), for an embed. */
+  /** The provider's name for people (`"Video Site"`), for an embed. */
   provider: string | null;
   /** It has a width narrower than the column, so its alignment shows. */
   sized: boolean;

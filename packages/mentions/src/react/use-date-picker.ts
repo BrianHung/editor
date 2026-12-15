@@ -9,7 +9,7 @@ import {
   setMentionDate,
 } from "@editor-components/mentions/dates";
 import { hasDatePicker } from "#internal";
-import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
+import { type CloseOptions, elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type FocusEvent, useCallback, useEffect, useMemo, useRef } from "react";
 
 /** The date mention whose picker is open, and what can be done to it; what a date picker is built from. */
@@ -24,8 +24,8 @@ export interface UseDatePicker {
   setDate: (date: string | DateValue) => void;
   /** Change it and keep the picker open (`setMentionDate` with a `DateChange`): days, a time, an end, times, a format, a time zone. */
   change: (change: DateChange) => void;
-  /** Close it. The text gets focus back unless `focusText` is false (a click went elsewhere). */
-  close: (focusText?: boolean) => void;
+  /** Close it. The text gets focus back unless `focus` is false (a click went elsewhere). */
+  close: (options?: CloseOptions) => void;
   /** The open mention, to position a popover against. */
   anchor: VirtualAnchor | null;
   /** Spread on the popover's popup: its ref and `data-slot`, and focus leaving it for anywhere but the text or a part closes the picker. */
@@ -60,9 +60,9 @@ export function useDatePicker(): UseDatePicker {
   const popup = useRef<HTMLElement | null>(null);
 
   const close = useCallback(
-    (focusText = true) => {
+    ({ focus = true }: CloseOptions = {}) => {
       if (!view || !closeDatePicker(view.state, view.dispatch)) return;
-      if (focusText) view.focus();
+      if (focus) view.focus();
     },
     [view],
   );
@@ -91,7 +91,7 @@ export function useDatePicker(): UseDatePicker {
       if (!ownerDocument.hasFocus()) return;
       const at = ownerDocument.activeElement;
       if (at && (view.dom.contains(at) || popup.current?.contains(at) || at.closest("[data-date-picker-part]"))) return;
-      close(false);
+      close({ focus: false });
     });
   }, [view, close]);
 

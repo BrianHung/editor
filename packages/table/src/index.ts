@@ -14,7 +14,7 @@ import {
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { Fragment, type Node as PMNode, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, tableEditing, tableNodes } from "prosemirror-tables";
+import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, selectionCell, tableEditing, tableNodes } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
 import { previewPlugin } from "./preview";
 import { selectionEdges } from "./selection";
@@ -168,12 +168,12 @@ const tabAddingRows: Command = (state, dispatch) => {
   if (!dispatch) return true;
   let added: Transaction | undefined;
   if (!addRowAfter(state, (tr) => (added = tr)) || !added) return false;
-  // Into the added row's first cell, the first place after the cell the cursor is in. Found in the
-  // step's own document: applying it to the state would run other plugins' appended changes too.
-  const { $head } = state.selection;
-  let depth = $head.depth;
-  while (depth > 0 && !isCell($head.node(depth))) depth--;
-  const next = Selection.findFrom(added.doc.resolve(added.mapping.map($head.after(depth))), 1, true);
+  // Into the added row's first cell, the first place after the cell Tab moves from (a cell
+  // selection's last, as `goToNextCell` decides). Found in the step's own document: applying it to
+  // the state would run other plugins' appended changes too.
+  const $cell = selectionCell(state);
+  const after = $cell.pos + ($cell.nodeAfter?.nodeSize ?? 0);
+  const next = Selection.findFrom(added.doc.resolve(added.mapping.map(after)), 1, true);
   dispatch((next ? added.setSelection(next) : added).scrollIntoView());
   return true;
 };

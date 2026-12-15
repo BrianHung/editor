@@ -1,4 +1,4 @@
-import { normalizeLanguage } from "@editor-components/code-block";
+import { normalizeCodeLanguage } from "@editor-components/code-block";
 import { defineMarkdown, formatAttrs, type MarkdownItPlugin, type MarkdownSerializerState, parseAttrs, type Token } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 
@@ -10,7 +10,7 @@ function infoAttrs(token: Token) {
   const info = token.info.trim();
   const attrs = parseAttrs(info);
   return {
-    language: normalizeLanguage(/^[^\s{]*/.exec(info)?.[0] ?? ""),
+    language: normalizeCodeLanguage(/^[^\s{]*/.exec(info)?.[0] ?? ""),
     wrap: "wrap" in attrs,
     // Mermaid's (@editor-components/mermaid): whether the diagram shows its code, its picture or both.
     preview: attrs.preview ?? null,

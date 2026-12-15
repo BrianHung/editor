@@ -1,6 +1,6 @@
 import { isInCode, textSlice } from "@editor-components/core";
 import { Plugin, PluginKey } from "prosemirror-state";
-import { normalizeLanguage } from "./languages";
+import { normalizeCodeLanguage } from "./languages";
 
 /** One key for every copy, so an editor given code blocks twice keeps one paste handler. */
 const key = new PluginKey("code-block-vscode-paste");
@@ -38,10 +38,13 @@ export const vscodePastePlugin = (as: "code" | "lines" = "code") =>
           return true;
         }
         // In place of the textblock, or after it where the paste splits it (a list item's first block is its paragraph).
-        const parent = $from.node(-1);
-        const index = $from.index(-1);
-        if (!parent.canReplaceWith(index, index + 1, type) && !parent.canReplaceWith(index + 1, index + 1, type)) return false;
-        const block = type.create({ language: normalizeLanguage(mode) }, view.state.schema.text(text));
+        // Over a selected block or the whole document, there is no textblock to stand in for.
+        if ($from.parent.isTextblock) {
+          const parent = $from.node(-1);
+          const index = $from.index(-1);
+          if (!parent.canReplaceWith(index, index + 1, type) && !parent.canReplaceWith(index + 1, index + 1, type)) return false;
+        }
+        const block = type.create({ language: normalizeCodeLanguage(mode) }, view.state.schema.text(text));
         view.dispatch(view.state.tr.replaceSelectionWith(block).scrollIntoView());
         return true;
       },

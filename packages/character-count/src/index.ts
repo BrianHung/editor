@@ -12,8 +12,8 @@ export interface CharacterCount {
 }
 
 /*
- * What counts: the text, with a leaf that reads as text (a mention, an equation) counted as it reads
- * (`leafText`: a mention's "@Ada"), a line break as one character, and other leaves (an image, a
+ * What counts: the text, with a leaf that reads as text counted as it reads (`leafText`: a
+ * mention's "@Ada", an equation's TeX), a line break as one character, and other leaves (an image, a
  * divider) as nothing. Blocks don't add characters between them, but do separate words.
  */
 

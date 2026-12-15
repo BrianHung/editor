@@ -99,7 +99,7 @@ export interface ResizeProps extends PartProps<"div"> {
  * A handle to resize the block from one side, `[data-slot=media-resize][data-side]`. Not drawn
  * while the block can't be edited, isn't showing its source, or spans the column.
  */
-export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ side, render, ...props }, ref) {
+export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ side, onKeyDown, onPointerDown, render, ...props }, ref) {
   const block = useMediaBlock();
   const labels = useMediaLabels();
   if (!block.editable || block.status !== "ready" || (side !== "bottom" && block.spans)) return null;
@@ -117,8 +117,14 @@ export const Resize = forwardRef<HTMLDivElement, ResizeProps>(function Resize({ 
         ref={ref}
         data-slot="media-resize"
         data-side={side}
-        onPointerDown={block.startResize(side)}
-        onKeyDown={block.resizeByKey(side)}
+        onPointerDown={(e) => {
+          onPointerDown?.(e);
+          if (!e.defaultPrevented) block.startResize(side)(e);
+        }}
+        onKeyDown={(e) => {
+          onKeyDown?.(e);
+          if (!e.defaultPrevented) block.resizeByKey(side)(e);
+        }}
       />
     </Part>
   );
@@ -190,23 +196,25 @@ export const Status = forwardRef<HTMLDivElement, PartProps<"div">>(function Stat
     );
   if (block.status === "failed" || block.status === "stale")
     return (
-      <div {...props} ref={ref} data-slot="media-status" data-state={block.status}>
-        {children ?? (
-          <>
-            <span role="alert">{block.status === "stale" ? labels.stale : labels.failed}</span>
-            {!block.preview && name}
-            {block.canRetry ? (
-              <button type="button" data-slot="media-retry" disabled={!block.editable} onClick={block.retry}>
-                {labels.retry}
-              </button>
-            ) : (
-              <button type="button" data-slot="media-remove" disabled={!block.editable} onClick={block.remove}>
-                {labels.remove}
-              </button>
-            )}
-          </>
-        )}
-      </div>
+      <Part render={render}>
+        <div {...props} ref={ref} data-slot="media-status" data-state={block.status}>
+          {children ?? (
+            <>
+              <span role="alert">{block.status === "stale" ? labels.stale : labels.failed}</span>
+              {!block.preview && name}
+              {block.canRetry ? (
+                <button type="button" data-slot="media-retry" disabled={!block.editable} onClick={block.retry}>
+                  {labels.retry}
+                </button>
+              ) : (
+                <button type="button" data-slot="media-remove" disabled={!block.editable} onClick={block.remove}>
+                  {labels.remove}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </Part>
     );
   return null;
 });

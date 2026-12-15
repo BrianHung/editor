@@ -126,7 +126,7 @@ export function CodeLanguageMenu({
       open={menu.open}
       onOpenChange={(next, { reason }) => {
         // A click elsewhere leaves focus where it went; Escape gives it back to the code.
-        if (!next && menu.open) menu.close(reason === "escape-key");
+        if (!next && menu.open) menu.close({ focus: reason === "escape-key" });
       }}
       autoHighlight
     >

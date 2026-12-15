@@ -69,7 +69,7 @@ export const Add = forwardRef<HTMLButtonElement, AddProps>(function Add({ insert
       onClick={(e) => {
         onClick?.(e);
         const { block } = handle;
-        if (!view || !block) return;
+        if (e.defaultPrevented || !view || !block) return;
         if (!addBlock(block.from, { above: e.altKey })(view.state, view.dispatch)) return;
         // Typed in a transaction of its own: autocomplete opens a list only on text typed at the cursor.
         if (insertText) view.dispatch(view.state.tr.insertText(insertText));
@@ -112,13 +112,13 @@ export const Drag = forwardRef<HTMLButtonElement, DragProps>(function Drag({ onM
         onMouseDown?.(e);
       }}
       onDragStart={(e) => {
-        handle.dragProps.onDragStart(e);
         onDragStart?.(e);
+        if (!e.defaultPrevented) handle.dragProps.onDragStart(e);
       }}
       onClick={(e) => {
         onClick?.(e);
         // A pointer's click (a key's has no detail, and the menu handles it); a drag ends in none.
-        if (e.detail === 0 || openAtPress.current) return;
+        if (e.defaultPrevented || e.detail === 0 || openAtPress.current) return;
         handle.setMenuOpen(true);
       }}
     />

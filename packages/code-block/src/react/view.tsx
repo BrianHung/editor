@@ -1,7 +1,7 @@
 import {
   closeCodeLanguageMenu,
   deleteCodeBlockAt,
-  languageLabel,
+  codeLanguageLabel,
   openCodeLanguageMenuAt,
   toggleCodeCaptionAt,
   toggleCodeWrapAt,
@@ -57,7 +57,7 @@ function useCodeBlockState(): UseCodeBlock {
   return {
     node,
     language,
-    label: languageLabel(language) || labels.plainText,
+    label: codeLanguageLabel(language) || labels.plainText,
     editable,
     menuOpen,
     setMenuOpen,

@@ -100,6 +100,8 @@ export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFT
     return () => {
       awareness.off("change", onChange);
       awareness.doc.off("afterTransaction", onTransaction);
+      // Let go of the document with the view, unless a later view of this extension has taken it.
+      if (ownerDocument === view.dom.ownerDocument) ownerDocument = null;
     };
   });
 
@@ -145,10 +147,22 @@ export function defineYjsPositions(): Extension {
   const keep = (state: EditorState) => {
     const binding = bindingOf(state);
     if (!binding) return;
+    const had = last.get(binding);
+    // The same document (the selection moved): only positions new since are made, none found again.
+    if (had && kept.get(state.doc) === had) {
+      for (const list of facetValue(state, keptPositions))
+        for (const { pos, assoc } of list(state)) {
+          const key = keyOf(pos, assoc);
+          if (had.positions.has(key)) continue;
+          const relative = relativeOf(binding, pos, assoc);
+          if (relative) had.positions.set(key, relative);
+        }
+      return;
+    }
     // A position kept before that is still where one is wanted stays as it was: if its text was
     // deleted, it still names that text, so an undo that puts the text back puts it back inside.
     const before = new Map<string, Y.RelativePosition>();
-    for (const [key, relative] of last.get(binding)?.positions ?? []) {
+    for (const [key, relative] of had?.positions ?? []) {
       const pos = relativePositionToAbsolutePosition(binding.doc, binding.type, relative, binding.mapping);
       const at = keyOf(pos ?? -1, key.endsWith(":1") ? 1 : -1);
       if (pos !== null && !before.has(at)) before.set(at, relative);

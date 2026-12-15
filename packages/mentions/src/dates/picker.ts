@@ -38,12 +38,12 @@ export const dateValueOf = (node: Node | null | undefined): Required<DateValue> 
     : null;
 
 /**
- * A mention of a day or a time, or a range of either, given as ISO 8601 (`normalizeDate`):
+ * The attributes of a mention of a day or a time, or a range of either, given as ISO 8601 (`normalizeDate`):
  * `kind: "date"`, its `date`, `end`, `timeZone` and `format`; as its id the date, or a range as ISO
  * 8601 writes one (`2026-12-10/2026-12-12`); and as its label the date written out in English
  * ("December 25, 2026", `dateLabel`), which is its plain text whoever wrote it. Null when it isn't a date.
  */
-export const dateMention = (value: string | DateValue): MentionAttrs | null => {
+export const dateMentionAttrs = (value: string | DateValue): MentionAttrs | null => {
   const date = normalizeDate(value);
   if (!date) return null;
   return { id: date.end === null ? date.date : `${date.date}/${date.end}`, kind: "date", label: dateLabel(date), ...date };
@@ -147,7 +147,7 @@ export const setMentionDate =
     const node = state.doc.nodeAt(pos);
     const old = dateValueOf(node);
     const next = !old ? null : typeof value === "string" ? { ...old, date: value } : "date" in value ? { ...old, ...value } : changed(old, value);
-    const attrs = next && dateMention(next);
+    const attrs = next && dateMentionAttrs(next);
     if (!node || !attrs || Object.entries(attrs).every(([name, value]) => node.attrs[name] === value)) return false;
     dispatch?.(state.tr.setNodeMarkup(pos, null, { ...node.attrs, ...attrs }));
     return true;
@@ -165,7 +165,7 @@ export interface InsertDateMentionOptions {
 export const insertDateMention =
   (date: string | DateValue, { range, open = false }: InsertDateMentionOptions = {}): Command =>
   (state, dispatch) => {
-    const attrs = dateMention(date);
+    const attrs = dateMentionAttrs(date);
     if (!attrs) return false;
     const from = range?.from ?? state.selection.from;
     return insertMention(attrs, range)(state, dispatch && ((tr) => dispatch(open && hasDatePicker(state) ? addEffects(tr, setOpen.of(from)) : tr)));
@@ -196,11 +196,13 @@ function dateMentionAtCursor(state: EditorState): number | null {
 /**
  * Where the open mention at `pos` is after `tr`, or null when it went: by the steps' mapping (core's
  * `changedMapping`, which maps a whole-document replace by where the documents differ). Text typed
- * just before it moves it on; a new day for it, replacing it, keeps the start of what it replaced.
+ * just before it moves it on; a new day for it, replacing it, keeps its place. Deleted, its two
+ * ends meet, and the picker closes rather than move onto a mention that was after it.
  */
 function follow(pos: number, tr: Transaction): number | null {
-  const mapped = changedMapping(tr).map(pos, 1);
-  return isDateMention(tr.doc.nodeAt(mapped)) ? mapped : null;
+  const mapping = changedMapping(tr);
+  const from = mapping.map(pos, 1);
+  return mapping.map(pos + 1, -1) === from + 1 && isDateMention(tr.doc.nodeAt(from)) ? from : null;
 }
 
 /**

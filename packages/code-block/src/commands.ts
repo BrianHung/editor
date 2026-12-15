@@ -4,11 +4,10 @@ import type { Command, EditorState } from "prosemirror-state";
 import { Fragment, type ResolvedPos, Slice } from "prosemirror-model";
 import { Selection, TextSelection } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
-import { normalizeLanguage } from "./languages";
+import { normalizeCodeLanguage } from "./languages";
 import { figureAround } from "./caption";
 import { isCodeBlock, targetCodeBlock } from "./schema";
 
-/** One level of indent in code: two spaces. */
 const INDENT = "  ";
 
 /**
@@ -31,7 +30,7 @@ export const setCodeLanguage =
   (language: string, pos?: number): Command =>
   (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
-    const normal = normalizeLanguage(language);
+    const normal = normalizeCodeLanguage(language);
     if (!block || block.node.attrs.language === normal) return false;
     dispatch?.(state.tr.setNodeAttribute(block.pos, "language", normal));
     return true;
@@ -162,7 +161,8 @@ export const leaveCodeAfterFence: Command = (state, dispatch, view) => {
 export const leaveCodeBelow: Command = (state, dispatch, view) => {
   const { $head, empty } = state.selection;
   if (!empty || !isCodeBlock($head.parent) || $head.parent.textContent.includes("\n", $head.parentOffset)) return false;
-  const after = afterCode($head);
+  // The block itself, not its figure: a caption below takes the caret.
+  const after = $head.after();
   if (after !== state.doc.content.size || (view && !view.endOfTextblock("down"))) return false;
   return insertParagraph(after)(state, dispatch, view);
 };

@@ -260,7 +260,7 @@ export const toggleTableHeader =
         const cell = table.nodeAt(pos);
         if (cell) tr.setNodeMarkup(tablePos + 1 + pos, type, cell.attrs);
       }
-      dispatch(tr);
+      dispatch(closeHistory(tr));
     }
     return true;
   };

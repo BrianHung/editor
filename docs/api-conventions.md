@@ -84,6 +84,9 @@ defineCodeBlock();
   effect does. `useCompartment` does whichever its editor allows. A plugin reads such a facet as it
   runs (`facetValue`), not from `ctx.facet` as it is made: `swap` throws for a facet a part read
   that way. A swap lasts through any reconfigure but of its own compartment.
+- A plugin view reads such a facet in `update`, not only in its constructor: a swap keeps the
+  plugin view, so a value it read once (a presence, a callback) would stay the old one. When the
+  value changes, the view lets go of the old one and takes up the new.
 - Every exported `NodeSpec` is named `<node>Spec` (`codeBlockSpec`, `embedSpec`), for a schema of
   your own; one that makes a spec from options is `<node>Spec(options)` (`mentionSpec`). A spec that
   only its `define*` reads isn't exported.
@@ -323,7 +326,7 @@ where something shows; you put it in a popover of your own (Base UI's `Popover`,
 | `<part>Props` | Spread on one part: `dragProps` on a drag handle. |
 | `get<Part>Props(arg)` | Props that depend on an argument, from a function: `getLinkProps(heading)`, `getDragProps(axis)`. |
 | `menuOpen`, `setMenuOpen(open)` | A menu the hook keeps: Base UI's `open` and `onOpenChange`. Others follow the same pattern (`pickerOpen`, `setPickerOpen`). |
-| `close()` | Closes a popover that the editor opened (the link popover, find). |
+| `close(options?)` | Closes a popover that the editor opened (the link popover, find). It gives the text its focus back unless `{ focus: false }` (a click went elsewhere): `CloseOptions` from `@editor-components/react`, which a hook's own options extend (`MathCloseOptions` adds `exit`). |
 
 ### Anchors
 
@@ -360,6 +363,9 @@ the app's to keep. They render no classes, and no part takes `nodeProps`.
   `@editor-components/react`, so each takes it the same way. Node views and `Editor.Content` don't:
   ProseMirror owns their elements.
 - A name in an accessible name's place is `aria-label`, never a `label` prop of its own.
+- A part runs the app's handler first, then does its own work unless the app called
+  `e.preventDefault()`, as Base UI's parts do. It never replaces a handler it was given: a part
+  that must prevent the default itself (a press that keeps focus in the text) still calls the app's.
 
 ### `data-*` attributes
 

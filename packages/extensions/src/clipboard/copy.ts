@@ -39,7 +39,7 @@ function flatItemsAsLists(root: DocumentFragment | HTMLElement, doc: Document) {
       list.setAttribute("start", order);
       li.setAttribute("data-list-order", order);
     }
-    // What the list and the checkbox don't say, for pasting back here: a toggle, and whether it is folded.
+    // What the list and the checkbox don't say, for pasting back here: a toggle, and the list's own `collapsed`.
     if (kind === "toggle") li.setAttribute("data-list-kind", "toggle");
     if (item.hasAttribute("data-list-collapsed")) li.setAttribute("data-list-collapsed", "");
     if (kind === "task") li.append(checkboxInput(doc, item.hasAttribute("data-list-checked")));

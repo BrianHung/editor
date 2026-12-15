@@ -272,6 +272,24 @@ export class Uploads {
     presence.publish(entries);
   }
 
+  /** Presence was swapped for another: leave the old one at once, and tell the new one what this peer uploads. */
+  movePresence(old: UploadPresence | undefined) {
+    if (this.sent !== "[]") old?.publish([]);
+    this.sent = "[]";
+    this.publish();
+  }
+
+  /** Uploads whose transaction a filter refused (a length limit, a lock): never in the state, so let go of them now, presence included. */
+  refused(uploads: readonly Upload[]) {
+    for (const { id, preview } of uploads) {
+      this.files.delete(id);
+      this.current.delete(id);
+      this.answer(id, false);
+      URL.revokeObjectURL(preview);
+    }
+    this.publish();
+  }
+
   /** What the block's spec takes from the upload's file. */
   fileAttrs(spec: MediaBlockSpec, id: string): Record<string, unknown> {
     const file = this.files.get(id);

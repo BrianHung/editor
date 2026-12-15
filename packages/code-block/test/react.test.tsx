@@ -53,7 +53,7 @@ test("the language button opens the menu at itself; pick sets the language and h
   expect(picked).toEqual(["python"]);
 
   await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Language: Python" })));
-  await act(async () => menu.close(false));
+  await act(async () => menu.close({ focus: false }));
   expect(menu.open).toBe(false);
 
   // One the list lacks is offered first.

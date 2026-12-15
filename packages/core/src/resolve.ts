@@ -91,6 +91,8 @@ export interface Made {
   bindings: ReadonlyMap<Part, PartMade<Bindings>>;
   /** Each keymap's plugin, with the bindings and the keys it kept. */
   keymaps: ReadonlyMap<Part, { from: Bindings; left: string | null; plugin: Plugin }>;
+  /** The keys each command is bound to once higher keymaps' `null`s took theirs, for `keysOf`. */
+  commandKeys: ReadonlyMap<Command, ReadonlySet<string>>;
   /** The one input-rules plugin and the one node-views plugin, with what each was made from. */
   rulesPlugin: { from: readonly InputRule[]; plugin: Plugin } | null;
   viewsPlugin: { from: Readonly<Record<string, NodeViewConstructor>>; plugin: Plugin } | null;
@@ -181,6 +183,7 @@ export function resolveExtension<E extends Extension>(
   };
   const made = { plugins: new Map<Part, PartMade<Plugin>>(), rules: new Map<Part, PartMade<InputRule>>(), bindings: new Map<Part, PartMade<Bindings>>() };
   const keymaps = new Map<Part, { from: Bindings; left: string | null; plugin: Plugin }>();
+  const commandKeys = new Map<Command, Set<string>>();
   const plugins: Plugin[] = [];
   const rules: InputRule[] = [];
   const views: Record<string, NodeViewConstructor> = {};
@@ -206,6 +209,7 @@ export function resolveExtension<E extends Extension>(
         had = { from: bindings, left, plugin: composingKeymap(Object.fromEntries(kept.filter((entry): entry is [string, Command] => !!entry[1]))) };
       keymaps.set(part, had);
       plugins.push(had.plugin);
+      for (const [key, command] of kept) if (command) commandKeys.set(command, (commandKeys.get(command) ?? new Set()).add(key));
       for (const [key, command] of Object.entries(bindings)) if (command === null) unbound.add(normalizeKey(key));
     } else if (isInput(part, facets.inputRules)) {
       if (rulesAt < 0) rulesAt = plugins.length;
@@ -237,7 +241,7 @@ export function resolveExtension<E extends Extension>(
   const marks = Object.keys(markComponents).length ? markComponents : NONE;
   const components = old && sameRecord(old.components.nodes, nodes) && sameRecord(old.components.marks, marks) ? old.components : { nodes, marks };
   // A new configuration gets a new plugin to mark it, so its states are found to have its values.
-  const built = configuration(values, extension, contents, compartments, { parts, ...made, keymaps, rulesPlugin, viewsPlugin, components }, applySwaps);
+  const built = configuration(values, extension, contents, compartments, { parts, ...made, keymaps, commandKeys, rulesPlugin, viewsPlugin, components }, applySwaps);
   plugins.push(built.plugin);
   const out = firstOfEachKey(plugins);
   built.plugins = out;

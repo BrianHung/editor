@@ -208,6 +208,7 @@ interface OpenState extends MarkdownSerializerState {
   readonly nodes: Record<string, NodeSerializer>;
   readonly marks: Record<string, MarkSerializerSpec>;
   readonly out: string;
+  flushClose(size?: number): void;
 }
 
 /**
@@ -222,6 +223,13 @@ const SerializerState = MarkdownSerializerState as unknown as new (
 
 /** `state`, with its writers (see `OpenState`). */
 const open = (state: MarkdownSerializerState): OpenState => state as OpenState;
+
+/**
+ * Put the next block on the line after the block just written, with no blank line between them, as
+ * a tight list's items are: for blocks markdown-it reads as two without one (a fence beside a
+ * paragraph), in an item of a list that must read back tight.
+ */
+export const skipBlankLine = (state: MarkdownSerializerState): void => open(state).flushClose(1);
 
 /**
  * `node`'s inline content as Markdown, as `state.renderInline` writes it, as a string: written by a

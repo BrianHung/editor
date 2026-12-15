@@ -64,7 +64,7 @@ function columnBefore($cursor: ResolvedPos, depth: number): number | null {
  * bold); a column ending with anything else (a divider, a table, captioned code) has that block
  * selected instead, as Backspace after it on the page does.
  */
-const backspace: Command = (state, dispatch) => {
+export const columnBackspace: Command = (state, dispatch) => {
   const $cursor = state.selection instanceof TextSelection ? state.selection.$cursor : null;
   if (!$cursor || $cursor.parentOffset > 0 || !joins($cursor.parent)) return false;
   const depth = columnDepth($cursor);
@@ -108,6 +108,3 @@ export const columnKeys: Record<string, Command> = {
   ArrowDown: arrow("down"),
   ArrowRight: arrow("right"),
 };
-
-/** Backspace across a column's start, as a handler of core's `deleteBackward`. */
-export const columnBackspace: Command = backspace;

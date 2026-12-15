@@ -1,9 +1,9 @@
-import { type Comment, commentsOf, removeComment, setActiveComment } from "@editor-components/comments";
+import { type CommentRange, commentsOf, removeComment, setActiveComment } from "@editor-components/comments";
 import { rangeAnchor, shallowEqual, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 
-/** A comment with a way to find it on screen. */
-export interface CommentWithAnchor extends Comment {
+/** A comment's range with a way to find it on screen. */
+export interface CommentRangeWithAnchor extends CommentRange {
   /** Its text's box, measured each time it is asked: a popover's `anchor`, or a margin thread's top. Null before the view mounts. */
   anchor: VirtualAnchor | null;
 }
@@ -11,7 +11,7 @@ export interface CommentWithAnchor extends Comment {
 /** What `useComments` returns. */
 export interface UseComments {
   /** Every comment, in the order they were added, orphaned ones included. */
-  comments: readonly CommentWithAnchor[];
+  comments: readonly CommentRangeWithAnchor[];
   /** The active comment's id, or null. */
   active: string | null;
   /** Make a comment active, or none. */

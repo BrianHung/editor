@@ -3,7 +3,7 @@ import { type Attrs, Fragment, type Node, NodeRange, type NodeType, type Resolve
 import { AllSelection, type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { canJoin, findWrapping, liftTarget, Mapping, ReplaceAroundStep } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
-import { holdsItems } from "../utils/list";
+import { holdsItems, setItemsListType } from "../utils/list";
 import { sharedAttrs } from "../utils/schema";
 import { hasTitle } from "../utils/titled";
 
@@ -291,12 +291,7 @@ function listRuns(ranges: readonly NodeRange[], type: NodeType): ListRun[] | nul
  * their block ids stay as they were. The last run first, so the positions before it hold.
  */
 function changeLists(tr: Transaction, runs: readonly ListRun[], type: NodeType) {
-  for (const { pos, list, start, end } of [...runs].reverse()) {
-    const first = start === pos + 1;
-    if (end < pos + list.nodeSize - 1) tr.split(end);
-    if (!first) tr.split(start);
-    tr.setNodeMarkup(first ? pos : start + 1, type, sharedAttrs(list, type));
-  }
+  for (const run of [...runs].reverse()) setItemsListType(tr, run, type, sharedAttrs(run.list, type));
 }
 
 /**

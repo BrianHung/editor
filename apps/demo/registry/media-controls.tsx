@@ -279,7 +279,7 @@ export function MediaPicker({
     <Popover.Root
       open={picker.open}
       onOpenChange={(next, { reason }) => {
-        if (!next) picker.close(reason === "escape-key");
+        if (!next) picker.close({ focus: reason === "escape-key" });
       }}
     >
       <Popover.Portal container={container}>

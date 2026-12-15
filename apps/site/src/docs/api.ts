@@ -704,7 +704,7 @@ export const codeCommands: [string, string][] = [
   ],
   ["codeLanguages", "The languages a menu offers, each `{ id, label }`. A language is stored in lower case with its alias resolved (`ts` is `typescript`)."],
   [
-    "normalizeLanguage(text), languageLabel(id)",
+    "normalizeCodeLanguage(text), codeLanguageLabel(id)",
     'For a header of your own, without React: what to store for a typed or pasted language (`" TS "` is `"typescript"`), and its name (`"TypeScript"`).',
   ],
   [

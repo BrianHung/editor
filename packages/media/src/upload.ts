@@ -5,7 +5,7 @@ import { givingWay, mediaAt, mediaInsertPoint, placeMedia } from "./commands";
 import { uploadsOf } from "./plugin";
 import { mediaSpec, specFor } from "./spec";
 import { addUploads, mediaKey, type Upload, uploadAt, uploadOf, uploadDone, uploadRetried } from "./state";
-import { bookkeeping, marker, setAttrs } from "./uploads";
+import { bookkeeping, marker, setAttrs, type Uploads } from "./uploads";
 
 /* Uploading files into media blocks: new blocks for dropped and pasted files, a block's source, a retry. */
 
@@ -52,8 +52,17 @@ export async function uploadMedia(
   const outcomes = started.map((upload) => uploads.outcome(upload.id));
   uploads.publish(started);
   view.dispatch(addEffects(tr, addUploads.of(started)).scrollIntoView());
+  if (!startedIn(view.state, uploads, started)) return false;
   await Promise.all(outcomes);
   return true;
+}
+
+/** Whether `started` went in with their transaction; if a filter refused it, `uploads` lets go of them. */
+function startedIn(state: EditorState, uploads: Uploads, started: readonly Upload[]): boolean {
+  const ids = new Set(started.map((u) => u.id));
+  if (mediaKey.getState(state)?.uploads.some((u) => ids.has(u.id))) return true;
+  uploads.refused(started);
+  return false;
 }
 
 /** The media block at `pos`, or the selected one, with its spec. */
@@ -86,7 +95,7 @@ export function replaceMedia(view: EditorView, file: File, pos?: number): Promis
   const tr = setAttrs(view.state.tr, block.pos, { ...fileAttrs, ...marker(upload.id, file.name) });
   if (running) addEffects(tr, uploadDone.of({ id: running.id }));
   view.dispatch(addEffects(bookkeeping(tr), addUploads.of([upload])));
-  return outcome;
+  return startedIn(view.state, uploads, [upload]) ? outcome : Promise.resolve(false);
 }
 
 /** Upload again the file that failed to upload into the media block at `pos` (the selected one by default). Resolves with whether it uploaded. */
@@ -94,7 +103,7 @@ export function retryMediaUpload(view: EditorView, pos?: number): Promise<boolea
   const block = blockAt(view.state, pos);
   const failed = block && uploadOf(view.state, block.pos);
   const uploads = uploadsOf(view);
-  if (!block || !failed?.failed || !uploads) return Promise.resolve(false);
+  if (!block || !failed?.failed || !uploads || !isEditable(view.state)) return Promise.resolve(false);
   const outcome = uploads.outcome(failed.id);
   // A block it put in is still marked; one that was there took back what it had, and takes the file again.
   const tr = failed.before

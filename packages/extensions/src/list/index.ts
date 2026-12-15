@@ -12,7 +12,6 @@ import { isTaskList } from "../utils/task";
 import { nodeType, sharedAttrs } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
 
-/** Whether a node is a list item. */
 const isItem = (node: Node) => node.type === node.type.schema.nodes.list_item;
 
 /** Whether the selection is an empty line that is a list item's own. */
