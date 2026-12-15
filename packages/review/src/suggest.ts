@@ -25,7 +25,7 @@ import {
 import { isHistoryTransaction } from "prosemirror-history";
 import { Fragment, type Mark, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import { AddMarkStep, RemoveMarkStep, ReplaceAroundStep, type Step } from "prosemirror-transform";
+import { AddMarkStep, RemoveMarkStep, ReplaceAroundStep, ReplaceStep, type Step } from "prosemirror-transform";
 
 const KINDS = ["insertion", "deletion", "modification"] as const;
 
@@ -213,6 +213,37 @@ function struckChanged(tr: Transaction): { pos: number; node: Node }[] {
 }
 
 /**
+ * `tr` with a cursor after what it put in place of the selection, where it left that range selected.
+ * `insertText` collapses the selection only when the range it replaces closes up, and text with a
+ * suggestion in it can't join a code block, so here it often doesn't: the next key would type over
+ * the one before.
+ */
+function typedOver(tr: Transaction, state: EditorState): Transaction {
+  const { from, to, empty } = state.selection;
+  const [step] = tr.steps;
+  if (empty || tr.selection.empty || tr.selectionSet || !(step instanceof ReplaceStep) || step.from !== from || step.to !== to) return tr;
+  return tr.setSelection(Selection.near(tr.doc.resolve(tr.mapping.map(to)), -1));
+}
+
+/**
+ * `tr` with the text it took a deletion mark off taken out. A join into a block that can't mark its
+ * text (a code block) clears the marks the block doesn't allow, and struck text would come back as
+ * the block's own.
+ */
+function droppingUnstruck(tr: Transaction): Transaction {
+  const cleared = tr.steps.flatMap((step, i) =>
+    step instanceof RemoveMarkStep && step.mark.type.name === "deletion" ? [{ from: step.from, to: step.to, after: tr.mapping.slice(i + 1) }] : [],
+  );
+  const start = tr.steps.length;
+  for (const { from, to, after } of cleared) {
+    const since = tr.mapping.slice(start);
+    const [a, b] = [since.map(after.map(from, 1), 1), since.map(after.map(to, -1), -1)];
+    if (a < b) tr.delete(a, b);
+  }
+  return tr;
+}
+
+/**
  * `tr` with its marks kept off struck blocks, where it only adds and removes marks: a mark over a
  * range holding one formats the rest, as a range deleted over one leaves it.
  */
@@ -238,6 +269,38 @@ function markingAroundStruck(tr: Transaction, state: EditorState): Transaction {
   return around.setSelection(tr.selection.map(around.doc, around.mapping));
 }
 
+/** `node`'s text if it is its block's own, not struck. */
+const ownText = (node: Node) => (node.text && !node.marks.some((mark) => mark.type.name === "deletion") ? node.text : "");
+
+/** The text of the block `$pos` is in, and how much of it is before `$pos`, struck text and breaks' marks left out. */
+function placeIn($pos: ResolvedPos): { text: string; at: number } {
+  let [text, at] = ["", 0];
+  $pos.parent.forEach((node, offset) => {
+    const own = ownText(node);
+    if (offset < $pos.parentOffset) at = text.length + own.slice(0, $pos.parentOffset - offset).replaceAll(BREAK, "").length;
+    text += own.replaceAll(BREAK, "");
+  });
+  return { text, at };
+}
+
+/**
+ * `proposal` with its cursor where `tr`'s is, in the same block. The library maps the selection
+ * back to before the edit and on through its record, which puts it after what was deleted.
+ */
+function placing(proposal: Transaction, tr: Transaction): Transaction {
+  const [want, $head] = [placeIn(tr.selection.$head).at, proposal.selection.$head];
+  if (!tr.selection.empty || placeIn($head).at === want) return proposal;
+  let [pos, seen] = [$head.start(), 0];
+  $head.parent.forEach((node, offset) => {
+    const own = ownText(node);
+    for (let i = 0; i < own.length && seen < want; i++) {
+      if (own[i] !== BREAK) seen++;
+      pos = $head.start() + offset + i + 1;
+    }
+  });
+  return proposal.setSelection(TextSelection.create(proposal.doc, pos));
+}
+
 /**
  * `tr`, recorded as suggestions, which no mode or filter rewrites again. A struck block is no longer
  * the document's: a range over all of it leaves it as it is, its own suggestion still, and records
@@ -246,7 +309,7 @@ function markingAroundStruck(tr: Transaction, state: EditorState): Transaction {
  * selected to show why.
  */
 function asProposal(edit: Transaction, state: EditorState): Transaction {
-  const tr = markingAroundStruck(edit, state);
+  const tr = markingAroundStruck(droppingUnstruck(typedOver(edit, state)), state);
   const struck = struckChanged(tr);
   const into = struck.find(({ pos, node }) => tr.mapping.map(pos, 1) < tr.mapping.map(pos + node.nodeSize, -1));
   if (into) return state.tr.setSelection(NodeSelection.create(state.doc, into.pos)).scrollIntoView();
@@ -257,15 +320,17 @@ function asProposal(edit: Transaction, state: EditorState): Transaction {
   } catch {
     // Recorded as the blocks replaced, below.
   }
-  // The library's record is kept where history can undo it, its selection isn't in a block it
-  // struck out (where typing on is refused), it leaves the struck blocks deleted whole as they were
-  // rather than taking them into its own suggestion, and it settles as the edit was made.
+  // The library's record is kept where history can undo it, its cursor is in the block the edit's
+  // is (where in it is set after) and not in a block it struck out (where typing on is refused), it
+  // leaves the struck blocks deleted whole as they were rather than taking them into its own
+  // suggestion, and it settles as the edit was made.
   const exact = (proposal: Transaction) =>
     proposal.steps.every(invertible) &&
     !isInStruck(proposal.selection.$head) &&
+    placeIn(proposal.selection.$head).text === placeIn(tr.selection.$head).text &&
     struck.every(({ pos, node }) => proposal.doc.nodeAt(proposal.mapping.map(pos, 1))?.eq(node)) &&
     settlesAsMade(state, tr, proposal);
-  const recorded = proposal && exact(proposal) ? proposal : replacingBlocks(tr, generateId);
+  const recorded = proposal && exact(proposal) ? placing(proposal, tr) : replacingBlocks(tr, generateId);
   return asSuggestion(recorded.setMeta(suggestChangesKey, { skip: true }));
 }
 

@@ -576,6 +576,38 @@ test("a range edit over a whole struck block leaves it as it is and records the 
   }
 });
 
+test("a join into a code block, which can't mark its text, leaves struck text out, and typing over a range that can't close up goes on after what was typed", () => {
+  const edits: [string, string, (editor: ReturnType<typeof setup>) => void, (editor: ReturnType<typeof setup>) => void][] = [
+    [
+      "Delete at a code block's end, before a block whose text is struck",
+      "<pre><code>x</code></pre><h2>y</h2><p>z</p>",
+      ({ view }) => view.dispatch(view.state.tr.delete(4, 5)),
+      ({ view, select, press }) => (select(2), press("Delete") || view.dispatch(view.state.tr.delete(2, 4))),
+    ],
+    [
+      "typing from a code block into text with a suggestion in it",
+      "<pre><code>ab</code></pre><p>cd</p>",
+      ({ type, select }) => (select(7), type("X")),
+      ({ type, select }) => (select(2, 6), type("new")),
+    ],
+  ];
+  for (const [name, content, suggest, edit] of edits) {
+    current?.destroy();
+    const editor = suggesting(content);
+    suggest(editor);
+    const made = setup(union(defineBasicExtension(), defineMode("edit")), "<p></p>");
+    let accepted = editor.view.state.doc;
+    acceptAllChanges(setMode(editor.view.state, "edit"), (tr) => void (accepted = tr.doc));
+    made.view.dispatch(made.view.state.tr.replaceWith(0, made.view.state.doc.content.size, made.view.state.schema.nodeFromJSON(accepted.toJSON()).content));
+    edit(editor);
+    edit(made);
+    editor.view.updateState(setMode(editor.view.state, "edit"));
+    editor.run(acceptAllChanges);
+    expect(editor.view.state.doc.textContent, name).toBe(made.view.state.doc.textContent);
+    made.destroy();
+  }
+});
+
 test("an edit beside a list whose type change is suggested, inside it, records without throwing and settles exactly", () => {
   const { view, select, type, press, run } = suggesting("<hr><ul><li><p>alpha</p></li><li><p>alpha one gamma</p></li></ul>");
   const before = view.state.doc;
@@ -598,8 +630,8 @@ test("an edit beside a list whose type change is suggested, inside it, records w
   expect(marked).toBe(false);
 });
 
-test("a chain of edits in the suggest mode, accepted, gives what the same chain gives in the edit mode", () => {
-  let seed = 4242;
+test("a chain of edits in the suggest mode, accepted, gives what the same chain gives in the edit mode: exactly, or beside a struck block the same text", () => {
+  let seed = 0;
   const random = (n: number) => {
     seed = (seed * 1103515245 + 12345) % 2 ** 31;
     return Math.floor((seed / 2 ** 31) * n);
@@ -629,8 +661,22 @@ test("a chain of edits in the suggest mode, accepted, gives what the same chain 
     acceptAllChanges(setMode(state, "edit"), (made) => void (tr = made));
     return tr;
   };
-  let [made, refused] = [0, 0];
-  for (let round = 0; round < 150; round++) {
+  /**
+   * `doc`'s text, each character with its marks but whitespace: ProseMirror's toggleMark leaves
+   * whitespace at a selection's ends unmarked, judged by the text node there, and suggestions part
+   * text into more nodes.
+   */
+  const textOf = (doc: Node) => {
+    const chars: string[] = [];
+    doc.descendants((node) => {
+      for (const char of node.text ?? "") chars.push(/\s/.test(char) ? char : `${char}${node.marks.map((mark) => mark.type.name).join("+")}`);
+    });
+    return chars.join(" ");
+  };
+  let [made, refused, laidOut] = [0, 0, 0];
+  for (let round = 0; round < 1000; round++) {
+    // Twenty seeds, fifty rounds each.
+    if (round % 50 === 0) seed = 4242 + round;
     const html = Array.from({ length: 2 + random(4) }, block).join("");
     const edited = setup(union(defineBasicExtension(), defineMode("edit")), html);
     current?.destroy();
@@ -662,10 +708,21 @@ test("a chain of edits in the suggest mode, accepted, gives what the same chain 
       }
       edit(edited, accepted.mapping.map(from), accepted.mapping.map(to));
       made++;
-      expect(settled(suggested.view.state).doc.toString(), `round ${round}, edit ${i} on ${html}`).toBe(edited.view.state.doc.toString());
+      const [got, want] = [settled(suggested.view.state).doc, edited.view.state.doc];
+      const where = `round ${round}, edit ${i} on ${html}: ${before}`;
+      let struck = false;
+      before.descendants((node) => !(struck ||= node.isBlock && node.marks.some((mark) => mark.type.name === "deletion")));
+      if (!struck || got.toString() === want.toString()) expect(got.toString(), where).toBe(want.toString());
+      else {
+        // Beside a struck block, the blocks may be parted otherwise: a list keeps its struck items,
+        // and text holding a suggestion can't join a code block.
+        expect(textOf(got), where).toBe(textOf(want));
+        laidOut++;
+      }
     }
     edited.destroy();
   }
-  expect(made).toBeGreaterThan(300);
+  expect(made).toBeGreaterThan(2000);
   expect(refused).toBeLessThan(made / 4);
-});
+  expect(laidOut).toBeLessThan(made / 50);
+}, 30_000);
