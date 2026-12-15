@@ -44,7 +44,7 @@ export interface ClipboardOptions {
 export function defineClipboard({ colors, plainText = "blocks", tableText = "markdown" }: ClipboardOptions = {}) {
   // Plain text at the lowest priority, so any other extension's (Markdown's `defineMarkdownCopy`, math's) is used instead.
   const text = withPriority(
-    definePlugin(() => new Plugin({ props: { clipboardTextSerializer: (slice) => clipboardText(slice, plainText) } })),
+    definePlugin(() => new Plugin({ props: { clipboardTextSerializer: (slice, view) => clipboardText(slice, plainText, view.state.selection.$from) } })),
     Priority.lowest,
   );
   const html = definePlugin(

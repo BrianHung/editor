@@ -93,7 +93,7 @@
 
   /* A box of text at the top level (code, a quote, a callout) is as far from the blocks around it as their
      text is, past the gap between blocks. */
-  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre, blockquote, aside) {
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote, aside) {
     margin-block: calc(var(--editor-block-gap) + var(--editor-block-padding-block)) var(--editor-block-padding-block);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre) {

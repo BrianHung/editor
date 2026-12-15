@@ -330,7 +330,11 @@ export const composerCommands: string[][] = [
     "`connectComposer(view, handlers)`",
     "Gives a view `onSend`, `onRefused`, `onCancel`, `onEditLast`, `onFiles` and `upload`, without React; returns the disconnect.",
   ],
-  ["`configureComposer({ editing, placeholder })`", "Sets the edit mode and the placeholder, without React."],
+  ["`configureComposer({ editing, placeholder, streaming })`", "Sets the edit mode, the placeholder and whether a reply streams, without React."],
+  [
+    "`definePasteAsAttachment({ minLength })`",
+    "A paste of `minLength` characters or more (5,000 by default) goes to the tray as `Pasted text.txt`, not into the text. Needs `attachments`.",
+  ],
   ["`addAttachments(files)`, `removeAttachment(id)`, `retryAttachment(id)`", "The tray, without React."],
 ];
 
@@ -353,10 +357,6 @@ export const keyBehaviours: string[][] = [
   ["`continueListOnSend()`", "In a list, the send and new-line keys start the next item, and on an empty item leave the list."],
   ["`recallOnArrows()`", "↑ in an empty box brings back the messages sent from it, newest first; ↓ goes forward, back to an empty box."],
   ["`ignoreKeys(keys)`", "The keys do nothing in the box, the browser's own (⌘B) included."],
-  [
-    "`definePasteAsAttachment({ minLength })`",
-    "A paste of `minLength` characters or more (5,000 by default) goes to the tray as `Pasted text.txt`, not into the text. Needs `attachments`.",
-  ],
 ];
 
 export const featureCommands: string[][] = [

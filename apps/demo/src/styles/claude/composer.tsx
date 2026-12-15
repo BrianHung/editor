@@ -238,8 +238,9 @@ const claudeMessage = () =>
     editLink.bind([]),
     defineMessage({
       blocks: ["list", "quote", "code"],
+      // Tab leaves the box, as on claude.ai.
       code: { fenceOn: "enter", leaveOnClosingFence: true, leaveOnTripleEnter: false, indentUnit: null },
-      // A pasted table as tab-separated lines, as claude.ai takes one; Tab leaves the box, as there.
+      // A pasted table as tab-separated lines, as claude.ai takes one.
       tableText: "lines",
       history: { groupWords: true },
     }),

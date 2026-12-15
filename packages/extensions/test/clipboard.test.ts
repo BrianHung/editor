@@ -541,6 +541,12 @@ describe("in a message box: no tables, a line per block", () => {
     ed.select(1);
     paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><p>Ada</p><p>L</p></td><td>36</td></tr></table>" });
     expect(ed.view.state.doc.toString()).toBe('doc(paragraph("Name\\tAge"), paragraph("Ada L\\t36"))');
+    // A short row keeps its tabs, so its columns stay in line.
+    const html = normalizePastedHTML("<table><tr><td>a</td><td>b</td><td>c</td></tr><tr><td>d</td></tr></table>", document, {
+      tables: false,
+      tableText: "lines",
+    });
+    expect([...new DOMParser().parseFromString(html, "text/html").body.querySelectorAll("p")].map((p) => p.textContent)).toEqual(["a\tb\tc", "d\t\t"]);
   });
 
   test("with tables in the schema, a pasted table is a table", () => {
@@ -571,6 +577,19 @@ describe("in a message box: no tables, a line per block", () => {
     const ed = (current = setup(message, "<ul><li><p>one</p></li><li><p>two</p></li></ul>"));
     ed.select(3, 13);
     expect(clipboardText(ed.view.state.selection.content(), "lines")).toBe("- one\n- two");
+  });
+
+  test("two nested items selected from their text keep one marker each", () => {
+    const ed = (current = setup(message, "<ul><li><p>outer</p><ul><li><p>a1</p></li><li><p>b2</p></li></ul></li></ul>"));
+    ed.select(11, 19);
+    expect(clipboardText(ed.view.state.selection.content(), "lines", ed.view.state.selection.$from)).toBe("- a1\n- b");
+  });
+
+  test("part of an ordered list counts from the first item copied", () => {
+    const ed = (current = setup(message, "<ol><li><p>one</p></li><li><p>two</p></li><li><p>three</p></li><li><p>four</p></li></ol>"));
+    ed.select(17, 28);
+    expect(clipboardText(ed.view.state.selection.content(), "lines", ed.view.state.selection.$from)).toBe("3. three\n4. fo");
+    expect(ed.view.serializeForClipboard(ed.view.state.selection.content()).text).toBe("3. three\n4. fo");
   });
 
   test("part of one list item is its words alone", () => {

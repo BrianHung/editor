@@ -60,7 +60,7 @@
        --editor-code-block-background (to --editor-code-background), --editor-code-block-radius (to
        --editor-radius), --editor-code-tab-size, a tab's width (the page's), --editor-code-block-font-size
        (0.85em) and -line-height (the text's), and --editor-code-block-margin-block, the room around a
-       block at the top level (the boxes') */
+       block at the top level (the boxes'; a captioned block is a figure, and keeps them) */
     --editor-code-block-padding-block: 1rem;
     --editor-code-block-padding-inline: 1rem;
     /* How a code block's lines break until it is set to wrap (Wrap code): pre scrolls them sideways,

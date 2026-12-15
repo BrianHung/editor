@@ -41,35 +41,28 @@ function lineStarts(state: EditorState): number[] | null {
   return starts;
 }
 
-/** Tab in code indents by `unit`: at the cursor when nothing is selected, or at the start of each selected line. */
-export const indentCodeWith =
-  (unit: string): Command =>
+const indentWith =
+  (unit: string, atCaret: boolean): Command =>
   (state, dispatch) => {
     const starts = lineStarts(state);
     if (!starts) return false;
-    if (!dispatch) return true;
-    const tr = state.tr;
-    if (state.selection.empty) tr.insertText(unit);
-    else for (const at of starts.reverse()) tr.insertText(unit, at);
-    dispatch(tr.scrollIntoView());
+    if (dispatch) {
+      const tr = state.tr;
+      if (atCaret && state.selection.empty) tr.insertText(unit);
+      else for (const at of starts.reverse()) tr.insertText(unit, at);
+      dispatch(tr.scrollIntoView());
+    }
     return true;
   };
+
+/** Tab in code indents by `unit`: at the cursor when nothing is selected, or at the start of each selected line. */
+export const indentCodeWith = (unit: string): Command => indentWith(unit, true);
 
 /**
  * Tab in code indents each line the selection touches by `unit` at its start, the caret's line
  * alone when nothing is selected, as a chat box with no editor's Tab does. Bind it on `indent`.
  */
-export const indentCodeLines =
-  (unit: string): Command =>
-  (state, dispatch) => {
-    const starts = lineStarts(state);
-    if (!starts) return false;
-    if (!dispatch) return true;
-    const tr = state.tr;
-    for (const at of starts.reverse()) tr.insertText(unit, at);
-    dispatch(tr.scrollIntoView());
-    return true;
-  };
+export const indentCodeLines = (unit: string): Command => indentWith(unit, false);
 
 /** Tab in code indents two spaces. */
 export const indentCode: Command = indentCodeWith(INDENT);

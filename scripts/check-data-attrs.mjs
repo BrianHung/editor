@@ -36,7 +36,7 @@ const STATES = new Set(
     "resizing",
     "selected",
     "small-text",
-
+    "streaming",
     "stuck",
     "submenu",
     "unsupported",
@@ -50,7 +50,6 @@ const STATES = new Set(
     // A popup part's membership, beside its own `data-slot`.
     "date-picker-part",
     "block-handle-part",
-    "streaming",
   ].map((name) => `data-${name}`),
 );
 

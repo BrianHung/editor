@@ -123,7 +123,7 @@ function tablesAsText(doc: Document, as: TableText) {
       // Its spaces and tabs kept, as ProseMirror reads text marked `pre`.
       p.style.whiteSpace = "pre-wrap";
       const all = Array.from({ length: width }, (_, i) => cells[i] ?? "");
-      p.textContent = as === "markdown" ? `| ${all.join(" | ")} |` : cells.join("\t");
+      p.textContent = as === "markdown" ? `| ${all.join(" | ")} |` : all.join("\t");
       return p;
     };
     const [head = [], ...body] = rows;

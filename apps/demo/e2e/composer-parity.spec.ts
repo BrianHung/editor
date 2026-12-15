@@ -87,10 +87,18 @@ test("Claude: a pasted table comes in as tab-separated lines; a long one as a ch
   await expect(text.locator(":scope > p")).toHaveCount(2);
 });
 
-test("ChatGPT: a pasted table stays a table", async ({ page }) => {
-  const { text } = await box(page, "ChatGPT");
+test("ChatGPT: a pasted table stays a table; a long one is a chip", async ({ page }) => {
+  const { scene, text } = await box(page, "ChatGPT");
   await paste(text, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ada</td><td>36</td></tr></table>" });
   await expect(text.locator("table tr")).toHaveText(["NameAge", "Ada36"]);
+  // A clipboard holds the table as text too, which is what is measured.
+  const row = ["A row of a long table", "with two cells"];
+  await paste(text, {
+    "text/html": `<table>${`<tr><td>${row[0]}</td><td>${row[1]}</td></tr>`.repeat(400)}</table>`,
+    "text/plain": Array(400).fill(row.join("\t")).join("\n"),
+  });
+  await expect(scene.locator("[data-slot=composer-attachment][data-pasted]")).toHaveCount(1);
+  await expect(text.locator("table tr")).toHaveCount(2);
 });
 
 test("ChatGPT: a paste under 10,000 characters is text; one past it a chip with the text on its own row under it", async ({ page }) => {

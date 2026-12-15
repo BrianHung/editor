@@ -11,6 +11,7 @@ import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponents, Editor, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { MediaUpload } from "@editor-components/media";
+import { defineTable } from "@editor-components/table";
 import type { Command as PMCommand } from "prosemirror-state";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
@@ -39,8 +40,10 @@ import { HOVER } from "./colors";
 import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, EFFORTS, insertApp, SearchHint, TOOLS, type Tool } from "./menus";
 
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#0285ff]";
-/** `+` and the mic: 36px circles, their glyphs in the tertiary text color. */
-// Its glyphs as bright as the app's heavier ones: the muted grey on SF's thinner strokes reads dimmer.
+/**
+ * `+` and the mic: 36px circles, their glyphs in the text's color, as bright as the app's heavier
+ * ones: the muted grey on SF's thinner strokes reads dimmer.
+ */
 const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-foreground) ${RING} ${HOVER}`;
 /** Send and voice: a filled circle, which doesn't shrink as it's pressed. */
 const SEND = `ml-1 size-(--editor-send-size) active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
@@ -108,9 +111,10 @@ export function ChatGPTComposer({
       recallOnArrows(),
       ignoreKeys(["Mod-e"]),
       editLink.bind([]),
+      defineTable({ resizable: false, stickyHeader: false }),
       defineMessage({
         mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
-        blocks: ["list", "quote", "code", "heading", "table"],
+        blocks: ["list", "quote", "code", "heading"],
         code: { indentUnit: "\t", pasteFromEditor: "lines", leaveOnClosingFence: true, leaveOnTripleEnter: false },
       }),
     );

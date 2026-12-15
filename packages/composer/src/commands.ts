@@ -170,8 +170,9 @@ export const attachText =
 
 /**
  * Put a text file from the tray back into the box as text, a paragraph a line (in code, its lines),
- * over the selection, and take it out of the tray: a pasted text's Edit. Applies to a file whose text is read. Like the
- * paste that put it in the tray, the move is not undone: undo can't bring the file back.
+ * over the selection, and take it out of the tray: a pasted text's Edit. Applies to a file whose
+ * text is read. Like the paste that put it in the tray, the move is not undone: undo can't bring
+ * the file back.
  */
 export const attachmentToText =
   (id: string): Command =>
@@ -179,7 +180,9 @@ export const attachmentToText =
     const text = view && attachmentsOf(state).some((a) => a.id === id) ? attachmentFilesOf(view)?.get(id)?.text : null;
     if (text == null || !state.schema.nodes.paragraph || !isEditable(state)) return false;
     if (dispatch) {
-      const put = state.selection.$from.parent.type.spec.code ? state.tr.insertText(text) : state.tr.replaceSelection(textLines(state.schema, text));
+      const put = state.selection.$from.parent.type.spec.code
+        ? state.tr.insertText(text.replace(/\r\n?/g, "\n"))
+        : state.tr.replaceSelection(textLines(state.schema, text));
       const tr = addEffects(put, detached.of(id)).setMeta("addToHistory", false);
       dispatch(tr.scrollIntoView());
     }

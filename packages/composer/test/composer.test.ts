@@ -788,7 +788,7 @@ test("attachmentToText puts a text file back in the box, a paragraph a line, and
 test("Edit with the caret in code puts the text back as lines of that code", () => {
   const { view, run } = (current = setup(union(defineComposer({ attachments: true }), defineBasicExtension()), "<pre><code>a</code></pre>"));
   connectComposer(view, {});
-  run(attachText("one\ntwo\nthree"));
+  run(attachText("one\r\ntwo\rthree"));
   view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
   run(attachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
   expect(view.state.doc.toString()).toBe('doc(code_block("aone\\ntwo\\nthree"))');
