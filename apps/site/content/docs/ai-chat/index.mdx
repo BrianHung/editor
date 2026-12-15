@@ -1,0 +1,183 @@
+---
+title: AI chat with the AI SDK
+description: The message box wired to useChat. It sends Markdown and files, stops a reply while it streams, and draws both sides of the conversation with Message.
+---
+
+import * as api from "@/docs/api";
+import { AiChatDemo } from "@/pages/examples/ai-chat/demo";
+import demo from "@/pages/examples/ai-chat/demo.tsx?raw";
+import chat from "@/registry/ai-chat.tsx?raw";
+import transport from "@/registry/mock-chat-transport.ts?raw";
+
+<ComponentPreview code={demo}>
+  <AiChatDemo />
+</ComponentPreview>
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add @editor/ai-chat" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="ai-chat,mock-chat-transport" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ai-chat.tsx" label="ai-chat.tsx" code={chat} />
+  <Code title="components/mock-chat-transport.ts" label="mock-chat-transport.ts" code={transport} />
+</CodeTabs>
+
+<RegistryNeeds items="ai-chat,mock-chat-transport" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { DefaultChatTransport } from "ai";
+import { AiChat } from "@/components/ai-chat";
+
+const transport = new DefaultChatTransport({ api: "/api/chat" });
+
+<AiChat transport={transport} className="h-[600px]" />;
+```
+
+Without a `transport`, `AiChat` streams a canned reply in the browser, so it runs before there is a route.
+
+### The route
+
+The AI SDK's route streams the model's reply as UI message chunks:
+
+```ts title="app/api/chat/route.ts"
+import { convertToModelMessages, streamText, type UIMessage } from "ai";
+
+export async function POST(request: Request) {
+  const { messages }: { messages: UIMessage[] } = await request.json();
+  const result = streamText({ model: "openai/gpt-5-mini", messages: await convertToModelMessages(messages) });
+  return result.toUIMessageStreamResponse();
+}
+```
+
+## Wiring
+
+`AiChat` is a page of code over `useChat` and the [Message Composer](/docs/message-composer/). Each part below is in `ai-chat.tsx`; change it there.
+
+### Sending
+
+`onSend` gets the box's document. The box's extension has the Markdown rules of [Message](/docs/message/) (`defineMessageView()`), so `markdownOf` writes it as Markdown, and the model reads lists, code and links as you wrote them. Each attachment becomes a file part at the URL `upload` gave it; without `upload`, `ai-chat.tsx` sends the file itself as a data URL.
+
+```tsx
+import { useChat } from "@ai-sdk/react";
+import { defineComposer } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+import { markdownOf } from "@editor-components/markdown";
+import { Editor, useEditorState } from "@editor-components/react";
+import { DefaultChatTransport } from "ai";
+import { defineMessageView } from "@/components/message";
+import { MessageComposer } from "@/components/message-composer";
+
+const composer = union(defineComposer({ attachments: true }), defineMessageView());
+const transport = new DefaultChatTransport({ api: "/api/chat" });
+
+function Box() {
+  const { sendMessage } = useChat({ transport });
+  const markdown = useEditorState(markdownOf);
+  return (
+    <MessageComposer
+      onSend={({ doc, attachments }) =>
+        sendMessage({
+          text: markdown.serialize(doc),
+          files: attachments.flatMap((a) => (a.src ? [{ type: "file" as const, mediaType: a.type, filename: a.name, url: a.src }] : [])),
+        })
+      }
+    >
+      <MessageComposer.Attachments />
+      <MessageComposer.Content />
+    </MessageComposer>
+  );
+}
+
+<Editor.Root extension={composer}>
+  <Box />
+</Editor.Root>;
+```
+
+`sendMessage` settles when the reply is in, so returning it keeps the box pending until then: Send is off and Enter sends nothing over a reply still coming.
+
+### Stop
+
+While `status` is `submitted` or `streaming`, Stop takes Send's place and calls `stop()`. The reply keeps what came, and the box takes the next message.
+
+```tsx
+import { useChat } from "@ai-sdk/react";
+import { MessageComposer } from "@/components/message-composer";
+
+function SendOrStop({ status, stop }: Pick<ReturnType<typeof useChat>, "status" | "stop">) {
+  return status === "submitted" || status === "streaming" ? (
+    <button type="button" aria-label="Stop" onClick={stop}>
+      ■
+    </button>
+  ) : (
+    <MessageComposer.Send />
+  );
+}
+```
+
+### The turns
+
+A user turn is the Markdown the box sent, drawn by `Message` in a bubble with the same nodes the box wrote. An assistant turn is its text parts, drawn by `Message` with `markdown` and `streaming` while it is the last turn and the status is streaming.
+
+```tsx
+import type { UIMessage } from "ai";
+import { defineMessageView, Message } from "@/components/message";
+
+const messages = defineMessageView();
+const textOf = (turn: UIMessage) => turn.parts.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("");
+
+function Turn({ turn, streaming }: { turn: UIMessage; streaming: boolean }) {
+  return turn.role === "user" ? (
+    <Message variant="bubble" extension={messages} markdown={textOf(turn)} />
+  ) : (
+    <Message extension={messages} markdown={textOf(turn)} streaming={streaming} />
+  );
+}
+```
+
+To draw replies with Streamdown instead, pass `renderReply`; [Assistant replies with Streamdown](/docs/streamdown/) maps its components to the editor's.
+
+### Copy to composer
+
+`CopyToComposer`, under each finished reply, reads the reply with the box's own Markdown rules and puts the document in the box, so its lists, quotes and code arrive as nodes. A block the box has no node for arrives as paragraphs.
+
+## API Reference
+
+### AiChat
+
+<PropsTable rows={api.aiChatProps} />
+
+### mockChatTransport
+
+A `ChatTransport` that streams `reply(messages)` a few characters at a time, in the browser. For a demo or a test.
+
+<PropsTable rows={api.mockChatTransportOptions} />

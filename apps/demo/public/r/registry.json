@@ -1071,6 +1071,78 @@
       ]
     },
     {
+      "name": "mock-chat-transport",
+      "type": "registry:component",
+      "title": "Mock Chat Transport",
+      "description": "A ChatTransport for the AI SDK's useChat that streams the reply you give it a few characters at a time, in the browser: for a demo or a test, with no server and no API key.",
+      "dependencies": [
+        "ai@^7.1.5"
+      ],
+      "files": [
+        {
+          "path": "registry/mock-chat-transport.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "ai-chat",
+      "type": "registry:block",
+      "title": "AI Chat",
+      "description": "A chat over the AI SDK's useChat: the message box sends its text as Markdown and its files as file parts, Stop ends a reply while it streams, your turns show in bubbles and replies stream in as Markdown, each with Copy to composer. Answers with a canned reply until given a transport.",
+      "dependencies": [
+        "@ai-sdk/react@^4.0.201",
+        "@editor-components/composer@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/markdown@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "ai@^7.1.5"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/message",
+        "@editor/message-composer",
+        "@editor/mock-chat-transport",
+        "@editor/editor-icons"
+      ],
+      "files": [
+        {
+          "path": "registry/ai-chat.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
+      "name": "ai-edit",
+      "type": "registry:block",
+      "title": "AI Edit",
+      "description": "Ask AI on a selection, from the formatting toolbar: an edit picked (Improve writing, Make shorter) or typed goes to useChat with the selection's Markdown, the reply streams in under the selection as a message, and goes in place of it, below it, again or away, read back as nodes by the editor's Markdown rules.",
+      "dependencies": [
+        "@ai-sdk/react@^4.0.201",
+        "@base-ui/react@^1.9.0",
+        "@editor-components/markdown@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "@editor-components/toolbar@1.0.0-alpha.1",
+        "ai@^7.1.5",
+        "prosemirror-state@^1.4.4",
+        "prosemirror-view@1.44.3"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/ai-chat",
+        "@editor/message",
+        "@editor/formatting-toolbar"
+      ],
+      "files": [
+        {
+          "path": "registry/ai-edit.tsx",
+          "type": "registry:block"
+        }
+      ]
+    },
+    {
       "name": "column-controls",
       "type": "registry:ui",
       "title": "Column Controls",
