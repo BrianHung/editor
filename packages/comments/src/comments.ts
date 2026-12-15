@@ -489,7 +489,9 @@ export function commentsPlugin(): Plugin<PluginState> {
           if (effect.is(setEffect)) {
             const held = comments;
             const loaded = effect.value.map(comment);
-            if (!same(loaded, held)) comments = loaded;
+            // The anchors loaded back as they are (an app storing them on every change): undo keeps what it knows.
+            if (same(loaded, held)) continue;
+            comments = loaded;
             // An anchor loaded where it already was keeps its cuts; a moved or new one has none.
             const kept = (id: string) => {
               const [was, now] = [held, loaded].map((list) => list.find((c) => c.id === id));

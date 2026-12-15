@@ -1,7 +1,5 @@
 import { useCommandEffect, useEditorView } from "@editor-components/react";
-import type { Command } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
-import { useLayoutEffect } from "react";
+import { useEffect } from "react";
 import { setCompletionList } from "@editor-components/autocomplete";
 
 /** Options for `useCompletionList`. */
@@ -21,13 +19,10 @@ export interface UseCompletionListOptions {
 export function useCompletionList({ id, label, ownKeys = false }: UseCompletionListOptions): void {
   const view = useEditorView();
   useCommandEffect(() => setCompletionList(id, { ownKeys, label }), [id, ownKeys, label]);
-  // Let the list go only when it goes, not when its name changes (a submenu's), so the text never points nowhere between.
-  useLayoutEffect(() => (view ? () => later(view, setCompletionList(null, { ifCurrent: id })) : undefined), [view, id]);
-}
-
-/** After React's commit: a dispatch now would flush a render inside this one. Still before a key can come. */
-function later(view: EditorView, command: Command) {
-  queueMicrotask(() => {
-    if (!view.isDestroyed) command(view.state, view.dispatch);
-  });
+  // Let the list go only when it goes, not when its name changes (a submenu's), so the text never
+  // points nowhere between. From a passive effect, after React's commit, which a dispatch would flush inside.
+  useEffect(
+    () => (view ? () => void (view.isDestroyed || setCompletionList(null, { ifCurrent: id })(view.state, view.dispatch)) : undefined),
+    [view, id],
+  );
 }

@@ -14,12 +14,13 @@ export interface UseBubbleMenuOptions {
 const textSelected = (state: EditorState) => {
   const { selection } = state;
   if (selection.empty || !(selection instanceof TextSelection)) return false;
+  // Words selected outside code: of the text nodes themselves, not the textblocks the selection only touches.
   let prose = false;
-  state.doc.nodesBetween(selection.from, selection.to, (node) => {
-    if (node.isTextblock && !node.type.spec.code) prose = true;
+  state.doc.nodesBetween(selection.from, selection.to, (node, pos, parent) => {
+    if (node.isText && !parent?.type.spec.code && node.text?.slice(Math.max(0, selection.from - pos), selection.to - pos).trim()) prose = true;
     return !prose;
   });
-  return prose && state.doc.textBetween(selection.from, selection.to).trim().length > 0;
+  return prose;
 };
 
 /** What `useBubbleMenu` returns. */

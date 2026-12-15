@@ -96,6 +96,8 @@ function pick(index: number | null): Command {
     else if (view) {
       dispatch(addEffects(tr, pickedEffect.of(true)).setMeta("addToHistory", false));
       apply(view, completion, from, to);
+      // An apply that dispatched nothing (it opened a dialog): the next keystroke is typing again.
+      if (key.getState(view.state)?.picked) view.dispatch(view.state.tr.setMeta("addToHistory", false));
     }
     return true;
   };

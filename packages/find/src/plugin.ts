@@ -192,7 +192,10 @@ function selectedQuery(state: EditorState): string | undefined {
 export const openFind: Command = (state, dispatch) => {
   const find = key.getState(state);
   if (!find) return false;
-  dispatch?.(update(state, find, { open: true, query: selectedQuery(state) ?? find.query }));
+  const selected = selectedQuery(state);
+  // With regular expressions on, the text is still what to find: escaped.
+  const query = selected && find.options.regex ? selected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : selected;
+  dispatch?.(update(state, find, { open: true, query: query ?? find.query }));
   return true;
 };
 
