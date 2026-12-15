@@ -68,13 +68,14 @@ const transport = new DefaultChatTransport({ api: "/api/edit" });
 </PageEditor.Root>;
 ```
 
-`AiEdit.Trigger` is Ask AI in the formatting toolbar. It opens a popover under the selection with the edits and a field for your own. The editor's extension needs Markdown rules; `definePage()` has them.
+`AiEdit.Trigger` is Ask AI in the formatting toolbar, enabled while there is a selection the page can edit. It opens an [editor menu](/docs/editor-menu/) under the selection: a field, then the edits. Typing filters the edits and adds Ask AI with what you typed; the arrows move between them and Enter picks one. The editor's extension needs Markdown rules; `definePage()` has them.
 
 ## How it works
 
 - **Asking.** The selection is written as Markdown by the editor's own rules (`selectionMarkdown(state)`). The message is the instruction, a blank line, then that Markdown (`aiEditPrompt`), sent with `useChat`.
 - **The reply** streams in under the selection as a [Message](/docs/message/), so lists, code and marks read as they will once in the page. Stop ends it.
-- **Replace selection** and **Insert below** read the reply with the editor's Markdown rules (`insertMarkdown`), so it lands as nodes. Replace keeps the paragraph around the selection; Insert below puts the reply's blocks after the selection's block.
+- **Replace selection** and **Insert below** read the reply with the editor's Markdown rules (`insertMarkdown`, over `markdownSlice`), as a paste of it is, so it lands as nodes. Replace keeps the paragraph around the selection, on a page with a title too; Insert below puts the reply's blocks after the selection's block. Both are offered only once a reply is in and has text.
+- **A failed request** shows its error, with Try again and Discard.
 - **Try again** calls `regenerate()`; the field asks a follow-up on the same selection. **Discard** and Escape close it and give the page focus back.
 
 The route reads the instruction and the selection from the last message:
@@ -123,6 +124,8 @@ From `ai-edit.tsx`, for a menu of your own:
   rows={[
     ["`selectionMarkdown(state)`", "The selection as Markdown, by the editor's rules."],
     ["`aiEditPrompt(instruction, selection)`", "The message sent: the instruction, a blank line, the selection."],
-    ["`insertMarkdown(view, text, where)`", "Reads `text` with the editor's rules and puts it in place of the selection (`\"replace\"`) or after its block (`\"below\"`)."],
+    ["`insertMarkdown(view, text, where)`", "Reads `text` with the editor's rules and puts it in place of the selection (`\"replace\"`) or after its block (`\"below\"`). Empty text changes nothing."],
+    ["`replyActions(status, reply)`", "What a reply offers: Replace and Insert below once it is in and has text; Try again and Discard always."],
+    ["`textOf(message)`", "A `UIMessage`'s text parts, joined."],
   ]}
 />

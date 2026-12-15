@@ -17,7 +17,7 @@ import reply from "@/pages/examples/streamdown/parts/reply.tsx?raw";
 
 <PackageManagers install="streamdown@^2.8.3" />
 
-Then copy `reply.tsx` into your app. It is an example, not a registry item.
+Copy `reply.tsx` into your app:
 
 <CodeTabs collapse={12}>
   <Code title="components/reply.tsx" label="reply.tsx" code={reply} />
@@ -26,10 +26,12 @@ Then copy `reply.tsx` into your app. It is an example, not a registry item.
 ## Usage
 
 ```tsx
+import { DefaultChatTransport } from "ai";
 import { Streamdown } from "streamdown";
 import { AiChat } from "@/components/ai-chat";
 
 <AiChat
+  transport={new DefaultChatTransport({ api: "/api/chat" })}
   renderReply={(markdown, streaming) => (
     <div data-slot="message">
       <Streamdown data-slot="editor-content" isAnimating={streaming}>
@@ -63,6 +65,7 @@ const components: StreamdownProps["components"] = {
 };
 ```
 
+- **Headings, images, footnotes** (`h1`–`h6`, `img`, `sup`, `sub`, `section`) are bare elements too, so none of Streamdown's own classes or buttons show.
 - **Links** are bare `a` elements, drawn by the editor's link style.
 - **Tables** sit in `[data-node=table]`, the scroll area a table has in the editor, with its borders, header row and column widths.
 - **Code blocks** replace `pre`. Its `node` is the fence's HAST: the language from the `code` element's class, the code from its text. The block renders our header, `[data-slot=code-header]` with the language and Copy, over the code, the markup a `Message`'s code block has. `normalizeLanguage` and `languageLabel` from `@editor-components/code-block` turn `ts` into TypeScript, and `useCopy` from `@editor-components/react` is the Copy button's state.
@@ -102,8 +105,6 @@ const components: StreamdownProps["components"] = {
 };
 ```
 
-The block is the editor's, so Streamdown's `code` plugin and its Shiki themes are not needed.
-
 ## Streaming
 
 Streamdown completes the Markdown it has so far before it parses it (`parseIncompleteMarkdown`, on by default, through remend): an open `**`, link or fence is closed as it is drawn, and a fence's code shows as it comes. Pass `isAnimating` while the reply streams:
@@ -120,25 +121,22 @@ Streamdown's root sets `space-y-4`. `Reply` replaces it with the message's block
 
 ## Copy to composer
 
-`CopyToComposer`, from `ai-chat.tsx`, renders a reply to HTML and pastes it in the box, so the box's paste rules read it as they read any paste:
+`CopyToComposer`, from `ai-chat.tsx`, puts a reply in the box as a paste of its Markdown. `markdownSlice` reads it with the box's own Markdown rules, as an open slice, so it joins a draft at the cursor:
 
 ```tsx
+import { markdownSlice } from "@editor-components/markdown";
 import { useEditorView } from "@editor-components/react";
-import MarkdownIt from "markdown-it";
 import { useComposer } from "@/components/message-composer";
-
-const html = MarkdownIt({ linkify: true });
 
 function CopyToComposer({ markdown: reply }: { markdown: string }) {
   const view = useEditorView();
-  const { clear, focus } = useComposer();
+  const { focus } = useComposer();
   return (
     <button
       type="button"
       onClick={() => {
         if (!view) return;
-        clear();
-        view.pasteHTML(html.render(reply));
+        view.dispatch(view.state.tr.replaceSelection(markdownSlice(view.state, reply)).scrollIntoView());
         focus();
       }}
     >
@@ -148,4 +146,4 @@ function CopyToComposer({ markdown: reply }: { markdown: string }) {
 }
 ```
 
-The reply arrives as nodes: a code block with its language, a quote, a list, bold and links. A table, which the box has no node for, arrives as a Markdown table, a paragraph a row, as a pasted table does. It renders anywhere under the box's `Editor.Root`; in `AiChat` that is the whole conversation.
+The reply arrives as nodes: a code block with its language, a quote, a list, bold and links. A table, which the box has no node for, is its Markdown, a paragraph a row, as a pasted table is. It renders anywhere under the box's `Editor.Root`; in `AiChat` that is the whole conversation.

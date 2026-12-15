@@ -810,17 +810,16 @@
       "name": "ai-chat",
       "type": "registry:block",
       "title": "AI Chat",
-      "description": "A chat over the AI SDK's useChat: the message box sends its text as Markdown and its files as file parts, Stop ends a reply while it streams, your turns show in bubbles and replies stream in as Markdown, each with Copy to composer. Answers with a canned reply until given a transport.",
+      "description": "A chat over the AI SDK's useChat: the message box sends its text as Markdown and its files as file parts, Stop ends a reply while it streams, your turns show in bubbles and replies stream in as Markdown, each with Copy to composer.",
       "dependencies": [
         "@ai-sdk/react",
         "@editor-components/composer",
         "@editor-components/core",
         "@editor-components/markdown",
         "@editor-components/react",
-        "ai",
-        "markdown-it"
+        "ai"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/message", "@editor/message-composer", "@editor/mock-chat-transport", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/message", "@editor/message-composer", "@editor/editor-icons"],
       "files": [
         {
           "path": "registry/ai-chat.tsx",
@@ -843,7 +842,7 @@
         "prosemirror-state",
         "prosemirror-view"
       ],
-      "registryDependencies": ["@editor/init", "utils", "@editor/ai-chat", "@editor/message", "@editor/formatting-toolbar"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/message", "@editor/formatting-toolbar"],
       "files": [
         {
           "path": "registry/ai-edit.tsx",

@@ -1,4 +1,4 @@
-import type { ChatTransport, UIMessage, UIMessageChunk } from "ai";
+import { type ChatTransport, simulateReadableStream, type UIMessage, type UIMessageChunk } from "ai";
 
 export interface MockChatTransportOptions {
   /** The reply to the conversation so far, as Markdown. */
@@ -16,35 +16,18 @@ export interface MockChatTransportOptions {
  */
 export function mockChatTransport({ reply, chunkSize = 4, delay = 24 }: MockChatTransportOptions): ChatTransport<UIMessage> {
   return {
-    async sendMessages({ messages, abortSignal }) {
+    async sendMessages({ messages }) {
       const text = reply(messages);
-      let at = 0;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      return new ReadableStream<UIMessageChunk>({
-        start(controller) {
-          controller.enqueue({ type: "start" });
-          controller.enqueue({ type: "text-start", id: "reply" });
-        },
-        pull(controller) {
-          return new Promise<void>((resolve) => {
-            timer = setTimeout(() => {
-              if (abortSignal?.aborted) controller.close();
-              else if (at < text.length) {
-                controller.enqueue({ type: "text-delta", id: "reply", delta: text.slice(at, at + chunkSize) });
-                at += chunkSize;
-              } else {
-                controller.enqueue({ type: "text-end", id: "reply" });
-                controller.enqueue({ type: "finish" });
-                controller.close();
-              }
-              resolve();
-            }, delay);
-          });
-        },
-        cancel() {
-          clearTimeout(timer);
-        },
-      });
+      const deltas: UIMessageChunk[] = [];
+      for (let at = 0; at < text.length; at += chunkSize) deltas.push({ type: "text-delta", id: "reply", delta: text.slice(at, at + chunkSize) });
+      const chunks: UIMessageChunk[] = [
+        { type: "start" },
+        { type: "text-start", id: "reply" },
+        ...deltas,
+        { type: "text-end", id: "reply" },
+        { type: "finish" },
+      ];
+      return simulateReadableStream({ chunks, chunkDelayInMs: delay });
     },
     async reconnectToStream() {
       return null;

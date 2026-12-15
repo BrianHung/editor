@@ -3,7 +3,7 @@ import { tasklist } from "@mdit/plugin-tasklist";
 import { facetValue } from "@editor-components/core";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec } from "prosemirror-markdown";
-import type { Fragment, Node, Schema } from "prosemirror-model";
+import { type Fragment, type Node, type Schema, Slice } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { type FrontMatterRule, type MarkdownItPlugin, type MarkdownRule, type MarkSerializerSpec, markdownRules, type NodeSerializer } from "./rules";
 
@@ -42,8 +42,24 @@ function unknownTokens(schema: Schema, tokens: Readonly<Record<string, ParseSpec
   return (md) => {
     md.core.ruler.push("unknown_tokens", (state) => {
       const out: Token[] = [];
+      // A table the schema has no node for, as its Markdown, a paragraph a row, as a pasted one comes in.
+      let rows: string[][] | null = null;
       for (const token of state.tokens) {
-        if (token.type === "inline") {
+        if (rows) {
+          if (token.type === "tr_open") rows.push([]);
+          else if (token.type === "inline") rows.at(-1)?.push(token.content.replaceAll("|", "\\|"));
+          else if (token.type === "table_close") {
+            const [head = [], ...body] = rows;
+            for (const cells of [head, head.map(() => "-"), ...body]) {
+              const row = `| ${cells.join(" | ")} |`;
+              const inline = make(state, "inline", "", 0, row);
+              inline.children = [text(state, row)];
+              out.push(...paragraph(state, inline));
+            }
+            rows = null;
+          }
+        } else if (token.type === "table_open" && !handled.has("table_open")) rows = [];
+        else if (token.type === "inline") {
           token.children = inlineChildren(state, token.children ?? []);
           const before = out[out.length - 1];
           out.push(...(before && textblockOpens.has(before.type) ? [token] : paragraph(state, token)));
@@ -298,3 +314,6 @@ export function markdownOf(state: EditorState): Markdown {
   if (!markdown || markdown.schema !== state.schema) built.set(rules, (markdown = new Markdown(state.schema, rules)));
   return markdown;
 }
+
+/** `text` read by the editor's Markdown as a paste of it is: a slice open at both ends, without a title the schema adds. */
+export const markdownSlice = (state: EditorState, text: string): Slice => Slice.maxOpen(contentRead(markdownOf(state).parse(text)), true);

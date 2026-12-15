@@ -1,5 +1,4 @@
-import { AiEdit } from "@/components/ai-edit";
-import { textOf } from "@/components/ai-chat";
+import { AiEdit, textOf } from "@/components/ai-edit";
 import { mockChatTransport } from "@/components/mock-chat-transport";
 import { PageEditor } from "@/components/page-editor";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";

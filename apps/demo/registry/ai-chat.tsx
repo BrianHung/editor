@@ -3,14 +3,12 @@
 import { useChat } from "@ai-sdk/react";
 import { defineComposer, type SentAttachment } from "@editor-components/composer";
 import { union } from "@editor-components/core";
-import { markdownOf } from "@editor-components/markdown";
+import { markdownOf, markdownSlice } from "@editor-components/markdown";
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
-import type { ChatTransport, FileUIPart, UIMessage } from "ai";
-import MarkdownIt from "markdown-it";
-import type { ReactNode } from "react";
+import { type ChatTransport, type FileUIPart, isTextUIPart, type UIMessage } from "ai";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { defineMessageView, Message } from "@/components/message";
 import { MessageComposer, useComposer, useFilePicker } from "@/components/message-composer";
-import { mockChatTransport } from "@/components/mock-chat-transport";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -18,32 +16,18 @@ import { cn } from "@/lib/utils";
 const messages = defineMessageView();
 const composer = union(defineComposer({ attachments: true }), messages);
 
-const SAMPLE = [
-  "Here's a function that runs once the calls **stop**:",
-  "",
-  "```ts",
-  "function debounce<T extends unknown[]>(fn: (...args: T) => void, ms: number) {",
-  "  let timer: ReturnType<typeof setTimeout> | undefined;",
-  "  return (...args: T) => {",
-  "    clearTimeout(timer);",
-  "    timer = setTimeout(() => fn(...args), ms);",
-  "  };",
-  "}",
-  "```",
-  "",
-  "- Each call **cancels** the one before it",
-  "- `ms` is how long the calls must stop for",
-].join("\n");
+const textOf = (message: UIMessage) =>
+  message.parts
+    .filter(isTextUIPart)
+    .map((part) => part.text)
+    .join("");
 
-/** Streams a canned reply in the browser, so the block runs with no server. */
-const sampleTransport = mockChatTransport({ reply: () => SAMPLE });
-
-/** A turn's text: its text parts, in order. */
-export const textOf = (message: UIMessage | undefined) => (message?.parts ?? []).flatMap((part) => (part.type === "text" ? [part.text] : [])).join("");
+/** How near the end, in pixels, still counts as reading the end, so a streaming reply keeps it in view. */
+const END = 32;
 
 export interface AiChatProps {
-  /** Where messages go: `new DefaultChatTransport({ api: "/api/chat" })` for your route. A canned reply by default. */
-  transport?: ChatTransport<UIMessage>;
+  /** Where messages go: `new DefaultChatTransport({ api: "/api/chat" })` for your route. */
+  transport: ChatTransport<UIMessage>;
   /** Draws an assistant turn's Markdown; `Message` by default. */
   renderReply?: (markdown: string, streaming: boolean) => ReactNode;
   /** The empty box's hint. Default "Ask anything". */
@@ -56,13 +40,28 @@ export interface AiChatProps {
  * A chat over `useChat`: your turns in bubbles, replies streaming in as Markdown, and a message box
  * that sends its text as Markdown, with files, and stops a reply while it comes.
  */
-export function AiChat({ transport = sampleTransport, renderReply, placeholder = "Ask anything", className }: AiChatProps) {
-  const { messages: turns, sendMessage, status, stop } = useChat({ transport });
+export function AiChat({ transport, renderReply, placeholder = "Ask anything", className }: AiChatProps) {
+  const { messages: turns, sendMessage, regenerate, status, stop, error } = useChat({ transport });
   const busy = status === "submitted" || status === "streaming";
+  const log = useRef<HTMLDivElement>(null);
+  const atEnd = useRef(true);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: what scrolls is each change to what the log shows: a streamed chunk, the end of a reply, an error.
+  useLayoutEffect(() => {
+    if (log.current && atEnd.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [turns, status, error]);
   return (
     <Editor.Root extension={composer}>
       <div className={cn("flex min-h-0 flex-col gap-4", className)}>
-        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
+        <div
+          ref={log}
+          role="log"
+          aria-label="Conversation"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < END;
+          }}
+          className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto"
+        >
           {turns.map((turn, i) => {
             const text = textOf(turn);
             if (turn.role === "user") return <UserTurn key={turn.id} text={text} files={turn.parts.filter((part) => part.type === "file")} />;
@@ -70,7 +69,7 @@ export function AiChat({ transport = sampleTransport, renderReply, placeholder =
             return (
               <div key={turn.id} className="group/reply flex flex-col gap-1">
                 {renderReply ? renderReply(text, streaming) : <Message extension={messages} markdown={text} streaming={streaming} />}
-                {!streaming && (
+                {!streaming && text && (
                   <CopyToComposer
                     markdown={text}
                     className="self-start opacity-0 group-hover/reply:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
@@ -79,6 +78,18 @@ export function AiChat({ transport = sampleTransport, renderReply, placeholder =
               </div>
             );
           })}
+          {error && (
+            <div role="alert" className="flex items-center gap-2 text-(--editor-muted) text-[13px]">
+              Something went wrong.
+              <button
+                type="button"
+                onClick={() => regenerate()}
+                className="rounded-md px-2 py-1 font-medium text-(--editor-foreground) hover:bg-(--editor-toolbar-hover)"
+              >
+                Try again
+              </button>
+            </div>
+          )}
         </div>
         <ChatComposer placeholder={placeholder} busy={busy} stop={stop} send={sendMessage} />
       </div>
@@ -91,11 +102,13 @@ function UserTurn({ text, files }: { text: string; files: FileUIPart[] }) {
     <div className="flex flex-col items-end gap-1.5">
       {files.length > 0 && (
         <div className="flex flex-wrap justify-end gap-1.5">
-          {files.map((file) =>
+          {files.map((file, i) =>
             file.mediaType.startsWith("image/") ? (
-              <img key={file.url} src={file.url} alt={file.filename ?? ""} className="size-16 rounded-lg object-cover" />
+              // biome-ignore lint/suspicious/noArrayIndexKey: a turn's files don't move, and the same file can be sent twice.
+              <img key={i} src={file.url} alt={file.filename ?? ""} className="size-16 rounded-lg object-cover" />
             ) : (
-              <span key={file.url} className="flex items-center gap-1.5 rounded-lg border border-(--editor-border) px-2 py-1 text-(--editor-muted) text-[13px]">
+              // biome-ignore lint/suspicious/noArrayIndexKey: as above.
+              <span key={i} className="flex items-center gap-1.5 rounded-lg border border-(--editor-border) px-2 py-1 text-(--editor-muted) text-[13px]">
                 <EditorIcons.file className="size-3.5" />
                 {file.filename}
               </span>
@@ -153,7 +166,8 @@ function ChatComposer({ placeholder, busy, stop, send }: { placeholder: string; 
 }
 
 /** An attachment as the AI SDK sends a file: where its upload put it, or the file itself as a data URL. */
-async function filePart({ file, src, type, name }: SentAttachment): Promise<FileUIPart> {
+export async function filePart({ file, src, type, name, preview }: SentAttachment): Promise<FileUIPart> {
+  if (preview) URL.revokeObjectURL(preview);
   const url =
     src ??
     (await new Promise<string>((resolve, reject) => {
@@ -165,24 +179,19 @@ async function filePart({ file, src, type, name }: SentAttachment): Promise<File
   return { type: "file", mediaType: type, filename: name, url };
 }
 
-// GitHub's Markdown as HTML, tables kept: the box's own Markdown reads only the nodes it has.
-const html = MarkdownIt({ linkify: true });
-
 /**
- * Puts a reply in the message box as nodes: its lists, quotes and code. Inside `AiChat`. The reply goes
- * in as a paste of its HTML, so the box's paste rules read it, and a table, which the box has no node
- * for, arrives as a Markdown table, as a pasted one does.
+ * Puts a reply in the message box as a paste of its Markdown is: its lists, quotes and code as nodes,
+ * a table as its Markdown. In an empty box it is the draft; otherwise it goes in at the cursor. Inside `AiChat`.
  */
 export function CopyToComposer({ markdown: reply, className }: { markdown: string; className?: string }) {
   const view = useEditorView();
-  const { clear, focus } = useComposer();
+  const { focus } = useComposer();
   return (
     <button
       type="button"
       onClick={() => {
         if (!view) return;
-        clear();
-        view.pasteHTML(html.render(reply));
+        view.dispatch(view.state.tr.replaceSelection(markdownSlice(view.state, reply)).scrollIntoView());
         focus();
       }}
       className={cn(
