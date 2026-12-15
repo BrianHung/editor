@@ -47,7 +47,7 @@ export function PageEditorDemo() {
         defaultContent="<h2>Launch plan</h2><p>Type <code>/</code> for blocks, or select text for the toolbar.</p><ul><li><p>Write the announcement</p></li><li><p>Record the demo</p></li></ul><p></p>"
       />
       {comment && (
-        <p className="flex gap-2 pl-10 text-muted-foreground text-sm">
+        <p className="flex gap-2 pl-10 text-muted-foreground text-sm max-sm:pl-0">
           <span data-slot="comment-count" className="flex-none font-medium">
             {count} {count === 1 ? "comment" : "comments"}
           </span>

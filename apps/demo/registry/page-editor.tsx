@@ -376,7 +376,7 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
   const button =
     "flex h-6 flex-none items-center gap-1 rounded-editor-toolbar-button px-1 text-editor-menu-muted outline-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:editor-focus-ring";
   return (
-    <p className="flex min-w-0 items-center gap-1 text-editor-menu-muted">
+    <p className="flex min-w-0 items-center gap-1 text-[var(--editor-link-preview-muted,var(--editor-menu-muted))]">
       <EditorIcons.open aria-hidden className="size-3.5 flex-none" />
       <span className="min-w-0 flex-1 truncate">{href}</span>
       <button

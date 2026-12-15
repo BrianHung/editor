@@ -58,5 +58,10 @@
     "file": "packages/emoji/src/react/use-emoji-menu.ts",
     "code": "mergeProps(props ?? {}, own) as P & O",
     "why": "`merge`: react-aria's `mergeProps` types its result from a tuple of known props, which a getter's generic `P` can't be shown to be."
+  },
+  {
+    "file": "packages/react/src/untracked-input.ts",
+    "code": "view as unknown as { domObserver: DOMObserver }",
+    "why": "`domObserverOf`: prosemirror-view keeps its DOM observer out of its types, and an edit the browser made without `beforeinput` is read with it, as react-prosemirror reads a composition."
   }
 ]

@@ -722,7 +722,7 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
           </MessageComposer.Start>
           {/* Multiline, the text takes a row of its own above + and the buttons, as Claude's does. */}
           <MessageComposer.Content className="py-[3.5px] pr-1.5 pl-2 group-data-multiline/composer:order-first group-data-multiline/composer:mb-2 group-data-multiline/composer:basis-full" />
-          <MessageComposer.End className="gap-1 group-data-multiline/composer:ml-auto" style={{ color: TEXT }}>
+          <MessageComposer.End className="gap-2 group-data-multiline/composer:ml-auto" style={{ color: TEXT }}>
             <span className="flex items-center gap-2 @max-[400px]/claude-box:hidden">
               <VoiceWhileTyping />
               <Dictate />

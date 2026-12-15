@@ -181,6 +181,8 @@
        most (175px of text). Claude's 183px scroller starts at its box's edge, its own half rem of
        padding where ours is the box's, so the box is 227px at the cap */
     --editor-composer-docked-max-height: max(1.75rem, min(24rem, 7lh + 1.75rem, 40svh));
+    /* Past the cap, Claude's thin scrollbar: a faint thumb, no track */
+    --editor-composer-scrollbar-color: light-dark(hsl(0 0% 4% / 0.35), hsl(0 0% 96% / 0.35)) transparent;
     --editor-send-background: #c6613f;
     --editor-send-foreground: #fff;
     --editor-send-radius: 8px;

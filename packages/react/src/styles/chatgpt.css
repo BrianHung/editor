@@ -158,6 +158,8 @@
     --editor-menu-separator-margin: 0px;
     /* As ChatGPT's: a quarter of the window, down to whole lines (182px of text at 807px tall). */
     --editor-composer-max-height: min(25dvh, max(1lh, round(down, 25dvh, 1lh)));
+    /* Past the cap, ChatGPT's thin scrollbar: a faint thumb, no track */
+    --editor-composer-scrollbar-color: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.15)) transparent;
     /* The model's panel: lighter than the menus, and a little less round. */
     --chatgpt-panel-background: light-dark(rgb(255 255 255 / 0.9), #303030);
     --chatgpt-panel-shadow: var(--editor-composer-shadow);
@@ -285,5 +287,13 @@
     border-radius: 2px;
     background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
     font-size: 1em;
+  }
+
+  /* ChatGPT's code is 20px on its first line and 18px on each after: its `pre` is 20, its `code` 18. An
+   * inline `code` would keep the `pre`'s 20px strut on every line, so it is a block at least a line tall. */
+  .style-chatgpt [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) pre > code {
+    display: block;
+    min-height: 20px;
+    line-height: 18px;
   }
 }

@@ -230,6 +230,10 @@
     /* How far the arrow is moved down from the middle of the summary's first line */
     --editor-toggle-offset-y: 0px;
     --editor-toggle-radius: 4px;
+    /* Unset, with a fallback: --editor-toggle-list-gap, the room between a toggle list's arrow and its text
+       (--editor-toggle-gap, as a toggle heading's) */
+    /* Unset, with a fallback: --editor-toggle-body-padding-block, above and below each line inside an open
+       toggle, under its summary (--editor-list-item-padding-block, as an item's lines) */
     --editor-toggle-foreground: currentColor;
     --editor-toggle-hover-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
     --editor-toggle-hover-duration: 20ms;
@@ -367,6 +371,10 @@
     /* How far inside each selected block its tint stops, so selected blocks keep gaps between them. The
        gap is painted in --editor-block-selection-gap-color, the page's background: unset, with a fallback, transparent */
     --editor-block-selection-inset: 0px;
+    /* Unset, with fallbacks: --editor-block-selection-outset, how far past each side of a selected block its
+       tint reaches (0px), and --editor-block-selection-clip, a clip-path that trims the tint and the block
+       (none): `inset(2px -4px round 4px)` with a 4px outset is a tint 4px wider than its block on each
+       side, stopping 2px inside it above and below, so selected blocks keep gaps between them */
     --editor-block-selection-band: rgb(35 131 226 / 0.1);
     /* Blocks other than the one being written in, in focus mode (`defineFocusMode`) */
     --editor-focus-mode-opacity: 0.3;
@@ -501,7 +509,8 @@
     --editor-link-popover-width: 22rem;
     /* The card under a link or mention the pointer rests on. Unset, with fallbacks:
        --editor-link-preview-width (20rem; max-content to fit what it holds), -padding (0.75rem),
-       -font-size (0.875rem), -line-height (1.25rem) and -radius (to --editor-menu-radius) */
+       -font-size (0.875rem), -line-height (1.25rem), -radius (to --editor-menu-radius) and -muted, the
+       address's color (to --editor-menu-muted) */
     --editor-link-input-background: transparent;
     --editor-link-input-focus-shadow: none;
     /* The block menu: its width. Unset, with fallbacks: its search field's --editor-block-menu-search-margin
@@ -595,6 +604,7 @@
     --editor-composer-text-inset: 0.25rem;
     --editor-composer-max-height: 12rem;
     /* Unset, with a fallback: --editor-composer-docked-max-height, a reply box's cap (`docked`), to --editor-composer-max-height */
+    /* Unset, with a fallback: --editor-composer-scrollbar-color, the thin scrollbar's thumb and track past the cap (`scrollbar-color`), to the browser's */
     /* Around the row of buttons under the text, inside the box's own padding */
     --editor-composer-footer-padding: 0;
     /* How its border and shadow change as it takes and loses focus (0ms: at once) */

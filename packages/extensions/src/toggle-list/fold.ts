@@ -103,8 +103,8 @@ export const toggleFold = defineCommand({
 
 /**
  * Enter at the end of a summary: on an open toggle it starts the first block inside, on a folded
- * one the next block after it (another toggle in a list; a paragraph after a toggle heading).
- * An empty summary is left to the list's own Enter, which leaves the list.
+ * one the next block after it (another toggle in a list, folded as this one is, as Notion's; a
+ * paragraph after a toggle heading). An empty summary is left to the list's own Enter, which leaves the list.
  */
 const enterAtSummaryEnd: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;
@@ -118,7 +118,11 @@ const enterAtSummaryEnd: Command = (state, dispatch) => {
     const at = pos + node.nodeSize;
     // The next toggle: another item, or another toggle of a flat list.
     const tr = state.tr.insert(at, node.type.create(node.type.name === "list" ? { kind: "toggle" } : null, paragraph.create()));
-    dispatch(tr.setSelection(TextSelection.create(tr.doc, at + 2)).scrollIntoView());
+    dispatch(
+      addEffects(tr, flipFold.of(at))
+        .setSelection(TextSelection.create(tr.doc, at + 2))
+        .scrollIntoView(),
+    );
   }
   return true;
 };

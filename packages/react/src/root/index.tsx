@@ -20,6 +20,7 @@ import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { EditorContext, createEditorStore } from "../context";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
+import { untrackedInput } from "../untracked-input";
 
 /** Props for `Editor.Root`. */
 export interface RootProps {
@@ -81,8 +82,9 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   // The base extension, as it was on mount; a new value of the prop later is not read. The mode
   // comes first, so it wins over a mode the extension sets.
   const [extension] = useState(() => union(defineMode({ mode }), initial));
-  // react-prosemirror keys its React node views with this plugin; one instance, so its state is kept.
-  const [keys] = useState(() => reactKeys());
+  // One instance of each, so their state is kept: react-prosemirror keys its React node views with
+  // the first; the second reads an edit the browser made itself, with no `beforeinput`.
+  const [own] = useState(() => [reactKeys(), untrackedInput()]);
   // HTML can't be parsed on a server, and hydrating must render what the server did: until the
   // editor is on the page in a browser, HTML content waits, and the document is empty.
   const onPage = useSyncExternalStore(subscribeNever, onClient, onServer);
@@ -93,7 +95,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   // block reads the document it is in).
   const [store] = useState(() => {
     const made = createState(extension, { schema, content: waiting ? undefined : defaultContent });
-    return createEditorStore(made.reconfigure({ plugins: [...made.plugins, keys] }));
+    return createEditorStore(made.reconfigure({ plugins: [...made.plugins, ...own] }));
   });
   const state = useSyncExternalStore(store.subscribe, store.get, store.get);
   const [view, setView] = useState<EditorView | null>(null);
@@ -223,8 +225,8 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   useIsomorphicLayoutEffect(() => {
     // Nothing added or swapped yet: the state already has the base's plugins.
     if (added === NONE && contents === NO_CONTENTS) return;
-    update(store.get().reconfigure({ plugins: [...resolved.plugins, keys] }));
-  }, [added, contents, resolved, keys, update]);
+    update(store.get().reconfigure({ plugins: [...resolved.plugins, ...own] }));
+  }, [added, contents, resolved, own, update]);
 
   // `extension` and `schema` are read once: a new one later (made in the render, say) is ignored,
   // which a reader can't tell, so say it once, in development.

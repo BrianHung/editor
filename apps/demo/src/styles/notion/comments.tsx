@@ -122,7 +122,9 @@ function Margin({ threads, container }: { threads: Threads; container: HTMLEleme
           if (!(dom instanceof HTMLElement)) return [];
           const rect = dom.getBoundingClientRect();
           const count = ids.reduce((sum, id) => sum + (threads.get(id)?.length ?? 0), 0);
-          return [{ ids, count, top: rect.top - box.top + container.scrollTop, left: rect.right - box.left + 8 }];
+          // On the block's first line, below its padding, as Notion centres the count on it.
+          const top = rect.top - box.top + container.scrollTop + Number.parseFloat(getComputedStyle(dom).paddingTop);
+          return [{ ids, count, top, left: rect.right - box.left + 8 }];
         }),
       );
     };

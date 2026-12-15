@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { focusSettled, lineStart } from "./keys";
+import { focusSettled, lineEnd, lineStart } from "./keys";
 import { positioned } from "./position";
 
 test("blocks selected from the keyboard or a box in the margin move together by the handle, and delete together", async ({ page, browserName }) => {
@@ -198,4 +198,31 @@ test("Shift-↑ from the block under an open toggle steps into it, taking its la
   await expect(selected).toHaveText([/^Details/, "Some words"]);
   await page.keyboard.press("Shift+ArrowDown");
   await expect(selected).toHaveText(["inside", "item", "Some words"]);
+});
+
+test("Shift-↑ from a toggle selected from inside takes in the nested line above it alone, then its parent, as Notion's", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("> Details");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("inside");
+  await text.getByText("Launch when").click();
+  await focusSettled(page);
+  await page.keyboard.press(lineEnd);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("- first");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("nested");
+  await text.getByText("inside", { exact: true }).click();
+  await page.keyboard.press("Escape");
+  const selected = text.locator("[data-block-selected]");
+  await expect(selected).toHaveText(["inside"]);
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(selected).toHaveText([/^Details/]);
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(selected).toHaveText(["nested", /^Details/]);
+  await page.keyboard.press("Shift+ArrowUp");
+  await expect(selected).toHaveText([/^first/, /^Details/]);
 });

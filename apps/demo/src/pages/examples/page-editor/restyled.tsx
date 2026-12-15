@@ -19,7 +19,7 @@ export function PageEditorRestyled() {
     <div style={look} className="w-full max-w-xl">
       <PageEditor
         extension={extension}
-        className="pl-10"
+        className="pl-10 max-sm:pl-0"
         aria-label="Essay"
         defaultContent="<h1>On margins</h1><p>The same editor in a serif, with a warmer accent and rounder menus. Type <code>/</code> to see them.</p><blockquote><p>Every token falls back to its default.</p></blockquote>"
       />

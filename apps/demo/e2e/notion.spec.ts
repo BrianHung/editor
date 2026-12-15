@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { lineEnd } from "./keys";
+import { focusSettled, lineEnd } from "./keys";
 import { positioned, toMiddle } from "./position";
 
 test.beforeEach(async ({ page }) => {
@@ -28,6 +28,43 @@ test("`> ` makes a toggle: Enter goes inside, a click on the arrow folds it and 
   await expect(arrow).toHaveAttribute("aria-expanded", "false");
   await expect(item.locator("p").last()).toBeHidden();
   await expect(text).toBeFocused();
+});
+
+test("text the browser writes itself, as execCommand, autofill and some input methods do, reaches the page, and Space after it runs its Markdown", async ({
+  page,
+}) => {
+  const text = await atEnd(page);
+  for (const [trigger, made] of [
+    ["-", "ul, [data-list-kind=bullet]"],
+    [">", '[data-list-kind="toggle"]'],
+  ] as const) {
+    await text.evaluate((_, typed) => document.execCommand("insertText", false, typed), trigger);
+    await page.keyboard.press("Space");
+    await page.keyboard.type("made");
+    await expect(text.locator(made).last()).toContainText("made");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+  }
+  await expect(page.getByText("This sample stopped working")).toHaveCount(0);
+});
+
+test("Enter at the end of a folded toggle starts another toggle after it, folded too, as Notion's", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("> Details");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("hidden");
+  const toggles = text.locator('[data-list-kind="toggle"]');
+  await toggles.first().getByRole("button", { name: "Contents" }).click();
+  await expect(toggles.first().getByRole("button", { name: "Contents" })).toHaveAttribute("aria-expanded", "false");
+  await toggles.first().locator("p").first().click();
+  await focusSettled(page);
+  await page.keyboard.press(lineEnd);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("More");
+  await expect(toggles).toHaveCount(2);
+  await expect(toggles.nth(1).locator("p").first()).toHaveText("More");
+  await expect(toggles.nth(1).getByRole("button", { name: "Contents" })).toHaveAttribute("aria-expanded", "false");
+  await expect(toggles.nth(1).locator("[data-slot=toggle-placeholder]")).toHaveCount(0);
 });
 
 test("`## ` then `> ` makes a toggle heading: its arrow is centered on the heading's line, just before the text", async ({ page }) => {
@@ -366,9 +403,9 @@ test("a comment sent keeps its thread: a count in the margin, and a click on its
   const margin = scene.getByRole("group", { name: "Comments in the margin" });
   const count = margin.getByRole("button", { name: "1 comment" });
   await expect(count).toBeVisible();
-  // Beside its block, past the text's column.
+  // Beside its block, past the text's column, centred on its one line, as Notion's.
   const [line, marker] = [(await text.locator("p", { hasText: "worth a word" }).boundingBox())!, (await count.boundingBox())!];
-  expect(Math.abs(marker.y - line.y)).toBeLessThan(8);
+  expect(Math.abs(marker.y + marker.height / 2 - (line.y + line.height / 2))).toBeLessThanOrEqual(1);
   expect(marker.x).toBeGreaterThanOrEqual(line.x + line.width);
 
   await text.locator("[data-comment]").click();

@@ -1,4 +1,5 @@
 import { undo, union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, expect, test } from "vitest";
 import { defineDoc } from "../src/doc";
@@ -36,3 +37,22 @@ test("with groupWords, undo takes back a word at a time, with the space before i
   run(undo);
   expect(view.state.doc.textContent).toBe("");
 });
+
+test.each([
+  ["nested", "- Details"],
+  ["flat", "- Details"],
+  ["flat", "> Details"],
+  ["nested", "> Details"],
+] as const)(
+  "a Markdown shortcut is an undo step of its own (%s lists, %s): undo takes back what was typed after it, then the shortcut, as Notion's",
+  (lists, typed) => {
+    const { type, run, view } = (current = setup(union(defineBasicExtension({ lists }), defineHistory())));
+    type(typed);
+    const shortcut = view.state.doc.toString().replace('("Details")', "");
+    expect(view.state.doc.textContent).toBe("Details");
+    run(undo);
+    expect(view.state.doc.toString()).toBe(shortcut);
+    run(undo);
+    expect(view.state.doc.firstChild?.type.name).toBe("paragraph");
+  },
+);

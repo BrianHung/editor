@@ -189,6 +189,12 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
     padding-block: var(--editor-list-item-padding-block);
   }
+  /* The lines inside a toggle, under its summary, are the page's blocks rather than an item's lines. */
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+    > :where(p, h1, h2, h3, h4, h5, h6):where(:not(:first-child)) {
+    padding-block: var(--editor-toggle-body-padding-block, var(--editor-list-item-padding-block));
+  }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
     padding-block: var(--editor-checklist-padding-block, var(--editor-block-padding-block));
   }
@@ -241,11 +247,12 @@
     user-select: none;
     transition: background var(--editor-toggle-hover-duration) ease-in;
   }
-  /* In a list, on its summary's line, past the line's padding. */
+  /* In a list, on its summary's line, past the line's padding, and its own room before the text. */
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-node="toggle_list"] > li, .prosemirror-flat-list > .list-content)
     > :where(:first-child)
     :where([data-slot="toggle-button"]) {
+    inset-inline-end: calc(100% + var(--editor-toggle-list-gap, var(--editor-toggle-gap)));
     top: calc((1lh - var(--editor-toggle-size)) / 2 + var(--editor-toggle-offset-y) + var(--editor-list-item-padding-block));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]:hover) {
