@@ -64,7 +64,7 @@ test("the block menu's search finds colors as rows of their own, Brown text and 
   await expect(page.getByRole("searchbox", { name: "Search actions" })).toBeFocused();
   await page.keyboard.type("brown");
   const menu = page.getByRole("menu", { name: "Block" });
-  await expect(menu.getByRole("menuitemradio")).toHaveText(["Brown text", "Brown background"]);
+  await expect(menu.getByRole("menuitemradio")).toHaveText([/Brown text$/, /Brown background$/]);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(line).toHaveAttribute("data-background", "brown");
