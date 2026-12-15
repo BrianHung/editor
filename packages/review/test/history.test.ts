@@ -141,7 +141,7 @@ test("in the comment and view modes, accepting and its undo work; rejecting a re
     current = setup(extension, "<p>Hello brave world</p>");
     const { run, view, doc } = current;
     run(showReview("<p>Hello world</p>"));
-    view.updateState(setMode(view.state, mode));
+    setMode(mode)(view.state, view.dispatch);
     expect(run(rejectChange("changed:0:0"))).toBe(false);
     expect(rejectChange("changed:0:0")(view.state)).toBe(false);
     expect(run(rejectAllChanges)).toBe(false);

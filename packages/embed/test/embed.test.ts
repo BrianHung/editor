@@ -326,7 +326,7 @@ test("a lookup settles, and fills the card, in every mode: the fill is the edito
   const { view } = current;
   const url = "https://example.com/";
   insertBookmark(url)(view.state, view.dispatch);
-  view.updateState(setMode(view.state, "view"));
+  setMode("view")(view.state, view.dispatch);
   answer({ title: "Example" });
   await Promise.resolve();
   await Promise.resolve();

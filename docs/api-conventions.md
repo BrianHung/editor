@@ -81,7 +81,9 @@ defineCodeBlock();
   compartment (`compartment.reconfigure(state, extension)`, or `useCompartment` under
   `Editor.Root`); one that can only dispatch (a part under `Editor.Provider`) swaps its facet
   values in a transaction (`compartment.swap(extension)`), as CodeMirror's `compartment.reconfigure`
-  effect does. `useCompartment` does whichever its editor allows.
+  effect does. `useCompartment` does whichever its editor allows. A plugin reads such a facet as it
+  runs (`facetValue`), not from `ctx.facet` as it is made: `swap` throws for a facet a part read
+  that way. A swap lasts through any reconfigure but of its own compartment.
 - Every exported `NodeSpec` is named `<node>Spec` (`codeBlockSpec`, `embedSpec`), for a schema of
   your own; one that makes a spec from options is `<node>Spec(options)` (`mentionSpec`). A spec that
   only its `define*` reads isn't exported.
@@ -132,7 +134,9 @@ acceptChange(id);
   `scripts/check-commands.mjs --list` finds, on many selections, with no `dispatch`, with no view and
   with a view in no document. It fails on one that throws, makes a state, dispatches or focuses the
   view, or reads `state.tr` or steps a transform outside an upstream command listed by name with its
-  reason (`splitListItem`, say).
+  reason (`splitListItem`, say). The one throw is a mistake in the calling code, not a command that
+  doesn't apply: `compartment.swap` of an extension that needs a new configuration throws on a dry
+  run too, since no state would ever take it.
 - One command per action, each named for it (`insertTableLine`, `deleteTableLine`), never one
   command switched by a string argument.
 - Commands of several steps compose with `sequence(a, b)`: each runs on the real state the one

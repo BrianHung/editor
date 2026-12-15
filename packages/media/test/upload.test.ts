@@ -350,7 +350,7 @@ test("in every mode, an upload under way still puts its address in, and never as
     const done = uploadMedia(view, [png()]);
     await settled();
     expect(calls).toHaveLength(1);
-    view.updateState(setMode(view.state, mode));
+    setMode(mode)(view.state, view.dispatch);
     calls[0]!.finish("https://cdn.example/chart.png");
     expect(await done).toBe(true);
     expect(view.state.doc.firstChild!.attrs, mode).toMatchObject({ src: "https://cdn.example/chart.png", upload: null, uploadName: null });

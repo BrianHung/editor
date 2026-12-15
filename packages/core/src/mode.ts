@@ -1,4 +1,4 @@
-import { Plugin, type EditorState, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { definePlugin } from "./builtins";
 import { defineCompartment } from "./compartment";
 import type { Extension } from "./extension";
@@ -68,10 +68,11 @@ export function defineMode({ mode = "edit" }: ModeOptions = {}): Extension<never
   return modeCompartment.of(modeFacet.of(mode));
 }
 
-/** `state` in another mode, its plugins keeping their state. */
-export function setMode(state: EditorState, mode: EditorMode): EditorState {
-  return modeCompartment.reconfigure(state, modeFacet.of(mode));
-}
+/** Switch to another mode, in a transaction that isn't an edit. Fails when the editor is in `mode`, or has no `defineMode`. */
+export const setMode =
+  (mode: EditorMode): Command =>
+  (state, dispatch) =>
+    modeOf(state) !== mode && modeCompartment.swap(modeFacet.of(mode))(state, dispatch);
 
 /** The mode of `state`: `"edit"` unless `defineMode` says otherwise. */
 export function modeOf(state: EditorState): EditorMode {

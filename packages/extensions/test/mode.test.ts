@@ -1,11 +1,18 @@
 import { allowDocChange, createState, defineMode, type EditorMode, modeOf, setMode, union } from "@editor-components/core";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment, Slice } from "prosemirror-model";
-import { TextSelection } from "prosemirror-state";
+import { type EditorState, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { toggleChecked } from "../src/checklist";
 import { isFolded, toggleFold } from "../src/toggle-list";
 import { defineBasicExtension } from "@editor-components/basic";
+
+/** `state` in `mode`, as the `setMode` command leaves it. */
+function inMode(state: EditorState, mode: EditorMode): EditorState {
+  let next = state;
+  setMode(mode)(state, (tr) => (next = state.apply(tr)));
+  return next;
+}
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => {
@@ -107,10 +114,10 @@ describe("the mode", () => {
     const state = createState(union(defineBasicExtension(), defineMode()), { content: "<p>Hi</p>" });
     expect(modeOf(state)).toBe("edit");
     const typed = state.apply(state.tr.insertText("!", 3));
-    const viewing = setMode(typed, "view");
+    const viewing = inMode(typed, "view");
     expect(modeOf(viewing)).toBe("view");
     expect(viewing.apply(viewing.tr.insertText("?", 1)).doc.textContent).toBe("Hi!");
-    const editing = setMode(viewing, "edit");
+    const editing = inMode(viewing, "edit");
     expect(editing.apply(editing.tr.insertText("?", 1)).doc.textContent).toBe("?Hi!");
   });
 
@@ -121,7 +128,7 @@ describe("the mode", () => {
     expect(doc()).toBe('doc(paragraph("Hi!"))');
     expect(view.editable).toBe(true);
     expect(view.dom.hasAttribute("aria-readonly")).toBe(false);
-    view.updateState(setMode(view.state, "view"));
+    setMode("view")(view.state, view.dispatch);
     expect(view.dom.getAttribute("aria-readonly")).toBe("true");
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
     expect(view.state.selection.from).toBe(1);

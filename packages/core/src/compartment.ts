@@ -42,8 +42,10 @@ export function defineCompartment(name = `compartment${++count}`): Compartment {
       const walk = (ext: Extension) => {
         if (found) return;
         const node = nodeOf(ext);
-        if (node.compartment === compartment) found = node.children?.[0];
-        else for (const child of node.children ?? []) walk(child);
+        if (node.compartment === compartment) return void (found = node.children?.[0]);
+        // Into what a compartment holds now, as `flatten` does, so one swapped in is found.
+        const held = node.compartment && contents.get(node.compartment);
+        for (const child of held ? [held] : (node.children ?? [])) walk(child);
       };
       walk(built.root);
       return found;

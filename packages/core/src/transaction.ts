@@ -15,16 +15,17 @@ function carryMeta(from: Transaction, to: Transaction) {
 }
 
 /**
- * Add `next`, made from `tr`'s document, to `tr`: its steps, selection, stored marks, scroll, meta
- * and effects.
+ * Add `next`, made from `tr`'s document, to `tr`: its steps, selection, stored marks, scroll and
+ * effects, and its meta when it is a command's own.
  */
-function extendWith(tr: Transaction, next: Transaction, effects: readonly Effect<unknown>[]): Transaction {
+function extendWith(tr: Transaction, next: Transaction, effects: readonly Effect<unknown>[], own: boolean): Transaction {
   const carried = [...mapEffects(effectsIn(tr), next.mapping), ...effects];
   for (const step of next.steps) tr.step(step);
   if (next.selectionSet) tr.setSelection(next.selection.map(tr.doc, StepMap.empty));
   if (next.storedMarksSet) tr.setStoredMarks(next.storedMarks);
   if (next.scrolledIntoView) tr.scrollIntoView();
-  carryMeta(next, tr);
+  // An appended transaction's meta is about it alone: a normalizer's `addToHistory: false` isn't the command's.
+  if (own) carryMeta(next, tr);
   return setEffects(tr, carried);
 }
 
@@ -78,7 +79,7 @@ export function sequence(...commands: Command[]): Command {
         // Applied past the mode's guard, which judges the transaction dispatched whole (the suggest mode rewrites it).
         const own = effectsIn(t);
         const applied = current.applyTransaction(isAllowedDocChange(t) ? t : allowDocChange(t));
-        for (const each of applied.transactions) extendWith(tr, each, each === t ? own : effectsIn(each));
+        for (const each of applied.transactions) extendWith(tr, each, each === t ? own : effectsIn(each), each === t);
         current = applied.state;
       }
     }

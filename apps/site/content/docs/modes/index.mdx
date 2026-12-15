@@ -23,7 +23,7 @@ import { Editor } from "@editor-components/react";
 </Editor.Root>
 ```
 
-Outside React, `defineMode` puts it in the extension and `setMode` changes it. It is held in a [compartment](/docs/concepts/#compartments), so plugins keep their state:
+Outside React, `defineMode` puts it in the extension and the `setMode` command changes it. It is held in a [compartment](/docs/concepts/#compartments) and swapped in a transaction, so plugins keep their state:
 
 ```ts
 import { defineBasicExtension } from "@editor-components/basic";
@@ -32,7 +32,7 @@ import { EditorView } from "prosemirror-view";
 
 const place = document.querySelector("#editor");
 const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode({ mode: "view" }))), dispatchTransaction });
-view.updateState(setMode(view.state, "edit"));
+setMode("edit")(view.state, view.dispatch);
 ```
 
 <AttrTable head={["Mode", "What the person can do"]} rows={api.modes} />

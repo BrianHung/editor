@@ -76,6 +76,8 @@ export interface Built {
   /** What it was resolved from, for `compartment.reconfigure`: the whole tree, what each compartment holds, and the plugins it made. */
   root: Extension;
   contents: ReadonlyMap<CompartmentRef, Extension>;
+  /** The contents its owner gave (`resolveExtension`'s `compartments`); the rest of `contents` are swaps carried over. */
+  given: ReadonlyMap<CompartmentRef, Extension>;
   plugins: readonly Plugin[];
   /** What this configuration made, which the editor's next configuration reuses. */
   made: Made;
@@ -105,6 +107,7 @@ export function configuration(
   values: Map<AnyFacet, unknown>,
   root: Extension,
   contents: ReadonlyMap<CompartmentRef, Extension>,
+  given: ReadonlyMap<CompartmentRef, Extension>,
   made: Made,
   swap: (built: Built, tr: Transaction, swapped: Swapped | null) => Swapped | null,
 ): Built {
@@ -114,7 +117,7 @@ export function configuration(
     key: swappedKey,
     state: { init: () => null, apply: (tr, swapped) => swap(built, tr, swapped?.built === built ? swapped : null) },
   });
-  const built: Built = { plugin, values, root, contents, plugins: [], made };
+  const built: Built = { plugin, values, root, contents, given, plugins: [], made };
   builtOf.set(plugin, built);
   return built;
 }

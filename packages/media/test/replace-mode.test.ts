@@ -21,7 +21,7 @@ test("a replacement under way puts its new address in whatever the mode, as a ne
     );
     const done = replaceMedia(view, new File(["%PDF"], "report.pdf", { type: "application/pdf" }), 0);
     await vi.advanceTimersByTimeAsync(16);
-    view.updateState(setMode(view.state, mode));
+    setMode(mode)(view.state, view.dispatch);
     calls[0]!.finish("https://cdn.example/report.pdf");
     const uploaded = await done;
     const attrs = view.state.doc.firstChild!.attrs;

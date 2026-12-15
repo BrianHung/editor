@@ -181,9 +181,17 @@ view.updateState(spelling.reconfigure(view.state, union()));
 
 `reconfigure` returns a new `EditorState` from ProseMirror's own `state.reconfigure`. Plugins in both configurations keep their state, and plugins added outside the extension stay. The schema is fixed when a state is made, so a compartment holds plugins, keys, rules and facet inputs, not nodes or marks. In React, `useCompartment(spelling, extension)` does the same while a component is mounted.
 
+Whoever can only dispatch, and doesn't own the state, swaps a compartment in a transaction instead, as CodeMirror's `compartment.reconfigure` effect does:
+
+```ts
+limits.swap(limitFacet.of(500))(view.state, view.dispatch);
+```
+
+A swap changes facet values only, so a plugin sees it when it reads the facet as it runs, with `facetValue(state, facet)`. `swap` throws when the change would need a new configuration: plugins, keys, rules or views that differ, or a facet that some plugin, keymap or rule read with `ctx.facet` as it was made, which would keep the old value. Read such a facet at use, or reconfigure. The throw is a mistake in the code, not a command that doesn't apply, so a dry run throws too. A swap lasts until the compartment is swapped again or its owner reconfigures that compartment; reconfiguring others (`Editor.Root` adding a menu's keys) keeps it.
+
 ## Modes
 
-`defineMode({ mode })` sets what the person may do with the document, as a shared document's access levels do. `setMode(state, mode)` changes it while the editor runs (it holds the mode in a compartment), and `modeOf(state)` reads it. `Editor.Root` takes it as its `mode` prop.
+`defineMode({ mode })` sets what the person may do with the document, as a shared document's access levels do. `setMode(mode)` is the command that changes it while the editor runs (it swaps the mode in a compartment), and `modeOf(state)` reads it. `Editor.Root` takes it as its `mode` prop.
 
 | Mode | The person can | The document |
 |---|---|---|
@@ -196,7 +204,7 @@ view.updateState(spelling.reconfigure(view.state, union()));
 import { createState, defineMode, setMode, union } from "@editor-components/core";
 
 const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode({ mode: "view" }))), dispatchTransaction });
-view.updateState(setMode(view.state, "comment"));
+setMode("comment")(view.state, view.dispatch);
 ```
 
 One `filterTransaction` enforces it, whatever dispatched the change: a key, a paste, a drop, a menu, a command run from code. In `"comment"` and `"view"` it lets through anything that leaves the document and the marks for the next typed text alone (a selection, a comment, a fold); in every mode, another peer's edit (`isRemoteTransaction`), so the documents never part, and a change marked with `allowDocChange(tr)`, for the app's own changes (loading a newer version, an upload putting its file's address in). The suggest mode makes those as they are rather than suggest them; `isAllowedDocChange(tr)` says whether a transaction is one.

@@ -150,11 +150,13 @@ view.dispatch(addEffects(view.state.tr, cancelled.of(null)));
 A **mode** says what the person may do: `"edit"` (the default), `"suggest"` (edits become suggestions, with `@editor-components/review`), `"comment"` or `"view"`. It is held in a compartment, so it changes without a new state:
 
 ```ts
-import { createState, defineMode, setMode, union } from "@editor-components/core";
+import { createState, defineMode, dispatchTransaction, setMode, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
+import { EditorView } from "prosemirror-view";
 
-const readOnly = createState(union(defineBasicExtension(), defineMode({ mode: "view" })));
-const commenting = setMode(readOnly, "comment");
+const place = document.querySelector("#editor");
+const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode({ mode: "view" }))), dispatchTransaction });
+setMode("comment")(view.state, view.dispatch);
 ```
 
 `Editor.Root` takes it as its `mode` prop, and puts `data-mode` on the text. [Modes](/docs/modes/) has the details.

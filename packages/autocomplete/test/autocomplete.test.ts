@@ -463,11 +463,11 @@ test.each(["view", "comment"] as const)("in the %s mode the slash menu neither o
   press("Enter");
   expect(text(view)).toBe("");
   // A list left open when the mode changed: picking from it changes nothing.
-  view.updateState(setMode(view.state, "edit"));
+  setMode("edit")(view.state, view.dispatch);
   type("/h1");
   await settle();
   expect(labels(view.state)).toEqual(["Heading 1"]);
-  view.updateState(setMode(view.state, mode));
+  setMode(mode)(view.state, view.dispatch);
   acceptCompletion(view.state, view.dispatch, view);
   press("Enter");
   expect(text(view)).toBe("/h1");

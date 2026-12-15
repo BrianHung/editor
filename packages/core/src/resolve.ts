@@ -21,6 +21,7 @@ import {
   type Built,
   byFacet,
   configuration,
+  contentsOf,
   type Facet,
   facets,
   isInput,
@@ -140,13 +141,14 @@ export function resolveExtension<E extends Extension>(
   extension: E,
   { schema: existing, compartments = NO_CONTENTS, state }: ResolveExtensionOptions = {},
 ): ResolvedExtension<NodesOf<E>, MarksOf<E>> {
-  const parts = flatten(extension, compartments);
+  const contents = state ? withSwaps(state, compartments) : compartments;
+  const parts = flatten(extension, contents);
   const groups = byFacet(parts);
   const schema = existing ?? schemaOf(groups);
   if (existing) assertIn(existing, groups);
   const before = (state?.schema === schema && locate(state)) || null;
   // The same configuration again: its plugins, the one that marks it and all, keep their state.
-  if (before && before.root === extension && sameItems(before.made.parts, parts) && sameMap(before.contents, compartments))
+  if (before && before.root === extension && sameItems(before.made.parts, parts) && sameMap(before.contents, contents))
     return { schema: typed<E>(schema), plugins: [...before.plugins], components: before.made.components };
   const old = before?.made;
   // Each facet's value, for plugins to read as they are made, and for `facetValue` to hand back.
@@ -235,11 +237,24 @@ export function resolveExtension<E extends Extension>(
   const marks = Object.keys(markComponents).length ? markComponents : NONE;
   const components = old && sameRecord(old.components.nodes, nodes) && sameRecord(old.components.marks, marks) ? old.components : { nodes, marks };
   // A new configuration gets a new plugin to mark it, so its states are found to have its values.
-  const built = configuration(values, extension, compartments, { parts, ...made, keymaps, rulesPlugin, viewsPlugin, components }, applySwaps);
+  const built = configuration(values, extension, contents, compartments, { parts, ...made, keymaps, rulesPlugin, viewsPlugin, components }, applySwaps);
   plugins.push(built.plugin);
   const out = firstOfEachKey(plugins);
   built.plugins = out;
   return { schema: typed<E>(schema), plugins: out, components };
+}
+
+/**
+ * `given` with the swaps made in `state`'s configuration and those before it (`compartment.swap`),
+ * so an owner that reconfigures doesn't undo them, but for the compartments `given` reconfigures.
+ */
+function withSwaps(state: EditorState, given: ReadonlyMap<CompartmentRef, Extension>): ReadonlyMap<CompartmentRef, Extension> {
+  const built = locate(state);
+  if (!built) return given;
+  let out: Map<CompartmentRef, Extension> | null = null;
+  for (const [compartment, extension] of contentsOf(state))
+    if (extension !== built.given.get(compartment) && given.get(compartment) === built.given.get(compartment)) (out ??= new Map(given)).set(compartment, extension);
+  return out ?? given;
 }
 
 // An extension's node and mark names are in its type only, so the schema made from them can't be shown to have them.
@@ -262,13 +277,16 @@ export const swapped = defineEffect<{ compartment: CompartmentRef; extension: Ex
 
 /**
  * The facet values `built`'s tree has with `contents` in its compartments, or null when the change
- * reaches past facet values (plugins, keys, rules, nodes, views), which only a new configuration
- * makes.
+ * reaches past facet values (plugins, keys, rules, nodes, views) or changes a facet a part read as
+ * it was made, which only a new configuration makes.
  */
 export function swappedValues(built: Built, contents: ReadonlyMap<CompartmentRef, Extension>): Swapped | null {
   const groups = byFacet(flatten(built.root, contents));
   const before = byFacet(built.made.parts);
   for (const facet of Object.values(facets)) if (!sameItems(groups.get(facet) ?? [], before.get(facet) ?? [])) return null;
+  // A part made from a facet's value (`ctx.facet`) would keep the old one: only a new configuration makes it again.
+  for (const made of [built.made.plugins, built.made.rules, built.made.bindings])
+    for (const { read } of made.values()) for (const [facet, inputs] of read) if (!sameItems(inputs, groups.get(facet) ?? [])) return null;
   const values = new Map<AnyFacet, unknown>();
   for (const [facet, list] of groups) values.set(facet, facet.combine(list.map((p) => p.value)));
   return { built, contents, values };

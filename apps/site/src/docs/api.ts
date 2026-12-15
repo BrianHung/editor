@@ -1002,7 +1002,7 @@ export const modes: string[][] = [
 
 export const modeApi: string[][] = [
   ["`defineMode({ mode })`", "The mode, in a compartment. `Editor.Root` adds it from its `mode` prop."],
-  ["`setMode(state, mode)`", "The state in another mode."],
+  ["`setMode(mode)`", "The command that switches to another mode."],
   ["`modeOf(state)`, `isEditable(state)`", "The mode, and whether the person can change the document in it."],
   ["`allowDocChange(tr)`", "Lets the app's own change through in any mode."],
   ["`filterDispatch(state, tr)`", "What a view dispatches in place of `tr`, through `facets.dispatchFilters`."],
