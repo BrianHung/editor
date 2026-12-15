@@ -2,7 +2,7 @@ import { defineNodeAttr, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { blockTypesOf, turnInto } from "@editor-components/extensions/block-types";
 import { apply, type Builder, collabPeers, stateOf, type Tagged, tagged } from "@editor-components/test-utils";
-import { TextSelection, type Transaction } from "prosemirror-state";
+import { NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { describe, expect, test, vi } from "vitest";
 import { defineCallout } from "../src/callout";
 import { toggleBlockquote } from "../src/blockquote";
@@ -78,6 +78,14 @@ describe("turnInto", () => {
     apply(extension, doc(p("<a>a"), quote(p("b<b>"))), blockType("quote"), doc(quote(p("<a>a"), p("b<b>"))));
     // A toggle heading is titled: the paragraph becomes one of its own, not the first's child.
     apply(extension, doc(toggleHeading(h1("<a>a")), p("b<b>")), blockType("toggle-heading-1"), doc(toggleHeading(h1("<a>a")), toggleHeading(h1("b<b>"))));
+    for (const level of [1, 2, 3, 4]) {
+      const h = has(builders.heading);
+      apply(extension, doc(p("<a>a")), blockType(`toggle-heading-${level}`), doc(toggleHeading(h({ level }, "<a>a"))));
+      apply(extension, doc(p("<a>a<b>")), blockType(`toggle-heading-${level}`), doc(toggleHeading(h({ level }, "<a>a<b>"))));
+      // The block selected whole, as its handle selects it.
+      const state = stateOf(extension, doc(p("a"), p("b")));
+      expect(blockType(`toggle-heading-${level}`)(state.apply(state.tr.setSelection(NodeSelection.create(state.doc, 0))))).toBe(true);
+    }
   });
 
   test("blocks in a quote or callout further up stay in it, and the blocks after them join it", () => {

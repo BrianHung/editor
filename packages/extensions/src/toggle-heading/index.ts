@@ -2,7 +2,7 @@ import { defineInputRule, defineNodes, deleteBackward, union } from "@editor-com
 import { blockTypes, turnInto } from "../block-types";
 import { InputRule } from "prosemirror-inputrules";
 import { Fragment, type Node, NodeRange } from "prosemirror-model";
-import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
 import { sharedAttrs } from "../utils/schema";
 
@@ -76,12 +76,15 @@ export const setToggleHeading =
       dispatch?.(state.tr.setNodeMarkup(at.pos + 1, null, { ...at.heading.attrs, level }));
       return true;
     }
-    const { $from } = state.selection;
+    // A textblock selected whole (by its handle) is turned as a cursor in it would be.
+    const whole = state.selection instanceof NodeSelection && state.selection.node.isTextblock;
+    const $from = whole ? state.doc.resolve(state.selection.from + 1) : state.selection.$from;
+    const until = whole ? state.selection.to - 1 : state.selection.to;
     if (!$from.parent.isTextblock || $from.parent.type.spec.code || $from.depth < 1) return false;
-    if (!toggleHeadingRange(state.doc, $from.pos, level, state.selection.to)) return false;
+    if (!toggleHeadingRange(state.doc, $from.pos, level, until)) return false;
     if (dispatch) {
       const tr = state.tr;
-      wrapInToggleHeading(tr, $from.pos, level, state.selection.to);
+      wrapInToggleHeading(tr, $from.pos, level, until);
       dispatch(tr.scrollIntoView());
     }
     return true;
@@ -139,11 +142,11 @@ export function defineToggleHeading({ labels }: ToggleHeadingOptions = {}) {
           return wrapInToggleHeading(tr, start, $start.parent.attrs.level) ? tr : null;
         }),
     ),
-    ...[1, 2, 3].map((level) =>
+    ...[1, 2, 3, 4].map((level) =>
       blockTypes.of({
         id: `toggle-heading-${level}`,
         title: `Toggle heading ${level}`,
-        description: `Hide content inside a ${["large", "medium", "small"][level - 1]} heading.`,
+        description: `Hide content inside ${["a large", "a medium", "a small", "the smallest"][level - 1]} heading.`,
         group: "text",
         keywords: [`h${level}`, "collapse", "expand", "fold"],
         icon: `toggleHeading${level}`,
