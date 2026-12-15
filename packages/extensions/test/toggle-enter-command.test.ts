@@ -27,7 +27,7 @@ test("`enter` at the end of a folded toggle's summary starts the next toggle, ke
 
 test("`enter` at the end of a folded toggle's summary folds the toggle it starts, as the one it came from", () => {
   const ed = setup(defineBasicExtension(), `<ul data-node="toggle_list"><li><p>A</p><p>a body</p></li></ul>`);
-  ed.run(toggleFold(1));
+  ed.run(toggleFoldAt(1));
   ed.select(4);
   ed.run(enter);
   // The new item comes right after the first, inside the toggle list.
@@ -38,7 +38,7 @@ test("`enter` at the end of a folded toggle's summary folds the toggle it starts
 
 test("`enter` at the end of a folded flat-list toggle's summary folds the toggle it starts", () => {
   const ed = setup(defineBasicExtension({ lists: "flat" }), `<ul><li data-list-kind="toggle"><p>A</p><p>a body</p></li></ul>`);
-  ed.run(toggleFold(0));
+  ed.run(toggleFoldAt(0));
   ed.select(3);
   ed.run(enter);
   const second = ed.view.state.doc.firstChild!.nodeSize;
