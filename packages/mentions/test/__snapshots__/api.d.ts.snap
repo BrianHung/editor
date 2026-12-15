@@ -88,7 +88,7 @@ interface DatePicker extends Required<DateValue> {
     pos: number;
 }
 declare const dateValueOf: (node: Node | null | undefined) => Required<DateValue> | null;
-declare const dateMention: (value: string | DateValue) => MentionAttrs | null;
+declare const dateMentionAttrs: (value: string | DateValue) => MentionAttrs | null;
 declare const datePickerOf: (state: EditorState) => DatePicker | null;
 declare const closeDatePicker: Command;
 type DateChange = {
@@ -122,13 +122,13 @@ interface DateMentionsOptions {
     locale?: Intl.LocalesArgument;
 }
 declare function defineDateMentions({ locale }?: DateMentionsOptions): _editor_components_core.Extension<never, never>;
-export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, closeDatePicker, dateFormats, dateLabel, dateMention, datePickerOf, dateSuggestions, dateValueOf, dayAndTime, defineDateMentions, firstDayOfWeek, formatDateRange, formatLongDate, fromISODate, insertDateMention, insertToday, isDateFormat, mentionLocaleOf, setMentionDate, toISODate };
+export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, closeDatePicker, dateFormats, dateLabel, dateMentionAttrs, datePickerOf, dateSuggestions, dateValueOf, dayAndTime, defineDateMentions, firstDayOfWeek, formatDateRange, formatLongDate, fromISODate, insertDateMention, insertToday, isDateFormat, mentionLocaleOf, setMentionDate, toISODate };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";
 import * as react from "react";
 import { FocusEvent } from "react";
-import { NodeViewComponentProps, VirtualAnchor } from "@editor-components/react";
+import { NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
 declare const DateMentionView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 declare function defineDateMentionViews(): _editor_components_core.Extension<never, never>;
 type DateFormat = "relative" | "full" | "month-day-year" | "day-month-year" | "year-month-day";
@@ -161,7 +161,7 @@ interface UseDatePicker {
     locale: Intl.LocalesArgument;
     setDate: (date: string | DateValue) => void;
     change: (change: DateChange) => void;
-    close: (focusText?: boolean) => void;
+    close: (options?: CloseOptions) => void;
     anchor: VirtualAnchor | null;
     popupProps: {
         ref: (element: HTMLElement | null) => void;

@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { defineTable } from "../src";
 
 const extension = union(defineBasicExtension(), defineTable());
-const { doc, p, table, table_row: tr, table_cell: td } = tagged(extension) as unknown as Record<string, Builder>;
+const { doc, p, table, table_row: tr, table_cell: td } = tagged(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
 
 // Tab in the table's last cell adds a row and moves into its first cell. With cells selected up to
 // the last one, the cursor goes after the cell Tab moves from (`selectionCell`, the later of the two

@@ -241,7 +241,14 @@ export function resolveExtension<E extends Extension>(
   const marks = Object.keys(markComponents).length ? markComponents : NONE;
   const components = old && sameRecord(old.components.nodes, nodes) && sameRecord(old.components.marks, marks) ? old.components : { nodes, marks };
   // A new configuration gets a new plugin to mark it, so its states are found to have its values.
-  const built = configuration(values, extension, contents, compartments, { parts, ...made, keymaps, commandKeys, rulesPlugin, viewsPlugin, components }, applySwaps);
+  const built = configuration(
+    values,
+    extension,
+    contents,
+    compartments,
+    { parts, ...made, keymaps, commandKeys, rulesPlugin, viewsPlugin, components },
+    applySwaps,
+  );
   plugins.push(built.plugin);
   const out = firstOfEachKey(plugins);
   built.plugins = out;

@@ -126,7 +126,7 @@ export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type
 // ./react
 import * as react from "react";
 import { PointerEvent, KeyboardEvent, ComponentType } from "react";
-import { PartProps, NodeViewComponentProps, VirtualAnchor } from "@editor-components/react";
+import { PartProps, NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
 import { MediaAlign, MediaWidth, FileAttrs } from "@editor-components/media";
 import { Node } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
@@ -265,7 +265,7 @@ interface UseMediaPicker {
     accepts: (url: string) => boolean;
     submit: (url: string, attrs?: Record<string, unknown>) => boolean;
     upload: (file: File, attrs?: Record<string, unknown>) => void;
-    close: (focusText?: boolean) => void;
+    close: (options?: CloseOptions) => void;
     anchor: VirtualAnchor | null;
 }
 declare function useMediaPicker({ types }?: UseMediaOptions): UseMediaPicker;

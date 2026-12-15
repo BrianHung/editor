@@ -149,6 +149,19 @@ reason they stay.
 | extensions/toggle-list | (none) | `toggleFoldAtCursor` (⌘Enter) | Added after the freeze review: the fold's ⌘Enter as a named command; the arrow's `aria-keyshortcuts` reads its keys (`keysOf`). |
 | core | (none) | `ariaKeyShortcuts(keys)` | Keys as ProseMirror names them, written as `aria-keyshortcuts` reads them; the toolbar, the fold's arrow and to-dos say the keys `keysOf` gives. |
 | core | `NamedCommand.keymap: Extension` | `keymap: Extension<never, never>` | It binds keys and adds no nodes or marks, so an extension that includes it keeps its own node and mark types (`defineChecklist`, `defineMath`, `defineBasicExtension`). |
+| react | (none) | `CloseOptions` (`{ focus?: boolean }`) | Added after audit 20: one options type for every hook's `close`. It lives in react, not core, because only hooks close a popover and give the view focus back. |
+| react | `DocRange` (not exported) | exported | `rectOf` and `rangeAnchor` take one; a caller can name the type of an argument. |
+| find/react | `UseFind.close(options?: { focus?: boolean })` | `close(options?: CloseOptions)` | The shared type in place of an inline one. |
+| math/react | `MathCloseOptions` with its own `focus` | `MathCloseOptions extends CloseOptions`, adding `exit` | The same `focus` as every other `close`. |
+| code-block/react | `UseCodeLanguageMenu.close(focusText?)` | `close({ focus }?: CloseOptions)` | Options are objects, never positional booleans: six hooks spelled one method three ways. |
+| link-popover/react | `UseLinkPopover.close(focusText?)` | `close({ focus }?: CloseOptions)` | Same. |
+| media/react | `UseMediaPicker.close(focusText?)` | `close({ focus }?: CloseOptions)` | Same. |
+| mentions/react | `UseDatePicker.close(focusText?)` | `close({ focus }?: CloseOptions)` | Same. |
+| comments | `Comment` | `CommentRange` | `Comment` shadowed the DOM's `Comment` in any module that imported it, as `Option` did; the name says what it holds, a comment's range as the editor has it now. |
+| comments/react | `CommentWithAnchor` | `CommentRangeWithAnchor` | Follows `CommentRange`. |
+| code-block | `normalizeLanguage`, `languageLabel` | `normalizeCodeLanguage`, `codeLanguageLabel` | Generic names in a large barrel, as `parseAlign` (now `parseMediaAlign`) was. |
+| mentions/dates | `dateMention(value)` | `dateMentionAttrs(value)` | It builds a mention's attributes, as `mediaAttrs` and `uploadAttrs` are named; `dateMention` read as a spec or a node. |
+| markdown | (none) | `skipBlankLine(state)` | Added by audit 20's fixes: a tight list's item writes a fence beside a paragraph with no blank line, so the list reads back tight; prosemirror-markdown's `flushClose` is internal. |
 
 ## Kept
 

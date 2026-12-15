@@ -32,7 +32,7 @@ export { type LinkPopoverState, type LinkPreviewTarget, closeLinkEditor, closeLi
 // ./react
 import * as react from "react";
 import { FocusEvent, ReactNode, PointerEvent } from "react";
-import { VirtualAnchor, PartProps } from "@editor-components/react";
+import { VirtualAnchor, CloseOptions, PartProps } from "@editor-components/react";
 import { LinkPreviewTarget } from "@editor-components/link-popover";
 interface UseLinkPopover {
     open: boolean;
@@ -50,7 +50,7 @@ interface UseLinkPopover {
     submit: (href?: string) => boolean;
     remove: () => void;
     edit: () => void;
-    close: (focusText?: boolean) => void;
+    close: (options?: CloseOptions) => void;
     popupProps: {
         ref: (element: HTMLElement | null) => void;
         "data-slot": "link-popover";

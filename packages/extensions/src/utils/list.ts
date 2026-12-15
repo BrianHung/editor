@@ -67,7 +67,12 @@ function keepListKind(tr: Transaction, own: Node): Transaction {
  * list split around them, and the piece holding them given the type. Split rather than rebuilt, so
  * every position in the list maps on, a comment or another peer's cursor in an item left alone included.
  */
-export function setItemsListType(tr: Transaction, { pos, start, end }: { pos: number; start: number; end: number }, type: NodeType, attrs: Attrs | null): Transaction {
+export function setItemsListType(
+  tr: Transaction,
+  { pos, start, end }: { pos: number; start: number; end: number },
+  type: NodeType,
+  attrs: Attrs | null,
+): Transaction {
   const list = tr.doc.nodeAt(pos);
   if (!list) return tr;
   const first = start === pos + 1;

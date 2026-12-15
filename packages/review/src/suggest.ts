@@ -396,17 +396,18 @@ function recordComposition(state: EditorState, { before, trs }: Composing): Tran
     mapping.appendMap(step.getMap());
   }
   // Step `i` maps from its own document through the inverses of those before it, then what went in again.
-  const rebase = (i: number, onto: Transform) => {
-    const step = steps[i]!.step.map(mapping.slice(n - i));
-    if (!step || onto.maybeStep(step).failed) return false;
-    mapping.appendMap(step.getMap(), n - i - 1);
+  const rebase = (step: Step, i: number, onto: Transform) => {
+    const mapped = step.map(mapping.slice(n - i));
+    if (!mapped || onto.maybeStep(mapped).failed) return false;
+    mapping.appendMap(mapped.getMap(), n - i - 1);
     return true;
   };
-  for (let i = 0; i < n; i++) if (!steps[i]!.composed && !rebase(i, tr)) return null;
-  const base = tr.steps.length === n ? before : EditorState.create({ doc: tr.doc, selection: before.selection.map(tr.doc, mapping.slice(n)), plugins: state.plugins });
+  for (const [i, { step, composed }] of steps.entries()) if (!composed && !rebase(step, i, tr)) return null;
+  const base =
+    tr.steps.length === n ? before : EditorState.create({ doc: tr.doc, selection: before.selection.map(tr.doc, mapping.slice(n)), plugins: state.plugins });
   // The composed steps on that document, recorded as a suggestion against it.
   const edit = base.tr;
-  for (let i = 0; i < n; i++) if (steps[i]!.composed && !rebase(i, edit)) return null;
+  for (const [i, { step, composed }] of steps.entries()) if (composed && !rebase(step, i, edit)) return null;
   edit.setSelection(state.selection.map(edit.doc, mapping));
   const proposal = asProposal(edit, base);
   for (const step of proposal.steps) tr.step(step);

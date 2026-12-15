@@ -15,7 +15,10 @@ test("control: nested lists, Tab on a toggle's summary takes its body along", ()
 });
 
 test("flat lists, Tab on an open toggle's summary takes its body along", () => {
-  const ed = setup(defineBasicExtension({ lists: "flat" }), `<ul><li data-list-kind="toggle"><p>x</p></li><li data-list-kind="toggle"><p>tt</p><p>body</p></li></ul>`);
+  const ed = setup(
+    defineBasicExtension({ lists: "flat" }),
+    `<ul><li data-list-kind="toggle"><p>x</p></li><li data-list-kind="toggle"><p>tt</p><p>body</p></li></ul>`,
+  );
   ed.select(8);
   ed.run(indent);
   expect(ed.doc()).toBe('doc(list(paragraph("x"), list(paragraph("tt"), paragraph("body"))))');

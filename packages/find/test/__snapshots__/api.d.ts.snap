@@ -35,7 +35,7 @@ export { type FindMatch, type FindOptions, type FindState, closeFind, defineFind
 import * as react from "react";
 import { RefObject, ReactNode } from "react";
 import { FindState, FindOptions } from "@editor-components/find";
-import { VirtualAnchor, PartProps } from "@editor-components/react";
+import { VirtualAnchor, CloseOptions, PartProps } from "@editor-components/react";
 interface FindLabels {
     find: string;
     replace: string;
@@ -60,9 +60,7 @@ interface UseFind extends FindState {
     setReplacement: (replacement: string) => void;
     replace: () => void;
     replaceAll: () => void;
-    close: (options?: {
-        focus?: boolean;
-    }) => void;
+    close: (options?: CloseOptions) => void;
     inputRef: RefObject<HTMLInputElement | null>;
 }
 declare function useFind(): UseFind;

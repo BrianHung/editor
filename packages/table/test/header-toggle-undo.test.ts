@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { defineTable, toggleTableHeader } from "../src";
 
 const extension = union(defineBasicExtension(), defineTable());
-const { doc, p, table, table_row: tr, table_cell: td } = tagged(extension) as unknown as Record<string, Builder>;
+const { doc, p, table, table_row: tr, table_cell: td } = tagged(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
 
 // Every table command (insert, duplicate, clear, delete, move, resize, the header) is its own undo
 // step: right after typing in the header row, ⌘Z takes back the header and leaves the typing.

@@ -32,7 +32,7 @@ export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, t
 // ./react
 import * as _editor_components_core from "@editor-components/core";
 import * as react from "react";
-import { PartProps, VirtualAnchor, NodeViewComponentProps } from "@editor-components/react";
+import { PartProps, CloseOptions, VirtualAnchor, NodeViewComponentProps } from "@editor-components/react";
 import { MathExit } from "@editor-components/math";
 declare const Input: react.ForwardRefExoticComponent<Omit<PartProps<"textarea">, "ref"> & react.RefAttributes<HTMLTextAreaElement>>;
 declare const Done: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
@@ -49,9 +49,8 @@ interface MathLabels {
     invalidInline: string;
 }
 declare const MathLabels: react.Context<Partial<MathLabels>>;
-interface MathCloseOptions {
+interface MathCloseOptions extends CloseOptions {
     exit?: MathExit;
-    focus?: boolean;
 }
 interface UseMathEditor {
     open: boolean;

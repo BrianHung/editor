@@ -31,8 +31,8 @@ interface CodeLanguage {
     label: string;
 }
 declare const codeLanguages: readonly CodeLanguage[];
-declare const normalizeLanguage: (language: string | null | undefined) => string;
-declare const languageLabel: (id: string) => string;
+declare const normalizeCodeLanguage: (language: string | null | undefined) => string;
+declare const codeLanguageLabel: (id: string) => string;
 declare const openCodeLanguageMenu: Command;
 declare const openCodeLanguageMenuAt: (pos: number) => Command;
 declare const closeCodeLanguageMenu: Command;
@@ -51,7 +51,7 @@ interface CodeBlockOptions {
     captions?: boolean;
 }
 declare function defineCodeBlock({ defaultLanguage, leaveOnTripleEnter, leaveOnArrowDown, leaveOnClosingFence, pasteFromEditor, fenceOn, lineAfterFence, indentUnit, captions, }?: CodeBlockOptions): _editor_components_core.Extension<"code_block" | "code_figure" | "code_caption", never>;
-export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlockSpec, codeBlockToParagraph, codeCaptionSpec, codeFigureSpec, codeLanguages, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, exitCodeBlock, exitCodeCaption, indentCode, indentCodeLines, languageLabel, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, newlineKeepingIndent, normalizeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
+export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlockSpec, codeBlockToParagraph, codeCaptionSpec, codeFigureSpec, codeLanguageLabel, codeLanguages, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, exitCodeBlock, exitCodeCaption, indentCode, indentCodeLines, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, newlineKeepingIndent, normalizeCodeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";
@@ -59,7 +59,7 @@ import * as react from "react";
 import { ComponentType } from "react";
 import { Node } from "prosemirror-model";
 import { CodeLanguage } from "@editor-components/code-block";
-import { VirtualAnchor, PartProps } from "@editor-components/react";
+import { CloseOptions, VirtualAnchor, PartProps } from "@editor-components/react";
 interface CodeBlockLabels {
     plainText: string;
     language: string;
@@ -90,7 +90,7 @@ interface UseCodeLanguageMenu {
     language: string;
     languages: readonly CodeLanguage[];
     pick: (language: string) => void;
-    close: (focusText?: boolean) => void;
+    close: (options?: CloseOptions) => void;
     anchor: VirtualAnchor | null;
 }
 interface UseCodeLanguageMenuOptions {

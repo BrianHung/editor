@@ -55,6 +55,7 @@ interface HtmlElementOptions {
     atom?: boolean;
 }
 declare function htmlElement(name: string, match: (tag: string, attrs: Readonly<Record<string, string>>) => boolean, { atom }?: HtmlElementOptions): MarkdownItPlugin;
+declare const skipBlankLine: (state: MarkdownSerializerState) => void;
 declare function inlineMarkdown(state: MarkdownSerializerState, node: Node, escaping: string): string;
 declare function writeContainer(state: MarkdownSerializerState, node: Node, name: string, attrs: Readonly<Record<string, AttrValue>>, body?: (state: MarkdownSerializerState) => void): void;
 interface MarkdownStream {
@@ -64,4 +65,4 @@ interface MarkdownStream {
     done(): Node;
 }
 declare function streamMarkdown(markdown: Markdown): MarkdownStream;
-export { type AttrValue, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, Markdown, type MarkdownItPlugin, type MarkdownPasteOptions, type MarkdownRule, type MarkdownStream, type NodeSerializer, closingToken, container, defineMarkdown, defineMarkdownCopy, defineMarkdownPaste, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, looksLikeMarkdown, markdownOf, markdownRules, markdownSlice, parseAttrs, streamMarkdown, tokenAttrs, writeContainer };
+export { type AttrValue, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, Markdown, type MarkdownItPlugin, type MarkdownPasteOptions, type MarkdownRule, type MarkdownStream, type NodeSerializer, closingToken, container, defineMarkdown, defineMarkdownCopy, defineMarkdownPaste, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, looksLikeMarkdown, markdownOf, markdownRules, markdownSlice, parseAttrs, skipBlankLine, streamMarkdown, tokenAttrs, writeContainer };

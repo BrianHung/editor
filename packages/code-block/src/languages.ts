@@ -68,7 +68,10 @@ const ALIASES = new Map<string, string>([
  * characters a fence's info string can't hold as one word (a space, a backtick, a `{`) as a hyphen.
  */
 export const normalizeCodeLanguage = (language: string | null | undefined): string => {
-  const id = (language ?? "").trim().toLowerCase().replace(/[^\w+#.-]+/g, "-");
+  const id = (language ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^\w+#.-]+/g, "-");
   return ALIASES.get(id) ?? id;
 };
 

@@ -142,6 +142,7 @@ The syntax helpers the packages use are exported:
 - `writeContainer(state, node, name, attrs, body?)` writes a container, its fence longer than any inside it.
 - `inlineMarkdown(state, node, escaping)` is a node's inline content as a Markdown string, written by a `MarkdownSerializerState` of its own with `state`'s writers and options, for a writer that escapes `escaping` in all of it (a table's cell escapes every `|`); text's own escape of it is left out.
 - `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs`, `tokenAttrs` and `closingToken` (the index of the token closing an open one, for a core rule) cover the rest.
+- `skipBlankLine(state)` puts the next block on the next line, with no blank line between, for a tight list's item whose blocks markdown-it reads as two without one (a fence beside a paragraph).
 
 ## Why prosemirror-markdown
 
