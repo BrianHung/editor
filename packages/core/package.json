@@ -51,7 +51,7 @@
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.8",
-    "prosemirror-view": "^1.44.3"
+    "prosemirror-view": "1.44.3"
   },
   "devDependencies": {
     "@editor-components/test-utils": "0.0.0",
@@ -68,7 +68,7 @@
     "prosemirror-tables": "^1.8.5",
     "prosemirror-test-builder": "^1.1.1",
     "prosemirror-transform": "^1.12.8",
-    "prosemirror-view": "^1.44.3",
+    "prosemirror-view": "1.44.3",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"

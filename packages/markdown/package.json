@@ -72,7 +72,7 @@
     "prosemirror-markdown": "^1.14.1",
     "prosemirror-model": "^1.25.13",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.44.3",
+    "prosemirror-view": "1.44.3",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"

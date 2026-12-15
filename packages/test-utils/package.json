@@ -17,12 +17,12 @@
     "@editor-components/core": "^1.0.0-alpha.1",
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.8",
-    "prosemirror-view": "^1.44.3"
+    "prosemirror-view": "1.44.3"
   },
   "devDependencies": {
     "prosemirror-state": "^1.4.4",
     "prosemirror-test-builder": "^1.1.1",
     "prosemirror-transform": "^1.12.8",
-    "prosemirror-view": "^1.44.3"
+    "prosemirror-view": "1.44.3"
   }
 }

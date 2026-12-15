@@ -9,6 +9,10 @@
 // A dependency is an entry in `dependencies` or `peerDependencies`, or an `@editor-components/*`
 // import in `src`. `devDependencies` are free: a package's tests may build an editor from anything.
 // An import in `src` of a package the manifest doesn't list is refused too.
+//
+// @handlewithcare/react-prosemirror reaches into EditorView's internals, so each of its releases
+// peers on exactly one prosemirror-view. Every manifest depends on that release exactly and asks for
+// exactly its prosemirror-view, so no resolver (npm, pnpm, Bun) can put another beside it.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -53,6 +57,22 @@ for (const [name, { declared, imported }] of packages) {
     if (layerOf(dep) > layerOf(name) || (layerOf(dep) === layerOf(name) && layerOf(name) !== FEATURE))
       problems.push(`${where}: ${name} (layer ${layerOf(name)}) depends on ${dep} (layer ${layerOf(dep)})`);
     if (imported.has(dep) && !declared.has(dep)) problems.push(`${where}: imports ${SCOPE}${dep}, which ${name}'s package.json doesn't list`);
+  }
+}
+
+const REACT_PM = "@handlewithcare/react-prosemirror";
+const view = JSON.parse(readFileSync(join(repo, "node_modules", REACT_PM, "package.json"), "utf8"));
+for (const dir of [...packages.keys()].map((name) => `packages/${name}`).concat("apps/demo", "apps/site")) {
+  const file = join(repo, dir, "package.json");
+  if (!existsSync(file)) continue;
+  const manifest = JSON.parse(readFileSync(file, "utf8"));
+  for (const field of ["dependencies", "peerDependencies", "devDependencies"]) {
+    const deps = manifest[field] ?? {};
+    if (REACT_PM in deps && deps[REACT_PM] !== view.version)
+      problems.push(`${dir}/package.json: ${field} has ${REACT_PM}@${deps[REACT_PM]}, not exactly ${view.version}`);
+    const want = view.peerDependencies["prosemirror-view"];
+    if ("prosemirror-view" in deps && deps["prosemirror-view"] !== want)
+      problems.push(`${dir}/package.json: ${field} has prosemirror-view@${deps["prosemirror-view"]}; ${REACT_PM}@${view.version} needs exactly ${want}`);
   }
 }
 
