@@ -233,7 +233,9 @@ function markingAroundStruck(tr: Transaction, state: EditorState): Transaction {
     });
     apply(step, from, step.to);
   }
-  return around.doc.eq(tr.doc) ? tr : around.setSelection(tr.selection.map(around.doc, around.mapping));
+  // Marks only inside struck blocks are an edit into them, refused as any other.
+  if (!around.docChanged || around.doc.eq(tr.doc)) return tr;
+  return around.setSelection(tr.selection.map(around.doc, around.mapping));
 }
 
 /**

@@ -495,6 +495,10 @@ test("an edit inside a block struck out is refused, the block selected to show w
   type("X");
   expect(view.state.doc.eq(suggested)).toBe(true);
   expect(view.state.selection instanceof NodeSelection && view.state.selection.node === struck).toBe(true);
+  select(3);
+  view.dispatch(view.state.tr.addMark(2, 4, view.state.schema.marks.strong!.create()));
+  expect(view.state.doc.eq(suggested)).toBe(true);
+  expect(view.state.selection instanceof NodeSelection && view.state.selection.node === struck).toBe(true);
   // A mark from inside it over what follows formats what follows only.
   view.dispatch(view.state.tr.addMark(2, view.state.doc.content.size - 2, view.state.schema.marks.strong!.create()));
   expect(view.state.doc.eq(suggested)).toBe(false);
