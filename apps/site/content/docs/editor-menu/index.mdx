@@ -119,20 +119,36 @@ import {
 `useMenuFocus()` sends focus back to the text after a pick, and to the button after Escape in a menu the keys opened: pass its `onOpenChange` to `EditorMenu` and its `finalFocus` to `EditorMenuContent`. A radio item stays open after a pick, as Base UI's do, for a menu that sets several things; give a menu of one choice, such as a model picker, `closeOnClick` on its items:
 
 ```tsx
-const focus = useMenuFocus();
+import { useState } from "react";
+import {
+  EditorMenu,
+  EditorMenuContent,
+  EditorMenuRadioGroup,
+  EditorMenuRadioItem,
+  EditorMenuTrigger,
+  useMenuFocus,
+} from "@/components/ui/editor-menu";
 
-<EditorMenu onOpenChange={focus.onOpenChange}>
-  <EditorMenuTrigger>{model}</EditorMenuTrigger>
-  <EditorMenuContent finalFocus={focus.finalFocus}>
-    <EditorMenuRadioGroup value={model} onValueChange={setModel}>
-      {MODELS.map((m) => (
-        <EditorMenuRadioItem key={m} value={m} closeOnClick>
-          {m}
-        </EditorMenuRadioItem>
-      ))}
-    </EditorMenuRadioGroup>
-  </EditorMenuContent>
-</EditorMenu>;
+const MODELS = ["Fast", "Balanced", "Thorough"];
+
+function ModelMenu() {
+  const [model, setModel] = useState(MODELS[0]);
+  const focus = useMenuFocus();
+  return (
+    <EditorMenu onOpenChange={focus.onOpenChange}>
+      <EditorMenuTrigger>{model}</EditorMenuTrigger>
+      <EditorMenuContent finalFocus={focus.finalFocus}>
+        <EditorMenuRadioGroup value={model} onValueChange={(next) => setModel(next as string)}>
+          {MODELS.map((m) => (
+            <EditorMenuRadioItem key={m} value={m} closeOnClick>
+              {m}
+            </EditorMenuRadioItem>
+          ))}
+        </EditorMenuRadioGroup>
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
 ```
 
 `useMenuFilter()` filters a menu as you type in a search field at its top, as the Block Menu does.

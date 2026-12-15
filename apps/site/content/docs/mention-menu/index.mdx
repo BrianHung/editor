@@ -172,7 +172,18 @@ Any other string is a kind of your own, shown with its icon and label. A mention
 An issue's `status` is any string of yours (`"todo"`, `"started"`, `"done"`): the menu draws nothing for it by itself, and every issue shows the kind's dashed ring unless you give it an `icon`. Pass the status's icon as `icon`, and the mention keeps `status` as `data-status` for your CSS, such as `[data-kind="issue"][data-status="done"] { text-decoration: line-through }`:
 
 ```tsx
-const issues = rows.map((r) => ({ id: r.id, kind: "issue", label: r.title, identifier: r.key, status: r.status, icon: <StatusIcon status={r.status} /> }));
+import type { Mentionable } from "@/components/ui/mention-menu";
+
+const StatusIcon = ({ status }: { status: string }) => <span data-status={status} className="size-3.5 rounded-full border-2 data-[status=done]:bg-current" />;
+
+const issue = (row: { id: string; key: string; title: string; status: string }): Mentionable => ({
+  id: row.id,
+  kind: "issue",
+  label: row.title,
+  identifier: row.key,
+  status: row.status,
+  icon: <StatusIcon status={row.status} />,
+});
 ```
 
 ## Sources of your own

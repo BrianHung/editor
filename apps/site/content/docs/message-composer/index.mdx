@@ -248,13 +248,22 @@ Escape cancels; the send key saves and leaves the text in place. `autoFocus`, on
 import { defineComposer, editLastOnArrowUp } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
+import type { Node } from "prosemirror-model";
 import { useRef, useState } from "react";
+import { defineMessageView, Message } from "@/components/message";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 
 const box = union(defineComposer(), editLastOnArrowUp(), defineMessage());
 const edit = union(defineComposer(), defineMessage());
+const shown = defineMessageView();
 
-export function Channel({ messages, post, update }: ChannelProps) {
+interface Post {
+  id: string;
+  doc: Node;
+  mine: boolean;
+}
+
+export function Channel({ messages, post, update }: { messages: Post[]; post: (doc: Node) => void; update: (id: string, doc: Node) => void }) {
   const [editing, setEditing] = useState<string | null>(null);
   const text = useRef<HTMLDivElement>(null);
   const close = () => {
@@ -278,7 +287,7 @@ export function Channel({ messages, post, update }: ChannelProps) {
             </MessageComposer>
           </Editor.Root>
         ) : (
-          <MessageText key={m.id} message={m} />
+          <Message key={m.id} extension={shown} content={m.doc} />
         ),
       )}
       <Editor.Root extension={box}>

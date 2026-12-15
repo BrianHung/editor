@@ -63,8 +63,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 
-// `commands` is a completion source, as in "Commands of your own" below.
-const editor = union(defineBasicExtension(), defineAutocomplete({ sources: [commands] }));
+const editor = union(defineBasicExtension(), defineAutocomplete({ sources: [/* completion sources, as in "Commands of your own" below */] }));
 
 export function Notes() {
   return (
@@ -86,6 +85,7 @@ A completion source is a function from where the cursor is to what it offers the
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
 
 const commands: CompletionSource = (ctx) => {
   const slash = ctx.trigger("/");
