@@ -119,6 +119,26 @@ reason they stay.
 | media | `MediaBlockSpec.measure(src, document)` | `measure(src, { ownerDocument, signal })` (`MediaMeasureOptions`) | Options are objects, and a measure stops when its block or editor goes (`signal`). |
 | mermaid | (none) | `renderMermaid(code, { signal })` | A render waiting its turn can be cancelled; it rejects with `signal.reason`, as `fetch` does. |
 | extensions/block-types | `turnInto(command, { children: true })`'s dry run | unchanged, now in the contract | Whether its blocks leave depends on whether the command takes them in, so it answers on a transaction, as `splitBlock` does; `test/dry-runs.test.ts` lists it as answering on a transaction rather than owed. |
+| core | `setMode(state, mode): EditorState` | `setMode(mode): Command` | Every other `set*` is a command; it swaps the mode compartment (`compartment.swap`), so it works under `Editor.Provider` too. |
+| core | `effectsIn(tr, type)` | `effectValues(tr, type)` | One name, one return type: `effectsIn(tr)` is every effect, `effectValues` one kind's values. |
+| core | `compartment.swap` contract | specified and enforced | A swap survives the owner's reconfigure of other compartments, and is refused when a plugin, rule or key binding read a facet it would change (core's README, Compartments). |
+| core | (none) | `isComposing(view, event)` | Added by the bug fixes: Enter, and every key a package handles, does nothing while an input method composes. |
+| core | (none) | `pasteOneLine(view, slice)` | Added by the bug fixes: a caption takes pasted blocks as one line of text. |
+| table/react | `UseTableControls.can(action)`, `act(action)`, `TableLineAction` | `can(command)`, `run(command)`, `TableLineCommand` | The hook brought back a string-switched dispatcher; the menu's items now run the root's typed commands (`insertTableLine`, `duplicateTableLine`, …) on its line. |
+| table/react | inline props | `TableControls.RootProps` | Every part's props are named in its namespace. |
+| autocomplete/react | `Group`'s `label`, `labelProps` | `Autocomplete.GroupLabel` | A sub-part spelled as props, whose ref was dropped; the label names its group. |
+| autocomplete/react | inline props | `Autocomplete.RootProps` | Every part's props are named in its namespace. |
+| block-handle/react | inline props | `BlockHandle.RootProps` | Same. |
+| link-popover/react | inline props | `LinkPopover.RootProps` | Same. |
+| code-block/react | `CodeBlock.Header` | `CodeBlockHeader` | A whole default view for `defineCodeBlockViews({ header })`, kept top-level as `MermaidPreview` is, not a part. |
+| code-block/markdown | inline options | `CodeBlockMarkdownOptions` | Every `define*` takes `<Feature>Options`. |
+| media/react | `MediaBlock.Caption`, `MediaBlock.FileRow` as plain functions | `forwardRef` parts with `render` (`CaptionProps`, `FileRowProps`); `FileRow` draws `[data-slot=file-row]` | Every part that draws an element forwards a ref and takes `render`. |
+| media/react | inline props | `MediaBlock.FrameProps`, `MediaBlock.RootProps`, `MediaBlock.ResizeProps` | Every part's props are named in its namespace. |
+| media/react | inline options | `MediaViewsOptions` | Shared by `defineImageViews`, `defineVideoViews` and `defineFileViews`. |
+| embed/react | inline options | `EmbedViewsOptions` | Every `define*` takes `<Feature>Options`. |
+| emoji/react | `EmojiPickerProps` | `EmojiPicker.RootProps` | Part props only in the namespace. |
+| composer | `isEmpty`, `isPending`, `attachmentToText` | `isComposerEmpty`, `isSending`, `convertAttachmentToText` | Generic names in a large barrel; commands are verb-first. The hook's `isEmpty` and `isPending` fields stay: they are read off the composer. |
+| collaboration | `defineCollaborationCursors` wrapping the cursors' plugin | the extension itself | It only forwarded; `setCollaborators` now dispatches nothing when no one moved. |
 | demo style (ChatGPT) | (none) | `voiceWhenEmpty` | Added by the parity work to the ChatGPT style's composer, not to a package or registry item: named for its behaviour, so it is not API. |
 
 ## Kept

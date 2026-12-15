@@ -10,7 +10,6 @@ interface TableLine {
     axis: TableAxis;
     index: number;
 }
-type TableLineAction = "before" | "after" | "duplicate" | "clear" | "delete";
 declare const selectTableLine: (tablePos: number, line: TableLine) => Command;
 declare const insertTableLine: (tablePos: number, line: TableLine, side: "before" | "after") => Command;
 declare const duplicateTableLine: (tablePos: number, line: TableLine) => Command;
@@ -45,13 +44,14 @@ interface TableOptions {
     stickyHeader?: boolean;
 }
 declare function defineTable({ resizable, minColumnWidth, stickyHeader }?: TableOptions): _editor_components_core.Extension<"table" | "table_row" | "table_cell" | "table_header", never>;
-export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableLineAction, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, appendTableLine, clearTableLine, defineTable, deleteTableLine, duplicateTableLine, exitTable, insertTable, insertTableLine, moveTableLine, previewTableResize, resizeTable, selectTableLine, toggleTableHeader };
+export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, appendTableLine, clearTableLine, defineTable, deleteTableLine, duplicateTableLine, exitTable, insertTable, insertTableLine, moveTableLine, previewTableResize, resizeTable, selectTableLine, toggleTableHeader };
 
 // ./react
 import * as react from "react";
 import { PointerEvent, MouseEvent, ReactNode } from "react";
-import { TableAxis, TableLine, TableLineAction } from "@editor-components/table";
+import { TableAxis, TableLine } from "@editor-components/table";
 import { VirtualAnchor, PartProps } from "@editor-components/react";
+import { Command } from "prosemirror-state";
 interface HoveredTable {
     pos: number;
     rect: DOMRect;
@@ -92,6 +92,7 @@ interface TableMenuChange {
     axis?: TableAxis;
     trigger?: Element | null;
 }
+type TableLineCommand = (tablePos: number, line: TableLine) => Command;
 interface UseTableControls {
     hovered: HoveredTable | null;
     header: {
@@ -101,8 +102,8 @@ interface UseTableControls {
     menu: OpenTableMenu | null;
     menuOpen: boolean;
     setMenuOpen: (open: boolean, details?: TableMenuChange) => void;
-    can: (action: TableLineAction) => boolean;
-    act: (action: TableLineAction) => void;
+    can: (command: TableLineCommand) => boolean;
+    run: (command: TableLineCommand) => void;
     toggleHeader: (axis: TableAxis) => void;
     append: (axis: TableAxis) => void;
     dragging: readonly TableAxis[] | null;
@@ -111,10 +112,11 @@ interface UseTableControls {
     getDragProps: (axes: readonly TableAxis[]) => TableDragProps;
 }
 declare function useTableControls(): UseTableControls;
-declare function Root({ value, children, }: {
+interface RootProps {
     value: UseTableControls;
     children?: ReactNode;
-}): react.JSX.Element;
+}
+declare function Root({ value, children }: RootProps): react.JSX.Element;
 interface GripProps extends PartProps<"button"> {
     axis: TableAxis;
 }
@@ -132,10 +134,11 @@ declare const controls_Drop: typeof Drop;
 declare const controls_Grip: typeof Grip;
 type controls_GripProps = GripProps;
 declare const controls_Root: typeof Root;
+type controls_RootProps = RootProps;
 declare namespace controls {
-    export { controls_Add as Add, type controls_AddProps as AddProps, controls_Corner as Corner, controls_Drop as Drop, controls_Grip as Grip, type controls_GripProps as GripProps, controls_Root as Root };
+    export { controls_Add as Add, type controls_AddProps as AddProps, controls_Corner as Corner, controls_Drop as Drop, controls_Grip as Grip, type controls_GripProps as GripProps, controls_Root as Root, type controls_RootProps as RootProps };
 }
-export { type HoveredTable, type OpenTableMenu, type TableAnchor, controls as TableControls, type TableDragProps, type TableMenuChange, type TableMove, type UseTableControls, tableAnchor, useTableControls };
+export { type HoveredTable, type OpenTableMenu, type TableAnchor, controls as TableControls, type TableDragProps, type TableLineCommand, type TableMenuChange, type TableMove, type UseTableControls, tableAnchor, useTableControls };
 
 // ./markdown
 import * as _editor_components_core from "@editor-components/core";

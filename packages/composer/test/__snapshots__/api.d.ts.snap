@@ -63,7 +63,7 @@ type SendRule = (state: EditorState) => string | null;
 declare const canSend: (state: EditorState) => boolean;
 declare const stopReply: Command;
 declare const addAttachments: (files: Iterable<File>) => Command;
-declare const attachmentToText: (id: string) => Command;
+declare const convertAttachmentToText: (id: string) => Command;
 declare const removeAttachment: (id: string) => Command;
 declare const retryAttachment: (id: string) => Command;
 declare const sendRules: _editor_components_core.Facet<SendRule, readonly SendRule[]>;
@@ -71,9 +71,9 @@ declare const composerConfig: _editor_components_core.Facet<ComposerConfig, Requ
 declare const trayFocusRequested: _editor_components_core.EffectType<null>;
 declare function composerOf(state: EditorState): ComposerState | null;
 declare const attachmentsOf: (state: EditorState) => readonly Attachment[];
-declare function isEmpty(state: EditorState): boolean;
-declare const isPending: (state: EditorState) => boolean;
-declare function sendRefusalOf(state: EditorState): string | null;
+declare function isComposerEmpty(state: EditorState): boolean;
+declare const isSending: (state: EditorState) => boolean;
+declare const sendRefusalOf: (state: EditorState) => string | null;
 declare const attachmentFilesOf: (view: EditorView) => AttachmentFiles | null;
 declare const uploadProgressOf: (view: EditorView) => UploadProgress | null;
 declare function connectComposer(view: EditorView, handlers: ComposerHandlers): () => void;
@@ -97,7 +97,7 @@ declare const recallOnArrows: () => Extension;
 declare const editLastOnArrowUp: () => Extension;
 declare const continueListOnSend: () => Extension;
 declare function defineComposer({ attachments, placeholderDecoration, editing, placeholder, streaming }?: ComposerOptions): Extension;
-export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, addAttachments, attachmentFilesOf, attachmentToText, attachmentsOf, canSend, cancelEdit, cancelOnEscape, composerConfig, composerOf, connectComposer, continueListOnSend, defineComposer, definePasteAsAttachment, editLastMessage, editLastOnArrowUp, focusAttachments, isEmpty, isPending, newLine, newLineOnEnter, newLineOnShiftEnter, recallNextMessage, recallOnArrows, recallPreviousMessage, removeAttachment, retryAttachment, sendMessage, sendOnEnter, sendOnModEnter, sendRefusalOf, sendRules, stopReply, trayFocusRequested, uploadProgressOf };
+export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type SentMessage, type UploadProgress, addAttachments, attachmentFilesOf, attachmentsOf, canSend, cancelEdit, cancelOnEscape, composerConfig, composerOf, connectComposer, continueListOnSend, convertAttachmentToText, defineComposer, definePasteAsAttachment, editLastMessage, editLastOnArrowUp, focusAttachments, isComposerEmpty, isSending, newLine, newLineOnEnter, newLineOnShiftEnter, recallNextMessage, recallOnArrows, recallPreviousMessage, removeAttachment, retryAttachment, sendMessage, sendOnEnter, sendOnModEnter, sendRefusalOf, sendRules, stopReply, trayFocusRequested, uploadProgressOf };
 
 // ./react
 import * as react from "react";

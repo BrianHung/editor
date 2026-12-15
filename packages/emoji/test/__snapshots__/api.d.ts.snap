@@ -48,12 +48,14 @@ interface UseEmojiMenuOptions {
 interface UseEmojiMenu extends UseEmojiSuggestionsReturnValue {
 }
 declare function useEmojiMenu({ ownKeys }?: UseEmojiMenuOptions): UseEmojiMenu;
-interface EmojiPickerProps extends Omit<EmojiPickerRootProps, "onSelect"> {
-    frequent?: EmojiPickerRootProps["frequent"];
-    onSelect?: (selection: EmojiSelection, view: EditorView) => void;
-}
-declare const Root: react.ForwardRefExoticComponent<EmojiPickerProps & react.RefAttributes<HTMLElement>>;
+declare const Root: react.ForwardRefExoticComponent<EmojiPicker.RootProps & react.RefAttributes<HTMLElement>>;
 declare const EmojiPicker: Omit<typeof EmojiPicker$1, "Root"> & {
     Root: typeof Root;
 };
-export { EmojiPicker, type EmojiPickerProps, type UseEmojiCompletionsOptions, type UseEmojiMenu, type UseEmojiMenuOptions, useEmojiCompletions, useEmojiMenu };
+declare namespace EmojiPicker {
+    interface RootProps extends Omit<EmojiPickerRootProps, "onSelect"> {
+        frequent?: EmojiPickerRootProps["frequent"];
+        onSelect?: (selection: EmojiSelection, view: EditorView) => void;
+    }
+}
+export { EmojiPicker, type UseEmojiCompletionsOptions, type UseEmojiMenu, type UseEmojiMenuOptions, useEmojiCompletions, useEmojiMenu };

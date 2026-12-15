@@ -101,26 +101,26 @@ type ButtonProps = Omit<PartProps<"button">, "type">;
 declare const LanguageButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const CopyButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const WrapButton: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
-declare function Header(): react.JSX.Element;
 type parts_ButtonProps = ButtonProps;
 declare const parts_CopyButton: typeof CopyButton;
-declare const parts_Header: typeof Header;
 declare const parts_LanguageButton: typeof LanguageButton;
 declare const parts_WrapButton: typeof WrapButton;
 declare namespace parts {
-    export { type parts_ButtonProps as ButtonProps, parts_CopyButton as CopyButton, parts_Header as Header, parts_LanguageButton as LanguageButton, parts_WrapButton as WrapButton };
+    export { type parts_ButtonProps as ButtonProps, parts_CopyButton as CopyButton, parts_LanguageButton as LanguageButton, parts_WrapButton as WrapButton };
 }
+declare function CodeBlockHeader(): react.JSX.Element;
 interface CodeBlockViewOptions {
     header?: ComponentType;
     preview?: ComponentType;
     lineNumbers?: boolean;
 }
 declare function defineCodeBlockViews({ header, preview, lineNumbers }?: CodeBlockViewOptions): _editor_components_core.Extension<never, never>;
-export { parts as CodeBlock, CodeBlockLabels, type CodeBlockViewOptions, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, defineCodeBlockViews, useCodeBlock, useCodeLanguageMenu };
+export { parts as CodeBlock, CodeBlockHeader, CodeBlockLabels, type CodeBlockViewOptions, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, defineCodeBlockViews, useCodeBlock, useCodeLanguageMenu };
 
 // ./markdown
 import * as _editor_components_core from "@editor-components/core";
-declare const defineCodeBlockMarkdown: ({ captions }?: {
+interface CodeBlockMarkdownOptions {
     captions?: boolean;
-}) => _editor_components_core.Extension<never, never>;
-export { defineCodeBlockMarkdown };
+}
+declare const defineCodeBlockMarkdown: ({ captions }?: CodeBlockMarkdownOptions) => _editor_components_core.Extension<never, never>;
+export { type CodeBlockMarkdownOptions, defineCodeBlockMarkdown };

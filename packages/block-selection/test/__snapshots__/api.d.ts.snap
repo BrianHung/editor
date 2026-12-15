@@ -1,9 +1,8 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Command, Selection, SelectionBookmark } from "prosemirror-state";
+import { Selection, SelectionBookmark, Command } from "prosemirror-state";
 import { ResolvedPos, Node } from "prosemirror-model";
 import { Mappable } from "prosemirror-transform";
-declare const keepBlockSelection: (command: Command) => Command;
 declare class BlockSelection extends Selection {
     readonly origin: number;
     constructor($anchor: ResolvedPos, $head: ResolvedPos, origin?: number);
@@ -35,6 +34,7 @@ declare class BlockSelection extends Selection {
     getBookmark(): SelectionBookmark;
 }
 declare const isBlockSelection: (selection: Selection) => selection is BlockSelection;
+declare const keepBlockSelection: (command: Command) => Command;
 interface BlockSelectionOptions {
     marquee?: boolean;
     margin?: number;

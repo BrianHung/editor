@@ -59,10 +59,11 @@ interface UseLinkPopover {
     };
 }
 declare function useLinkPopover(): UseLinkPopover;
-declare function Root({ value, children, }: {
+interface RootProps {
     value: UseLinkPopover;
     children?: ReactNode;
-}): react.JSX.Element;
+}
+declare function Root({ value, children }: RootProps): react.JSX.Element;
 type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
     enterHref?: () => string | undefined;
 };
@@ -82,8 +83,9 @@ declare const parts_Open: typeof Open;
 type parts_OpenProps = OpenProps;
 declare const parts_Remove: typeof Remove;
 declare const parts_Root: typeof Root;
+type parts_RootProps = RootProps;
 declare namespace parts {
-    export { type parts_ButtonProps as ButtonProps, parts_Copy as Copy, parts_Edit as Edit, parts_Input as Input, type parts_InputProps as InputProps, parts_Open as Open, type parts_OpenProps as OpenProps, parts_Remove as Remove, parts_Root as Root };
+    export { type parts_ButtonProps as ButtonProps, parts_Copy as Copy, parts_Edit as Edit, parts_Input as Input, type parts_InputProps as InputProps, parts_Open as Open, type parts_OpenProps as OpenProps, parts_Remove as Remove, parts_Root as Root, type parts_RootProps as RootProps };
 }
 interface LinkPopoverLabels {
     field: string;

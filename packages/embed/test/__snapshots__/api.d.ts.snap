@@ -83,12 +83,12 @@ type Props = NodeViewComponentProps & {
 };
 declare const EmbedView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
 declare const BookmarkView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
-type View = ComponentType<NodeViewComponentProps>;
-declare function defineEmbedViews({ component, bookmark }?: {
-    component?: View;
-    bookmark?: View;
-}): _editor_components_core.Extension<never, never>;
-export { BookmarkView, EmbedLabels, EmbedView, type UseEmbedPicker, type UseEmbedToolbar, defineEmbedViews, useEmbedPicker, useEmbedToolbar };
+interface EmbedViewsOptions {
+    component?: ComponentType<NodeViewComponentProps>;
+    bookmark?: ComponentType<NodeViewComponentProps>;
+}
+declare function defineEmbedViews({ component, bookmark }?: EmbedViewsOptions): _editor_components_core.Extension<never, never>;
+export { BookmarkView, EmbedLabels, EmbedView, type EmbedViewsOptions, type UseEmbedPicker, type UseEmbedToolbar, defineEmbedViews, useEmbedPicker, useEmbedToolbar };
 
 // ./markdown
 import * as _editor_components_core from "@editor-components/core";

@@ -124,10 +124,9 @@ declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boole
 export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, closeMediaPicker, defineFile, defineImage, defineMediaBlock, defineMediaUpload, defineUploadPresence, defineVideo, editMediaCaption, editMediaCaptionAt, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaFigureAttrs, openMediaPicker, openMediaPickerAt, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, pasteMediaURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia };
 
 // ./react
-import * as _editor_components_react from "@editor-components/react";
-import { PartProps, NodeViewComponentProps, VirtualAnchor } from "@editor-components/react";
 import * as react from "react";
-import { PointerEvent, KeyboardEvent, ReactNode, ComponentType } from "react";
+import { PointerEvent, KeyboardEvent, ComponentType } from "react";
+import { PartProps, NodeViewComponentProps, VirtualAnchor } from "@editor-components/react";
 import { MediaAlign, MediaWidth, FileAttrs } from "@editor-components/media";
 import { Node } from "prosemirror-model";
 import * as _editor_components_core from "@editor-components/core";
@@ -175,11 +174,10 @@ type RootProps = Omit<NodeViewComponentProps, "nodeProps"> & MediaBlockOptions &
     "data-placeholder"?: string;
 };
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLElement>>;
-declare const Frame: react.ForwardRefExoticComponent<Omit<react.ClassAttributes<HTMLDivElement> & react.HTMLAttributes<HTMLDivElement> & {
-    render?: _editor_components_react.RenderProp<"div"> | undefined;
-} & {
+interface FrameProps extends PartProps<"div"> {
     selectOnPress?: boolean;
-}, "ref"> & react.RefAttributes<HTMLDivElement>>;
+}
+declare const Frame: react.ForwardRefExoticComponent<Omit<FrameProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface ResizeProps extends PartProps<"div"> {
     side: MediaResizeSide;
 }
@@ -187,34 +185,35 @@ declare const Resize: react.ForwardRefExoticComponent<Omit<ResizeProps, "ref"> &
 declare const Shield: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const Placeholder: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const Status: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
-declare function Caption({ placeholder, children, }: {
+interface CaptionProps extends PartProps<"figcaption"> {
     placeholder?: string;
-    children?: ReactNode;
-}): react.JSX.Element;
-interface FileRowProps {
-    children?: ReactNode;
 }
-declare function FileRow({ children }: FileRowProps): react.JSX.Element;
-declare const FileView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
-declare function defineFileViews({ component }?: {
+declare const Caption: react.ForwardRefExoticComponent<Omit<CaptionProps, "ref"> & react.RefAttributes<HTMLElement>>;
+interface MediaViewsOptions {
     component?: ComponentType<NodeViewComponentProps>;
-}): _editor_components_core.Extension<never, never>;
+}
+type FileRowProps = PartProps<"div">;
+declare const FileRow: react.ForwardRefExoticComponent<Omit<FileRowProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const FileView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
+declare function defineFileViews({ component }?: MediaViewsOptions): _editor_components_core.Extension<never, never>;
 declare const parts_Caption: typeof Caption;
+type parts_CaptionProps = CaptionProps;
 declare const parts_FileRow: typeof FileRow;
 type parts_FileRowProps = FileRowProps;
 declare const parts_Frame: typeof Frame;
+type parts_FrameProps = FrameProps;
 declare const parts_Placeholder: typeof Placeholder;
 declare const parts_Resize: typeof Resize;
+type parts_ResizeProps = ResizeProps;
 declare const parts_Root: typeof Root;
+type parts_RootProps = RootProps;
 declare const parts_Shield: typeof Shield;
 declare const parts_Status: typeof Status;
 declare namespace parts {
-    export { parts_Caption as Caption, parts_FileRow as FileRow, type parts_FileRowProps as FileRowProps, parts_Frame as Frame, parts_Placeholder as Placeholder, parts_Resize as Resize, parts_Root as Root, parts_Shield as Shield, parts_Status as Status };
+    export { parts_Caption as Caption, type parts_CaptionProps as CaptionProps, parts_FileRow as FileRow, type parts_FileRowProps as FileRowProps, parts_Frame as Frame, type parts_FrameProps as FrameProps, parts_Placeholder as Placeholder, parts_Resize as Resize, type parts_ResizeProps as ResizeProps, parts_Root as Root, type parts_RootProps as RootProps, parts_Shield as Shield, parts_Status as Status };
 }
 declare const ImageView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
-declare function defineImageViews({ component }?: {
-    component?: ComponentType<NodeViewComponentProps>;
-}): _editor_components_core.Extension<never, never>;
+declare function defineImageViews({ component }?: MediaViewsOptions): _editor_components_core.Extension<never, never>;
 interface MediaLabels {
     caption: string;
     uploading: string;
@@ -301,10 +300,8 @@ declare const useVideoToolbar: () => UseVideoToolbar;
 type UseVideoPicker = UseMediaPicker;
 declare const useVideoPicker: () => UseVideoPicker;
 declare const VideoView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
-declare function defineVideoViews({ component }?: {
-    component?: ComponentType<NodeViewComponentProps>;
-}): _editor_components_core.Extension<never, never>;
-export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, MediaLabels, type MediaResizeSide, type MediaStatus, type UseFileBlock, type UseFilePicker, type UseImagePicker, type UseImageToolbar, type UseMediaBlock, type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, type UseVideoPicker, type UseVideoToolbar, VideoView, defineFileViews, defineImageViews, defineVideoViews, useFileBlock, useFilePicker, useImagePicker, useImageToolbar, useMediaBlock, useMediaPicker, useMediaToolbar, useVideoPicker, useVideoToolbar };
+declare function defineVideoViews({ component }?: MediaViewsOptions): _editor_components_core.Extension<never, never>;
+export { FileView, ImageView, parts as MediaBlock, type MediaBlockOptions, MediaLabels, type MediaResizeSide, type MediaStatus, type MediaViewsOptions, type UseFileBlock, type UseFilePicker, type UseImagePicker, type UseImageToolbar, type UseMediaBlock, type UseMediaOptions, type UseMediaPicker, type UseMediaToolbar, type UseVideoPicker, type UseVideoToolbar, VideoView, defineFileViews, defineImageViews, defineVideoViews, useFileBlock, useFilePicker, useImagePicker, useImageToolbar, useMediaBlock, useMediaPicker, useMediaToolbar, useVideoPicker, useVideoToolbar };
 
 // ./markdown
 import * as _editor_components_core from "@editor-components/core";
