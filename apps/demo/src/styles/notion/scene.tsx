@@ -4,11 +4,10 @@ import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
-import { enter, insertParagraph, parseContent, Priority, resolve, union, withPriority } from "@editor-components/core";
+import { parseContent, resolve } from "@editor-components/core";
 import { isImageIcon, pageTitleOf } from "@editor-components/page";
 import { usePageAttrs } from "@editor-components/page/react";
 import { useEditorState } from "@editor-components/react";
-import type { Command } from "prosemirror-state";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { definePage, PageEditor } from "@/components/page-editor";
@@ -35,33 +34,18 @@ const FONT = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variab
 
 const CONTENT = `<p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><ul><li><input type="checkbox" checked><p>Write the one-pager</p><ul><li><p>Goals and non-goals</p></li></ul></li><li><input type="checkbox"><p>Ship the gallery</p></li></ul><h3>Launch</h3><p>Launch when the error rate stays under <span data-node="math_inline">0.1\\%</span> for a day.</p><p></p>`;
 
-/**
- * A quote is one block: Enter at the end of its last line starts a text block after it, and Shift+Enter
- * breaks the line. An open menu takes Enter before any of Enter's handlers run.
- */
-const leaveQuote: Command = (state, dispatch) => {
-  const { $from, empty } = state.selection;
-  if (!empty || $from.depth < 2 || $from.parentOffset !== $from.parent.content.size || $from.parent.content.size === 0) return false;
-  const quote = $from.node(-1);
-  if (quote.type.name !== "blockquote" || $from.index(-1) !== quote.childCount - 1) return false;
-  return insertParagraph($from.after(-1))(state, dispatch);
-};
-
 // The `/` and `@` menus are Notion's own (NotionMenus). A mention is one character to the caret:
 // the arrows step over it rather than select it. Its lists are flat, as Notion's are: an item of any
 // kind holds any blocks. Tab nests a block in a list, toggle or quote above it; under a paragraph it
 // does nothing, as the page has no indented paragraphs.
-const page = union(
-  withPriority(enter.handler(leaveQuote), Priority.highest),
-  definePage({
-    mentions: { selectable: false },
-    placeholder: "Press / to insert blocks",
-    title: "New page",
-    lists: "flat",
-    blockKeys: { tabNests: true },
-    palette,
-  }),
-);
+const page = definePage({
+  mentions: { selectable: false },
+  placeholder: "Press / to insert blocks",
+  title: "New page",
+  lists: "flat",
+  blockKeys: { tabNests: true },
+  palette,
+});
 
 const PAGES = [
   { icon: "🚀", title: "Launch plan", active: true },

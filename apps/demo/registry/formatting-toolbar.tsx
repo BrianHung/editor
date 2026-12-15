@@ -11,7 +11,7 @@ import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { createContext, type ReactElement, type ReactNode, useContext } from "react";
+import { createContext, type ReactElement, type ReactNode, useContext, useMemo } from "react";
 import { type BlockChoice, type BlockLooks, currentChoice, LIST_TYPES, useBlockChoices } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
@@ -274,23 +274,36 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
   const container = usePortalContainer();
   const view = useEditorView();
   const after = placement === "after";
+  const gap = offset ?? (after ? 16 : 8);
+  // The gap along the line is in the anchor: as an align offset, shifting to stay on screen would take it back.
+  const afterEnd = useMemo(
+    () =>
+      endAnchor && {
+        ...endAnchor,
+        getBoundingClientRect: () => {
+          const end = endAnchor.getBoundingClientRect();
+          return new DOMRect(end.x + gap, end.y, end.width, end.height);
+        },
+      },
+    [endAnchor, gap],
+  );
   return (
     <Popover.Root open={open}>
       <Popover.Portal container={container}>
         <Popover.Positioner
-          anchor={after ? endAnchor : anchor}
+          anchor={after ? afterEnd : anchor}
           side={after ? "bottom" : "top"}
           align={after ? "start" : "center"}
-          sideOffset={offset ?? (after ? 16 : 8)}
-          alignOffset={after ? (offset ?? 16) : 0}
+          sideOffset={gap}
           collisionPadding={8}
           // Above the selection it stays inside what the text scrolls in, flipping under the selection
           // rather than cover a panel's header, and hides once the selection scrolls out of sight. A
           // panel after it opens downward, past the scroller's end if it must, as a page's menus do,
           // and stays while it is scrolled to.
           collisionBoundary={(open && !after && view && scrollerOf(view.dom)) || undefined}
-          // Shifting along the line would pull a panel after the selection back onto its end.
-          collisionAvoidance={{ side: "flip", align: after ? "none" : "shift", fallbackAxisSide: "none" }}
+          // Shifted along the line to stay on screen, a row after the selection near the edge of a
+          // phone keeps the screen's width, rather than the sliver left after the selection.
+          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
           className={cn("z-50", !after && "data-anchor-hidden:invisible")}
         >
           <Popover.Popup

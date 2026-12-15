@@ -1,12 +1,12 @@
 import { addEffects, isDOMElement } from "@editor-components/core";
 import { scrollerOf } from "@editor-components/extensions/scroller";
-import { Selection } from "prosemirror-state";
+import { Selection, TextSelection } from "prosemirror-state";
 import type { Node as ProseMirrorNode } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { BlockSelection, isBlockSelection } from "./selection";
 import { key, setBefore } from "./state";
 
-/* Selecting blocks with the pointer: a box dragged from the margin, and Shift-click. */
+/* Selecting blocks with the pointer: a box dragged from the margin, Shift-click, and a drag or Shift-click across blocks. */
 
 /** The start of the top-level block a position is in or beside, or null in an empty document. */
 function topLevelAt(doc: ProseMirrorNode, pos: number): number | null {
@@ -247,4 +247,25 @@ export function shiftClick(view: EditorView, event: MouseEvent): boolean {
   event.preventDefault();
   view.dispatch(view.state.tr.setSelection(BlockSelection.create(view.state.doc, selection.anchorBlock, head)));
   return true;
+}
+
+/**
+ * A press that leaves text selected across blocks, by a drag or a Shift-click, selects the blocks
+ * instead, as Notion does: whole blocks are what a pointer crossing them means.
+ */
+export function selectAcrossBlocks(view: EditorView, event: MouseEvent) {
+  if (event.button !== 0 || !view.editable) return;
+  const doc = view.dom.ownerDocument;
+  const up = () => {
+    doc.removeEventListener("mouseup", up);
+    // After ProseMirror has read the selection the press made.
+    setTimeout(() => {
+      if (view.isDestroyed) return;
+      const { selection } = view.state;
+      if (!(selection instanceof TextSelection) || selection.$from.sameParent(selection.$to)) return;
+      const blocks = BlockSelection.between(selection.$anchor, selection.$head);
+      if (blocks) view.dispatch(view.state.tr.setSelection(blocks));
+    });
+  };
+  doc.addEventListener("mouseup", up);
 }

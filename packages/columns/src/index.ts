@@ -1,7 +1,7 @@
 import { Priority, defineKeymap, deleteBackward, defineNodes, definePlugin, union, withPriority } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
-import { insertColumns } from "./commands";
+import { insertColumns, wrapInColumns } from "./commands";
 import { columnBackspace, columnKeys } from "./keymap";
 import { columnsPlugin } from "./plugin";
 import { column, columnList } from "./schema";
@@ -39,6 +39,7 @@ export function defineColumns() {
         icon: count === 2 ? "columns2" : "columns3",
         node: "column_list",
         insert: insertColumns(count),
+        turnInto: wrapInColumns(count),
       }),
     ),
   );

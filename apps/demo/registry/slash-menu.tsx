@@ -1,13 +1,19 @@
 "use client";
 
 import { type CompletionResult, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
+import { union } from "@editor-components/core";
+import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
 import { type BlockType, blockTypesOf } from "@editor-components/extensions/block-types";
+import { type Palette, setBackground, setColor } from "@editor-components/extensions/color";
 import { useExtension } from "@editor-components/react";
-import type { Command } from "prosemirror-state";
+import { type Command, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useContext, useMemo } from "react";
 import { AutocompleteMenu, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
 import { BlockTypeLabels, blockIcon, inOrder } from "@/components/ui/block-types";
+import { ColorSwatch, colorName } from "@/components/ui/color-menu";
+import { palette as defaultPalette } from "@/components/ui/color-palette";
+import { EditorIcons } from "@/components/ui/editor-icons";
 
 /**
  * The `/` menu's order, as Notion's: text, headings and toggle headings, lists, to-dos and toggle
@@ -146,7 +152,8 @@ export function slashCompletions({
     return made;
   };
   return (ctx) => {
-    const at = ctx.trigger("/");
+    // Spaces too, for "2 col" or "toggle h"; a query that stops matching closes the list by `keepEmpty`.
+    const at = ctx.trigger("/", { spaced: true });
     if (!at) return null;
     const { blocks, suggested: first } = rowsFor(blockTypesOf(ctx.state));
     return {
@@ -154,7 +161,7 @@ export function slashCompletions({
       queryFrom: at.queryFrom,
       options: at.query ? blocks : [...first, ...blocks],
       // Asked again when the query starts or empties, for the suggested rows to come and go.
-      validFor: first.length ? (query: string) => !query === !at.query : /^\S*$/,
+      validFor: first.length ? (query: string) => !query === !at.query : /^(?:\S+ )*\S*$/,
       keepEmpty,
       closeOption,
       placeholder,
@@ -207,14 +214,73 @@ export function BlockRow({ option }: { option: Option<BlockCompletion> }) {
   );
 }
 
+/** Run `command` over the text of the cursor's block, then put the cursor back. */
+const overBlockText =
+  (command: Command): Command =>
+  (state, dispatch, view) => {
+    const { $from } = state.selection;
+    if ($from.start() === $from.end()) return command(state, dispatch, view);
+    const selected = state.apply(state.tr.setSelection(TextSelection.create(state.doc, $from.start(), $from.end())));
+    return command(selected, dispatch && ((tr) => dispatch(tr.setSelection(TextSelection.create(tr.doc, tr.mapping.map($from.pos))))), view);
+  };
+
+/**
+ * Rows a `/` search adds after the blocks, as Notion's does: each of `palette`'s colors for the
+ * block's text or its background ("Red text", "Red background"), then Duplicate and Delete. None
+ * while nothing is typed after `/`.
+ */
+export function slashActions({ palette = defaultPalette }: { palette?: Palette } = {}): CompletionSource<BlockCompletion> {
+  const kinds = [
+    { kind: "text", swatch: (color: string) => ({ color }), set: setColor },
+    { kind: "background", swatch: (background: string) => ({ background }), set: setBackground },
+  ] as const;
+  const rows: BlockCompletion[] = [
+    ...kinds.flatMap(({ kind, swatch, set }) =>
+      Object.keys(palette).map((color) => ({
+        id: `${kind}-${color}`,
+        label: colorName({ kind, color }, palette),
+        section: "Color",
+        icon: <ColorSwatch {...swatch(color)} />,
+        apply: runBlock(overBlockText(set(color))),
+      })),
+    ),
+    {
+      id: "duplicate",
+      label: "Duplicate",
+      section: "Actions",
+      icon: <EditorIcons.copy className="size-(--editor-menu-icon-glyph-size)" />,
+      shortcut: keysOf("Mod-d"),
+      apply: runBlock(duplicateBlock),
+    },
+    {
+      id: "delete",
+      label: "Delete",
+      section: "Actions",
+      icon: <EditorIcons.trash className="size-(--editor-menu-icon-glyph-size)" />,
+      apply: runBlock(deleteBlock),
+    },
+  ];
+  return (ctx) => {
+    const at = ctx.trigger("/", { spaced: true });
+    return at?.query ? { from: at.from, queryFrom: at.queryFrom, options: rows, validFor: /^(?:\S+ )*\S+$/ } : null;
+  };
+}
+
 /**
  * Adds `slashCompletions()` to the editor while the component that calls it is mounted, in the words
- * of the nearest `BlockTypeLabels`, for a `/` menu of your own. With nothing matching, the list stays
- * open for two more characters, then closes and the text stays, as in Notion.
+ * of the nearest `BlockTypeLabels`, for a `/` menu of your own, and with `actions`, `slashActions`.
+ * With nothing matching, the list stays open for two more characters, then closes and the text
+ * stays, as in Notion.
  */
-export function useSlashCompletions({ filter }: { filter?: (type: BlockType) => boolean } = {}) {
+export function useSlashCompletions({ filter, actions, palette }: { filter?: (type: BlockType) => boolean; actions?: boolean; palette?: Palette } = {}) {
   const labels = useContext(BlockTypeLabels);
-  useExtension(useMemo(() => completionSources.of(slashCompletions({ filter, labels, keepEmpty: 2 })), [filter, labels]));
+  useExtension(
+    useMemo(
+      () =>
+        union(completionSources.of(slashCompletions({ filter, labels, keepEmpty: 2 })), actions ? completionSources.of(slashActions({ palette })) : union()),
+      [filter, labels, actions, palette],
+    ),
+  );
 }
 
 /**
@@ -223,16 +289,22 @@ export function useSlashCompletions({ filter }: { filter?: (type: BlockType) => 
  */
 export function SlashMenu({
   filter,
+  actions,
+  palette,
   empty = "No results",
   className,
 }: {
   /** Which block types it offers; every one the editor has by default. Keep it the same between renders. */
   filter?: (type: BlockType) => boolean;
+  /** Colors and block actions too, found by a search (`slashActions`): for a page, not a message. */
+  actions?: boolean;
+  /** The colors `actions` offers. Default `palette` from color-palette. */
+  palette?: Palette;
   /** What shows when nothing matches, for two characters past the last match; Enter then closes the menu and keeps the text. */
   empty?: ReactNode;
   className?: string;
 }) {
-  useSlashCompletions({ filter });
+  useSlashCompletions({ filter, actions, palette });
   return (
     <AutocompleteMenu.Root trigger="/" openWhenEmpty>
       <AutocompleteMenu.Positioner>
