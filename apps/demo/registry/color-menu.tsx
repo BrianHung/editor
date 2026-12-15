@@ -208,7 +208,7 @@ export function ColorMenu({ palette = defaultPalette, className, partProps }: Co
         <ColorSwatch color={text} background={background} />
         <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />
       </EditorMenuTrigger>
-      <EditorMenuContent {...partProps} aria-label="Color" sideOffset={6} finalFocus={focus.finalFocus}>
+      <EditorMenuContent {...partProps} aria-label="Color" sideOffset={6} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
         <ColorItems palette={palette} text={text} background={background} onText={(c) => run(setColor(c))} onBackground={(c) => run(setBackground(c))} />
       </EditorMenuContent>
     </EditorMenu>

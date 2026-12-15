@@ -6,7 +6,7 @@ import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block
 import { type BlockType, blockTypesOf } from "@editor-components/extensions/block-types";
 import { type Palette, setBackground, setColor } from "@editor-components/extensions/color";
 import { useExtension } from "@editor-components/react";
-import { type Command, TextSelection } from "prosemirror-state";
+import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useContext, useMemo } from "react";
 import { AutocompleteMenu, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
@@ -203,7 +203,7 @@ export function BlockRow({ option }: { option: Option<BlockCompletion> }) {
             <kbd
               aria-hidden
               data-slot="shortcut"
-              className="font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-[0.2em] [display:var(--editor-menu-shortcut-display)]"
+              className="font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-(--editor-menu-shortcut-tracking) [display:var(--editor-menu-shortcut-display)]"
             >
               {typeof shortcut === "string" ? shortcut : shortcut.join("")}
             </kbd>
@@ -213,16 +213,6 @@ export function BlockRow({ option }: { option: Option<BlockCompletion> }) {
     </>
   );
 }
-
-/** Run `command` over the text of the cursor's block, then put the cursor back. */
-const overBlockText =
-  (command: Command): Command =>
-  (state, dispatch, view) => {
-    const { $from } = state.selection;
-    if ($from.start() === $from.end()) return command(state, dispatch, view);
-    const selected = state.apply(state.tr.setSelection(TextSelection.create(state.doc, $from.start(), $from.end())));
-    return command(selected, dispatch && ((tr) => dispatch(tr.setSelection(TextSelection.create(tr.doc, tr.mapping.map($from.pos))))), view);
-  };
 
 /**
  * Rows a `/` search adds after the blocks, as Notion's does: each of `palette`'s colors for the
@@ -241,7 +231,10 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette }
         label: colorName({ kind, color }, palette),
         section: "Color",
         icon: <ColorSwatch {...swatch(color)} />,
-        apply: runBlock(overBlockText(set(color))),
+        apply: runBlock((state, dispatch) => {
+          const { $from } = state.selection;
+          return set(color, $from.start() < $from.end() ? { from: $from.start(), to: $from.end() } : undefined)(state, dispatch);
+        }),
       })),
     ),
     {

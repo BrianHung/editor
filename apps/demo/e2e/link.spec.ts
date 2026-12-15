@@ -1,14 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
 import { focusSettled } from "./keys";
 
-/** The Notion page's text, with the cursor at its end and the pointer off it. */
+/** The Notion page's text, with the cursor at its end. */
 async function atEnd(page: Page) {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
-  // Off the text, so the toolbar a selection opens never comes up under a resting pointer, whose
-  // Turn into row opens its menu on hover and takes focus from the text.
-  await page.mouse.move(0, 0);
   return text;
 }
 

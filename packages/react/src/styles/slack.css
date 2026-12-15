@@ -59,7 +59,6 @@
     --editor-menu-radius: 6px;
     --editor-menu-group-label-weight: 400;
     --editor-menu-shortcut-tracking: normal;
-    /* Guaranteed-invalid, so an option takes the menu's own line height */
     --editor-menu-line-height: initial;
     --editor-toolbar-radius: 8px;
     --editor-menu-shadow: 0 0 0 1px light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13)), 0 4px 12px 0 rgb(0 0 0 / 0.08);

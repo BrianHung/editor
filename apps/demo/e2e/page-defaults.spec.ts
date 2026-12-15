@@ -50,6 +50,9 @@ test("Escape leaves the toolbar's menu for the text, and the next one closes the
   await selectWord(page);
   await page.keyboard.press("Alt+F10");
   await expect(turnInto).toBeFocused();
+  // A solid 3px ring, at most oklab lightness 0.66 (luminance 0.29), so 3:1 on the white page.
+  const ring = /oklab\(([\d.]+)[^)]*\) 0px 0px 0px 3px/.exec(await turnInto.evaluate((el) => getComputedStyle(el).boxShadow));
+  expect(Number(ring?.[1])).toBeLessThan(0.66);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menu", { name: "Turn into" })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -275,6 +278,29 @@ test("Comment opens a composer with focus, so typing writes the comment and leav
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: "Comment" })).toHaveCount(0);
   await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “blocks”: Ship it");
+});
+
+test("the comment box keeps the text shaded; Escape goes back to the text, a click elsewhere keeps its focus", async ({ page }) => {
+  await selectWord(page);
+  const text = textOf(page);
+  const comment = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: "Comment" });
+  const box = page.getByRole("dialog", { name: "Comment" });
+  await comment.click();
+  await expect(box.getByRole("textbox")).toBeFocused();
+  await expect(text.locator("[data-inactive-selection]")).toHaveText("blocks");
+  await page.keyboard.press("Escape");
+  await expect(box).toHaveCount(0);
+  await expect(text).toBeFocused();
+
+  await page.evaluate(() => document.body.append(Object.assign(document.createElement("input"), { ariaLabel: "Elsewhere" })));
+  await comment.click();
+  await expect(box.getByRole("textbox")).toBeFocused();
+  const elsewhere = page.getByRole("textbox", { name: "Elsewhere" });
+  await elsewhere.click();
+  await expect(box).toHaveCount(0);
+  await expect(elsewhere).toBeFocused();
+  await page.waitForTimeout(100);
+  await expect(elsewhere).toBeFocused();
 });
 
 test("a / search offers colors and actions too: `/red b` colors the line's background, `/dup` duplicates it", async ({ page }) => {

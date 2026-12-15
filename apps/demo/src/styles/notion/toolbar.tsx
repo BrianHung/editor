@@ -152,6 +152,7 @@ function ColorButton() {
         aria-label="Color"
         sideOffset={4}
         className="w-[190px] min-w-0 p-0 [--editor-menu-radius:10px]"
+        initialFocus={focus.initialFocus}
         finalFocus={focus.finalFocus}
       >
         {!!recent.length && (

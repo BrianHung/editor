@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
  */
 
 export const mediaButton =
-  "inline-flex h-6 min-w-6 items-center justify-center gap-1 rounded-[4px] px-1 text-editor-menu-muted outline-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:text-editor-accent data-popup-open:bg-editor-toolbar-hover";
+  "inline-flex h-6 min-w-6 items-center justify-center gap-1 rounded-[4px] px-1 text-editor-menu-muted outline-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:editor-focus-ring aria-pressed:text-editor-accent data-popup-open:bg-editor-toolbar-hover";
 export const mediaSurface =
   "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background text-editor-menu-foreground shadow-editor-menu outline-none transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0";
 /** A field in a media popover, drawn by the --editor-media-field-* tokens. */
@@ -40,7 +40,7 @@ export const mediaField =
   "h-(--editor-media-field-height) w-full min-w-0 rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] bg-[var(--editor-media-field-background,color-mix(in_srgb,var(--editor-menu-highlight)_40%,transparent))] px-(--editor-media-field-padding-x) text-base outline-none shadow-[var(--editor-media-field-shadow,0_0_0_1px_var(--editor-menu-border))] placeholder:text-[var(--editor-media-field-placeholder,var(--editor-menu-muted))] focus:shadow-[var(--editor-media-field-focus-shadow,0_0_0_1px_var(--editor-accent))] data-invalid:shadow-[0_0_0_1px_var(--color-destructive)] sm:text-sm";
 /** The button that does what a media popover is for (Embed, Save), in --editor-media-primary-*. */
 export const mediaPrimary =
-  "inline-flex h-(--editor-media-field-height) items-center justify-center rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] bg-[var(--editor-media-primary-background,var(--editor-accent))] px-2 font-medium text-(--editor-media-primary-foreground) text-sm outline-none transition-[background-color,opacity] duration-100 hover:bg-[var(--editor-media-primary-hover-background,color-mix(in_srgb,var(--editor-media-primary-background,var(--editor-accent))_88%,black))] focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-disabled:opacity-40";
+  "inline-flex h-(--editor-media-field-height) items-center justify-center rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] bg-[var(--editor-media-primary-background,var(--editor-accent))] px-2 font-medium text-(--editor-media-primary-foreground) text-sm outline-none transition-[background-color,opacity] duration-100 hover:bg-[var(--editor-media-primary-hover-background,color-mix(in_srgb,var(--editor-media-primary-background,var(--editor-accent))_88%,black))] focus-visible:editor-focus-ring aria-disabled:opacity-40";
 
 const bubbleMenu = defineBubbleMenu();
 
@@ -292,7 +292,7 @@ export function MediaPicker({
 /** A picker's tabs over their panels, with `actions` (Remove) at the end of the tab row. */
 export function MediaPickerTabs({ tabs, actions }: { tabs: MediaPickerTab[]; actions?: ReactNode }) {
   const tab =
-    "relative h-(--editor-media-tab-height) rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] px-(--editor-media-tab-padding-x) text-[var(--editor-media-tab-foreground,var(--editor-menu-muted))] text-sm outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:text-editor-menu-foreground";
+    "relative h-(--editor-media-tab-height) rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] px-(--editor-media-tab-padding-x) text-[var(--editor-media-tab-foreground,var(--editor-menu-muted))] text-sm outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-active:text-editor-menu-foreground";
   return (
     <Tabs.Root defaultValue={tabs[0]?.value}>
       <Tabs.List className="relative flex h-(--editor-media-tabs-height) items-center gap-(--editor-media-tabs-gap) px-(--editor-media-tabs-padding-x) shadow-[inset_0_-1px_0_var(--editor-media-tabs-border,var(--editor-menu-border))]">
@@ -388,7 +388,7 @@ export function MediaUploadButton({ accept, label, onFile }: { accept: string; l
     <div className="p-(--editor-media-upload-margin)">
       <button
         type="button"
-        className="inline-flex h-(--editor-media-upload-height) w-full items-center justify-center rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] border border-[var(--editor-media-upload-border,var(--editor-menu-border))] px-3 font-medium text-editor-menu-foreground text-sm outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="inline-flex h-(--editor-media-upload-height) w-full items-center justify-center rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] border border-[var(--editor-media-upload-border,var(--editor-menu-border))] px-3 font-medium text-editor-menu-foreground text-sm outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:editor-focus-ring"
         onClick={() => input.current?.click()}
       >
         {label}

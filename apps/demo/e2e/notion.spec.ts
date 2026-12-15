@@ -165,9 +165,21 @@ test.describe("motion", () => {
     const menu = page.getByRole("listbox", { name: "Blocks" });
     await expect(menu).toBeVisible();
     await expect.poll(() => menu.evaluate(transition)).toBe("0.2s ease 0s");
-    await page.keyboard.press("ArrowDown");
     const row = menu.locator("[data-highlighted]");
+    await expect(row).toHaveCSS("box-shadow", "none");
+    await page.keyboard.press("ArrowDown");
     await expect(row).toHaveCSS("box-shadow", /rgb\(35, 131, 226\) 0px 0px 0px 4px/);
+    // The pointer's row has the hover's fill, not the keys' ring.
+    await menu.getByRole("option").nth(3).hover();
+    await expect(menu.getByRole("option").nth(3)).toHaveAttribute("data-highlighted");
+    await expect(menu.getByRole("option").nth(3)).toHaveCSS("box-shadow", "none");
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Backspace");
+    // An arrow in the text with no list open rings nothing in the next one.
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.type("/");
+    await expect(row).toHaveCSS("box-shadow", "none");
     await page.keyboard.press("Escape");
     await page.keyboard.press("Backspace");
 

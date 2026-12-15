@@ -150,7 +150,6 @@
     --editor-menu-group-label-size: 12px;
     --editor-menu-group-label-weight: 500;
     --editor-menu-shortcut-tracking: normal;
-    /* Guaranteed-invalid, so an option takes the menu's own line height */
     --editor-menu-line-height: initial;
     --editor-menu-separator-margin: 5px;
     --editor-menu-shortcut-size: 11px;

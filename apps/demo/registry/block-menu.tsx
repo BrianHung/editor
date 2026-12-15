@@ -112,6 +112,7 @@ export function useBlockMenuState({ block, open, submenuProps }: { block: BlockR
 /** Gives a block's menu content what it is for: `useBlockMenuState`'s `state`. */
 export const BlockMenuProvider = BlockMenuContext.Provider;
 
+const icon = "size-(--editor-block-menu-icon-size)";
 const blockMenuSurface = "w-(--editor-block-menu-width) flex flex-col gap-(--editor-menu-item-spacing)";
 const blockMenuList = "flex flex-col gap-(--editor-menu-item-spacing) outline-none";
 
@@ -330,7 +331,7 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
           turnInto
         ) : (
           <EditorSubmenu>
-            <EditorSubmenuTrigger icon={<EditorIcons.turnInto className="size-(--editor-block-menu-icon-size)" />}>Turn into</EditorSubmenuTrigger>
+            <EditorSubmenuTrigger icon={<EditorIcons.turnInto className={icon} />}>Turn into</EditorSubmenuTrigger>
             <EditorMenuContent side="right" align="start" {...submenuProps}>
               {turnInto}
             </EditorMenuContent>
@@ -340,7 +341,7 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
         <>
           {schema.nodes.code_figure && (
             <EditorMenuItem
-              icon={<EditorIcons.caption className="size-(--editor-block-menu-icon-size)" />}
+              icon={<EditorIcons.caption className={icon} />}
               shortcut="⌘⌥M"
               onClick={() => {
                 // A new caption takes the cursor, so the text takes focus back.
@@ -352,14 +353,14 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
             </EditorMenuItem>
           )}
           <EditorMenuItem
-            icon={<EditorIcons.copy className="size-(--editor-block-menu-icon-size)" />}
+            icon={<EditorIcons.copy className={icon} />}
             onClick={() => navigator.clipboard?.writeText(codeOf(view?.state.doc.nodeAt(block.from))?.textContent ?? "").catch(() => {})}
           >
             Copy code
           </EditorMenuItem>
           <EditorMenuCheckboxItem
             indicator="switch"
-            icon={<EditorIcons.wrap className="size-(--editor-block-menu-icon-size)" />}
+            icon={<EditorIcons.wrap className={icon} />}
             checked={info.wrap}
             onCheckedChange={(wrap: boolean) => run(setCodeWrap(wrap, block.from))}
           >
@@ -370,7 +371,7 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
       ) : (
         schema.marks.color && (
           <EditorSubmenu>
-            <EditorSubmenuTrigger icon={<EditorIcons.color className="size-(--editor-block-menu-icon-size)" />}>Color</EditorSubmenuTrigger>
+            <EditorSubmenuTrigger icon={<EditorIcons.color className={icon} />}>Color</EditorSubmenuTrigger>
             <EditorMenuContent side="right" align="start" data-menu="color" className="w-[var(--editor-color-menu-width,auto)]" {...submenuProps}>
               <ColorItems
                 palette={palette}
@@ -405,23 +406,15 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
         {kindItems}
         {!searching && <EditorMenuSeparator />}
         {info.id && (
-          <EditorMenuItem
-            icon={<EditorIcons.link className="size-(--editor-block-menu-icon-size)" />}
-            shortcut="⌘⌃L"
-            onClick={() => view && copyLink(view.state, block, linkTo)}
-          >
+          <EditorMenuItem icon={<EditorIcons.link className={icon} />} shortcut="⌘⌃L" onClick={() => view && copyLink(view.state, block, linkTo)}>
             Copy link to block
           </EditorMenuItem>
         )}
-        <EditorMenuItem
-          icon={<EditorIcons.copy className="size-(--editor-block-menu-icon-size)" />}
-          shortcut="⌘D"
-          onClick={() => run(onBlock(block, duplicateBlock))}
-        >
+        <EditorMenuItem icon={<EditorIcons.copy className={icon} />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock))}>
           Duplicate
         </EditorMenuItem>
         <EditorMenuItem
-          icon={<EditorIcons.moveUp className="size-(--editor-block-menu-icon-size)" />}
+          icon={<EditorIcons.moveUp className={icon} />}
           shortcut="⌘⇧↑"
           disabled={block.startIndex === 0}
           onClick={() => run(onBlock(block, moveBlock(-1)))}
@@ -429,32 +422,24 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
           Move up
         </EditorMenuItem>
         <EditorMenuItem
-          icon={<EditorIcons.moveDown className="size-(--editor-block-menu-icon-size)" />}
+          icon={<EditorIcons.moveDown className={icon} />}
           shortcut="⌘⇧↓"
           disabled={block.endIndex >= block.parent.childCount}
           onClick={() => run(onBlock(block, moveBlock(1)))}
         >
           Move down
         </EditorMenuItem>
-        <EditorMenuItem
-          icon={<EditorIcons.trash className="size-(--editor-block-menu-icon-size)" />}
-          shortcut="Del"
-          onClick={() => run(onBlock(block, deleteBlock))}
-        >
+        <EditorMenuItem icon={<EditorIcons.trash className={icon} />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock))}>
           Delete
         </EditorMenuItem>
         {(onComment || onSuggestEdits) && !searching && <EditorMenuSeparator />}
         {onComment && (
-          <EditorMenuItem
-            icon={<EditorIcons.comment className="size-(--editor-block-menu-icon-size)" />}
-            shortcut="⌘⇧M"
-            onClick={() => view && onComment(block, view)}
-          >
+          <EditorMenuItem icon={<EditorIcons.comment className={icon} />} shortcut="⌘⇧M" onClick={() => view && onComment(block, view)}>
             Comment
           </EditorMenuItem>
         )}
         {onSuggestEdits && (
-          <EditorMenuItem icon={<EditorIcons.suggest className="size-(--editor-block-menu-icon-size)" />} shortcut="⌘⇧⌥X" onClick={() => onSuggestEdits(block)}>
+          <EditorMenuItem icon={<EditorIcons.suggest className={icon} />} shortcut="⌘⇧⌥X" onClick={() => onSuggestEdits(block)}>
             Suggest edits
           </EditorMenuItem>
         )}
@@ -507,7 +492,7 @@ function LanguageSubmenu({
   return (
     <Menu.FilterProvider {...filter.provider}>
       <EditorSubmenu {...filter.root}>
-        <EditorSubmenuTrigger icon={<EditorIcons.language className="size-(--editor-block-menu-icon-size)" />}>Language</EditorSubmenuTrigger>
+        <EditorSubmenuTrigger icon={<EditorIcons.language className={icon} />}>Language</EditorSubmenuTrigger>
         <EditorMenuContent side="right" align="start" data-menu="language" className={cn(blockMenuSurface, "max-h-80")} {...filter.popup} {...submenuProps}>
           <MenuSearch placeholder="Search for a language…" />
           <Menu.List aria-label="Language" className={blockMenuList}>
@@ -534,7 +519,7 @@ function KindItems({ block, kinds, current }: { block: BlockRange; kinds: BlockC
       value={choice.type.id}
       closeOnClick
       disabled={choice.type.id !== current && !runnable.includes(choice.type.id)}
-      icon={choice.icon && <choice.icon className="size-(--editor-block-menu-icon-size)" />}
+      icon={choice.icon && <choice.icon className={icon} />}
     >
       {choice.label}
     </EditorMenuRadioItem>

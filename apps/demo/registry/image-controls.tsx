@@ -51,7 +51,7 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
         <Checkbox.Root
           checked={decorative}
           onCheckedChange={(checked) => onAltChange(checked ? "" : null)}
-          className="flex size-4 items-center justify-center rounded-[4px] border border-editor-menu-border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-checked:border-primary data-checked:bg-primary"
+          className="flex size-4 items-center justify-center rounded-[4px] border border-editor-menu-border outline-none focus-visible:editor-focus-ring data-checked:border-primary data-checked:bg-primary"
         >
           <Checkbox.Indicator>
             <EditorIcons.check className="size-2.5 text-primary-foreground" />

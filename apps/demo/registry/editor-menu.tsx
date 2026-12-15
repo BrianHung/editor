@@ -18,8 +18,10 @@ import { cn } from "@/lib/utils";
  * An option's row: shared with the suggestion menus, so `/`, `@` and `+` line up. The pointer's
  * highlight is --editor-menu-hover, the keys' --editor-menu-highlight (`:focus-visible` in a Base UI
  * menu, `data-keys` on a filtered one, `data-focus-visible` in a completion list); they are the same
- * unless a style tells them apart. Once an arrow key has moved it (`data-arrowed` on the list), the
- * keys' row also has --editor-menu-highlight-ring, a box-shadow (unset, none).
+ * unless a style tells them apart. The keys' row also has --editor-menu-highlight-ring, a box-shadow
+ * (unset, none): in a Base UI menu while it is `:focus-visible`, and in a filtered menu or a
+ * completion list once an arrow key has moved the highlight (`data-arrowed` on the list, gone while
+ * the pointer holds it).
  */
 export const menuItem =
   "group/item flex min-h-(--editor-menu-item-height) cursor-default select-none items-center gap-(--editor-menu-item-gap) rounded-editor-menu-item px-(--editor-menu-item-padding-x) py-[var(--editor-menu-item-padding-y,4px)] text-(length:--editor-menu-font-size) leading-(--editor-menu-line-height) outline-none data-disabled:opacity-50 data-highlighted:bg-editor-menu-hover data-highlighted:text-editor-menu-hover-foreground data-highlighted:focus-visible:bg-editor-menu-highlight data-highlighted:focus-visible:text-editor-menu-highlight-foreground data-highlighted:focus-visible:[box-shadow:var(--editor-menu-highlight-ring,none)] data-highlighted:data-focus-visible:bg-editor-menu-highlight data-highlighted:data-focus-visible:text-editor-menu-highlight-foreground in-data-arrowed:data-highlighted:data-focus-visible:[box-shadow:var(--editor-menu-highlight-ring,none)] in-data-keys:data-highlighted:bg-editor-menu-highlight in-data-keys:data-highlighted:text-editor-menu-highlight-foreground in-data-arrowed:data-highlighted:[box-shadow:var(--editor-menu-highlight-ring,none)] data-popup-open:bg-editor-menu-hover";
@@ -149,33 +151,52 @@ export function useMenuFilter() {
   };
 }
 
-export const EditorMenuTrigger = Menu.Trigger;
+/**
+ * Base UI's trigger. One that opens on hover waits for the pointer to move over it: browsers send a
+ * still pointer a move when what is under it changes, so a toolbar coming up under it would open it.
+ */
+export function EditorMenuTrigger({ onMouseMove, ...props }: ComponentProps<typeof Menu.Trigger>) {
+  return (
+    <Menu.Trigger
+      {...props}
+      onMouseMove={(event) => {
+        if (props.openOnHover && !event.movementX && !event.movementY) event.preventBaseUIHandler();
+        onMouseMove?.(event);
+      }}
+    />
+  );
+}
 export const EditorMenuGroup = Menu.Group;
 
 /** Whether an event came from the keys: a key, or the click a key makes on a button, which has no detail. */
 const fromKeys = (event: Event) => event instanceof KeyboardEvent || (event.type === "click" && event instanceof MouseEvent && event.detail === 0);
 
 /**
- * Where focus goes as an editor's menu closes: spread `onOpenChange` on `EditorMenu` and pass
- * `finalFocus` to `EditorMenuContent`. After a pick, a press of its button, or Escape in a menu the
- * pointer opened, focus goes back to the text, where ProseMirror puts the selection back. Escape in
- * a menu the keys opened goes back to its button, as in WAI-ARIA's menu button pattern, unless
- * `escapeTo` is `"text"`. A press outside that focused something else leaves focus there.
+ * Where focus goes as an editor's menu opens and closes: spread `onOpenChange` on `EditorMenu` and
+ * pass `initialFocus` and `finalFocus` to `EditorMenuContent`. A menu the pointer opened by resting
+ * on its button leaves focus where it is, in the text or a field, until the pointer moves into it.
+ * After a pick, a press of its button, or Escape in a menu the pointer opened, focus goes back to
+ * the text, where ProseMirror puts the selection back. Escape in a menu the keys opened goes back to
+ * its button, as in WAI-ARIA's menu button pattern, unless `escapeTo` is `"text"`. A press outside
+ * that focused something else leaves focus there.
  */
 export function useMenuFocus({ escapeTo = "button" }: { escapeTo?: "button" | "text" } = {}) {
   const view = useEditorView();
-  const last = useRef({ byKeys: false, closed: "" });
+  const last = useRef({ byKeys: false, byHover: false, closed: "" });
   return useMemo(
     () => ({
       onOpenChange(open: boolean, { reason, event }: Menu.Root.ChangeEventDetails) {
-        if (open) last.current = { byKeys: fromKeys(event), closed: "" };
+        if (open) last.current = { byKeys: fromKeys(event), byHover: reason === "trigger-hover", closed: "" };
         else last.current.closed = reason;
       },
+      initialFocus: () => !last.current.byHover,
       finalFocus(): HTMLElement | boolean {
-        const { byKeys, closed } = last.current;
+        const { byKeys, byHover, closed } = last.current;
         // A menu opened from code (a shortcut in the text) starts afresh.
-        last.current = { byKeys: false, closed: "" };
+        last.current = { byKeys: false, byHover: false, closed: "" };
         if (!view || view.isDestroyed) return true;
+        const active = view.dom.ownerDocument.activeElement;
+        if (byHover && !active?.closest("[role=menu]")) return false;
         // Back to the button, or on past it with Tab.
         if ((closed === "escape-key" && byKeys && escapeTo === "button") || closed === "focus-out") return true;
         const doc = view.dom.ownerDocument;
@@ -194,6 +215,12 @@ export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.
   sideOffset?: number;
   /** What it opens against, when not its trigger: the whole message box, say. */
   anchor?: ComponentProps<typeof Menu.Positioner>["anchor"];
+  /**
+   * Whether it takes focus as it opens (the default). `Menu.Popup` reads this though Base UI 1.9's
+   * types leave it out; the e2e test "a toolbar coming up under a resting pointer…" pins it, so check
+   * that test when upgrading Base UI.
+   */
+  initialFocus?: boolean | (() => boolean);
 }
 
 /** The popup, positioned by its trigger (or `anchor`) and kept on screen. */

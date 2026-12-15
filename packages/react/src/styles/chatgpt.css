@@ -141,7 +141,6 @@
     --editor-menu-icon-glyph-size: 20px;
     --editor-menu-group-label-size: 14px;
     --editor-menu-group-label-weight: 400;
-    /* Guaranteed-invalid, so an option takes the menu's own line height */
     --editor-menu-line-height: initial;
     --editor-menu-separator-margin: 0px;
     --editor-composer-max-height: 286px;

@@ -102,6 +102,11 @@ describe("setColor and setBackground", () => {
     })();
   test("color the selected text", () => apply(extension, doc(p("o<a>ne<b>")), setColor("red"), doc(p("o", color({ color: "red" }, "ne")))));
 
+  test("color a range's text, the cursor left where it is", () => {
+    apply(extension, doc(p("o<a>ne"), p("two")), setBackground("red", { from: 1, to: 4 }), doc(p(color({ background: "red" }, "o<a>ne")), p("two")));
+    apply(extension, doc(p("o<a>ne")), setColor("red", { from: 1, to: 4 }), doc(p(color({ color: "red" }, "o<a>ne"))));
+  });
+
   test("fail when the text already has it, at a cursor or over a selection", () => {
     apply(extension, doc(p("o", color({ color: "red" }, "<a>ne<b>"))), setColor("red"), null);
     apply(extension, doc(p("o<a>ne<b>")), setBackground(null), null);
