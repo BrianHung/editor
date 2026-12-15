@@ -20,13 +20,14 @@ export interface MarkdownStream {
 
 /**
  * The line each top-level block in markdown-it's tokens starts on, or null for a block a plugin made
- * without one.
+ * without one. A list item a flat-list rule left without its list isn't one: the items of a run
+ * settle together, so their numbering reads as the whole text's.
  */
 function blockLines(tokens: readonly Token[]): (number | null)[] {
   const lines: (number | null)[] = [];
   let depth = 0;
   for (const token of tokens) {
-    if (depth === 0) lines.push(token.map?.[0] ?? null);
+    if (depth === 0 && token.type !== "list_item_open") lines.push(token.map?.[0] ?? null);
     depth += token.nesting;
   }
   return lines;

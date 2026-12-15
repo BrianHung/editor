@@ -1,5 +1,6 @@
 import { createDedentListCommand, createIndentListCommand, isListNode } from "prosemirror-flat-list";
-import type { Command, Transaction } from "prosemirror-state";
+import type { Command, EditorState, Transaction } from "prosemirror-state";
+import { isFolded } from "../toggle-list/fold";
 
 /** `command` in an editor with `defineFlatList`'s `list`, and false in one without, where prosemirror-flat-list's own throw. */
 export const withFlatList =
@@ -7,10 +8,25 @@ export const withFlatList =
   (state, dispatch, view) =>
     !!state.schema.nodes.list && command(state, dispatch, view);
 
-// Strict, as a page of blocks has it: an item is never more than one level under the line above.
-/** Nest the selected items one level deeper, under the item before them (Tab). */
-export const indentList: Command = withFlatList(createIndentListCommand({ strict: true }));
-const dedent = withFlatList(createDedentListCommand({ strict: true }));
+/**
+ * Where the selection ends, as Tab and Shift+Tab take it: past a folded toggle's hidden body, which
+ * prosemirror-flat-list moves along only with an item it knows as `collapsed`.
+ */
+function selectedTo(state: EditorState): number | undefined {
+  const { $to } = state.selection;
+  for (let depth = $to.depth; depth > 0; depth--)
+    if (isListNode($to.node(depth))) return isFolded(state, $to.before(depth)) ? $to.end(depth) - 1 : undefined;
+  return undefined;
+}
+
+/**
+ * Nest the selected items one level deeper, under the item before them (Tab). Strict, as a page of
+ * blocks has it: an item is never more than one level under the line above.
+ */
+export const indentList: Command = withFlatList((state, dispatch, view) =>
+  createIndentListCommand({ strict: true, to: selectedTo(state) })(state, dispatch, view),
+);
+const dedent: Command = (state, dispatch, view) => createDedentListCommand({ strict: true, to: selectedTo(state) })(state, dispatch, view);
 /**
  * Move the selected items one level out (Shift+Tab). An item at the top stays where it is: it leaves
  * its list by Backspace, or by Enter when empty.

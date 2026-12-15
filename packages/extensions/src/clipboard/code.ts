@@ -51,7 +51,25 @@ function lineText(line: Element) {
   return out.replace(/\u00a0/g, " ");
 }
 
+/**
+ * A monospace box that keeps its whitespace, of a `<div>` a line, as Monaco (vscode.dev, github.dev)
+ * copies code in a browser, turned into the code block it is.
+ */
+function preformattedBoxes(doc: Document) {
+  for (const box of doc.body.querySelectorAll<HTMLElement>("div[style]")) {
+    if (!MONOSPACE.test(box.style.fontFamily) || box.style.whiteSpace !== "pre" || box.closest("pre, code")) continue;
+    const lines = [...box.children];
+    if (!lines.length || lines.some((line) => line.tagName !== "DIV")) continue;
+    const pre = doc.createElement("pre");
+    const code = doc.createElement("code");
+    code.textContent = lines.map((line) => line.textContent ?? "").join("\n");
+    pre.append(code);
+    box.replaceWith(pre);
+  }
+}
+
 export function monospaceCode(doc: Document) {
+  preformattedBoxes(doc);
   const lines = [...doc.body.querySelectorAll("p")].filter((p) => !p.closest("pre, code, li, td, th") && isCodeLine(p));
   const blocks: Element[][] = [];
   for (const line of lines) {

@@ -103,11 +103,13 @@ const moveBlock =
     const swapped = dir < 0 ? moved.append(Fragment.from(neighbour)) : Fragment.from(neighbour).append(moved);
     if (!range.parent.canReplace(lo, hi, swapped)) return false;
     if (dispatch) {
-      const slice = state.doc.slice(range.from, range.to);
-      const tr = state.tr.delete(range.from, range.to);
-      const target = dir < 0 ? range.from - neighbour.nodeSize : range.from + neighbour.nodeSize;
-      tr.insert(target, slice.content);
-      dispatch(shiftSelection(tr, state.selection, target - range.from).scrollIntoView());
+      // The neighbour moves rather than the blocks, which keep what maps through them: a fold, a comment.
+      const size = neighbour.nodeSize;
+      const tr =
+        dir < 0
+          ? state.tr.insert(range.to, neighbour).delete(range.from - size, range.from)
+          : state.tr.delete(range.to, range.to + size).insert(range.from, neighbour);
+      dispatch(shiftSelection(tr, state.selection, dir * size).scrollIntoView());
     }
     return true;
   };
