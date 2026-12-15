@@ -4,7 +4,7 @@ import { type Completion, type CompletionSource, defineAutocomplete, type Option
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
-import { defineComposer, ignoreKeys, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
+import { defineComposer, definePasteAsAttachment, ignoreKeys, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
 import { Priority, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
@@ -195,6 +195,9 @@ export const ClaudeMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>
   );
 });
 
+// Pasted text on its own chip: its first line, "Pasted · N lines", Edit.
+const pastedOrFile = (attachment: { pasted: boolean }) => (attachment.pasted ? <MessageComposer.PastedAttachment /> : <MessageComposer.Attachment />);
+
 const claudeMessage = () =>
   union(
     defineAutocomplete({ sources: [completions] }),
@@ -204,12 +207,17 @@ const claudeMessage = () =>
     // sends, Shift+Enter is a new line; ⌘B and ⌘I do nothing, and ⌘K is the app's search; a long
     // paste is a file; lists, quotes and code, which ```lang and Shift+Enter starts, highlighted;
     // undo a word at a time.
-    defineComposer({ attachments: true, pasteLongTextAsAttachment: true }),
+    defineComposer({ attachments: true }),
+    definePasteAsAttachment(),
     sendOnEnter(),
     newLineOnShiftEnter(),
     ignoreKeys(["Mod-b", "Mod-i"]),
     editLink.bind([]),
-    defineMessage({ blocks: ["list", "quote", "code"], code: { fenceOn: "enter" }, history: { groupWords: true } }),
+    defineMessage({
+      blocks: ["list", "quote", "code"],
+      code: { fenceOn: "enter", leaveOnClosingFence: true, leaveOnArrowDown: true },
+      history: { groupWords: true },
+    }),
     defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),
   );
 
@@ -630,7 +638,7 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
           className="w-full flex-row items-end border-0 data-attachments:flex-wrap [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]"
         >
           {/* Files above the line, on a row of their own while there are any. */}
-          <MessageComposer.Attachments className="order-first mx-1.5 mb-1 basis-full" />
+          <MessageComposer.Attachments className="order-first mx-1.5 mb-1 basis-full">{pastedOrFile}</MessageComposer.Attachments>
           <MessageComposer.Start className="flex-none" style={{ color: TEXT }}>
             <UploadingAddMenu />
           </MessageComposer.Start>
@@ -652,7 +660,7 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
   return (
     <Editor.Root extension={extension}>
       <MessageComposer placeholder={placeholder} onSend={onSend} emoji={false} menuAnchor="box" upload={upload} className="min-h-[103px] w-full border-0">
-        <MessageComposer.Attachments className="mx-1" />
+        <MessageComposer.Attachments className="mx-1">{pastedOrFile}</MessageComposer.Attachments>
         <MessageComposer.Content className="pt-[3.3px]" />
         <MessageComposer.Footer>
           <MessageComposer.Start className="gap-2" style={{ color: TEXT }}>

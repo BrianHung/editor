@@ -152,7 +152,7 @@ export const pastedFile = (text: string, view: EditorView): File | null => {
   return win && new win.File([text], "Pasted text.txt", { type: "text/plain" });
 };
 
-/** Put text in the tray as a file, `Pasted text.txt`, as `pasteLongTextAsAttachment` does a long paste. Needs the view. */
+/** Put text in the tray as a file, `Pasted text.txt`, as `definePasteAsAttachment` does a long paste. Needs the view. */
 export const attachText =
   (text: string): Command =>
   (state, dispatch, view) => {

@@ -1,9 +1,8 @@
-import { definePlugin, type Extension, isEditable, onEffect, Priority, union, withPriority } from "@editor-components/core";
-import { Plugin } from "prosemirror-state";
+import { definePlugin, type Extension, onEffect, Priority, union, withPriority } from "@editor-components/core";
 import { defineFileDropHandler, defineFilePasteHandler } from "@editor-components/extensions/files";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
 import type { EditorView } from "prosemirror-view";
-import { addAttachments, attachText, pastedFile } from "./commands";
+import { addAttachments } from "./commands";
 import { handlersOf } from "./handlers";
 import { cancelEdit, focusAttachments, newLine, sendMessage } from "./keys";
 import { cancelled, editingLast, key, refused } from "./state";
@@ -13,6 +12,7 @@ import { composerListener, composerPlugin } from "./view";
 export { addAttachments, attachmentToText, attachText, canSend, configureComposer, removeAttachment, retryAttachment } from "./commands";
 export { attachmentFilesOf, uploadProgressOf } from "./view";
 export { connectComposer } from "./handlers";
+export { definePasteAsAttachment, type PasteAsAttachmentOptions } from "./paste";
 export {
   cancelEdit,
   cancelOnEscape,
@@ -54,31 +54,11 @@ function takeFiles(files: File[], view: EditorView): boolean {
   return true;
 }
 
-/** Text pasted at `minLength` characters or more: to the app's `onFiles` as a file, else to the tray. */
-const longPastes = (minLength: number) =>
-  new Plugin({
-    props: {
-      handlePaste(view, event) {
-        const text = event.clipboardData?.getData("text/plain") ?? "";
-        if (text.length < minLength || !isEditable(view.state)) return false;
-        const { onFiles } = handlersOf(view);
-        if (!onFiles) return attachText(text)(view.state, view.dispatch, view);
-        const file = pastedFile(text, view);
-        if (file) onFiles([file]);
-        return !!file;
-      },
-    },
-  });
-
-/** Where a long paste starts, as chat apps measure it: claude.ai's between 4,000 and 6,000 characters, chatgpt.com's between 4,000 and 10,000. */
-const LONG_PASTE = 5000;
-
 /**
  * A message box's behaviour for any schema: its keys, a pending send, an edit mode, a placeholder
  * and a tray of uploading files, calling what `Composer.Root` or `connectComposer` connects.
  */
-export function defineComposer({ attachments = false, pasteLongTextAsAttachment = false, placeholderDecoration = true }: ComposerOptions = {}): Extension {
-  const longPaste = pasteLongTextAsAttachment && (pasteLongTextAsAttachment === true ? LONG_PASTE : (pasteLongTextAsAttachment.minLength ?? LONG_PASTE));
+export function defineComposer({ attachments = false, placeholderDecoration = true }: ComposerOptions = {}): Extension {
   return union(
     definePlugin(composerPlugin(attachments)),
     composerListener,
@@ -96,7 +76,6 @@ export function defineComposer({ attachments = false, pasteLongTextAsAttachment 
     withPriority(
       union(
         defineFilePasteHandler(({ files, view }) => takeFiles(files, view)),
-        attachments && longPaste ? definePlugin(longPastes(longPaste)) : union(),
         defineFileDropHandler(({ files, view }) => takeFiles(files, view)),
       ),
       Priority.high,

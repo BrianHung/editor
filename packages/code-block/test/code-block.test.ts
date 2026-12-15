@@ -50,8 +50,8 @@ test("Enter keeps the line's indent; Backspace at the start makes a paragraph, k
   expect(doc()).toBe('doc(paragraph("if (a) {", hard_break, "  b", hard_break, "  c"))');
 });
 
-test("with leaveOnBlankLines, Enter on a second blank line at the end leaves the block, dropping them", () => {
-  const { type, press, doc } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ leaveOnBlankLines: true }))));
+test("with leaveOnTripleEnter, Enter on a second blank line at the end leaves the block, dropping them", () => {
+  const { type, press, doc } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ leaveOnTripleEnter: true }))));
   type("```a");
   press("Enter");
   press("Enter");
@@ -113,18 +113,21 @@ test("indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null lea
   expect(none.press("Shift-Tab")).toBe(false);
 });
 
-test("↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's", () => {
-  const { type, press, doc } = plain();
+test("with leaveOnArrowDown, ↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's", () => {
+  const { type, press, doc } = plain({ leaveOnArrowDown: true });
   type("```a");
   expect(press("ArrowDown")).toBe(true);
   type("b");
   expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
-  const other = plain();
+  const other = plain({ leaveOnArrowDown: true });
   other.type("```a");
   other.press("Enter");
   other.type("c");
   other.select(2);
   expect(other.press("ArrowDown")).toBe(false);
+  const off = plain();
+  off.type("```a");
+  expect(off.press("ArrowDown")).toBe(false);
 });
 
 test("code from GitHub, GitLab, highlighters and VS Code keeps its language", () => {

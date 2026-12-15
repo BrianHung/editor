@@ -17,3 +17,5 @@ Breaking: `defaultComposerLabels` is no longer exported. `ComposerLabels` takes 
 Breaking: `useAttachmentProgress` is no longer exported; `Composer.AttachmentProgress` draws the bar.
 
 Breaking: `attachmentFilesOf(view)` and `uploadProgressOf(view)` are the composer's plugin view's stores, null in an editor without `defineComposer`.
+
+`definePasteAsAttachment({ minLength })` takes text pasted at 5,000 characters or more into the tray as `Pasted text.txt`, as chat apps do (a table pasted without tables counts as the Markdown table it becomes); an attachment's `pasted`, `AttachmentLines` and `AttachmentEdit` (`attachmentToText(id)`) draw its chip, and `attachText(text)` attaches text. `recallOnArrowUp()` brings back messages sent from the box, and `ignoreKeys(keys)` leaves keys to the browser.

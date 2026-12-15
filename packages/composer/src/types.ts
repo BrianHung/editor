@@ -24,7 +24,7 @@ export interface Attachment {
   status: "uploading" | "failed" | "done";
   /** Where the upload put the file; null with no `upload`, for the app to send the file itself. */
   src: string | null;
-  /** Text the person pasted, which went in as a file (`pasteLongTextAsAttachment`, `attachText`): a chip shows its first line, and can put it back as text. */
+  /** Text the person pasted, which went in as a file (`definePasteAsAttachment`, `attachText`): a chip shows its first line, and can put it back as text. */
   pasted: boolean;
 }
 
@@ -78,12 +78,6 @@ export interface ComposerOptions {
    * `addAttachments(files)` adds them. The message can be sent with no text once each has uploaded.
    */
   attachments?: boolean;
-  /**
-   * Text pasted at `minLength` characters or more (5,000 by default) goes to the tray as a text file,
-   * `Pasted text.txt`, as chat apps take a long paste, instead of into the box. Needs `attachments`.
-   * Default false.
-   */
-  pasteLongTextAsAttachment?: boolean | { minLength?: number };
   /**
    * Mark the empty box's block with the placeholder, as `data-placeholder`, for CSS to draw. On by
    * default; off, the placeholder is only the text's `aria-placeholder` (and `Composer.Content`'s

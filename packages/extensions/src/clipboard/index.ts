@@ -31,7 +31,7 @@ export interface ClipboardOptions {
 
 /**
  * Copy and paste with Word, Google Docs and Notion, keeping their lists, marks, to-dos, toggles,
- * callouts, code and tables (as tab-separated lines in an editor without tables); pasted colors go
+ * callouts, code and tables (as Markdown tables in an editor without tables); pasted colors go
  * through `colors`.
  */
 export function defineClipboard({ colors, plainText = "blocks" }: ClipboardOptions = {}) {

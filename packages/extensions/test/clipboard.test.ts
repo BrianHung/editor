@@ -524,11 +524,22 @@ describe("in a message box: no tables, a line per block", () => {
   /** A box's text, as a message has it: paragraphs and lists, no tables, copied a line per block. */
   const message = union(defineDoc(), defineText(), defineParagraph(), defineList(), defineBold(), defineClipboard({ plainText: "lines" }));
 
-  test("a pasted table comes in a line per row, its cells a tab apart, as both chat apps take one", () => {
+  test("a pasted table comes in as a Markdown table, a paragraph a row, never its cells fused", () => {
     const ed = (current = setup(message, "<p></p>"));
     ed.select(1);
-    paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><b>Ada</b></td><td><p>36</p></td></tr></table>" });
-    expect(ed.view.state.doc.toString()).toBe('doc(paragraph("Name\\tAge"), paragraph("Ada\\t36"))');
+    paste(ed.view, {
+      "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><b>Ada</b></td><td><p>3</p><p>6|7</p></td></tr><tr><td>Bo</td></tr></table>",
+    });
+    expect(ed.view.state.doc.toString()).toBe(
+      'doc(paragraph("| Name | Age |"), paragraph("| --- | --- |"), paragraph("| Ada | 3 6\\\\|7 |"), paragraph("| Bo |  |"))',
+    );
+  });
+
+  test("with tables in the schema, a pasted table is a table", () => {
+    const ed = editor();
+    ed.select(1);
+    paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ada</td><td>36</td></tr></table>" });
+    expect(names(ed.view.state.doc)).toContain("table");
   });
 
   test("copied as plain text: a line per block, list items with their markers", () => {

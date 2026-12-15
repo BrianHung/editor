@@ -82,8 +82,16 @@ const fenceOnEnter =
 export interface CodeBlockOptions {
   /** The language a new block starts in, when ``` names none: a language, or a function read each time (the last one picked, say). */
   defaultLanguage?: string | (() => string);
-  /** Enter on a second blank line at the block's end leaves it (`leaveAfterBlankLines`). Default false: Enter is always a new line. */
-  leaveOnBlankLines?: boolean;
+  /**
+   * Enter on a second blank line at the block's end leaves it, dropping them (`leaveAfterBlankLines`):
+   * Tiptap's `exitOnTripleEnter`, ProseKit's Enter. Default false: Enter is always a new line.
+   */
+  leaveOnTripleEnter?: boolean;
+  /**
+   * ↓ on the last line of a block that ends the document starts a paragraph after it
+   * (`leaveCodeDown`): Tiptap's `exitOnArrowDown`. Default false.
+   */
+  leaveOnArrowDown?: boolean;
   /** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveOnFence`). Default false. */
   leaveOnClosingFence?: boolean;
   /**
@@ -111,7 +119,8 @@ export interface CodeBlockOptions {
  */
 export function defineCodeBlock({
   defaultLanguage = "",
-  leaveOnBlankLines = false,
+  leaveOnTripleEnter = false,
+  leaveOnArrowDown = false,
   leaveOnClosingFence = false,
   fenceOn = "backticks",
   indentUnit = "  ",
@@ -123,11 +132,12 @@ export function defineCodeBlock({
     defineBlockWidth({ type: "code_block" }),
     captions ? defineCaptions() : union(),
     indentUnit === null ? union() : union(indent.handler(indentCodeWith(indentUnit)), outdent.handler(outdentCodeWith(indentUnit))),
-    leaveOnBlankLines ? enter.handler(leaveAfterBlankLines) : union(),
+    leaveOnTripleEnter ? enter.handler(leaveAfterBlankLines) : union(),
     leaveOnClosingFence ? enter.handler(leaveOnFence) : union(),
     enter.handler(newlineKeepingIndent),
     deleteBackward.handler(codeBlockToParagraph),
-    defineKeymap({ "Mod-Enter": exitCode, "Mod-Alt-c": setCodeBlock, ArrowDown: leaveCodeDown }),
+    defineKeymap({ "Mod-Enter": exitCode, "Mod-Alt-c": setCodeBlock }),
+    leaveOnArrowDown ? defineKeymap({ ArrowDown: leaveCodeDown }) : union(),
     definePlugin(languageMenuPlugin()),
     fenceOn === "enter"
       ? enter.handler(fenceOnEnter(language))

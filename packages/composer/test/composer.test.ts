@@ -21,6 +21,7 @@ import {
   connectComposer,
   continueListOnSend,
   defineComposer,
+  definePasteAsAttachment,
   editLastMessage,
   editLastOnArrowUp,
   focusAttachments,
@@ -71,14 +72,11 @@ beforeAll(() => {
 });
 
 /** What a test's box is: its tray and edit mode, and what it calls. */
-type BoxOptions = ComposerHandlers & Pick<ComposerOptions, "attachments" | "pasteLongTextAsAttachment"> & { editing?: boolean };
+type BoxOptions = ComposerHandlers & Pick<ComposerOptions, "attachments"> & { editing?: boolean };
 
 /** A box in an editor of its own: `defineComposer` beside the text's extensions, connected to `handlers`. */
-function box({ attachments, pasteLongTextAsAttachment, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
-  current = setup(
-    union(defineComposer({ attachments, pasteLongTextAsAttachment }), defineBasicExtension(), ...more),
-    editing ? "<p>first draft</p>" : undefined,
-  );
+function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
+  current = setup(union(defineComposer({ attachments }), defineBasicExtension(), ...more), editing ? "<p>first draft</p>" : undefined);
   connectComposer(current.view, handlers);
   if (editing) current.run(configureComposer({ editing }));
   return current;
@@ -696,7 +694,7 @@ function pasteText(view: ReturnType<typeof box>["view"], text: string) {
 
 test("text pasted at the threshold or longer goes to the tray as a file the app reads; shorter text goes in the box", async () => {
   const onSend = sender();
-  const { view, run } = box({ attachments: true, pasteLongTextAsAttachment: { minLength: 20 }, onSend });
+  const { view, run } = box({ attachments: true, onSend }, definePasteAsAttachment({ minLength: 20 }));
   pasteText(view, "short");
   expect(view.state.doc.textContent).toBe("short");
   const long = "first line of a log\nsecond\nthird";
@@ -714,20 +712,40 @@ test("text pasted at the threshold or longer goes to the tray as a file the app 
 });
 
 test("without a tray, or under the default threshold of 5,000 characters, a long paste stays text", () => {
-  const plain = box({ pasteLongTextAsAttachment: true });
+  const plain = box({}, definePasteAsAttachment());
   pasteText(plain.view, "x".repeat(6000));
   expect(plain.view.state.doc.textContent).toHaveLength(6000);
   current?.destroy();
-  const { view } = box({ attachments: true, pasteLongTextAsAttachment: true });
+  const { view } = box({ attachments: true }, definePasteAsAttachment());
   pasteText(view, "x".repeat(4999));
   expect(attachmentsOf(view.state)).toEqual([]);
   pasteText(view, "y".repeat(5000));
   expect(attachmentsOf(view.state)).toHaveLength(1);
 });
 
+test("a table pasted into a box without tables is measured as the Markdown table it becomes: over the threshold, it goes to the tray", () => {
+  const { view } = box({ attachments: true }, definePasteAsAttachment({ minLength: 40 }));
+  const pasteHTML = (html: string) => {
+    const event = new Event("paste", { bubbles: true, cancelable: true }) as ClipboardEvent;
+    Object.defineProperty(event, "clipboardData", {
+      value: { files: [], getData: (type: string) => (type === "text/html" ? html : ""), types: ["text/html"], items: [] },
+    });
+    view.dom.dispatchEvent(event);
+  };
+  const table = (rows: number) => `<table>${"<tr><td>Ada</td><td>36</td></tr>".repeat(rows)}</table>`;
+  // The basic set has no tables: a short one goes in as Markdown text.
+  pasteHTML(table(1));
+  expect(view.state.doc.textBetween(0, view.state.doc.content.size, "\n")).toBe("| Ada | 36 |\n| --- | --- |");
+  expect(attachmentsOf(view.state)).toEqual([]);
+  pasteHTML(table(4));
+  const [pasted] = attachmentsOf(view.state);
+  expect(pasted?.pasted).toBe(true);
+  expect(attachmentFilesOf(view)?.get(pasted?.id ?? "")?.text).toBe(["| Ada | 36 |", "| --- | --- |", ...Array(3).fill("| Ada | 36 |")].join("\n"));
+});
+
 test("a long paste goes to onFiles when the app keeps files", () => {
   const onFiles = vi.fn();
-  const { view } = box({ attachments: true, pasteLongTextAsAttachment: { minLength: 3 }, onFiles });
+  const { view } = box({ attachments: true, onFiles }, definePasteAsAttachment({ minLength: 3 }));
   pasteText(view, "long");
   expect(onFiles).toHaveBeenCalledWith([expect.objectContaining({ name: "Pasted text.txt", size: 4 })]);
   expect(attachmentsOf(view.state)).toEqual([]);

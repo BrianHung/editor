@@ -101,7 +101,7 @@ export interface PageOptions {
   quoteTrigger?: '"' | ">";
   /** Which lists the page has: `"nested"` (the default), lists of list items, or `"flat"`, one node per item, of any kind. */
   lists?: "nested" | "flat";
-  /** Options for code blocks (`defineCodeBlock`): `leaveOnBlankLines` for Enter on two blank lines at the end to leave one. */
+  /** Options for code blocks (`defineCodeBlock`): `leaveOnTripleEnter` for Enter on two blank lines at the end to leave one. */
   codeBlock?: CodeBlockOptions;
   /** Options for equations (`defineMath`): `edit` for where their TeX is edited, `inline: false` for block equations only. */
   math?: MathOptions;

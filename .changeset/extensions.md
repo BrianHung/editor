@@ -58,3 +58,5 @@ Pasted as plain text (⌘⇧V) is read from ProseMirror's own paste (`transformP
 Breaking: `setBlockWidth` fails on the width the block has, and `setToggleHeading` on a toggle heading of that level, as prosemirror-commands' `setBlockType` does; `setTextAlign` on blocks aligned so already applies but dispatches nothing.
 
 Breaking: `setColor`, `setBackground` and `setBlockColor` fail when nothing would change, rather than taking a mark off and putting it back or dispatching an empty transaction. `setBlockColor` colors the innermost block that takes colors, the one `blockColorOf` reads. Markdown: to-dos next to a bulleted list take the other marker (`*`), so a tight list stays tight; a task in a numbered list splits it, the items after it keeping their numbers.
+
+A table pasted into an editor without tables comes in as a Markdown table, a paragraph a row, never its cells run together; with tables, as a table. `defineClipboard({ plainText: "lines" })` copies plain text a line per block, with list markers. `defineAutolink` links web addresses in pasted text too, and `defineHistory({ groupWords })` undoes a word at a time.

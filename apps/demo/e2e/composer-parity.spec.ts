@@ -37,41 +37,48 @@ for (const style of ["Claude", "ChatGPT"] as const) {
     await expect(text.locator(":scope > p")).toHaveCount(400);
   });
 
-  test(`${style}: a pasted table comes in a line per row, its cells a tab apart`, async ({ page }) => {
-    const { text } = await box(page, style);
+  test(`${style}: a pasted table comes in as a Markdown table; a long one as a chip`, async ({ page }) => {
+    const { scene, text } = await box(page, style);
     await paste(text, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ada</td><td>36</td></tr></table>" });
-    await expect(text.locator(":scope > p")).toHaveText(["Name\tAge", "Ada\t36"]);
+    await expect(text.locator(":scope > p")).toHaveText(["| Name | Age |", "| --- | --- |", "| Ada | 36 |"]);
+    await paste(text, { "text/html": `<table>${"<tr><td>A row of a long table</td><td>with two cells</td></tr>".repeat(200)}</table>` });
+    await expect(scene.locator("[data-slot=composer-attachment][data-pasted]")).toContainText("Pasted · 201 lines");
+    await expect(text.locator(":scope > p")).toHaveCount(3);
   });
 
-  test(`${style}: code is left by Shift+Enter on a second blank line, on a closing fence, or by ↓ at its end`, async ({ page }) => {
+  test(`${style}: ↓ at the end of code that ends the message leaves it`, async ({ page }) => {
     const { text } = await box(page, style);
-    const fence = async () => {
-      await page.keyboard.type("```");
-      // Claude's fence opens on the line key; ChatGPT's as the third backtick goes in.
-      if (style === "Claude") await page.keyboard.press("Shift+Enter");
-    };
-    await fence();
-    await page.keyboard.type("a");
-    await page.keyboard.press("Shift+Enter");
-    await page.keyboard.press("Shift+Enter");
-    await page.keyboard.press("Shift+Enter");
-    await page.keyboard.type("one");
-    await page.keyboard.press("Shift+Enter");
-    await fence();
-    await page.keyboard.type("b");
-    await page.keyboard.press("Shift+Enter");
     await page.keyboard.type("```");
-    await page.keyboard.press("Shift+Enter");
-    await page.keyboard.type("two");
-    await page.keyboard.press("Shift+Enter");
-    await fence();
+    // Claude's fence opens on the line key; ChatGPT's as the third backtick goes in.
+    if (style === "Claude") await page.keyboard.press("Shift+Enter");
     await page.keyboard.type("c");
     await page.keyboard.press("ArrowDown");
-    await page.keyboard.type("three");
-    await expect(text.locator(":scope > *")).toHaveText(["a", "one", "b", "two", "c", "three"]);
-    await expect(text.locator("pre")).toHaveCount(3);
+    await page.keyboard.type("after");
+    await expect(text.locator(":scope > *")).toHaveText(["c", "after"]);
   });
 }
+
+test("Claude: a closing ``` leaves code", async ({ page }) => {
+  const { text } = await box(page, "Claude");
+  await page.keyboard.type("```");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("a");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("```");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("after");
+  await expect(text.locator(":scope > *")).toHaveText(["a", "after"]);
+});
+
+test("ChatGPT: Shift+Enter on a second blank line leaves code", async ({ page }) => {
+  const { text } = await box(page, "ChatGPT");
+  await page.keyboard.type("```a");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("after");
+  await expect(text.locator(":scope > *")).toHaveText(["a", "after"]);
+});
 
 test("Claude: ```js and Shift+Enter starts code in that language, highlighted; `> ` quotes; ⌘B and ⌘I do nothing", async ({ page }) => {
   const { text } = await box(page, "Claude");

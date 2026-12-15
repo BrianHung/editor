@@ -95,17 +95,31 @@ function todoItems(doc: Document) {
   }
 }
 
-/** A table as lines, for an editor without tables: a paragraph a row, its cells' text a tab apart. */
-function tablesAsLines(doc: Document) {
+/**
+ * A table as a Markdown table, for an editor without tables: a paragraph a row, its first row the
+ * header, so it stays readable and a model reads it as a table. A cell's lines join with a space.
+ */
+function tablesAsMarkdown(doc: Document) {
   for (const table of doc.body.querySelectorAll("table")) {
-    const rows = [...table.querySelectorAll("tr")].map((row) => {
+    // A cell's blocks and line breaks a space apart, not run together.
+    for (const block of table.querySelectorAll(":is(td, th) :is(p, div, li, br)")) block.after(" ");
+    const rows = [...table.querySelectorAll("tr")].map((row) =>
+      [...row.querySelectorAll(":scope > :is(td, th)")].map((cell) => (cell.textContent ?? "").trim().replace(/\s+/g, " ").replaceAll("|", "\\|")),
+    );
+    const width = Math.max(0, ...rows.map((cells) => cells.length));
+    if (!width) {
+      table.remove();
+      continue;
+    }
+    const line = (cells: string[]) => {
       const p = doc.createElement("p");
-      // Kept, not collapsed to a space, as ProseMirror reads text marked `pre`.
+      // Its spaces kept, as ProseMirror reads text marked `pre`.
       p.style.whiteSpace = "pre-wrap";
-      p.textContent = [...row.querySelectorAll(":scope > :is(td, th)")].map((cell) => cell.textContent?.trim() ?? "").join("\t");
+      p.textContent = `| ${Array.from({ length: width }, (_, i) => cells[i] ?? "").join(" | ")} |`;
       return p;
-    });
-    table.replaceWith(...rows);
+    };
+    const [head = [], ...body] = rows;
+    table.replaceWith(line(head), line(Array(width).fill("---")), ...body.map(line));
   }
 }
 
@@ -113,7 +127,7 @@ function tablesAsLines(doc: Document) {
 export interface NormalizeOptions {
   /** The editor's lists: to-dos nest in flat lists, and follow one another in nested ones. */
   lists?: "nested" | "flat";
-  /** Whether the editor has tables. Without, a table comes in a line per row, its cells a tab apart. Default true. */
+  /** Whether the editor has tables. Without, a table comes in as a Markdown table, a paragraph a row. Default true. */
   tables?: boolean;
 }
 
@@ -123,15 +137,15 @@ export interface NormalizeOptions {
  * `<details>` as toggles, to-dos from elsewhere as checkbox items, and, for nested lists, to-dos out
  * of one another. The rules on each node and mark read the rest; styles they don't read are ignored.
  * HTML copied from this editor is left as it is, but for its tables in an editor without them, which
- * come in as tab-separated lines, as any other's do. It is read in `ownerDocument`'s window, the editor's.
+ * come in as Markdown tables, as any other's do. It is read in `ownerDocument`'s window, the editor's.
  */
 export function normalizePastedHTML(html: string, ownerDocument: Document, { lists = "nested", tables = true }: NormalizeOptions = {}): string {
   const Parser = ownerDocument.defaultView?.DOMParser;
   if (!Parser) return html;
   const doc = new Parser().parseFromString(html, "text/html");
-  const lines = !tables && !!doc.querySelector("table");
+  const markdown = !tables && !!doc.querySelector("table");
   if (doc.querySelector("[data-pm-slice]")) {
-    if (!lines) return html;
+    if (!markdown) return html;
   } else {
     cleanWord(doc);
     cleanGoogleDocs(doc);
@@ -144,6 +158,6 @@ export function normalizePastedHTML(html: string, ownerDocument: Document, { lis
     listsInLists(doc);
     if (lists === "nested") nestedTasks(doc);
   }
-  if (lines) tablesAsLines(doc);
+  if (markdown) tablesAsMarkdown(doc);
   return doc.body.innerHTML;
 }

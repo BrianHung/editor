@@ -46,8 +46,9 @@ export interface MessageOptions {
    */
   blocks?: readonly MessageBlock[];
   /**
-   * Options for its code blocks, over a message's: the line key (Enter, or Shift+Enter where Enter
-   * sends) on a second blank line at the end, or on a closing ```` ``` ````, leaves one, as ⌘Enter sends.
+   * Options for its code blocks (`defineCodeBlock`). ⌘Enter sends, so a box wants a key out of one:
+   * `leaveOnTripleEnter`, `leaveOnClosingFence` or `leaveOnArrowDown`, run by the line key (Enter, or
+   * Shift+Enter where Enter sends) and ↓. Default: Enter on two blank lines, and ↓, as most editors.
    */
   code?: CodeBlockOptions;
   /** Options for `defineHistory`: undo a word at a time (`groupWords`). */
@@ -60,14 +61,19 @@ export interface MessageOptions {
  * `defineComposer()`, whose keys send: Enter sends and Shift+Enter starts a line, unless a key
  * behaviour beside it moves them: `union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`.
  */
-export function defineMessage({ mentions, blocks = ["list", "quote", "code"], code, history }: MessageOptions = {}) {
+export function defineMessage({
+  mentions,
+  blocks = ["list", "quote", "code"],
+  code = { leaveOnTripleEnter: true, leaveOnArrowDown: true },
+  history,
+}: MessageOptions = {}) {
   return union(
     defineDoc(),
     defineText(),
     defineParagraph(),
     blocks.includes("list") ? defineList() : union(),
     blocks.includes("quote") ? defineBlockquote() : union(),
-    blocks.includes("code") ? defineCodeBlock({ leaveOnBlankLines: true, leaveOnClosingFence: true, ...code }) : union(),
+    blocks.includes("code") ? defineCodeBlock(code) : union(),
     blocks.includes("heading") ? defineHeading({ levels: 3 }) : union(),
     defineHardBreak(),
     defineBold(),
@@ -79,11 +85,11 @@ export function defineMessage({ mentions, blocks = ["list", "quote", "code"], co
     defineEmoji(),
     defineMentions(mentions),
     defineMentionViews(),
-    // Copied out a line per block, as Shift+Enter makes them; a pasted table as tab-separated lines.
+    // Copied out a line per block, as Shift+Enter makes them; a pasted table as a Markdown table.
     defineClipboard({ plainText: "lines" }),
     defineHistory(history),
     defineSelectionSync(),
-    // A cursor before a code block that starts the message; ↓ leaves one that ends it (`leaveCodeDown`).
+    // A cursor before a code block that starts the message.
     defineGapCursor(),
     defineBaseKeymap(),
   );
@@ -194,14 +200,15 @@ function Attachments({ className, children, ...props }: ComponentProps<typeof Co
   );
 }
 
-/**
- * One file in the tray: an image as its square thumbnail, any other file as a card with its name and
- * size, a text file's lines in place of its size. Pasted text is named by its first line, says
- * "Pasted · N lines", and has Edit, which puts it back as text. While it uploads, a bar along its
- * bottom; failed, a red edge and Retry. Remove, its × at the corner, shows on hover and focus, and
- * always where there is no hover; Edit too.
- */
-function Attachment({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Attachment>) {
+interface AttachmentCardProps extends ComponentProps<typeof ComposerPrimitive.Attachment> {
+  /** Under the name: its size, or what else says what it is. */
+  meta: ReactNode;
+  /** A button of its own, after the name. */
+  action?: ReactNode;
+}
+
+/** A file's card in the tray, for `Attachment` and `PastedAttachment`: its preview, name, `meta`, progress, retry and remove. */
+function AttachmentCard({ className, meta, action, ...props }: AttachmentCardProps) {
   return (
     <ComposerPrimitive.Attachment
       className={cn(
@@ -222,21 +229,56 @@ function Attachment({ className, ...props }: ComponentProps<typeof ComposerPrimi
       </ComposerPrimitive.AttachmentPreview>
       <span className="flex min-w-0 flex-col group-data-image/attachment:sr-only">
         <ComposerPrimitive.AttachmentName className="truncate font-medium text-[13px] leading-[18px]" />
-        {/* A text file's lines in place of its size; pasted text's after "Pasted", as both chat apps say. */}
-        <span className="flex gap-1.5 text-(--editor-muted) text-[12px] leading-4 [&:has([data-slot=composer-attachment-lines])>[data-slot=composer-attachment-size]]:hidden">
-          <ComposerPrimitive.AttachmentSize className="group-data-[status=failed]/attachment:hidden" />
-          <span className="hidden group-data-pasted/attachment:inline">Pasted ·</span>
-          <ComposerPrimitive.AttachmentLines />
-          <ComposerPrimitive.AttachmentError className="text-(--editor-error)" />
-        </span>
+        <span className="flex gap-1.5 text-(--editor-muted) text-[12px] leading-4">{meta}</span>
       </span>
-      <ComposerPrimitive.AttachmentEdit className="ml-1 rounded-sm font-medium text-(--editor-muted) text-[12px] opacity-0 outline-none hover:text-(--editor-foreground) focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100" />
+      {action}
       <ComposerPrimitive.AttachmentProgress className="absolute inset-x-2 bottom-1.5 h-1 appearance-none overflow-hidden rounded-full bg-[light-dark(rgb(0_0_0/0.1),rgb(255_255_255/0.15))] [&::-moz-progress-bar]:bg-current [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-current" />
       <ComposerPrimitive.AttachmentRetry className="ml-1 font-medium text-(--editor-error) text-[12px] group-data-image/attachment:absolute group-data-image/attachment:inset-0 group-data-image/attachment:ml-0 group-data-image/attachment:rounded-[inherit] group-data-image/attachment:bg-[light-dark(rgb(255_255_255/0.6),rgb(0_0_0/0.5))]" />
       <ComposerPrimitive.AttachmentRemove className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-(--editor-foreground) text-(--editor-background) opacity-0 outline-none focus-visible:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring/50 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100">
         <EditorIcons.close className="size-2.5" />
       </ComposerPrimitive.AttachmentRemove>
     </ComposerPrimitive.Attachment>
+  );
+}
+
+/**
+ * One file in the tray: an image as its square thumbnail, any other file as a card with its name and
+ * size. While it uploads, a bar along its bottom; failed, a red edge and Retry. Remove, its × at the
+ * corner, shows on hover and focus, and always where there is no hover.
+ */
+function Attachment(props: ComponentProps<typeof ComposerPrimitive.Attachment>) {
+  return (
+    <AttachmentCard
+      meta={
+        <>
+          <ComposerPrimitive.AttachmentSize className="group-data-[status=failed]/attachment:hidden" />
+          <ComposerPrimitive.AttachmentError className="text-(--editor-error)" />
+        </>
+      }
+      {...props}
+    />
+  );
+}
+
+/**
+ * Text pasted into the tray (`definePasteAsAttachment`), as both chat apps draw it: named by its
+ * first line, "Pasted · 400 lines" under it, and Edit, which puts it back as text, on hover and focus.
+ * Put it in `Attachments`' children for a pasted file: `{(a) => (a.pasted ? <PastedAttachment /> : <Attachment />)}`.
+ */
+function PastedAttachment(props: ComponentProps<typeof ComposerPrimitive.Attachment>) {
+  return (
+    <AttachmentCard
+      meta={
+        <>
+          Pasted ·
+          <ComposerPrimitive.AttachmentLines />
+        </>
+      }
+      action={
+        <ComposerPrimitive.AttachmentEdit className="ml-1 rounded-sm font-medium text-(--editor-muted) text-[12px] opacity-0 outline-none hover:text-(--editor-foreground) focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100" />
+      }
+      {...props}
+    />
   );
 }
 
@@ -280,4 +322,4 @@ function Cancel({ className, ...props }: ComponentProps<typeof ComposerPrimitive
  * `<Editor.Root extension={union(defineComposer(), defineMessage())}><MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer></Editor.Root>`.
  * With `defineComposer({ attachments: true })`, files pasted or dropped go to `MessageComposer.Attachments`, through `upload`.
  */
-export const MessageComposer = Object.assign(Root, { Content, Header, Footer, Start, End, Send, Cancel, Attachments, Attachment });
+export const MessageComposer = Object.assign(Root, { Content, Header, Footer, Start, End, Send, Cancel, Attachments, Attachment, PastedAttachment });

@@ -351,7 +351,7 @@ state (`scripts/check-data-attrs.mjs`): a new element is named with `data-node` 
 
 - Options are objects, never positional booleans: `continueOrLeaveList`.
 - An option is named for what it does, not for the product it imitates: `tabNests`,
-  `keepFirstHeading`, `leaveOnBlankLines`.
+  `keepFirstHeading`, `leaveOnTripleEnter`.
 - Node and mark names are ProseMirror's own where one exists (`paragraph`, `strong`, `code_block`,
   `bullet_list`), so documents stay portable. Node and mark names and their attributes are stored in
   documents, so they are part of the public API: renaming one is a breaking change.
