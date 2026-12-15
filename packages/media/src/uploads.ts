@@ -89,26 +89,32 @@ function writeShape(batch: Batch, { upload, node, spec }: Found, size: MediaSize
   batch.effects.push(uploadSettled.of({ id: upload.id, attrs }));
 }
 
-/** A block the upload put in stays marked, failed: its uploader has Retry. One that was there gets back what it had. */
+/** The block the upload runs in, and any copy of it pasted while it ran, which holds its marker too. */
+function holdersOf(doc: Node, upload: Upload): number[] {
+  const holders = [upload.pos];
+  doc.descendants((child, pos) => {
+    if (pos !== upload.pos && child.attrs.upload === upload.id) holders.push(pos);
+    return !child.isTextblock;
+  });
+  return holders;
+}
+
+/** A block the upload put in stays marked, failed: its uploader has Retry. One that was there, and its copies, get back what it had. */
 function writeFailure(batch: Batch, { upload }: Found) {
-  if (upload.before) setAttrs(batch.tr, upload.pos, { ...upload.before, ...SETTLED });
+  if (upload.before) for (const pos of holdersOf(batch.tr.doc, upload)) setAttrs(batch.tr, pos, { ...upload.before, ...SETTLED });
   batch.effects.push(uploadFailed.of(upload.id));
 }
 
 /** The block takes its source: at once if the upload put it in; after the rest, as its own undo step, if it was there. */
 function writeDone(batch: Batch, { upload, node, spec }: Found, { src, size }: { src: string; size: MediaSize | null }, fileAttrs: Record<string, unknown>) {
   const source = spec.source ?? "src";
-  // A copy pasted while it ran holds its marker too, and takes what the block takes.
-  const holders = [upload.pos];
-  batch.tr.doc.descendants((child, pos) => {
-    if (pos !== upload.pos && child.attrs.upload === upload.id) holders.push(pos);
-    return !child.isTextblock;
-  });
+  const holders = holdersOf(batch.tr.doc, upload);
   for (const pos of holders) setAttrs(batch.tr, pos, { ...upload.before, ...SETTLED });
   if (upload.before) {
     const attrs = { aspectRatio: null, ...fileAttrs, ...(size ? sizeAttrs(node, size, spec) : {}), [source]: src };
     for (const pos of holders) batch.replaced.push({ pos, attrs });
-    batch.effects.push(uploadDone.of({ id: upload.id }));
+    // So a copy taken while it ran, pasted later, takes it too.
+    batch.effects.push(uploadDone.of({ id: upload.id, settle: attrs }));
   } else {
     for (const pos of holders) setAttrs(batch.tr, pos, { [source]: src });
     batch.effects.push(uploadDone.of({ id: upload.id, settle: { [source]: src } }));

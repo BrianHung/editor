@@ -124,7 +124,7 @@ export function defineVideo({ upload, accept = (file) => file.type.startsWith("v
     blockTypes.of({
       id: "video",
       title: "Video",
-      description: "Upload, or embed from YouTube or Vimeo.",
+      description: "Upload a video, or link to one.",
       group: "media",
       keywords: ["movie", "film", "clip", "mp4", "player"],
       icon: "videoEmbed",

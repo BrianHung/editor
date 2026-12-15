@@ -1,7 +1,7 @@
 import { facetValue } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { uploadPresence } from "./presence";
-import { mediaKey, uploadAt } from "./state";
+import { mediaKey, uploadOf } from "./state";
 
 /* What a block filling in from a file shows: this peer's upload, or another's as presence says. */
 
@@ -34,7 +34,7 @@ export interface MediaUploadState {
  * the only one writing, so an upload it isn't running is `stale`.
  */
 export function mediaUploadAt(state: EditorState, pos: number): MediaUploadState | null {
-  const local = uploadAt(state, pos);
+  const local = uploadOf(state, pos);
   if (local)
     return {
       status: local.failed ? "failed" : "uploading",

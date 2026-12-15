@@ -5,7 +5,6 @@ import type { EditorView } from "prosemirror-view";
 import { textAttr } from "./schema";
 import type { MediaUpload } from "./uploader";
 
-/** A picture's or a player's size in CSS pixels, as it loads. */
 /** What `MediaBlockSpec.measure` is given besides the source. */
 export interface MediaMeasureOptions {
   /** The editor's own document, to load the source in. */

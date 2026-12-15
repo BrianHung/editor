@@ -1,10 +1,10 @@
 import { addEffects, isEditable, randomId } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { givingWay, mediaInsertPoint, placeMedia } from "./commands";
+import { givingWay, mediaAt, mediaInsertPoint, placeMedia } from "./commands";
 import { uploadsOf } from "./plugin";
 import { mediaSpec, specFor } from "./spec";
-import { addUploads, mediaKey, type Upload, uploadAt, uploadDone, uploadRetried } from "./state";
+import { addUploads, mediaKey, type Upload, uploadAt, uploadOf, uploadDone, uploadRetried } from "./state";
 import { bookkeeping, marker, setAttrs } from "./uploads";
 
 /* Uploading files into media blocks: new blocks for dropped and pasted files, a block's source, a retry. */
@@ -58,11 +58,9 @@ export async function uploadMedia(
 
 /** The media block at `pos`, or the selected one, with its spec. */
 function blockAt(state: EditorState, pos?: number) {
-  const { selection } = state;
-  const at = pos ?? ("node" in selection ? selection.from : undefined);
-  const node = at === undefined ? null : state.doc.nodeAt(at);
-  const spec = node && mediaSpec(state, node.type.name);
-  return at !== undefined && node && spec ? { pos: at, node, spec } : null;
+  const block = mediaAt(state, pos);
+  const spec = block && mediaSpec(state, block.node.type.name);
+  return block && spec ? { ...block, spec } : null;
 }
 
 /**
@@ -76,7 +74,9 @@ export function replaceMedia(view: EditorView, file: File, pos?: number): Promis
   if (!block || !mediaKey.getState(view.state) || !isEditable(view.state) || !block.spec.accept?.(file)) return Promise.resolve(false);
   const { node, spec } = block;
   const fileAttrs = spec.fileAttrs?.(file) ?? {};
-  const before = Object.fromEntries(Object.keys(fileAttrs).map((name) => [name, node.attrs[name]]));
+  // A replacement still running gives way to this one: what the block had is what it had before that.
+  const running = uploadAt(view.state, block.pos);
+  const before = running?.before ?? Object.fromEntries(Object.keys(fileAttrs).map((name) => [name, node.attrs[name]]));
   const uploads = uploadsOf(view);
   if (!uploads) return Promise.resolve(false);
   const upload: Upload = { id: randomId(), pos: block.pos, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before };
@@ -84,9 +84,7 @@ export function replaceMedia(view: EditorView, file: File, pos?: number): Promis
   const outcome = uploads.outcome(upload.id);
   uploads.publish([upload]);
   const tr = setAttrs(view.state.tr, block.pos, { ...fileAttrs, ...marker(upload.id, file.name) });
-  // A failed upload into this block gives way to this one.
-  const failed = uploadAt(view.state, block.pos);
-  if (failed) addEffects(tr, uploadDone.of({ id: failed.id }));
+  if (running) addEffects(tr, uploadDone.of({ id: running.id }));
   view.dispatch(addEffects(bookkeeping(tr), addUploads.of([upload])));
   return outcome;
 }
@@ -94,7 +92,7 @@ export function replaceMedia(view: EditorView, file: File, pos?: number): Promis
 /** Upload again the file that failed to upload into the media block at `pos` (the selected one by default). Resolves with whether it uploaded. */
 export function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean> {
   const block = blockAt(view.state, pos);
-  const failed = block && uploadAt(view.state, block.pos);
+  const failed = block && uploadOf(view.state, block.pos);
   const uploads = uploadsOf(view);
   if (!block || !failed?.failed || !uploads) return Promise.resolve(false);
   const outcome = uploads.outcome(failed.id);

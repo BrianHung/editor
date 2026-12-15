@@ -32,7 +32,7 @@ import {
   uploadRetried,
   uploadSettled,
 } from "./state";
-import { runUpload, SETTLED, sizeAttrs, Uploads } from "./uploads";
+import { runUpload, SETTLED, setAttrs, sizeAttrs, Uploads } from "./uploads";
 
 /** The most uploads remembered for redo. */
 const FINISHED_LIMIT = 200;
@@ -188,7 +188,7 @@ function applySize(view: EditorView, src: string, size: { width: number; height:
   view.state.doc.descendants((node, pos) => {
     const spec = mediaSpec(view.state, node.type.name);
     if (spec && node.attrs[spec.source ?? "src"] === src && node.attrs.aspectRatio === null)
-      for (const [name, value] of Object.entries(sizeAttrs(node, size, spec))) tr.setNodeAttribute(pos, name, value);
+      setAttrs(tr, pos, sizeAttrs(node, size, spec));
     return node.isBlock && !node.isTextblock;
   });
   if (tr.docChanged) view.dispatch(allowDocChange(tr).setMeta("addToHistory", false));
@@ -309,7 +309,7 @@ export function mediaPlugin(): Plugin<MediaState> {
         const id = optionalTextAttr(node, "upload");
         const attrs = id && !media.uploads.some((u) => u.id === id) ? media.finished.get(id) : undefined;
         if (!attrs) return;
-        for (const [name, value] of Object.entries({ ...attrs, ...SETTLED })) if (name in node.attrs) tr.setNodeAttribute(pos, name, value);
+        setAttrs(tr, pos, { ...attrs, ...SETTLED });
       });
       return tr.docChanged ? allowDocChange(tr).setMeta("addToHistory", false) : null;
     },

@@ -72,6 +72,12 @@ export const findUpload = (state: EditorState, id: string): Upload | undefined =
 /** The upload into the block at `pos`, if this peer has one. */
 export const uploadAt = (state: EditorState, pos: number): Upload | undefined => mediaKey.getState(state)?.uploads.find((u) => u.pos === pos);
 
+/** This peer's upload into the block at `pos`: the one there, or, in a copy pasted while it ran, the one whose marker it holds. */
+export function uploadOf(state: EditorState, pos: number): Upload | undefined {
+  const id: unknown = state.doc.nodeAt(pos)?.attrs.upload;
+  return uploadAt(state, pos) ?? (typeof id === "string" ? findUpload(state, id) : undefined);
+}
+
 /** Where the block holding the upload `id` is in `doc`, or null. */
 export function blockOfUpload(doc: Node, id: string): number | null {
   let found: number | null = null;

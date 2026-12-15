@@ -78,7 +78,7 @@ export function defineEmbed({ providers: given = [], generic = false, paste = "m
       title: "Embed",
       description: "Embed a page from a link.",
       group: "media",
-      keywords: ["iframe", "video", "youtube", "vimeo", "loom", "figma", "codepen", "maps", "spotify", "tweet", "x"],
+      keywords: ["iframe", "video", "page", "link", "frame"],
       icon: "embed",
       node: "embed",
       insert: insertMedia("embed"),

@@ -37,7 +37,7 @@ export const selectedMediaOf = (state: EditorState, name?: string | readonly str
   );
 
 /** The media block at `pos`, or the selected one when `pos` is left out. */
-function mediaAt(state: EditorState, pos?: number) {
+export function mediaAt(state: EditorState, pos?: number) {
   const at = pos ?? selectedMediaOf(state)?.pos;
   const node = at === undefined ? null : state.doc.nodeAt(at);
   return at !== undefined && isMedia(state, node) ? { pos: at, node } : null;
