@@ -1,0 +1,124 @@
+---
+title: Autocomplete
+description: The listbox, options and status of a completion list that opens as you type.
+---
+
+import * as api from "@/docs/api";
+
+The parts render the list a completion source opens (`/`, `@`, `:`): a listbox whose highlighted option the text's `aria-activedescendant` points at, so focus stays in the text. They render no styles; state is in ARIA and `data-*` attributes. [Autocomplete Menu](/docs/autocomplete-menu/) puts them in a popover.
+
+## Installation
+
+<PackageManagers install="-E @editor-components/autocomplete@alpha @editor-components/react@alpha @editor-components/core@alpha" />
+
+## Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
+
+function MyMenu() {
+  const list = useAutocomplete();
+  if (!list.open) return null;
+  return (
+    <Autocomplete.Root value={list}>
+      <Autocomplete.List aria-label="Suggestions">
+        {list.groups.map((group) => (
+          <Autocomplete.Group key={group.section?.name ?? ""} label={group.section?.name}>
+            {group.options.map(({ option, index }) => (
+              <Autocomplete.Item key={index} index={index}>
+                <Autocomplete.Label option={option} />
+              </Autocomplete.Item>
+            ))}
+          </Autocomplete.Group>
+        ))}
+      </Autocomplete.List>
+      <Autocomplete.CloseItem>Close menu</Autocomplete.CloseItem>
+      <Autocomplete.Status empty="No results" pending="Loading…" />
+    </Autocomplete.Root>
+  );
+}
+```
+
+Position the list with a popover of your own at `list.anchor`, and spread `list.popupProps` on its popup. The editor needs `defineAutocomplete()` and a completion source.
+
+## Hook
+
+```tsx
+import { useAutocomplete } from "@editor-components/autocomplete/react";
+
+const list = useAutocomplete();
+```
+
+<PropsTable rows={api.useAutocompleteResult} />
+
+## Examples
+
+### Styling a state
+
+The highlighted option is `[data-highlighted]`:
+
+```css
+[data-slot="autocomplete-item"][data-highlighted] {
+  background: var(--editor-menu-highlight);
+}
+```
+
+## API Reference
+
+<AttrTable head={["Part", "What it is"]} rows={api.autocompleteParts} />
+
+### Root
+
+Gives the parts the list from `useAutocomplete`.
+
+<PropsTable rows={api.autocompleteRootProps} />
+
+### List
+
+The listbox: while it is mounted, the text's `aria-controls` names it and its `aria-activedescendant` points at the highlighted option, so focus stays in the text, and its name is what announcements say ("Blocks, 12 results"). `aria-busy` and `data-pending` while a source is answering. A press in it keeps the text's focus and selection.
+
+<PropsTable rows={api.autocompleteListProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.autocompleteListData} />
+
+### Group
+
+A section's options under its heading: `role="group"`, named by it.
+
+<PropsTable rows={api.autocompleteGroupProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.autocompleteGroupData} />
+
+### Item
+
+One option: `data-highlighted` and `aria-selected` while highlighted, scrolled into view then. Moving the pointer onto it highlights it, and a click picks it. One with a `submenu` has `aria-haspopup`, and a click shows its submenu in the list's place; the text's `aria-activedescendant` follows into it. Mark hints in it (a shortcut, "Enter") `aria-hidden`, so its name is its label.
+
+<PropsTable rows={api.autocompleteItemProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.autocompleteItemData} />
+
+### CloseItem
+
+The option that closes the list, after the others (a source's `closeOption`): highlighted and picked as an `Item` is, and Enter on it closes the list as Escape does. Renders only while the list has one. It goes after the `List`, outside its scroll, and the `List` owns it (`aria-owns`).
+
+<PropsTable rows={api.autocompleteCloseItemProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.autocompleteCloseItemData} />
+
+### Label
+
+An option's label, with the part the query matched in `<mark>`s.
+
+<PropsTable rows={api.autocompleteLabelProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.autocompleteLabelData} />
+
+### Status
+
+Shown while a source is answering with nothing to show yet (`pending`), or when nothing matches (`empty`). It is for the eye: the editor's own live region, on the page before the list opens, says the count ("No results"). Render it beside the `List`, not in it: a listbox holds only options and groups.
+
+<PropsTable rows={api.autocompleteStatusProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.autocompleteStatusData} />

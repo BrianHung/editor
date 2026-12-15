@@ -65,25 +65,31 @@ The package alone is the block, the headings and the commands, with no React. `@
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { defineBlockIds } from "@editor-components/block-ids";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineTableOfContents } from "@editor-components/toc";
 import { PageOutline } from "@/components/ui/page-outline";
 import { defineTableOfContentsBlock } from "@/components/ui/table-of-contents";
+import { useState } from "react";
 
 const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents(), defineTableOfContentsBlock());
-```
 
-```tsx
-<Editor.Root extension={extension}>
-  <div ref={setBox} className="relative">
-    <div className="h-screen overflow-y-auto">
-      <Editor.Content />
-    </div>
-  </div>
-  <PageOutline container={box} />
-</Editor.Root>
+export function Page() {
+  // The outline sits over the box the page scrolls in.
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  return (
+    <Editor.Root extension={extension}>
+      <div ref={setBox} className="relative">
+        <div className="h-screen overflow-y-auto">
+          <Editor.Content />
+        </div>
+      </div>
+      <PageOutline container={box} />
+    </Editor.Root>
+  );
+}
 ```
 
 `defineBlockIds()` gives each heading a stable id. The block is `table_of_contents`, with no content of its own: it is drawn from the document's headings, so it is always current. Type `/` and choose Table of contents, or run `insertTableOfContents`.
@@ -94,6 +100,22 @@ Clicking a heading in the block or the outline puts the cursor at its start and 
 
 A heading is any node with a `level` attribute that is in the `heading` group or has "heading" in its name. A heading that holds blocks is listed by the words of its first block.
 
+## Anatomy
+
+The block is a node view, `TableOfContents`, drawn from `useTableOfContents()`; `PageOutline` is a separate part, beside the text, drawn from `useHeadings()` and `useActiveHeading()`:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { PageOutline } from "@/components/ui/page-outline";
+
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <PageOutline />
+</Editor.Root>;
+```
+
+[Your own block](#your-own-block) shows the block's parts: a `nav`, and a link per heading from `getLinkProps(heading)`.
+
 ## Examples
 
 ### The package's own block
@@ -101,6 +123,10 @@ A heading is any node with a `level` attribute that is in the `heading` group or
 Without the registry's component, `defineTableOfContentsViews()` draws the block with the package's `TableOfContentsView`, and `@editor-components/toc/styles.css` (or `content.css`) styles it as the registry's is styled: each link on a line of its own, cut short with an ellipsis and shaded on hover, its words underlined and indented by depth. Copy no CSS from the registry; set the tokens.
 
 ```tsx
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineBlockIds } from "@editor-components/block-ids";
+import { union } from "@editor-components/core";
+import { defineTableOfContents } from "@editor-components/toc";
 import { defineTableOfContentsViews } from "@editor-components/toc/react";
 
 const extension = union(defineBasicExtension(), defineBlockIds(), defineTableOfContents(), defineTableOfContentsViews());
@@ -121,7 +147,12 @@ The view is `[data-node=table_of_contents]`, with `data-empty`; inside are `[dat
 `useTableOfContents()` reads the block its view draws, and gives the headings, the block's color and `getLinkProps(heading)` for each link: its `href`, its depth as `--editor-toc-depth`, and a click that scrolls to it. `useTableOfContents({ filter })` lists only the headings a filter keeps, and `defineTableOfContentsViews({ filter })` does the same for the package's own view: `(heading) => heading.level > 1` leaves out a page's title. The headings are kept as the document changes, mapped through each edit, with only what it touched read again, so typing anywhere keeps the same list until a heading changes. A heading holds no position; `headingPos(state, heading)` is where it is now.
 
 ```tsx
+import { defineBasicExtension } from "@editor-components/basic";
+import { union } from "@editor-components/core";
+import type { NodeViewComponentProps } from "@editor-components/react";
+import { defineTableOfContents } from "@editor-components/toc";
 import { defineTableOfContentsViews, useTableOfContents } from "@editor-components/toc/react";
+import { forwardRef } from "react";
 
 const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(({ nodeProps: _block, children: _, ...props }, ref) => {
   const toc = useTableOfContents();

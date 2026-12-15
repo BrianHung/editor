@@ -1,0 +1,139 @@
+---
+title: Media Controls
+description: The parts image, video and embed controls are made of, a toolbar in a block's corner and a picker under an empty block.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/media-controls.tsx?raw";
+
+[Image](/docs/image/), [Video](/docs/video/), [Embed](/docs/embed/) and [File](/docs/file/) controls and the [Page Header](/docs/page-header/)'s cover picker compose these parts. The toolbar sits inside a media block's top corner while the pointer is on it or it is selected whole; Alt+F10 from the text moves focus into it, and Escape goes back. The picker opens flush under an empty block, with tabs (Upload, Link) over their panels. Both are Base UI popovers, drawn by the `--editor-toolbar-*` and `--editor-media-*` tokens.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/media-controls.json" />
+
+Adds `components/ui/media-controls.tsx` and installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="media-controls" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="media-controls" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+A toolbar for a kind of media block, from the block's state in `@editor-components/media/react`:
+
+```tsx
+import { useMediaToolbar } from "@editor-components/media/react";
+import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaReplaceButton, MediaToolbar } from "@/components/ui/media-controls";
+
+export function AudioToolbar() {
+  const toolbar = useMediaToolbar({ types: ["audio"] });
+  return (
+    <MediaToolbar toolbar={toolbar} label="Audio">
+      <MediaAlignMenu toolbar={toolbar} />
+      <MediaCaptionButton toolbar={toolbar} />
+      <MediaReplaceButton toolbar={toolbar} />
+      <MediaDeleteButton toolbar={toolbar} />
+    </MediaToolbar>
+  );
+}
+```
+
+## Anatomy
+
+```tsx
+import { useMediaPicker, useMediaToolbar } from "@editor-components/media/react";
+import {
+  MediaAlignMenu,
+  MediaCaptionButton,
+  MediaDeleteButton,
+  MediaLinkForm,
+  MediaPicker,
+  MediaReplaceButton,
+  MediaToolbar,
+  MediaUploadButton,
+  MediaViewOriginal,
+} from "@/components/ui/media-controls";
+
+function Controls() {
+  const toolbar = useMediaToolbar();
+  const picker = useMediaPicker();
+  return (
+    <>
+      <MediaToolbar toolbar={toolbar} label="Media">
+        <MediaAlignMenu toolbar={toolbar} sizes breakout />
+        <MediaCaptionButton toolbar={toolbar} />
+        <MediaViewOriginal href={toolbar.src} />
+        <MediaReplaceButton toolbar={toolbar} />
+        <MediaDeleteButton toolbar={toolbar} />
+      </MediaToolbar>
+      <MediaPicker
+        picker={picker}
+        label="Add a file"
+        tabs={[
+          { value: "upload", label: "Upload", content: <MediaUploadButton accept="*/*" label="Choose a file" onFile={picker.upload} /> },
+          {
+            value: "link",
+            label: "Link",
+            content: <MediaLinkForm placeholder="Paste the link…" submitLabel="Add" error="That isn't a link." onSubmit={picker.submit} />,
+          },
+        ]}
+      />
+    </>
+  );
+}
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.mediaControlsParts} />
+
+## API Reference
+
+### MediaToolbar
+
+<PropsTable rows={api.mediaToolbarProps} />
+
+### MediaPicker
+
+<PropsTable rows={api.mediaPickerProps} />
+
+### MediaPickerTab
+
+<PropsTable rows={api.mediaPickerTab} />
+
+### MediaLinkForm
+
+<PropsTable rows={api.mediaLinkFormProps} />
+
+### MediaUploadButton
+
+<PropsTable rows={api.mediaUploadButtonProps} />

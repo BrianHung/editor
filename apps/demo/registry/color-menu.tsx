@@ -101,11 +101,13 @@ export const colorName = ({ kind, color }: PickedColor, palette: Palette = defau
 export interface ColorItemsProps {
   /** The colors to offer, in order. Default `palette` from color-palette. */
   palette?: Palette;
-  /** The current text color and background, or null for none (or a mix). */
+  /** The current text color, or null for none (or a mix). */
   text: string | null;
+  /** The current background, or null for none (or a mix). */
   background: string | null;
-  /** Called with a palette's name, or null for the default. */
+  /** Called with the text color picked: a palette's name, or null for the default. */
   onText: (color: string | null) => void;
+  /** Called with the background picked: a palette's name, or null for the default. */
   onBackground: (color: string | null) => void;
   /** Shown first, under "Last used", when given and not empty: the color picked last, with ⌘⇧H, which applies it (`defineLastColorKey`). */
   recent?: PickedColor[];

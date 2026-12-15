@@ -50,6 +50,7 @@ export interface RootProps {
    * arrive. It can change while the editor runs.
    */
   mode?: EditorMode;
+  /** The parts: `Editor.Content` for the text, and the toolbars and menus that read the editor. */
   children?: ReactNode;
 }
 

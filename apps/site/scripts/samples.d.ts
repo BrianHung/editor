@@ -20,8 +20,11 @@ declare function post(text: string): Promise<void>;
 declare function reply(text: string): Promise<void>;
 declare function toast(text: string): void;
 declare function openThread(...args: unknown[]): void;
-declare function searchPages(query: string, signal: AbortSignal): Promise<unknown[]>;
-declare function searchIssues(query: string, signal: AbortSignal): Promise<unknown[]>;
-declare function getPage(id: string): Promise<unknown>;
+declare function searchPages(query: string, signal: AbortSignal): Promise<import("@/components/ui/mention-menu").Mentionable[]>;
+declare function searchIssues(query: string, signal: AbortSignal): Promise<import("@/components/ui/mention-menu").Mentionable[]>;
+declare function getPage(id: string): Promise<{ id: string; title: string; content: string }>;
 declare function newId(): string;
-declare const myStorage: { upload(file: File, signal?: AbortSignal): Promise<string> };
+declare function editLast(): void;
+declare const myStorage: {
+  put(file: File, options?: { onProgress?: (progress: { loaded: number; total: number }) => void; signal?: AbortSignal }): Promise<string>;
+};

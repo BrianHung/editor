@@ -5,7 +5,7 @@
 import { cpSync, readFileSync, rmSync } from "node:fs";
 import { join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type MarkdownRules, mdxPage, pageMarkdown, robotsTxt, sitemapXml, writeFiles } from "@brianhung/docs-ui/markdown";
+import { type MarkdownRules, markdownTable, mdxPage, pageMarkdown, robotsTxt, sitemapXml, writeFiles } from "@brianhung/docs-ui/markdown";
 import * as api from "../src/docs/api.ts";
 import { DOC_FOR_ITEM } from "../src/docs/items.ts";
 import { registryInstall, registryNeeds } from "../src/docs/registry.ts";
@@ -44,6 +44,13 @@ const rules: MarkdownRules = {
     ComponentLinks: () => docIndex(group("Components")),
     ComponentGrid: () => docIndex(group("Components")),
     RegistryInstall: ({ items = "" }) => `\`\`\`bash\nnpm install ${registryInstall(items)}\n\`\`\``,
+    TokenTables: () =>
+      Object.entries(api.tokenTables)
+        .map(
+          ([family, rows]) =>
+            `### ${family[0]?.toUpperCase()}${family.slice(1)}\n\n${markdownTable(["Token", "Default (light / dark)", "What it styles"], rows)}`,
+        )
+        .join("\n\n"),
     RegistryNeeds: ({ items = "" }) => {
       const needs = registryNeeds(items);
       return needs.length ? `Add the items it needs the same way: ${needs.map((n) => `[\`${n}\`](${SITE}/docs/${DOC_FOR_ITEM[n] ?? n}/)`).join(", ")}.` : "";
@@ -52,6 +59,9 @@ const rules: MarkdownRules = {
 };
 
 const page = (path: string) => mdxPage(join(content, path), rules);
+
+/** The sidebar's groups, in order. */
+const groups = () => meta.filter((item) => item.startsWith("---")).map((item) => item.slice(3, -3));
 
 function group(label: string): Link[] {
   const start = meta.indexOf(`---${label}---`);
@@ -93,7 +103,7 @@ const files: Record<string, string> = {
 
 ## Quick start
 
-\`npm i @editor-components/react @editor-components/core @editor-components/extensions\`
+\`npm i -E @editor-components/react@alpha @editor-components/core@alpha @editor-components/basic@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha\`
 
 \`\`\`tsx
 "use client";
@@ -115,11 +125,9 @@ export default function Page() {
 ## Docs
 
 - [${NAME}](${SITE}/docs.md): an overview: getting started, the components, and the packages.
-${docIndex(group("Sections"))}
-
-## Components
-
-${docIndex(group("Components"))}
+${groups()
+  .map((label) => `${label === "Get started" ? "" : `\n## ${label}\n\n`}${docIndex(group(label))}`)
+  .join("\n")}
 - [Registry index](${SITE}/r/registry.json): every shadcn/ui item; add one with \`npx shadcn@latest add ${SITE}/r/<item>.json\`.
 
 ## Source

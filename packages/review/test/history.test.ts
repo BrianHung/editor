@@ -253,7 +253,10 @@ test("with prosemirror-collab, an accept sends nothing, so a peer without review
 });
 
 test("the review doesn't read the history's state: with the history after it, at the lowest priority, ⌘Z still takes back an accept", () => {
-  current = setup(union(defineReview(), defineMode({ mode: "edit" }), withPriority(defineBasicExtension(), Priority.lowest)), "<p>Hello brave world</p><p>Other</p>");
+  current = setup(
+    union(defineReview(), defineMode({ mode: "edit" }), withPriority(defineBasicExtension(), Priority.lowest)),
+    "<p>Hello brave world</p><p>Other</p>",
+  );
   const { run, view } = current;
   run(showReview("<p>Hello world</p><p>Other</p>"));
   view.dispatch(view.state.tr.insertText("!", view.state.doc.content.size - 1));

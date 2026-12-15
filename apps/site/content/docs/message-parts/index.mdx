@@ -1,0 +1,55 @@
+---
+title: Message
+description: A sent message, drawn with the composer's nodes and marks, from a document or streamed Markdown.
+---
+
+import * as api from "@/docs/api";
+
+`Message.Root` reads a message (a document, or Markdown as it streams in) and `Message.Content` draws it, read-only. They render no styles; `data-streaming` marks a message still arriving. [Message](/docs/message/) is built on them.
+
+## Installation
+
+<PackageManagers install="-E @editor-components/message@alpha @editor-components/basic@alpha @editor-components/react@alpha @editor-components/core@alpha @editor-components/markdown@alpha" />
+
+## Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { defineBasicExtension } from "@editor-components/basic";
+import { Message } from "@editor-components/message/react";
+
+const messages = defineBasicExtension();
+
+<Message.Root extension={messages} markdown={content} streaming>
+  <Message.Content />
+</Message.Root>;
+```
+
+## Hook
+
+```tsx
+import { useMessage } from "@editor-components/message/react";
+
+const { doc, markdown, streaming } = useMessage();
+```
+
+<PropsTable rows={api.useMessageResult} />
+
+## API Reference
+
+<AttrTable head={["Part", "What it is"]} rows={api.messageParts} />
+
+### Root
+
+A message shown and not edited, from a document or Markdown, drawn under `Editor.Static` with the schema and node views of the box that wrote it.
+
+<PropsTable rows={api.messageRootProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.messageRootData} />
+
+### Content
+
+The message's text: an `Editor.Content`, so `[data-slot=editor-content]`, drawn by the same styles as the composer's text (`base.css` and each package's `styles.css`). Its text selects as any page's; copied from inside one block it is that block's text (a code block's code, exactly), and across blocks Markdown, with the HTML for an editor to paste with its marks and mentions.
+
+<PropsTable rows={api.messageContentProps} />

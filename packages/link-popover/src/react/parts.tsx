@@ -15,7 +15,15 @@ function usePopover(part: string): UseLinkPopover {
 }
 
 /** Gives the parts the popover from `useLinkPopover`, so the component that made it can position it. */
-export function Root({ value, children }: { value: UseLinkPopover; children?: ReactNode }) {
+export function Root({
+  value,
+  children,
+}: {
+  /** What `useLinkPopover()` returns, for the parts inside. */
+  value: UseLinkPopover;
+  /** The parts. */
+  children?: ReactNode;
+}) {
   return <PopoverContext.Provider value={value}>{children}</PopoverContext.Provider>;
 }
 

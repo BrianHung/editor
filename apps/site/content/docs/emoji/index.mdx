@@ -67,11 +67,13 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineEmoji } from "@editor-components/emoji";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { EmojiPickerButton } from "@/components/ui/emoji-picker";
+import { EditorIcons } from "@/components/ui/editor-icons";
 
 const extension = union(defineBasicExtension(), defineEmoji());
 ```
@@ -81,7 +83,7 @@ const extension = union(defineBasicExtension(), defineEmoji());
   <Editor.Content />
   <EmojiMenu />
   <EmojiPickerButton>
-    <Smile />
+    <EditorIcons.emoji className="size-4" />
   </EmojiPickerButton>
 </Editor.Root>
 ```
@@ -89,6 +91,31 @@ const extension = union(defineBasicExtension(), defineEmoji());
 <AttrTable head={["Input", "Result"]} rows={api.emojiInput} />
 
 Shortcodes convert at the start of a block or after a space or an opening bracket, so times such as `10:30:` stay as text. Emoji are stored as text, so the document reads the same in HTML, Markdown and plain text. The emoji data loads from jsDelivr the first time it is needed.
+
+## Anatomy
+
+`EmojiMenu` is the [`AutocompleteMenu`](/docs/autocomplete-menu/) parts, opened by `:`, with the completions `useEmojiCompletions()` adds. `EmojiPickerButton` is a Base UI popover holding `EmojiPicker`:
+
+```tsx
+import { useEmojiCompletions } from "@editor-components/emoji/react";
+import type { EmojiCompletion } from "@editor-components/emoji";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+
+export function MyEmojiMenu() {
+  useEmojiCompletions();
+  return (
+    <AutocompleteMenu.Root trigger=":">
+      <AutocompleteMenu.Positioner>
+        <AutocompleteMenu.Popup menu="emoji">
+          <AutocompleteMenu.List<EmojiCompletion> aria-label="Emoji">
+            {(option) => <AutocompleteMenu.Item>{option.completion.emoji?.emoji}</AutocompleteMenu.Item>}
+          </AutocompleteMenu.List>
+        </AutocompleteMenu.Popup>
+      </AutocompleteMenu.Positioner>
+    </AutocompleteMenu.Root>
+  );
+}
+```
 
 ## API Reference
 

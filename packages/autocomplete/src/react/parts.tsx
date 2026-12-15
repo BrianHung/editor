@@ -17,7 +17,15 @@ function useList(part: string): Value {
 }
 
 /** Gives the parts the list from `useAutocomplete`. */
-export function Root<C extends Completion>({ value, children }: { value: UseAutocomplete<C>; children?: ReactNode }) {
+export function Root<C extends Completion>({
+  value,
+  children,
+}: {
+  /** What `useAutocomplete()` returns, for the parts inside. */
+  value: UseAutocomplete<C>;
+  /** The parts. */
+  children?: ReactNode;
+}) {
   const id = useId();
   const context = useMemo((): Value => ({ list: value, id }), [value, id]);
   return <Context.Provider value={context}>{children}</Context.Provider>;
@@ -64,6 +72,7 @@ export function List({ onMouseDown, children, ...props }: ListProps) {
 export interface GroupProps extends ComponentPropsWithoutRef<"div"> {
   /** The section's heading, shown and naming the group. */
   label?: ReactNode;
+  /** Props for the heading's element. */
   labelProps?: ComponentPropsWithoutRef<"div">;
 }
 
@@ -149,7 +158,13 @@ export function CloseItem({ onMouseDown, ...props }: Omit<ItemProps, "index">) {
 }
 
 /** An option's label, with the part the query matched in `<mark>`s. */
-export function Label({ option, ...props }: { option: Option } & ComponentPropsWithoutRef<"span">) {
+export function Label({
+  option,
+  ...props
+}: {
+  /** The option whose label it shows, as `Autocomplete.List` gives it. */
+  option: Option;
+} & ComponentPropsWithoutRef<"span">) {
   const { completion, match } = option;
   if (completion.displayLabel !== undefined || !match.length) return <span {...props}>{completion.displayLabel ?? completion.label}</span>;
   const parts: ReactNode[] = [];
@@ -173,7 +188,16 @@ export function Label({ option, ...props }: { option: Option } & ComponentPropsW
  * says the count ("No results"). Render it beside the `List`, not in it: a listbox holds only
  * options and groups.
  */
-export function Status({ pending, empty, ...props }: { pending?: ReactNode; empty?: ReactNode } & ComponentPropsWithoutRef<"div">) {
+export function Status({
+  pending,
+  empty,
+  ...props
+}: {
+  /** Shown while a source is answering and nothing is listed yet. */
+  pending?: ReactNode;
+  /** Shown when nothing matches. */
+  empty?: ReactNode;
+} & ComponentPropsWithoutRef<"div">) {
   const { list } = useList("Status");
   const content = list.options.length ? null : list.pending ? pending : empty;
   return (

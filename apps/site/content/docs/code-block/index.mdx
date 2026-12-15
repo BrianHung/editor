@@ -67,6 +67,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { defineCodeBlockViews } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
@@ -98,6 +99,40 @@ A block can have a caption under it, ⌘⌥M; adding or removing one wraps or li
 
 Code copied from VS Code pastes as a block in its language. HTML from GitHub, GitLab and other highlighters keeps its language. In HTML, a block is `<pre data-language="typescript">`.
 
+## Anatomy
+
+A code block is a node view with a header, the code, and an optional preview under it. `defineCodeBlockViews({ Header, Preview })` takes your own header, built from the headless buttons in `@editor-components/code-block/react`; `CodeLanguageMenu` is the popover the language button opens:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { defineBasicExtension } from "@editor-components/basic";
+import { union } from "@editor-components/core";
+import {
+  CodeBlockCopyButton,
+  CodeBlockLanguageButton,
+  CodeBlockWrapButton,
+  defineCodeBlockViews,
+} from "@editor-components/code-block/react";
+import { CodeLanguageMenu } from "@/components/ui/code-language-menu";
+
+function Header() {
+  return (
+    <>
+      <CodeBlockLanguageButton />
+      <CodeBlockCopyButton />
+      <CodeBlockWrapButton />
+    </>
+  );
+}
+
+const withHeader = union(defineBasicExtension(), defineCodeBlockViews({ Header }));
+
+<Editor.Root extension={withHeader}>
+  <Editor.Content />
+  <CodeLanguageMenu />
+</Editor.Root>;
+```
+
 ## Examples
 
 ### Colors
@@ -125,6 +160,9 @@ Leave `options` out for Pierre Light and Pierre Dark, or pass any Shiki-compatib
 <PackageManagers install="-E @editor-components/mermaid@alpha mermaid" />
 
 ```tsx
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineCodeBlockViews } from "@editor-components/code-block/react";
+import { union } from "@editor-components/core";
 import { defineMermaid } from "@editor-components/mermaid";
 import { MermaidPreview } from "@editor-components/mermaid/react";
 

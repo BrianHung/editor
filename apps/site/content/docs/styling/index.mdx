@@ -34,6 +34,8 @@ Import the tokens, the text's styles, and the stylesheet of each package you ins
 An editor whose text a style of yours draws whole, such as a message box drawn like the app's messages, takes none of the library's rules with `unstyled`, even on a page that imports `content.css` for its other editors:
 
 ```tsx
+import { Editor } from "@editor-components/react";
+
 <Editor.Content unstyled className="my-message-text" />
 ```
 
@@ -95,7 +97,9 @@ Import `theme.css` after Tailwind and the tokens, and the editor's stylesheets a
 It adds a utility for each token, such as `bg-editor-menu-background`, `rounded-editor-menu`, `shadow-editor-menu` and `font-editor`. It uses `@theme inline`, so it adds no CSS until a class is used.
 
 ```tsx
-<Autocomplete.List className="rounded-editor-menu border border-editor-menu-border bg-editor-menu-background shadow-editor-menu" />
+import { Autocomplete } from "@editor-components/autocomplete/react";
+
+<Autocomplete.List aria-label="Blocks" className="rounded-editor-menu border border-editor-menu-border bg-editor-menu-background shadow-editor-menu" />
 ```
 
 ### shadcn/ui
@@ -146,6 +150,7 @@ To use another set, point the entries at its components. Each takes a `className
 
 ```tsx title="components/ui/editor-icons.tsx"
 import { Bold, ChevronDown, GripVertical, Italic } from "lucide-react";
+import type { EditorIcon } from "@/components/ui/editor-icons";
 
 export const EditorIcons = {
   bold: Bold,

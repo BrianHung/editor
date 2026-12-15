@@ -48,7 +48,9 @@ export interface UseAutocomplete<C extends Completion = Completion> {
   popupProps: { "data-slot": "autocomplete-popup"; onMouseDown: (e: MouseEvent) => void };
   /** Whether a source is still answering; the options are its last answer. */
   pending: boolean;
+  /** The options, in order: an option's index here is what `highlight` and `accept` take. */
   options: readonly Option<C>[];
+  /** The options by section, each with its index in `options`, for a list with headings. */
   groups: CompletionGroup<C>[];
   /** Whether the list ends with an option that closes it (its source's `closeOption`), at index `options.length`. */
   closeOption: boolean;
@@ -66,6 +68,7 @@ export interface UseAutocomplete<C extends Completion = Completion> {
   highlight: (index: number) => void;
   /** Pick an option, and put focus back in the text. */
   accept: (index: number) => void;
+  /** Close the list, leaving the text as typed. */
   close: () => void;
 }
 

@@ -65,6 +65,7 @@ The package alone is the image, video and file nodes, their uploads and commands
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineVideo } from "@editor-components/media";
@@ -92,6 +93,29 @@ Without `upload`, files become `data:` URLs, so the document holds the video its
 The node is `video`. Its caption is its inline content; its attributes are `src`, `poster`, `title`, `width` (CSS pixels, a percentage of the column such as `"100%"`, or `null` for its natural width), `align` (`start`, `center` or `end`), `aspectRatio`, `layout` (`null`, or on a page `wide` or `full`) and `upload`. In HTML it is `<figure data-node="video" data-align="…" data-aspect-ratio="…"><video controls preload="metadata"></video><figcaption>…</figcaption></figure>`, and a bare `<video>` reads as one. Only `http(s)`, `blob:` and `data:video` sources play.
 
 A link to a video site isn't a file the browser can play. Given to a video's picker, it becomes an embed when the editor has [Embed](/docs/embed/), which plays it in the site's own player.
+
+## Anatomy
+
+A video has the same two layers as an [image](/docs/image/#anatomy): `VideoView`, a node view on the `MediaBlock` parts (`defineVideoViews({ component })` takes one of your own), and `VideoControls`, which is `VideoToolbar` and `VideoPicker`. The toolbar is Media Controls' parts on `useVideoToolbar()`:
+
+```tsx
+import { useVideoToolbar } from "@editor-components/media/react";
+import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaReplaceButton, MediaToolbar } from "@/components/ui/media-controls";
+
+export function MyVideoToolbar() {
+  const toolbar = useVideoToolbar();
+  return (
+    <MediaToolbar toolbar={toolbar} label="Video">
+      <MediaAlignMenu toolbar={toolbar} sizes />
+      <MediaCaptionButton toolbar={toolbar} />
+      <MediaReplaceButton toolbar={toolbar} />
+      <MediaDeleteButton toolbar={toolbar} />
+    </MediaToolbar>
+  );
+}
+```
+
+`VideoPicker` is `MediaPicker`, with an Upload and a Link tab, on `useVideoPicker()`.
 
 ## Media blocks
 

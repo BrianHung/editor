@@ -75,6 +75,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/); the fram
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineEmbed } from "@editor-components/embed";
@@ -158,6 +159,29 @@ defineEmbed({
   },
 });
 ```
+
+## Anatomy
+
+An embed has the same two layers as an [image](/docs/image/#anatomy): `EmbedView` and `BookmarkView`, node views on the `MediaBlock` parts (`defineEmbedViews({ component, bookmark })` takes your own), and `EmbedControls`, which is `EmbedToolbar` and `EmbedPicker`. The toolbar is Media Controls' parts on `useEmbedToolbar()`:
+
+```tsx
+import { useEmbedToolbar } from "@editor-components/embed/react";
+import { MediaAlignMenu, MediaCaptionButton, MediaDeleteButton, MediaToolbar, MediaViewOriginal } from "@/components/ui/media-controls";
+
+export function MyEmbedToolbar() {
+  const toolbar = useEmbedToolbar();
+  return (
+    <MediaToolbar toolbar={toolbar} label={toolbar.kind === "bookmark" ? "Bookmark" : "Embed"}>
+      {toolbar.kind === "embed" && <MediaAlignMenu toolbar={toolbar} />}
+      <MediaCaptionButton toolbar={toolbar} />
+      <MediaViewOriginal href={toolbar.url} />
+      <MediaDeleteButton toolbar={toolbar} />
+    </MediaToolbar>
+  );
+}
+```
+
+`EmbedPicker` is `MediaPicker`, with a field for the link, on `useEmbedPicker()`.
 
 ## API Reference
 

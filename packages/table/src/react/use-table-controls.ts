@@ -44,11 +44,13 @@ export interface TableMenuChange {
 
 /** The hovered table and its open menu, and what can be done to them; what `TableControls`' parts are built from. */
 export interface UseTableControls {
+  /** The table under the pointer, with its rows' and columns' boxes, or null. */
   hovered: HoveredTable | null;
   /** Whether the hovered table (or the open menu's) has a header row and a header column: for the menu's switches. */
   header: { row: boolean; column: boolean } | null;
   /** The line the menu is open for. */
   menu: OpenTableMenu | null;
+  /** Whether the row or column menu is open. */
   menuOpen: boolean;
   /**
    * Base UI's `onOpenChange`. Opening takes the hovered table's line on `details.axis`, selects it,
@@ -72,7 +74,7 @@ export interface UseTableControls {
   /** The row or column a grip is dragging to a new place, once the pointer has moved it. */
   moving: TableMove | null;
   /**
-   * Pointer handlers that make a grip a drag handle for its line, as Notion's are: dragged along the
+   * Pointer handlers that make a grip a drag handle for its line: dragged along the
    * table, the row (or column) goes where it's dropped (`moveTableLine`, one undo step), never before
    * a header. A press that doesn't move stays a click, which opens the menu; Escape drops the move.
    */

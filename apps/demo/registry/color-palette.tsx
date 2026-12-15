@@ -20,6 +20,14 @@ export const palette: Palette = {
  * A palette's CSS variables, `--editor-color-<name>` and `--editor-background-<name>`, on `selector`
  * (the whole page by default). Render it once, where colored text is shown, editable or not.
  */
-export function PaletteStyle({ palette: colors = palette, selector }: { palette?: Palette; selector?: string }) {
+export function PaletteStyle({
+  palette: colors = palette,
+  selector,
+}: {
+  /** The colors to write. Default `palette`, above. */
+  palette?: Palette;
+  /** Where the variables are set. Default `:where(:root)`, the whole page. */
+  selector?: string;
+}) {
   return <style>{paletteCSS(colors, selector)}</style>;
 }

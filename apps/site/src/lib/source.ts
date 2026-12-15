@@ -19,11 +19,10 @@ export const SIDEBAR: DocGroup[] = source.getPageTree().children.reduce<DocGroup
 
 const group = (label: string) => SIDEBAR.find((g) => g.label === label)?.links ?? [];
 
-export const SECTIONS: DocLink[] = group("Sections");
 export const COMPONENTS: DocLink[] = group("Components");
 
-/** Previous and Next step through the sections and the components. */
-export const READING_ORDER: DocLink[] = [...SECTIONS, ...COMPONENTS];
+/** Previous and Next step through every page, in the sidebar's order. */
+export const READING_ORDER: DocLink[] = SIDEBAR.flatMap((g) => g.links);
 
 /** A page that `content/` has, or a build error naming the one it lacks. */
 function pageAt(slugs: string[]): Page {

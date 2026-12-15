@@ -1,0 +1,100 @@
+---
+title: Block Types
+description: Each block type's icon and label, and the order Turn into and the toolbar's block menu list them in.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/block-types.tsx?raw";
+
+Each extension adds its block types to `blockTypes` (from `@editor-components/extensions/block-types`), with their words, Markdown, keys and commands. This file is how they look: the icon each one names, the order of a block's Turn into and of the [Formatting Toolbar](/docs/formatting-toolbar/)'s block menu, and other words for them. The [Slash Menu](/docs/slash-menu/), the [Block Menu](/docs/block-menu/) and the toolbar read it.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/block-types.json" />
+
+Adds `components/ui/block-types.tsx` and installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="block-types" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/block-types.tsx" label="block-types.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="block-types" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { useBlockChoices } from "@/components/ui/block-types";
+
+export function TurnIntoList() {
+  const choices = useBlockChoices();
+  return (
+    <ul>
+      {choices.map(({ type, label, icon: Icon }) => (
+        <li key={type.id}>
+          {Icon && <Icon className="size-4" />}
+          {label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+`useBlockTypes()` is the block types the editor offers; `useBlockChoices()` is the same as rows, in Turn into's order (`TURN_INTO_ORDER`), each with a label and an icon. `currentChoice(state, choices)` is the row the selection is in.
+
+## Anatomy
+
+Words of your own for the block types, such as a translation, come from a provider around the editor:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { BlockTypeLabels } from "@/components/ui/block-types";
+
+<BlockTypeLabels.Provider value={{ "heading-1": { title: "Titre 1" } }}>
+  <Editor.Root extension={extension}>
+    <Editor.Content />
+  </Editor.Root>
+</BlockTypeLabels.Provider>;
+```
+
+A style that names some types its own way passes `looks`, keyed by id, to `useBlockChoices({ looks })`: a label, a shortcut or an icon in place of the default.
+
+## API Reference
+
+### useBlockChoices
+
+<PropsTable rows={api.blockChoicesOptions} />
+
+### BlockChoice
+
+<PropsTable rows={api.blockChoice} />
+
+Each `type` is a `BlockType`; its fields are in [Slash Menu](/docs/slash-menu/#api-reference).

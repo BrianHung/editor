@@ -54,22 +54,19 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 
 ## Usage
 
-The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds a completion source per section to the editor, which turns on `@editor-components/autocomplete`. `defineMentions()` adds the mention node, and `defineMentionViews()` draws it.
+The menu opens on `@` and stays open across a space, for a first and last name. While it is mounted, it adds a completion source per section to the editor, which turns on `@editor-components/autocomplete`. `defineMentions()` adds the mention node, and `defineMentionViews()` draws it. Give the menu sections, each with a heading and the things under it:
 
 ```tsx
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineMentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
+import { Editor } from "@editor-components/react";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
-```
+const mentions = union(defineBasicExtension(), defineMentions(), defineMentionViews());
 
-Give it sections, each with a heading and the things under it:
-
-```tsx
-<Editor.Root extension={extension}>
+<Editor.Root extension={mentions}>
   <Editor.Content />
   <MentionMenu
     sections={[
@@ -77,28 +74,45 @@ Give it sections, each with a heading and the things under it:
       { name: "Issues", search: (query, signal) => searchIssues(query, signal) },
     ]}
   />
-</Editor.Root>
+</Editor.Root>;
 ```
 
 A section's `items` are filtered as you type; its `search` is asked again as the query changes, with an `AbortSignal` for the answer that is no longer wanted, and shows placeholder rows while it runs. `entities` takes a single list and groups it by kind, under each kind's heading. `people` takes a list of people, as before.
 
-### Dates
+## Anatomy
+
+The menu goes inside an editor whose extension has `defineMentions()`; it renders `AutocompleteMenu`'s parts, which [Slash Menu](/docs/slash-menu/#anatomy) shows:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { MentionMenu } from "@/components/ui/mention-menu";
+
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <MentionMenu people={people} dates />
+</Editor.Root>
+```
+
+## Dates
 
 Dates are their own entry, `@editor-components/mentions/dates`, so an editor with `@` mentions alone doesn't load their parsing, words and picker. With `dates`, the menu lists days first: Today and Tomorrow, then what you type (`tom`, `next fri`, `dec 25`). Add `defineDateMentions()` beside `defineMentions()`, and draw mentions with `defineDateMentionViews()` in place of `defineMentionViews()`, so a date shows relative to today and opens its picker:
 
 ```tsx
+import { defineBasicExtension } from "@editor-components/basic";
+import { union } from "@editor-components/core";
 import { defineMentions } from "@editor-components/mentions";
 import { defineDateMentions } from "@editor-components/mentions/dates";
 import { defineDateMentionViews } from "@editor-components/mentions/react";
+import { MentionMenu, personMention } from "@/components/ui/mention-menu";
 
-const extension = union(defineBasicExtension(), defineMentions(), defineDateMentions({ locale: "en-US" }), defineDateMentionViews());
+const mentions = union(defineBasicExtension(), defineMentions(), defineDateMentions({ locale: "en-US" }), defineDateMentionViews());
 
-<MentionMenu sections={sections} dates />
+<MentionMenu sections={[{ name: "People", items: people.map(personMention) }]} dates />;
 ```
 
 `defineDateMentions({ locale })` sets the locale dates are shown in. The registry's `date-picker` is the picker a date mention opens; the [Page Editor](/docs/page-editor/) has both. Without `defineDateMentions()`, a date mention still reads and shows as its date written out ("December 25, 2026").
 
-### Kinds
+## Kinds
 
 Each row and mention follows its kind:
 
@@ -113,7 +127,7 @@ Each row and mention follows its kind:
 
 Any other string is a kind of your own, shown with its icon and label. A mention keeps `id`, `kind` and `label`, and an emoji `icon`, `identifier`, `status` and `url` when it has them. It is a `[data-node=mention]` span with `data-kind`, `data-id` and `data-status`; inside it, `[data-slot=mention-icon]`, `[data-slot=mention-identifier]` and `[data-slot=mention-label]`. The `--editor-mention-*` tokens style it.
 
-### Sources of your own
+## Sources of your own
 
 `mentionCompletions(items, { section })` and `searchMentions(search, { section })` are the sources the menu makes, for an `AutocompleteMenu` of your own; `MentionRow` draws their rows, and `applyMention(mentionAttrs(item))` inserts one.
 

@@ -2,6 +2,7 @@ import { components } from "@brianhung/docs-ui/mdx";
 import { articleLd, JsonLd, type Mdx, MdxPage, pageMetadata } from "@brianhung/docs-ui/server";
 import { ComponentGrid } from "@/components/component-grid";
 import { RegistryInstall, RegistryNeeds } from "@/components/registry-install";
+import { TokenTables } from "@/components/token-tables";
 import { REPO, site } from "@/lib/site";
 import { docPage } from "@/lib/source";
 
@@ -18,7 +19,7 @@ export function docRoute(id: string, mdx: Mdx) {
         title={title}
         description={description}
         md={`/docs/${id}.md`}
-        components={{ ...components, ComponentGrid, RegistryInstall, RegistryNeeds }}
+        components={{ ...components, ComponentGrid, RegistryInstall, RegistryNeeds, TokenTables }}
       >
         <JsonLd data={articleLd(site, meta, REPO)} />
       </MdxPage>

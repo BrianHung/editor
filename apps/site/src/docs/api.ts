@@ -346,10 +346,10 @@ export const featureCommands: string[][] = [
 ];
 
 export const keymapRecipes: string[][] = [
-  ["ChatGPT, Claude", "The defaults", '`defineMessage({ blocks: ["list", "code"] })`'],
-  ["Slack", "`continueListOnSend()`, `editLastOnArrowUp()`", "`defineMessage()`"],
-  ["A Linear comment", "`sendOnModEnter()`, `newLineOnEnter()`", "`defineMessage()`"],
-  ["A Notion comment", "The defaults", "`defineMessage({ blocks: [] })`"],
+  ["A prompt box: Enter sends, lists and code", "The defaults", '`defineMessage({ blocks: ["list", "code"] })`'],
+  ["A chat box: lists go on after a send, ↑ edits the last", "`continueListOnSend()`, `editLastOnArrowUp()`", "`defineMessage()`"],
+  ["A comment: ⌘Enter sends", "`sendOnModEnter()`, `newLineOnEnter()`", "`defineMessage()`"],
+  ["A comment, text only", "The defaults", "`defineMessage({ blocks: [] })`"],
 ];
 
 export const keyPriorities: string[][] = [
@@ -701,7 +701,7 @@ export const blockSelectionKeys: string[][] = [
   ["Drag from the margin, or the editor's padding", "Selects the blocks the box crosses"],
   ["Return", "Puts the cursor at the end of the last block"],
   ["Delete, Backspace", "Deletes the blocks"],
-  ["Typing", "Does nothing, as in Notion; with `defineBlockSelection({ typingReplaces: true })`, replaces the blocks with what you type"],
+  ["Typing", "Does nothing; with `defineBlockSelection({ typingReplaces: true })`, replaces the blocks with what you type"],
   ["⌘C, ⌘X, ⌘D, ⌘⇧↑, ⌘⇧↓", "Copies, cuts, duplicates and moves them"],
 ];
 
@@ -1001,4 +1001,78 @@ export const popoverFields: string[][] = [
   ["`popupProps`", "Spread on the popover's popup."],
   ["`partProps`", "Spread on any other popup it opens, such as a submenu."],
   ["`close()`", "Closes a popover that the editor opened."],
+];
+
+// The registry items' own pages
+
+export const datePickerKeys: string[][] = [
+  ["Click, or Enter on a selected date mention", "Opens the picker under it"],
+  ["Alt+↓ beside a date mention", "Opens the picker, for mentions that aren't selectable"],
+  ["Arrows", "Move between days"],
+  ["Enter", "Picks the focused day"],
+  ["Tab", "Goes through the switches and selects"],
+  ["Escape", "Closes the picker and gives focus back to the text"],
+];
+
+export const editorMenuParts: string[][] = [
+  ["`EditorMenu`", "Base UI's `Menu.Root`, not modal, so the editor keeps its selection painted while it is open."],
+  ["`EditorMenuTrigger`", "The button that opens it."],
+  ["`EditorMenuContent`", "The popup, positioned by its trigger (or `anchor`) and kept on screen."],
+  ["`EditorMenuItem`", "One action, with an `icon`, a `description` and a `shortcut`."],
+  ["`EditorMenuGroup`, `EditorMenuLabel`", "Items that belong together, and their heading."],
+  ["`EditorMenuSeparator`", "A line between groups."],
+  ["`EditorMenuRadioGroup`, `EditorMenuRadioItem`", "One of a set, checked while it is the current one."],
+  ["`EditorMenuCheckboxItem`", 'Turns something on and off: a check, or with `indicator="switch"` a switch.'],
+  ["`EditorSubmenu`, `EditorSubmenuTrigger`", "An item that opens another `EditorMenuContent` to its side."],
+];
+
+export const mediaControlsParts: string[][] = [
+  ["`MediaToolbar`", "The toolbar inside a media block's top corner, while the pointer is on it or it is selected."],
+  ["`MediaAlignMenu`", "Start, Center, End or the column's width; with `sizes`, a share of it; with `breakout`, Wide and Full width."],
+  ["`MediaCaptionButton`", "Caption (⌘⌥M): to the caption, or back to the block."],
+  ["`MediaViewOriginal`", "The source, opened in a new tab (`http(s)` sources only)."],
+  ["`MediaReplaceButton`, `MediaDeleteButton`", "Replace, which opens the picker, and Delete."],
+  ["`MediaPicker`", "A popover flush under an empty block, with its `tabs` over their panels."],
+  ["`MediaUploadButton`", "Chooses a file from the device."],
+  ["`MediaLinkForm`", "A link field and the button that submits it, with a hint and an error."],
+];
+
+export const shippedStyles: string[][] = [
+  ["`@editor-components/react/styles/notion.css`", "`.style-notion`: a document page"],
+  ["`@editor-components/react/styles/linear.css`", "`.style-linear`: an issue's description"],
+  ["`@editor-components/react/styles/slack.css`", "`.style-slack`: a message composer"],
+  ["`@editor-components/react/styles/claude.css`", "`.style-claude`: a prompt box"],
+  ["`@editor-components/react/styles/chatgpt.css`", "`.style-chatgpt`: a prompt box"],
+];
+
+export const completionKeys: string[][] = [
+  ["`/`, `@`, `:`", "Opens the menu at the caret, filtered by what follows"],
+  ["↑, ↓, Page Up, Page Down", "Moves the highlight"],
+  ["Enter, Tab", "Picks the highlighted option"],
+  ["→, ←", "Opens or closes a submenu, where the menu has them"],
+  ["Escape", "Closes the menu and keeps the text"],
+  ["Ctrl+Space", "Opens the menu where the cursor is"],
+];
+
+export const turnIntoKeys: string[][] = [
+  ["⌘⌥0", "Text"],
+  ["⌘⌥1 to ⌘⌥6", "Heading 1 to 6"],
+  ["⌘⇧8, ⌘⇧7", "Bulleted and numbered list"],
+  ["⌘⇧9", "Quote"],
+  ["Alt+F10", "Moves focus into the formatting toolbar, whose first control is Turn into; Escape goes back to the text"],
+];
+
+export const blockHandleKeys: string[][] = [
+  ["⌘/", "Opens the block's menu: Turn into, Color, Duplicate, Move, Delete and your actions"],
+  ["⌘⇧↑, ⌘⇧↓", "Moves the block up or down, as dragging its handle does"],
+  ["⌘D", "Duplicates the block"],
+  ["⌘⌃L", "Copies a link to the block"],
+];
+
+export const composerKeys: string[][] = [
+  ["Enter", "Sends; with `sendOnModEnter()`, starts a line"],
+  ["Shift+Enter", "Starts a line"],
+  ["⌘Enter", "Sends, with `sendOnModEnter()`"],
+  ["Escape", "Cancels an edit"],
+  ["↑ in an empty box", "Edits your last message, with `editLastOnArrowUp()`"],
 ];

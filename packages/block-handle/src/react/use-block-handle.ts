@@ -71,6 +71,7 @@ export interface UseBlockHandle {
   block: BlockRange | null;
   /** The block's first line, a new object for each block, so a positioner re-anchors when it changes. */
   anchor: VirtualAnchor | null;
+  /** Whether the block's menu is open. */
   menuOpen: boolean;
   /**
    * Open or close the menu: Base UI's `onOpenChange`. Opening selects the handle's blocks too, as
@@ -81,6 +82,7 @@ export interface UseBlockHandle {
   openedFromKeyboard: boolean;
   /** Select the handle's blocks, as the menu and a drag act on the selection. Returns whether it could. */
   select: () => boolean;
+  /** Whether its blocks are being dragged. */
   dragging: boolean;
   /** Spread on the handle's popup: its `data-slot`, and what keeps the handle while the pointer is on it. */
   popupProps: { "data-slot": "block-handle"; "data-block-handle-part": ""; onPointerLeave: (e: ReactMouseEvent) => void };

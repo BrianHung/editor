@@ -63,6 +63,7 @@ The package alone is the nodes, the drop beside a block, the keys and the comman
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineColumns } from "@editor-components/columns";
@@ -89,6 +90,30 @@ Columns are made by dragging. With a [block handle](/docs/block-handle/), drag a
 The nodes are `column_list`, a row of two or more columns, and `column`, which holds blocks. A column's `width` is its share of the row, between 0 and 1, or `null` for an equal share. Columns don't nest. In HTML a row is `<div data-node="column_list">` and a column `<div data-node="column" data-width="0.5">`.
 
 `@editor-components/columns/styles.css` lays them out from the `--editor-column-*` tokens: the gap, the line shown where a dragged block will go (`[data-column-drop="left"]` or `"right"` on that block), and the resize handle. Below 40rem the columns stand one under another.
+
+## Anatomy
+
+Columns are nodes, drawn by the editor, and one control: `ColumnControls`, a Base UI popover over the gap between two columns, holding the resize handle from `useColumnResize()`:
+
+```tsx
+import { Popover } from "@base-ui/react/popover";
+import { useColumnResize } from "@editor-components/columns/react";
+
+export function MyColumnControls() {
+  const resize = useColumnResize();
+  return (
+    <Popover.Root open={resize.open}>
+      <Popover.Portal>
+        <Popover.Positioner anchor={resize.anchor}>
+          <Popover.Popup {...resize.handleProps} />
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+```
+
+The drop beside a block, which makes a row, comes from the [block handle](/docs/block-handle/)'s drag.
 
 ## Examples
 

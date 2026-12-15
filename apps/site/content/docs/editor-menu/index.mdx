@@ -1,0 +1,125 @@
+---
+title: Editor Menu
+description: A menu in the editor's look, on Base UI's Menu, with icons, descriptions, shortcuts, radio items and submenus.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/editor-menu.tsx?raw";
+
+The menus the toolbar, the [Block Menu](/docs/block-menu/), the [Color Menu](/docs/color-menu/), a message box's + button and the media controls open. Base UI's `Menu` handles the keys (arrows, Home, End, type-ahead, Escape), focus, submenus and dismissal; the parts here draw it with the `--editor-menu-*` tokens and portal it into the editor's portal container, so a style's tokens reach it. Rows line up with the [Autocomplete Menu](/docs/autocomplete-menu/)'s.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/editor-menu.json" />
+
+Adds `components/ui/editor-menu.tsx` and installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="editor-menu" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/editor-menu.tsx" label="editor-menu.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="editor-menu" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorMenu, EditorMenuContent, EditorMenuItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
+
+export function MoreMenu() {
+  return (
+    <EditorMenu>
+      <EditorMenuTrigger aria-label="More">
+        <EditorIcons.more className="size-4" />
+      </EditorMenuTrigger>
+      <EditorMenuContent>
+        <EditorMenuItem icon={<EditorIcons.copy className="size-4" />} shortcut="⌘D">
+          Duplicate
+        </EditorMenuItem>
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+```
+
+## Anatomy
+
+```tsx
+import {
+  EditorMenu,
+  EditorMenuCheckboxItem,
+  EditorMenuContent,
+  EditorMenuGroup,
+  EditorMenuItem,
+  EditorMenuLabel,
+  EditorMenuRadioGroup,
+  EditorMenuRadioItem,
+  EditorMenuSeparator,
+  EditorMenuTrigger,
+  EditorSubmenu,
+  EditorSubmenuTrigger,
+} from "@/components/ui/editor-menu";
+
+<EditorMenu>
+  <EditorMenuTrigger />
+  <EditorMenuContent>
+    <EditorMenuGroup>
+      <EditorMenuLabel />
+      <EditorMenuItem />
+    </EditorMenuGroup>
+    <EditorMenuSeparator />
+    <EditorMenuRadioGroup>
+      <EditorMenuRadioItem value="a" />
+    </EditorMenuRadioGroup>
+    <EditorMenuCheckboxItem />
+    <EditorSubmenu>
+      <EditorSubmenuTrigger />
+      <EditorMenuContent />
+    </EditorSubmenu>
+  </EditorMenuContent>
+</EditorMenu>;
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.editorMenuParts} />
+
+`useMenuFocus()` sends focus back to the text after a pick, and to the button after Escape in a menu the keys opened. `useMenuFilter()` filters a menu as you type in a search field at its top, as the Block Menu does.
+
+## API Reference
+
+### EditorMenuContent
+
+<PropsTable rows={api.editorMenuContentProps} />
+
+### EditorMenuItem
+
+<PropsTable rows={api.editorMenuItemProps} />
+
+The other parts take their Base UI part's props.

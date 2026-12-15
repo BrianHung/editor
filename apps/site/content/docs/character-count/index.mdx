@@ -39,6 +39,25 @@ function Count() {
 
 `maxCharacters` caps the characters and `maxWords` the words. A change that would take the document past a limit doesn't happen: typing stops at it, and a paste that would go past it is turned down whole, not cut short. A change that adds nothing to a count already over its limit goes through, so a long document that was loaded can still be edited down. Another peer's change (`isRemoteTransaction`) and text being composed with an input method are never refused: refusing the first would leave the copies of the document different, and the second would break typing in Chinese, Japanese and Korean.
 
+## Anatomy
+
+There are no parts: `defineCharacterCount` counts and enforces the limits, and `useCharacterCount()` reads them anywhere inside the editor's root:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { useCharacterCount } from "@editor-components/character-count/react";
+
+function Count() {
+  const { characters, maxCharacters } = useCharacterCount();
+  return <span aria-live="polite">{maxCharacters === null ? characters : `${characters} / ${maxCharacters}`}</span>;
+}
+
+<Editor.Root extension={extension}>
+  <Editor.Content />
+  <Count />
+</Editor.Root>;
+```
+
 ## API Reference
 
 ### defineCharacterCount

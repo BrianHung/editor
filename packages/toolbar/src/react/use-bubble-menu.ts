@@ -20,6 +20,7 @@ const textSelected = (state: EditorState) => {
 
 /** What `useBubbleMenu` returns. */
 export interface UseBubbleMenu {
+  /** Whether it shows: text is selected and the editor has focus. */
   open: boolean;
   /** The selection's box. */
   anchor: VirtualAnchor | null;

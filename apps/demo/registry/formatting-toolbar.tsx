@@ -214,8 +214,8 @@ function ChoiceItems({ items, current }: { items: BlockChoice[]; current?: strin
 export interface BubbleToolbarProps {
   className?: string;
   /**
-   * After the selection (the default): below where it ends, `offset` from its end on both axes, where
-   * Notion opens its toolbar, so it never covers the line above. Or centered over the selection.
+   * After the selection (the default): below where it ends, `offset` from its end on both axes, so it never
+   * covers the line above. Or centered over the selection.
    */
   placement?: "after" | "above";
   /** How far from the selection, in pixels. Default 16 after, 8 above. */

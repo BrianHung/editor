@@ -65,6 +65,7 @@ Set up the stylesheets once, as in [Installation](/docs/installation/), with `@i
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineMath } from "@editor-components/math";
@@ -90,6 +91,32 @@ While an equation is open, each change to its TeX is an edit of the document: th
 <AttrTable head={["Key", "Inline", "Block"]} rows={api.mathKeys} />
 
 The nodes are `math_inline` and `math_block`, and their text is the TeX, so two people editing one equation merge character by character. In HTML they are `<span data-node="math_inline">…</span>` and `<div data-node="math_block">…</div>` holding the TeX. Plain text on the clipboard has each equation in dollar signs. The rendered equation carries KaTeX's MathML, which names it for screen readers.
+
+## Anatomy
+
+`MathEditor` is the headless `MathEditor` parts from `@editor-components/math/react` in a Base UI popover, anchored to the open equation:
+
+```tsx
+import { Popover } from "@base-ui/react/popover";
+import { MathEditor, useMathEditor } from "@editor-components/math/react";
+
+export function MyMathEditor() {
+  const { open, anchor, close } = useMathEditor();
+  return (
+    <Popover.Root open={open} onOpenChange={(next) => !next && close()}>
+      <Popover.Portal>
+        <Popover.Positioner anchor={anchor}>
+          <Popover.Popup>
+            <MathEditor.Input />
+            <MathEditor.ErrorMessage />
+            <MathEditor.Done />
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+```
 
 ## Examples
 

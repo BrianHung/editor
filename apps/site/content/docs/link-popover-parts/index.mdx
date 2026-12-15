@@ -1,0 +1,97 @@
+---
+title: Link Popover
+description: The field and actions of a popover for the link at the cursor.
+---
+
+import * as api from "@/docs/api";
+
+The parts of a popover that edits a link (⌘K) or shows the one at the cursor: the address field, Open, Edit, Copy and Remove. They render no styles and position nothing; state is in ARIA and `data-*` attributes. [Link Popover](/docs/link-popover/) puts them in a Base UI popover.
+
+## Installation
+
+<PackageManagers install="-E @editor-components/link-popover@alpha @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha react-aria" />
+
+## Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { LinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
+
+function MyLinkPopover() {
+  const link = useLinkPopover();
+  if (!link.open) return null;
+  return (
+    <LinkPopover.Root value={link}>
+      {link.mode === "edit" ? (
+        <LinkPopover.Input aria-label="Link" placeholder="Paste a link" />
+      ) : (
+        <>
+          <LinkPopover.Open>{link.href}</LinkPopover.Open>
+          <LinkPopover.Copy>Copy</LinkPopover.Copy>
+          <LinkPopover.Edit>Edit</LinkPopover.Edit>
+          <LinkPopover.Remove>Remove</LinkPopover.Remove>
+        </>
+      )}
+    </LinkPopover.Root>
+  );
+}
+```
+
+Anchor your popover at `link.anchor` and spread `link.popupProps` on it. The editor needs `defineLinkPopover()`.
+
+## Hook
+
+```tsx
+import { useLinkPopover } from "@editor-components/link-popover/react";
+
+const link = useLinkPopover();
+```
+
+<PropsTable rows={api.useLinkPopoverResult} />
+
+## API Reference
+
+<AttrTable head={["Part", "What it is"]} rows={api.linkPopoverParts} />
+
+### Root
+
+Gives the parts the popover from `useLinkPopover`, so the component that made it can position it.
+
+<PropsTable rows={api.linkPopoverRootProps} />
+
+### Input
+
+The href field, focused with its text selected as it mounts. Enter submits (`enterHref`'s, when it gives one), Escape closes and gives the text its focus back. `aria-invalid` and `data-invalid` after an href that isn't a link.
+
+<PropsTable rows={api.linkPopoverInputProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.linkPopoverInputData} />
+
+### Open
+
+The link itself, opening in a new tab. Its text is the href unless you give children. Renders nothing for an href `isSafeURL` refuses (a `javascript:` link from stored JSON, or one being typed).
+
+<PropsTable rows={api.linkPopoverOpenProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.linkPopoverOpenData} />
+
+### Edit
+
+Switches to edit mode. Disabled in an editor that can't be changed.
+
+<PropsTable rows={api.linkPopoverEditProps} />
+
+### Remove
+
+Takes the link off, all of it. Disabled in an editor that can't be changed.
+
+<PropsTable rows={api.linkPopoverRemoveProps} />
+
+### Copy
+
+Copies the href. `data-copied` for two seconds after.
+
+<PropsTable rows={api.linkPopoverCopyProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.linkPopoverCopyData} />

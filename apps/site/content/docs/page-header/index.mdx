@@ -86,6 +86,22 @@ Without `PageEditor`, add `definePageAttrs()` and `definePageTitle()` from `@edi
 
 Add icon and Add cover show while the pointer is on the header or the title, and pick an emoji and a cover from the gallery. The icon opens a picker of emoji or an image link. The cover has Change cover and Reposition: drag the image, or press ↑ and ↓, then Save position. `PageSettingsMenu` sets the typeface (Default, Serif or Mono), Small text and Full width; `PageAppearanceItems` puts the same items in a menu of your own.
 
+## Anatomy
+
+The header goes in the page editor's root, right before the text; the settings menu anywhere inside it:
+
+```tsx
+import { definePage, PageEditor } from "@/components/page-editor";
+import { PageHeader, PageSettingsMenu } from "@/components/page-header";
+
+<PageEditor.Root extension={definePage({ title: "Untitled" })}>
+  <PageHeader />
+  <PageEditor.Content />
+  <PageSettingsMenu />
+  <PageEditor.Controls />
+</PageEditor.Root>
+```
+
 ## Settings
 
 The settings are attributes of the `doc` node, so they save with the document's JSON, undo like any edit, and merge one by one in collaboration. `setPageAttrs` changes any of them in one step:

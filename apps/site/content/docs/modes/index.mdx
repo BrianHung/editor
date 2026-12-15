@@ -16,16 +16,21 @@ import demo from "@/pages/examples/modes/demo.tsx?raw";
 `Editor.Root` takes the mode as a prop, and it can change while the editor runs:
 
 ```tsx
+import { Editor } from "@editor-components/react";
+
 <Editor.Root extension={extension} mode="comment">
   <Editor.Content />
 </Editor.Root>
 ```
 
-Outside React, `defineMode` puts it in the extension and `setMode` changes it. It is held in a [compartment](/docs/extensions/), so plugins keep their state:
+Outside React, `defineMode` puts it in the extension and `setMode` changes it. It is held in a [compartment](/docs/concepts/#compartments), so plugins keep their state:
 
 ```ts
+import { defineBasicExtension } from "@editor-components/basic";
 import { createState, defineMode, dispatchTransaction, setMode, union } from "@editor-components/core";
+import { EditorView } from "prosemirror-view";
 
+const place = document.querySelector("#editor");
 const view = new EditorView(place, { state: createState(union(defineBasicExtension(), defineMode({ mode: "view" }))), dispatchTransaction });
 view.updateState(setMode(view.state, "edit"));
 ```
@@ -47,6 +52,10 @@ In comment and view the text is not editable (`contenteditable="false"`) but kee
 Comments come from `@editor-components/comments`: anchors that map through every edit, kept in plugin state, so adding one never changes the document. In the comment mode the registry's `BubbleToolbar` shows only its `actions`, where the Comment button goes:
 
 ```tsx
+import { addComment } from "@editor-components/comments";
+import { Toolbar } from "@editor-components/toolbar/react";
+import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+
 <BubbleToolbar actions={<Toolbar.Button keepsDocument command={addComment(newId())}>Comment</Toolbar.Button>} />
 ```
 
@@ -57,7 +66,10 @@ A `Toolbar.Button` is disabled in a mode that can't edit, so formatting is; Comm
 `defineSuggestions()` from `@editor-components/review` records each edit in the suggest mode as a suggestion, on [prosemirror-suggest-changes](https://github.com/handlewithcarecollective/prosemirror-suggest-changes): inserted content is marked `<ins>`, deleted content stays, marked `<del>`, and a change of format is a modification. The marks are in the document, so every peer sees them. Someone editing accepts or rejects them:
 
 ```ts
+import { union } from "@editor-components/core";
+import { setHeading } from "@editor-components/extensions/heading";
 import { acceptChange, changesOf, defineSuggestions, proposeEdit, rejectAllChanges } from "@editor-components/review";
+import { definePage } from "@/components/page-editor";
 
 const extension = union(definePage(), defineSuggestions());
 changesOf(view.state); // [{ id, kind: "insert", from, to, source: "suggestion" }, …]

@@ -67,19 +67,47 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { LinkPopover } from "@/components/ui/link-popover";
-```
 
-```tsx
 <Editor.Root extension={extension}>
   <Editor.Content />
   <LinkPopover />
-</Editor.Root>
+</Editor.Root>;
 ```
 
 The popover shows while the cursor is in a link. ⌘K opens it to edit, or to add a link to the selected text. A URL pasted over selected text links it; only http, https, mailto, tel and relative links are kept.
 
 The popover adds `defineLinkPopover()` to the editor while it is mounted. To open the link editor from a button of your own, run `openLinkEditor`. To build your own popover, `useLinkPopover()` from `@editor-components/link-popover/react` gives the link at the cursor, its mode, and submit, remove and close.
+
+## Anatomy
+
+`LinkPopover` goes inside the editor. It is the registry's arrangement of `@editor-components/link-popover/react`'s headless parts, which a popover of your own composes the same way:
+
+```tsx
+import { LinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
+
+function MyLinkPopover() {
+  const link = useLinkPopover();
+  if (!link.open) return null;
+  return (
+    <LinkPopover.Root value={link}>
+      {link.mode === "edit" ? (
+        <LinkPopover.Input aria-label="Link" placeholder="Paste a link" />
+      ) : (
+        <>
+          <LinkPopover.Open>{link.href}</LinkPopover.Open>
+          <LinkPopover.Copy>Copy</LinkPopover.Copy>
+          <LinkPopover.Edit>Edit</LinkPopover.Edit>
+          <LinkPopover.Remove>Remove</LinkPopover.Remove>
+        </>
+      )}
+    </LinkPopover.Root>
+  );
+}
+```
+
+Position it with your own popover, anchored to the link; the registry's uses Base UI's.
 
 ## Link preview
 
@@ -96,18 +124,15 @@ A card for the link or mention the pointer rests on, or the mention the selectio
 </CodeTabs>
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { LinkPreview } from "@/components/ui/link-preview";
-```
 
-```tsx
 <Editor.Root extension={extension}>
   <Editor.Content />
   <LinkPreview>
-    {async (target) =>
-      target.kind === "mention" ? <PageCard page={await getPage(target.id)} /> : <LinkCard href={target.href} />
-    }
+    {async (target) => (target.kind === "mention" ? <strong>{(await getPage(target.id)).title}</strong> : <a href={target.href}>{target.text}</a>)}
   </LinkPreview>
-</Editor.Root>
+</Editor.Root>;
 ```
 
 The lookup starts as soon as the pointer rests on a link or mention, and the card opens once it has rested half a second and the content is ready: once, at its final size, never empty. A pointer that passes by opens nothing. A lookup slower than that gets up to `maxWait` (a second) more, after which the card opens with `fallback` until it settles. Each link's or mention's content is kept, so the next card opens right after the delay. Moving to another link or mention while a card shows switches as soon as the new content is ready. The card stays while the pointer is on it. Typing closes a card the pointer opened; a card the selection opened follows the selection. Escape closes either. Screens without hover get cards only from the selection.
@@ -121,13 +146,19 @@ A mention gives its `id`, `mentionKind` and `label`; a link gives its `href` and
 <PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/page-preview.json" />
 
 ```tsx
+import { definePage } from "@/components/page-editor";
+import { LinkPreview } from "@/components/ui/link-preview";
+import { PagePreview } from "@/components/ui/page-preview";
+
+const page = definePage();
+
 <LinkPreview className="w-auto">
   {async (target) =>
     target.kind === "mention" && target.mentionKind === "page" ? (
       <PagePreview content={(await getPage(target.id)).content} label={target.label} extension={page} />
     ) : null
   }
-</LinkPreview>
+</LinkPreview>;
 ```
 
 <CodeTabs collapse={10}>

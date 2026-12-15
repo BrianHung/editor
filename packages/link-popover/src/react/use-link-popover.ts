@@ -33,6 +33,7 @@ export interface UseLinkPopover {
   editable: boolean;
   /** The link's box, or the selection's while editing selected text. */
   anchor: VirtualAnchor | null;
+  /** Change the address being typed; `submit` applies it. */
   setHref: (href: string) => void;
   /**
    * Link the text to the typed href, or to `href` when given (a suggestion picked), normalized

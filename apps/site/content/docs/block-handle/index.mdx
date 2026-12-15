@@ -59,23 +59,25 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 ## Usage
 
 ```tsx
+import { Editor } from "@editor-components/react";
 import { BlockHandle } from "@/components/ui/block-handle";
-```
 
-```tsx
 <Editor.Root extension={extension}>
   <Editor.Content className="pl-12" />
   <BlockHandle />
-</Editor.Root>
+</Editor.Root>;
 ```
 
-Leave room beside the text for the handle. Drag ⋮⋮ to move the block, with a line where it will drop. Click it, or press ⌘/ in the text (the named command `showBlockMenu`, which `showBlockMenu.bind(keys)` moves), for the block's menu (`BlockMenuItems`, from `block-menu`): Turn into, Color, Copy link to block, Duplicate, Move, Delete, Comment (with `onComment`), Suggest edits (with `onSuggestEdits`), your own actions as `children`, and who last edited the block (`lastEdited`). + adds a block below and types `/` in it, for a slash menu; beside a list item or a to-do, the new block is another item of that list, as in Notion (`addBlock` from `@editor-components/extensions/block-actions`).
+Leave room beside the text for the handle. Drag ⋮⋮ to move the block, with a line where it will drop. Click it, or press ⌘/ in the text (the named command `showBlockMenu`, which `showBlockMenu.bind(keys)` moves), for the block's menu (`BlockMenuItems`, from `block-menu`): Turn into, Color, Copy link to block, Duplicate, Move, Delete, Comment (with `onComment`), Suggest edits (with `onSuggestEdits`), your own actions as `children`, and who last edited the block (`lastEdited`). + adds a block below and types `/` in it, for a slash menu; beside a list item or a to-do, the new block is another item of that list (`addBlock` from `@editor-components/extensions/block-actions`).
 
 ## Anatomy
 
 `BlockHandle` is an arrangement of its parts. Arrange them yourself to leave out +, or to give the handle a menu of your own:
 
 ```tsx
+import { BlockHandle } from "@/components/ui/block-handle";
+import { BlockMenuItems } from "@/components/ui/block-menu";
+
 <BlockHandle.Root>
   <BlockHandle.Positioner>
     <BlockHandle.Add />
@@ -108,6 +110,24 @@ The handle here has no +, and its menu is the app's: three actions on `useBlockM
 </ComponentPreview>
 
 ```tsx
+import { Menu } from "@base-ui/react/menu";
+import { duplicateBlock } from "@editor-components/extensions/block-actions";
+import { useEditorView } from "@editor-components/react";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { onBlock, useBlockMenu } from "@/components/ui/block-menu";
+import { EditorMenuItem } from "@/components/ui/editor-menu";
+
+function ShortMenu() {
+  const { block } = useBlockMenu();
+  const view = useEditorView();
+  if (!block || !view) return null;
+  return (
+    <Menu.List aria-label="Block">
+      <EditorMenuItem onClick={() => onBlock(block, duplicateBlock)(view.state, view.dispatch, view)}>Duplicate</EditorMenuItem>
+    </Menu.List>
+  );
+}
+
 <BlockHandle.Root>
   <BlockHandle.Positioner>
     <BlockHandle.Menu>
@@ -127,9 +147,21 @@ The menu's keys (⌘⌃L, ⌘⇧M, ⌘⇧⌥X) are `useBlockMenuKeys()`, which `
 `children` adds actions to the default menu, in a group of their own:
 
 ```tsx
-<BlockHandle onComment={openThread} lastEdited={(block) => authorOf(block)}>
-  <MoveToItem />
-</BlockHandle>
+import { useEditorView } from "@editor-components/react";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { useBlockMenu } from "@/components/ui/block-menu";
+import { EditorMenuItem } from "@/components/ui/editor-menu";
+
+function CopyTextItem() {
+  const { block } = useBlockMenu();
+  const view = useEditorView();
+  const copy = () => block && view && navigator.clipboard.writeText(view.state.doc.textBetween(block.from, block.to, "\n"));
+  return <EditorMenuItem onClick={copy}>Copy text</EditorMenuItem>;
+}
+
+<BlockHandle onComment={openThread} lastEdited={() => ({ name: "Ada", when: "Today at 5:03 PM" })}>
+  <CopyTextItem />
+</BlockHandle>;
 ```
 
 ## Selecting several blocks
@@ -137,9 +169,11 @@ The menu's keys (⌘⌃L, ⌘⇧M, ⌘⇧⌥X) are `useBlockMenuKeys()`, which `
 With `defineBlockSelection` from `@editor-components/block-selection`, blocks can be selected as blocks rather than as their text. Each one gets `data-block-selected`, which `@editor-components/block-selection/styles.css` shades with `--editor-block-selection`. The handle of any selected block acts on all of them: dragging moves them together, and the menu's actions apply to each.
 
 ```tsx
+import { defineBasicExtension } from "@editor-components/basic";
 import { defineBlockSelection } from "@editor-components/block-selection";
+import { union } from "@editor-components/core";
 
-const extension = union(defineBasicExtension(), defineBlockSelection());
+const blocks = union(defineBasicExtension(), defineBlockSelection());
 ```
 
 <AttrTable head={["Keys", "Action"]} rows={api.blockSelectionKeys} />

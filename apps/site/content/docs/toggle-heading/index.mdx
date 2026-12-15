@@ -23,9 +23,6 @@ Set up the stylesheets once, as in [Installation](/docs/installation/). The arro
 
 ```tsx
 import { setToggleHeading } from "@editor-components/extensions/toggle-heading";
-import { defineBasicExtension } from "@editor-components/basic";
-
-const extension = defineBasicExtension();
 
 setToggleHeading({ level: 2 })(view.state, view.dispatch);
 ```
@@ -37,6 +34,21 @@ The slash menu's basic blocks offer Toggle heading 1, 2 and 3, and the block han
 A toggle heading is a `toggle_heading` node: a `heading`, then the blocks inside. Its heading is an ordinary `heading`, so an outline of the page still finds it.
 
 Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the page. Copying a folded toggle copies what is inside, and selecting text inside one unfolds it.
+
+## Anatomy
+
+A toggle heading needs only the extension; the arrow is drawn beside its heading. In the document it is a `toggle_heading` node, a `heading` and then the blocks it folds:
+
+```tsx
+import { defineBasicExtension } from "@editor-components/basic";
+import { Editor } from "@editor-components/react";
+
+const basic = defineBasicExtension();
+
+<Editor.Root extension={basic} defaultContent='<div data-node="toggle_heading"><h2>Details</h2><p>Folded under the heading.</p></div>'>
+  <Editor.Content />
+</Editor.Root>;
+```
 
 ## Styling
 

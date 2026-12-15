@@ -23,6 +23,7 @@ export interface StaticProps {
   content: Node | Record<string, unknown>;
   /** ProseMirror's `decorations` prop: decorations to draw, from the state drawn. */
   decorations?: (state: EditorState) => DecorationSource | null | undefined;
+  /** The parts inside: `Editor.Content` for the document. */
   children?: ReactNode;
 }
 

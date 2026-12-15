@@ -1,0 +1,127 @@
+---
+title: Theming
+description: Tokens, dark mode, the styles that ship, and restyling a component end to end.
+---
+
+import * as api from "@/docs/api";
+
+Every part reads the `--editor-*` tokens: CSS custom properties with light and dark defaults, in `@editor-components/react/tokens.css`. A theme is a set of tokens. [Styling](/docs/styling/) covers which stylesheets to import; this page covers the look.
+
+## Tokens
+
+Set a token on `:root` to change it everywhere, or on an element to change it inside that element only. The defaults are in the lowest cascade layer, so any token you set wins, whatever order the files load in:
+
+```css
+:root {
+  --editor-accent: #7c3aed;
+  --editor-radius: 10px;
+  --editor-menu-radius: 12px;
+}
+
+.compact-editor {
+  --editor-font-size: 14px;
+  --editor-block-gap: 0;
+}
+```
+
+Tokens fall back to more general ones: `--editor-menu-foreground` to `--editor-foreground`, a code block's background to `--editor-code-background`. Set the general one first, then the few you need to differ. Every token is in the [reference](#reference) below.
+
+With Tailwind CSS, `@editor-components/react/theme.css` adds utilities for the tokens (`bg-editor-menu-background`, `text-editor-muted`), which the registry's components use.
+
+## Dark mode
+
+The colors use `light-dark()`, so they follow the `color-scheme` of the element they are in:
+
+```css
+:root {
+  color-scheme: light dark; /* follow the system */
+}
+
+.dark {
+  color-scheme: dark; /* or force it, for a class-based toggle */
+}
+```
+
+A token you set can do the same: `--editor-accent: light-dark(#7c3aed, #a78bfa);`. With shadcn/ui, import `@editor-components/react/shadcn.css` instead: it points the tokens at shadcn/ui's variables (`--background`, `--popover`, `--primary`…), so the editor follows your theme and its `.dark` class.
+
+## Floating parts
+
+Menus, toolbars and popovers render in a portal, at the end of `document.body` by default. A token set on `:root` reaches them; one set on an element doesn't, because the portal is outside it. Give them a container inside the themed element:
+
+```tsx
+import { useState } from "react";
+import { Editor, PortalContainerProvider } from "@editor-components/react";
+import { defineBasicExtension } from "@editor-components/basic";
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+const extension = defineBasicExtension();
+
+export function ThemedEditor() {
+  const [portal, setPortal] = useState<HTMLDivElement | null>(null);
+  return (
+    <div className="compact-editor">
+      <PortalContainerProvider container={portal}>
+        <Editor.Root extension={extension}>
+          <Editor.Content aria-label="Notes" />
+          <SlashMenu />
+        </Editor.Root>
+      </PortalContainerProvider>
+      <div ref={setPortal} />
+    </div>
+  );
+}
+```
+
+## Styles that ship
+
+A style is a theme scoped to a class: tokens, and a few rules tokens can't express, in the `editor-components.styles` layer. `@editor-components/react` ships a few as examples of how far tokens go, each measured against the app it imitates:
+
+<AttrTable head={["Stylesheet", "Class"]} rows={api.shippedStyles} />
+
+Import one and put its class on an ancestor of the editor, and on the portal container:
+
+```css
+@import "@editor-components/react/styles/notion.css";
+```
+
+```tsx
+<div className="style-notion">{/* the editor, and its PortalContainerProvider's container */}</div>
+```
+
+Write your own the same way: a class that sets tokens. The [gallery](/gallery/) shows each style on every component.
+
+## Restyling a component
+
+Take the slash menu, and change it three ways, from the least to the most code.
+
+**1. Tokens.** Most of a menu's look is tokens: its surface, rows, highlight and motion.
+
+```css
+:root {
+  --editor-menu-background: light-dark(#fafaf9, #1c1917);
+  --editor-menu-radius: 12px;
+  --editor-menu-item-radius: 8px;
+  --editor-menu-highlight: light-dark(#ede9fe, #2e1065);
+  --editor-menu-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+}
+```
+
+**2. State attributes.** Every part names itself with `data-slot` and shows its state as `data-*` attributes, so plain CSS can reach what tokens don't. The [Autocomplete parts](/docs/autocomplete-parts/) list them:
+
+```css
+[data-slot="autocomplete-item"][data-highlighted] {
+  font-weight: 500;
+}
+
+[data-slot="autocomplete-list"][data-pending] {
+  opacity: 0.6;
+}
+```
+
+**3. The source.** The registry's component is a file in your project (`components/ui/slash-menu.tsx`). Change its markup or classes directly; it's yours. Or build your own menu on the [headless parts](/docs/autocomplete-parts/), as the registry's is.
+
+## Reference
+
+Every token, with its light and dark defaults, from `tokens.css`. A token not listed here falls back as its group's note says.
+
+<TokenTables />

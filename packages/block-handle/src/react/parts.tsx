@@ -17,7 +17,15 @@ function useHandle(part: string): UseBlockHandle {
  * nothing: put the parts in a popover of yours, open while `open` and anchored to `anchor`, with
  * `popupProps` on its popup.
  */
-export function Root({ value, children }: { value: UseBlockHandle; children?: ReactNode }) {
+export function Root({
+  value,
+  children,
+}: {
+  /** What `useBlockHandle()` returns, for the parts inside. */
+  value: UseBlockHandle;
+  /** The parts. */
+  children?: ReactNode;
+}) {
   return <HandleContext.Provider value={value}>{children}</HandleContext.Provider>;
 }
 

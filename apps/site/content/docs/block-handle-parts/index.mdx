@@ -1,0 +1,71 @@
+---
+title: Block Handle
+description: The + and drag buttons beside the block under the pointer.
+---
+
+import * as api from "@/docs/api";
+
+The handle's buttons: + adds a block below, and the drag button moves the block and opens its menu. They render no styles and position nothing, and take `render` as Base UI's parts do. [Block Handle](/docs/block-handle/) puts them in a popover with a menu.
+
+## Installation
+
+<PackageManagers install="-E @editor-components/block-handle@alpha @editor-components/react@alpha @editor-components/core@alpha @editor-components/extensions@alpha" />
+
+## Anatomy
+
+Import the parts and assemble them:
+
+```tsx
+import { BlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
+
+function MyHandle() {
+  const handle = useBlockHandle();
+  if (!handle.open) return null;
+  return (
+    <BlockHandle.Root value={handle}>
+      <div {...handle.popupProps}>
+        <BlockHandle.Add insertText="/">+</BlockHandle.Add>
+        <BlockHandle.Drag>⋮⋮</BlockHandle.Drag>
+      </div>
+    </BlockHandle.Root>
+  );
+}
+```
+
+Position the popup at `handle.anchor`, the block's first line. The editor needs `defineBlockHandle()`.
+
+## Hook
+
+```tsx
+import { useBlockHandle } from "@editor-components/block-handle/react";
+
+const handle = useBlockHandle();
+```
+
+<PropsTable rows={api.useBlockHandleResult} />
+
+## API Reference
+
+<AttrTable head={["Part", "What it is"]} rows={api.blockHandleParts} />
+
+### Root
+
+Gives the parts the handle from `useBlockHandle`. It renders nothing of its own and positions nothing: put the parts in a popover of yours, open while `open` and anchored to `anchor`, with `popupProps` on its popup.
+
+<PropsTable rows={api.blockHandleRootProps} />
+
+### Add
+
+The + beside the block: a click adds an empty block below it (⌥-click, above), another item of its kind beside a list item, and puts the cursor in it. A press keeps the text's focus. `data-slot="block-handle-add"`.
+
+<PropsTable rows={api.blockHandleAddProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.blockHandleAddData} />
+
+### Drag
+
+The ⋮⋮ beside the block: dragging it moves the block, and a click (not the press, which may start a drag) selects the block and opens its menu (`setMenuOpen(true)`), or leaves it closed when the press found it open. `data-slot="block-handle-drag"`, `data-dragging` while a block is dragged.
+
+<PropsTable rows={api.blockHandleDragProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.blockHandleDragData} />

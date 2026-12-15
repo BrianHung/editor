@@ -66,27 +66,24 @@ import { defineComposer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
+import { MentionMenu } from "@/components/ui/mention-menu";
 
 const message = union(defineComposer(), defineMessage());
-```
 
-```tsx
 <Editor.Root extension={message}>
   <MessageComposer placeholder="Message" onSend={({ text }) => post(text)}>
     <MessageComposer.Content />
     <MessageComposer.Footer>
-      <MessageComposer.Start>
-        <SlashButton />
-      </MessageComposer.Start>
       <MessageComposer.End>
-        <MyModelDropdown />
         <MessageComposer.Send />
       </MessageComposer.End>
     </MessageComposer.Footer>
     <MentionMenu people={people} />
   </MessageComposer>
-</Editor.Root>
+</Editor.Root>;
 ```
+
+`defineMessage` and `MessageComposer` live in the `message-composer.tsx` you copied, not in a package.
 
 The box's props are live: a new `onSend`, `placeholder` or `editing` applies on the next render. `onSend` gets the text, with line breaks as `\n`, the document and the files, and the box empties. Return a promise and the send stays pending until it settles; if it rejects, the text comes back. While a menu is open, Enter picks from it instead of sending.
 
@@ -105,6 +102,32 @@ function ModelSelect({ value, onChange }: { value: string; onChange: (model: str
   );
 }
 ```
+
+## Anatomy
+
+The box goes inside an editor; every other part, and any control of yours, goes inside the box:
+
+```tsx
+import { Editor } from "@editor-components/react";
+import { MessageComposer } from "@/components/message-composer";
+
+<Editor.Root extension={extension}>
+  <MessageComposer>
+    <MessageComposer.Header />
+    <MessageComposer.Attachments />
+    <MessageComposer.Content />
+    <MessageComposer.Footer>
+      <MessageComposer.Start />
+      <MessageComposer.End>
+        <MessageComposer.Cancel />
+        <MessageComposer.Send />
+      </MessageComposer.End>
+    </MessageComposer.Footer>
+  </MessageComposer>
+</Editor.Root>
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.composerParts} />
 
 ## Examples
 
@@ -139,19 +162,21 @@ Enter sends, Shift+Enter starts a line, and Escape cancels an edit. To send with
 ```tsx
 import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
 
 const message = union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
 
 <Editor.Root extension={message}>
-  <MessageComposer onSend={post}>…</MessageComposer>
+  <MessageComposer onSend={({ text }) => post(text)}>…</MessageComposer>
 </Editor.Root>;
 ```
 
-Enter then starts a line. Every key runs a named command, and [Keymap](/docs/keymap/) shows how to move one, unbind one, and build Slack's, ChatGPT's or Linear's keys from the same parts.
+Enter then starts a line. Every key runs a named command, and [Keymap](/docs/keymap/) shows how to move one, unbind one, and build other send keys from the same parts.
 
 ### Menus
 
-The `/`, `@` and `:` menus open at the caret by default. `menuAnchor="box"` opens them against the whole box, at its edge, as Slack's and Claude's do; an element of yours works too:
+The `/`, `@` and `:` menus open at the caret by default. `menuAnchor="box"` opens them against the whole box, at its edge; an element of yours works too:
 
 <ComponentPreview code={demo}>
   <MenuAnchorDemo />
@@ -172,14 +197,19 @@ With `defineComposer({ attachments: true })` and `upload`, files pasted, dropped
 </ComponentPreview>
 
 ```tsx
+import { defineComposer } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+import type { MediaUpload } from "@editor-components/media";
+import { Editor } from "@editor-components/react";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
+
+const upload: MediaUpload = async (file, { onProgress, signal }) => ({ src: await myStorage.put(file, { onProgress, signal }) });
+
 <Editor.Root extension={union(defineComposer({ attachments: true }), defineMessage())}>
-  <MessageComposer upload={upload} onSend={({ text, attachments }) => post(text, attachments.map((a) => a.src))}>
+  <MessageComposer upload={upload} onSend={({ text, attachments }) => save({ text, files: attachments.map((a) => a.src) })}>
     <MessageComposer.Attachments />
     <MessageComposer.Content />
     <MessageComposer.Footer>
-      <MessageComposer.Start>
-        <AttachButton />
-      </MessageComposer.Start>
       <MessageComposer.End>
         <MessageComposer.Send />
       </MessageComposer.End>
@@ -195,8 +225,8 @@ The tray's files are the box's state, not its text: they never become nodes, and
 ### Edit mode
 
 ```tsx
-<Editor.Root extension={message} defaultContent={original.doc}>
-  <MessageComposer editing onSend={save} onCancel={stopEditing}>
+<Editor.Root extension={extension} defaultContent={doc}>
+  <MessageComposer editing onSend={save} onCancel={() => save(null)}>
     <MessageComposer.Content autoFocus />
     <MessageComposer.Footer>
       <MessageComposer.End>
@@ -216,11 +246,13 @@ Every send runs the named command `sendMessage`: the key, `MessageComposer.Send`
 
 ```tsx
 import { defineComposer, refuseSend } from "@editor-components/composer";
+import { union } from "@editor-components/core";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
 
 // Over 4,000 characters, nothing sends, and trying says why.
 const message = union(defineComposer(), refuseSend((state) => (state.doc.textContent.length > 4000 ? "Too long" : null)), defineMessage());
 
-<MessageComposer onSend={post} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
+<MessageComposer onSend={({ text }) => post(text)} onRefused={(reason) => toast(reason)}>…</MessageComposer>;
 ```
 
 A rule only answers: whatever asks whether the box can send (`canSend`, the Send button drawing itself) asks it, often, and nothing sends; `onRefused` is called once, when a send is refused. It is ProseMirror's rule that a command called without `dispatch` only answers, made into the API, so a toast can't show on a dry run. While a rule refuses, `canSend` is false, `useComposer().refusal` has the reason for a hint by the box, and the box and Send have `data-refused`; Send stays enabled, so pressing it says why.

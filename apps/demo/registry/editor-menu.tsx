@@ -182,8 +182,11 @@ export function useMenuFocus({ escapeTo = "button" }: { escapeTo?: "button" | "t
 
 export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.Popup>, "className"> {
   className?: string;
+  /** Which side of the trigger it opens on. Default `"bottom"`. */
   side?: ComponentProps<typeof Menu.Positioner>["side"];
+  /** How it lines up with the trigger. Default `"start"`. */
   align?: ComponentProps<typeof Menu.Positioner>["align"];
+  /** Its distance from the trigger, in pixels. Default `4`. */
   sideOffset?: number;
   /** What it opens against, when not its trigger: the whole message box, say. */
   anchor?: ComponentProps<typeof Menu.Positioner>["anchor"];

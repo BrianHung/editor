@@ -357,11 +357,11 @@ export interface PageEditorProps extends Omit<PageEditorRootProps, "children">, 
   label?: string;
   /**
    * What the `@` menu offers after the days: people and pages, each a section listed or searched
-   * for (`MentionSection`), as Notion's offers. Only days when unset.
+   * for (`MentionSection`). Only days when unset.
    */
   mentions?: MentionSection[];
   /**
-   * Comment on the selection, as Notion's toolbar and block menu do: anchor a thread to it
+   * Comment on the selection: anchor a thread to it
    * (`addComment` from `@editor-components/comments`) and open your composer. Shows Comment in the
    * toolbar and in each block's menu, where the block's text is selected first.
    */

@@ -1,0 +1,77 @@
+---
+title: Calendar
+description: A month of days to pick from, drawn with the editor's menu tokens.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/calendar.tsx?raw";
+
+shadcn's Base UI Calendar (react-day-picker, as shadcn composes it), drawn with the editor's `--editor-menu-*` tokens so it matches the menus around it. The [Date Picker](/docs/date-picker/) uses it. A cell is `--editor-calendar-cell-size` (2rem) with `--editor-calendar-cell-radius` (6px) corners; the picked day is in the accent.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/calendar.json" />
+
+Adds `components/ui/calendar.tsx` and installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="calendar" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/calendar.tsx" label="calendar.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="calendar" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { useState } from "react";
+import { Calendar } from "@/components/ui/calendar";
+
+export function DueDate() {
+  const [day, setDay] = useState<Date | undefined>();
+  return <Calendar mode="single" selected={day} onSelect={setDay} />;
+}
+```
+
+It takes every `DayPicker` prop from react-day-picker: `mode="range"`, `locale`, `weekStartsOn`, `disabled` days.
+
+## Anatomy
+
+```tsx
+import { Calendar, CalendarDayButton } from "@/components/ui/calendar";
+
+<Calendar mode="single" components={{ DayButton: CalendarDayButton }} />;
+```
+
+`CalendarDayButton` is each day's button, which `Calendar` uses by default: the picked day, or a range's ends, in the accent, the days between on a band. Replace it through `components` to draw days your own way.
+
+## API Reference
+
+`Calendar` takes [react-day-picker's props](https://daypicker.dev/api/type-aliases/DayPickerProps); `className` and `classNames` add to its own.

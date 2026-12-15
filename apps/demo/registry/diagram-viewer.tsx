@@ -63,6 +63,7 @@ export function DiagramActions({ className }: DiagramActionsProps) {
 export interface DiagramViewerProps {
   /** The diagram to show, or null while closed. */
   diagram: SVGSVGElement | null;
+  /** Called on Escape, a click outside, or the bar's close button. */
   onClose: () => void;
 }
 

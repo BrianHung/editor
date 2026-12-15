@@ -70,9 +70,19 @@ import { PageEditor } from "@/components/page-editor";
 
 ## Anatomy
 
-`PageEditor` is an arrangement of its parts and the menus, each a registry item of its own. Arrange them yourself to put a header or a title before the text, or menus of your own in place of the defaults:
+`PageEditor` is its parts and the menus, each a registry item of its own. Assemble them yourself to put a header or a title before the text, or your own menus in place of the defaults:
 
 ```tsx
+import { definePage, openLink, PageEditor } from "@/components/page-editor";
+import { PageHeader } from "@/components/page-header";
+import { BlockHandle } from "@/components/ui/block-handle";
+import { EmojiMenu } from "@/components/ui/emoji-menu";
+import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
+import { MentionMenu } from "@/components/ui/mention-menu";
+import { SlashMenu } from "@/components/ui/slash-menu";
+
+const page = definePage({ title: "Untitled" });
+
 <PageEditor.Root extension={page} defaultContent={content}>
   <PageHeader />
   <PageEditor.Content />
@@ -120,9 +130,10 @@ pageAttrsOf(view.state).fullWidth; // true
 
 ### Your own blocks
 
-`definePage()` is the page's extensions; its options change the placeholder and the menus typing opens. The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension. A `/` menu that offers fewer goes in the default one's place:
+`definePage()` is the page's extensions. It lives in the `page-editor.tsx` you copied, not in a package, so it is yours to change; its options set the placeholder, a title, uploads, embeds, mentions and which blocks and lists the page has ([definePage](#definepage)). The `/` menu, Turn into and the toolbar offer the block types its extensions add, so a block of your own is one more extension. A `/` menu that offers fewer goes in the default one's place:
 
 ```tsx
+import type { BlockType } from "@editor-components/extensions/block-types";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { SlashMenu } from "@/components/ui/slash-menu";
 
@@ -138,9 +149,12 @@ const noMath = (type: BlockType) => type.group !== "math";
 
 ### Mentions
 
-`@` opens a mention menu, as in Notion: days first (@today, @next friday), then the people and pages you pass as `mentions`, each section listed or searched for. With the parts, a `MentionMenu` of your own goes in its place, or none.
+`@` opens a mention menu: days first (@today, @next friday), then the people and pages you pass as `mentions`, each section listed or searched for. With the parts, a `MentionMenu` of your own goes in its place, or none.
 
 ```tsx
+import { PageEditor } from "@/components/page-editor";
+import { personMention } from "@/components/ui/mention-menu";
+
 <PageEditor
   mentions={[
     { name: "People", items: people.map(personMention) },

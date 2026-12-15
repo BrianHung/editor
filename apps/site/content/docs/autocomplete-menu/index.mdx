@@ -1,0 +1,140 @@
+---
+title: Autocomplete Menu
+description: The list a trigger character opens under its query, ready-made or from its parts.
+---
+
+import * as api from "@/docs/api";
+import source from "@/registry/autocomplete-menu.tsx?raw";
+
+The menu the [Slash Menu](/docs/slash-menu/), [Mention Menu](/docs/mention-menu/), [Emoji](/docs/emoji/) menu, [Paste Menu](/docs/paste-menu/) and the [Message Composer](/docs/message-composer/) are built on. It shows the completion list of `@editor-components/autocomplete` in a Base UI popover under the query: rows under their sections, a preview beside the highlighted row, placeholder rows while a slow source searches, and a footer. Focus stays in the text; the arrows move the highlight and Enter picks.
+
+## Installation
+
+<TabPanels label="Installation">
+
+<TabPanel label="Command">
+
+<PackageManagers dlx="shadcn@latest add https://editor-components.brianhung.me/r/autocomplete-menu.json" />
+
+Adds `components/ui/autocomplete-menu.tsx` and installs the packages and items it uses.
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Install the packages.">
+
+<RegistryInstall items="autocomplete-menu" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
+
+<CodeTabs collapse={10}>
+  <Code title="components/ui/autocomplete-menu.tsx" label="autocomplete-menu.tsx" code={source} />
+</CodeTabs>
+
+<RegistryNeeds items="autocomplete-menu" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
+
+## Usage
+
+```tsx
+import { defineAutocomplete } from "@editor-components/autocomplete";
+import { union } from "@editor-components/core";
+import { defineBasicExtension } from "@editor-components/basic";
+import { Editor } from "@editor-components/react";
+import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+
+const editor = union(defineBasicExtension(), defineAutocomplete({ sources: [/* your completion sources */] }));
+
+export function Notes() {
+  return (
+    <Editor.Root extension={editor}>
+      <Editor.Content />
+      <AutocompleteMenu trigger="/" aria-label="Commands" />
+    </Editor.Root>
+  );
+}
+```
+
+`AutocompleteMenu` alone is the usual arrangement: the card, its rows under their sections, and the highlighted row's preview. It closes when nothing matches. Each source is a completion source from `@editor-components/autocomplete`, such as the Slash Menu's `useSlashCompletions()`; `trigger` picks which lists this menu shows, so one editor can have a menu per character.
+
+## Anatomy
+
+For an empty state, placeholder rows, a footer or another popover, arrange the parts yourself:
+
+```tsx
+import { AutocompleteMenu, MenuRow } from "@/components/ui/autocomplete-menu";
+
+<AutocompleteMenu.Root trigger="/" openWhenEmpty openWhilePending>
+  <AutocompleteMenu.Positioner>
+    <AutocompleteMenu.Popup menu="blocks">
+      <AutocompleteMenu.List aria-label="Blocks">
+        {(option) => (
+          <AutocompleteMenu.Item>
+            <MenuRow option={option} />
+          </AutocompleteMenu.Item>
+        )}
+      </AutocompleteMenu.List>
+      <AutocompleteMenu.Empty>No results</AutocompleteMenu.Empty>
+      <AutocompleteMenu.Pending />
+      <AutocompleteMenu.Footer>
+        <AutocompleteMenu.CloseItem />
+      </AutocompleteMenu.Footer>
+    </AutocompleteMenu.Popup>
+    <AutocompleteMenu.Preview />
+  </AutocompleteMenu.Positioner>
+</AutocompleteMenu.Root>;
+```
+
+<AttrTable head={["Part", "What it is"]} rows={api.autocompleteMenuParts} />
+
+`useAutocompleteMenu()` reads the nearest `Root` for a popover of your own: `open`, the options, `anchor` at the query and `popupProps`. `MenuPlacement` around the menus sets where every `Positioner` inside opens, such as above a message box.
+
+## API Reference
+
+### AutocompleteMenu
+
+<PropsTable rows={api.autocompleteMenuProps} />
+
+### AutocompleteMenu.Root
+
+<PropsTable rows={api.autocompleteMenuRootProps} />
+
+### AutocompleteMenu.Positioner
+
+<PropsTable rows={api.autocompleteMenuPositionerProps} />
+
+### AutocompleteMenu.Popup
+
+<PropsTable rows={api.autocompleteMenuPopupProps} />
+
+### AutocompleteMenu.List
+
+<PropsTable rows={api.autocompleteMenuListProps} />
+
+### AutocompleteMenu.Pending
+
+<PropsTable rows={api.autocompleteMenuPendingProps} />
+
+### AutocompleteMenu.CloseItem
+
+<PropsTable rows={api.autocompleteMenuCloseItemProps} />
+
+### MenuCompletion
+
+What a source's completions may carry for a row, beside a completion's `label` and `detail`:
+
+<PropsTable rows={api.menuCompletion} />

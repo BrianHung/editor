@@ -33,6 +33,7 @@ npx changeset version                   # versions and changelogs, as the versio
 npm run build:packages
 npm run check:exports
 npm run check:pack                      # what each tarball holds, its size, and publint
+npm run check:install                   # the docs' quickstarts, installed from the tarballs into fresh apps, built
 npm run release:prepare                 # exports resolve to dist, as published
 npm run release:dry-run                 # npm publish --dry-run for each package, under the alpha tag
 ```

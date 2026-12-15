@@ -15,7 +15,15 @@ function useControls(part: string) {
  * Controls over the editor's tables, from `useTableControls()`: grips for the hovered row and
  * column and "+" bars, placed where `tableAnchor` says.
  */
-export function Root({ value, children }: { value: UseTableControls; children?: ReactNode }) {
+export function Root({
+  value,
+  children,
+}: {
+  /** What `useTableControls()` returns, for the parts inside. */
+  value: UseTableControls;
+  /** The parts. */
+  children?: ReactNode;
+}) {
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
@@ -23,7 +31,14 @@ export function Root({ value, children }: { value: UseTableControls; children?: 
  * The grip of the hovered row (axis "row") or column (axis "column"): clicked, it opens its menu;
  * dragged, it moves its line. `data-dragging` while it's dragged.
  */
-export function Grip({ axis, onClick, ...props }: { axis: TableAxis } & ComponentPropsWithoutRef<"button">) {
+export function Grip({
+  axis,
+  onClick,
+  ...props
+}: {
+  /** Whether it is the hovered row's grip or the hovered column's. */
+  axis: TableAxis;
+} & ComponentPropsWithoutRef<"button">) {
   const { hovered: h, menu, setMenuOpen, dragging, moving, getMoveProps } = useControls("Grip");
   if (!h || dragging) return null;
   const line = axis === "row" ? h.row : h.column;
@@ -53,7 +68,14 @@ export function Grip({ axis, onClick, ...props }: { axis: TableAxis } & Componen
  * ("column"); dragged, it adds several, or back in removes the empty ones at the end. `data-near`
  * while the pointer is in the last column (or the last row, outside the last column); `data-dragging` while it's dragged.
  */
-export function Add({ axis, onClick, ...props }: { axis: TableAxis } & ComponentPropsWithoutRef<"button">) {
+export function Add({
+  axis,
+  onClick,
+  ...props
+}: {
+  /** Whether it adds rows under the table (`row`) or columns at its right (`column`). */
+  axis: TableAxis;
+} & ComponentPropsWithoutRef<"button">) {
   const { hovered: h, append, dragging, getDragProps } = useControls("Add");
   if (!h) return null;
   const lastColumn = h.column.index === h.column.count - 1;
