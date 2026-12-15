@@ -82,7 +82,13 @@ export interface Highlighter {
  * re-tokenized, and those the `touched` ranges cover (mapping dropped their decorations); any other
  * is tokenized whole. With `touched` null, it is tokenized whole whatever it was.
  */
-export function highlight({ pierre, theme, tokenizers, guess }: Highlighter, node: Node, pos: number, touched: readonly [number, number][] | null, redraw: Redraw) {
+export function highlight(
+  { pierre, theme, tokenizers, guess }: Highlighter,
+  node: Node,
+  pos: number,
+  touched: readonly [number, number][] | null,
+  redraw: Redraw,
+) {
   const { decorations, remove, add } = redraw;
   const language = languageOf(node, guess);
   const text = node.textContent;

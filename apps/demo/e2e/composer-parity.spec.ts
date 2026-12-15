@@ -172,6 +172,20 @@ for (const style of ["Claude", "ChatGPT"] as const) {
   });
 }
 
+test("Claude: a reply's actions show once it has ended, and the mark only under the last reply", async ({ page }) => {
+  const { scene } = await box(page, "Claude", 1);
+  const actions = scene.locator("[data-slot=reply-actions]");
+  const replies = await actions.count();
+  await expect(scene.locator("[data-slot=reply-mark]")).toHaveCount(1);
+  await page.keyboard.type("Tell me more");
+  await page.keyboard.press("Enter");
+  await expect(scene.getByRole("button", { name: "Stop" })).toBeVisible();
+  await expect(actions).toHaveCount(replies);
+  await expect(scene.locator("[data-slot=reply-mark]")).toHaveCount(1);
+  await scene.getByRole("button", { name: "Stop" }).click();
+  await expect(actions).toHaveCount(replies + 1);
+});
+
 test("Claude: ```js and Shift+Enter starts code in that language, highlighted; `> ` quotes; ⌘B and ⌘I do nothing", async ({ page }) => {
   const { text } = await box(page, "Claude");
   await page.keyboard.type("```js");

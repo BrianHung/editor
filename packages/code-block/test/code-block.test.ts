@@ -122,7 +122,7 @@ test('with fenceOn "enter", ``` stays text until Enter, and the block takes the 
 });
 
 test('with fenceOn "space", ``` and a space open a block at once, in the language typed between; Enter still does', () => {
-  const { type, press, doc, view } = plain({ fenceOn: "space", defaultLanguage: "ts" });
+  const { type, doc, view } = plain({ fenceOn: "space", defaultLanguage: "ts" });
   type("```");
   expect(doc()).toBe('doc(paragraph("```"))');
   type(" const a");

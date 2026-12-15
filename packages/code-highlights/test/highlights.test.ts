@@ -177,10 +177,7 @@ test("a code block turned into a paragraph loses its colours", () => {
 });
 
 test("guessLanguage highlights a block without a language as what its code looks like, leaving its language empty, and follows the code", () => {
-  const guessing = union(
-    defineBasicExtension(),
-    defineCodeHighlights({ highlights, guessLanguage: (code) => (/\bconst\b/.test(code) ? "javascript" : null) }),
-  );
+  const guessing = union(defineBasicExtension(), defineCodeHighlights({ highlights, guessLanguage: (code) => (/\bconst\b/.test(code) ? "javascript" : null) }));
   let state = stateWith("x = 1", "", guessing);
   expect(tokens(state)).toEqual([]);
   state = state.apply(state.tr.insertText("const ", blockStart));

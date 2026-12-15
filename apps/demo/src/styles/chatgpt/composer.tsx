@@ -182,8 +182,8 @@ export function ChatGPTComposer({
                 <SFArrowUp size={18} />
               </MessageComposer.Send>
             </MessageComposer.End>
-            {/* ⤢ at the top corner once the text runs past a line, as ChatGPT's. */}
-            <MessageComposer.Expand className="absolute top-2 right-2 hidden group-data-multiline/composer:flex" />
+            {/* ⤢ at the top corner once the text runs past a line, as ChatGPT's: its arrows ↗↙. */}
+            <MessageComposer.Expand className="absolute top-2 right-2 hidden group-data-multiline/composer:flex [&_svg]:-scale-x-100" />
             <ChatGPTMenus anchor={box} side={menuSide} />
             {children}
           </MessageComposer>

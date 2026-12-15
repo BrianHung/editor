@@ -45,7 +45,7 @@ export const outdentListItem: Command = (state, dispatch, view) => {
   const into = range && range.depth >= 2 && $from.node(range.depth - 1).type === item ? $from.node(range.depth - 2) : null;
   if (!range || !into || into.type === range.parent.type || !dispatch) return liftListItem(item)(state, dispatch, view);
   const lifted: Transaction[] = [];
-  if (!liftListItem(item)(state, (tr) => lifted.push(tr), view) || !lifted[0]) return false;
+  if (!liftListItem(item)(state, (tr) => void lifted.push(tr), view) || !lifted[0]) return false;
   dispatch(keepListKind(lifted[0], range.parent).scrollIntoView());
   return true;
 };
@@ -59,7 +59,9 @@ function keepListKind(tr: Transaction, own: Node): Transaction {
   const first = $from.index(depth);
   const last = $to.index(depth);
   const items: Node[] = [];
-  list.forEach((child) => items.push(child));
+  list.forEach((child) => {
+    items.push(child);
+  });
   const before = items.slice(0, first);
   const after = items.slice(last + 1);
   const parts = [...(before.length ? [list.copy(Fragment.from(before))] : []), own.copy(Fragment.from(items.slice(first, last + 1)))];

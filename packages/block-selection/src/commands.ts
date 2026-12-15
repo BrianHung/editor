@@ -21,7 +21,7 @@ export const clearBlockSelection: Command = (state, dispatch, view) => {
   if (!isBlockSelection(selection)) return false;
   if (dispatch) {
     dispatch(state.tr.setSelection(Selection.findFrom(state.doc.resolve(selection.headBlock), 1) ?? Selection.atStart(state.doc)));
-    (view?.dom as HTMLElement | undefined)?.blur();
+    view?.dom.blur();
   }
   return true;
 };
