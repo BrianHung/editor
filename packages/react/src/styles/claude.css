@@ -177,6 +177,9 @@
     /* The text grows with the window, as Claude's: 24rem at most, less as the window gets shorter
        (223px at 645px tall), with Claude's 1rem of bleed; then it scrolls */
     --editor-composer-max-height: calc(max(1.75rem, min(24rem, 68vh - 14rem, 100vh - 25.5rem)) + 1rem);
+    /* The reply box under a conversation stops sooner, as Claude's: seven lines and 1.75rem, 40svh at
+       most, and half a rem of bleed (183px of text) */
+    --editor-composer-docked-max-height: calc(max(1.75rem, min(24rem, 7lh + 1.75rem, 40svh)) + 0.5rem);
     --editor-send-background: #c6613f;
     --editor-send-foreground: #fff;
     --editor-send-radius: 8px;
@@ -292,17 +295,20 @@
     --editor-code-block-background: rgb(40 44 52);
     --editor-code-block-foreground: rgb(171 178 191);
     --editor-code-text: rgb(171 178 191);
-    --editor-code-comment: rgb(127 132 142);
-    --editor-code-keyword: rgb(198 120 221);
-    --editor-code-operator: rgb(86 182 194);
+    /* As Claude colors code in its box, measured: names and numbers orange, strings green, comments
+       grey and italic; keywords, operators and calls stay the text's */
+    --editor-code-comment: #5c6370;
+    --editor-code-comment-font-style: italic;
+    --editor-code-keyword: currentColor;
+    --editor-code-operator: currentColor;
     --editor-code-punctuation: rgb(171 178 191);
-    --editor-code-string: rgb(152 195 121);
+    --editor-code-string: #98c379;
     --editor-code-regex: rgb(86 182 194);
-    --editor-code-number: rgb(209 154 102);
+    --editor-code-number: #d19a66;
     --editor-code-constant: rgb(209 154 102);
-    --editor-code-function: rgb(97 175 239);
+    --editor-code-function: currentColor;
     --editor-code-type: rgb(229 192 123);
-    --editor-code-variable: rgb(224 108 117);
+    --editor-code-variable: #d19a66;
     --editor-code-property: rgb(224 108 117);
     --editor-code-attribute: rgb(209 154 102);
     --editor-code-tag: rgb(224 108 117);

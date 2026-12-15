@@ -1,6 +1,7 @@
 import { Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponents } from "@editor-components/react";
+import { useEffect, useRef } from "react";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFClock } from "sf-symbols-lib/monochrome/SFClock";
@@ -68,6 +69,12 @@ const REPLY = [
 export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
   const { messages, send: reply, stop, streaming } = useConversation(view === "chat" ? CONVERSATION : [], REPLY);
   const send: StyleComposerProps["onSend"] = reply;
+  // The newest message in view, as the reply grows.
+  const list = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls as the messages change
+  useEffect(() => {
+    list.current?.scrollTo({ top: list.current.scrollHeight });
+  }, [messages]);
   const composer = messages.length ? (
     <div className="@container/claude-box flex w-full flex-col gap-2">
       <ClaudeComposer docked placeholder="Reply" onSend={send} streaming={streaming} onStop={stop} />
@@ -107,7 +114,7 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
               Share
             </span>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-4">
+          <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-4">
             <div className="mx-auto flex max-w-[768px] flex-col gap-6 pt-4 pb-6">
               {messages.map((m, index) =>
                 m.role === "user" ? (

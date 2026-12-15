@@ -11,6 +11,7 @@ const STATES = new Set(
     "active",
     "block-selected",
     "copied",
+    "docked",
     "cover",
     "dragging",
     "empty",

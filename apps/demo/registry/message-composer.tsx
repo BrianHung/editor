@@ -98,6 +98,11 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
   menuSide?: "top" | "bottom";
   /** Whether `:` offers emoji. Default true. */
   emoji?: boolean;
+  /**
+   * Whether the box sits under a conversation, as a reply box (`data-docked`): its text then scrolls
+   * past --editor-composer-docked-max-height, where a style sets one.
+   */
+  docked?: boolean;
 }
 
 /**
@@ -111,7 +116,7 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
  * against `menuAnchor`.
  */
 const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComposerProps>(function Root(
-  { className, menuSide = "top", emoji = true, children, ...props },
+  { className, menuSide = "top", emoji = true, docked, children, ...props },
   ref,
 ) {
   // Menus above the text open above the whole box, not over its top edge.
@@ -128,6 +133,7 @@ const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComp
     <ComposerPrimitive.Root
       ref={boxRef}
       data-slot="message-composer"
+      data-docked={docked ? "" : undefined}
       className={cn(
         "group/composer flex flex-col gap-(--editor-composer-gap) rounded-editor-composer border-(length:--editor-composer-border-width) border-editor-composer-border bg-editor-composer-background p-(--editor-composer-padding) shadow-editor-composer transition-[border-color,box-shadow] duration-(--editor-composer-duration) ease-(--editor-composer-easing) focus-within:border-editor-composer-focus-border focus-within:shadow-editor-composer-focus motion-reduce:transition-none",
         className,
@@ -156,7 +162,7 @@ function MenuAnchorPlacement({ children }: { children: ReactNode }) {
   );
 }
 
-/** The text, scrolling past --editor-composer-max-height; expanded (`Expand`), as tall as --editor-composer-expanded-height. */
+/** The text, scrolling past --editor-composer-max-height (--editor-composer-docked-max-height in a docked box); expanded (`Expand`), as tall as --editor-composer-expanded-height. */
 const Content = forwardRef<ComponentRef<typeof ComposerPrimitive.Content>, ComponentProps<typeof ComposerPrimitive.Content>>(function Content(
   { className, ...props },
   ref,
@@ -166,7 +172,7 @@ const Content = forwardRef<ComponentRef<typeof ComposerPrimitive.Content>, Compo
       ref={ref}
       // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does; a list's items keep a little air.
       className={cn(
-        "max-h-(--editor-composer-max-height) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
+        "max-h-(--editor-composer-max-height) group-data-docked/composer:max-h-(--editor-composer-docked-max-height,var(--editor-composer-max-height)) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-(--editor-composer-min-height,0) flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
         className as string,
       )}
       {...props}

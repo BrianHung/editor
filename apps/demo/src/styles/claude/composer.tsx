@@ -69,6 +69,7 @@ import {
 import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
 import { defineMessage, MessageComposer, useFilePicker } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
+import { guessLanguage } from "../guess-language";
 import type { StyleComposerProps } from "../style";
 import { HOVER, MUTED, TEXT } from "./colors";
 
@@ -279,7 +280,8 @@ const claudeMessage = () =>
       tableText: "lines",
       history: { groupWords: true },
     }),
-    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, options: { theme: cssVariablesTheme } }),
+    // A bare fence is highlighted as what it looks like, as Claude's is.
+    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, options: { theme: cssVariablesTheme }, guessLanguage }),
   );
 
 /** A button's name under it, near-black in both modes, after 300ms; then the key that does the same, dimmed. */
@@ -710,6 +712,7 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
           emoji={false}
           menuAnchor="box"
           upload={upload}
+          docked
           className="w-full flex-row items-end border-0 data-attachments:flex-wrap data-multiline:flex-wrap [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]"
         >
           {/* Files above the line, on a row of their own while there are any. */}
@@ -718,7 +721,7 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
             <UploadingAddMenu />
           </MessageComposer.Start>
           {/* Multiline, the text takes a row of its own above + and the buttons, as Claude's does. */}
-          <MessageComposer.Content className="py-[3.5px] pr-1.5 pl-3.5 group-data-multiline/composer:order-first group-data-multiline/composer:mb-2 group-data-multiline/composer:basis-full group-data-multiline/composer:pt-1.5" />
+          <MessageComposer.Content className="py-[3.5px] pr-1.5 pl-2 group-data-multiline/composer:order-first group-data-multiline/composer:mb-2 group-data-multiline/composer:basis-full" />
           <MessageComposer.End className="gap-1 group-data-multiline/composer:ml-auto" style={{ color: TEXT }}>
             <span className="flex items-center gap-2 @max-[400px]/claude-box:hidden">
               <VoiceWhileTyping />

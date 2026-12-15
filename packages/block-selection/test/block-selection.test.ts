@@ -419,6 +419,26 @@ test("Shift-↑ from an item's child takes in the whole item, and Delete deletes
   expect(blocks(view)).toEqual(["before", "after"]);
 });
 
+test("Shift-↑ from the block under an open list steps into it a line at a time, as Notion's does, then takes the whole item; Shift-↓ steps back", () => {
+  const { view, press } = page(doc(p("before"), ul(li(p("title"), p("x"), p("y"))), p("after<a>")));
+  press("Escape");
+  press("Shift-ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["y", "after"]);
+  expect(status()).toBe("2 blocks selected");
+  press("Shift-ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["x", "y", "after"]);
+  press("Shift-ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["titlexy", "after"]);
+  press("Shift-ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["x", "y", "after"]);
+  press("Shift-ArrowDown");
+  press("Shift-ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["after"]);
+  press("Shift-ArrowUp");
+  press("Backspace");
+  expect(blocks(view)).toEqual(["before", "titlex"]);
+});
+
 test("Delete over blocks selected as such takes those blocks alone: an item's title, made with create, leaves its children", () => {
   const start = doc(p("before"), ul(li("<a>", p("title"), p("x"))), p("after"));
   const { view, press } = page(start);

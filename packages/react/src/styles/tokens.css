@@ -326,7 +326,8 @@
     /* Header cells, and the header row while it stays in view over a long table; opaque, as rows pass
        under it. Unset, with a fallback: the line under it then, --editor-table-header-stuck-shadow (a
        1px rule in --editor-border). Selected cells: unset, with a fallback, --editor-table-selection (to
-       --editor-block-selection) */
+       --editor-block-selection); around the selected range, --editor-table-selection-outline (to
+       transparent), --editor-table-selection-outline-width (to 2px) */
     --editor-table-header-background: light-dark(#fafafa, #1f1f1f);
     --editor-table-header-foreground: inherit;
     --editor-table-header-font-weight: 600;
@@ -589,6 +590,8 @@
     --editor-composer-gap: 0.5rem;
     --editor-composer-text-inset: 0.25rem;
     --editor-composer-max-height: 12rem;
+    /* Unset, with fallbacks: --editor-composer-docked-max-height, a reply box's cap (`docked`), to
+       --editor-composer-max-height; --editor-composer-min-height, the text's least height, to 0 */
     /* Around the row of buttons under the text, inside the box's own padding */
     --editor-composer-footer-padding: 0;
     /* How its border and shadow change as it takes and loses focus (0ms: at once) */
