@@ -25,6 +25,7 @@ import {
   useState,
 } from "react";
 import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
+import { SFPencil } from "sf-symbols-lib/monochrome/SFPencil";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
 import { SFArrowUpRightSquare } from "sf-symbols-lib/monochrome/SFArrowUpRightSquare";
@@ -65,7 +66,7 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
-import { useComposer } from "@editor-components/composer/react";
+import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
 import { useFilePicker } from "@/lib/file-picker";
@@ -198,8 +199,28 @@ export const ClaudeMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>
   );
 });
 
-// Pasted text on its own chip: its first line, "Pasted · N lines", Edit.
-const pastedOrFile = (attachment: { pasted: boolean }) => (attachment.pasted ? <MessageComposer.PastedAttachment /> : <MessageComposer.Attachment />);
+/**
+ * Pasted text as Claude's chip: no icon, a shade lighter than the box, its first line and "Pasted ·
+ * N lines"; Edit, a pencil, and × as dark circles over its top corner on hover.
+ */
+const CLAUDE_PASTED =
+  "max-w-72 border-transparent pl-3.5 [--editor-attachment-background:light-dark(rgb(0_0_0/0.04),rgb(255_255_255/0.06))] [--editor-attachment-remove-background:light-dark(#fff,#262626)] [--editor-attachment-remove-foreground:var(--editor-foreground)]";
+const CORNER =
+  "absolute -top-1.5 right-5 flex size-5 items-center justify-center rounded-full bg-(--editor-attachment-remove-background) text-(--editor-attachment-remove-foreground) opacity-0 outline-none focus-visible:opacity-100 group-hover/attachment:opacity-100 group-focus/attachment:opacity-100 [@media(hover:none)]:opacity-100";
+const pastedOrFile = (attachment: { pasted: boolean }) =>
+  attachment.pasted ? (
+    <MessageComposer.PastedAttachment
+      icon={null}
+      className={CLAUDE_PASTED}
+      action={
+        <ComposerPrimitive.AttachmentEdit className={CORNER}>
+          <SFPencil size={10} />
+        </ComposerPrimitive.AttachmentEdit>
+      }
+    />
+  ) : (
+    <MessageComposer.Attachment />
+  );
 
 const claudeMessage = () =>
   union(
@@ -700,6 +721,7 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
             <UploadingAddMenu />
             {/* On a phone, Dictate goes to the + menu, and the model comes into the row from under the box. */}
             <span className="ml-auto flex items-center gap-2 @max-[400px]/claude-box:hidden">
+              <VoiceWhileTyping />
               <Dictate />
               <Microphone />
             </span>

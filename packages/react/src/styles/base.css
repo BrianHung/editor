@@ -98,6 +98,9 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre, blockquote, aside) {
     margin-block: calc(var(--editor-block-gap) + var(--editor-block-padding-block)) var(--editor-block-padding-block);
   }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre) {
+    margin-block: var(--editor-code-block-margin-block, calc(var(--editor-block-gap) + var(--editor-block-padding-block)) var(--editor-block-padding-block));
+  }
 
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1, h2, h3, h4, h5, h6) {
     font-weight: var(--editor-heading-weight);
@@ -107,6 +110,7 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
     font-size: var(--editor-h1-size);
+    line-height: var(--editor-h1-line-height, var(--editor-heading-line-height));
     margin-block-start: var(--editor-h1-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
@@ -193,8 +197,9 @@
   }
 
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote) {
-    border-inline-start: 3px solid currentColor;
+    border-inline-start: var(--editor-quote-border, 3px solid currentColor);
     padding: var(--editor-quote-padding);
+    color: var(--editor-quote-foreground, inherit);
   }
 
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
@@ -211,7 +216,8 @@
     background: var(--editor-code-block-background, var(--editor-code-background));
     padding: var(--editor-code-block-padding-block) var(--editor-code-block-padding-inline);
     font-family: var(--editor-font-mono);
-    font-size: 0.85em;
+    font-size: var(--editor-code-block-font-size, 0.85em);
+    line-height: var(--editor-code-block-line-height, inherit);
     tab-size: var(--editor-code-tab-size, inherit);
     /* Its lines don't size the column: where the editor is sized by its content (a flex or grid item, as
        on a phone), a long line would widen the column past the screen. The block takes the column's

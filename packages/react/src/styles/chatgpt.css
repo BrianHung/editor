@@ -240,4 +240,20 @@
     color: inherit;
     text-decoration: none;
   }
+
+  /* Inside the box, as ChatGPT draws what is typed there (a reply keeps the page's look): a heading at
+   * 24/26, code on black in 12/20 padded 8px and rounder, a quote 12px in past a thin grey rule.
+   * Measured in dark; light is code on a light grey. */
+  .style-chatgpt [data-slot="message-composer"] {
+    --editor-h1-size: 24px;
+    --editor-h1-line-height: 26px;
+    --editor-code-block-background: light-dark(#f9f9f9, #000);
+    --editor-code-block-radius: 12px;
+    --editor-code-block-font-size: 12px;
+    --editor-code-block-line-height: 20px;
+    --editor-code-block-padding-block: 8px;
+    --editor-code-block-padding-inline: 8px;
+    --editor-quote-border: 2px solid light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.25));
+    --editor-quote-padding: 0 0 0 12px;
+  }
 }

@@ -4,6 +4,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { defineComposer, definePasteAsAttachment, ignoreKeys, newLineOnShiftEnter, recallOnArrows, sendOnEnter } from "@editor-components/composer";
+import { Composer as ComposerPrimitive } from "@editor-components/composer/react";
 import { indentCodeLines } from "@editor-components/code-block";
 import { Priority, defineKeymap, indent, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
@@ -14,6 +15,7 @@ import { type ReactElement, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
+import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
 import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFWaveform } from "sf-symbols-lib/monochrome/SFWaveform";
@@ -137,7 +139,7 @@ export function ChatGPTComposer({
           >
             {/* Files above the row, as ChatGPT's: a row of their own. */}
             <MessageComposer.Attachments className="order-first mx-[10px] mt-[7px] mb-1 basis-full">
-              {(attachment) => (attachment.pasted ? <MessageComposer.PastedAttachment /> : <MessageComposer.Attachment />)}
+              {(attachment) => (attachment.pasted ? <ChatGPTPasted /> : <MessageComposer.Attachment />)}
             </MessageComposer.Attachments>
             <MessageComposer.Start className="contents">
               <PlusMenu anchor={box} side={menuSide} finalFocus={backToText} onTool={setTool} effort={effort} onEffortChange={setEffort} />
@@ -173,6 +175,29 @@ export function ChatGPTComposer({
         </Editor.Root>
       </div>
     </Tooltip.Provider>
+  );
+}
+
+/**
+ * Pasted text as ChatGPT's chip: a black tile, its first line, and "Show in text field ›", which puts
+ * it back, under it; a grey × inside the corner.
+ */
+function ChatGPTPasted() {
+  return (
+    <MessageComposer.PastedAttachment
+      className="max-w-56 pr-8 [--editor-attachment-remove-background:light-dark(#5d5d5d,#afafaf)] [--editor-attachment-remove-foreground:light-dark(#fff,#000)] [--editor-attachment-remove-inset:0.375rem]"
+      icon={
+        <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-[10px] bg-black text-white">
+          <SFTextAlignleft size={14} />
+        </span>
+      }
+      meta={
+        <ComposerPrimitive.AttachmentEdit className="flex items-center gap-1 rounded-sm text-[14px] text-(--editor-muted) underline underline-offset-2 outline-none hover:text-(--editor-foreground)">
+          Show in text field <SFChevronRight aria-hidden size={8} />
+        </ComposerPrimitive.AttachmentEdit>
+      }
+      action={null}
+    />
   );
 }
 
