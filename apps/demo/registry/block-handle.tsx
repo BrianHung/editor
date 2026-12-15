@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 const blockHandle = defineBlockHandle();
 
 const handleButton =
-  "flex h-[var(--editor-handle-height,1.5rem)] items-center justify-center rounded-[var(--editor-handle-radius,var(--editor-toolbar-button-radius))] text-[var(--editor-handle-foreground,var(--editor-muted))] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-toolbar-hover";
+  "flex h-[var(--editor-handle-height,1.5rem)] items-center justify-center rounded-[var(--editor-handle-radius,var(--editor-toolbar-button-radius))] text-[var(--editor-handle-foreground,var(--editor-muted))] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-toolbar-hover";
 
 const HandleContext = createContext<UseBlockHandle | null>(null);
 

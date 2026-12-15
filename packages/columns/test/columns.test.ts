@@ -242,3 +242,10 @@ test("two editors from one extension each draw their own columns", () => {
   a.destroy();
   b.destroy();
 });
+
+test("Turn into 2 columns puts the block in the first of two", () => {
+  const { view, doc, select } = page("<p>Intro</p><p>Two</p>");
+  select(9);
+  blockTypesOf(view.state).find((t) => t.id === "columns-2")!.turnInto!(view.state, view.dispatch);
+  expect(doc()).toBe('doc(paragraph("Intro"), column_list(column(paragraph("Two")), column(paragraph)))');
+});

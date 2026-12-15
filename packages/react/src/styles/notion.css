@@ -164,6 +164,9 @@
     --editor-menu-separator-margin-after: 7px;
     --editor-menu-shortcut-display: flex;
     --editor-menu-shortcut-size: 12px;
+    --editor-menu-shortcut-tracking: normal;
+    /* Notion's --c-texTer as is, under 4.5:1, for parity: the keys repeat what the row already names */
+    --editor-menu-shortcut-color: light-dark(#a19e99, #7d7a75);
     --editor-menu-detail-size: 12px;
     --editor-menu-badge-background: light-dark(rgb(0 124 215 / 0.094), rgb(67 155 255 / 0.24));
     --editor-menu-badge-foreground: #2783de;
@@ -193,6 +196,8 @@
     --editor-tooltip-radius: 6px;
     --editor-tooltip-padding-x: 8px;
     --editor-tooltip-padding-y: 5px;
+    --editor-tooltip-line-height: 1.4;
+    --editor-tooltip-arrow-display: none;
     --editor-tooltip-shadow: rgb(0 0 0 / 0.08) 0 4px 12px -2px, rgb(255 255 255 / 0.05) 0 0 0 1px inset;
     /* The block handle: + 24px wide, ⋮⋮ 18px, both 24px tall, in --c-icoTer. */
     --editor-handle-height: 24px;
@@ -246,6 +251,7 @@
     --editor-toolbar-border-width: 0px;
     --editor-toolbar-border: light-dark(rgb(42 28 0 / 0.07), rgb(255 255 243 / 0.082));
     --editor-toolbar-button-radius: 6px;
+    --editor-toolbar-button-duration: 0ms;
     --editor-toolbar-foreground: light-dark(#383836, #e6e5e3);
     --editor-toolbar-hover: light-dark(rgb(33 27 23 / 0.05), rgb(255 255 255 / 0.055));
     --editor-toolbar-active: #2783de;
@@ -336,6 +342,7 @@
   .style-notion [data-menu="block"] {
     --editor-menu-origin: center;
     --editor-block-menu-width: 265px;
+    --editor-block-menu-icon-size: 20px;
     --editor-block-menu-search-margin: 8px 8px 4px;
     --editor-block-menu-footer-padding: 8px;
     --editor-menu-item-height: 28px;

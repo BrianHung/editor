@@ -21,7 +21,6 @@ import {
   useMemo,
   useState,
 } from "react";
-import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
 import { SFArrowUpRightSquare } from "sf-symbols-lib/monochrome/SFArrowUpRightSquare";
@@ -62,9 +61,8 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
-import { defineMessage, MessageComposer, useComposer, useFilePicker } from "@/components/message-composer";
+import { defineMessage, MessageComposer, useFilePicker } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
-
 import type { StyleComposerProps } from "../style";
 import { HOVER, MUTED, TEXT } from "./colors";
 
@@ -79,7 +77,6 @@ interface Item extends Omit<MenuCompletion, "apply"> {
 /** Hover fills it; pressed, or open and hovered, fills it darker. */
 const BUTTON = `inline-flex items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-[#2c84db] ${HOVER} data-popup-open:bg-(--claude-button-hover) active:bg-(--claude-button-active) data-popup-open:hover:bg-(--claude-button-active)`;
 const ICON = `${BUTTON} size-7 rounded-[8px]`;
-const SMALL = `${BUTTON} size-6 rounded-[6px]`;
 
 /** What `/` lists: commands, then skills, in one list with no headings. */
 interface Entry extends Item {
@@ -571,36 +568,31 @@ export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "sm
   );
 }
 
-function Voice({ small }: { small?: boolean }) {
+function Voice() {
   return (
     <Tip label="Use voice mode">
-      <button type="button" aria-label="Use voice mode" className={small ? SMALL : ICON}>
+      <button type="button" aria-label="Use voice mode" className={ICON}>
         <SFWaveform size={14} />
       </button>
     </Tip>
   );
 }
 
-function Dictate({ small }: { small?: boolean }) {
+function Dictate() {
   return (
     <Tip label="Dictate">
-      <button type="button" aria-label="Dictate" className={small ? SMALL : ICON}>
+      <button type="button" aria-label="Dictate" className={ICON}>
         {/* Its ink 16px tall, as Claude's. */}
-        <SFMicrophone size={small ? 14 : 16} />
+        <SFMicrophone size={16} />
       </button>
     </Tip>
   );
 }
 
-function Microphone({ small }: { small?: boolean }) {
+function Microphone() {
   return (
     <Tip label="Microphone" side="top">
-      <button
-        type="button"
-        aria-label="Microphone"
-        className={cn(BUTTON, "w-3.5", small ? "-ml-0.5 h-6 rounded-[6px]" : "-ml-1.5 h-7 rounded-[8px]")}
-        style={{ color: MUTED }}
-      >
+      <button type="button" aria-label="Microphone" className={cn(BUTTON, "-ml-1.5 h-7 w-3.5 rounded-[8px]")} style={{ color: MUTED }}>
         <SFChevronDown size={8} />
       </button>
     </Tip>
@@ -608,10 +600,7 @@ function Microphone({ small }: { small?: boolean }) {
 }
 
 export interface ClaudeComposerProps extends StyleComposerProps {
-  /**
-   * In a conversation the box is one line, with Enter's key in it, and its buttons go under it
-   * (`ClaudeTools`).
-   */
+  /** In a conversation the box is one line, its buttons beside the text and the model under it (`ClaudeTools`). */
   docked?: boolean;
 }
 
@@ -633,10 +622,19 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
         >
           {/* Files above the line, on a row of their own while there are any. */}
           <MessageComposer.Attachments className="order-first mx-1.5 mb-1 basis-full" />
+          <MessageComposer.Start className="flex-none" style={{ color: TEXT }}>
+            <UploadingAddMenu />
+          </MessageComposer.Start>
           <MessageComposer.Content className="px-1.5 py-[3.5px]" />
-          <MessageComposer.Send className="ml-2">
-            <DockedSendIcon />
-          </MessageComposer.Send>
+          <MessageComposer.End className="gap-1" style={{ color: TEXT }}>
+            <span className="flex items-center gap-2 @max-[400px]/claude-box:hidden">
+              <Dictate />
+              <Microphone />
+            </span>
+            <MessageComposer.Send idle={<Voice />}>
+              <SFArrowUp size={14} />
+            </MessageComposer.Send>
+          </MessageComposer.End>
           <ClaudeCompletions />
           {children}
         </MessageComposer>
@@ -672,22 +670,12 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
   );
 }
 
-/** Enter's key while the box is empty, the arrow once there is something to send. */
-function DockedSendIcon() {
-  const { isEmpty } = useComposer();
-  return isEmpty ? <SFArrowTurnDownLeft size={14} /> : <SFArrowUp size={14} />;
-}
-
-/** Under a conversation's box: add, dictate and voice on the left, the model and mode on the right. */
+/** Under a conversation's box: the note on the left, the model and mode on the right. */
 export function ClaudeTools() {
   return (
     <div className="flex items-center gap-1 px-[7px] font-[435] text-[13px] leading-[19px]" style={{ color: TEXT }}>
-      <AddMenu trigger={SMALL} side="top" />
-      <Dictate small />
-      <Voice small />
-      <Microphone small />
-      {/* Too narrow for the note between the buttons, it goes, as it does in Claude's narrow view. */}
-      <span className="flex-1 text-center font-normal text-[13px] leading-[17px] @max-[560px]:hidden" style={{ color: "var(--claude-faint)" }}>
+      {/* Too narrow for the note, it goes, as it does in Claude's narrow view. */}
+      <span className="flex-1 font-normal text-[13px] leading-[17px] @max-[560px]:hidden" style={{ color: "var(--claude-faint)" }}>
         Claude is AI and can make mistakes.
       </span>
       <span className="ml-auto flex items-center gap-1 whitespace-nowrap">

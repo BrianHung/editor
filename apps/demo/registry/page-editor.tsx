@@ -7,8 +7,9 @@ import { defineCodeBlockViews, useCodeBlock } from "@editor-components/code-bloc
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { defineColumns } from "@editor-components/columns";
 import { pierreLanguage } from "@editor-components/code-highlights/languages";
-import { type Content as DocContent, type EditorMode, type Extension, union } from "@editor-components/core";
+import { type Content as DocContent, type EditorMode, enter, type Extension, union } from "@editor-components/core";
 import type { BlockKeysOptions } from "@editor-components/extensions/block-keys";
+import { leaveQuote } from "@editor-components/extensions/blockquote";
 import { defineCallout } from "@editor-components/extensions/callout";
 import { matchPalette } from "@editor-components/extensions/color";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
@@ -48,7 +49,8 @@ import type { BlockRange } from "@editor-components/extensions/block-actions";
 import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
+import { type CommentHandler, CommentPopover } from "@/components/comment-composer";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { BlockActionsButton } from "@/components/ui/block-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -209,6 +211,8 @@ export function definePage({
     }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
+    // A quote is one block, as Notion's is: Enter after its text starts the next block.
+    enter.handler(leaveQuote),
     defineCallout(),
     title === undefined ? union() : definePageTitle({ placeholder: title }),
     defineLastColorKey(),
@@ -351,6 +355,11 @@ function Controls({ linkSuggestions, mediaBreakout = true }: PageEditorControlsP
   );
 }
 
+/** Comment opening a composer of the host's own, for the selection in `view`. */
+export interface OwnComposer {
+  open: (view: EditorView) => void;
+}
+
 export interface PageEditorProps extends Omit<PageEditorRootProps, "children">, PageEditorControlsProps {
   className?: string;
   /** The text's accessible name. */
@@ -361,11 +370,13 @@ export interface PageEditorProps extends Omit<PageEditorRootProps, "children">, 
    */
   mentions?: MentionSection[];
   /**
-   * Comment on the selection: anchor a thread to it
-   * (`addComment` from `@editor-components/comments`) and open your composer. Shows Comment in the
-   * toolbar and in each block's menu, where the block's text is selected first.
+   * A comment written on the selection: Comment in the toolbar, and in each block's menu (the
+   * block's text selected first), opens a box under the text (`CommentPopover`), and sending calls
+   * this with the text still selected in `view`. Anchor a thread to it (`addComment` from
+   * `@editor-components/comments`). `{ open }` opens a composer of your own instead, a thread in
+   * the margin say. No Comment when unset.
    */
-  onComment?: (view: EditorView) => void;
+  onComment?: CommentHandler | OwnComposer;
   /** The colors the toolbar's and the block menu's Color offer. Default `palette` from color-palette. */
   palette?: Palette;
   /** More parts inside the editor: an `EmojiPickerButton`, a page outline. */
@@ -402,15 +413,18 @@ function Page({
   mediaBreakout,
   children,
 }: PageEditorProps) {
+  const [commenting, setCommenting] = useState(false);
+  const comment = onComment && (typeof onComment === "function" ? () => setCommenting(true) : onComment.open);
   return (
     <Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
       <Content className={className} aria-label={label} />
-      <SlashMenu />
+      <SlashMenu actions palette={palette} />
       {/* Days first, then the people and pages given, as Notion's @ offers. */}
       <MentionMenu sections={mentions} dates />
-      <BlockHandle palette={palette} onComment={onComment && commentOnBlock(onComment)} />
+      <BlockHandle palette={palette} onComment={comment && commentOnBlock(comment)} />
       <EmojiMenu />
-      <BubbleToolbar onLink={openLink} onComment={onComment} palette={palette} />
+      <BubbleToolbar onLink={openLink} onComment={comment} palette={palette} />
+      {typeof onComment === "function" && <CommentPopover open={commenting} onOpenChange={setCommenting} onSend={onComment} />}
       <Controls linkSuggestions={linkSuggestions} mediaBreakout={mediaBreakout} />
       {children}
     </Root>

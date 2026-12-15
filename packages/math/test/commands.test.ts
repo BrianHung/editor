@@ -2,6 +2,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
+import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { closeMath, defineMath, insertMathBlock, insertMathInline, openMath, setMathSource } from "../src";
 
 const extension = union(defineBasicExtension(), defineMath());
@@ -48,4 +49,9 @@ describe("open equations", () => {
     expect(setMathSource("y")(state, (tr) => (state = state.apply(tr)))).toBe(true);
     expect(state.doc.child(0).child(1).textContent).toBe("y");
   });
+});
+
+test("Turn into Block equation makes a line's text the equation's TeX", () => {
+  const type = blockTypesOf(stateOf(extension, doc(p("x")))).find((t) => t.id === "math-block");
+  apply(extension, doc(p("Intro"), p("x^<a>2")), type!.turnInto!, doc(p("Intro"), block("x^2")));
 });

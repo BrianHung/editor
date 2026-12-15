@@ -55,7 +55,7 @@ export interface BlockChoice {
 /** How a style says some block types, by id: each replaces what it names (a label, a shortcut, an icon). */
 export type BlockLooks = Readonly<Record<string, Partial<Omit<BlockChoice, "type">>>>;
 
-/** "Turn into"'s order: text, headings, lists, code, quote, callout, toggle headings. Others the editor has come after. */
+/** "Turn into"'s order: text, headings, lists, code, quote, callout, a block equation, toggle headings and columns. Others the editor has come after. */
 export const TURN_INTO_ORDER = [
   "text",
   "heading-1",
@@ -69,9 +69,14 @@ export const TURN_INTO_ORDER = [
   "code",
   "quote",
   "callout",
+  "math-block",
   "toggle-heading-1",
   "toggle-heading-2",
   "toggle-heading-3",
+  "columns-2",
+  "columns-3",
+  "columns-4",
+  "columns-5",
 ];
 
 /** The toolbar's list menu: the lists, not toggle lists. */

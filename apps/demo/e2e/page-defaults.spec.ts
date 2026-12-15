@@ -50,6 +50,9 @@ test("Escape leaves the toolbar's menu for the text, and the next one closes the
   await selectWord(page);
   await page.keyboard.press("Alt+F10");
   await expect(turnInto).toBeFocused();
+  // A solid 3px ring, at most oklab lightness 0.66 (luminance 0.29), so 3:1 on the white page.
+  const ring = /oklab\(([\d.]+)[^)]*\) 0px 0px 0px 3px/.exec(await turnInto.evaluate((el) => getComputedStyle(el).boxShadow));
+  expect(Number(ring?.[1])).toBeLessThan(0.66);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menu", { name: "Turn into" })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -162,8 +165,7 @@ test("the toolbar has Comment, Equation and Clear formatting, and the block menu
   await expect(line.locator("strong")).toHaveText("blocks");
   await toolbar.getByRole("button", { name: "Clear formatting" }).click();
   await expect(line.locator("strong")).toHaveCount(0);
-  await toolbar.getByRole("button", { name: "Comment" }).click();
-  await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “blocks”");
+  await expect(toolbar.getByRole("button", { name: "Comment" })).toBeVisible();
   await selectWord(page);
   await toolbar.getByRole("button", { name: "Equation" }).click();
   await expect(line.locator("[data-node=math_inline]")).toHaveCount(1);
@@ -174,7 +176,10 @@ test("the toolbar has Comment, Equation and Clear formatting, and the block menu
   await page.getByRole("button", { name: "Block options" }).click();
   await expect(page.getByRole("menuitem", { name: /Copy link to block/ })).toBeVisible();
   await page.getByRole("menuitem", { name: /Comment/ }).click();
-  await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “Launch plan”");
+  await expect(page.getByRole("dialog", { name: "Comment" }).getByRole("textbox")).toBeFocused();
+  await page.keyboard.type("Looks good");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “Launch plan”: Looks good");
 });
 
 test("`:` and a few letters offer emoji, as Notion's page does: Enter puts one in", async ({ page }) => {
@@ -187,4 +192,142 @@ test("`:` and a few letters offer emoji, as Notion's page does: Enter puts one i
   await page.keyboard.press("Enter");
   await expect(menu).toHaveCount(0);
   await expect(text.locator(":scope > p").last()).not.toContainText(":smi");
+});
+
+test("the / menu keeps a query with a space, as Notion's does: `/2 col` offers 2 columns", async ({ page }) => {
+  const text = await atEnd(page);
+  const menu = page.getByRole("listbox", { name: "Blocks" });
+  await page.keyboard.type("/2 col");
+  await expect(menu.getByRole("option", { name: /^2 columns/ })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(text.locator("[data-node=column_list]")).toHaveCount(1);
+});
+
+test("Enter in a quote starts a text block after it; Enter on its empty last line leaves it", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type('" a quote');
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("after");
+  const quote = text.locator(":scope > blockquote");
+  await expect(quote).toHaveText("a quote");
+  await expect(quote.locator("+ p")).toHaveText("after");
+  // An empty quote: Enter leaves it for a text block.
+  await page.keyboard.press("Enter");
+  await page.keyboard.type('" ');
+  await expect(text.locator(":scope > blockquote")).toHaveCount(2);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("plain");
+  await expect(text.locator(":scope > blockquote")).toHaveCount(1);
+  await expect(text.locator(":scope > p", { hasText: "plain" })).toHaveCount(1);
+});
+
+test("a drag or a Shift-click from one block into another selects the blocks, as Notion does", async ({ page }) => {
+  const text = textOf(page);
+  const items = text.locator("li");
+  const first = (await items.first().boundingBox())!;
+  const second = (await items.nth(1).boundingBox())!;
+  await page.mouse.move(first.x + 40, first.y + first.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(second.x + 40, second.y + second.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(text.locator("[data-block-selected]")).toHaveText(["Write the announcement", "Record the demo"]);
+  await expect(page.locator("[data-slot=bubble-menu]")).toHaveCount(0);
+
+  const line = text.locator(":scope > p").first();
+  await line.click();
+  await items.first().click({ modifiers: ["Shift"] });
+  await expect(text.locator("[data-block-selected]")).toHaveCount(2);
+  await expect(text.locator(":scope > [data-block-selected]").first()).toHaveText(/^Type/);
+});
+
+test("the handle's menu tints the block it acts on", async ({ page }) => {
+  const text = textOf(page);
+  const heading = text.locator(":scope > h2");
+  await heading.hover();
+  await page.getByRole("button", { name: "Block options" }).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await expect(heading).toHaveAttribute("data-block-selected", "");
+});
+
+test.describe("phone", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("the toolbar fits the screen and its buttons can be reached", async ({ page }) => {
+    const line = await selectWord(page);
+    await expect(line).toBeVisible();
+    const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
+    await expect(bar).toBeVisible();
+    const box = await positioned(bar);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(375);
+    expect(box.width).toBeGreaterThan(300);
+    const bold = bar.getByRole("button", { name: "Bold" });
+    await bold.scrollIntoViewIfNeeded();
+    await bold.click();
+    await expect(line.locator("strong")).toHaveText("blocks");
+  });
+});
+
+test("Comment opens a composer with focus, so typing writes the comment and leaves the text", async ({ page }) => {
+  const line = await selectWord(page);
+  await page.locator("[data-slot=bubble-menu]").getByRole("button", { name: "Comment" }).click();
+  const composer = page.getByRole("dialog", { name: "Comment" }).getByRole("textbox");
+  await expect(composer).toBeFocused();
+  await page.keyboard.type("Ship it");
+  await expect(line).toHaveText("Type / for blocks, or select text for the toolbar.");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Comment" })).toHaveCount(0);
+  await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “blocks”: Ship it");
+});
+
+test("the comment box keeps the text shaded; Escape goes back to the text, a click elsewhere keeps its focus", async ({ page }) => {
+  await selectWord(page);
+  const text = textOf(page);
+  const comment = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: "Comment" });
+  const box = page.getByRole("dialog", { name: "Comment" });
+  await comment.click();
+  await expect(box.getByRole("textbox")).toBeFocused();
+  await expect(text.locator("[data-inactive-selection]")).toHaveText("blocks");
+  await page.keyboard.press("Escape");
+  await expect(box).toHaveCount(0);
+  await expect(text).toBeFocused();
+
+  await page.evaluate(() => document.body.append(Object.assign(document.createElement("input"), { ariaLabel: "Elsewhere" })));
+  await comment.click();
+  await expect(box.getByRole("textbox")).toBeFocused();
+  const elsewhere = page.getByRole("textbox", { name: "Elsewhere" });
+  await elsewhere.click();
+  await expect(box).toHaveCount(0);
+  await expect(elsewhere).toBeFocused();
+  await page.waitForTimeout(100);
+  await expect(elsewhere).toBeFocused();
+});
+
+test("a / search offers colors and actions too: `/red b` colors the line's background, `/dup` duplicates it", async ({ page }) => {
+  const text = textOf(page);
+  const line = text.locator(":scope > p").first();
+  await line.click();
+  await page.keyboard.press("End");
+  await page.keyboard.type(" /red b");
+  const menu = page.getByRole("listbox", { name: "Blocks" });
+  await expect(menu.getByRole("group", { name: "Color" }).getByRole("option")).toHaveText([/Red background$/]);
+  await page.keyboard.press("Enter");
+  await expect(line).toHaveText(/the toolbar\.\s*$/);
+  await expect(line.locator("[data-background=red]").last()).toContainText("select text for the toolbar.");
+  await page.keyboard.type("/dup");
+  await page.keyboard.press("Enter");
+  await expect(text.locator(":scope > p", { hasText: "Type / for blocks" })).toHaveCount(2);
+});
+
+test("Turn into offers a block equation and columns, as Notion's does", async ({ page }) => {
+  const text = textOf(page);
+  const line = text.locator(":scope > p").last();
+  await line.click();
+  await page.keyboard.type("x^2");
+  await line.hover();
+  await page.getByRole("button", { name: "Block options" }).click();
+  await page.getByRole("menuitem", { name: "Turn into" }).hover();
+  await expect(page.getByRole("menuitemradio", { name: "2 columns" })).toBeVisible();
+  await page.getByRole("menuitemradio", { name: "Block equation" }).click();
+  await expect(text.locator("[data-node=math_block]")).toHaveCount(1);
 });

@@ -10,12 +10,12 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { Plugin, type SelectionBookmark } from "prosemirror-state";
+import { NodeSelection, Plugin, type SelectionBookmark } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { announcer, defaultAnnounce } from "./announce";
 import { deleteBlockSelection, editBlockSelection, extendBlockSelection, moveBlockSelection, selectAllBlocks, selectBlockAtCursor } from "./commands";
 import { cursorForInput, guardInput } from "./input";
-import { marquee, shiftClick } from "./marquee";
+import { marquee, selectAcrossBlocks, shiftClick } from "./marquee";
 import { isBlockSelection } from "./selection";
 import { key, setBefore } from "./state";
 
@@ -45,8 +45,9 @@ export interface BlockSelectionOptions {
 }
 
 /**
- * Blocks selected as blocks (`BlockSelection`) by Escape, Shift-↑ and Shift-↓, ⌘A and a drag across
- * the margin, which Delete deletes, copy takes whole and `data-block-selected` marks.
+ * Blocks selected as blocks (`BlockSelection`) by Escape, Shift-↑ and Shift-↓, ⌘A, a drag across
+ * the margin and a drag or Shift-click from one block into another, which Delete deletes, copy
+ * takes whole and `data-block-selected` marks, as it marks a block selected as a node.
  */
 export function defineBlockSelection({ marquee: box = true, margin = 120, typingReplaces = false, announce = defaultAnnounce }: BlockSelectionOptions = {}) {
   return union(
@@ -63,13 +64,24 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, typing
         props: {
           decorations(state) {
             const { selection } = state;
+            const selected = { "data-block-selected": "" };
+            // A block of text selected as a node, as the block handle selects one for its menu, shows as selected blocks do.
+            if (selection instanceof NodeSelection && selection.node.isBlock && !selection.node.isAtom) {
+              return DecorationSet.create(state.doc, [Decoration.node(selection.from, selection.to, selected)]);
+            }
             if (!isBlockSelection(selection)) return null;
             return DecorationSet.create(
               state.doc,
-              selection.blocks.map(({ node, pos }) => Decoration.node(pos, pos + node.nodeSize, { "data-block-selected": "" })),
+              selection.blocks.map(({ node, pos }) => Decoration.node(pos, pos + node.nodeSize, selected)),
             );
           },
-          handleDOMEvents: { mousedown: shiftClick },
+          handleDOMEvents: {
+            mousedown(view, event) {
+              if (shiftClick(view, event)) return true;
+              selectAcrossBlocks(view, event);
+              return false;
+            },
+          },
           // A desktop IME's keydown, which comes before its composition: the cursor goes where the text
           // can go. Only that one: Android's keyboards send keyCode 229 for every key, Backspace too,
           // with the key "Unidentified", and what that key does is for `beforeinput` to say.

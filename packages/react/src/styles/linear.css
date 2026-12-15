@@ -105,6 +105,7 @@
     --editor-toolbar-gap: 6px;
     --editor-toolbar-button-size: 26px;
     --editor-toolbar-button-radius: 4px;
+    --editor-toolbar-button-duration: 0ms;
     --editor-toolbar-icon-size: 16px;
     --editor-toolbar-foreground: light-dark(lch(40 1 282), lch(64.714 1.425 272));
     --editor-toolbar-hover: light-dark(lch(93 0 282), lch(15.42 1.75 272));
@@ -126,9 +127,9 @@
     --editor-composer-footer-padding: 0 2px 2px 0;
     --editor-send-background: lch(47.918 59.303 288.421);
     --editor-send-foreground: lch(100 5 288.421);
-    /* Empty, the button is only its arrow, in the text's color. */
-    --editor-send-disabled-background: transparent;
-    --editor-send-disabled-foreground: light-dark(lch(20 1 282), lch(63.304 1.425 272));
+    /* Empty, a faint disc under the arrow */
+    --editor-send-disabled-background: light-dark(lch(95 0 282), lch(13.86 1.75 272));
+    --editor-send-disabled-foreground: light-dark(lch(20 1 282), lch(90.826 1.425 272));
     --editor-send-radius: 9999px;
     --editor-send-size: 24px;
     --editor-send-width: 24px;
@@ -148,6 +149,8 @@
     --editor-menu-group-label-display: none;
     --editor-menu-group-label-size: 12px;
     --editor-menu-group-label-weight: 500;
+    --editor-menu-shortcut-tracking: normal;
+    --editor-menu-line-height: initial;
     --editor-menu-separator-margin: 5px;
     --editor-menu-shortcut-size: 11px;
     --editor-menu-shortcut-weight: 500;
@@ -164,6 +167,9 @@
     --editor-tooltip-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
     --editor-tooltip-padding-x: 8px;
     --editor-tooltip-padding-y: 5px;
+    --editor-tooltip-line-height: 1.4;
+    --editor-tooltip-arrow-display: none;
+    --editor-tooltip-duration: 0ms;
     --editor-tooltip-font-size: 11px;
     --editor-tooltip-font-weight: 450;
     --editor-tooltip-key-height: 21px;

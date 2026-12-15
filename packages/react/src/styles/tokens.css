@@ -32,6 +32,8 @@
     /* Unset, with a fallback: --editor-placeholder (to --editor-muted), the hint in an empty block, an
        empty toggle and a caption. It fades by its color alone, never by opacity. */
     --editor-accent: light-dark(#2563eb, #60a5fa);
+    /* Unset, with a fallback: --editor-focus-ring, a focused control's ring, a box-shadow: shadcn's 3px
+       in its --ring, darkened toward --editor-foreground so it holds 3:1 with no border beside it */
     /* An error's text: a diagram that doesn't parse */
     --editor-error: light-dark(#b91c1c, #f87171);
     --editor-link: currentColor;
@@ -371,7 +373,7 @@
     --editor-menu-foreground: light-dark(#171717, #fafafa);
     --editor-menu-muted: light-dark(#737373, #a3a3a3);
     --editor-menu-border: light-dark(#e5e5e5, #2e2e2e);
-    --editor-menu-highlight: light-dark(#f0f0f0, #2a2a2a);
+    --editor-menu-highlight: light-dark(#f5f5f5, #2a2a2a);
     --editor-menu-highlight-foreground: currentColor;
     /*
      * Unset unless a style sets them, each falling back where it is used (a default here would be
@@ -379,9 +381,9 @@
      * --editor-menu-hover-foreground, to the keys' (--editor-menu-highlight, -foreground); and the
      * keys' row's ring, --editor-menu-highlight-ring, a box-shadow (none).
      */
-    --editor-menu-radius: 8px;
+    --editor-menu-radius: 10px;
     --editor-menu-item-radius: 6px;
-    --editor-menu-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+    --editor-menu-shadow: var(--shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1));
     /* Around a menu's rows: above and below, and at the sides */
     --editor-menu-padding-block: 0.25rem;
     --editor-menu-padding-inline: 0.25rem;
@@ -391,17 +393,18 @@
     --editor-menu-trigger-shift: 0px;
     --editor-menu-font-size: 0.875rem;
     --editor-menu-font-weight: 400;
-    /* Unset: --editor-menu-line-height, an option's line height; it inherits the menu's without one */
+    /* An option's line height: with the row's 4px padding, a 28px row. `initial` leaves it the menu's own */
+    --editor-menu-line-height: 1.25rem;
     --editor-menu-border-width: 1px;
     --editor-menu-icon-size: 2.5rem;
     --editor-menu-icon-background: light-dark(#ffffff, #171717);
     --editor-menu-icon-border: light-dark(#e5e5e5, #2e2e2e);
     /* How a menu opens: a fade from --editor-menu-scale, over --editor-menu-duration; and how long it
        takes to go (0ms: at once). Menus a key or a click opens and the `/`, `@` and `:` lists alike. */
-    --editor-menu-duration: 150ms;
+    --editor-menu-duration: 100ms;
     --editor-menu-easing: ease-out;
-    --editor-menu-scale: 0.98;
-    --editor-menu-exit-duration: 150ms;
+    --editor-menu-scale: 0.95;
+    --editor-menu-exit-duration: 100ms;
     /* Unset, with fallbacks: a long menu's edges fade where there is more to scroll by
        --editor-menu-scroll-fade (the fade's length; none when unset), -mode (`edge`, growing over the
        first length of scroll from each end, or `progress`, trading off along the whole scroll) and -curve
@@ -424,13 +427,15 @@
     /* A group's label ("Basic blocks") and the line between groups */
     --editor-menu-group-label-display: block;
     --editor-menu-group-label-size: 0.75rem;
-    --editor-menu-group-label-weight: 400;
+    --editor-menu-group-label-weight: 500;
     --editor-menu-separator-margin: 0.25rem;
     /* Unset, with fallbacks: --editor-menu-separator-color (to the border) and
        --editor-menu-separator-height (to the border's width) */
     --editor-menu-shortcut-size: 0.75rem;
     --editor-menu-shortcut-weight: 400;
     --editor-menu-shortcut-gap: 0px;
+    --editor-menu-shortcut-tracking: 0.1em;
+    /* Unset, with a fallback: --editor-menu-shortcut-color, a shortcut's and a typed Markdown's (to --editor-menu-muted) */
     /* The letters a result matched. Unset, with a fallback: the muted text of a highlighted option,
        --editor-menu-highlight-muted (to --editor-menu-muted) */
     --editor-menu-match-color: inherit;
@@ -483,6 +488,8 @@
        (the menu's block padding below; drawn with the --editor-language-search-* tokens), and its footer's
        --editor-block-menu-footer-padding (0.25rem by --editor-menu-item-padding-x) */
     --editor-block-menu-width: auto;
+    /* Its options' icons */
+    --editor-block-menu-icon-size: 1rem;
     /* An on/off switch at a menu item's end: Wrap code. Unset, with fallbacks: --editor-switch-background
        (to --editor-border) and --editor-switch-checked-background (to --editor-accent) */
     --editor-switch-width: 1.875rem;
@@ -504,7 +511,7 @@
     /* A hint over an editor button, after the pointer rests on it */
     --editor-tooltip-delay: 600ms;
     /* Its fade in, after the delay (0ms: at once); it goes at once */
-    --editor-tooltip-duration: 0ms;
+    --editor-tooltip-duration: 150ms;
     --editor-tooltip-easing: ease-out;
     --editor-tooltip-offset: 6px;
     /* Unset: --editor-tooltip-side, where a style puts them (top or bottom) */
@@ -514,30 +521,35 @@
        the keys, --editor-tooltip-key-foreground (to the muted text) */
     --editor-tooltip-border: transparent;
     --editor-tooltip-border-width: 0px;
-    --editor-tooltip-radius: 6px;
+    --editor-tooltip-radius: 8px;
     --editor-tooltip-shadow: none;
-    --editor-tooltip-padding-x: 8px;
-    --editor-tooltip-padding-y: 4px;
+    --editor-tooltip-padding-x: 12px;
+    --editor-tooltip-padding-y: 6px;
     --editor-tooltip-font-size: 12px;
     --editor-tooltip-font-weight: 400;
-    --editor-tooltip-line-height: 1.4;
+    --editor-tooltip-line-height: 16px;
     --editor-tooltip-gap: 6px;
     --editor-tooltip-key-height: 18px;
     --editor-tooltip-key-gap: 2px;
     --editor-tooltip-key-padding: 3px;
     --editor-tooltip-key-radius: 3px;
     --editor-tooltip-key-border: transparent;
+    /* The point toward its button: a square of this size turned 45°, in the tooltip's fill */
+    --editor-tooltip-arrow-display: block;
+    --editor-tooltip-arrow-size: 10px;
 
     /* Toolbars; a floating one is drawn like a menu unless a style says otherwise. Unset, with
        fallbacks: --editor-toolbar-background, -border, -radius, -shadow and -padding (to the menu's) */
     --editor-toolbar-border-width: 1px;
     --editor-toolbar-foreground: currentColor;
-    --editor-toolbar-hover: light-dark(#f0f0f0, #2a2a2a);
-    /* A mark that's on: the button stays pressed, as a shadcn Toggle. Unset, with a fallback:
-       --editor-toolbar-active-background (to --editor-toolbar-hover) */
+    --editor-toolbar-hover: light-dark(#f5f5f5, #2a2a2a);
+    /* A mark that's on: the button stays pressed, as a shadcn Toggle, a shade past hover so the two differ */
     --editor-toolbar-active: currentColor;
+    --editor-toolbar-active-background: light-dark(#e8e8e8, #383838);
     --editor-toolbar-button-size: 1.75rem;
-    --editor-toolbar-button-radius: 4px;
+    --editor-toolbar-button-radius: 8px;
+    /* How fast a button's hover and pressed fills come and go */
+    --editor-toolbar-button-duration: 150ms;
     --editor-toolbar-icon-size: 1rem;
     --editor-toolbar-gap: 0.125rem;
     /* Unset, a hovered button keeps the toolbar's foreground: --editor-toolbar-hover-foreground */
@@ -586,8 +598,8 @@
     /* A message shown, from @editor-components/message. Its text is the editor's; unset, with
        fallbacks: --editor-message-font (to --editor-font), --editor-message-font-size (to
        --editor-font-size), --editor-message-line-height (to --editor-line-height),
-       --editor-message-font-weight (to --editor-font-weight) and --editor-message-block-gap (to
-       --editor-block-gap) */
+       --editor-message-font-weight (to --editor-font-weight), --editor-message-letter-spacing (to
+       --editor-letter-spacing) and --editor-message-block-gap (to --editor-block-gap) */
     /* A message in a bubble (the registry's `variant="bubble"`): one's own, in a conversation */
     --editor-message-bubble-background: light-dark(#f5f5f5, #262626);
     --editor-message-bubble-foreground: inherit;

@@ -11,7 +11,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { blockTypes } from "@editor-components/extensions/block-types";
+import { blockTypes, setTextblockType, turnInto } from "@editor-components/extensions/block-types";
 import { Plugin } from "prosemirror-state";
 import { insertMathBlock, insertMathInline } from "./commands";
 import {
@@ -109,6 +109,8 @@ export function defineMath({ edit = "popover", inline = true }: MathOptions = {}
       markdown: "$$",
       node: "math_block",
       insert: insertMathBlock,
+      // The block's text becomes the equation's TeX.
+      turnInto: turnInto(setTextblockType("math_block")),
     }),
     inline ? defineInlineMath() : definePlugin(inlineMathAsTex),
   );

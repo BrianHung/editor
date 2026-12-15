@@ -5,7 +5,7 @@ import { setHeading } from "@editor-components/extensions/heading";
 import { toggleBulletList } from "@editor-components/extensions/list";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup, type Tagged, tagged } from "@editor-components/test-utils";
-import { EditorState, Selection, TextSelection } from "prosemirror-state";
+import { EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import { afterEach, expect, test, vi } from "vitest";
 import { BlockSelection, defineBlockSelection, isBlockSelection, keepBlockSelection } from "../src";
 
@@ -433,4 +433,30 @@ test("Turn into on an item selected as a block turns it as a cursor in it would,
     expect(asBlock.doc.toString(), type.id).toBe(turned(TextSelection.create(base.doc, item + 2)).doc.toString());
     expect(isBlockSelection(asBlock.selection), type.id).toBe(true);
   }
+});
+
+test("a press that leaves text selected across blocks selects the blocks; within one block it stays text", async () => {
+  const { view } = page(doc(p("one"), ul(li(p("two")), li(p("three"))), p("four")));
+  const press = (from: number, to: number) => {
+    // The plugin's own handler: ProseMirror's would read a layout jsdom doesn't have.
+    const down = new MouseEvent("mousedown", { button: 0 });
+    view.someProp("handleDOMEvents", (handlers) => handlers.mousedown?.(view, down));
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
+    document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+    return new Promise((resolve) => setTimeout(resolve));
+  };
+  await press(2, 3);
+  expect(view.state.selection).toBeInstanceOf(TextSelection);
+  // From "one" into "three": the paragraph and the list.
+  await press(2, 16);
+  expect(texts(view.state.selection)).toEqual(["one", "twothree"]);
+  // Two items of one list: the items.
+  await press(8, 16);
+  expect(texts(view.state.selection)).toEqual(["two", "three"]);
+});
+
+test("a block of text selected as a node is marked as selected blocks are", () => {
+  const { view } = page(doc(p("one"), p("two")));
+  view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 5)));
+  expect([...view.dom.querySelectorAll("[data-block-selected]")].map((el) => el.textContent)).toEqual(["two"]);
 });

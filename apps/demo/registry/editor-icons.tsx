@@ -68,7 +68,6 @@ import { SFRectangleSplit1x2 } from "sf-symbols-lib/monochrome/SFRectangleSplit1
 import { SFRectangleSplit2x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit2x1";
 import { SFRectangleSplit3x1 } from "sf-symbols-lib/monochrome/SFRectangleSplit3x1";
 import { SFRepeat } from "sf-symbols-lib/monochrome/SFRepeat";
-import { SFScissors } from "sf-symbols-lib/monochrome/SFScissors";
 import { SFSquareSlash } from "sf-symbols-lib/monochrome/SFSquareSlash";
 import { SFStrikethrough } from "sf-symbols-lib/monochrome/SFStrikethrough";
 import { SFSum } from "sf-symbols-lib/monochrome/SFSum";
@@ -179,7 +178,6 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFRectangleSplit2x1: [29.95, 22.96],
   SFRectangleSplit3x1: [29.95, 22.96],
   SFRepeat: [26.51, 22.04],
-  SFScissors: [34.38, 27.18],
   SFSquareSlash: [28.24, 27.87],
   SFStrikethrough: [20.68, 18.7],
   SFSum: [14.87, 23.21],
@@ -253,7 +251,7 @@ export const EditorIcons = {
   strikethrough: sf(SFStrikethrough),
   code: sf(SFChevronLeftForwardslashChevronRight),
   link: sf(SFLink),
-  unlink: sf(SFScissors),
+  unlink: sf(SFTrash),
   clearFormatting: sf(SFEraser),
   // Blocks
   text: sf(SFTextformat),
