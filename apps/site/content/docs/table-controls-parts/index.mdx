@@ -4,8 +4,14 @@ description: The grips, add buttons and drop line around the table under the poi
 ---
 
 import * as api from "@/docs/api";
+import { TableControlsPartsDemo } from "@/pages/examples/table-controls-parts/demo";
+import demo from "@/pages/examples/table-controls-parts/demo.tsx?raw";
 
 The controls a table shows on hover: a grip per row and column that selects, drags and opens its menu, a + after the last row and column, the corner, and the line a dragged row or column drops at. They render no styles; state is in `data-*` attributes. [Table](/docs/table/) is built on them.
+
+<ComponentPreview code={demo}>
+  <TableControlsPartsDemo />
+</ComponentPreview>
 
 ## Installation
 

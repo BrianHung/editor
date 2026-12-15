@@ -5,6 +5,12 @@ description: Each block type's icon and label, and the order Turn into and the t
 
 import * as api from "@/docs/api";
 import source from "@/registry/block-types.tsx?raw";
+import { BlockTypesDemo } from "@/pages/examples/block-types/demo";
+import demo from "@/pages/examples/block-types/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <BlockTypesDemo />
+</ComponentPreview>
 
 Each extension adds its block types to `blockTypes` (from `@editor-components/extensions/block-types`), with their words, Markdown, keys and commands. This file is how they look: the icon each one names, the order of a block's Turn into and of the [Formatting Toolbar](/docs/formatting-toolbar/)'s block menu, and other words for them. The [Slash Menu](/docs/slash-menu/), the [Block Menu](/docs/block-menu/) and the toolbar read it.
 

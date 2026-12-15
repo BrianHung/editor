@@ -4,8 +4,14 @@ description: The listbox, options and status of a completion list that opens as 
 ---
 
 import * as api from "@/docs/api";
+import { AutocompletePartsDemo } from "@/pages/examples/autocomplete-parts/demo";
+import demo from "@/pages/examples/autocomplete-parts/demo.tsx?raw";
 
 The parts render the list a completion source opens (`/`, `@`, `:`): a listbox whose highlighted option the text's `aria-activedescendant` points at, so focus stays in the text. They render no styles; state is in ARIA and `data-*` attributes. [Autocomplete Menu](/docs/autocomplete-menu/) puts them in a popover.
+
+<ComponentPreview code={demo}>
+  <AutocompletePartsDemo />
+</ComponentPreview>
 
 ## Installation
 

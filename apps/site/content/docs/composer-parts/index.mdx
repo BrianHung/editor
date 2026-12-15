@@ -4,8 +4,14 @@ description: The parts of a message box, with its text, header and footer, send 
 ---
 
 import * as api from "@/docs/api";
+import { ComposerPartsDemo } from "@/pages/examples/composer-parts/demo";
+import demo from "@/pages/examples/composer-parts/demo.tsx?raw";
 
 The parts of a box you write a message in. `Composer.Root` sends on its keys and empties after a send; its state (empty, focused, pending, editing) is in `data-*` attributes. They render no styles. [Message Composer](/docs/message-composer/) is built on them.
+
+<ComponentPreview code={demo}>
+  <ComposerPartsDemo />
+</ComponentPreview>
 
 ## Installation
 

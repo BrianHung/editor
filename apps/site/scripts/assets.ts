@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { type MarkdownRules, markdownTable, mdxPage, pageMarkdown, robotsTxt, sitemapXml, writeFiles } from "@brianhung/docs-ui/markdown";
 import * as api from "../src/docs/api.ts";
 import { DOC_FOR_ITEM } from "../src/docs/items.ts";
+import { partsData } from "../src/docs/parts-data.ts";
 import { registryInstall, registryNeeds } from "../src/docs/registry.ts";
 
 const SITE = "https://editor-components.brianhung.me";
@@ -50,6 +51,10 @@ const rules: MarkdownRules = {
           ([family, rows]) =>
             `### ${family[0]?.toUpperCase()}${family.slice(1)}\n\n${markdownTable(["Token", "Default (light / dark)", "What it styles"], rows)}`,
         )
+        .join("\n\n"),
+    PartsData: ({ parts = "" }) =>
+      partsData(parts)
+        .map(([part, rows]) => `\`${part}\`:\n\n${markdownTable(["Attribute", "Description"], rows)}`)
         .join("\n\n"),
     CssVariables: ({ page = "" }) =>
       Object.entries(api.cssVariables[page] ?? {})

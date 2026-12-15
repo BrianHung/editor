@@ -4,8 +4,14 @@ description: The TeX field, error and Done button of an equation's editor.
 ---
 
 import * as api from "@/docs/api";
+import { MathEditorPartsDemo } from "@/pages/examples/math-editor-parts/demo";
+import demo from "@/pages/examples/math-editor-parts/demo.tsx?raw";
 
 The parts of the editor an equation opens: its TeX field, the parse error, and Done. They render no styles and position nothing. [Math](/docs/math/) puts them in a Base UI popover at the equation.
+
+<ComponentPreview code={demo}>
+  <MathEditorPartsDemo />
+</ComponentPreview>
 
 ## Installation
 

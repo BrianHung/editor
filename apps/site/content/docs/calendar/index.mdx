@@ -5,6 +5,12 @@ description: A month of days to pick from, drawn with the editor's menu tokens.
 
 import * as api from "@/docs/api";
 import source from "@/registry/calendar.tsx?raw";
+import { CalendarDemo } from "@/pages/examples/calendar/demo";
+import demo from "@/pages/examples/calendar/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <CalendarDemo />
+</ComponentPreview>
 
 shadcn's Base UI Calendar (react-day-picker, as shadcn composes it), drawn with the editor's `--editor-menu-*` tokens so it matches the menus around it. The [Date Picker](/docs/date-picker/) uses it. A cell is `--editor-calendar-cell-size` (2rem) with `--editor-calendar-cell-radius` (6px) corners; the picked day is in the accent.
 

@@ -197,6 +197,12 @@ if (isBlockSelection(view.state.selection)) view.state.selection.blocks; // [{ n
 
 <PropsTable rows={api.blockHandleProps} />
 
+### Data attributes
+
+Built on the [Block Handle parts](/docs/block-handle-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="blockHandle" />
+
 ### CSS variables
 
 The variables its parts read, generated from their source. Set one on `:root`, or on an element to change it inside that element only; [Theming](/docs/theming/#reference) lists every token by family.

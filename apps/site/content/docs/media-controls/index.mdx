@@ -5,6 +5,12 @@ description: The parts image, video and embed controls are made of, a toolbar in
 
 import * as api from "@/docs/api";
 import source from "@/registry/media-controls.tsx?raw";
+import { MediaControlsDemo } from "@/pages/examples/media-controls/demo";
+import demo from "@/pages/examples/media-controls/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <MediaControlsDemo />
+</ComponentPreview>
 
 [Image](/docs/image/), [Video](/docs/video/), [Embed](/docs/embed/) and [File](/docs/file/) controls and the [Page Header](/docs/page-header/)'s cover picker compose these parts. The toolbar sits inside a media block's top corner while the pointer is on it or it is selected whole; Alt+F10 from the text moves focus into it, and Escape goes back. The picker opens flush under an empty block, with tabs (Upload, Link) over their panels. Both are Base UI popovers, drawn by the `--editor-toolbar-*` and `--editor-media-*` tokens.
 

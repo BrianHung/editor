@@ -5,6 +5,12 @@ description: A palette's text colors and backgrounds, as a toolbar button or as 
 
 import * as api from "@/docs/api";
 import source from "@/registry/color-menu.tsx?raw";
+import { ColorMenuDemo } from "@/pages/examples/color-menu/demo";
+import demo from "@/pages/examples/color-menu/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <ColorMenuDemo />
+</ComponentPreview>
 
 The Color button of the [Formatting Toolbar](/docs/formatting-toolbar/) and the Color submenu of the [Block Menu](/docs/block-menu/). Each color is a radio item with a swatch, checked where it is the current one, under "Text color" and "Background color", and the color picked last under "Last used". Picking one colors the selection and gives the text its focus back. Needs `defineColor`, which `defineBasicExtension` has. The colors are the [Color Palette](/docs/color-palette/)'s.
 

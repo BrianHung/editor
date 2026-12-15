@@ -4,8 +4,14 @@ description: The editor's root, its text, a read-only rendering and a provider f
 ---
 
 import * as api from "@/docs/api";
+import { EditorPartsDemo } from "@/pages/examples/editor-parts/demo";
+import demo from "@/pages/examples/editor-parts/demo.tsx?raw";
 
 `Editor.Root` holds an editor's state and gives it to every part and hook inside; `Editor.Content` is the text. They render no styles: the text's state is in ARIA and `data-*` attributes. [Installation](/docs/installation/#headless-parts) shows them in an app.
+
+<ComponentPreview code={demo}>
+  <EditorPartsDemo />
+</ComponentPreview>
 
 ## Installation
 

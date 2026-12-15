@@ -4,8 +4,14 @@ description: The parts of an image, video or file block, with its frame, resize 
 ---
 
 import * as api from "@/docs/api";
+import { MediaBlockPartsDemo } from "@/pages/examples/media-block-parts/demo";
+import demo from "@/pages/examples/media-block-parts/demo.tsx?raw";
 
 The parts of a media block's node view: the frame that selects it, the handles that resize it, its caption, its placeholder while empty and its upload's state. They render no styles; state is in `data-*` attributes. [Image](/docs/image/) and [Video](/docs/video/) are built on them.
+
+<ComponentPreview code={demo}>
+  <MediaBlockPartsDemo />
+</ComponentPreview>
 
 ## Installation
 

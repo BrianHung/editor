@@ -5,6 +5,12 @@ description: A menu in the editor's look, on Base UI's Menu, with icons, descrip
 
 import * as api from "@/docs/api";
 import source from "@/registry/editor-menu.tsx?raw";
+import { EditorMenuDemo } from "@/pages/examples/editor-menu/demo";
+import demo from "@/pages/examples/editor-menu/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <EditorMenuDemo />
+</ComponentPreview>
 
 The menus the toolbar, the [Block Menu](/docs/block-menu/), the [Color Menu](/docs/color-menu/), a message box's + button and the media controls open. Base UI's `Menu` handles the keys (arrows, Home, End, type-ahead, Escape), focus, submenus and dismissal; the parts here draw it with the `--editor-menu-*` tokens and portal it into the editor's portal container, so a style's tokens reach it. Rows line up with the [Autocomplete Menu](/docs/autocomplete-menu/)'s.
 

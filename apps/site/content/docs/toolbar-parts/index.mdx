@@ -4,8 +4,14 @@ description: A toolbar's row, groups and buttons, each running a command on the 
 ---
 
 import * as api from "@/docs/api";
+import { ToolbarPartsDemo } from "@/pages/examples/toolbar-parts/demo";
+import demo from "@/pages/examples/toolbar-parts/demo.tsx?raw";
 
 A row of controls with WAI-ARIA's toolbar keys: arrows move between them, Tab leaves. A button runs a ProseMirror command and never takes focus from the text. They render no styles; state is in ARIA and `data-*` attributes. [Formatting Toolbar](/docs/formatting-toolbar/) is built on them.
+
+<ComponentPreview code={demo}>
+  <ToolbarPartsDemo />
+</ComponentPreview>
 
 ## Installation
 

@@ -4,8 +4,14 @@ description: The field and actions of a popover for the link at the cursor.
 ---
 
 import * as api from "@/docs/api";
+import { LinkPopoverPartsDemo } from "@/pages/examples/link-popover-parts/demo";
+import demo from "@/pages/examples/link-popover-parts/demo.tsx?raw";
 
 The parts of a popover that edits a link (⌘K) or shows the one at the cursor: the address field, Open, Edit, Copy and Remove. They render no styles and position nothing; state is in ARIA and `data-*` attributes. [Link Popover](/docs/link-popover/) puts them in a Base UI popover.
+
+<ComponentPreview code={demo}>
+  <LinkPopoverPartsDemo />
+</ComponentPreview>
 
 ## Installation
 

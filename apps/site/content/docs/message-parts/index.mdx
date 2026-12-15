@@ -4,12 +4,18 @@ description: A sent message, drawn with the composer's nodes and marks, from a d
 ---
 
 import * as api from "@/docs/api";
+import { MessagePartsDemo } from "@/pages/examples/message-parts/demo";
+import demo from "@/pages/examples/message-parts/demo.tsx?raw";
 
 `Message.Root` reads a message (a document, or Markdown as it streams in) and `Message.Content` draws it, read-only. They render no styles; `data-streaming` marks a message still arriving. [Message](/docs/message/) is built on them.
 
+<ComponentPreview code={demo}>
+  <MessagePartsDemo />
+</ComponentPreview>
+
 ## Installation
 
-<PackageManagers install="-E @editor-components/message@alpha @editor-components/basic@alpha @editor-components/react@alpha @editor-components/core@alpha @editor-components/markdown@alpha" />
+<PackageManagers install="-E @editor-components/message@alpha @editor-components/basic@alpha @editor-components/react@alpha @editor-components/core@alpha @editor-components/markdown@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha" />
 
 ## Anatomy
 
@@ -17,9 +23,13 @@ Import the parts and assemble them:
 
 ```tsx
 import { defineBasicExtension } from "@editor-components/basic";
+import { defineCodeBlockMarkdown } from "@editor-components/code-block/markdown";
+import { union } from "@editor-components/core";
+import { defineExtensionsMarkdown } from "@editor-components/extensions/markdown";
 import { Message } from "@editor-components/message/react";
 
-const messages = defineBasicExtension();
+// `markdown` is parsed with each package's Markdown rules.
+const messages = union(defineBasicExtension(), defineExtensionsMarkdown(), defineCodeBlockMarkdown());
 
 <Message.Root extension={messages} markdown={content} streaming>
   <Message.Content />

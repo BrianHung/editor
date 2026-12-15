@@ -4,8 +4,14 @@ description: The + and drag buttons beside the block under the pointer.
 ---
 
 import * as api from "@/docs/api";
+import { BlockHandlePartsDemo } from "@/pages/examples/block-handle-parts/demo";
+import demo from "@/pages/examples/block-handle-parts/demo.tsx?raw";
 
 The handle's buttons: + adds a block below, and the drag button moves the block and opens its menu. They render no styles and position nothing, and take `render` as Base UI's parts do. [Block Handle](/docs/block-handle/) puts them in a popover with a menu.
+
+<ComponentPreview code={demo}>
+  <BlockHandlePartsDemo />
+</ComponentPreview>
 
 ## Installation
 

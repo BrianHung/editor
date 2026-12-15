@@ -162,6 +162,25 @@ const site = fileURLToPath(new URL("..", import.meta.url));
 export type PropRow = { name: string; type: string; default?: string; description?: string };
 
 /** The tables, read from the types. */
+/** JSDoc tags a description may carry; any other `@word` that starts a line is the text's own. */
+const TAGS = new Set(["default", "deprecated", "example", "param", "returns", "see", "since", "throws", "internal", "remarks"]);
+
+/**
+ * A symbol's doc comment as one line. TypeScript reads a line that starts with `@` as a tag, which cuts
+ * the text at "… from" + a new line starting `@editor-components/…`; those are put back.
+ */
+function docOf(symbol: ts.Symbol, checker: ts.TypeChecker): string {
+  let text = ts.displayPartsToString(symbol.getDocumentationComment(checker));
+  for (const tag of symbol.getJsDocTags(checker)) {
+    if (TAGS.has(tag.name)) continue;
+    text += ` @${tag.name}${tag.text ? ` ${ts.displayPartsToString(tag.text)}` : ""}`;
+  }
+  return text
+    .replace(/\s+/g, " ")
+    .replace(/@(\S+) \//g, "@$1/")
+    .trim();
+}
+
 export function propsTables(tables: Record<string, Spec> = TABLES): Record<string, PropRow[] | string[][]> {
   const config = ts.getParsedCommandLineOfConfigFile(join(site, "tsconfig.json"), {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} });
   if (!config) throw new Error("apps/site/tsconfig.json doesn't parse");
@@ -199,7 +218,7 @@ export function propsTables(tables: Record<string, Spec> = TABLES): Record<strin
       if (spec.omit?.includes(prop.name)) continue;
       const written = ts.isPropertySignature(declaration) || ts.isPropertyDeclaration(declaration) ? declaration.type : undefined;
       const typeText = (written?.getText() ?? checker.typeToString(checker.getTypeOfSymbolAtLocation(prop, declaration))).replace(/\s+/g, " ");
-      let description = ts.displayPartsToString(prop.getDocumentationComment(checker)).replace(/\s+/g, " ").trim();
+      let description = docOf(prop, checker);
       const tag = prop.getJsDocTags(checker).find((t) => t.name === "default");
       let value = tag?.text ? ts.displayPartsToString(tag.text).trim() : undefined;
       const said = /(?:^|\s)Default:? ((?:`[^`]*`|[^.`])+)\.$/.exec(description);
@@ -244,7 +263,7 @@ export function propsTables(tables: Record<string, Spec> = TABLES): Record<strin
         const props = type.getCallSignatures()[0]?.getParameters()[0];
         if (!props) continue;
         const name = `${namespace}.${part.name}`;
-        const about = ts.displayPartsToString(own.getDocumentationComment(checker)).replace(/\s+/g, " ").trim();
+        const about = docOf(own, checker);
         if (!about) problems.push(`${from} ${name}`);
         parts.push([`\`${name}\``, about]);
         const element = (ts.isPropertySignature(declaration) || ts.isPropertyAssignment(declaration) ? undefined : declaration) ?? declaration;

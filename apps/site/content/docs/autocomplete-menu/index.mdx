@@ -5,6 +5,12 @@ description: The list a trigger character opens under its query, ready-made or f
 
 import * as api from "@/docs/api";
 import source from "@/registry/autocomplete-menu.tsx?raw";
+import { AutocompleteMenuDemo } from "@/pages/examples/autocomplete-menu/demo";
+import demo from "@/pages/examples/autocomplete-menu/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <AutocompleteMenuDemo />
+</ComponentPreview>
 
 The menu the [Slash Menu](/docs/slash-menu/), [Mention Menu](/docs/mention-menu/), [Emoji](/docs/emoji/) menu, [Paste Menu](/docs/paste-menu/) and the [Message Composer](/docs/message-composer/) are built on. It shows the completion list of `@editor-components/autocomplete` in a Base UI popover under the query: rows under their sections, a preview beside the highlighted row, placeholder rows while a slow source searches, and a footer. Focus stays in the text; the arrows move the highlight and Enter picks.
 
@@ -138,6 +144,12 @@ import { AutocompleteMenu, MenuRow } from "@/components/ui/autocomplete-menu";
 What a source's completions may carry for a row, beside a completion's `label` and `detail`:
 
 <PropsTable rows={api.menuCompletion} />
+
+### Data attributes
+
+Built on the [Autocomplete parts](/docs/autocomplete-parts/), which put their state in these attributes. Style them with Tailwind's `data-[…]:` variants or `[data-…]` selectors.
+
+<PartsData parts="autocomplete" />
 
 ### CSS variables
 

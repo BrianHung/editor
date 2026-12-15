@@ -4,8 +4,14 @@ description: A find and replace bar's fields, options, count and buttons.
 ---
 
 import * as api from "@/docs/api";
+import { FindPartsDemo } from "@/pages/examples/find-parts/demo";
+import demo from "@/pages/examples/find-parts/demo.tsx?raw";
 
 The parts of a find bar over `defineFind()`: the query and replacement fields, the case, whole-word and regular-expression toggles, the count and the buttons. They render no styles; state is in ARIA and `data-*` attributes. [Find](/docs/find/) puts them in a popover.
+
+<ComponentPreview code={demo}>
+  <FindPartsDemo />
+</ComponentPreview>
 
 ## Installation
 

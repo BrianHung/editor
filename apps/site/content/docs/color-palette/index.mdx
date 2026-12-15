@@ -5,6 +5,12 @@ description: Nine named colors for text and backgrounds, light and dark, and the
 
 import * as api from "@/docs/api";
 import source from "@/registry/color-palette.tsx?raw";
+import { ColorPaletteDemo } from "@/pages/examples/color-palette/demo";
+import demo from "@/pages/examples/color-palette/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <ColorPaletteDemo />
+</ComponentPreview>
 
 Documents store a color by its name (`red`), not its value, so a palette can change and every document follows. This file is the palette the [Color Menu](/docs/color-menu/) offers and the [Page Editor](/docs/page-editor/) pastes into: nine colors, each with a text and a background value for light and dark. Each text color reads at 4.5:1 on the default background. Edit it, or pass your own.
 

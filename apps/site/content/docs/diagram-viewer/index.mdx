@@ -5,6 +5,12 @@ description: Expand and Download for a diagram's code block, to see the diagram 
 
 import * as api from "@/docs/api";
 import source from "@/registry/diagram-viewer.tsx?raw";
+import { DiagramViewerDemo } from "@/pages/examples/diagram-viewer/demo";
+import demo from "@/pages/examples/diagram-viewer/demo.tsx?raw";
+
+<ComponentPreview code={demo}>
+  <DiagramViewerDemo />
+</ComponentPreview>
 
 A Mermaid code block draws its diagram (`defineMermaid` and `MermaidPreview` from `@editor-components/mermaid`). `DiagramActions` adds Expand and Download to the block's header: Expand shows the diagram over the page in a Base UI Dialog, where a click zooms in where it lands and the bar near the bottom zooms out and in, from 50% to 400%; Download saves it as a JPEG on the page's background. The [Page Editor](/docs/page-editor/)'s code blocks use it ([Code Block](/docs/code-block/)). Its look is the `--editor-diagram-*` tokens.
 
