@@ -301,20 +301,37 @@ export interface MessageComposerSendProps extends ComponentProps<typeof Composer
   idle?: ReactNode;
 }
 
-/** Send, by the --editor-send-* tokens: an arrow in a circle, off while there's nothing to send. */
+const SEND =
+  "inline-flex h-(--editor-send-size) w-[var(--editor-send-width,var(--editor-send-size))] flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97]";
+
+/**
+ * Send, by the --editor-send-* tokens: an arrow in a circle, off while there's nothing to send. While
+ * a reply streams, `Stop` in its place, with its look.
+ */
 function Send({ className, idle, children, ...props }: MessageComposerSendProps) {
-  const { isEmpty } = useComposer();
+  const { isEmpty, isStreaming } = useComposer();
+  if (isStreaming) return <Stop className={className} />;
   if (idle && isEmpty) return idle;
   return (
     <ComposerPrimitive.Send
       className={cn(
-        "inline-flex h-(--editor-send-size) w-[var(--editor-send-width,var(--editor-send-size))] flex-none items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground transition-transform duration-100 ease-out active:scale-[0.97] disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:[display:var(--editor-send-disabled-display)]",
+        SEND,
+        "disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:[display:var(--editor-send-disabled-display)]",
         className,
       )}
       {...props}
     >
       {children ?? <EditorIcons.send className="size-(--editor-send-icon-size)" />}
     </ComposerPrimitive.Send>
+  );
+}
+
+/** Stop, while a reply streams (`MessageComposer`'s `streaming`): a square in Send's circle, calling `onStop`. */
+function Stop({ className, children, ...props }: ComponentProps<typeof ComposerPrimitive.Stop>) {
+  return (
+    <ComposerPrimitive.Stop className={cn(SEND, className)} {...props}>
+      {children ?? <span aria-hidden className="size-[calc(var(--editor-send-icon-size)*0.75)] rounded-[2px] bg-current" />}
+    </ComposerPrimitive.Stop>
   );
 }
 
@@ -336,4 +353,17 @@ function Cancel({ className, ...props }: ComponentProps<typeof ComposerPrimitive
  * `<Editor.Root extension={union(defineComposer(), defineMessage())}><MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer></Editor.Root>`.
  * With `defineComposer({ attachments: true })`, files pasted or dropped go to `MessageComposer.Attachments`, through `upload`.
  */
-export const MessageComposer = Object.assign(Root, { Content, Header, Footer, Start, End, Send, Cancel, Expand, Attachments, Attachment, PastedAttachment });
+export const MessageComposer = Object.assign(Root, {
+  Content,
+  Header,
+  Footer,
+  Start,
+  End,
+  Send,
+  Stop,
+  Cancel,
+  Expand,
+  Attachments,
+  Attachment,
+  PastedAttachment,
+});

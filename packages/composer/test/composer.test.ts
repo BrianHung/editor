@@ -41,6 +41,7 @@ import {
   sendRefusalOf,
   sendOnEnter,
   sendOnModEnter,
+  stopReply,
   trayFocusRequested,
   uploadProgressOf,
 } from "../src";
@@ -604,6 +605,26 @@ test("refuseSend holds a message back from every send: a dry run only answers, a
   await settle();
   expect(texts(onSend)).toEqual(["far"]);
   expect(onRefused).toHaveBeenCalledTimes(2);
+});
+
+test("while a reply streams, nothing sends, and stopReply calls onStop; not streaming, it doesn't apply", async () => {
+  const onSend = sender();
+  const onStop = vi.fn();
+  const { view, run, type, press } = box({ onSend, onStop });
+  expect(run(stopReply)).toBe(false);
+  run(configureComposer({ streaming: true }));
+  expect(composerOf(view.state)?.streaming).toBe(true);
+  type("next");
+  expect(canSend(view.state)).toBe(false);
+  press("Enter");
+  await settle();
+  expect(onSend).not.toHaveBeenCalled();
+  expect(view.state.doc.textContent).toBe("next");
+  expect(run(stopReply)).toBe(true);
+  await settle();
+  expect(onStop).toHaveBeenCalledTimes(1);
+  run(configureComposer({ streaming: false }));
+  expect(canSend(view.state)).toBe(true);
 });
 
 test("cancelEdit runs onCancel only while editing", async () => {

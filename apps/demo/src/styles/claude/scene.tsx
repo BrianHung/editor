@@ -1,8 +1,6 @@
 import { Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponents } from "@editor-components/react";
-import type { Node } from "prosemirror-model";
-import { useState } from "react";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFClock } from "sf-symbols-lib/monochrome/SFClock";
@@ -16,6 +14,7 @@ import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSpeakerWave2 } from "sf-symbols-lib/monochrome/SFSpeakerWave2";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
 import { defineMessageView, Message } from "@/components/message";
+import { type Turn, useConversation } from "../conversation";
 import { ld, SceneFrame } from "../kit";
 import type { StyleComposerProps } from "../style";
 import { TEXT, MUTED, BORDER, HOVER, ACCENT, SERIF } from "./colors";
@@ -31,9 +30,6 @@ function Spark({ size }: { size: number }) {
     </svg>
   );
 }
-
-/** A message: your own as the box's document, or Markdown, as a reply comes. */
-type Turn = { id: number; role: "user" | "assistant"; doc?: Node; markdown?: string };
 
 /** Messages as the box writes them: its lists, code and chips; a reply's Markdown, and code blocks with Copy. */
 const VIEW = union(
@@ -58,18 +54,28 @@ const CONVERSATION: Turn[] = [
   },
 ];
 
+/** What Claude says to anything sent here. */
+const REPLY = [
+  "Happy to help. Here's how I'd start:",
+  "",
+  "1. Say what you want to end up with",
+  "2. Share what you have so far",
+  "",
+  "Then I can draft the first version.",
+].join("\n");
+
 export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
-  const [messages, setMessages] = useState<Turn[]>(view === "chat" ? CONVERSATION : []);
-  const send: StyleComposerProps["onSend"] = ({ doc }) => setMessages((m) => [...m, { id: Date.now(), role: "user", doc }]);
+  const { messages, send: reply, stop, streaming } = useConversation(view === "chat" ? CONVERSATION : [], REPLY);
+  const send: StyleComposerProps["onSend"] = ({ doc }) => reply(doc);
   const composer = messages.length ? (
     <div className="@container/claude-box flex w-full flex-col gap-2">
-      <ClaudeComposer docked placeholder="Reply" onSend={send} />
+      <ClaudeComposer docked placeholder="Reply" onSend={send} streaming={streaming} onStop={stop} />
       <ClaudeTools />
     </div>
   ) : (
     <ModelChoiceProvider>
       <div className="@container/claude-box flex w-full flex-col gap-2">
-        <ClaudeComposer placeholder="How can I help you today?" onSend={send} />
+        <ClaudeComposer placeholder="How can I help you today?" onSend={send} streaming={streaming} onStop={stop} />
         <div className="flex items-center px-1.5 font-[435] text-[14px]">
           <span aria-hidden className={`flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 ${HOVER}`}>
             Project <SFChevronDown size={9} style={{ color: MUTED }} />
@@ -107,7 +113,7 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
                   <Message key={m.id} variant="bubble" extension={VIEW} content={m.doc} markdown={m.markdown} />
                 ) : (
                   <div key={m.id}>
-                    <Message extension={VIEW} markdown={m.markdown ?? ""} />
+                    <Message extension={VIEW} markdown={m.markdown ?? ""} streaming={m.streaming} />
                     <div className="-ml-1.5 mt-2 flex items-center" style={{ color: MUTED }} aria-hidden>
                       {[SFDocumentOnDocument, SFSpeakerWave2, SFHandThumbsup, SFHandThumbsdown, SFArrowClockwise].map((Icon, i) => (
                         // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons

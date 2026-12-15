@@ -24,6 +24,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
 import { SFArrowUpRightSquare } from "sf-symbols-lib/monochrome/SFArrowUpRightSquare";
@@ -64,6 +65,7 @@ import {
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
+import { useComposer } from "@editor-components/composer/react";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
 import { useFilePicker } from "@/lib/file-picker";
@@ -596,6 +598,12 @@ function Voice() {
   );
 }
 
+/** Voice beside Dictate once there is text, Send having taken its place at the end. */
+function VoiceWhileTyping() {
+  const { isEmpty } = useComposer();
+  return isEmpty ? null : <Voice />;
+}
+
 function Dictate() {
   return (
     <Tip label="Dictate">
@@ -633,7 +641,7 @@ function ClaudeBox({ placeholder, ...props }: ComponentProps<typeof MessageCompo
   return <MessageComposer placeholder={files && focused ? "Type / for skills" : placeholder} {...props} />;
 }
 
-export function ClaudeComposer({ placeholder = "How can I help you today?", onSend, docked, children }: ClaudeComposerProps) {
+export function ClaudeComposer({ placeholder = "How can I help you today?", onSend, streaming, onStop, docked, children }: ClaudeComposerProps) {
   const [extension] = useState(claudeMessage);
   if (docked)
     return (
@@ -641,24 +649,29 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
         <ClaudeBox
           placeholder={placeholder}
           onSend={onSend}
+          streaming={streaming}
+          onStop={onStop}
           emoji={false}
           menuAnchor="box"
           upload={upload}
-          className="w-full flex-row items-end border-0 data-attachments:flex-wrap [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]"
+          className="w-full flex-row items-end border-0 data-attachments:flex-wrap data-multiline:flex-wrap [--editor-composer-gap:0px] [--editor-send-disabled-background:transparent] [--editor-send-disabled-display:inline-flex]"
         >
           {/* Files above the line, on a row of their own while there are any. */}
           <MessageComposer.Attachments className="order-first mx-1.5 mb-1 basis-full">{pastedOrFile}</MessageComposer.Attachments>
           <MessageComposer.Start className="flex-none" style={{ color: TEXT }}>
             <UploadingAddMenu />
           </MessageComposer.Start>
-          <MessageComposer.Content className="px-1.5 py-[3.5px]" />
-          <MessageComposer.End className="gap-1" style={{ color: TEXT }}>
+          {/* Multiline, the text takes a row of its own above + and the buttons, as Claude's does. */}
+          <MessageComposer.Content className="py-[3.5px] pr-1.5 pl-3.5 group-data-multiline/composer:order-first group-data-multiline/composer:mb-2 group-data-multiline/composer:basis-full group-data-multiline/composer:pt-1.5" />
+          <MessageComposer.End className="gap-1 group-data-multiline/composer:ml-auto" style={{ color: TEXT }}>
             <span className="flex items-center gap-2 @max-[400px]/claude-box:hidden">
+              <VoiceWhileTyping />
               <Dictate />
               <Microphone />
             </span>
+            {/* ↵ in a conversation, as Claude's reply box draws it. */}
             <MessageComposer.Send idle={<Voice />}>
-              <SFArrowUp size={14} />
+              <SFArrowTurnDownLeft size={14} />
             </MessageComposer.Send>
           </MessageComposer.End>
           <ClaudeCompletions />
@@ -668,7 +681,16 @@ export function ClaudeComposer({ placeholder = "How can I help you today?", onSe
     );
   return (
     <Editor.Root extension={extension}>
-      <ClaudeBox placeholder={placeholder} onSend={onSend} emoji={false} menuAnchor="box" upload={upload} className="min-h-[103px] w-full border-0">
+      <ClaudeBox
+        placeholder={placeholder}
+        onSend={onSend}
+        streaming={streaming}
+        onStop={onStop}
+        emoji={false}
+        menuAnchor="box"
+        upload={upload}
+        className="min-h-[103px] w-full border-0"
+      >
         <MessageComposer.Attachments className="mx-1">{pastedOrFile}</MessageComposer.Attachments>
         <MessageComposer.Content className="pt-[3.3px]" />
         <MessageComposer.Footer>

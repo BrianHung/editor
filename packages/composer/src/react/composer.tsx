@@ -44,6 +44,8 @@ export type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
 export interface RootProps extends Omit<ComponentPropsWithoutRef<"div">, "autoFocus">, ComposerHandlers {
   /** Editing a message already sent: send saves, `Composer.Cancel` shows, and Escape cancels. */
   editing?: boolean;
+  /** A reply is coming in: nothing sends, `Composer.Stop` shows, and pressing it calls `onStop`. */
+  streaming?: boolean;
   /** Shown while the box is empty, and the text's name (`Composer.Content`) unless it has an `aria-label`. */
   placeholder?: string;
   /**
@@ -136,7 +138,7 @@ function useTextFocus(): boolean {
  * and setting its state as `data-*` attributes.
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
-  { onSend, onRefused, onCancel, onEditLast, onFiles, upload, editing = false, placeholder, menuAnchor = "caret", ...props },
+  { onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload, editing = false, streaming = false, placeholder, menuAnchor = "caret", ...props },
   ref,
 ) {
   const view = useEditorView();
@@ -144,10 +146,10 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   if (!defined) throw new Error("Composer.Root: put defineComposer() in the editor's extension.");
   // What the box calls, connected again as any of it changes: no handler is ever a stale one.
   useLayoutEffect(
-    () => (view ? connectComposer(view, { onSend, onRefused, onCancel, onEditLast, onFiles, upload }) : undefined),
-    [view, onSend, onRefused, onCancel, onEditLast, onFiles, upload],
+    () => (view ? connectComposer(view, { onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload }) : undefined),
+    [view, onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload],
   );
-  useCommandEffect(() => configureComposer({ editing, placeholder: placeholder ?? null }), [editing, placeholder]);
+  useCommandEffect(() => configureComposer({ editing, streaming, placeholder: placeholder ?? null }), [editing, streaming, placeholder]);
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const boxRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -173,8 +175,8 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
     if (empty) setExpanded(false);
   }
   const context = useMemo(
-    () => ({ editing, placeholder, multiline, focused, expanded, setExpanded, menuAnchor: anchor }),
-    [editing, placeholder, multiline, focused, expanded, anchor],
+    () => ({ editing, streaming, placeholder, multiline, focused, expanded, setExpanded, menuAnchor: anchor }),
+    [editing, streaming, placeholder, multiline, focused, expanded, anchor],
   );
   return (
     <ComposerContext.Provider value={context}>
@@ -186,6 +188,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
         data-focused={focused || undefined}
         data-disabled={disabled || undefined}
         data-editing={editing || undefined}
+        data-streaming={streaming || undefined}
         data-pending={pending || undefined}
         data-refused={refused || undefined}
         data-attachments={files || undefined}
@@ -292,6 +295,30 @@ export const Expand = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"bu
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented) context?.setExpanded(!expanded);
+      }}
+    />
+  );
+});
+
+/**
+ * Stops the reply coming in, `onStop`: drawn only while `Composer.Root` is `streaming`, often in
+ * Send's place. Pressing it leaves focus in the text.
+ */
+export const Stop = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function Stop({ onMouseDown, onClick, ...props }, ref) {
+  const composer = useComposer();
+  const labels = useComposerLabels();
+  if (!composer.isStreaming) return null;
+  return (
+    <button
+      type="button"
+      data-slot="composer-stop"
+      aria-label={labels.stop}
+      {...props}
+      ref={ref}
+      onMouseDown={keepFocus(onMouseDown)}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) composer.stop();
       }}
     />
   );

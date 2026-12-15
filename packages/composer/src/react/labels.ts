@@ -6,6 +6,8 @@ export interface ComposerLabels {
   send: string;
   /** The send button's name while editing. */
   save: string;
+  /** The stop button's name. */
+  stop: string;
   /** The cancel button's name, and its text when it has none of its own. */
   cancel: string;
   /** The tray's name. */
@@ -31,6 +33,7 @@ const english: ComposerLabels = {
   send: "Send",
   save: "Save",
   cancel: "Cancel",
+  stop: "Stop",
   attachments: "Attachments",
   remove: "Remove",
   retry: "Retry",

@@ -18,6 +18,8 @@ export interface PluginState {
   attachments: readonly Attachment[] | null;
   editing: boolean;
   placeholder: string | null;
+  /** A reply to the conversation is coming in: nothing sends until it is done or stopped. */
+  streaming: boolean;
   /** The messages sent from the box, oldest first, for `recallPrevious` to bring back; not saved edits. */
   history: readonly Node[];
   /** Which of `history` the box shows, unchanged since it was recalled; null for anything else. */
@@ -34,6 +36,8 @@ export const settled = defineEffect<Sent | null>();
 export const cancelled = defineEffect<null>();
 /** Open the last message sent, to edit: an event, which `onEditLast` hears. */
 export const editingLast = defineEffect<null>();
+/** Stop the reply coming in: an event, which `onStop` hears. */
+export const stopped = defineEffect<null>();
 /** A send was refused, for this reason: an event, which `onRefused` hears. */
 export const refused = defineEffect<string>();
 /** The box shows this message of its history again, or, null, is empty again after the newest. */
@@ -70,8 +74,8 @@ export const none: readonly Attachment[] = [];
 export function composerOf(state: EditorState): ComposerState | null {
   const value = key.getState(state);
   if (!value) return null;
-  const { pending, attachments, editing, placeholder } = value;
-  return { pending: !!pending, attachments: attachments ?? none, editing, placeholder };
+  const { pending, attachments, editing, placeholder, streaming } = value;
+  return { pending: !!pending, attachments: attachments ?? none, editing, placeholder, streaming };
 }
 
 /** The files in the tray: none without `defineComposer`'s `attachments`. */
@@ -88,10 +92,10 @@ export function isEmpty(state: EditorState): boolean {
 /** Whether a message was sent and its `onSend` hasn't settled. */
 export const isPending = (state: EditorState): boolean => !!key.getState(state)?.pending;
 
-/** Whether a message would go but for the rules: there is something to send, every file is in, nothing is pending, and the editor can edit. */
+/** Whether a message would go but for the rules: there is something to send, every file is in, nothing is pending or streaming, and the editor can edit. */
 export function ready(state: EditorState): boolean {
   const value = key.getState(state);
-  return !!value && !value.pending && !isEmpty(state) && isEditable(state) && (value.attachments ?? none).every((a) => a.status === "done");
+  return !!value && !value.pending && !value.streaming && !isEmpty(state) && isEditable(state) && (value.attachments ?? none).every((a) => a.status === "done");
 }
 
 /**

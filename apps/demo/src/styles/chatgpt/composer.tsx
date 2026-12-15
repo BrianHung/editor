@@ -58,7 +58,14 @@ const MODELS = [
  * box as narrow as a phone's the model button leaves the row, so the text has room, and its efforts
  * are in the `+` menu: CSS, by the box's width and the window's, not a check in script.
  */
-export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide = "top", children }: StyleComposerProps & { menuSide?: "top" | "bottom" }) {
+export function ChatGPTComposer({
+  placeholder = "Ask ChatGPT",
+  onSend,
+  streaming,
+  onStop,
+  menuSide = "top",
+  children,
+}: StyleComposerProps & { menuSide?: "top" | "bottom" }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
   const [effort, setEffort] = useState(1);
@@ -117,6 +124,8 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
           <MessageComposer
             placeholder={placeholder}
             onSend={onSend}
+            streaming={streaming}
+            onStop={onStop}
             emoji={false}
             menuSide={menuSide}
             upload={upload}
