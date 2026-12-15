@@ -100,11 +100,11 @@ test("ChatGPT: a paste under 10,000 characters is text; one past it a chip with 
   await paste(text, { "text/plain": "y".repeat(12000) });
   const chip = scene.locator("[data-slot=composer-attachment]");
   await expect(chip).toHaveCount(1);
-  await expect(chip.getByRole("button", { name: /Show in text field/ })).toBeVisible();
+  await expect(chip.getByRole("button", { name: /^Edit/ })).toHaveText(/Show in text field/);
   const [c, t] = await Promise.all([chip.boundingBox(), text.boundingBox()]);
   expect(t!.y).toBeGreaterThanOrEqual(c!.y + c!.height);
   expect(t!.x).toBeLessThan(c!.x + 20);
-  await chip.getByRole("button", { name: /Show in text field/ }).click();
+  await chip.getByRole("button", { name: /^Edit/ }).click();
   await expect(chip).toHaveCount(0);
   await expect(text).toHaveText("y".repeat(12000));
 });
