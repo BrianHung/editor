@@ -4,17 +4,18 @@
   "title": "Media Controls",
   "description": "The parts image, video and embed controls are made of: a toolbar in a media block's top corner (alignment, caption, the original, replace, delete), and a picker under an empty block with tabs, a link field and an upload button. On Base UI.",
   "dependencies": [
-    "@base-ui/react",
+    "@base-ui/react@^1.9.0",
     "@editor-components/media@1.0.0-alpha.1",
     "@editor-components/react@1.0.0-alpha.1",
     "@editor-components/toolbar@1.0.0-alpha.1",
-    "react-aria"
+    "react-aria@^3.54.0"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils",
-    "https://editor-components.brianhung.me/r/editor-menu.json",
-    "https://editor-components.brianhung.me/r/editor-tooltip.json",
-    "https://editor-components.brianhung.me/r/editor-icons.json"
+    "@editor/editor-menu",
+    "@editor/editor-tooltip",
+    "@editor/editor-icons"
   ],
   "files": [
     {

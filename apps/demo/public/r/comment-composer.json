@@ -9,7 +9,8 @@
     "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
-    "https://editor-components.brianhung.me/r/message-composer.json"
+    "@editor/init",
+    "@editor/message-composer"
   ],
   "files": [
     {

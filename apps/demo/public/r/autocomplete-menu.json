@@ -4,13 +4,14 @@
   "title": "Autocomplete Menu",
   "description": "The list a trigger opens (/, @, :) in a Base UI popover under its query, ready-made or from its parts (Root, Positioner, Popup, List, Item, Empty, Pending, Footer, CloseItem, Preview): sections, a preview beside the highlighted row, placeholder rows while a source searches, and a footer, in your own popover too. On @editor-components/autocomplete.",
   "dependencies": [
-    "@base-ui/react",
+    "@base-ui/react@^1.9.0",
     "@editor-components/autocomplete@1.0.0-alpha.1",
     "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils",
-    "https://editor-components.brianhung.me/r/editor-menu.json"
+    "@editor/editor-menu"
   ],
   "files": [
     {

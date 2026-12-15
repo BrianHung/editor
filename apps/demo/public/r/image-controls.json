@@ -4,15 +4,16 @@
   "title": "Image Controls",
   "description": "An image's toolbar (alignment and size, caption, alt text, the original, replace, delete) and the picker of an image block waiting for one, on Media Controls. Needs defineImage and defineImageViews from @editor-components/media.",
   "dependencies": [
-    "@base-ui/react",
+    "@base-ui/react@^1.9.0",
     "@editor-components/media@1.0.0-alpha.1",
     "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils",
-    "https://editor-components.brianhung.me/r/media-controls.json",
-    "https://editor-components.brianhung.me/r/editor-tooltip.json",
-    "https://editor-components.brianhung.me/r/editor-icons.json"
+    "@editor/media-controls",
+    "@editor/editor-tooltip",
+    "@editor/editor-icons"
   ],
   "files": [
     {

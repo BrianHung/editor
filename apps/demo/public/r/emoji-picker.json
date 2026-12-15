@@ -4,14 +4,15 @@
   "title": "Emoji Picker",
   "description": "An emoji picker in a Base UI popover, opened from a toolbar or composer button; it inserts at the selection.",
   "dependencies": [
-    "@base-ui/react",
+    "@base-ui/react@^1.9.0",
     "@editor-components/emoji@1.0.0-alpha.1",
     "emoji-components@1.0.0-alpha.4",
     "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils",
-    "https://editor-components.brianhung.me/r/editor-icons.json"
+    "@editor/editor-icons"
   ],
   "files": [
     {

@@ -38,6 +38,7 @@
     "@biomejs/biome": "^2.6.5",
     "@changesets/cli": "^2.31.1",
     "publint": "^0.3.25",
+    "semver": "^7.8.6",
     "typescript": "^5.9.3"
   },
   "engines": {

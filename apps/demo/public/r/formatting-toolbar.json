@@ -4,23 +4,24 @@
   "title": "Formatting Toolbar",
   "description": "Mark buttons as a toolbar row, or a toolbar after the selection (BubbleToolbar): turn into, marks, link, equation, color, clear formatting, quote, code block, lists, comment and your actions, in Base UI popovers and menus.",
   "dependencies": [
-    "@base-ui/react",
+    "@base-ui/react@^1.9.0",
     "@editor-components/core@1.0.0-alpha.1",
     "@editor-components/extensions@1.0.0-alpha.1",
     "@editor-components/math@1.0.0-alpha.1",
     "@editor-components/react@1.0.0-alpha.1",
     "@editor-components/toolbar@1.0.0-alpha.1",
-    "prosemirror-state",
-    "prosemirror-view",
-    "react-aria"
+    "prosemirror-state@^1.4.4",
+    "prosemirror-view@1.44.3",
+    "react-aria@^3.54.0"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils",
-    "https://editor-components.brianhung.me/r/color-menu.json",
-    "https://editor-components.brianhung.me/r/editor-menu.json",
-    "https://editor-components.brianhung.me/r/editor-tooltip.json",
-    "https://editor-components.brianhung.me/r/editor-icons.json",
-    "https://editor-components.brianhung.me/r/block-types.json"
+    "@editor/color-menu",
+    "@editor/editor-menu",
+    "@editor/editor-tooltip",
+    "@editor/editor-icons",
+    "@editor/block-types"
   ],
   "files": [
     {

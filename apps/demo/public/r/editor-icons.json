@@ -4,9 +4,10 @@
   "title": "Editor Icons",
   "description": "Every icon the editor's components draw, by what it means (bold, chevronDown, gripVertical), from sf-symbols-lib. The one file to edit to use lucide-react or your own set.",
   "dependencies": [
-    "sf-symbols-lib"
+    "sf-symbols-lib@^2.0.1"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils"
   ],
   "files": [

@@ -4,11 +4,12 @@
   "title": "Calendar",
   "description": "A month of days to pick from: shadcn's Base UI Calendar (react-day-picker, as shadcn composes it), drawn with the editor's menu tokens.",
   "dependencies": [
-    "react-day-picker"
+    "react-day-picker@^10.0.2"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils",
-    "https://editor-components.brianhung.me/r/editor-icons.json"
+    "@editor/editor-icons"
   ],
   "files": [
     {

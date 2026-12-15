@@ -7,13 +7,14 @@
     "@editor-components/core@1.0.0-alpha.1",
     "@editor-components/extensions@1.0.0-alpha.1",
     "@editor-components/react@1.0.0-alpha.1",
-    "prosemirror-state",
-    "prosemirror-view"
+    "prosemirror-state@^1.4.4",
+    "prosemirror-view@1.44.3"
   ],
   "registryDependencies": [
-    "https://editor-components.brianhung.me/r/color-palette.json",
-    "https://editor-components.brianhung.me/r/editor-menu.json",
-    "https://editor-components.brianhung.me/r/editor-icons.json"
+    "@editor/init",
+    "@editor/color-palette",
+    "@editor/editor-menu",
+    "@editor/editor-icons"
   ],
   "files": [
     {

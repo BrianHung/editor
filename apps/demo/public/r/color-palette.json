@@ -6,6 +6,9 @@
   "dependencies": [
     "@editor-components/extensions@1.0.0-alpha.1"
   ],
+  "registryDependencies": [
+    "@editor/init"
+  ],
   "files": [
     {
       "path": "registry/color-palette.tsx",

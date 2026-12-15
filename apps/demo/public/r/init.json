@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "init",
+  "title": "Init",
+  "description": "What every other item needs, added once: the editor core and React bindings, ProseMirror at the versions they are built for, and the tokens, Tailwind theme, shadcn/ui colors and content styles in your CSS.",
+  "dependencies": [
+    "@editor-components/core@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1",
+    "prosemirror-model@^1.25.13",
+    "prosemirror-state@^1.4.4",
+    "prosemirror-view@1.44.3"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [],
+  "css": {
+    "@import \"@editor-components/react/tokens.css\"": {},
+    "@import \"@editor-components/react/theme.css\"": {},
+    "@import \"@editor-components/react/shadcn.css\"": {},
+    "@import \"@editor-components/react/content.css\"": {}
+  },
+  "type": "registry:style"
+}

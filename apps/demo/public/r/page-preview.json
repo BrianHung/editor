@@ -9,6 +9,7 @@
     "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils"
   ],
   "files": [

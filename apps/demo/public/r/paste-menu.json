@@ -9,8 +9,9 @@
     "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
-    "https://editor-components.brianhung.me/r/autocomplete-menu.json",
-    "https://editor-components.brianhung.me/r/editor-icons.json",
+    "@editor/init",
+    "@editor/autocomplete-menu",
+    "@editor/editor-icons",
     "utils"
   ],
   "files": [

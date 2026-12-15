@@ -4,14 +4,15 @@
   "title": "Diagram Viewer",
   "description": "Expand and Download for a diagram's code block: the diagram over the page in Base UI's Dialog, zoomed by a click or the bar near the bottom (a Base UI Toolbar), and saved as a JPEG. Its style is the --editor-diagram-* tokens. Needs defineMermaid and MermaidPreview.",
   "dependencies": [
-    "@base-ui/react",
+    "@base-ui/react@^1.9.0",
     "@editor-components/mermaid@1.0.0-alpha.1",
     "@editor-components/react@1.0.0-alpha.1"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils",
-    "https://editor-components.brianhung.me/r/editor-tooltip.json",
-    "https://editor-components.brianhung.me/r/editor-icons.json"
+    "@editor/editor-tooltip",
+    "@editor/editor-icons"
   ],
   "files": [
     {

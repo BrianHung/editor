@@ -7,7 +7,8 @@
     "@editor-components/media@1.0.0-alpha.1"
   ],
   "registryDependencies": [
-    "https://editor-components.brianhung.me/r/media-controls.json"
+    "@editor/init",
+    "@editor/media-controls"
   ],
   "files": [
     {

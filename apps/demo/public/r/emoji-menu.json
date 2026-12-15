@@ -9,8 +9,9 @@
     "emoji-components@1.0.0-alpha.4"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils",
-    "https://editor-components.brianhung.me/r/autocomplete-menu.json"
+    "@editor/autocomplete-menu"
   ],
   "files": [
     {

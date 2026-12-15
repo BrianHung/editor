@@ -7,12 +7,13 @@
     "@editor-components/autocomplete@1.0.0-alpha.1",
     "@editor-components/extensions@1.0.0-alpha.1",
     "@editor-components/react@1.0.0-alpha.1",
-    "prosemirror-state",
-    "prosemirror-view"
+    "prosemirror-state@^1.4.4",
+    "prosemirror-view@1.44.3"
   ],
   "registryDependencies": [
-    "https://editor-components.brianhung.me/r/autocomplete-menu.json",
-    "https://editor-components.brianhung.me/r/block-types.json"
+    "@editor/init",
+    "@editor/autocomplete-menu",
+    "@editor/block-types"
   ],
   "files": [
     {

@@ -4,24 +4,25 @@
   "title": "Block Menu",
   "description": "A block's actions: Turn into, Color (or a code block's caption, wrap and language), Copy link, Duplicate, Move, Delete, the host's comment and own actions, and who last edited it. In the block handle's menu or a ⋯ button (BlockActionsButton), with their keys.",
   "dependencies": [
-    "@base-ui/react",
+    "@base-ui/react@^1.9.0",
     "@editor-components/block-ids@1.0.0-alpha.1",
     "@editor-components/block-selection@1.0.0-alpha.1",
     "@editor-components/code-block@1.0.0-alpha.1",
     "@editor-components/core@1.0.0-alpha.1",
     "@editor-components/extensions@1.0.0-alpha.1",
     "@editor-components/react@1.0.0-alpha.1",
-    "prosemirror-model",
-    "prosemirror-state",
-    "prosemirror-view"
+    "prosemirror-model@^1.25.13",
+    "prosemirror-state@^1.4.4",
+    "prosemirror-view@1.44.3"
   ],
   "registryDependencies": [
+    "@editor/init",
     "utils",
-    "https://editor-components.brianhung.me/r/color-menu.json",
-    "https://editor-components.brianhung.me/r/editor-menu.json",
-    "https://editor-components.brianhung.me/r/editor-icons.json",
-    "https://editor-components.brianhung.me/r/formatting-toolbar.json",
-    "https://editor-components.brianhung.me/r/block-types.json"
+    "@editor/color-menu",
+    "@editor/editor-menu",
+    "@editor/editor-icons",
+    "@editor/formatting-toolbar",
+    "@editor/block-types"
   ],
   "files": [
     {
