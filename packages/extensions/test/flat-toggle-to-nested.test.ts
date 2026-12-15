@@ -2,11 +2,8 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 
-// basic/src/index.ts on `lists`: "content moves between the two as HTML or Markdown". A nested
-// toggle list copied into a flat-list editor comes in as toggles (flat-list's parse rule for
-// `ul[data-node=toggle_list] > li`), but the other way round a flat toggle, copied as
-// `<ul><li data-list-kind="toggle">` (clipboard/copy.ts flatItemsAsLists), is read by the nested
-// schema as a plain bullet: no parse rule reads `data-list-kind="toggle"`.
+// Content moves between the flat and nested list schemas as HTML: a flat toggle copied as a list is
+// read by the nested schema as a toggle list, as a nested one is by the flat schema.
 
 function paste(view: ReturnType<typeof setup>["view"], html: string) {
   const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {

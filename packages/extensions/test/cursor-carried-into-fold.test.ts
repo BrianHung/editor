@@ -5,10 +5,9 @@ import type { EditorState } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { isFolded, toggleFoldAt } from "../src/toggle-list";
 
-// fold.ts `reveal` unfolds a toggle the cursor is in, below its summary, but runs only when a
-// transaction *sets* the selection (`tr.selectionSet`). An edit that carries the cursor into a fold
-// by mapping (Tab moves the line under a folded toggle; Enter splits a folded toggle heading's
-// heading) leaves the cursor, and what is typed next, hidden.
+// A toggle unfolds when the cursor comes into its body, also when an edit carries the cursor there
+// by mapping (Tab moves the line under a folded toggle) rather than setting the selection, so what
+// is typed next is never hidden.
 
 /** Whether the cursor is somewhere a fold hides: below the summary of a folded toggle. */
 function hidden(state: EditorState) {

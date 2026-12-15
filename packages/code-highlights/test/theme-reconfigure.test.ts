@@ -26,7 +26,6 @@ test("defineCodeHighlights reconfigured in a compartment with other options (a t
     content: edited.doc.toJSON(),
   });
   expect(styles(fresh).some((s) => s.includes("var(--editor-code-"))).toBe(true);
-  // Observed: the old theme's colours stay, and new lines are drawn with the old theme too.
   expect(styles(edited).some((s) => s.includes("var(--editor-code-"))).toBe(true);
   expect(styles(edited).sort()).toEqual(styles(fresh).sort());
 });

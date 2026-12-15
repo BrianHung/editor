@@ -4,10 +4,8 @@ import { setup } from "@editor-components/test-utils";
 import type { Transaction } from "prosemirror-state";
 import { expect, test } from "vitest";
 
-// toggle-heading/index.ts `unsetToggleHeading` (Backspace at the start of a toggle heading) rebuilds
-// the node with `replaceWith(pos, pos + size, content)`, so every position inside it maps as deleted:
-// a comment, another peer's cursor or a saved range in its heading or body collapses to its edge.
-// Audit 20's L4 fixed the same shape in `keepListKind` by lifting/splitting instead.
+// Backspace at the start of a toggle heading lifts its content out rather than rebuilding it, so a
+// comment, another peer's cursor or a saved range inside it maps through.
 
 test("Backspace at the start of a toggle heading keeps positions in its body", () => {
   const ed = setup(defineBasicExtension(), `<div data-node="toggle_heading"><h1>AB</h1><p>body</p></div>`);

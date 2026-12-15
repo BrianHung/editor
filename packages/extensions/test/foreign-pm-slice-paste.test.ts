@@ -2,10 +2,9 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 
-// clipboard/paste.ts `normalizePastedHTML` reads any `[data-pm-slice]` as "copied from this editor"
-// and skips every cleaner. But ProseMirror's own `serializeForClipboard` writes that attribute, so
-// HTML from *any* ProseMirror-based app has it: Linear (whose to-dos `todoItems` exists for), and
-// Confluence, Tiptap apps and others. Linear's to-dos then paste as plain bullets.
+// Every ProseMirror app's clipboard HTML has `data-pm-slice`; only this editor's own is marked as
+// copied from it, so HTML from other ProseMirror apps (to-dos from an issue tracker) still goes
+// through the cleaners.
 
 const linear =
   '<ul data-type="todo_list"><li data-type="todo_item" data-done="false"><span></span><div><p>t1</p></div></li><li data-type="todo_item" data-done="true"><span></span><div><p>t2</p></div></li></ul>';

@@ -34,9 +34,7 @@ const pointer = (target: Element | Window, type: string, clientY: number) =>
       void target.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX: 0, clientY }), { pointerId: 1, pointerType: "mouse" })),
   );
 
-// The menu's line follows a peer's edit (audit 20's M7), but a grip's drag keeps the index its press
-// found (`Move.from`) and moves that index on release: a row a peer adds above meanwhile makes the
-// drop move someone else's row.
+// A grip's drag moves the line it pressed, wherever another peer's edit has put it since the press.
 test("a row dragged by its grip is the row moved, after a peer adds a row above it mid-drag", async () => {
   const original = Element.prototype.getBoundingClientRect;
   Element.prototype.getBoundingClientRect = function (this: Element) {

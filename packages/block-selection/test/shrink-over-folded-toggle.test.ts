@@ -9,9 +9,8 @@ const extension = union(defineBasicExtension(), defineBlockSelection({ marquee: 
 let ed: ReturnType<typeof setup> | undefined;
 afterEach(() => ed?.destroy());
 
-// Growing up past a folded toggle takes it whole (lastShownIn stops at a fold). Shrinking back
-// retraces in reading order with nextInOrder, which steps into the folded toggle's hidden body, so
-// the selection becomes the hidden lines and the block below: Delete would erase lines nobody sees.
+// Growing up past a folded toggle takes it whole, and shrinking back steps over it whole too, never
+// into its hidden lines, which Delete would then erase unseen.
 test("Shift-↓ shrinking back over a folded toggle never selects its hidden lines", () => {
   ed = setup(extension, "<p>A</p><ul data-node='toggle_list'><li><p>S</p><p>hidden</p></li></ul><p>C</p>");
   const { view, run, press, select } = ed;

@@ -30,7 +30,6 @@ test("the picker's upload of a file the block refuses changes nothing: its attri
   const before = view.state.doc;
   // An image block refuses a PDF.
   await act(async () => picker.upload(new File(["%PDF"], "a.pdf", { type: "application/pdf" }), { alt: "Report" }));
-  // Observed: the alt is written, as an undo step of its own, though no upload ran.
   expect(view.state.doc.firstChild!.attrs.alt).toBe("A chart");
   expect(view.state.doc.eq(before)).toBe(true);
 });

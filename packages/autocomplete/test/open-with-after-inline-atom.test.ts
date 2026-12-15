@@ -14,10 +14,8 @@ const settle = () => new Promise((resolve) => setTimeout(resolve));
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
-// commands.ts:27-28 puts a space before the trigger only when the text right before the cursor is a
-// non-space character; after an inline node (a mention) `nodeBefore.text` is undefined, so `/` goes
-// in with no space, and `trigger` (context.ts:74) refuses a trigger after `￼`. A "+" button that
-// opens the menu after a mention inserts a stray `/` and opens nothing.
+// A "+" button that opens the menu after a mention: an inline node before the cursor is a word, as
+// its `￼` is to `trigger`, so the trigger goes in after a space and its menu opens.
 test("openCompletionWith after a mention puts a space before the trigger, and its menu opens", async () => {
   current = setup(union(defineBasicExtension(), chip, defineAutocomplete({ sources: [slash] })), '<p>hi <span data-chip=""></span></p>');
   const { view, run, select } = current;
@@ -25,6 +23,5 @@ test("openCompletionWith after a mention puts a space before the trigger, and it
   expect(view.state.doc.firstChild?.lastChild?.type.name).toBe("chip");
   run(openCompletionWith("/"));
   await settle();
-  // Observed: null, and the text is "hi ￼/" with no space.
   expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["Heading 1", "Quote"]);
 });

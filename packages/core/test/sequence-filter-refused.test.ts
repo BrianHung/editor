@@ -15,13 +15,11 @@ const insert =
   (text: string): Command =>
   (state, dispatch) => (dispatch?.(state.tr.insertText(text, 1)), true);
 
-// `sequence` documents "It applies only when every command does", and one undo step. When a filter
-// refuses one command's transaction, `applyTransaction` hands back no transactions, so its steps are
-// silently left out and the rest still go: core/src/transaction.ts:78-85.
+// `sequence` applies only when every command does: a filter refusing one command's transaction
+// refuses the whole sequence, rather than leaving that command's steps out.
 test("sequence applies nothing when a filter refuses one of its commands", () => {
   let state = createState(union(nodes, noX), { content: "<p>ab</p>" });
   const ran = sequence(insert("x"), insert("y"))(state, (tr) => (state = state.apply(tr)));
-  // Actual: true, and the document is "yab": half the sequence applied.
   expect(ran).toBe(false);
   expect(state.doc.textContent).toBe("ab");
 });

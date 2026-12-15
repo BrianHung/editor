@@ -27,9 +27,8 @@ test("before Pierre loads, a painted block whose language changes keeps no colou
   await next();
   const tokens = (block: number) => view.dom.children[block]!.querySelectorAll("span[data-code-token]").length;
   expect(tokens(0)).toBeGreaterThan(2);
-  // Made plain text: no lexer to paint it with, so it should be plain.
+  // Made plain text: no lexer to paint it with, so it is plain.
   view.dispatch(view.state.tr.setNodeAttribute(0, "language", ""));
-  // Observed: the TypeScript colours stay, mapped, until Pierre comes (never, offline).
   expect(tokens(0)).toBe(0);
   view.destroy();
 });

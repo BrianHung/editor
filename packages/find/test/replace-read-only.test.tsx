@@ -17,9 +17,8 @@ function Probe() {
   return null;
 }
 
-// Toolbar.Button and LinkPopover's Edit and Remove are disabled where the mode can't edit; find's
-// Replace and Replace all stay enabled in "view" (only `!total` disables them), and the commands
-// say they apply, so a read-only find bar offers replacing that the mode's filter then drops.
+// Where the mode can't edit, find's replace doesn't apply and its buttons are off, as the toolbar's
+// and the link popover's are.
 test("in a mode that can't edit, Replace and Replace all are disabled and the commands don't apply", async () => {
   render(
     <Editor.Root extension={union(defineBasicExtension(), defineFind())} defaultContent="<p>tea tea</p>" mode="view">

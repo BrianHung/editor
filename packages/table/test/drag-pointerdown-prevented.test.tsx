@@ -34,10 +34,8 @@ const pointer = (target: Element | Window, type: string, clientY: number) =>
       ),
   );
 
-// A part runs the app's handler first and does nothing when it prevents the event (the rule the
-// Grip's and Add's onClick and onMouseDown now follow). Their pointer handlers come from
-// getDragProps / getMoveProps, merged after the app's, and never look at defaultPrevented: an app
-// that vetoes the press still gets the drag, and its rows.
+// A part runs the app's handler first and does nothing when it prevents the event: a press the app
+// takes on a grip, a "+" bar or the corner starts no drag.
 test("TableControls.Add doesn't start a drag when the app's onPointerDown prevents it", async () => {
   render(
     <Editor.Root extension={extension} defaultContent="<table><tr><td>a</td></tr></table>">
@@ -52,6 +50,5 @@ test("TableControls.Add doesn't start a drag when the app's onPointerDown preven
   await pointer(bar, "pointerdown", 0);
   await pointer(bar, "pointermove", 100);
   await pointer(bar, "pointerup", 100);
-  // Actual: 4 rows.
   expect(view.state.doc.firstChild!.childCount).toBe(1);
 });

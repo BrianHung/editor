@@ -19,8 +19,8 @@ function Menu() {
   return <input {...menu.getInputProps({ ref: field })} />;
 }
 
-// use-emoji-menu.ts:19-30 `merge` chains functions only: the getter's own `ref: noRef` (line 138)
-// replaces an object ref the app gives (Object.assign, own last). The app's ref is never set.
+// The getters merge an app's props as react-aria's mergeProps does: both handlers run, and an
+// object ref is set as a function ref is.
 test("useEmojiMenu's getInputProps keeps the app's object ref", async () => {
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
@@ -31,6 +31,5 @@ test("useEmojiMenu's getInputProps keeps the app's object ref", async () => {
     </EmojiProvider>,
   );
   await act(async () => {});
-  // Observed: null.
   expect(field.current).toBeInstanceOf(HTMLInputElement);
 });

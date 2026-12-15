@@ -4,10 +4,8 @@ import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { isFolded, toggleFoldAt } from "../src/toggle-list";
 
-// fold.ts: "A folded toggle reads as its summary". Enter at the *end* of a folded summary starts the
-// next toggle after it, its body staying folded (`enterAtSummaryEnd`). Enter in the *middle* falls
-// through to the list's split, which takes the hidden body along into the new item: the fold stays
-// on the first half, now with nothing under it, and the body shows under the second, open.
+// A folded toggle reads as its summary: Enter in the middle of it starts the next toggle after it
+// with the summary's tail, the body staying folded under the first half, as Enter at its end does.
 
 const folds = (state: Parameters<typeof isFolded>[0]) => {
   const out: number[] = [];

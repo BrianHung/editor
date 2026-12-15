@@ -7,12 +7,9 @@ import { defineSuggestions } from "../src";
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
-// Text an IME composed in the suggest mode is recorded as a suggestion once the composition ends, by
-// one transaction that takes back every step since it began and puts them in again. When the last
-// step before the end is a peer's (y-prosemirror and prosemirror-collab both mark it
-// `addToHistory: false`), that transaction's first step isn't next to the composed text, so
-// prosemirror-history starts a new event with it. One ⌘Z then takes back only the recording: the
-// composed text stays, as a plain edit nobody can accept or reject.
+// Text an IME composed in the suggest mode is recorded as a suggestion once the composition ends.
+// When the last step before the end is a peer's (marked `addToHistory: false`), the recording still
+// joins the composition's undo event, so one ⌘Z takes back the composed text, not only the recording.
 test("one undo after a composition a peer edited during takes the composed text back, and keeps the peer's edit", async () => {
   current = setup(union(defineBasicExtension(), defineSuggestions({ generateId: () => "s" }), defineMode({ mode: "suggest" })), "<p>hello</p><p>world</p>");
   const { view, run } = current;
@@ -22,6 +19,5 @@ test("one undo after a composition a peer edited during takes the composed text 
   await Promise.resolve();
   expect(view.state.doc.toString()).toBe('doc(paragraph("hello", insertion("你")), paragraph("world!"))');
   run(undo);
-  // Actual: doc(paragraph("hello你"), paragraph("world!")): the composed text, unsuggested.
   expect(view.state.doc.toString()).toBe('doc(paragraph("hello"), paragraph("world!"))');
 });

@@ -21,8 +21,7 @@ function Probe() {
 }
 
 // An app's own suggestion list over the field takes Escape (to close the list) and Enter (to pick)
-// and prevents them. The part runs the app's onKeyDown first (mergeProps), but then acts anyway:
-// Escape closes the whole popover, Enter submits the typed text.
+// and prevents them: the part runs the app's onKeyDown first, and leaves a key it prevented alone.
 function Popover() {
   const link = useLinkPopover();
   if (!link.open) return null;
@@ -48,6 +47,5 @@ test("LinkPopover.Input leaves Escape alone when the app's onKeyDown prevents it
   await act(async () => void openLinkEditor(view.state, view.dispatch));
   const field = document.querySelector<HTMLInputElement>("[data-slot=link-popover-input]")!;
   await act(async () => void fireEvent.keyDown(field, { key: "Escape" }));
-  // Actual: closed.
   expect(isLinkEditorOpen(view.state)).toBe(true);
 });

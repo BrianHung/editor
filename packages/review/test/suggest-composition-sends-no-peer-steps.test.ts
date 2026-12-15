@@ -10,10 +10,9 @@ import { defineSuggestions } from "../src";
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 
-// Recording a composition takes back every step since it began, a peer's too, and puts the peer's
-// in again. Those are this peer's steps now: prosemirror-collab (or any binding that sends steps)
-// sends the peer's edit back as this peer deleting it and typing it again. When the peer has since
-// deleted that text, the copy sent back brings it back.
+// Recording a composition rebases only this peer's composed steps over the peer's: it never takes
+// back and re-applies the peer's steps, which a binding that sends steps (prosemirror-collab) would
+// send back as this peer's, bringing back text the peer has since deleted.
 test("recording a composition sends no step for a peer's edit made during it", async () => {
   const content = "<p>hello</p><p>world</p>";
   current = setup(
@@ -69,7 +68,6 @@ test("recording a composition sends no step for a peer's edit made during it", a
   send(view.state);
   view.dispatch(receive(view.state));
   b = b.apply(receive(b));
-  // Actual: "world!" on both: a's recording sent b's "!" back as a's own.
   expect(b.doc.lastChild!.textContent).toBe("world");
   expect(view.state.doc.lastChild!.textContent).toBe("world");
 });
