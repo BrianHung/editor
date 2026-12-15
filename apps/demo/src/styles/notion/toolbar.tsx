@@ -24,6 +24,7 @@ import {
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { BlockMenu, BubbleToolbar, useBubblePart } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/ui/link-popover";
+import { cn } from "@/lib/utils";
 import { palette } from "./palette";
 
 /**
@@ -347,7 +348,7 @@ export function NotionToolbar({ onComment }: { onComment?: (view: EditorView) =>
         <MarkButton mark="em" />
         <MarkButton mark="underline" />
         <Hint label="Clear format">
-          <Toolbar.Button aria-label="Clear format" className={`${button} w-7`} command={clearFormatting}>
+          <Toolbar.Button aria-label="Clear format" className={cn(button, "w-7")} command={clearFormatting}>
             <span className={glyph}>
               <TextGlyph clear />
             </span>

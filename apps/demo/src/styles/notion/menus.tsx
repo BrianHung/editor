@@ -2,6 +2,7 @@ import { type CompletionResult, type CompletionSource, defineAutocomplete } from
 import type { Extension } from "@editor-components/core";
 import { useExtension } from "@editor-components/react";
 import type { ReactNode } from "react";
+import { SFClock } from "sf-symbols-lib/monochrome/SFClock";
 import { AutocompleteMenu, type MenuCompletion, MenuSkeleton } from "@/components/ui/autocomplete-menu";
 import { blockIcon } from "@/components/ui/block-types";
 import {
@@ -283,8 +284,15 @@ const PEOPLE = { name: "People", rank: 1 };
 export const LINK_TO_PAGE = { name: "Link to page", rank: 2 };
 const NEW_PAGE = { name: "New page", rank: 3 };
 
-// Notion's days: Today and Tomorrow, then what the query names; its Remind me isn't here.
-const dateSource = dateCompletions({ section: DATE });
+// Notion's days: Today and Tomorrow, then what the query names, each a clock and its name alone, as
+// Notion draws Today; its Remind me (a reminder at a time of day) isn't here.
+const days = dateCompletions({ section: DATE });
+const dateSource: CompletionSource<MentionCompletion> = (ctx) => {
+  const found = days(ctx);
+  if (!found || found instanceof Promise) return found;
+  const clock = <SFClock size={16} />;
+  return { ...found, options: found.options.map((o) => (o.mention ? { ...o, mention: { ...o.mention, icon: clock, detail: undefined } } : o)) };
+};
 
 function Avatar({ person }: { person: Mentionable }) {
   return (

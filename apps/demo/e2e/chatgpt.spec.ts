@@ -210,6 +210,14 @@ test("ChatGPT, as measured: stacked, the text ends 58px from the box's edge, cle
   const corner = (await expand.boundingBox())!;
   expect(Math.round(outer.x + outer.width - (text.x + text.width))).toBe(58);
   expect(code.x + code.width).toBeLessThanOrEqual(corner.x);
+  // ⤢ is 32px, 10px in from the top and the right, as ChatGPT's.
+  expect([corner.width, Math.round(corner.y - outer.y), Math.round(outer.x + outer.width - (corner.x + corner.width))]).toEqual([32, 10, 10]);
+  // A second line adds 18px, under the first line's 20, as ChatGPT's: a 52px block in a 127px box.
+  await expect.poll(async () => (await box.locator("pre").boundingBox())!.height).toBe(36);
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("n;");
+  await expect.poll(async () => (await box.locator("pre").boundingBox())!.height).toBe(52);
+  await expect.poll(async () => (await composer.boundingBox())!.height).toBe(127);
 });
 
 test("ChatGPT, as measured: the text's cap is a quarter of the window in whole lines, 182px at 807px tall", async ({ page }) => {

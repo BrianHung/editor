@@ -73,6 +73,7 @@ export const turnIntoOrder = [
   "toggle-heading-1",
   "toggle-heading-2",
   "toggle-heading-3",
+  "toggle-heading-4",
   "columns-2",
   "columns-3",
   "columns-4",

@@ -18,7 +18,7 @@ export function PageEditorSavedMarkdown() {
   const [saved, setSaved] = useState("");
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
-      <PageEditor extension={extension} className="pl-10" aria-label="Weekly notes" defaultContent={initial}>
+      <PageEditor extension={extension} className="pl-10 max-sm:pl-0" aria-label="Weekly notes" defaultContent={initial}>
         <SaveAsMarkdown onSave={setSaved} />
       </PageEditor>
       <pre data-slot="saved-markdown" className="ml-10 overflow-x-auto rounded-md border bg-muted/40 p-3 font-mono text-xs">

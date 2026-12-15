@@ -62,14 +62,15 @@ const ancestorAt = (doc: Node, pos: number, depth: number) => {
 
 /**
  * The blocks from the one at `origin` to the one at `head`, both ends lifted to their shared level;
- * but a head above the origin that is inside the block before it keeps its own level, so the blocks
- * run from it to the origin in reading order, as Notion's grow up into an open toggle.
+ * but a head above the origin keeps its own level, so the blocks run from it in reading order, as
+ * Notion's grow up into an open list or toggle a line at a time, rather than taking in its whole
+ * item.
  */
 function span(doc: Node, origin: number, head: number): BlockSelection {
   const [a, b] = origin <= head ? [origin, head] : [head, origin];
   const depth = doc.resolve(a).sharedDepth(b);
   const last = ancestorAt(doc, b, depth);
-  const from = head < origin && last === origin ? head : ancestorAt(doc, a, depth);
+  const from = head < origin ? head : ancestorAt(doc, a, depth);
   const $from = doc.resolve(from);
   const $to = doc.resolve(last + (doc.nodeAt(last)?.nodeSize ?? 0));
   return origin <= head ? new BlockSelection($from, $to, origin) : new BlockSelection($to, $from, origin);

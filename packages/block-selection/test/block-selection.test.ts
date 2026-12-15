@@ -439,6 +439,26 @@ test("Shift-↑ from the block under an open list steps into it a line at a time
   expect(blocks(view)).toEqual(["before", "titlex"]);
 });
 
+test("Shift-↑ from a toggle selected from inside takes in only the line above it, the last of the list before, as Notion's does; Shift-↓ gives it back", () => {
+  const { view, press } = page(
+    `<ul><li><p>first</p><ul><li><p>nested</p></li></ul></li></ul><ul data-node="toggle_list"><li><p>Toggle</p><p>inside</p><p>second</p></li></ul>`,
+  );
+  let inside = 0;
+  view.state.doc.descendants((node, pos) => void (node.textContent === "inside" && node.isTextblock && (inside = pos + 1)));
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, inside)));
+  press("Escape");
+  press("Shift-ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["Toggleinsidesecond"]);
+  press("Shift-ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["nested", "Toggleinsidesecond"]);
+  press("Shift-ArrowUp");
+  expect(texts(view.state.selection)).toEqual(["firstnested", "Toggleinsidesecond"]);
+  press("Shift-ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["nested", "Toggleinsidesecond"]);
+  press("Shift-ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["Toggleinsidesecond"]);
+});
+
 test("Delete over blocks selected as such takes those blocks alone: an item's title, made with create, leaves its children", () => {
   const start = doc(p("before"), ul(li("<a>", p("title"), p("x"))), p("after"));
   const { view, press } = page(start);

@@ -221,6 +221,8 @@
     --editor-link-preview-padding: 4px;
     --editor-link-preview-font-size: 12px;
     --editor-link-preview-line-height: 16px;
+    /* Its address, lighter than the menus' muted text in dark, as Notion's #ada9a3 */
+    --editor-link-preview-muted: light-dark(#716f6b, #ada9a3);
     --editor-link-input-radius: 6px;
     --editor-link-input-background: light-dark(rgb(66 35 3 / 0.03), rgb(252 252 252 / 0.03));
     --editor-link-input-focus-shadow: #2383e2 0 0 0 1px inset, #2383e2 0 0 0 1px;
@@ -317,10 +319,10 @@
     --editor-handle-duration: 200ms;
     --editor-handle-easing: ease-out;
     /* A row the arrow keys reach: a 2px blue ring 2px out from it, measured in Notion (dark). */
-    /* A selected block's tint stops 2px inside it, at radius 4, so selected blocks keep 4px gaps between them. */
-    --editor-block-selection-inset: 2px;
-    --editor-block-selection-radius: 6px;
-    --editor-block-selection-gap-color: light-dark(#fff, #191919);
+    /* A selected block's tint reaches 4px past its sides, 6px out from the text, at radius 4, and stops 2px inside
+     * it above and below, so selected blocks keep 4px gaps between them. Measured in Notion (dark). */
+    --editor-block-selection-outset: 4px;
+    --editor-block-selection-clip: inset(2px -4px round 4px);
     --editor-menu-highlight-ring: light-dark(#fff, #191919) 0 0 0 2px, #2383e2 0 0 0 4px, light-dark(#fff, #191919) 0 0 0 6px;
     /* Find (⌘F), measured in Notion: its bar 16px in from the page frame's top right, the scrollbar included. */
     --editor-find-inset: 16px;
@@ -380,6 +382,12 @@
     --editor-color-swatch-font-size: 16px;
   }
 
+  /* The block menu's Turn into: about 220px, rows 29px apart. */
+  .style-notion [data-menu="turn-into"] {
+    --editor-turn-into-menu-width: 220px;
+    --editor-menu-item-height: 29px;
+  }
+
   /* The `@` menu: 330px wide, 28px rows. */
   .style-notion [data-menu="people"] {
     --editor-menu-width: 330px;
@@ -433,6 +441,8 @@
     --editor-list-indent: 32px;
     --editor-list-item-gap: 0px;
     --editor-list-item-padding-block: 3px;
+    /* A toggle's body lines keep the page's 40px rhythm (8/8); only its summary is a 30px item line. */
+    --editor-toggle-body-padding-block: var(--editor-block-padding-block);
     --editor-list-run-padding: 5px;
     --editor-list-bullet-3: notion-square;
     --editor-list-markers: boxed;
@@ -453,6 +463,8 @@
     --editor-toggle-size: 24px;
     --editor-toggle-icon-size: 12.8px;
     --editor-toggle-gap: 0px;
+    /* A toggle list's arrow sits 4px further out, its middle 14px from the page's text, as Notion's */
+    --editor-toggle-list-gap: 4px;
     --editor-toggle-radius: 4px;
     --editor-toggle-hover-background: var(--editor-toolbar-hover);
     --editor-toggle-duration: 200ms;

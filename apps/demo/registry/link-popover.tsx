@@ -50,9 +50,11 @@ export interface LinkPopoverProps {
   suggestions?: LinkSuggestion[];
   /** The suggestions' heading. Default `"Recents"`. */
   suggestionsLabel?: string;
+  /** The field while it is empty, with suggestions to search. Default `"Paste link or search pages"`. */
+  searchPlaceholder?: string;
 }
 
-function Popup({ className, suggestions, suggestionsLabel = "Recents" }: LinkPopoverProps) {
+function Popup({ className, suggestions, suggestionsLabel = "Recents", searchPlaceholder = "Paste link or search pages" }: LinkPopoverProps) {
   const link = useLinkPopover();
   const container = usePortalContainer();
   const view = useEditorView();
@@ -100,7 +102,7 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents" }: LinkPop
             >
               {link.mode === "edit" ? (
                 suggestions ? (
-                  <EditWithSuggestions link={link} suggestions={suggestions} label={suggestionsLabel} />
+                  <EditWithSuggestions link={link} suggestions={suggestions} label={suggestionsLabel} placeholder={searchPlaceholder} />
                 ) : (
                   <>
                     <Parts.Input className={field} />
@@ -138,7 +140,17 @@ const isAddress = (text: string) => /^\S+$/.test(text) && /[.:/]/.test(text);
  * The field over its suggestions: the popover's padding goes around the field alone, 8px over the
  * list, and the list keeps 4px to the popover's edges. Rows are 28px (45 with a description), 1px apart.
  */
-function EditWithSuggestions({ link, suggestions, label }: { link: UseLinkPopover; suggestions: LinkSuggestion[]; label: string }) {
+function EditWithSuggestions({
+  link,
+  suggestions,
+  label,
+  placeholder,
+}: {
+  link: UseLinkPopover;
+  suggestions: LinkSuggestion[];
+  label: string;
+  placeholder: string;
+}) {
   const id = useId();
   const query = link.href.trim().toLowerCase();
   // An address typed in is offered last, as Notion's "Link to web page".
@@ -167,6 +179,7 @@ function EditWithSuggestions({ link, suggestions, label }: { link: UseLinkPopove
       >
         <Parts.Input
           className={field}
+          placeholder={placeholder}
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={shown.length > 0}
