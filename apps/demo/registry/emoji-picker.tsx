@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { insertEmoji } from "@editor-components/emoji";
-import { EmojiPicker, type EmojiPickerProps } from "@editor-components/emoji/react";
+import { EmojiPicker } from "@editor-components/emoji/react";
 import { emojiPickerInitialFocus } from "emoji-components";
 import { usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useRef, useState } from "react";
@@ -18,7 +18,7 @@ const ICON_BUTTON =
  * `Editor.Root`.
  * Styled by the --editor-menu-* tokens.
  */
-export function EmojiPickerPanel({ className, autoFocus = true, ...props }: Omit<EmojiPickerProps, "children"> & { autoFocus?: boolean }) {
+export function EmojiPickerPanel({ className, autoFocus = true, ...props }: Omit<EmojiPicker.RootProps, "children"> & { autoFocus?: boolean }) {
   return (
     <EmojiPicker.Root
       {...props}
@@ -90,7 +90,7 @@ export function EmojiPickerPanel({ className, autoFocus = true, ...props }: Omit
   );
 }
 
-export interface EmojiPickerButtonProps extends Omit<EmojiPickerProps, "children" | "className"> {
+export interface EmojiPickerButtonProps extends Omit<EmojiPicker.RootProps, "children" | "className"> {
   /** The button's content, such as an icon. */
   children: ReactNode;
   /** Classes for the button. */
