@@ -96,7 +96,6 @@ function cursorOf({ handle, path, adapter }: Text, view: EditorView): AutomergeC
   const { anchor, head } = view.state.selection;
   const a = textIndexAt(adapter, spans, anchor);
   const h = anchor === head ? a : textIndexAt(adapter, spans, head);
-  if (a == null || h == null) return null;
   try {
     return { anchor: A.getCursor(doc, path, a), head: A.getCursor(doc, path, h) };
   } catch {

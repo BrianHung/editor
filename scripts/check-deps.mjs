@@ -10,12 +10,16 @@
 // import in `src`. `devDependencies` are free: a package's tests may build an editor from anything.
 // An import in `src` of a package the manifest doesn't list is refused too.
 //
+// No source or test, here or in the apps, imports a path another package doesn't export: one its
+// `exports` doesn't map, or, without `exports`, one inside its build output. Such a path is the
+// package's private layout, free to move in any release.
+//
 // @handlewithcare/react-prosemirror reaches into EditorView's internals, so each of its releases
 // peers on exactly one prosemirror-view. A package that depends on it names that release exactly, so
 // its next one can't arrive asking for another prosemirror-view, and a peer range of ours (a range,
 // as check-pack wants) takes the release and its prosemirror-view.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import semver from "semver";
@@ -62,6 +66,43 @@ for (const [name, { declared, imported }] of packages) {
   }
 }
 
+const PRIVATE_DIRS = /^(dist|lib|build|src|esm|cjs|internal)(\/|$)/;
+const manifests = new Map();
+/** The manifest of `name` as `file` resolves it, from the nearest node_modules up. */
+function manifestFor(file, name) {
+  for (let dir = dirname(join(repo, file)); ; dir = dirname(dir)) {
+    const path = join(dir, "node_modules", name, "package.json");
+    if (!manifests.has(path)) manifests.set(path, existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null);
+    if (manifests.get(path)) return manifests.get(path);
+    if (dir === dirname(dir)) return null;
+  }
+}
+function exported(manifest, subpath) {
+  const { exports } = manifest;
+  if (exports == null) return !PRIVATE_DIRS.test(subpath);
+  if (typeof exports === "string" || Array.isArray(exports) || !Object.keys(exports).some((k) => k.startsWith("."))) return false;
+  const key = `./${subpath}`;
+  return Object.entries(exports).some(([pattern, target]) => {
+    if (target === null) return false;
+    if (!pattern.includes("*")) return pattern === key;
+    const [head, tail] = pattern.split("*");
+    return key.length >= head.length + tail.length && key.startsWith(head) && key.endsWith(tail);
+  });
+}
+const SPECIFIER = /(?:from\s+|import\s*\(\s*|import\s+|export\s+\*\s+from\s+)["']((?:@[\w.-]+\/)?\w[\w.-]*)\/([^"']+)["']/g;
+const everywhere = execFileSync("git", ["ls-files", "packages/*/src/**", "packages/*/test/**", "apps/*/src/**", "apps/*/test/**", "apps/*/e2e/**"], {
+  cwd: repo,
+  encoding: "utf8",
+})
+  .split("\n")
+  .filter((f) => /\.(tsx?|mts|mjs|js)$/.test(f));
+for (const file of everywhere) {
+  for (const [, name, subpath] of readFileSync(join(repo, file), "utf8").matchAll(SPECIFIER)) {
+    const manifest = manifestFor(file, name);
+    if (manifest && !exported(manifest, subpath)) problems.push(`${file}: imports ${name}/${subpath}, which ${name} doesn't export`);
+  }
+}
+
 const REACT_PM = "@handlewithcare/react-prosemirror";
 const reactPm = JSON.parse(readFileSync(join(repo, "node_modules", REACT_PM, "package.json"), "utf8"));
 const view = reactPm.peerDependencies["prosemirror-view"];
@@ -95,6 +136,6 @@ const walk = (name, path) => {
 for (const name of packages.keys()) if (layerOf(name) === FEATURE) walk(name, []);
 
 if (problems.length) {
-  console.error(`Packages depend on ones above them (scripts/check-deps.mjs):\n${problems.map((p) => `  ${p}`).join("\n")}`);
+  console.error(`Packages depend on ones above them or on private paths (scripts/check-deps.mjs):\n${problems.map((p) => `  ${p}`).join("\n")}`);
   process.exit(1);
 }
