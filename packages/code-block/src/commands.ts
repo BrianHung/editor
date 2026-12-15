@@ -92,16 +92,20 @@ export const newlineKeepingIndent: Command = (state, dispatch) => {
 /** Where a paragraph after the code block at `$pos` goes: after its figure, when it has a caption. */
 const afterCode = ($pos: ResolvedPos) => ($pos.depth > 1 && $pos.node(-1).type.name === "code_figure" ? $pos.after(-1) : $pos.after());
 
-/** Leave the code block from its end, dropping the `count` characters before the cursor, for a paragraph after it. */
-const leaveDropping =
+/** Delete the `count` characters before the cursor. */
+const dropBefore =
   (count: number): Command =>
-  (state, dispatch, view) => {
+  (state, dispatch) => {
     const end = state.selection.from;
-    const drop: Command = (s, d) => (d?.(s.tr.delete(end - count, end)), true);
-    // Wherever what was dropped leaves the block's end.
-    const paragraphAfter: Command = (s, d, v) => insertParagraph(afterCode(s.selection.$from))(s, d, v);
-    return sequence(drop, paragraphAfter)(state, dispatch, view);
+    dispatch?.(state.tr.delete(end - count, end));
+    return true;
   };
+
+/** A paragraph after the cursor's code block, read from the state it is given: earlier steps moved the block's end. */
+const paragraphAfter: Command = (state, dispatch, view) => insertParagraph(afterCode(state.selection.$from))(state, dispatch, view);
+
+/** Leave the code block from its end, dropping the `count` characters before the cursor, for a paragraph after it. */
+const leaveDropping = (count: number): Command => sequence(dropBefore(count), paragraphAfter);
 
 /** The code block the cursor is at the end of, or null. */
 function atCodeEnd(state: EditorState) {
@@ -113,16 +117,18 @@ function atCodeEnd(state: EditorState) {
  * Enter on a second blank line at the end of a code block leaves it: the blank lines go, and a
  * paragraph starts after the block (after its figure, when it has a caption).
  */
-export const leaveAfterBlankLines: Command = (state, dispatch, view) =>
+export const leaveCodeOnBlankLines: Command = (state, dispatch, view) =>
   !!atCodeEnd(state)?.textContent.endsWith("\n\n") && leaveDropping(2)(state, dispatch, view);
 
 /**
  * Enter on a last line of only ```` ``` ```` leaves the code block, as a closing fence ends one in
- * Markdown: the fence goes, and a paragraph starts after the block.
+ * Markdown: the fence goes, and a paragraph starts after the block, or, in a block that held only
+ * the fence, takes its place.
  */
-export const leaveOnFence: Command = (state, dispatch, view) => {
+export const leaveCodeOnFence: Command = (state, dispatch, view) => {
   const fence = /(?:^|\n)```$/.exec(atCodeEnd(state)?.textContent ?? "");
-  return !!fence && leaveDropping(fence[0].length)(state, dispatch, view);
+  if (!fence) return false;
+  return (fence.index === 0 ? sequence(dropBefore(fence[0].length), codeBlockToParagraph) : leaveDropping(fence[0].length))(state, dispatch, view);
 };
 
 /**

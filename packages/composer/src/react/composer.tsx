@@ -31,6 +31,7 @@ export {
   Attachments,
   type AttachmentsProps,
 } from "./attachments";
+import { keepFocus } from "./keep-focus";
 import { ComposerContext, useComposer } from "./use-composer";
 
 /**
@@ -165,8 +166,12 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const disabled = !useEditable();
   const files = useEditorState((state) => attachmentsOf(state).length);
   const [expanded, setExpanded] = useState(false);
-  // Emptied, by a send or by hand, the box goes back to its size.
-  if (empty && expanded) setExpanded(false);
+  // Emptied, by a send or by hand, the box goes back to its size: on becoming empty, so an empty box can still expand.
+  const [wasEmpty, setWasEmpty] = useState(empty);
+  if (empty !== wasEmpty) {
+    setWasEmpty(empty);
+    if (empty) setExpanded(false);
+  }
   const context = useMemo(
     () => ({ editing, placeholder, multiline, focused, expanded, setExpanded, menuAnchor: anchor }),
     [editing, placeholder, multiline, focused, expanded, anchor],
@@ -257,10 +262,7 @@ export const Send = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"butt
       {...props}
       ref={ref}
       disabled={disabled || (!composer.canSend && composer.refusal === null)}
-      onMouseDown={(e) => {
-        e.preventDefault();
-        onMouseDown?.(e);
-      }}
+      onMouseDown={keepFocus(onMouseDown)}
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented) composer.send();
@@ -286,10 +288,7 @@ export const Expand = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"bu
       aria-pressed={expanded}
       {...props}
       ref={ref}
-      onMouseDown={(e) => {
-        e.preventDefault();
-        onMouseDown?.(e);
-      }}
+      onMouseDown={keepFocus(onMouseDown)}
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented) context?.setExpanded(!expanded);

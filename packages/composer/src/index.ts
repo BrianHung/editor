@@ -25,7 +25,7 @@ export {
   newLineOnEnter,
   newLineOnShiftEnter,
   recallNextMessage,
-  recallOnArrowUp,
+  recallOnArrows,
   recallPreviousMessage,
   sendMessage,
   sendOnEnter,

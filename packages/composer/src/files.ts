@@ -1,5 +1,8 @@
 import type { AttachmentFile, AttachmentFiles } from "./types";
 
+/** The largest text file read for its text: past it, counting lines isn't worth holding it all. */
+const READ_LIMIT = 1 << 20;
+
 /**
  * The tray's files in one view, by attachment id, with an image's object URL: beside the view, as
  * its upload progress is, never in its state, which holds only plain data.
@@ -19,11 +22,12 @@ export class FileStore implements AttachmentFiles {
     return [...this.files.keys()];
   }
 
-  /** Hold a file, and its `text` when it is text pasted; any other text file is read for it. */
+  /** Hold a file, and its `text` when it is text pasted; any other text file up to 1 MB is read for it. */
   add(id: string, file: File, text: string | null = null) {
     this.files.set(id, { file, preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : null, text });
     this.changed();
-    if (text === null && file.type.startsWith("text/"))
+    if (text === null && file.type.startsWith("text/") && file.size <= READ_LIMIT)
+      // In a promise, so a browser without `Blob.text` fails quietly rather than throwing here.
       Promise.resolve()
         .then(() => file.text())
         .then(

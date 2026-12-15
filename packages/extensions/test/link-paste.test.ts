@@ -125,6 +125,21 @@ describe("web addresses in pasted text", () => {
     expect(doc()).not.toContain('link("https://example.com")');
   });
 
+  test("are links inside quotes and lists too", () => {
+    const { view } = (current = setup(defineBasicExtension(), "<p></p>"));
+    const html = "<blockquote><p>see https://a.com/</p></blockquote><ul><li><p>go www.b.org</p></li></ul><p>top https://c.com</p>";
+    const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
+      clipboardData: { types: ["text/html"], files: [], items: [], getData: (type: string) => (type === "text/html" ? html : "") },
+    });
+    view.dom.dispatchEvent(event);
+    const links: string[] = [];
+    view.state.doc.descendants((node) => {
+      const link = node.marks.find((mark) => mark.type.name === "link");
+      if (link) links.push(link.attrs.href);
+    });
+    expect(links).toEqual(["https://a.com/", "https://www.b.org", "https://c.com"]);
+  });
+
   test("stay text without autolink", () => {
     const { view, doc, select } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineLink({ autolink: false })), "<p>a</p>"));
     select(2);

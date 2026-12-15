@@ -19,7 +19,6 @@ import {
   createContext,
   forwardRef,
   type KeyboardEvent,
-  type MouseEventHandler,
   type ReactNode,
   useCallback,
   useContext,
@@ -27,6 +26,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
+import { keepFocus } from "./keep-focus";
 import { useComposerLabels } from "./labels";
 
 const items = (tray: HTMLElement | null) => [...(tray?.querySelectorAll<HTMLElement>("[data-slot=composer-attachment]") ?? [])];
@@ -161,7 +161,8 @@ function useAttachmentFile(attachment: AttachmentValue): AttachmentFile | null {
 
 /** What a chip calls its file: pasted text by its first line, which both chat apps show. */
 function nameOf(attachment: AttachmentValue, text: string | null | undefined): string {
-  return (attachment.pasted && text?.trim().split("\n", 1)[0]?.trim()) || attachment.name;
+  // Capped, as one line pasted can be a whole minified file, and the name is read out.
+  return (attachment.pasted && text?.trim().split("\n", 1)[0]?.trim().slice(0, 100)) || attachment.name;
 }
 
 /** The file of the `Composer.Attachment` it is in, and what can be done to it: for a part of your own. */
@@ -285,14 +286,6 @@ export const AttachmentLines = forwardRef<HTMLSpanElement, ComponentPropsWithout
 });
 
 const noSubscribe = () => () => {};
-
-/** A press that leaves focus in the text, as the box's other buttons do. */
-const keepFocus =
-  (onMouseDown?: MouseEventHandler<HTMLButtonElement>): MouseEventHandler<HTMLButtonElement> =>
-  (e) => {
-    e.preventDefault();
-    onMouseDown?.(e);
-  };
 
 /**
  * How far this file's upload has got, 0 to 1, or null until it says. It reads the composer's

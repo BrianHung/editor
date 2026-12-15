@@ -1,5 +1,5 @@
 import { leafText } from "@editor-components/core";
-import { DOMSerializer, type Fragment, type Node, type Schema, type Slice } from "prosemirror-model";
+import { DOMSerializer, type Fragment, type Schema, type Slice } from "prosemirror-model";
 import { type ColorResolver, colorSerializer, type Palette } from "../color";
 
 /** A checkbox input, ticked or not, as GitHub's task lists have it. */
@@ -101,27 +101,33 @@ export function clipboardSerializer(schema: Schema, colors?: ColorResolver | { p
 /** How copied plain text is written (`defineClipboard`'s `plainText`). */
 export type PlainText = "blocks" | "lines";
 
-/** Whether a node is a list whose items are numbered: an ordered list, or a flat list of that kind. */
-const numbered = (list: Node) => list.type.name === "ordered_list" || list.attrs.kind === "ordered";
+/** Each line of `content` after the first in by `marker`'s width, the first after it. */
+const marked = (marker: string, content: Fragment) => lines(content).map((line, i) => (i ? " ".repeat(marker.length) : marker) + line);
 
 /**
- * The lines of `content`, a line per textblock: an item of a list with its marker (`- `, or its
- * number and `. `), and the lines under it in by the marker's width.
+ * The lines of `content`, a line per textblock: an item of a list, nested or flat, with its marker
+ * (`- `, or its number and `. `), and the lines under it in by the marker's width.
  */
 function lines(content: Fragment): string[] {
   const out: string[] = [];
+  // The number of the next ordered item of a flat list, while a run of them goes on.
+  let next = 1;
   content.forEach((node) => {
+    const ordered = node.type.isInGroup("flatList") && node.attrs.kind === "ordered";
+    if (ordered) next = node.attrs.order ?? next;
     if (node.isTextblock || node.isLeaf) {
       out.push(node.textBetween(0, node.content.size, "\n", leafText));
+    } else if (node.type.isInGroup("flatList")) {
+      out.push(...marked(ordered ? `${next++}. ` : "- ", node.content));
     } else if (node.firstChild?.type.name === "list_item") {
       const start = Number(node.attrs.order ?? node.attrs.start ?? 1);
       node.forEach((item, _, i) => {
-        const marker = numbered(node) ? `${start + i}. ` : "- ";
-        out.push(...lines(item.content).map((line, j) => (j ? " ".repeat(marker.length) : marker) + line));
+        out.push(...marked(node.type.name === "ordered_list" ? `${start + i}. ` : "- ", item.content));
       });
     } else {
       out.push(...lines(node.content));
     }
+    if (!ordered) next = 1;
   });
   return out;
 }

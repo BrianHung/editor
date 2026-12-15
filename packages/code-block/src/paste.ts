@@ -1,4 +1,4 @@
-import { Fragment, Slice } from "prosemirror-model";
+import { textLines } from "@editor-components/core";
 import { Plugin, PluginKey } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
@@ -28,10 +28,10 @@ export const vscodePastePlugin = (as: "code" | "lines" = "code") =>
         // Line endings as ProseMirror keeps them in code.
         const text = data.getData("text/plain").replace(/\r\n?/g, "\n");
         if (!text) return false;
-        const { paragraph } = view.state.schema.nodes;
-        if (as === "lines" && paragraph) {
-          const lines = text.split("\n").map((line) => paragraph.create(null, line ? view.state.schema.text(line) : null));
-          view.dispatch(view.state.tr.replaceSelection(new Slice(Fragment.from(lines), 1, 1)).scrollIntoView());
+        if (as === "lines" && view.state.schema.nodes.paragraph) {
+          // Marked as ProseMirror marks its own pastes, for what listens for them.
+          const tr = view.state.tr.replaceSelection(textLines(view.state.schema, text)).setMeta("paste", true).setMeta("uiEvent", "paste");
+          view.dispatch(tr.scrollIntoView());
           return true;
         }
         const block = type.create({ language: normalizeLanguage(mode) }, view.state.schema.text(text));

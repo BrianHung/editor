@@ -197,7 +197,8 @@ function linkify(fragment: Fragment, type: MarkType): Fragment {
   const nodes: Node[] = [];
   fragment.forEach((node) => {
     if (!node.isText) {
-      nodes.push(node.type.spec.code || !node.type.allowsMarkType(type) ? node : node.copy(linkify(node.content, type)));
+      // A wrapper (a quote, a list) allows no marks itself: only text's own block is asked.
+      nodes.push(node.type.spec.code || (node.inlineContent && !node.type.allowsMarkType(type)) ? node : node.copy(linkify(node.content, type)));
       return;
     }
     const text = node.text ?? "";

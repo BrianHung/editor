@@ -30,7 +30,7 @@ export const editLastMessage = defineCommand({ name: "editLastMessage", keys: ["
 
 /**
  * Bring back the message sent before the one the box shows (`recallPrevious`), and the one after
- * (`recallNext`): from an empty box, the last one sent. Bound only by `recallOnArrowUp()`.
+ * (`recallNext`): from an empty box, the last one sent. Bound only by `recallOnArrows()`.
  */
 export const recallPreviousMessage = defineCommand({ name: "recallPreviousMessage", keys: ["ArrowUp"], priority: Priority.high, fallback: recallPrevious });
 export const recallNextMessage = defineCommand({ name: "recallNextMessage", keys: ["ArrowDown"], priority: Priority.high, fallback: recallNext });
@@ -66,7 +66,7 @@ export const cancelOnEscape = (): Extension => cancelEdit.bind(["Escape"]);
  * one before; ↓ on its last line goes forward, to an empty box after the newest. A message recalled
  * and changed is a draft, whose arrows move the caret.
  */
-export const recallOnArrowUp = (): Extension => union(recallPreviousMessage.bind(["ArrowUp"]), recallNextMessage.bind(["ArrowDown"]));
+export const recallOnArrows = (): Extension => union(recallPreviousMessage.bind(["ArrowUp"]), recallNextMessage.bind(["ArrowDown"]));
 
 /**
  * Keys that do nothing in the box: neither a command of the editor's nor the browser's own (⌘B

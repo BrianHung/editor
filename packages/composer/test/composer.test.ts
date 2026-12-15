@@ -1,5 +1,5 @@
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
-import { addTransactionListener, defineKeymap, effectsOf, type Extension, Priority, sequence, union, withPriority } from "@editor-components/core";
+import { addTransactionListener, defineKeymap, effectsOf, type Extension, Priority, sequence, undo, union, withPriority } from "@editor-components/core";
 import { logTransactions } from "@editor-components/core/binding";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
@@ -34,7 +34,7 @@ import {
   newLine,
   newLineOnEnter,
   newLineOnShiftEnter,
-  recallOnArrowUp,
+  recallOnArrows,
   refuseSend,
   canSend,
   sendMessage,
@@ -435,9 +435,9 @@ test("without editLastOnArrowUp, or without onEditLast, ↑ is the caret's", () 
   expect(press("ArrowUp")).toBe(false);
 });
 
-test("recallOnArrowUp: ↑ in an empty box brings back the messages sent from it, newest first; ↓ goes back down to an empty box", async () => {
+test("recallOnArrows: ↑ in an empty box brings back the messages sent from it, newest first; ↓ goes back down to an empty box", async () => {
   const onSend = sender();
-  const { view, type, press } = box({ onSend }, recallOnArrowUp());
+  const { view, type, press } = box({ onSend }, recallOnArrows());
   const text = () => view.state.doc.textContent;
   // Nothing sent yet: ↑ is the caret's.
   expect(press("ArrowUp")).toBe(false);
@@ -466,8 +466,8 @@ test("recallOnArrowUp: ↑ in an empty box brings back the messages sent from it
   expect(text()).toBe("second!");
 });
 
-test("recallOnArrowUp leaves ↑ to the tray while it has files, and to the caret while editing", async () => {
-  const { view, type, press, run } = box({ attachments: true }, recallOnArrowUp());
+test("recallOnArrows leaves ↑ to the tray while it has files, and to the caret while editing", async () => {
+  const { view, type, press, run } = box({ attachments: true }, recallOnArrows());
   type("sent");
   press("Enter");
   await settle();
@@ -762,6 +762,48 @@ test("attachmentToText puts a text file back in the box, a paragraph a line, and
   // An image has no text to put back.
   run(addAttachments([file("a.png", "image/png")]));
   expect(run(attachmentToText(attachmentsOf(view.state)[0]?.id ?? ""))).toBe(false);
+});
+
+test("undo after Edit keeps the text: the move between tray and text is not an edit", () => {
+  const { view, run, type } = box({ attachments: true });
+  type("see ");
+  run(attachText("one\ntwo"));
+  run(attachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
+  // Undo takes back what was typed before; the text from the tray stays.
+  run(undo);
+  expect(view.state.doc.toString()).toBe('doc(paragraph("one"), paragraph("two"))');
+});
+
+test("a long paste of code from VS Code goes to the tray, whichever order the extensions come in", () => {
+  const vscode = (view: import("prosemirror-view").EditorView) => {
+    const event = new Event("paste", { bubbles: true, cancelable: true }) as ClipboardEvent;
+    const data: Record<string, string> = { "text/plain": "x = 1\n".repeat(10), "vscode-editor-data": '{"mode":"python"}' };
+    Object.defineProperty(event, "clipboardData", { value: { files: [], getData: (type: string) => data[type] ?? "", types: Object.keys(data), items: [] } });
+    view.dom.dispatchEvent(event);
+  };
+  for (const order of ["after", "before"]) {
+    const paste = definePasteAsAttachment({ minLength: 20 });
+    current = setup(
+      order === "after"
+        ? union(defineComposer({ attachments: true }), defineBasicExtension(), paste)
+        : union(paste, defineComposer({ attachments: true }), defineBasicExtension()),
+    );
+    vscode(current.view);
+    expect(attachmentsOf(current.view.state)).toHaveLength(1);
+    current.destroy();
+  }
+  current = undefined;
+});
+
+test("a text file over 1 MB isn't read: its text stays null", async () => {
+  const { view, run } = box({ attachments: true });
+  const big = new File(["x"], "big.log", { type: "text/plain" });
+  Object.defineProperty(big, "size", { value: 2 << 20 });
+  const read = vi.spyOn(big, "text");
+  run(addAttachments([big]));
+  await settle();
+  expect(read).not.toHaveBeenCalled();
+  expect(attachmentFilesOf(view)?.get(attachmentsOf(view.state)[0]?.id ?? "")?.text).toBeNull();
 });
 
 test("a text file attached is read for its text, which the tray's file then holds", async () => {

@@ -216,7 +216,7 @@ const claudeMessage = () =>
     editLink.bind([]),
     defineMessage({
       blocks: ["list", "quote", "code"],
-      code: { fenceOn: "enter", leaveOnClosingFence: true, leaveOnArrowDown: true },
+      code: { fenceOn: "enter", leaveOnClosingFence: true, leaveOnTripleEnter: false },
       history: { groupWords: true },
     }),
     defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),

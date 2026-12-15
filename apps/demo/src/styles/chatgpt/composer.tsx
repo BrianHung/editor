@@ -3,7 +3,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { defineComposer, definePasteAsAttachment, ignoreKeys, newLineOnShiftEnter, recallOnArrowUp, sendOnEnter } from "@editor-components/composer";
+import { defineComposer, definePasteAsAttachment, ignoreKeys, newLineOnShiftEnter, recallOnArrows, sendOnEnter } from "@editor-components/composer";
 import { Priority, defineKeymap, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
@@ -93,13 +93,13 @@ export function ChatGPTComposer({ placeholder = "Ask ChatGPT", onSend, menuSide 
       definePasteAsAttachment(),
       sendOnEnter(),
       newLineOnShiftEnter(),
-      recallOnArrowUp(),
+      recallOnArrows(),
       ignoreKeys(["Mod-e"]),
       editLink.bind([]),
       defineMessage({
         mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
         blocks: ["list", "quote", "code", "heading"],
-        code: { indentUnit: "\t", leaveOnTripleEnter: true, leaveOnArrowDown: true, pasteFromEditor: "lines" },
+        code: { indentUnit: "\t", pasteFromEditor: "lines" },
       }),
     );
   });

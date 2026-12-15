@@ -6,7 +6,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import type { Command, Transaction } from "prosemirror-state";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import {
   closeCodeLanguageMenu,
   codeLanguageMenuOf,
@@ -78,6 +78,13 @@ test("with leaveOnClosingFence, Enter on a last line of ``` leaves the block, dr
   other.type("```");
   other.press("Enter");
   expect(other.doc()).toBe('doc(code_block("a\\n```\\n"))');
+  // A block of only the fence goes, a paragraph in its place.
+  const only = plain({ leaveOnClosingFence: true });
+  only.type("```");
+  only.type("```");
+  only.press("Enter");
+  only.type("b");
+  expect(only.doc()).toBe('doc(paragraph("b"))');
 });
 
 test('with fenceOn "enter", ``` stays text until Enter, and the block takes the language typed after it', () => {
@@ -107,6 +114,10 @@ test("indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null lea
   press("Shift-Tab");
   press("Shift-Tab");
   expect(doc()).toBe('doc(code_block("a\\t"))');
+  // An empty unit is none, not a pattern that can't be made.
+  const empty = plain({ indentUnit: "" });
+  empty.type("```a");
+  expect(empty.press("Shift-Tab")).toBe(false);
   const none = plain({ indentUnit: null });
   none.type("```a");
   expect(none.press("Tab")).toBe(false);
@@ -153,8 +164,11 @@ test('with pasteFromEditor: "lines", code from VS Code comes in a paragraph a li
   type("x ");
   const clipboardData = { getData: (t: string) => ({ "vscode-editor-data": '{"mode":"python"}', "text/plain": "if a:\r\n    b\r\n\r\nc" })[t] ?? "" };
   const event = Object.assign(new Event("paste"), { clipboardData }) as unknown as ClipboardEvent;
+  const dispatch = vi.spyOn(view, "dispatch");
   expect(view.someProp("handlePaste", (f) => f(view, event, Slice.empty))).toBe(true);
   expect(doc()).toBe('doc(paragraph("x if a:"), paragraph("    b"), paragraph, paragraph("c"))');
+  // A paste, as ProseMirror's own marks one, for what listens for pastes.
+  expect(dispatch.mock.calls[0]?.[0].getMeta("paste")).toBe(true);
 });
 
 test("pasted code drawn one element a line is one block, its lines kept", () => {

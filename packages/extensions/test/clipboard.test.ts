@@ -12,6 +12,7 @@ import { defineClipboard } from "../src/clipboard";
 import { defineDoc } from "../src/doc";
 import { defineList } from "../src/list";
 import { defineParagraph } from "../src/paragraph";
+import { defineFlatList } from "../src/flat-list";
 import { defineText } from "../src/text";
 import { clipboardText } from "../src/clipboard/copy";
 import { notionBlocksToHTML } from "../src/clipboard/notion";
@@ -548,6 +549,15 @@ describe("in a message box: no tables, a line per block", () => {
       '<p>plain <strong>bold</strong></p><ul><li><p>item</p><ul><li><p>sub</p></li></ul></li></ul><ol start="3"><li><p>three</p></li><li><p>four</p></li></ol><p>after</p>',
     ));
     expect(copyAll(ed).text).toBe("plain bold\n- item\n  - sub\n3. three\n4. four\nafter");
+  });
+
+  test("flat lists are copied with their markers too, ordered items counting up from their order", () => {
+    const flat = union(defineDoc(), defineText(), defineParagraph(), defineFlatList(), defineClipboard({ plainText: "lines" }));
+    const ed = (current = setup(
+      flat,
+      "<ul><li><p>a</p><ul><li><p>sub</p></li></ul></li><li><p>b</p></li></ul><ol><li><p>c</p></li><li><p>d</p></li></ol><p>after</p>",
+    ));
+    expect(copyAll(ed).text).toBe("- a\n  - sub\n- b\n1. c\n2. d\nafter");
   });
 
   test("part of one list item is its words alone", () => {

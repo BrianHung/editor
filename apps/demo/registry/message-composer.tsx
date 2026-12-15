@@ -48,7 +48,7 @@ export interface MessageOptions {
   /**
    * Options for its code blocks (`defineCodeBlock`). ⌘Enter sends, so a box wants a key out of one:
    * `leaveOnTripleEnter`, `leaveOnClosingFence` or `leaveOnArrowDown`, run by the line key (Enter, or
-   * Shift+Enter where Enter sends) and ↓. Default: Enter on two blank lines, and ↓, as most editors.
+   * Shift+Enter where Enter sends) and ↓. Over a default of Enter on two blank lines, and ↓, as most editors.
    */
   code?: CodeBlockOptions;
   /** Options for `defineHistory`: undo a word at a time (`groupWords`). */
@@ -61,19 +61,14 @@ export interface MessageOptions {
  * `defineComposer()`, whose keys send: Enter sends and Shift+Enter starts a line, unless a key
  * behaviour beside it moves them: `union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`.
  */
-export function defineMessage({
-  mentions,
-  blocks = ["list", "quote", "code"],
-  code = { leaveOnTripleEnter: true, leaveOnArrowDown: true },
-  history,
-}: MessageOptions = {}) {
+export function defineMessage({ mentions, blocks = ["list", "quote", "code"], code, history }: MessageOptions = {}) {
   return union(
     defineDoc(),
     defineText(),
     defineParagraph(),
     blocks.includes("list") ? defineList() : union(),
     blocks.includes("quote") ? defineBlockquote() : union(),
-    blocks.includes("code") ? defineCodeBlock(code) : union(),
+    blocks.includes("code") ? defineCodeBlock({ leaveOnTripleEnter: true, leaveOnArrowDown: true, ...code }) : union(),
     blocks.includes("heading") ? defineHeading({ levels: 3 }) : union(),
     defineHardBreak(),
     defineBold(),
@@ -282,7 +277,7 @@ function Attachment(props: ComponentProps<typeof ComposerPrimitive.Attachment>) 
 /**
  * Text pasted into the tray (`definePasteAsAttachment`), as both chat apps draw it: named by its
  * first line, "Pasted · 400 lines" under it, and Edit, which puts it back as text, on hover and focus.
- * Put it in `Attachments`' children for a pasted file: `{(a) => (a.pasted ? <PastedAttachment /> : <Attachment />)}`.
+ * Its words ("Pasted") are the app's, as the rest of this block's are. Put it in `Attachments`' children for a pasted file: `{(a) => (a.pasted ? <PastedAttachment /> : <Attachment />)}`.
  */
 function PastedAttachment(props: ComponentProps<typeof ComposerPrimitive.Attachment>) {
   return (

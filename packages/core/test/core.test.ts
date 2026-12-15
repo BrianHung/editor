@@ -20,6 +20,7 @@ import {
   isRemoteTransaction,
   remote,
   remoteTransactions,
+  textLines,
   facets,
   filterDispatch,
   defineInputRule,
@@ -402,6 +403,13 @@ test("getText reads a leaf as its leafText, a line break as a newline, and any o
     paragraph!.create(null, schema.text("next")),
   ]);
   expect(getText(doc)).toBe("hi @Grace\nok\n\nnext");
+});
+
+test("textLines makes a paragraph a line, blank lines kept, open to join the text around it", () => {
+  const { schema } = resolve(defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "inline*", group: "block" }, text: { group: "inline" } }));
+  const slice = textLines(schema, "one\r\n\r\n  two\nthree");
+  expect(slice.content.toString()).toBe('<paragraph("one"), paragraph, paragraph("  two"), paragraph("three")>');
+  expect([slice.openStart, slice.openEnd]).toEqual([1, 1]);
 });
 
 test("effects: typed values a transaction carries, read back by their kind, in order", () => {

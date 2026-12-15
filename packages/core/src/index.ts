@@ -72,5 +72,5 @@ export {
 export { isDOMElement, isDOMNode } from "./dom";
 export { addAttrs } from "./schema";
 export { pluginViewOf, ViewPlugin } from "./plugin-view";
-export { leafText } from "./text";
+export { leafText, textLines } from "./text";
 export { randomId } from "./id";

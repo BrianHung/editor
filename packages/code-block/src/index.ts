@@ -21,9 +21,9 @@ import type { Command, EditorState, Transaction } from "prosemirror-state";
 import {
   codeBlockToParagraph,
   indentCodeWith,
-  leaveAfterBlankLines,
+  leaveCodeOnBlankLines,
   leaveCodeDown,
-  leaveOnFence,
+  leaveCodeOnFence,
   newlineKeepingIndent,
   outdentCodeWith,
   setCodeBlock,
@@ -42,9 +42,9 @@ export {
   deleteCodeBlock,
   deleteCodeBlockAt,
   indentCode,
-  leaveAfterBlankLines,
+  leaveCodeOnBlankLines,
   leaveCodeDown,
-  leaveOnFence,
+  leaveCodeOnFence,
   newlineKeepingIndent,
   outdentCode,
   setCodeBlock,
@@ -83,7 +83,7 @@ export interface CodeBlockOptions {
   /** The language a new block starts in, when ``` names none: a language, or a function read each time (the last one picked, say). */
   defaultLanguage?: string | (() => string);
   /**
-   * Enter on a second blank line at the block's end leaves it, dropping them (`leaveAfterBlankLines`):
+   * Enter on a second blank line at the block's end leaves it, dropping them (`leaveCodeOnBlankLines`):
    * Tiptap's `exitOnTripleEnter`, ProseKit's Enter. Default false: Enter is always a new line.
    */
   leaveOnTripleEnter?: boolean;
@@ -92,7 +92,7 @@ export interface CodeBlockOptions {
    * (`leaveCodeDown`): Tiptap's `exitOnArrowDown`. Default false.
    */
   leaveOnArrowDown?: boolean;
-  /** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveOnFence`). Default false. */
+  /** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveCodeOnFence`). Default false. */
   leaveOnClosingFence?: boolean;
   /**
    * How code copied from VS Code (its `vscode-editor-data`) comes in: `"code"`, a code block in its
@@ -106,7 +106,7 @@ export interface CodeBlockOptions {
   fenceOn?: "backticks" | "enter";
   /**
    * What Tab indents code by, and Shift+Tab takes off: two spaces by default, or `"\t"`; null leaves
-   * both keys to the page, where Tab moves focus on.
+   * both keys to the page, where Tab moves focus on (and so does `""`).
    */
   indentUnit?: string | null;
   /**
@@ -137,9 +137,9 @@ export function defineCodeBlock({
     defineNodes({ code_block: codeBlock }),
     defineBlockWidth({ type: "code_block" }),
     captions ? defineCaptions() : union(),
-    indentUnit === null ? union() : union(indent.handler(indentCodeWith(indentUnit)), outdent.handler(outdentCodeWith(indentUnit))),
-    leaveOnTripleEnter ? enter.handler(leaveAfterBlankLines) : union(),
-    leaveOnClosingFence ? enter.handler(leaveOnFence) : union(),
+    !indentUnit ? union() : union(indent.handler(indentCodeWith(indentUnit)), outdent.handler(outdentCodeWith(indentUnit))),
+    leaveOnTripleEnter ? enter.handler(leaveCodeOnBlankLines) : union(),
+    leaveOnClosingFence ? enter.handler(leaveCodeOnFence) : union(),
     enter.handler(newlineKeepingIndent),
     deleteBackward.handler(codeBlockToParagraph),
     defineKeymap({ "Mod-Enter": exitCode, "Mod-Alt-c": setCodeBlock }),

@@ -58,3 +58,5 @@ Core's API is frozen for v3's pre-releases: a test snapshots every name and sign
 - `pluginViewOf` asks once per list of plugins whether it holds the plugin, not on every call.
 - The API snapshot leaves out private members, so renaming one doesn't fail the API test.
 - A keymap made again under a new `null` that takes its only key loses that key.
+
+`textLines(schema, text)` makes text a slice of paragraphs, a line each, blank lines kept, where ProseMirror's plain-text paste merges them.

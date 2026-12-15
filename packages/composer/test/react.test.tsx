@@ -319,8 +319,10 @@ test("Expand gives the box more room: pressed, data-expanded on the box; emptied
   await commit();
   const expand = screen.getByRole("button", { name: "Expand" });
   expect(expand.getAttribute("aria-pressed")).toBe("false");
-  type("one");
+  // An empty box can be expanded too: it goes back on being emptied, not on being empty.
   act(() => expand.click());
+  expect(root()?.dataset.expanded).toBe("true");
+  type("one");
   expect(root()?.dataset.expanded).toBe("true");
   expect(screen.getByRole("button", { name: "Expand" }).getAttribute("aria-pressed")).toBe("true");
   act(() => expand.click());
@@ -391,6 +393,12 @@ test("pasted text's chip: named by its first line, its lines counted, and Edit p
   fireEvent.click(screen.getByRole("button", { name: "Edit Line 0 of a log" }));
   expect(screen.queryByRole("list")).toBeNull();
   expect(view.state.doc.textBetween(0, view.state.doc.content.size, "\n")).toBe("Line 0 of a log\nline 1\nline 2");
+});
+
+test("pasted text on one long line is named by its first 100 characters", () => {
+  render(<Box attachments />);
+  act(() => void attachText(` ${"x".repeat(5000)}`)(view.state, view.dispatch, view));
+  expect(screen.getByRole("listitem").getAttribute("aria-label")).toBe("x".repeat(100));
 });
 
 test("a file's chip has no Edit, and a text file's lines show once it is read", async () => {

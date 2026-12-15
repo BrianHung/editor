@@ -1,5 +1,4 @@
-import { addEffects, isEditable, randomId } from "@editor-components/core";
-import { Fragment, Slice } from "prosemirror-model";
+import { addEffects, isEditable, randomId, textLines } from "@editor-components/core";
 import { type Command, type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { handlersOf } from "./handlers";
@@ -162,17 +161,16 @@ export const attachText =
 
 /**
  * Put a text file from the tray back into the box as text, a paragraph a line, over the selection,
- * and take it out of the tray: a pasted text's Edit. Applies to a file whose text is read.
+ * and take it out of the tray: a pasted text's Edit. Applies to a file whose text is read. Like the
+ * paste that put it in the tray, the move is not undone: undo can't bring the file back.
  */
 export const attachmentToText =
   (id: string): Command =>
   (state, dispatch, view) => {
     const text = view && attachmentsOf(state).some((a) => a.id === id) ? attachmentFilesOf(view)?.get(id)?.text : null;
-    const { paragraph } = state.schema.nodes;
-    if (text == null || !paragraph || !isEditable(state)) return false;
+    if (text == null || !state.schema.nodes.paragraph || !isEditable(state)) return false;
     if (dispatch) {
-      const lines = text.split(/\r\n?|\n/).map((line) => paragraph.create(null, line ? state.schema.text(line) : null));
-      const tr = addEffects(state.tr.replaceSelection(new Slice(Fragment.from(lines), 1, 1)), detached.of(id));
+      const tr = addEffects(state.tr.replaceSelection(textLines(state.schema, text)), detached.of(id)).setMeta("addToHistory", false);
       dispatch(tr.scrollIntoView());
     }
     return true;

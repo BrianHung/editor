@@ -114,7 +114,7 @@ Which key runs which command is a key behaviour: a plain extension that binds on
 | `newLineOnEnter()` | Enter starts a line, and Shift+Enter too. |
 | `cancelOnEscape()` | Escape leaves an edit (`onCancel`). The default. |
 | `editLastOnArrowUp()` | ↑ in an empty box edits your last message (`onEditLast`); with text, it moves the caret. |
-| `recallOnArrowUp()` | ↑ in an empty box brings back the last message sent from it, and again the one before; ↓ goes forward, to an empty box. A message recalled and changed is a draft. |
+| `recallOnArrows()` | ↑ in an empty box brings back the last message sent from it, and again the one before; ↓ goes forward, to an empty box. A message recalled and changed is a draft. |
 | `ignoreKeys(keys)` | The keys do nothing in the box, neither a command nor the browser's own (⌘B bolds an editable element by itself). |
 | `continueListOnSend()` | In a list, the send and new-line keys start the next item, and on an empty one leave the list. The Send button still sends: it is a key handler. |
 
@@ -123,7 +123,7 @@ The familiar boxes, from these parts:
 | A box like | Its keys |
 |---|---|
 | Claude, a Notion comment | none: the defaults; Claude's has `ignoreKeys(["Mod-b", "Mod-i"])` |
-| ChatGPT | `recallOnArrowUp()`, `ignoreKeys(["Mod-e"])` |
+| ChatGPT | `recallOnArrows()`, `ignoreKeys(["Mod-e"])` |
 | Slack | `continueListOnSend()`, `editLastOnArrowUp()` |
 | A Linear comment | `sendOnModEnter()`, `newLineOnEnter()` |
 
@@ -175,7 +175,7 @@ No part checks the viewport. Put the controls in `Start` and `End`, and move the
 
 | Import | Contents |
 |---|---|
-| `@editor-components/composer` | `defineComposer`, `definePasteAsAttachment`, `connectComposer`, `configureComposer`, `refuseSend`, `sendRefusalOf`, `SendRule`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `trayFocusRequested`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `recallPreviousMessage`, `recallNextMessage`, `recallOnArrowUp`, `ignoreKeys`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `addAttachments`, `attachText`, `attachmentToText`, `removeAttachment`, `retryAttachment` |
+| `@editor-components/composer` | `defineComposer`, `definePasteAsAttachment`, `connectComposer`, `configureComposer`, `refuseSend`, `sendRefusalOf`, `SendRule`, `sendMessage`, `newLine`, `cancelEdit`, `editLastMessage`, `focusAttachments`, `trayFocusRequested`, `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `editLastOnArrowUp`, `recallPreviousMessage`, `recallNextMessage`, `recallOnArrows`, `ignoreKeys`, `continueListOnSend`, `composerOf`, `isEmpty`, `isPending`, `attachmentsOf`, `uploadProgressOf`, `send`, `addAttachments`, `attachText`, `attachmentToText`, `removeAttachment`, `retryAttachment` |
 | `@editor-components/composer/react` | `Composer.*`, `useComposer`, `useAttachment`, `ComposerLabels` |
 
 ## License

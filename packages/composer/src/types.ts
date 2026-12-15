@@ -33,7 +33,7 @@ export interface AttachmentFile {
   file: File;
   /** An object URL of an image, for its thumbnail; null for other files. The app's once sent. */
   preview: string | null;
-  /** A text file's text: pasted text's at once, a `text/*` file's once it is read; null for other files. */
+  /** A text file's text: pasted text's at once, a `text/*` file's once it is read; null for other files, and text files over 1 MB. */
   text: string | null;
 }
 
