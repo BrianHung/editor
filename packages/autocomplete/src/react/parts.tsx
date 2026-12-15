@@ -1,4 +1,4 @@
-import { createContext, forwardRef, type ReactNode, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { createContext, forwardRef, type ReactNode, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { keepFocus, Part, type PartProps } from "@editor-components/react";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
@@ -18,16 +18,16 @@ function useList(part: string): Value {
   return value;
 }
 
-/** Gives the parts the list from `useAutocomplete`. */
-export function Root<C extends Completion>({
-  value,
-  children,
-}: {
+/** Props for `Autocomplete.Root`. */
+export interface RootProps<C extends Completion = Completion> {
   /** What `useAutocomplete()` returns, for the parts inside. */
   value: UseAutocomplete<C>;
   /** The parts. */
   children?: ReactNode;
-}) {
+}
+
+/** Gives the parts the list from `useAutocomplete`. */
+export function Root<C extends Completion>({ value, children }: RootProps<C>) {
   const id = useId();
   const context = useMemo((): Value => ({ list: value, id }), [value, id]);
   return <Context.Provider value={context}>{children}</Context.Provider>;
@@ -71,37 +71,41 @@ export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMous
 });
 
 /** Props for `Group`. */
-export interface GroupProps extends PartProps<"div"> {
-  /** The section's heading, shown and naming the group. */
-  label?: ReactNode;
-  /** Props for the heading's element. */
-  labelProps?: PartProps<"div">;
-}
+export type GroupProps = PartProps<"div">;
 
-/** A section's options under its heading: `role="group"`, named by it. */
-export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group({ label, labelProps, children, render, ...props }, ref) {
-  const labelId = useId();
+/** The group a `GroupLabel` names: the setter of its `aria-labelledby`. */
+const GroupContext = createContext<((id: string | undefined) => void) | null>(null);
+
+/** A section's options, under a `GroupLabel`: `role="group"`, named by it. */
+export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group({ render, ...props }, ref) {
+  const [labelId, setLabelId] = useState<string | undefined>();
   return (
-    <Part render={render}>
-      <div data-slot="autocomplete-group" role="group" aria-labelledby={label ? labelId : undefined} {...props} ref={ref}>
-        {label && (
-          <GroupLabel {...labelProps} id={labelId}>
-            {label}
-          </GroupLabel>
-        )}
-        {children}
-      </div>
-    </Part>
+    <GroupContext.Provider value={setLabelId}>
+      <Part render={render}>
+        <div data-slot="autocomplete-group" role="group" aria-labelledby={labelId} {...props} ref={ref} />
+      </Part>
+    </GroupContext.Provider>
   );
 });
 
-function GroupLabel({ render, ...props }: PartProps<"div">) {
+/** Props for `GroupLabel`. */
+export type GroupLabelProps = PartProps<"div">;
+
+/** A section's heading, which names its `Group`. */
+export const GroupLabel = forwardRef<HTMLDivElement, GroupLabelProps>(function GroupLabel({ render, id: given, ...props }, ref) {
+  const own = useId();
+  const id = given ?? own;
+  const name = useContext(GroupContext);
+  useLayoutEffect(() => {
+    name?.(id);
+    return () => name?.(undefined);
+  }, [name, id]);
   return (
     <Part render={render}>
-      <div data-slot="autocomplete-group-label" role="presentation" {...props} />
+      <div data-slot="autocomplete-group-label" role="presentation" id={id} {...props} ref={ref} />
     </Part>
   );
-}
+});
 
 /** Props for `Item`. */
 export interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {

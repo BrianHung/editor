@@ -508,7 +508,8 @@ function Collection<C extends MenuCompletion = MenuCompletion>({ children }: { c
           className="mx-[var(--editor-menu-separator-inset,calc(var(--editor-menu-padding-inline)*-1))] mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator [display:var(--editor-menu-separator-display)]"
         />
       )}
-      <Autocomplete.Group label={group.section?.name} className="flex flex-col gap-(--editor-menu-item-spacing)" labelProps={{ className: groupLabel }}>
+      <Autocomplete.Group className="flex flex-col gap-(--editor-menu-item-spacing)">
+        {group.section && <Autocomplete.GroupLabel className={groupLabel}>{group.section.name}</Autocomplete.GroupLabel>}
         {group.options.map(({ option, index }) => (
           <ItemIndex.Provider key={`${option.source}-${option.section?.name ?? ""}-${option.completion.label}-${option.completion.detail ?? ""}`} value={index}>
             {children ? (

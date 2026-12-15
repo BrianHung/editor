@@ -31,11 +31,8 @@ function TagMenu() {
             <Autocomplete.Root value={list}>
               <Autocomplete.List aria-label="Tags">
                 {list.groups.map((group) => (
-                  <Autocomplete.Group
-                    key={group.section?.name ?? ""}
-                    label={group.section?.name}
-                    labelProps={{ className: "px-2 pt-1 text-muted-foreground text-xs" }}
-                  >
+                  <Autocomplete.Group key={group.section?.name ?? ""}>
+                    {group.section && <Autocomplete.GroupLabel className="px-2 pt-1 text-muted-foreground text-xs">{group.section.name}</Autocomplete.GroupLabel>}
                     {group.options.map(({ option, index }) => (
                       <Autocomplete.Item key={index} index={index} className="rounded px-2 py-1 data-highlighted:bg-muted">
                         <Autocomplete.Label option={option} />

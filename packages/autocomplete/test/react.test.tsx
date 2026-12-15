@@ -39,7 +39,8 @@ function Menu() {
     <Autocomplete.Root value={list}>
       <Autocomplete.List aria-label="People">
         {list.groups.map((group) => (
-          <Autocomplete.Group key={group.section?.name} label={group.section?.name}>
+          <Autocomplete.Group key={group.section?.name}>
+            {group.section && <Autocomplete.GroupLabel>{group.section.name}</Autocomplete.GroupLabel>}
             {group.options.map(({ option, index }) => (
               <Autocomplete.Item key={option.completion.label} index={index}>
                 <Autocomplete.Label option={option} />

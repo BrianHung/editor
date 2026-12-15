@@ -17,9 +17,14 @@ test("Label takes render when the query matched part of the label, as every part
   expect(container.querySelector("strong[data-x]")?.textContent).toBe("Ada Lovelace");
 });
 
-test("Group's heading takes render through labelProps, as a part's props do", () => {
-  // biome-ignore lint/a11y/useHeadingContent: the part gives the heading its label.
-  const { container } = render(<Autocomplete.Group label="People" labelProps={{ render: <h3 /> }} />);
-  // `labelProps` is PartProps<"div">, but it is spread on a plain <div>: `render` lands on the DOM.
-  expect(container.querySelector("h3")?.textContent).toBe("People");
+test("GroupLabel takes render and names its group", () => {
+  const { container } = render(
+    <Autocomplete.Group>
+      {/* biome-ignore lint/a11y/useHeadingContent: the part gives the heading its text. */}
+      <Autocomplete.GroupLabel render={<h3 />}>People</Autocomplete.GroupLabel>
+    </Autocomplete.Group>,
+  );
+  const heading = container.querySelector("h3");
+  expect(heading?.textContent).toBe("People");
+  expect(container.querySelector("[role=group]")?.getAttribute("aria-labelledby")).toBe(heading?.id);
 });

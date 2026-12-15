@@ -105,7 +105,7 @@ The trigger and query are in a `[data-autocomplete-query]` span whose value is t
 - `parent` and `path`, in a submenu: the option it opened from and the indexes to it.
 - `highlight(index)`, `accept(index)` and `close()`.
 
-The unstyled parts are `Autocomplete.Root`, `List`, `Group`, `Item`, `CloseItem` (the close option's row, after the list), `Label` (the match in `<mark>`s) and `Status` (what shows while nothing does: for the eye, as the editor's live region says the count). Mark an option's hints (a shortcut, "Enter") `aria-hidden`, so its name is its label.
+The unstyled parts are `Autocomplete.Root`, `List`, `Group` (named by its `GroupLabel`), `Item`, `CloseItem` (the close option's row, after the list), `Label` (the match in `<mark>`s) and `Status` (what shows while nothing does: for the eye, as the editor's live region says the count). Mark an option's hints (a shortcut, "Enter") `aria-hidden`, so its name is its label.
 
 The hook and the parts read the nearest `Editor.Root`. For a view you own (a composer's), put `defineAutocomplete({ sources })` in its state and render the menu under `<Editor.Provider view={view} state={state}>` from `@editor-components/react`; every source, `@`, `/` or `:`, works the same there.
 
@@ -117,7 +117,8 @@ const list = useAutocomplete<Block>();
       <Autocomplete.Root value={list}>
         <Autocomplete.List aria-label="Blocks">
           {list.groups.map((group) => (
-            <Autocomplete.Group key={group.section?.name} label={group.section?.name}>
+            <Autocomplete.Group key={group.section?.name}>
+              {group.section && <Autocomplete.GroupLabel>{group.section.name}</Autocomplete.GroupLabel>}
               {group.options.map(({ option, index }) => (
                 <Autocomplete.Item key={option.completion.label} index={index}>
                   <option.completion.icon />

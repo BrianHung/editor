@@ -12,19 +12,19 @@ function useControls(part: string) {
   return context;
 }
 
-/**
- * Controls over the editor's tables, from `useTableControls()`: grips for the hovered row and
- * column and "+" bars, placed where `tableAnchor` says.
- */
-export function Root({
-  value,
-  children,
-}: {
+/** Props for `TableControls.Root`. */
+export interface RootProps {
   /** What `useTableControls()` returns, for the parts inside. */
   value: UseTableControls;
   /** The parts. */
   children?: ReactNode;
-}) {
+}
+
+/**
+ * Controls over the editor's tables, from `useTableControls()`: grips for the hovered row and
+ * column and "+" bars, placed where `tableAnchor` says.
+ */
+export function Root({ value, children }: RootProps) {
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

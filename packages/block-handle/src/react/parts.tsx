@@ -12,20 +12,20 @@ function useHandle(part: string): UseBlockHandle {
   return value;
 }
 
+/** Props for `BlockHandle.Root`. */
+export interface RootProps {
+  /** What `useBlockHandle()` returns, for the parts inside. */
+  value: UseBlockHandle;
+  /** The parts. */
+  children?: ReactNode;
+}
+
 /**
  * Gives the parts the handle from `useBlockHandle`. It renders nothing of its own and positions
  * nothing: put the parts in a popover of yours, open while `open` and anchored to `anchor`, with
  * `popupProps` on its popup.
  */
-export function Root({
-  value,
-  children,
-}: {
-  /** What `useBlockHandle()` returns, for the parts inside. */
-  value: UseBlockHandle;
-  /** The parts. */
-  children?: ReactNode;
-}) {
+export function Root({ value, children }: RootProps) {
   return <HandleContext.Provider value={value}>{children}</HandleContext.Provider>;
 }
 
