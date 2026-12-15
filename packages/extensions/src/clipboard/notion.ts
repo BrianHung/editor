@@ -156,13 +156,21 @@ export function notionBlocksToHTML(json: string, doc: Document, { lists = "neste
     return node;
   };
 
+  /** A date as a date mention, which reads as the date where the schema has no mentions. */
+  const date = ({ start_date: start, end_date: end }: Record<string, unknown>) => {
+    if (typeof start !== "string") return null;
+    const range = typeof end === "string" && end !== start ? end : null;
+    const attrs = { "data-node": "mention", "data-kind": "date", "data-id": range ? `${start}/${range}` : start, "data-date": start };
+    return el("span", { ...attrs, ...(range && { "data-end": range }), "data-label": start }, start);
+  };
+
   /** Rich text as inline nodes: marks, links, colors, inline equations and dates. */
   const inline = (value: RichText): Node[] =>
     value.map(([text, annotations = []]) => {
       let node: Node = doc.createTextNode(text);
       for (const [kind, arg] of annotations) {
         if (kind === "e" && typeof arg === "string") node = el("span", { "data-node": "math_inline", "data-latex": arg }, arg);
-        else if (kind === "d" && arg && typeof arg === "object") node = doc.createTextNode(String(("start_date" in arg && arg.start_date) || text));
+        else if (kind === "d" && isObject(arg)) node = date(arg) ?? doc.createTextNode(text);
         // A mention of a person or a page is a placeholder character; its name isn't on the clipboard.
         else if (kind === "u" || kind === "p") node = doc.createTextNode("");
       }

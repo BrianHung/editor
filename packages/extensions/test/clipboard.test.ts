@@ -279,6 +279,17 @@ describe("Notion", () => {
     }
   });
 
+  test("a date is a date mention, with the date and its range end, readable as text where there are no mentions", () => {
+    const blocks = (...runs: unknown[]) =>
+      JSON.stringify({ blocks: [{ blockId: "a", blockSubtree: { block: { a: { value: { type: "text", properties: { title: runs } } } } } }] });
+    const day = notionBlocksToHTML(blocks(["Due "], ["‣", [["d", { type: "date", start_date: "2026-12-16" }]]]), document);
+    expect(day).toBe(
+      '<p>Due <span data-node="mention" data-kind="date" data-id="2026-12-16" data-date="2026-12-16" data-label="2026-12-16">2026-12-16</span></p>',
+    );
+    const range = notionBlocksToHTML(blocks(["‣", [["d", { type: "daterange", start_date: "2026-12-16", end_date: "2026-12-18" }]]]), document);
+    expect(range).toContain('data-id="2026-12-16/2026-12-18" data-date="2026-12-16" data-end="2026-12-18"');
+  });
+
   test("its HTML alone still gives to-dos and a callout", () => {
     const ed = editor();
     ed.select(1);
