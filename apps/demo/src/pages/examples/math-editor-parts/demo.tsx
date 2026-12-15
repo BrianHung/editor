@@ -12,7 +12,7 @@ function EquationField() {
   const { open, anchor, close } = useMathEditor();
   const container = usePortalContainer();
   return (
-    <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close(undefined, reason === "escape-key")}>
+    <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close({ focus: reason === "escape-key" })}>
       <Popover.Portal container={container}>
         <Popover.Positioner anchor={anchor} side="bottom" align="start" sideOffset={6} className="z-50">
           <Popover.Popup

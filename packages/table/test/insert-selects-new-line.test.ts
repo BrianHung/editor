@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 import { defineTable, insertTableLine } from "../src";
 
 const extension = union(defineBasicExtension(), defineTable());
-const { doc, p, table, table_row: tr, table_cell: td } = tagged(extension) as unknown as Record<string, Builder>;
+const { doc, p, table, table_row: tr, table_cell: td } = tagged(extension) as unknown as Record<"doc" | "p" | "table" | "table_row" | "table_cell", Builder>;
 
 /** The text of each selected cell, or null when cells aren't selected. */
 const selectedCells = (state: EditorState) => {

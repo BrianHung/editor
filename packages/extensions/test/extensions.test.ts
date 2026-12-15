@@ -650,7 +650,7 @@ describe("keys at a block's start", () => {
   const b = tagged(defineBasicExtension());
   const { p, li } = b;
   const node = (name: string): Builder =>
-    b[name] ??
+    (b as unknown as Partial<Record<string, Builder>>)[name] ??
     ((): never => {
       throw new Error(`No ${name} in the schema`);
     })();

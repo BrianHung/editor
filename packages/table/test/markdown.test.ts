@@ -14,7 +14,7 @@ const extension = union(defineBasicExtension(), defineTable(), defineMath(), def
 const markdown = markdownOf(createState(extension));
 const builders = tagged(extension);
 const node = (name: string): Builder => {
-  const builder = builders[name];
+  const builder = (builders as unknown as Partial<Record<string, Builder>>)[name];
   if (!builder) throw new Error(`No ${name} in the schema`);
   return builder;
 };

@@ -1,6 +1,6 @@
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
-import { defineFacet, type Facet, facetValue, isActive } from "@editor-components/core";
+import { defineFacet, type Facet, facetValue } from "@editor-components/core";
 import { textBlockType } from "../utils/text-block";
 import { hasTitle } from "../utils/titled";
 

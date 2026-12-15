@@ -9,7 +9,7 @@ const builders = tagged(extension);
 const { doc, p } = builders;
 /** A builder the extension's schema has, by name. */
 const node = (name: string): Builder => {
-  const builder = builders[name];
+  const builder = (builders as unknown as Partial<Record<string, Builder>>)[name];
   if (!builder) throw new Error(`No ${name} in the schema`);
   return builder;
 };
