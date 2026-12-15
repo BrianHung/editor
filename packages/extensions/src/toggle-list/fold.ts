@@ -7,12 +7,14 @@ import {
   definePlugin,
   deleteBackward,
   effectsIn,
+  enter,
   isInCode,
   insertParagraph,
   Priority,
   union,
   withPriority,
 } from "@editor-components/core";
+import { chainCommands } from "prosemirror-commands";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -286,17 +288,18 @@ const foldPlugin = (labels: ToggleLabels) =>
       },
     },
     props: {
-      handleKeyDown(view, event) {
-        if (event.key !== "Enter" || event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return false;
-        return enterAtSummaryStart(view.state, view.dispatch) || enterAtSummaryEnd(view.state, view.dispatch);
-      },
       decorations: (state) => key.getState(state)?.decorations,
     },
   });
 
-/** Folding, its arrows, ⌘Enter and Backspace in an empty body, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
+/** Folding, its arrows, Enter on a summary, ⌘Enter and Backspace in an empty body, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
 export const defineFolding = (labels: Partial<ToggleLabels> = {}) =>
   withPriority(
-    union(definePlugin(foldPlugin({ ...english, ...labels })), defineKeymap({ "Mod-Enter": foldAtCursor }), deleteBackward.handler(deleteEmptyBody)),
+    union(
+      definePlugin(foldPlugin({ ...english, ...labels })),
+      defineKeymap({ "Mod-Enter": foldAtCursor }),
+      enter.handler(chainCommands(enterAtSummaryStart, enterAtSummaryEnd)),
+      deleteBackward.handler(deleteEmptyBody),
+    ),
     Priority.high,
   );

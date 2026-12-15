@@ -1,4 +1,4 @@
-import { defineCommand, facetValue, type NamedCommand, Priority } from "@editor-components/core";
+import { defineCommand, facetValue, isComposing, type NamedCommand, Priority } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { acceptCompletion, closeCompletion, closeCompletionSubmenu, moveCompletionHighlight, openCompletion, openCompletionSubmenu } from "./commands";
@@ -66,7 +66,7 @@ export const completionKeys = {
  */
 export function holdPendingKey(view: EditorView, event: KeyboardEvent, hold: (event: KeyboardEvent) => boolean): boolean {
   const value = key.getState(view.state);
-  if (event.isComposing || !value?.open || value.list?.ownKeys) return false;
+  if (isComposing(view, event) || !value?.open || value.list?.ownKeys) return false;
   if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return false;
   const pressed = event.key === "Enter" || event.key === "Tab";
   return pressed && value.open.pending && !acceptCompletion(view.state, undefined, view) && hold(event);

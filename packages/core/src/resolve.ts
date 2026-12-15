@@ -1,9 +1,9 @@
 import { inputRules, type InputRule } from "prosemirror-inputrules";
-import { keymap } from "prosemirror-keymap";
 import type { Schema } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginKey, type Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
 import { clickCount } from "./clicks";
+import { composingKeymap } from "./composing";
 import {
   type AnyFacet,
   type CompartmentRef,
@@ -203,7 +203,7 @@ export function resolveExtension<E extends Extension>(
       const left = kept.length === Object.keys(bindings).length ? null : kept.map(([key]) => key).join(" ");
       let had = old?.keymaps.get(part);
       if (!had || had.from !== bindings || had.left !== left)
-        had = { from: bindings, left, plugin: keymap(Object.fromEntries(kept.filter((entry): entry is [string, Command] => !!entry[1]))) };
+        had = { from: bindings, left, plugin: composingKeymap(Object.fromEntries(kept.filter((entry): entry is [string, Command] => !!entry[1]))) };
       keymaps.set(part, had);
       plugins.push(had.plugin);
       for (const [key, command] of Object.entries(bindings)) if (command === null) unbound.add(normalizeKey(key));

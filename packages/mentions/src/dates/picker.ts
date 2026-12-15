@@ -1,4 +1,4 @@
-import { addEffects, changedMapping, defineEffect, effectOf, isRemoteTransaction } from "@editor-components/core";
+import { addEffects, changedMapping, defineEffect, effectOf, isComposing, isRemoteTransaction } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -236,7 +236,7 @@ export const datePickerPlugin = () =>
       handleKeyDown(view, event) {
         const selected = event.key === "Enter" && view.state.selection instanceof NodeSelection;
         const opener = event.key === "ArrowDown" && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
-        if (!view.editable || !(selected || opener)) return false;
+        if (!view.editable || !(selected || opener) || isComposing(view, event)) return false;
         const pos = dateMentionAtCursor(view.state);
         return pos !== null && openDatePicker(pos)(view.state, view.dispatch);
       },
