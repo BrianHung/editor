@@ -2,7 +2,19 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { useEditorView, usePortalContainer } from "@editor-components/react";
-import { type ComponentProps, createContext, type ReactNode, type RefObject, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  type ComponentRef,
+  createContext,
+  forwardRef,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { ariaKeyShortcuts } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
@@ -133,7 +145,7 @@ export function EditorMenu({ modal = false, ...props }: ComponentProps<typeof Me
 }
 
 /** A menu's open submenu, which the pointer may have opened while focus stayed in the menu's field. */
-const OpenSubmenu = createContext<RefObject<Menu.Root.Actions | null> | null>(null);
+const OpenSubmenu = createContext<{ current: Menu.Root.Actions | null } | null>(null);
 
 /**
  * Closes the menu's open submenu, and says whether there was one: for Escape in a field that keeps
@@ -177,9 +189,10 @@ export function useMenuFilter() {
  * Base UI's trigger. One that opens on hover waits for the pointer to move over it: browsers send a
  * still pointer a move when what is under it changes, so a toolbar coming up under it would open it.
  */
-export function EditorMenuTrigger({ onMouseMove, ...props }: ComponentProps<typeof Menu.Trigger>) {
+export const EditorMenuTrigger = forwardRef<HTMLButtonElement, ComponentProps<typeof Menu.Trigger>>(function EditorMenuTrigger({ onMouseMove, ...props }, ref) {
   return (
     <Menu.Trigger
+      ref={ref}
       {...props}
       onMouseMove={(event) => {
         if (props.openOnHover && !event.movementX && !event.movementY) event.preventBaseUIHandler();
@@ -187,7 +200,7 @@ export function EditorMenuTrigger({ onMouseMove, ...props }: ComponentProps<type
       }}
     />
   );
-}
+});
 export const EditorMenuGroup = Menu.Group;
 
 /** Whether an event came from the keys: a key, or the click a key makes on a button, which has no detail. */
@@ -249,7 +262,10 @@ export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.
 }
 
 /** The popup, positioned by its trigger (or `anchor`) and kept on screen. */
-export function EditorMenuContent({ className, side = "bottom", align = "start", sideOffset = 4, anchor, ref, ...props }: EditorMenuContentProps) {
+export const EditorMenuContent = forwardRef<HTMLDivElement, EditorMenuContentProps>(function EditorMenuContent(
+  { className, side = "bottom", align = "start", sideOffset = 4, anchor, ...props },
+  ref,
+) {
   const container = usePortalContainer();
   const fade = useScrollFade();
   const popupRef = useCallback(
@@ -271,7 +287,7 @@ export function EditorMenuContent({ className, side = "bottom", align = "start",
       </Menu.Positioner>
     </Menu.Portal>
   );
-}
+});
 
 export interface EditorMenuItemProps extends Omit<ComponentProps<typeof Menu.Item>, "className"> {
   className?: string;
@@ -284,15 +300,18 @@ export interface EditorMenuItemProps extends Omit<ComponentProps<typeof Menu.Ite
 }
 
 /** One action. */
-export function EditorMenuItem({ className, icon, description, shortcut, children, ...props }: EditorMenuItemProps) {
+export const EditorMenuItem = forwardRef<ComponentRef<typeof Menu.Item>, EditorMenuItemProps>(function EditorMenuItem(
+  { className, icon, description, shortcut, children, ...props },
+  ref,
+) {
   return (
-    <Menu.Item aria-keyshortcuts={shortcut && itemKeys(shortcut)} {...props} className={cn(menuItem, className)}>
+    <Menu.Item ref={ref} aria-keyshortcuts={shortcut && itemKeys(shortcut)} {...props} className={cn(menuItem, className)}>
       <ItemContent icon={icon} description={description} shortcut={shortcut}>
         {children}
       </ItemContent>
     </Menu.Item>
   );
-}
+});
 
 function ItemContent({ icon, description, shortcut, children }: Pick<EditorMenuItemProps, "icon" | "description" | "shortcut" | "children">) {
   return (
@@ -345,9 +364,13 @@ function Shortcut({ keys }: { keys: string }) {
 }
 
 /** A line between groups of items. */
-export function EditorMenuSeparator({ className, ...props }: ComponentProps<typeof Menu.Separator>) {
+export const EditorMenuSeparator = forwardRef<ComponentRef<typeof Menu.Separator>, ComponentProps<typeof Menu.Separator>>(function EditorMenuSeparator(
+  { className, ...props },
+  ref,
+) {
   return (
     <Menu.Separator
+      ref={ref}
       {...props}
       className={cn(
         "mx-[var(--editor-menu-separator-inset,calc(var(--editor-menu-padding-inline)*-1))] mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator",
@@ -355,12 +378,16 @@ export function EditorMenuSeparator({ className, ...props }: ComponentProps<type
       )}
     />
   );
-}
+});
 
 /** A group's heading. */
-export function EditorMenuLabel({ className, ...props }: ComponentProps<typeof Menu.GroupLabel>) {
+export const EditorMenuLabel = forwardRef<ComponentRef<typeof Menu.GroupLabel>, ComponentProps<typeof Menu.GroupLabel>>(function EditorMenuLabel(
+  { className, ...props },
+  ref,
+) {
   return (
     <Menu.GroupLabel
+      ref={ref}
       {...props}
       className={cn(
         "p-[var(--editor-menu-label-padding,6px_var(--editor-menu-item-padding-x)_4px)] font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))] leading-[var(--editor-menu-group-label-line-height,1.2)]",
@@ -368,25 +395,22 @@ export function EditorMenuLabel({ className, ...props }: ComponentProps<typeof M
       )}
     />
   );
-}
+});
 
 /** An item that opens a submenu to its side: put `EditorMenuContent` after it, in an `EditorSubmenu`. */
-export function EditorSubmenuTrigger({
-  className,
-  icon,
-  description,
-  children,
-  ...props
-}: Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.SubmenuTrigger>) {
+export const EditorSubmenuTrigger = forwardRef<
+  ComponentRef<typeof Menu.SubmenuTrigger>,
+  Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.SubmenuTrigger>
+>(function EditorSubmenuTrigger({ className, icon, description, children, ...props }, ref) {
   return (
-    <Menu.SubmenuTrigger {...props} className={cn(menuItem, className as string)}>
+    <Menu.SubmenuTrigger ref={ref} {...props} className={cn(menuItem, className as string)}>
       <ItemContent icon={icon} description={description}>
         {children}
       </ItemContent>
       <EditorIcons.chevronRight aria-hidden className={`size-3.5 flex-none ${mutedPart}`} />
     </Menu.SubmenuTrigger>
   );
-}
+});
 
 /** A submenu's root: Base UI's `Menu.SubmenuRoot`, which its menu's `useCloseSubmenu` closes. */
 export function EditorSubmenu({ onOpenChange, children, ...props }: ComponentProps<typeof Menu.SubmenuRoot>) {
@@ -411,41 +435,32 @@ export function EditorSubmenu({ onOpenChange, children, ...props }: ComponentPro
 export const EditorMenuRadioGroup = Menu.RadioGroup;
 
 /** One of a set, checked while it is the current one (`menuitemradio`, `aria-checked`). */
-export function EditorMenuRadioItem({
-  className,
-  icon,
-  description,
-  shortcut,
-  children,
-  ...props
-}: EditorMenuItemProps & ComponentProps<typeof Menu.RadioItem>) {
-  return (
-    <Menu.RadioItem aria-keyshortcuts={shortcut && itemKeys(shortcut)} {...props} className={cn(menuItem, className as string)}>
-      <ItemContent icon={icon} description={description}>
-        {children}
-      </ItemContent>
-      <Menu.RadioItemIndicator keepMounted={false} data-slot="editor-menu-check" className="flex-none">
-        <EditorIcons.check aria-hidden className="size-4" />
-      </Menu.RadioItemIndicator>
-      {shortcut && <Shortcut keys={shortcut} />}
-    </Menu.RadioItem>
-  );
-}
+export const EditorMenuRadioItem = forwardRef<ComponentRef<typeof Menu.RadioItem>, EditorMenuItemProps & ComponentProps<typeof Menu.RadioItem>>(
+  function EditorMenuRadioItem({ className, icon, description, shortcut, children, ...props }, ref) {
+    return (
+      <Menu.RadioItem ref={ref} aria-keyshortcuts={shortcut && itemKeys(shortcut)} {...props} className={cn(menuItem, className as string)}>
+        <ItemContent icon={icon} description={description}>
+          {children}
+        </ItemContent>
+        <Menu.RadioItemIndicator keepMounted={false} data-slot="editor-menu-check" className="flex-none">
+          <EditorIcons.check aria-hidden className="size-4" />
+        </Menu.RadioItemIndicator>
+        {shortcut && <Shortcut keys={shortcut} />}
+      </Menu.RadioItem>
+    );
+  },
+);
 
 /**
  * An item that turns something on and off (`menuitemcheckbox`, `aria-checked`): a check while on, or
  * with `indicator="switch"` a switch at its end (the --editor-switch-* tokens).
  */
-export function EditorMenuCheckboxItem({
-  className,
-  icon,
-  description,
-  indicator = "check",
-  children,
-  ...props
-}: Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.CheckboxItem> & { indicator?: "check" | "switch" }) {
+export const EditorMenuCheckboxItem = forwardRef<
+  ComponentRef<typeof Menu.CheckboxItem>,
+  Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.CheckboxItem> & { indicator?: "check" | "switch" }
+>(function EditorMenuCheckboxItem({ className, icon, description, indicator = "check", children, ...props }, ref) {
   return (
-    <Menu.CheckboxItem {...props} className={cn(menuItem, className as string)}>
+    <Menu.CheckboxItem ref={ref} {...props} className={cn(menuItem, className as string)}>
       <ItemContent icon={icon} description={description}>
         {children}
       </ItemContent>
@@ -464,4 +479,4 @@ export function EditorMenuCheckboxItem({
       )}
     </Menu.CheckboxItem>
   );
-}
+});

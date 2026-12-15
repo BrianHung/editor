@@ -11,7 +11,7 @@ import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { Priority, defineKeymap, indent, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
-import { defineNodeComponents, Editor, useEditorView, usePortalContainer } from "@editor-components/react";
+import { defineNodeComponents, Editor, keepFocus, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { MediaUpload } from "@editor-components/media";
 import { defineTable } from "@editor-components/table";
 import type { Command as PMCommand } from "prosemirror-state";
@@ -164,7 +164,7 @@ export function ChatGPTComposer({
             <MessageComposer.End className="contents">
               <ModelPicker effort={effort} onEffortChange={setEffort} side={menuSide} finalFocus={backToText} />
               <Hint label="Dictate" keys="⌃⇧D">
-                <button type="button" aria-label="Dictate" onMouseDown={(e) => e.preventDefault()} className={ICON}>
+                <button type="button" aria-label="Dictate" onMouseDown={keepFocus()} className={ICON}>
                   <SFMicrophone size={18} />
                 </button>
               </Hint>
@@ -173,7 +173,7 @@ export function ChatGPTComposer({
                 idle={
                   // While the box is empty, a send that's off; or voice, where asked, unless a tool is on.
                   tool || !voiceWhenEmpty ? undefined : (
-                    <button type="button" aria-label="Start Voice" onMouseDown={(e) => e.preventDefault()} className={SEND}>
+                    <button type="button" aria-label="Start Voice" onMouseDown={keepFocus()} className={SEND}>
                       <SFWaveform size={15} />
                     </button>
                   )
@@ -427,7 +427,7 @@ function ToolPill({ tool, onRemove }: { tool: Tool; onRemove: () => void }) {
     <button
       type="button"
       aria-label={`Remove ${tool.pill ?? tool.label}`}
-      onMouseDown={(e) => e.preventDefault()}
+      onMouseDown={keepFocus()}
       onClick={onRemove}
       className={`group/pill inline-flex h-9 flex-none items-center gap-1 rounded-full pr-3 pl-3.5 text-(--editor-muted) ${RING} ${HOVER}`}
     >

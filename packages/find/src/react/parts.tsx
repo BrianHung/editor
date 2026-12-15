@@ -145,8 +145,9 @@ export type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "on
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ render, ...props }, forwarded) {
   const { find } = useFindContext("Input");
   const labels = useFindLabels();
-  const ref = find.inputRef;
-  const refs = useMemo(() => mergeRefs(ref, forwarded), [ref, forwarded]);
+  // Typed as a plain holder: React 18's types take no ref object of `T | null` where a ref of `T` goes.
+  const ref: { current: HTMLInputElement | null } = find.inputRef;
+  const refs = useMemo(() => mergeRefs<HTMLInputElement>(ref, forwarded), [ref, forwarded]);
   // The field keeps its own text, so typing never waits on the editor; the editor's query wins
   // when it changes from elsewhere (⌘F with text selected).
   const [text, setText] = useState(find.query);

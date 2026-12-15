@@ -16,7 +16,11 @@ export const CodeCaptionView = forwardRef<HTMLElement, NodeViewComponentProps>(f
       if (typeof ref === "function") ref(el);
       else if (ref) ref.current = el;
       if (typeof contentDOMRef === "function") contentDOMRef(el);
-      else contentDOMRef.current = el;
+      else {
+        // React 18's types read a ref object's `current` as read-only.
+        const content: { current: HTMLElement | null } = contentDOMRef;
+        content.current = el;
+      }
     },
     [ref, contentDOMRef],
   );

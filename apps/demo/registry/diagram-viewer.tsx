@@ -4,7 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { diagramZoom, diagramSize, downloadDiagram, zoomDiagram } from "@editor-components/mermaid";
 import { useMermaidDiagram } from "@editor-components/mermaid/react";
-import { useEditorView, usePortalContainer } from "@editor-components/react";
+import { keepFocus, useEditorView, usePortalContainer } from "@editor-components/react";
 import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -37,7 +37,7 @@ export function DiagramActions({ className }: DiagramActionsProps) {
   return (
     <>
       <EditorTooltip label="Expand">
-        <button type="button" aria-label="Expand diagram" className={className} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen(diagram())}>
+        <button type="button" aria-label="Expand diagram" className={className} onMouseDown={keepFocus()} onClick={() => setOpen(diagram())}>
           <EditorIcons.expand aria-hidden className="size-4" />
         </button>
       </EditorTooltip>
@@ -46,7 +46,7 @@ export function DiagramActions({ className }: DiagramActionsProps) {
           type="button"
           aria-label="Download diagram as JPEG"
           className={className}
-          onMouseDown={(e) => e.preventDefault()}
+          onMouseDown={keepFocus()}
           onClick={() => {
             const svg = diagram();
             if (svg) void downloadDiagram(svg, { type: "image/jpeg", background: groundOf(svg) });

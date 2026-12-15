@@ -2,13 +2,13 @@ import { openCompletionWith } from "@editor-components/autocomplete";
 import { defineComposer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import type { MediaUpload } from "@editor-components/media";
-import { Editor, useCommand } from "@editor-components/react";
+import { Editor, keepFocus, useCommand } from "@editor-components/react";
 import * as React from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
 import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
-import { defineMessage, MessageComposer, useFilePicker } from "@/components/message-composer";
+import { defineMessage, MessageComposer } from "@/components/message-composer";
 
 const people: Mentionable[] = [
   { id: "ada", kind: "person", label: "Ada Lovelace", detail: "Engineering" },
@@ -62,31 +62,12 @@ function SlashButton() {
     <button
       type="button"
       aria-label="Commands"
-      onMouseDown={(e) => e.preventDefault()}
+      onMouseDown={keepFocus()}
       onClick={() => run(openCompletionWith("/"))}
       className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
     >
       <EditorIcons.shortcuts className="size-4" />
     </button>
-  );
-}
-
-/** A button of the app's own that picks files for the tray: `useFilePicker` adds them through `useComposer().addFiles`. */
-function AttachButton() {
-  const [pick, input] = useFilePicker();
-  return (
-    <>
-      <button
-        type="button"
-        aria-label="Attach files"
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={pick}
-        className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
-      >
-        <EditorIcons.plus className="size-4" />
-      </button>
-      {input}
-    </>
   );
 }
 
@@ -119,7 +100,7 @@ export function MessageComposerDemo() {
           <MessageComposer.Content />
           <MessageComposer.Footer>
             <MessageComposer.Start>
-              <AttachButton />
+              <MessageComposer.Attach />
               <SlashButton />
             </MessageComposer.Start>
             <MessageComposer.End className="gap-1">

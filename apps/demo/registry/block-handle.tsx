@@ -5,7 +5,7 @@ import { Popover } from "@base-ui/react/popover";
 import { blockHandleOf, defineBlockHandle } from "@editor-components/block-handle";
 import { BlockHandle as Headless, type UseBlockHandle, useBlockHandle } from "@editor-components/block-handle/react";
 import { useEditorState, useExtension, usePortalContainer } from "@editor-components/react";
-import { createContext, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
+import { createContext, forwardRef, type ReactNode, type RefObject, useContext, useEffect, useRef, useState } from "react";
 import {
   BlockMenuItems,
   BlockMenuContent,
@@ -213,12 +213,12 @@ function Drag({ className }: { className?: string }) {
  * items of your own (`EditorMenuItem`s; `useBlockMenu().block` is the block). Moving the pointer
  * onto it, or a submenu, keeps the handle.
  */
-function MenuContent(props: EditorMenuContentProps) {
+const MenuContent = forwardRef<HTMLDivElement, EditorMenuContentProps>(function MenuContent(props, ref) {
   const handle = useHandle("MenuContent");
   const parts = useContext(MenuParts);
   if (!parts) throw new Error("<BlockHandle.MenuContent> must be inside <BlockHandle.Menu>.");
-  return <BlockMenuContent {...handle.partProps} side="left" align="center" {...props} focus={parts.focus} filter={parts.filter} />;
-}
+  return <BlockMenuContent ref={ref} {...handle.partProps} side="left" align="center" {...props} focus={parts.focus} filter={parts.filter} />;
+});
 
 export interface BlockHandleProps extends BlockMenuItemsProps {
   className?: string;

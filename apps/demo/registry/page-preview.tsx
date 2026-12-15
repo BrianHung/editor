@@ -7,6 +7,11 @@ import { cn } from "@/lib/utils";
 
 const basic = defineBasicExtension();
 
+/** Takes the preview out of focus and the pointer's reach: the `inert` property, which React 18 doesn't set as a prop. */
+const inert = (el: HTMLElement | null) => {
+  if (el) el.inert = true;
+};
+
 export interface PagePreviewProps {
   /** The page's content, as `Editor.Root` takes it: HTML, ProseMirror JSON or a node. A new value redraws it. */
   content: Content;
@@ -31,7 +36,7 @@ export function PagePreview({ content, extension = basic, label, className }: Pa
       data-slot="page-preview"
       className={cn("relative h-(--page-preview-height,10rem) w-(--page-preview-width,16rem) overflow-hidden", className)}
     >
-      <div inert className="pointer-events-none w-[250%] origin-top-left scale-[0.4] select-none">
+      <div ref={inert} className="pointer-events-none w-[250%] origin-top-left scale-[0.4] select-none">
         <Editor.Root key={key} extension={extension} defaultContent={content} mode="view">
           <Editor.Content aria-hidden />
         </Editor.Root>

@@ -149,19 +149,19 @@ A select that reads the text through `useEditorState`, and a button that opens t
 
 ```tsx
 import { openCompletionWith } from "@editor-components/autocomplete";
-import { useCommand } from "@editor-components/react";
+import { keepFocus, useCommand } from "@editor-components/react";
 
 function SlashButton() {
   const run = useCommand();
   return (
-    <button type="button" aria-label="Commands" onMouseDown={(e) => e.preventDefault()} onClick={() => run(openCompletionWith("/"))}>
+    <button type="button" aria-label="Commands" onMouseDown={keepFocus()} onClick={() => run(openCompletionWith("/"))}>
       /
     </button>
   );
 }
 ```
 
-`onMouseDown`'s `preventDefault` keeps the caret in the text, so the menu opens where it is.
+`keepFocus()` keeps the caret in the text, so the menu opens where it is.
 
 ### Keys
 
@@ -220,6 +220,9 @@ const extension = union(defineComposer({ attachments: true }), defineMessage());
     <MessageComposer.Attachments />
     <MessageComposer.Content />
     <MessageComposer.Footer>
+      <MessageComposer.Start>
+        <MessageComposer.Attach />
+      </MessageComposer.Start>
       <MessageComposer.End>
         <MessageComposer.Send />
       </MessageComposer.End>
@@ -228,7 +231,7 @@ const extension = union(defineComposer({ attachments: true }), defineMessage());
 </Editor.Root>
 ```
 
-`upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. Each sent attachment's `src` is where its upload put it; it is null only without `upload`, when the app sends the `file` itself. An attach button of yours opens the system's picker with `useFilePicker()`, from the same file, which returns `[open, input]`: render `input` inside the box and call `open`; a picker of your own adds files with `useComposer().addFiles(files)`.
+`upload` is the same `MediaUpload` an image block takes: report `onProgress`, stop when `signal` aborts (the file was removed), and resolve with `{ src }`. Each sent attachment's `src` is where its upload put it; it is null only without `upload`, when the app sends the `file` itself. `<MessageComposer.Attach />` is the attach button: it opens the system's picker and puts the files in the tray. A button of your own calls `useFilePicker()`, from the same file, which returns `[open, input]`: render `input` inside the box and call `open`. A picker of your own adds files with `useComposer().addFiles(files)`.
 
 The tray's files are the box's state, not its text: they never become nodes, and undo doesn't touch them. How far each upload has got isn't in the editor's state either, so a progress tick never redraws the text. `MessageComposer.Attachment` draws its bar with `Composer.AttachmentProgress`, which redraws only itself; outside React, `uploadProgressOf(view)` is a store to subscribe to.
 

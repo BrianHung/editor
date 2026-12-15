@@ -10,6 +10,8 @@ export interface ComposerLabels {
   stop: string;
   /** The cancel button's name, and its text when it has none of its own. */
   cancel: string;
+  /** The attach button's name. */
+  attach: string;
   /** The tray's name. */
   attachments: string;
   /** Before a file's name: its remove button's name. */
@@ -34,6 +36,7 @@ const english: ComposerLabels = {
   save: "Save",
   cancel: "Cancel",
   stop: "Stop",
+  attach: "Attach files",
   attachments: "Attachments",
   remove: "Remove",
   retry: "Retry",

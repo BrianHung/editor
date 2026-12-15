@@ -8,7 +8,7 @@ import { defineHorizontalRule, insertHorizontalRule } from "@editor-components/e
 import { toggleBulletList, toggleOrderedList } from "@editor-components/extensions/list";
 import { openLinkEditor } from "@editor-components/link-popover";
 import { defaultMentionKinds, unmentionBackward } from "@editor-components/mentions";
-import { Editor, shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
+import { Editor, keepFocus, shallowEqual, useCommand, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { MediaUpload } from "@editor-components/media";
 import { type ReactElement, useEffect, useState } from "react";
@@ -301,7 +301,7 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
         <button
           type="button"
           aria-label="Attach"
-          onMouseDown={(e) => e.preventDefault()}
+          onMouseDown={keepFocus()}
           onClick={pick}
           className={`${ICON} -mr-0.5 rounded-full bg-[light-dark(rgb(29_28_29/0.06),rgb(248_248_248/0.06))] hover:bg-[light-dark(rgb(29_28_29/0.06),rgb(248_248_248/0.06))] hover:[background-image:linear-gradient(light-dark(rgb(29_28_29/0.22),rgb(248_248_248/0.08)),light-dark(rgb(29_28_29/0.22),rgb(248_248_248/0.08)))]`}
         >
@@ -314,7 +314,7 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
           type="button"
           aria-label={formatting ? "Hide formatting" : "Show formatting"}
           aria-pressed={formatting}
-          onMouseDown={(e) => e.preventDefault()}
+          onMouseDown={keepFocus()}
           onClick={onFormatting}
           // Shown formatting underlines the "Aa".
           className={`${ICON} relative aria-pressed:after:absolute aria-pressed:after:inset-x-1.5 aria-pressed:after:bottom-[3px] aria-pressed:after:h-[1.5px] aria-pressed:after:rounded-full aria-pressed:after:bg-current`}
@@ -330,13 +330,7 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
         </span>
       </WithTip>
       <WithTip tip={{ label: "Mention someone" }}>
-        <button
-          type="button"
-          aria-label="Mention someone"
-          className={ICON}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => run(openCompletionWith("@"))}
-        >
+        <button type="button" aria-label="Mention someone" className={ICON} onMouseDown={keepFocus()} onClick={() => run(openCompletionWith("@"))}>
           <EditorIcons.at className="size-[18px]" />
         </button>
       </WithTip>
@@ -360,7 +354,7 @@ function Actions({ formatting, onFormatting }: { formatting: boolean; onFormatti
           aria-label="Run shortcut"
           disabled={!empty}
           className={`${ICON} @max-[400px]:hidden`}
-          onMouseDown={(e) => e.preventDefault()}
+          onMouseDown={keepFocus()}
           onClick={() => run(openCompletionWith("/"))}
         >
           <EditorIcons.shortcuts className="size-[18px]" />

@@ -246,6 +246,10 @@ export const composerParts: string[][] = [
   ["`MessageComposer.Footer`", "The row under the text."],
   ["`MessageComposer.Start`, `.End`", "The footer's two ends: actions, and send."],
   [
+    "`MessageComposer.Attach`",
+    "A plus that opens the system's file picker and puts the files in the tray. Named \"Attach files\" (`ComposerLabels`' `attach`); children replace the icon.",
+  ],
+  [
     "`MessageComposer.Send`",
     "Sends, by running `sendMessage` as the key does, so its handlers (a length limit) apply. Named Send, or Save while editing; disabled while empty, pending, uploading or disabled, and enabled with `data-refused` while one of the `sendRules` holds the message back, so pressing it calls `onRefused`. `idle` is shown in its place while the box is empty, such as a voice button.",
   ],

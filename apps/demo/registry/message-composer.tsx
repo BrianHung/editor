@@ -1,7 +1,7 @@
 "use client";
 
 import { type CodeBlockOptions, defineCodeBlock } from "@editor-components/code-block";
-import { Composer as ComposerPrimitive, useComposer } from "@editor-components/composer/react";
+import { Composer as ComposerPrimitive, ComposerLabels, useComposer } from "@editor-components/composer/react";
 import { union } from "@editor-components/core";
 import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
 import { defineBlockquote } from "@editor-components/extensions/blockquote";
@@ -24,7 +24,8 @@ import { defineUnderline } from "@editor-components/extensions/underline";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
-import { type ComponentProps, type ReactElement, type ReactNode, useRef, useState } from "react";
+import { keepFocus } from "@editor-components/react";
+import { type ComponentProps, type ComponentRef, forwardRef, type ReactElement, type ReactNode, useCallback, useContext, useRef, useState } from "react";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -109,12 +110,23 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
  * layout to select. The link popover and the `:` emoji menu are built in, and every menu inside opens
  * against `menuAnchor`.
  */
-function Root({ className, menuSide = "top", emoji = true, children, ...props }: MessageComposerProps) {
+const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComposerProps>(function Root(
+  { className, menuSide = "top", emoji = true, children, ...props },
+  ref,
+) {
   // Menus above the text open above the whole box, not over its top edge.
   const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const boxRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setBox(node);
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    },
+    [ref],
+  );
   return (
     <ComposerPrimitive.Root
-      ref={setBox}
+      ref={boxRef}
       data-slot="message-composer"
       className={cn(
         "group/composer flex flex-col gap-(--editor-composer-gap) rounded-editor-composer border-(length:--editor-composer-border-width) border-editor-composer-border bg-editor-composer-background p-(--editor-composer-padding) shadow-editor-composer transition-[border-color,box-shadow] duration-(--editor-composer-duration) ease-(--editor-composer-easing) focus-within:border-editor-composer-focus-border focus-within:shadow-editor-composer-focus motion-reduce:transition-none",
@@ -131,7 +143,7 @@ function Root({ className, menuSide = "top", emoji = true, children, ...props }:
       </MenuPlacement>
     </ComposerPrimitive.Root>
   );
-}
+});
 
 /** Menus inside open against the box's `menuAnchor`; at the caret, where an outer `MenuPlacement` says. */
 function ComposerMenuAnchor({ children }: { children: ReactNode }) {
@@ -145,9 +157,13 @@ function ComposerMenuAnchor({ children }: { children: ReactNode }) {
 }
 
 /** The text, scrolling past --editor-composer-max-height; expanded (`Expand`), as tall as --editor-composer-expanded-height. */
-function Content({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Content>) {
+const Content = forwardRef<ComponentRef<typeof ComposerPrimitive.Content>, ComponentProps<typeof ComposerPrimitive.Content>>(function Content(
+  { className, ...props },
+  ref,
+) {
   return (
     <ComposerPrimitive.Content
+      ref={ref}
       // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does; a list's items keep a little air.
       className={cn(
         "max-h-(--editor-composer-max-height) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset)",
@@ -156,20 +172,24 @@ function Content({ className, ...props }: ComponentProps<typeof ComposerPrimitiv
       {...props}
     />
   );
-}
+});
 
 /** Above the text: a formatting toolbar, files attached. */
-function Header(props: ComponentProps<typeof ComposerPrimitive.Header>) {
-  return <ComposerPrimitive.Header data-slot="message-composer-header" {...props} />;
-}
+const Header = forwardRef<ComponentRef<typeof ComposerPrimitive.Header>, ComponentProps<typeof ComposerPrimitive.Header>>(function Header(props, ref) {
+  return <ComposerPrimitive.Header ref={ref} data-slot="message-composer-header" {...props} />;
+});
 
 /**
  * Gives the text more room, and takes it back, its icon turning: ⤢, then ⤡. The box goes back to its
  * size when it is emptied. Place it, and when it shows (once the text is multiline, say), in the box's style.
  */
-function Expand({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Expand>) {
+const Expand = forwardRef<ComponentRef<typeof ComposerPrimitive.Expand>, ComponentProps<typeof ComposerPrimitive.Expand>>(function Expand(
+  { className, ...props },
+  ref,
+) {
   return (
     <ComposerPrimitive.Expand
+      ref={ref}
       className={cn(
         "group/expand flex size-7 items-center justify-center rounded-full text-(--editor-muted) outline-none hover:bg-(--editor-toolbar-hover) hover:text-(--editor-foreground) focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
@@ -180,41 +200,53 @@ function Expand({ className, ...props }: ComponentProps<typeof ComposerPrimitive
       <EditorIcons.collapse className="hidden size-3.5 group-aria-pressed/expand:block" />
     </ComposerPrimitive.Expand>
   );
-}
+});
 
 /** A row for buttons, under the text or beside it: `Start`, then `End`. */
-function Footer({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Footer>) {
+const Footer = forwardRef<ComponentRef<typeof ComposerPrimitive.Footer>, ComponentProps<typeof ComposerPrimitive.Footer>>(function Footer(
+  { className, ...props },
+  ref,
+) {
   return (
     <ComposerPrimitive.Footer
+      ref={ref}
       data-slot="message-composer-footer"
       className={cn("flex items-center gap-2 p-(--editor-composer-footer-padding)", className)}
       {...props}
     />
   );
-}
+});
 
 /** The footer's start, taking the room the end leaves: attach, emoji, formatting. */
-function Start({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Start>) {
-  return <ComposerPrimitive.Start data-slot="message-composer-start" className={cn("flex min-w-0 flex-1 items-center gap-1", className)} {...props} />;
-}
+const Start = forwardRef<ComponentRef<typeof ComposerPrimitive.Start>, ComponentProps<typeof ComposerPrimitive.Start>>(function Start(
+  { className, ...props },
+  ref,
+) {
+  return (
+    <ComposerPrimitive.Start ref={ref} data-slot="message-composer-start" className={cn("flex min-w-0 flex-1 items-center gap-1", className)} {...props} />
+  );
+});
 
 /** The footer's end, at the end with a `Start` or without: a model picker, then send. */
-function End({ className, ...props }: ComponentProps<typeof ComposerPrimitive.End>) {
-  return <ComposerPrimitive.End data-slot="message-composer-end" className={cn("ms-auto flex flex-none items-center", className)} {...props} />;
-}
+const End = forwardRef<ComponentRef<typeof ComposerPrimitive.End>, ComponentProps<typeof ComposerPrimitive.End>>(function End({ className, ...props }, ref) {
+  return <ComposerPrimitive.End ref={ref} data-slot="message-composer-end" className={cn("ms-auto flex flex-none items-center", className)} {...props} />;
+});
 
 /**
  * The files going with the message, in a row that scrolls sideways: put it above the text. Drawn
  * only while there are any. From the start of the text, ← goes into it, and Backspace removes the
  * file there.
  */
-function Attachments({ className, children, ...props }: ComponentProps<typeof ComposerPrimitive.Attachments>) {
+const Attachments = forwardRef<ComponentRef<typeof ComposerPrimitive.Attachments>, ComponentProps<typeof ComposerPrimitive.Attachments>>(function Attachments(
+  { className, children, ...props },
+  ref,
+) {
   return (
-    <ComposerPrimitive.Attachments className={cn("-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none]", className)} {...props}>
+    <ComposerPrimitive.Attachments ref={ref} className={cn("-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none]", className)} {...props}>
       {children ?? (() => <Attachment />)}
     </ComposerPrimitive.Attachments>
   );
-}
+});
 
 interface AttachmentCardProps extends ComponentProps<typeof ComposerPrimitive.Attachment> {
   /** Before the name, for a file that isn't an image: a file's tile by default; null for none. */
@@ -235,9 +267,13 @@ const FILE_TILE = (
 );
 
 /** A file's card in the tray, for `Attachment` and `PastedAttachment`: its preview, name, `meta`, progress, retry and remove. */
-function AttachmentCard({ className, icon = FILE_TILE, meta, action, ...props }: AttachmentCardProps) {
+const AttachmentCard = forwardRef<ComponentRef<typeof ComposerPrimitive.Attachment>, AttachmentCardProps>(function AttachmentCard(
+  { className, icon = FILE_TILE, meta, action, ...props },
+  ref,
+) {
   return (
     <ComposerPrimitive.Attachment
+      ref={ref}
       className={cn(
         "group/attachment relative flex h-(--editor-attachment-size) flex-none items-center gap-2 rounded-editor-attachment border border-editor-attachment-border bg-editor-attachment-background text-left outline-none focus-visible:editor-focus-ring",
         "max-w-60 pr-3 pl-2 data-image:w-(--editor-attachment-size) data-image:max-w-none data-image:p-0",
@@ -261,26 +297,29 @@ function AttachmentCard({ className, icon = FILE_TILE, meta, action, ...props }:
       </ComposerPrimitive.AttachmentRemove>
     </ComposerPrimitive.Attachment>
   );
-}
+});
 
 /**
  * One file in the tray: an image as its square thumbnail, any other file as a card with its name and
  * size. While it uploads, a bar along its bottom; failed, a red edge and Retry. Remove, its × at the
  * corner, shows on hover and focus, and always where there is no hover.
  */
-function Attachment(props: ComponentProps<typeof ComposerPrimitive.Attachment>) {
-  return (
-    <AttachmentCard
-      meta={
-        <>
-          <ComposerPrimitive.AttachmentSize className="group-data-[status=failed]/attachment:hidden" />
-          <ComposerPrimitive.AttachmentError className="text-(--editor-error)" />
-        </>
-      }
-      {...props}
-    />
-  );
-}
+const Attachment = forwardRef<ComponentRef<typeof ComposerPrimitive.Attachment>, ComponentProps<typeof ComposerPrimitive.Attachment>>(
+  function Attachment(props, ref) {
+    return (
+      <AttachmentCard
+        ref={ref}
+        meta={
+          <>
+            <ComposerPrimitive.AttachmentSize className="group-data-[status=failed]/attachment:hidden" />
+            <ComposerPrimitive.AttachmentError className="text-(--editor-error)" />
+          </>
+        }
+        {...props}
+      />
+    );
+  },
+);
 
 export interface PastedAttachmentProps extends ComponentProps<typeof ComposerPrimitive.Attachment> {
   /** Before the name: a file's tile by default; null for none. */
@@ -298,9 +337,13 @@ export interface PastedAttachmentProps extends ComponentProps<typeof ComposerPri
  * this block's are. Put it in `Attachments`' children for a pasted file:
  * `{(a) => (a.pasted ? <PastedAttachment /> : <Attachment />)}`.
  */
-function PastedAttachment({ icon, meta, action, ...props }: PastedAttachmentProps) {
+const PastedAttachment = forwardRef<ComponentRef<typeof ComposerPrimitive.Attachment>, PastedAttachmentProps>(function PastedAttachment(
+  { icon, meta, action, ...props },
+  ref,
+) {
   return (
     <AttachmentCard
+      ref={ref}
       icon={icon}
       meta={
         meta ?? (
@@ -320,7 +363,7 @@ function PastedAttachment({ icon, meta, action, ...props }: PastedAttachmentProp
       {...props}
     />
   );
-}
+});
 
 export interface MessageComposerSendProps extends ComponentProps<typeof ComposerPrimitive.Send> {
   /** In send's place while there is nothing to send: a voice button. */
@@ -336,12 +379,13 @@ const SEND =
  * `<Send>{t("save")}</Send>`) makes it as wide as its content. While a reply streams, `Stop` in its
  * place, with its look.
  */
-function Send({ className, idle, children, ...props }: MessageComposerSendProps) {
+const Send = forwardRef<ComponentRef<typeof ComposerPrimitive.Send>, MessageComposerSendProps>(function Send({ className, idle, children, ...props }, ref) {
   const { isEmpty, isStreaming } = useComposer();
-  if (isStreaming) return <Stop className={className} />;
+  if (isStreaming) return <Stop ref={ref} className={className} />;
   if (idle && isEmpty) return idle;
   return (
     <ComposerPrimitive.Send
+      ref={ref}
       className={cn(
         SEND,
         "disabled:bg-editor-send-disabled-background disabled:text-editor-send-disabled-foreground disabled:[display:var(--editor-send-disabled-display)]",
@@ -353,21 +397,28 @@ function Send({ className, idle, children, ...props }: MessageComposerSendProps)
       {children ?? <EditorIcons.send className="size-(--editor-send-icon-size)" />}
     </ComposerPrimitive.Send>
   );
-}
+});
 
 /** Stop, while a reply streams (`MessageComposer`'s `streaming`): a square in Send's circle, calling `onStop`. */
-function Stop({ className, children, ...props }: ComponentProps<typeof ComposerPrimitive.Stop>) {
+const Stop = forwardRef<ComponentRef<typeof ComposerPrimitive.Stop>, ComponentProps<typeof ComposerPrimitive.Stop>>(function Stop(
+  { className, children, ...props },
+  ref,
+) {
   return (
-    <ComposerPrimitive.Stop className={cn(SEND, "w-[var(--editor-send-width,var(--editor-send-size))]", className)} {...props}>
+    <ComposerPrimitive.Stop ref={ref} className={cn(SEND, "w-[var(--editor-send-width,var(--editor-send-size))]", className)} {...props}>
       {children ?? <span aria-hidden className="size-[calc(var(--editor-send-icon-size)*0.75)] rounded-[2px] bg-current" />}
     </ComposerPrimitive.Stop>
   );
-}
+});
 
 /** Cancel, while editing: a quiet button with its words. */
-function Cancel({ className, ...props }: ComponentProps<typeof ComposerPrimitive.Cancel>) {
+const Cancel = forwardRef<ComponentRef<typeof ComposerPrimitive.Cancel>, ComponentProps<typeof ComposerPrimitive.Cancel>>(function Cancel(
+  { className, ...props },
+  ref,
+) {
   return (
     <ComposerPrimitive.Cancel
+      ref={ref}
       className={cn(
         "inline-flex h-(--editor-send-size) items-center rounded-editor-send px-2.5 font-medium text-(--editor-muted) text-[13px] hover:bg-(--editor-toolbar-hover) hover:text-(--editor-foreground)",
         className,
@@ -375,7 +426,7 @@ function Cancel({ className, ...props }: ComponentProps<typeof ComposerPrimitive
       {...props}
     />
   );
-}
+});
 
 /**
  * A hidden file input whose files go to the box's tray, and what opens it: for an attach button or
@@ -401,6 +452,37 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
 }
 
 /**
+ * Attach, beside the text: a plus that opens the system's file picker, whose files go to the tray
+ * (`useFilePicker`). Named by `ComposerLabels`' `attach`, "Attach files" in English.
+ */
+const Attach = forwardRef<HTMLButtonElement, ComponentProps<"button">>(function Attach({ className, children, onClick, onMouseDown, ...props }, ref) {
+  const [pick, input] = useFilePicker();
+  const label = useContext(ComposerLabels).attach ?? "Attach files";
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        aria-label={label}
+        className={cn(
+          "inline-flex size-(--editor-send-size) flex-none items-center justify-center rounded-editor-send text-(--editor-muted) hover:bg-(--editor-toolbar-hover) hover:text-(--editor-foreground)",
+          className,
+        )}
+        {...props}
+        onMouseDown={keepFocus(onMouseDown)}
+        onClick={(event) => {
+          onClick?.(event);
+          if (!event.defaultPrevented) pick();
+        }}
+      >
+        {children ?? <EditorIcons.plus className="size-4" />}
+      </button>
+      {input}
+    </>
+  );
+});
+
+/**
  * The box and its parts, in an editor of yours:
  * `<Editor.Root extension={extension}><MessageComposer onSend={send}><MessageComposer.Content /><MessageComposer.Send /></MessageComposer></Editor.Root>`.
  * where `extension` is made once, outside the component: `union(defineComposer(), defineMessage())`.
@@ -412,6 +494,7 @@ export const MessageComposer = Object.assign(Root, {
   Footer,
   Start,
   End,
+  Attach,
   Send,
   Stop,
   Cancel,

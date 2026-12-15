@@ -1,3 +1,5 @@
+"use client";
+
 import { languageLabel, normalizeLanguage } from "@editor-components/code-block";
 import { useCopy } from "@editor-components/react";
 import { Streamdown, type StreamdownProps } from "streamdown";
@@ -28,7 +30,7 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
  * Streamdown parses and streams; the editor's content styles draw. A tag named as a string renders
  * bare, without Streamdown's classes, so a reply looks as a `Message` does.
  */
-export const replyComponents: StreamdownProps["components"] = {
+export const streamdownComponents: StreamdownProps["components"] = {
   p: "p",
   h1: "h1",
   h2: "h2",
@@ -69,16 +71,17 @@ export const replyComponents: StreamdownProps["components"] = {
 
 /**
  * An assistant's reply through Streamdown, inside the slots a `Message` has, so the message tokens
- * and content styles apply. Streamdown closes an open `**`, link or fence as it is drawn.
+ * and content styles apply. Streamdown closes an open `**`, link or fence as it is drawn. For
+ * `AiChat`'s `renderReply`: `(markdown, streaming) => <StreamdownReply markdown={markdown} streaming={streaming} />`.
  */
-export function Reply({ markdown, streaming }: { markdown: string; streaming: boolean }) {
+export function StreamdownReply({ markdown, streaming }: { markdown: string; streaming: boolean }) {
   return (
     <div data-slot="message" data-streaming={streaming ? "" : undefined} className="min-w-0">
       <Streamdown
         data-slot="editor-content"
         // In place of Streamdown's space-y-4: the gap between blocks a message has.
         className="space-y-[var(--editor-message-block-gap,var(--editor-block-gap))] break-words"
-        components={replyComponents}
+        components={streamdownComponents}
         isAnimating={streaming}
       >
         {markdown}
