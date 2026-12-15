@@ -1,7 +1,9 @@
 import { isDOMElement } from "@editor-components/core";
 import {
   type Attachment as AttachmentValue,
+  type AttachmentFile,
   attachmentFilesOf,
+  attachmentToText,
   attachmentsOf,
   removeAttachment,
   retryAttachment,
@@ -10,13 +12,14 @@ import {
 } from "@editor-components/composer";
 import { formatFileSize } from "@editor-components/extensions/files";
 import { useEditorState, useEditorView, useEffectListener } from "@editor-components/react";
-import { Selection } from "prosemirror-state";
+import { type Command, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import {
   type ComponentPropsWithoutRef,
   createContext,
   forwardRef,
   type KeyboardEvent,
+  type MouseEventHandler,
   type ReactNode,
   useCallback,
   useContext,
@@ -127,16 +130,38 @@ const AttachmentContext = createContext<AttachmentValue | null>(null);
 /** What `useAttachment` returns. */
 export interface UseAttachment {
   attachment: AttachmentValue;
-  /** The file's name. */
+  /** The file's name; pasted text's first line. */
   name: string;
   /** Its size as people read it: `24.5 KB`. */
   size: string;
   /** An object URL of an image, for its thumbnail; null for other files, and until the file is in. */
   preview: string | null;
+  /** A text file's text (`AttachmentFile.text`); null for other files, and until it is read. */
+  text: string | null;
+  /** How many lines its text has; null without text. */
+  lines: number | null;
   /** Take it out of the tray. */
   remove(): void;
   /** Upload it again, after a failed upload. */
   retry(): void;
+  /** Put its text back in the box, at the caret, and take it out of the tray (`attachmentToText`). */
+  edit(): void;
+}
+
+/** The file the view holds for `attachment`: its preview and text, which come after it does. */
+function useAttachmentFile(attachment: AttachmentValue): AttachmentFile | null {
+  const view = useEditorView();
+  const files = view && attachmentFilesOf(view);
+  return useSyncExternalStore(
+    files?.subscribe ?? noSubscribe,
+    () => files?.get(attachment.id) ?? null,
+    () => null,
+  );
+}
+
+/** What a chip calls its file: pasted text by its first line, which both chat apps show. */
+function nameOf(attachment: AttachmentValue, text: string | null | undefined): string {
+  return (attachment.pasted && text?.trim().split("\n", 1)[0]?.trim()) || attachment.name;
 }
 
 /** The file of the `Composer.Attachment` it is in, and what can be done to it: for a part of your own. */
@@ -144,25 +169,28 @@ export function useAttachment(): UseAttachment {
   const attachment = useContext(AttachmentContext);
   if (!attachment) throw new Error("useAttachment: call it inside a Composer.Attachment.");
   const view = useEditorView();
-  const files = view && attachmentFilesOf(view);
-  const preview = useSyncExternalStore(files?.subscribe ?? noSubscribe, () => files?.get(attachment.id)?.preview ?? null);
-  return useMemo(
-    () => ({
+  const file = useAttachmentFile(attachment);
+  return useMemo(() => {
+    const text = file?.text ?? null;
+    const run = (command: (id: string) => Command) => view && command(attachment.id)(view.state, view.dispatch, view);
+    return {
       attachment,
-      name: attachment.name,
+      name: nameOf(attachment, text),
       size: formatFileSize(attachment.size),
-      preview,
+      preview: file?.preview ?? null,
+      text,
+      lines: text === null ? null : text.replace(/\n$/, "").split("\n").length,
       remove: () => {
-        if (!view) return;
-        removeAttachment(attachment.id)(view.state, view.dispatch);
-        view.focus();
+        run(removeAttachment);
+        view?.focus();
       },
-      retry: () => {
-        if (view) retryAttachment(attachment.id)(view.state, view.dispatch);
+      retry: () => void run(retryAttachment),
+      edit: () => {
+        run(attachmentToText);
+        view?.focus();
       },
-    }),
-    [attachment, view, preview],
-  );
+    };
+  }, [attachment, view, file]);
 }
 
 /** Props for `Composer.Attachment`. */
@@ -173,24 +201,26 @@ export interface AttachmentProps extends ComponentPropsWithoutRef<"div"> {
 
 /**
  * One file in the tray: a list item the arrows focus, named by the file. `data-status` is
- * `uploading`, `failed` or `done`, and `data-image` is set when it has a preview. Without children,
- * its preview, name, size, progress, error, retry and remove.
+ * `uploading`, `failed` or `done`, `data-image` is set on an image, and `data-pasted` on pasted text.
+ * Without children, its preview, name, size, lines, progress, error, retry, edit and remove.
  */
 export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(function Attachment({ attachment: given, children, ...props }, ref) {
   const inherited = useContext(AttachmentContext);
   const attachment = given ?? inherited;
   if (!attachment) throw new Error("Composer.Attachment: give it an attachment, or put it inside Composer.Attachments.");
+  const file = useAttachmentFile(attachment);
   return (
     <AttachmentContext.Provider value={attachment}>
       <div
         role="listitem"
         tabIndex={-1}
-        aria-label={attachment.name}
+        aria-label={nameOf(attachment, file?.text)}
         aria-busy={attachment.status === "uploading" || undefined}
         data-slot="composer-attachment"
         data-id={attachment.id}
         data-status={attachment.status}
         data-image={attachment.type.startsWith("image/") ? "" : undefined}
+        data-pasted={attachment.pasted ? "" : undefined}
         {...props}
         ref={ref}
       >
@@ -199,9 +229,11 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(function A
             <AttachmentPreview />
             <AttachmentName />
             <AttachmentSize />
+            <AttachmentLines />
             <AttachmentProgress />
             <AttachmentError />
             <AttachmentRetry />
+            <AttachmentEdit />
             <AttachmentRemove />
           </>
         )}
@@ -240,7 +272,27 @@ export const AttachmentSize = forwardRef<HTMLSpanElement, ComponentPropsWithoutR
   );
 });
 
+/** How many lines a text file has, `400 lines`, once it is read; nothing for other files. */
+export const AttachmentLines = forwardRef<HTMLSpanElement, ComponentPropsWithoutRef<"span">>(function AttachmentLines(props, ref) {
+  const { lines } = useAttachment();
+  const labels = useComposerLabels();
+  if (lines === null) return null;
+  return (
+    <span data-slot="composer-attachment-lines" {...props} ref={ref}>
+      {labels.lines(lines)}
+    </span>
+  );
+});
+
 const noSubscribe = () => () => {};
+
+/** A press that leaves focus in the text, as the box's other buttons do. */
+const keepFocus =
+  (onMouseDown?: MouseEventHandler<HTMLButtonElement>): MouseEventHandler<HTMLButtonElement> =>
+  (e) => {
+    e.preventDefault();
+    onMouseDown?.(e);
+  };
 
 /**
  * How far this file's upload has got, 0 to 1, or null until it says. It reads the composer's
@@ -305,6 +357,32 @@ export const AttachmentRetry = forwardRef<HTMLButtonElement, ComponentPropsWitho
   );
 });
 
+/** Puts pasted text back in the box as text, taking it out of the tray; drawn only for pasted text. Named "Edit" and its name. */
+export const AttachmentEdit = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function AttachmentEdit(
+  { onClick, onMouseDown, children, ...props },
+  ref,
+) {
+  const { attachment, name, text, edit } = useAttachment();
+  const labels = useComposerLabels();
+  if (!attachment.pasted || text === null) return null;
+  return (
+    <button
+      type="button"
+      data-slot="composer-attachment-edit"
+      aria-label={`${labels.edit} ${name}`}
+      {...props}
+      ref={ref}
+      onMouseDown={keepFocus(onMouseDown)}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!e.defaultPrevented) edit();
+      }}
+    >
+      {children ?? labels.edit}
+    </button>
+  );
+});
+
 /** Takes it out of the tray, stopping its upload; focus goes back to the text. Named "Remove" and the file's name. */
 export const AttachmentRemove = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(function AttachmentRemove(
   { onClick, onMouseDown, children, ...props },
@@ -319,11 +397,7 @@ export const AttachmentRemove = forwardRef<HTMLButtonElement, ComponentPropsWith
       aria-label={`${labels.remove} ${name}`}
       {...props}
       ref={ref}
-      onMouseDown={(e) => {
-        // The text keeps focus, as the box's other buttons leave it.
-        e.preventDefault();
-        onMouseDown?.(e);
-      }}
+      onMouseDown={keepFocus(onMouseDown)}
       onClick={(e) => {
         onClick?.(e);
         if (!e.defaultPrevented) remove();

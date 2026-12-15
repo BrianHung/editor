@@ -19,8 +19,23 @@ export class FileStore implements AttachmentFiles {
     return [...this.files.keys()];
   }
 
-  add(id: string, file: File) {
-    this.files.set(id, { file, preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : null });
+  /** Hold a file, and its `text` when it is text pasted; any other text file is read for it. */
+  add(id: string, file: File, text: string | null = null) {
+    this.files.set(id, { file, preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : null, text });
+    this.changed();
+    if (text === null && file.type.startsWith("text/"))
+      Promise.resolve()
+        .then(() => file.text())
+        .then(
+          (read) => this.read(id, file, read),
+          () => {},
+        );
+  }
+
+  private read(id: string, file: File, text: string) {
+    const held = this.files.get(id);
+    if (held?.file !== file) return;
+    this.files.set(id, { ...held, text });
     this.changed();
   }
 

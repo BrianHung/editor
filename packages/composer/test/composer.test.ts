@@ -3,13 +3,17 @@ import { addTransactionListener, defineKeymap, effectsOf, type Extension, Priori
 import { logTransactions } from "@editor-components/core/binding";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
+import { TextSelection } from "prosemirror-state";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { MediaUpload } from "@editor-components/media";
 import {
   addAttachments,
   attachmentFilesOf,
   attachmentsOf,
+  attachmentToText,
+  attachText,
   type ComposerHandlers,
+  type ComposerOptions,
   cancelEdit,
   cancelOnEscape,
   composerOf,
@@ -20,6 +24,7 @@ import {
   editLastMessage,
   editLastOnArrowUp,
   focusAttachments,
+  ignoreKeys,
   isEmpty,
   isPending,
   type Message,
@@ -28,6 +33,7 @@ import {
   newLine,
   newLineOnEnter,
   newLineOnShiftEnter,
+  recallOnArrowUp,
   refuseSend,
   canSend,
   sendMessage,
@@ -45,19 +51,34 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+// jsdom measures no text; ProseMirror asks whether the caret is on the text's first or last line.
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect = () => new DOMRect();
+
 // jsdom has no object URLs: a preview is a name, and letting one go is counted.
 const revoked: string[] = [];
 beforeAll(() => {
   URL.createObjectURL = (file: Blob) => `blob:${file instanceof File ? file.name : ""}`;
   URL.revokeObjectURL = (url: string) => void revoked.push(url);
+  // Nor `Blob.text`, which a text file is read with.
+  Blob.prototype.text ??= function (this: Blob) {
+    return new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsText(this);
+    });
+  };
 });
 
 /** What a test's box is: its tray and edit mode, and what it calls. */
-type BoxOptions = ComposerHandlers & { attachments?: boolean; editing?: boolean };
+type BoxOptions = ComposerHandlers & Pick<ComposerOptions, "attachments" | "pasteLongTextAsAttachment"> & { editing?: boolean };
 
 /** A box in an editor of its own: `defineComposer` beside the text's extensions, connected to `handlers`. */
-function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
-  current = setup(union(defineComposer({ attachments }), defineBasicExtension(), ...more), editing ? "<p>first draft</p>" : undefined);
+function box({ attachments, pasteLongTextAsAttachment, editing, ...handlers }: BoxOptions = {}, ...more: Extension[]) {
+  current = setup(
+    union(defineComposer({ attachments, pasteLongTextAsAttachment }), defineBasicExtension(), ...more),
+    editing ? "<p>first draft</p>" : undefined,
+  );
   connectComposer(current.view, handlers);
   if (editing) current.run(configureComposer({ editing }));
   return current;
@@ -416,6 +437,60 @@ test("without editLastOnArrowUp, or without onEditLast, ↑ is the caret's", () 
   expect(press("ArrowUp")).toBe(false);
 });
 
+test("recallOnArrowUp: ↑ in an empty box brings back the messages sent from it, newest first; ↓ goes back down to an empty box", async () => {
+  const onSend = sender();
+  const { view, type, press } = box({ onSend }, recallOnArrowUp());
+  const text = () => view.state.doc.textContent;
+  // Nothing sent yet: ↑ is the caret's.
+  expect(press("ArrowUp")).toBe(false);
+  for (const message of ["first", "second"]) {
+    type(message);
+    press("Enter");
+    await settle();
+  }
+  expect(press("ArrowUp")).toBe(true);
+  expect(text()).toBe("second");
+  expect(view.state.selection.from).toBe(view.state.doc.content.size - 1);
+  expect(press("ArrowUp")).toBe(true);
+  expect(text()).toBe("first");
+  // The oldest: ↑ is the caret's.
+  expect(press("ArrowUp")).toBe(false);
+  expect(press("ArrowDown")).toBe(true);
+  expect(text()).toBe("second");
+  expect(press("ArrowDown")).toBe(true);
+  expect(text()).toBe("");
+  expect(press("ArrowDown")).toBe(false);
+  // Changed, a message recalled is a draft: the arrows are the caret's.
+  press("ArrowUp");
+  type("!");
+  expect(press("ArrowUp")).toBe(false);
+  expect(press("ArrowDown")).toBe(false);
+  expect(text()).toBe("second!");
+});
+
+test("recallOnArrowUp leaves ↑ to the tray while it has files, and to the caret while editing", async () => {
+  const { view, type, press, run } = box({ attachments: true }, recallOnArrowUp());
+  type("sent");
+  press("Enter");
+  await settle();
+  run(addAttachments([file("a.txt")]));
+  expect(press("ArrowUp")).toBe(true);
+  expect(view.state.doc.textContent).toBe("");
+  run(configureComposer({ editing: true }));
+  run(removeAttachment(attachmentsOf(view.state)[0]?.id ?? ""));
+  expect(press("ArrowUp")).toBe(false);
+});
+
+test("ignoreKeys: a key does nothing in the box, neither a command nor the browser's own", () => {
+  const { view, type, press } = box({}, ignoreKeys(["Mod-b"]));
+  type("word");
+  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5)));
+  expect(press("Mod-b")).toBe(true);
+  expect(view.state.doc.toString()).toBe('doc(paragraph("word"))');
+  expect(press("Mod-i")).toBe(true);
+  expect(view.state.doc.toString()).toBe('doc(paragraph(em("word")))');
+});
+
 test("a behaviour's key is moved with bind above it, unbound with bind([]), or taken with a null key", async () => {
   const onSend = sender();
   // ⌘Enter and Alt+Enter send: a bind above sendOnModEnter's wins.
@@ -609,6 +684,74 @@ test("files pasted or dropped go to onFiles when the app keeps them, else to the
   paste([file("b.txt")]);
   // With no upload, a file is ready as it goes in.
   expect(statuses(view.state)).toEqual(["b.txt done"]);
+});
+
+/** Paste `text` as plain text into the box in `view`, as a browser does. */
+function pasteText(view: ReturnType<typeof box>["view"], text: string) {
+  const event = new Event("paste", { bubbles: true, cancelable: true }) as ClipboardEvent;
+  const data: Record<string, string> = { "text/plain": text };
+  Object.defineProperty(event, "clipboardData", { value: { files: [], getData: (type: string) => data[type] ?? "", types: ["text/plain"], items: [] } });
+  view.dom.dispatchEvent(event);
+}
+
+test("text pasted at the threshold or longer goes to the tray as a file the app reads; shorter text goes in the box", async () => {
+  const onSend = sender();
+  const { view, run } = box({ attachments: true, pasteLongTextAsAttachment: { minLength: 20 }, onSend });
+  pasteText(view, "short");
+  expect(view.state.doc.textContent).toBe("short");
+  const long = "first line of a log\nsecond\nthird";
+  pasteText(view, long);
+  expect(view.state.doc.textContent).toBe("short");
+  const [pasted] = attachmentsOf(view.state);
+  expect(pasted).toMatchObject({ name: "Pasted text.txt", type: "text/plain", size: long.length, pasted: true, status: "done" });
+  expect(attachmentFilesOf(view)?.get(pasted?.id ?? "")).toMatchObject({ text: long, preview: null });
+  view.dispatch(view.state.tr.insertText("!"));
+  run(sendMessage);
+  await settle();
+  const [message] = onSend.mock.calls[0] ?? [];
+  expect(message?.attachments.map((a) => a.text)).toEqual([long]);
+  expect(await message?.attachments[0]?.file.text()).toBe(long);
+});
+
+test("without a tray, or under the default threshold of 5,000 characters, a long paste stays text", () => {
+  const plain = box({ pasteLongTextAsAttachment: true });
+  pasteText(plain.view, "x".repeat(6000));
+  expect(plain.view.state.doc.textContent).toHaveLength(6000);
+  current?.destroy();
+  const { view } = box({ attachments: true, pasteLongTextAsAttachment: true });
+  pasteText(view, "x".repeat(4999));
+  expect(attachmentsOf(view.state)).toEqual([]);
+  pasteText(view, "y".repeat(5000));
+  expect(attachmentsOf(view.state)).toHaveLength(1);
+});
+
+test("a long paste goes to onFiles when the app keeps files", () => {
+  const onFiles = vi.fn();
+  const { view } = box({ attachments: true, pasteLongTextAsAttachment: { minLength: 3 }, onFiles });
+  pasteText(view, "long");
+  expect(onFiles).toHaveBeenCalledWith([expect.objectContaining({ name: "Pasted text.txt", size: 4 })]);
+  expect(attachmentsOf(view.state)).toEqual([]);
+});
+
+test("attachmentToText puts a text file back in the box, a paragraph a line, and takes it out of the tray", async () => {
+  const { view, run, type } = box({ attachments: true });
+  type("see ");
+  expect(run(attachText("one\ntwo"))).toBe(true);
+  const [pasted] = attachmentsOf(view.state);
+  expect(run(attachmentToText(pasted?.id ?? ""))).toBe(true);
+  expect(attachmentsOf(view.state)).toEqual([]);
+  expect(view.state.doc.toString()).toBe('doc(paragraph("see one"), paragraph("two"))');
+  // An image has no text to put back.
+  run(addAttachments([file("a.png", "image/png")]));
+  expect(run(attachmentToText(attachmentsOf(view.state)[0]?.id ?? ""))).toBe(false);
+});
+
+test("a text file attached is read for its text, which the tray's file then holds", async () => {
+  const { view, run } = box({ attachments: true });
+  run(addAttachments([file("notes.txt")]));
+  const [a] = attachmentsOf(view.state);
+  expect(a?.pasted).toBe(false);
+  await vi.waitFor(() => expect(attachmentFilesOf(view)?.get(a?.id ?? "")?.text).toBe("hello"));
 });
 
 test("a transaction's tray effects apply in order: two attaches add both, attaching then removing leaves none", async () => {

@@ -18,7 +18,9 @@ import { useComposerLabels } from "./labels";
 
 export {
   Attachment,
+  AttachmentEdit,
   AttachmentError,
+  AttachmentLines,
   AttachmentName,
   AttachmentPreview,
   AttachmentProgress,
