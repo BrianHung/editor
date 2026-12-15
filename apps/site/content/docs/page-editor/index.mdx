@@ -205,11 +205,30 @@ Tokens set on an element restyle every editor inside it and leave the rest of th
 
 ### Comments
 
-`onCommentSend` shows Comment in the toolbar and in each block's menu, which opens a box under the text; sending calls it with the view, the text commented on still selected, and the comment:
+`onCommentSend` shows Comment in the toolbar and in each block's menu, which opens a box under the text; sending calls it with the view, the text commented on still selected, and the comment. Anchor the comment to that text with `addComment` from [`@editor-components/comments`](/docs/comments/), whose anchors follow every edit and highlight the text, and keep the thread under the same id:
 
 ```tsx
-<PageEditor onCommentSend={(view, comment) => addThread(view.state.selection, comment.doc)} />
+import { addComment, defineComments } from "@editor-components/comments";
+import { union } from "@editor-components/core";
+import { definePage, PageEditor } from "@/components/page-editor";
+
+const page = union(definePage(), defineComments({ onChange: save }));
+
+export function Page() {
+  return (
+    <PageEditor
+      extension={page}
+      onCommentSend={(view, comment) => {
+        const id = crypto.randomUUID();
+        addComment(id)(view.state, view.dispatch);
+        addThread(id, comment.doc);
+      }}
+    />
+  );
+}
 ```
+
+[Comments](/docs/comments/) shows the thread in a popover on its text, and [Modes](/docs/modes/#commenting) adds a mode where people can comment but not edit.
 
 `onComment` opens a composer of your own in its place, a thread in the margin say. It is called with the view, the text to comment on selected:
 

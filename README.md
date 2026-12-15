@@ -21,6 +21,22 @@ npm install @editor-components/react @editor-components/core @editor-components/
 
 The packages are ES modules only, for Node.js 20 or later and any bundler.
 
+The styled components are a shadcn/ui registry. Name it in `components.json`, then add a component by name:
+
+```json
+{
+  "registries": {
+    "@editor": "https://editor-components.brianhung.me/r/{name}.json"
+  }
+}
+```
+
+```bash
+npx shadcn@latest add @editor/page-editor
+```
+
+[Installation](https://editor-components.brianhung.me/docs/installation/) covers both paths.
+
 ## Usage
 
 ```tsx
@@ -38,7 +54,7 @@ const extension = defineBasicExtension();
 export default function Page() {
   return (
     <Editor.Root extension={extension} defaultContent="<p>Hello</p>" onDocChange={(doc) => console.log(doc.toJSON())}>
-      <Editor.Content />
+      <Editor.Content aria-label="Page text" />
     </Editor.Root>
   );
 }

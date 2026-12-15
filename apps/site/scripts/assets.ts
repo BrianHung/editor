@@ -69,6 +69,30 @@ const rules: MarkdownRules = {
 
 const page = (path: string) => mdxPage(join(content, path), rules);
 
+// Installation's own samples, so llms.txt's quick start is the page's and can't drift from it
+const installation = (() => {
+  const text = read(join(content, "docs/installation/index.mdx"));
+  const from = (heading: string) => {
+    const at = text.indexOf(`\n${heading}\n`);
+    if (at < 0) throw new Error(`installation: no "${heading}"`);
+    return text.slice(at);
+  };
+  return {
+    /** The fenced sample titled `title` after `heading`. */
+    after(heading: string, title: string) {
+      const m = new RegExp(`^\`\`\`\\w+ title="${title}"\\n([\\s\\S]*?)^\`\`\`$`, "m").exec(from(heading));
+      if (!m?.[1]) throw new Error(`installation: no ${title} sample after "${heading}"`);
+      return m[1];
+    },
+    /** The packages of the first install command after `heading`. */
+    install(heading: string) {
+      const m = /<PackageManagers install="([^"]+)" \/>/.exec(from(heading));
+      if (!m?.[1]) throw new Error(`installation: no install after "${heading}"`);
+      return m[1];
+    },
+  };
+})();
+
 /** The sidebar's groups, in order. */
 const groups = () => meta.filter((item) => item.startsWith("---")).map((item) => item.slice(3, -3));
 
@@ -112,24 +136,17 @@ const files: Record<string, string> = {
 
 ## Quick start
 
-\`npm install @editor-components/react @editor-components/core @editor-components/basic @editor-components/extensions @editor-components/code-block\`
+With shadcn/ui, name the registry in \`components.json\`, \`"registries": { "@editor": "${SITE}/r/{name}.json" }\`, then \`npx shadcn@latest add @editor/page-editor\`. It adds \`@editor/init\`, which imports the editor's stylesheets into your CSS:
+
+\`\`\`css
+${installation.after("## Components", "app/globals.css")}\`\`\`
+
+Without shadcn/ui, compose the headless parts:
+
+\`npm install ${installation.install("## Headless parts")}\`
 
 \`\`\`tsx
-"use client";
-
-import { defineBasicExtension } from "@editor-components/basic";
-import { Editor } from "@editor-components/react";
-
-const extension = defineBasicExtension();
-
-export default function Page() {
-  return (
-    <Editor.Root extension={extension} defaultContent="<p>Hello</p>">
-      <Editor.Content />
-    </Editor.Root>
-  );
-}
-\`\`\`
+${installation.after("## Headless parts", "app/page.tsx")}\`\`\`
 
 ## Docs
 

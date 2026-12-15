@@ -59,7 +59,7 @@ A command keeps a ProseMirror package's name only with that package's signature.
 
 ## Keys
 
-Keys bind to named commands, not to functions, so a key, a button and a phone's return key run the same handlers. `command.bind(keys)` moves a command to other keys, a key bound to `null` reaches no keymap below it, and priority decides who gets a key first. A key behaviour, such as `sendOnModEnter()`, is a small extension that binds one command, named `<command>On<Key>()` for what it does. See [Keymap](/docs/keymap/). A feature's own shortcut is a named command too, never a `key` option: ⌘K is `editLink`, ⌘/ `openBlockMenu`, ⌘⌥E `insertMathInline`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`, each moved with `bind` and read back with `keysOf(state, command)`.
+Keys bind to named commands, not to functions, so a key, a button and a phone's return key run the same handlers. `command.bind(keys)` moves a command to other keys, a key bound to `null` reaches no keymap below it, and priority decides who gets a key first. A key behavior, such as `sendOnModEnter()`, is a small extension that binds one command, named `<command>On<Key>()` for what it does. See [Keymap](/docs/keymap/). A feature's own shortcut is a named command too, never a `key` option: ⌘K is `editLink`, ⌘/ `openBlockMenu`, ⌘⌥E `insertMathInline`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`, each moved with `bind` and read back with `keysOf(state, command)`.
 
 ## Reading state
 
@@ -121,14 +121,19 @@ Parts render no classes. One `data-*` convention covers parts, node views, `toDO
 - A part, inside a node or beside it, has `data-slot="<feature>-<part>"`: `checklist-box`, `mention-icon`, `media-block`, `autocomplete-item`.
 - Every other `data-*` is a state or a value, such as `data-highlighted`, `data-checked="true"` or `data-kind="person"`.
 
-Every part that draws an element takes `render`, as Base UI's: an element of yours, drawn in the part's place with its props merged over (class names joined, styles merged, both handlers and both refs kept), or a function of the part's props:
+## Render
+
+Every part that draws an element takes `render`, as Base UI's. Its type is `RenderProp<T>`, for the part's tag `T`: an element of yours, drawn in the part's place with its props merged over (class names joined, styles merged, both handlers and both refs kept), or a function of the part's props, `(props: ComponentPropsWithRef<T>) => ReactElement`:
 
 ```tsx
 import { Composer } from "@editor-components/composer/react";
 import { Button } from "@/components/ui/button";
 
 <Composer.Send render={<Button size="icon" />} />;
+<Composer.Send render={(props) => <Button {...props} size="icon" />} />;
 ```
+
+Unlike Base UI's, the function takes no `state`. A part's state is on its element as `data-*` attributes, which `props` carries, and in its hook.
 
 ## Popovers
 
@@ -138,4 +143,4 @@ Nothing in the packages positions itself, dismisses itself or traps focus. A hoo
 
 ## Options and names
 
-Options are objects, never positional booleans: `insertTable({ rows: 3, columns: 3, headerRow: true })`. An option, an extension or a key behaviour is named for what it does, never for a product: `sendOnModEnter()`, not a preset named for an app. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.
+Options are objects, never positional booleans: `insertTable({ rows: 3, columns: 3, headerRow: true })`. An option, an extension or a key behavior is named for what it does, never for a product: `sendOnModEnter()`, not a preset named for an app. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.

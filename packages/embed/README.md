@@ -16,7 +16,7 @@ import { defineEmbed } from "@editor-components/embed";
 import { defineEmbedViews } from "@editor-components/embed/react";
 import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
-// Copied in from the registry: npx shadcn add @editor/embed-provider-youtube
+// Copied in from the registry: npx shadcn@latest add @editor/embed-provider-youtube
 import { youtube } from "@/components/ui/embed-provider-youtube";
 
 const extension = union(defineBasicExtension(), defineEmbed({ providers: [youtube] }), defineEmbedViews());
@@ -74,7 +74,7 @@ defineEmbed({ providers: [loom] });
 The registry has a recipe for each common site, to copy in and edit, each saying why every permission it asks for is needed: `embed-provider-youtube`, `-vimeo`, `-loom`, `-figma`, `-codepen`, `-google-maps`, `-spotify` and `-x`, and `embed-providers` with all eight in one list. A recipe is your code once copied: change what it matches, or leave a site out. Each is plain TypeScript whose only import is `EmbedProvider`'s type, and `embed-providers` imports the eight from beside it, so they work copied into any folder of any app, with shadcn or without. The package ships no providers, on any entry: which sites your pages frame, and with what permissions, is your app's policy, and a site that changes its links is a change to your copy, not a release to wait for.
 
 ```bash
-npx shadcn add @editor/embed-provider-youtube
+npx shadcn@latest add @editor/embed-provider-youtube
 ```
 
 `defineEmbed({ generic: true })` also embeds any `https:` page no provider takes, after yours. It is off by default, since most sites refuse to be framed and an arbitrary page is the least trusted content an editor can show.

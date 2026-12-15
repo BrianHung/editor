@@ -26,9 +26,9 @@ import comment from "@/registry/comment-composer.tsx?raw";
 
 <Steps>
 
-<Step title="Add the message composer.">
+<Step title="Install the packages.">
 
-As in [Message Composer](/docs/message-composer/).
+<RegistryInstall items="comment-composer" />
 
 </Step>
 
@@ -37,6 +37,8 @@ As in [Message Composer](/docs/message-composer/).
 <CodeTabs collapse={10}>
   <Code title="components/comment-composer.tsx" label="comment-composer.tsx" code={comment} />
 </CodeTabs>
+
+<RegistryNeeds items="comment-composer" />
 
 </Step>
 
@@ -109,7 +111,7 @@ const comment = union(defineComposer(), sendOnEnter(), defineMessage({ blocks: [
 </Editor.Root>;
 ```
 
-See [Keymap](/docs/keymap/) for the keys each behaviour binds.
+See [Keymap](/docs/keymap/) for the keys each behavior binds.
 
 ### Editing a comment
 

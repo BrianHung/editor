@@ -385,7 +385,7 @@ export const blockHandleParts: string[][] = [
   ["`BlockHandle.Root`", "The handle's state (`useBlockHandle`). Adds `defineBlockHandle` while mounted, and renders nothing of its own."],
   [
     "`BlockHandle.Positioner`",
-    'A Base UI popover at the left of the block under the pointer, centred on its first line, fading between blocks by `--editor-handle-duration`. `data-slot="block-handle"`.',
+    'A Base UI popover at the left of the block under the pointer, centered on its first line, fading between blocks by `--editor-handle-duration`. `data-slot="block-handle"`.',
   ],
   ["`BlockHandle.Add`", "+ with its tooltip: adds a block below (⌥-click, above), another item beside a list item; it types `/` in it unless `slash={false}`."],
   [

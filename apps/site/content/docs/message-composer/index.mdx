@@ -41,7 +41,7 @@ import claude from "@/styles/claude/composer.tsx?raw";
 
 <Step title="Install the packages.">
 
-<RegistryInstall items="message-composer,mention-menu" />
+<RegistryInstall items="message-composer,mention-menu,slash-menu,editor-menu" />
 
 </Step>
 
@@ -51,7 +51,7 @@ import claude from "@/styles/claude/composer.tsx?raw";
   <Code title="components/message-composer.tsx" label="message-composer.tsx" code={composer} />
 </CodeTabs>
 
-<RegistryNeeds items="message-composer,mention-menu" />
+<RegistryNeeds items="message-composer,mention-menu,slash-menu,editor-menu" />
 
 </Step>
 
@@ -165,7 +165,7 @@ function SlashButton() {
 
 ### Keys
 
-Enter sends, Shift+Enter starts a line, and Escape cancels an edit. To send with ⌘Enter, put key behaviours in the editor's extension:
+Enter sends, Shift+Enter starts a line, and Escape cancels an edit. To send with ⌘Enter, put key behaviors in the editor's extension:
 
 ```tsx
 import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
@@ -401,7 +401,7 @@ The box has its state as `data-*` attributes and is a Tailwind group named `comp
 
 ### Hosts
 
-The gallery's Slack, ChatGPT and Claude boxes are each a composition of the same parts with the host's own buttons and menus. ChatGPT's model popover with its effort slider, and Claude's model menu with effort in a submenu, are plain Base UI `Popover`, `Slider` and `Menu` placed in the footer: a control of the host's own, not a part. Each composes its own keys from the same [key behaviours](/docs/keymap/).
+The gallery's Slack, ChatGPT and Claude boxes are each a composition of the same parts with the host's own buttons and menus. ChatGPT's model popover with its effort slider, and Claude's model menu with effort in a submenu, are plain Base UI `Popover`, `Slider` and `Menu` placed in the footer: a control of the host's own, not a part. Each composes its own keys from the same [key behaviors](/docs/keymap/).
 
 <CodeTabs collapse={20}>
   <Code title="styles/slack/composer.tsx" label="Slack" code={slack} />
@@ -439,7 +439,7 @@ From `@editor-components/composer/react`, inside a `MessageComposer.Attachment`:
 
 ### Commands
 
-From `@editor-components/composer`, for `useCommand()`. The keys' named commands and behaviours are in [Keymap](/docs/keymap/).
+From `@editor-components/composer`, for `useCommand()`. The keys' named commands and behaviors are in [Keymap](/docs/keymap/).
 
 <AttrTable head={["Command", "What it does"]} rows={api.composerCommands} />
 
