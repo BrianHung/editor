@@ -16,3 +16,34 @@ export function isRemoteTransaction(tr: Transaction, state: EditorState): boolea
   for (const recognise of facetValue(state, remoteTransactions)) if (recognise(tr)) return true;
   return false;
 }
+
+/** A position to find again after another peer's change: `assoc` -1 to stay after what is before it, 1 before what is after it. */
+export interface KeptPosition {
+  pos: number;
+  assoc: -1 | 1;
+}
+
+/**
+ * The positions a plugin needs found exactly after another peer's change, in `state`: a comment's
+ * ends, say. A binding that can follow them (`foundPositions`) keeps them before the change comes.
+ */
+export const keptPositions = defineFacet<(state: EditorState) => readonly KeptPosition[]>({ name: "keptPositions" });
+
+/**
+ * A binding's way to find positions again after another peer's change, where `changedMapping`,
+ * which diffs a change written as one step over the whole document, can only guess: beside a
+ * repeated character it can't tell which one was typed. Given the change, it answers where a kept
+ * position went, or null for one it doesn't know.
+ */
+export const foundPositions = defineFacet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null>({
+  name: "foundPositions",
+});
+
+/** How a binding finds positions again after `tr`, another peer's change, or null when none follows it (`foundPositions`). */
+export function remotePositionFinder(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null {
+  for (const find of facetValue(state, foundPositions)) {
+    const found = find(tr, state);
+    if (found) return found;
+  }
+  return null;
+}

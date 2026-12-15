@@ -1,6 +1,6 @@
 import { Fragment, type Node } from "prosemirror-model";
 import type { Transaction } from "prosemirror-state";
-import { AddMarkStep, AddNodeMarkStep, AttrStep, Mapping, RemoveMarkStep, RemoveNodeMarkStep, ReplaceStep, StepMap } from "prosemirror-transform";
+import { AddMarkStep, AddNodeMarkStep, AttrStep, Mapping, RemoveMarkStep, RemoveNodeMarkStep, ReplaceStep, type Step, StepMap } from "prosemirror-transform";
 
 // What a transaction changed: its mapping with whole-document replaces narrowed, and the ranges it wrote.
 
@@ -79,13 +79,17 @@ const narrowed = new WeakMap<Transaction, { steps: number; mapping: Mapping }>()
 export function changedMapping(tr: Transaction): Mapping {
   const known = narrowed.get(tr);
   if (known?.steps === tr.steps.length) return known.mapping;
-  const mapping = new Mapping(
-    tr.steps.map((step, i) => {
-      const before = tr.docs[i];
-      const whole = before && step instanceof ReplaceStep && step.from === 0 && step.to === before.content.size;
-      return whole ? diffMap(before, tr.docs[i + 1] ?? tr.doc) : step.getMap();
-    }),
-  );
+  const whole = (step: Step, i: number) => {
+    const before = tr.docs[i];
+    return !!before && step instanceof ReplaceStep && step.from === 0 && step.to === before.content.size;
+  };
+  // Without a whole-document step it is the transaction's own, which knows which steps mirror which (a rebase's).
+  const mapping = new Mapping();
+  if (!tr.steps.some(whole)) mapping.appendMapping(tr.mapping);
+  else
+    tr.steps.forEach((step, i) => {
+      mapping.appendMap(whole(step, i) ? diffMap(tr.docs[i] as Node, tr.docs[i + 1] ?? tr.doc) : step.getMap());
+    });
   narrowed.set(tr, { steps: tr.steps.length, mapping });
   return mapping;
 }

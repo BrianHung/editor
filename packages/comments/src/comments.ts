@@ -6,13 +6,15 @@ import {
   effectsIn,
   hasEffect,
   isRemoteTransaction,
+  type KeptPosition,
+  remotePositionFinder,
   type TransactionUpdate,
   transactionListeners,
 } from "@editor-components/core";
 import type { Node, Slice } from "prosemirror-model";
 import { isHistoryTransaction } from "prosemirror-history";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
-import type { Mappable, StepMap } from "prosemirror-transform";
+import { type Mappable, Mapping, type Step, type StepMap } from "prosemirror-transform";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 /** Where a comment is: a range of the document, by the id the app keeps its thread under. */
@@ -48,32 +50,155 @@ interface PluginState extends CommentsState {
  * The documents this peer's own edits went through, oldest first, and where each comment was in
  * each; `at` is the current one. An undo or redo that brings back one of these documents brings
  * back its anchors, exactly: putting back what was cut, which mapping alone can't, is only a guess
- * when equal content is put back in more than one place. Another peer's edit, or one kept out of
- * the history, leaves documents the history can't return to, and clears it: `cuts` then answer.
+ * when equal content is put back in more than one place. `edits[i]` are the steps from `docs[i]`
+ * to `docs[i + 1]`. Another peer's edits, and this one's kept out of the history, are `others`,
+ * from `docs[at]` to `head`; before the journal is read again its documents are rebased over them,
+ * as prosemirror-history rebases its events, so an undo after them still finds its document.
  */
 interface Journal {
-  docs: readonly { doc: Node; anchors: ReadonlyMap<string, CommentAnchor> }[];
+  docs: readonly Entry[];
+  edits: readonly Edit[];
   at: number;
+  others: Mapping | null;
+  head: Node | null;
 }
 
-const emptyJournal: Journal = { docs: [], at: -1 };
+interface Entry {
+  doc: Node;
+  anchors: ReadonlyMap<string, CommentAnchor>;
+}
+
+/** Steps, and the document before each. */
+interface Edit {
+  steps: readonly Step[];
+  docs: readonly Node[];
+}
+
+const emptyJournal: Journal = { docs: [], edits: [], at: -1, others: null, head: null };
 
 const anchorsOf = (comments: readonly Comment[]) => new Map(comments.map((c) => [c.id, c] as const));
 
+/**
+ * `path`, steps from `docs[at]`, rebased over `others`, from there to `head`: each step mapped past
+ * the inverses of those before it, the others' maps and the rebased ones before it, which mirror
+ * those inverses, as prosemirror-history and prosemirror-collab do it. Returns, after each step, the
+ * document and a mapping from the step's own document to the rebased one.
+ */
+function rebasePath(path: readonly Step[], others: Mapping, head: Node) {
+  const mapping = new Mapping();
+  for (let i = path.length - 1; i >= 0; i--) mapping.appendMap((path[i] as Step).getMap().invert());
+  mapping.appendMapping(others);
+  let doc = head;
+  const out: { doc: Node; step: Step | null; map: Mapping }[] = [];
+  path.forEach((step, i) => {
+    const inverse = path.length - 1 - i;
+    const mapped = step.map(mapping.slice(inverse + 1));
+    const result = mapped?.apply(doc);
+    let applied: Step | null = null;
+    if (mapped && result?.doc) {
+      doc = result.doc;
+      mapping.appendMap(mapped.getMap(), inverse);
+      applied = mapped;
+    }
+    out.push({ doc, step: applied, map: mapping.slice(inverse, mapping.maps.length) });
+  });
+  return out;
+}
+
+/**
+ * The journal with its documents rebased over `others`, to `head` and the anchors there: each
+ * entry's document as the history would bring it back now, and its anchors mapped there.
+ */
+function rebase(journal: Journal, anchors: readonly Comment[]): Journal {
+  const { docs, edits, at, others, head } = journal;
+  if (!others || !head) return journal;
+  const entryAt = (i: number, doc: Node, map: Mapping): Entry => ({
+    doc,
+    anchors: new Map([...(docs[i] as Entry).anchors].map(([id, a]) => [id, mapAnchor(a, map)] as const)),
+  });
+  // Back to the first: each edit's steps undone, last first.
+  const back: Step[] = [];
+  const backEnds: number[] = [];
+  for (let i = at - 1; i >= 0; i--) {
+    const edit = edits[i] as Edit;
+    for (let j = edit.steps.length - 1; j >= 0; j--) back.push((edit.steps[j] as Step).invert(edit.docs[j] as Node));
+    backEnds[i] = back.length;
+  }
+  const backward = rebasePath(back, others, head);
+  // On to the last, for redo.
+  const forth: Step[] = [];
+  const forthEnds: number[] = [];
+  for (let i = at; i < edits.length; i++) {
+    forth.push(...(edits[i] as Edit).steps);
+    forthEnds[i + 1] = forth.length;
+  }
+  const forward = rebasePath(forth, others, head);
+  const reached = (path: ReturnType<typeof rebasePath>, end: number) =>
+    end === 0 ? { doc: head, map: new Mapping() } : (path[end - 1] as (typeof path)[number]);
+  const nextDocs: Entry[] = docs.map((_, i) => {
+    if (i === at) return { doc: head, anchors: anchorsOf(anchors) };
+    const { doc, map } = reached(i < at ? backward : forward, i < at ? (backEnds[i] as number) : (forthEnds[i] as number));
+    return entryAt(i, doc, map);
+  });
+  const nextEdits: Edit[] = edits.map((_, i) => {
+    if (i >= at) {
+      const from = i === at ? 0 : (forthEnds[i] as number);
+      const steps = forward.slice(from, forthEnds[i + 1]);
+      const before = [from === 0 ? head : (forward[from - 1] as (typeof forward)[number]).doc, ...steps.map((s) => s.doc)];
+      return { steps: steps.flatMap((s) => (s.step ? [s.step] : [])), docs: steps.flatMap((s, k) => (s.step ? [before[k] as Node] : [])) };
+    }
+    // From entry i to i + 1: the rebased undo steps between them, inverted, last first.
+    const from = i + 1 === at ? 0 : (backEnds[i + 1] as number);
+    const to = backEnds[i] as number;
+    const steps: Step[] = [];
+    const stepDocs: Node[] = [];
+    for (let k = to - 1; k >= from; k--) {
+      const step = (backward[k] as (typeof backward)[number]).step;
+      if (!step) continue;
+      const before = k === 0 ? head : (backward[k - 1] as (typeof backward)[number]).doc;
+      steps.push(step.invert(before));
+      stepDocs.push((backward[k] as (typeof backward)[number]).doc);
+    }
+    return { steps, docs: stepDocs };
+  });
+  return { docs: nextDocs, edits: nextEdits, at, others: null, head };
+}
+
 /** The journal after `tr`, which took the anchors from `before` to `after`. */
 function record(journal: Journal, tr: Transaction, state: EditorState, before: readonly Comment[], after: readonly Comment[]): Journal {
-  if (!tr.docChanged || isHistoryTransaction(tr)) return journal;
-  if (tr.getMeta("addToHistory") === false || isRemoteTransaction(tr, state)) return emptyJournal;
-  let docs = journal.docs.slice(0, journal.at + 1);
-  if (docs.at(-1)?.doc !== tr.before) docs = [{ doc: tr.before, anchors: anchorsOf(before) }];
-  docs = [...docs, { doc: tr.doc, anchors: anchorsOf(after) }].slice(-(MAX_CUTS + 1));
-  return { docs, at: docs.length - 1 };
+  if (!tr.docChanged) return journal;
+  if (isHistoryTransaction(tr)) return emptyJournal;
+  const mine = tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state);
+  if (!mine) {
+    if (!journal.docs.length || journal.head !== tr.before) return emptyJournal;
+    const others = new Mapping();
+    if (journal.others) others.appendMapping(journal.others);
+    others.appendMapping(changedMapping(tr));
+    return { ...journal, others, head: tr.doc };
+  }
+  let current = journal.head === tr.before ? rebase(journal, before) : emptyJournal;
+  let docs = current.docs.slice(0, current.at + 1);
+  let edits = current.edits.slice(0, current.at);
+  if (docs.at(-1)?.doc !== tr.before) {
+    docs = [{ doc: tr.before, anchors: anchorsOf(before) }];
+    edits = [];
+  }
+  docs = [...docs, { doc: tr.doc, anchors: anchorsOf(after) }];
+  edits = [...edits, { steps: tr.steps, docs: tr.docs }];
+  const over = Math.max(0, docs.length - (MAX_CUTS + 1));
+  current = { docs: docs.slice(over), edits: edits.slice(over), at: docs.length - 1 - over, others: null, head: tr.doc };
+  return current;
 }
 
 /** The document `tr` (an undo or redo) brought back, nearest the current one, and its anchors put back on the comments. */
-function recall(journal: Journal, tr: Transaction, comments: readonly Comment[]): { journal: Journal; comments: readonly Comment[] } | null {
-  const { docs, at } = journal;
-  if (docs[at]?.doc !== tr.before) return null;
+function recall(
+  journal: Journal,
+  tr: Transaction,
+  before: readonly Comment[],
+  comments: readonly Comment[],
+): { journal: Journal; comments: readonly Comment[] } | null {
+  if (journal.head !== tr.before) return null;
+  const { docs, at, edits } = rebase(journal, before);
   let found = -1;
   for (let i = at - 1; i >= 0 && found < 0; i--) if (docs[i]?.doc.eq(tr.doc)) found = i;
   for (let i = at + 1; i < docs.length && found < 0; i++) if (docs[i]?.doc.eq(tr.doc)) found = i;
@@ -83,7 +208,10 @@ function recall(journal: Journal, tr: Transaction, comments: readonly Comment[])
     const was = entry.anchors.get(c.id);
     return was && (was.from !== c.from || was.to !== c.to) ? comment(was) : c;
   });
-  return { journal: { docs: docs.map((d, i) => (i === found ? { ...d, doc: tr.doc } : d)), at: found }, comments: back };
+  return {
+    journal: { docs: docs.map((d, i) => (i === found ? { ...d, doc: tr.doc } : d)), edits, at: found, others: null, head: tr.doc },
+    comments: back,
+  };
 }
 
 /** The journal without `id`'s anchors, for a comment added, moved or removed: undo doesn't take that back. */
@@ -280,6 +408,32 @@ function mapComments(tr: Transaction, comments: readonly Comment[], cuts: Readon
   return { comments: changed ? next : comments, cuts: nextCuts, restored };
 }
 
+/**
+ * The anchors after another peer's change where the binding found their ends (`foundPositions`),
+ * rather than where `changedMapping` mapped them: as a peer wrote it, not as a diff reads it.
+ */
+function foundAgain(tr: Transaction, state: EditorState, before: readonly Comment[], mapped: readonly Comment[]): readonly Comment[] {
+  const find = remotePositionFinder(tr, state);
+  if (!find) return mapped;
+  let changed = false;
+  const next = mapped.map((c, i) => {
+    const was = before[i] as Comment;
+    const from = find(was.from, 1);
+    const to = find(was.to, -1);
+    if (from === null || to === null || (from === c.from && Math.max(from, to) === c.to)) return c;
+    changed = true;
+    return comment({ id: c.id, from, to: Math.max(from, to) });
+  });
+  return changed ? next : mapped;
+}
+
+/** Each comment's ends, for a binding to find exactly after another peer's change. */
+export const keptEnds = (state: EditorState): KeptPosition[] =>
+  (key.getState(state)?.comments ?? []).flatMap((c) => [
+    { pos: c.from, assoc: 1 as const },
+    { pos: c.to, assoc: -1 as const },
+  ]);
+
 /** `cuts` less `id`'s. */
 const without = (cuts: ReadonlyMap<string, Cuts>, id: string): ReadonlyMap<string, Cuts> =>
   cuts.has(id) ? new Map([...cuts].filter(([other]) => other !== id)) : cuts;
@@ -308,8 +462,9 @@ export function commentsPlugin(): Plugin<PluginState> {
       apply(tr, prev, _old, state) {
         const mapped = tr.docChanged ? mapComments(tr, prev.comments, prev.cuts) : { comments: prev.comments, cuts: prev.cuts, restored: false };
         let { comments, cuts, restored } = mapped;
+        if (tr.docChanged && isRemoteTransaction(tr, state)) comments = foundAgain(tr, state, prev.comments, comments);
         let journal = prev.journal;
-        const recalled = tr.docChanged && isHistoryTransaction(tr) ? recall(journal, tr, comments) : null;
+        const recalled = tr.docChanged && isHistoryTransaction(tr) ? recall(journal, tr, prev.comments, comments) : null;
         if (recalled) {
           journal = recalled.journal;
           if (recalled.comments.some((c, i) => c !== comments[i])) {

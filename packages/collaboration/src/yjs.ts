@@ -1,7 +1,9 @@
-import { definePlugin, type Extension, union } from "@editor-components/core";
-import { yCursorPlugin } from "y-prosemirror";
+import { definePlugin, type Extension, facetValue, foundPositions, keptPositions, union } from "@editor-components/core";
+import type { Node } from "prosemirror-model";
+import { type EditorState, Plugin } from "prosemirror-state";
+import { absolutePositionToRelativePosition, relativePositionToAbsolutePosition, yCursorPlugin, ySyncPluginKey } from "y-prosemirror";
 import type { Awareness } from "y-protocols/awareness";
-import type * as Y from "yjs";
+import * as Y from "yjs";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
 import { type Collaborator, collaborationCursors } from "./plugin";
 import { presencePlugin } from "./presence";
@@ -99,4 +101,78 @@ export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFT
   });
 
   return union(collaborationCursors({ activity }), definePlugin([cursors, presence]));
+}
+
+/** The binding's own record, as y-prosemirror keeps it in its plugin state. */
+interface Binding {
+  type: Y.XmlFragment;
+  doc: Y.Doc;
+  mapping: Map<Y.AbstractType<unknown>, Node>;
+}
+
+const bindingOf = (state: EditorState): Binding | null => ySyncPluginKey.getState(state)?.binding ?? null;
+
+/** The positions kept for a document, as Yjs relative positions by position and side, and the binding they are in. */
+interface Kept {
+  binding: Binding;
+  positions: Map<string, Y.RelativePosition>;
+}
+
+const keyOf = (pos: number, assoc: -1 | 1) => `${pos}:${assoc}`;
+
+/** A Yjs relative position for `pos`, on its side: `assoc` -1 sticks to what is before it, 1 to what is after. */
+function relativeOf(binding: Binding, pos: number, assoc: -1 | 1): Y.RelativePosition | null {
+  const right = absolutePositionToRelativePosition(pos, binding.type, binding.mapping as never);
+  if (assoc > 0) return right;
+  const at = Y.createAbsolutePositionFromRelativePosition(right, binding.doc);
+  return at && Y.createRelativePositionFromTypeIndex(at.type, at.index, -1);
+}
+
+/**
+ * Positions other plugins keep (`keptPositions`: a comment's ends) found again after another
+ * peer's change, and Yjs's own undo, through Yjs relative positions, as y-prosemirror keeps the
+ * selection: exactly, where a diff of the document can only guess (beside a repeated character),
+ * and back inside text an undo puts back, which Yjs follows to the restored copy. Put it after
+ * y-prosemirror's `ySyncPlugin`.
+ */
+export function defineYjsPositions(): Extension {
+  // By document: a change's plugins see the state being made, where the binding's own state isn't yet.
+  const kept = new WeakMap<Node, Kept>();
+  const last = new WeakMap<Binding, Kept>();
+  const keep = (state: EditorState) => {
+    const binding = bindingOf(state);
+    if (!binding) return;
+    // A position kept before that is still where one is wanted stays as it was: if its text was
+    // deleted, it still names that text, so an undo that puts the text back puts it back inside.
+    const before = new Map<string, Y.RelativePosition>();
+    for (const [key, relative] of last.get(binding)?.positions ?? []) {
+      const pos = relativePositionToAbsolutePosition(binding.doc, binding.type, relative, binding.mapping as never);
+      const at = keyOf(pos ?? -1, key.endsWith(":1") ? 1 : -1);
+      if (pos !== null && !before.has(at)) before.set(at, relative);
+    }
+    const positions = new Map<string, Y.RelativePosition>();
+    for (const list of facetValue(state, keptPositions))
+      for (const { pos, assoc } of list(state)) {
+        const key = keyOf(pos, assoc);
+        if (positions.has(key)) continue;
+        const relative = before.get(key) ?? relativeOf(binding, pos, assoc);
+        if (relative) positions.set(key, relative);
+      }
+    const record = { binding, positions };
+    last.set(binding, record);
+    kept.set(state.doc, record);
+  };
+  return union(
+    // After the binding's own view, which has written the document to Yjs by then.
+    definePlugin(() => new Plugin({ view: (view) => (keep(view.state), { update: (view) => keep(view.state) }) })),
+    foundPositions.of((tr) => {
+      const record = kept.get(tr.before);
+      if (!record || tr.getMeta(ySyncPluginKey)?.isChangeOrigin !== true) return null;
+      const { binding, positions } = record;
+      return (pos, assoc) => {
+        const relative = positions.get(keyOf(pos, assoc));
+        return relative ? relativePositionToAbsolutePosition(binding.doc, binding.type, relative, binding.mapping as never) : null;
+      };
+    }),
+  );
 }
