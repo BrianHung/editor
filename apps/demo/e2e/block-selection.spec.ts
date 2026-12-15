@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { focusSettled, lineStart } from "./keys";
 import { positioned } from "./position";
 
 test("blocks selected from the keyboard or a box in the margin move together by the handle, and delete together", async ({ page, browserName }) => {
@@ -176,7 +177,8 @@ test("Shift-↑ from the block under an open toggle steps into it, taking its la
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
   await page.keyboard.type("Some words");
-  await page.keyboard.press("Home");
+  await focusSettled(page);
+  await page.keyboard.press(lineStart);
   await page.keyboard.press("Enter");
   await page.keyboard.press("ArrowUp");
   await page.keyboard.type("> Details");

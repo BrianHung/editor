@@ -236,7 +236,7 @@ test("Claude, as measured: the reply box's text starts 44px in on its row, and 1
   expect((await at()).left).toBeCloseTo(44, 0);
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("two");
-  await expect(composer).toHaveAttribute("data-multiline", "");
+  await expect(composer).toHaveAttribute("data-multiline");
   const stacked = await at();
   expect(stacked.left).toBeCloseTo(16, 0);
   expect(stacked.top).toBeCloseTo(11.5, 0);

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { focusSettled } from "./keys";
+import { focusSettled, lineEnd } from "./keys";
 
 /** The Notion page's text, with the cursor at its end. */
 async function atEnd(page: Page) {
@@ -93,7 +93,7 @@ test("Notion's card under a link the pointer rests on has the address, Copy and 
   await page.keyboard.press("ControlOrMeta+k");
   await page.keyboard.type("example.com");
   await page.keyboard.press("Enter");
-  await page.keyboard.press("End");
+  await page.keyboard.press(lineEnd);
   await page.keyboard.press("Enter");
   await focusSettled(page);
   await text.locator('a[href="https://example.com"]').hover();
