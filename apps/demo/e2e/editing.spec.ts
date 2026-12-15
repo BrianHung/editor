@@ -207,6 +207,27 @@ test("a toolbar coming up under a resting pointer opens no menu; moving onto Tur
   expect(await page.evaluate(() => getSelection()?.toString())).toBe("docs");
 });
 
+test("a click on Turn into just after the pointer lands keeps the menu its hover opens", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("see docs");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  const turnInto = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: /^Turn into/ });
+  const box = await positioned(turnInto);
+  const menu = page.getByRole("menu", { name: "Turn into" });
+  for (const ms of [50, 100, 200]) {
+    await page.mouse.move(0, 0);
+    if (await menu.isVisible()) await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(text).toBeFocused();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForTimeout(ms);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    await expect(menu, `a click ${ms}ms after the pointer lands`).toBeVisible();
+  }
+});
+
 test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 makes it a top-level heading, one undo restores it", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("- before");
@@ -221,10 +242,7 @@ test("Turn into from a bulleted item: the toolbar says Bulleted list, Heading 1 
 
   const turnInto = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: /^Turn into/ });
   await expect(turnInto).toHaveAccessibleName("Turn into: Bulleted list");
-  // From the keys: the row also opens on hover, and a click landing as the hover opens it closes it.
-  await page.keyboard.press("Alt+F10");
-  await expect(turnInto).toBeFocused();
-  await page.keyboard.press("Enter");
+  await turnInto.click();
   await expect(page.getByRole("menuitemradio", { name: "Bulleted list" })).toHaveAttribute("aria-checked", "true");
   await expect(page.getByRole("menuitemradio", { name: "Text", exact: true })).toHaveAttribute("aria-checked", "false");
   await page.getByRole("menuitemradio", { name: "Heading 1", exact: true }).click();
