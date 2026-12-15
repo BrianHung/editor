@@ -33,6 +33,7 @@ import {
   definePlugin,
   getText,
   isActive,
+  randomId,
   resolve,
   sequence,
   setBlockType,
@@ -440,4 +441,10 @@ test("a dispatch filter replaces a transaction, or drops it by returning null, a
   expect(filterDispatch(state, state.tr.setMeta("drop", true).setMeta("name", "dropped"))).toBeNull();
   expect(filterDispatch(state, state.tr.setMeta("name", "kept"))?.getMeta("seen")).toBe(true);
   expect(later).toEqual(["kept"]);
+});
+
+test("randomId: 12 hex characters, from getRandomValues, a new one each time", () => {
+  const ids = new Set(Array.from({ length: 100 }, randomId));
+  expect(ids.size).toBe(100);
+  for (const id of ids) expect(id).toMatch(/^[0-9a-f]{12}$/);
 });

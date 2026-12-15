@@ -11,6 +11,7 @@ import {
   isAllowedDocChange,
   isRemoteTransaction,
   modeOf,
+  randomId,
   union,
 } from "@editor-components/core";
 import {
@@ -25,9 +26,6 @@ import { isHistoryTransaction } from "prosemirror-history";
 import { Fragment, type Mark, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceAroundStep, type Step } from "prosemirror-transform";
-
-/** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
-const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 
 const KINDS = ["insertion", "deletion", "modification"] as const;
 
