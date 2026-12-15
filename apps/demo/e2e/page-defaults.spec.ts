@@ -277,6 +277,29 @@ test("Comment opens a composer with focus, so typing writes the comment and leav
   await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “blocks”: Ship it");
 });
 
+test("the comment box keeps the text shaded; Escape goes back to the text, a click elsewhere keeps its focus", async ({ page }) => {
+  await selectWord(page);
+  const text = textOf(page);
+  const comment = page.locator("[data-slot=bubble-menu]").getByRole("button", { name: "Comment" });
+  const box = page.getByRole("dialog", { name: "Comment" });
+  await comment.click();
+  await expect(box.getByRole("textbox")).toBeFocused();
+  await expect(text.locator("[data-inactive-selection]")).toHaveText("blocks");
+  await page.keyboard.press("Escape");
+  await expect(box).toHaveCount(0);
+  await expect(text).toBeFocused();
+
+  await page.evaluate(() => document.body.append(Object.assign(document.createElement("input"), { ariaLabel: "Elsewhere" })));
+  await comment.click();
+  await expect(box.getByRole("textbox")).toBeFocused();
+  const elsewhere = page.getByRole("textbox", { name: "Elsewhere" });
+  await elsewhere.click();
+  await expect(box).toHaveCount(0);
+  await expect(elsewhere).toBeFocused();
+  await page.waitForTimeout(100);
+  await expect(elsewhere).toBeFocused();
+});
+
 test("a / search offers colors and actions too: `/red b` colors the line's background, `/dup` duplicates it", async ({ page }) => {
   const text = textOf(page);
   const line = text.locator(":scope > p").first();

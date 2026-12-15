@@ -63,30 +63,33 @@ export function CommentComposer({ extension, defaultContent, menuSide = "bottom"
   );
 }
 
+/** A comment sent on the selection, the text it is on still selected in `view`: anchor a thread to it (`addComment`). */
+export type CommentHandler = (view: EditorView, comment: Message) => unknown;
+
 export interface CommentPopoverProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Called with the comment, the text it is on still selected in `view`: anchor a thread to it (`addComment`). */
-  onSend: (view: EditorView, comment: Message) => unknown;
+  onSend: CommentHandler;
   placeholder?: string;
 }
 
 /**
  * A comment box in a popover under the editor's selection. It takes focus as it opens, so what is
- * typed next is the comment and the selected text stays. Enter sends and Shift+Enter starts a line;
- * a send, Escape or a click away closes it and puts focus back in the text.
+ * typed next is the comment, and the selected text stays shaded. Enter sends and Shift+Enter starts
+ * a line; a send or Escape closes it and puts focus back in the text, and a click away closes it and
+ * leaves focus where the click put it.
  */
 export function CommentPopover({ open, onOpenChange, onSend, placeholder = "Add a comment…" }: CommentPopoverProps) {
   const view = useEditorView();
   const container = usePortalContainer();
   const [extension] = useState(() => union(defineComposer(), sendOnEnter(), newLineOnShiftEnter(), defineMessage()));
   const anchor = useMemo(() => (open && view ? rangeAnchor(view, view.state.selection) : null), [open, view]);
-  const close = () => {
+  const close = (refocus: boolean) => {
     onOpenChange(false);
-    view?.focus();
+    if (refocus) view?.focus();
   };
   return (
-    <Popover.Root open={open} onOpenChange={(next) => !next && close()}>
+    <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close(reason === "escape-key")}>
       <Popover.Portal container={container}>
         <Popover.Positioner
           anchor={anchor}
@@ -104,7 +107,7 @@ export function CommentPopover({ open, onOpenChange, onSend, placeholder = "Add 
               placeholder={placeholder}
               onSend={(comment) => {
                 if (view) onSend(view, comment);
-                close();
+                close(true);
               }}
             />
           </Popover.Popup>

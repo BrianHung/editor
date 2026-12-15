@@ -4,28 +4,28 @@ import { type Command, type EditorState, NodeSelection } from "prosemirror-state
 import { canMark, canMarkAt } from "../utils/marks";
 import { type ColorAttrs, type ColorKind, KINDS } from "./resolve";
 
-/** Whether `type` can go on some of the selection's text, or on what is typed at its cursor. */
-function canColor(state: EditorState, type: MarkType): boolean {
-  const { empty, $from, ranges } = state.selection;
-  if (empty) return canMarkAt($from, state.storedMarks ?? $from.marks(), type);
-  return ranges.some(({ $from, $to }) => canMark(state.doc, $from.pos, $to.pos, type));
-}
+type TextRange = { from: number; to: number };
 
 /**
- * Set `kind` on the selection's text, keeping the other, or take it off with null; with a cursor, on
- * what is typed next. Fails when the text already has it.
+ * Set `kind` on the text in `range`, or the selection's, keeping the other, or take it off with null;
+ * with a cursor (and no range), on what is typed next. Fails when the text already has it.
  */
 const setMarkColor =
-  (kind: ColorKind, value: string | null): Command =>
+  (kind: ColorKind, value: string | null, range?: TextRange): Command =>
   (state, dispatch) => {
     const type = state.schema.marks.color;
-    if (!type || !canColor(state, type)) return false;
+    if (!type) return false;
+    const { doc, selection } = state;
+    const empty = range ? range.from === range.to : selection.empty;
+    const { $from } = selection;
+    const ranges = range ? [{ $from: doc.resolve(range.from), $to: doc.resolve(range.to) }] : selection.ranges;
+    if (empty ? !canMarkAt($from, state.storedMarks ?? $from.marks(), type) : !ranges.some(({ $from, $to }) => canMark(doc, $from.pos, $to.pos, type)))
+      return false;
     const next = (mark: Mark | undefined) => {
       const attrs = { color: null, background: null, ...mark?.attrs, [kind]: value };
       return attrs.color || attrs.background ? type.create(attrs) : null;
     };
     const same = (had: Mark | undefined, mark: Mark | null) => (mark ? !!had && mark.eq(had) : !had);
-    const { empty, $from, ranges } = state.selection;
     if (empty) {
       const had = type.isInSet(state.storedMarks ?? $from.marks()) ?? undefined;
       const mark = next(had);
@@ -75,10 +75,10 @@ function markColorOf(state: EditorState, kind: ColorKind, type: MarkType | undef
   return found ?? null;
 }
 
-/** Color the selected text: a palette's name or a CSS color; null takes it off. */
-export const setColor = (value: string | null) => setMarkColor("color", value);
-/** Give the selected text a background: a palette's name or a CSS color; null takes it off. */
-export const setBackground = (value: string | null) => setMarkColor("background", value);
+/** Color the selected text, or the text in `range`: a palette's name or a CSS color; null takes it off. */
+export const setColor = (value: string | null, range?: TextRange) => setMarkColor("color", value, range);
+/** Give the selected text, or the text in `range`, a background: a palette's name or a CSS color; null takes it off. */
+export const setBackground = (value: string | null, range?: TextRange) => setMarkColor("background", value, range);
 /** The selected text's color as stored, or null when it has none or a mix. */
 export const colorOf = (state: EditorState) => markColorOf(state, "color", state.schema.marks.color);
 /** The selected text's background as stored, or null when it has none or a mix. */

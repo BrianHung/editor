@@ -149,33 +149,52 @@ export function useMenuFilter() {
   };
 }
 
-export const EditorMenuTrigger = Menu.Trigger;
+/**
+ * Base UI's trigger. One that opens on hover waits for the pointer to move over it: browsers send a
+ * still pointer a move when what is under it changes, so a toolbar coming up under it would open it.
+ */
+export function EditorMenuTrigger({ onMouseMove, ...props }: ComponentProps<typeof Menu.Trigger>) {
+  return (
+    <Menu.Trigger
+      {...props}
+      onMouseMove={(event) => {
+        if (props.openOnHover && !event.movementX && !event.movementY) event.preventBaseUIHandler();
+        onMouseMove?.(event);
+      }}
+    />
+  );
+}
 export const EditorMenuGroup = Menu.Group;
 
 /** Whether an event came from the keys: a key, or the click a key makes on a button, which has no detail. */
 const fromKeys = (event: Event) => event instanceof KeyboardEvent || (event.type === "click" && event instanceof MouseEvent && event.detail === 0);
 
 /**
- * Where focus goes as an editor's menu closes: spread `onOpenChange` on `EditorMenu` and pass
- * `finalFocus` to `EditorMenuContent`. After a pick, a press of its button, or Escape in a menu the
- * pointer opened, focus goes back to the text, where ProseMirror puts the selection back. Escape in
- * a menu the keys opened goes back to its button, as in WAI-ARIA's menu button pattern, unless
- * `escapeTo` is `"text"`. A press outside that focused something else leaves focus there.
+ * Where focus goes as an editor's menu opens and closes: spread `onOpenChange` on `EditorMenu` and
+ * pass `initialFocus` and `finalFocus` to `EditorMenuContent`. A menu the pointer opened by resting
+ * on its button leaves focus where it is, in the text or a field, until the pointer moves into it.
+ * After a pick, a press of its button, or Escape in a menu the pointer opened, focus goes back to
+ * the text, where ProseMirror puts the selection back. Escape in a menu the keys opened goes back to
+ * its button, as in WAI-ARIA's menu button pattern, unless `escapeTo` is `"text"`. A press outside
+ * that focused something else leaves focus there.
  */
 export function useMenuFocus({ escapeTo = "button" }: { escapeTo?: "button" | "text" } = {}) {
   const view = useEditorView();
-  const last = useRef({ byKeys: false, closed: "" });
+  const last = useRef({ byKeys: false, byHover: false, closed: "" });
   return useMemo(
     () => ({
       onOpenChange(open: boolean, { reason, event }: Menu.Root.ChangeEventDetails) {
-        if (open) last.current = { byKeys: fromKeys(event), closed: "" };
+        if (open) last.current = { byKeys: fromKeys(event), byHover: reason === "trigger-hover", closed: "" };
         else last.current.closed = reason;
       },
+      initialFocus: () => !last.current.byHover,
       finalFocus(): HTMLElement | boolean {
-        const { byKeys, closed } = last.current;
+        const { byKeys, byHover, closed } = last.current;
         // A menu opened from code (a shortcut in the text) starts afresh.
-        last.current = { byKeys: false, closed: "" };
+        last.current = { byKeys: false, byHover: false, closed: "" };
         if (!view || view.isDestroyed) return true;
+        const active = view.dom.ownerDocument.activeElement;
+        if (byHover && !active?.closest("[role=menu]")) return false;
         // Back to the button, or on past it with Tab.
         if ((closed === "escape-key" && byKeys && escapeTo === "button") || closed === "focus-out") return true;
         const doc = view.dom.ownerDocument;
@@ -194,6 +213,12 @@ export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.
   sideOffset?: number;
   /** What it opens against, when not its trigger: the whole message box, say. */
   anchor?: ComponentProps<typeof Menu.Positioner>["anchor"];
+  /**
+   * Whether it takes focus as it opens (the default). `Menu.Popup` reads this though Base UI 1.9's
+   * types leave it out; the e2e test "a toolbar coming up under a resting pointer…" pins it, so check
+   * that test when upgrading Base UI.
+   */
+  initialFocus?: boolean | (() => boolean);
 }
 
 /** The popup, positioned by its trigger (or `anchor`) and kept on screen. */
