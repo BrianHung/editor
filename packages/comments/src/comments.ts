@@ -275,7 +275,7 @@ export function commentsOf(state: EditorState): CommentsState {
 }
 
 /** The comments whose text covers `pos`, its ends included; orphaned ones have no text, so never. */
-export const commentsAt = (state: EditorState, pos: number): CommentRange[] =>
+export const commentsAt = (state: EditorState, pos: number): readonly CommentRange[] =>
   commentsOf(state).comments.filter((c) => !c.orphaned && c.from <= pos && pos <= c.to);
 
 const comment = ({ id, from, to }: CommentAnchor): CommentRange => ({ id, from, to, orphaned: from === to });

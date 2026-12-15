@@ -1,4 +1,4 @@
-import { CompletionContext } from "@editor-components/autocomplete";
+import { CompletionContext, completionOptionId } from "@editor-components/autocomplete";
 import { useAutocomplete, useCompletionList } from "@editor-components/autocomplete/react";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import type { EmojiSelection, KeyLike, ShortcodeCompletion } from "@emoji-components/core";
@@ -110,7 +110,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
   }, [list.options]);
   const open = list.open && suggestions.length > 0;
   const highlightedIndex = at.indexOf(list.highlighted);
-  const optionId = (index: number) => `${id}-${at[index]}`;
+  const optionId = (index: number) => completionOptionId(id, list, at[index] ?? -1);
 
   const { highlight: highlightOption, accept, close } = list;
   const highlight = useCallback(

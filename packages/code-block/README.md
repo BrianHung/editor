@@ -51,7 +51,7 @@ Commands follow prosemirror-commands: one that takes no arguments is the `Comman
 | `toggleCodeCaption`, `toggleCodeCaptionAt(pos)` | What ⌘⌥M does |
 | `deleteCodeBlock`, `deleteCodeBlockAt(pos)` | Deletes the block, the cursor going to the block in its place |
 | `openCodeLanguageMenu`, `openCodeLanguageMenuAt(pos)`, `closeCodeLanguageMenu` | Opens or closes the language menu |
-| `indentCode`, `indentCodeLines(unit)`, `outdentCode`, `newlineKeepingIndent`, `leaveCodeAfterBlankLines`, `leaveCodeAfterFence`, `leaveCodeBelow`, `codeBlockToParagraph` | What the keys above do |
+| `indentCode`, `indentCodeWith(unit)`, `indentCodeLines(unit)`, `outdentCode`, `outdentCodeWith(unit)`, `newlineKeepingIndent`, `leaveCodeAfterBlankLines`, `leaveCodeAfterFence`, `leaveCodeBelow`, `codeBlockToParagraph` | What the keys above do |
 
 `codeLanguages` (each a `CodeLanguage`, `{ id, label }`) lists the languages a menu offers. A language is stored in lower case with its alias resolved (`TS` is `typescript`), and a header shows its label (`useCodeBlock().label`). A header of your own, without React, uses the same two: `normalizeCodeLanguage(text)` stores what someone typed or pasted (`" TS "` is `"typescript"`, `"text"` is `""`), and `codeLanguageLabel(id)` names it (`"TypeScript"`, or the id itself for a language not in the list). The node is `code_block` (its spec, `codeBlockSpec`, is exported for a schema of your own), with `attrs.language` and `attrs.wrap` (`data-wrap` in HTML).
 

@@ -71,7 +71,8 @@ export const indentCodeWith = (unit: string): Command => indentWith(unit, true);
 
 /**
  * Tab in code indents each line the selection touches by `unit` at its start, the caret's line
- * alone when nothing is selected, as a chat box with no editor's Tab does. Bind it on `indent`.
+ * alone when nothing is selected, as a chat box with no editor's Tab does. Bind it on `indent`;
+ * `outdentCodeWith(unit)` is its Shift+Tab, as it is `indentCodeWith`'s.
  */
 export const indentCodeLines = (unit: string): Command => indentWith(unit, false);
 

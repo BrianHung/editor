@@ -393,7 +393,7 @@ const redoKey: Command = (state, dispatch, view) => {
  * nothing left. An accept is never taken back ahead of an edit made after
  * it, nor made again ahead of an edit undone before it.
  */
-export function defineReview(): Extension {
+export function defineReview(): Extension<never, never> {
   return union(
     definePlugin(
       new Plugin<Shown | null>({

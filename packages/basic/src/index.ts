@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { type Extension, type MarksOf, type NodesOf, union } from "@editor-components/core";
 import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
 import { defineBlockActions } from "@editor-components/extensions/block-actions";
 import { type BlockKeysOptions, defineBlockKeys } from "@editor-components/extensions/block-keys";
@@ -57,20 +57,10 @@ export interface BasicExtensionOptions {
   lists?: "nested" | "flat";
 }
 
-/**
- * The blocks, marks, keys and input rules of a basic editor, with code blocks, block moves, the gap
- * cursor, the drop indicator and copy and paste with Word, Google Docs and Notion. Callouts,
- * alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are
- * opt-in.
- */
-export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard, lists = "nested" }: BasicExtensionOptions = {}) {
-  const toggleTrigger = quoteTrigger === ">" ? null : ">";
-  return union(
-    defineDoc(),
-    defineText(),
-    defineParagraph(),
-    defineHeading(),
-    lists === "flat" ? defineFlatList({ toggleTrigger }) : union(defineList(), defineToggleList({ trigger: toggleTrigger }), defineChecklist()),
+const blocksBeforeLists = () => union(defineDoc(), defineText(), defineParagraph(), defineHeading());
+/** What comes after the lists, in this order, which is the schema's. */
+const rest = ({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard }: Omit<BasicExtensionOptions, "lists">) =>
+  union(
     defineToggleHeading(),
     defineBlockquote({ trigger: quoteTrigger }),
     defineCodeBlock(codeBlock),
@@ -96,5 +86,32 @@ export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys,
     defineDropIndicator(),
     defineClickBelow(),
     defineBaseKeymap(),
+  );
+const flatLists = (toggleTrigger: ">" | null) => defineFlatList({ toggleTrigger });
+const nestedLists = (toggleTrigger: ">" | null) => union(defineList(), defineToggleList({ trigger: toggleTrigger }), defineChecklist());
+
+type Parts<Lists> =
+  | ReturnType<typeof blocksBeforeLists>
+  | ReturnType<typeof rest>
+  | (Lists extends "flat" ? ReturnType<typeof flatLists> : ReturnType<typeof nestedLists>);
+
+/** `defineBasicExtension`'s extension: its nodes and marks, with those of the `lists` it was given. */
+export type BasicExtension<Lists extends "nested" | "flat" = "nested" | "flat"> = Extension<NodesOf<Parts<Lists>>, MarksOf<Parts<Lists>>>;
+
+/**
+ * The blocks, marks, keys and input rules of a basic editor, with code blocks, block moves, the gap
+ * cursor, the drop indicator and copy and paste with Word, Google Docs and Notion. Callouts,
+ * alignment, a trailing paragraph, placeholders, focus mode, typography and Markdown paste are
+ * opt-in.
+ */
+export function defineBasicExtension(options: BasicExtensionOptions & { lists: "flat" }): BasicExtension<"flat">;
+export function defineBasicExtension(options?: BasicExtensionOptions & { lists?: "nested" }): BasicExtension<"nested">;
+export function defineBasicExtension(options?: BasicExtensionOptions): BasicExtension;
+export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard, lists = "nested" }: BasicExtensionOptions = {}) {
+  const toggleTrigger = quoteTrigger === ">" ? null : ">";
+  return union(
+    blocksBeforeLists(),
+    lists === "flat" ? flatLists(toggleTrigger) : nestedLists(toggleTrigger),
+    rest({ quoteTrigger, codeBlock, blockKeys, color, clipboard }),
   );
 }

@@ -241,17 +241,6 @@ export function formatDateRange(value: string | DateValue, { today = toISODate(n
   return { start: point(date, null, false), end: point(end, dayAndTime(date, zone)?.day ?? null, named) };
 }
 
-/**
- * A date as a mention shows it: "Today", "Tomorrow", "Yesterday", else the month and day ("Dec 12"),
- * with the year when it isn't this one ("Jan 20, 2027"); with its time ("Today 3:00 PM"), and a range
- * with an arrow ("Today 3:00 PM → Dec 12 5:00 PM"). Words and order are the locale's, from `Intl`;
- * see `formatDateRange`.
- */
-export function formatDate(value: string | DateValue, options: DateOptions = {}): string {
-  const { start, end } = formatDateRange(value, options);
-  return end === null ? start : `${start} → ${end}`;
-}
-
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 

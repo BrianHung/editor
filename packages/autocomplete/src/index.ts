@@ -12,6 +12,7 @@ export {
   acceptCompletionAt,
   closeCompletion,
   type CompletionListOptions,
+  completionOptionId,
   highlightCompletion,
   openCompletion,
   openCompletionWith,

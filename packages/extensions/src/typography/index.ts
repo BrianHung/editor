@@ -3,8 +3,8 @@ import { InputRule, ellipsis, smartQuotes } from "prosemirror-inputrules";
 import type { ResolvedPos } from "prosemirror-model";
 
 /**
- * Options for `defineTypography`. The groups Notion has are on unless set to `false`; guillemets,
- * multiplication and superscripts, which it doesn't have, are off unless set to `true`.
+ * Options for `defineTypography`: each group of replacements is on unless set to `false`, but for
+ * guillemets, multiplication and superscripts, which are off unless set to `true`.
  */
 export interface TypographyOptions {
   /**

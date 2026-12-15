@@ -22,7 +22,13 @@ import {
   setMentionDate,
   toISODate,
 } from "../src/dates";
-import { formatDate, fromISODateTime, normalizeDate, parseDate, toISODateTime } from "../src/dates/dates";
+import { fromISODateTime, normalizeDate, parseDate, toISODateTime } from "../src/dates/dates";
+
+/** A date as one line, its range with an arrow ("Today 3:00 PM → Dec 12 5:00 PM"). */
+function formatDate(...args: Parameters<typeof formatDateRange>): string {
+  const { start, end } = formatDateRange(...args);
+  return end === null ? start : `${start} → ${end}`;
+}
 import { hasDatePicker } from "#internal";
 import { openDatePicker } from "../src/dates/picker";
 import { defineMentions } from "../src";

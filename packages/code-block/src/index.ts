@@ -107,13 +107,13 @@ export interface CodeBlockOptions {
   /** The language a new block starts in, when ``` names none: a language, or a function read each time (the last one picked, say). */
   defaultLanguage?: string | (() => string);
   /**
-   * Enter on a second blank line at the block's end leaves it, dropping them (`leaveCodeAfterBlankLines`):
-   * Tiptap's `exitOnTripleEnter`, ProseKit's Enter. Default false: Enter is always a new line.
+   * Enter on a second blank line at the block's end leaves it, dropping them (`leaveCodeAfterBlankLines`).
+   * Default false: Enter is always a new line.
    */
   leaveOnTripleEnter?: boolean;
   /**
    * ↓ on the last line of a block that ends the document starts a paragraph after it
-   * (`leaveCodeBelow`): Tiptap's `exitOnArrowDown`. Default false.
+   * (`leaveCodeBelow`). Default false.
    */
   leaveOnArrowDown?: boolean;
   /** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveCodeAfterFence`). Default false. */

@@ -46,7 +46,7 @@ const blockIdsKey = new PluginKey<IdsState>("blockIds");
  * splitting, pasting, duplicating and undoing leave every id unique. Ids already in a document are
  * kept.
  */
-export function defineBlockIds({ types, generateId = randomId }: BlockIdsOptions = {}): Extension {
+export function defineBlockIds({ types, generateId = randomId }: BlockIdsOptions = {}): Extension<never, never> {
   const names = Array.isArray(types) ? new Set<string>(types) : null;
   const test = typeof types === "function" ? types : names ? (type: NodeType) => names.has(type.name) : isDefaultBlock;
   return union(

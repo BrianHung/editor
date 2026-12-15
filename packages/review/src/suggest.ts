@@ -444,7 +444,7 @@ const compositionPlugin = () =>
  * `proposeEdit`, an edit is recorded as `insertion`, `deletion` and `modification` marks to accept
  * or reject.
  */
-export function defineSuggestions({ generateId }: SuggestionsOptions = {}): Extension {
+export function defineSuggestions({ generateId }: SuggestionsOptions = {}): Extension<never, "insertion" | "deletion" | "modification"> {
   return union(
     defineMarks({ insertion, deletion, modification }),
     facets.blockMarks.of(KINDS),
@@ -456,7 +456,11 @@ export function defineSuggestions({ generateId }: SuggestionsOptions = {}): Exte
   );
 }
 
-/** Run `command` with its edit recorded as a suggestion, in any mode; without `defineSuggestions`, it returns false. */
+/**
+ * Run `command` with its edit recorded as a suggestion, in any mode, `"view"` too: a mode limits
+ * what the reader types, not what the app proposes, and a suggestion changes nothing until it is
+ * accepted. Without `defineSuggestions`, it returns false.
+ */
 export const proposeEdit =
   (command: Command): Command =>
   (state, dispatch, view) => {
