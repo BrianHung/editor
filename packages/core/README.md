@@ -49,6 +49,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `sequence` | Several commands as one transaction and one undo step. |
 | `isActive`, `isInside` | Whether a mark or node type, or its name, is active in a state or a view. |
 | `getHTML`, `getText` | A document as HTML or text. `getHTML(doc, { serializer })` writes it with a `DOMSerializer` of your own. |
+| `inCode($pos)` | Whether a position is in a code textblock (`spec.code`), whose text is plain: no marks, input rules or rich paste. |
 | `leafText(leaf)` | A leaf's text, for `textBetween`: its `leafText`, a newline for the schema's line break, else nothing. What `getText` reads leaves as. |
 | `randomId()` | 12 random hex characters, for an id of your own: what block ids, suggestions and uploads are made with. It uses `crypto.getRandomValues`, which works on plain-http pages, where `randomUUID` doesn't. |
 | `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those; `changedRanges(transactions, include)` counts only the transactions `include` passes. A step that replaces the whole document (y-prosemirror's, for each change another peer makes) counts only where the document differs. |
