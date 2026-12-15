@@ -132,7 +132,7 @@ test("Claude: in a conversation, two lines put the text above the buttons", asyn
   const oneLine = await send.boundingBox();
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("two");
-  await expect(scene.locator("[data-slot=composer][data-multiline]")).toHaveCount(1);
+  await expect(scene.locator("[data-slot=message-composer][data-multiline]")).toHaveCount(1);
   const [t, s] = await Promise.all([text.boundingBox(), send.boundingBox()]);
   expect(s!.y).toBeGreaterThan(oneLine!.y);
   expect(s!.y).toBeGreaterThanOrEqual(t!.y + t!.height - 1);
@@ -272,7 +272,7 @@ test("ChatGPT: ⤢ shows once the text runs past a line, makes the box taller, a
   expect((await text.boundingBox())?.height ?? 0).toBeGreaterThan(before * 2);
   await page.keyboard.press("Enter");
   await expect(expand).toBeHidden();
-  await expect(scene.locator("[data-slot=composer][data-expanded]")).toHaveCount(0);
+  await expect(scene.locator("[data-slot=message-composer][data-expanded]")).toHaveCount(0);
 });
 
 for (const [style, expected] of [
