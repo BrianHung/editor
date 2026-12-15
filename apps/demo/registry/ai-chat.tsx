@@ -8,7 +8,7 @@ import { Editor, useEditorState, useEditorView } from "@editor-components/react"
 import { type ChatTransport, type FileUIPart, isTextUIPart, type UIMessage } from "ai";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { defineMessageView, Message } from "@/components/message";
-import { MessageComposer, useComposer, useFilePicker } from "@/components/message-composer";
+import { MessageComposer, useComposer } from "@/components/message-composer";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -125,10 +125,12 @@ type Send = ReturnType<typeof useChat>["sendMessage"];
 
 function ChatComposer({ placeholder, busy, stop, send }: { placeholder: string; busy: boolean; stop: () => void; send: Send }) {
   const markdown = useEditorState(markdownOf);
-  const [pick, picker] = useFilePicker();
   return (
     <MessageComposer
       placeholder={placeholder}
+      // While a reply streams, Send turns into Stop, which calls `stop`.
+      streaming={busy}
+      onStop={stop}
       // Pending until the reply is in, so the box doesn't send over it.
       onSend={async ({ doc, attachments }) => send({ text: markdown.serialize(doc), files: await Promise.all(attachments.map(filePart)) })}
     >
@@ -136,29 +138,10 @@ function ChatComposer({ placeholder, busy, stop, send }: { placeholder: string; 
       <MessageComposer.Content />
       <MessageComposer.Footer>
         <MessageComposer.Start>
-          <button
-            type="button"
-            aria-label="Attach files"
-            onClick={pick}
-            className="inline-flex size-(--editor-send-size) items-center justify-center rounded-editor-send text-(--editor-muted) hover:bg-(--editor-toolbar-hover) hover:text-(--editor-foreground)"
-          >
-            <EditorIcons.plus className="size-4" />
-          </button>
-          {picker}
+          <MessageComposer.Attach />
         </MessageComposer.Start>
         <MessageComposer.End>
-          {busy ? (
-            <button
-              type="button"
-              aria-label="Stop"
-              onClick={stop}
-              className="inline-flex size-(--editor-send-size) items-center justify-center rounded-editor-send bg-editor-send-background text-editor-send-foreground"
-            >
-              <span className="size-2.5 rounded-[2px] bg-current" />
-            </button>
-          ) : (
-            <MessageComposer.Send />
-          )}
+          <MessageComposer.Send />
         </MessageComposer.End>
       </MessageComposer.Footer>
     </MessageComposer>

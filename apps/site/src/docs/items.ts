@@ -24,6 +24,7 @@ export const DOC_FOR_ITEM: Record<string, string> = {
   "math-editor": "math",
   "mock-chat-transport": "ai-chat",
   "page-outline": "table-of-contents",
+  "streamdown-reply": "streamdown",
   "table-controls": "table",
   "video-controls": "video",
 };

@@ -6,7 +6,7 @@ import { type Composer, ComposerLabels } from "@editor-components/composer/react
 import { type Extension, union } from "@editor-components/core";
 import { Editor, rangeAnchor, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useContext, useMemo, useState } from "react";
+import { type ComponentRef, forwardRef, type ReactNode, useContext, useMemo, useState } from "react";
 import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
 
 /**
@@ -45,9 +45,12 @@ function CommentSend() {
  * with `editing` and the comment as the editor's `defaultContent` it has Cancel and Save, and Escape
  * cancels.
  */
-export function CommentComposer({ menuSide = "bottom", attached, actions, autoFocus, children, ...props }: CommentComposerProps) {
+export const CommentComposer = forwardRef<ComponentRef<typeof MessageComposer>, CommentComposerProps>(function CommentComposer(
+  { menuSide = "bottom", attached, actions, autoFocus, children, ...props },
+  ref,
+) {
   return (
-    <MessageComposer menuSide={menuSide} {...props}>
+    <MessageComposer ref={ref} menuSide={menuSide} {...props}>
       {attached && <MessageComposer.Header>{attached}</MessageComposer.Header>}
       <MessageComposer.Content autoFocus={autoFocus} />
       <MessageComposer.Footer>
@@ -61,7 +64,7 @@ export function CommentComposer({ menuSide = "bottom", attached, actions, autoFo
       {children}
     </MessageComposer>
   );
-}
+});
 
 /** A comment sent on the selection, the text it is on still selected in `view`: anchor a thread to it (`addComment`). */
 export type CommentHandler = (view: EditorView, comment: SentMessage) => unknown;

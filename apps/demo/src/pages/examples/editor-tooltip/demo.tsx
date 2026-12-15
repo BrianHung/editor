@@ -1,7 +1,7 @@
 import { defineBasicExtension } from "@editor-components/basic";
 import { toggleBold } from "@editor-components/extensions/bold";
 import { toggleItalic } from "@editor-components/extensions/italic";
-import { Editor, useEditorView } from "@editor-components/react";
+import { Editor, keepFocus, useEditorView } from "@editor-components/react";
 import type { Command } from "prosemirror-state";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -15,12 +15,12 @@ function Buttons() {
   return (
     <div className="flex gap-1">
       <EditorTooltip label="Bold" keys={["⌘", "B"]}>
-        <button type="button" aria-label="Bold" className={button} onMouseDown={(event) => event.preventDefault()} onClick={() => run(toggleBold)}>
+        <button type="button" aria-label="Bold" className={button} onMouseDown={keepFocus()} onClick={() => run(toggleBold)}>
           <EditorIcons.bold className="size-4" />
         </button>
       </EditorTooltip>
       <EditorTooltip label="Italic" keys={["⌘", "I"]}>
-        <button type="button" aria-label="Italic" className={button} onMouseDown={(event) => event.preventDefault()} onClick={() => run(toggleItalic)}>
+        <button type="button" aria-label="Italic" className={button} onMouseDown={keepFocus()} onClick={() => run(toggleItalic)}>
           <EditorIcons.italic className="size-4" />
         </button>
       </EditorTooltip>

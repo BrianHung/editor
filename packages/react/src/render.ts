@@ -29,11 +29,12 @@ function setRef(ref: unknown, node: unknown) {
 
 /**
  * An element's props with its ref: React 19 keeps the ref in `props`, React 18 beside them, as a
- * plain value (read as a descriptor, so React 19's warning getter isn't called).
+ * plain value. Both are read as descriptors, so neither version's warning getter is called: React 19's
+ * on the element, React 18's on `props` in development.
  */
 function propsOf(element: ReactElement): Record<string, unknown> {
   const props = isRecord(element.props) ? element.props : {};
-  if ("ref" in props) return props;
+  if (Object.getOwnPropertyDescriptor(props, "ref")?.value != null) return props;
   const ref = Object.getOwnPropertyDescriptor(element, "ref")?.value;
   return ref == null ? props : { ...props, ref };
 }

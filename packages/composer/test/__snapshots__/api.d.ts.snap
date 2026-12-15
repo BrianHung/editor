@@ -193,6 +193,7 @@ interface ComposerLabels {
     save: string;
     stop: string;
     cancel: string;
+    attach: string;
     attachments: string;
     remove: string;
     retry: string;

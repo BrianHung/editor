@@ -5,7 +5,7 @@ description: Streamdown parses a streaming reply; the editor's code block header
 
 import { StreamdownDemo } from "@/pages/examples/streamdown/demo";
 import demo from "@/pages/examples/streamdown/demo.tsx?raw";
-import reply from "@/pages/examples/streamdown/parts/reply.tsx?raw";
+import reply from "@/registry/streamdown-reply.tsx?raw";
 
 <ComponentPreview code={demo}>
   <StreamdownDemo />
@@ -13,36 +13,62 @@ import reply from "@/pages/examples/streamdown/parts/reply.tsx?raw";
 
 ## Installation
 
-<PackageManagers dlx="shadcn@latest add @editor/ai-chat" />
+<TabPanels label="Installation">
 
-<PackageManagers install="streamdown@^2.8.3" />
+<TabPanel label="Command">
 
-Copy `reply.tsx` into your app:
+<PackageManagers dlx="shadcn@latest add @editor/streamdown-reply" />
+
+</TabPanel>
+
+<TabPanel label="Manual">
+
+<Steps>
+
+<Step title="Add the AI chat.">
+
+As in [AI Chat](/docs/ai-chat/): a reply is drawn in `AiChat`'s `renderReply`.
+
+</Step>
+
+<Step title="Install the following dependencies:">
+
+<RegistryInstall items="streamdown-reply" />
+
+</Step>
+
+<Step title="Copy and paste the following code into your project.">
 
 <CodeTabs collapse={12}>
-  <Code title="components/reply.tsx" label="reply.tsx" code={reply} />
+  <Code title="components/streamdown-reply.tsx" label="streamdown-reply.tsx" code={reply} />
 </CodeTabs>
+
+<RegistryNeeds items="streamdown-reply" />
+
+</Step>
+
+<Step title="Update the import paths to match your project setup." />
+
+</Steps>
+
+</TabPanel>
+
+</TabPanels>
 
 ## Usage
 
 ```tsx
 import { DefaultChatTransport } from "ai";
-import { Streamdown } from "streamdown";
 import { AiChat } from "@/components/ai-chat";
+import { StreamdownReply } from "@/components/streamdown-reply";
 
 <AiChat
   transport={new DefaultChatTransport({ api: "/api/chat" })}
-  renderReply={(markdown, streaming) => (
-    <div data-slot="message">
-      <Streamdown data-slot="editor-content" isAnimating={streaming}>
-        {markdown}
-      </Streamdown>
-    </div>
-  )}
+  renderReply={(markdown, streaming) => <StreamdownReply markdown={markdown} streaming={streaming} />}
 />;
 ```
 
-`Reply`, in `reply.tsx`, is that with the components below. It renders `Streamdown` inside the same slots as a [Message](/docs/message/): `[data-slot=message]`, then `[data-slot=editor-content]` on Streamdown's root. The editor's content styles and the `--editor-message-*` tokens apply to what it draws, so a reply from Streamdown and a turn from `Message` look the same.
+`StreamdownReply` renders `Streamdown` inside the same slots as a [Message](/docs/message/): `[data-slot=message]`, then `[data-slot=editor-content]` on Streamdown's root. The editor's content styles and the `--editor-message-*` tokens apply to what it draws, so a reply from Streamdown and a turn from `Message` look the same.
 
 ## Components
 
@@ -117,7 +143,7 @@ function Reply({ markdown, streaming }: { markdown: string; streaming: boolean }
 }
 ```
 
-Streamdown's root sets `space-y-4`. `Reply` replaces it with the message's block gap, `space-y-[var(--editor-message-block-gap,var(--editor-block-gap))]`.
+Streamdown's root sets `space-y-4`. `StreamdownReply` replaces it with the message's block gap, `space-y-[var(--editor-message-block-gap,var(--editor-block-gap))]`.
 
 ## Copy to composer
 

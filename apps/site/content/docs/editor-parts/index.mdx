@@ -36,17 +36,17 @@ const basic = defineBasicExtension();
 
 ## Hook
 
-Inside `Editor.Root`, hooks read the editor: `useEditorState` re-renders when what it selects changes, `useEditorView` gives the view, and `useCommand` runs a command.
+Inside `Editor.Root`, hooks read the editor: `useEditorState` re-renders when what it selects changes, `useEditorView` gives the view, and `useCommand` runs a command. `keepFocus()` keeps the selection in the text while the button is pressed.
 
 ```tsx
 import { isActive, toggleMark } from "@editor-components/core";
-import { useEditorState, useEditorView } from "@editor-components/react";
+import { keepFocus, useCommand, useEditorState } from "@editor-components/react";
 
 function BoldButton() {
-  const view = useEditorView();
+  const run = useCommand();
   const bold = useEditorState((state) => isActive(state, "strong"));
   return (
-    <button type="button" aria-pressed={bold} onMouseDown={(e) => e.preventDefault()} onClick={() => view && toggleMark("strong")(view.state, view.dispatch)}>
+    <button type="button" aria-pressed={bold} onMouseDown={keepFocus()} onClick={() => run(toggleMark("strong"))}>
       Bold
     </button>
   );

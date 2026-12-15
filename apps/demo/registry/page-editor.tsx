@@ -38,7 +38,7 @@ import { defineDateMentionViews } from "@editor-components/mentions/react";
 import { defineFind } from "@editor-components/find";
 import { defineFile, defineImage, defineVideo, type MediaFileOptions } from "@editor-components/media";
 import { defineImageViews, defineVideoViews } from "@editor-components/media/react";
-import { Editor, useEditorView } from "@editor-components/react";
+import { Editor, keepFocus, useEditorView } from "@editor-components/react";
 import { defineMath, type MathOptions } from "@editor-components/math";
 import { definePageAttrs, definePageTitle } from "@editor-components/page";
 import { defineMathViews } from "@editor-components/math/react";
@@ -48,7 +48,7 @@ import type { BlockRange } from "@editor-components/extensions/block-actions";
 import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentProps, type ReactNode, useState } from "react";
+import { type ComponentProps, type ComponentRef, forwardRef, type ReactNode, useState } from "react";
 import { type CommentHandler, CommentPopover } from "@/components/comment-composer";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { BlockActionsButton } from "@/components/ui/block-menu";
@@ -128,7 +128,7 @@ function CodePreviewMenu() {
   return (
     <EditorMenu>
       <EditorTooltip label="Code, preview or both">
-        <EditorMenuTrigger aria-label={`Show: ${current.label}`} className={codeHeaderButton} onMouseDown={(e) => e.preventDefault()}>
+        <EditorMenuTrigger aria-label={`Show: ${current.label}`} className={codeHeaderButton} onMouseDown={keepFocus()}>
           <current.icon aria-hidden className="size-4" />
         </EditorMenuTrigger>
       </EditorTooltip>
@@ -166,7 +166,7 @@ function CodeHeader() {
             {/* Shown where a style sets --editor-code-delete-display. */}
             <span data-slot="code-delete">
               <EditorTooltip label="Delete">
-                <button type="button" aria-label="Delete code block" className={codeHeaderButton} onMouseDown={(e) => e.preventDefault()} onClick={remove}>
+                <button type="button" aria-label="Delete code block" className={codeHeaderButton} onMouseDown={keepFocus()} onClick={remove}>
                   <EditorIcons.trash aria-hidden className="size-4" />
                 </button>
               </EditorTooltip>
@@ -317,9 +317,12 @@ function Root({ extension = page, defaultContent, onDocChange, mode, children }:
 }
 
 /** The page's text, "Page text" to a screen reader unless labelled, with find's matches highlighted. */
-function Content({ className, "aria-label": label = "Page text", ...props }: ComponentProps<typeof Editor.Content>) {
-  return <Editor.Content {...props} className={cn(findHighlights, className)} aria-label={label} />;
-}
+const Content = forwardRef<ComponentRef<typeof Editor.Content>, ComponentProps<typeof Editor.Content>>(function Content(
+  { className, "aria-label": label = "Page text", ...props },
+  ref,
+) {
+  return <Editor.Content ref={ref} {...props} className={cn(findHighlights, className)} aria-label={label} />;
+});
 
 /** A link's card: its address, as Notion's shows under a link the pointer rests on. */
 const linkAddress = (target: LinkPreviewTarget) =>

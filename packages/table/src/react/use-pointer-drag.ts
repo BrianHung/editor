@@ -1,5 +1,5 @@
 import type { EditorView } from "prosemirror-view";
-import { type PointerEvent as ReactPointerEvent, type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useRef, useState } from "react";
 import { DRAG_SLOP, type TableDragProps } from "./drag";
 
 /** A drag on one of a table's controls, from the press to the release. */
@@ -38,7 +38,7 @@ export interface PointerDragControls<D extends PointerDrag> {
  */
 export function usePointerDrag<D extends PointerDrag>(
   view: EditorView | null,
-  current: RefObject<D | null>,
+  current: { current: D | null },
   { follow, end }: DragStages<D>,
 ): PointerDragControls<D> {
   const [active, setActive] = useState(false);

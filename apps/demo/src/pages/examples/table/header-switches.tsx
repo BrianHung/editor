@@ -1,6 +1,6 @@
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
-import { Editor, useCommand, useEditorState } from "@editor-components/react";
+import { Editor, keepFocus, useCommand, useEditorState } from "@editor-components/react";
 import { defineTable, type TableAxis, toggleTableHeader } from "@editor-components/table";
 import type { EditorState } from "prosemirror-state";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,7 @@ function HeaderSwitches() {
           size="sm"
           disabled={!table}
           aria-pressed={table?.[axis] ?? false}
-          onMouseDown={(e) => e.preventDefault()}
+          onMouseDown={keepFocus()}
           onClick={() => toggle(axis)}
         >
           Header {axis}

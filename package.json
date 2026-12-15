@@ -9,7 +9,8 @@
   "workspaces": [
     "packages/*",
     "apps/*",
-    "test"
+    "test",
+    "test-react18"
   ],
   "scripts": {
     "dev": "npm run dev -w demo",

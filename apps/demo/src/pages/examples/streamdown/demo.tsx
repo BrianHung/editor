@@ -1,6 +1,6 @@
 import { AiChat } from "@/components/ai-chat";
 import { mockChatTransport } from "@/components/mock-chat-transport";
-import { Reply } from "./parts/reply";
+import { StreamdownReply } from "@/components/streamdown-reply";
 
 const REPLY = [
   "Three ways to wait for calls to stop, from the [Lodash docs](https://lodash.com/docs/#debounce):",
@@ -26,7 +26,7 @@ export function StreamdownDemo() {
     <AiChat
       className="h-[32rem] w-full max-w-xl"
       transport={transport}
-      renderReply={(markdown, streaming) => <Reply markdown={markdown} streaming={streaming} />}
+      renderReply={(markdown, streaming) => <StreamdownReply markdown={markdown} streaming={streaming} />}
     />
   );
 }
