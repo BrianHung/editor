@@ -146,6 +146,22 @@ Leaves the edit without saving: `onCancel`, as Escape does. Drawn only while edi
 
 <AttrTable head={["Attribute", "Description"]} rows={api.composerCancelData} />
 
+### Stop
+
+Stops a streaming reply: `onStop`, as the `stopReply` command does. Drawn only while `streaming` is set, when the box doesn't send; put it where Send goes. Named "Stop" (`ComposerLabels`); pressing it leaves focus in the text.
+
+<PropsTable rows={api.composerStopProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerStopData} />
+
+### Expand
+
+Gives the box more room, and takes it back: a toggle (`aria-pressed`) that sets `data-expanded` on `Composer.Root`, for the style to make it taller. The box goes back to its size when it is emptied, as a send leaves it.
+
+<PropsTable rows={api.composerExpandProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerExpandData} />
+
 ### Attachments
 
 The tray: the files that go with the message, as a list, drawn only while there are any. From the start of the text, ← or ↑ goes into it, to the last file (`focusAttachments`); in it the arrows, Home and End move between the files, Backspace or Delete removes one, and → past the last, or Escape, goes back to the text. Each item is a `Composer.Attachment`.
@@ -217,3 +233,19 @@ Takes it out of the tray, stopping its upload; focus goes back to the text. Name
 <PropsTable rows={api.composerAttachmentRemoveProps} />
 
 <AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentRemoveData} />
+
+### AttachmentLines
+
+How many lines a pasted text has, for its chip: "400 lines".
+
+<PropsTable rows={api.composerAttachmentLinesProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentLinesData} />
+
+### AttachmentEdit
+
+Puts a pasted text back into the box as text and takes it out of the tray (`attachmentToText`). Drawn only for a file whose text is read; named "Edit" and the file's name.
+
+<PropsTable rows={api.composerAttachmentEditProps} />
+
+<AttrTable head={["Attribute", "Description"]} rows={api.composerAttachmentEditData} />
