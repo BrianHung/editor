@@ -22,6 +22,10 @@ import {
   toggleCodeWrapAt,
 } from "../src";
 
+// jsdom measures no text; ProseMirror asks whether the caret is on a block's last line.
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect = () => new DOMRect();
+
 let current: ReturnType<typeof setup> | undefined;
 // The basic set has code blocks, from this package.
 const page = (content?: string) => (current = setup(defineBasicExtension(), content));
@@ -54,6 +58,73 @@ test("with leaveOnBlankLines, Enter on a second blank line at the end leaves the
   press("Enter");
   type("b");
   expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
+});
+
+/** Paragraphs and code blocks, with `options`. */
+const plain = (options?: Parameters<typeof defineCodeBlock>[0]) =>
+  (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock(options))));
+
+test("with leaveOnClosingFence, Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code", () => {
+  const { type, press, doc } = plain({ leaveOnClosingFence: true });
+  type("```a");
+  press("Enter");
+  type("```");
+  press("Enter");
+  type("b");
+  expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
+  const other = plain();
+  other.type("```a");
+  other.press("Enter");
+  other.type("```");
+  other.press("Enter");
+  expect(other.doc()).toBe('doc(code_block("a\\n```\\n"))');
+});
+
+test('with fenceOn "enter", ``` stays text until Enter, and the block takes the language typed after it', () => {
+  const { type, press, doc, view } = plain({ fenceOn: "enter" });
+  type("```js");
+  expect(doc()).toBe('doc(paragraph("```js"))');
+  press("Enter");
+  type("x");
+  expect(doc()).toBe('doc(code_block("x"))');
+  expect(view.state.doc.firstChild!.attrs.language).toBe("javascript");
+  // Not with text after the caret, nor anything but a fence on the line.
+  const other = plain({ fenceOn: "enter", defaultLanguage: "ts" });
+  other.type("```");
+  other.press("Enter");
+  expect(other.view.state.doc.firstChild!.attrs.language).toBe("typescript");
+  other.type("y");
+  expect(other.doc()).toBe('doc(code_block("y"))');
+});
+
+test("indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null leaves both keys to the page", () => {
+  const { type, press, doc } = plain({ indentUnit: "\t" });
+  type("```a");
+  expect(press("Tab")).toBe(true);
+  expect(doc()).toBe('doc(code_block("a\\t"))');
+  current!.select(1);
+  press("Tab");
+  press("Shift-Tab");
+  press("Shift-Tab");
+  expect(doc()).toBe('doc(code_block("a\\t"))');
+  const none = plain({ indentUnit: null });
+  none.type("```a");
+  expect(none.press("Tab")).toBe(false);
+  expect(none.press("Shift-Tab")).toBe(false);
+});
+
+test("↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's", () => {
+  const { type, press, doc } = plain();
+  type("```a");
+  expect(press("ArrowDown")).toBe(true);
+  type("b");
+  expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
+  const other = plain();
+  other.type("```a");
+  other.press("Enter");
+  other.type("c");
+  other.select(2);
+  expect(other.press("ArrowDown")).toBe(false);
 });
 
 test("code from GitHub, GitLab, highlighters and VS Code keeps its language", () => {
