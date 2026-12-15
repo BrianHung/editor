@@ -1,5 +1,7 @@
 import * as React from "react";
-import { ClientOnly, CodeBlock, Collapsible, CopyButton, SceneBoundary, Tabs } from "@/components/showcase";
+import { ClientOnly, CodeBlock, Collapsible, CopyButton, Tabs } from "@/components/showcase";
+// Relative: the docs site has its own showcase, and shares this.
+import { SceneBoundary } from "../../components/scene-boundary";
 import { registrySource, STYLES, type StyleId, styleById, styleSource } from "@/styles";
 import { SceneFlush } from "@/styles/kit";
 

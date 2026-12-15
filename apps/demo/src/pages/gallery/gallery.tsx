@@ -3,7 +3,9 @@ import { union } from "@editor-components/core";
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { TextSelection, type Transaction } from "prosemirror-state";
 import * as React from "react";
-import { ClientOnly, CodeBlock, CopyButton, type Lang, SceneBoundary, Tabs } from "@/components/showcase";
+import { ClientOnly, CodeBlock, CopyButton, type Lang, Tabs } from "@/components/showcase";
+// Relative: the docs site has its own showcase, and shares this.
+import { SceneBoundary } from "../../components/scene-boundary";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { BlockHandle } from "@/components/ui/block-handle";
