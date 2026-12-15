@@ -87,7 +87,7 @@
     --editor-muted: light-dark(rgb(0 0 0 / 0.6), rgb(255 255 255 / 0.57));
     --editor-code-caption-foreground: light-dark(#737373, #a3a3a3);
     --editor-mention-identifier-color: light-dark(#737373, #a3a3a3);
-    --editor-placeholder: light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.455));
+    --editor-placeholder: light-dark(rgb(0 0 0 / 0.537), rgb(255 255 255 / 0.455));
     --editor-code-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.075));
     --editor-math-hover-background: light-dark(#f5f5f5, #262626);
     --editor-code-foreground: inherit;
@@ -214,6 +214,12 @@
     --editor-list-number-6: lower-roman;
   }
 
+  /* Lists in the prompt box, measured there: 32px in, items with no room between. */
+  .style-claude [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) {
+    --editor-list-indent: 32px;
+    --editor-list-item-gap: 0px;
+  }
+
   /* A list or a to-do after another is the next item, 0.25em on, as a flat list's are. */
   .style-claude
     [data-slot="editor-content"]:where(:not([data-unstyled]))
@@ -279,10 +285,29 @@
   }
 
   /* Inside the prompt box, as Claude draws what is typed there (a reply keeps the page's look): code on
-   * a darker panel in 14/21, padded 8px with 16px around it; a quote's rule wide and faint, its text
-   * dimmed, 16px in. Measured in dark; light is the same weights over black. */
+   * a dark panel in both modes, One Dark's, in 14/21, padded 8px with 16px around it; code in a line
+   * 13.5px, 1px by 4px in; a quote's rule wide and faint, its text dimmed, 16px in. */
   .style-claude [data-slot="message-composer"] {
-    --editor-code-block-background: light-dark(rgb(0 0 0 / 0.04), rgb(40 44 52));
+    --editor-code-block-background: rgb(40 44 52);
+    --editor-code-block-foreground: rgb(171 178 191);
+    --editor-code-text: rgb(171 178 191);
+    --editor-code-comment: rgb(127 132 142);
+    --editor-code-keyword: rgb(198 120 221);
+    --editor-code-operator: rgb(86 182 194);
+    --editor-code-punctuation: rgb(171 178 191);
+    --editor-code-string: rgb(152 195 121);
+    --editor-code-regex: rgb(86 182 194);
+    --editor-code-number: rgb(209 154 102);
+    --editor-code-constant: rgb(209 154 102);
+    --editor-code-function: rgb(97 175 239);
+    --editor-code-type: rgb(229 192 123);
+    --editor-code-variable: rgb(224 108 117);
+    --editor-code-property: rgb(224 108 117);
+    --editor-code-attribute: rgb(209 154 102);
+    --editor-code-tag: rgb(224 108 117);
+    --editor-code-inline-font-size: 13.5px;
+    --editor-code-inline-padding: 1px 4px;
+    --editor-code-inline-radius: 4px;
     --editor-code-block-radius: 6px;
     --editor-code-block-font-size: 14px;
     --editor-code-block-line-height: 21px;

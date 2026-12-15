@@ -478,11 +478,13 @@ Each workaround below says so where it is, and goes when its library fixes it:
 
 ## The docs
 
-The docs site, [editor-components.brianhung.me](https://editor-components.brianhung.me), is built
-from a separate repository. It renders what lives here: the packages from source, the registry's
-components, an example per component (`apps/demo/src/pages/examples/<id>/`), and the gallery with
-its styles. You don't need it to contribute: every package's README documents its API, and the demo
-app in this repository shows every component.
+The docs site, [editor-components.brianhung.me](https://editor-components.brianhung.me), is
+`apps/site`. It renders what lives here: the packages from source, the registry's components, an
+example per component (`apps/demo/src/pages/examples/<id>/`) on that component's page under
+`/docs/`, and the gallery with its styles at `/gallery/`. You don't need it to contribute: every
+package's README documents its API, and the demo app in this repository shows every component.
 
 `apps/demo` keeps what this repository's tests cover. Its pages are bare: the styles (`/`), the
-gallery (`/gallery/`) and each example (`/examples/<id>/`), which the end-to-end tests drive.
+gallery (`/gallery/`) and each example (`/examples/<id>/`), which the end-to-end tests drive. Its
+build is a preview at [editor-components.brianhung.workers.dev](https://editor-components.brianhung.workers.dev)
+(`apps/demo/wrangler.jsonc`); the docs site has no `/examples/` pages.

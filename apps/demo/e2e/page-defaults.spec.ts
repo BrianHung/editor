@@ -283,6 +283,9 @@ test("Comment opens a composer with focus, so typing writes the comment and leav
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog", { name: "Comment" })).toHaveCount(0);
   await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “blocks”: Ship it");
+  // Anchored: the word stays highlighted, and the count says so.
+  await expect(line.locator("[data-comment]")).toHaveText("blocks");
+  await expect(page.locator("[data-slot=comment-count]")).toHaveText("1 comment");
 });
 
 test("⌘⇧M comments on the text selected, and with none on the block at the cursor", async ({ page }) => {
@@ -388,7 +391,7 @@ test("a / search in a line with text offers to turn the line into a kind, keepin
   await focusSettled(page);
   await page.keyboard.press(lineEnd);
   await page.keyboard.type(" /heading 2");
-  const turn = page.getByRole("listbox", { name: "Blocks" }).getByRole("option", { name: /Turn into Heading 2/ });
+  const turn = page.getByRole("listbox", { name: "Blocks" }).getByRole("option", { name: /^Heading 2 · Turn into/ });
   await expect(turn).toBeVisible();
   await turn.click();
   await expect(text.locator(":scope > h2", { hasText: "select text for the toolbar." })).toHaveCount(1);
@@ -405,4 +408,19 @@ test("the default page leaves 6px between blocks, and a code block's code starts
   const code = text.locator("pre").last();
   // 16px of padding, and 14px more for the header's row (6px in, 24px tall), which shows on hover.
   await expect(code).toHaveCSS("padding-top", "30px");
+});
+
+test("Shift+Tab on a bullet inside a toggle takes it out as a bullet, after the toggle, as Notion's does", async ({ page }) => {
+  const text = textOf(page);
+  await text.locator(":scope > p").last().click();
+  await focusSettled(page);
+  await page.keyboard.type("/toggle list");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("tog");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("- a");
+  await expect(text.locator("[data-node=toggle_list] ul > li")).toHaveText("a");
+  await page.keyboard.press("Shift+Tab");
+  await expect(text.locator(":scope > [data-node=toggle_list] > li > p")).toHaveText(["tog"]);
+  await expect(text.locator(":scope > ul:not([data-node]) > li", { hasText: /^a$/ })).toHaveCount(1);
 });

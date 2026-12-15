@@ -111,6 +111,9 @@ reason they stay.
 | mentions | `setMentionDate(pos, value)`, `changeMentionDate(pos, change)` | `setMentionDate(pos, value \| DateChange)` | One verb per meaning. |
 | mentions | `mentionBeforeToText` | `unmentionBackward` | Verb first, named for what Backspace does. |
 | mentions/dates | `hasDatePicker` | `#internal` | Only `useDatePicker` reads it. |
+| code-highlights | (none) | `guessLanguage` option of `defineCodeHighlights` | Added by the parity work: named for what it does, an optional function in the options object. |
+| code-block | (none) | `fenceOn: "space"` | Added by the parity work: a value of the existing `fenceOn` option. |
+| demo style (ChatGPT) | (none) | `voiceWhenEmpty` | Added by the parity work to the ChatGPT style's composer, not to a package or registry item: named for its behaviour, so it is not API. |
 
 ## Kept
 

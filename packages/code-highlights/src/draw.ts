@@ -37,7 +37,12 @@ export const blockOf = (root: Decoration | undefined): Block | null => root?.spe
 /** Whether Pierre highlights `language`. */
 const supported = (pierre: Highlights, language: string) => pierre.isSupportedLanguage(language) || pierre.isRegisteredLanguage(language);
 /** A code block's language, as Pierre names them. */
-export const languageOf = (node: Node) => String(node.attrs.language ?? "").toLowerCase();
+/** What a block without a language is highlighted as, from its code: `CodeHighlightsOptions.guessLanguage`. */
+export type GuessLanguage = (code: string) => string | null;
+
+/** The language a block is highlighted in: its own, or else a guess for a block that takes one (an equation takes none). */
+export const languageOf = (node: Node, guess?: GuessLanguage) =>
+  String(node.attrs.language || (guess && "language" in node.attrs ? guess(node.textContent) : "") || "").toLowerCase();
 
 /** The theme of tokens from `from`: Pierre with `options`, or a language's tokens, made with them. */
 export function themeOf(from: Highlights | Tokens, options: HighlightsOptions): Theme {
@@ -68,6 +73,7 @@ export interface Highlighter {
   readonly pierre: Highlights;
   readonly theme: Theme;
   readonly tokenizers: Tokenizers;
+  readonly guess?: GuessLanguage;
 }
 
 /**
@@ -76,9 +82,15 @@ export interface Highlighter {
  * re-tokenized, and those the `touched` ranges cover (mapping dropped their decorations); any other
  * is tokenized whole. With `touched` null, it is tokenized whole whatever it was.
  */
-export function highlight({ pierre, theme, tokenizers }: Highlighter, node: Node, pos: number, touched: readonly [number, number][] | null, redraw: Redraw) {
+export function highlight(
+  { pierre, theme, tokenizers, guess }: Highlighter,
+  node: Node,
+  pos: number,
+  touched: readonly [number, number][] | null,
+  redraw: Redraw,
+) {
   const { decorations, remove, add } = redraw;
-  const language = languageOf(node);
+  const language = languageOf(node, guess);
   const text = node.textContent;
   const previousRoot = rootAt(decorations, node, pos);
   const previous = touched ? blockOf(previousRoot) : null;
@@ -135,9 +147,9 @@ export function unhighlight(doc: Node, touched: readonly [number, number][], { d
 }
 
 /** Paint the blocks of `language` whole, from the tokens `loadLanguage` gave, before Pierre is here. */
-export function paint(doc: Node, language: string, tokens: Tokens, theme: Theme, { decorations, remove, add }: Redraw) {
+export function paint(doc: Node, language: string, tokens: Tokens, theme: Theme, { decorations, remove, add }: Redraw, guess?: GuessLanguage) {
   codeBlocks(doc, (node, pos) => {
-    if (languageOf(node) !== language) return;
+    if (languageOf(node, guess) !== language) return;
     remove.push(...inBlock(decorations, node, pos));
     add.push(rootDecoration(node, pos, null, theme));
     for (const line of tokens(node.textContent, language).tokens) {

@@ -54,6 +54,22 @@ test("the block menu's search keeps focus: ↓ moves the highlight, Enter turns 
   await expect(text).toBeFocused();
 });
 
+test("the block menu's search finds colors as rows of their own, Brown text and Brown background, as Notion's does", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("paint me");
+  const line = text.locator(":scope > p", { hasText: "paint me" });
+  await page.keyboard.press("ControlOrMeta+/");
+  await expect(page.getByRole("searchbox", { name: "Search actions" })).toBeFocused();
+  await page.keyboard.type("brown");
+  const menu = page.getByRole("menu", { name: "Block" });
+  await expect(menu.getByRole("menuitemradio")).toHaveText([/Brown text$/, /Brown background$/]);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(line).toHaveAttribute("data-background", "brown");
+});
+
 test("text color from the toolbar applies to the selection and the menu shows it checked", async ({ page }) => {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");

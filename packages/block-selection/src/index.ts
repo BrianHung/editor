@@ -15,7 +15,15 @@ import { NodeSelection, Plugin, type SelectionBookmark } from "prosemirror-state
 import { Mapping } from "prosemirror-transform";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { announcer, defaultAnnounce } from "./announce";
-import { deleteBlockSelection, editBlockSelection, extendBlockSelection, moveBlockSelection, selectAllBlocks, selectBlockAtCursor } from "./commands";
+import {
+  clearBlockSelection,
+  deleteBlockSelection,
+  editBlockSelection,
+  extendBlockSelection,
+  moveBlockSelection,
+  selectAllBlocks,
+  selectBlockAtCursor,
+} from "./commands";
 import { cursorForInput, guardInput } from "./input";
 import { marquee, selectAcrossBlocks, shiftClick } from "./marquee";
 import { isBlockSelection } from "./selection";
@@ -134,6 +142,9 @@ export function defineBlockSelection({ marquee: box = true, margin = 120, typing
     ),
     defineKeymap({ "Mod-a": selectAllBlocks }),
     // Last, so an open menu, find or an equation takes Escape first.
-    withPriority(defineKeymap({ Escape: selectBlockAtCursor }), Priority.low),
+    withPriority(
+      defineKeymap({ Escape: (state, dispatch, view) => clearBlockSelection(state, dispatch, view) || selectBlockAtCursor(state, dispatch, view) }),
+      Priority.low,
+    ),
   );
 }

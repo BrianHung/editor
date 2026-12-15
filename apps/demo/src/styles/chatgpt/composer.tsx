@@ -6,6 +6,8 @@ import { Tooltip } from "@base-ui/react/tooltip";
 import { defineComposer, definePasteAsAttachment, newLineOnShiftEnter, recallOnArrows, sendOnEnter } from "@editor-components/composer";
 import { Composer as ComposerPrimitive } from "@editor-components/composer/react";
 import { indentCodeLines } from "@editor-components/code-block";
+import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
+import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { Priority, defineKeymap, indent, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
@@ -37,6 +39,7 @@ import { defineMessage, MessageComposer, useFilePicker } from "@/components/mess
 
 import type { StyleComposerProps } from "../style";
 import { HOVER } from "./colors";
+import { guessLanguage } from "./guess-language";
 import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, EFFORTS, insertApp, SearchHint, TOOLS, type Tool } from "./menus";
 
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#0285ff]";
@@ -62,7 +65,8 @@ const MODELS = [
  * runs past a line (`data-multiline`); then the text gets the top row to itself, and keeps it until
  * the box is emptied. `@` and `+` offer tools and apps, `/` commands, each as wide as the box. In a
  * box as narrow as a phone's the model button leaves the row, so the text has room, and its efforts
- * are in the `+` menu: CSS, by the box's width and the window's, not a check in script.
+ * are in the `+` menu: CSS, by the box's width and the window's, not a check in script. Empty, it
+ * shows Send, off, as ChatGPT's temporary chat does; `voiceWhenEmpty` shows Start Voice there instead.
  */
 export function ChatGPTComposer({
   placeholder = "Ask ChatGPT",
@@ -70,8 +74,13 @@ export function ChatGPTComposer({
   streaming,
   onStop,
   menuSide = "top",
+  voiceWhenEmpty = false,
   children,
-}: StyleComposerProps & { menuSide?: "top" | "bottom" }) {
+}: StyleComposerProps & {
+  menuSide?: "top" | "bottom";
+  /** Start Voice in Send's place while the box is empty and no tool is on, as some of ChatGPT's accounts have. Default false. */
+  voiceWhenEmpty?: boolean;
+}) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);
   const [effort, setEffort] = useState(1);
@@ -117,6 +126,8 @@ export function ChatGPTComposer({
         blocks: ["list", "quote", "code", "heading"],
         code: { indentUnit: "\t", pasteFromEditor: "lines", leaveOnClosingFence: true, leaveOnTripleEnter: false },
       }),
+      // A fence names no language here: the code is highlighted as what it looks like.
+      defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, options: { theme: cssVariablesTheme }, guessLanguage }),
     );
   });
 
@@ -160,8 +171,8 @@ export function ChatGPTComposer({
               <MessageComposer.Send
                 className={SEND}
                 idle={
-                  // While the box is empty, voice, unless a tool is on: then a send that's off.
-                  tool ? undefined : (
+                  // While the box is empty, a send that's off; or voice, where asked, unless a tool is on.
+                  tool || !voiceWhenEmpty ? undefined : (
                     <button type="button" aria-label="Start Voice" onMouseDown={(e) => e.preventDefault()} className={SEND}>
                       <SFWaveform size={15} />
                     </button>
@@ -171,8 +182,8 @@ export function ChatGPTComposer({
                 <SFArrowUp size={18} />
               </MessageComposer.Send>
             </MessageComposer.End>
-            {/* ⤢ at the top corner once the text runs past a line, as ChatGPT's. */}
-            <MessageComposer.Expand className="absolute top-2 right-2 hidden group-data-multiline/composer:flex" />
+            {/* ⤢ at the top corner once the text runs past a line, as ChatGPT's: its arrows ↗↙. */}
+            <MessageComposer.Expand className="absolute top-2 right-2 hidden group-data-multiline/composer:flex [&_svg]:-scale-x-100" />
             <ChatGPTMenus anchor={box} side={menuSide} />
             {children}
           </MessageComposer>

@@ -172,6 +172,20 @@ for (const style of ["Claude", "ChatGPT"] as const) {
   });
 }
 
+test("Claude: a reply's actions show once it has ended, and the mark only under the last reply", async ({ page }) => {
+  const { scene } = await box(page, "Claude", 1);
+  const actions = scene.locator("[data-slot=reply-actions]");
+  const replies = await actions.count();
+  await expect(scene.locator("[data-slot=reply-mark]")).toHaveCount(1);
+  await page.keyboard.type("Tell me more");
+  await page.keyboard.press("Enter");
+  await expect(scene.getByRole("button", { name: "Stop" })).toBeVisible();
+  await expect(actions).toHaveCount(replies);
+  await expect(scene.locator("[data-slot=reply-mark]")).toHaveCount(1);
+  await scene.getByRole("button", { name: "Stop" }).click();
+  await expect(actions).toHaveCount(replies + 1);
+});
+
 test("Claude: ```js and Shift+Enter starts code in that language, highlighted; `> ` quotes; ⌘B and ⌘I do nothing", async ({ page }) => {
   const { text } = await box(page, "Claude");
   await page.keyboard.type("```js");
@@ -189,6 +203,28 @@ test("Claude: ```js and Shift+Enter starts code in that language, highlighted; `
   await page.keyboard.press("ControlOrMeta+b");
   await page.keyboard.press("ControlOrMeta+i");
   await expect(text.locator("strong, em")).toHaveCount(0);
+});
+
+test("Claude: ``` and a space open code at once, dark in light mode as Claude's, 14/21 on One Dark's panel", async ({ page }) => {
+  const { text } = await box(page, "Claude");
+  await page.keyboard.type("``` const a = 1");
+  const code = text.locator("pre");
+  await expect(code).toHaveText("const a = 1");
+  expect(await code.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color, getComputedStyle(el).borderRadius])).toEqual([
+    "rgb(40, 44, 52)",
+    "rgb(171, 178, 191)",
+    "6px",
+  ]);
+});
+
+test("ChatGPT: code is highlighted as what it looks like, the fence's word kept in it", async ({ page }) => {
+  const { text } = await box(page, "ChatGPT");
+  await page.keyboard.type("```js");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("const a = 'b'");
+  const code = text.locator("pre");
+  await expect(code).toHaveText("js\nconst a = 'b'");
+  await expect.poll(() => code.locator("[data-code-token]").count()).toBeGreaterThan(0);
 });
 
 test("Claude: undo takes back a word at a time", async ({ page }) => {

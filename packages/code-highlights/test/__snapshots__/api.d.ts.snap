@@ -11,6 +11,7 @@ interface CodeHighlightsOptions {
         default: HighlightsLanguage;
     }>;
     options?: HighlightsOptions;
+    guessLanguage?: (code: string) => string | null;
 }
 declare const codeTokens: {
     readonly text: "currentColor";

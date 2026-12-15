@@ -108,23 +108,28 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-4">
             <div className="mx-auto flex max-w-[768px] flex-col gap-6 pt-4 pb-6">
-              {messages.map((m) =>
+              {messages.map((m, index) =>
                 m.role === "user" ? (
                   <Message key={m.id} variant="bubble" extension={VIEW} content={m.doc} markdown={m.markdown} />
                 ) : (
                   <div key={m.id}>
                     <Message extension={VIEW} markdown={m.markdown ?? ""} streaming={m.streaming} />
-                    <div className="-ml-1.5 mt-2 flex items-center" style={{ color: MUTED }} aria-hidden>
-                      {[SFDocumentOnDocument, SFSpeakerWave2, SFHandThumbsup, SFHandThumbsdown, SFArrowClockwise].map((Icon, i) => (
-                        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons
-                        <span key={i} className={`flex size-6 items-center justify-center rounded-[6px] ${HOVER}`}>
-                          <Icon size={14} />
-                        </span>
-                      ))}
-                    </div>
-                    <span className="mt-2 block w-fit">
-                      <Spark size={28} />
-                    </span>
+                    {/* As Claude's: the actions once the reply has ended, and the mark under the last reply alone. */}
+                    {!m.streaming && (
+                      <div data-slot="reply-actions" className="-ml-1.5 mt-2 flex items-center" style={{ color: MUTED }} aria-hidden>
+                        {[SFDocumentOnDocument, SFSpeakerWave2, SFHandThumbsup, SFHandThumbsdown, SFArrowClockwise].map((Icon, i) => (
+                          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons
+                          <span key={i} className={`flex size-6 items-center justify-center rounded-[6px] ${HOVER}`}>
+                            <Icon size={14} />
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {index === messages.length - 1 && (
+                      <span data-slot="reply-mark" className="mt-2 block w-fit">
+                        <Spark size={28} />
+                      </span>
+                    )}
                   </div>
                 ),
               )}

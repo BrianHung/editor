@@ -206,12 +206,13 @@
     color: var(--editor-code-foreground);
     padding: var(--editor-code-inline-padding);
     font-family: var(--editor-font-mono);
-    font-size: 0.85em;
+    font-size: var(--editor-code-inline-font-size, 0.85em);
     line-height: var(--editor-code-inline-line-height, inherit);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
     border-radius: var(--editor-code-block-radius, var(--editor-radius));
     background: var(--editor-code-block-background, var(--editor-code-background));
+    color: var(--editor-code-block-foreground, inherit);
     padding: var(--editor-code-block-padding-block) var(--editor-code-block-padding-inline);
     font-family: var(--editor-font-mono);
     font-size: var(--editor-code-block-font-size, 0.85em);

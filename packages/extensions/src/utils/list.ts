@@ -1,8 +1,8 @@
 import { chainCommands, joinTextblockBackward } from "prosemirror-commands";
-import { type Node, NodeRange, type NodeType } from "prosemirror-model";
+import { Fragment, type Node, NodeRange, type NodeType } from "prosemirror-model";
 import { findWrapping } from "prosemirror-transform";
 import { liftListItem, sinkListItem, wrapInList, wrapRangeInList } from "prosemirror-schema-list";
-import { type Command, type EditorState, TextSelection } from "prosemirror-state";
+import { type Command, type EditorState, TextSelection, type Transaction } from "prosemirror-state";
 import { sharedAttrs } from "./schema";
 
 /** Whether `node` is a list that holds `list_item`s: bullets, numbers, a toggle list. */
@@ -35,8 +35,45 @@ export const forListItem =
 /** Nest the list item at the selection one level deeper: `indent`'s handler in a list (Tab). */
 export const indentListItem: Command = forListItem(sinkListItem);
 
-/** Move the list item at the selection one level out, or out of its list: `outdent`'s handler (Shift+Tab). */
-export const outdentListItem: Command = forListItem(liftListItem);
+/**
+ * Move the list item at the selection one level out, or out of its list (Shift+Tab). Items lifted
+ * into a list of another kind keep their own, as Notion's do: a bullet out of a toggle stays a bullet,
+ * the toggle list split around it.
+ */
+export const outdentListItem: Command = (state, dispatch, view) => {
+  const item = state.schema.nodes.list_item;
+  if (!item) return false;
+  const { $from, $to } = state.selection;
+  const range = $from.blockRange($to, (node) => node.firstChild?.type === item);
+  const into = range && range.depth >= 2 && $from.node(range.depth - 1).type === item ? $from.node(range.depth - 2) : null;
+  if (!range || !into || into.type === range.parent.type || !dispatch) return liftListItem(item)(state, dispatch, view);
+  const lifted: Transaction[] = [];
+  if (!liftListItem(item)(state, (tr) => void lifted.push(tr), view) || !lifted[0]) return false;
+  dispatch(keepListKind(lifted[0], range.parent).scrollIntoView());
+  return true;
+};
+
+/** `tr` with the items it lifted, where its selection is, split out of their new list into one like `own`. */
+function keepListKind(tr: Transaction, own: Node): Transaction {
+  const { $from, $to, from, to } = tr.selection;
+  const depth = $from.depth - 2;
+  if (depth < 0 || $from.node(depth + 1).type !== own.type.schema.nodes.list_item || $from.sharedDepth(to) < depth) return tr;
+  const list = $from.node(depth);
+  const first = $from.index(depth);
+  const last = $to.index(depth);
+  const items: Node[] = [];
+  list.forEach((child) => {
+    items.push(child);
+  });
+  const before = items.slice(0, first);
+  const after = items.slice(last + 1);
+  const parts = [...(before.length ? [list.copy(Fragment.from(before))] : []), own.copy(Fragment.from(items.slice(first, last + 1)))];
+  if (after.length) parts.push(list.copy(Fragment.from(after)));
+  // The lifted items move by the new list's opening, and the close and open of the list split before them.
+  const shift = before.length ? 2 : 0;
+  tr.replaceWith($from.before(depth), $from.after(depth), parts);
+  return tr.setSelection(TextSelection.between(tr.doc.resolve(from + shift), tr.doc.resolve(to + shift)));
+}
 
 /**
  * Wrap the selected blocks in a list of `type`, an item each, the textblocks among them that aren't

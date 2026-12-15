@@ -157,7 +157,9 @@ export function slashCompletions({
       // On a line with text, a search also offers to turn the line itself into a kind, as Notion's does.
       const turnInto = blocks.flatMap((row, i) => {
         const command = !types[i]?.insert && types[i]?.turnInto;
-        return command ? [{ ...row, id: `turn-into-${row.id}`, label: `Turn into ${row.label}`, apply: runBlock(command) }] : [];
+        return command
+          ? [{ ...row, id: `turn-into-${row.id}`, keywords: [...(row.keywords ?? []), "turn into"], detail: "Turn into", apply: runBlock(command) }]
+          : [];
       });
       made = { blocks, found: filtered(blocks), turnInto: filtered(turnInto), suggested: suggested?.(types) ?? [] };
       rows.set(all, made);
@@ -186,7 +188,7 @@ export function slashCompletions({
 
 /** A block's row: its icon on a tile, its label and description, and its Markdown and keys. */
 export function BlockRow({ option }: { option: CompletionOption<BlockCompletion> }) {
-  const { icon, description, shortcut, markdown } = option.completion;
+  const { icon, description, shortcut, markdown, detail } = option.completion;
   return (
     <>
       <span className="flex size-(--editor-menu-icon-size) flex-none items-center justify-center rounded-editor-menu-icon border border-editor-menu-icon-border bg-editor-menu-icon-background text-editor-menu-icon-foreground">
@@ -195,6 +197,8 @@ export function BlockRow({ option }: { option: CompletionOption<BlockCompletion>
       {/* The description goes under the label (block), after it (inline) or nowhere (none), as the style says. */}
       <span className="min-w-0 flex-1 truncate">
         <MenuLabel option={option} />
+        {/* What it does to the line, when not making a block: "Turn into". */}
+        {detail && <span className="text-editor-menu-muted"> · {detail}</span>}
         {description && (
           <>
             {" "}
