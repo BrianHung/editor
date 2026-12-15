@@ -12,6 +12,20 @@ export const selectBlockAtCursor: Command = (state, dispatch) => {
   return true;
 };
 
+/**
+ * Clear selected blocks, as a second Escape does in Notion: nothing stays selected, the cursor left at
+ * the start of the head block for when the text is focused again.
+ */
+export const clearBlockSelection: Command = (state, dispatch, view) => {
+  const { selection } = state;
+  if (!isBlockSelection(selection)) return false;
+  if (dispatch) {
+    dispatch(state.tr.setSelection(Selection.findFrom(state.doc.resolve(selection.headBlock), 1) ?? Selection.atStart(state.doc)));
+    view?.dom.blur();
+  }
+  return true;
+};
+
 /** The start of the sibling of the block at `pos` in `dir`, or null at the edge of their container or a fixed node (a page's title). */
 function sibling(doc: Node, pos: number, dir: -1 | 1): number | null {
   const $pos = doc.resolve(pos);

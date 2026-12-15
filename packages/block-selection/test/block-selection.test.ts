@@ -52,6 +52,18 @@ test("from the keyboard: Escape selects the block, Shift-arrows grow and shrink 
   expect(texts(view.state.selection)).toEqual(["one", "two", "three", "four"]);
 });
 
+test("a second Escape clears the selected blocks, as in Notion, leaving nothing selected", () => {
+  const { view, press } = page(doc(p("one"), p("tw<a>o"), p("three")));
+  view.focus();
+  press("Escape");
+  press("Shift-ArrowDown");
+  expect(texts(view.state.selection)).toEqual(["two", "three"]);
+  expect(press("Escape")).toBe(true);
+  expect(view.state.selection).toBeInstanceOf(TextSelection);
+  expect(view.state.selection.$from.parent.textContent).toBe("three");
+  expect(view.hasFocus()).toBe(false);
+});
+
 test("an app makes one with BlockSelection.create, reads it back from JSON, and it maps past edits around it", () => {
   const { view } = page("<p>one</p><p>two</p><p>three</p>");
   const { doc } = view.state;

@@ -1,3 +1,5 @@
+import { addComment, defineComments } from "@editor-components/comments";
+import { union } from "@editor-components/core";
 import { useState } from "react";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { providers } from "@/components/ui/embed-providers";
@@ -21,13 +23,15 @@ const mentions: MentionSection[] = [
   },
 ];
 
-// Links from these sites embed; the package names none.
-const extension = definePage({ embeds: { providers } });
+// Links from these sites embed; the package names none. Comments keep their text highlighted.
+const extension = union(definePage({ embeds: { providers } }), defineComments());
 
 export function PageEditorDemo() {
   // Comment, in the toolbar and each block's menu, opens a box under the text; sending hands you
-  // the comment with the text still selected: anchor a thread to it (`addComment` from @editor-components/comments).
+  // the comment with the text still selected, anchored here to it with `addComment`, which keeps the
+  // text highlighted through every edit. Your app keeps the thread under the same id.
   const [comment, setComment] = useState<string | null>(null);
+  const [count, setCount] = useState(0);
   return (
     <div className="flex w-full max-w-xl flex-col gap-2">
       <PageEditor
@@ -37,12 +41,17 @@ export function PageEditorDemo() {
         onCommentSend={(view, { text }) => {
           const { from, to } = view.state.selection;
           setComment(`Comment on “${view.state.doc.textBetween(from, to, " ")}”: ${text}`);
+          addComment(crypto.randomUUID())(view.state, view.dispatch);
+          setCount((n) => n + 1);
         }}
         defaultContent="<h2>Launch plan</h2><p>Type <code>/</code> for blocks, or select text for the toolbar.</p><ul><li><p>Write the announcement</p></li><li><p>Record the demo</p></li></ul><p></p>"
       />
       {comment && (
-        <p data-slot="comment-on" className="pl-10 text-muted-foreground text-sm">
-          {comment}
+        <p className="flex gap-2 pl-10 text-muted-foreground text-sm">
+          <span data-slot="comment-count" className="flex-none font-medium">
+            {count} {count === 1 ? "comment" : "comments"}
+          </span>
+          <span data-slot="comment-on">{comment}</span>
         </p>
       )}
     </div>

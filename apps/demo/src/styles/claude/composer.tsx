@@ -228,7 +228,7 @@ const claudeMessage = () =>
     withPriority(defineNodeComponents({ mention: ClaudeMention }), Priority.high),
     // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
     // sends, Shift+Enter is a new line; ⌘B and ⌘I do nothing, and ⌘K is the app's search; a long
-    // paste is a file; lists, quotes and code, which ```lang and Shift+Enter starts, highlighted;
+    // paste is a file; lists, quotes and code, which ``` and a space (or ```lang and Shift+Enter) starts, highlighted;
     // undo a word at a time.
     defineComposer({ attachments: true }),
     definePasteAsAttachment(),
@@ -239,7 +239,7 @@ const claudeMessage = () =>
     defineMessage({
       blocks: ["list", "quote", "code"],
       // Tab leaves the box, as on claude.ai.
-      code: { fenceOn: "enter", leaveOnClosingFence: true, leaveOnTripleEnter: false, indentUnit: null },
+      code: { fenceOn: "space", leaveOnClosingFence: true, leaveOnTripleEnter: false, indentUnit: null },
       // A pasted table as tab-separated lines, as claude.ai takes one.
       tableText: "lines",
       history: { groupWords: true },

@@ -306,8 +306,8 @@ const codeOf = (node: Node | null | undefined) => (node?.type.name === "code_fig
  * A block's actions, in `BlockHandle.MenuContent` or `BlockActionsButton`: a search field, a section
  * for its kind (Turn into, Color; for code its caption, Copy code, Wrap code and Language), then Copy
  * link, Duplicate, Move, Delete, the host's comment, suggestion and own actions (`children`), and a
- * footer with who last edited it and how long it is. While searching, the kinds Turn into offers are
- * rows of their own. Needs `defineBlockActions` and `defineColor`, as `defineBasicExtension` has;
+ * footer with who last edited it and how long it is. While searching, the kinds Turn into offers and
+ * the colors are rows of their own. Needs `defineBlockActions` and `defineColor`, as `defineBasicExtension` has;
  * Copy link needs `defineBlockIds`.
  */
 export function BlockMenuItems(props: BlockMenuItemsProps) {
@@ -363,6 +363,24 @@ function Items({
     </EditorMenuRadioGroup>
   );
 
+  // While searching, the colors are rows of their own, "Brown text" and "Brown background", as Notion's are.
+  const colorItems = (
+    <ColorItems
+      palette={palette}
+      text={current.text}
+      background={current.background}
+      recent={searching ? undefined : recentColors}
+      onText={(color) => {
+        rememberColor({ kind: "text", color });
+        run(current.whole ? sequence(selectBlocks(block), setBlockColor({ color })) : onBlock(block, setColor(color), { text: true }));
+      }}
+      onBackground={(color) => {
+        rememberColor({ kind: "background", color });
+        run(current.whole ? sequence(selectBlocks(block), setBlockColor({ background: color })) : onBlock(block, setBackground(color), { text: true }));
+      }}
+    />
+  );
+
   const kindItems = (
     <>
       {kinds.length > 0 &&
@@ -408,29 +426,17 @@ function Items({
           <LanguageSubmenu block={block} language={info.language} run={run} submenuProps={submenuProps} />
         </>
       ) : (
-        schema.marks.color && (
+        schema.marks.color &&
+        (searching ? (
+          colorItems
+        ) : (
           <EditorSubmenu>
             <EditorSubmenuTrigger icon={<EditorIcons.color className={icon} />}>Color</EditorSubmenuTrigger>
             <EditorMenuContent side="right" align="start" data-menu="color" className="w-[var(--editor-color-menu-width,auto)]" {...submenuProps}>
-              <ColorItems
-                palette={palette}
-                text={current.text}
-                background={current.background}
-                recent={recentColors}
-                onText={(color) => {
-                  rememberColor({ kind: "text", color });
-                  run(current.whole ? sequence(selectBlocks(block), setBlockColor({ color })) : onBlock(block, setColor(color), { text: true }));
-                }}
-                onBackground={(color) => {
-                  rememberColor({ kind: "background", color });
-                  run(
-                    current.whole ? sequence(selectBlocks(block), setBlockColor({ background: color })) : onBlock(block, setBackground(color), { text: true }),
-                  );
-                }}
-              />
+              {colorItems}
             </EditorMenuContent>
           </EditorSubmenu>
-        )
+        ))
       )}
     </>
   );

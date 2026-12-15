@@ -29,10 +29,10 @@ const loadedEffect = defineEffect<Highlights>();
 /** A language's tokens came before Pierre, with the options they were made with: paint its blocks. */
 const paintEffect = defineEffect<{ language: string; tokens: Tokens; options: HighlightsOptions }>();
 
-function init(doc: Node, { highlights, options }: CodeHighlightsOptions): HighlightState {
+function init(doc: Node, { highlights, options, guessLanguage: guess }: CodeHighlightsOptions): HighlightState {
   const tokenizers = new Tokenizers();
   if (typeof highlights !== "function") {
-    const highlighter = { pierre: highlights, theme: themeOf(highlights, options ?? defaultOptions(highlights)), tokenizers };
+    const highlighter = { pierre: highlights, theme: themeOf(highlights, options ?? defaultOptions(highlights)), tokenizers, guess };
     const redraw: Redraw = { decorations: DecorationSet.empty, remove: [], add: [] };
     codeBlocks(doc, (node, pos) => highlight(highlighter, node, pos, null, redraw));
     return {
@@ -46,12 +46,13 @@ function init(doc: Node, { highlights, options }: CodeHighlightsOptions): Highli
   }
   const languages = new Set<string>();
   codeBlocks(doc, (node) => {
-    if (languageOf(node)) languages.add(languageOf(node));
+    const language = languageOf(node, guess);
+    if (language) languages.add(language);
   });
   return { decorations: DecorationSet.empty, pierre: null, theme: null, languages, edited: false, tokenizers };
 }
 
-function apply(tr: Transaction, value: HighlightState, { options }: CodeHighlightsOptions): HighlightState {
+function apply(tr: Transaction, value: HighlightState, { options, guessLanguage: guess }: CodeHighlightsOptions): HighlightState {
   let { pierre, theme } = value;
   const painted: { language: string; tokens: Tokens }[] = [];
   for (const effect of effectsIn(tr)) {
@@ -70,7 +71,7 @@ function apply(tr: Transaction, value: HighlightState, { options }: CodeHighligh
   const { tokenizers } = value;
   unhighlight(tr.doc, touched, redraw);
   if (pierre && theme) {
-    const highlighter = { pierre, theme, tokenizers };
+    const highlighter = { pierre, theme, tokenizers, guess };
     if (!value.pierre) codeBlocks(tr.doc, (node, pos) => highlight(highlighter, node, pos, null, redraw));
     else codeBlocksTouched(tr.doc, touched, (node, pos) => highlight(highlighter, node, pos, touched, redraw));
     return { decorations: settle(tr.doc, redraw), pierre, theme, languages: value.languages, edited: false, tokenizers };
@@ -79,10 +80,10 @@ function apply(tr: Transaction, value: HighlightState, { options }: CodeHighligh
   let { languages, edited } = value;
   codeBlocksTouched(tr.doc, touched, (node) => {
     edited = true;
-    const language = languageOf(node);
+    const language = languageOf(node, guess);
     if (language && !languages.has(language)) languages = new Set(languages).add(language);
   });
-  if (theme) for (const { language, tokens } of painted) paint(tr.doc, language, tokens, theme, redraw);
+  if (theme) for (const { language, tokens } of painted) paint(tr.doc, language, tokens, theme, redraw, guess);
   return { decorations: settle(tr.doc, redraw), pierre: null, theme, languages, edited, tokenizers };
 }
 

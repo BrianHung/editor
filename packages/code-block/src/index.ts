@@ -102,10 +102,11 @@ export interface CodeBlockOptions {
    */
   pasteFromEditor?: "code" | "lines";
   /**
-   * When ```` ``` ```` makes a block: `"backticks"`, as the third is typed (the default), or
-   * `"enter"`, on Enter after it, taking the language typed after the fence: ```` ```js ````.
+   * When ```` ``` ```` makes a block: `"backticks"`, as the third is typed (the default); `"enter"`,
+   * on Enter after it, taking the language typed after the fence: ```` ```js ````; or `"space"`, on
+   * a space after it as well as on Enter, as a chat box does.
    */
-  fenceOn?: "backticks" | "enter";
+  fenceOn?: "backticks" | "enter" | "space";
   /**
    * What Tab indents code by, and Shift+Tab takes off: two spaces by default, or `"\t"`; null leaves
    * both keys to the page, where Tab moves focus on (and so does `""`).
@@ -147,9 +148,14 @@ export function defineCodeBlock({
     defineKeymap({ "Mod-Enter": exitCode, "Mod-Alt-c": setCodeBlock }),
     leaveOnArrowDown ? defineKeymap({ ArrowDown: leaveCodeBelow }) : union(),
     definePlugin(languageMenuPlugin()),
-    fenceOn === "enter"
-      ? enter.handler(fenceOnEnter(language))
-      : defineInputRule(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }))),
+    fenceOn === "backticks"
+      ? defineInputRule(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() })))
+      : enter.handler(fenceOnEnter(language)),
+    fenceOn === "space"
+      ? defineInputRule(
+          () => new InputRule(/^```([\w+#.-]*) $/, (state, match, start, end) => fenceToCode(state, start, end, { language: language(match[1] ?? "") })),
+        )
+      : union(),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
     withPriority(definePlugin(vscodePastePlugin(pasteFromEditor)), Priority.high),
     blockTypes.of({

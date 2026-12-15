@@ -149,6 +149,7 @@ const SECTIONS: Record<string, { name: string; rank: number }> = {
 const SUGGESTED: Record<string, string | undefined> = { "to-do-list": undefined, "heading-2": undefined, callout: undefined, "math-block": "New" };
 
 const COLUMNS = ["columns-2", "columns-3", "columns-4", "columns-5"];
+const TOGGLE_HEADINGS = ["toggle-heading-1", "toggle-heading-2", "toggle-heading-3", "toggle-heading-4"];
 /** Notion's sections, by block type; the rest are basic blocks. */
 const GROUP: Record<string, string> = {
   image: "Media",
@@ -158,11 +159,11 @@ const GROUP: Record<string, string> = {
   embed: "Media",
   "table-of-contents": "Advanced blocks",
   "math-block": "Advanced blocks",
-  ...Object.fromEntries(COLUMNS.map((id) => [id, "Advanced blocks"])),
+  ...Object.fromEntries([...TOGGLE_HEADINGS, ...COLUMNS].map((id) => [id, "Advanced blocks"])),
   "math-inline": "Inline",
   date: "Inline",
 };
-// Notion's own order: text and headings, the lists, then the boxes.
+// Notion's own order: text and headings, the lists, then the boxes; toggle headings with the advanced blocks.
 const ORDER = [
   "text",
   "heading-1",
@@ -173,10 +174,6 @@ const ORDER = [
   "numbered-list",
   "to-do-list",
   "toggle-list",
-  "toggle-heading-1",
-  "toggle-heading-2",
-  "toggle-heading-3",
-  "toggle-heading-4",
   "callout",
   "quote",
   "table",
@@ -188,6 +185,7 @@ const ORDER = [
   "embed",
   "table-of-contents",
   "math-block",
+  ...TOGGLE_HEADINGS,
   ...COLUMNS,
   "math-inline",
   "date",

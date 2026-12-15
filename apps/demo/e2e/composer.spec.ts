@@ -32,7 +32,7 @@ for (const { name, viewport } of sizes)
 
       test("ChatGPT: one row, then the text's own row once it wraps; the model leaves on a phone", async ({ page }) => {
         const { region, composer } = await scene(page, "ChatGPT");
-        const send = region.getByRole("button", { name: "Start Voice" });
+        const send = region.getByRole("button", { name: "Send" });
         expect(await inside(send, composer)).toBe(true);
         await expect(region.getByRole("button", { name: "Select ChatGPT model" })).toBeVisible({ visible: !phone });
         await region.getByLabel("Ask ChatGPT").click();

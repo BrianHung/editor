@@ -121,6 +121,28 @@ test('with fenceOn "enter", ``` stays text until Enter, and the block takes the 
   expect(other.doc()).toBe('doc(code_block("y"))');
 });
 
+test('with fenceOn "space", ``` and a space open a block at once, in the language typed between; Enter still does', () => {
+  const { type, doc, view } = plain({ fenceOn: "space", defaultLanguage: "ts" });
+  type("```");
+  expect(doc()).toBe('doc(paragraph("```"))');
+  type(" const a");
+  expect(doc()).toBe('doc(code_block("const a"))');
+  expect(view.state.doc.firstChild!.attrs.language).toBe("typescript");
+  const named = plain({ fenceOn: "space" });
+  named.type("```js x");
+  expect(named.doc()).toBe('doc(code_block("x"))');
+  expect(named.view.state.doc.firstChild!.attrs.language).toBe("javascript");
+  const entered = plain({ fenceOn: "space" });
+  entered.type("```py");
+  entered.press("Enter");
+  entered.type("y");
+  expect(entered.doc()).toBe('doc(code_block("y"))');
+  // Not inside a line of text.
+  const inline = plain({ fenceOn: "space" });
+  inline.type("a ``` b");
+  expect(inline.doc()).toBe('doc(paragraph("a ``` b"))');
+});
+
 test("indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null leaves both keys to the page", () => {
   const { type, press, doc } = plain({ indentUnit: "\t" });
   type("```a");

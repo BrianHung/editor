@@ -163,3 +163,10 @@ test("in a padded editor, a box dragged in the padding selects the blocks beside
   await expect(selected).toHaveCount(0);
   await page.mouse.up();
 });
+
+test("a second Escape clears the selected blocks, as Notion's does: none stays selected", async ({ page }) => {
+  const { text } = await selectTwo(page);
+  await page.keyboard.press("Escape");
+  await expect(text.locator("[data-block-selected]")).toHaveCount(0);
+  await expect(text).not.toBeFocused();
+});

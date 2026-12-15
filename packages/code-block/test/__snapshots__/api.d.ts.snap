@@ -44,7 +44,7 @@ interface CodeBlockOptions {
     leaveOnArrowDown?: boolean;
     leaveOnClosingFence?: boolean;
     pasteFromEditor?: "code" | "lines";
-    fenceOn?: "backticks" | "enter";
+    fenceOn?: "backticks" | "enter" | "space";
     indentUnit?: string | null;
     captions?: boolean;
 }

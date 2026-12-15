@@ -11,10 +11,11 @@ async function chatgpt(page: Page) {
   return { scene, box };
 }
 
-test("ChatGPT's box is one line until the text needs two, and the voice button turns into send", async ({ page }) => {
+test("ChatGPT's box is one line until the text needs two, and its send, off while empty, turns on", async ({ page }) => {
   const { scene, box } = await chatgpt(page);
   const composer = scene.locator("[data-slot=message-composer]");
-  await expect(scene.getByRole("button", { name: "Start Voice" })).toBeVisible();
+  await expect(scene.getByRole("button", { name: "Start Voice" })).toHaveCount(0);
+  await expect(scene.getByRole("button", { name: "Send" })).toBeDisabled();
   expect((await composer.boundingBox())!.height).toBe(52);
   await page.keyboard.type("hi");
   await expect(scene.getByRole("button", { name: "Send" })).toBeEnabled();
