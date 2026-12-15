@@ -218,7 +218,9 @@ const claudeMessage = () =>
     editLink.bind([]),
     defineMessage({
       blocks: ["list", "quote", "code"],
-      code: { fenceOn: "enter", leaveOnClosingFence: true, leaveOnTripleEnter: false },
+      code: { fenceOn: "enter", leaveOnClosingFence: true, leaveOnTripleEnter: false, indentUnit: null },
+      // A pasted table as tab-separated lines, as claude.ai takes one; Tab leaves the box, as there.
+      tableText: "lines",
       history: { groupWords: true },
     }),
     defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),

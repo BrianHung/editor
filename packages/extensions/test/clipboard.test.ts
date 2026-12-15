@@ -536,6 +536,13 @@ describe("in a message box: no tables, a line per block", () => {
     );
   });
 
+  test('with tableText: "lines", a pasted table comes in a line per row, its cells a tab apart', () => {
+    const ed = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineClipboard({ tableText: "lines" })), "<p></p>"));
+    ed.select(1);
+    paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><p>Ada</p><p>L</p></td><td>36</td></tr></table>" });
+    expect(ed.view.state.doc.toString()).toBe('doc(paragraph("Name\\tAge"), paragraph("Ada L\\t36"))');
+  });
+
   test("with tables in the schema, a pasted table is a table", () => {
     const ed = editor();
     ed.select(1);

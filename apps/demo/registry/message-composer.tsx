@@ -6,12 +6,13 @@ import { union } from "@editor-components/core";
 import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
 import { defineBlockquote } from "@editor-components/extensions/blockquote";
 import { defineBold } from "@editor-components/extensions/bold";
-import { defineClipboard } from "@editor-components/extensions/clipboard";
+import { defineClipboard, type TableText } from "@editor-components/extensions/clipboard";
 import { defineCode } from "@editor-components/extensions/code";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineGapCursor } from "@editor-components/extensions/gap-cursor";
 import { defineHardBreak } from "@editor-components/extensions/hard-break";
 import { defineHeading } from "@editor-components/extensions/heading";
+import { defineTable } from "@editor-components/table";
 import { defineHistory, type HistoryOptions } from "@editor-components/extensions/history";
 import { defineItalic } from "@editor-components/extensions/italic";
 import { defineLink } from "@editor-components/extensions/link";
@@ -33,8 +34,8 @@ import { cn } from "@/lib/utils";
 
 export { useComposer };
 
-/** A block a message can hold beyond paragraphs: lists, quotes, code blocks and headings. */
-export type MessageBlock = "list" | "quote" | "code" | "heading";
+/** A block a message can hold beyond paragraphs: lists, quotes, code blocks, headings and tables. */
+export type MessageBlock = "list" | "quote" | "code" | "heading" | "table";
 
 export interface MessageOptions {
   /** Options for `defineMentions`: more kinds (`channel`), what Backspace after one does. */
@@ -53,6 +54,8 @@ export interface MessageOptions {
   code?: CodeBlockOptions;
   /** Options for `defineHistory`: undo a word at a time (`groupWords`). */
   history?: HistoryOptions;
+  /** How a table pasted without `"table"` in `blocks` comes in: a Markdown table (the default), or tab-separated `"lines"`. */
+  tableText?: TableText;
 }
 
 /**
@@ -61,7 +64,7 @@ export interface MessageOptions {
  * `defineComposer()`, whose keys send: Enter sends and Shift+Enter starts a line, unless a key
  * behaviour beside it moves them: `union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`.
  */
-export function defineMessage({ mentions, blocks = ["list", "quote", "code"], code, history }: MessageOptions = {}) {
+export function defineMessage({ mentions, blocks = ["list", "quote", "code"], code, history, tableText }: MessageOptions = {}) {
   return union(
     defineDoc(),
     defineText(),
@@ -70,6 +73,8 @@ export function defineMessage({ mentions, blocks = ["list", "quote", "code"], co
     blocks.includes("quote") ? defineBlockquote() : union(),
     blocks.includes("code") ? defineCodeBlock({ leaveOnTripleEnter: true, leaveOnArrowDown: true, ...code }) : union(),
     blocks.includes("heading") ? defineHeading({ levels: 3 }) : union(),
+    // A table pasted in stays one; without, it comes in as a Markdown table.
+    blocks.includes("table") ? defineTable({ resizable: false, stickyHeader: false }) : union(),
     defineHardBreak(),
     defineBold(),
     defineItalic(),
@@ -81,7 +86,7 @@ export function defineMessage({ mentions, blocks = ["list", "quote", "code"], co
     defineMentions(mentions),
     defineMentionViews(),
     // Copied out a line per block, as Shift+Enter makes them; a pasted table as a Markdown table.
-    defineClipboard({ plainText: "lines" }),
+    defineClipboard({ plainText: "lines", tableText }),
     defineHistory(history),
     defineSelectionSync(),
     // A cursor before a code block that starts the message.

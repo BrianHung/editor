@@ -95,16 +95,23 @@ function todoItems(doc: Document) {
   }
 }
 
+/** How a table pasted into an editor without tables is written: a Markdown table, or a line per row, its cells a tab apart. */
+export type TableText = "markdown" | "lines";
+
 /**
- * A table as a Markdown table, for an editor without tables: a paragraph a row, its first row the
- * header, so it stays readable and a model reads it as a table. A cell's lines join with a space.
+ * Tables as text, for an editor without tables: a paragraph a row, as a Markdown table, its first
+ * row the header, so it stays readable and a model reads it as one, or as tab-separated lines, as a
+ * spreadsheet copies them. A cell's lines join with a space.
  */
-function tablesAsMarkdown(doc: Document) {
+function tablesAsText(doc: Document, as: TableText) {
   for (const table of doc.body.querySelectorAll("table")) {
     // A cell's blocks and line breaks a space apart, not run together.
     for (const block of table.querySelectorAll(":is(td, th) :is(p, div, li, br)")) block.after(" ");
     const rows = [...table.querySelectorAll("tr")].map((row) =>
-      [...row.querySelectorAll(":scope > :is(td, th)")].map((cell) => (cell.textContent ?? "").trim().replace(/\s+/g, " ").replaceAll("|", "\\|")),
+      [...row.querySelectorAll(":scope > :is(td, th)")].map((cell) => {
+        const text = (cell.textContent ?? "").trim().replace(/\s+/g, " ");
+        return as === "markdown" ? text.replaceAll("|", "\\|") : text;
+      }),
     );
     const width = Math.max(0, ...rows.map((cells) => cells.length));
     if (!width) {
@@ -113,13 +120,14 @@ function tablesAsMarkdown(doc: Document) {
     }
     const line = (cells: string[]) => {
       const p = doc.createElement("p");
-      // Its spaces kept, as ProseMirror reads text marked `pre`.
+      // Its spaces and tabs kept, as ProseMirror reads text marked `pre`.
       p.style.whiteSpace = "pre-wrap";
-      p.textContent = `| ${Array.from({ length: width }, (_, i) => cells[i] ?? "").join(" | ")} |`;
+      const all = Array.from({ length: width }, (_, i) => cells[i] ?? "");
+      p.textContent = as === "markdown" ? `| ${all.join(" | ")} |` : cells.join("\t");
       return p;
     };
     const [head = [], ...body] = rows;
-    table.replaceWith(line(head), line(Array(width).fill("---")), ...body.map(line));
+    table.replaceWith(...(as === "markdown" ? [line(head), line(Array(width).fill("---"))] : [line(head)]), ...body.map(line));
   }
 }
 
@@ -127,8 +135,10 @@ function tablesAsMarkdown(doc: Document) {
 export interface NormalizeOptions {
   /** The editor's lists: to-dos nest in flat lists, and follow one another in nested ones. */
   lists?: "nested" | "flat";
-  /** Whether the editor has tables. Without, a table comes in as a Markdown table, a paragraph a row. Default true. */
+  /** Whether the editor has tables. Without, a table comes in as text, a paragraph a row, as `tableText` says. Default true. */
   tables?: boolean;
+  /** How a table comes in without tables: a Markdown table (the default) or tab-separated lines. */
+  tableText?: TableText;
 }
 
 /**
@@ -137,15 +147,19 @@ export interface NormalizeOptions {
  * `<details>` as toggles, to-dos from elsewhere as checkbox items, and, for nested lists, to-dos out
  * of one another. The rules on each node and mark read the rest; styles they don't read are ignored.
  * HTML copied from this editor is left as it is, but for its tables in an editor without them, which
- * come in as Markdown tables, as any other's do. It is read in `ownerDocument`'s window, the editor's.
+ * come in as text, as any other's do. It is read in `ownerDocument`'s window, the editor's.
  */
-export function normalizePastedHTML(html: string, ownerDocument: Document, { lists = "nested", tables = true }: NormalizeOptions = {}): string {
+export function normalizePastedHTML(
+  html: string,
+  ownerDocument: Document,
+  { lists = "nested", tables = true, tableText = "markdown" }: NormalizeOptions = {},
+): string {
   const Parser = ownerDocument.defaultView?.DOMParser;
   if (!Parser) return html;
   const doc = new Parser().parseFromString(html, "text/html");
-  const markdown = !tables && !!doc.querySelector("table");
+  const asText = !tables && !!doc.querySelector("table");
   if (doc.querySelector("[data-pm-slice]")) {
-    if (!markdown) return html;
+    if (!asText) return html;
   } else {
     cleanWord(doc);
     cleanGoogleDocs(doc);
@@ -158,6 +172,6 @@ export function normalizePastedHTML(html: string, ownerDocument: Document, { lis
     listsInLists(doc);
     if (lists === "nested") nestedTasks(doc);
   }
-  if (markdown) tablesAsMarkdown(doc);
+  if (asText) tablesAsText(doc, tableText);
   return doc.body.innerHTML;
 }

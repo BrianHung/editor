@@ -55,6 +55,22 @@ export const indentCodeWith =
     return true;
   };
 
+/**
+ * Tab in code indents each line the selection touches by `unit` at its start, the caret's line
+ * alone when nothing is selected, as a chat box with no editor's Tab does. Bind it on `indent`.
+ */
+export const indentCodeLines =
+  (unit: string): Command =>
+  (state, dispatch) => {
+    const starts = lineStarts(state);
+    if (!starts) return false;
+    if (!dispatch) return true;
+    const tr = state.tr;
+    for (const at of starts.reverse()) tr.insertText(unit, at);
+    dispatch(tr.scrollIntoView());
+    return true;
+  };
+
 /** Tab in code indents two spaces. */
 export const indentCode: Command = indentCodeWith(INDENT);
 

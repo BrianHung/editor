@@ -4,7 +4,8 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { defineComposer, definePasteAsAttachment, ignoreKeys, newLineOnShiftEnter, recallOnArrows, sendOnEnter } from "@editor-components/composer";
-import { Priority, defineKeymap, union, withPriority } from "@editor-components/core";
+import { indentCodeLines } from "@editor-components/code-block";
+import { Priority, defineKeymap, indent, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponents, Editor, useEditorView, usePortalContainer } from "@editor-components/react";
@@ -12,7 +13,6 @@ import type { Command as PMCommand } from "prosemirror-state";
 import { type ReactElement, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
-import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
@@ -38,7 +38,8 @@ import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, EFFORTS
 
 const RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#0285ff]";
 /** `+` and the mic: 36px circles, their glyphs in the tertiary text color. */
-const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-muted) ${RING} ${HOVER}`;
+// Its glyphs as bright as the app's heavier ones: the muted grey on SF's thinner strokes reads dimmer.
+const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-foreground) ${RING} ${HOVER}`;
 /** Send and voice: a filled circle, which doesn't shrink as it's pressed. */
 const SEND = `ml-1 size-(--editor-send-size) active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
 const OPEN = "data-popup-open:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_255/0.1))]";
@@ -95,9 +96,11 @@ export function ChatGPTComposer({
       withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
       // ChatGPT's keys and blocks: Enter sends, Shift+Enter is a new line, ↑ in an empty box brings
       // back the last message; ⌘E does nothing, and ⌘K is the app's search; a long paste is a file;
-      // lists, quotes, code (Tab a tab) and headings.
+      // lists, quotes, code (Tab a tab at the line's start, a closing ``` out) and headings, and tables
+      // pasted in. A paste goes to the tray at about 10,000 characters: 9,150 stayed text there, 12,200 didn't.
       defineComposer({ attachments: true }),
-      definePasteAsAttachment(),
+      definePasteAsAttachment({ minLength: 10000 }),
+      withPriority(indent.handler(indentCodeLines("\t")), Priority.high),
       sendOnEnter(),
       newLineOnShiftEnter(),
       recallOnArrows(),
@@ -105,17 +108,18 @@ export function ChatGPTComposer({
       editLink.bind([]),
       defineMessage({
         mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
-        blocks: ["list", "quote", "code", "heading"],
-        code: { indentUnit: "\t", pasteFromEditor: "lines" },
+        blocks: ["list", "quote", "code", "heading", "table"],
+        code: { indentUnit: "\t", pasteFromEditor: "lines", leaveOnClosingFence: true, leaveOnTripleEnter: false },
       }),
     );
   });
 
   // The text keeps the caret when a menu closes, as it does in the app, not the button that opened it.
   const backToText = () => box?.querySelector<HTMLElement>("[data-slot=editor-content]") ?? true;
-  // Multiline, the text takes the first row and the buttons wrap under it.
+  // Multiline, or under files (after their row), the text takes a row of its own and the buttons wrap under it.
   const twoRows =
-    "group-data-multiline/composer:order-first group-data-multiline/composer:mx-[10px] group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0";
+    "group-data-multiline/composer:order-first group-data-multiline/composer:mx-[10px] group-data-multiline/composer:mt-[7px] group-data-multiline/composer:mb-4 group-data-multiline/composer:basis-full group-data-multiline/composer:py-0 " +
+    "group-data-attachments/composer:order-[-1] group-data-attachments/composer:mx-[10px] group-data-attachments/composer:mb-4 group-data-attachments/composer:basis-full group-data-attachments/composer:py-0";
 
   return (
     <Tooltip.Provider>
@@ -292,12 +296,9 @@ function ModelPicker({
       <Hint label="Thinking effort" keys="⌃⇧M">
         <Popover.Trigger
           aria-label="Select ChatGPT model"
-          className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full pr-3 pl-4 @max-[400px]:hidden text-(--editor-muted) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
+          className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-(--editor-muted) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
         >
           {open ? "Thinking effort" : EFFORTS[effort]?.label}
-          <span aria-hidden className="flex size-4 items-center justify-center">
-            <SFChevronDown size={9} />
-          </span>
         </Popover.Trigger>
       </Hint>
       <Popover.Portal container={container}>
