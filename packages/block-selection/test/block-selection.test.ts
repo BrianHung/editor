@@ -474,7 +474,7 @@ test("Shift-↓ then Shift-↑, or the reverse, goes back to the blocks it start
     for (const [grow, shrink] of [
       ["Shift-ArrowDown", "Shift-ArrowUp"],
       ["Shift-ArrowUp", "Shift-ArrowDown"],
-    ]) {
+    ] as const) {
       view.dispatch(view.state.tr.setSelection(start));
       press(grow);
       if (view.state.selection.eq(start)) continue;
