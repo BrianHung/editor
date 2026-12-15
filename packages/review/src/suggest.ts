@@ -217,12 +217,13 @@ function struckChanged(tr: Transaction): { pos: number; node: Node }[] {
  * range holding one formats the rest, as a range deleted over one leaves it.
  */
 function markingAroundStruck(tr: Transaction, state: EditorState): Transaction {
-  if (!tr.steps.every((step) => step instanceof AddMarkStep || step instanceof RemoveMarkStep)) return tr;
+  const steps = tr.steps.filter((step) => step instanceof AddMarkStep || step instanceof RemoveMarkStep);
+  if (steps.length < tr.steps.length) return tr;
   const around = state.tr;
   const apply = (step: AddMarkStep | RemoveMarkStep, from: number, to: number) => {
     if (from < to) around.step(step instanceof AddMarkStep ? new AddMarkStep(from, to, step.mark) : new RemoveMarkStep(from, to, step.mark));
   };
-  for (const step of tr.steps as (AddMarkStep | RemoveMarkStep)[]) {
+  for (const step of steps) {
     let from = step.from;
     around.doc.nodesBetween(step.from, step.to, (node, pos) => {
       if (!isStruck(node)) return !node.isInline;
