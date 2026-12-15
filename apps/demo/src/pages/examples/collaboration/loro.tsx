@@ -1,8 +1,8 @@
-import { defineLoroCursors } from "@editor-components/collaboration/loro";
-import { defineKeymap, definePlugin, parseContent, Priority, remoteTransactions, union, withPriority } from "@editor-components/core";
+import { defineLoroCursors, defineLoroSync } from "@editor-components/collaboration/loro";
+import { defineKeymap, definePlugin, parseContent, Priority, union, withPriority } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { LoroDoc } from "loro-crdt";
-import { CursorEphemeralStore, type LoroDocType, LoroSyncPlugin, LoroUndoPlugin, loroSyncPluginKey, redo, undo, updateLoroToPmState } from "loro-prosemirror";
+import { CursorEphemeralStore, type LoroDocType, LoroUndoPlugin, redo, undo, updateLoroToPmState } from "loro-prosemirror";
 import { EditorState, type Plugin } from "prosemirror-state";
 import { useState } from "react";
 import { connection, type Person, Peers, people, SEED } from "./shared/peers";
@@ -55,7 +55,7 @@ function room() {
  * starts with the document.
  */
 function loro(r: Replica, seed?: string) {
-  let plugins: Plugin[] | undefined;
+  let undoPlugin: Plugin | undefined;
   return union(
     defineBasicExtension(),
     definePlugin(({ schema }) => {
@@ -63,14 +63,11 @@ function loro(r: Replica, seed?: string) {
         updateLoroToPmState(r.doc, new Map(), EditorState.create({ doc: parseContent(schema, seed) }));
         r.doc.commit();
       }
-      plugins ??= [LoroSyncPlugin({ doc: r.doc }), LoroUndoPlugin({ doc: r.doc })];
-      return plugins;
+      return [];
     }),
-    // Another peer's edits, and the shared document's first load, come in as these loro-sync updates.
-    remoteTransactions.of((tr) => {
-      const type = tr.getMeta(loroSyncPluginKey)?.type;
-      return type === "non-local-updates" || type === "update-state";
-    }),
+    // Another peer's edits, and the shared document's first load, are known as theirs.
+    defineLoroSync({ doc: r.doc }),
+    definePlugin(() => (undoPlugin ??= LoroUndoPlugin({ doc: r.doc }))),
     defineLoroCursors({ store: r.cursors, user: r.person }),
     withPriority(defineKeymap({ "Mod-z": undo, "Mod-y": redo, "Mod-Shift-z": redo }), Priority.high),
   );

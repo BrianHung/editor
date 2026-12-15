@@ -1,12 +1,10 @@
 import * as A from "@automerge/automerge";
 import { Presence } from "@automerge/automerge-repo/slim";
-import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
-import { defineAutomergeCursors } from "@editor-components/collaboration/automerge";
-import { defineMarks, defineNodes, definePlugin, union } from "@editor-components/core";
+import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
+import { defineAutomergeCursors, defineAutomergeSync } from "@editor-components/collaboration/automerge";
+import { defineMarks, defineNodes, union } from "@editor-components/core";
 import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
 import { defineHistory } from "@editor-components/extensions/history";
-import type { Schema } from "prosemirror-model";
-import type { Plugin } from "prosemirror-state";
 import { useState } from "react";
 import { connection, type Person, Peers, people } from "./shared/peers";
 
@@ -114,26 +112,6 @@ function room() {
 }
 
 /**
- * The adapter's mappings with the editor's own node and mark types: the binding makes nodes from
- * them, so they must be the editor's, not the copies the adapter made its schema with.
- */
-function rebind(adapter: SchemaAdapter, schema: Schema): SchemaAdapter {
-  const missing = (name: string): never => {
-    throw new RangeError(`"${name}" isn't in the editor's schema.`);
-  };
-  const node = ({ name }: { name: string }) => schema.nodes[name] ?? missing(name);
-  const mark = ({ name }: { name: string }) => schema.marks[name] ?? missing(name);
-  return Object.assign(Object.create(SchemaAdapter.prototype), adapter, {
-    schema,
-    unknownBlock: node(adapter.unknownBlock),
-    unknownLeaf: node(adapter.unknownLeaf),
-    unknownMark: mark(adapter.unknownMark),
-    nodeMappings: adapter.nodeMappings.map((m) => ({ ...m, outer: m.outer && node(m.outer), content: node(m.content) })),
-    markMappings: adapter.markMappings.map((m) => ({ ...m, prosemirrorMark: mark(m.prosemirrorMark) })),
-  });
-}
-
-/**
  * @automerge/prosemirror in an editor. Its blocks are the adapter's schema, so the editor takes
  * that schema's nodes and marks, with ProseMirror's own history. Cursors travel in automerge-repo's
  * `Presence` (`defineAutomergeCursors`). The plugins are made once, so turning the connection off
@@ -141,13 +119,12 @@ function rebind(adapter: SchemaAdapter, schema: Schema): SchemaAdapter {
  */
 function automerge(handle: Replica) {
   const { nodes, marks } = basicSchemaAdapter.schema.spec;
-  let plugin: Plugin | undefined;
   return union(
     defineNodes(nodes),
     defineMarks(marks),
     defineHistory(),
     defineBaseKeymap(),
-    definePlugin(({ schema }) => (plugin ??= syncPlugin({ adapter: rebind(basicSchemaAdapter, schema), handle, path: PATH }))),
+    defineAutomergeSync({ handle, path: PATH, adapter: basicSchemaAdapter }),
     defineAutomergeCursors({ handle, path: PATH, adapter: basicSchemaAdapter, presence: handle.presence }),
   );
 }

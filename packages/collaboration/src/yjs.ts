@@ -1,12 +1,26 @@
-import { definePlugin, type Extension, facetValue, positionFinders, keptPositions, union } from "@editor-components/core";
+import { definePlugin, type Extension, facetValue, keptPositions, positionFinders, remoteTransactions, union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
-import { absolutePositionToRelativePosition, relativePositionToAbsolutePosition, yCursorPlugin, ySyncPluginKey } from "y-prosemirror";
+import { absolutePositionToRelativePosition, relativePositionToAbsolutePosition, yCursorPlugin, ySyncPlugin, ySyncPluginKey } from "y-prosemirror";
 import type { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
 import { type Collaborator, collaborationCursors } from "./plugin";
 import { presencePlugin } from "./presence";
+
+/** What y-prosemirror's `ySyncPlugin` takes besides the fragment. */
+export type YjsSyncOptions = NonNullable<Parameters<typeof ySyncPlugin>[1]>;
+
+/**
+ * y-prosemirror's `ySyncPlugin` on `fragment`, with what it brings in from other peers known as
+ * theirs (`isRemoteTransaction`).
+ */
+export function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension {
+  return union(
+    definePlugin(ySyncPlugin(fragment, options)),
+    remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
+  );
+}
 
 /** Options for `defineYjsCursors`. */
 export interface YjsCursorsOptions {
@@ -138,7 +152,7 @@ function relativeOf(binding: Binding, pos: number, assoc: -1 | 1): Y.RelativePos
  * peer's change, and Yjs's own undo, through Yjs relative positions, as y-prosemirror keeps the
  * selection: exactly, where a diff of the document can only guess (beside a repeated character),
  * and back inside text an undo puts back, which Yjs follows to the restored copy. Put it after
- * y-prosemirror's `ySyncPlugin`.
+ * `defineYjsSync`.
  */
 export function defineYjsPositions(): Extension {
   // By document: a change's plugins see the state being made, where the binding's own state isn't yet.

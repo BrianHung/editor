@@ -12,61 +12,64 @@ npm install @editor-components/collaboration
 
 Each adapter's libraries are optional peer dependencies: install the ones for your binding.
 
+Each adapter's `define…Sync` is its binding's sync plugin, with the transactions that bring in another peer's edit known as theirs: `isRemoteTransaction(tr, state)` from `@editor-components/core` says so, the same for every binding, and the packages that write in response to an edit (block ids, comments, the suggest mode) leave those alone.
+
 ## Yjs
 
-`defineYjsCursors` is y-prosemirror's `yCursorPlugin`, drawing this package's caret and selection. Add it beside `ySyncPlugin`:
+`defineYjsSync(fragment, options?)` is y-prosemirror's `ySyncPlugin`. `defineYjsCursors` is its `yCursorPlugin`, drawing this package's caret and selection:
 
 ```ts
-import { defineYjsCursors } from "@editor-components/collaboration/yjs";
-import { definePlugin, union } from "@editor-components/core";
+import { defineYjsCursors, defineYjsSync } from "@editor-components/collaboration/yjs";
+import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
-import { ySyncPlugin } from "y-prosemirror";
 
 const extension = union(
   defineBasicExtension(),
-  definePlugin(ySyncPlugin(fragment)),
+  defineYjsSync(fragment),
   defineYjsCursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
 );
 ```
 
 `user` is written to the awareness's `user` field; leave it out if your provider sets it.
 
-`defineYjsPositions()`, after `ySyncPlugin`, finds the positions other packages keep (a comment's ends, through core's `keptPositions`) again after another peer's change and after Yjs's own undo, through Yjs relative positions. Without it they are found by a diff of the document, which can only guess beside a repeated character, and loses text an undo puts back.
+`defineYjsPositions()`, after `defineYjsSync`, finds the positions other packages keep (a comment's ends, through core's `keptPositions`) again after another peer's change and after Yjs's own undo, through Yjs relative positions. Without it they are found by a diff of the document, which can only guess beside a repeated character, and loses text an undo puts back.
 
 ## Loro
 
-`defineLoroCursors` is loro-prosemirror's `LoroEphemeralCursorPlugin`, drawing this package's caret and selection. Add it beside `LoroSyncPlugin`, with the `CursorEphemeralStore` your network syncs:
+`defineLoroSync({ doc })` is loro-prosemirror's `LoroSyncPlugin`. `defineLoroCursors` is its `LoroEphemeralCursorPlugin`, drawing this package's caret and selection, with the `CursorEphemeralStore` your network syncs:
 
 ```ts
-import { defineLoroCursors } from "@editor-components/collaboration/loro";
-import { CursorEphemeralStore, LoroSyncPlugin } from "loro-prosemirror";
+import { defineLoroCursors, defineLoroSync } from "@editor-components/collaboration/loro";
+import { CursorEphemeralStore } from "loro-prosemirror";
 
 const store = new CursorEphemeralStore(doc.peerIdStr);
 const extension = union(
   defineBasicExtension(),
-  definePlugin(LoroSyncPlugin({ doc })),
+  defineLoroSync({ doc }),
   defineLoroCursors({ store, user: { name: "Ada", color: "#2383e2" } }),
 );
 ```
 
 ## Automerge
 
-`defineAutomergeCursors` sends this editor's selection over automerge-repo's `Presence` as Automerge cursors, which stay with the text through other people's edits, and draws everyone else's. Add it beside @automerge/prosemirror's `syncPlugin`, with the same handle, path and schema adapter:
+`defineAutomergeSync({ handle, path, adapter })` is @automerge/prosemirror's `syncPlugin`, its adapter pointed at the editor's own node and mark types. The plugin marks nothing on what it dispatches, so it is handed the handle through one that notes when it applies another peer's change. `defineAutomergeCursors` sends this editor's selection over automerge-repo's `Presence` as Automerge cursors, which stay with the text through other people's edits, and draws everyone else's, with the same handle, path and schema adapter:
 
 ```ts
 import { Presence } from "@automerge/automerge-repo";
-import { defineAutomergeCursors } from "@editor-components/collaboration/automerge";
+import { defineAutomergeCursors, defineAutomergeSync } from "@editor-components/collaboration/automerge";
 
 const presence = new Presence({ handle });
 presence.start({ initialState: { user: { name: "Ada", color: "#2383e2" } } });
 
 const extension = union(
-  definePlugin(syncPlugin({ adapter, handle, path })),
+  defineAutomergeSync({ handle, path, adapter }),
   defineAutomergeCursors({ handle, path, adapter, presence }),
 );
 ```
 
 It reads the `user` and `cursor` channels of each peer's state, and writes this editor's `cursor` while it has focus (`null` once it loses it). `presence` may be anything with `Presence`'s `broadcast`, `getLocalState`, `getPeerStates`, `on` and `off`.
+
+Loro and Automerge have no counterpart to `defineYjsPositions`: the positions other packages keep are found again by mapping another peer's change (core's `changedMapping`), which beside a repeated character can only guess, and an undo that puts deleted text back doesn't put them back inside it.
 
 ## Positions of your own
 

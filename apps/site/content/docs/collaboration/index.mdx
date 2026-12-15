@@ -29,9 +29,9 @@ The adapters are entries of their own (`/yjs`, `/loro`, `/automerge`), and each 
 
 ```ts
 import { defineBasicExtension } from "@editor-components/basic";
-import { defineYjsCursors } from "@editor-components/collaboration/yjs";
-import { defineKeymap, definePlugin, Priority, remoteTransactions, union, withPriority } from "@editor-components/core";
-import { redoCommand, undoCommand, ySyncPlugin, ySyncPluginKey, yUndoPlugin } from "y-prosemirror";
+import { defineYjsCursors, defineYjsSync } from "@editor-components/collaboration/yjs";
+import { defineKeymap, definePlugin, Priority, union, withPriority } from "@editor-components/core";
+import { redoCommand, undoCommand, yUndoPlugin } from "y-prosemirror";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 
@@ -42,14 +42,14 @@ const awareness = new Awareness(ydoc);
 
 const extension = union(
   defineBasicExtension(),
-  definePlugin([ySyncPlugin(fragment), yUndoPlugin()]),
-  remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
+  defineYjsSync(fragment),
+  definePlugin(yUndoPlugin()),
   defineYjsCursors({ awareness, user: { name: "Ada", color: "#2383e2" } }),
   withPriority(defineKeymap({ "Mod-z": undoCommand, "Mod-y": redoCommand, "Mod-Shift-z": redoCommand }), Priority.high),
 );
 ```
 
-The binding's undo keys go in at a high priority, so they come before the editor's own history. `remoteTransactions` says which transactions bring in another peer's edit (see [Plugins that write](#plugins-that-write)). y-prosemirror writes each change another peer makes as one step replacing the whole document, keeping the nodes it didn't change; every package maps what it keeps (comments, folds, open menus) through core's `changedMapping(tr)`, which matches those nodes by identity and narrows the step to one range per place that changed, so a batch or a reconnect with edits far apart leaves everything between them where it is.
+`defineYjsSync(fragment, options?)` is y-prosemirror's `ySyncPlugin`, with the transactions it brings in from other peers known as theirs (see [Plugins that write](#plugins-that-write)). The binding's undo keys go in at a high priority, so they come before the editor's own history. y-prosemirror writes each change another peer makes as one step replacing the whole document, keeping the nodes it didn't change; every package maps what it keeps (comments, folds, open menus) through core's `changedMapping(tr)`, which matches those nodes by identity and narrows the step to one range per place that changed, so a batch or a reconnect with edits far apart leaves everything between them where it is.
 
 ## Automerge
 
@@ -61,9 +61,9 @@ The binding's undo keys go in at a high priority, so they come before the editor
 
 ```ts
 import { Presence, Repo } from "@automerge/automerge-repo";
-import { basicSchemaAdapter as adapter, syncPlugin } from "@automerge/prosemirror";
-import { defineAutomergeCursors } from "@editor-components/collaboration/automerge";
-import { defineMarks, defineNodes, definePlugin, union } from "@editor-components/core";
+import { basicSchemaAdapter as adapter } from "@automerge/prosemirror";
+import { defineAutomergeCursors, defineAutomergeSync } from "@editor-components/collaboration/automerge";
+import { defineMarks, defineNodes, union } from "@editor-components/core";
 
 // Your repo syncs through its network adapter; the text lives at `path` in the document.
 const handle = new Repo().create({ text: "" });
@@ -74,12 +74,12 @@ presence.start({ initialState: { user: { name: "Ada", color: "#2383e2" } } });
 const extension = union(
   defineNodes(adapter.schema.spec.nodes),
   defineMarks(adapter.schema.spec.marks),
-  definePlugin(syncPlugin({ adapter, handle, path })),
+  defineAutomergeSync({ handle, path, adapter }),
   defineAutomergeCursors({ handle, path, adapter, presence }),
 );
 ```
 
-Its blocks map to a schema it describes, so the editor takes that schema's nodes and marks (`defineNodes(adapter.schema.spec.nodes)`), and the adapter is pointed at the editor's own node types before the plugin is made.
+Its blocks map to a schema it describes, so the editor takes that schema's nodes and marks (`defineNodes(adapter.schema.spec.nodes)`). `defineAutomergeSync({ handle, path, adapter })` is @automerge/prosemirror's `syncPlugin`, with the adapter pointed at the editor's own node types, and the changes it brings in from other peers known as theirs.
 
 ## Loro
 
@@ -91,21 +91,18 @@ Its blocks map to a schema it describes, so the editor takes that schema's nodes
 
 ```ts
 import { defineBasicExtension } from "@editor-components/basic";
-import { defineLoroCursors } from "@editor-components/collaboration/loro";
-import { definePlugin, remoteTransactions, union } from "@editor-components/core";
+import { defineLoroCursors, defineLoroSync } from "@editor-components/collaboration/loro";
+import { definePlugin, union } from "@editor-components/core";
 import { LoroDoc } from "loro-crdt";
-import { CursorEphemeralStore, type LoroDocType, LoroSyncPlugin, LoroUndoPlugin, loroSyncPluginKey } from "loro-prosemirror";
+import { CursorEphemeralStore, type LoroDocType, LoroUndoPlugin } from "loro-prosemirror";
 
 const doc = new LoroDoc() as LoroDocType;
 const store = new CursorEphemeralStore(doc.peerIdStr);
 
 const extension = union(
   defineBasicExtension(),
-  definePlugin([LoroSyncPlugin({ doc }), LoroUndoPlugin({ doc })]),
-  remoteTransactions.of((tr) => {
-    const type = tr.getMeta(loroSyncPluginKey)?.type;
-    return type === "non-local-updates" || type === "update-state";
-  }),
+  defineLoroSync({ doc }),
+  definePlugin(LoroUndoPlugin({ doc })),
   defineLoroCursors({ store, user: { name: "Ada", color: "#2383e2" } }),
 );
 ```
@@ -134,7 +131,7 @@ A name fades a few seconds after its person stops moving or typing (`idleAfter`,
 
 ## Plugins that write
 
-A plugin that writes in `appendTransaction` (an id, a normalized attribute) runs on every peer, so it skips a collaborator's edits and leaves the writing to the peer that made them. `isRemoteTransaction(tr, state)` from `@editor-components/core` tells them apart. A binding that dispatches another peer's edits itself adds the `remoteEffect` effect to them (`addEffects(tr, remoteEffect.of(true))`); one that marks them its own way is recognised by its own plugin key through the `remoteTransactions` facet, as the Yjs and Loro examples above do. @automerge/prosemirror marks its transactions only with `addToHistory: false`, which local edits kept out of undo carry too, so they aren't told apart.
+A plugin that writes in `appendTransaction` (an id, a normalized attribute) runs on every peer, so it skips a collaborator's edits and leaves the writing to the peer that made them. `isRemoteTransaction(tr, state)` from `@editor-components/core` tells them apart. Each binding's `define…Sync` tells it which those are: `defineYjsSync`, `defineLoroSync` and `defineAutomergeSync`. A binding of your own that dispatches another peer's edits adds the `remoteEffect` effect to them (`addEffects(tr, remoteEffect.of(true))`), or is recognised by its own plugin key through the `remoteTransactions` facet.
 
 ## Turning it on and off
 

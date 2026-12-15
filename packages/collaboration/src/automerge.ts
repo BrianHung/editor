@@ -1,7 +1,16 @@
 import * as A from "@automerge/automerge/slim";
-import { pmDocFromSpans, type SchemaAdapter } from "@automerge/prosemirror";
-import { definePlugin, type Extension, isRemoteTransaction, pluginViewOf, transactionListeners, union, ViewPlugin } from "@editor-components/core";
-import type { Node } from "prosemirror-model";
+import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
+import {
+  definePlugin,
+  type Extension,
+  isRemoteTransaction,
+  pluginViewOf,
+  remoteTransactions,
+  transactionListeners,
+  union,
+  ViewPlugin,
+} from "@editor-components/core";
+import type { Node, Schema } from "prosemirror-model";
 import { Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { editorPosAt, textIndexAt } from "./automerge-positions";
@@ -211,4 +220,76 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
   });
 
   return union(collaborationCursors({ activity }), definePlugin([listen, publish]), published);
+}
+
+/** Options for `defineAutomergeSync`: what @automerge/prosemirror's `syncPlugin` takes. */
+export interface AutomergeSyncOptions<T = unknown> {
+  /** The document the text is in: a `DocHandle` from automerge-repo, or anything of its shape. */
+  handle: DocHandle<T>;
+  /** The path to the text in the document. */
+  path: A.Prop[];
+  /** The schema adapter, whose node and mark types are taken from the editor's schema of the same names. */
+  adapter: SchemaAdapter;
+}
+
+/**
+ * The adapter's mappings with the editor's own node and mark types: the binding makes nodes from
+ * them, so they must be the editor's, not the copies the adapter made its schema with.
+ */
+function withSchema(adapter: SchemaAdapter, schema: Schema): SchemaAdapter {
+  const missing = (name: string): never => {
+    throw new RangeError(`"${name}" isn't in the editor's schema.`);
+  };
+  const node = ({ name }: { name: string }) => schema.nodes[name] ?? missing(name);
+  const mark = ({ name }: { name: string }) => schema.marks[name] ?? missing(name);
+  return Object.assign(Object.create(SchemaAdapter.prototype), adapter, {
+    schema,
+    unknownBlock: node(adapter.unknownBlock),
+    unknownLeaf: node(adapter.unknownLeaf),
+    unknownMark: mark(adapter.unknownMark),
+    nodeMappings: adapter.nodeMappings.map((m) => ({ ...m, outer: m.outer && node(m.outer), content: node(m.content) })),
+    markMappings: adapter.markMappings.map((m) => ({ ...m, prosemirrorMark: mark(m.prosemirrorMark) })),
+  });
+}
+
+/**
+ * @automerge/prosemirror's `syncPlugin` for this editor, with what it brings in from other peers
+ * known as theirs (`isRemoteTransaction`). The plugin marks nothing on the transactions it
+ * dispatches, so it is given the handle through one that notes when it is applying another peer's
+ * change; what plugins append to that change is this editor's own. Made once per schema, so a
+ * reconfigure keeps it.
+ */
+export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension {
+  let applying = false;
+  type Listener = Parameters<DocHandle<T>["on"]>[1];
+  const wrapped = new WeakMap<Listener, Listener>();
+  const wrap = (listener: Listener): Listener => {
+    let marked = wrapped.get(listener);
+    if (!marked) {
+      marked = (change) => {
+        applying = true;
+        try {
+          listener(change);
+        } finally {
+          applying = false;
+        }
+      };
+      wrapped.set(listener, marked);
+    }
+    return marked;
+  };
+  const noting: DocHandle<T> = {
+    doc: () => handle.doc(),
+    change: (fn) => handle.change(fn),
+    on: (event, listener) => handle.on(event, wrap(listener)),
+    off: (event, listener) => handle.off(event, wrapped.get(listener) ?? listener),
+  };
+  let made: { schema: Schema; plugin: ReturnType<typeof syncPlugin> } | null = null;
+  return union(
+    definePlugin(({ schema }) => {
+      if (made?.schema !== schema) made = { schema, plugin: syncPlugin({ adapter: withSchema(adapter, schema), handle: noting, path }) };
+      return made.plugin;
+    }),
+    remoteTransactions.of((tr) => applying && !tr.getMeta("appendedTransaction")),
+  );
 }

@@ -460,7 +460,9 @@ the packages safe under any collaboration binding:
    `addToHistory`. Local transactions that stay out of undo (selection-only updates, UI state, a
    normalizer) set `addToHistory: false` too. A binding adds the `remoteEffect` effect to the transactions
    it dispatches, or is recognised by its own plugin key through the `remoteTransactions` facet;
-   never by a plugin's name.
+   never by a plugin's name. The collaboration adapters do this for their bindings, so no app
+   writes it: each binding's sync is a `define…Sync` (`defineYjsSync`, `defineLoroSync`,
+   `defineAutomergeSync`) that registers its own test.
 5. **Map positions through every transaction.** Plugin state that holds positions (a hovered block,
    a dismissed link, a comment anchor) maps them through `tr.mapping`, so another peer's edit above
    moves them rather than breaking them.

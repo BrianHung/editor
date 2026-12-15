@@ -1,9 +1,23 @@
-import { definePlugin, type Extension, union } from "@editor-components/core";
+import { definePlugin, type Extension, remoteTransactions, union } from "@editor-components/core";
 import type { PeerID } from "loro-crdt";
-import { type CursorEphemeralStore, LoroEphemeralCursorPlugin, loroSyncPluginKey } from "loro-prosemirror";
+import { type CursorEphemeralStore, LoroEphemeralCursorPlugin, LoroSyncPlugin, type LoroSyncPluginProps, loroSyncPluginKey } from "loro-prosemirror";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
 import { type Collaborator, collaborationCursors } from "./plugin";
 import { presencePlugin } from "./presence";
+
+/**
+ * loro-prosemirror's `LoroSyncPlugin`, with what it brings in from other peers known as theirs
+ * (`isRemoteTransaction`): the updates it applies, and the state it loads.
+ */
+export function defineLoroSync(options: LoroSyncPluginProps): Extension {
+  return union(
+    definePlugin(LoroSyncPlugin(options)),
+    remoteTransactions.of((tr) => {
+      const type = tr.getMeta(loroSyncPluginKey)?.type;
+      return type === "non-local-updates" || type === "update-state";
+    }),
+  );
+}
 
 /** Options for `defineLoroCursors`. */
 export interface LoroCursorsOptions {

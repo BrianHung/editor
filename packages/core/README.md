@@ -238,7 +238,7 @@ A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dis
 view.dispatch(addEffects(tr, remoteEffect.of(true)));
 ```
 
-A binding that marks them its own way is recognised through `remoteTransactions`, by its own plugin key:
+A binding that marks them its own way is recognised through `remoteTransactions`, by its own plugin key. `@editor-components/collaboration` does this for Yjs, Loro and Automerge (`defineYjsSync`, `defineLoroSync`, `defineAutomergeSync`):
 
 ```ts
 import { ySyncPluginKey } from "y-prosemirror";
