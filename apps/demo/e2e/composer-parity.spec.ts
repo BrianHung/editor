@@ -191,6 +191,28 @@ test("Claude: ```js and Shift+Enter starts code in that language, highlighted; `
   await expect(text.locator("strong, em")).toHaveCount(0);
 });
 
+test("Claude: ``` and a space open code at once, dark in light mode as Claude's, 14/21 on One Dark's panel", async ({ page }) => {
+  const { text } = await box(page, "Claude");
+  await page.keyboard.type("``` const a = 1");
+  const code = text.locator("pre");
+  await expect(code).toHaveText("const a = 1");
+  expect(await code.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color, getComputedStyle(el).borderRadius])).toEqual([
+    "rgb(40, 44, 52)",
+    "rgb(171, 178, 191)",
+    "6px",
+  ]);
+});
+
+test("ChatGPT: code is highlighted as what it looks like, the fence's word kept in it", async ({ page }) => {
+  const { text } = await box(page, "ChatGPT");
+  await page.keyboard.type("```js");
+  await page.keyboard.press("Shift+Enter");
+  await page.keyboard.type("const a = 'b'");
+  const code = text.locator("pre");
+  await expect(code).toHaveText("js\nconst a = 'b'");
+  await expect.poll(() => code.locator("[data-code-token]").count()).toBeGreaterThan(0);
+});
+
 test("Claude: undo takes back a word at a time", async ({ page }) => {
   const { text } = await box(page, "Claude");
   await page.keyboard.type("one two three");

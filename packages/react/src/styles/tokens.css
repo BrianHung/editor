@@ -53,11 +53,13 @@
     --editor-border: light-dark(#e5e5e5, #2e2e2e);
     --editor-code-background: light-dark(#f5f5f5, #262626);
     --editor-code-foreground: currentColor;
-    /* Code in a line: around its text, and its corners. Unset: --editor-code-inline-line-height (inherits the text's) */
+    /* Code in a line: around its text, and its corners. Unset: --editor-code-inline-line-height (inherits the text's)
+       and --editor-code-inline-font-size (0.85em) */
     --editor-code-inline-padding: 0.1em 0.3em;
     --editor-code-inline-radius: 0.25em;
     /* A code block: around its code, above and below and at the sides. Unset, with fallbacks:
-       --editor-code-block-background (to --editor-code-background), --editor-code-block-radius (to
+       --editor-code-block-background (to --editor-code-background), --editor-code-block-foreground (the
+       text's), --editor-code-block-radius (to
        --editor-radius), --editor-code-tab-size, a tab's width (the page's), --editor-code-block-font-size
        (0.85em) and -line-height (the text's), and --editor-code-block-margin-block, the room around a
        block at the top level (the boxes'; a captioned block is a figure, and keeps them) */

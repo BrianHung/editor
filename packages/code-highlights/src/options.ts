@@ -38,4 +38,10 @@ export interface CodeHighlightsOptions {
    * `{ theme: cssVariablesTheme }` colors each token with a `--editor-code-*` variable instead.
    */
   options?: HighlightsOptions;
+  /**
+   * The language to highlight a code block that has none in, from its code, or null to leave it
+   * plain: for a box whose fences name no language, highlighted as what it looks like. The block's
+   * `language` stays empty. Called again as the code changes.
+   */
+  guessLanguage?: (code: string) => string | null;
 }

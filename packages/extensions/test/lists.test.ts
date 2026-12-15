@@ -72,6 +72,22 @@ describe("indentListItem and outdentListItem", () => {
 
   test("outdent takes it back out", () =>
     apply(extension, doc(ul(li(p("one"), ul(li(p("t<a>wo")))))), outdentListItem, doc(ul(li(p("one")), li(p("t<a>wo"))))));
+
+  test("a bullet outdented out of a toggle stays a bullet, after the toggle", () =>
+    apply(
+      extension,
+      doc(toggles(li(p("tog"), ul(li(p("a")), li(p("<a>b")))), li(p("next")))),
+      outdentListItem,
+      doc(toggles(li(p("tog"), ul(li(p("a"))))), ul(li(p("<a>b"))), toggles(li(p("next")))),
+    ));
+
+  test("bullets outdented out of a numbered item keep their bullets and the items under them", () =>
+    apply(
+      extension,
+      doc(ol(li(p("one"), ul(li(p("<a>a")), li(p("b<b>")), li(p("c")))))),
+      outdentListItem,
+      doc(ol(li(p("one"))), ul(li(p("<a>a")), li(p("b<b>"), ul(li(p("c")))))),
+    ));
 });
 
 describe("toggleFold", () => {

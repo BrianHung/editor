@@ -205,6 +205,19 @@
     font-size: 0.92em;
   }
 
+  /* In the box, as ChatGPT draws what is typed there: lists 20px in with no room between items; code in
+   * a line at the text's size on a faint shade, 2px corners. */
+  .style-chatgpt [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) {
+    --editor-list-indent: 20px;
+    --editor-list-item-gap: 0px;
+  }
+
+  .style-chatgpt [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) :not(pre) > code {
+    border-radius: 2px;
+    background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    font-size: 1em;
+  }
+
   /* To-dos, measured in ChatGPT's replies: the browser's own 13px box, 0.25em past the text's edge and
    * 8px before the text; checked, in the browser's blue with its check, the text left as it is. */
   .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) {

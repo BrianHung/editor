@@ -33,6 +33,20 @@ test("the language button opens a combobox under it; typing filters, Enter picks
   await expect(pre.locator("code")).toHaveText("x = 1");
 });
 
+test("a new block starts in JavaScript, highlighted, as Notion's first does; then in the language picked last, across visits", async ({ page }) => {
+  const { text, pre } = await codeBlock(page);
+  await expect(pre).toHaveAttribute("data-language", "javascript");
+  await page.keyboard.type("const a = 1");
+  await expect.poll(() => pre.locator("[data-code-token]").count()).toBeGreaterThan(0);
+  await pre.getByRole("button", { name: /^Language:/ }).click();
+  await page.keyboard.type("pyth");
+  await page.keyboard.press("Enter");
+  await page.reload();
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("```");
+  await expect(text.locator("pre").last()).toHaveAttribute("data-language", "python");
+});
+
 test("Escape closes it into the code; a click elsewhere closes it where the click went", async ({ page }) => {
   const { text, pre } = await codeBlock(page);
   await pre.getByRole("button", { name: /^Language:/ }).click();

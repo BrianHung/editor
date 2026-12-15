@@ -87,6 +87,28 @@ test("a trigger opens grouped options; typing filters by label and keyword; Ente
   expect(status(view.state)).toBeNull();
 });
 
+test("a keyword matches from the start of one of its words, so /red finds no list by its alias 'unordered'; a label still matches inside a word", async () => {
+  const { view, type } = editor((ctx) => {
+    const t = ctx.trigger("/");
+    const options: Completion[] = [
+      { label: "Red", keywords: ["color"] },
+      { label: "Numbered list", keywords: ["ol", "ordered"] },
+      { label: "Bulleted list", keywords: ["ul", "unordered"] },
+      { label: "Quote", keywords: ["blockquote", "pull quote"] },
+    ];
+    return t && { from: t.from, queryFrom: t.queryFrom, options, validFor: /^\w*$/ };
+  });
+  type("/red");
+  await settle();
+  expect(labels(view.state)).toEqual(["Red", "Numbered list"]);
+  type(" /unord");
+  await settle();
+  expect(labels(view.state)).toEqual(["Bulleted list"]);
+  type(" /pull");
+  await settle();
+  expect(labels(view.state)).toEqual(["Quote"]);
+});
+
 test("edits that leave the cursor in the query keep the list open: an attribute set elsewhere, another peer's text, an input method's rewrite", async () => {
   const { view, type, select } = (current = setup(union(defineBasicExtension(), defineAutocomplete({ sources: [slash] })), "<h2>Plan</h2><p></p>"));
   select(view.state.doc.content.size - 1);

@@ -65,14 +65,33 @@ export function CodeHeader() {
   );
 }
 
-let last = "";
+const storageKey = "editor-components:code-language";
+/** Where nothing was picked yet, as a new block starts in Notion: highlighted, not plain text. */
+const firstLanguage = "javascript";
 
-/** The language picked last, from a code block's menu, for the next block to start in: `defineCodeBlock({ defaultLanguage: lastCodeLanguage })`. */
-export const lastCodeLanguage = () => last;
+/** Storage that may be missing (a server render) or refuse (a private window): null then. */
+const storage = () => {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+};
+
+let last: string | null = null;
+
+/**
+ * The language picked last, from a code block's menu, kept across visits, for the next block to
+ * start in; JavaScript before any: `defineCodeBlock({ defaultLanguage: lastCodeLanguage })`.
+ */
+export const lastCodeLanguage = () => (last ??= storage()?.getItem(storageKey) ?? firstLanguage);
 
 /** Note a language picked, for `lastCodeLanguage`. */
 export function rememberCodeLanguage(language: string) {
   last = language;
+  try {
+    storage()?.setItem(storageKey, language);
+  } catch {}
 }
 
 /**

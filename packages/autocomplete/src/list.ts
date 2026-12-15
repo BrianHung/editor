@@ -1,6 +1,6 @@
 import type { EditorState } from "prosemirror-state";
 import { lineText } from "./context";
-import { matchLabel } from "./match";
+import { matchKeyword, matchLabel } from "./match";
 import { type Active, type AutocompleteState, cursor, PENDING } from "./active";
 import type { Completion, CompletionSection, CompletionOption } from "./types";
 
@@ -37,7 +37,7 @@ function sortOptions(active: readonly Active[], state: EditorState): CompletionO
       if (result.filter === false) score = 1e9 - index;
       else {
         const found = matchLabel(completion.label, query);
-        const word = found ? null : (completion.keywords ?? []).map((k) => matchLabel(k, query)).find(Boolean);
+        const word = found ? null : (completion.keywords ?? []).map((k) => matchKeyword(k, query)).find(Boolean);
         if (found) {
           score = found.score;
           ranges = found.ranges;

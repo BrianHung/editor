@@ -22,6 +22,16 @@ const fold = (text: string) =>
  * ("bl" for "Bulleted list"). Case is ignored. Shorter labels win ties.
  */
 export function matchLabel(label: string, query: string): LabelMatch | null {
+  return match(label, query, true);
+}
+
+/**
+ * How well `query` matches one of an option's keywords, or null: as `matchLabel`, but only from the
+ * start of a word, so "red" finds no "unordered" (an alias the reader never sees).
+ */
+export const matchKeyword = (keyword: string, query: string) => match(keyword, query, false);
+
+function match(label: string, query: string, inside: boolean): LabelMatch | null {
   if (!query) return { score: 0, ranges: [] };
   const text = fold(label);
   const q = fold(query);
@@ -30,15 +40,15 @@ export function matchLabel(label: string, query: string): LabelMatch | null {
   for (let i = text.indexOf(q, 1); i > 0; i = text.indexOf(q, i + 1)) {
     if (wordStart(label, i)) return { score: 3000 + length, ranges: [[i, i + q.length]] };
   }
-  const inside = text.indexOf(q);
-  if (inside > 0 && q.length > 1) return { score: 2000 + length, ranges: [[inside, inside + q.length]] };
+  const at = inside ? text.indexOf(q) : -1;
+  if (at > 0 && q.length > 1) return { score: 2000 + length, ranges: [[at, at + q.length]] };
   // Letters in order, each at a word start or right after the last one.
   const ranges: [number, number][] = [];
-  let at = 0;
+  let from = 0;
   for (const ch of q) {
     if (ch === " ") continue;
     let found = -1;
-    for (let i = at; i < text.length; i++) {
+    for (let i = from; i < text.length; i++) {
       if (text[i] === ch && (wordStart(label, i) || ranges.at(-1)?.[1] === i)) {
         found = i;
         break;
@@ -48,7 +58,7 @@ export function matchLabel(label: string, query: string): LabelMatch | null {
     const last = ranges[ranges.length - 1];
     if (last && last[1] === found) last[1] = found + 1;
     else ranges.push([found, found + 1]);
-    at = found + 1;
+    from = found + 1;
   }
   return { score: 1000 - ranges.length * 10 + length, ranges };
 }
