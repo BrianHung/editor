@@ -1,10 +1,11 @@
 import { CompletionContext } from "@editor-components/autocomplete";
 import { useAutocomplete, useCompletionList } from "@editor-components/autocomplete/react";
 import { useEditorState, useEditorView } from "@editor-components/react";
-import type { ShortcodeCompletion } from "@emoji-components/core";
-import { useEmojiLabels, type EmojiSuggestionsAnchor, type UseEmojiSuggestionsReturnValue } from "emoji-components";
+import type { EmojiSelection, KeyLike, ShortcodeCompletion } from "@emoji-components/core";
+import { useEmojiLabels } from "emoji-components";
 import type { EditorState } from "prosemirror-state";
 import { type MouseEvent, type PointerEvent, useCallback, useId, useMemo } from "react";
+import { mergeProps } from "react-aria";
 import { type EmojiCompletion, insertEmoji } from "@editor-components/emoji";
 import { emojiStoreOf } from "#internal";
 import { useEditorEmojiStore } from "./use-editor-emoji-store";
@@ -12,22 +13,17 @@ import { useEditorEmojiStore } from "./use-editor-emoji-store";
 /** The `:` the cursor is after and the query typed since, as the emoji source reads them: another source's list may start earlier. */
 const colonAt = (state: EditorState) => new CompletionContext(state, state.selection.head, false).trigger(":");
 
-const nowhere: EmojiSuggestionsAnchor = { getBoundingClientRect: () => new DOMRect(), contextElement: undefined };
+/** Where the menu is drawn from: the `:`. */
+export interface EmojiMenuAnchor {
+  getBoundingClientRect(): DOMRect;
+  readonly contextElement: Element | undefined;
+}
+
+const nowhere: EmojiMenuAnchor = { getBoundingClientRect: () => new DOMRect(), contextElement: undefined };
 const noRef = () => {};
 
-/** `props` with `own` over them; where both have a handler, the caller's runs first. */
-function merge<P extends object, O extends object>(props: P | undefined, own: O): P & O {
-  const merged = Object.assign({}, props, own);
-  for (const [name, handler] of Object.entries(own)) {
-    const theirs: unknown = props && Reflect.get(props, name);
-    if (typeof theirs === "function" && typeof handler === "function")
-      Reflect.set(merged, name, (event: unknown) => {
-        theirs(event);
-        handler(event);
-      });
-  }
-  return merged;
-}
+/** `props` with `own` over them, as react-aria merges them: where both have a handler or a ref, the caller's runs first. */
+const merge = <P extends object, O extends object>(props: P | undefined, own: O): P & O => mergeProps(props ?? {}, own) as P & O;
 
 /** Options for `useEmojiMenu`. */
 export interface UseEmojiMenuOptions {
@@ -42,10 +38,49 @@ export interface UseEmojiMenuOptions {
 
 /**
  * The `:` list from `useEmojiMenu`: the open state, query, emoji and highlight, with the prop getters
- * for the input, the list and each option. It is emoji-components' `useEmojiSuggestions` value, so
- * its `EmojiSuggestions` draws it as it is.
+ * for the input, the list and each option. It has the shape of emoji-components'
+ * `useEmojiSuggestions` value, so its `EmojiSuggestions` draws it as it is.
  */
-export interface UseEmojiMenu extends UseEmojiSuggestionsReturnValue {}
+export interface UseEmojiMenu {
+  open: boolean;
+  /** What is typed after the `:`. */
+  query: string;
+  /** The emoji offered, each with where the query is in its shortcode. */
+  suggestions: readonly ShortcodeCompletion[];
+  /** The highlighted one's index in `suggestions`, or -1. */
+  highlightedIndex: number;
+  anchor: EmojiMenuAnchor;
+  highlight(index: number): void;
+  /** Put in the one at `index`, the highlighted one by default, in place of the `:` and query. */
+  pick(index?: number): void;
+  /** Put in an emoji picked elsewhere (a picker grid), in place of the `:` and query. */
+  insert(selection: EmojiSelection): void;
+  dismiss(): void;
+  /** Takes no keys: they stay with the editor. */
+  onKeyDown(event: KeyLike): boolean;
+  getInputProps<P extends object = object>(
+    props?: P,
+  ): P & {
+    role: "combobox";
+    "aria-autocomplete": "list";
+    "aria-expanded": boolean;
+    "aria-controls": string | undefined;
+    "aria-activedescendant": string | undefined;
+    ref: (node: HTMLElement | null) => void;
+  };
+  getListProps<P extends object = object>(props?: P): P & { id: string; role: "listbox"; onMouseDown: (event: MouseEvent) => void };
+  getOptionProps<P extends object = object>(
+    index: number,
+    props?: P,
+  ): P & {
+    id: string;
+    role: "option";
+    "aria-selected": boolean;
+    "data-highlighted": "" | undefined;
+    onMouseDown: (event: MouseEvent) => void;
+    onPointerMove: (event: PointerEvent) => void;
+  };
+}
 
 /**
  * The `:` list as emoji-components' suggestion menus take it: the emoji offered, the highlighted
@@ -104,7 +139,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
   );
 
   const target = list.anchor;
-  const anchor = useMemo<EmojiSuggestionsAnchor>(
+  const anchor = useMemo<EmojiMenuAnchor>(
     () =>
       target
         ? {
