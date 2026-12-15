@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { focusSettled, lineEnd } from "./keys";
 import { positioned } from "./position";
 
 // The default page editor behaves as Notion's page does; its look stays the neutral one.
@@ -185,7 +186,8 @@ test("the toolbar has Comment, Equation and Clear formatting, and the block menu
 test("`:` and a few letters offer emoji, as Notion's page does: Enter puts one in", async ({ page }) => {
   const text = textOf(page);
   await text.locator(":scope > p").last().click();
-  await page.keyboard.press("End");
+  await focusSettled(page);
+  await page.keyboard.press(lineEnd);
   await page.keyboard.type(" :smi");
   const menu = page.getByRole("listbox", { name: "Emoji" });
   await expect(menu).toBeVisible();
@@ -307,7 +309,8 @@ test("a / search offers colors and actions too: `/red b` colors the line's backg
   const text = textOf(page);
   const line = text.locator(":scope > p").first();
   await line.click();
-  await page.keyboard.press("End");
+  await focusSettled(page);
+  await page.keyboard.press(lineEnd);
   await page.keyboard.type(" /red b");
   const menu = page.getByRole("listbox", { name: "Blocks" });
   await expect(menu.getByRole("group", { name: "Color" }).getByRole("option")).toHaveText([/Red background$/]);
