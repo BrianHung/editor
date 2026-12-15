@@ -188,7 +188,7 @@ test("ChatGPT: ⤢ shows once the text runs past a line, makes the box taller, a
   expect((await text.boundingBox())?.height ?? 0).toBeGreaterThan(before * 2);
   await page.keyboard.press("Enter");
   await expect(expand).toBeHidden();
-  await expect(expand).toHaveAttribute("aria-pressed", "false");
+  await expect(scene.locator("[data-slot=composer][data-expanded]")).toHaveCount(0);
 });
 
 for (const [style, expected] of [
