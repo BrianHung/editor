@@ -62,7 +62,7 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
   const [messages, setMessages] = useState<Turn[]>(view === "chat" ? CONVERSATION : []);
   const send: StyleComposerProps["onSend"] = ({ doc }) => setMessages((m) => [...m, { id: Date.now(), role: "user", doc }]);
   const composer = messages.length ? (
-    <div className="flex w-full flex-col gap-2">
+    <div className="@container/claude-box flex w-full flex-col gap-2">
       <ClaudeComposer docked placeholder="Reply" onSend={send} />
       <ClaudeTools />
     </div>

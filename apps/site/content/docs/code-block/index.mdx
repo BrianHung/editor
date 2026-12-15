@@ -54,7 +54,7 @@ Adds `components/ui/code-language-menu.tsx` and installs the packages it uses.
 
 <TabPanel label="Headless">
 
-<PackageManagers install="-E @editor-components/code-block@alpha @editor-components/code-highlights@alpha @pierre/highlights@^0.6.0" />
+<PackageManagers install="@editor-components/code-block @editor-components/code-highlights @pierre/highlights@^0.6.0" />
 
 `@editor-components/code-block` is the node, its keys and paste handling; `/react` adds the header with the language button, Copy and Wrap. `@editor-components/code-highlights` colors the code with [@pierre/highlights](https://www.npmjs.com/package/@pierre/highlights).
 
@@ -157,7 +157,7 @@ Leave `options` out for Pierre Light and Pierre Dark, or pass any Shiki-compatib
 
 `@editor-components/mermaid` draws a code block in Mermaid as its diagram. `defineMermaid()` keeps whether each block shows its code, the diagram or both (`setCodePreview`), and `MermaidPreview` draws the diagram under the code. Mermaid loads the first time a diagram draws.
 
-<PackageManagers install="-E @editor-components/mermaid@alpha mermaid@^12.4.1" />
+<PackageManagers install="@editor-components/mermaid mermaid" />
 
 ```tsx
 import { defineBasicExtension } from "@editor-components/basic";

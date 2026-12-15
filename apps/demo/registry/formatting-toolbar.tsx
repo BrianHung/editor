@@ -37,7 +37,7 @@ const MARKS: MarkType[] = [
 
 /** A toolbar button, sized and colored by the --editor-toolbar-* tokens. */
 export const toolbarButton =
-  "inline-flex h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) items-center justify-center gap-0.5 rounded-editor-toolbar-button px-1 text-editor-toolbar-foreground outline-none hover:bg-editor-toolbar-hover hover:text-[var(--editor-toolbar-hover-foreground,var(--editor-toolbar-foreground))] focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-40 data-active:bg-[var(--editor-toolbar-active-background,var(--editor-toolbar-hover))] data-active:text-editor-toolbar-active data-active:hover:bg-[var(--editor-toolbar-active-hover,var(--editor-toolbar-hover))] data-popup-open:bg-editor-toolbar-hover";
+  "inline-flex h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) items-center justify-center gap-0.5 rounded-editor-toolbar-button px-1 text-editor-toolbar-foreground outline-none transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-[var(--editor-toolbar-hover-foreground,var(--editor-toolbar-foreground))] focus-visible:editor-focus-ring aria-disabled:opacity-40 data-active:bg-[var(--editor-toolbar-active-background,var(--editor-toolbar-hover))] data-active:text-editor-toolbar-active data-active:hover:bg-[var(--editor-toolbar-active-hover,var(--editor-toolbar-hover))] data-popup-open:bg-editor-toolbar-hover";
 const icon = "size-(--editor-toolbar-icon-size)";
 /** A line between groups of toolbar buttons. */
 export const toolbarSeparator = "mx-0.5 my-1 w-px self-stretch bg-editor-toolbar-border";
@@ -79,9 +79,16 @@ export interface FormattingToolbarProps {
    * `LinkButton`, `ColorMenu` and the rest, in any order. Leave `ColorMenu` out for a row without color.
    */
   children?: ReactNode;
-  /** The marks to offer, in order; those the schema lacks are left out. Default bold, italic, underline, strikethrough and code. A link is `LinkButton`, not a mark here. */
+  /**
+   * The marks the default row offers, in order; those the schema lacks are left out. A link is
+   * `LinkButton`, not a mark here. Not read when you give `children`: give `MarkButtons` its own
+   * `marks`. Default bold, italic, underline, strikethrough and code.
+   */
   marks?: string[];
-  /** The colors the color menu offers. Default `palette` from color-palette. */
+  /**
+   * The colors the default row's color menu offers. Not read when you give `children`: give
+   * `ColorMenu` its own `palette`. Default `palette` from color-palette.
+   */
   palette?: Palette;
 }
 
@@ -101,12 +108,19 @@ export function FormattingToolbar({ className, children, marks, palette }: Forma
 
 const TEXT = ["text"];
 
+export interface BlockTypeButtonProps {
+  /** The block type's id: `"bulleted-list"`, `"heading-2"`. */
+  id: string;
+  /** Its tooltip. Default the type's label and shortcut. */
+  title?: string;
+}
+
 /**
  * A button for one block type, by its id (`"bulleted-list"`, `"heading-2"`; Block Types lists
  * them): on while the selection is in one, and pressed again, back to text. Shown when the editor
  * has the type.
  */
-export function BlockTypeButton({ id, title }: { id: string; title?: string }) {
+export function BlockTypeButton({ id, title }: BlockTypeButtonProps) {
   const ids = useMemo(() => [id], [id]);
   const [choice] = useBlockChoices({ ids });
   const [text] = useBlockChoices({ ids: TEXT });
@@ -196,7 +210,15 @@ export function BlockMenu({
   return (
     <EditorMenu onOpenChange={focus.onOpenChange}>
       {tooltip ? <Hint title={label}>{button}</Hint> : button}
-      <EditorMenuContent {...partProps} aria-label={label} side={side} sideOffset={sideOffset} className={contentClassName} finalFocus={focus.finalFocus}>
+      <EditorMenuContent
+        {...partProps}
+        aria-label={label}
+        side={side}
+        sideOffset={sideOffset}
+        className={contentClassName}
+        initialFocus={focus.initialFocus}
+        finalFocus={focus.finalFocus}
+      >
         <EditorMenuRadioGroup
           value={current?.type.id ?? null}
           onValueChange={(value: string) => {
@@ -319,23 +341,36 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
   const container = usePortalContainer();
   const view = useEditorView();
   const after = placement === "after";
+  const gap = offset ?? (after ? 16 : 8);
+  // The gap along the line is in the anchor: as an align offset, shifting to stay on screen would take it back.
+  const afterEnd = useMemo(
+    () =>
+      endAnchor && {
+        ...endAnchor,
+        getBoundingClientRect: () => {
+          const end = endAnchor.getBoundingClientRect();
+          return new DOMRect(end.x + gap, end.y, end.width, end.height);
+        },
+      },
+    [endAnchor, gap],
+  );
   return (
     <Popover.Root open={open}>
       <Popover.Portal container={container}>
         <Popover.Positioner
-          anchor={after ? endAnchor : anchor}
+          anchor={after ? afterEnd : anchor}
           side={after ? "bottom" : "top"}
           align={after ? "start" : "center"}
-          sideOffset={offset ?? (after ? 16 : 8)}
-          alignOffset={after ? (offset ?? 16) : 0}
+          sideOffset={gap}
           collisionPadding={8}
           // Above the selection it stays inside what the text scrolls in, flipping under the selection
           // rather than cover a panel's header, and hides once the selection scrolls out of sight. A
           // panel after it opens downward, past the scroller's end if it must, as a page's menus do,
           // and stays while it is scrolled to.
           collisionBoundary={(open && !after && view && scrollerOf(view.dom)) || undefined}
-          // Shifting along the line would pull a panel after the selection back onto its end.
-          collisionAvoidance={{ side: "flip", align: after ? "none" : "shift", fallbackAxisSide: "none" }}
+          // Shifted along the line to stay on screen, a row after the selection near the edge of a
+          // phone keeps the screen's width, rather than the sliver left after the selection.
+          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
           className={cn("z-50", !after && "data-anchor-hidden:invisible")}
         >
           <Popover.Popup

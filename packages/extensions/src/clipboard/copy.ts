@@ -1,5 +1,5 @@
 import { leafText } from "@editor-components/core";
-import { DOMSerializer, type Schema, type Slice } from "prosemirror-model";
+import { DOMSerializer, type Fragment, type Schema, type Slice } from "prosemirror-model";
 import { type ColorResolver, colorSerializer, type Palette } from "../color";
 
 /** A checkbox input, ticked or not, as GitHub's task lists have it. */
@@ -98,5 +98,49 @@ export function clipboardSerializer(schema: Schema, colors?: ColorResolver | { p
   })(base.nodes, base.marks);
 }
 
-/** Copied plain text: the words, blocks a blank line apart, leaves as their `leafText`. */
-export const clipboardText = (slice: Slice): string => slice.content.textBetween(0, slice.content.size, "\n\n", leafText);
+/** How copied plain text is written (`defineClipboard`'s `plainText`). */
+export type PlainText = "blocks" | "lines";
+
+/** Each line of `content` after the first in by `marker`'s width, the first after it. */
+const marked = (marker: string, content: Fragment) => lines(content).map((line, i) => (i ? " ".repeat(marker.length) : marker) + line);
+
+/**
+ * The lines of `content`, a line per textblock: an item of a list, nested or flat, with its marker
+ * (`- `, or its number and `. `), and the lines under it in by the marker's width.
+ */
+function lines(content: Fragment): string[] {
+  const out: string[] = [];
+  // The number of the next ordered item of a flat list, while a run of them goes on.
+  let next = 1;
+  content.forEach((node) => {
+    const ordered = node.type.isInGroup("flatList") && node.attrs.kind === "ordered";
+    if (ordered) next = node.attrs.order ?? next;
+    if (node.isTextblock || node.isLeaf) {
+      out.push(node.textBetween(0, node.content.size, "\n", leafText));
+    } else if (node.type.isInGroup("flatList")) {
+      out.push(...marked(ordered ? `${next++}. ` : "- ", node.content));
+    } else if (node.firstChild?.type.name === "list_item") {
+      const start = Number(node.attrs.order ?? node.attrs.start ?? 1);
+      node.forEach((item, _, i) => {
+        out.push(...marked(node.type.name === "ordered_list" ? `${start + i}. ` : "- ", item.content));
+      });
+    } else {
+      out.push(...lines(node.content));
+    }
+    if (!ordered) next = 1;
+  });
+  return out;
+}
+
+/**
+ * Copied plain text, leaves as their `leafText`: the words, blocks a blank line apart, or, as
+ * `"lines"`, a line per block, list items with their markers. Part of one block is its words alone.
+ */
+export function clipboardText(slice: Slice, as: PlainText = "blocks"): string {
+  if (as === "blocks") return slice.content.textBetween(0, slice.content.size, "\n\n", leafText);
+  // Down through the nodes the slice opens into while each holds one: a word copied from a list item has no marker.
+  let { content } = slice;
+  for (let depth = 0; depth < slice.openStart && content.childCount === 1 && !content.firstChild?.isTextblock; depth++)
+    content = content.firstChild?.content ?? content;
+  return lines(content).join("\n");
+}

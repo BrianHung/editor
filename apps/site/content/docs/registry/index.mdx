@@ -15,4 +15,4 @@ An item installs the packages and the other items it uses. The page editor bring
 
 <DefList rows={api.registry} />
 
-The index is at [`/r/registry.json`](/r/registry.json). This site is the one place the registry is served from: the npm packages don't carry it. Each item names the package versions it was built for in its `dependencies`: ours exactly, the rest as the narrowest range our packages and their peers allow (`prosemirror-view@1.44.3`, which `@handlewithcare/react-prosemirror` peers on exactly), so one `add` after another installs into the same tree. npm saves them as `^` ranges unless `save-exact` is set; [Installation](/docs/installation/#components) shows how.
+The index is at [`/r/registry.json`](/r/registry.json). This site is the one place the registry is served from: the npm packages don't carry it. Each item names the package versions it was built for in its `dependencies`, so one `add` after another installs into the same tree.

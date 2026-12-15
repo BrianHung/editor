@@ -6,7 +6,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import type { Command, Transaction } from "prosemirror-state";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import {
   closeCodeLanguageMenu,
   codeLanguageMenuOf,
@@ -21,6 +21,10 @@ import {
   toggleCodeCaption,
   toggleCodeWrapAt,
 } from "../src";
+
+// jsdom measures no text; ProseMirror asks whether the caret is on a block's last line.
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect = () => new DOMRect();
 
 let current: ReturnType<typeof setup> | undefined;
 // The basic set has code blocks, from this package.
@@ -46,14 +50,95 @@ test("Enter keeps the line's indent; Backspace at the start makes a paragraph, k
   expect(doc()).toBe('doc(paragraph("if (a) {", hard_break, "  b", hard_break, "  c"))');
 });
 
-test("with leaveOnBlankLines, Enter on a second blank line at the end leaves the block, dropping them", () => {
-  const { type, press, doc } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ leaveOnBlankLines: true }))));
+test("with leaveOnTripleEnter, Enter on a second blank line at the end leaves the block, dropping them", () => {
+  const { type, press, doc } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ leaveOnTripleEnter: true }))));
   type("```a");
   press("Enter");
   press("Enter");
   press("Enter");
   type("b");
   expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
+});
+
+/** Paragraphs and code blocks, with `options`. */
+const plain = (options?: Parameters<typeof defineCodeBlock>[0]) =>
+  (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock(options))));
+
+test("with leaveOnClosingFence, Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code", () => {
+  const { type, press, doc } = plain({ leaveOnClosingFence: true });
+  type("```a");
+  press("Enter");
+  type("```");
+  press("Enter");
+  type("b");
+  expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
+  const other = plain();
+  other.type("```a");
+  other.press("Enter");
+  other.type("```");
+  other.press("Enter");
+  expect(other.doc()).toBe('doc(code_block("a\\n```\\n"))');
+  // A block of only the fence goes, a paragraph in its place.
+  const only = plain({ leaveOnClosingFence: true });
+  only.type("```");
+  only.type("```");
+  only.press("Enter");
+  only.type("b");
+  expect(only.doc()).toBe('doc(paragraph("b"))');
+});
+
+test('with fenceOn "enter", ``` stays text until Enter, and the block takes the language typed after it', () => {
+  const { type, press, doc, view } = plain({ fenceOn: "enter" });
+  type("```js");
+  expect(doc()).toBe('doc(paragraph("```js"))');
+  press("Enter");
+  type("x");
+  expect(doc()).toBe('doc(code_block("x"))');
+  expect(view.state.doc.firstChild!.attrs.language).toBe("javascript");
+  // Not with text after the caret, nor anything but a fence on the line.
+  const other = plain({ fenceOn: "enter", defaultLanguage: "ts" });
+  other.type("```");
+  other.press("Enter");
+  expect(other.view.state.doc.firstChild!.attrs.language).toBe("typescript");
+  other.type("y");
+  expect(other.doc()).toBe('doc(code_block("y"))');
+});
+
+test("indentUnit: Tab indents code with a tab, Shift+Tab takes one off; null leaves both keys to the page", () => {
+  const { type, press, doc } = plain({ indentUnit: "\t" });
+  type("```a");
+  expect(press("Tab")).toBe(true);
+  expect(doc()).toBe('doc(code_block("a\\t"))');
+  current!.select(1);
+  press("Tab");
+  press("Shift-Tab");
+  press("Shift-Tab");
+  expect(doc()).toBe('doc(code_block("a\\t"))');
+  // An empty unit is none, not a pattern that can't be made.
+  const empty = plain({ indentUnit: "" });
+  empty.type("```a");
+  expect(empty.press("Shift-Tab")).toBe(false);
+  const none = plain({ indentUnit: null });
+  none.type("```a");
+  expect(none.press("Tab")).toBe(false);
+  expect(none.press("Shift-Tab")).toBe(false);
+});
+
+test("with leaveOnArrowDown, ↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's", () => {
+  const { type, press, doc } = plain({ leaveOnArrowDown: true });
+  type("```a");
+  expect(press("ArrowDown")).toBe(true);
+  type("b");
+  expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
+  const other = plain({ leaveOnArrowDown: true });
+  other.type("```a");
+  other.press("Enter");
+  other.type("c");
+  other.select(2);
+  expect(other.press("ArrowDown")).toBe(false);
+  const off = plain();
+  off.type("```a");
+  expect(off.press("ArrowDown")).toBe(false);
 });
 
 test("code from GitHub, GitLab, highlighters and VS Code keeps its language", () => {
@@ -72,6 +157,18 @@ test("code from GitHub, GitLab, highlighters and VS Code keeps its language", ()
   expect(view.someProp("handlePaste", (f) => f(view, event, Slice.empty))).toBe(true);
   expect(doc()).toContain('code_block("a;\\nb;")');
   expect(view.state.doc.lastChild!.attrs.language).toBe("tsx");
+});
+
+test('with pasteFromEditor: "lines", code from VS Code comes in a paragraph a line, its indent kept', () => {
+  const { view, type, doc } = plain({ pasteFromEditor: "lines" });
+  type("x ");
+  const clipboardData = { getData: (t: string) => ({ "vscode-editor-data": '{"mode":"python"}', "text/plain": "if a:\r\n    b\r\n\r\nc" })[t] ?? "" };
+  const event = Object.assign(new Event("paste"), { clipboardData }) as unknown as ClipboardEvent;
+  const dispatch = vi.spyOn(view, "dispatch");
+  expect(view.someProp("handlePaste", (f) => f(view, event, Slice.empty))).toBe(true);
+  expect(doc()).toBe('doc(paragraph("x if a:"), paragraph("    b"), paragraph, paragraph("c"))');
+  // A paste, as ProseMirror's own marks one, for what listens for pastes.
+  expect(dispatch.mock.calls[0]?.[0].getMeta("paste")).toBe(true);
 });
 
 test("pasted code drawn one element a line is one block, its lines kept", () => {

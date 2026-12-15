@@ -22,7 +22,7 @@ import { LinearMenus, linearMentions } from "./menus";
 // The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus); `> ` makes a quote,
 // Enter on two blank lines at a code block's end leaves it, and Backspace leaves a heading that opens the description one.
 const page = union(
-  definePage({ blockSelection: false, quoteTrigger: ">", codeBlock: { leaveOnBlankLines: true }, blockKeys: { keepFirstHeading: true }, palette }),
+  definePage({ blockSelection: false, quoteTrigger: ">", codeBlock: { leaveOnTripleEnter: true }, blockKeys: { keepFirstHeading: true }, palette }),
   linearMentions,
 );
 
@@ -76,7 +76,7 @@ export function LinearScene() {
       <div className="flex min-h-0 flex-1">
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-10 [scrollbar-width:none] @min-[640px]:px-[53.5px]">
           <div className="mx-auto max-w-[596px] pt-10 @min-[640px]:pt-[59.8px]">
-            <h1 className="font-semibold text-[24px] leading-8 tracking-[-0.16px]" style={{ color: C.title }}>
+            <h1 className="font-semibold text-[24px] leading-[38.4px] tracking-[-0.1px]" style={{ color: C.title }}>
               Menus open at the caret
             </h1>
             <div className={`mt-6 ${BODY}`}>

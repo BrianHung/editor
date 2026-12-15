@@ -1,10 +1,12 @@
 "use client";
 
-import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { Popover } from "@base-ui/react/popover";
+import { defineComposer, type Message, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { type Composer, ComposerLabels } from "@editor-components/composer/react";
 import { type Content, type Extension, union } from "@editor-components/core";
-import { Editor } from "@editor-components/react";
-import { type ReactNode, useContext, useState } from "react";
+import { Editor, rangeAnchor, useEditorView, usePortalContainer } from "@editor-components/react";
+import type { EditorView } from "prosemirror-view";
+import { type ReactNode, useContext, useMemo, useState } from "react";
 import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
 
 export interface CommentComposerProps extends MessageComposerProps {
@@ -58,5 +60,59 @@ export function CommentComposer({ extension, defaultContent, menuSide = "bottom"
         {children}
       </MessageComposer>
     </Editor.Root>
+  );
+}
+
+/** A comment sent on the selection, the text it is on still selected in `view`: anchor a thread to it (`addComment`). */
+export type CommentHandler = (view: EditorView, comment: Message) => unknown;
+
+export interface CommentPopoverProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSend: CommentHandler;
+  placeholder?: string;
+}
+
+/**
+ * A comment box in a popover under the editor's selection. It takes focus as it opens, so what is
+ * typed next is the comment, and the selected text stays shaded. Enter sends and Shift+Enter starts
+ * a line; a send or Escape closes it and puts focus back in the text, and a click away closes it and
+ * leaves focus where the click put it.
+ */
+export function CommentPopover({ open, onOpenChange, onSend, placeholder = "Add a comment…" }: CommentPopoverProps) {
+  const view = useEditorView();
+  const container = usePortalContainer();
+  const [extension] = useState(() => union(defineComposer(), sendOnEnter(), newLineOnShiftEnter(), defineMessage()));
+  const anchor = useMemo(() => (open && view ? rangeAnchor(view, view.state.selection) : null), [open, view]);
+  const close = (refocus: boolean) => {
+    onOpenChange(false);
+    if (refocus) view?.focus();
+  };
+  return (
+    <Popover.Root open={open} onOpenChange={(next, { reason }) => !next && close(reason === "escape-key")}>
+      <Popover.Portal container={container}>
+        <Popover.Positioner
+          anchor={anchor}
+          side="bottom"
+          align="start"
+          sideOffset={8}
+          collisionPadding={8}
+          collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
+          className="z-50"
+        >
+          <Popover.Popup aria-label="Comment" finalFocus={false} className="w-[min(var(--available-width),24rem)] outline-none">
+            <CommentComposer
+              autoFocus
+              extension={extension}
+              placeholder={placeholder}
+              onSend={(comment) => {
+                if (view) onSend(view, comment);
+                close(true);
+              }}
+            />
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

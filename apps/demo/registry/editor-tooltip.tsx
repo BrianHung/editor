@@ -82,6 +82,8 @@ export function EditorTooltip({ label, keys, side, children }: EditorTooltipProp
               "transition-opacity duration-(--editor-tooltip-duration) ease-(--editor-tooltip-easing) data-starting-style:opacity-0 data-ending-style:duration-0 motion-reduce:transition-none",
             )}
           >
+            {/* A square turned 45°, its centre 2px inside the edge, as shadcn's. */}
+            <Tooltip.Arrow className="size-(--editor-tooltip-arrow-size) rotate-45 rounded-[2px] bg-(--editor-tooltip-background) [display:var(--editor-tooltip-arrow-display)] data-[side=bottom]:-top-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=left]:-right-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=right]:-left-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=top]:-bottom-[calc(var(--editor-tooltip-arrow-size)*0.3)]" />
             <span>{label}</span>
             {keys && (
               <span className="flex gap-(--editor-tooltip-key-gap)">

@@ -129,6 +129,7 @@ export function cssVariables(docForItem: Record<string, string>): Record<string,
   const registry = JSON.parse(readFileSync(root("apps/demo/public/r/registry.json"), "utf8")) as {
     items: { name: string; title: string }[];
   };
+  const assigned = setByComponents();
   const rowsOf = (source: string) => {
     const set = new Set([...source.matchAll(/(--editor-[\w-]+)\s*:/g)].map((m) => m[1]));
     return [...tokensIn(source, utilities)]
@@ -141,7 +142,6 @@ export function cssVariables(docForItem: Record<string, string>): Record<string,
       });
   };
   const pages: Record<string, Record<string, string[][]>> = {};
-  const assigned = setByComponents();
   for (const { name, title } of registry.items) {
     const page = docForItem[name] ?? name;
     const item = JSON.parse(readFileSync(root(`apps/demo/public/r/${name}.json`), "utf8")) as {

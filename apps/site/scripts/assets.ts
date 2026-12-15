@@ -112,7 +112,7 @@ const files: Record<string, string> = {
 
 ## Quick start
 
-\`npm i -E @editor-components/react@alpha @editor-components/core@alpha @editor-components/basic@alpha @editor-components/extensions@alpha @editor-components/code-block@alpha\`
+\`npm install @editor-components/react @editor-components/core @editor-components/basic @editor-components/extensions @editor-components/code-block\`
 
 \`\`\`tsx
 "use client";

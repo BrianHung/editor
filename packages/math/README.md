@@ -5,7 +5,7 @@ Inline and block equations in TeX for `@editor-components/core`, rendered with [
 ## Installation
 
 ```bash
-npm i -E @editor-components/math@alpha
+npm install @editor-components/math
 ```
 
 KaTeX comes with it, and is imported with the first equation drawn, in a chunk of its own. Import its stylesheet and fonts once, from your CSS or your app's entry:

@@ -6,7 +6,14 @@ import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
+import { defineBold } from "../src/bold";
 import { defineCallout } from "../src/callout";
+import { defineClipboard } from "../src/clipboard";
+import { defineDoc } from "../src/doc";
+import { defineList } from "../src/list";
+import { defineParagraph } from "../src/paragraph";
+import { defineFlatList } from "../src/flat-list";
+import { defineText } from "../src/text";
 import { clipboardText } from "../src/clipboard/copy";
 import { notionBlocksToHTML } from "../src/clipboard/notion";
 import { normalizePastedHTML } from "../src/clipboard/paste";
@@ -511,5 +518,51 @@ describe("copied out, lists", () => {
       expect(into.view.state.doc.toJSON(), html).toEqual(before.toJSON());
       into.destroy();
     }
+  });
+});
+
+describe("in a message box: no tables, a line per block", () => {
+  /** A box's text, as a message has it: paragraphs and lists, no tables, copied a line per block. */
+  const message = union(defineDoc(), defineText(), defineParagraph(), defineList(), defineBold(), defineClipboard({ plainText: "lines" }));
+
+  test("a pasted table comes in as a Markdown table, a paragraph a row, never its cells fused", () => {
+    const ed = (current = setup(message, "<p></p>"));
+    ed.select(1);
+    paste(ed.view, {
+      "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td><b>Ada</b></td><td><p>3</p><p>6|7</p></td></tr><tr><td>Bo</td></tr></table>",
+    });
+    expect(ed.view.state.doc.toString()).toBe(
+      'doc(paragraph("| Name | Age |"), paragraph("| --- | --- |"), paragraph("| Ada | 3 6\\\\|7 |"), paragraph("| Bo |  |"))',
+    );
+  });
+
+  test("with tables in the schema, a pasted table is a table", () => {
+    const ed = editor();
+    ed.select(1);
+    paste(ed.view, { "text/html": "<table><tr><th>Name</th><th>Age</th></tr><tr><td>Ada</td><td>36</td></tr></table>" });
+    expect(names(ed.view.state.doc)).toContain("table");
+  });
+
+  test("copied as plain text: a line per block, list items with their markers", () => {
+    const ed = (current = setup(
+      message,
+      '<p>plain <strong>bold</strong></p><ul><li><p>item</p><ul><li><p>sub</p></li></ul></li></ul><ol start="3"><li><p>three</p></li><li><p>four</p></li></ol><p>after</p>',
+    ));
+    expect(copyAll(ed).text).toBe("plain bold\n- item\n  - sub\n3. three\n4. four\nafter");
+  });
+
+  test("flat lists are copied with their markers too, ordered items counting up from their order", () => {
+    const flat = union(defineDoc(), defineText(), defineParagraph(), defineFlatList(), defineClipboard({ plainText: "lines" }));
+    const ed = (current = setup(
+      flat,
+      "<ul><li><p>a</p><ul><li><p>sub</p></li></ul></li><li><p>b</p></li></ul><ol><li><p>c</p></li><li><p>d</p></li></ol><p>after</p>",
+    ));
+    expect(copyAll(ed).text).toBe("- a\n  - sub\n- b\n1. c\n2. d\nafter");
+  });
+
+  test("part of one list item is its words alone", () => {
+    const ed = (current = setup(message, "<ul><li><p>item</p></li></ul>"));
+    ed.select(5, 7);
+    expect(clipboardText(ed.view.state.selection.content(), "lines")).toBe("em");
   });
 });

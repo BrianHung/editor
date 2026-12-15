@@ -5,7 +5,7 @@ A message shown, not edited: a finished message, or an AI reply still streaming 
 ## Installation
 
 ```bash
-npm i -E @editor-components/message@alpha @editor-components/core@alpha @editor-components/markdown@alpha @editor-components/react@alpha
+npm install @editor-components/message @editor-components/core @editor-components/markdown @editor-components/react
 ```
 
 `@editor-components/react` and `@handlewithcare/react-prosemirror` are for `/react`. Without React, the package gives `copyOf` alone.

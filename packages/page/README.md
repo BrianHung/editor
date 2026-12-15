@@ -5,7 +5,7 @@ A page: the editor laid out as a page, with room past its text column, the page'
 ## Installation
 
 ```bash
-npm i -E @editor-components/page@alpha
+npm install @editor-components/page
 ```
 
 The `/react` entry also needs `react-aria`, a peer, so an app that already uses React Aria keeps one copy.

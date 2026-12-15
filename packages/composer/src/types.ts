@@ -24,6 +24,8 @@ export interface Attachment {
   status: "uploading" | "failed" | "done";
   /** Where the upload put the file; null with no `upload`, for the app to send the file itself. */
   src: string | null;
+  /** Text the person pasted, which went in as a file (`definePasteAsAttachment`, `attachText`): a chip shows its first line, and can put it back as text. */
+  pasted: boolean;
 }
 
 /** An attachment's file, as the view holds it. */
@@ -31,6 +33,8 @@ export interface AttachmentFile {
   file: File;
   /** An object URL of an image, for its thumbnail; null for other files. The app's once sent. */
   preview: string | null;
+  /** A text file's text: pasted text's at once, a `text/*` file's once it is read; null for other files, and text files over 1 MB. */
+  text: string | null;
 }
 
 /** A file that went out with a message: what the tray said of it, and the file. */

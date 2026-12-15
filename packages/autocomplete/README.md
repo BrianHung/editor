@@ -5,7 +5,7 @@ Completions for ProseMirror from sources that answer now or later: a `/` menu of
 ## Installation
 
 ```bash
-npm i -E @editor-components/autocomplete@alpha
+npm install @editor-components/autocomplete
 ```
 
 ## Usage

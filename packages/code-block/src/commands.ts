@@ -1,7 +1,7 @@
 import { insertParagraph, sequence } from "@editor-components/core";
 import { setTextblockType } from "@editor-components/extensions/block-types";
 import type { Command, EditorState } from "prosemirror-state";
-import { Fragment, Slice } from "prosemirror-model";
+import { Fragment, type ResolvedPos, Slice } from "prosemirror-model";
 import { Selection, TextSelection } from "prosemirror-state";
 import { ReplaceAroundStep } from "prosemirror-transform";
 import { normalizeLanguage } from "./languages";
@@ -41,35 +41,43 @@ function lineStarts(state: EditorState): number[] | null {
   return starts;
 }
 
-/**
- * Tab in code indents two spaces: at the cursor when nothing is selected, or at the start of each
- * selected line.
- */
-export const indentCode: Command = (state, dispatch) => {
-  const starts = lineStarts(state);
-  if (!starts) return false;
-  if (!dispatch) return true;
-  const tr = state.tr;
-  if (state.selection.empty) tr.insertText(INDENT);
-  else for (const at of starts.reverse()) tr.insertText(INDENT, at);
-  dispatch(tr.scrollIntoView());
-  return true;
-};
-
-/** Shift+Tab takes up to one indent off each line it touches. */
-export const outdentCode: Command = (state, dispatch) => {
-  const starts = lineStarts(state);
-  if (!starts) return false;
-  const end = state.selection.$from.end();
-  const cuts = starts.map((at) => ({ at, spaces: /^ {1,2}/.exec(state.doc.textBetween(at, Math.min(at + INDENT.length, end)))?.[0].length ?? 0 }));
-  // Shift+Tab is taken in code even with nothing to take off, so focus stays on the page.
-  if (dispatch && cuts.some((cut) => cut.spaces)) {
+/** Tab in code indents by `unit`: at the cursor when nothing is selected, or at the start of each selected line. */
+export const indentCodeWith =
+  (unit: string): Command =>
+  (state, dispatch) => {
+    const starts = lineStarts(state);
+    if (!starts) return false;
+    if (!dispatch) return true;
     const tr = state.tr;
-    for (const { at, spaces } of cuts.reverse()) if (spaces) tr.delete(at, at + spaces);
+    if (state.selection.empty) tr.insertText(unit);
+    else for (const at of starts.reverse()) tr.insertText(unit, at);
     dispatch(tr.scrollIntoView());
-  }
-  return true;
-};
+    return true;
+  };
+
+/** Tab in code indents two spaces. */
+export const indentCode: Command = indentCodeWith(INDENT);
+
+/** Shift+Tab takes up to one indent of `unit` off each line it touches: a tab, or up to as many spaces. */
+export const outdentCodeWith =
+  (unit: string): Command =>
+  (state, dispatch) => {
+    const starts = lineStarts(state);
+    if (!starts) return false;
+    const end = state.selection.$from.end();
+    const indent = unit === "\t" ? /^\t/ : new RegExp(`^ {1,${unit.length}}`);
+    const cuts = starts.map((at) => ({ at, spaces: indent.exec(state.doc.textBetween(at, Math.min(at + unit.length, end)))?.[0].length ?? 0 }));
+    // Shift+Tab is taken in code even with nothing to take off, so focus stays on the page.
+    if (dispatch && cuts.some((cut) => cut.spaces)) {
+      const tr = state.tr;
+      for (const { at, spaces } of cuts.reverse()) if (spaces) tr.delete(at, at + spaces);
+      dispatch(tr.scrollIntoView());
+    }
+    return true;
+  };
+
+/** Shift+Tab takes up to one indent of two spaces off each line it touches. */
+export const outdentCode: Command = outdentCodeWith(INDENT);
 
 /** Enter in code starts the next line at the same indent as the one it leaves. */
 export const newlineKeepingIndent: Command = (state, dispatch) => {
@@ -81,22 +89,58 @@ export const newlineKeepingIndent: Command = (state, dispatch) => {
   return true;
 };
 
+/** Where a paragraph after the code block at `$pos` goes: after its figure, when it has a caption. */
+const afterCode = ($pos: ResolvedPos) => ($pos.depth > 1 && $pos.node(-1).type.name === "code_figure" ? $pos.after(-1) : $pos.after());
+
+/** Delete the `count` characters before the cursor. */
+const dropBefore =
+  (count: number): Command =>
+  (state, dispatch) => {
+    const end = state.selection.from;
+    dispatch?.(state.tr.delete(end - count, end));
+    return true;
+  };
+
+/** A paragraph after the cursor's code block, read from the state it is given: earlier steps moved the block's end. */
+const paragraphAfter: Command = (state, dispatch, view) => insertParagraph(afterCode(state.selection.$from))(state, dispatch, view);
+
+/** Leave the code block from its end, dropping the `count` characters before the cursor, for a paragraph after it. */
+const leaveDropping = (count: number): Command => sequence(dropBefore(count), paragraphAfter);
+
+/** The code block the cursor is at the end of, or null. */
+function atCodeEnd(state: EditorState) {
+  const { $from, empty } = state.selection;
+  return empty && isCodeBlock($from.parent) && $from.parentOffset === $from.parent.content.size ? $from.parent : null;
+}
+
 /**
  * Enter on a second blank line at the end of a code block leaves it: the blank lines go, and a
  * paragraph starts after the block (after its figure, when it has a caption).
  */
-export const leaveAfterBlankLines: Command = (state, dispatch, view) => {
-  const { $from, empty } = state.selection;
-  const block = $from.parent;
-  if (!empty || !isCodeBlock(block) || $from.parentOffset !== block.content.size || !block.textContent.endsWith("\n\n")) return false;
-  const end = $from.pos;
-  const dropBlankLines: Command = (s, d) => (d?.(s.tr.delete(end - 2, end)), true);
-  // After the block, or after its figure when it has a caption, wherever the lines dropped leave its end.
-  const paragraphAfter: Command = (s, d, v) => {
-    const { $from } = s.selection;
-    return insertParagraph($from.depth > 1 && $from.node(-1).type.name === "code_figure" ? $from.after(-1) : $from.after())(s, d, v);
-  };
-  return sequence(dropBlankLines, paragraphAfter)(state, dispatch, view);
+export const leaveCodeOnBlankLines: Command = (state, dispatch, view) =>
+  !!atCodeEnd(state)?.textContent.endsWith("\n\n") && leaveDropping(2)(state, dispatch, view);
+
+/**
+ * Enter on a last line of only ```` ``` ```` leaves the code block, as a closing fence ends one in
+ * Markdown: the fence goes, and a paragraph starts after the block, or, in a block that held only
+ * the fence, takes its place.
+ */
+export const leaveCodeOnFence: Command = (state, dispatch, view) => {
+  const fence = /(?:^|\n)```$/.exec(atCodeEnd(state)?.textContent ?? "");
+  if (!fence) return false;
+  return (fence.index === 0 ? sequence(dropBefore(fence[0].length), codeBlockToParagraph) : leaveDropping(fence[0].length))(state, dispatch, view);
+};
+
+/**
+ * ↓ on the last line of a code block that ends the document starts a paragraph after it: there is
+ * nowhere else for the caret to go, and a gap cursor can't follow text.
+ */
+export const leaveCodeDown: Command = (state, dispatch, view) => {
+  const { $head, empty } = state.selection;
+  if (!empty || !isCodeBlock($head.parent) || $head.parent.textContent.includes("\n", $head.parentOffset)) return false;
+  const after = afterCode($head);
+  if (after !== state.doc.content.size || (view && !view.endOfTextblock("down"))) return false;
+  return insertParagraph(after)(state, dispatch, view);
 };
 
 /**

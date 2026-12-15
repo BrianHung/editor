@@ -26,7 +26,7 @@ export {
   type SetEffectType,
 } from "./effect";
 export { addTransactionListener, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./listen";
-export { allowDocChange, asSuggestion, defineMode, type EditorMode, isAllowedDocChange, isEditable, modeOf, setMode } from "./mode";
+export { allowDocChange, asSuggestion, defineMode, type EditorMode, isAllowedDocChange, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
 export {
   type ComponentTypes,
   defineFacet,
@@ -72,5 +72,5 @@ export {
 export { isDOMElement, isDOMNode } from "./dom";
 export { addAttrs } from "./schema";
 export { pluginViewOf, ViewPlugin } from "./plugin-view";
-export { leafText } from "./text";
+export { leafText, textLines } from "./text";
 export { randomId } from "./id";

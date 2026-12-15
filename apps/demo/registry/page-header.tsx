@@ -54,11 +54,10 @@ const isImageURL = (url: string) => /^(https?:\/\/\S+|data:image\/\S+|\/\S*)$/.t
 
 /** The header's buttons: Add icon, Add cover, and the cover's own. */
 const headerButton =
-  "inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2 font-editor text-[14px] text-editor-muted outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-menu-hover";
+  "inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2 font-editor text-[14px] text-editor-muted outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-menu-hover";
 const coverButton =
-  "inline-flex h-6 items-center rounded-[4px] px-1.5 font-editor text-[14px] text-editor-menu-muted outline-none hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-menu-hover";
-const removeButton =
-  "h-7 rounded-[6px] px-2 text-editor-menu-muted text-sm outline-none hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring";
+  "inline-flex h-6 items-center rounded-[4px] px-1.5 font-editor text-[14px] text-editor-menu-muted outline-none hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-menu-hover";
+const removeButton = "h-7 rounded-[6px] px-2 text-editor-menu-muted text-sm outline-none hover:bg-editor-menu-hover focus-visible:editor-focus-ring";
 
 function HeaderPopover({ trigger, label, children }: { trigger: ReactNode; label: string; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -302,7 +301,7 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
               trigger={
                 <Popover.Trigger
                   aria-label="Change icon"
-                  className="flex size-(--editor-page-icon-size) items-center justify-center rounded-[4px] outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-editor-menu-hover"
+                  className="flex size-(--editor-page-icon-size) items-center justify-center rounded-[4px] outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-menu-hover"
                 >
                   <PageIconGlyph icon={icon} />
                 </Popover.Trigger>
@@ -415,7 +414,7 @@ export function PageSettingsMenu({ className }: { className?: string }) {
       <EditorMenuTrigger
         aria-label="Page settings"
         className={cn(
-          "flex size-7 items-center justify-center rounded-[6px] text-editor-muted outline-none hover:bg-editor-menu-hover focus-visible:ring-2 focus-visible:ring-ring",
+          "flex size-7 items-center justify-center rounded-[6px] text-editor-muted outline-none hover:bg-editor-menu-hover focus-visible:editor-focus-ring",
           className,
         )}
       >

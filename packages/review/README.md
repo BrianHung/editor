@@ -5,7 +5,7 @@ Changes to review, with one model for both kinds: edits suggested as they are ma
 ## Installation
 
 ```bash
-npm i -E @editor-components/review@alpha
+npm install @editor-components/review
 ```
 
 ## Usage

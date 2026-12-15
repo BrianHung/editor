@@ -20,9 +20,9 @@ export function ToolbarWithOwnButton() {
       <div className="flex w-full max-w-xl flex-col gap-4">
         <FormattingToolbar className="w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-1 shadow-editor-menu">
           <MarkButtons marks={["strong", "em", "code"]} />
-          <div className={toolbarSeparator} />
+          <Toolbar.Separator className={toolbarSeparator} />
           <ListButtons />
-          <div className={toolbarSeparator} />
+          <Toolbar.Separator className={toolbarSeparator} />
           <Toolbar.Button aria-label="Capitals" command={uppercase} className={toolbarButton}>
             Aa
           </Toolbar.Button>

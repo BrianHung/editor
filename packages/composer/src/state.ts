@@ -18,6 +18,10 @@ export interface PluginState {
   attachments: readonly Attachment[] | null;
   editing: boolean;
   placeholder: string | null;
+  /** The messages sent from the box, oldest first, for `recallPrevious` to bring back; not saved edits. */
+  history: readonly Node[];
+  /** Which of `history` the box shows, unchanged since it was recalled; null for anything else. */
+  recalled: number | null;
 }
 
 export const key = new PluginKey<PluginState>("composer");
@@ -32,6 +36,8 @@ export const cancelled = defineEffect<null>();
 export const editingLast = defineEffect<null>();
 /** A send was refused, for this reason: an event, which `onRefused` hears. */
 export const refused = defineEffect<string>();
+/** The box shows this message of its history again, or, null, is empty again after the newest. */
+export const recalling = defineEffect<number | null>();
 
 export const sendRules = defineFacet<SendRule>({ name: "sendRules" });
 
@@ -43,8 +49,13 @@ export const sendRules = defineFacet<SendRule>({ name: "sendRules" });
 export const trayFocusRequested = defineEffect<null>();
 /** What the app shows the box as. */
 export const configured = defineEffect<ComposerConfig>();
+/** A file going into the tray: with its text when it is text pasted. */
+export interface Attaching {
+  file: File;
+  text?: string;
+}
 /** Files into the tray, each with its new id. The files go to the view; the state keeps what describes them. */
-export const attached = defineEffect<readonly { id: string; file: File }[]>();
+export const attached = defineEffect<readonly (Attaching & { id: string })[]>();
 /** A file out of it. */
 export const detached = defineEffect<string>();
 /** An upload's news: that it is in (with its `src`), that it failed, or that it starts again. */

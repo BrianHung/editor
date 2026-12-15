@@ -11,7 +11,7 @@ import { Profiler, useLayoutEffect, useRef, useState } from "react";
 import { Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { addAttachments, continueListOnSend, defineComposer, type Message, refuseSend, sendMessage } from "../src";
+import { addAttachments, attachText, continueListOnSend, defineComposer, type Message, refuseSend, sendMessage } from "../src";
 import { Composer, ComposerLabels, useComposer } from "../src/react";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
@@ -26,6 +26,14 @@ afterEach(() => {
 beforeAll(() => {
   URL.createObjectURL = () => "blob:preview";
   URL.revokeObjectURL = () => {};
+  // Nor `Blob.text`, which a text file is read with.
+  Blob.prototype.text ??= function (this: Blob) {
+    return new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsText(this);
+    });
+  };
 });
 
 const extension = defineBasicExtension();
@@ -302,6 +310,28 @@ test("editing: it starts with the message, Save keeps it, and Cancel or Escape l
   expect(onCancel).toHaveBeenCalledTimes(2);
 });
 
+test("Expand gives the box more room: pressed, data-expanded on the box; emptied, it goes back", async () => {
+  render(
+    <Box>
+      <Composer.Expand />
+    </Box>,
+  );
+  await commit();
+  const expand = screen.getByRole("button", { name: "Expand" });
+  expect(expand.getAttribute("aria-pressed")).toBe("false");
+  // An empty box can be expanded too: it goes back on being emptied, not on being empty.
+  act(() => expand.click());
+  expect(root()?.dataset.expanded).toBe("true");
+  type("one");
+  expect(root()?.dataset.expanded).toBe("true");
+  expect(screen.getByRole("button", { name: "Expand" }).getAttribute("aria-pressed")).toBe("true");
+  act(() => expand.click());
+  expect(root()?.dataset.expanded).toBeUndefined();
+  act(() => expand.click());
+  act(() => view.dispatch(view.state.tr.delete(0, view.state.doc.content.size)));
+  expect(root()?.dataset.expanded).toBeUndefined();
+});
+
 test("Cancel is drawn only while editing; labels come from ComposerLabels", () => {
   render(
     <ComposerLabels.Provider value={{ send: "Envoyer" }}>
@@ -352,6 +382,33 @@ test("the tray is a list of the files, each named, with its size, progress and a
   await settle();
   expect(onSend.mock.calls[0]?.[0].attachments.map((a: { src: string }) => a.src)).toEqual(["https://files/cat"]);
   expect(screen.queryByRole("list")).toBeNull();
+});
+
+test("pasted text's chip: named by its first line, its lines counted, and Edit puts it back as text", async () => {
+  render(<Box attachments />);
+  act(() => void attachText("Line 0 of a log\nline 1\nline 2")(view.state, view.dispatch, view));
+  const chip = screen.getByRole("listitem", { name: "Line 0 of a log" });
+  expect(chip.dataset.pasted).toBe("");
+  expect(chip.textContent).toContain("3 lines");
+  fireEvent.click(screen.getByRole("button", { name: "Edit Line 0 of a log" }));
+  expect(screen.queryByRole("list")).toBeNull();
+  expect(view.state.doc.textBetween(0, view.state.doc.content.size, "\n")).toBe("Line 0 of a log\nline 1\nline 2");
+});
+
+test("pasted text on one long line is named by its first 100 characters", () => {
+  render(<Box attachments />);
+  act(() => void attachText(` ${"x".repeat(5000)}`)(view.state, view.dispatch, view));
+  expect(screen.getByRole("listitem").getAttribute("aria-label")).toBe("x".repeat(100));
+});
+
+test("a file's chip has no Edit, and a text file's lines show once it is read", async () => {
+  vi.useRealTimers();
+  render(<Box attachments />);
+  act(() => void addAttachments([new File(["one line"], "notes.txt", { type: "text/plain" })])(view.state, view.dispatch));
+  const chip = screen.getByRole("listitem", { name: "notes.txt" });
+  expect(chip.dataset.pasted).toBeUndefined();
+  expect(screen.queryByRole("button", { name: /^Edit/ })).toBeNull();
+  await vi.waitFor(() => expect(chip.textContent).toContain("1 line"));
 });
 
 /** Counts the editor's states it is drawn with: one more for each commit of the editor. */

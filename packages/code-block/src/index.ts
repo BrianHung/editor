@@ -16,8 +16,18 @@ import { blockTypes, turnInto } from "@editor-components/extensions/block-types"
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
-import type { Attrs, NodeType } from "prosemirror-model";
-import { codeBlockToParagraph, indentCode, leaveAfterBlankLines, newlineKeepingIndent, outdentCode, setCodeBlock } from "./commands";
+import type { Attrs } from "prosemirror-model";
+import type { Command, EditorState, Transaction } from "prosemirror-state";
+import {
+  codeBlockToParagraph,
+  indentCodeWith,
+  leaveCodeOnBlankLines,
+  leaveCodeDown,
+  leaveCodeOnFence,
+  newlineKeepingIndent,
+  outdentCodeWith,
+  setCodeBlock,
+} from "./commands";
 import { normalizeLanguage } from "./languages";
 import { languageMenuPlugin } from "./menu";
 import { codeCaption, codeFigure, deleteCodeCaptionBackward, exitCodeFigure, leaveCaptionToCode, leaveCodeCaption, toggleCodeCaption } from "./caption";
@@ -32,7 +42,9 @@ export {
   deleteCodeBlock,
   deleteCodeBlockAt,
   indentCode,
-  leaveAfterBlankLines,
+  leaveCodeOnBlankLines,
+  leaveCodeDown,
+  leaveCodeOnFence,
   newlineKeepingIndent,
   outdentCode,
   setCodeBlock,
@@ -43,25 +55,60 @@ export { closeCodeLanguageMenu, codeLanguageMenuOf, openCodeLanguageMenu, openCo
 export { setCodeWrap, toggleCodeWrap, toggleCodeWrapAt } from "./options";
 
 /**
- * The line becomes a code block. It stays the same block: attributes both types have (a block id,
- * say) are kept, so making it code never makes a new block.
+ * The fence from `start` to `end` goes, and its line becomes a code block. It stays the same block:
+ * attributes both types have (a block id, say) are kept, so making it code never makes a new block.
  */
-function codeRule(pattern: RegExp, type: NodeType, attrsOf: () => Attrs) {
-  return new InputRule(pattern, (state, _match, start, end) => {
-    const $start = state.doc.resolve(start);
-    if ($start.parent.type.spec.code) return null;
-    if (!$start.node(-1).canReplaceWith($start.index(-1), $start.indexAfter(-1), type)) return null;
-    const kept = Object.fromEntries(Object.entries($start.parent.attrs).filter(([name]) => name in (type.spec.attrs ?? {})));
-    return state.tr.delete(start, end).setBlockType(start, start, type, { ...kept, ...attrsOf() });
-  });
+function fenceToCode(state: EditorState, start: number, end: number, attrs: Attrs): Transaction | null {
+  const type = state.schema.nodes.code_block;
+  const $start = state.doc.resolve(start);
+  if (!type || $start.parent.type.spec.code || !$start.node(-1).canReplaceWith($start.index(-1), $start.indexAfter(-1), type)) return null;
+  const kept = Object.fromEntries(Object.entries($start.parent.attrs).filter(([name]) => name in (type.spec.attrs ?? {})));
+  return state.tr.delete(start, end).setBlockType(start, start, type, { ...kept, ...attrs });
 }
+
+/** Enter at the end of a line of ```` ```lang ```` makes it a code block in that language. */
+const fenceOnEnter =
+  (language: (named: string) => string): Command =>
+  (state, dispatch) => {
+    const { $from, empty } = state.selection;
+    const match = empty && $from.parentOffset === $from.parent.content.size ? /^```([\w+#.-]*)$/.exec($from.parent.textContent) : null;
+    const tr = match && fenceToCode(state, $from.start(), $from.pos, { language: language(match[1] ?? "") });
+    if (!tr) return false;
+    dispatch?.(tr.scrollIntoView());
+    return true;
+  };
 
 /** Options for `defineCodeBlock`. */
 export interface CodeBlockOptions {
   /** The language a new block starts in, when ``` names none: a language, or a function read each time (the last one picked, say). */
   defaultLanguage?: string | (() => string);
-  /** Enter on a second blank line at the block's end leaves it (`leaveAfterBlankLines`). Default false: Enter is always a new line. */
-  leaveOnBlankLines?: boolean;
+  /**
+   * Enter on a second blank line at the block's end leaves it, dropping them (`leaveCodeOnBlankLines`):
+   * Tiptap's `exitOnTripleEnter`, ProseKit's Enter. Default false: Enter is always a new line.
+   */
+  leaveOnTripleEnter?: boolean;
+  /**
+   * ↓ on the last line of a block that ends the document starts a paragraph after it
+   * (`leaveCodeDown`): Tiptap's `exitOnArrowDown`. Default false.
+   */
+  leaveOnArrowDown?: boolean;
+  /** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveCodeOnFence`). Default false. */
+  leaveOnClosingFence?: boolean;
+  /**
+   * How code copied from VS Code (its `vscode-editor-data`) comes in: `"code"`, a code block in its
+   * language (the default), or `"lines"`, a paragraph a line with its indent kept.
+   */
+  pasteFromEditor?: "code" | "lines";
+  /**
+   * When ```` ``` ```` makes a block: `"backticks"`, as the third is typed (the default), or
+   * `"enter"`, on Enter after it, taking the language typed after the fence: ```` ```js ````.
+   */
+  fenceOn?: "backticks" | "enter";
+  /**
+   * What Tab indents code by, and Shift+Tab takes off: two spaces by default, or `"\t"`; null leaves
+   * both keys to the page, where Tab moves focus on (and so does `""`).
+   */
+  indentUnit?: string | null;
   /**
    * Whether a block can have a caption: the `code_figure` and `code_caption` nodes, ⌘⌥M, and the
    * caption's own Enter, Backspace and Escape. Default true. Pass false for a schema without them,
@@ -75,25 +122,34 @@ export interface CodeBlockOptions {
  * by ```` ``` ````, with indenting keys and code pasted from VS Code and highlighters keeping its
  * language.
  */
-export function defineCodeBlock({ defaultLanguage = "", leaveOnBlankLines = false, captions = true }: CodeBlockOptions = {}) {
-  const language = () => normalizeLanguage(typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage);
+export function defineCodeBlock({
+  defaultLanguage = "",
+  leaveOnTripleEnter = false,
+  leaveOnArrowDown = false,
+  leaveOnClosingFence = false,
+  pasteFromEditor = "code",
+  fenceOn = "backticks",
+  indentUnit = "  ",
+  captions = true,
+}: CodeBlockOptions = {}) {
+  const language = (named = "") => normalizeLanguage(named || (typeof defaultLanguage === "function" ? defaultLanguage() : defaultLanguage));
   return union(
     defineNodes({ code_block: codeBlock }),
     defineBlockWidth({ type: "code_block" }),
     captions ? defineCaptions() : union(),
-    indent.handler(indentCode),
-    outdent.handler(outdentCode),
-    leaveOnBlankLines ? enter.handler(leaveAfterBlankLines) : union(),
+    !indentUnit ? union() : union(indent.handler(indentCodeWith(indentUnit)), outdent.handler(outdentCodeWith(indentUnit))),
+    leaveOnTripleEnter ? enter.handler(leaveCodeOnBlankLines) : union(),
+    leaveOnClosingFence ? enter.handler(leaveCodeOnFence) : union(),
     enter.handler(newlineKeepingIndent),
     deleteBackward.handler(codeBlockToParagraph),
     defineKeymap({ "Mod-Enter": exitCode, "Mod-Alt-c": setCodeBlock }),
+    leaveOnArrowDown ? defineKeymap({ ArrowDown: leaveCodeDown }) : union(),
     definePlugin(languageMenuPlugin()),
-    defineInputRule(({ schema }) => {
-      const type = schema.nodes.code_block;
-      return type ? codeRule(/^```$/, type, () => ({ language: language() })) : [];
-    }),
+    fenceOn === "enter"
+      ? enter.handler(fenceOnEnter(language))
+      : defineInputRule(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }))),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
-    withPriority(definePlugin(vscodePastePlugin()), Priority.high),
+    withPriority(definePlugin(vscodePastePlugin(pasteFromEditor)), Priority.high),
     blockTypes.of({
       id: "code",
       title: "Code",

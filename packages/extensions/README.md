@@ -5,7 +5,7 @@ Nodes, marks, keys and input rules for `@editor-components/core`, one extension 
 ## Installation
 
 ```bash
-npm i -E @editor-components/extensions@alpha @editor-components/core@alpha
+npm install @editor-components/extensions @editor-components/core
 ```
 
 For every feature at once, with code blocks, use [`@editor-components/basic`](../basic/README.md).
@@ -48,7 +48,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineSubscript`, `defineSuperscript` | ⌘, and ⌘.; each takes the other off |
 | `defineColor` | Text and background colors; ⌘⇧H (`toggleHighlight`) toggles a background |
 | `defineLink` | Links; a URL pasted over selected text links it; a web address typed and followed by a space becomes one; where the text can't be edited (the `"comment"` and `"view"` modes), a click opens a link in a new tab |
-| `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are core's commands; with `defineHistory` they run prosemirror-history's. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
+| `defineHistory` | ⌘Z, ⌘⇧Z and ⌘Y. `undo` and `redo` are core's commands; with `defineHistory` they run prosemirror-history's. `groupWords: true` undoes a word typed at a time. (Backspace right after a Markdown shortcut takes it back without it: that is core's, with the input rules.) |
 | `defineBlockKeys` | Tab stays in the page, Backspace at the start of a block makes it text before it joins, ⌘A selects the block and then everything; `keepFirstHeading` and `tabNests` |
 | `defineBlockActions` | ⌘⇧↑ and ⌘⇧↓ (or ⌥⇧↑ and ⌥⇧↓) move the blocks the selection is in; ⌘D duplicates them |
 | `defineBaseKeymap` | ProseMirror's own keys, after every extension's: Enter splits, Backspace joins. Backspace's and Delete's other keys (⌘Backspace, Shift-Backspace, ⌘Delete, and on macOS Ctrl-h, Alt-Backspace and Ctrl-d) run `deleteBackward` and `deleteForward`, so they reach the same handlers |
@@ -113,7 +113,7 @@ Editing a link in a popover, with ⌘K, is [`@editor-components/link-popover`](.
 
 Only http, https, mailto, tel and relative links are kept, in pasted HTML and in commands (`isSafeURL(url, options?)`, from `/link`). `normalizeHref(text)` turns what someone typed into an href: it adds `https://` to bare domains and `mailto:` to email addresses, keeps relative links, and returns null for anything else.
 
-A web address typed and followed by a space, `https://…`, `http://…` or `www.…`, becomes a link without the punctuation after it; Backspace right after takes it back. `defineLink({ autolink: false })` turns this off.
+A web address typed and followed by a space, `https://…`, `http://…` or `www.…`, becomes a link without the punctuation after it; Backspace right after takes it back. So does one in pasted text, outside code. `defineLink({ autolink: false })` turns both off.
 
 #### Pasting a link
 

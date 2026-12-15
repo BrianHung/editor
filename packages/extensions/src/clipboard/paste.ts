@@ -95,10 +95,40 @@ function todoItems(doc: Document) {
   }
 }
 
+/**
+ * A table as a Markdown table, for an editor without tables: a paragraph a row, its first row the
+ * header, so it stays readable and a model reads it as a table. A cell's lines join with a space.
+ */
+function tablesAsMarkdown(doc: Document) {
+  for (const table of doc.body.querySelectorAll("table")) {
+    // A cell's blocks and line breaks a space apart, not run together.
+    for (const block of table.querySelectorAll(":is(td, th) :is(p, div, li, br)")) block.after(" ");
+    const rows = [...table.querySelectorAll("tr")].map((row) =>
+      [...row.querySelectorAll(":scope > :is(td, th)")].map((cell) => (cell.textContent ?? "").trim().replace(/\s+/g, " ").replaceAll("|", "\\|")),
+    );
+    const width = Math.max(0, ...rows.map((cells) => cells.length));
+    if (!width) {
+      table.remove();
+      continue;
+    }
+    const line = (cells: string[]) => {
+      const p = doc.createElement("p");
+      // Its spaces kept, as ProseMirror reads text marked `pre`.
+      p.style.whiteSpace = "pre-wrap";
+      p.textContent = `| ${Array.from({ length: width }, (_, i) => cells[i] ?? "").join(" | ")} |`;
+      return p;
+    };
+    const [head = [], ...body] = rows;
+    table.replaceWith(line(head), line(Array(width).fill("---")), ...body.map(line));
+  }
+}
+
 /** Options for `normalizePastedHTML`. */
 export interface NormalizeOptions {
   /** The editor's lists: to-dos nest in flat lists, and follow one another in nested ones. */
   lists?: "nested" | "flat";
+  /** Whether the editor has tables. Without, a table comes in as a Markdown table, a paragraph a row. Default true. */
+  tables?: boolean;
 }
 
 /**
@@ -106,22 +136,28 @@ export interface NormalizeOptions {
  * made plain, monospace paragraphs as code, links without the underline and blue they're drawn with,
  * `<details>` as toggles, to-dos from elsewhere as checkbox items, and, for nested lists, to-dos out
  * of one another. The rules on each node and mark read the rest; styles they don't read are ignored.
- * HTML copied from this editor is left as it is. It is read in `ownerDocument`'s window, the editor's.
+ * HTML copied from this editor is left as it is, but for its tables in an editor without them, which
+ * come in as Markdown tables, as any other's do. It is read in `ownerDocument`'s window, the editor's.
  */
-export function normalizePastedHTML(html: string, ownerDocument: Document, { lists = "nested" }: NormalizeOptions = {}): string {
+export function normalizePastedHTML(html: string, ownerDocument: Document, { lists = "nested", tables = true }: NormalizeOptions = {}): string {
   const Parser = ownerDocument.defaultView?.DOMParser;
   if (!Parser) return html;
   const doc = new Parser().parseFromString(html, "text/html");
-  if (doc.querySelector("[data-pm-slice]")) return html;
-  cleanWord(doc);
-  cleanGoogleDocs(doc);
-  cleanNotionHTML(doc);
-  monospaceCode(doc);
-  headings(doc);
-  links(doc);
-  details(doc);
-  todoItems(doc);
-  listsInLists(doc);
-  if (lists === "nested") nestedTasks(doc);
+  const markdown = !tables && !!doc.querySelector("table");
+  if (doc.querySelector("[data-pm-slice]")) {
+    if (!markdown) return html;
+  } else {
+    cleanWord(doc);
+    cleanGoogleDocs(doc);
+    cleanNotionHTML(doc);
+    monospaceCode(doc);
+    headings(doc);
+    links(doc);
+    details(doc);
+    todoItems(doc);
+    listsInLists(doc);
+    if (lists === "nested") nestedTasks(doc);
+  }
+  if (markdown) tablesAsMarkdown(doc);
   return doc.body.innerHTML;
 }

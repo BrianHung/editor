@@ -3,7 +3,7 @@
 Blocks selected as blocks, rather than as their text, in an [@editor-components](https://editor-components.brianhung.me) editor.
 
 ```sh
-npm i -E @editor-components/block-selection@alpha
+npm install @editor-components/block-selection
 ```
 
 ```ts
