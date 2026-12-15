@@ -36,14 +36,16 @@ test("Slack: menus open over the message box at the trigger, 17px left of it", a
 
 test("Slack: Backspace after a mention turns it back into text and opens the menu on it", async ({ page }) => {
   const { box } = await slackBox(page);
+  const menu = page.getByRole("listbox", { name: "People" });
   await page.keyboard.type("@gra");
+  // The members load with the box; until a list shows, Enter is the text's and sends the message.
+  await expect(menu.getByRole("option")).toHaveText([/Grace Hopper/]);
   await page.keyboard.press("Enter");
   await expect(box.locator("[data-node=mention]")).toHaveText("@Grace Hopper");
   await page.keyboard.press("Backspace");
   await page.keyboard.press("Backspace");
   await expect(box.locator("[data-node=mention]")).toHaveCount(0);
   await expect(box).toHaveText("@Grace Hoppe");
-  const menu = page.getByRole("listbox", { name: "People" });
   await expect(menu.getByRole("option")).toHaveText([/Grace Hopper/]);
   await page.keyboard.press("Enter");
   await expect(box.locator("[data-node=mention]")).toHaveText("@Grace Hopper");
