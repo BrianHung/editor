@@ -309,6 +309,10 @@
     --editor-handle-duration: 200ms;
     --editor-handle-easing: ease-out;
     /* A row the arrow keys reach: a 2px blue ring 2px out from it, measured in Notion (dark). */
+    /* A selected block's tint stops 2px inside it, at radius 4, so selected blocks keep 4px gaps between them. */
+    --editor-block-selection-inset: 2px;
+    --editor-block-selection-radius: 6px;
+    --editor-block-selection-gap-color: light-dark(#fff, #191919);
     --editor-menu-highlight-ring: light-dark(#fff, #191919) 0 0 0 2px, #2383e2 0 0 0 4px, light-dark(#fff, #191919) 0 0 0 6px;
     /* Find (⌘F), measured in Notion: its bar 16px in from the page frame's top right, the scrollbar included. */
     --editor-find-inset: 16px;
@@ -530,8 +534,9 @@
     text-underline-offset: 0.1em;
   }
 
-  /* A date mention, measured on a scratch page: "@Tomorrow" in the muted mention color at weight 400, its @ at 60%. */
+  /* A date mention, measured on a scratch page: "@Tomorrow" in Notion's secondary text at weight 400, its @ at 60%. */
   .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="date"] {
+    color: light-dark(rgb(55 53 47 / 0.65), #ada9a3);
     font-weight: 400;
   }
 

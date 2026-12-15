@@ -32,7 +32,7 @@ export function PageEditorDemo() {
     <div className="flex w-full max-w-xl flex-col gap-2">
       <PageEditor
         extension={extension}
-        className="pl-10"
+        className="pl-10 max-sm:pl-0"
         mentions={mentions}
         onComment={(view, { text }) => {
           const { from, to } = view.state.selection;

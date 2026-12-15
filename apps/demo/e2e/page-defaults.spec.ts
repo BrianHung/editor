@@ -282,6 +282,21 @@ test("Comment opens a composer with focus, so typing writes the comment and leav
   await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “blocks”: Ship it");
 });
 
+test("⌘⇧M comments on the text selected, and with none on the block at the cursor", async ({ page }) => {
+  const line = await selectWord(page);
+  await page.keyboard.press("ControlOrMeta+Shift+m");
+  await expect(page.getByRole("dialog", { name: "Comment" }).getByRole("textbox")).toBeFocused();
+  await page.keyboard.type("Ship it");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “blocks”: Ship it");
+
+  await line.click();
+  await page.keyboard.press("ControlOrMeta+Shift+m");
+  await page.keyboard.type("All of it");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-slot=comment-on]")).toHaveText("Comment on “Type / for blocks, or select text for the toolbar.”: All of it");
+});
+
 test("the comment box keeps the text shaded; Escape goes back to the text, a click elsewhere keeps its focus", async ({ page }) => {
   await selectWord(page);
   const text = textOf(page);
@@ -313,7 +328,7 @@ test("a / search offers colors and actions too: `/red b` colors the line's backg
   await page.keyboard.press(lineEnd);
   await page.keyboard.type(" /red b");
   const menu = page.getByRole("listbox", { name: "Blocks" });
-  await expect(menu.getByRole("group", { name: "Color" }).getByRole("option")).toHaveText([/Red background$/]);
+  await expect(menu.getByRole("group", { name: "Filtered results" }).getByRole("option").first()).toHaveText(/Red background$/);
   await page.keyboard.press("Enter");
   await expect(line).toHaveText(/the toolbar\.\s*$/);
   await expect(line.locator("[data-background=red]").last()).toContainText("select text for the toolbar.");
@@ -333,4 +348,32 @@ test("Turn into offers a block equation and columns, as Notion's does", async ({
   await expect(page.getByRole("menuitemradio", { name: "2 columns" })).toBeVisible();
   await page.getByRole("menuitemradio", { name: "Block equation" }).click();
   await expect(text.locator("[data-node=math_block]")).toHaveCount(1);
+});
+
+test("resting the pointer on a link shows its address under it; moving off closes it", async ({ page }) => {
+  const line = await selectWord(page);
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("https://example.com/docs");
+  await page.keyboard.press("Enter");
+  const link = line.locator("a", { hasText: "blocks" });
+  await expect(link).toHaveAttribute("href", "https://example.com/docs");
+  await textOf(page).locator(":scope > h2").click();
+  const card = page.locator("[data-base-ui-portal]").getByText("https://example.com/docs");
+  await link.hover();
+  await expect(card).toBeVisible();
+  const under = (await link.boundingBox())!;
+  expect((await card.boundingBox())!.y).toBeGreaterThan(under.y + under.height);
+  await page.mouse.move(under.x, under.y + 200);
+  await expect(card).toBeHidden();
+});
+
+test("a list item's handle sits before its bullet, not on it", async ({ page }) => {
+  const item = textOf(page).locator("li").first();
+  await item.locator("p").hover();
+  const grip = page.getByRole("button", { name: "Block options" });
+  await expect(grip).toBeVisible();
+  const list = (await item.locator("xpath=..").boundingBox())!;
+  const handle = (await grip.boundingBox())!;
+  // The bullet is drawn in the list's padding, before the item's own box.
+  expect(handle.x + handle.width).toBeLessThanOrEqual(list.x + 0.5);
 });

@@ -6,6 +6,7 @@ import { SF2SquareFill } from "sf-symbols-lib/monochrome/SF2SquareFill";
 import { SF3Square } from "sf-symbols-lib/monochrome/SF3Square";
 import { SF3SquareFill } from "sf-symbols-lib/monochrome/SF3SquareFill";
 import { SF4Square } from "sf-symbols-lib/monochrome/SF4Square";
+import { SF4SquareFill } from "sf-symbols-lib/monochrome/SF4SquareFill";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFArrowDown } from "sf-symbols-lib/monochrome/SFArrowDown";
 import { SFArrowLeft } from "sf-symbols-lib/monochrome/SFArrowLeft";
@@ -116,6 +117,7 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SF3Square: [23.32, 22.96],
   SF3SquareFill: [23.32, 22.96],
   SF4Square: [23.32, 22.96],
+  SF4SquareFill: [23.32, 22.96],
   SFArrowClockwise: [22.42, 30.01],
   SFArrowDown: [19.27, 23.68],
   SFArrowLeft: [23.76, 18.92],
@@ -266,6 +268,7 @@ export const EditorIcons = {
   toggleHeading1: sf(SF1SquareFill, { weight: 0 }),
   toggleHeading2: sf(SF2SquareFill, { weight: 0 }),
   toggleHeading3: sf(SF3SquareFill, { weight: 0 }),
+  toggleHeading4: sf(SF4SquareFill, { weight: 0 }),
   quote: sf(SFTextQuote),
   codeBlock: sf(SFCurlybracesSquare),
   callout: sf(SFLightbulb),

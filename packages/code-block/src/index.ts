@@ -12,7 +12,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { blockTypes, turnInto } from "@editor-components/extensions/block-types";
+import { blockTypes, setTextblockType, turnInto } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
@@ -160,7 +160,7 @@ export function defineCodeBlock({
       markdown: "```",
       keys: "Mod-Alt-c",
       node: "code_block",
-      turnInto: turnInto(setCodeBlock),
+      turnInto: turnInto((state, dispatch, view) => setTextblockType("code_block", { language: language() })(state, dispatch, view)),
       isActive: (state) => isActive(state, "code_block"),
     }),
   );

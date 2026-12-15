@@ -377,6 +377,9 @@
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(span, mark)[data-background]) {
+    border-radius: var(--editor-block-background-radius);
+  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(sub, sup) {
     font-size: 0.75em;
     line-height: 0;

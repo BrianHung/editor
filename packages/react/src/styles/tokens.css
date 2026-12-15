@@ -344,12 +344,17 @@
 
     /* A text background's corners (`defineColor`). Its colors are the app's palette: --editor-color-<name> and --editor-background-<name> */
     --editor-highlight-radius: 3px;
+    /* A block colored whole (`defineColor({ blocks })`): its background's corners */
+    --editor-block-background-radius: 6px;
     /* Selected text while focus is in a popover or menu. Unset, with a fallback: selected text while the
        editor has focus, --editor-selection-background (the page's own ::selection, or the browser's) */
     --editor-inactive-selection: light-dark(rgb(35 131 226 / 0.18), rgb(35 131 226 / 0.35));
     /* Blocks selected as blocks (`defineBlockSelection`), and the box dragged from the margin to select them */
     --editor-block-selection: rgb(35 131 226 / 0.14);
     --editor-block-selection-radius: 4px;
+    /* How far inside each selected block its tint stops, so selected blocks keep gaps between them. The
+       gap is painted in --editor-block-selection-gap-color, the page's background: unset, with a fallback, transparent */
+    --editor-block-selection-inset: 0px;
     --editor-block-selection-band: rgb(35 131 226 / 0.1);
     /* Blocks other than the one being written in, in focus mode (`defineFocusMode`) */
     --editor-focus-mode-opacity: 0.3;

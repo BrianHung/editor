@@ -3,6 +3,7 @@ import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
 import { defineBasicExtension } from "@editor-components/basic";
+import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setup } from "@editor-components/test-utils";
 import { Slice } from "prosemirror-model";
 import type { Command, Transaction } from "prosemirror-state";
@@ -35,6 +36,21 @@ test("``` makes a code block at once, in the default language", () => {
   const { type, view } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ defaultLanguage: "ts" }))));
   type("```");
   expect(view.state.doc.firstChild!.attrs.language).toBe("typescript");
+});
+
+test("Code from a block menu or `/` starts in the default language, read each time", () => {
+  let last = "python";
+  const { view, select } = (current = setup(
+    union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ defaultLanguage: () => last })),
+    "<p>x</p><p>y</p>",
+  ));
+  const code = blockTypesOf(view.state).find((type) => type.id === "code")!;
+  code.turnInto!(view.state, view.dispatch, view);
+  expect(view.state.doc.firstChild!.attrs.language).toBe("python");
+  last = "rust";
+  select(view.state.doc.content.size - 1);
+  code.turnInto!(view.state, view.dispatch, view);
+  expect(view.state.doc.lastChild!.attrs.language).toBe("rust");
 });
 
 test("Enter keeps the line's indent; Backspace at the start makes a paragraph, keeping the text", () => {

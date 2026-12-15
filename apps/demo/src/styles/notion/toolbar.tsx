@@ -5,6 +5,7 @@ import { insertMathInline } from "@editor-components/math";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { Command } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { colorName, type PickedColor, rememberColor, useRecentColors, useSelectionColors } from "@/components/ui/color-menu";
@@ -235,21 +236,48 @@ function EquationButton() {
   );
 }
 
+const row =
+  "flex h-7 w-full items-center gap-2 rounded-[6px] pr-2 pl-1.5 text-[14px] text-editor-menu-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:shadow-[0_0_0_2px_#2383e2] data-popup-open:bg-editor-toolbar-hover";
+
+/** "Comment", a row under the grid, as Notion's: for the selection, as ⌘⇧M is. */
+function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
+  const view = useEditorView();
+  return (
+    <Hint label="Comment" keys="⌘⇧M" side="left">
+      <Toolbar.Button
+        aria-label="Comment"
+        className={row}
+        command={(state) => !state.selection.empty}
+        onClick={(e) => {
+          // The comment box takes focus, so the text doesn't get it back.
+          e.preventDefault();
+          if (view) onComment(view);
+        }}
+      >
+        <span className={glyph}>
+          <EditorIcons.comment className="size-[18px]" />
+        </span>
+        <span className="flex-1 text-left">Comment</span>
+      </Toolbar.Button>
+    </Hint>
+  );
+}
+
 /**
  * The panel by the selection: "Turn into" on top, then a grid of text color, bold, italic,
- * underline, clear format, link, strikethrough, code and equation. It opens 16px right of and below
- * where the selection ends. Alt+F10 from the text moves into it, the arrows move along it, Escape
- * goes back.
+ * underline, clear format, link, strikethrough, code and equation, and Comment with `onComment`.
+ * It opens 16px right of and below where the selection ends. Alt+F10 from the text moves into it,
+ * the arrows move along it, Escape goes back.
  */
-export function NotionToolbar() {
+export function NotionToolbar({ onComment }: { onComment?: (view: EditorView) => void }) {
   return (
-    <BubbleToolbar className="w-[192px] flex-col items-stretch gap-0">
+    <BubbleToolbar className="w-[192px] flex-col items-stretch gap-0" onComment={onComment}>
       <BlockMenu
         label="Turn into"
         side="right"
         sideOffset={0}
         tooltip={false}
-        className="flex h-7 w-full items-center gap-2 rounded-[6px] pr-2 pl-1.5 text-[14px] text-editor-menu-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:shadow-[0_0_0_2px_#2383e2] data-popup-open:bg-editor-toolbar-hover"
+        className={row}
         contentClassName="w-[220px] min-w-0 [--editor-menu-item-height:28px] [--editor-menu-item-padding-x:8px] [--editor-menu-item-radius:6px] [--editor-menu-item-gap:8px]"
         chevron={<SFChevronRight aria-hidden size={10} className="mr-[3px] flex-none text-(--notion-toolbar-muted)" />}
         trigger={(current) => (
@@ -279,6 +307,12 @@ export function NotionToolbar() {
         <MarkButton mark="code" />
         <EquationButton />
       </Toolbar.Group>
+      {onComment && (
+        <>
+          <Toolbar.Separator orientation="horizontal" className={rule} />
+          <CommentRow onComment={onComment} />
+        </>
+      )}
     </BubbleToolbar>
   );
 }

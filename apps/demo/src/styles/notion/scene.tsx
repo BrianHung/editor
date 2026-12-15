@@ -4,13 +4,15 @@ import { SFMagnifyingglass } from "sf-symbols-lib/monochrome/SFMagnifyingglass";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
-import { parseContent, resolve } from "@editor-components/core";
+import { addComment, defineComments } from "@editor-components/comments";
+import { parseContent, resolve, union } from "@editor-components/core";
 import { isImageIcon, pageTitleOf } from "@editor-components/page";
 import { usePageAttrs } from "@editor-components/page/react";
 import { useEditorState } from "@editor-components/react";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { definePage, PageEditor } from "@/components/page-editor";
+import { CommentPopover } from "@/components/comment-composer";
+import { commentOnBlock, definePage, PageEditor } from "@/components/page-editor";
 import { PageHeader } from "@/components/ui/page-header";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -46,6 +48,10 @@ const page = definePage({
   blockKeys: { tabNests: true },
   palette,
 });
+const extension = union(page, defineComments());
+let comments = 0;
+/** The block menu's footer; the app would know who edited each block. */
+const lastEdited = () => ({ name: "Ada Lovelace", when: "Today at 9:41 AM" });
 
 const PAGES = [
   { icon: "🚀", title: "Launch plan", active: true },
@@ -66,6 +72,9 @@ export function NotionScene() {
   // Where the page menu's ⋯ goes, at the top bar's end, and where the page's icon and title go, at its start.
   const [menuSlot, setMenuSlot] = useState<HTMLSpanElement | null>(null);
   const [crumbSlot, setCrumbSlot] = useState<HTMLSpanElement | null>(null);
+  // A comment marks its text, as Notion's do; the threads would be the app's.
+  const [commenting, setCommenting] = useState(false);
+  const comment = () => setCommenting(true);
   // The page's title is its first node, and its icon a setting on the document.
   const content = useMemo(() => {
     const doc = parseContent(resolve(page).schema, `<h1 data-node="title">Launch plan</h1>${CONTENT}`).toJSON();
@@ -84,12 +93,13 @@ export function NotionScene() {
         {/* The page spans the scroller: its text column is the style's --editor-page-* tokens, and its gutters Notion's 96px (24px on a phone, with less room above the header). */}
         <div className="min-h-0 flex-1 overflow-y-auto [--editor-page-gutter:24px] [--editor-page-header-padding:32px] [--editor-page-icon-padding:32px] [scrollbar-width:thin] @min-[640px]:[--editor-page-gutter:96px] @min-[640px]:[--editor-page-header-padding:80px] @min-[640px]:[--editor-page-icon-padding:96px]">
           {/* The room below the last block is the page's own: a click there starts a block at the end. */}
-          <PageEditor.Root defaultContent={content} extension={page}>
+          <PageEditor.Root defaultContent={content} extension={extension}>
             <PageHeader />
             <PageEditor.Content className="pb-24" />
-            <BlockHandle palette={palette} />
+            <BlockHandle palette={palette} onComment={commentOnBlock(comment)} moveRows={false} lastEdited={lastEdited} />
             <EmojiMenu />
-            <NotionToolbar />
+            <NotionToolbar onComment={comment} />
+            <CommentPopover open={commenting} onOpenChange={setCommenting} onSend={(view) => addComment(`comment-${++comments}`)(view.state, view.dispatch)} />
             <PageEditor.Controls linkSuggestions={RECENTS} mediaBreakout={false} />
             <NotionMenus people={people} />
             <Outline container={column} />

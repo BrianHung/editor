@@ -5,13 +5,14 @@ import { BLOCK_ID, findBlock } from "@editor-components/block-ids";
 import { CODE_LANGUAGES, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
 import { defineKeymap, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
-import { backgroundOf, colorOf, type Palette, setBackground, setColor } from "@editor-components/extensions/color";
-import { isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
+import { backgroundOf, blockColorOf, colorOf, type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
+import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { shallowEqual, useEditorState, useEditorView, useExtension } from "@editor-components/react";
 import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { createContext, type ReactNode, type RefObject, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { rememberCodeLanguage } from "@/components/ui/code-language-menu";
 import { ColorItems, rememberColor, useRecentColors } from "@/components/ui/color-menu";
 import {
   EditorMenu,
@@ -25,6 +26,7 @@ import {
   EditorMenuTrigger,
   EditorSubmenu,
   EditorSubmenuTrigger,
+  useCloseSubmenu,
   useMenuFilter,
   useMenuFocus,
 } from "@/components/ui/editor-menu";
@@ -47,6 +49,21 @@ const selectText =
     dispatch?.(selectedText(state, block));
     return true;
   };
+
+/** The blocks selected as blocks. */
+const selectBlocks =
+  (block: BlockRange): Command =>
+  (state, dispatch) => {
+    dispatch?.(state.tr.setSelection(BlockSelection.fromRange(state.doc, block)));
+    return true;
+  };
+
+/** Whether the block at the selection's start takes colors of its own (`defineColor({ blocks })`). */
+const takesBlockColor = (state: EditorState) => {
+  const { $from } = state.selection;
+  for (let depth = $from.depth; depth > 0; depth--) if ("background" in $from.node(depth).attrs) return true;
+  return false;
+};
 
 /** The cursor in the block, for a command on the block at the cursor: at its start, unless it is there already. */
 const cursorIn =
@@ -174,6 +191,8 @@ export interface BlockMenuItemsProps extends BlockMenuKeysOptions {
   lastEdited?: (block: BlockRange) => LastEdited | null;
   /** The colors Color offers. Default `palette` from color-palette. */
   palette?: Palette;
+  /** Rows for Move up and Move down, which ⌘⇧↑ and ⌘⇧↓ do anyway. Default true. */
+  moveRows?: boolean;
   /** More actions in their own group: "Move to", "Ask AI". `EditorMenuItem`s; `useBlockMenu().block` is the block. */
   children?: ReactNode;
 }
@@ -221,7 +240,9 @@ export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
           const block = blockAtSelection(state);
           return !!block && copyLink(state, block, latest.current.linkTo ?? defaultLink);
         },
+        // Text selected is commented on as it is, by the toolbar's Comment.
         "Mod-Shift-m": (state, _, view) => {
+          if (!state.selection.empty && !isBlockSelection(state.selection)) return false;
           const block = blockAtSelection(state);
           if (!block || !view || !latest.current.onComment) return false;
           latest.current.onComment(block, view);
@@ -255,12 +276,20 @@ export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
 
 /**
  * The field at the top of a menu that filters it as you type (Base UI's `Menu.Input`). It keeps focus:
- * the arrows move the highlight, Enter picks it, → opens its submenu and Escape closes the menu.
+ * the arrows move the highlight, Enter picks it, → opens its submenu and Escape closes it,
+ * or first a submenu the pointer opened.
  */
 export function MenuSearch({ placeholder }: { placeholder: string }) {
+  const closeSubmenu = useCloseSubmenu();
   return (
     <Menu.Input
       data-slot="block-menu-search"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && closeSubmenu()) {
+          event.preventBaseUIHandler();
+          event.stopPropagation();
+        }
+      }}
       aria-label={placeholder.replace(/…$/, "")}
       placeholder={placeholder}
       autoComplete="off"
@@ -286,7 +315,16 @@ export function BlockMenuItems(props: BlockMenuItemsProps) {
   return block && <Items block={block} {...props} />;
 }
 
-function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo = defaultLink, palette }: BlockMenuItemsProps & { block: BlockRange }) {
+function Items({
+  block,
+  children,
+  lastEdited,
+  onComment,
+  onSuggestEdits,
+  linkTo = defaultLink,
+  palette,
+  moveRows = true,
+}: BlockMenuItemsProps & { block: BlockRange }) {
   const { open, query, submenuProps, focusAfter } = useBlockMenu();
   const { kinds, current } = useBlockKinds(block, open);
   const recentColors = useRecentColors();
@@ -381,11 +419,13 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
                 recent={recentColors}
                 onText={(color) => {
                   rememberColor({ kind: "text", color });
-                  run(onBlock(block, setColor(color), { text: true }));
+                  run(current.whole ? sequence(selectBlocks(block), setBlockColor({ color })) : onBlock(block, setColor(color), { text: true }));
                 }}
                 onBackground={(color) => {
                   rememberColor({ kind: "background", color });
-                  run(onBlock(block, setBackground(color), { text: true }));
+                  run(
+                    current.whole ? sequence(selectBlocks(block), setBlockColor({ background: color })) : onBlock(block, setBackground(color), { text: true }),
+                  );
                 }}
               />
             </EditorMenuContent>
@@ -414,22 +454,26 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo 
         <EditorMenuItem icon={<EditorIcons.copy className={icon} />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock))}>
           Duplicate
         </EditorMenuItem>
-        <EditorMenuItem
-          icon={<EditorIcons.moveUp className={icon} />}
-          shortcut="⌘⇧↑"
-          disabled={block.startIndex === 0}
-          onClick={() => run(onBlock(block, moveBlock(-1)))}
-        >
-          Move up
-        </EditorMenuItem>
-        <EditorMenuItem
-          icon={<EditorIcons.moveDown className={icon} />}
-          shortcut="⌘⇧↓"
-          disabled={block.endIndex >= block.parent.childCount}
-          onClick={() => run(onBlock(block, moveBlock(1)))}
-        >
-          Move down
-        </EditorMenuItem>
+        {moveRows && (
+          <>
+            <EditorMenuItem
+              icon={<EditorIcons.moveUp className={icon} />}
+              shortcut="⌘⇧↑"
+              disabled={block.startIndex === 0}
+              onClick={() => run(onBlock(block, moveBlock(-1)))}
+            >
+              Move up
+            </EditorMenuItem>
+            <EditorMenuItem
+              icon={<EditorIcons.moveDown className={icon} />}
+              shortcut="⌘⇧↓"
+              disabled={block.endIndex >= block.parent.childCount}
+              onClick={() => run(onBlock(block, moveBlock(1)))}
+            >
+              Move down
+            </EditorMenuItem>
+          </>
+        )}
         <EditorMenuItem icon={<EditorIcons.trash className={icon} />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock))}>
           Delete
         </EditorMenuItem>
@@ -497,7 +541,13 @@ function LanguageSubmenu({
         <EditorMenuContent side="right" align="start" data-menu="language" className={cn(blockMenuSurface, "max-h-80")} {...filter.popup} {...submenuProps}>
           <MenuSearch placeholder="Search for a language…" />
           <Menu.List aria-label="Language" className={blockMenuList}>
-            <EditorMenuRadioGroup value={language} onValueChange={(id: string) => run(setCodeLanguage(id, block.from))}>
+            <EditorMenuRadioGroup
+              value={language}
+              onValueChange={(id: string) => {
+                rememberCodeLanguage(id);
+                run(setCodeLanguage(id, block.from));
+              }}
+            >
               {CODE_LANGUAGES.map((l) => (
                 <EditorMenuRadioItem key={l.id} value={l.id} closeOnClick>
                   {l.label}
@@ -531,10 +581,13 @@ function KindItems({ block, kinds, current }: { block: BlockRange; kinds: BlockC
 function useBlockKinds(block: BlockRange, open: boolean) {
   const kinds = useBlockChoices();
   const current = useEditorState((state) => {
-    if (!open) return { kind: null, label: null, text: null, background: null };
-    const whole = withBlockSelected(state, block);
-    const choice = currentChoice(whole, kinds);
-    return { kind: choice?.type.id ?? null, label: choice?.label ?? null, text: colorOf(whole), background: backgroundOf(whole) };
+    if (!open) return { kind: null, label: null, text: null, background: null, whole: false };
+    const selected = withBlockSelected(state, block);
+    const choice = currentChoice(selected, kinds);
+    // A block that takes colors is colored whole, as Notion's are; one that doesn't, through its text.
+    const whole = takesBlockColor(selected);
+    const colors = whole ? blockColorOf(selected) : { color: colorOf(selected), background: backgroundOf(selected) };
+    return { kind: choice?.type.id ?? null, label: choice?.label ?? null, text: colors.color, background: colors.background, whole };
   }, shallowEqual);
   return { kinds, current };
 }

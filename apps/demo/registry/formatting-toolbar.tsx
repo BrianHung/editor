@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { clearFormatting, isActive } from "@editor-components/core";
+import { clearFormatting, defineKeymap, isActive } from "@editor-components/core";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { toggleBlockquote } from "@editor-components/extensions/blockquote";
 import type { Palette } from "@editor-components/extensions/color";
@@ -11,7 +11,7 @@ import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { createContext, type ReactElement, type ReactNode, useContext, useMemo } from "react";
+import { createContext, type ReactElement, type ReactNode, useContext, useMemo, useRef } from "react";
 import { type BlockChoice, type BlockLooks, currentChoice, LIST_TYPES, useBlockChoices } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
@@ -329,6 +329,20 @@ const bubbleMenu = defineBubbleMenu();
  */
 export function BubbleToolbar(props: BubbleToolbarProps) {
   useExtension(bubbleMenu);
+  const onComment = useRef(props.onComment);
+  onComment.current = props.onComment;
+  const keys = useMemo(
+    () =>
+      defineKeymap({
+        "Mod-Shift-m": (state, _, view) => {
+          if (state.selection.empty || !view || !onComment.current) return false;
+          onComment.current(view);
+          return true;
+        },
+      }),
+    [],
+  );
+  useExtension(keys);
   const ready = useEditorState((state) => bubbleMenuOf(state) !== null);
   return ready ? <Bubble {...props} /> : null;
 }
@@ -503,7 +517,7 @@ function CommentButton({ onComment }: { onComment: (view: EditorView) => void })
   const view = useEditorView();
   const selected = useEditorState((state) => !state.selection.empty);
   return (
-    <Hint title="Comment">
+    <Hint title="Comment ⌘⇧M">
       <Toolbar.Button
         aria-label="Comment"
         className={toolbarButton}

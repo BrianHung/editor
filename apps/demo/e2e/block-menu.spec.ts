@@ -20,11 +20,12 @@ test("⌘/ opens the block's menu on its search; typing filters; an action keeps
   await expect(text).toBeFocused();
 
   await page.keyboard.press("ControlOrMeta+/");
-  await menu.getByRole("menuitem", { name: /move up/i }).click();
+  // As Notion's: no Move rows, which ⌘⇧↑ and ⌘⇧↓ do, and who last edited the block at its foot.
+  await expect(menu.getByRole("menuitem", { name: /move up/i })).toHaveCount(0);
+  await expect(page.locator("[data-slot=block-menu-footer]")).toContainText("Last editedAda Lovelace");
+  await menu.getByRole("menuitem", { name: /duplicate/i }).click();
   const paragraphs = text.locator(":scope > p");
-  await expect(paragraphs.filter({ hasText: "second" })).toHaveCount(1);
-  const order = await paragraphs.allTextContents();
-  expect(order.indexOf("second")).toBe(order.indexOf("first") - 1);
+  await expect(paragraphs.filter({ hasText: "second" })).toHaveCount(2);
   await expect(text).toBeFocused();
   await page.keyboard.type("!");
   await expect(paragraphs.filter({ hasText: /^second!$/ })).toHaveCount(1);
@@ -84,4 +85,50 @@ test("a list item's Turn into says it is a list, as the toolbar does", async ({ 
   await page.getByRole("menuitem", { name: "Turn into" }).click();
   await expect(page.getByRole("menuitemradio", { name: "Bulleted list" })).toHaveAttribute("aria-checked", "true");
   await expect(page.getByRole("menuitemradio", { name: "Text" })).toHaveAttribute("aria-checked", "false");
+});
+
+test("Escape closes a submenu the pointer opened first, then the block menu, as Notion's do", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("paint me");
+  await page.keyboard.press("ControlOrMeta+/");
+  const menu = page.getByRole("menu", { name: "Block" });
+  await expect(page.getByRole("searchbox", { name: "Search actions" })).toBeFocused();
+  const color = menu.getByRole("menuitem", { name: "Color" });
+  await color.hover();
+  await page.mouse.move((await color.boundingBox())!.x + 20, (await color.boundingBox())!.y + 8);
+  const colors = page.locator("[data-menu=color]");
+  await expect(colors).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(colors).toHaveCount(0);
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(text).toBeFocused();
+  await expect(text.locator("p", { hasText: "paint me" }).locator("[data-background], [data-color]")).toHaveCount(0);
+});
+
+test("Color from the block's menu colors the block itself and keeps it selected, as Notion's does", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("paint me");
+  const line = text.locator(":scope > p", { hasText: "paint me" });
+  await page.keyboard.press("ControlOrMeta+/");
+  const menu = page.getByRole("menu", { name: "Block" });
+  await menu.getByRole("menuitem", { name: "Color" }).click();
+  await page
+    .locator("[data-menu=color]")
+    .getByRole("menuitemradio", { name: /Brown background/ })
+    .click();
+  await expect(line).toHaveAttribute("data-background", "brown");
+  await expect(line.locator("mark, [data-background]")).toHaveCount(0);
+  await expect(line).toHaveAttribute("data-block-selected", "");
+  await expect(line).toHaveCSS("border-radius", "6px");
+  await expect(page.locator("[data-slot=bubble-menu]")).toHaveCount(0);
+
+  await page.keyboard.press("ControlOrMeta+/");
+  await menu.getByRole("menuitem", { name: "Color" }).click();
+  await expect(page.locator("[data-menu=color]").getByRole("menuitemradio", { name: /Brown background/ })).toHaveAttribute("aria-checked", "true");
 });

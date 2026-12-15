@@ -2,7 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { useEditorView, usePortalContainer } from "@editor-components/react";
-import { type ComponentProps, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentProps, createContext, type ReactNode, type RefObject, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { ariaKeyShortcuts } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
@@ -124,7 +124,29 @@ export const menuMotion = `${menuEnter} data-ending-style:scale-(--editor-menu-s
  * editor keeps its selection painted while the menu is open.
  */
 export function EditorMenu({ modal = false, ...props }: ComponentProps<typeof Menu.Root>) {
-  return <Menu.Root modal={modal} {...props} />;
+  const submenu = useRef<Menu.Root.Actions | null>(null);
+  return (
+    <OpenSubmenu.Provider value={submenu}>
+      <Menu.Root modal={modal} {...props} />
+    </OpenSubmenu.Provider>
+  );
+}
+
+/** A menu's open submenu, which the pointer may have opened while focus stayed in the menu's field. */
+const OpenSubmenu = createContext<RefObject<Menu.Root.Actions | null> | null>(null);
+
+/**
+ * Closes the menu's open submenu, and says whether there was one: for Escape in a field that keeps
+ * focus, which Base UI would leave to the submenu it is not in.
+ */
+export function useCloseSubmenu() {
+  const submenu = useContext(OpenSubmenu);
+  return () => {
+    if (!submenu?.current) return false;
+    submenu.current.close();
+    submenu.current = null;
+    return true;
+  };
 }
 
 /**
@@ -297,8 +319,11 @@ function ItemContent({ icon, description, shortcut, children }: Pick<EditorMenuI
   );
 }
 
+/** A shortcut's keys: each symbol is one, and a key's name, `Del`, is one. */
+const keysOf = (shortcut: string) => (/^\w+$/.test(shortcut) ? [shortcut] : [...shortcut]);
+
 /** An item's shortcut as `aria-keyshortcuts` names it: `⌘⇧S` is `Meta+Shift+S`, `Del` is `Delete`. */
-const itemKeys = (shortcut: string) => ariaKeyShortcuts(/^\w+$/.test(shortcut) ? [shortcut] : [...shortcut]);
+const itemKeys = (shortcut: string) => ariaKeyShortcuts(keysOf(shortcut));
 
 /**
  * A key at an item's end, `⌘U`; each key in its own `<kbd>`, so a style can box them
@@ -311,7 +336,7 @@ function Shortcut({ keys }: { keys: string }) {
       data-slot="shortcut"
       className={`ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) tracking-(--editor-menu-shortcut-tracking) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] ${highlightedMuted}`}
     >
-      {[...keys].map((key, i) => (
+      {keysOf(keys).map((key, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
         <kbd key={i}>{key}</kbd>
       ))}
@@ -363,7 +388,25 @@ export function EditorSubmenuTrigger({
   );
 }
 
-export const EditorSubmenu = Menu.SubmenuRoot;
+/** A submenu's root: Base UI's `Menu.SubmenuRoot`, which its menu's `useCloseSubmenu` closes. */
+export function EditorSubmenu({ onOpenChange, children, ...props }: ComponentProps<typeof Menu.SubmenuRoot>) {
+  const parent = useContext(OpenSubmenu);
+  const actions = useRef<Menu.Root.Actions | null>(null);
+  const own = useRef<Menu.Root.Actions | null>(null);
+  return (
+    <Menu.SubmenuRoot
+      {...props}
+      actionsRef={actions}
+      onOpenChange={(open, details) => {
+        if (parent && open) parent.current = actions.current;
+        else if (parent?.current === actions.current) parent.current = null;
+        onOpenChange?.(open, details);
+      }}
+    >
+      <OpenSubmenu.Provider value={own}>{children}</OpenSubmenu.Provider>
+    </Menu.SubmenuRoot>
+  );
+}
 
 export const EditorMenuRadioGroup = Menu.RadioGroup;
 

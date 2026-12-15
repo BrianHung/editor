@@ -14,7 +14,8 @@ import {
   personMention,
 } from "@/components/ui/mention-menu";
 import type { BlockType } from "@editor-components/extensions/block-types";
-import { type BlockCompletion, blockCompletion, slashCompletions } from "@/components/ui/slash-menu";
+import { palette } from "./palette";
+import { type BlockCompletion, blockCompletion, slashActions, slashCompletions } from "@/components/ui/slash-menu";
 
 type Block = BlockCompletion;
 
@@ -181,6 +182,7 @@ const ORDER = [
   "toggle-heading-1",
   "toggle-heading-2",
   "toggle-heading-3",
+  "toggle-heading-4",
   "callout",
   "quote",
   "table",
@@ -369,7 +371,7 @@ const cache = new WeakMap<Person[], Extension>();
 function useMenus(people: Person[]) {
   let extension = cache.get(people);
   if (!extension) {
-    extension = defineAutocomplete({ sources: [slashSource, dateSource, peopleSource(people), pageSource, newPageSource] });
+    extension = defineAutocomplete({ sources: [slashSource, slashActions({ palette }), dateSource, peopleSource(people), pageSource, newPageSource] });
     cache.set(people, extension);
   }
   return extension;

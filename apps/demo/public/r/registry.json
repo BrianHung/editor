@@ -318,6 +318,7 @@
       "registryDependencies": [
         "@editor/init",
         "utils",
+        "@editor/code-language-menu",
         "@editor/color-menu",
         "@editor/editor-menu",
         "@editor/editor-icons",
@@ -978,6 +979,7 @@
         "@editor/embed-controls",
         "@editor/mention-menu",
         "@editor/link-popover",
+        "@editor/link-preview",
         "@editor/math-editor",
         "@editor/date-picker",
         "@editor/paste-menu",

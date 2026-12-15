@@ -216,7 +216,7 @@ function MenuContent(props: EditorMenuContentProps) {
   const handle = useHandle("MenuContent");
   const parts = useContext(MenuParts);
   if (!parts) throw new Error("<BlockHandle.MenuContent> must be inside <BlockHandle.Menu>.");
-  return <BlockMenuContent {...handle.partProps} side="left" align="start" {...props} focus={parts.focus} filter={parts.filter} />;
+  return <BlockMenuContent {...handle.partProps} side="left" align="center" {...props} focus={parts.focus} filter={parts.filter} />;
 }
 
 export interface BlockHandleProps extends BlockMenuItemsProps {

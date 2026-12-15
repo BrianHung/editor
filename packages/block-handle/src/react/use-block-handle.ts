@@ -9,8 +9,8 @@ import { type DragEvent, type MouseEvent as ReactMouseEvent, useCallback, useEff
 /**
  * The screen box of the block at `pos`'s first line, so a handle centred on it lines up with the
  * text however much padding the block has above it (a heading's space). A block of blocks (a list
- * item, a quote) has its first line in its first text block. An atom (a divider, an image) is its
- * whole box.
+ * item, a quote) has its first line in its first text block; a list item starts at its marker. An
+ * atom (a divider, an image) is its whole box.
  */
 function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
   return {
@@ -18,7 +18,10 @@ function blockAnchor(view: EditorView, pos: number): VirtualAnchor {
       if (view.isDestroyed) return new DOMRect();
       const block = view.nodeDOM(pos);
       if (!isDOMElement(block)) return new DOMRect();
-      const outer = block.getBoundingClientRect();
+      const box = block.getBoundingClientRect();
+      // A list item's marker is outside its box, in its list's padding: the handle goes before the marker.
+      const left = block.matches("li") && block.parentElement ? Math.min(box.left, block.parentElement.getBoundingClientRect().left) : box.left;
+      const outer = new DOMRect(left, box.top, box.right - left, box.height);
       let at = pos;
       let node = view.state.doc.nodeAt(pos);
       if (node?.isAtom) return outer;

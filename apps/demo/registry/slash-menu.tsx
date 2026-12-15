@@ -102,6 +102,10 @@ export function blockCompletion(type: BlockType, completion: Partial<BlockComple
   };
 }
 
+/** With a query, every row is in one section, best match first, as Notion's are. */
+const FILTERED = { name: "Filtered results" };
+const filtered = (rows: readonly BlockCompletion[]) => rows.map((row) => ({ ...row, section: FILTERED }));
+
 export interface SlashCompletionsOptions {
   /** Which block types it offers; every one the editor has by default. */
   filter?: (type: BlockType) => boolean;
@@ -136,7 +140,7 @@ export function slashCompletions({
   placeholder,
 }: SlashCompletionsOptions = {}): CompletionSource<BlockCompletion> {
   // The rows for each editor's block types, made once.
-  const rows = new WeakMap<readonly BlockType[], { blocks: BlockCompletion[]; suggested: BlockCompletion[] }>();
+  const rows = new WeakMap<readonly BlockType[], { blocks: BlockCompletion[]; found: BlockCompletion[]; suggested: BlockCompletion[] }>();
   const rowsFor = (all: readonly BlockType[]) => {
     let made = rows.get(all);
     if (!made) {
@@ -146,7 +150,8 @@ export function slashCompletions({
           const words = labels[type.id];
           return words ? { ...type, title: words.title ?? type.title, description: words.description ?? type.description } : type;
         });
-      made = { blocks: types.map(toCompletion), suggested: suggested?.(types) ?? [] };
+      const blocks = types.map(toCompletion);
+      made = { blocks, found: filtered(blocks), suggested: suggested?.(types) ?? [] };
       rows.set(all, made);
     }
     return made;
@@ -155,11 +160,11 @@ export function slashCompletions({
     // Spaces too, for "2 col" or "toggle h"; a query that stops matching closes the list by `keepEmpty`.
     const at = ctx.trigger("/", { spaced: true });
     if (!at) return null;
-    const { blocks, suggested: first } = rowsFor(blockTypesOf(ctx.state));
+    const { blocks, found, suggested: first } = rowsFor(blockTypesOf(ctx.state));
     return {
       from: at.from,
       queryFrom: at.queryFrom,
-      options: at.query ? blocks : [...first, ...blocks],
+      options: at.query ? found : [...first, ...blocks],
       // Asked again when the query starts or empties, for the suggested rows to come and go.
       validFor: first.length ? (query: string) => !query === !at.query : /^(?:\S+ )*\S*$/,
       keepEmpty,
@@ -215,21 +220,20 @@ export function BlockRow({ option }: { option: Option<BlockCompletion> }) {
 }
 
 /**
- * Rows a `/` search adds after the blocks, as Notion's does: each of `palette`'s colors for the
- * block's text or its background ("Red text", "Red background"), then Duplicate and Delete. None
- * while nothing is typed after `/`.
+ * Rows a `/` search adds to the blocks, ranked with them, as Notion's does: each of `palette`'s
+ * colors for the block's text or its background ("Red text", "Red background"), Duplicate and
+ * Delete. None while nothing is typed after `/`.
  */
 export function slashActions({ palette = defaultPalette }: { palette?: Palette } = {}): CompletionSource<BlockCompletion> {
   const kinds = [
     { kind: "text", swatch: (color: string) => ({ color }), set: setColor },
     { kind: "background", swatch: (background: string) => ({ background }), set: setBackground },
   ] as const;
-  const rows: BlockCompletion[] = [
+  const rows: BlockCompletion[] = filtered([
     ...kinds.flatMap(({ kind, swatch, set }) =>
       Object.keys(palette).map((color) => ({
         id: `${kind}-${color}`,
         label: colorName({ kind, color }, palette),
-        section: "Color",
         icon: <ColorSwatch {...swatch(color)} />,
         apply: runBlock((state, dispatch) => {
           const { $from } = state.selection;
@@ -240,7 +244,6 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette }
     {
       id: "duplicate",
       label: "Duplicate",
-      section: "Actions",
       icon: <EditorIcons.copy className="size-(--editor-menu-icon-glyph-size)" />,
       shortcut: keysOf("Mod-d"),
       apply: runBlock(duplicateBlock),
@@ -248,11 +251,10 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette }
     {
       id: "delete",
       label: "Delete",
-      section: "Actions",
       icon: <EditorIcons.trash className="size-(--editor-menu-icon-glyph-size)" />,
       apply: runBlock(deleteBlock),
     },
-  ];
+  ]);
   return (ctx) => {
     const at = ctx.trigger("/", { spaced: true });
     return at?.query ? { from: at.from, queryFrom: at.queryFrom, options: rows, validFor: /^(?:\S+ )*\S+$/ } : null;

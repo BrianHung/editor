@@ -56,7 +56,7 @@ import { BlockActionsButton } from "@/components/ui/block-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { CodeHeaderCopy, CodeHeaderLanguage, CodeHeaderWrap, CodeLanguageMenu, codeHeaderButton } from "@/components/ui/code-language-menu";
+import { CodeHeaderCopy, CodeHeaderLanguage, CodeHeaderWrap, CodeLanguageMenu, codeHeaderButton, lastCodeLanguage } from "@/components/ui/code-language-menu";
 import { DiagramActions } from "@/components/ui/diagram-viewer";
 import { EmbedControls } from "@/components/ui/embed-controls";
 import { defineLastColorKey } from "@/components/ui/color-menu";
@@ -71,6 +71,7 @@ import { PasteMenu } from "@/components/ui/paste-menu";
 import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
 import { LinkPopover, type LinkSuggestion } from "@/components/ui/link-popover";
+import { LinkPreview, type LinkPreviewTarget } from "@/components/ui/link-preview";
 import { MentionMenu, type MentionSection } from "@/components/ui/mention-menu";
 import { MathEditor } from "@/components/ui/math-editor";
 import { SlashMenu } from "@/components/ui/slash-menu";
@@ -204,9 +205,10 @@ export function definePage({
     defineBasicExtension({
       quoteTrigger,
       lists,
-      codeBlock,
+      // A new code block starts in the language picked last, as Notion's do.
+      codeBlock: { defaultLanguage: lastCodeLanguage, ...codeBlock },
       blockKeys,
-      color: { paste: matchPalette(palette) },
+      color: { paste: matchPalette(palette), blocks: ["paragraph", "heading"] },
       clipboard: { colors: { palette, scheme: "light" } },
     }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
@@ -275,7 +277,7 @@ export function definePage({
 const page = definePage();
 
 /** A block menu's Comment from a selection's: the block's text selected, then commented on. */
-const commentOnBlock = (onComment: (view: EditorView) => void) => (block: BlockRange, view: EditorView) => {
+export const commentOnBlock = (onComment: (view: EditorView) => void) => (block: BlockRange, view: EditorView) => {
   const { doc } = view.state;
   view.dispatch(view.state.tr.setSelection(TextSelection.between(doc.resolve(block.from), doc.resolve(block.to))));
   onComment(view);
@@ -323,6 +325,15 @@ function Content({ className, "aria-label": label = "Page text", ...props }: Com
   return <Editor.Content {...props} className={cn(findHighlights, className)} aria-label={label} />;
 }
 
+/** A link's card: its address, as Notion's shows under a link the pointer rests on. */
+const linkAddress = (target: LinkPreviewTarget) =>
+  target.kind === "link" && (
+    <p className="flex min-w-0 items-center gap-1.5 text-editor-menu-muted">
+      <EditorIcons.link aria-hidden className="size-3.5 flex-none" />
+      <span className="truncate">{target.href}</span>
+    </p>
+  );
+
 /** Props for `PageEditor.Controls`. */
 export interface PageEditorControlsProps {
   /** Pages offered under the link field (⌘K), "Recents"; none when unset. */
@@ -332,7 +343,7 @@ export interface PageEditorControlsProps {
 }
 
 /**
- * What the page's own blocks open: the link at the cursor (⌘K), an equation's editor, a date
+ * What the page's own blocks open: the link at the cursor (⌘K) and the pointer's link's address, an equation's editor, a date
  * mention's picker, the image, video and embed toolbars, a pasted link's choices, the file picker,
  * column, code language and table controls, and find and replace (⌘F).
  */
@@ -340,6 +351,7 @@ function Controls({ linkSuggestions, mediaBreakout = true }: PageEditorControlsP
   return (
     <>
       <LinkPopover suggestions={linkSuggestions} />
+      <LinkPreview delay={400}>{linkAddress}</LinkPreview>
       <MathEditor />
       <DatePicker />
       <ImageControls breakout={mediaBreakout} />

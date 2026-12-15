@@ -100,7 +100,16 @@ test("the `/` menu has Notion's toggle list, toggle headings and callout", async
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");
   await page.keyboard.type("/toggle");
-  await expect(menu.getByRole("option")).toHaveText([/Toggle list/, /Toggle heading 1/, /Toggle heading 2/, /Toggle heading 3/]);
+  await expect(menu.getByRole("option")).toHaveText([/Toggle list/, /Toggle heading 1/, /Toggle heading 2/, /Toggle heading 3/, /Toggle heading 4/]);
+});
+
+test("a `/` search ranks the blocks and actions together, best match first, under Filtered results", async ({ page }) => {
+  await atEnd(page);
+  await page.keyboard.type("/red");
+  const menu = page.getByRole("listbox", { name: "Blocks" });
+  await expect(menu.getByRole("option").first()).toHaveText(/Red text/);
+  await expect(menu.getByRole("option").nth(1)).toHaveText(/Red background/);
+  await expect(menu.getByRole("group").first()).toHaveAccessibleName("Filtered results");
 });
 
 test("the `/` menu ends with Close menu: ↑ from the first row lands on it, and alone it lasts three characters past a match", async ({ page }) => {
@@ -131,7 +140,7 @@ test("a quote is one block: Shift+Enter breaks its line, Enter starts a text blo
   await expect(text.locator(":scope > p").last()).toHaveText("after");
 });
 
-test("the selection's panel opens 16px after where the selection ends, Turn into over the formatting grid", async ({ page }) => {
+test("the selection's panel opens 16px after where the selection ends, Turn into over the formatting grid, Comment under it", async ({ page }) => {
   const text = await atEnd(page);
   await toMiddle(text.locator("p").last());
   await page.keyboard.type("select the end");
@@ -140,7 +149,7 @@ test("the selection's panel opens 16px after where the selection ends, Turn into
   const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
   await expect(bar).toBeVisible();
   const labels = await bar.getByRole("button").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
-  expect(labels).toEqual(["Turn into: Text", "Color", "Bold", "Italic", "Underline", "Clear format", "Link", "Strikethrough", "Code", "Equation"]);
+  expect(labels).toEqual(["Turn into: Text", "Color", "Bold", "Italic", "Underline", "Clear format", "Link", "Strikethrough", "Code", "Equation", "Comment"]);
   const end = await page.evaluate(() => {
     const r = getSelection()!.getRangeAt(0).getBoundingClientRect();
     return { right: r.right, bottom: r.bottom };
@@ -311,4 +320,24 @@ test("past an image that ends the page, ↓ shows a gap cursor in the text's col
   await expect(gap).toHaveCount(0);
   await expect(text.locator(":scope > *").last()).toHaveText("next");
   await expect(text.locator(":scope > p").last().locator("xpath=preceding-sibling::*[1]")).toHaveJSProperty("tagName", "FIGURE");
+});
+
+test("Comment under the panel's grid, or ⌘⇧M, marks the text selected with the comment", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("worth a word");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page.locator("[data-slot=bubble-menu]").getByRole("button", { name: "Comment" }).click();
+  await expect(page.getByRole("dialog", { name: "Comment" }).getByRole("textbox")).toBeFocused();
+  await page.keyboard.type("Which word?");
+  await page.keyboard.press("Enter");
+  await expect(text.locator("[data-comment]")).toHaveText("word");
+  await expect(text).toBeFocused();
+
+  // At the line's start (Home doesn't move the cursor on a Mac).
+  await text.locator("p", { hasText: "worth a word" }).click({ position: { x: 1, y: 8 } });
+  for (let i = 0; i < 5; i++) await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("ControlOrMeta+Shift+m");
+  await page.keyboard.type("And this");
+  await page.keyboard.press("Enter");
+  await expect(text.locator("[data-comment]")).toHaveText(["worth", "word"]);
 });

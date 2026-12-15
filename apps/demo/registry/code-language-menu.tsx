@@ -65,6 +65,16 @@ export function CodeHeader() {
   );
 }
 
+let last = "";
+
+/** The language picked last, from a code block's menu, for the next block to start in: `defineCodeBlock({ defaultLanguage: lastCodeLanguage })`. */
+export const lastCodeLanguage = () => last;
+
+/** Note a language picked, for `lastCodeLanguage`. */
+export function rememberCodeLanguage(language: string) {
+  last = language;
+}
+
 /**
  * A code block's language menu: a Base UI combobox under the block's language button, searching as
  * you type. Needs `defineCodeBlockViews()`. Styled as the other menus, by the --editor-menu-* tokens
@@ -73,12 +83,12 @@ export function CodeHeader() {
  */
 export function CodeLanguageMenu({
   languages,
-  onPick,
+  onPick = rememberCodeLanguage,
   className,
 }: {
   /** The languages offered, in order. Default `CODE_LANGUAGES` from `@editor-components/code-block`. */
   languages?: readonly CodeLanguage[];
-  /** Hears each choice, to start the next block in it. */
+  /** Hears each choice, to start the next block in it. Default `rememberCodeLanguage`. */
   onPick?: (language: string) => void;
   className?: string;
 }) {
