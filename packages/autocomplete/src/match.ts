@@ -29,7 +29,9 @@ export function matchLabel(label: string, query: string): LabelMatch | null {
  * How well `query` matches one of an option's keywords, or null: as `matchLabel`, but only from the
  * start of a word, so "red" finds no "unordered" (an alias the reader never sees).
  */
-export const matchKeyword = (keyword: string, query: string) => match(keyword, query, false);
+export function matchKeyword(keyword: string, query: string): LabelMatch | null {
+  return match(keyword, query, false);
+}
 
 function match(label: string, query: string, inside: boolean): LabelMatch | null {
   if (!query) return { score: 0, ranges: [] };

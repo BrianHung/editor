@@ -139,6 +139,7 @@ reason they stay.
 | emoji/react | `EmojiPickerProps` | `EmojiPicker.RootProps` | Part props only in the namespace. |
 | composer | `isEmpty`, `isPending`, `attachmentToText` | `isComposerEmpty`, `isSending`, `convertAttachmentToText` | Generic names in a large barrel; commands are verb-first. The hook's `isEmpty` and `isPending` fields stay: they are read off the composer. |
 | collaboration | `defineCollaborationCursors` wrapping the cursors' plugin | the extension itself | It only forwarded; `setCollaborators` now dispatches nothing when no one moved. |
+| autocomplete | (none) | `matchKeyword(keyword, query)` | Added by the parity work: `matchLabel`'s pair for a completion's `keywords`, matching only from a word's start. Named for what is matched, as `matchLabel` is; not a command or a reader, so no verb or `Of` rule applies. |
 | demo style (ChatGPT) | (none) | `voiceWhenEmpty` | Added by the parity work to the ChatGPT style's composer, not to a package or registry item: named for its behaviour, so it is not API. |
 
 ## Kept

@@ -49,6 +49,8 @@ Sources are a facet, so any extension can add one: `completionSources.of(people)
 
 A completion has a `label`, and optionally `displayLabel`, `detail`, `keywords` (more words it matches), `boost`, a `section` (`{ name, rank }`), `apply` (a string, or a function given the view and the range) and a `submenu`. Extend `Completion` with fields of your own for the view: an icon, an avatar, a shortcut.
 
+The list ranks options with `matchLabel(label, query)`: a prefix first, then the start of a later word, then anywhere, then the query's letters at word starts. A keyword matches by `matchKeyword(keyword, query)`, only from the start of a word, so an alias the reader never sees doesn't match inside a word. A source that filters its own options (`filter: false`) can rank with them too.
+
 ## Submenus
 
 A completion with a `submenu` (completions of its own) opens it rather than applying: Enter, Tab or a click shows its options in the list's place, named by its label, as ChatGPT's `/` Model does. Picking one of them applies it with the range of the list it came from. The option has `aria-haspopup="listbox"`, and the text's `aria-activedescendant` moves into the submenu, so focus stays in the text. Escape closes the whole list and ← → move the caret, unless `submenuKeys` is on: then → opens the highlighted option's submenu, and ← or Escape goes back to the list it opened from, with that option highlighted. An edit elsewhere keeps a submenu open; a new answer from its source goes back to the top.
@@ -134,3 +136,10 @@ const list = useAutocomplete<Block>();
   </Popover.Positioner>
 </Popover.Root>
 ```
+
+## Entry points
+
+| Import | Contents |
+|---|---|
+| `@editor-components/autocomplete` | `defineAutocomplete`, `completionSources`, `completionKeys`, `CompletionContext`, `openCompletion`, `openCompletionWith`, `closeCompletion`, `acceptCompletion`, `acceptCompletionAt`, `highlightCompletion`, `setCompletionList`, `autocompleteOf`, `matchLabel`, `matchKeyword`, `AutocompleteOptions`, `AutocompleteState`, `AnnouncedList`, `Completion`, `CompletionAnnouncements`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
+| `@editor-components/autocomplete/react` | `Autocomplete.*`, `useAutocomplete`, `useCompletionList`, `CompletionGroup`, `UseAutocomplete`, `UseCompletionListOptions` |

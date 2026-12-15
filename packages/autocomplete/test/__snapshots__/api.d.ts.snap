@@ -35,7 +35,7 @@ interface LabelMatch {
     ranges: LabelMatchRanges;
 }
 declare function matchLabel(label: string, query: string): LabelMatch | null;
-declare const matchKeyword: (keyword: string, query: string) => LabelMatch | null;
+declare function matchKeyword(keyword: string, query: string): LabelMatch | null;
 interface CompletionSection {
     name: string;
     rank?: number;
