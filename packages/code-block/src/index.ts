@@ -18,7 +18,7 @@ import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
 import type { Attrs } from "prosemirror-model";
-import type { Command, EditorState, Transaction } from "prosemirror-state";
+import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import {
   codeBlockToParagraph,
   exitCodeBlock,
@@ -44,7 +44,7 @@ import {
   toggleCodeCaption,
   toggleSelectedCodeCaption,
 } from "./caption";
-import { vscodePastePlugin } from "./paste";
+import { pasteOneLine, vscodePastePlugin } from "./paste";
 import { codeBlockSpec } from "./schema";
 
 export { codeCaptionSpec, codeFigureSpec, exitCodeCaption, setCodeCaption, toggleCodeCaption, toggleCodeCaptionAt } from "./caption";
@@ -192,6 +192,11 @@ export function defineCodeBlock({
 function defineCaptions() {
   return union(
     defineNodes({ code_figure: codeFigureSpec, code_caption: codeCaptionSpec }),
+    definePlugin(
+      new Plugin({
+        props: { handlePaste: (view, _event, slice) => view.state.selection.$from.parent.type.name === "code_caption" && pasteOneLine(view, slice) },
+      }),
+    ),
     defineBlockWidth({ type: "code_figure" }),
     enter.handler(leaveCodeCaption),
     deleteBackward.handler(deleteCodeCaptionBackward),
