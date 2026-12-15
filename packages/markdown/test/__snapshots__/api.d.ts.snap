@@ -1,0 +1,66 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
+import { MarkdownSerializer, ParseSpec, MarkdownParser, MarkdownSerializerState } from "prosemirror-markdown";
+export { MarkdownSerializer, MarkdownSerializerState, ParseSpec } from "prosemirror-markdown";
+import { Node, Schema } from "prosemirror-model";
+import { EditorState } from "prosemirror-state";
+import { MarkdownIt, Token } from "markdown-it";
+export { StateCore, Token } from "markdown-it";
+interface MarkdownPasteOptions {
+    test?: (text: string) => boolean;
+}
+declare const looksLikeMarkdown: (text: string) => boolean;
+declare function defineMarkdownPaste({ test }?: MarkdownPasteOptions): _editor_components_core.Extension<never, never>;
+declare function defineMarkdownCopy(): _editor_components_core.Extension<never, never>;
+type NodeSerializer = MarkdownSerializer["nodes"][string];
+type MarkSerializerSpec = MarkdownSerializer["marks"][string];
+type MarkdownItPlugin = (md: MarkdownIt) => void;
+interface FrontMatterRule {
+    write?: (doc: Node) => Readonly<Record<string, unknown>> | null;
+    read?: (doc: Node, data: Readonly<Record<string, unknown>>) => Node;
+}
+interface MarkdownRule {
+    nodes?: Readonly<Record<string, NodeSerializer>>;
+    containers?: Readonly<Record<string, true | ((node: Node) => boolean)>>;
+    marks?: Readonly<Record<string, MarkSerializerSpec>>;
+    tokens?: Readonly<Record<string, ParseSpec>>;
+    plugins?: readonly MarkdownItPlugin[];
+    escape?: RegExp;
+    frontMatter?: FrontMatterRule;
+}
+declare const markdownRules: _editor_components_core.Facet<MarkdownRule, readonly MarkdownRule[]>;
+declare const defineMarkdown: (rule: MarkdownRule) => Extension<never, never>;
+declare class Markdown {
+    readonly schema: Schema;
+    readonly serializer: MarkdownSerializer;
+    readonly parser: MarkdownParser;
+    constructor(schema: Schema, rules: readonly MarkdownRule[]);
+    serialize(doc: Node): string;
+    parse(text: string): Node;
+}
+declare function markdownOf(state: EditorState): Markdown;
+type AttrValue = string | number | boolean | null | undefined;
+declare function formatAttrs(attrs: Readonly<Record<string, AttrValue>>): string;
+declare function parseAttrs(text: string): Record<string, string>;
+declare function htmlTag(tag: string, attrs?: Readonly<Record<string, AttrValue>>): string;
+declare const tokenAttrs: (token: Token) => Record<string, string>;
+declare function closingToken(tokens: readonly Token[], open: number): number;
+declare function container(name: string): MarkdownItPlugin;
+declare function leafContainer(name: string, { caption }?: {
+    caption?: boolean;
+}): MarkdownItPlugin;
+interface HtmlElementOptions {
+    atom?: boolean;
+}
+declare function htmlElement(name: string, match: (tag: string, attrs: Readonly<Record<string, string>>) => boolean, { atom }?: HtmlElementOptions): MarkdownItPlugin;
+declare function inlineMarkdown(state: MarkdownSerializerState, node: Node, escaping: string): string;
+declare function writeContainer(state: MarkdownSerializerState, node: Node, name: string, attrs: Readonly<Record<string, AttrValue>>, body?: (state: MarkdownSerializerState) => void): void;
+interface MarkdownStream {
+    readonly text: string;
+    readonly doc: Node;
+    push(chunk: string): Node;
+    done(): Node;
+}
+declare function streamMarkdown(markdown: Markdown): MarkdownStream;
+export { type AttrValue, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, Markdown, type MarkdownItPlugin, type MarkdownPasteOptions, type MarkdownRule, type MarkdownStream, type NodeSerializer, closingToken, container, defineMarkdown, defineMarkdownCopy, defineMarkdownPaste, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, looksLikeMarkdown, markdownOf, markdownRules, parseAttrs, streamMarkdown, tokenAttrs, writeContainer };

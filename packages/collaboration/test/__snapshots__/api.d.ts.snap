@@ -1,0 +1,103 @@
+// .
+import { Extension } from "@editor-components/core";
+import { EditorState, Command } from "prosemirror-state";
+interface CollaboratorIdentity {
+    id: string;
+    name: string;
+    color: string;
+}
+interface Collaborator extends CollaboratorIdentity {
+    anchor?: number;
+    head?: number;
+}
+interface CollaborationCursorsOptions {
+    collaborators?: readonly Collaborator[];
+    idleAfter?: number;
+}
+declare function defineCollaborationCursors({ collaborators, idleAfter }?: CollaborationCursorsOptions): Extension;
+declare function setCollaborators(collaborators: readonly Collaborator[]): Command;
+declare function collaboratorsOf(state: EditorState): readonly Collaborator[] | null;
+export { type CollaborationCursorsOptions, type Collaborator, type CollaboratorIdentity, collaboratorsOf, defineCollaborationCursors, setCollaborators };
+
+// ./yjs
+import { Extension } from "@editor-components/core";
+import { Awareness } from "y-protocols/awareness";
+interface YjsCursorsOptions {
+    awareness: Awareness;
+    user?: {
+        name: string;
+        color: string;
+    };
+    idleAfter?: number;
+}
+declare function defineYjsCursors({ awareness, user, idleAfter }: YjsCursorsOptions): Extension;
+export { type YjsCursorsOptions, defineYjsCursors };
+
+// ./loro
+import { Extension } from "@editor-components/core";
+import { CursorEphemeralStore } from "loro-prosemirror";
+interface LoroCursorsOptions {
+    store: CursorEphemeralStore;
+    user?: {
+        name: string;
+        color: string;
+    };
+    idleAfter?: number;
+}
+declare function defineLoroCursors({ store, user, idleAfter }: LoroCursorsOptions): Extension;
+export { type LoroCursorsOptions, defineLoroCursors };
+
+// ./automerge
+import * as A from "@automerge/automerge/slim";
+import { SchemaAdapter } from "@automerge/prosemirror";
+import { Extension } from "@editor-components/core";
+interface AutomergeCursor {
+    anchor: A.Cursor;
+    head: A.Cursor;
+}
+interface AutomergeCursorPresence {
+    user?: {
+        name: string;
+        color: string;
+    };
+    cursor?: AutomergeCursor | null;
+}
+interface PresenceLike {
+    broadcast(channel: string, value: unknown): void;
+    getLocalState(): Record<string, unknown> | undefined;
+    getPeerStates(): {
+        value: Record<string, {
+            value: AutomergeCursorPresence;
+        }>;
+    };
+    on(event: "update", listener: (e: PresenceEvent) => void): unknown;
+    on(event: "snapshot" | "goodbye" | "pruning", listener: () => void): unknown;
+    off(event: "update", listener: (e: PresenceEvent) => void): unknown;
+    off(event: "snapshot" | "goodbye" | "pruning", listener: () => void): unknown;
+}
+interface PresenceEvent {
+    peerId?: string;
+    channel?: string;
+    value?: unknown;
+}
+interface DocLike {
+    doc(): A.Doc<unknown> | undefined;
+}
+interface AutomergeCursorsOptions {
+    handle: DocLike;
+    path: A.Prop[];
+    adapter: SchemaAdapter;
+    presence: PresenceLike;
+    user?: {
+        name: string;
+        color: string;
+    };
+    idleAfter?: number;
+}
+declare function defineAutomergeCursors({ handle, path, adapter, presence, user, idleAfter }: AutomergeCursorsOptions): Extension;
+export { type AutomergeCursor, type AutomergeCursorPresence, type AutomergeCursorsOptions, type DocLike, type PresenceEvent, type PresenceLike, defineAutomergeCursors };
+
+// ./react
+import { Collaborator } from "@editor-components/collaboration";
+declare function useCollaborators(): readonly Collaborator[];
+export { useCollaborators };

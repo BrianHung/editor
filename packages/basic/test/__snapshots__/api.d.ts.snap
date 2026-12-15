@@ -1,0 +1,16 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { BlockKeysOptions } from "@editor-components/extensions/block-keys";
+import { ClipboardOptions } from "@editor-components/extensions/clipboard";
+import { CodeBlockOptions } from "@editor-components/code-block";
+import { ColorOptions } from "@editor-components/extensions/color";
+interface BasicExtensionOptions {
+    quoteTrigger?: "\"" | ">";
+    codeBlock?: CodeBlockOptions;
+    blockKeys?: BlockKeysOptions;
+    color?: ColorOptions;
+    clipboard?: ClipboardOptions;
+    lists?: "nested" | "flat";
+}
+declare function defineBasicExtension({ quoteTrigger, codeBlock, blockKeys, color, clipboard, lists }?: BasicExtensionOptions): _editor_components_core.Extension<string, string>;
+export { type BasicExtensionOptions, defineBasicExtension };

@@ -1,0 +1,110 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { MediaAttrs, MediaWidth } from "@editor-components/media";
+import { NodeSpec, Node, DOMSerializer } from "prosemirror-model";
+import { Command } from "prosemirror-state";
+import { PastedLink } from "@editor-components/extensions/link";
+interface EmbedMatch {
+    src: string;
+    aspectRatio?: number;
+    height?: number;
+}
+interface EmbedProvider {
+    name: string;
+    title: string;
+    match(url: URL): EmbedMatch | null;
+    sandbox: readonly string[];
+    allow?: readonly string[];
+}
+declare const embedProviders: _editor_components_core.Facet<EmbedProvider, readonly EmbedProvider[]>;
+declare function parseEmbedURL(input: string): URL | null;
+interface ResolvedEmbed {
+    provider: EmbedProvider;
+    url: string;
+    src: string;
+    aspectRatio: number | null;
+    height: number | null;
+}
+declare function resolveEmbed(input: string, providers: readonly EmbedProvider[]): ResolvedEmbed | null;
+declare const genericProvider: EmbedProvider;
+interface EmbedAttrs extends MediaAttrs {
+    url: string;
+    width: MediaWidth;
+    height: number | null;
+    aspectRatio: number | null;
+}
+interface BookmarkAttrs {
+    url: string;
+    title: string | null;
+    description: string | null;
+    image: string | null;
+    icon: string | null;
+}
+declare module "@editor-components/media" {
+    interface MediaBlockAttrs {
+        embed: EmbedAttrs;
+        bookmark: BookmarkAttrs;
+    }
+}
+declare const embedAttrsOf: (node: Node) => EmbedAttrs;
+declare const bookmarkAttrsOf: (node: Node) => BookmarkAttrs;
+declare const embed: NodeSpec;
+declare function embedSerializer(base: DOMSerializer, providers: readonly EmbedProvider[]): DOMSerializer;
+declare const bookmark: NodeSpec;
+type BookmarkMetadata = Partial<Pick<BookmarkAttrs, "title" | "description" | "image" | "icon">>;
+type FetchBookmark = (url: string, signal: AbortSignal) => Promise<BookmarkMetadata | null>;
+type EmbedPaste = "menu" | "embed" | "link";
+declare const insertEmbed: (url: string) => Command;
+declare const insertBookmark: (url: string) => Command;
+declare const setEmbedAttrs: (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number) => Command;
+type PasteAs = "embed" | "bookmark";
+declare const pasteAs: (kind: PasteAs, link: PastedLink) => Command;
+declare const convertEmbed: (to: "embed" | "bookmark", pos: number) => Command;
+interface EmbedOptions {
+    providers?: readonly EmbedProvider[];
+    generic?: boolean;
+    paste?: EmbedPaste;
+    fetchBookmark?: FetchBookmark;
+}
+declare function defineEmbed({ providers: given, generic, paste, fetchBookmark }?: EmbedOptions): _editor_components_core.Extension<"embed" | "bookmark", never>;
+export { type BookmarkAttrs, type BookmarkMetadata, type EmbedAttrs, type EmbedMatch, type EmbedOptions, type EmbedPaste, type EmbedProvider, type FetchBookmark, type PasteAs, type ResolvedEmbed, bookmark, bookmarkAttrsOf, convertEmbed, defineEmbed, embed, embedAttrsOf, embedProviders, embedSerializer, genericProvider, insertBookmark, insertEmbed, parseEmbedURL, pasteAs, resolveEmbed, setEmbedAttrs };
+
+// ./react
+import * as _editor_components_core from "@editor-components/core";
+import { NodeViewComponentProps } from "@editor-components/react";
+import * as react from "react";
+import { ComponentType } from "react";
+import { UseMediaPicker, UseMediaToolbar } from "@editor-components/media/react";
+type UseEmbedPicker = UseMediaPicker;
+declare const useEmbedPicker: () => UseEmbedPicker;
+interface UseEmbedToolbar extends UseMediaToolbar {
+    kind: "embed" | "bookmark" | null;
+    url: string;
+    provider: string | null;
+    sized: boolean;
+    convert: () => void;
+    canConvert: boolean;
+}
+declare function useEmbedToolbar(): UseEmbedToolbar;
+interface EmbedLabels {
+    addEmbed: string;
+    unsupported: string;
+    loading: string;
+}
+declare const EmbedLabels: react.Context<Partial<EmbedLabels>>;
+type Props = NodeViewComponentProps & {
+    "data-placeholder"?: string;
+};
+declare const EmbedView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
+declare const BookmarkView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
+type View = ComponentType<NodeViewComponentProps>;
+declare function defineEmbedViews({ component, bookmark }?: {
+    component?: View;
+    bookmark?: View;
+}): _editor_components_core.Extension<never, never>;
+export { BookmarkView, EmbedLabels, EmbedView, type UseEmbedPicker, type UseEmbedToolbar, defineEmbedViews, useEmbedPicker, useEmbedToolbar };
+
+// ./markdown
+import * as _editor_components_core from "@editor-components/core";
+declare const defineEmbedMarkdown: () => _editor_components_core.Extension<never, never>;
+export { defineEmbedMarkdown };

@@ -1,0 +1,74 @@
+// .
+import * as _editor_components_core from "@editor-components/core";
+import { NodeType, NodeSpec } from "prosemirror-model";
+import { EditorState, Command } from "prosemirror-state";
+interface Heading {
+    readonly id: string | null;
+    readonly level: number;
+    readonly text: string;
+}
+declare function isHeading(type: NodeType): boolean;
+declare function headingsOf(state: EditorState): readonly Heading[];
+declare function headingPos(state: EditorState, heading: Heading): number | null;
+interface ScrollToHeadingOptions {
+    behavior?: ScrollBehavior;
+}
+declare const scrollToHeading: (target: Heading | string, { behavior }?: ScrollToHeadingOptions) => Command;
+interface TableOfContentsAttrs {
+    color: string | null;
+}
+declare const tableOfContents: NodeSpec;
+declare const insertTableOfContents: Command;
+declare const setTableOfContentsColor: (color: string | null, pos?: number) => Command;
+declare function defineTableOfContents(): _editor_components_core.Extension<"table_of_contents", never>;
+export { type Heading, type ScrollToHeadingOptions, type TableOfContentsAttrs, defineTableOfContents, headingPos, headingsOf, insertTableOfContents, isHeading, scrollToHeading, setTableOfContentsColor, tableOfContents };
+
+// ./react
+import * as _editor_components_core from "@editor-components/core";
+import { NodeViewComponentProps } from "@editor-components/react";
+import { Heading, ScrollToHeadingOptions } from "@editor-components/toc";
+import * as react from "react";
+import { CSSProperties, MouseEvent, ComponentType } from "react";
+interface UseActiveHeadingOptions {
+    headings: readonly Heading[];
+    line?: number;
+}
+declare function useActiveHeading({ headings: list, line }: UseActiveHeadingOptions): Heading | null;
+interface TableOfContentsLabels {
+    label: string;
+    empty: string;
+}
+declare const TableOfContentsLabels: react.Context<Partial<TableOfContentsLabels>>;
+declare function useHeadings(): readonly Heading[];
+interface UseTableOfContentsOptions extends ScrollToHeadingOptions {
+    filter?: (heading: Heading) => boolean;
+}
+interface UseTableOfContents {
+    headings: readonly Heading[];
+    minLevel: number;
+    color: string | null;
+    labels: TableOfContentsLabels;
+    getLinkProps: (heading: Heading) => {
+        href: string;
+        "data-slot": "toc-link";
+        "data-level": number;
+        style: CSSProperties;
+        onClick: (event: MouseEvent) => void;
+    };
+}
+declare function useTableOfContents(options?: UseTableOfContentsOptions): UseTableOfContents;
+interface TableOfContentsViewProps extends NodeViewComponentProps {
+    options?: UseTableOfContentsOptions;
+}
+declare const TableOfContentsView: react.ForwardRefExoticComponent<Omit<TableOfContentsViewProps, "ref"> & react.RefAttributes<HTMLElement>>;
+interface TableOfContentsViewsOptions {
+    component?: ComponentType<NodeViewComponentProps>;
+    filter?: (heading: Heading) => boolean;
+}
+declare function defineTableOfContentsViews({ component, filter }?: TableOfContentsViewsOptions): _editor_components_core.Extension<never, never>;
+export { TableOfContentsLabels, TableOfContentsView, type TableOfContentsViewProps, type TableOfContentsViewsOptions, type UseActiveHeadingOptions, type UseTableOfContents, type UseTableOfContentsOptions, defineTableOfContentsViews, useActiveHeading, useHeadings, useTableOfContents };
+
+// ./markdown
+import * as _editor_components_core from "@editor-components/core";
+declare const defineTableOfContentsMarkdown: () => _editor_components_core.Extension<never, never>;
+export { defineTableOfContentsMarkdown };

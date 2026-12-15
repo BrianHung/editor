@@ -1,0 +1,42 @@
+// .
+import { Extension } from "@editor-components/core";
+import * as Pierre from "@pierre/highlights";
+import { CodeToTokensBaseOptions, ThemeOptions, Theme } from "@pierre/highlights";
+type Highlights = Pick<typeof Pierre, "LiveTokenizer" | "codeToTokens" | "isSupportedLanguage" | "isRegisteredLanguage"> & Partial<Pick<typeof Pierre, "pierreLight" | "pierreDark">>;
+type HighlightsOptions = Omit<CodeToTokensBaseOptions<string>, "lang"> & ThemeOptions;
+type HighlightsLanguage = Pierre.Language;
+interface CodeHighlightsOptions {
+    highlights: Highlights | (() => Promise<Highlights>);
+    loadLanguage?: (name: string) => Promise<HighlightsLanguage | {
+        default: HighlightsLanguage;
+    }>;
+    options?: HighlightsOptions;
+}
+declare const codeTokens: {
+    readonly text: "currentColor";
+    readonly comment: "#737373";
+    readonly keyword: "light-dark(#d32a61, #ff678d)";
+    readonly operator: "#08c0ef";
+    readonly punctuation: "#636363";
+    readonly string: "light-dark(#199f43, #5ecc71)";
+    readonly regex: "light-dark(#17a5af, #64d1db)";
+    readonly number: "light-dark(#1ca1c7, #68cdf2)";
+    readonly constant: "light-dark(#d5a910, #ffd452)";
+    readonly function: "light-dark(#693acf, #9d6afb)";
+    readonly type: "light-dark(#a631be, #d568ea)";
+    readonly variable: "light-dark(#d47628, #ffa359)";
+    readonly property: "light-dark(#d47628, #ffa359)";
+    readonly attribute: "light-dark(#18a46c, #60d199)";
+    readonly tag: "light-dark(#d5512f, #ff855e)";
+};
+type CodeToken = keyof typeof codeTokens;
+declare const cssVariablesTheme: Theme;
+declare function defineCodeHighlights(options: CodeHighlightsOptions): Extension;
+export { type CodeHighlightsOptions, type CodeToken, type Highlights, type HighlightsLanguage, type HighlightsOptions, cssVariablesTheme, defineCodeHighlights };
+
+// ./languages
+import { Language } from "@pierre/highlights";
+declare function pierreLanguage(name: string): Promise<{
+    default: Language;
+}>;
+export { pierreLanguage };
