@@ -14,6 +14,7 @@ declare function targetCodeBlock(state: EditorState, pos?: number): {
 declare const codeBlock: NodeSpec;
 declare const setCodeBlock: Command;
 declare const setCodeLanguage: (language: string, pos?: number) => Command;
+declare const indentCodeLines: (unit: string) => Command;
 declare const indentCode: Command;
 declare const outdentCode: Command;
 declare const newlineKeepingIndent: Command;
@@ -48,7 +49,7 @@ interface CodeBlockOptions {
     captions?: boolean;
 }
 declare function defineCodeBlock({ defaultLanguage, leaveOnTripleEnter, leaveOnArrowDown, leaveOnClosingFence, pasteFromEditor, fenceOn, indentUnit, captions, }?: CodeBlockOptions): _editor_components_core.Extension<"code_block" | "code_figure" | "code_caption", never>;
-export { CODE_LANGUAGES, type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlock, codeBlockToParagraph, codeCaption, codeFigure, codeLanguageMenuOf, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, indentCode, languageLabel, leaveCodeDown, leaveCodeOnBlankLines, leaveCodeOnFence, newlineKeepingIndent, normalizeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
+export { CODE_LANGUAGES, type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlock, codeBlockToParagraph, codeCaption, codeFigure, codeLanguageMenuOf, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, indentCode, indentCodeLines, languageLabel, leaveCodeDown, leaveCodeOnBlankLines, leaveCodeOnFence, newlineKeepingIndent, normalizeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";

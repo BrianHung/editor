@@ -164,15 +164,17 @@ type Palette = Readonly<Record<string, PaletteEntry>>;
 type ColorKind = "color" | "background";
 type ColorResolver = (value: string, kind: ColorKind) => string | undefined;
 type PlainText = "blocks" | "lines";
+type TableText = "markdown" | "lines";
 interface ClipboardOptions {
     colors?: ColorResolver | {
         palette: Palette;
         scheme: "light" | "dark";
     };
     plainText?: PlainText;
+    tableText?: TableText;
 }
-declare function defineClipboard({ colors, plainText }?: ClipboardOptions): _editor_components_core.Extension<never, never>;
-export { type ClipboardOptions, defineClipboard };
+declare function defineClipboard({ colors, plainText, tableText }?: ClipboardOptions): _editor_components_core.Extension<never, never>;
+export { type ClipboardOptions, type TableText, defineClipboard };
 
 // ./code
 import * as _editor_components_core from "@editor-components/core";

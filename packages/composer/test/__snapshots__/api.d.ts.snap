@@ -43,6 +43,7 @@ interface ComposerHandlers {
     onRefused?: (reason: string) => void;
     onCancel?: () => void;
     onEditLast?: () => void;
+    onStop?: () => void;
     onFiles?: (files: File[]) => void;
     upload?: MediaUpload;
 }
@@ -51,14 +52,17 @@ interface ComposerState {
     attachments: readonly Attachment[];
     editing: boolean;
     placeholder: string | null;
+    streaming: boolean;
 }
 interface ComposerConfig {
     editing?: boolean;
     placeholder?: string | null;
+    streaming?: boolean;
 }
 type SendRule = (state: EditorState) => string | null;
 declare const configureComposer: (config: ComposerConfig) => Command;
 declare const canSend: (state: EditorState) => boolean;
+declare const stopReply: Command;
 declare const addAttachments: (files: Iterable<File>) => Command;
 declare const attachText: (text: string) => Command;
 declare const attachmentToText: (id: string) => Command;
@@ -95,7 +99,7 @@ declare const ignoreKeys: (keys: readonly string[]) => Extension;
 declare const editLastOnArrowUp: () => Extension;
 declare const continueListOnSend: () => Extension;
 declare function defineComposer({ attachments, placeholderDecoration }?: ComposerOptions): Extension;
-export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type Message, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type UploadProgress, addAttachments, attachText, attachmentFilesOf, attachmentToText, attachmentsOf, canSend, cancelEdit, cancelOnEscape, composerOf, configureComposer, connectComposer, continueListOnSend, defineComposer, definePasteAsAttachment, editLastMessage, editLastOnArrowUp, focusAttachments, ignoreKeys, isEmpty, isPending, newLine, newLineOnEnter, newLineOnShiftEnter, recallNextMessage, recallOnArrows, recallPreviousMessage, refuseSend, removeAttachment, retryAttachment, sendMessage, sendOnEnter, sendOnModEnter, sendRefusalOf, trayFocusRequested, uploadProgressOf };
+export { type Attachment, type AttachmentFile, type AttachmentFiles, type ComposerConfig, type ComposerHandlers, type ComposerOptions, type ComposerState, type Message, type PasteAsAttachmentOptions, type SendRule, type SentAttachment, type UploadProgress, addAttachments, attachText, attachmentFilesOf, attachmentToText, attachmentsOf, canSend, cancelEdit, cancelOnEscape, composerOf, configureComposer, connectComposer, continueListOnSend, defineComposer, definePasteAsAttachment, editLastMessage, editLastOnArrowUp, focusAttachments, ignoreKeys, isEmpty, isPending, newLine, newLineOnEnter, newLineOnShiftEnter, recallNextMessage, recallOnArrows, recallPreviousMessage, refuseSend, removeAttachment, retryAttachment, sendMessage, sendOnEnter, sendOnModEnter, sendRefusalOf, stopReply, trayFocusRequested, uploadProgressOf };
 
 // ./react
 import * as react from "react";
@@ -137,6 +141,7 @@ declare const AttachmentRemove: react.ForwardRefExoticComponent<Omit<react.Detai
 type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
 interface RootProps extends Omit<ComponentPropsWithoutRef<"div">, "autoFocus">, ComposerHandlers {
     editing?: boolean;
+    streaming?: boolean;
     placeholder?: string;
     menuAnchor?: MenuAnchor;
 }
@@ -151,6 +156,7 @@ declare const Start: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProp
 declare const End: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.HTMLAttributes<HTMLDivElement>, HTMLDivElement>, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const Send: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const Expand: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
+declare const Stop: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const Cancel: react.ForwardRefExoticComponent<Omit<react.DetailedHTMLProps<react.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const composer_Attachment: typeof Attachment;
 declare const composer_AttachmentEdit: typeof AttachmentEdit;
@@ -177,12 +183,14 @@ declare const composer_Root: typeof Root;
 type composer_RootProps = RootProps;
 declare const composer_Send: typeof Send;
 declare const composer_Start: typeof Start;
+declare const composer_Stop: typeof Stop;
 declare namespace composer {
-    export { composer_Attachment as Attachment, composer_AttachmentEdit as AttachmentEdit, composer_AttachmentError as AttachmentError, composer_AttachmentLines as AttachmentLines, composer_AttachmentName as AttachmentName, composer_AttachmentPreview as AttachmentPreview, composer_AttachmentProgress as AttachmentProgress, type composer_AttachmentProps as AttachmentProps, composer_AttachmentRemove as AttachmentRemove, composer_AttachmentRetry as AttachmentRetry, composer_AttachmentSize as AttachmentSize, composer_Attachments as Attachments, type composer_AttachmentsProps as AttachmentsProps, composer_Cancel as Cancel, composer_Content as Content, type composer_ContentProps as ContentProps, composer_End as End, composer_Expand as Expand, composer_Footer as Footer, composer_Header as Header, type composer_MenuAnchor as MenuAnchor, composer_Root as Root, type composer_RootProps as RootProps, composer_Send as Send, composer_Start as Start };
+    export { composer_Attachment as Attachment, composer_AttachmentEdit as AttachmentEdit, composer_AttachmentError as AttachmentError, composer_AttachmentLines as AttachmentLines, composer_AttachmentName as AttachmentName, composer_AttachmentPreview as AttachmentPreview, composer_AttachmentProgress as AttachmentProgress, type composer_AttachmentProps as AttachmentProps, composer_AttachmentRemove as AttachmentRemove, composer_AttachmentRetry as AttachmentRetry, composer_AttachmentSize as AttachmentSize, composer_Attachments as Attachments, type composer_AttachmentsProps as AttachmentsProps, composer_Cancel as Cancel, composer_Content as Content, type composer_ContentProps as ContentProps, composer_End as End, composer_Expand as Expand, composer_Footer as Footer, composer_Header as Header, type composer_MenuAnchor as MenuAnchor, composer_Root as Root, type composer_RootProps as RootProps, composer_Send as Send, composer_Start as Start, composer_Stop as Stop };
 }
 interface ComposerLabels {
     send: string;
     save: string;
+    stop: string;
     cancel: string;
     attachments: string;
     remove: string;
@@ -199,6 +207,7 @@ interface UseComposer {
     isMultiline: boolean;
     isPending: boolean;
     isEditing: boolean;
+    isStreaming: boolean;
     isFocused: boolean;
     isDisabled: boolean;
     menuAnchor: Element | VirtualAnchor | null;
@@ -210,6 +219,7 @@ interface UseComposer {
     retry(id: string): boolean;
     send(): boolean;
     cancel(): boolean;
+    stop(): boolean;
     clear(): void;
     focus(): void;
     setContent(content: Content$1): void;
