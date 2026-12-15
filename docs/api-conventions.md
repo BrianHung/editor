@@ -301,6 +301,9 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
   and without taking focus. Never from a
   layout effect, whose dispatch would flush React mid-commit, nor from a `queueMicrotask` of the
   hook's own. `useCommand()` is for event handlers: it gives the text its focus back, as a button does.
+- A controlled prop is a client of the command that sets the same value, never a second way to write
+  it: `Editor.Root`'s `mode` runs `setMode`, so a part that ran `setMode` and the prop never hold the
+  mode apart.
 - A hook adds keys with `useExtension(extension)` only for what it draws: Tab moving focus into the
   link popover lives while the popover's hook does. State and keys that work without it are the
   root extension's.

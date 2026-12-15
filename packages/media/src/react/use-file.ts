@@ -19,7 +19,7 @@ export interface UseFileBlock extends FileAttrs {
   editable: boolean;
   /** Its picker is open. */
   pickerOpen: boolean;
-  /** The upload that failed was this peer's, so Retry has its file; elsewhere, Remove. */
+  /** The file's upload, running or failed, is this peer's, so Retry has its file; elsewhere, Remove. */
   canRetry: boolean;
   /** Upload the file that failed again. */
   retry: () => void;

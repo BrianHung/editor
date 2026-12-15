@@ -13,6 +13,7 @@ import {
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
+import { samePeople } from "./internal";
 import { Activity, type CollaboratorIdentity, createCaret, selectionAttrs } from "./caret";
 
 /**
@@ -171,11 +172,7 @@ export function collaborationCursors({ collaborators: initial = NONE, idleAfter,
 export const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension = collaborationCursors;
 
 const same = (a: readonly Collaborator[], b: readonly Collaborator[]) =>
-  a.length === b.length &&
-  a.every((c, i) => {
-    const d = b[i];
-    return !!d && c.id === d.id && c.name === d.name && c.color === d.color && c.anchor === d.anchor && c.head === d.head;
-  });
+  samePeople(a, b) && a.every((c, i) => c.anchor === b[i]?.anchor && c.head === b[i]?.head);
 
 /**
  * Replaces who is here and where their cursors are, with positions in the current document. Only

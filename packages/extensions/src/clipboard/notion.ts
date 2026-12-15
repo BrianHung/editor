@@ -10,7 +10,7 @@ import { checkboxInput } from "../utils/task";
 export const NOTION_BLOCKS = "text/_notion-blocks-v3-production";
 
 /** Whether HTML came from Notion: it ends with a `<!-- notionvc: … -->` comment. */
-export function isNotion(doc: Document): boolean {
+function isNotion(doc: Document): boolean {
   const walker = doc.createTreeWalker(doc.body, 128 /* NodeFilter.SHOW_COMMENT */);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) if (/^\s*notionvc:/.test(node.nodeValue ?? "")) return true;
   return false;

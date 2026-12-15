@@ -9,7 +9,7 @@ function unstyle(el: HTMLElement, ...properties: string[]) {
   for (const property of properties) el.style.removeProperty(property);
 }
 
-export const isGoogleDocs = (doc: Document) => doc.querySelector('[id^="docs-internal-guid-"]') !== null;
+const isGoogleDocs = (doc: Document) => doc.querySelector('[id^="docs-internal-guid-"]') !== null;
 
 /** Google Docs' HTML as its words mean it. */
 export function cleanGoogleDocs(doc: Document) {

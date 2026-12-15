@@ -3,7 +3,7 @@ import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
-import { checkboxAttrs, englishCheckbox, isTaskChecked, isTaskItem, taskText, todoShortcuts, toggleChecked } from "../utils/task";
+import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTaskItem, taskText, todoShortcuts, toggleChecked } from "../utils/task";
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
 
@@ -89,8 +89,7 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
           // A to-do list item from elsewhere: GitHub's, Markdown's, Notion's or Google Docs'. Its list
           // is only a wrapper (see `defineList`), so the to-do stands on its own.
           { tag: "li", priority: 60, getAttrs: (dom) => isTaskItem(dom) && { checked: isTaskChecked(dom) }, contentElement: taskText },
-          // Google Docs draws a to-do's box as an image.
-          { tag: "img[aria-roledescription=checkbox]", priority: 70, ignore: true },
+          checkboxImageRule,
         ],
         toDOM: (node) => [
           "div",

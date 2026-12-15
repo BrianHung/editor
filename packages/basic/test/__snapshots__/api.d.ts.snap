@@ -12,5 +12,5 @@ interface BasicExtensionOptions {
     clipboard?: ClipboardOptions;
     lists?: "nested" | "flat";
 }
-declare function defineBasicExtension({ quoteTrigger, codeBlock, blockKeys, color, clipboard, lists }?: BasicExtensionOptions): _editor_components_core.Extension<string, string>;
+declare function defineBasicExtension({ quoteTrigger, codeBlock, blockKeys, color, clipboard, lists }?: BasicExtensionOptions): _editor_components_core.Extension<"doc" | "text" | "paragraph" | "heading" | "list" | "bullet_list" | "ordered_list" | "list_item" | "toggle_list" | "checklist_item" | "toggle_heading" | "blockquote" | "code_block" | "code_figure" | "code_caption" | "horizontal_rule" | "hard_break", "color" | "code" | "strong" | "em" | "underline" | "strike" | "subscript" | "superscript" | "link">;
 export { type BasicExtensionOptions, defineBasicExtension };

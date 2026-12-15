@@ -52,7 +52,7 @@ export interface MediaBlockSpec {
   link?: (url: string, state: EditorState) => Record<string, unknown> | null;
   /**
    * Links other media blocks turn down come here: a video file given to an embed becomes a video,
-   * a YouTube link given to a video becomes an embed. Off by default.
+   * a video site's page given to a video becomes an embed. Off by default.
    */
   claimLinks?: boolean;
   /**

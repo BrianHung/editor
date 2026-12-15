@@ -1,8 +1,8 @@
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 import { defineFacet, type Facet, facetValue, isActive } from "@editor-components/core";
+import { textBlockType } from "../utils/text-block";
 import { hasTitle } from "../utils/titled";
-import { setBlockTypeKeepingAttrs, turnInto } from "./turn-into";
 
 export { setBlockTypeKeepingAttrs, type TurnIntoOptions, turnInto } from "./turn-into";
 export { hasTitle } from "../utils/titled";
@@ -56,23 +56,6 @@ export interface BlockType {
 /** The kinds of block an editor offers, from its extensions, highest priority first. */
 export const blockTypes: Facet<BlockType> = defineFacet<BlockType>({ name: "blockTypes" });
 
-/**
- * Text, the plain paragraph: what `blockTypesOf` reports for a schema with a `paragraph` node that no
- * extension gave a block type (one a CRDT binding brings), so "Turn into" can always go back to it.
- * `defineParagraph` adds its own, with its key.
- */
-const paragraphType: BlockType = {
-  id: "text",
-  title: "Text",
-  description: "Just start writing with plain text.",
-  group: "text",
-  keywords: ["paragraph"],
-  icon: "text",
-  node: "paragraph",
-  turnInto: turnInto(setBlockTypeKeepingAttrs("paragraph")),
-  isActive: (state) => isActive(state, "paragraph"),
-};
-
 /** Each list of block types with text first, as `blockTypesOf` gives it: the same list for the same input. */
 const withText = new WeakMap<readonly BlockType[], readonly BlockType[]>();
 
@@ -85,7 +68,7 @@ export function blockTypesOf(state: EditorState): readonly BlockType[] {
   const types = facetValue(state, blockTypes);
   if (!state.schema.nodes.paragraph || types.some((type) => type.node === "paragraph")) return types;
   let list = withText.get(types);
-  if (!list) withText.set(types, (list = [paragraphType, ...types]));
+  if (!list) withText.set(types, (list = [textBlockType, ...types]));
   return list;
 }
 

@@ -256,7 +256,7 @@ interface NamedCommand extends Command {
     handler(handler: Command): Extension<never, never>;
     readonly keyHandlers: Facet<Command>;
     keyHandler(handler: Command): Extension<never, never>;
-    readonly keymap: Extension;
+    readonly keymap: Extension<never, never>;
     bind(keys: readonly string[]): Extension<never, never>;
 }
 interface CommandOptions {
@@ -266,6 +266,7 @@ interface CommandOptions {
     fallback?: Command;
 }
 declare function keysOf(source: StateLike, command: NamedCommand): readonly string[];
+declare function ariaKeyShortcuts(keys: readonly string[]): string;
 declare function defineCommand({ name, keys, priority, fallback }: CommandOptions): NamedCommand;
 declare const enter: NamedCommand;
 declare const deleteBackward: NamedCommand;
@@ -288,7 +289,7 @@ declare const isInCode: ($pos: ResolvedPos) => boolean;
 declare function textSlice(schema: Schema, text: string): Slice;
 declare function pasteOneLine(view: EditorView, slice: Slice): boolean;
 declare const randomId: () => string;
-export { type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveExtensionOptions, type ResolvedExtension, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, changedMapping, changedRanges, clearFormatting, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectOf, effectValues, effectsIn, enter, facetValue, facets, filterDispatch, getHTML, getText, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isComposing, isDOMElement, isDOMNode, isEditable, isInCode, isRemoteTransaction, keptPositions, keysOf, leafText, modeOf, onEffect, outdent, parseContent, pasteOneLine, pluginViewOf, positionFinderOf, positionFinders, randomId, redo, remoteEffect, remoteTransactions, resolveExtension, sequence, setBlockType, setContent, setMode, textSlice, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, withPriority, wrapIn };
+export { type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveExtensionOptions, type ResolvedExtension, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, ariaKeyShortcuts, changedMapping, changedRanges, clearFormatting, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectOf, effectValues, effectsIn, enter, facetValue, facets, filterDispatch, getHTML, getText, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isComposing, isDOMElement, isDOMNode, isEditable, isInCode, isRemoteTransaction, keptPositions, keysOf, leafText, modeOf, onEffect, outdent, parseContent, pasteOneLine, pluginViewOf, positionFinderOf, positionFinders, randomId, redo, remoteEffect, remoteTransactions, resolveExtension, sequence, setBlockType, setContent, setMode, textSlice, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, withPriority, wrapIn };
 
 // ./binding
 import { EditorState, Transaction } from "prosemirror-state";

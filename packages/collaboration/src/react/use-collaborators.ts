@@ -1,8 +1,8 @@
 import { type Collaborator, collaboratorsOf } from "@editor-components/collaboration";
 import { useEditorState } from "@editor-components/react";
+import { samePeople } from "#internal";
 
-const sameList = (a: readonly Collaborator[] | null, b: readonly Collaborator[] | null) =>
-  a === b || (!!a && !!b && a.length === b.length && a.every((c, i) => c.id === b[i]?.id && c.name === b[i]?.name && c.color === b[i]?.color));
+const sameList = (a: readonly Collaborator[] | null, b: readonly Collaborator[] | null) => a === b || (!!a && !!b && samePeople(a, b));
 
 /**
  * Who else is in the document, for a row of avatars: `collaboratorsOf(state)` of the nearest

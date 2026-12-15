@@ -199,7 +199,7 @@ export interface NamedCommand extends Command {
   /** An extension that adds a handler asked only when one of the command's keys is pressed. */
   keyHandler(handler: Command): Extension<never, never>;
   /** The extension binding the command's keys at its key priority. A handler adds it when the command has default keys. */
-  readonly keymap: Extension;
+  readonly keymap: Extension<never, never>;
   /** An extension binding the command to `keys` in place of its defaults. The highest `bind` wins. */
   bind(keys: readonly string[]): Extension<never, never>;
 }

@@ -8,7 +8,7 @@ declare const toolbarFocusRequested: _editor_components_core.EffectType<null>;
 declare const bubbleMenuOf: (state: EditorState) => BubbleMenuState | null;
 declare const closeBubbleMenu: Command;
 declare const focusToolbar: _editor_components_core.NamedCommand;
-declare function defineBubbleMenu(): _editor_components_core.Extension<string, string>;
+declare function defineBubbleMenu(): _editor_components_core.Extension<never, never>;
 export { type BubbleMenuState, bubbleMenuOf, closeBubbleMenu, defineBubbleMenu, focusToolbar, toolbarFocusRequested };
 
 // ./react

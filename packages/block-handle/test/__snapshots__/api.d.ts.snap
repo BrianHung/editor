@@ -18,7 +18,7 @@ interface BlockHover {
     subscribe(listener: () => void): () => void;
 }
 declare const blockHoverOf: (view: EditorView) => BlockHover | null;
-declare function defineBlockHandle(): _editor_components_core.Extension<string, string>;
+declare function defineBlockHandle(): _editor_components_core.Extension<never, never>;
 export { type BlockHandleState, type BlockHover, blockHandleOf, blockHoverOf, closeBlockMenu, defineBlockHandle, dragBlock, hideBlockHandle, openBlockMenu, openBlockMenuAtPointer };
 
 // ./react

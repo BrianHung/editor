@@ -2,7 +2,7 @@ import type { ThemedToken } from "@pierre/highlights";
 import type { Node } from "prosemirror-model";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { codeBlocks, editBetween, lineStart, lineStarts, merge, replacedLines, textblocksTouched, tokenStyle } from "./lines";
-import { type Highlights, type HighlightsOptions, withLanguage } from "./options";
+import { type CodeHighlightsOptions, type Highlights, type HighlightsOptions, withLanguage } from "./options";
 import type { Tokens } from "./themes";
 import type { Block, Tokenizers } from "./tokenizers";
 
@@ -36,8 +36,8 @@ export const blockOf = (root: Decoration | undefined): Block | null => root?.spe
 
 /** Whether Pierre highlights `language`. */
 const supported = (pierre: Highlights, language: string) => pierre.isSupportedLanguage(language) || pierre.isRegisteredLanguage(language);
-/** What a block without a language is highlighted as, from its code: `CodeHighlightsOptions.guessLanguage`. */
-export type GuessLanguage = (code: string) => string | null;
+/** What a block without a language is highlighted as, from its code. */
+type GuessLanguage = NonNullable<CodeHighlightsOptions["guessLanguage"]>;
 
 /** The language a block is highlighted in: its own, or else a guess for a block that takes one (an equation takes none). */
 export const languageOf = (node: Node, guess?: GuessLanguage) =>

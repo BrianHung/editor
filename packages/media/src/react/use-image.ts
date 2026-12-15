@@ -1,8 +1,9 @@
 import { imageAttrsOf } from "#internal";
+import { setMediaAttrs } from "@editor-components/media";
 import { useEditorState, useEditorView } from "@editor-components/react";
-import { type EditorState, NodeSelection } from "prosemirror-state";
+import type { EditorState } from "prosemirror-state";
 import { useCallback } from "react";
-import { type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "./use-media";
+import { selectBlock, type UseMediaPicker, type UseMediaToolbar, useMediaPicker, useMediaToolbar } from "./use-media";
 
 const IMAGE = ["image"] as const;
 
@@ -32,8 +33,9 @@ export function useImageToolbar(): UseImageToolbar {
     setAlt: useCallback(
       (alt: string) => {
         if (pos === null || !view) return;
-        const tr = view.state.tr.setNodeAttribute(pos, "alt", alt);
-        view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, pos)));
+        // The same alt is no edit, so no undo step.
+        setMediaAttrs({ alt }, pos, "image")(view.state, view.dispatch);
+        selectBlock(view, pos);
         view.focus();
       },
       [view, pos],

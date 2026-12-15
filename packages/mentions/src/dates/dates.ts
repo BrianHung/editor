@@ -151,8 +151,7 @@ export function dayAndTime(iso: string, timeZone?: string): { day: string; time:
 
 /**
  * How a date mention writes its days: `"relative"` ("Today", "Dec 12", the default), `"full"`
- * ("December 12, 2026"), or numbers in the order named ("12/12/2026", "2026/12/12"), as Notion's
- * date formats are.
+ * ("December 12, 2026"), or numbers in the order named ("12/12/2026", "2026/12/12").
  */
 export type DateFormat = "relative" | "full" | "month-day-year" | "day-month-year" | "year-month-day";
 

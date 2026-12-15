@@ -89,10 +89,15 @@ export class CompletionContext {
     else listener();
   }
 
-  /** An `AbortSignal` that fires when the query is stale, for `fetch(url, { signal: ctx.signal })`. */
+  #signal: AbortSignal | null = null;
+
+  /** An `AbortSignal` that fires when the query is stale, for `fetch(url, { signal: ctx.signal })`. One for the query, however often it is read. */
   get signal(): AbortSignal {
-    const controller = new AbortController();
-    this.addEventListener("abort", () => controller.abort());
-    return controller.signal;
+    if (!this.#signal) {
+      const controller = new AbortController();
+      this.addEventListener("abort", () => controller.abort());
+      this.#signal = controller.signal;
+    }
+    return this.#signal;
   }
 }

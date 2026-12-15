@@ -26,7 +26,7 @@ interface MathOptions {
     inline?: boolean;
 }
 declare const insertMathInline: _editor_components_core.NamedCommand;
-declare function defineMath({ edit, inline }?: MathOptions): _editor_components_core.Extension<string, string>;
+declare function defineMath({ edit, inline }?: MathOptions): _editor_components_core.Extension<"math_block" | "math_inline", never>;
 export { type MathEditMode, type MathEditing, type MathExit, type MathOptions, type MathSelect, closeMath, closeMathTo, defineMath, insertMathBlock, insertMathInline, mathBlockSpec, mathEditingOf, mathInlineSpec, mathOpened, openMath, setMathSource };
 
 // ./react
@@ -49,20 +49,24 @@ interface MathLabels {
     invalidInline: string;
 }
 declare const MathLabels: react.Context<Partial<MathLabels>>;
+interface MathCloseOptions {
+    exit?: MathExit;
+    focus?: boolean;
+}
 interface UseMathEditor {
     open: boolean;
     latex: string;
     block: boolean;
     error: string | null;
     setLatex: (latex: string) => void;
-    close: (exit?: MathExit, focusText?: boolean) => void;
+    close: (options?: MathCloseOptions) => void;
     anchor: VirtualAnchor | null;
 }
 declare function useMathEditor(): UseMathEditor;
 declare const MathInlineView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 declare const MathBlockView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare function defineMathViews(): _editor_components_core.Extension<never, never>;
-export { MathBlockView, editor as MathEditor, MathInlineView, MathLabels, type UseMathEditor, defineMathViews, useMathEditor };
+export { MathBlockView, type MathCloseOptions, editor as MathEditor, MathInlineView, MathLabels, type UseMathEditor, defineMathViews, useMathEditor };
 
 // ./markdown
 import * as _editor_components_core from "@editor-components/core";

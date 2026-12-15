@@ -1,5 +1,7 @@
 import { ariaKeyShortcuts, defineCommand, definePlugin, isDOMElement, keysOf, Priority } from "@editor-components/core";
 import { type Command, Plugin } from "prosemirror-state";
+import type { TagParseRule } from "prosemirror-model";
+import { blockOfFirstLine } from "./first-line";
 
 /*
  * List items that are to-dos in HTML from elsewhere: a checkbox first in the item (GitHub, Markdown
@@ -52,10 +54,13 @@ export function taskText(li: HTMLElement): HTMLElement {
   return text;
 }
 
+/** A to-do's box drawn as an image, as Google Docs draws it: left out, as the to-do says whether it is ticked. */
+export const checkboxImageRule: TagParseRule = { tag: "img[aria-roledescription=checkbox]", priority: 70, ignore: true };
+
 /** Tick or untick the to-do the cursor is in. */
 const tickAtCursor: Command = (state, dispatch) => {
   const { $from } = state.selection;
-  const item = $from.depth >= 2 && $from.index(-1) === 0 ? $from.node(-1) : null;
+  const item = blockOfFirstLine($from);
   const depth = $from.parent.type.name === "checklist_item" ? $from.depth : item?.type.name === "list" && item.attrs.kind === "task" ? $from.depth - 1 : 0;
   if (!depth) return false;
   dispatch?.(state.tr.setNodeAttribute($from.before(depth), "checked", !$from.node(depth).attrs.checked));

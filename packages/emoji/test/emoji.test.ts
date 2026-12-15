@@ -3,7 +3,7 @@ import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { defineEmoji, defineEmojiCompletions } from "../src";
-import { completionOptions, emojiStoreOf, listOptions, searchEmoji } from "#internal";
+import { completionOptions, emojiStoreOf, findEmoji, listOptions } from "#internal";
 import { createEmojiStore } from "@emoji-components/core";
 import data from "@emoji-components/data/en/iamcal.json";
 import { emojiStore } from "./data";
@@ -19,6 +19,13 @@ beforeEach(() => {
 });
 afterEach(() => current?.destroy());
 const editor = (content?: string) => (current = setup(union(defineBasicExtension(), defineEmojiCompletions({ limit: 3 }), defineEmoji({ store })), content));
+
+/** What `findEmoji` finds now: a store whose search engine answers at once. */
+const searchEmoji = (s: typeof store, query: string, options: Parameters<typeof findEmoji>[2] = {}) => {
+  const found = findEmoji(s, query, options);
+  if (!Array.isArray(found)) throw new Error("the test store answers at once");
+  return found;
+};
 
 test("search puts the exact shortcode first, then longer shortcodes, then keywords; what you pick most rises, in your skin tone", () => {
   expect(searchEmoji(store, "smile").map((m) => m.emoji)[0]).toBe("😄");
@@ -60,7 +67,7 @@ test("matchBy: by shortcode, the shortcodes the query starts, marked; by search,
   expect(searchEmoji(store, "party", { limit: 3 })).toEqual(by("party", "shortcode"));
 });
 
-test("defineEmojiCompletions by search offers names and keywords, and waits for a search engine that answers later; searchEmoji gives nothing from one", async () => {
+test("defineEmojiCompletions by search offers names and keywords, and waits for a search engine that answers later", async () => {
   const shortcodes = editor();
   shortcodes.type(":party");
   await settle();
@@ -75,7 +82,7 @@ test("defineEmojiCompletions by search offers names and keywords, and waits for 
     search: async (query) => (query === "party" ? [{ unified: "1f389" }, { unified: "1f973" }] : []),
   });
   await store.load();
-  expect(searchEmoji(store, "party", { matchBy: "search" })).toEqual([]);
+  expect(findEmoji(store, "party", { matchBy: "search" })).toBeInstanceOf(Promise);
   const { type, view, press } = (current = setup(union(defineBasicExtension(), defineEmojiCompletions({ matchBy: "search" }), defineEmoji({ store }))));
   type("hi :pa");
   await settle();

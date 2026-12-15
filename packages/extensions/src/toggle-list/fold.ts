@@ -21,9 +21,10 @@ import { chainCommands } from "prosemirror-commands";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
+import { blockOfFirstLine } from "../utils/first-line";
 
 /**
- * What toggle lists and toggle headings share: a toggle is a block whose first child is its
+ * What toggle lists, flat lists' toggles and toggle headings share: a toggle is a block whose first child is its
  * summary and whose other children fold away. Which toggles are folded is this reader's own, kept
  * in the editor's state and never in the document, so folding one never edits the page for others.
  */
@@ -54,7 +55,7 @@ const isToggleAt = (doc: Node, pos: number) => {
 };
 
 /**
- * Fold or unfold the toggle (a toggle list's item, or a toggle heading) at `pos`. A cursor inside
+ * Fold or unfold the toggle (a toggle list's item, a flat list's toggle, or a toggle heading) at `pos`. A cursor inside
  * what folds away moves to the end of the summary.
  */
 export const toggleFold =
@@ -79,9 +80,8 @@ export const isFolded = (state: EditorState, pos: number) => !!key.getState(stat
 /** The toggle whose summary holds the cursor: its position and node. */
 function summaryAt(state: EditorState) {
   const { $from } = state.selection;
-  if ($from.depth < 2 || $from.index(-1) !== 0 || !$from.parent.isTextblock) return null;
-  const pos = $from.before(-1);
-  return isToggleNode($from.node(-1), $from.node(-2)) ? { pos, node: $from.node(-1) } : null;
+  const node = blockOfFirstLine($from);
+  return node && $from.parent.isTextblock && isToggleNode(node, $from.node(-2)) ? { pos: $from.before(-1), node } : null;
 }
 
 /**

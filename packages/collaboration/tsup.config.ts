@@ -5,7 +5,7 @@ const external = [/^@automerge\//, /^loro-/, /^y-/, "yjs", "@editor-components/c
 
 export default defineConfig([
   {
-    entry: { index: "src/index.ts", yjs: "src/yjs.ts", loro: "src/loro.ts", automerge: "src/automerge.ts" },
+    entry: { index: "src/index.ts", internal: "src/internal.ts", yjs: "src/yjs.ts", loro: "src/loro.ts", automerge: "src/automerge.ts" },
     format: ["esm"],
     dts: true,
     sourcemap: true,
@@ -16,7 +16,7 @@ export default defineConfig([
     format: ["esm"],
     dts: true,
     sourcemap: true,
-    external: ["react", "@editor-components/react", "@editor-components/collaboration"],
+    external: ["react", "@editor-components/react", "@editor-components/collaboration", "#internal"],
     banner: { js: '"use client";' },
   },
 ]);

@@ -24,14 +24,16 @@ const isPeerID = (peer: string): peer is PeerID => /^\d+$/.test(peer);
  */
 export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
+  // loro-prosemirror builds a caret with no view to hand: in the document of the view it draws in,
+  // which the presence below remembers.
+  let ownerDocument: Document | null = null;
   const identity = (peer: string) => {
     const who = isPeerID(peer) ? store.getAll()[peer]?.user : undefined;
     return identify(peer, who);
   };
   const cursors = LoroEphemeralCursorPlugin(store, {
     user,
-    // loro-prosemirror builds a caret with no view to hand, so in the page's document, as its own caret is.
-    createCursor: (peer) => activity.caret(identity(peer), document),
+    createCursor: (peer) => activity.caret(identity(peer), ownerDocument ?? document),
     createSelection: (peer) => selectionAttrs(identity(peer)),
   });
 
@@ -46,6 +48,7 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
   };
 
   const presence = presencePlugin(activity, read, (view, changed) => {
+    ownerDocument = view.dom.ownerDocument;
     const last = new Map<string, string>();
     const key = (peer: string) => {
       const state = isPeerID(peer) ? store.get(peer) : undefined;

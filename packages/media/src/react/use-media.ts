@@ -18,7 +18,11 @@ import { NodeSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-/** The position of the media block drawn by `el`, if it is one. */
+/**
+ * The position of the media block drawn by `el`, if it is one. `posAtDOM` answers a position at or
+ * just inside the block, depending on how its node view lays out its content, so the block is the
+ * node that draws `el` just before, at or two before it.
+ */
 function posOf(view: EditorView, el: Element): number | null {
   let at: number;
   try {
@@ -28,6 +32,12 @@ function posOf(view: EditorView, el: Element): number | null {
   }
   for (const pos of [at - 1, at, at - 2]) if (pos >= 0 && view.nodeDOM(pos) === el) return pos;
   return null;
+}
+
+/** Select the block at `pos` whole, unless it is. */
+export function selectBlock(view: EditorView, pos: number) {
+  const { selection } = view.state;
+  if (!(selection instanceof NodeSelection && selection.from === pos)) view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
 }
 
 /** What a toolbar is positioned against: the block's frame, or the block. */
@@ -192,7 +202,7 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
     setLayout: useCallback((layout: BlockWidth | null) => pos !== null && run(setBlockWidth(layout, pos)), [run, pos]),
     toggleCaption: useCallback(() => {
       if (pos === null || !view) return;
-      if (block?.inCaption) run((state, dispatch) => (dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, pos))), true));
+      if (block?.inCaption) selectBlock(view, pos);
       else run(editMediaCaptionAt(pos));
     }, [run, view, pos, block?.inCaption]),
     // The picker takes focus, not the text.
@@ -272,9 +282,8 @@ export function useMediaPicker({ types }: UseMediaOptions = {}): UseMediaPicker 
     upload: useCallback(
       (file: File, attrs?: Record<string, unknown>) => {
         if (!view || pos === null) return;
-        const tr = view.state.tr;
-        for (const [name, value] of Object.entries(attrs ?? {})) if (value !== undefined) tr.setNodeAttribute(pos, name, value);
-        view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, pos)));
+        if (attrs) setMediaAttrs(attrs, pos)(view.state, view.dispatch);
+        selectBlock(view, pos);
         close();
         void replaceMedia(view, file, pos);
       },

@@ -74,7 +74,7 @@ export interface UseMediaBlock {
   status: MediaStatus;
   /** The name of the file uploading into it, here or on another peer, as the document keeps it. */
   uploadName: string | null;
-  /** The upload that failed was this peer's, so Retry has its file. */
+  /** The block's upload, running or failed, is this peer's, so Retry has its file. */
   canRetry: boolean;
   /** The file uploading into it here: its object URL, shown meanwhile. */
   preview: string | null;

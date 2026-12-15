@@ -12,7 +12,7 @@ declare const openLinkEditor: Command;
 declare const closeLinkEditor: Command;
 declare const closeLinkPopover: Command;
 declare const editLink: _editor_components_core.NamedCommand;
-declare function defineLinkPopover(): _editor_components_core.Extension<string, string>;
+declare function defineLinkPopover(): _editor_components_core.Extension<never, never>;
 type LinkPreviewTarget = {
     kind: "link";
     href: string;

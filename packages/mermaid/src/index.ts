@@ -3,7 +3,7 @@ import { defineNodeAttr } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 
-/** Renders so far, for each diagram's element id. */
+/** How many renders have started: each one's element takes the next id. */
 let renders = 0;
 
 export { type DiagramImageOptions, diagramSize, downloadDiagram } from "./image";

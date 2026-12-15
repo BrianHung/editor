@@ -2,7 +2,7 @@ import { facetValue } from "@editor-components/core";
 import { embedProviders } from "@editor-components/embed";
 import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, isBookmarkPending, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "#internal";
 import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
-import { type NodeViewComponentProps, useEditorState } from "@editor-components/react";
+import { type NodeViewComponentProps, useEditorState, useEditorView } from "@editor-components/react";
 import { type CSSProperties, createContext, forwardRef, useContext, useMemo, useState } from "react";
 
 /** The words embeds show; their captions take `MediaLabels`' from `@editor-components/media/react`. */
@@ -88,7 +88,9 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
   const { url, aspectRatio } = embedAttrsOf(nodeProps.node);
   const providers = useEditorState((state) => facetValue(state, embedProviders));
   const resolved = useMemo(() => (url ? resolveEmbed(url, providers) : null), [url, providers]);
-  const frame = useMemo(() => resolved && embedFrameAttrs(resolved), [resolved]);
+  // The origin of the editor's own window, which isn't the global one in a frame.
+  const origin = useEditorView()?.dom.ownerDocument.defaultView?.location.origin;
+  const frame = useMemo(() => resolved && embedFrameAttrs(resolved, origin), [resolved, origin]);
   const [loaded, setLoaded] = useState<string | null>(null);
   const loading = !!frame && loaded !== frame.src;
   const aspect = aspectRatio ?? resolved?.aspectRatio ?? null;

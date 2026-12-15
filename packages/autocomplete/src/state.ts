@@ -110,7 +110,7 @@ function changeKind(tr: Transaction, before: EditorState): "typing" | "backspace
 }
 
 /** `result` mapped through a change: its range, the replaced text kept inside it. */
-export function mapResult(result: CompletionResult, map: { map(pos: number, assoc?: number): number }): CompletionResult {
+function mapResult(result: CompletionResult, map: { map(pos: number, assoc?: number): number }): CompletionResult {
   return {
     ...result,
     from: map.map(result.from, -1),
@@ -137,7 +137,7 @@ function anchored(expr: RegExp): RegExp {
 }
 
 /** Whether the cursor is still in the result's query: not back before it, over the trigger. */
-export function stillIn(result: CompletionResult, pos: number): boolean {
+function stillIn(result: CompletionResult, pos: number): boolean {
   return pos >= (result.queryFrom ?? result.from);
 }
 

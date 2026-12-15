@@ -20,8 +20,9 @@ import { InputRule } from "prosemirror-inputrules";
 import type { Command, EditorState } from "prosemirror-state";
 import type { ChecklistLabels } from "../checklist";
 import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
-import { checkboxAttrs, englishCheckbox, isTaskChecked, isTaskItem, todoShortcuts, toggleChecked } from "../utils/task";
+import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTaskItem, todoShortcuts, toggleChecked } from "../utils/task";
 import { listTypes } from "../utils/list-types";
+import { blockOfFirstLine } from "../utils/first-line";
 
 /** The kinds of item a flat list has: prosemirror-flat-list's own. */
 export type ListKind = "bullet" | "ordered" | "task" | "toggle";
@@ -33,8 +34,7 @@ export type ListKind = "bullet" | "ordered" | "task" | "toggle";
 export const toggleList = ({ kind }: { kind: ListKind }): Command => withFlatList(createToggleListCommand({ kind }));
 /** The kind of item whose first line holds the selection's start, or null outside a list. */
 function listKindOf(state: EditorState): ListKind | null {
-  const { $from } = state.selection;
-  const item = $from.depth >= 2 && $from.index(-1) === 0 ? $from.node(-1) : null;
+  const item = blockOfFirstLine(state.selection.$from);
   return item && isListNode(item) ? item.attrs.kind : null;
 }
 
@@ -57,8 +57,7 @@ const parseRules: TagParseRule[] = [
   },
   { tag: "ul[data-node=toggle_list] > li", priority: 60, getAttrs: (): ListAttributes => ({ kind: "toggle" }) },
   { tag: "li", priority: 60, getAttrs: (dom): ListAttributes | false => isTaskItem(dom) && { kind: "task", checked: isTaskChecked(dom) } },
-  // Google Docs draws a to-do's box as an image.
-  { tag: "img[aria-roledescription=checkbox]", priority: 70, ignore: true },
+  checkboxImageRule,
 ];
 
 /**

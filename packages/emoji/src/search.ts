@@ -16,8 +16,8 @@ export interface EmojiMatch {
   record: EmojiRecord;
 }
 
-/** Options for `searchEmoji`. */
-export interface SearchEmojiOptions {
+/** Options for `findEmoji`. */
+export interface FindEmojiOptions {
   /** How many to return. Defaults to 8. */
   limit?: number;
   /**
@@ -28,11 +28,17 @@ export interface SearchEmojiOptions {
   matchBy?: "shortcode" | "search";
 }
 
-/** `searchEmoji`, with an `AbortSignal` for a search engine that answers later, whose answer it returns. @internal */
+/**
+ * Emoji for a query, best first. By shortcode (the default), the shortcodes the query starts,
+ * ranked by relevance and by how often you pick them; by search, emoji whose names or keywords
+ * match, in the store's search engine's order, or its answer later, which `signal` cancels.
+ * Colons around the query are ignored. Nothing until the store's data has loaded, nor for an
+ * empty query. @internal
+ */
 export function findEmoji(
   store: EmojiStore,
   query: string,
-  { limit = 8, matchBy = "shortcode", signal }: SearchEmojiOptions & { signal?: AbortSignal },
+  { limit = 8, matchBy = "shortcode", signal }: FindEmojiOptions & { signal?: AbortSignal },
 ): EmojiMatch[] | Promise<EmojiMatch[]> {
   const q = query.trim().replace(/^:+|:+$/g, "");
   if (!q || limit <= 0 || store.status() !== "ready") return [];
@@ -61,20 +67,4 @@ function matches(store: EmojiStore, found: readonly { record: EmojiRecord; short
     out.push({ emoji, unified: toned, name: record.name, shortcode: code, match, record });
   }
   return out;
-}
-
-/**
- * Emoji for a query, best first. By shortcode (the default), the shortcodes the query starts,
- * ranked by relevance and by how often you pick them; by search, emoji whose names or keywords
- * match, in the store's search engine's order. Colons around the query are ignored. Returns
- * nothing until the store's data has loaded, for an empty query, and, by search, from a search
- * engine that answers later (a custom `search` returning a promise; the `:` list waits for it).
- */
-export function searchEmoji(store: EmojiStore, query: string, options: SearchEmojiOptions = {}): EmojiMatch[] {
-  const controller = new AbortController();
-  const found = findEmoji(store, query, { ...options, signal: controller.signal });
-  if (Array.isArray(found)) return found;
-  controller.abort();
-  found.catch(() => {});
-  return [];
 }

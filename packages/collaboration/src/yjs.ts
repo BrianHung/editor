@@ -52,10 +52,12 @@ function othersIn(awareness: Awareness): Awareness {
  */
 export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension {
   const activity = new Activity(idleAfter);
+  // y-prosemirror builds a caret with no view to hand: in the document of the view it draws in, which
+  // the presence below remembers (it draws once the view has made its binding).
+  let ownerDocument: Document | null = null;
   const identity = (u: AwarenessUser | undefined, clientId: number) => identify(String(clientId), u, String(clientId));
   const cursors = yCursorPlugin(othersIn(awareness), {
-    // y-prosemirror builds a caret with no view to hand, so in the page's document, as its own caret is.
-    cursorBuilder: (u: AwarenessUser, clientId: number) => activity.caret(identity(u, clientId), document),
+    cursorBuilder: (u: AwarenessUser, clientId: number) => activity.caret(identity(u, clientId), ownerDocument ?? document),
     selectionBuilder: (u: AwarenessUser, clientId: number) => selectionAttrs(identity(u, clientId)),
   });
 
@@ -67,7 +69,8 @@ export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFT
     return here.sort((a, b) => a.id.localeCompare(b.id));
   };
 
-  const presence = presencePlugin(activity, read, (_view, changed) => {
+  const presence = presencePlugin(activity, read, (view, changed) => {
+    ownerDocument = view.dom.ownerDocument;
     if (user) awareness.setLocalStateField("user", user);
     const last = new Map<number, string>();
     const onChange = ({ added, updated, removed }: { added: number[]; updated: number[]; removed: number[] }) => {

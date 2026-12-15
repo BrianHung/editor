@@ -141,6 +141,14 @@ reason they stay.
 | collaboration | `defineCollaborationCursors` wrapping the cursors' plugin | the extension itself | It only forwarded; `setCollaborators` now dispatches nothing when no one moved. |
 | autocomplete | (none) | `matchKeyword(keyword, query)` | Added by the parity work: `matchLabel`'s pair for a completion's `keywords`, matching only from a word's start. Named for what is matched, as `matchLabel` is; not a command or a reader, so no verb or `Of` rule applies. |
 | demo style (ChatGPT) | (none) | `voiceWhenEmpty` | Added by the parity work to the ChatGPT style's composer, not to a package or registry item: named for its behaviour, so it is not API. |
+| math/react | `UseMathEditor.close(exit?, focusText?)` | `close({ exit, focus }?: MathCloseOptions)` | Options are objects, never positional booleans; it reads as `UseFind.close({ focus })`. |
+| react | `Editor.Root`'s private `root-mode` compartment | the `mode` prop runs `setMode` | A controlled prop is a client of the command that sets the same value: two writers to one compartment let a part's `setMode` shadow the prop for good. |
+| table | `actOnTableLine(pos, line, action)` (`#internal`) | removed | The four commands (`insertTableLine`, `duplicateTableLine`, `clearTableLine`, `deleteTableLine`) are the only path; the string-switched dispatcher was kept for tests. |
+| table/react | (none) | `TableControlsLabels` | Added after the freeze review: every package with English UI text has a `<Feature>Labels` context; the grips' names and the "+" bars'. |
+| extensions/checklist | `toggleChecked: Command` | `toggleChecked: NamedCommand` (⌘Enter) | Added after the freeze review: a feature's own shortcut is a named command, so a host moves it with `.bind(keys)`; a `NamedCommand` is still a `Command`. The editable's `aria-keyshortcuts` says its keys on a to-do's line. |
+| extensions/toggle-list | (none) | `toggleFoldAtCursor` (⌘Enter) | Added after the freeze review: the fold's ⌘Enter as a named command; the arrow's `aria-keyshortcuts` reads its keys (`keysOf`). |
+| core | (none) | `ariaKeyShortcuts(keys)` | Keys as ProseMirror names them, written as `aria-keyshortcuts` reads them; the toolbar, the fold's arrow and to-dos say the keys `keysOf` gives. |
+| core | `NamedCommand.keymap: Extension` | `keymap: Extension<never, never>` | It binds keys and adds no nodes or marks, so an extension that includes it keeps its own node and mark types (`defineChecklist`, `defineMath`, `defineBasicExtension`). |
 
 ## Kept
 

@@ -1,6 +1,6 @@
 // ./base-keymap
 import * as _editor_components_core from "@editor-components/core";
-declare const defineBaseKeymap: () => _editor_components_core.Extension<string, string>;
+declare const defineBaseKeymap: () => _editor_components_core.Extension<never, never>;
 export { defineBaseKeymap };
 
 // ./block-actions
@@ -25,7 +25,7 @@ declare const selectBlock: (pos: number) => Command;
 declare const moveBlockUp: _editor_components_core.NamedCommand;
 declare const moveBlockDown: _editor_components_core.NamedCommand;
 declare const duplicateBlock: _editor_components_core.NamedCommand;
-declare function defineBlockActions(): _editor_components_core.Extension<string, string>;
+declare function defineBlockActions(): _editor_components_core.Extension<never, never>;
 export { type BlockRange, addBlock, blockRangeAt, blockRangeOf, defineBlockActions, deleteBlock, duplicateBlock, isFixed, moveBlockDown, moveBlockUp, selectBlock };
 
 // ./block-keys
@@ -126,7 +126,7 @@ export { changedNodes };
 // ./checklist
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "prosemirror-state";
-declare const toggleChecked: Command;
+declare const toggleChecked: _editor_components_core.NamedCommand;
 declare const setChecklist: Command;
 interface ChecklistLabels {
     checkbox: string;
@@ -546,6 +546,7 @@ import * as _editor_components_core from "@editor-components/core";
 import { EditorState, Command } from "prosemirror-state";
 declare const toggleFold: (pos: number) => Command;
 declare const isFolded: (state: EditorState, pos: number) => boolean;
+declare const toggleFoldAtCursor: _editor_components_core.NamedCommand;
 interface ToggleLabels {
     toggle: string;
 }
@@ -555,7 +556,7 @@ interface ToggleListOptions {
     labels?: Partial<ToggleLabels>;
 }
 declare function defineToggleList({ trigger, labels }?: ToggleListOptions): _editor_components_core.Extension<"toggle_list", never>;
-export { type ToggleLabels, type ToggleListOptions, defineToggleList, isFolded, toggleFold, toggleToggleList };
+export { type ToggleLabels, type ToggleListOptions, defineToggleList, isFolded, toggleFold, toggleFoldAtCursor, toggleToggleList };
 
 // ./trailing-node
 import * as _editor_components_core from "@editor-components/core";

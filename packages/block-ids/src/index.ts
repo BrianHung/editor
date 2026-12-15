@@ -140,7 +140,7 @@ function assignIds(
   });
   // Which of two blocks sharing an id keeps it: one the edit didn't write whole (a pasted copy never
   // takes the id from the block copied), then one with content over an empty line (Return at a block's
-  // start leaves the id on the empty half), then the first.
+  // start gives the id to the half with the text, not the empty line above it), then the first.
   const rank = (b: (typeof blocks)[number]) => (b.written ? 0 : 2) + (b.empty ? 0 : 1);
   const keeper = new Map<string, (typeof blocks)[number]>();
   for (const block of blocks) {
