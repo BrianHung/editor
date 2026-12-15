@@ -154,10 +154,10 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
   });
 });
 
-test("plain text on the clipboard has each whole equation in dollar signs, and part of one as just its source", () => {
+test("plain text on the clipboard has each whole equation in double dollar signs, as Notion reads them, and part of one as just its source", () => {
   const { view } = page("<p>a <span data-node='math_inline'>x^2</span> b</p><div data-node='math_block'>\\int f</div>");
   const { doc } = view.state;
-  expect(mathClipboardText(doc.slice(0, doc.content.size))).toBe("a $x^2$ b\n\n$$\n\\int f\n$$");
+  expect(mathClipboardText(doc.slice(0, doc.content.size))).toBe("a $$x^2$$ b\n\n$$\n\\int f\n$$");
   expect(mathClipboardText(doc.slice(4, 6))).toBe("x^");
 });
 
