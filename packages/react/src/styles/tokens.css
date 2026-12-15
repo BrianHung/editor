@@ -65,12 +65,13 @@
        pre-wrap wraps them */
     --editor-code-white-space: pre;
     /* A code block's header: its row, and so each action's square button; where it sits in the block,
-       and the room between its buttons. Unset, with fallbacks: --editor-code-header-space, how much it
-       adds above the code's padding (to its height; 0px sets it in the padding), and
+       the room between its buttons, and how much it adds above the code's padding (0px sets it in the
+       padding): here the code starts just under the row, which shows only on hover. Unset, with a fallback:
        --editor-code-header-active-foreground, a hovered or pressed button's color (to --editor-foreground) */
     --editor-code-header-height: 1.5rem;
     --editor-code-header-inset: 0.375rem 0.375rem auto;
     --editor-code-header-gap: 0px;
+    --editor-code-header-space: 0.875rem;
     --editor-code-header-hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
     /* A code block's Delete, after a rule, at the end of its header: hidden unless a style shows it (flex) */
     --editor-code-delete-display: none;
@@ -290,6 +291,8 @@
        "wide" block is, --editor-page-wide-width (to the text column) */
     --editor-page-content-width: 100%;
     --editor-page-gutter: 0px;
+    /* The room between a page's blocks: its --editor-block-gap */
+    --editor-page-block-gap: 0.375rem;
     /* A page's settings and header, from @editor-components/page: the serif typeface, small text's
        size, the title, the cover's height, the icon's size, and without a cover, the room above the
        header's buttons. Unset, with fallbacks: the mono typeface, --editor-page-font-mono (to

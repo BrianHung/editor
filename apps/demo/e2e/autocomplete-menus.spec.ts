@@ -34,9 +34,9 @@ test("Notion's / menu: Suggested, then Basic blocks in Notion's order, each with
   await expect(basic.nth(1)).toHaveText("Heading 1#");
   await expect(basic.nth(4)).toHaveText("Heading 4####");
   await expect(basic.nth(5)).toHaveText("Bulleted list-");
-  // Typing leaves Suggested out.
+  // Typing leaves Suggested out, and ranks every match in one section.
   await page.keyboard.type("head");
-  await expect.poll(() => groups(page, "Blocks")).toEqual(["Basic blocks"]);
+  await expect.poll(() => groups(page, "Blocks")).toEqual(["Filtered results"]);
 });
 
 test("Notion's preview follows the highlighted block and sits beside its row", async ({ page }) => {
@@ -137,4 +137,15 @@ test("Gallery: the Slash menu card shows its menu open on load", async ({ page }
     .filter({ has: page.getByRole("heading", { name: "Slash menu" }) })
     .scrollIntoViewIfNeeded();
   await expect(page.locator("[data-menu=blocks]")).toBeVisible();
+});
+
+test.describe("dark", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("Notion's preview draws its sample in the page's dark colors, as Notion's dark previews are", async ({ page }) => {
+    await atEnd(page, "Notion");
+    await page.keyboard.type("/");
+    const sample = page.locator("[data-slot=menu-preview] [class*='h-[100px]']");
+    await expect(sample).toHaveCSS("background-color", "rgb(25, 25, 25)");
+  });
 });

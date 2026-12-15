@@ -140,7 +140,10 @@ export function slashCompletions({
   placeholder,
 }: SlashCompletionsOptions = {}): CompletionSource<BlockCompletion> {
   // The rows for each editor's block types, made once.
-  const rows = new WeakMap<readonly BlockType[], { blocks: BlockCompletion[]; found: BlockCompletion[]; suggested: BlockCompletion[] }>();
+  const rows = new WeakMap<
+    readonly BlockType[],
+    { blocks: BlockCompletion[]; found: BlockCompletion[]; turnInto: BlockCompletion[]; suggested: BlockCompletion[] }
+  >();
   const rowsFor = (all: readonly BlockType[]) => {
     let made = rows.get(all);
     if (!made) {
@@ -151,7 +154,12 @@ export function slashCompletions({
           return words ? { ...type, title: words.title ?? type.title, description: words.description ?? type.description } : type;
         });
       const blocks = types.map(toCompletion);
-      made = { blocks, found: filtered(blocks), suggested: suggested?.(types) ?? [] };
+      // On a line with text, a search also offers to turn the line itself into a kind, as Notion's does.
+      const turnInto = blocks.flatMap((row, i) => {
+        const command = !types[i]?.insert && types[i]?.turnInto;
+        return command ? [{ ...row, id: `turn-into-${row.id}`, label: `Turn into ${row.label}`, apply: runBlock(command) }] : [];
+      });
+      made = { blocks, found: filtered(blocks), turnInto: filtered(turnInto), suggested: suggested?.(types) ?? [] };
       rows.set(all, made);
     }
     return made;
@@ -160,11 +168,13 @@ export function slashCompletions({
     // Spaces too, for "2 col" or "toggle h"; a query that stops matching closes the list by `keepEmpty`.
     const at = ctx.trigger("/", { spaced: true });
     if (!at) return null;
-    const { blocks, found, suggested: first } = rowsFor(blockTypesOf(ctx.state));
+    const { blocks, found, turnInto, suggested: first } = rowsFor(blockTypesOf(ctx.state));
+    const line = ctx.state.doc.resolve(at.from).parent.textContent;
+    const others = line.replace(`/${at.query}`, "").trim() !== "";
     return {
       from: at.from,
       queryFrom: at.queryFrom,
-      options: at.query ? found : [...first, ...blocks],
+      options: at.query ? (others ? [...found, ...turnInto] : found) : [...first, ...blocks],
       // Asked again when the query starts or empties, for the suggested rows to come and go.
       validFor: first.length ? (query: string) => !query === !at.query : /^(?:\S+ )*\S*$/,
       keepEmpty,

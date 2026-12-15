@@ -39,6 +39,7 @@
     --editor-font-size: 15px;
     --editor-line-height: 1.5;
     --editor-block-gap: 0;
+    --editor-page-block-gap: 0px;
     --editor-list-item-gap: 0.125rem;
     /* Lists, measured in Slack: each level 28px in; bullets •, ◦ and ▪ and numbers 1., a. and i., repeating. */
     --editor-list-indent: 28px;

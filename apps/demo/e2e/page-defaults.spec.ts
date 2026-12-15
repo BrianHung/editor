@@ -254,7 +254,7 @@ test("the handle's menu tints the block it acts on", async ({ page }) => {
 test.describe("phone", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test("the toolbar fits the screen and its buttons can be reached", async ({ page }) => {
+  test("the toolbar is docked at the foot of the screen, fits it, and its buttons can be reached", async ({ page }) => {
     const line = await selectWord(page);
     await expect(line).toBeVisible();
     const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
@@ -263,6 +263,9 @@ test.describe("phone", () => {
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(375);
     expect(box.width).toBeGreaterThan(300);
+    // Above the keyboard, where a thumb reaches it, rather than over the text.
+    expect(box.y + box.height).toBeGreaterThan(812 - 24);
+    expect(box.y + box.height).toBeLessThanOrEqual(812);
     const bold = bar.getByRole("button", { name: "Bold" });
     await bold.scrollIntoViewIfNeeded();
     await bold.click();
@@ -376,4 +379,30 @@ test("a list item's handle sits before its bullet, not on it", async ({ page }) 
   const handle = (await grip.boundingBox())!;
   // The bullet is drawn in the list's padding, before the item's own box.
   expect(handle.x + handle.width).toBeLessThanOrEqual(list.x + 0.5);
+});
+
+test("a / search in a line with text offers to turn the line into a kind, keeping its text", async ({ page }) => {
+  const text = textOf(page);
+  const line = text.locator(":scope > p").first();
+  await line.click();
+  await focusSettled(page);
+  await page.keyboard.press(lineEnd);
+  await page.keyboard.type(" /heading 2");
+  const turn = page.getByRole("listbox", { name: "Blocks" }).getByRole("option", { name: /Turn into Heading 2/ });
+  await expect(turn).toBeVisible();
+  await turn.click();
+  await expect(text.locator(":scope > h2", { hasText: "select text for the toolbar." })).toHaveCount(1);
+  await expect(text.locator(":scope > h2", { hasText: "/heading" })).toHaveCount(0);
+});
+
+test("the default page leaves 6px between blocks, and a code block's code starts under its header's row", async ({ page }) => {
+  const text = textOf(page);
+  const [first, second] = [text.locator(":scope > ul > li").first(), text.locator(":scope > ul > li").nth(1)];
+  const gap = (await second.boundingBox())!.y - ((await first.boundingBox())!.y + (await first.boundingBox())!.height);
+  expect(gap).toBeCloseTo(6, 0);
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("```");
+  const code = text.locator("pre").last();
+  // 16px of padding, and 14px more for the header's row (6px in, 24px tall), which shows on hover.
+  await expect(code).toHaveCSS("padding-top", "30px");
 });

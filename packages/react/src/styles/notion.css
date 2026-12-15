@@ -408,6 +408,7 @@
     --notion-h2-space: 28px;
     --notion-h3-space: 24px;
     --editor-block-gap: 0px;
+    --editor-page-block-gap: 0px;
     --editor-block-padding-block: 8px;
     --editor-block-padding-inline: 2px;
     --editor-heading-line-height: 1.3;

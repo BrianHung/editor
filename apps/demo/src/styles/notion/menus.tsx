@@ -19,11 +19,13 @@ import { type BlockCompletion, blockCompletion, slashActions, slashCompletions }
 
 type Block = BlockCompletion;
 
-/** What a block looks like, on a white card under the menu's highlighted row, with a caption. */
+/** What a block looks like, on a card in the page's colors under the menu's highlighted row, with a caption. */
 function Preview({ caption, children }: { caption: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex h-[100px] flex-col justify-center overflow-hidden rounded-[4px] bg-white px-3 text-[#2c2c2b] leading-[1.3]">{children}</div>
+      <div className="flex h-[100px] flex-col justify-center overflow-hidden rounded-[4px] bg-[light-dark(#fff,#191919)] px-3 text-[light-dark(#2c2c2b,#f0efed)] leading-[1.3]">
+        {children}
+      </div>
       <div className="text-[12px] leading-[1.4]">{caption}</div>
     </div>
   );
@@ -103,28 +105,28 @@ const SAMPLES: Record<string, [ReactNode, string]> = {
     "Hide content inside a small heading.",
   ],
   Quote: [
-    <p key="q" className="border-[#2c2c2b] border-l-2 pl-2 text-[11px]">
+    <p key="q" className="border-current border-l-2 pl-2 text-[11px]">
       To be or not to be.
     </p>,
     "Capture a quote.",
   ],
-  Divider: [<hr key="d" className="border-[#2c2c2b]/20" />, "Visually divide blocks."],
+  Divider: [<hr key="d" className="border-current/20" />, "Visually divide blocks."],
   Callout: [
-    <p key="c" className="rounded bg-[#f1f1ef] p-2 text-[11px]">
+    <p key="c" className="rounded bg-[light-dark(#f1f1ef,#252525)] p-2 text-[11px]">
       💡 Make writing stand out.
     </p>,
     "Make writing stand out.",
   ],
   Table: [
-    <div key="t" className="grid grid-cols-3 border border-[#2c2c2b]/20">
+    <div key="t" className="grid grid-cols-3 border border-current/20">
       {[..."abcdefghi"].map((cell) => (
-        <span key={cell} className="h-4 border border-[#2c2c2b]/10" />
+        <span key={cell} className="h-4 border border-current/10" />
       ))}
     </div>,
     "Add a simple table to this page.",
   ],
   Code: [
-    <pre key="c" className="rounded bg-[#f7f6f3] p-2 font-mono text-[10px]">
+    <pre key="c" className="rounded bg-[light-dark(#f7f6f3,#202020)] p-2 font-mono text-[10px]">
       {"const a = 1;"}
     </pre>,
     "Capture a code snippet.",

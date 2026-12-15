@@ -11,7 +11,7 @@ import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { createContext, type ReactElement, type ReactNode, useContext, useMemo, useRef } from "react";
+import { createContext, type ReactElement, type ReactNode, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { type BlockChoice, type BlockLooks, currentChoice, LIST_TYPES, useBlockChoices } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
@@ -272,7 +272,8 @@ export interface BubbleToolbarProps {
   className?: string;
   /**
    * After the selection (the default): below where it ends, `offset` from its end on both axes, so it never
-   * covers the line above. Or centered over the selection.
+   * covers the line above. Or centered over the selection. On a phone it docks at the foot of the
+   * screen, above the keyboard, either way.
    */
   placement?: "after" | "above";
   /** How far from the selection, in pixels. Default 16 after, 8 above. */
@@ -347,6 +348,48 @@ export function BubbleToolbar(props: BubbleToolbarProps) {
   return ready ? <Bubble {...props} /> : null;
 }
 
+const PHONE = "(max-width: 639px)";
+
+/**
+ * On a phone, the foot of what shows above the keyboard (the visual viewport), for the toolbar to
+ * dock to, where a thumb reaches it and it covers no text; null on a wider screen.
+ */
+function useDock() {
+  const phone = useSyncExternalStore(
+    (changed) => {
+      const query = matchMedia(PHONE);
+      query.addEventListener("change", changed);
+      return () => query.removeEventListener("change", changed);
+    },
+    () => matchMedia(PHONE).matches,
+    () => false,
+  );
+  // The keyboard coming up resizes the visual viewport, not the window: a new anchor repositions it.
+  const [moved, setMoved] = useState(0);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!phone || !viewport) return;
+    const move = () => setMoved((n) => n + 1);
+    viewport.addEventListener("resize", move);
+    viewport.addEventListener("scroll", move);
+    return () => {
+      viewport.removeEventListener("resize", move);
+      viewport.removeEventListener("scroll", move);
+    };
+  }, [phone]);
+  return useMemo(
+    () =>
+      phone && {
+        moved,
+        getBoundingClientRect: () => {
+          const viewport = window.visualViewport;
+          return new DOMRect(viewport?.offsetLeft ?? 0, viewport ? viewport.offsetTop + viewport.height : innerHeight, viewport?.width ?? innerWidth, 0);
+        },
+      },
+    [phone, moved],
+  );
+}
+
 function Bubble({ className, placement = "after", offset, marks, onLink, onComment, actions, palette, children }: BubbleToolbarProps) {
   const { open: shown, anchor, endAnchor, popupProps, partProps } = useBubbleMenu();
   // In the comment mode only Comment and your actions show, as formatting would edit; with neither, nothing does.
@@ -354,6 +397,7 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
   const open = shown && (!commenting || !!actions || !!onComment);
   const container = usePortalContainer();
   const view = useEditorView();
+  const dock = useDock();
   const after = placement === "after";
   const gap = offset ?? (after ? 16 : 8);
   // The gap along the line is in the anchor: as an align offset, shifting to stay on screen would take it back.
@@ -372,20 +416,20 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
     <Popover.Root open={open}>
       <Popover.Portal container={container}>
         <Popover.Positioner
-          anchor={after ? afterEnd : anchor}
-          side={after ? "bottom" : "top"}
-          align={after ? "start" : "center"}
-          sideOffset={gap}
+          anchor={dock || (after ? afterEnd : anchor)}
+          side={after && !dock ? "bottom" : "top"}
+          align={after && !dock ? "start" : "center"}
+          sideOffset={dock ? 8 : gap}
           collisionPadding={8}
           // Above the selection it stays inside what the text scrolls in, flipping under the selection
           // rather than cover a panel's header, and hides once the selection scrolls out of sight. A
           // panel after it opens downward, past the scroller's end if it must, as a page's menus do,
           // and stays while it is scrolled to.
-          collisionBoundary={(open && !after && view && scrollerOf(view.dom)) || undefined}
+          collisionBoundary={(open && !after && !dock && view && scrollerOf(view.dom)) || undefined}
           // Shifted along the line to stay on screen, a row after the selection near the edge of a
           // phone keeps the screen's width, rather than the sliver left after the selection.
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
-          className={cn("z-50", !after && "data-anchor-hidden:invisible")}
+          className={cn("z-50", !after && !dock && "data-anchor-hidden:invisible")}
         >
           <Popover.Popup
             {...popupProps}
