@@ -80,7 +80,7 @@ const extension = union(defineBasicExtension(), defineEmoji());
 
 ```tsx
 <Editor.Root extension={extension}>
-  <Editor.Content />
+  <Editor.Content aria-label="Page text" />
   <EmojiMenu />
   <EmojiPickerButton>
     <EditorIcons.emoji className="size-4" />

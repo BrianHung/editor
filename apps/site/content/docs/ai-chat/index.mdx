@@ -141,6 +141,7 @@ import { useChat } from "@ai-sdk/react";
 import { markdownOf } from "@editor-components/markdown";
 import { useEditorState } from "@editor-components/react";
 import { DefaultChatTransport } from "ai";
+import { filePart } from "@/components/ai-chat";
 import { MessageComposer } from "@/components/message-composer";
 
 const transport = new DefaultChatTransport({ api: "/api/chat" });
@@ -152,8 +153,9 @@ function Box() {
     <MessageComposer
       streaming={status === "submitted" || status === "streaming"}
       onStop={stop}
-      onSend={({ doc }) => sendMessage({ text: markdown.serialize(doc) })}
+      onSend={async ({ doc, attachments }) => sendMessage({ text: markdown.serialize(doc), files: await Promise.all(attachments.map(filePart)) })}
     >
+      <MessageComposer.Attachments />
       <MessageComposer.Content />
       <MessageComposer.Footer>
         <MessageComposer.Attach />

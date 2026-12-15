@@ -9,11 +9,11 @@ import { setup } from "@editor-components/test-utils";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { CopyToComposer } from "../apps/demo/registry/ai-chat";
 import { AiEdit, insertMarkdown, replyActions } from "../apps/demo/registry/ai-edit";
 import { defineMessageView } from "../apps/demo/registry/message";
-import { MessageComposer } from "../apps/demo/registry/message-composer";
+import { MessageComposer, useFilePicker } from "../apps/demo/registry/message-composer";
 import { mockChatTransport } from "../apps/demo/registry/mock-chat-transport";
 
 afterEach(cleanup);
@@ -98,6 +98,38 @@ test.each([
   });
   expect(!!screen.queryByRole("dialog", { name: "Ask AI" })).toBe(opens);
 });
+
+test("MessageComposer.Attach shows only in a box that takes files, and a picker into one that doesn't warns", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  render(<AttachBox attachments />);
+  expect(screen.getByRole("button", { name: "Attach files" })).toBeTruthy();
+  cleanup();
+  render(<AttachBox attachments={false} />);
+  expect(screen.queryByRole("button", { name: "Attach files" })).toBeNull();
+  const input = screen.getByTestId("picker").querySelector("input")!;
+  fireEvent.change(input, { target: { files: [new File(["hi"], "a.txt")] } });
+  expect(warn).toHaveBeenCalledWith(expect.stringMatching(/attachments: true/));
+  warn.mockRestore();
+});
+
+/** A message box with Attach and a picker of the app's own, taking files or not. */
+function AttachBox({ attachments }: { attachments: boolean }) {
+  return (
+    <Editor.Root extension={union(defineComposer({ attachments }), defineMessageView())}>
+      <MessageComposer>
+        <MessageComposer.Content />
+        <MessageComposer.Attach />
+        <Picker />
+      </MessageComposer>
+    </Editor.Root>
+  );
+}
+
+/** A picker of the app's own, from `useFilePicker`. */
+function Picker() {
+  const [, input] = useFilePicker();
+  return <span data-testid="picker">{input}</span>;
+}
 
 test("Copy to composer puts a reply in the box as a paste would: code with its language, a list, marks, a table as its Markdown", async () => {
   const reply = ["Use **this**:", "", "```ts", "const a = 1;", "```", "", "- one", "- two", "", "| A | B |", "| - | - |", "| 1 | 2 |"].join("\n");

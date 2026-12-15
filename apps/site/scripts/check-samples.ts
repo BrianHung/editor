@@ -84,6 +84,43 @@ for (const sample of samples) {
     console.error(`${relative(site, sample.mdx)}:${sample.line + 1 + line}  ${ts.flattenDiagnosticMessageText(d.messageText, "\n")}`);
   }
 }
+/** What a reader copies besides its types: an `Editor.Content` with no name (an unlabeled `role="textbox"`). */
+function unlabeled(source: ts.SourceFile): ts.Node[] {
+  const found: ts.Node[] = [];
+  const visit = (node: ts.Node) => {
+    if ((ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) && node.tagName.getText(source) === "Editor.Content") {
+      const named = node.attributes.properties.some(
+        (a) => ts.isJsxSpreadAttribute(a) || ["aria-label", "aria-labelledby"].includes(a.name?.getText(source) ?? ""),
+      );
+      if (!named) found.push(node);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}
+
+for (const sample of samples) {
+  const source = program.getSourceFile(sample.file);
+  if (!source) continue;
+  for (const node of unlabeled(source)) {
+    failed++;
+    const { line } = source.getLineAndCharacterOfPosition(node.getStart(source));
+    console.error(`${relative(site, sample.mdx)}:${sample.line + 1 + line}  <Editor.Content> needs an aria-label or aria-labelledby: the textbox's name.`);
+  }
+}
+
+// A hook called behind `??`, `||`, `&&` or `?`, in a sample or in the prose's inline code, runs on some renders only.
+for (const mdx of mdxFiles(content)) {
+  const lines = readFileSync(mdx, "utf8").split("\n");
+  lines.forEach((text, i) => {
+    if (/(?:\?\?|\|\||&&|\?)\s*use[A-Z]\w*\(/.test(text)) {
+      failed++;
+      console.error(`${relative(site, mdx)}:${i + 1}  a hook called conditionally: call it on every render, then use its value.`);
+    }
+  });
+}
+
 if (failed) {
   console.error(`\n${failed} error${failed === 1 ? "" : "s"} in the docs' code samples`);
   process.exit(1);

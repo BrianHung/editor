@@ -77,7 +77,7 @@ const extension = union(defineBasicExtension(), defineMath(), defineMathViews())
 
 ```tsx
 <Editor.Root extension={extension}>
-  <Editor.Content />
+  <Editor.Content aria-label="Page text" />
   <MathEditor />
 </Editor.Root>
 ```

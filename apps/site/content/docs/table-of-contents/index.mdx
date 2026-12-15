@@ -83,7 +83,7 @@ export function Page() {
     <Editor.Root extension={extension}>
       <div ref={setBox} className="relative">
         <div className="h-screen overflow-y-auto">
-          <Editor.Content />
+          <Editor.Content aria-label="Page text" />
         </div>
       </div>
       <PageOutline container={box} />
@@ -109,7 +109,7 @@ import { Editor } from "@editor-components/react";
 import { PageOutline } from "@/components/ui/page-outline";
 
 <Editor.Root extension={extension}>
-  <Editor.Content />
+  <Editor.Content aria-label="Page text" />
   <PageOutline />
 </Editor.Root>;
 ```

@@ -70,7 +70,7 @@ const editor = union(defineBasicExtension(), defineMentions(), defineDateMention
 export function Notes() {
   return (
     <Editor.Root extension={editor}>
-      <Editor.Content />
+      <Editor.Content aria-label="Page text" />
       <DatePicker />
     </Editor.Root>
   );
@@ -88,7 +88,7 @@ import { Editor } from "@editor-components/react";
 import { DatePicker } from "@/components/ui/date-picker";
 
 <Editor.Root extension={extension}>
-  <Editor.Content />
+  <Editor.Content aria-label="Page text" />
   <DatePicker />
 </Editor.Root>;
 ```

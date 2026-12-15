@@ -17,6 +17,7 @@
       "complexity": { "noCommaOperator": "off" },
       // `useCommandEffect(make, deps)` is `useMemo(make, deps)` and an effect: check its deps as React's.
       "correctness": {
+        "useHookAtTopLevel": "error",
         "useExhaustiveDependencies": {
           "level": "error",
           "options": { "hooks": [{ "name": "useCommandEffect", "closureIndex": 0, "dependenciesIndex": 1 }] }

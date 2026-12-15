@@ -547,6 +547,28 @@ test("in an editor whose mode can't edit, the box is disabled and nothing sends"
   expect(state().canSend).toBe(false);
 });
 
+/** Whether the box takes files, as the hook says. */
+function TakesFiles() {
+  const { canAttach } = useComposer();
+  return <output aria-label="Takes files">{String(canAttach)}</output>;
+}
+
+test("useComposer().canAttach says whether the box was made with attachments", () => {
+  render(
+    <Box attachments>
+      <TakesFiles />
+    </Box>,
+  );
+  expect(screen.getByRole("status", { name: "Takes files" }).textContent).toBe("true");
+  cleanup();
+  render(
+    <Box>
+      <TakesFiles />
+    </Box>,
+  );
+  expect(screen.getByRole("status", { name: "Takes files" }).textContent).toBe("false");
+});
+
 test("Composer.Root and useComposer need defineComposer in the editor", () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   expect(() =>

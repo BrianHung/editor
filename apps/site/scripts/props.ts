@@ -158,7 +158,7 @@ const DATA: Record<string, string> = {
   "Composer.data-multiline": "Present while the text runs past one line.",
   "Composer.data-editing": "Present while editing a sent message.",
   "Composer.data-pending": "Present while a send is pending.",
-  "Composer.data-refused": "Present for a moment after a refused send.",
+  "Composer.data-refused": "Present while one of the `sendRules` holds the message back. Also on `Send`.",
   "Composer.data-attachments": "Present while the tray has files.",
   "Composer.data-menu-anchor": "What the menus open against: `caret`, `box` or `element`.",
 };

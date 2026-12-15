@@ -71,7 +71,7 @@ import { Editor } from "@editor-components/react";
 import { LinkPopover } from "@/components/ui/link-popover";
 
 <Editor.Root extension={extension}>
-  <Editor.Content />
+  <Editor.Content aria-label="Page text" />
   <LinkPopover />
 </Editor.Root>;
 ```
@@ -128,7 +128,7 @@ import { Editor } from "@editor-components/react";
 import { LinkPreview } from "@/components/ui/link-preview";
 
 <Editor.Root extension={extension}>
-  <Editor.Content />
+  <Editor.Content aria-label="Page text" />
   <LinkPreview>
     {async (target) => (target.kind === "mention" ? <strong>{(await getPage(target.id)).title}</strong> : <a href={target.href}>{target.text}</a>)}
   </LinkPreview>

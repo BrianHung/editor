@@ -135,18 +135,18 @@ const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComp
       {...props}
     >
       <MenuPlacement side={menuSide} clearance={menuSide === "top" ? box : null}>
-        <ComposerMenuAnchor>
+        <MenuAnchorPlacement>
           {children}
           <LinkPopover />
           {emoji && <EmojiMenu />}
-        </ComposerMenuAnchor>
+        </MenuAnchorPlacement>
       </MenuPlacement>
     </ComposerPrimitive.Root>
   );
 });
 
 /** Menus inside open against the box's `menuAnchor`; at the caret, where an outer `MenuPlacement` says. */
-function ComposerMenuAnchor({ children }: { children: ReactNode }) {
+function MenuAnchorPlacement({ children }: { children: ReactNode }) {
   const { menuAnchor } = useComposer();
   if (!menuAnchor) return children;
   return (
@@ -433,7 +433,7 @@ const Cancel = forwardRef<ComponentRef<typeof ComposerPrimitive.Cancel>, Compone
  * a menu item of yours. Render `input` anywhere inside the box; `open` shows the system's picker.
  */
 export function useFilePicker(): [open: () => void, input: ReactElement] {
-  const { addFiles } = useComposer();
+  const { addFiles, canAttach } = useComposer();
   const input = useRef<HTMLInputElement>(null);
   return [
     () => input.current?.click(),
@@ -444,6 +444,8 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
       multiple
       hidden
       onChange={(e) => {
+        if (!canAttach && process.env.NODE_ENV !== "production")
+          console.warn("useFilePicker: the box takes no files. Make its extension with defineComposer({ attachments: true }).");
         addFiles(e.target.files ?? []);
         e.target.value = "";
       }}
@@ -453,11 +455,14 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
 
 /**
  * Attach, beside the text: a plus that opens the system's file picker, whose files go to the tray
- * (`useFilePicker`). Named by `ComposerLabels`' `attach`, "Attach files" in English.
+ * (`useFilePicker`). Named by `ComposerLabels`' `attach`, "Attach files" in English. Not there in a box
+ * that takes no files (`defineComposer` without `attachments`).
  */
 const Attach = forwardRef<HTMLButtonElement, ComponentProps<"button">>(function Attach({ className, children, onClick, onMouseDown, ...props }, ref) {
   const [pick, input] = useFilePicker();
   const label = useContext(ComposerLabels).attach ?? "Attach files";
+  const { canAttach } = useComposer();
+  if (!canAttach) return null;
   return (
     <>
       <button
