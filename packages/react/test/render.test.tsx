@@ -1,9 +1,9 @@
 import { fireEvent, render } from "@testing-library/react";
-import { createRef } from "react";
+import { createRef, type Ref } from "react";
 import { expect, test, vi } from "vitest";
 import { Part, type PartProps } from "../src";
 
-function Close({ render, ...props }: PartProps<"button">) {
+function Close({ render, ...props }: PartProps<"button"> & { ref?: Ref<HTMLButtonElement> }) {
   return (
     <Part render={render}>
       <button type="button" data-slot="close" className="part" {...props} />
