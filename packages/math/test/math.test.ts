@@ -13,7 +13,7 @@ import {
   mathEditingOf,
   type MathEditMode,
   mathOpened,
-  openMath,
+  openMathAt,
   setMathSource,
 } from "../src";
 import { mathClipboardText } from "../src/editing";
@@ -150,7 +150,7 @@ describe.each(["popover", "in-place"] as const)("edited %s", (edit) => {
     ] as const) {
       peer.edit((state) => {
         let tr = state.tr;
-        openMath(2)(state, (t) => void (tr = t));
+        openMathAt(2)(state, (t) => void (tr = t));
         return tr;
       });
       peer.edit((state) => {
@@ -254,13 +254,13 @@ test("each opening in a popover is an event, the same equation opened again incl
     ),
     '<p>a <span data-node="math_inline">x</span> b</p>',
   );
-  run(openMath(3));
+  run(openMathAt(3));
   run(closeMath);
-  run(openMath(3));
+  run(openMathAt(3));
   expect(opened).toEqual([3, 3]);
   expect(mathEditingOf(view.state)).not.toHaveProperty("opened");
   // Asked without dispatch, it opens nothing, so nothing hears of it.
-  openMath(3)(view.state);
+  openMathAt(3)(view.state);
   expect(opened).toEqual([3, 3]);
   destroy();
 });

@@ -7,3 +7,4 @@ export { mediaPickerOf } from "./state";
 export { videoAttrsOf } from "./video";
 export { type MediaUploadState, mediaUploadAt } from "./placeholder";
 export { mediaWidthCSS, spansWidth } from "./schema";
+export { replaceMediaWith } from "./upload";

@@ -3,7 +3,7 @@ import { union } from "@editor-components/core";
 import { apply, type Builder, stateOf, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
-import { closeMath, defineMath, insertMathBlock, insertMathInline, openMath, setMathSource } from "../src";
+import { closeMath, defineMath, insertMathBlock, insertMathInline, openMathAt, setMathSource } from "../src";
 
 const extension = union(defineBasicExtension(), defineMath());
 const builders = tagged(extension);
@@ -35,7 +35,7 @@ describe("insertMathBlock", () => {
 });
 
 describe("open equations", () => {
-  test("openMath fails where there is no equation", () => apply(extension, doc(p("x<a>")), openMath(1), null));
+  test("openMathAt fails where there is no equation", () => apply(extension, doc(p("x<a>")), openMathAt(1), null));
 
   test("closeMath and setMathSource fail with no equation open", () => {
     apply(extension, doc(p("a", math("x"), "<a>")), closeMath, null);
@@ -44,7 +44,7 @@ describe("open equations", () => {
 
   test("setMathSource fails on the source the equation has", () => {
     let state = stateOf(extension, doc(p("a", math("x"), "<a>")));
-    openMath(2)(state, (tr) => (state = state.apply(tr)));
+    openMathAt(2)(state, (tr) => (state = state.apply(tr)));
     expect(setMathSource("x")(state, () => expect.unreachable())).toBe(false);
     expect(setMathSource("y")(state, (tr) => (state = state.apply(tr)))).toBe(true);
     expect(state.doc.child(0).child(1).textContent).toBe("y");

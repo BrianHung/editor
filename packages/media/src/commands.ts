@@ -104,14 +104,22 @@ export const insertMedia =
     return true;
   };
 
+/** Which media block `setMediaAttrs` changes. */
+export interface SetMediaAttrsOptions<N extends string = string> {
+  /** The block's position. Default: the selected block. */
+  pos?: number;
+  /** Only a block of this kind, whose attributes `attrs` is typed as: `{ name: "image" }`. */
+  name?: N;
+}
+
 /**
  * Change some of a media block's attributes (its `width`, `align`, `alt`…), the selected block's
  * by default; it stays selected if it was. Attributes it doesn't have, and `undefined` ones, are left.
- * `name` limits it to one kind of block, and types `attrs` as that kind's: `setMediaAttrs({ alt }, pos, "image")`.
+ * `name` limits it to one kind of block, and types `attrs` as that kind's: `setMediaAttrs({ alt }, { pos, name: "image" })`.
  * Fails when the block has every one already.
  */
 export const setMediaAttrs =
-  <N extends string = string>(attrs: Partial<MediaBlockAttrsOf<N> & MediaAttrs>, pos?: number, name?: N): Command =>
+  <N extends string = string>(attrs: Partial<MediaBlockAttrsOf<N> & MediaAttrs>, { pos, name }: SetMediaAttrsOptions<N> = {}): Command =>
   (state, dispatch) => {
     const block = mediaAt(state, pos);
     if (!block || (name && block.node.type.name !== name)) return false;
@@ -127,7 +135,7 @@ export const setMediaAttrs =
   };
 
 /** Align a media block narrower than its column, the selected one by default: `start`, `center` or `end`. */
-export const setMediaAlign = (align: MediaAlign, pos?: number): Command => setMediaAttrs({ align }, pos);
+export const setMediaAlign = (align: MediaAlign, pos?: number): Command => setMediaAttrs({ align }, { pos });
 
 /** Remove the selected media block, the cursor going to the nearest line. */
 export const removeMedia: Command = remove();

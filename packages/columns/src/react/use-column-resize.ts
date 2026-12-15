@@ -131,7 +131,7 @@ export function useColumnResize(): UseColumnResize {
       const preview = () => {
         frame = 0;
         const pos = rowPos(view, row);
-        if (pos >= 0) previewColumnWidths(pos, widths)(view.state, view.dispatch);
+        if (pos >= 0) previewColumnWidths(widths, pos)(view.state, view.dispatch);
       };
       const move = (e: PointerEvent) => {
         const left = Math.min(pair - MIN_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, first + (free ? (e.clientX - x) / free : 0)));
@@ -157,7 +157,7 @@ export function useColumnResize(): UseColumnResize {
         if (pos < 0) return;
         // The preview ends, and on release the widths are stored; a drag back to where it started
         // stores nothing, nor one to widths that round to the row's own.
-        previewColumnWidths(pos, null)(view.state, view.dispatch);
+        previewColumnWidths(null, pos)(view.state, view.dispatch);
         if (e.type === "pointerup" && widths[index] !== first) setColumnWidths(widths, pos)(view.state, view.dispatch);
         // Anchored again, where the gap now is.
         setGap({ pos, index });

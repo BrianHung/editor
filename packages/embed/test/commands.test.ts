@@ -51,6 +51,8 @@ describe("convertEmbed", () => {
   test("fails for a link no provider frames, or a block of the kind already", () => {
     apply(extension, doc(bookmark({ url: "https://other.example/" })), convertEmbed("embed", 0), null);
     apply(extension, doc(embed(framed)), convertEmbed("embed", 0), null);
+    // Without a position, the selected block; with none selected, nothing.
+    apply(extension, doc(p("<a>")), convertEmbed("embed"), null);
   });
 });
 

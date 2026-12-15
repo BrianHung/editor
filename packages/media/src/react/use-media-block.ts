@@ -202,7 +202,7 @@ export function useMediaBlockState({
     // A width of its own puts a block that reached past the column back in it.
     const attrs: Record<string, unknown> = side === "bottom" ? { height: next.height } : { width: next.width, layout: null };
     const changed = side === "bottom" ? next.height !== height : next.width !== width;
-    if (changed) setMediaAttrs(attrs, getPos())(view.state, view.dispatch);
+    if (changed) setMediaAttrs(attrs, { pos: getPos() })(view.state, view.dispatch);
   };
 
   const startResize = (side: MediaResizeSide) => (event: ReactPointerEvent<HTMLElement>) => {

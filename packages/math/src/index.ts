@@ -40,7 +40,8 @@ export {
   type MathSelect,
   mathEditingOf,
   mathOpened,
-  openMath,
+  type OpenMathOptions,
+  openMathAt,
   setMathSource,
 } from "./editing";
 

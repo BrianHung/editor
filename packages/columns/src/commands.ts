@@ -118,15 +118,31 @@ export const wrapInColumns =
     return true;
   };
 
+/** The row of columns at `pos`, or by default the innermost the selection is in or selects. */
+export function rowAt(state: EditorState, pos?: number): { pos: number; node: Node } | null {
+  if (pos !== undefined) {
+    const node = state.doc.nodeAt(pos);
+    return node?.type.name === "column_list" ? { pos, node } : null;
+  }
+  const { selection } = state;
+  if (selection instanceof NodeSelection && selection.node.type.name === "column_list") return { pos: selection.from, node: selection.node };
+  const { $from } = selection;
+  for (let d = $from.depth; d > 0; d--) if ($from.node(d).type.name === "column_list") return { pos: $from.before(d), node: $from.node(d) };
+  return null;
+}
+
 /**
- * Set the shares of a row's columns, in order; they are scaled to sum to 1. Fails when they are
- * those already, or when one isn't a positive number that scales to at least `MIN_COLUMN_WIDTH`.
+ * Set the shares of the columns of the row at `pos`, the selection's by default, in order; they are
+ * scaled to sum to 1. Fails when they are those already, or when one isn't a positive number that
+ * scales to at least `MIN_COLUMN_WIDTH`.
  */
 export const setColumnWidths =
-  (widths: number[], listPos: number): Command =>
+  (widths: readonly number[], pos?: number): Command =>
   (state, dispatch) => {
-    const list = state.doc.nodeAt(listPos);
-    if (list?.type.name !== "column_list" || widths.length !== list.childCount || !widths.every((w) => w > 0 && Number.isFinite(w))) return false;
+    const row = rowAt(state, pos);
+    if (!row) return false;
+    const { pos: listPos, node: list } = row;
+    if (widths.length !== list.childCount || !widths.every((w) => w > 0 && Number.isFinite(w))) return false;
     const sum = widths.reduce((a, b) => a + b, 0);
     const shares = widths.map((width) => round(width / sum));
     if (shares.some((share) => share < round(MIN_COLUMN_WIDTH))) return false;

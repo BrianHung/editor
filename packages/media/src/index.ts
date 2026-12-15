@@ -19,6 +19,7 @@ export {
   removeMediaAt,
   setMediaAlign,
   setMediaAttrs,
+  type SetMediaAttrsOptions,
   setMediaLink,
   toggleMediaCaption,
 } from "./commands";

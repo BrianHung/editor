@@ -74,6 +74,22 @@ const isOptional = (parameter) => {
   return !!declaration && ts.isParameter(declaration) && !declaration.dotDotDotToken && checker.isOptionalParameter(declaration);
 };
 
+/**
+ * What is wrong with where a creator takes a block's position (docs/api-conventions.md, "Commands"),
+ * or null: a required `pos` is the first argument of an `…At` creator, and an optional one the last
+ * argument of a setter, which acts on the selection's block without it.
+ */
+function positionProblem(name, parameters) {
+  const at = parameters.findIndex((p) => p.getName() === "pos");
+  if (at < 0) return null;
+  if (isOptional(parameters[at])) return at === parameters.length - 1 ? null : "whose optional pos isn't last.";
+  if (at !== 0) return "whose required pos isn't first.";
+  return name.endsWith("At") || EXCEPT.has(name) ? null : "whose required pos is first, but whose name doesn't end in At.";
+}
+
+/** Creators that take a required `pos` and have no form for the selection's block, so no `…At` to tell them apart from. */
+const EXCEPT = new Set(["insertParagraph", "addBlock"]);
+
 const bad = [];
 const list = [];
 const seen = new Set();
@@ -100,6 +116,8 @@ for (const entry of entries) {
       const parameters = signature.getParameters();
       list.push({ kind: "creator", name: symbol.getName(), entry: entry.id, where });
       if (!parameters.some((p) => !isOptional(p))) bad.push(`${where}: ${entry.id} exports ${symbol.getName()}, a command creator that needs no arguments.`);
+      const position = positionProblem(symbol.getName(), parameters);
+      if (position) bad.push(`${where}: ${entry.id} exports ${symbol.getName()}, ${position}`);
     }
   }
 }

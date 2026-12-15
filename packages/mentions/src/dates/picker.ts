@@ -135,21 +135,24 @@ function changed(value: Required<DateValue>, change: DateChange): DateValue | nu
 }
 
 /**
- * Point the date mention at `pos` at another day or time, or range, or change it as its picker does:
+ * Point the date mention at `pos` (by default the one its picker is open on, or else the selected
+ * one) at another day or time, or range, or change it as its picker does:
  * an ISO string; a `DateValue`, whose `end`, `timeZone` and `format` are kept when left out; or a
  * `DateChange`: days picked on the calendar, a time, an end or times added or taken off, a format or
  * a time zone. Doesn't apply to what isn't a date mention, to a value that isn't a date
  * (`normalizeDate`) or a change that makes none (a time for a mention of days), or to the date it has.
  */
 export const setMentionDate =
-  (pos: number, value: string | DateValue | DateChange): Command =>
+  (value: string | DateValue | DateChange, pos?: number): Command =>
   (state, dispatch) => {
-    const node = state.doc.nodeAt(pos);
+    const at = pos ?? datePickerOf(state)?.pos ?? (state.selection instanceof NodeSelection ? state.selection.from : null);
+    if (at === null) return false;
+    const node = state.doc.nodeAt(at);
     const old = dateValueOf(node);
     const next = !old ? null : typeof value === "string" ? { ...old, date: value } : "date" in value ? { ...old, ...value } : changed(old, value);
     const attrs = next && dateMentionAttrs(next);
     if (!node || !attrs || Object.entries(attrs).every(([name, value]) => node.attrs[name] === value)) return false;
-    dispatch?.(state.tr.setNodeMarkup(pos, null, { ...node.attrs, ...attrs }));
+    dispatch?.(state.tr.setNodeMarkup(at, null, { ...node.attrs, ...attrs }));
     return true;
   };
 

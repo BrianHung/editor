@@ -36,7 +36,7 @@ export const setEmbedAttrs =
   (state, dispatch) => {
     const at = pos ?? (state.selection instanceof NodeSelection ? state.selection.from : -1);
     const rest = Object.fromEntries(Object.entries(attrs).filter(([name]) => name !== "url"));
-    return at >= 0 && isCaptioned(state.doc.nodeAt(at)) && setMediaAttrs(rest, at)(state, dispatch);
+    return at >= 0 && isCaptioned(state.doc.nodeAt(at)) && setMediaAttrs(rest, { pos: at })(state, dispatch);
   };
 
 /** `tr` with the block at `pos` turned into `type` with `attrs`, its caption kept. */
@@ -66,15 +66,16 @@ export const pasteAs =
     return true;
   };
 
-/** A command that turns the embed or bookmark at `pos` into the other kind. */
+/** A command that turns the embed or bookmark at `pos`, the selected one by default, into the other kind. */
 export const convertEmbed =
-  (to: "embed" | "bookmark", pos: number): Command =>
+  (to: "embed" | "bookmark", pos?: number): Command =>
   (state, dispatch) => {
-    const node = state.doc.nodeAt(pos);
+    const at = pos ?? (state.selection instanceof NodeSelection ? state.selection.from : -1);
+    const node = at >= 0 ? state.doc.nodeAt(at) : null;
     const type = state.schema.nodes[to];
     if (!node || !isCaptioned(node) || !type || node.type === type || !node.attrs.url) return false;
     const resolved = to === "embed" ? resolveIn(state, node.attrs.url) : null;
     if (to === "embed" && !resolved) return false;
-    dispatch?.(convertBlock(closeHistory(state.tr), pos, type, resolved ? frameAttrs(resolved) : { url: node.attrs.url }).scrollIntoView());
+    dispatch?.(convertBlock(closeHistory(state.tr), at, type, resolved ? frameAttrs(resolved) : { url: node.attrs.url }).scrollIntoView());
     return true;
   };

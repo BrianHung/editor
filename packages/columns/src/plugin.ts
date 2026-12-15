@@ -1,7 +1,7 @@
 import { addEffects, changedRanges, defineEffect, effectOf, effectValues, isRemoteTransaction } from "@editor-components/core";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { placeBeside } from "./commands";
+import { placeBeside, rowAt } from "./commands";
 import { type ColumnDrop, findColumnDrop } from "./drop";
 import { repairRows, touchesRow } from "./repair";
 
@@ -34,16 +34,16 @@ export const columnDrop = (state: EditorState) => columnsKey.getState(state)?.dr
 export const columnWidthsPreviewOf = (state: EditorState) => columnsKey.getState(state)?.preview ?? null;
 
 /**
- * Draw `widths` on the columns of the row at `pos` without changing the document, as a resize does
- * while it moves; null draws the row's own again. The next change to the document ends it. Asking
- * for what is already drawn dispatches nothing.
+ * Draw `widths` on the columns of the row at `pos`, the selection's by default, without changing the
+ * document, as a resize does while it moves; null draws the row's own again. The next change to the
+ * document ends it. Asking for what is already drawn dispatches nothing.
  */
 export const previewColumnWidths =
-  (pos: number, widths: readonly number[] | null): Command =>
+  (widths: readonly number[] | null, pos?: number): Command =>
   (state, dispatch) => {
-    const list = state.doc.nodeAt(pos);
-    if (list?.type.name !== "column_list" || (widths && widths.length !== list.childCount)) return false;
-    const next = widths && { pos, widths };
+    const row = rowAt(state, pos);
+    if (!row || (widths && widths.length !== row.node.childCount)) return false;
+    const next = widths && { pos: row.pos, widths };
     if (dispatch && !samePreview(columnWidthsPreviewOf(state), next)) dispatch(addEffects(state.tr, setPreview.of(next)).setMeta("addToHistory", false));
     return true;
   };

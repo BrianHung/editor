@@ -39,7 +39,6 @@ interface Open {
 }
 
 interface PluginState {
-  edit: MathEditMode;
   /** In a popover: the open equation, open only while it is the selected node. In place, the selection says. */
   open: Open | null;
 }
@@ -55,6 +54,12 @@ const setOpen = defineEffect<Open | null>({
 });
 
 const key = new PluginKey<PluginState>("math-editing");
+
+/**
+ * Each plugin's edit mode. A construction option is never plugin state: a reconfigure keeps a
+ * plugin's state by its key, so a mode kept there would outlive the `defineMath({ edit })` that set it.
+ */
+const modes = new WeakMap<Plugin, MathEditMode>();
 
 /**
  * An equation opened in a popover, at its position: an event, heard with `onEffect` or
@@ -74,7 +79,7 @@ export const isMath = (node: PMNode | null | undefined): node is PMNode => node?
 function openOf(state: EditorState): Open | null {
   const plugin = key.getState(state);
   if (!plugin) return null;
-  if (plugin.edit === "popover") return plugin.open;
+  if (mathEditModeOf(state) === "popover") return plugin.open;
   // In place, an equation is open while the selection is in its source.
   const { selection } = state;
   const { $from, $to } = selection;
@@ -87,19 +92,22 @@ const shown = new WeakMap<PMNode, MathEditing>();
 
 /** The equation open for editing, if any: the same object until it, its source or its place changes. */
 export const mathEditingOf = (state: EditorState): MathEditing | null => {
-  const plugin = key.getState(state);
   const open = openOf(state);
   const node = open && state.doc.nodeAt(open.pos);
-  if (!plugin || !open || !isMath(node)) return null;
+  if (!open || !isMath(node)) return null;
+  const edit = mathEditModeOf(state);
   const cached = shown.get(node);
-  if (cached && cached.pos === open.pos && cached.edit === plugin.edit && cached.select === open.select) return cached;
-  const editing: MathEditing = { pos: open.pos, block: node.isBlock, latex: node.textContent, edit: plugin.edit, select: open.select };
+  if (cached && cached.pos === open.pos && cached.edit === edit && cached.select === open.select) return cached;
+  const editing: MathEditing = { pos: open.pos, block: node.isBlock, latex: node.textContent, edit, select: open.select };
   shown.set(node, editing);
   return editing;
 };
 
 /** Where this editor edits equations: `defineMath({ edit })`. */
-export const mathEditModeOf = (state: EditorState): MathEditMode => key.getState(state)?.edit ?? "popover";
+export const mathEditModeOf = (state: EditorState): MathEditMode => {
+  const plugin = key.get(state);
+  return (plugin && modes.get(plugin)) ?? "popover";
+};
 
 /**
  * Open the equation at `pos` in `tr`'s document. In a popover it is selected and its field opens;
@@ -114,9 +122,15 @@ export function enterMathIn(tr: Transaction, pos: number, select: MathSelect, ed
   return tr.setSelection(TextSelection.create(tr.doc, select === "start" ? from : to, select === "all" ? from : undefined));
 }
 
-/** Open the equation at `pos` for editing, with the cursor on `select` of its source (all of it by default). */
-export const openMath =
-  (pos: number, select: MathSelect = "all"): Command =>
+/** How `openMathAt` opens an equation. */
+export interface OpenMathOptions {
+  /** What of its source the cursor lands on: all of it by default. */
+  select?: MathSelect;
+}
+
+/** Open the equation at `pos` for editing, with the cursor on `select` of its source. */
+export const openMathAt =
+  (pos: number, { select = "all" }: OpenMathOptions = {}): Command =>
   (state, dispatch) => {
     if (!isMath(state.doc.nodeAt(pos))) return false;
     dispatch?.(enterMathIn(state.tr, pos, select, mathEditModeOf(state)).scrollIntoView());
@@ -224,12 +238,12 @@ export const mathArrow =
     }
     if (horizontal) {
       const node = forward ? $cursor.nodeAfter : $cursor.nodeBefore;
-      if (node?.type.name === "math_inline") return openMath(forward ? $cursor.pos : $cursor.pos - node.nodeSize, forward ? "start" : "end")(state, dispatch);
+      if (node?.type.name === "math_inline") return openMathAt(forward ? $cursor.pos : $cursor.pos - node.nodeSize, { select: forward ? "start" : "end" })(state, dispatch);
     }
     if (mathEditModeOf(state) === "in-place" && $cursor.depth > 0 && view?.endOfTextblock(dir)) {
       const $edge = state.doc.resolve(forward ? $cursor.after() : $cursor.before());
       const node = forward ? $edge.nodeAfter : $edge.nodeBefore;
-      if (node?.type.name === "math_block") return openMath(forward ? $edge.pos : $edge.pos - node.nodeSize, forward ? "start" : "end")(state, dispatch);
+      if (node?.type.name === "math_block") return openMathAt(forward ? $edge.pos : $edge.pos - node.nodeSize, { select: forward ? "start" : "end" })(state, dispatch);
     }
     return false;
   };
@@ -238,7 +252,7 @@ export const mathArrow =
 export const mathEnter: Command = (state, dispatch, view) => {
   const { selection } = state;
   if (selection instanceof NodeSelection && isMath(selection.node))
-    return (!view || view.editable) && openMath(selection.from, mathEditModeOf(state) === "in-place" ? "end" : "all")(state, dispatch);
+    return (!view || view.editable) && openMathAt(selection.from, { select: mathEditModeOf(state) === "in-place" ? "end" : "all" })(state, dispatch);
   return !!openOf(state) && closeMath(state, dispatch);
 };
 
@@ -299,8 +313,8 @@ export const undoMathRule: Command = (state, dispatch) => {
  * Tracks the open equation and marks it with a node decoration (`data-editing` with the edit mode);
  * opens an equation when it is clicked; removes an inline equation left empty as it closes.
  */
-export const mathEditingPlugin = (edit: MathEditMode) =>
-  new Plugin<PluginState>({
+export const mathEditingPlugin = (edit: MathEditMode) => {
+  const plugin = new Plugin<PluginState>({
     key,
     props: {
       // Only an editor that can be edited opens an equation; a read-only one just shows it. The
@@ -316,7 +330,7 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
         if (isMath($pos.parent) && openOf(view.state)?.pos === $pos.before()) return false;
         const at = isMath(view.state.doc.nodeAt(pos)) ? pos : isMath($pos.parent) ? $pos.before() : null;
         if (at === null || !view.nodeDOM(at)?.contains(event.target)) return false;
-        return openMath(at, edit === "in-place" ? "end" : "all")(view.state, view.dispatch);
+        return openMathAt(at, { select: edit === "in-place" ? "end" : "all" })(view.state, view.dispatch);
       },
       decorations(state) {
         const open = openOf(state);
@@ -326,9 +340,9 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
       },
     },
     state: {
-      init: () => ({ edit, open: null }),
+      init: () => ({ open: null }),
       apply(tr, value, _old, state) {
-        if (value.edit === "in-place") return value;
+        if (edit === "in-place") return value;
         const set = effectOf(tr, setOpen);
         if (set === null) return value.open ? { ...value, open: null } : value;
         if (set) return { ...value, open: set };
@@ -386,6 +400,9 @@ export const mathEditingPlugin = (edit: MathEditMode) =>
       return newState.tr.delete(pos, pos + node.nodeSize);
     },
   });
+  modes.set(plugin, edit);
+  return plugin;
+};
 
 /**
  * A slice as plain text, with each whole equation in dollar signs: `$$x^2$$` in a line, which Notion

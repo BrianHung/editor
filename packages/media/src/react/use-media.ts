@@ -7,11 +7,10 @@ import {
   type MediaWidth,
   openMediaPickerAt,
   removeMediaAt,
-  replaceMedia,
   setMediaAttrs,
   setMediaLink,
 } from "@editor-components/media";
-import { acceptsMediaLink, isMedia, mediaPickerOf, mediaSourceOf, selectedMediaOf, spansWidth } from "#internal";
+import { acceptsMediaLink, isMedia, mediaPickerOf, mediaSourceOf, replaceMediaWith, selectedMediaOf, spansWidth } from "#internal";
 import { type BlockWidth, blockWidthOf, setBlockWidth } from "@editor-components/extensions/block-width";
 import { type CloseOptions, elementAnchor, shallowEqual, useCommand, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { NodeSelection } from "prosemirror-state";
@@ -184,7 +183,7 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
     setAlign: useCallback(
       (align: MediaAlign) => {
         const node = pos === null || !view ? null : view.state.doc.nodeAt(pos);
-        if (pos !== null && node) run(setMediaAttrs(spansWidth(node.attrs) ? { align, width: null, layout: null } : { align }, pos));
+        if (pos !== null && node) run(setMediaAttrs(spansWidth(node.attrs) ? { align, width: null, layout: null } : { align }, { pos }));
       },
       [run, view, pos],
     ),
@@ -194,11 +193,11 @@ export function useMediaToolbar({ types }: UseMediaOptions = {}): UseMediaToolba
         const dom = view.nodeDOM(pos);
         const column = isDOMElement(dom) ? dom.clientWidth : 0;
         // A size of its own puts a block that reached past the column back in it.
-        run(setMediaAttrs({ width: share === null || !column ? null : Math.round(column * share), layout: null }, pos));
+        run(setMediaAttrs({ width: share === null || !column ? null : Math.round(column * share), layout: null }, { pos }));
       },
       [run, view, pos],
     ),
-    setWidth: useCallback((width: MediaWidth) => pos !== null && run(setMediaAttrs({ width, layout: null }, pos)), [run, pos]),
+    setWidth: useCallback((width: MediaWidth) => pos !== null && run(setMediaAttrs({ width, layout: null }, { pos })), [run, pos]),
     setLayout: useCallback((layout: BlockWidth | null) => pos !== null && run(setBlockWidth(layout, pos)), [run, pos]),
     toggleCaption: useCallback(() => {
       if (pos === null || !view) return;
@@ -282,10 +281,9 @@ export function useMediaPicker({ types }: UseMediaOptions = {}): UseMediaPicker 
     upload: useCallback(
       (file: File, attrs?: Record<string, unknown>) => {
         if (!view || pos === null) return;
-        if (attrs) setMediaAttrs(attrs, pos)(view.state, view.dispatch);
         selectBlock(view, pos);
         close();
-        void replaceMedia(view, file, pos);
+        void replaceMediaWith(view, file, pos, attrs);
       },
       [view, pos, close],
     ),

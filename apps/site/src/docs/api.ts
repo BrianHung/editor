@@ -543,7 +543,7 @@ export const tableKeys: string[][] = [
 
 export const mathCommands: [string, string][] = [
   ["insertMathInline, insertMathBlock", "Inserts an equation and opens it."],
-  ["openMath(pos, select?)", "Opens the equation at a position, the cursor at its TeX's start or end, or all of it selected."],
+  ["openMathAt(pos, { select })", "Opens the equation at a position, the cursor at its TeX's start or end, or all of it selected."],
   ["setMathSource(latex)", "Changes the open equation's TeX, only the characters that differ; fails on the TeX it has."],
   [
     "closeMath, closeMathTo(exit)",
@@ -580,14 +580,14 @@ export const embedCommands: [string, string][] = [
     'pasteLinkAs("embed"), pasteLinkAs("bookmark")',
     "From `@editor-components/extensions/link`: turns a link pasted alone on its line into an embed or a bookmark, as the paste menu's Embed and Bookmark do.",
   ],
-  ["convertEmbed(to, pos)", "Shows an embed as a bookmark, or a bookmark as an embed."],
+  ["convertEmbed(to, pos?)", "Shows an embed as a bookmark, or a bookmark as an embed: the selected one by default."],
 ];
 
 /** The commands every media block shares, from `@editor-components/media`. */
 export const mediaCommands: [string, string][] = [
   ["setMediaLink(url, attrs?, pos?)", "Gives a block a link from its picker; a link another kind claims (a YouTube link to a video) turns it into that kind."],
   [
-    "setMediaAttrs(attrs, pos?), setMediaAlign(align, pos?)",
+    "setMediaAttrs(attrs, { pos, name }?), setMediaAlign(align, pos?)",
     'Changes a block\'s width (pixels, or `"100%"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected; it fails when the block has every attribute given. `setBlockWidth("wide" | "full" | null, pos?)` from `@editor-components/extensions/block-width` sets its `layout` past the text column.',
   ],
   ["openMediaPicker, openMediaPickerAt(pos), closeMediaPicker", "Opens the selected block's picker, or the one at `pos`, selecting it; closes it."],
@@ -658,10 +658,10 @@ export const columnsCommands: [string, string][] = [
     "placeBeside({ from, to, target, side })",
     "Moves the blocks from `from` to `to` beside the block or column at `target`, on its `left` or `right`. Fails where the target's parent can't hold a row in its place, such as a captioned code block's figure.",
   ],
-  ["setColumnWidths(widths, listPos)", "Sets the shares of the row at `listPos`'s columns, scaled to sum to 1; fails when they are those already."],
+  ["setColumnWidths(widths, pos?)", "Sets the shares of the columns of the row at `pos`, the selection's by default, scaled to sum to 1; fails when they are those already."],
   [
-    "previewColumnWidths(listPos, widths | null)",
-    "Shows the row at `listPos` at `widths` while a resize is dragged, as a decoration that edits nothing; `null`, or any edit, clears it, and widths already shown dispatch nothing. `useColumnResize` previews at most once a frame, drops the preview on a cancelled drag, and stores nothing for a drag released where it started. `columnWidthsPreviewOf(state)` reads it.",
+    "previewColumnWidths(widths | null, pos?)",
+    "Shows the row at `pos` (the selection's by default) at `widths` while a resize is dragged, as a decoration that edits nothing; `null`, or any edit, clears it, and widths already shown dispatch nothing. `useColumnResize` previews at most once a frame, drops the preview on a cancelled drag, and stores nothing for a drag released where it started. `columnWidthsPreviewOf(state)` reads it.",
   ],
 ];
 
@@ -669,7 +669,7 @@ export const imageCommands: [string, string][] = [
   ['insertMedia("image", attrs?)', "Inserts an image block, selected; with no `src`, its picker opens. The same command inserts a `video` or a `file`."],
   ["insertImageInline({ src, alt })", "Inserts an image in the line."],
   [
-    "setMediaAttrs(attrs, pos?, name?)",
+    "setMediaAttrs(attrs, { pos, name }?)",
     "Changes some of a media block's attributes (`src`, `alt`, `width`, `align`), the selected one by default; `name` (`\"image\"`) limits it to one kind and types `attrs` as that kind's.",
   ],
 ];
@@ -915,7 +915,7 @@ export const fileInput: string[][] = [
 
 export const fileCommands: [string, string][] = [
   ['insertMedia("file", attrs?)', "An empty file block, selected, with its picker open; with `attrs`, that file."],
-  ['setMediaAttrs(attrs, pos?, "file")', "Changes a file block's attributes: `{ name }` renames it."],
+  ['setMediaAttrs(attrs, { pos, name: "file" })', "Changes a file block's attributes: `{ name }` renames it."],
   ["formatFileSize(bytes)", "From `@editor-components/extensions/files`: a size as people read it, `18 B`, `24.5 KB`."],
 ];
 

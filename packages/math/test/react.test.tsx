@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineMath, type MathEditMode, mathEditingOf, openMath } from "../src";
+import { defineMath, type MathEditMode, mathEditingOf, openMathAt } from "../src";
 import { defineMathViews, MathEditor, useMathEditor } from "../src/react";
 import { hasKatex, loadKatex } from "../src/react/render";
 
@@ -79,13 +79,13 @@ test("with block equations only, the views draw them and an inline equation's HT
   expect(document.querySelector("[data-node=math_inline]")).toBeNull();
   const block = document.querySelector("[data-node=math_block]")!;
   expect(part(block, "render").querySelector(".katex-mathml annotation")?.textContent).toBe("x^2");
-  await run(openMath(view.state.doc.firstChild!.nodeSize));
+  await run(openMathAt(view.state.doc.firstChild!.nodeSize));
   expect(screen.getByRole("dialog", { name: "Block equation" })).toBeTruthy();
 });
 
 test("in a popover, typing edits the source and previews it; invalid TeX says so; Enter closes with the cursor after", async () => {
   await mount("<p>a <span data-node='math_inline'>x</span>b</p>");
-  await run(openMath(3));
+  await run(openMathAt(3));
   expect(inline().getAttribute("data-editing")).toBe("popover");
   expect(input().value).toBe("x");
   await act(async () => void fireEvent.change(input(), { target: { value: "\\frac{" } }));
@@ -103,7 +103,7 @@ test("in a popover, typing edits the source and previews it; invalid TeX says so
 
 test("another person's edit shows in the open field without moving its cursor", async () => {
   await mount("<p><span data-node='math_inline'>ab</span></p>");
-  await run(openMath(1, "end"));
+  await run(openMathAt(1, { select: "end" }));
   input().setSelectionRange(1, 1);
   // Another peer types before it, in the same equation.
   await act(async () => void view.dispatch(addEffects(view.state.tr.insertText("x", 2), remoteEffect.of(true))));
@@ -113,7 +113,7 @@ test("another person's edit shows in the open field without moving its cursor", 
 
 test("in place, the open equation shows its source where it was, and a block its preview under it", async () => {
   await mount("<p>a <span data-node='math_inline'>x</span></p><div data-node='math_block'>y^2</div>", "in-place");
-  await run(openMath(3, "end"));
+  await run(openMathAt(3, { select: "end" }));
   expect(inline().getAttribute("data-editing")).toBe("in-place");
   expect(part(inline(), "source").hidden).toBe(false);
   expect(part(inline(), "render").hidden).toBe(true);

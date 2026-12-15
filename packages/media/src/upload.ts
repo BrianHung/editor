@@ -79,10 +79,16 @@ function blockAt(state: EditorState, pos?: number) {
  * whether the source is in.
  */
 export function replaceMedia(view: EditorView, file: File, pos?: number): Promise<boolean> {
+  return replaceMediaWith(view, file, pos);
+}
+
+/** `replaceMedia`, with `attrs` (an alt the picker was given) going in with the file's, or not at all. */
+export function replaceMediaWith(view: EditorView, file: File, pos?: number, attrs: Record<string, unknown> = {}): Promise<boolean> {
   const block = blockAt(view.state, pos);
   if (!block || !mediaKey.getState(view.state) || !isEditable(view.state) || !block.spec.accept?.(file)) return Promise.resolve(false);
   const { node, spec } = block;
-  const fileAttrs = spec.fileAttrs?.(file) ?? {};
+  const given = Object.fromEntries(Object.entries(attrs).filter(([name, value]) => name in node.attrs && value !== undefined));
+  const fileAttrs = { ...spec.fileAttrs?.(file), ...given };
   // A replacement still running gives way to this one: what the block had is what it had before that.
   const running = uploadAt(view.state, block.pos);
   const before = running?.before ?? Object.fromEntries(Object.keys(fileAttrs).map((name) => [name, node.attrs[name]]));

@@ -44,12 +44,21 @@ describe("setColumnWidths", () => {
       doc(row(column({ width: 0.25 }, p("A")), column({ width: 0.75 }, p("B")))),
     ));
 
+  test("without a position, sets the row the cursor is in", () =>
+    apply(
+      extension,
+      doc(p("x"), row(column(p("A<a>")), column(p("B")))),
+      setColumnWidths([1, 3]),
+      doc(p("x"), row(column({ width: 0.25 }, p("A<a>")), column({ width: 0.75 }, p("B")))),
+    ));
+
   test("fails when the columns have those shares already", () =>
     apply(extension, doc(row(column({ width: 0.25 }, p("A")), column({ width: 0.75 }, p("B")))), setColumnWidths([1, 3], 0), null));
 
   test("fails for another number of columns, or no row", () => {
     apply(extension, doc(row(column(p("A")), column(p("B")))), setColumnWidths([1, 1, 1], 0), null);
     apply(extension, doc(p("A")), setColumnWidths([1, 1], 0), null);
+    apply(extension, doc(p("<a>A")), setColumnWidths([1, 1]), null);
   });
 });
 

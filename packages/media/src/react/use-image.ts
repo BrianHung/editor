@@ -34,7 +34,7 @@ export function useImageToolbar(): UseImageToolbar {
       (alt: string) => {
         if (pos === null || !view) return;
         // The same alt is no edit, so no undo step.
-        setMediaAttrs({ alt }, pos, "image")(view.state, view.dispatch);
+        setMediaAttrs({ alt }, { pos, name: "image" })(view.state, view.dispatch);
         selectBlock(view, pos);
         view.focus();
       },

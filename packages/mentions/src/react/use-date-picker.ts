@@ -69,14 +69,14 @@ export function useDatePicker(): UseDatePicker {
   const setDate = useCallback(
     (date: string | DateValue) => {
       if (!view || pos === null) return;
-      setMentionDate(pos, date)(view.state, view.dispatch);
+      setMentionDate(date, pos)(view.state, view.dispatch);
       close();
     },
     [view, pos, close],
   );
   const change = useCallback(
     (change: DateChange) => {
-      if (view && pos !== null) setMentionDate(pos, change)(view.state, view.dispatch);
+      if (view && pos !== null) setMentionDate(change, pos)(view.state, view.dispatch);
     },
     [view, pos],
   );

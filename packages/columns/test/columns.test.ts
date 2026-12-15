@@ -215,9 +215,9 @@ test("a preview draws shares on a row's columns, leaving the document alone, unt
       (c) => c.style.getPropertyValue("--editor-column-preview-width") || c.style.getPropertyValue("--editor-column-width"),
     );
   const before = view.state.doc;
-  expect(previewColumnWidths(pos, [0.3])(view.state)).toBe(false);
-  expect(previewColumnWidths(pos + 1, [0.3, 0.7])(view.state)).toBe(false);
-  expect(previewColumnWidths(pos, [0.3, 0.7])(view.state, view.dispatch)).toBe(true);
+  expect(previewColumnWidths([0.3], pos)(view.state)).toBe(false);
+  expect(previewColumnWidths([0.3, 0.7], pos + 1)(view.state)).toBe(false);
+  expect(previewColumnWidths([0.3, 0.7], pos)(view.state, view.dispatch)).toBe(true);
   expect(width()).toEqual(["0.3", "0.7"]);
   expect(view.state.doc).toBe(before);
   expect(columnWidthsPreviewOf(view.state)).toEqual({ pos, widths: [0.3, 0.7] });
@@ -225,9 +225,9 @@ test("a preview draws shares on a row's columns, leaving the document alone, unt
   setColumnWidths([0.6, 0.4], pos)(view.state, view.dispatch);
   expect(columnWidthsPreviewOf(view.state)).toBeNull();
   expect(width()).toEqual(["0.6", "0.4"]);
-  previewColumnWidths(pos, [0.2, 0.8])(view.state, view.dispatch);
+  previewColumnWidths([0.2, 0.8], pos)(view.state, view.dispatch);
   expect(width()).toEqual(["0.2", "0.8"]);
-  previewColumnWidths(pos, null)(view.state, view.dispatch);
+  previewColumnWidths(null, pos)(view.state, view.dispatch);
   expect(width()).toEqual(["0.6", "0.4"]);
 });
 

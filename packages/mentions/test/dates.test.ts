@@ -244,15 +244,20 @@ describe("date mentions", () => {
     run(insertDateMention("2026-12-09", { open: true }));
     expect(datePickerOf(view.state)).toMatchObject({ pos: 4, date: "2026-12-09", end: null });
     // Not a day: nothing changes.
-    expect(run(setMentionDate(4, "+010240-09-01"))).toBe(false);
+    expect(run(setMentionDate("+010240-09-01", 4))).toBe(false);
     expect(run(insertDateMention("2026-13-01"))).toBe(false);
-    expect(run(setMentionDate(4, "2026-12-18"))).toBe(true);
+    expect(run(setMentionDate("2026-12-18", 4))).toBe(true);
     expect(view.state.doc.nodeAt(4)?.attrs).toMatchObject({ id: "2026-12-18", date: "2026-12-18", label: "December 18, 2026" });
     // The date it has: nothing to do.
-    expect(setMentionDate(4, "2026-12-18")(view.state, () => expect.unreachable())).toBe(false);
+    expect(setMentionDate("2026-12-18", 4)(view.state, () => expect.unreachable())).toBe(false);
     expect(datePickerOf(view.state)).toMatchObject({ pos: 4, date: "2026-12-18" });
+    // Without a position, the mention the picker is open on.
+    expect(run(setMentionDate("2026-12-19"))).toBe(true);
+    expect(view.state.doc.nodeAt(4)?.attrs).toMatchObject({ date: "2026-12-19" });
     run(closeDatePicker);
     expect(datePickerOf(view.state)).toBeNull();
+    // Nor a picker nor a selected mention: nothing to change.
+    expect(run(setMentionDate("2026-12-20"))).toBe(false);
   });
 
   test("the picker follows its mention through edits, and closes when the selection moves or it goes", () => {
@@ -361,35 +366,35 @@ describe("date mentions", () => {
     run(insertDateMention("2026-12-09"));
     const value = () => dateValueOf(view.state.doc.nodeAt(4));
     // A time on a mention of days isn't one.
-    expect(run(setMentionDate(4, { time: "15:00" }))).toBe(false);
-    run(setMentionDate(4, { includeEnd: true }));
+    expect(run(setMentionDate({ time: "15:00" }, 4))).toBe(false);
+    run(setMentionDate({ includeEnd: true }, 4));
     expect(value()).toMatchObject({ date: "2026-12-09", end: "2026-12-09" });
-    run(setMentionDate(4, { days: { from: "2026-12-12", to: "2026-12-10" } }));
+    run(setMentionDate({ days: { from: "2026-12-12", to: "2026-12-10" } }, 4));
     expect(value()).toMatchObject({ date: "2026-12-10", end: "2026-12-12" });
-    run(setMentionDate(4, { timeZone: "America/New_York" }));
-    run(setMentionDate(4, { includeTime: true }));
+    run(setMentionDate({ timeZone: "America/New_York" }, 4));
+    run(setMentionDate({ includeTime: true }, 4));
     expect(value()).toEqual({ date: "2026-12-10T09:00-05:00", end: "2026-12-12T10:00-05:00", timeZone: "America/New_York", format: null });
     // A new start takes the end with it.
-    run(setMentionDate(4, { time: "15:30" }));
+    run(setMentionDate({ time: "15:30" }, 4));
     expect(value()).toMatchObject({ date: "2026-12-10T15:30-05:00", end: "2026-12-12T16:30-05:00" });
-    run(setMentionDate(4, { time: "18:00", of: "end" }));
+    run(setMentionDate({ time: "18:00", of: "end" }, 4));
     expect(view.state.doc.nodeAt(4)?.attrs).toMatchObject({
       id: "2026-12-10T15:30-05:00/2026-12-12T18:00-05:00",
       label: "December 10, 2026 3:30 PM UTC-5 → December 12, 2026 6:00 PM UTC-5",
     });
     // Another zone keeps what the clock reads, at that zone's offset.
-    run(setMentionDate(4, { timeZone: "Asia/Tokyo" }));
+    run(setMentionDate({ timeZone: "Asia/Tokyo" }, 4));
     expect(value()).toMatchObject({ date: "2026-12-10T15:30+09:00", end: "2026-12-12T18:00+09:00" });
-    run(setMentionDate(4, { format: "full" }));
+    run(setMentionDate({ format: "full" }, 4));
     const html = getHTML(view.state.doc);
     expect(html).toContain('data-time-zone="Asia/Tokyo"');
     expect(html).toContain('data-format="full"');
     const back = page(html);
     expect(dateValueOf(back.view.state.doc.nodeAt(4))).toEqual(value());
     // Days alone again, each on the day it is on in its zone; then no end.
-    run(setMentionDate(4, { includeTime: false }));
+    run(setMentionDate({ includeTime: false }, 4));
     expect(value()).toMatchObject({ date: "2026-12-10", end: "2026-12-12" });
-    run(setMentionDate(4, { includeEnd: false }));
+    run(setMentionDate({ includeEnd: false }, 4));
     expect(value()).toMatchObject({ date: "2026-12-10", end: null });
   });
 
@@ -397,15 +402,15 @@ describe("date mentions", () => {
     const { view, run, select } = page();
     select(4);
     run(insertDateMention({ date: "2026-12-09T23:30-08:00", timeZone: "America/Los_Angeles" }));
-    run(setMentionDate(4, { includeEnd: true }));
+    run(setMentionDate({ includeEnd: true }, 4));
     expect(dateValueOf(view.state.doc.nodeAt(4))).toMatchObject({ date: "2026-12-09T23:30-08:00", end: "2026-12-10T00:30-08:00" });
-    run(setMentionDate(4, "2026-12-09T22:00-08:00"));
+    run(setMentionDate("2026-12-09T22:00-08:00", 4));
     expect(dateValueOf(view.state.doc.nodeAt(4))).toMatchObject({
       date: "2026-12-09T22:00-08:00",
       end: "2026-12-10T00:30-08:00",
       timeZone: "America/Los_Angeles",
     });
     // A day can't start a range of times.
-    expect(run(setMentionDate(4, "2026-12-09"))).toBe(false);
+    expect(run(setMentionDate("2026-12-09", 4))).toBe(false);
   });
 });

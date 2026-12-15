@@ -69,7 +69,7 @@ export function useFileBlock(): UseFileBlock {
     canRetry: block.canRetry,
     retry: block.retry,
     download: useCallback(() => view && downloadFile(attrs.src, attrs.name, view.dom.ownerDocument), [view, attrs.src, attrs.name]),
-    rename: useCallback((name: string) => run((view, pos) => setMediaAttrs({ name }, pos, "file")(view.state, view.dispatch)), [run]),
+    rename: useCallback((name: string) => run((view, pos) => setMediaAttrs({ name }, { pos, name: "file" })(view.state, view.dispatch)), [run]),
     // The picker takes focus, not the text.
     replace: useCallback(() => run((view, pos) => openMediaPickerAt(pos)(view.state, view.dispatch)), [run]),
     remove: block.remove,

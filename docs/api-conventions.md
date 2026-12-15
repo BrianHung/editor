@@ -123,11 +123,26 @@ acceptChange(id);
   - a creator whose argument has no natural default needs it: `setHeading({ level: 2 })`,
     `insertTable({ rows: 3, columns: 3 })`, `insertColumns(2)`.
 
-  One with none at all is never wrapped in a function: `toggleBold`, not `toggleBold()`. Setters
-  that take a value may still take the block last, optionally (`setCodeWrap(wrap, pos?)`), as
-  `setBlockType(type, attrs?)` takes optional attributes. `npm run check` fails on an exported
-  creator that can be called with no arguments (`scripts/check-commands.mjs`); a rest parameter, as
-  `sequence(...commands)` has, counts as given.
+  One with none at all is never wrapped in a function: `toggleBold`, not `toggleBold()`. `npm run
+  check` fails on an exported creator that can be called with no arguments
+  (`scripts/check-commands.mjs`); a rest parameter, as `sequence(...commands)` has, counts as given.
+- **Where a command's block goes.** A block is named by `pos`, the position directly before it, as
+  ProseMirror's own `tr.setNodeMarkup(pos, …)` and `NodeSelection.create(doc, pos)` name it. Every
+  command puts it in one of two places:
+  - **first and required, in an `…At` creator**, beside a value for the selection's block:
+    `toggleFold` and `toggleFoldAt(pos)`, `removeMedia` and `removeMediaAt(pos)`,
+    `openMathAt(pos, { select })`, `selectBlockAt(pos)`;
+  - **last and optional, in a setter**, after the value it sets, the selection's block without it:
+    `setCodeWrap(wrap, pos?)`, `setBlockWidth(width, pos?)`, `setColumnWidths(widths, pos?)` and
+    `previewColumnWidths(widths, pos?)`, `convertEmbed(to, pos?)`, `setMentionDate(value, pos?)`.
+    What else narrows the block goes in one options object with it, never as a positional optional
+    after another: `setMediaAttrs(attrs, { pos, name: "image" })`.
+
+  A creator with no form for the selection's block takes its `pos` first with no `At` to tell it
+  apart (`insertParagraph(pos)`, `addBlock(pos, { above })`). Table's commands are the one family
+  that names its subject rather than a block: they take the table's position first
+  (`toggleTableHeader(tablePos, "row")`, `moveTableLine(tablePos, …)`), as the table is what they
+  change. `scripts/check-commands.mjs` fails on a `pos` anywhere else.
 - Called without `dispatch`, a command only answers whether it applies, and changes nothing. That is
   how a toolbar disables a button. It answers from the state it is given, building no state of its
   own (no `state.apply`, no `EditorState.create`), as prosemirror-commands' do, and builds no
