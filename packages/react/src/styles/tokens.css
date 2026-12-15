@@ -32,6 +32,9 @@
     /* Unset, with a fallback: --editor-placeholder (to --editor-muted), the hint in an empty block, an
        empty toggle and a caption. It fades by its color alone, never by opacity. */
     --editor-accent: light-dark(#2563eb, #60a5fa);
+    /* A focused control's ring, a box-shadow: shadcn's 3px in its --ring, darkened toward the text so
+       it holds 3:1 with no border beside it */
+    --editor-focus-ring: 0 0 0 3px color-mix(in oklab, var(--ring, light-dark(#a1a1a1, #737373)) 80%, var(--editor-foreground));
     /* An error's text: a diagram that doesn't parse */
     --editor-error: light-dark(#b91c1c, #f87171);
     --editor-link: currentColor;
@@ -391,7 +394,7 @@
     --editor-menu-trigger-shift: 0px;
     --editor-menu-font-size: 0.875rem;
     --editor-menu-font-weight: 400;
-    /* An option's line height: with the row's 4px padding, a 28px row */
+    /* An option's line height: with the row's 4px padding, a 28px row. `initial` leaves it the menu's own */
     --editor-menu-line-height: 1.25rem;
     --editor-menu-border-width: 1px;
     --editor-menu-icon-size: 2.5rem;

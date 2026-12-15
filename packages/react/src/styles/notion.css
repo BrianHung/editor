@@ -165,7 +165,7 @@
     --editor-menu-shortcut-display: flex;
     --editor-menu-shortcut-size: 12px;
     --editor-menu-shortcut-tracking: normal;
-    /* --c-texTer as is: a key that only repeats the row's aria-keyshortcuts may sit under 4.5:1 */
+    /* Notion's --c-texTer as is, under 4.5:1, for parity: the keys repeat what the row already names */
     --editor-menu-shortcut-color: light-dark(#a19e99, #7d7a75);
     --editor-menu-detail-size: 12px;
     --editor-menu-badge-background: light-dark(rgb(0 124 215 / 0.094), rgb(67 155 255 / 0.24));

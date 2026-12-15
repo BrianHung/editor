@@ -301,11 +301,10 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
     dom.addEventListener("keydown", keys);
     return () => dom.removeEventListener("keydown", keys);
   }, [dom]);
+  // Each list starts afresh, whatever the keys did while none was open.
   useEffect(() => {
-    if (!list.open) {
-      setPointer(false);
-      setArrowed(false);
-    }
+    setPointer(false);
+    setArrowed(false);
   }, [list.open]);
   // Which trigger the open list's range starts with.
   const mine = useEditorState((state) => {
@@ -454,11 +453,11 @@ export interface AutocompleteMenuListProps<C extends MenuCompletion = MenuComple
  * is on isn't (--editor-menu-hover), as in an `EditorMenu`.
  */
 function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove, className, ...props }: AutocompleteMenuListProps<C>) {
-  const { setPointer, arrowed } = useMenu("List");
+  const { pointer, setPointer, arrowed } = useMenu("List");
   return (
     <Autocomplete.List
       {...props}
-      data-arrowed={arrowed || undefined}
+      data-arrowed={(arrowed && !pointer) || undefined}
       onMouseMove={(e) => {
         if (e.movementX || e.movementY) setPointer(true);
         onMouseMove?.(e);

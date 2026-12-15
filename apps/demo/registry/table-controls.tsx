@@ -10,7 +10,7 @@ import { EditorMenu, EditorMenuCheckboxItem, EditorMenuContent, EditorMenuItem, 
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 
 const grip =
-  "z-40 flex items-center justify-center rounded-editor-menu-item border border-editor-menu-border bg-editor-menu-background text-editor-menu-muted shadow-editor-menu outline-none hover:text-editor-menu-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 data-active:bg-editor-accent data-active:text-white";
+  "z-40 flex items-center justify-center rounded-editor-menu-item border border-editor-menu-border bg-editor-menu-background text-editor-menu-muted shadow-editor-menu outline-none hover:text-editor-menu-foreground focus-visible:editor-focus-ring data-active:bg-editor-accent data-active:text-white";
 // A "+" bar shows while the pointer is in the table's last column (or row), and stays lit while dragged.
 // Its style is the --editor-table-add-* tokens, falling back to the menus'.
 const add =

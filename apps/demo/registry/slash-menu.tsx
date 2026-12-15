@@ -203,7 +203,7 @@ export function BlockRow({ option }: { option: Option<BlockCompletion> }) {
             <kbd
               aria-hidden
               data-slot="shortcut"
-              className="font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-[0.2em] [display:var(--editor-menu-shortcut-display)]"
+              className="font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-(--editor-menu-shortcut-tracking) [display:var(--editor-menu-shortcut-display)]"
             >
               {typeof shortcut === "string" ? shortcut : shortcut.join("")}
             </kbd>
