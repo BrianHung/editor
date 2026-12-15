@@ -12,12 +12,13 @@ import {
   detached,
   editingLast,
   stopped,
-  isEmpty,
+  isComposerEmpty,
   key,
   none,
   ready,
   recalling,
   refused,
+  refusalOf,
   sendRefusalOf,
   sending,
   trayFocusRequested,
@@ -30,7 +31,7 @@ import {
  * pending, the editor can edit, and none of the `sendRules` holds it back. What a Send button's
  * `disabled` reads; `sendMessage` sends.
  */
-export const canSend = (state: EditorState): boolean => ready(state) && sendRefusalOf(state) === null;
+export const canSend = (state: EditorState): boolean => ready(state) && refusalOf(state) === null;
 
 /**
  * Send the message: `onSend` gets it, and the box and its tray empty (or, editing, keep it until the
@@ -73,7 +74,7 @@ export const cancel: Command = (state, dispatch) => {
 /** Open your last message to edit: `onEditLast`. Applies in an empty box, not itself editing, whose app has an `onEditLast`. */
 export const editLast: Command = (state, dispatch, view) => {
   const value = key.getState(state);
-  if (!value || !handlersOf(view).onEditLast || configOf(state).editing || value.pending || !isEmpty(state)) return false;
+  if (!value || !handlersOf(view).onEditLast || configOf(state).editing || value.pending || !isComposerEmpty(state)) return false;
   dispatch?.(ui(addEffects(state.tr, editingLast.of(null))));
   return true;
 };
@@ -118,7 +119,7 @@ function recallable(state: EditorState) {
 export const recallPrevious: Command = (state, dispatch, view) => {
   const value = recallable(state);
   if (!value) return false;
-  const at = value.recalled ?? (isEmpty(state) ? value.history.length : 0);
+  const at = value.recalled ?? (isComposerEmpty(state) ? value.history.length : 0);
   if (at === 0 || (value.recalled !== null && !atEdge(state, view, "up"))) return false;
   return recall(at - 1)(state, dispatch);
 };
@@ -156,7 +157,7 @@ export const attachText =
  * text is read. Like the paste that put it in the tray, the move is not undone: undo can't bring
  * the file back.
  */
-export const attachmentToText =
+export const convertAttachmentToText =
   (id: string): Command =>
   (state, dispatch, view) => {
     const text = view && attachmentsOf(state).some((a) => a.id === id) ? attachmentFilesOf(view)?.get(id)?.text : null;

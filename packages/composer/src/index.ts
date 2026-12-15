@@ -9,7 +9,7 @@ import { cancelled, composerConfig, configOf, editingLast, refused, rootSettings
 import type { ComposerOptions } from "./types";
 import { composerListener, composerPlugin } from "./view";
 
-export { addAttachments, attachmentToText, canSend, removeAttachment, retryAttachment, stopReply } from "./commands";
+export { addAttachments, convertAttachmentToText, canSend, removeAttachment, retryAttachment, stopReply } from "./commands";
 export { attachmentFilesOf, uploadProgressOf } from "./view";
 export { connectComposer } from "./handlers";
 export { definePasteAsAttachment, type PasteAsAttachmentOptions } from "./paste";
@@ -30,7 +30,7 @@ export {
   sendOnEnter,
   sendOnModEnter,
 } from "./keys";
-export { attachmentsOf, composerConfig, composerOf, isEmpty, isPending, sendRefusalOf, sendRules, trayFocusRequested } from "./state";
+export { attachmentsOf, composerConfig, composerOf, isComposerEmpty, isSending, sendRefusalOf, sendRules, trayFocusRequested } from "./state";
 export type {
   Attachment,
   AttachmentFile,
@@ -66,7 +66,7 @@ export function defineComposer({ attachments = false, placeholderDecoration = tr
     composerConfig.of({ editing, placeholder, streaming }),
     definePlugin(composerPlugin(attachments)),
     composerListener,
-    // `cancelEdit`, `editLastMessage` and a refused send are events: the handler connected to the view now hears each, once.
+    // `cancelEdit`, `editLastMessage`, a refused send and `stopReply` are events: the handler connected to the view now hears each, once.
     onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.()),
     onEffect(editingLast, (_, { view }) => handlersOf(view).onEditLast?.()),
     onEffect(refused, (reason, { view }) => handlersOf(view).onRefused?.(reason)),

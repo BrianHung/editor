@@ -6,8 +6,8 @@ import { handlersOf } from "./handlers";
 /** Options for `definePasteAsAttachment`. */
 export interface PasteAsAttachmentOptions {
   /**
-   * How long pasted text must be to go to the tray, in characters: 5,000 by default, where both
-   * chat apps switch (claude.ai between 4,000 and 6,000, chatgpt.com between 4,000 and 10,000).
+   * How long pasted text must be to go to the tray, in characters: 5,000 by default, about where
+   * chat boxes that do this switch (between 4,000 and 10,000).
    */
   minLength?: number;
 }

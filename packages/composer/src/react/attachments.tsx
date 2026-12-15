@@ -3,7 +3,7 @@ import {
   type Attachment as AttachmentValue,
   type AttachmentFile,
   attachmentFilesOf,
-  attachmentToText,
+  convertAttachmentToText,
   attachmentsOf,
   removeAttachment,
   retryAttachment,
@@ -134,7 +134,7 @@ export interface UseAttachment {
   remove(): void;
   /** Upload it again, after a failed upload. */
   retry(): void;
-  /** Put its text back in the box, at the caret, and take it out of the tray (`attachmentToText`). */
+  /** Put its text back in the box, at the caret, and take it out of the tray (`convertAttachmentToText`). */
   edit(): void;
 }
 
@@ -177,7 +177,7 @@ export function useAttachment(): UseAttachment {
       },
       retry: () => void run(retryAttachment),
       edit: () => {
-        run(attachmentToText);
+        run(convertAttachmentToText);
         view?.focus();
       },
     };

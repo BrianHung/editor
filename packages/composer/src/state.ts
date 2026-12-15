@@ -105,12 +105,12 @@ export const attachmentsOf = (state: EditorState): readonly Attachment[] => key.
 export const textOf = (doc: Node) => getText(doc, "\n").trim();
 
 /** Whether there is nothing to send: no text (a mention counts) and no files attached. */
-export function isEmpty(state: EditorState): boolean {
+export function isComposerEmpty(state: EditorState): boolean {
   return !textOf(state.doc) && !attachmentsOf(state).length;
 }
 
 /** Whether a message was sent and its `onSend` hasn't settled. */
-export const isPending = (state: EditorState): boolean => !!key.getState(state)?.pending;
+export const isSending = (state: EditorState): boolean => !!key.getState(state)?.pending;
 
 /** Whether a message would go but for the rules: there is something to send, every file is in, nothing is pending or streaming, and the editor can edit. */
 export function ready(state: EditorState): boolean {
@@ -119,7 +119,7 @@ export function ready(state: EditorState): boolean {
     !!value &&
     !value.pending &&
     !configOf(state).streaming &&
-    !isEmpty(state) &&
+    !isComposerEmpty(state) &&
     isEditable(state) &&
     (value.attachments ?? none).every((a) => a.status === "done")
   );
@@ -129,8 +129,10 @@ export function ready(state: EditorState): boolean {
  * Why the message can't go, from the first of the `sendRules` that says, or null. Null too while
  * there is nothing to send: a rule is asked only about a message that would otherwise go.
  */
-export function sendRefusalOf(state: EditorState): string | null {
-  if (!ready(state)) return null;
+export const sendRefusalOf = (state: EditorState): string | null => (ready(state) ? refusalOf(state) : null);
+
+/** What the first of the `sendRules` that says gives, or null. */
+export function refusalOf(state: EditorState): string | null {
   for (const rule of facetValue(state, sendRules)) {
     const reason = rule(state);
     if (reason) return reason;

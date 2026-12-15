@@ -22,7 +22,7 @@ import {
   addAttachments,
   attachmentFilesOf,
   attachmentsOf,
-  attachmentToText,
+  convertAttachmentToText,
   type ComposerHandlers,
   type ComposerOptions,
   cancelEdit,
@@ -37,8 +37,8 @@ import {
   editLastMessage,
   editLastOnArrowUp,
   focusAttachments,
-  isEmpty,
-  isPending,
+  isComposerEmpty,
+  isSending,
   type SentMessage,
   removeAttachment,
   retryAttachment,
@@ -121,7 +121,7 @@ test("Enter sends the text and empties the box; Shift+Enter starts a line; Enter
   await settle();
   expect(texts(onSend)).toEqual(["hello\nworld"]);
   expect(onSend.mock.calls[0]?.[0].doc.childCount).toBe(2);
-  expect(isEmpty(view.state)).toBe(true);
+  expect(isComposerEmpty(view.state)).toBe(true);
   expect(view.state.doc.textContent).toBe("");
 });
 
@@ -159,7 +159,7 @@ test("a send whose promise is unsettled is pending: nothing else sends until it 
   type("first");
   press("Enter");
   await settle();
-  expect(isPending(view.state)).toBe(true);
+  expect(isSending(view.state)).toBe(true);
   // The box is free to type in, but the next message waits.
   type("second");
   expect(canSend(view.state)).toBe(false);
@@ -169,7 +169,7 @@ test("a send whose promise is unsettled is pending: nothing else sends until it 
   expect(view.state.doc.textContent).toBe("second");
   land();
   await settle();
-  expect(isPending(view.state)).toBe(false);
+  expect(isSending(view.state)).toBe(false);
   press("Enter");
   await settle();
   expect(texts(onSend)).toEqual(["first", "second"]);
@@ -183,7 +183,7 @@ test("a send that fails comes back into the box, unless something was typed sinc
   expect(view.state.doc.textContent).toBe("");
   await settle();
   expect(view.state.doc.textContent).toBe("lost");
-  expect(isPending(view.state)).toBe(false);
+  expect(isSending(view.state)).toBe(false);
 
   let fail = () => {};
   onSend.mockImplementation(() => new Promise((_, reject) => (fail = () => reject(new Error("offline")))));
@@ -248,7 +248,7 @@ test("files go in the tray, not the text, and upload as they go: progress, then 
   expect(Object.values(b ?? {}).some((v) => v instanceof File)).toBe(false);
   expect(attachmentFilesOf(view)?.get(b?.id ?? "")?.preview).toBe("blob:b.png");
   expect(attachmentFilesOf(view)?.get(a?.id ?? "")).toMatchObject({ preview: null, file: { name: "a.txt" } });
-  expect(isEmpty(view.state)).toBe(false);
+  expect(isComposerEmpty(view.state)).toBe(false);
   await settle();
   expect(calls.map((c) => c.file.name)).toEqual(["a.txt", "b.png"]);
   // Progress is not state: a tick makes no transaction, and the store beside the view has it.
@@ -287,7 +287,7 @@ test("send waits for every upload, then carries the files and empties the tray",
   // Sent, the file leaves the view: it is the app's now.
   await settle();
   expect(attachmentFilesOf(view)?.get(message?.attachments[0]?.id ?? "")).toBeNull();
-  expect(isEmpty(view.state)).toBe(true);
+  expect(isComposerEmpty(view.state)).toBe(true);
 });
 
 test("a send that fails brings its files back with its text", async () => {
@@ -799,17 +799,17 @@ test("a long paste goes to onFiles when the app keeps files", () => {
   expect(attachmentsOf(view.state)).toEqual([]);
 });
 
-test("attachmentToText puts a text file back in the box, a paragraph a line, and takes it out of the tray", async () => {
+test("convertAttachmentToText puts a text file back in the box, a paragraph a line, and takes it out of the tray", async () => {
   const { view, run, type } = box({ attachments: true });
   type("see ");
   expect(run(attachText("one\ntwo"))).toBe(true);
   const [pasted] = attachmentsOf(view.state);
-  expect(run(attachmentToText(pasted?.id ?? ""))).toBe(true);
+  expect(run(convertAttachmentToText(pasted?.id ?? ""))).toBe(true);
   expect(attachmentsOf(view.state)).toEqual([]);
   expect(view.state.doc.toString()).toBe('doc(paragraph("see one"), paragraph("two"))');
   // An image has no text to put back.
   run(addAttachments([file("a.png", "image/png")]));
-  expect(run(attachmentToText(attachmentsOf(view.state)[0]?.id ?? ""))).toBe(false);
+  expect(run(convertAttachmentToText(attachmentsOf(view.state)[0]?.id ?? ""))).toBe(false);
 });
 
 test("Edit with the caret in code puts the text back as lines of that code", () => {
@@ -817,7 +817,7 @@ test("Edit with the caret in code puts the text back as lines of that code", () 
   connectComposer(view, {});
   run(attachText("one\r\ntwo\rthree"));
   view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
-  run(attachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
+  run(convertAttachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
   expect(view.state.doc.toString()).toBe('doc(code_block("aone\\ntwo\\nthree"))');
 });
 
@@ -825,7 +825,7 @@ test("undo after Edit keeps the text: the move between tray and text is not an e
   const { view, run, type } = box({ attachments: true });
   type("see ");
   run(attachText("one\ntwo"));
-  run(attachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
+  run(convertAttachmentToText(attachmentsOf(view.state)[0]?.id ?? ""));
   // Undo takes back what was typed before; the text from the tray stays.
   run(undo);
   expect(view.state.doc.toString()).toBe('doc(paragraph("one"), paragraph("two"))');

@@ -4,8 +4,8 @@ import {
   type ComposerHandlers,
   composerOf,
   connectComposer,
-  isEmpty,
-  isPending,
+  isComposerEmpty,
+  isSending,
   sendRefusalOf,
   composerConfig,
 } from "@editor-components/composer";
@@ -43,11 +43,11 @@ export {
   Attachments,
   type AttachmentsProps,
 } from "./attachments";
-import { ComposerContext, useComposer } from "./use-composer";
+import { ComposerContext, isEditing, isStreaming, useComposer } from "./use-composer";
 
 /**
  * What the `/`, `@` and `:` menus open against: `"caret"`, each menu at its query, or `"box"`, the
- * whole box (Slack's and Claude's open above it, at its edge), or an element or anchor of the app's.
+ * whole box (a chat box's often open above it, at its edge), or an element or anchor of the app's.
  */
 export type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
 
@@ -83,14 +83,11 @@ function focusWhenShown(view: EditorView, at: "start" | "end"): () => void {
     view.focus();
     if (!view.hasFocus() && ++frames < FOCUS_FRAMES && win) id = win.requestAnimationFrame(attempt);
   };
-  // Just after React's commit, which a dispatch (focusing dispatches too) would flush in the middle
-  // of, and before any key: keys typed right after what opened the box (↑ to edit) land in it.
-  queueMicrotask(() => {
-    if (!live || view.isDestroyed) return;
-    const { state } = view;
-    view.dispatch(state.tr.setSelection(at === "start" ? Selection.atStart(state.doc) : Selection.atEnd(state.doc)));
-    attempt();
-  });
+  // From a passive effect, after React's commit, which a dispatch (focusing dispatches too) would
+  // flush in the middle of, and before any key: keys typed right after what opened the box (↑ to edit) land in it.
+  const { state } = view;
+  view.dispatch(state.tr.setSelection(at === "start" ? Selection.atStart(state.doc) : Selection.atEnd(state.doc)));
+  attempt();
   return () => {
     live = false;
     if (id) win?.cancelAnimationFrame(id);
@@ -137,11 +134,9 @@ function useMultiline(view: EditorView | null): boolean {
   return multiline;
 }
 
-/** Whether the text has focus: unlike `:focus-within`, not while a button in the box does. */
-const isEditing = (state: EditorState) => !!composerOf(state)?.editing;
-const isStreaming = (state: EditorState) => !!composerOf(state)?.streaming;
 const placeholderOf = (state: EditorState) => composerOf(state)?.placeholder ?? undefined;
 
+/** Whether the text has focus: unlike `:focus-within`, not while a button in the box does. */
 function useTextFocus(): boolean {
   const [focused, setFocused] = useState(false);
   useFocusChange(setFocused);
@@ -203,8 +198,8 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const anchor = menuAnchor === "caret" ? null : menuAnchor === "box" ? box : menuAnchor;
   const multiline = useMultiline(view);
   const focused = useTextFocus();
-  const empty = useEditorState(isEmpty);
-  const pending = useEditorState(isPending);
+  const empty = useEditorState(isComposerEmpty);
+  const pending = useEditorState(isSending);
   const refused = useEditorState((state) => sendRefusalOf(state) !== null);
   const disabled = !useEditable();
   const files = useEditorState((state) => attachmentsOf(state).length);

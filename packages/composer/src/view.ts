@@ -27,7 +27,7 @@ import type { Attachment, AttachmentFiles, ComposerHandlers, SentAttachment, Upl
  * commands stay free of side effects, and a dry run (no `dispatch`) calls nothing. Keeps the tray's
  * files and runs their uploads: one for each file that is `uploading`, stopped when the file leaves.
  * Every handler is the one connected to the view at the time. It hears each dispatch, in order
- * (`heard`), as the files come in on the transactions that attach them.
+ * (`heard`), and takes each file from the attachment that holds it.
  */
 class ComposerView {
   /** What the app connected (`connectComposer`). */
@@ -41,8 +41,7 @@ class ComposerView {
 
   constructor(private readonly view: EditorView) {}
 
-  heard({ transactions, startState, state }: TransactionUpdate) {
-    for (const tr of transactions) for (const added of effectsIn(tr, attached)) for (const { id, file, text } of added) this.files.add(id, file, text);
+  heard({ startState, state }: TransactionUpdate) {
     const now = key.getState(state);
     const before = key.getState(startState);
     if (!now || !before) return;
@@ -64,6 +63,11 @@ class ComposerView {
    */
   private sync(before: PluginState, now: PluginState) {
     const tray = now.attachments ?? none;
+    // From the attachment itself, not the transaction that attached it, which a gap doesn't hand over.
+    for (const a of tray) {
+      const held = attachedFiles.get(a);
+      if (held && !this.files.get(a.id)) this.files.add(a.id, held.file, held.text);
+    }
     const ids = new Set(tray.map((a) => a.id));
     for (const a of before.attachments ?? none) if (!ids.has(a.id)) this.progress.set(a.id, null);
     for (const [id, controller] of this.running)
@@ -161,6 +165,9 @@ export const attachmentFilesOf = (view: EditorView): AttachmentFiles | null => c
 /** How far each upload in the tray of the box in `view` has got: a store to subscribe to; null without a composer. */
 export const uploadProgressOf = (view: EditorView): UploadProgress | null => composerViewOf(view)?.progress ?? null;
 
+/** Each attachment's file, as it was attached, for the view to take even from a state it is handed whole. */
+const attachedFiles = new WeakMap<Attachment, { file: File; text: string | undefined }>();
+
 /** The tray after `tr`: emptied by a send, given back by one that failed, and changed by its own effects, in order. */
 function trayAfter(tr: Transaction, tray: readonly Attachment[], sent: boolean): readonly Attachment[] {
   let next = sent ? none : tray;
@@ -168,17 +175,11 @@ function trayAfter(tr: Transaction, tray: readonly Attachment[], sent: boolean):
     if (effect.is(settled)) {
       if (effect.value && !next.length) next = effect.value.attachments;
     } else if (effect.is(attached)) {
-      const added = effect.value.map(
-        ({ id, file, text }): Attachment => ({
-          id,
-          name: file.name,
-          size: file.size,
-          type: file.type,
-          status: "uploading",
-          src: null,
-          pasted: text !== undefined,
-        }),
-      );
+      const added = effect.value.map(({ id, file, text }): Attachment => {
+        const attachment: Attachment = { id, name: file.name, size: file.size, type: file.type, status: "uploading", src: null, pasted: text !== undefined };
+        attachedFiles.set(attachment, { file, text });
+        return attachment;
+      });
       next = [...next, ...added];
     } else if (effect.is(detached)) {
       const gone = effect.value;

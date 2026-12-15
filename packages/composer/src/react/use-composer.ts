@@ -5,8 +5,8 @@ import {
   attachmentsOf,
   cancelEdit,
   composerOf,
-  isEmpty,
-  isPending,
+  isComposerEmpty,
+  isSending,
   removeAttachment,
   canSend as canSendOf,
   retryAttachment,
@@ -15,7 +15,7 @@ import {
   stopReply,
 } from "@editor-components/composer";
 import { useCommand, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
-import type { Command } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
 import { createContext, useContext, useMemo } from "react";
 
 /** What `Composer.Root` knows that the editor's state doesn't yet, or at all: its `editing`, and what it measured. */
@@ -97,16 +97,20 @@ const clearAll: Command = (state, dispatch) => {
  * outside it. What `Composer.Root` measures (`isMultiline`, `isFocused`, `menuAnchor`) is its own,
  * and false or null outside one.
  */
+/** What `useComposer` and `Composer.Root` read of the settings in the state. */
+export const isEditing = (state: EditorState) => !!composerOf(state)?.editing;
+export const isStreaming = (state: EditorState) => !!composerOf(state)?.streaming;
+
 export function useComposer(): UseComposer {
   const context = useContext(ComposerContext);
   const view = useEditorView();
   const run = useCommand();
   const defined = useEditorState((state) => !!composerOf(state));
   if (!defined) throw new Error("useComposer: put defineComposer() in the editor's extension.");
-  const empty = useEditorState(isEmpty);
-  const pending = useEditorState(isPending);
-  const editing = useEditorState((state) => !!composerOf(state)?.editing);
-  const streaming = useEditorState((state) => !!composerOf(state)?.streaming);
+  const empty = useEditorState(isComposerEmpty);
+  const pending = useEditorState(isSending);
+  const editing = useEditorState(isEditing);
+  const streaming = useEditorState(isStreaming);
   const editable = useEditable();
   const canSend = useEditorState(canSendOf);
   const refusal = useEditorState(sendRefusalOf);
@@ -134,7 +138,7 @@ export function useComposer(): UseComposer {
         if (!view || (!canSendOf(view.state) && sendRefusalOf(view.state) === null)) return false;
         run(sendMessage);
         // A message that went is pending until its `onSend` settles, which is never before now.
-        return isPending(view.state);
+        return isSending(view.state);
       },
       cancel: () => run(cancelEdit),
       stop: () => run(stopReply),
