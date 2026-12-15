@@ -1,12 +1,18 @@
 "use client";
 
-import { type CompletionContext, type CompletionSection, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
+import {
+  type CompletionContext,
+  type CompletionSection,
+  type CompletionSource,
+  completionSources,
+  type CompletionOption,
+} from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
 import { type MentionAttrs, insertMention } from "@editor-components/mentions";
 import { dateMention, dateSuggestions, formatLongDate, mentionLocaleOf } from "@editor-components/mentions/dates";
 import { useExtension } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useMemo, useRef } from "react";
 import { AutocompleteMenu, EnterHint, MenuBadge, type MenuCompletion, MenuLabel, MenuRow, MenuSkeleton } from "@/components/ui/autocomplete-menu";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
@@ -42,26 +48,6 @@ export interface Mentionable {
   /** A word after the label in a pill: "Agent", "Guest". */
   badge?: string;
 }
-
-export interface Person {
-  /** Stored in the mention's `attrs.id`. */
-  id: string;
-  /** Shown, and stored as the mention's label. */
-  name: string;
-  /** A picture's URL; their initial is shown without one. */
-  avatar?: string;
-  /** What shows after the name: "Designer", "online". */
-  detail?: string;
-}
-
-/** A person as something to mention. */
-export const personMention = (person: Person): Mentionable => ({
-  id: person.id,
-  kind: "person",
-  label: person.name,
-  avatar: person.avatar,
-  detail: person.detail,
-});
 
 /** A row of the `@` list: what it mentions. */
 export interface MentionCompletion extends MenuCompletion {
@@ -102,7 +88,7 @@ export const applyMention =
 export const mentionTrigger = (ctx: CompletionContext) => ctx.trigger("@", { spaced: true });
 
 /** Each kind's heading, where a list of mixed kinds is grouped by kind. */
-export const MENTION_SECTIONS: Record<string, string> = {
+export const mentionSections: Record<string, string> = {
   date: "Date",
   person: "People",
   group: "Groups",
@@ -172,7 +158,7 @@ export interface DateCompletionsOptions {
  * locale `defineDateMentions({ locale })` gives.
  */
 export function dateCompletions({
-  section = { name: MENTION_SECTIONS.date ?? "Date", rank: -1 },
+  section = { name: mentionSections.date ?? "Date", rank: -1 },
 }: DateCompletionsOptions = {}): CompletionSource<MentionCompletion> {
   return (ctx) => {
     const at = mentionTrigger(ctx);
@@ -192,19 +178,6 @@ export function dateCompletions({
       }),
     };
   };
-}
-
-export interface PeopleCompletionsOptions extends MentionCompletionsOptions {
-  /** A person's picture in the row, instead of `MentionMenu`'s. */
-  icon?: (person: Person) => ReactNode;
-}
-
-/** The `@` completions: the people matching what's typed, each a mention of them when picked. */
-export function peopleCompletions(people: readonly Person[], { icon, ...options }: PeopleCompletionsOptions = {}): CompletionSource<MentionCompletion> {
-  return mentionCompletions(
-    people.map((person) => ({ ...personMention(person), icon: icon?.(person) })),
-    options,
-  );
 }
 
 /** A person's picture, or their initial on the avatar color. */
@@ -232,7 +205,7 @@ function KindIcon({ item }: { item: Mentionable }) {
  * A row of the `@` list, by what it mentions: a person's picture, name and detail; an issue's
  * status, identifier and title; anything else's icon, label and detail.
  */
-export function MentionRow({ option }: { option: Option<MentionCompletion> }) {
+export function MentionRow({ option }: { option: CompletionOption<MentionCompletion> }) {
   const c = option.completion;
   const item = c.mention;
   if (item?.kind === "person") {
@@ -275,18 +248,12 @@ export interface MentionSection {
 /** `items` grouped by kind, under each kind's heading, in the order the kinds first appear. */
 export function sectionsByKind(items: readonly Mentionable[]): MentionSection[] {
   const kinds = [...new Set(items.map((item) => item.kind))];
-  return kinds.map((kind) => ({ name: MENTION_SECTIONS[kind] ?? kind, items: items.filter((item) => item.kind === kind) }));
+  return kinds.map((kind) => ({ name: mentionSections[kind] ?? kind, items: items.filter((item) => item.kind === kind) }));
 }
 
 export interface MentionMenuProps {
-  /** People to mention, as before: under `group`'s heading, if given. */
-  people?: Person[];
-  /** A heading over `people`: "Users". */
-  group?: string;
-  /** Things of any kind to mention, grouped by kind under each kind's heading. */
-  entities?: Mentionable[];
-  /** Sections in order, each with its heading and its things, or a search for them. */
-  sections?: MentionSection[];
+  /** Sections in order, each with its heading and its things, or a search for them. `sectionsByKind(items)` groups one list by kind. */
+  sections?: readonly MentionSection[];
   /** Days first, under "Date": Today and Tomorrow, then what the query names (`tom`, `next fri`, `dec 25`). */
   dates?: boolean;
   /** When nothing matches. "No results" by default. */
@@ -295,16 +262,26 @@ export interface MentionMenuProps {
 }
 
 /**
+ * `sections` as the last render's when each section has the same heading, items and search, so an
+ * array written inline (`sections={[{ items: people }]}`) doesn't add its sources again each render.
+ */
+function useSameSections(sections: readonly MentionSection[]): readonly MentionSection[] {
+  const last = useRef(sections);
+  const same =
+    last.current.length === sections.length &&
+    last.current.every((s, i) => s.name === sections[i]?.name && s.items === sections[i]?.items && s.search === sections[i]?.search);
+  if (!same) last.current = sections;
+  return last.current;
+}
+
+/**
  * The `@` menu, on `AutocompleteMenu`'s parts: people, pages, issues, channels or anything else, under
  * their headings, and with `dates`, days first. It adds a completion source per section to the editor while it is mounted.
  * Picking a row inserts a mention of it when the editor has `defineMentions()`, and otherwise
  * writes `@Label`, linked to it when it has links.
  */
-export function MentionMenu({ people, group, entities, sections, dates, empty, className }: MentionMenuProps) {
-  const all = useMemo(
-    () => [...(people ? [{ name: group, items: people.map(personMention) }] : []), ...(entities ? sectionsByKind(entities) : []), ...(sections ?? [])],
-    [people, group, entities, sections],
-  );
+export function MentionMenu({ sections, dates, empty, className }: MentionMenuProps) {
+  const all = useSameSections(sections ?? []);
   useExtension(
     useMemo(
       () =>

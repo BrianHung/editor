@@ -1,5 +1,5 @@
 import { isDOMElement } from "@editor-components/core";
-import { CODE_LANGUAGES, type CodeLanguage, closeCodeLanguageMenu, codeLanguageMenuOf, languageLabel, setCodeLanguage } from "@editor-components/code-block";
+import { codeLanguages, type CodeLanguage, closeCodeLanguageMenu, codeLanguageMenuOf, languageLabel, setCodeLanguage } from "@editor-components/code-block";
 import { elementAnchor, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { useCallback, useMemo } from "react";
 
@@ -24,14 +24,14 @@ export interface UseCodeLanguageMenu {
 
 /** Options for `useCodeLanguageMenu`. */
 export interface UseCodeLanguageMenuOptions {
-  /** What the menu offers. Default `CODE_LANGUAGES`. */
+  /** What the menu offers. Default `codeLanguages`. */
   languages?: readonly CodeLanguage[];
   /** Hears each choice, to start the next block in it. */
   onPick?: (language: string) => void;
 }
 
 /** The language menu open in the nearest `<Editor.Root>`. */
-export function useCodeLanguageMenu({ languages = CODE_LANGUAGES, onPick }: UseCodeLanguageMenuOptions = {}): UseCodeLanguageMenu {
+export function useCodeLanguageMenu({ languages = codeLanguages, onPick }: UseCodeLanguageMenuOptions = {}): UseCodeLanguageMenu {
   const view = useEditorView();
   const open = useEditorState(
     (state) => {

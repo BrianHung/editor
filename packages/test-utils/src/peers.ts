@@ -7,11 +7,11 @@ import {
   effectOf,
   type Extension,
   filterDispatch,
-  foundPositions,
-  remote,
+  positionFinders,
+  remoteEffect,
   union,
 } from "@editor-components/core";
-import { logTransactions } from "@editor-components/core/binding";
+import { recordTransactions } from "@editor-components/core/binding";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
 import { EditorState, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -23,7 +23,7 @@ export interface Peer {
   state: EditorState;
   /**
    * The view that shows this peer, if one does: what the peer applies is recorded for its listeners
-   * (core's `logTransactions`), as a view's `dispatchTransaction` records it. Show it each new state
+   * (core's `recordTransactions`), as a view's `dispatchTransaction` records it. Show it each new state
    * with `view.updateState(peer.state)`.
    */
   view?: EditorView;
@@ -34,8 +34,8 @@ export interface Peer {
 /** The steps a whole-document replace stands for, as a binding knows them: where they took each position. */
 const wroteAs = defineEffect<Mapping>({ set: true });
 
-/** Positions found through the steps a whole-document replace stands for, as a binding that follows them (`foundPositions`) finds them. */
-const followSteps = foundPositions.of((tr) => {
+/** Positions found through the steps a whole-document replace stands for, as a binding that follows them (`positionFinders`) finds them. */
+const followSteps = positionFinders.of((tr) => {
   const mapping = effectOf(tr, wroteAs);
   // Step by step, as a peer taking the steps themselves maps through them.
   return mapping ? (pos, assoc) => mapping.maps.reduce((at, map) => map.map(at, assoc), pos) : null;
@@ -97,7 +97,7 @@ export function collabPeers(
         const tr = filterDispatch(peer.state, make(peer.state));
         if (!tr) return;
         const applied = peer.state.applyTransaction(tr);
-        if (peer.view) logTransactions(peer.view, peer.state, applied);
+        if (peer.view) recordTransactions(peer.view, peer.state, applied);
         peer.state = applied.state;
         follow(applied.transactions);
       },
@@ -107,7 +107,7 @@ export function collabPeers(
     const received = (incoming: Transaction) => {
       if (!shadow) {
         const applied = peer.state.applyTransaction(incoming);
-        if (peer.view) logTransactions(peer.view, peer.state, applied);
+        if (peer.view) recordTransactions(peer.view, peer.state, applied);
         peer.state = applied.state;
         return;
       }
@@ -116,13 +116,13 @@ export function collabPeers(
       if (next.doc.eq(peer.state.doc)) return;
       // One step from 0 to the end, as y-prosemirror writes another peer's change.
       const before = peer.state;
-      const tr = addEffects(before.tr.replaceWith(0, before.doc.content.size, next.doc.content), remote.of(true), wroteAs.of(incoming.mapping)).setMeta(
+      const tr = addEffects(before.tr.replaceWith(0, before.doc.content.size, next.doc.content), remoteEffect.of(true), wroteAs.of(incoming.mapping)).setMeta(
         "addToHistory",
         false,
       );
       tr.setSelection(before.selection.map(tr.doc, changedMapping(tr)));
       const applied = before.applyTransaction(tr);
-      if (peer.view) logTransactions(peer.view, before, applied);
+      if (peer.view) recordTransactions(peer.view, before, applied);
       peer.state = applied.state;
       // What plugins append to it is this peer's own, to send.
       follow(applied.transactions.slice(1));
@@ -144,7 +144,7 @@ export function collabPeers(
           steps,
           missed.map((m) => m.client),
         ),
-        remote.of(true),
+        remoteEffect.of(true),
       ),
     );
   };

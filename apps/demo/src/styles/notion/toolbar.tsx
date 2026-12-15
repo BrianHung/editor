@@ -13,7 +13,7 @@ import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuGroup, EditorMenuRadioGroup, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { BlockMenu, BubbleToolbar, useBubblePart } from "@/components/ui/formatting-toolbar";
-import { openLink } from "@/components/page-editor";
+import { openLink } from "@/components/ui/link-popover";
 import { palette } from "./palette";
 
 /**

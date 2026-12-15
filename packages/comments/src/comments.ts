@@ -7,7 +7,7 @@ import {
   hasEffect,
   isRemoteTransaction,
   type KeptPosition,
-  remotePositionFinder,
+  positionFinderOf,
   type TransactionUpdate,
   transactionListeners,
 } from "@editor-components/core";
@@ -415,11 +415,11 @@ function mapComments(tr: Transaction, comments: readonly Comment[], cuts: Readon
 }
 
 /**
- * The anchors after another peer's change where the binding found their ends (`foundPositions`),
+ * The anchors after another peer's change where the binding found their ends (`positionFinders`),
  * rather than where `changedMapping` mapped them: as a peer wrote it, not as a diff reads it.
  */
 function foundAgain(tr: Transaction, state: EditorState, before: readonly Comment[], mapped: readonly Comment[]): readonly Comment[] {
-  const find = remotePositionFinder(tr, state);
+  const find = positionFinderOf(tr, state);
   if (!find) return mapped;
   let changed = false;
   const next = mapped.map((c, i) => {

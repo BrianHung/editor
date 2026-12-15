@@ -1,7 +1,7 @@
-import { defineComposer, type Message, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { defineComposer, type SentMessage, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { Composer } from "@editor-components/composer/react";
 import { createState, filterDispatch, union } from "@editor-components/core";
-import { logTransactions } from "@editor-components/core/binding";
+import { recordTransactions } from "@editor-components/core/binding";
 import { Editor } from "@editor-components/react";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Transaction } from "prosemirror-state";
@@ -49,7 +49,7 @@ export function OwnedViewDemo() {
     if (!next) return;
     // Recorded for the parts' listeners (the composer's events), as a view's dispatch records it.
     const applied = latest.current.applyTransaction(next);
-    logTransactions(this, latest.current, applied);
+    recordTransactions(this, latest.current, applied);
     latest.current = applied.state;
     setState(latest.current);
   }, []);
@@ -60,7 +60,7 @@ export function OwnedViewDemo() {
         <Editor.Provider view={view} state={state}>
           <Composer.Root
             placeholder="Describe the issue"
-            onSend={({ text }: Message) => setSent((s) => [...s, text])}
+            onSend={({ text }: SentMessage) => setSent((s) => [...s, text])}
             className="flex flex-col gap-2 rounded-editor-composer border border-editor-composer-border p-(--editor-composer-padding) focus-within:border-editor-composer-focus-border"
           >
             <Composer.Content className="min-h-12 px-(--editor-composer-text-inset) [--editor-block-gap:0]" />

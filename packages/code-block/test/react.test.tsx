@@ -131,7 +131,10 @@ test("a header's parts take a button's props, children and labels, and run handl
   clicks.length = 0;
   render(
     <CodeBlockLabels.Provider value={{ language: "Langue", wrap: "Retour à la ligne" }}>
-      <Editor.Root extension={union(defineBasicExtension(), defineCodeBlockViews({ Header }))} defaultContent='<pre data-language="ts"><code>a</code></pre>'>
+      <Editor.Root
+        extension={union(defineBasicExtension(), defineCodeBlockViews({ header: Header }))}
+        defaultContent='<pre data-language="ts"><code>a</code></pre>'
+      >
         <Probe />
         <Editor.Content />
         <Menu />

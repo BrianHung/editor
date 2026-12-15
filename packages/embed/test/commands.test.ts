@@ -2,7 +2,8 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, type Builder, tagged } from "@editor-components/test-utils";
 import { describe, test } from "vitest";
-import { convertEmbed, defineEmbed, type EmbedProvider, pasteAs, setEmbedAttrs } from "../src";
+import { convertEmbed, defineEmbed, type EmbedProvider, setEmbedAttrs } from "../src";
+import { pasteAs } from "../src/commands";
 
 const player: EmbedProvider = {
   name: "player",

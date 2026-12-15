@@ -1,4 +1,4 @@
-import { defineNodeAttr, union } from "@editor-components/core";
+import { defineNodeAttr, undo, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { blockTypesOf, turnInto } from "@editor-components/extensions/block-types";
 import { apply, type Builder, collabPeers, stateOf, type Tagged, tagged } from "@editor-components/test-utils";
@@ -7,7 +7,6 @@ import { describe, expect, test, vi } from "vitest";
 import { defineCallout } from "../src/callout";
 import { toggleBlockquote } from "../src/blockquote";
 import { setHeading } from "../src/heading";
-import { undo } from "../src/history";
 import { toggleBulletList, toggleOrderedList } from "../src/list";
 import { setParagraph } from "../src/paragraph";
 import { setToggleHeading } from "../src/toggle-heading";

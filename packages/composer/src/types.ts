@@ -62,7 +62,7 @@ export interface UploadProgress {
 }
 
 /** What `onSend` is given. */
-export interface Message {
+export interface SentMessage {
   /** The text: a mention as its text, blocks and line breaks as newlines, trimmed. */
   text: string;
   /** The document, for showing the message with its marks and mentions. */
@@ -96,7 +96,7 @@ export interface ComposerHandlers {
    * Called with the message. Return a promise to hold the box pending until it settles: send is off
    * while it is. A message that fails comes back into the box if the box is empty again (no text, no files) and it wasn't an edit.
    */
-  onSend?: (message: Message) => unknown;
+  onSend?: (message: SentMessage) => unknown;
   /**
    * Called with the reason when a send is refused (`refuseSend`): the send key, the Send button or
    * `send()` was pressed with a message a rule holds back. Say why here (a toast); the rule itself

@@ -42,7 +42,7 @@ export { type CreateStateOptions, createState, setContent } from "./state";
 export { dispatchTransaction, filterDispatch } from "./dispatch";
 export { sequence } from "./transaction";
 export { changedMapping, changedRanges } from "./changes";
-export { foundPositions, isRemoteTransaction, type KeptPosition, keptPositions, remote, remotePositionFinder, remoteTransactions } from "./remote";
+export { positionFinders, isRemoteTransaction, type KeptPosition, keptPositions, remoteEffect, positionFinderOf, remoteTransactions } from "./remote";
 export { type Components, resolve, type ResolveOptions, type Resolved } from "./resolve";
 export {
   clearFormatting,
@@ -72,5 +72,5 @@ export {
 export { isDOMElement, isDOMNode } from "./dom";
 export { addAttrs } from "./schema";
 export { pluginViewOf, ViewPlugin } from "./plugin-view";
-export { leafText, textLines } from "./text";
+export { leafText, textSlice } from "./text";
 export { randomId } from "./id";

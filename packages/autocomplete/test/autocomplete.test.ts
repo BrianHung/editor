@@ -1,4 +1,4 @@
-import { addEffects, defineCompartment, defineMode, defineNodes, keysOf, remote, sequence, setMode, union } from "@editor-components/core";
+import { addEffects, defineCompartment, defineMode, defineNodes, keysOf, remoteEffect, sequence, setMode, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -16,7 +16,7 @@ import {
   CompletionContext as Context,
   completionSources,
   defineAutocomplete,
-  match,
+  matchLabel,
   openCompletion,
   openCompletionWith,
   setCompletionList,
@@ -93,7 +93,7 @@ test("edits that leave the cursor in the query keep the list open: an attribute 
   type("/h");
   await settle();
   view.dispatch(view.state.tr.setNodeAttribute(0, "level", 3));
-  view.dispatch(addEffects(view.state.tr.insertText("x", 1), remote.of(true)));
+  view.dispatch(addEffects(view.state.tr.insertText("x", 1), remoteEffect.of(true)));
   const end = view.state.selection.from;
   view.dispatch(view.state.tr.insertText("he", end - 1, end));
   await settle();
@@ -743,11 +743,11 @@ test("trigger is null in inline code, and matchBefore reads an escaped $ ending 
   other.destroy();
 });
 
-test("match ranges index the label, whose letters may lower-case to more than one", () => {
-  const found = match("İstanbul", "stan");
+test("matchLabel ranges index the label, whose letters may lower-case to more than one", () => {
+  const found = matchLabel("İstanbul", "stan");
   const [from, to] = found?.ranges[0] ?? [0, 0];
   expect("İstanbul".slice(from, to)).toBe("stan");
-  expect(match("İstanbul", "ist")?.ranges).toEqual([[0, 3]]);
+  expect(matchLabel("İstanbul", "ist")?.ranges).toEqual([[0, 3]]);
 });
 
 test("a list that goes brings back the one it was mounted over, so a grid kept mounted keeps its keys", async () => {

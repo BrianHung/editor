@@ -1,8 +1,8 @@
-import { showBlockMenu } from "@editor-components/block-handle";
+import { openBlockMenu } from "@editor-components/block-handle";
 import { union } from "@editor-components/core";
 import { toggleHighlight } from "@editor-components/extensions/color";
 import { editLink } from "@editor-components/link-popover";
-import { makeInlineMath } from "@editor-components/math";
+import { insertMathInline } from "@editor-components/math";
 import { focusToolbar } from "@editor-components/toolbar";
 import { definePage, PageEditor } from "@/components/page-editor";
 
@@ -11,8 +11,8 @@ import { definePage, PageEditor } from "@/components/page-editor";
 const extension = union(
   definePage(),
   editLink.bind(["Mod-Shift-k"]),
-  showBlockMenu.bind(["Mod-j"]),
-  makeInlineMath.bind(["Mod-Shift-m"]),
+  openBlockMenu.bind(["Mod-j"]),
+  insertMathInline.bind(["Mod-Shift-m"]),
   toggleHighlight.bind(["Mod-Alt-h"]),
   focusToolbar.bind(["Mod-Shift-y"]),
 );
@@ -22,7 +22,7 @@ export function ReboundKeysDemo() {
     <div className="w-full max-w-xl">
       <PageEditor
         className="pl-10"
-        label="Rebound keys"
+        aria-label="Rebound keys"
         extension={extension}
         defaultContent="<p>⌘⇧K links, ⌘J opens the block menu, ⌘⇧M makes an equation, ⌘⌥H highlights, ⌘⇧Y goes to the toolbar.</p><p>rebind me</p>"
       />

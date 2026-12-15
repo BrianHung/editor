@@ -1,4 +1,4 @@
-import { textLines } from "@editor-components/core";
+import { textSlice } from "@editor-components/core";
 import { Plugin, PluginKey } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
@@ -30,7 +30,7 @@ export const vscodePastePlugin = (as: "code" | "lines" = "code") =>
         if (!text) return false;
         if (as === "lines" && view.state.schema.nodes.paragraph) {
           // Marked as ProseMirror marks its own pastes, for what listens for them.
-          const tr = view.state.tr.replaceSelection(textLines(view.state.schema, text)).setMeta("paste", true).setMeta("uiEvent", "paste");
+          const tr = view.state.tr.replaceSelection(textSlice(view.state.schema, text)).setMeta("paste", true).setMeta("uiEvent", "paste");
           view.dispatch(tr.scrollIntoView());
           return true;
         }

@@ -1,7 +1,7 @@
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import type { CompletionContext } from "./context";
-import type { MatchRanges } from "./match";
+import type { LabelMatchRanges } from "./match";
 
 /** A group of completions under a heading: "Basic blocks", "People". */
 export interface CompletionSection {
@@ -86,10 +86,10 @@ export type CompletionSource<C extends Completion = Completion> = (
 ) => CompletionResult<C> | null | Promise<CompletionResult<C> | null>;
 
 /** A completion as shown: its source's result, where it matched, and its section. */
-export interface Option<C extends Completion = Completion> {
+export interface CompletionOption<C extends Completion = Completion> {
   completion: C;
   /** Ranges of `completion.label` the query matched. */
-  match: MatchRanges;
+  match: LabelMatchRanges;
   section: CompletionSection | null;
   /** @internal */
   score: number;

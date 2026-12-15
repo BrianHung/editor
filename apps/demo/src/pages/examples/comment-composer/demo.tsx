@@ -4,20 +4,22 @@ import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { openCompletionWith } from "@editor-components/autocomplete";
 import { defineComposer, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { type Extension, union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
 import { type BlockType, blockTypes } from "@editor-components/extensions/block-types";
 import { toggleCode } from "@editor-components/extensions/code";
 import { CommentComposer } from "@/components/comment-composer";
 import { defineMessage } from "@/components/message-composer";
-import { type Mentionable, MentionMenu, personMention } from "@/components/ui/mention-menu";
+import { type Mentionable, MentionMenu, sectionsByKind } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { StylePortal } from "@/styles/kit";
 import { people } from "@/styles/people";
 
 const mentionable: Mentionable[] = [
-  ...people.slice(0, 3).map(personMention),
+  ...people.slice(0, 3),
   { id: "roadmap", kind: "page", label: "Roadmap", icon: "🗺️" },
   { id: "launch", kind: "page", label: "Launch plan", icon: "🚀" },
 ];
+const mentionSectionsByKind = sectionsByKind(mentionable);
 
 /**
  * Notion's `/` in a comment: what a comment holds, not a page's blocks (it takes none, so the block
@@ -66,18 +68,17 @@ function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; 
       <StylePortal styleId={styleId}>
         {comments.map((c) =>
           editing === c.id ? (
-            <CommentComposer
-              key={c.id}
-              editing
-              autoFocus
-              defaultContent={c.doc ?? plain(c.text)}
-              extension={extension()}
-              onSend={({ text, doc }) => {
-                setComments((cs) => cs.map((o) => (o.id === c.id ? { ...o, text, doc } : o)));
-                setEditing(null);
-              }}
-              onCancel={() => setEditing(null)}
-            />
+            <Editor.Root key={c.id} extension={extension()} defaultContent={c.doc ?? plain(c.text)}>
+              <CommentComposer
+                editing
+                autoFocus
+                onSend={({ text, doc }) => {
+                  setComments((cs) => cs.map((o) => (o.id === c.id ? { ...o, text, doc } : o)));
+                  setEditing(null);
+                }}
+                onCancel={() => setEditing(null)}
+              />
+            </Editor.Root>
           ) : (
             <p key={c.id} className="flex items-baseline gap-2 text-[14px]">
               <span className="flex-1 whitespace-pre-wrap">{c.text}</span>
@@ -87,19 +88,20 @@ function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; 
             </p>
           ),
         )}
-        <CommentComposer
-          placeholder={placeholder}
-          extension={extension()}
-          onSend={({ text, doc }) => setComments((cs) => [...cs, { id: Date.now(), text, doc }])}
-          actions={
-            <button type="button" aria-label="Attach" className="flex size-6 items-center justify-center text-(--editor-muted)">
-              <SFPaperclip size={14} />
-            </button>
-          }
-        >
-          <MentionMenu entities={mentionable} />
-          {styleId === "notion" && <SlashMenu filter={commentCommand} />}
-        </CommentComposer>
+        <Editor.Root extension={extension()}>
+          <CommentComposer
+            placeholder={placeholder}
+            onSend={({ text, doc }) => setComments((cs) => [...cs, { id: Date.now(), text, doc }])}
+            actions={
+              <button type="button" aria-label="Attach" className="flex size-6 items-center justify-center text-(--editor-muted)">
+                <SFPaperclip size={14} />
+              </button>
+            }
+          >
+            <MentionMenu sections={mentionSectionsByKind} />
+            {styleId === "notion" && <SlashMenu filter={commentCommand} />}
+          </CommentComposer>
+        </Editor.Root>
       </StylePortal>
     </div>
   );

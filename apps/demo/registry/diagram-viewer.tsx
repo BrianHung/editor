@@ -2,7 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { Toolbar } from "@base-ui/react/toolbar";
-import { DIAGRAM_ZOOM, diagramSize, downloadDiagram, zoomDiagram } from "@editor-components/mermaid";
+import { diagramZoom, diagramSize, downloadDiagram, zoomDiagram } from "@editor-components/mermaid";
 import { useMermaidDiagram } from "@editor-components/mermaid/react";
 import { useEditorView, usePortalContainer } from "@editor-components/react";
 import { type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -117,7 +117,7 @@ export function DiagramViewer({ diagram, onClose }: DiagramViewerProps) {
     if (box?.width && box.height) anchor.current = { fx: (x - box.left) / box.width, fy: (y - box.top) / box.height, x, y };
     setZoom(next);
   };
-  const clickZoom = (e: MouseEvent) => zoomTo(zoom >= DIAGRAM_ZOOM.max ? 1 : zoomDiagram(zoom, 1), e.clientX, e.clientY);
+  const clickZoom = (e: MouseEvent) => zoomTo(zoom >= diagramZoom.max ? 1 : zoomDiagram(zoom, 1), e.clientX, e.clientY);
 
   return (
     <Dialog.Root open={diagram !== null} onOpenChange={(open) => !open && onClose()}>
@@ -137,7 +137,7 @@ export function DiagramViewer({ diagram, onClose }: DiagramViewerProps) {
                 ref={shown}
                 role="img"
                 aria-label="Diagram"
-                className={cn("[&>svg]:size-full [&>svg]:max-w-none!", zoom >= DIAGRAM_ZOOM.max ? "cursor-zoom-out" : "cursor-zoom-in")}
+                className={cn("[&>svg]:size-full [&>svg]:max-w-none!", zoom >= diagramZoom.max ? "cursor-zoom-out" : "cursor-zoom-in")}
                 style={{ width: size.width * fit * zoom, height: size.height * fit * zoom }}
                 onClick={clickZoom}
                 // biome-ignore lint/security/noDangerouslySetInnerHtml: the diagram already on the page, drawn by Mermaid at its strict security level.
@@ -150,13 +150,13 @@ export function DiagramViewer({ diagram, onClose }: DiagramViewerProps) {
             data-slot="diagram-viewer-bar"
             className="-translate-x-1/2 absolute bottom-(--editor-diagram-bar-offset) left-1/2 flex items-center rounded-(--editor-diagram-bar-radius) bg-(--editor-diagram-bar-background) font-editor text-(--editor-diagram-bar-foreground) text-sm"
           >
-            <Toolbar.Button aria-label="Zoom out" className={bar} disabled={zoom <= DIAGRAM_ZOOM.min} onClick={() => zoomTo(zoomDiagram(zoom, -1))}>
+            <Toolbar.Button aria-label="Zoom out" className={bar} disabled={zoom <= diagramZoom.min} onClick={() => zoomTo(zoomDiagram(zoom, -1))}>
               <EditorIcons.zoomOut aria-hidden className="size-4" />
             </Toolbar.Button>
             <Toolbar.Button aria-label="Reset zoom" className={cn(bar, "w-[46px] text-(--editor-diagram-bar-muted) tabular-nums")} onClick={() => zoomTo(1)}>
               {Math.round(zoom * 100)}%
             </Toolbar.Button>
-            <Toolbar.Button aria-label="Zoom in" className={bar} disabled={zoom >= DIAGRAM_ZOOM.max} onClick={() => zoomTo(zoomDiagram(zoom, 1))}>
+            <Toolbar.Button aria-label="Zoom in" className={bar} disabled={zoom >= diagramZoom.max} onClick={() => zoomTo(zoomDiagram(zoom, 1))}>
               <EditorIcons.zoomIn aria-hidden className="size-4" />
             </Toolbar.Button>
             <Toolbar.Separator className="mx-0.5 h-4 w-px bg-(--editor-diagram-bar-muted) opacity-40" />

@@ -1,4 +1,4 @@
-import { addEffects, createState, defineEffect, effectsOf, remote, union } from "@editor-components/core";
+import { addEffects, createState, defineEffect, effectsOf, remoteEffect, union } from "@editor-components/core";
 import { defineColor, setColor } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { setHeading } from "@editor-components/extensions/heading";
@@ -196,7 +196,7 @@ test("a margin drag survives another peer shortening the document under it", () 
   // jsdom lays nothing out: every rect is 0, so the box crosses no block and restores the selection from before it.
   view.dom.dispatchEvent(new MouseEvent("mousedown", { button: 0, clientX: 0, clientY: 0, bubbles: true, cancelable: true }));
   doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 10, bubbles: true }));
-  view.dispatch(addEffects(view.state.tr.delete(5, view.state.doc.content.size), remote.of(true)));
+  view.dispatch(addEffects(view.state.tr.delete(5, view.state.doc.content.size), remoteEffect.of(true)));
   expect(() => doc.dispatchEvent(new MouseEvent("mousemove", { clientX: 0, clientY: 20, bubbles: true }))).not.toThrow();
   expect(view.state.selection.from).toBeLessThanOrEqual(view.state.doc.content.size);
 });

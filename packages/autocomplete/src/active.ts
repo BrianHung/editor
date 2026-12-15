@@ -1,6 +1,6 @@
 import type { EditorState } from "prosemirror-state";
 import type { StepMap } from "prosemirror-transform";
-import type { CompletionResult, Option } from "./types";
+import type { CompletionResult, CompletionOption } from "./types";
 
 /*
  * Where each source is, and the open list: what the plugin's state (`./state`) and the list it
@@ -28,7 +28,7 @@ export interface Active {
 
 /** The open list: what `autocompleteOf` returns. */
 export interface AutocompleteState {
-  options: readonly Option[];
+  options: readonly CompletionOption[];
   /** The highlighted option's index, or -1. `options.length` is the close option, where the list has one. */
   highlighted: number;
   /** Whether a source is still answering; the options shown are its last answer. */
@@ -42,7 +42,7 @@ export interface AutocompleteState {
   /** @internal How long the query was when options last matched it, for `keepEmpty` given as a number. */
   matched: number;
   /** The option whose submenu this is, or null for the list itself. */
-  parent: Option | null;
+  parent: CompletionOption | null;
   /** The index of each open submenu's option in the list it opened from, outermost first: empty for the list itself. */
   path: readonly number[];
 }

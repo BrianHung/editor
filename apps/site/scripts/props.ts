@@ -32,7 +32,6 @@ const TABLES: Record<string, Spec> = {
   mentionMenuProps: { from: "@/components/ui/mention-menu", type: "$.MentionMenuProps" },
   mentionSection: { from: "@/components/ui/mention-menu", type: "$.MentionSection" },
   mentionable: { from: "@/components/ui/mention-menu", type: "$.Mentionable" },
-  person: { from: "@/components/ui/mention-menu", type: "$.Person" },
   formattingToolbarProps: { from: "@/components/ui/formatting-toolbar", type: "Props<typeof $.FormattingToolbar>" },
   bubbleToolbarProps: { from: "@/components/ui/formatting-toolbar", type: "$.BubbleToolbarProps" },
   blockHandleProps: { from: "@/components/ui/block-handle", type: "$.BlockHandleProps" },

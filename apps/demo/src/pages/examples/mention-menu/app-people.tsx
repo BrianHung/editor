@@ -4,15 +4,15 @@ import { defineMentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import { useState } from "react";
-import { MentionMenu, type Person } from "@/components/ui/mention-menu";
+import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 
 const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
 
-const team: Person[] = [
-  { id: "ada", name: "Ada Lovelace", detail: "Engineering" },
-  { id: "grace", name: "Grace Hopper", detail: "Compilers" },
+const team: Mentionable[] = [
+  { id: "ada", kind: "person", label: "Ada Lovelace", detail: "Engineering" },
+  { id: "grace", kind: "person", label: "Grace Hopper", detail: "Compilers" },
 ];
-const newcomer: Person = { id: "katherine", name: "Katherine Johnson", detail: "Research" };
+const newcomer: Mentionable = { id: "katherine", kind: "person", label: "Katherine Johnson", detail: "Research" };
 
 export function MentionMenuAppPeople() {
   const [people, setPeople] = useState(team);
@@ -24,7 +24,7 @@ export function MentionMenuAppPeople() {
       </button>
       <Editor.Root extension={extension} defaultContent="<p>Type @ to see who is on the team.</p><p></p>">
         <Editor.Content aria-label="Mentions of the app's people" className="min-h-24 w-full" />
-        <MentionMenu people={people} group="Team" />
+        <MentionMenu sections={[{ name: "Team", items: people }]} />
       </Editor.Root>
     </div>
   );

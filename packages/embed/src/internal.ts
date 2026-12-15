@@ -1,5 +1,5 @@
-// Package-private: what this package's own `/react` entry shares with its root entry, imported
+// Package-private: what this package's own `/react` and `/markdown` entries and tests share with its root entry, imported
 // there as `#internal` (package.json `imports`). It isn't an export, so it isn't API.
 export { resolveIn } from "./commands";
 export { isBookmarkPending } from "./plugin";
-export { bookmarkPicture, embedFrameAttrs, isSafeEmbedSrc } from "./providers";
+export { bookmarkPicture, embedFrameAttrs, isSafeEmbedSrc, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";

@@ -1,4 +1,5 @@
-import { columnWidthsOf, MIN_COLUMN_WIDTH, previewColumnWidths, setColumnWidths } from "@editor-components/columns";
+import { previewColumnWidths, setColumnWidths } from "@editor-components/columns";
+import { columnWidthsOf, MIN_COLUMN_WIDTH } from "#internal";
 import { isDOMElement } from "@editor-components/core";
 import { useEditable, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";

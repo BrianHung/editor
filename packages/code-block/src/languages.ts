@@ -5,7 +5,7 @@ export interface CodeLanguage {
 }
 
 /** Languages a code block's menu offers. Ids are Shiki's and highlight.js's common ones. */
-export const CODE_LANGUAGES: readonly CodeLanguage[] = [
+export const codeLanguages: readonly CodeLanguage[] = [
   { id: "", label: "Plain text" },
   { id: "bash", label: "Shell" },
   { id: "c", label: "C" },
@@ -70,4 +70,4 @@ export const normalizeLanguage = (language: string | null | undefined): string =
 };
 
 /** What a header shows for a language: its label, or the id itself for one not in the list. */
-export const languageLabel = (id: string): string => CODE_LANGUAGES.find((l) => l.id === id)?.label ?? id;
+export const languageLabel = (id: string): string => codeLanguages.find((l) => l.id === id)?.label ?? id;

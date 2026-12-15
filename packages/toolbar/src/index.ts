@@ -4,7 +4,7 @@ import { type Command, type EditorState, Plugin, PluginKey, type SelectionBookma
 /** What `bubbleMenuOf` reads. */
 export interface BubbleMenuState {
   /**
-   * The selection the toolbar was put away for (`dismissBubbleMenu`), until the selection changes:
+   * The selection the toolbar was put away for (`closeBubbleMenu`), until the selection changes:
    * a bookmark, mapped through every edit, another peer's too, so it stays the same text.
    */
   dismissed: SelectionBookmark | null;
@@ -37,7 +37,7 @@ const focusBubbleMenu: Command = (state, dispatch) => {
  * Put the toolbar away for the selection as it is, until it changes: for a selection the person
  * didn't make, as find leaves its match selected when it closes. Applies while something is selected.
  */
-export const dismissBubbleMenu: Command = (state, dispatch) => {
+export const closeBubbleMenu: Command = (state, dispatch) => {
   const value = key.getState(state);
   if (!value || state.selection.empty) return false;
   dispatch?.(addEffects(state.tr, setState.of({ ...value, dismissed: state.selection.getBookmark() })).setMeta("addToHistory", false));

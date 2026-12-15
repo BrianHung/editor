@@ -5,10 +5,7 @@ import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES, type PageAttrs } from 
 
 export { definePageTitle, type PageTitleOptions, pageTitleOf } from "./title";
 
-export { PAGE_FONTS, type PageAttrs, type PageFont } from "./attrs";
-
-/** Whether a page's icon is an image's URL rather than an emoji. */
-export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);
+export { pageFonts, type PageAttrs, type PageFont } from "./attrs";
 
 /** The page's settings in `state`, with the defaults for any the document doesn't have. */
 export const pageAttrsOf = (state: EditorState): PageAttrs => {

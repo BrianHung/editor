@@ -11,12 +11,12 @@ import {
   facetValue,
   isActive,
   Priority,
-  remote,
+  remoteEffect,
   union,
   withPriority,
+  undo,
 } from "@editor-components/core";
 import { toggleBold } from "@editor-components/extensions/bold";
-import { undo } from "@editor-components/extensions/history";
 import { closeHistory } from "prosemirror-history";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
@@ -673,7 +673,7 @@ test("the mode prop: view and comment are read-only and say so, a remote edit st
   expect(view.state.doc.textContent).toBe("hello");
   expect(changes).toEqual([]);
   await act(async () => {
-    view.dispatch(addEffects(view.state.tr.insertText("!", 6), remote.of(true)));
+    view.dispatch(addEffects(view.state.tr.insertText("!", 6), remoteEffect.of(true)));
   });
   expect(changes).toEqual(["hello!"]);
 

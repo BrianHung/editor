@@ -40,7 +40,7 @@ export type {
   ComposerHandlers,
   ComposerOptions,
   ComposerState,
-  Message,
+  SentMessage,
   SendRule,
   SentAttachment,
   UploadProgress,

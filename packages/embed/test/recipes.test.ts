@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { resolveEmbed } from "../src";
+import { resolveEmbed } from "#internal";
 // The registry's provider recipes, as an app copies them in.
 import { codepen } from "../../../apps/demo/registry/embed-provider-codepen";
 import { figma } from "../../../apps/demo/registry/embed-provider-figma";

@@ -5,7 +5,8 @@ import { acceptAllChanges, changesOf, defineSuggestions, rejectAllChanges } from
 import { Toolbar } from "@editor-components/toolbar/react";
 import { useId, useState } from "react";
 import { BubbleToolbar, toolbarButton } from "@/components/ui/formatting-toolbar";
-import { definePage, openLink, PageEditor } from "@/components/ui/page-editor";
+import { openLink } from "@/components/ui/link-popover";
+import { definePage, PageEditor } from "@/components/ui/page-editor";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";

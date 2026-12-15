@@ -108,8 +108,8 @@ const issueMention = (issue: Issue): Mentionable => ({
 const users: Mentionable[] = people.map((person) => ({
   id: person.id,
   kind: "person",
-  label: person.name,
-  icon: <Avatar name={person.name} size={18} color="#5e6ad2" fontSize={8} />,
+  label: person.label,
+  icon: <Avatar name={person.label} size={18} color="#5e6ad2" fontSize={8} />,
 }));
 const findIssues: MentionSearch = async (query, signal) => (await searchIssues(query, signal)).map(issueMention);
 

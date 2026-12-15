@@ -1,7 +1,7 @@
 "use client";
 
 import { CodeLanguages } from "@brianhung/docs-ui";
-import { pierreLanguage } from "@editor-components/code-highlights/languages";
+import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { PaletteStyle } from "@/components/ui/color-palette";
 
 /**
@@ -10,7 +10,7 @@ import { PaletteStyle } from "@/components/ui/color-palette";
  */
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <CodeLanguages value={pierreLanguage}>
+    <CodeLanguages value={loadLanguage}>
       <PaletteStyle />
       {children}
     </CodeLanguages>

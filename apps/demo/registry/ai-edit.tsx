@@ -15,7 +15,7 @@ import { toolbarButton } from "@/components/ui/formatting-toolbar";
 import { cn } from "@/lib/utils";
 
 /** The edits offered on a selection before anything is typed. */
-export const AI_EDITS = ["Improve writing", "Fix spelling & grammar", "Make shorter", "Make longer", "Simplify language"];
+export const aiEdits = ["Improve writing", "Fix spelling & grammar", "Make shorter", "Make longer", "Simplify language"];
 
 const replies = defineMessageView();
 
@@ -60,7 +60,7 @@ const AiEditContext = createContext<{ open: (view: EditorView) => void } | null>
 export interface AiEditProps {
   /** Where the instruction goes: your route's `DefaultChatTransport`. Its messages are `aiEditPrompt(instruction, selection)`. */
   transport: ChatTransport<UIMessage>;
-  /** The edits offered before anything is typed. Default `AI_EDITS`. */
+  /** The edits offered before anything is typed. Default `aiEdits`. */
   edits?: string[];
   /** Inside: the toolbar that has `AiEdit.Trigger`. */
   children?: ReactNode;
@@ -72,7 +72,7 @@ export interface AiEditProps {
  * Typing filters the edits; Enter on what was typed asks it. Inside an editor whose extension has
  * Markdown rules; put `AiEdit.Trigger` in the toolbar's `actions`.
  */
-function Root({ transport, edits = AI_EDITS, children }: AiEditProps) {
+function Root({ transport, edits = aiEdits, children }: AiEditProps) {
   const [target, setTarget] = useState<{ view: EditorView; anchor: VirtualAnchor; selection: string } | null>(null);
   const filter = useMenuFilter();
   const { messages, sendMessage, regenerate, setMessages, status, stop, error } = useChat({ transport });

@@ -64,7 +64,7 @@ defineCodeBlock();
 ```
 
 - It takes one optional options object, typed `<Feature>Options` and destructured with defaults:
-  `defineBlockIds({ types, generate }: BlockIdsOptions = {})`.
+  `defineBlockIds({ types, generateId }: BlockIdsOptions = {})`.
 - It returns an `Extension`. Combine extensions with `union`, and set their order with
   `withPriority`.
 - Never positional arguments. Where what it defines is keyed by node or mark name, the one argument
@@ -153,7 +153,7 @@ A key a higher keymap handles never reaches a lower one.
   keys, it doesn't write a second send. `command.bind(keys)` binds a named command to other keys in
   place of its defaults (the highest `bind` wins), and `command.bind([])` takes it off them.
 - **A feature's own shortcut is a named command, never a `key` option**: ⌘K is `editLink`, ⌘/
-  `showBlockMenu`, ⌘⌥E `makeInlineMath`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`. A host moves
+  `openBlockMenu`, ⌘⌥E `insertMathInline`, ⌘⇧H `toggleHighlight`, Alt+F10 `focusToolbar`. A host moves
   it with `editLink.bind(["Mod-Shift-k"])` and takes it off with `editLink.bind([])`, the one way to
   rebind every key. What names the key to people (a hint, a tooltip, `aria-keyshortcuts`) reads
   `keysOf(state, command)`, so it says the key the host chose.
@@ -250,7 +250,7 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
 - **Why a log, not the state before.** React draws only the newest of several states dispatched in
   one task, so a plugin view's `update(view, prevState)` can skip a state, and the effects of the
   transaction that made it. So the view records what it applies where it applies it (core's
-  `dispatchTransaction` for a plain view, `logTransactions` (`@editor-components/core/binding`) in one whose state you keep, and
+  `dispatchTransaction` for a plain view, `recordTransactions` (`@editor-components/core/binding`) in one whose state you keep, and
   `Editor.Root`), never in a plugin's `apply`, and when it draws it tells its listeners of each
   dispatch since the state it last told of, then lets go of them. A state holds no state before it,
   nothing is kept without a view, and a state the view was given unrecorded (or more than a hundred
@@ -402,7 +402,7 @@ the packages safe under any collaboration binding:
    local input only.
 4. **Tell remote from local with `isRemoteTransaction(tr, state)`** from core, never by
    `addToHistory`. Local transactions that stay out of undo (selection-only updates, UI state, a
-   normalizer) set `addToHistory: false` too. A binding adds the `remote` effect to the transactions
+   normalizer) set `addToHistory: false` too. A binding adds the `remoteEffect` effect to the transactions
    it dispatches, or is recognised by its own plugin key through the `remoteTransactions` facet;
    never by a plugin's name.
 5. **Map positions through every transaction.** Plugin state that holds positions (a hovered block,

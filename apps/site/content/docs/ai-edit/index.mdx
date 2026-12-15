@@ -96,15 +96,15 @@ export async function POST(request: Request) {
 
 ## Edits
 
-`edits` sets the list shown before anything is typed. `AI_EDITS` is the default:
+`edits` sets the list shown before anything is typed. `aiEdits` is the default:
 
 ```tsx
 import { DefaultChatTransport } from "ai";
-import { AI_EDITS, AiEdit } from "@/components/ai-edit";
+import { aiEdits, AiEdit } from "@/components/ai-edit";
 
 const transport = new DefaultChatTransport({ api: "/api/edit" });
 
-<AiEdit transport={transport} edits={[...AI_EDITS, "Translate to French"]}>
+<AiEdit transport={transport} edits={[...aiEdits, "Translate to French"]}>
   …
 </AiEdit>;
 ```

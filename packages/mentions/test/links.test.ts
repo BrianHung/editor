@@ -1,4 +1,4 @@
-import { addEffects, createState, getHTML, getText, remote, union } from "@editor-components/core";
+import { addEffects, createState, getHTML, getText, remoteEffect, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { pasteLinkAs, pasteLinkChoicesOf } from "@editor-components/extensions/link";
 import { setup } from "@editor-components/test-utils";
@@ -150,7 +150,7 @@ test("a mention another peer put in is theirs to look up: this peer gets its tit
   const { view } = page(resolveLink);
   const { mention } = view.state.schema.nodes;
   if (!mention) throw new Error("No mention node.");
-  view.dispatch(addEffects(view.state.tr.insert(4, mention.create(linkMention(URL))), remote.of(true)));
+  view.dispatch(addEffects(view.state.tr.insert(4, mention.create(linkMention(URL))), remoteEffect.of(true)));
   expect(asked).toEqual([]);
   // The same mention typed here is looked up.
   view.dispatch(view.state.tr.insert(1, mention.create(linkMention(URL))));

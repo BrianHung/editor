@@ -12,7 +12,7 @@ import {
   resolve,
   union,
 } from "@editor-components/core";
-import { logTransactions, rebaseTransaction } from "@editor-components/core/binding";
+import { recordTransactions, rebaseTransaction } from "@editor-components/core/binding";
 import { ProseMirror, reactKeys, useEditorEffect } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import { EditorState, type Transaction } from "prosemirror-state";
@@ -161,7 +161,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
       const result = prev.applyTransaction(tr);
       // Refused (by the mode, or another filter): nothing happened.
       if (result.state === prev) return;
-      logTransactions(this, prev, result);
+      recordTransactions(this, prev, result);
       update(result.state, result.transactions);
       callbacks.current.onStateChange?.(result.state, tr);
       if (result.state.doc !== prev.doc) callbacks.current.onDocChange?.(result.state.doc, result.state);

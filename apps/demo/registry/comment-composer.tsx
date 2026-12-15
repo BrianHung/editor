@@ -1,19 +1,22 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { defineComposer, type Message, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { defineComposer, type SentMessage, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { type Composer, ComposerLabels } from "@editor-components/composer/react";
-import { type Content, type Extension, union } from "@editor-components/core";
+import { type Extension, union } from "@editor-components/core";
 import { Editor, rangeAnchor, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useContext, useMemo, useState } from "react";
 import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
 
+/**
+ * A comment box's editor: a message box where ⌘Enter sends and Enter starts a line, for
+ * `<Editor.Root extension={defineCommentComposer()}>`. Pass your own (`union(defineComposer(),
+ * defineMessage())` for Enter to send) to change its keys or what it takes.
+ */
+export const defineCommentComposer = (): Extension => union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage());
+
 export interface CommentComposerProps extends MessageComposerProps {
-  /** The editor's extension, in place of `union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`. Read once. */
-  extension?: Extension;
-  /** What it starts with: the comment being edited. Read once. */
-  defaultContent?: Content;
   /** Files attached, above the text. */
   attached?: ReactNode;
   /** Before send: attach, emoji. */
@@ -36,35 +39,32 @@ function CommentSend() {
 }
 
 /**
- * A comment box for an issue or a page: an editor of its own, and `MessageComposer`'s parts in it,
- * the text, then its actions, Cancel and send at the end. ⌘Enter sends and Enter starts a line (pass
- * `extension={union(defineComposer(), defineMessage())}` for Enter to send), menus open below the
- * line, and with `editing` and `defaultContent` it starts with the comment, has Cancel and Save, and
- * Escape cancels.
+ * A comment box for an issue or a page, inside an editor of yours as `MessageComposer` is
+ * (`<Editor.Root extension={defineCommentComposer()}>`): `MessageComposer`'s parts in a comment's
+ * arrangement, the text, then its actions, Cancel and send at the end. Menus open below the line, and
+ * with `editing` and the comment as the editor's `defaultContent` it has Cancel and Save, and Escape
+ * cancels.
  */
-export function CommentComposer({ extension, defaultContent, menuSide = "bottom", attached, actions, autoFocus, children, ...props }: CommentComposerProps) {
-  const [made] = useState(() => extension ?? union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage()));
+export function CommentComposer({ menuSide = "bottom", attached, actions, autoFocus, children, ...props }: CommentComposerProps) {
   return (
-    <Editor.Root extension={made} defaultContent={defaultContent}>
-      <MessageComposer menuSide={menuSide} {...props}>
-        {attached && <MessageComposer.Header>{attached}</MessageComposer.Header>}
-        <MessageComposer.Content autoFocus={autoFocus} />
-        <MessageComposer.Footer>
-          <MessageComposer.Start />
-          <MessageComposer.End className="gap-1">
-            {actions}
-            <MessageComposer.Cancel />
-            <CommentSend />
-          </MessageComposer.End>
-        </MessageComposer.Footer>
-        {children}
-      </MessageComposer>
-    </Editor.Root>
+    <MessageComposer menuSide={menuSide} {...props}>
+      {attached && <MessageComposer.Header>{attached}</MessageComposer.Header>}
+      <MessageComposer.Content autoFocus={autoFocus} />
+      <MessageComposer.Footer>
+        <MessageComposer.Start />
+        <MessageComposer.End className="gap-1">
+          {actions}
+          <MessageComposer.Cancel />
+          <CommentSend />
+        </MessageComposer.End>
+      </MessageComposer.Footer>
+      {children}
+    </MessageComposer>
   );
 }
 
 /** A comment sent on the selection, the text it is on still selected in `view`: anchor a thread to it (`addComment`). */
-export type CommentHandler = (view: EditorView, comment: Message) => unknown;
+export type CommentHandler = (view: EditorView, comment: SentMessage) => unknown;
 
 export interface CommentPopoverProps {
   open: boolean;
@@ -101,15 +101,16 @@ export function CommentPopover({ open, onOpenChange, onSend, placeholder = "Add 
           className="z-50"
         >
           <Popover.Popup aria-label="Comment" finalFocus={false} className="w-[min(var(--available-width),24rem)] outline-none">
-            <CommentComposer
-              autoFocus
-              extension={extension}
-              placeholder={placeholder}
-              onSend={(comment) => {
-                if (view) onSend(view, comment);
-                close(true);
-              }}
-            />
+            <Editor.Root extension={extension}>
+              <CommentComposer
+                autoFocus
+                placeholder={placeholder}
+                onSend={(comment) => {
+                  if (view) onSend(view, comment);
+                  close(true);
+                }}
+              />
+            </Editor.Root>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

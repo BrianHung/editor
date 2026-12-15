@@ -34,7 +34,7 @@ export function PageEditorDemo() {
         extension={extension}
         className="pl-10 max-sm:pl-0"
         mentions={mentions}
-        onComment={(view, { text }) => {
+        onCommentSend={(view, { text }) => {
           const { from, to } = view.state.selection;
           setComment(`Comment on “${view.state.doc.textBetween(from, to, " ")}”: ${text}`);
         }}

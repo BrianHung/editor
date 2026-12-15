@@ -1,6 +1,6 @@
 import { defineMarkdown, htmlElement, htmlTag } from "@editor-components/markdown";
-import { defaultMentionKinds, type MentionKind, mentionAttrsOf, mentionText } from "@editor-components/mentions";
-import { dataAttr, OPTIONAL } from "#internal";
+import { defaultMentionKinds, type MentionKind, mentionAttrsOf } from "@editor-components/mentions";
+import { dataAttr, mentionText, OPTIONAL } from "#internal";
 
 /** Options for `defineMentionsMarkdown`. */
 export interface MentionsMarkdownOptions {

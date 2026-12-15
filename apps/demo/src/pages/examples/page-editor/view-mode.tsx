@@ -18,7 +18,7 @@ export function PageEditorViewMode() {
         extension={extension}
         mode={mode}
         className="pl-10"
-        label="Release notes"
+        aria-label="Release notes"
         defaultContent="<h2>Release notes</h2><p>In view mode the page reads like a document: no menus, handles or toolbar. Press Edit to change it.</p><ul><li><p>Faster search</p></li><li><p>Dark mode for embeds</p></li></ul>"
       />
     </div>

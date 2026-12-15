@@ -44,7 +44,7 @@ export const setCodePreview =
  * Code blocks in Mermaid draw their diagram: `attrs.preview` says whether the block shows its code,
  * the diagram or both (`"split"`, what `null` means), kept in the document as `data-preview`. Draw
  * the diagram with `MermaidPreview` from `@editor-components/mermaid/react`, passed to
- * `defineCodeBlockViews({ Preview })`.
+ * `defineCodeBlockViews({ preview })`.
  */
 export function defineMermaid() {
   return defineNodeAttr({
@@ -106,10 +106,10 @@ export function renderMermaid(code: string, { load = () => import("mermaid"), th
 }
 
 /** How far a diagram zooms when expanded: from half to four times the size that fits, a half at a time. */
-export const DIAGRAM_ZOOM = { min: 0.5, max: 4, step: 0.5 } as const;
+export const diagramZoom = { min: 0.5, max: 4, step: 0.5 } as const;
 
-/** The zoom one step in (`1`) or out (`-1`) from `zoom`, within `DIAGRAM_ZOOM`. */
+/** The zoom one step in (`1`) or out (`-1`) from `zoom`, within `diagramZoom`. */
 export function zoomDiagram(zoom: number, dir: -1 | 1): number {
-  const { min, max, step } = DIAGRAM_ZOOM;
+  const { min, max, step } = diagramZoom;
   return Math.min(max, Math.max(min, Math.round((zoom + dir * step) / step) * step));
 }

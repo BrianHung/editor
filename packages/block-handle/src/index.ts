@@ -22,7 +22,7 @@ import type { EditorView } from "prosemirror-view";
 
 /** What `blockHandleOf` reads: what the handle is doing, which only intent (a press, a key) changes. */
 export interface BlockHandleState {
-  /** The block's menu: closed, or opened from the pointer or from the keyboard (`showBlockMenu`). */
+  /** The block's menu: closed, or opened from the pointer or from the keyboard (`openBlockMenu`). */
   menu: "pointer" | "keyboard" | null;
   /** A block is being dragged from the handle. */
   dragging: boolean;
@@ -57,13 +57,13 @@ const openMenu =
   };
 
 /** Open the block's menu, from its handle. */
-export const openBlockMenu: Command = openMenu("pointer");
+export const openBlockMenuAtPointer: Command = openMenu("pointer");
 
 /**
  * Open the menu of the block with the cursor, from the text, putting focus back in the text after:
- * ⌘/. Move it with `showBlockMenu.bind(keys)`, or take it off with `showBlockMenu.bind([])`.
+ * ⌘/. Move it with `openBlockMenu.bind(keys)`, or take it off with `openBlockMenu.bind([])`.
  */
-export const showBlockMenu = defineCommand({ name: "showBlockMenu", keys: ["Mod-/"], priority: Priority.high, fallback: openMenu("keyboard") });
+export const openBlockMenu = defineCommand({ name: "openBlockMenu", keys: ["Mod-/"], priority: Priority.high, fallback: openMenu("keyboard") });
 
 /** Close the block's menu. */
 export const closeBlockMenu: Command = (state, dispatch) => {
@@ -341,9 +341,9 @@ const followEdits = (update: TransactionUpdate) => pluginViewOf(update.view, han
 /**
  * The handle beside the block under the pointer (`blockHoverOf(view)`, outside the state) and its
  * menu and dragging (`blockHandleOf(state)`). The block is mapped through another peer's edit and
- * forgotten when you type. ⌘/ (`showBlockMenu`) opens the menu for the block with the cursor. Needs
+ * forgotten when you type. ⌘/ (`openBlockMenu`) opens the menu for the block with the cursor. Needs
  * `defineBlockActions`. `useBlockHandle` in `/react` reads it.
  */
 export function defineBlockHandle() {
-  return union(definePlugin(plugin), transactionListeners.of(followEdits), showBlockMenu.keymap);
+  return union(definePlugin(plugin), transactionListeners.of(followEdits), openBlockMenu.keymap);
 }

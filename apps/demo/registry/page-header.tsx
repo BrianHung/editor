@@ -2,8 +2,8 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
-import { isImageIcon, PAGE_FONTS, type PageFont } from "@editor-components/page";
-import { PageHeader as Header, type UsePageHeader, usePageAttrs, usePageHeader } from "@editor-components/page/react";
+import { pageFonts, type PageFont } from "@editor-components/page";
+import { PageHeader as Header, isImageIcon, type UsePageHeader, usePageAttrs, usePageHeader } from "@editor-components/page/react";
 import { usePortalContainer } from "@editor-components/react";
 import { type ReactNode, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -35,7 +35,7 @@ const gradient = (label: string, from: string, to: string, angle = 0): PageCover
 });
 
 /** The gallery's covers when `PageHeader` is given none. */
-export const PAGE_COVERS: PageCover[] = [
+export const pageCovers: PageCover[] = [
   gradient("Dawn", "#fbd3e9", "#bb377d", 20),
   gradient("Lagoon", "#a8edea", "#2a7b9b", 0),
   gradient("Meadow", "#d4fc79", "#3a8f5c", 30),
@@ -259,7 +259,7 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
 
 /** Props for `PageHeader`. */
 export interface PageHeaderProps {
-  /** The covers the gallery offers, and Add cover picks from. Default `PAGE_COVERS`. */
+  /** The covers the gallery offers, and Add cover picks from. Default `pageCovers`. */
   covers?: PageCover[];
   className?: string;
 }
@@ -272,7 +272,7 @@ export interface PageHeaderProps {
  * --editor-page-icon-size and --editor-page-icon-overlap (how far it sits over the cover) tokens, and
  * without a cover, --editor-page-header-padding above the buttons and --editor-page-icon-padding above an icon.
  */
-export function PageHeader({ covers = PAGE_COVERS, className }: PageHeaderProps) {
+export function PageHeader({ covers = pageCovers, className }: PageHeaderProps) {
   const page = usePageHeader();
   return (
     <Header.Root value={page} className={cn("group/page-header", className)}>
@@ -370,7 +370,7 @@ export function PageAppearanceItems() {
       <EditorMenuGroup>
         <EditorMenuLabel>Style</EditorMenuLabel>
         <EditorMenuRadioGroup value={page.font} onValueChange={(font: PageFont) => page.set({ font })} className="grid grid-cols-3 gap-1 px-1 pb-1">
-          {PAGE_FONTS.map((font) => (
+          {pageFonts.map((font) => (
             <Menu.RadioItem
               key={font}
               value={font}

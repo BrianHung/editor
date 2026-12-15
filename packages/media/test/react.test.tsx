@@ -1,4 +1,4 @@
-import { addEffects, remote, union } from "@editor-components/core";
+import { addEffects, remoteEffect, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -107,7 +107,7 @@ test("the toolbar sets a share of the column, the alignment and alt text, and ke
 
 /** An image another peer put in and is uploading into, as it arrives here. */
 const remoteUpload = (attrs: Record<string, unknown>) =>
-  act(() => view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.image!.create(attrs)), remote.of(true))));
+  act(() => view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.image!.create(attrs)), remoteEffect.of(true))));
 
 test("an image another peer is uploading keeps its box and says it is uploading, with no button to pick one", async () => {
   const { container } = await mount("<p></p>");

@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { autocompleteOf, type Completion, type CompletionSection, type Option } from "@editor-components/autocomplete";
+import { autocompleteOf, type Completion, type CompletionSection, type CompletionOption } from "@editor-components/autocomplete";
 import { Autocomplete, type UseAutocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { useEditorState, useEditorView, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
 import {
@@ -162,7 +162,7 @@ export function MenuBadge({ children }: { children: ReactNode }) {
 }
 
 /** A row's icon, label (with the match marked), detail, badge and shortcut. */
-export function MenuRow({ option }: { option: Option<MenuCompletion> }) {
+export function MenuRow({ option }: { option: CompletionOption<MenuCompletion> }) {
   const { icon, detail, shortcut, badge } = option.completion;
   return (
     <>
@@ -252,15 +252,12 @@ function useMenu(part: string): MenuState {
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);
 
-/** What `useAutocompleteMenu` returns: `useAutocomplete()`'s list, with `open` saying whether this menu shows. */
-export type UseAutocompleteMenu<C extends Completion = MenuCompletion> = UseAutocomplete<C>;
-
 /**
  * The menu from the nearest `AutocompleteMenu.Root`, for a popover of your own: `open` is whether it
  * shows (its trigger's list is open and has something to show), and the rest is `useAutocomplete()`'s:
  * `anchor` at the query, `popupProps` for the popup, `close()` for `onOpenChange`.
  */
-export function useAutocompleteMenu<C extends MenuCompletion = MenuCompletion>(): UseAutocompleteMenu<C> {
+export function useAutocompleteMenu<C extends MenuCompletion = MenuCompletion>(): UseAutocomplete<C> {
   const { list, open } = useMenu("Root");
   // The list's completions are the sources' own; the app names their type, as for `useAutocomplete<C>()`.
   return useMemo(() => ({ ...(list as UseAutocomplete<C>), open }), [list, open]);
@@ -449,7 +446,7 @@ export interface AutocompleteMenuListProps<C extends MenuCompletion = MenuComple
    * Or the list's content, `AutocompleteMenu.Collection` and anything after it in the list's scroll
    * (a hint such as "Type to search"). Each option's icon, label, detail and shortcut by default.
    */
-  children?: ((option: Option<C>) => ReactNode) | ReactNode;
+  children?: ((option: CompletionOption<C>) => ReactNode) | ReactNode;
 }
 
 /**
@@ -481,7 +478,7 @@ function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove
  * The options, in `List`: each section's under its heading, a line between sections, and a slow
  * source's `Pending` rows at the end of its section. `children` renders each option's `Item`.
  */
-function Collection<C extends MenuCompletion = MenuCompletion>({ children }: { children?: (option: Option<C>) => ReactNode }) {
+function Collection<C extends MenuCompletion = MenuCompletion>({ children }: { children?: (option: CompletionOption<C>) => ReactNode }) {
   const { list, pending } = useMenu("Collection");
   const groups = list.groups.map((group) => ({ section: group.section, options: group.options, pending: false }));
   if (pending && list.pending) {
@@ -508,7 +505,7 @@ function Collection<C extends MenuCompletion = MenuCompletion>({ children }: { c
           <ItemIndex.Provider key={`${option.source}-${option.section?.name ?? ""}-${option.completion.label}-${option.completion.detail ?? ""}`} value={index}>
             {children ? (
               // The list's completions are the sources' own; the app names their type, as for `useAutocomplete<C>()`.
-              children(option as Option<C>)
+              children(option as CompletionOption<C>)
             ) : (
               <Item>
                 <MenuRow option={option} />
@@ -683,7 +680,7 @@ export interface AutocompleteMenuProps<C extends MenuCompletion = MenuCompletion
   /** Classes for the card. */
   className?: string;
   /** A row's content, for completions of your own; by default its icon, label, detail and shortcut (`MenuRow`). */
-  children?: (option: Option<C>) => ReactNode;
+  children?: (option: CompletionOption<C>) => ReactNode;
 }
 
 /**

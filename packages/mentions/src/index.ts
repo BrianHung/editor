@@ -14,9 +14,7 @@ export {
   type MentionKind,
   type MentionSpecOptions,
   mentionAttrsOf,
-  mentionLabel,
   mentionSpec,
-  mentionText,
 } from "./schema";
 
 /** Options for `defineMentions`. */

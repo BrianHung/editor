@@ -3,5 +3,5 @@
  * React, or your own). A plain `EditorView` with core's `dispatchTransaction` needs neither.
  */
 
-export { logTransactions } from "./listen";
+export { recordTransactions } from "./listen";
 export { rebaseTransaction } from "./transaction";

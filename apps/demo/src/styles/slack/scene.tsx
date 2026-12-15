@@ -204,8 +204,8 @@ function Sidebar() {
       </div>
       {people.slice(1, 4).map((p) => (
         <div key={p.id} className="mx-2 flex h-7 items-center gap-2 rounded-[6px] px-2.5 text-[15px]">
-          <span className="flex size-5 items-center justify-center rounded-[4px] bg-[#e8912d] font-bold text-[11px] text-white">{p.name[0]}</span>
-          {p.name}
+          <span className="flex size-5 items-center justify-center rounded-[4px] bg-[#e8912d] font-bold text-[11px] text-white">{p.label[0]}</span>
+          {p.label}
         </div>
       ))}
     </nav>

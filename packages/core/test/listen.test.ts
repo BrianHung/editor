@@ -13,12 +13,12 @@ import {
   dispatchTransaction,
   type Extension,
   onEffect,
-  remote,
+  remoteEffect,
   type TransactionUpdate,
   transactionListeners,
   union,
 } from "../src";
-import { logTransactions } from "../src/binding";
+import { recordTransactions } from "../src/binding";
 
 const nodes = defineNodes({
   doc: { content: "paragraph+" },
@@ -67,7 +67,7 @@ test("a command asked without dispatch, or a state the view never shows, tells n
 /** Apply `tr` as a view whose state is kept elsewhere does (React's): recorded, not yet shown. */
 function applyLogged(v: EditorView, state: EditorView["state"], tr: Transaction) {
   const applied = state.applyTransaction(tr);
-  logTransactions(v, state, applied);
+  recordTransactions(v, state, applied);
   return applied.state;
 }
 
@@ -173,8 +173,8 @@ test("another peer's transaction is heard once where it arrives, without the eff
     onEffect(ping, local),
     transactionListeners.of(({ transactions }) => all.push(...transactions)),
   );
-  // As a binding dispatches what another peer sent: the steps and `remote`, not that peer's effects.
-  v.dispatch(addEffects(v.state.tr.insertText("!"), remote.of(true)));
+  // As a binding dispatches what another peer sent: the steps and `remoteEffect`, not that peer's effects.
+  v.dispatch(addEffects(v.state.tr.insertText("!"), remoteEffect.of(true)));
   expect(all).toHaveLength(1);
   expect(local).not.toHaveBeenCalled();
 });

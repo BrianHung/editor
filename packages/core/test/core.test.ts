@@ -18,9 +18,9 @@ import {
   changedRanges,
   createState,
   isRemoteTransaction,
-  remote,
+  remoteEffect,
   remoteTransactions,
-  textLines,
+  textSlice,
   facets,
   filterDispatch,
   defineInputRule,
@@ -281,7 +281,7 @@ test("isRemoteTransaction: the remote effect, a binding's own mark through remot
     ),
   );
   const tr = () => state.tr.insertText("x", 1);
-  expect(isRemoteTransaction(addEffects(tr(), remote.of(true)), state)).toBe(true);
+  expect(isRemoteTransaction(addEffects(tr(), remoteEffect.of(true)), state)).toBe(true);
   expect(isRemoteTransaction(tr().setMeta(sync, { origin: "peer" }), state)).toBe(true);
   expect(isRemoteTransaction(tr().setMeta(sync, { origin: "here" }), state)).toBe(false);
   // Only the binding's own key: another plugin of the same name is not it.
@@ -405,9 +405,9 @@ test("getText reads a leaf as its leafText, a line break as a newline, and any o
   expect(getText(doc)).toBe("hi @Grace\nok\n\nnext");
 });
 
-test("textLines makes a paragraph a line, blank lines kept, open to join the text around it", () => {
+test("textSlice makes a paragraph a line, blank lines kept, open to join the text around it", () => {
   const { schema } = resolve(defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "inline*", group: "block" }, text: { group: "inline" } }));
-  const slice = textLines(schema, "one\r\n\r\n  two\nthree");
+  const slice = textSlice(schema, "one\r\n\r\n  two\nthree");
   expect(slice.content.toString()).toBe('<paragraph("one"), paragraph, paragraph("  two"), paragraph("three")>');
   expect([slice.openStart, slice.openEnd]).toEqual([1, 1]);
 });

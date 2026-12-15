@@ -6,7 +6,7 @@ import type { CodeBlockOptions } from "@editor-components/code-block";
 import { defineCodeBlockViews, useCodeBlock } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { defineColumns } from "@editor-components/columns";
-import { pierreLanguage } from "@editor-components/code-highlights/languages";
+import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { type Content as DocContent, type EditorMode, enter, type Extension, union } from "@editor-components/core";
 import type { BlockKeysOptions } from "@editor-components/extensions/block-keys";
 import { leaveQuote } from "@editor-components/extensions/blockquote";
@@ -27,7 +27,6 @@ import { definePageMarkdown } from "@editor-components/page/markdown";
 import { defineTableMarkdown } from "@editor-components/table/markdown";
 import { defineTableOfContentsMarkdown } from "@editor-components/toc/markdown";
 import type { Palette } from "@editor-components/extensions/color";
-import { openLinkEditor } from "@editor-components/link-popover";
 import { defineEmbed, type EmbedOptions } from "@editor-components/embed";
 import { defineEmbedViews } from "@editor-components/embed/react";
 import { defineEmoji } from "@editor-components/emoji";
@@ -70,7 +69,7 @@ import { ImageControls } from "@/components/ui/image-controls";
 import { PasteMenu } from "@/components/ui/paste-menu";
 import { cn } from "@/lib/utils";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";
-import { LinkPopover, type LinkSuggestion } from "@/components/ui/link-popover";
+import { LinkPopover, type LinkSuggestion, openLink } from "@/components/ui/link-popover";
 import { LinkPreview, type LinkPreviewTarget } from "@/components/ui/link-preview";
 import { MentionMenu, type MentionSection } from "@/components/ui/mention-menu";
 import { MathEditor } from "@/components/ui/math-editor";
@@ -235,11 +234,11 @@ export function definePage({
     // -> becomes →.
     defineTypography(),
     // Line numbers show where a style sets --editor-code-line-numbers-display.
-    defineCodeBlockViews({ Header: CodeHeader, Preview: MermaidPreview, lineNumbers: true }),
+    defineCodeBlockViews({ header: CodeHeader, preview: MermaidPreview, lineNumbers: true }),
     // A Mermaid code block draws its diagram; Mermaid loads with the first one.
     defineMermaid(),
     // Code colors are `--editor-code-*` variables, so a style restyles code with CSS.
-    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),
+    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, options: { theme: cssVariablesTheme } }),
     defineTable(),
     defineFind(),
     defineMath(math),
@@ -282,9 +281,6 @@ export const commentOnBlock = (onComment: (view: EditorView) => void) => (block:
   view.dispatch(view.state.tr.setSelection(TextSelection.between(doc.resolve(block.from), doc.resolve(block.to))));
   onComment(view);
 };
-
-/** The link popover's field, for the selection: a toolbar's Link button. */
-export const openLink = (view: EditorView) => openLinkEditor(view.state, view.dispatch, view);
 
 /** Props for `PageEditor.Root`. */
 export interface PageEditorRootProps {
@@ -367,28 +363,27 @@ function Controls({ linkSuggestions, mediaBreakout = true }: PageEditorControlsP
   );
 }
 
-/** Comment opening a composer of the host's own, for the selection in `view`. */
-export interface OwnComposer {
-  open: (view: EditorView) => void;
-}
-
 export interface PageEditorProps extends Omit<PageEditorRootProps, "children">, PageEditorControlsProps {
   className?: string;
-  /** The text's accessible name. */
-  label?: string;
+  /** The text's accessible name. "Page text" by default. */
+  "aria-label"?: string;
   /**
    * What the `@` menu offers after the days: people and pages, each a section listed or searched
    * for (`MentionSection`). Only days when unset.
    */
   mentions?: MentionSection[];
   /**
-   * A comment written on the selection: Comment in the toolbar, and in each block's menu (the
-   * block's text selected first), opens a box under the text (`CommentPopover`), and sending calls
-   * this with the text still selected in `view`. Anchor a thread to it (`addComment` from
-   * `@editor-components/comments`). `{ open }` opens a composer of your own instead, a thread in
-   * the margin say. No Comment when unset.
+   * Comment, in the toolbar and in each block's menu (the block's text selected first), opens a box
+   * under the text (`CommentPopover`), and sending calls this with the text still selected in `view`.
+   * Anchor a thread to it (`addComment` from `@editor-components/comments`).
    */
-  onComment?: CommentHandler | OwnComposer;
+  onCommentSend?: CommentHandler;
+  /**
+   * Comment, in the toolbar and in each block's menu, calls this with the text selected in `view`,
+   * to open a composer of your own (a thread in the margin, say) in place of the box under the text.
+   * No Comment when neither this nor `onCommentSend` is set.
+   */
+  onComment?: (view: EditorView) => void;
   /** The colors the toolbar's and the block menu's Color offer. Default `palette` from color-palette. */
   palette?: Palette;
   /** More parts inside the editor: an `EmojiPickerButton`, a page outline. */
@@ -417,16 +412,17 @@ function Page({
   onDocChange,
   mode,
   className,
-  label,
+  "aria-label": label,
   mentions,
   onComment,
+  onCommentSend,
   palette,
   linkSuggestions,
   mediaBreakout,
   children,
 }: PageEditorProps) {
   const [commenting, setCommenting] = useState(false);
-  const comment = onComment && (typeof onComment === "function" ? () => setCommenting(true) : onComment.open);
+  const comment = onComment ?? (onCommentSend && (() => setCommenting(true)));
   return (
     <Root extension={extension} defaultContent={defaultContent} onDocChange={onDocChange} mode={mode}>
       <Content className={className} aria-label={label} />
@@ -436,7 +432,7 @@ function Page({
       <BlockHandle palette={palette} onComment={comment && commentOnBlock(comment)} />
       <EmojiMenu />
       <BubbleToolbar onLink={openLink} onComment={comment} palette={palette} />
-      {typeof onComment === "function" && <CommentPopover open={commenting} onOpenChange={setCommenting} onSend={onComment} />}
+      {!onComment && onCommentSend && <CommentPopover open={commenting} onOpenChange={setCommenting} onSend={onCommentSend} />}
       <Controls linkSuggestions={linkSuggestions} mediaBreakout={mediaBreakout} />
       {children}
     </Root>

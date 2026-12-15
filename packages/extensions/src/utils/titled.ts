@@ -5,7 +5,7 @@ import type { Node } from "prosemirror-model";
  * (a paragraph, then anything), a flat list's item (in prosemirror-flat-list's `flatList` group) or
  * a toggle heading. A quote or callout takes any block first.
  */
-export function titled(wrapper: Node) {
+export function hasTitle(wrapper: Node) {
   if (wrapper.type.isInGroup("flatList")) return true;
   const start = wrapper.type.contentMatch;
   const after = wrapper.firstChild && start.matchType(wrapper.firstChild.type);

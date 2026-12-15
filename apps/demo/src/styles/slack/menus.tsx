@@ -1,4 +1,4 @@
-import type { CompletionContext, CompletionResult, CompletionSource, Option } from "@editor-components/autocomplete";
+import type { CompletionContext, CompletionResult, CompletionSource, CompletionOption } from "@editor-components/autocomplete";
 import { SFMegaphone } from "sf-symbols-lib/monochrome/SFMegaphone";
 import { SFNumber } from "sf-symbols-lib/monochrome/SFNumber";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
@@ -18,7 +18,7 @@ export interface Member {
 /** The scene's workspace: you are Ada; Alan and Margaret are away. */
 export const MEMBERS: Member[] = people.map((p) => ({
   id: p.id,
-  name: p.name,
+  name: p.label,
   detail: p.detail,
   presence: p.id === "alan" || p.id === "margaret" ? "away" : "active",
   you: p.id === "ada",
@@ -171,7 +171,7 @@ function Presence({ presence }: { presence: Member["presence"] }) {
   );
 }
 
-function Row({ option }: { option: Option<SlackOption> }) {
+function Row({ option }: { option: CompletionOption<SlackOption> }) {
   const c = option.completion;
   const { member } = c;
   if (member) {

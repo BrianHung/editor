@@ -23,7 +23,7 @@ export function IssueEditorDemo() {
         <PageEditor
           extension={extension}
           className="pl-10"
-          label="Issue"
+          aria-label="Issue"
           mentions={[
             { name: "People", items: mentionable.filter((m) => m.kind === "person") },
             { name: "Issues", items: mentionable.filter((m) => m.kind === "issue") },

@@ -126,7 +126,7 @@ function atCodeEnd(state: EditorState) {
  * Enter on a second blank line at the end of a code block leaves it: the blank lines go, and a
  * paragraph starts after the block (after its figure, when it has a caption).
  */
-export const leaveCodeOnBlankLines: Command = (state, dispatch, view) =>
+export const leaveCodeAfterBlankLines: Command = (state, dispatch, view) =>
   !!atCodeEnd(state)?.textContent.endsWith("\n\n") && leaveDropping(2)(state, dispatch, view);
 
 /**
@@ -134,7 +134,7 @@ export const leaveCodeOnBlankLines: Command = (state, dispatch, view) =>
  * Markdown: the fence goes, and a paragraph starts after the block, or, in a block that held only
  * the fence, takes its place.
  */
-export const leaveCodeOnFence: Command = (state, dispatch, view) => {
+export const leaveCodeAfterFence: Command = (state, dispatch, view) => {
   const fence = /(?:^|\n)```$/.exec(atCodeEnd(state)?.textContent ?? "");
   if (!fence) return false;
   return (fence.index === 0 ? sequence(dropBefore(fence[0].length), codeBlockToParagraph) : leaveDropping(fence[0].length))(state, dispatch, view);
@@ -144,7 +144,7 @@ export const leaveCodeOnFence: Command = (state, dispatch, view) => {
  * ↓ on the last line of a code block that ends the document starts a paragraph after it: there is
  * nowhere else for the caret to go, and a gap cursor can't follow text.
  */
-export const leaveCodeDown: Command = (state, dispatch, view) => {
+export const leaveCodeBelow: Command = (state, dispatch, view) => {
   const { $head, empty } = state.selection;
   if (!empty || !isCodeBlock($head.parent) || $head.parent.textContent.includes("\n", $head.parentOffset)) return false;
   const after = afterCode($head);

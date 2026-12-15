@@ -1,7 +1,9 @@
-import { isImageIcon } from "@editor-components/page";
 import { type ComponentPropsWithoutRef, createContext, type KeyboardEvent, type ReactNode, type RefObject, useContext, useMemo, useRef } from "react";
 import { mergeProps, useMove } from "react-aria";
 import type { UsePageHeader } from "./use-page-header";
+
+/** Whether a page's icon is an image's URL rather than an emoji: what the header draws it as. */
+export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);
 
 /** The words the header's parts say, for another language: wrap the editor in `<PageHeaderLabels.Provider value={…}>`. */
 export interface PageHeaderLabels {

@@ -74,7 +74,7 @@ export function TurnIntoList() {
 }
 ```
 
-`useBlockTypes()` is the block types the editor offers; `useBlockChoices()` is the same as rows, in Turn into's order (`TURN_INTO_ORDER`), each with a label and an icon. `currentChoice(state, choices)` is the row the selection is in. All three come from the file this page adds, not the package:
+`useBlockTypes()` is the block types the editor offers; `useBlockChoices()` is the same as rows, in Turn into's order (`turnIntoOrder`), each with a label and an icon. `currentChoice(state, choices)` is the row the selection is in. All three come from the file this page adds, not the package:
 
 ```tsx
 import { currentChoice, useBlockChoices, useBlockTypes } from "@/components/ui/block-types";

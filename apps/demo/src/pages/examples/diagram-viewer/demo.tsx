@@ -10,5 +10,5 @@ const content = `
 `;
 
 export function DiagramViewerDemo() {
-  return <PageEditor defaultContent={content} label="Diagram viewer demo" className="w-full max-w-xl pl-12" />;
+  return <PageEditor defaultContent={content} aria-label="Diagram viewer demo" className="w-full max-w-xl pl-12" />;
 }

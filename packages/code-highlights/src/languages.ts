@@ -200,7 +200,7 @@ const languages: Record<string, () => Promise<{ default: Language }>> = {
  * One language's lexer from `@pierre/highlights/langs`, by name or alias: pass it as
  * `defineCodeHighlights`'s `loadLanguage`. Each language is its own chunk, loaded when a block uses it.
  */
-export function pierreLanguage(name: string): Promise<{ default: Language }> {
+export function loadLanguage(name: string): Promise<{ default: Language }> {
   const load = Object.hasOwn(languages, name) ? languages[name] : undefined;
   return load ? load() : Promise.reject(new Error(`No @pierre/highlights language "${name}"`));
 }

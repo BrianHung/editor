@@ -16,7 +16,7 @@ function setup(content: string, names = ["a", "b"], without: string[] = []) {
   const extensions = Object.fromEntries(
     names.map((name) => {
       const mine: string[] = (minted[name] = []);
-      const ids = defineBlockIds({ generate: () => mine[mine.push(`${name}${mine.length + 1}`) - 1]! });
+      const ids = defineBlockIds({ generateId: () => mine[mine.push(`${name}${mine.length + 1}`) - 1]! });
       return [name, union(defineBasicExtension(), without.includes(name) ? idAttrOnly : ids)];
     }),
   );

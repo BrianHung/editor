@@ -6,13 +6,12 @@ import type { CompletionSource } from "./types";
 
 export type { AnnouncedList, CompletionAnnouncements } from "./announce";
 export { CompletionContext } from "./context";
-export { type Match, type MatchRanges, match } from "./match";
+export { type LabelMatch, type LabelMatchRanges, matchLabel } from "./match";
 export {
   acceptCompletion,
   acceptCompletionAt,
   closeCompletion,
   type CompletionListOptions,
-  completionOptionId,
   highlightCompletion,
   openCompletion,
   openCompletionWith,
@@ -22,7 +21,7 @@ export type { AutocompleteOptions } from "./config";
 export { completionKeys } from "./keys";
 export type { AutocompleteState } from "./active";
 export { autocompleteOf } from "./state";
-export type { Completion, CompletionResult, CompletionSection, CompletionSource, Option } from "./types";
+export type { Completion, CompletionResult, CompletionSection, CompletionSource, CompletionOption } from "./types";
 
 // The plugin, which editors of one configuration may share, reading its sources and options from the state, and the
 // open list's keys. Both go before any other Enter, Tab or arrow, so a source added later (a menu's

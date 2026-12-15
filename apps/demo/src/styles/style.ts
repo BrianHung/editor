@@ -1,5 +1,5 @@
 import type { Palette } from "@editor-components/extensions/color";
-import type { Message } from "@editor-components/composer";
+import type { SentMessage } from "@editor-components/composer";
 import type { ComponentType, ReactNode } from "react";
 import type { MentionSection } from "@/components/ui/mention-menu";
 
@@ -32,8 +32,8 @@ export interface Style {
 export interface StyleComposerProps {
   placeholder?: string;
   /** Gets the message: its text, and its document for showing it with its marks and mentions. */
-  onSend: (message: Message) => void;
-  /** Menus: `<MentionMenu people={…} />` or `<MentionMenu sections={…} />`. */
+  onSend: (message: SentMessage) => void;
+  /** Menus: `<MentionMenu sections={…} />`. */
   children?: ReactNode;
   /** A reply is streaming in: the box shows Stop in Send's place, which calls `onStop`. */
   streaming?: boolean;

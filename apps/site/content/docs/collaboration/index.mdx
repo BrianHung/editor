@@ -134,7 +134,7 @@ A name fades a few seconds after its person stops moving or typing (`idleAfter`,
 
 ## Plugins that write
 
-A plugin that writes in `appendTransaction` (an id, a normalized attribute) runs on every peer, so it skips a collaborator's edits and leaves the writing to the peer that made them. `isRemoteTransaction(tr, state)` from `@editor-components/core` tells them apart. A binding that dispatches another peer's edits itself adds the `remote` effect to them (`addEffects(tr, remote.of(true))`); one that marks them its own way is recognised by its own plugin key through the `remoteTransactions` facet, as the Yjs and Loro examples above do. @automerge/prosemirror marks its transactions only with `addToHistory: false`, which local edits kept out of undo carry too, so they aren't told apart.
+A plugin that writes in `appendTransaction` (an id, a normalized attribute) runs on every peer, so it skips a collaborator's edits and leaves the writing to the peer that made them. `isRemoteTransaction(tr, state)` from `@editor-components/core` tells them apart. A binding that dispatches another peer's edits itself adds the `remoteEffect` effect to them (`addEffects(tr, remoteEffect.of(true))`); one that marks them its own way is recognised by its own plugin key through the `remoteTransactions` facet, as the Yjs and Loro examples above do. @automerge/prosemirror marks its transactions only with `addToHistory: false`, which local edits kept out of undo carry too, so they aren't told apart.
 
 ## Turning it on and off
 

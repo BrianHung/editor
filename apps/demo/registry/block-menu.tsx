@@ -1,8 +1,8 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { BLOCK_ID, findBlock } from "@editor-components/block-ids";
-import { CODE_LANGUAGES, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
+import { findBlock } from "@editor-components/block-ids";
+import { codeLanguages, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
 import { defineKeymap, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlock } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf, type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
@@ -200,7 +200,7 @@ export interface BlockMenuItemsProps extends BlockMenuKeysOptions {
 const defaultLink = (id: string) => `${location.origin}${location.pathname}${location.search}#${id}`;
 
 /** The block's id, when the editor gives blocks ids. */
-const idOf = (state: EditorState, block: BlockRange) => (state.doc.nodeAt(block.from)?.attrs[BLOCK_ID] as string | null | undefined) ?? null;
+const idOf = (state: EditorState, block: BlockRange) => (state.doc.nodeAt(block.from)?.attrs.id as string | null | undefined) ?? null;
 
 /** The range of the top-level block at the selection, for keys that act on it without the menu. */
 function blockAtSelection(state: EditorState): BlockRange | null {
@@ -548,7 +548,7 @@ function LanguageSubmenu({
                 run(setCodeLanguage(id, block.from));
               }}
             >
-              {CODE_LANGUAGES.map((l) => (
+              {codeLanguages.map((l) => (
                 <EditorMenuRadioItem key={l.id} value={l.id} closeOnClick>
                   {l.label}
                 </EditorMenuRadioItem>

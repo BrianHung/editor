@@ -1,6 +1,6 @@
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { type Command, NodeSelection, Selection, TextSelection } from "prosemirror-state";
-import { titled } from "@editor-components/extensions/block-types";
+import { hasTitle } from "@editor-components/extensions/block-types";
 import { removeBlocks } from "./commands";
 
 type Dir = "up" | "down" | "left" | "right";
@@ -71,7 +71,7 @@ const backspace: Command = (state, dispatch) => {
   const columnEnd = columnBefore($cursor, depth);
   if (columnEnd === null) return false;
   if (depth) {
-    for (let d = depth; d < $cursor.depth; d++) if ($cursor.index(d) > 0 || (d > depth && titled($cursor.node(d)))) return false;
+    for (let d = depth; d < $cursor.depth; d++) if ($cursor.index(d) > 0 || (d > depth && hasTitle($cursor.node(d)))) return false;
     // The line goes with each wrapper it is all of. Where that would leave the next one up without
     // the block it must start with (a list item's title, with lines under it), its own Backspace runs.
     let d = $cursor.depth - 1;

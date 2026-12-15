@@ -1,5 +1,4 @@
-import { createState, defineMode, defineNodeAttr, parseContent, sequence, union } from "@editor-components/core";
-import { redo, undo } from "@editor-components/extensions/history";
+import { createState, defineMode, defineNodeAttr, parseContent, sequence, union, redo, undo } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
@@ -13,7 +12,6 @@ import {
   currentChangeOf,
   defineReview,
   defineSuggestions,
-  diffBlocks,
   proposeEdit,
   rejectAllChanges,
   rejectChange,
@@ -21,7 +19,7 @@ import {
   selectChange,
   showReview,
 } from "../src";
-import { reviewBaseOf } from "../src/review";
+import { diffBlocks, reviewBaseOf } from "#internal";
 
 const extension = union(defineBasicExtension(), defineReview());
 const schema = createState(extension).schema;

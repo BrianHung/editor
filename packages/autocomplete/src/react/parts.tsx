@@ -1,5 +1,6 @@
 import { type ComponentPropsWithoutRef, createContext, type ReactNode, useContext, useId, useLayoutEffect, useMemo, useRef } from "react";
-import { type Completion, completionOptionId, type Option } from "@editor-components/autocomplete";
+import type { Completion, CompletionOption } from "@editor-components/autocomplete";
+import { completionOptionId } from "#internal";
 import { keepFocus, type UseAutocomplete } from "./use-autocomplete";
 import { useCompletionList } from "./use-completion-list";
 
@@ -163,7 +164,7 @@ export function Label({
   ...props
 }: {
   /** The option whose label it shows, as `Autocomplete.List` gives it. */
-  option: Option;
+  option: CompletionOption;
 } & ComponentPropsWithoutRef<"span">) {
   const { completion, match } = option;
   if (completion.displayLabel !== undefined || !match.length) return <span {...props}>{completion.displayLabel ?? completion.label}</span>;

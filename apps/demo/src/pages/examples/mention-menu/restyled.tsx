@@ -4,13 +4,13 @@ import { defineMentions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { Editor } from "@editor-components/react";
 import type { CSSProperties } from "react";
-import { MentionMenu, type Person } from "@/components/ui/mention-menu";
+import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 
 const extension = union(defineBasicExtension(), defineMentions(), defineMentionViews());
 
-const people: Person[] = [
-  { id: "ada", name: "Ada Lovelace", detail: "Engineering" },
-  { id: "grace", name: "Grace Hopper", detail: "Compilers" },
+const people: Mentionable[] = [
+  { id: "ada", kind: "person", label: "Ada Lovelace", detail: "Engineering" },
+  { id: "grace", kind: "person", label: "Grace Hopper", detail: "Compilers" },
 ];
 
 const tokens = {
@@ -31,7 +31,7 @@ export function MentionMenuRestyled() {
         defaultContent={`<p>Ask <span data-node="mention" data-kind="person" data-id="ada" data-label="Ada Lovelace">@Ada Lovelace</span> to review it, or type @ for the menu.</p>`}
       >
         <Editor.Content aria-label="Restyled mentions" className="min-h-24 w-full" />
-        <MentionMenu people={people} />
+        <MentionMenu sections={[{ items: people }]} />
       </Editor.Root>
     </div>
   );

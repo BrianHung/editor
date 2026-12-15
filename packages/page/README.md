@@ -32,7 +32,7 @@ pageAttrsOf(view.state).font; // "serif"
 | `fullWidth`     | `false`     | The text column widens to the page, less its gutters.                |
 | `cover`         | `null`      | An image's URL, drawn across the top of the page.                    |
 | `coverPosition` | `50`        | Which part of a tall cover shows, from `0` (its top) to `100`.       |
-| `icon`          | `null`      | An emoji, or an image's URL (`isImageIcon`).                         |
+| `icon`          | `null`      | An emoji, or an image's URL (`isImageIcon`, in `/react`).            |
 | `font`          | `"default"` | The text's typeface: `"default"`, `"serif"` or `"mono"`.             |
 | `smallText`     | `false`     | The text is set a size smaller.                                      |
 

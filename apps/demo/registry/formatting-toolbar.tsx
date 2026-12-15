@@ -11,8 +11,19 @@ import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { createContext, type ReactElement, type ReactNode, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { type BlockChoice, type BlockLooks, currentChoice, LIST_TYPES, useBlockChoices } from "@/components/ui/block-types";
+import {
+  type ComponentProps,
+  createContext,
+  type ReactElement,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { type BlockChoice, type BlockLooks, currentChoice, listTypes, useBlockChoices } from "@/components/ui/block-types";
 import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -40,7 +51,12 @@ export const toolbarButton =
   "inline-flex h-(--editor-toolbar-button-size) min-w-(--editor-toolbar-button-size) items-center justify-center gap-0.5 rounded-editor-toolbar-button px-1 text-editor-toolbar-foreground outline-none transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-[var(--editor-toolbar-hover-foreground,var(--editor-toolbar-foreground))] focus-visible:editor-focus-ring aria-disabled:opacity-40 data-active:bg-[var(--editor-toolbar-active-background,var(--editor-toolbar-hover))] data-active:text-editor-toolbar-active data-active:hover:bg-[var(--editor-toolbar-active-hover,var(--editor-toolbar-hover))] data-popup-open:bg-editor-toolbar-hover";
 const icon = "size-(--editor-toolbar-icon-size)";
 /** A line between groups of toolbar buttons. */
-export const toolbarSeparator = "mx-0.5 my-1 w-px self-stretch bg-editor-toolbar-border";
+const toolbarSeparator = "mx-0.5 my-1 w-px self-stretch bg-editor-toolbar-border";
+
+/** A line between groups of buttons, in the toolbar's border color: `Toolbar.Separator`, styled. */
+export function ToolbarSeparator({ className, ...props }: ComponentProps<typeof Toolbar.Separator>) {
+  return <Toolbar.Separator className={cn(toolbarSeparator, className)} {...props} />;
+}
 
 /** A button's tooltip from its title, "Bold ⌘B": the words, then each key of the last word in its own box. */
 function Hint({ title, children }: { title: string; children: ReactElement }) {
@@ -139,7 +155,7 @@ export function BlockTypeButton({ id, title }: BlockTypeButtonProps) {
 
 /** A button for each list the editor has: bulleted, numbered, to-do. */
 export function ListButtons() {
-  return LIST_TYPES.map((id) => <BlockTypeButton key={id} id={id} />);
+  return listTypes.map((id) => <BlockTypeButton key={id} id={id} />);
 }
 
 /** What marks a menu as part of the bubble toolbar, so focus moving into it doesn't close the toolbar. */
@@ -474,7 +490,7 @@ function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<Bub
   return (
     <>
       <BlockMenu label="Turn into" trigger={(current) => <span className="px-0.5 text-(length:--editor-menu-font-size)">{current?.label ?? "Aa"}</span>} />
-      <Toolbar.Separator className={toolbarSeparator} />
+      <ToolbarSeparator />
       <Toolbar.Group aria-label="Text style" className="flex items-center gap-(--editor-toolbar-gap)">
         <MarkButtons marks={marks} />
         {onLink && <LinkButton onLink={onLink} />}
@@ -482,19 +498,19 @@ function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<Bub
         <ColorMenu palette={palette} className={toolbarButton} partProps={partProps} />
         <ClearFormattingButton />
       </Toolbar.Group>
-      <Toolbar.Separator className={toolbarSeparator} />
+      <ToolbarSeparator />
       <Toolbar.Group aria-label="Blocks" className="flex items-center gap-(--editor-toolbar-gap)">
         <QuoteButton />
         <CodeBlockButton />
         <BlockMenu
           label="List"
-          ids={LIST_TYPES}
+          ids={listTypes}
           trigger={(current) => (current?.icon ? <current.icon className={icon} /> : <EditorIcons.bulletList className={icon} />)}
         />
       </Toolbar.Group>
       {(onComment || actions) && (
         <>
-          <Toolbar.Separator className={toolbarSeparator} />
+          <ToolbarSeparator />
           <Toolbar.Group aria-label="Actions" className="flex items-center gap-(--editor-toolbar-gap)">
             {onComment && <CommentButton onComment={onComment} />}
             {actions}

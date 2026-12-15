@@ -1,6 +1,5 @@
-import { defineMode, type EditorMode, Priority, setMode, union, withPriority } from "@editor-components/core";
+import { defineMode, type EditorMode, Priority, setMode, union, withPriority, redo, undo } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
-import { redo, undo } from "@editor-components/extensions/history";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { sendableSteps } from "prosemirror-collab";
 import { closeHistory, redoDepth, undoDepth } from "prosemirror-history";
@@ -14,11 +13,11 @@ import {
   defineSuggestions,
   hideReview,
   proposeEdit,
-  redoAccept,
+  redoAcceptChange,
   rejectAllChanges,
   rejectChange,
   showReview,
-  undoAccept,
+  undoAcceptChange,
 } from "../src";
 import { reviewBaseOf, reviewOf } from "../src/review";
 
@@ -111,19 +110,19 @@ test("an accept taken back, then an edit made before it: redo makes the edit aga
   expect(ids()).toEqual(["changed:1:1"]);
 });
 
-test("undoAccept and redoAccept take back and make again the last accept, whatever was done since", () => {
+test("undoAcceptChange and redoAcceptChange take back and make again the last accept, whatever was done since", () => {
   current = setup(extension, "<p>Hello brave world</p><p>Other</p>");
   const { run, view, doc } = current;
   run(showReview("<p>Hello world</p><p>Other</p>"));
   run(acceptChange("changed:0:0"));
   view.dispatch(view.state.tr.insertText("!", view.state.doc.content.size - 1));
-  expect(run(undoAccept)).toBe(true);
+  expect(run(undoAcceptChange)).toBe(true);
   expect(ids()).toEqual(["changed:0:0", "changed:1:1"]);
   expect(doc()).toBe('doc(paragraph("Hello brave world"), paragraph("Other!"))');
-  expect(run(undoAccept)).toBe(false);
-  expect(run(redoAccept)).toBe(true);
+  expect(run(undoAcceptChange)).toBe(false);
+  expect(run(redoAcceptChange)).toBe(true);
   expect(ids()).toEqual(["changed:1:1"]);
-  expect(run(redoAccept)).toBe(false);
+  expect(run(redoAcceptChange)).toBe(false);
 });
 
 test("accepting changes no document: no step, no doc change, nothing for a listener or a peer", () => {
@@ -343,7 +342,7 @@ test("random accepts, edits, undos and redos: an accept is never taken back by â
         if (view.state.doc.resolve(at).parent.inlineContent) view.dispatch(view.state.tr.insertText(String(i % 10), at));
       } else if (choice === 3) run(undo);
       else if (choice === 4) run(redo);
-      else run(random(2) ? undoAccept : redoAccept);
+      else run(random(2) ? undoAcceptChange : redoAcceptChange);
       const after = reviewOf(view.state)!;
       if (after.done.length > review.done.length && !after.undone.length && review.undone.length !== after.undone.length + 1) {
         // An accept.

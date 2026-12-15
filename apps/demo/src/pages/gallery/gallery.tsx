@@ -15,7 +15,8 @@ import { SlashMenu } from "@/components/ui/slash-menu";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
-import { definePage, openLink, PageEditor } from "@/components/page-editor";
+import { openLink } from "@/components/ui/link-popover";
+import { definePage, PageEditor } from "@/components/page-editor";
 import { registrySource, STYLES, type Style, type StyleComposerProps, type StyleId, styleById, styleSource } from "@/styles";
 import { SceneFlush, StylePortal } from "@/styles/kit";
 import { people } from "@/styles/people";
@@ -113,7 +114,7 @@ const flatPage = definePage({ lists: "flat" });
 
 /** The `@` menu with what the style's own lists: users and issues, people and pages. */
 function StyleMentions({ appStyle }: { appStyle: Style }) {
-  return appStyle.mentions ? <MentionMenu sections={appStyle.mentions} /> : <MentionMenu people={people} />;
+  return appStyle.mentions ? <MentionMenu sections={appStyle.mentions} /> : <MentionMenu sections={[{ items: people }]} />;
 }
 
 const SAMPLES = {
@@ -199,8 +200,8 @@ export function GalleryPage() {
           appStyle={appStyle}
           previewClassName="justify-start gap-6 pl-14"
         >
-          <PageEditor defaultContent={SAMPLES.lists} label={`${appStyle.label} nested lists`} />
-          <PageEditor extension={flatPage} defaultContent={SAMPLES.lists} label={`${appStyle.label} flat lists`} />
+          <PageEditor defaultContent={SAMPLES.lists} aria-label={`${appStyle.label} nested lists`} />
+          <PageEditor extension={flatPage} defaultContent={SAMPLES.lists} aria-label={`${appStyle.label} flat lists`} />
         </GalleryCard>
         <GalleryCard
           title="Message composer"
@@ -241,7 +242,7 @@ export function GalleryPage() {
           appStyle={appStyle}
           previewClassName="justify-start pb-[340px] pl-14"
         >
-          <PageEditor defaultContent={SAMPLES.slash} label={`${appStyle.label} slash menu sample`}>
+          <PageEditor defaultContent={SAMPLES.slash} aria-label={`${appStyle.label} slash menu sample`}>
             <TypeOnMount text="/" />
           </PageEditor>
         </GalleryCard>

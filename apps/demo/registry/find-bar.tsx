@@ -4,7 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { Find, useFind } from "@editor-components/find/react";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { useEditorView, usePortalContainer } from "@editor-components/react";
-import { dismissBubbleMenu } from "@editor-components/toolbar";
+import { closeBubbleMenu } from "@editor-components/toolbar";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
@@ -97,7 +97,7 @@ export function FindBar({ replace = true, className }: FindBarProps) {
     if (!view || from === undefined) return;
     queueMicrotask(() => {
       const { selection } = view.state;
-      if (!view.isDestroyed && selection.from === from && selection.to === to) dismissBubbleMenu(view.state, view.dispatch);
+      if (!view.isDestroyed && selection.from === from && selection.to === to) closeBubbleMenu(view.state, view.dispatch);
     });
   }, [from, to, view]);
   // While it's open, what scrolls the text keeps the bar's height as scroll padding, so a match is

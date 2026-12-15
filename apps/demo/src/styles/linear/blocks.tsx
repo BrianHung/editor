@@ -14,10 +14,10 @@ import { SFListNumber } from "sf-symbols-lib/monochrome/SFListNumber";
 import { SFMinus } from "sf-symbols-lib/monochrome/SFMinus";
 import { SFQuoteOpening } from "sf-symbols-lib/monochrome/SFQuoteOpening";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
-import { type BlockLooks, LIST_TYPES } from "@/components/ui/block-types";
+import { type BlockLooks, listTypes } from "@/components/ui/block-types";
 import type { EditorIcon } from "@/components/ui/editor-icons";
 import { BlockMenu, BubbleToolbar, CodeBlockButton, LinkButton, MarkButtons, QuoteButton } from "@/components/ui/formatting-toolbar";
-import { openLink } from "@/components/page-editor";
+import { openLink } from "@/components/ui/link-popover";
 
 /** A heading's glyph, H with its level below: type, not an icon. */
 function HeadingGlyph({ level, className }: { level: number; className?: string }) {
@@ -115,7 +115,7 @@ export function LinearToolbar() {
       <CodeBlockButton title="Code block ⌘⇧\" />
       <BlockMenu
         label="List"
-        ids={LIST_TYPES}
+        ids={listTypes}
         looks={LIST_LOOKS}
         contentClassName={DROPDOWN}
         trigger={(current) => (current?.icon ? <current.icon className="size-4" /> : <SFListBullet className="size-4" />)}

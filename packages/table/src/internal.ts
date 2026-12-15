@@ -2,3 +2,4 @@
 export { tableResizePreviewOf } from "./preview";
 export { hasTableHeader } from "./lines";
 export { tableLineLanding } from "./move";
+export { tablePreviewWidget } from "./preview";

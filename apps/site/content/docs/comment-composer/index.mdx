@@ -51,34 +51,42 @@ As in [Message Composer](/docs/message-composer/).
 ## Usage
 
 ```tsx
-import { CommentComposer } from "@/components/comment-composer";
+import { Editor } from "@editor-components/react";
+import { CommentComposer, defineCommentComposer } from "@/components/comment-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-<CommentComposer placeholder="Leave a comment…" onSend={({ doc }) => save(doc.toJSON())}>
-  <MentionMenu people={people} />
-</CommentComposer>;
+const comment = defineCommentComposer();
+
+<Editor.Root extension={comment}>
+  <CommentComposer placeholder="Leave a comment…" onSend={({ doc }) => save(doc.toJSON())}>
+    <MentionMenu sections={[{ items: people }]} />
+  </CommentComposer>
+</Editor.Root>;
 ```
 
-It is `MessageComposer`'s parts in a comment's arrangement: the text, then your actions, Cancel while editing, and send. ⌘Enter sends and Enter starts a line (`sendOnModEnter()` and `newLineOnEnter()`), and menus open under the line.
+It is `MessageComposer`'s parts in a comment's arrangement: the text, then your actions, Cancel while editing, and send. Like `MessageComposer`, it goes inside an editor of yours, which holds its keys and content. `defineCommentComposer()` is that editor's extension: ⌘Enter sends and Enter starts a line (`sendOnModEnter()` and `newLineOnEnter()`). Menus open under the line.
 
 ## Anatomy
 
-`CommentComposer` is an editor and its box in one; your menus and actions go inside it:
+`CommentComposer` is the box, inside the editor's `Editor.Root`; your menus and actions go inside it:
 
 ```tsx
-import { CommentComposer } from "@/components/comment-composer";
+import { Editor } from "@editor-components/react";
+import { CommentComposer, defineCommentComposer } from "@/components/comment-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
-<CommentComposer actions={<button type="button">Attach</button>}>
-  <MentionMenu people={people} />
-</CommentComposer>
+<Editor.Root extension={defineCommentComposer()}>
+  <CommentComposer actions={<button type="button">Attach</button>}>
+    <MentionMenu sections={[{ items: people }]} />
+  </CommentComposer>
+</Editor.Root>
 ```
 
 ## Examples
 
 ### Send on Enter, text only
 
-A comment that sends with Enter and holds no blocks, only text, marks and mentions. Its `extension` sends with Enter and narrows the schema; an extension of your own starts with `defineComposer()`:
+A comment that sends with Enter and holds no blocks, only text, marks and mentions. The editor's extension sends with Enter and narrows the schema; an extension of your own starts with `defineComposer()`:
 
 <ComponentPreview code={demo}>
   <NotionCommentDemo />
@@ -87,15 +95,18 @@ A comment that sends with Enter and holds no blocks, only text, marks and mentio
 ```tsx
 import { defineComposer, sendOnEnter } from "@editor-components/composer";
 import { union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
 import { CommentComposer } from "@/components/comment-composer";
 import { defineMessage } from "@/components/message-composer";
 import { MentionMenu } from "@/components/ui/mention-menu";
 
 const comment = union(defineComposer(), sendOnEnter(), defineMessage({ blocks: [] }));
 
-<CommentComposer extension={comment} placeholder="Add a comment…" autoFocus onSend={({ text }) => reply(text)}>
-  <MentionMenu people={people} />
-</CommentComposer>;
+<Editor.Root extension={comment}>
+  <CommentComposer placeholder="Add a comment…" autoFocus onSend={({ text }) => reply(text)}>
+    <MentionMenu sections={[{ items: people }]} />
+  </CommentComposer>
+</Editor.Root>;
 ```
 
 See [Keymap](/docs/keymap/) for the keys each behaviour binds.
@@ -103,7 +114,9 @@ See [Keymap](/docs/keymap/) for the keys each behaviour binds.
 ### Editing a comment
 
 ```tsx
-<CommentComposer editing autoFocus defaultContent={doc.toJSON()} onSend={({ doc }) => save(doc.toJSON())} onCancel={() => save(null)} />
+<Editor.Root extension={defineCommentComposer()} defaultContent={doc.toJSON()}>
+  <CommentComposer editing autoFocus onSend={({ doc }) => save(doc.toJSON())} onCancel={() => save(null)} />
+</Editor.Root>
 ```
 
 Send becomes Save, Cancel shows, and Escape cancels.

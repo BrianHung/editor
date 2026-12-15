@@ -1,9 +1,10 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { defineLinkPopover, linkPopoverOf } from "@editor-components/link-popover";
+import { defineLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import { useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
+import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,9 @@ const button =
   "group inline-flex size-(--editor-toolbar-button-size) flex-none items-center justify-center rounded-editor-toolbar-button text-editor-menu-muted outline-none transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:editor-focus-ring disabled:opacity-40";
 
 const linkPopover = defineLinkPopover();
+
+/** The link popover's field, for the selection: a toolbar's Link button (`onLink={openLink}`). */
+export const openLink = (view: EditorView) => openLinkEditor(view.state, view.dispatch, view);
 
 /** A page or site offered under the field while editing: a title, where it goes, and a line under it. */
 export interface LinkSuggestion {

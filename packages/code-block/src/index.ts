@@ -21,9 +21,9 @@ import type { Command, EditorState, Transaction } from "prosemirror-state";
 import {
   codeBlockToParagraph,
   indentCodeWith,
-  leaveCodeOnBlankLines,
-  leaveCodeDown,
-  leaveCodeOnFence,
+  leaveCodeAfterBlankLines,
+  leaveCodeBelow,
+  leaveCodeAfterFence,
   newlineKeepingIndent,
   outdentCodeWith,
   setCodeBlock,
@@ -43,15 +43,15 @@ export {
   deleteCodeBlockAt,
   indentCode,
   indentCodeLines,
-  leaveCodeOnBlankLines,
-  leaveCodeDown,
-  leaveCodeOnFence,
+  leaveCodeAfterBlankLines,
+  leaveCodeBelow,
+  leaveCodeAfterFence,
   newlineKeepingIndent,
   outdentCode,
   setCodeBlock,
   setCodeLanguage,
 } from "./commands";
-export { CODE_LANGUAGES, type CodeLanguage, languageLabel, normalizeLanguage } from "./languages";
+export { codeLanguages, type CodeLanguage, languageLabel, normalizeLanguage } from "./languages";
 export { closeCodeLanguageMenu, codeLanguageMenuOf, openCodeLanguageMenu, openCodeLanguageMenuAt } from "./menu";
 export { setCodeWrap, toggleCodeWrap, toggleCodeWrapAt } from "./options";
 
@@ -84,16 +84,16 @@ export interface CodeBlockOptions {
   /** The language a new block starts in, when ``` names none: a language, or a function read each time (the last one picked, say). */
   defaultLanguage?: string | (() => string);
   /**
-   * Enter on a second blank line at the block's end leaves it, dropping them (`leaveCodeOnBlankLines`):
+   * Enter on a second blank line at the block's end leaves it, dropping them (`leaveCodeAfterBlankLines`):
    * Tiptap's `exitOnTripleEnter`, ProseKit's Enter. Default false: Enter is always a new line.
    */
   leaveOnTripleEnter?: boolean;
   /**
    * ↓ on the last line of a block that ends the document starts a paragraph after it
-   * (`leaveCodeDown`): Tiptap's `exitOnArrowDown`. Default false.
+   * (`leaveCodeBelow`): Tiptap's `exitOnArrowDown`. Default false.
    */
   leaveOnArrowDown?: boolean;
-  /** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveCodeOnFence`). Default false. */
+  /** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveCodeAfterFence`). Default false. */
   leaveOnClosingFence?: boolean;
   /**
    * How code copied from VS Code (its `vscode-editor-data`) comes in: `"code"`, a code block in its
@@ -139,12 +139,12 @@ export function defineCodeBlock({
     defineBlockWidth({ type: "code_block" }),
     captions ? defineCaptions() : union(),
     !indentUnit ? union() : union(indent.handler(indentCodeWith(indentUnit)), outdent.handler(outdentCodeWith(indentUnit))),
-    leaveOnTripleEnter ? enter.handler(leaveCodeOnBlankLines) : union(),
-    leaveOnClosingFence ? enter.handler(leaveCodeOnFence) : union(),
+    leaveOnTripleEnter ? enter.handler(leaveCodeAfterBlankLines) : union(),
+    leaveOnClosingFence ? enter.handler(leaveCodeAfterFence) : union(),
     enter.handler(newlineKeepingIndent),
     deleteBackward.handler(codeBlockToParagraph),
     defineKeymap({ "Mod-Enter": exitCode, "Mod-Alt-c": setCodeBlock }),
-    leaveOnArrowDown ? defineKeymap({ ArrowDown: leaveCodeDown }) : union(),
+    leaveOnArrowDown ? defineKeymap({ ArrowDown: leaveCodeBelow }) : union(),
     definePlugin(languageMenuPlugin()),
     fenceOn === "enter"
       ? enter.handler(fenceOnEnter(language))

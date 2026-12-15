@@ -347,7 +347,6 @@ const creatorsOn = ({
   openFindWith: () => [find.openFindWith("one")],
   openMath: () => [math.openMath(mathPos)],
   openMediaPickerAt: () => [media.openMediaPickerAt(imagePos)],
-  pasteAs: () => [embed.pasteAs("embed", pasted), embed.pasteAs("bookmark", pasted)],
   pasteLinkAs: () => [link.pasteLinkAs("embed", pasted), link.pasteLinkAs("link", pasted)],
   placeBeside: () => [columns.placeBeside({ from: headingPos, to: headingPos + base.doc.child(0).nodeSize, target: codePos, side: "right" })],
   previewColumnWidths: () => [columns.previewColumnWidths(columnsPos, [0.4, 0.6]), columns.previewColumnWidths(columnsPos, null)],

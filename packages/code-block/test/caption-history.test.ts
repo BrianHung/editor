@@ -1,5 +1,5 @@
+import { redo, undo } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
-import { redo, undo } from "@editor-components/extensions/history";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import type { Command, Transaction } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";

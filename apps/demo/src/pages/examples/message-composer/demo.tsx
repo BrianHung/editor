@@ -6,14 +6,14 @@ import { Editor, useCommand } from "@editor-components/react";
 import * as React from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger, useMenuFocus } from "@/components/ui/editor-menu";
-import { MentionMenu } from "@/components/ui/mention-menu";
+import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { defineMessage, MessageComposer, useFilePicker } from "@/components/message-composer";
 
-const people = [
-  { id: "ada", name: "Ada Lovelace", detail: "Engineering" },
-  { id: "grace", name: "Grace Hopper", detail: "Compilers" },
-  { id: "alan", name: "Alan Turing", detail: "Research" },
+const people: Mentionable[] = [
+  { id: "ada", kind: "person", label: "Ada Lovelace", detail: "Engineering" },
+  { id: "grace", kind: "person", label: "Grace Hopper", detail: "Compilers" },
+  { id: "alan", kind: "person", label: "Alan Turing", detail: "Research" },
 ];
 
 /** Where your storage puts a file; here, the page keeps it as a blob: URL. */
@@ -128,7 +128,7 @@ export function MessageComposerDemo() {
             </MessageComposer.End>
           </MessageComposer.Footer>
           <SlashMenu />
-          <MentionMenu people={people} />
+          <MentionMenu sections={[{ items: people }]} />
         </MessageComposer>
       </Editor.Root>
     </div>

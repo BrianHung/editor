@@ -8,17 +8,9 @@ import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } fro
 import { type EmbedProvider, embedProviders, genericProvider } from "./providers";
 import { bookmark, embed } from "./schema";
 
-export { convertEmbed, insertBookmark, insertEmbed, type PasteAs, pasteAs, setEmbedAttrs } from "./commands";
-export type { BookmarkMetadata, EmbedPaste, FetchBookmark } from "./plugin";
-export {
-  type EmbedMatch,
-  type EmbedProvider,
-  embedProviders,
-  genericProvider,
-  parseEmbedURL,
-  type ResolvedEmbed,
-  resolveEmbed,
-} from "./providers";
+export { convertEmbed, insertBookmark, insertEmbed, setEmbedAttrs } from "./commands";
+export type { BookmarkMetadata, FetchBookmark } from "./plugin";
+export { type EmbedMatch, type EmbedProvider, embedProviders, genericProvider } from "./providers";
 export { type BookmarkAttrs, bookmark, bookmarkAttrsOf, type EmbedAttrs, embed, embedAttrsOf, embedSerializer } from "./schema";
 
 /** Options for `defineEmbed`. */

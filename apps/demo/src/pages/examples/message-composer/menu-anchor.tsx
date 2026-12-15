@@ -4,14 +4,14 @@ import { defineComposer } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import * as React from "react";
-import { MentionMenu } from "@/components/ui/mention-menu";
+import { type Mentionable, MentionMenu } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
 import { defineMessage, MessageComposer } from "@/components/message-composer";
 
-const people = [
-  { id: "ada", name: "Ada Lovelace", detail: "Engineering" },
-  { id: "grace", name: "Grace Hopper", detail: "Compilers" },
-  { id: "alan", name: "Alan Turing", detail: "Research" },
+const people: Mentionable[] = [
+  { id: "ada", kind: "person", label: "Ada Lovelace", detail: "Engineering" },
+  { id: "grace", kind: "person", label: "Grace Hopper", detail: "Compilers" },
+  { id: "alan", kind: "person", label: "Alan Turing", detail: "Research" },
 ];
 
 const ANCHORS = [
@@ -56,7 +56,7 @@ export function MenuAnchorDemo() {
             </MessageComposer.End>
           </MessageComposer.Footer>
           <SlashMenu />
-          <MentionMenu people={people} />
+          <MentionMenu sections={[{ items: people }]} />
         </MessageComposer>
       </Editor.Root>
     </div>

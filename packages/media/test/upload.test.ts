@@ -1,4 +1,4 @@
-import { addEffects, defineMode, type EditorMode, type Extension, remote, setMode, union } from "@editor-components/core";
+import { addEffects, defineMode, type EditorMode, type Extension, remoteEffect, setMode, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, type Peer, setup } from "@editor-components/test-utils";
 import { closeHistory, redo, undo } from "prosemirror-history";
@@ -327,7 +327,7 @@ test("a block brought back by the binding (y-prosemirror's own undo and redo) is
   await settled();
   expect(view.state.doc.child(1).attrs.src).toBe("https://cdn.example/b.png");
 
-  const fromBinding = (tr: Transaction) => view.dispatch(addEffects(tr, remote.of(true)));
+  const fromBinding = (tr: Transaction) => view.dispatch(addEffects(tr, remoteEffect.of(true)));
   fromBinding(view.state.tr.delete(0, view.state.doc.child(0).nodeSize + view.state.doc.child(1).nodeSize));
   expect(calls[0]!.signal.aborted).toBe(true);
   fromBinding(view.state.tr.insert(0, wentIn));

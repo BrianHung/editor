@@ -4,15 +4,7 @@ import { useExtension } from "@editor-components/react";
 import type { ReactNode } from "react";
 import { AutocompleteMenu, type MenuCompletion, MenuSkeleton } from "@/components/ui/autocomplete-menu";
 import { blockIcon } from "@/components/ui/block-types";
-import {
-  applyMention,
-  dateCompletions,
-  type MentionSection,
-  mentionTrigger,
-  type Person,
-  peopleCompletions,
-  personMention,
-} from "@/components/ui/mention-menu";
+import { applyMention, dateCompletions, type MentionSection, type Mentionable, mentionCompletions, mentionTrigger } from "@/components/ui/mention-menu";
 import type { BlockType } from "@editor-components/extensions/block-types";
 import { palette } from "./palette";
 import { type BlockCompletion, blockCompletion, slashActions, slashCompletions } from "@/components/ui/slash-menu";
@@ -270,8 +262,8 @@ export function searchPages(query: string, signal: AbortSignal, delay = latency(
 }
 
 /** Notion's `@` list, for a `MentionMenu`: people, then pages from the search. */
-export const NOTION_MENTIONS = (people: Person[]): MentionSection[] => [
-  { name: "People", items: people.map(personMention) },
+export const NOTION_MENTIONS = (people: Mentionable[]): MentionSection[] => [
+  { name: "People", items: people },
   {
     name: "Link to page",
     search: async (query, signal) =>
@@ -287,15 +279,19 @@ const NEW_PAGE = { name: "New page", rank: 3 };
 // Notion's days: Today and Tomorrow, then what the query names; its Remind me isn't here.
 const dateSource = dateCompletions({ section: DATE });
 
-function Avatar({ person }: { person: Person }) {
+function Avatar({ person }: { person: Mentionable }) {
   return (
     <span className="flex size-5 items-center justify-center rounded-full bg-[light-dark(rgb(55_53_47/0.08),rgb(255_255_255/0.08))] font-medium text-[11px]">
-      {person.name[0]}
+      {person.label[0]}
     </span>
   );
 }
 
-const peopleSource = (people: Person[]) => peopleCompletions(people, { section: PEOPLE, icon: (person) => <Avatar person={person} /> });
+const peopleSource = (people: Mentionable[]) =>
+  mentionCompletions(
+    people.map((person) => ({ ...person, icon: <Avatar person={person} /> })),
+    { section: PEOPLE },
+  );
 
 /** Pages from the search server: placeholder rows in "Link to page" until they come, the last answer kept meanwhile. */
 const pageSource: CompletionSource<MenuCompletion> = async (ctx) => {
@@ -337,7 +333,7 @@ const newPageSource: CompletionSource<MenuCompletion> = (ctx) => {
  * Notion's `/` and `@` menus over one autocomplete: the page's block types with their Markdown and a
  * preview, and dates, people, pages from a slow search, and new pages.
  */
-export function NotionMenus({ people }: { people: Person[] }) {
+export function NotionMenus({ people }: { people: Mentionable[] }) {
   useExtension(useMenus(people));
   return (
     <>
@@ -367,10 +363,10 @@ export function NotionMenus({ people }: { people: Person[] }) {
   );
 }
 
-const cache = new WeakMap<Person[], Extension>();
+const cache = new WeakMap<Mentionable[], Extension>();
 
 /** One autocomplete for both lists, made once for the scene's people. */
-function useMenus(people: Person[]) {
+function useMenus(people: Mentionable[]) {
   let extension = cache.get(people);
   if (!extension) {
     extension = defineAutocomplete({ sources: [slashSource, slashActions({ palette }), dateSource, peopleSource(people), pageSource, newPageSource] });

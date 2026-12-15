@@ -35,12 +35,12 @@ export interface Review {
   current: string | null;
   /** Whether `current` was moved to, and the cursor hasn't moved since: then it wins over a suggestion at the cursor. */
   chosen: boolean;
-  /** The accepts `undoAccept` takes back, the last last. */
+  /** The accepts `undoAcceptChange` takes back, the last last. */
   done: readonly Accepted[];
-  /** The accepts `redoAccept` makes again, the last undone last. */
+  /** The accepts `redoAcceptChange` makes again, the last undone last. */
   undone: readonly Accepted[];
   /**
-   * Whether ⌘Z goes to `undoAccept`, and ⌘⇧Z to `redoAccept`: the accept they would take back or
+   * Whether ⌘Z goes to `undoAcceptChange`, and ⌘⇧Z to `redoAcceptChange`: the accept they would take back or
    * make again is next to where the review is, with no edit of the document's between.
    */
   keys: Keys;
@@ -216,7 +216,7 @@ function rediff(prev: Review, tr: Transaction): Rediffed {
  * The review after `tr`'s edit, before its effects: rediffed where it wrote, with the ids to draw
  * again. An edit of the document's history (prosemirror-history's undo or redo) or a local edit it
  * records is now the last thing done, so ⌘Z and ⌘⇧Z go to the document; the edit also ends what
- * `redoAccept` can make again, as it ends the document's redo.
+ * `redoAcceptChange` can make again, as it ends the document's redo.
  */
 function afterEdit(prev: Review, tr: Transaction, state: EditorState): { review: Review; stale: ReadonlySet<string> } {
   if (!tr.docChanged) return { review: prev, stale: new Set() };
@@ -349,35 +349,35 @@ function shownAfter(prev: Shown | null, tr: Transaction, state: EditorState): Sh
  * Take back the last accept of the review shown: its change shows again. The document doesn't
  * change. Accepts have a history of their own, apart from the document's (see `defineReview`).
  */
-export const undoAccept: Command = (state, dispatch) => {
+export const undoAcceptChange: Command = (state, dispatch) => {
   if (!reviewOf(state)?.done.length) return false;
   dispatch?.(closeHistory(addEffects(state.tr, placed(state, "undo"))));
   return true;
 };
 
-/** Accept again what `undoAccept` took back, until an edit is made. */
-export const redoAccept: Command = (state, dispatch) => {
+/** Accept again what `undoAcceptChange` took back, until an edit is made. */
+export const redoAcceptChange: Command = (state, dispatch) => {
   if (!reviewOf(state)?.undone.length) return false;
   dispatch?.(closeHistory(addEffects(state.tr, placed(state, "redo"))));
   return true;
 };
 
 /**
- * ⌘Z: `undoAccept`, when the last accept is next to where the review is (`Review.keys`), the
+ * ⌘Z: `undoAcceptChange`, when the last accept is next to where the review is (`Review.keys`), the
  * document's undo has come back to where it was made, or the document has nothing left to undo, so
  * that every accept is taken back at the end.
  */
 const undoKey: Command = (state, dispatch, view) => {
   const review = reviewOf(state);
   const depth = undoDepth(state);
-  return !!review && (review.keys.undo || isAt(review.done.at(-1), state, depth) || depth === 0) && undoAccept(state, dispatch, view);
+  return !!review && (review.keys.undo || isAt(review.done.at(-1), state, depth) || depth === 0) && undoAcceptChange(state, dispatch, view);
 };
 
-/** ⌘⇧Z: `redoAccept`, as ⌘Z goes to `undoAccept`. */
+/** ⌘⇧Z: `redoAcceptChange`, as ⌘Z goes to `undoAcceptChange`. */
 const redoKey: Command = (state, dispatch, view) => {
   const review = reviewOf(state);
   const depth = redoDepth(state);
-  return !!review && (review.keys.redo || isAt(review.undone.at(-1), state, depth) || depth === 0) && redoAccept(state, dispatch, view);
+  return !!review && (review.keys.redo || isAt(review.undone.at(-1), state, depth) || depth === 0) && redoAcceptChange(state, dispatch, view);
 };
 
 /**
@@ -385,8 +385,8 @@ const redoKey: Command = (state, dispatch, view) => {
  * that `acceptChange` keeps and `rejectChange` puts back.
  *
  * Accepting moves the base, which is the review's own state, not the document: it is no step, and
- * prosemirror-history doesn't see it. So accepts have a history of their own, `undoAccept` and
- * `redoAccept`, as prosemirror-history's undo and redo, and ⌘Z and ⌘⇧Z go to it when an accept is
+ * prosemirror-history doesn't see it. So accepts have a history of their own, `undoAcceptChange` and
+ * `redoAcceptChange`, as prosemirror-history's undo and redo, and ⌘Z and ⌘⇧Z go to it when an accept is
  * next: right after an accept, after taking one back when the one before it was made right before
  * it, or when the document's own undo or redo has come back to where it was made (`Place`).
  * Otherwise they go to the document's history, and to the accepts' once the document's has

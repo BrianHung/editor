@@ -5,14 +5,14 @@ import { defineFacet, facetValue } from "./facet";
 // Another peer's edits, told apart from this editor's own.
 
 /** The effect that marks a transaction as another peer's edit. */
-export const remote = defineEffect<true>({ set: true });
+export const remoteEffect = defineEffect<true>({ set: true });
 
 /** Tests that tell a collaboration binding's own transactions apart, by the binding's plugin key. */
 export const remoteTransactions = defineFacet<(tr: Transaction) => boolean>({ name: "remoteTransactions" });
 
 /** Whether `tr` brings in another peer's edit. `state` is any state of the editor. */
 export function isRemoteTransaction(tr: Transaction, state: EditorState): boolean {
-  if (effectOf(tr, remote) === true) return true;
+  if (effectOf(tr, remoteEffect) === true) return true;
   for (const recognise of facetValue(state, remoteTransactions)) if (recognise(tr)) return true;
   return false;
 }
@@ -25,7 +25,7 @@ export interface KeptPosition {
 
 /**
  * The positions a plugin needs found exactly after another peer's change, in `state`: a comment's
- * ends, say. A binding that can follow them (`foundPositions`) keeps them before the change comes.
+ * ends, say. A binding that can follow them (`positionFinders`) keeps them before the change comes.
  */
 export const keptPositions = defineFacet<(state: EditorState) => readonly KeptPosition[]>({ name: "keptPositions" });
 
@@ -35,13 +35,13 @@ export const keptPositions = defineFacet<(state: EditorState) => readonly KeptPo
  * repeated character it can't tell which one was typed. Given the change, it answers where a kept
  * position went, or null for one it doesn't know.
  */
-export const foundPositions = defineFacet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null>({
-  name: "foundPositions",
+export const positionFinders = defineFacet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null>({
+  name: "positionFinders",
 });
 
-/** How a binding finds positions again after `tr`, another peer's change, or null when none follows it (`foundPositions`). */
-export function remotePositionFinder(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null {
-  for (const find of facetValue(state, foundPositions)) {
+/** How a binding finds positions again after `tr`, another peer's change, or null when none follows it (`positionFinders`). */
+export function positionFinderOf(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null {
+  for (const find of facetValue(state, positionFinders)) {
     const found = find(tr, state);
     if (found) return found;
   }

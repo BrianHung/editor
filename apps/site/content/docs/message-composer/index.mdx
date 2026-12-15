@@ -86,7 +86,7 @@ const message = union(defineComposer(), defineMessage());
         <MessageComposer.Send />
       </MessageComposer.End>
     </MessageComposer.Footer>
-    <MentionMenu people={people} />
+    <MentionMenu sections={[{ items: people }]} />
   </MessageComposer>
 </Editor.Root>;
 ```

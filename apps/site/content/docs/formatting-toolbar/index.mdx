@@ -80,14 +80,13 @@ Both are a toolbar: the arrow keys move between buttons and Tab leaves. Alt+F10 
 `FormattingToolbar`'s default row is `MarkButtons` and the color menu. Give it children and they are the row instead, so a toolbar above an issue's description can offer lists and a link and leave color out:
 
 ```tsx
-import { Toolbar } from "@editor-components/toolbar/react";
-import { FormattingToolbar, LinkButton, ListButtons, MarkButtons, toolbarSeparator } from "@/components/ui/formatting-toolbar";
-import { openLink } from "@/components/page-editor";
+import { FormattingToolbar, LinkButton, ListButtons, MarkButtons, ToolbarSeparator } from "@/components/ui/formatting-toolbar";
+import { openLink } from "@/components/ui/link-popover";
 
 <FormattingToolbar>
   <MarkButtons marks={["strong", "em", "code"]} />
   <LinkButton onLink={openLink} />
-  <Toolbar.Separator className={toolbarSeparator} />
+  <ToolbarSeparator />
   <ListButtons />
 </FormattingToolbar>;
 ```
@@ -107,7 +106,7 @@ import {
   MarkButtons,
   QuoteButton,
 } from "@/components/ui/formatting-toolbar";
-import { openLink } from "@/components/page-editor";
+import { openLink } from "@/components/ui/link-popover";
 
 <BubbleToolbar actions={<button type="button">Comment</button>}>
   <BlockMenu label="Turn into" trigger={(current) => current?.label ?? "Text"} />
@@ -152,7 +151,7 @@ Fewer buttons, and an action of yours:
 
 ```tsx
 import { BlockMenu, BubbleToolbar, LinkButton, MarkButtons } from "@/components/ui/formatting-toolbar";
-import { openLink } from "@/components/page-editor";
+import { openLink } from "@/components/ui/link-popover";
 
 <BubbleToolbar onLink={openLink} actions={<button type="button">Comment</button>}>
   <BlockMenu label="Turn into" trigger={(current) => current?.label ?? "Text"} />

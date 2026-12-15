@@ -13,8 +13,6 @@ export interface HistoryOptions {
   groupWords?: boolean;
 }
 
-export { redo, undo } from "@editor-components/core";
-
 /**
  * A space typed after a word starts an undo step: the word before it is one of its own. The space may
  * come with marks the same keystroke set (an autolink on the word before it).

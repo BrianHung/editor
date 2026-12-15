@@ -1,5 +1,6 @@
 import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { union } from "@editor-components/core";
+import { Editor } from "@editor-components/react";
 import { type ReactNode, useState } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFEllipsis } from "sf-symbols-lib/monochrome/SFEllipsis";
@@ -141,20 +142,21 @@ export function LinearScene() {
               ))}
             </div>
             <div className={`mt-4 @min-[640px]:-ml-2 @min-[640px]:w-[612px] ${BODY}`}>
-              <CommentComposer
-                placeholder={PLACEHOLDER}
-                extension={commentExtension}
-                onSend={send}
-                className="min-h-[83px]"
-                actions={
-                  <span className="mr-2 flex size-6 items-center justify-center" style={{ color: C.text }} aria-hidden>
-                    <SFPaperclip size={14} />
-                  </span>
-                }
-              >
-                <LinearKeys />
-                <LinearMenus />
-              </CommentComposer>
+              <Editor.Root extension={commentExtension}>
+                <CommentComposer
+                  placeholder={PLACEHOLDER}
+                  onSend={send}
+                  className="min-h-[83px]"
+                  actions={
+                    <span className="mr-2 flex size-6 items-center justify-center" style={{ color: C.text }} aria-hidden>
+                      <SFPaperclip size={14} />
+                    </span>
+                  }
+                >
+                  <LinearKeys />
+                  <LinearMenus />
+                </CommentComposer>
+              </Editor.Root>
             </div>
           </div>
         </div>

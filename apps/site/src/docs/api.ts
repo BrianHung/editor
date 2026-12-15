@@ -27,7 +27,7 @@ export const math: string[][] = [
   ["`$x^2$` or `$$x^2$$`, closed in a line", "Inline equation"],
   ["`$$` and a space, or Enter, on an empty line", "Block equation, open for editing"],
   ["Backspace right after either", "The text back, as typed"],
-  ["⌘⌥E", "The selected text as an inline equation (`makeInlineMath`, which `makeInlineMath.bind(keys)` moves). Not with `{ inline: false }`"],
+  ["⌘⌥E", "The selected text as an inline equation (`insertMathInline`, which `insertMathInline.bind(keys)` moves). Not with `{ inline: false }`"],
   ["Click, Enter on a selected equation, or an arrow key onto an inline one", "Opens it, the cursor at the end it came in from"],
 ];
 
@@ -42,7 +42,7 @@ export const entryPoints: string[][] = [
   ["`@editor-components/link-popover/react`", "`LinkPopover.*`, `useLinkPopover`, `useLinkPreview`"],
   [
     "`@editor-components/block-handle`",
-    "`defineBlockHandle`, `blockHandleOf`, `blockHoverOf`, `openBlockMenu`, `closeBlockMenu`, `hideBlockHandle(view)`, `dragBlock`",
+    "`defineBlockHandle`, `blockHandleOf`, `blockHoverOf`, `openBlockMenuAtPointer`, `closeBlockMenu`, `hideBlockHandle(view)`, `dragBlock`",
   ],
   ["`@editor-components/block-handle/react`", "`useBlockHandle`"],
   ["`@editor-components/block-selection/react`", "`useSelectedBlocks`"],
@@ -94,7 +94,7 @@ export const extensionPoints: [string, string][] = [
   ],
   [
     "dispatchTransaction",
-    "A plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `logTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep.",
+    "A plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `recordTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep.",
   ],
   [
     "defineEffect<T>({ map, set })",
@@ -361,8 +361,8 @@ export const keyBehaviours: string[][] = [
 
 export const featureCommands: string[][] = [
   ["`editLink`", "`@editor-components/link-popover`", "⌘K: the link field for the link at the cursor or the selected text"],
-  ["`showBlockMenu`", "`@editor-components/block-handle`", "⌘/: the menu of the block with the cursor"],
-  ["`makeInlineMath`", "`@editor-components/math`", "⌘⌥E: the selected text as an inline equation"],
+  ["`openBlockMenu`", "`@editor-components/block-handle`", "⌘/: the menu of the block with the cursor"],
+  ["`insertMathInline`", "`@editor-components/math`", "⌘⌥E: the selected text as an inline equation"],
   ["`toggleHighlight`", "`@editor-components/extensions/color`", "⌘⇧H: a background, `defineColor`'s `highlight`"],
   ["`focusToolbar`", "`@editor-components/toolbar`", "Alt+F10: into the toolbar over the selection"],
 ];
@@ -567,8 +567,8 @@ export const embedCommands: [string, string][] = [
   ["insertBookmark(url)", "Inserts a bookmark card."],
   ["setEmbedAttrs(attrs, pos?)", "Changes an embed's width, height or alignment (`start`, `center`, `end`), or a bookmark's card; never its link."],
   [
-    "pasteAs(kind, link)",
-    "Turns a link pasted alone on its line (`{ from, to, url }`, as `pastedLinkOf` gives it) into an embed or a bookmark: what the paste menu's Embed and Bookmark run.",
+    'pasteLinkAs("embed"), pasteLinkAs("bookmark")',
+    "From `@editor-components/extensions/link`: turns a link pasted alone on its line into an embed or a bookmark, as the paste menu's Embed and Bookmark do.",
   ],
   ["convertEmbed(to, pos)", "Shows an embed as a bookmark, or a bookmark as an embed."],
 ];
@@ -692,7 +692,7 @@ export const codeCommands: [string, string][] = [
     "setCodeCaption(caption, pos?), toggleCodeCaption, toggleCodeCaptionAt(pos)",
     'Sets a block\'s caption (`""` for an empty one, `null` to take it away), or does what ⌘⌥M does. `defineCodeBlock({ captions: false })` leaves captions out, for a schema without their nodes. A caption is a node: a `code_figure` holds the `code_block` and its `code_caption`, written as `<figure>` with a `<figcaption>`, so its words undo and sync as text. It fails when the caption is already that, or there is none to take away.',
   ],
-  ["CODE_LANGUAGES", "The languages a menu offers, each `{ id, label }`. A language is stored in lower case with its alias resolved (`ts` is `typescript`)."],
+  ["codeLanguages", "The languages a menu offers, each `{ id, label }`. A language is stored in lower case with its alias resolved (`ts` is `typescript`)."],
   [
     "normalizeLanguage(text), languageLabel(id)",
     'For a header of your own, without React: what to store for a typed or pasted language (`" TS "` is `"typescript"`), and its name (`"TypeScript"`).',

@@ -1,5 +1,5 @@
 import type { AutocompleteState } from "./active";
-import type { Option } from "./types";
+import type { CompletionOption } from "./types";
 
 /** The list an announcement is about: its name, and what it shows. */
 export interface AnnouncedList {
@@ -17,7 +17,7 @@ export interface CompletionAnnouncements {
   /** As a list opens, and as typing changes how many options it has: "Blocks, 12 results", "Blocks, no results". */
   count(count: number, list: AnnouncedList): string;
   /** As the highlight comes to rest on an option: "Heading 2, 3 of 12". */
-  option(option: Option, index: number, count: number, list: AnnouncedList): string;
+  option(option: CompletionOption, index: number, count: number, list: AnnouncedList): string;
 }
 
 const results = (count: number) => (count === 0 ? "no results" : count === 1 ? "1 result" : `${count} results`);

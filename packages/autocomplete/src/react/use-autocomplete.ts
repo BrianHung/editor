@@ -9,16 +9,16 @@ import {
   type CompletionSection,
   closeCompletion,
   highlightCompletion,
-  type Option,
+  type CompletionOption,
 } from "@editor-components/autocomplete";
 
 // The plugin keeps every source's options in one list, so the completion type an app's sources give can't come through its state.
-const optionsAs = <C extends Completion>(options: readonly Option[]): readonly Option<C>[] => options as readonly Option<C>[];
+const optionsAs = <C extends Completion>(options: readonly CompletionOption[]): readonly CompletionOption<C>[] => options as readonly CompletionOption<C>[];
 
 /** The open list's options under their sections, in order, each with its index in the list. */
 export interface CompletionGroup<C extends Completion = Completion> {
   section: CompletionSection | null;
-  options: { option: Option<C>; index: number }[];
+  options: { option: CompletionOption<C>; index: number }[];
 }
 
 /**
@@ -49,7 +49,7 @@ export interface UseAutocomplete<C extends Completion = Completion> {
   /** Whether a source is still answering; the options are its last answer. */
   pending: boolean;
   /** The options, in order: an option's index here is what `highlight` and `accept` take. */
-  options: readonly Option<C>[];
+  options: readonly CompletionOption<C>[];
   /** The options by section, each with its index in `options`, for a list with headings. */
   groups: CompletionGroup<C>[];
   /** Whether the list ends with an option that closes it (its source's `closeOption`), at index `options.length`. */
@@ -59,9 +59,9 @@ export interface UseAutocomplete<C extends Completion = Completion> {
   /** The highlighted option's index, or -1. */
   highlighted: number;
   /** The highlighted option, for a preview beside the list. */
-  highlightedOption: Option<C> | null;
+  highlightedOption: CompletionOption<C> | null;
   /** The option whose submenu the list shows, or null for the list itself. */
-  parent: Option<C> | null;
+  parent: CompletionOption<C> | null;
   /** The index of each open submenu's option in the list it opened from, outermost first. */
   path: readonly number[];
   /** Highlight an option. */

@@ -16,11 +16,11 @@ npm install @editor-components/code-highlights @pierre/highlights@^0.6.0
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { defineCodeHighlights } from "@editor-components/code-highlights";
-import { pierreLanguage } from "@editor-components/code-highlights/languages";
+import { loadLanguage } from "@editor-components/code-highlights/languages";
 
 const extension = union(
   defineBasicExtension(),
-  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage }),
+  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage }),
 );
 ```
 
@@ -35,7 +35,7 @@ Code is plain until its highlighter arrives, then highlighted once, then kept up
 
 A read-only editor doesn't load `highlights` while idle: with `loadLanguage` it loads it only once its code changes (a collaborator's edit). Every editor made from one `defineCodeHighlights` shares what it loads. Without `loadLanguage`, `highlights` loads the first time a block has a language and does both. Pass the module itself (`import * as highlights from "@pierre/highlights"`) to highlight from the first render.
 
-`pierreLanguage` imports each of Pierre's languages by name, each in its own chunk. Any function from a name to a language module works, such as one that lists only the languages a site uses.
+`loadLanguage` imports each of Pierre's languages by name, each in its own chunk. Any function from a name to a language module works, such as one that lists only the languages a site uses.
 
 Any textblock whose spec has `code: true` is highlighted in its `language` attribute, so a code node of your own is too; one with no `language` (an equation's `math_block`) stays plain.
 

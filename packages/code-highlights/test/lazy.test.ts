@@ -6,7 +6,7 @@ import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { defineCodeHighlights } from "../src";
-import { pierreLanguage } from "../src/languages";
+import { loadLanguage } from "../src/languages";
 
 // Time is the test's: a load settles, and an idle moment comes, when it says.
 beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestIdleCallback", "cancelIdleCallback"] }));
@@ -64,7 +64,7 @@ test("with `loadLanguage`, blocks are highlighted from their language alone; an 
   const content = '<p>Intro</p><pre><code class="language-ts">const a = 1;</code></pre>';
   const open = (editable: boolean) => {
     const load = vi.fn(async () => highlights);
-    const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: load, loadLanguage: pierreLanguage }));
+    const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: load, loadLanguage }));
     const { view, next } = watched(createState(extension, { content }), editable);
     return { load, view, next, spans: () => view.dom.querySelectorAll("span[data-code-token]").length };
   };
@@ -149,7 +149,7 @@ test("the plugin view going frees the tokenizers of the state it drew, never the
 
 test("each of a transaction's effects is read, in order: two languages painted in one transaction both show", async () => {
   const content = '<pre><code class="language-ts">const a = 1;</code></pre><pre><code class="language-css">a { color: red }</code></pre>';
-  const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: () => new Promise(() => {}), loadLanguage: pierreLanguage }));
+  const extension = union(defineBasicExtension(), defineCodeHighlights({ highlights: () => new Promise(() => {}), loadLanguage }));
   const effects: Effect<unknown>[] = [];
   // Each language's paint, held back, to come in one transaction.
   const { view, next } = watched(createState(extension, { content }), false, (tr) => (effects.push(...effectsIn(tr)), true));

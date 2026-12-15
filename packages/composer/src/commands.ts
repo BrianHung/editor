@@ -1,4 +1,4 @@
-import { addEffects, isEditable, randomId, textLines } from "@editor-components/core";
+import { addEffects, isEditable, randomId, textSlice } from "@editor-components/core";
 import { type Command, type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { handlersOf } from "./handlers";
@@ -182,7 +182,7 @@ export const attachmentToText =
     if (dispatch) {
       const put = state.selection.$from.parent.type.spec.code
         ? state.tr.insertText(text.replace(/\r\n?/g, "\n"))
-        : state.tr.replaceSelection(textLines(state.schema, text));
+        : state.tr.replaceSelection(textSlice(state.schema, text));
       const tr = addEffects(put, detached.of(id)).setMeta("addToHistory", false);
       dispatch(tr.scrollIntoView());
     }

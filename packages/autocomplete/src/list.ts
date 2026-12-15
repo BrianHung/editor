@@ -1,8 +1,8 @@
 import type { EditorState } from "prosemirror-state";
 import { lineText } from "./context";
-import { match } from "./match";
+import { matchLabel } from "./match";
 import { type Active, type AutocompleteState, cursor, PENDING } from "./active";
-import type { Completion, CompletionSection, Option } from "./types";
+import type { Completion, CompletionSection, CompletionOption } from "./types";
 
 /* The list the sources' answers make: their options matched and ranked, and its submenus. */
 
@@ -23,9 +23,9 @@ function sectionOf(completion: Completion, sections: CompletionSection[]): Compl
  * section, then by score (a match's, plus `boost`), then in the order given. A source that answers
  * with `filter: false` keeps its own order.
  */
-function sortOptions(active: readonly Active[], state: EditorState): Option[] {
+function sortOptions(active: readonly Active[], state: EditorState): CompletionOption[] {
   const pos = cursor(state) ?? 0;
-  const options: (Option & { order: number })[] = [];
+  const options: (CompletionOption & { order: number })[] = [];
   const sections: CompletionSection[] = [];
   active.forEach((a, source) => {
     const result = a.result;
@@ -33,11 +33,11 @@ function sortOptions(active: readonly Active[], state: EditorState): Option[] {
     const query = lineText(state.doc, Math.min(result.queryFrom ?? result.from, pos), pos);
     result.options.forEach((completion: Completion, index) => {
       let score: number;
-      let ranges: Option["match"] = [];
+      let ranges: CompletionOption["match"] = [];
       if (result.filter === false) score = 1e9 - index;
       else {
-        const found = match(completion.label, query);
-        const word = found ? null : (completion.keywords ?? []).map((k) => match(k, query)).find(Boolean);
+        const found = matchLabel(completion.label, query);
+        const word = found ? null : (completion.keywords ?? []).map((k) => matchLabel(k, query)).find(Boolean);
         if (found) {
           score = found.score;
           ranges = found.ranges;
@@ -49,7 +49,7 @@ function sortOptions(active: readonly Active[], state: EditorState): Option[] {
     });
   });
   const ranked = [...sections].sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) || sections.indexOf(a) - sections.indexOf(b));
-  const rank = ({ section }: Option) => (section ? ranked.findIndex((s) => s.name === section.name) : -1);
+  const rank = ({ section }: CompletionOption) => (section ? ranked.findIndex((s) => s.name === section.name) : -1);
   return options.sort((a, b) => rank(a) - rank(b) || b.score - a.score || a.order - b.order).map(({ order: _, ...o }) => o);
 }
 
@@ -104,7 +104,9 @@ export function submenuOf(list: AutocompleteState, index: number): AutocompleteS
   const submenu = parent?.completion.submenu;
   if (!parent || !submenu?.length) return null;
   const sections: CompletionSection[] = [];
-  const options = submenu.map((completion): Option => ({ completion, match: [], section: sectionOf(completion, sections), score: 0, source: parent.source }));
+  const options = submenu.map(
+    (completion): CompletionOption => ({ completion, match: [], section: sectionOf(completion, sections), score: 0, source: parent.source }),
+  );
   return { ...list, options, highlighted: 0, pending: false, closeOption: false, parent, path: [...list.path, index] };
 }
 

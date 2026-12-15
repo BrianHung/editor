@@ -15,11 +15,9 @@ import {
   embedSerializer,
   insertBookmark,
   insertEmbed,
-  parseEmbedURL,
-  resolveEmbed,
   setEmbedAttrs,
 } from "../src";
-import { embedFrameAttrs, isBookmarkPending } from "#internal";
+import { embedFrameAttrs, isBookmarkPending, parseEmbedURL, resolveEmbed } from "#internal";
 import { createState, facetValue, resolve } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 

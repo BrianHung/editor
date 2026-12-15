@@ -39,7 +39,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `defineMode`, `setMode`, `modeOf`, `isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `dispatchTransaction` | A plain view's `dispatchTransaction`: through the dispatch filters, applied, and recorded for the listeners. |
 | `filterDispatch` | The transaction a view dispatches in place of another, through `facets.dispatchFilters`, or `null` when a filter drops it. See [Dispatch filters](#dispatch-filters). |
-| `logTransactions`, `rebaseTransaction` (from `@editor-components/core/binding`) | For a view whose state is kept outside it: recording what it applied for the listeners, and a transaction made from a document the editor has moved past, as one on the newest state, its steps, selection and effects mapped over what was applied since, as prosemirror-collab's `rebaseSteps` does. `Editor.Root` uses both; a plain `EditorView` with core's `dispatchTransaction` needs neither. |
+| `recordTransactions`, `rebaseTransaction` (from `@editor-components/core/binding`) | For a view whose state is kept outside it: recording what it applied for the listeners, and a transaction made from a document the editor has moved past, as one on the newest state, its steps, selection and effects mapped over what was applied since, as prosemirror-collab's `rebaseSteps` does. `Editor.Root` uses both; a plain `EditorView` with core's `dispatchTransaction` needs neither. |
 | `defineCommand`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `keysOf` | Commands that extensions add handlers to, with `command.handler(fn)` (or `command.keyHandler(fn)`, for its keys alone), rebound with `command.bind(keys)`; `keysOf` reads the keys one is bound to. |
 | `createState`, `resolve`, `parseContent` | A state, or a schema and plugins, from an extension; content from a node, JSON or HTML. |
 | `toggleMark`, `setBlockType`, `wrapIn` | prosemirror-commands' own, for a mark or node type, or its name. |
@@ -54,7 +54,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `changedRanges` | The ranges a group of transactions wrote, for an `appendTransaction` that normalizes only those; `changedRanges(transactions, include)` counts only the transactions `include` passes. A step that replaces the whole document (y-prosemirror's, for each change another peer makes) counts only where the document differs. |
 | `changedMapping` | `changedMapping(tr)`: `tr.mapping`, with a step that replaces the whole document narrowed to the places it differs, one range each, so decorations and positions mapped through it stay put outside the changes rather than collapsing to the document's ends. The children both documents share (a binding that rebuilds the document, as y-prosemirror does, keeps the nodes it didn't change) are matched by identity, and only the runs between them are diffed, so two changes far apart in one replace leave what lies between them in place. Known limits: the mapping it returns is rebuilt from the steps' maps, so it carries none of `tr.mapping`'s mirrors, which prosemirror-collab's rebased steps use to map a position through an undone and redone step exactly; and a node whose markup changed (a paragraph made a heading by another peer, under a binding that replaces the whole document) is diffed as a node replaced, so a position inside it maps to its edge. |
 | `isRemoteTransaction` | Whether a transaction brings in another peer's edit. See [Collaboration](#collaboration). |
-| `remote` | The effect that marks a transaction as another peer's edit. |
+| `remoteEffect` | The effect that marks a transaction as another peer's edit. |
 | `remoteTransactions` | Facet: how a binding's own remote transactions are recognised. |
 
 `getHTML` and `getText` work anywhere. Parsing HTML (`parseContent`, or `content` given as a string) needs a DOM; on a server, pass documents as JSON. In React, `Editor.Root` waits for the browser to parse HTML content.
@@ -104,7 +104,7 @@ view.dispatch(addEffects(view.state.tr, cancelled.of(null)));
 
 `transactionListeners` is CodeMirror's `updateListener`: a listener hears each dispatch the view applies, once, in order, after the view has drawn it, as an update with the `transactions` it applied (the one dispatched and any a plugin appended), `startState` and `state`, and never one a command was only asked about. A view shown several states at once (React draws only the newest of those dispatched in one task) still tells of each.
 
-The view records what it applies where it applies it, so a plugin's `apply` only computes its value: core's `dispatchTransaction` does for a plain view, and `Editor.Root` for its own. A view whose state you keep yourself (react-prosemirror's `ProseMirror` with your `useState`) calls `logTransactions(view, startState, applied)`, from `@editor-components/core/binding`, with what `applyTransaction` returned. A state the view was given any other way (`view.updateState`), or more dispatches before it draws than it keeps (a hundred), reach the listeners as one update with `gap: true`, no transactions, and the two states: what changed is in those, and nothing is lost silently.
+The view records what it applies where it applies it, so a plugin's `apply` only computes its value: core's `dispatchTransaction` does for a plain view, and `Editor.Root` for its own. A view whose state you keep yourself (react-prosemirror's `ProseMirror` with your `useState`) calls `recordTransactions(view, startState, applied)`, from `@editor-components/core/binding`, with what `applyTransaction` returned. A state the view was given any other way (`view.updateState`), or more dispatches before it draws than it keeps (a hundred), reach the listeners as one update with `gap: true`, no transactions, and the two states: what changed is in those, and nothing is lost silently.
 
 Something that lives outside the view, such as a controller that drives the editor from a toolbar elsewhere on the page, listens through the extension it gives the editor, not through a view: the listener is part of every view made from it, so there is nothing to attach again when the editor remounts.
 
@@ -132,7 +132,7 @@ function dispatch(this: EditorView, tr: Transaction) {
   const next = filterDispatch(state, tr);
   if (!next) return;
   const applied = state.applyTransaction(next);
-  logTransactions(this, state, applied);
+  recordTransactions(this, state, applied);
   setState(applied.state);
 }
 ```
@@ -222,10 +222,10 @@ A key can mean more than the command it runs: in a message box Enter sends, but 
 
 ## Collaboration
 
-A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dispatches another peer's edits as transactions. `isRemoteTransaction(tr, state)` says whether a transaction is one of those. A binding that dispatches them itself adds the `remote` effect:
+A collaboration binding (y-prosemirror, prosemirror-collab, Automerge, Loro) dispatches another peer's edits as transactions. `isRemoteTransaction(tr, state)` says whether a transaction is one of those. A binding that dispatches them itself adds the `remoteEffect` effect:
 
 ```ts
-view.dispatch(addEffects(tr, remote.of(true)));
+view.dispatch(addEffects(tr, remoteEffect.of(true)));
 ```
 
 A binding that marks them its own way is recognised through `remoteTransactions`, by its own plugin key:

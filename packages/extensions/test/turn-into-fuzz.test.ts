@@ -1,4 +1,4 @@
-import { createState, defineNodeAttr, union } from "@editor-components/core";
+import { createState, defineNodeAttr, undo, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { markdownOf } from "@editor-components/markdown";
@@ -8,7 +8,6 @@ import { EditorState, TextSelection, type Transaction } from "prosemirror-state"
 import { describe, expect, test } from "vitest";
 import { defineCallout } from "../src/callout";
 import { defineTable } from "@editor-components/table";
-import { undo } from "../src/history";
 import { defineExtensionsMarkdown } from "../src/markdown";
 
 /** A seeded random number in [0, 1) (mulberry32). */

@@ -70,15 +70,15 @@ Set up the stylesheets once, as in [Installation](/docs/installation/).
 import { Editor } from "@editor-components/react";
 import { defineCodeBlockViews } from "@editor-components/code-block/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
-import { pierreLanguage } from "@editor-components/code-highlights/languages";
+import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { CodeHeader, CodeLanguageMenu } from "@/components/ui/code-language-menu";
 
 const extension = union(
   defineBasicExtension(),
-  defineCodeBlockViews({ Header: CodeHeader }),
-  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),
+  defineCodeBlockViews({ header: CodeHeader }),
+  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, options: { theme: cssVariablesTheme } }),
 );
 ```
 
@@ -101,7 +101,7 @@ Code copied from VS Code pastes as a block in its language. HTML from GitHub, Gi
 
 ## Anatomy
 
-A code block is a node view with a header, the code, and an optional preview under it. `defineCodeBlockViews({ Header, Preview })` takes your own header, built from the headless buttons in `@editor-components/code-block/react`; `CodeLanguageMenu` is the popover the language button opens:
+A code block is a node view with a header, the code, and an optional preview under it. `defineCodeBlockViews({ header, preview })` takes your own header, built from the headless buttons in `@editor-components/code-block/react`; `CodeLanguageMenu` is the popover the language button opens:
 
 ```tsx
 import { Editor } from "@editor-components/react";
@@ -125,7 +125,7 @@ function Header() {
   );
 }
 
-const withHeader = union(defineBasicExtension(), defineCodeBlockViews({ Header }));
+const withHeader = union(defineBasicExtension(), defineCodeBlockViews({ header: Header }));
 
 <Editor.Root extension={withHeader}>
   <Editor.Content />
@@ -166,7 +166,7 @@ import { union } from "@editor-components/core";
 import { defineMermaid } from "@editor-components/mermaid";
 import { MermaidPreview } from "@editor-components/mermaid/react";
 
-const extension = union(defineBasicExtension(), defineCodeBlockViews({ Preview: MermaidPreview }), defineMermaid());
+const extension = union(defineBasicExtension(), defineCodeBlockViews({ preview: MermaidPreview }), defineMermaid());
 ```
 
 The Page Editor's code header adds the Code, Preview and Split menu with `codePreviewOf(node)` and `setCodePreview(mode, pos?)`.

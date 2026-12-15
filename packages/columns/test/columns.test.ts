@@ -1,4 +1,4 @@
-import { union } from "@editor-components/core";
+import { union, undo } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -6,7 +6,6 @@ import { defineCallout } from "@editor-components/extensions/callout";
 import { afterEach, expect, test } from "vitest";
 import { columnWidthsPreviewOf, defineColumns, insertColumns, placeBeside, previewColumnWidths, setColumnWidths, wrapInColumns } from "../src";
 import { setup, type Tagged, tagged } from "@editor-components/test-utils";
-import { undo } from "@editor-components/extensions/history";
 
 let current: ReturnType<typeof setup> | undefined;
 const page = (content?: string) => (current = setup(union(defineBasicExtension(), defineColumns()), content));

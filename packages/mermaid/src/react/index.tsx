@@ -19,7 +19,7 @@ function themeFor(element: Element | null): string {
 }
 
 /**
- * The diagram of a Mermaid code block, for `defineCodeBlockViews({ Preview })`, redrawn once typing
+ * The diagram of a Mermaid code block, for `defineCodeBlockViews({ preview })`, redrawn once typing
  * pauses and showing its error while it can't be drawn.
  */
 export function MermaidPreview({ load, theme, delay = 300, label = "Diagram" }: MermaidPreviewProps) {

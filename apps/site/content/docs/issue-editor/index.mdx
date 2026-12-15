@@ -36,7 +36,8 @@ Then copy the three files below into your app and change them as you like. They 
 
 ```tsx
 import { definePage, PageEditor } from "@/components/page-editor";
-import { CommentComposer } from "@/components/comment-composer";
+import { Editor } from "@editor-components/react";
+import { CommentComposer, defineCommentComposer } from "@/components/comment-composer";
 import { defineMessageView, Message } from "@/components/message";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
@@ -54,9 +55,11 @@ const view = defineMessageView();
   </aside>
   <section>
     <Message extension={view} markdown="A comment" />
-    <CommentComposer>
-      <MentionMenu />
-    </CommentComposer>
+    <Editor.Root extension={defineCommentComposer()}>
+      <CommentComposer>
+        <MentionMenu />
+      </CommentComposer>
+    </Editor.Root>
   </section>
 </div>
 ```

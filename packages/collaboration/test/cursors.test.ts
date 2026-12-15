@@ -1,4 +1,4 @@
-import { addEffects, remote, union } from "@editor-components/core";
+import { addEffects, remoteEffect, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -72,7 +72,7 @@ test("a binding that replaces the whole document on a remote keystroke (y-prosem
   );
   // Another peer typed "Oh, " at the start; the binding writes the whole document it now has.
   const after = view.state.apply(view.state.tr.insertText("Oh, ", 1)).doc;
-  view.dispatch(addEffects(view.state.tr.replaceWith(0, view.state.doc.content.size, after.content), remote.of(true)));
+  view.dispatch(addEffects(view.state.tr.replaceWith(0, view.state.doc.content.size, after.content), remoteEffect.of(true)));
   expect(collaboratorsOf(view.state)).toEqual([
     { ...ada, anchor: 11, head: 16 },
     { ...grace, anchor: 20, head: 20 },

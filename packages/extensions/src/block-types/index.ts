@@ -1,12 +1,11 @@
 import type { Attrs } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 import { defineFacet, type Facet, facetValue, isActive } from "@editor-components/core";
-import { titled } from "../utils/titled";
+import { hasTitle } from "../utils/titled";
 import { setTextblockType, turnInto } from "./turn-into";
 
 export { setTextblockType, type TurnIntoOptions, turnInto } from "./turn-into";
-/** @internal Shared with `@editor-components/columns`, which needs the same reading of a block's title. Not API. */
-export { titled } from "../utils/titled";
+export { hasTitle } from "../utils/titled";
 
 /**
  * A kind of block an editor offers: what the `/` menu inserts, a block's "Turn into" makes, and a
@@ -101,7 +100,7 @@ export function blockTypeOf(state: EditorState, types: readonly BlockType[] = bl
   const textblock = $from.parent;
   const active = types.filter((type) => type.isActive?.(state));
   const own = active.find((type) => type.node === textblock.type.name);
-  const title = $from.depth > 0 && $from.index(-1) === 0 && titled($from.node(-1));
+  const title = $from.depth > 0 && $from.index(-1) === 0 && hasTitle($from.node(-1));
   const plain = textblock.type === state.schema.topNodeType.contentMatch.defaultType;
   if (own && !title && !plain) return own;
   let nearest: BlockType | undefined;

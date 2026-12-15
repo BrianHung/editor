@@ -1,6 +1,6 @@
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 import { addTransactionListener, defineKeymap, effectsOf, type Extension, Priority, sequence, undo, union, withPriority } from "@editor-components/core";
-import { logTransactions } from "@editor-components/core/binding";
+import { recordTransactions } from "@editor-components/core/binding";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
@@ -28,7 +28,7 @@ import {
   ignoreKeys,
   isEmpty,
   isPending,
-  type Message,
+  type SentMessage,
   removeAttachment,
   retryAttachment,
   newLine,
@@ -86,7 +86,7 @@ function box({ attachments, editing, ...handlers }: BoxOptions = {}, ...more: Ex
 /** Let a send's promise, and the plugin view hearing of it, settle. */
 const settle = () => vi.runAllTimersAsync();
 
-const sender = () => vi.fn((_: Message): unknown => undefined);
+const sender = () => vi.fn((_: SentMessage): unknown => undefined);
 const texts = (onSend: ReturnType<typeof sender>) => onSend.mock.calls.map(([message]) => message.text);
 
 test("Enter sends the text and empties the box; Shift+Enter starts a line; Enter in an empty box does nothing", async () => {
@@ -649,7 +649,7 @@ test("each cancelEdit runs onCancel once, when the view is shown several states 
       state,
       (tr) => {
         const applied = state.applyTransaction(tr);
-        logTransactions(view, state, applied);
+        recordTransactions(view, state, applied);
         state = applied.state;
       },
       view,

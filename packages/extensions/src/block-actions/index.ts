@@ -3,7 +3,7 @@ import { type Attrs, Fragment, type Node, type ResolvedPos } from "prosemirror-m
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
 import { holdsItems } from "../utils/list";
-import { titled } from "../utils/titled";
+import { hasTitle } from "../utils/titled";
 
 /** A run of sibling blocks: what a block's handle, its menu and the move keys act on. */
 export interface BlockRange {
@@ -60,7 +60,7 @@ export function blockRangeOf(state: EditorState, selection: Selection = state.se
     const start = $from.index(depth);
     const end = $to.indexAfter(depth);
     const whole = start === 0 && end === parent.childCount;
-    const title = start === 0 && titled(parent);
+    const title = start === 0 && hasTitle(parent);
     if (!whole && !title) break;
     depth--;
   }
@@ -92,7 +92,7 @@ export const moveBlock =
     if (!range) return false;
     const index = dir < 0 ? range.startIndex - 1 : range.endIndex;
     // Out past the edge of a flat list's item, to its own level: above or below the item.
-    const edge = index >= range.parent.childCount || index < 0 || (index === 0 && titled(range.parent));
+    const edge = index >= range.parent.childCount || index < 0 || (index === 0 && hasTitle(range.parent));
     if (edge) return range.parent.type.isInGroup("flatList") && moveOut(state, range, dir, dispatch);
     const neighbour = range.parent.child(index);
     if (isFixed(neighbour, range.parent)) return false;

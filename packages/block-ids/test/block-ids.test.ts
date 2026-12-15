@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { blockIdAt, defineBlockIds, findBlock } from "../src";
 
 let n = 0;
-const extension = union(defineBasicExtension(), defineBlockIds({ generate: () => `new${++n}` }));
+const extension = union(defineBasicExtension(), defineBlockIds({ generateId: () => `new${++n}` }));
 const load = (html: string) => createState(extension, { content: html });
 const apply = (state: EditorState, tr: Transaction) => state.applyTransaction(tr).state;
 const ids = (state: EditorState) => {

@@ -5,7 +5,7 @@ import { enterMathIn, mathEditModeOf } from "./editing";
  * Inline math from the selection (⌘⌥E): the selected text in a line becomes the equation's source.
  * With nothing selected, an empty equation goes in at the cursor, open for editing.
  */
-export const insertMathInline: Command = (state, dispatch) => {
+export const mathInlineFromSelection: Command = (state, dispatch) => {
   const type = state.schema.nodes.math_inline;
   const { $from, $to, from, to, empty } = state.selection;
   if (!type || !$from.sameParent($to) || !$from.parent.inlineContent || $from.parent.type.spec.code) return false;

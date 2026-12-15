@@ -1102,7 +1102,7 @@
     line-height: var(--editor-code-caption-line-height);
   }
 
-  /* What a code block draws under its code (`defineCodeBlockViews({ Preview })`): a Mermaid diagram, in
+  /* What a code block draws under its code (`defineCodeBlockViews({ preview })`): a Mermaid diagram, in
      the text's font, staying in view as long lines scroll. Showing only the diagram hides the code. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-preview"]) {
     position: sticky;

@@ -1,9 +1,9 @@
 /** Where a query matched a label: `[from, to)` ranges in the label, for highlighting. */
-export type MatchRanges = readonly (readonly [number, number])[];
+export type LabelMatchRanges = readonly (readonly [number, number])[];
 
-export interface Match {
+export interface LabelMatch {
   score: number;
-  ranges: MatchRanges;
+  ranges: LabelMatchRanges;
 }
 
 const wordStart = (text: string, i: number) =>
@@ -21,7 +21,7 @@ const fold = (text: string) =>
  * word ("list" in "Bulleted list"), then anywhere, then the query's letters in order at word starts
  * ("bl" for "Bulleted list"). Case is ignored. Shorter labels win ties.
  */
-export function match(label: string, query: string): Match | null {
+export function matchLabel(label: string, query: string): LabelMatch | null {
   if (!query) return { score: 0, ranges: [] };
   const text = fold(label);
   const q = fold(query);

@@ -1,4 +1,5 @@
-import { definePage, openLink, PageEditor } from "@/components/page-editor";
+import { openLink } from "@/components/ui/link-popover";
+import { definePage, PageEditor } from "@/components/page-editor";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { BubbleToolbar } from "@/components/ui/formatting-toolbar";

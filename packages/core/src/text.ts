@@ -8,7 +8,7 @@ export const leafText = (leaf: Node): string => leaf.type.spec.leafText?.(leaf) 
  * merges them. Open at both ends, so its first and last lines join the text around them. Empty in a
  * schema without paragraphs.
  */
-export function textLines(schema: Schema, text: string): Slice {
+export function textSlice(schema: Schema, text: string): Slice {
   const { paragraph } = schema.nodes;
   if (!paragraph) return Slice.empty;
   const lines = text.split(/\r\n?|\n/).map((line) => paragraph.create(null, line ? schema.text(line) : null));

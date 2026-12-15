@@ -1,8 +1,7 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { createState, union } from "@editor-components/core";
+import { createState, union, undo } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { defineCallout } from "@editor-components/extensions/callout";
-import { undo } from "@editor-components/extensions/history";
 import type { Node, Schema } from "prosemirror-model";
 import { EditorState, TextSelection } from "prosemirror-state";
 import { describe, expect, test } from "vitest";

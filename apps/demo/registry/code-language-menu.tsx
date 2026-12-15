@@ -51,7 +51,7 @@ export function CodeHeaderWrap() {
 /**
  * A code block's header: the language at the start, which opens `CodeLanguageMenu`, and Copy and
  * Wrap at the end as icon buttons with tooltips, shown while the block is hovered or focused. Pass
- * it to `defineCodeBlockViews({ Header: CodeHeader })`, or compose the parts with your own.
+ * it to `defineCodeBlockViews({ header: CodeHeader })`, or compose the parts with your own.
  */
 export function CodeHeader() {
   return (
@@ -86,7 +86,7 @@ export function CodeLanguageMenu({
   onPick = rememberCodeLanguage,
   className,
 }: {
-  /** The languages offered, in order. Default `CODE_LANGUAGES` from `@editor-components/code-block`. */
+  /** The languages offered, in order. Default `codeLanguages` from `@editor-components/code-block`. */
   languages?: readonly CodeLanguage[];
   /** Hears each choice, to start the next block in it. Default `rememberCodeLanguage`. */
   onPick?: (language: string) => void;

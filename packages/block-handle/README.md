@@ -73,15 +73,15 @@ Both take `render`, as Base UI's parts do: an element to render instead of the `
 
 - **Following the pointer.** The handle shows for the block under the pointer and stays while the pointer moves onto it or a popup it opens: spread `popupProps` on the handle and `partProps` on each popup (they mark it `data-block-handle-part`). Leaving them all for anywhere else, with no button down, hides it. Typing hides it. Another peer's edit moves it with its block.
 - **Dragging.** `BlockHandle.Drag` drags, or spread `dragProps` on a button of your own. The block moves where it is dropped; `defineDropIndicator` from `@editor-components/extensions` (in `defineBasicExtension`) shows a line where. A drop just above, below or beside the text lands at the nearest end.
-- **The menu.** `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`. The menu acts on the selection: `setMenuOpen(true)` selects the handle's blocks as it opens the menu, in one transaction, and `select()` selects them alone. ⌘/ opens it from the text for the block with the cursor (the named command `showBlockMenu`); move it with `showBlockMenu.bind(["Mod-j"])`, or take it off with `showBlockMenu.bind([])`. `openedFromKeyboard` says to return focus to the text when it closes.
+- **The menu.** `menuOpen` and `setMenuOpen` are Base UI's `open` and `onOpenChange`. The menu acts on the selection: `setMenuOpen(true)` selects the handle's blocks as it opens the menu, in one transaction, and `select()` selects them alone. ⌘/ opens it from the text for the block with the cursor (the named command `openBlockMenu`); move it with `openBlockMenu.bind(["Mod-j"])`, or take it off with `openBlockMenu.bind([])`. `openedFromKeyboard` says to return focus to the text when it closes.
 
-The state is plain ProseMirror: `blockHandleOf(state)` (the menu and dragging), `openBlockMenu`, `showBlockMenu` (⌘/), `closeBlockMenu`, `hideBlockHandle` and `dragBlock(view, dataTransfer, block)`. The block under the pointer isn't editor state, so moving the pointer across blocks makes no transaction: `blockHoverOf(view)` reads it, a `BlockHover` with `get` and `subscribe` for `useSyncExternalStore`; the handle's plugin view writes it, it is mapped through another peer's edit, and it is cleared when you type or call `hideBlockHandle(view)`, which makes no transaction.
+The state is plain ProseMirror: `blockHandleOf(state)` (the menu and dragging), `openBlockMenuAtPointer`, `openBlockMenu` (⌘/), `closeBlockMenu`, `hideBlockHandle` and `dragBlock(view, dataTransfer, block)`. The block under the pointer isn't editor state, so moving the pointer across blocks makes no transaction: `blockHoverOf(view)` reads it, a `BlockHover` with `get` and `subscribe` for `useSyncExternalStore`; the handle's plugin view writes it, it is mapped through another peer's edit, and it is cleared when you type or call `hideBlockHandle(view)`, which makes no transaction.
 
 ## Entry points
 
 | Import | Contents |
 |---|---|
-| `@editor-components/block-handle` | `defineBlockHandle`, `blockHandleOf`, `blockHoverOf`, `BlockHover`, `openBlockMenu`, `closeBlockMenu`, `hideBlockHandle`, `dragBlock` |
+| `@editor-components/block-handle` | `defineBlockHandle`, `blockHandleOf`, `blockHoverOf`, `BlockHover`, `openBlockMenuAtPointer`, `closeBlockMenu`, `hideBlockHandle`, `dragBlock` |
 | `@editor-components/block-handle/react` | `useBlockHandle`, `BlockHandle` (`Root`, `Add`, `Drag`), `BlockHandleLabels` |
 
 ## License

@@ -56,7 +56,7 @@ export interface BlockChoice {
 export type BlockLooks = Readonly<Record<string, Partial<Omit<BlockChoice, "type">>>>;
 
 /** "Turn into"'s order: text, headings, lists, code, quote, callout, a block equation, toggle headings and columns. Others the editor has come after. */
-export const TURN_INTO_ORDER = [
+export const turnIntoOrder = [
   "text",
   "heading-1",
   "heading-2",
@@ -80,7 +80,7 @@ export const TURN_INTO_ORDER = [
 ];
 
 /** The toolbar's list menu: the lists, not toggle lists. */
-export const LIST_TYPES = ["bulleted-list", "numbered-list", "to-do-list"];
+export const listTypes = ["bulleted-list", "numbered-list", "to-do-list"];
 
 /** `types` in `order` by id, those it doesn't name after, as they came. */
 export const inOrder = (types: readonly BlockType[], order: readonly string[]): BlockType[] => {
@@ -92,7 +92,7 @@ export const inOrder = (types: readonly BlockType[], order: readonly string[]): 
 };
 
 export interface BlockChoicesOptions {
-  /** Only the types of these ids, in this order. By default every type that "Turn into" can make, in `TURN_INTO_ORDER`. */
+  /** Only the types of these ids, in this order. By default every type that "Turn into" can make, in `turnIntoOrder`. */
   ids?: readonly string[];
   /** How a style says some types, by id: a label, a shortcut or an icon of its own. */
   looks?: BlockLooks;
@@ -100,7 +100,7 @@ export interface BlockChoicesOptions {
 
 /** The block types the editor has, as rows: each its title and icon, or what `looks` says for it. */
 export function blockChoices(types: readonly BlockType[], { ids, looks = {} }: BlockChoicesOptions = {}): BlockChoice[] {
-  const offered = ids ? inOrder(types, ids).filter((type) => ids.includes(type.id)) : inOrder(types, TURN_INTO_ORDER).filter((type) => type.turnInto);
+  const offered = ids ? inOrder(types, ids).filter((type) => ids.includes(type.id)) : inOrder(types, turnIntoOrder).filter((type) => type.turnInto);
   return offered.map((type) => ({ type, label: type.title, icon: blockIcon(type), ...looks[type.id] }));
 }
 

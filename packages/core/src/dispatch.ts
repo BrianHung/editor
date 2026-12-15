@@ -1,7 +1,7 @@
 import type { Transaction, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { facets, facetValue } from "./facet";
-import { logTransactions } from "./listen";
+import { recordTransactions } from "./listen";
 
 // How a view applies a transaction: through the dispatch filters, recorded for the listeners, then shown.
 
@@ -21,6 +21,6 @@ export function dispatchTransaction(this: EditorView, tr: Transaction): void {
   const filtered = filterDispatch(state, tr);
   if (!filtered) return;
   const applied = state.applyTransaction(filtered);
-  logTransactions(this, state, applied);
+  recordTransactions(this, state, applied);
   this.updateState(applied.state);
 }

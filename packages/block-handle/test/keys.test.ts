@@ -1,9 +1,9 @@
-import { addEffects, createState, dispatchTransaction, type Extension, remote, sequence, union } from "@editor-components/core";
+import { addEffects, createState, dispatchTransaction, type Extension, remoteEffect, sequence, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { blockHandleOf, blockHoverOf, closeBlockMenu, defineBlockHandle, hideBlockHandle, openBlockMenu, showBlockMenu } from "../src";
+import { blockHandleOf, blockHoverOf, closeBlockMenu, defineBlockHandle, hideBlockHandle, openBlockMenuAtPointer, openBlockMenu } from "../src";
 
 /** Press a key as ProseMirror names it (`Mod-Shift-h`; Mod is Ctrl here); whether a binding took it. */
 function press(view: EditorView, combo: string) {
@@ -34,13 +34,13 @@ function mount(extension: Extension, html: string, from: number, to = from) {
   return view;
 }
 
-test("showBlockMenu moves with bind, and bind([]) takes ⌘/ off", () => {
-  const moved = mount(union(defineBasicExtension(), defineBlockHandle(), showBlockMenu.bind(["Mod-j"])), "<p>one</p>", 2);
+test("openBlockMenu moves with bind, and bind([]) takes ⌘/ off", () => {
+  const moved = mount(union(defineBasicExtension(), defineBlockHandle(), openBlockMenu.bind(["Mod-j"])), "<p>one</p>", 2);
   expect(press(moved, "Mod-/")).toBe(false);
   expect(press(moved, "Mod-j")).toBe(true);
   expect(blockHandleOf(moved.state)?.menu).toBe("keyboard");
   moved.destroy();
-  const off = mount(union(defineBasicExtension(), defineBlockHandle(), showBlockMenu.bind([])), "<p>one</p>", 2);
+  const off = mount(union(defineBasicExtension(), defineBlockHandle(), openBlockMenu.bind([])), "<p>one</p>", 2);
   expect(press(off, "Mod-/")).toBe(false);
   expect(blockHandleOf(off.state)?.menu).toBeFalsy();
 });
@@ -67,7 +67,7 @@ test("the hovered block is kept outside the state: following the pointer and hid
   expect([hover.get(), transactions]).toEqual([5, 0]);
   expect(blockHoverOf(view)).toBe(hover);
   // Another peer puts a block above it.
-  view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remote.of(true)));
+  view.dispatch(addEffects(view.state.tr.insert(0, view.state.schema.nodes.paragraph!.create(null, view.state.schema.text("zero"))), remoteEffect.of(true)));
   expect(hover.get()).toBe(11);
   hideBlockHandle(view);
   expect([hover.get(), transactions]).toEqual([null, 1]);
@@ -79,9 +79,9 @@ test("the hovered block is kept outside the state: following the pointer and hid
 test("each of a transaction's effects is read, in order: the menu opened and closed in one sequence is closed", async () => {
   const view = mount(union(defineBasicExtension(), defineBlockHandle()), "<p>one</p><p>two</p>", 2);
   point(view, 6);
-  sequence(openBlockMenu, closeBlockMenu, openBlockMenu)(view.state, view.dispatch);
+  sequence(openBlockMenuAtPointer, closeBlockMenu, openBlockMenuAtPointer)(view.state, view.dispatch);
   expect(blockHandleOf(view.state)?.menu).toBe("pointer");
-  sequence(closeBlockMenu, openBlockMenu, closeBlockMenu)(view.state, view.dispatch);
+  sequence(closeBlockMenu, openBlockMenuAtPointer, closeBlockMenu)(view.state, view.dispatch);
   expect(blockHandleOf(view.state)?.menu).toBe(null);
 });
 
@@ -90,7 +90,7 @@ test("two editors from one extension each keep their own hovered block and menu"
   const a = mount(extension, "<p>one</p><p>two</p>", 2);
   const b = new EditorView(document.createElement("div"), { state: createState(extension, { content: "<p>one</p><p>two</p>" }), dispatchTransaction });
   await point(a, 6);
-  openBlockMenu(b.state, b.dispatch);
+  openBlockMenuAtPointer(b.state, b.dispatch);
   expect([blockHoverOf(a)?.get(), blockHoverOf(b)?.get()]).toEqual([5, null]);
   expect([blockHandleOf(a.state)?.menu, blockHandleOf(b.state)?.menu]).toEqual([null, "pointer"]);
   b.destroy();

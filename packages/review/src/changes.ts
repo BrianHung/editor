@@ -106,7 +106,7 @@ export const rejectChange =
 
 /**
  * Accept every change, suggestions and reviewed blocks alike, as one transaction: the suggestions'
- * edit, with the blocks' accept on top of it. Undo takes the blocks back first (`undoAccept`), then
+ * edit, with the blocks' accept on top of it. Undo takes the blocks back first (`undoAcceptChange`), then
  * the suggestions.
  */
 export const acceptAllChanges: Command = both(acceptSuggestions, acceptDiffs);

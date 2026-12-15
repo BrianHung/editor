@@ -22,11 +22,11 @@ export interface BlockIdsOptions {
    */
   types?: readonly string[] | ((type: NodeType) => boolean);
   /** Makes a new id. Defaults to 12 random hex characters. */
-  generate?: () => string;
+  generateId?: () => string;
 }
 
 /** The attribute a block's id is kept in. */
-export const BLOCK_ID = "id";
+const BLOCK_ID = "id";
 
 const isDefaultBlock = (type: NodeType) => type.isBlock && !type.isLeaf && type !== type.schema.topNodeType;
 
@@ -46,7 +46,7 @@ const blockIdsKey = new PluginKey<IdsState>("blockIds");
  * splitting, pasting, duplicating and undoing leave every id unique. Ids already in a document are
  * kept.
  */
-export function defineBlockIds({ types, generate = randomId }: BlockIdsOptions = {}): Extension {
+export function defineBlockIds({ types, generateId = randomId }: BlockIdsOptions = {}): Extension {
   const names = Array.isArray(types) ? new Set<string>(types) : null;
   const test = typeof types === "function" ? types : names ? (type: NodeType) => names.has(type.name) : isDefaultBlock;
   return union(
@@ -56,14 +56,14 @@ export function defineBlockIds({ types, generate = randomId }: BlockIdsOptions =
       default: null,
       toDOM: "data-block-id",
     }),
-    definePlugin(({ schema }) => blockIdsPlugin(new Set(Object.values(schema.nodes).filter(test)), generate)),
+    definePlugin(({ schema }) => blockIdsPlugin(new Set(Object.values(schema.nodes).filter(test)), generateId)),
   );
 }
 
 /** On the transaction that gave every block its id: the document is complete. */
 const assigned = defineEffect<null>();
 
-function blockIdsPlugin(carriers: ReadonlySet<NodeType>, generate: () => string): Plugin<IdsState> {
+function blockIdsPlugin(carriers: ReadonlySet<NodeType>, generateId: () => string): Plugin<IdsState> {
   const clean: IdsState = { stale: false, carriers };
   const dirty: IdsState = { stale: true, carriers };
   return new Plugin<IdsState>({
@@ -87,7 +87,7 @@ function blockIdsPlugin(carriers: ReadonlySet<NodeType>, generate: () => string)
       const changed = changedRanges(trs, local);
       const stale = blockIdsKey.getState(state)?.stale;
       if (!stale && !changed.some(({ from, to }) => startsBlockIn(state.doc, from, to, carriers))) return null;
-      const tr = assignIds(state, carriers, changed, generate, (pos) => idBefore(trs, before.doc, pos, carriers));
+      const tr = assignIds(state, carriers, changed, generateId, (pos) => idBefore(trs, before.doc, pos, carriers));
       return tr.docChanged || stale ? addEffects(tr, assigned.of(null)) : null;
     },
   });
@@ -127,7 +127,7 @@ function assignIds(
   state: EditorState,
   carriers: ReadonlySet<NodeType>,
   changed: readonly { from: number; to: number }[],
-  generate: () => string,
+  generateId: () => string,
   previous: (pos: number) => string | null,
 ): Transaction {
   const blocks: { pos: number; id: unknown; written: boolean; empty: boolean }[] = [];
@@ -154,8 +154,8 @@ function assignIds(
     if (typeof id === "string" && keeper.get(id) === block) return;
     // A block that lost its id (made a heading with `setBlockType`) takes back the one it had, if free.
     const back = id == null ? previous(pos) : null;
-    let fresh = back && !used.has(back) ? back : generate();
-    while (used.has(fresh)) fresh = generate();
+    let fresh = back && !used.has(back) ? back : generateId();
+    while (used.has(fresh)) fresh = generateId();
     used.add(fresh);
     tr.setNodeAttribute(pos, BLOCK_ID, fresh);
   });

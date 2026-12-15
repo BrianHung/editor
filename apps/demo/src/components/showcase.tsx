@@ -3,7 +3,7 @@
 // parts with the same names and props, so these pages render in its chrome there.
 import * as React from "react";
 import type { Lang, RegisteredHighlighter } from "@pierre/highlights";
-import { pierreLanguage } from "@editor-components/code-highlights/languages";
+import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
 import { SFRectangleOnRectangle } from "sf-symbols-lib/monochrome/SFRectangleOnRectangle";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ function highlighter(lang: string) {
   if (!found) {
     found = Promise.all([
       import("@pierre/highlights/core"),
-      pierreLanguage(lang),
+      loadLanguage(lang),
       import("@pierre/highlights/themes/pierre-light"),
       import("@pierre/highlights/themes/pierre-dark"),
     ]).then(([core, language, light, dark]) => core.createHighlighter({ langs: [language.default], themes: [light.default, dark.default] }));

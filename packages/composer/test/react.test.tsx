@@ -11,7 +11,7 @@ import { Profiler, useLayoutEffect, useRef, useState } from "react";
 import { Selection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import { addAttachments, attachText, continueListOnSend, defineComposer, type Message, refuseSend, sendMessage } from "../src";
+import { addAttachments, attachText, continueListOnSend, defineComposer, type SentMessage, refuseSend, sendMessage } from "../src";
 import { Composer, ComposerLabels, useComposer } from "../src/react";
 
 // jsdom measures no text; ProseMirror asks when it scrolls the selection into view.
@@ -130,7 +130,7 @@ test("the box's state is on it: empty, multiline once the text has two lines, an
 
 test("Send sends and empties the box; a promise holds it pending, send off, until it lands", async () => {
   let land = () => {};
-  const onSend = vi.fn((_: Message) => new Promise<void>((resolve) => (land = resolve)));
+  const onSend = vi.fn((_: SentMessage) => new Promise<void>((resolve) => (land = resolve)));
   render(<Box onSend={onSend} />);
   type("hi");
   fireEvent.click(screen.getByRole("button", { name: "Send" }));
@@ -626,7 +626,7 @@ test("a schema of the app's own: the box takes any schema with the message's nod
 });
 
 /** A view the app makes and owns, its state in React: the box's parts serve it through Editor.Provider. */
-function OwnedBox({ onSend, editing }: { onSend: (message: Message) => void; editing?: boolean }) {
+function OwnedBox({ onSend, editing }: { onSend: (message: SentMessage) => void; editing?: boolean }) {
   const [initial] = useState(() => createState(union(defineComposer({ attachments: true }), extension), { content: "<p></p>" }));
   const [current, setCurrent] = useState(initial);
   const [owned, setOwned] = useState<EditorView | null>(null);

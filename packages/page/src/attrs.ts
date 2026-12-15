@@ -5,7 +5,7 @@
 export type PageFont = "default" | "serif" | "mono";
 
 /** Every `PageFont`, in the order a menu offers them. */
-export const PAGE_FONTS: readonly PageFont[] = ["default", "serif", "mono"];
+export const pageFonts: readonly PageFont[] = ["default", "serif", "mono"];
 
 /**
  * A page's own settings, kept as the `doc` node's attributes, so they travel with the document's
@@ -44,6 +44,6 @@ export function isPageAttr(name: keyof PageAttrs, value: unknown): boolean {
     case "coverPosition":
       return typeof value === "number" && value >= 0 && value <= 100;
     case "font":
-      return PAGE_FONTS.some((font) => font === value);
+      return pageFonts.some((font) => font === value);
   }
 }

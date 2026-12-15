@@ -6,7 +6,7 @@ import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
 import { createPortal } from "react-dom";
-import { defineBubbleMenu, dismissBubbleMenu, focusToolbar } from "../src";
+import { defineBubbleMenu, closeBubbleMenu, focusToolbar } from "../src";
 import { Toolbar, useBubbleMenu } from "../src/react";
 
 afterEach(cleanup);
@@ -127,7 +127,7 @@ test("the bubble menu shows over a selection once the pointer is up, while the t
   expect(view.dom.hasAttribute("aria-keyshortcuts")).toBe(false);
 });
 
-test("dismissBubbleMenu puts the menu away for the selection as it is, until the selection changes", async () => {
+test("closeBubbleMenu puts the menu away for the selection as it is, until the selection changes", async () => {
   render(<App content="<p>hello</p>" />);
   await act(async () => {});
   await act(async () => {
@@ -135,7 +135,7 @@ test("dismissBubbleMenu puts the menu away for the selection as it is, until the
     view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 6)));
   });
   expect(bubble()).not.toBe(null);
-  await act(async () => void dismissBubbleMenu(view.state, view.dispatch));
+  await act(async () => void closeBubbleMenu(view.state, view.dispatch));
   expect(bubble()).toBe(null);
   await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 3))));
   expect(bubble()).not.toBe(null);

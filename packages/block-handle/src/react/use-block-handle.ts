@@ -1,4 +1,4 @@
-import { blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenu } from "@editor-components/block-handle";
+import { blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenuAtPointer } from "@editor-components/block-handle";
 import { sequence, isDOMElement, isDOMNode } from "@editor-components/core";
 import { type BlockRange, blockRangeAt, blockRangeOf, selectBlock } from "@editor-components/extensions/block-actions";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
@@ -81,7 +81,7 @@ export interface UseBlockHandle {
    * the menu acts on the selection, in one transaction.
    */
   setMenuOpen: (open: boolean) => void;
-  /** The menu was opened from the keyboard (`showBlockMenu`): put focus back in the text when it closes. */
+  /** The menu was opened from the keyboard (`openBlockMenu`): put focus back in the text when it closes. */
   openedFromKeyboard: boolean;
   /** Select the handle's blocks, as the menu and a drag act on the selection. Returns whether it could. */
   select: () => boolean;
@@ -122,7 +122,7 @@ export function useBlockHandle(): UseBlockHandle {
   const setMenuOpen = useCallback(
     (open: boolean) => {
       if (!view) return;
-      const command = !open ? closeBlockMenu : block ? sequence(selectHandleBlock(block), openBlockMenu) : openBlockMenu;
+      const command = !open ? closeBlockMenu : block ? sequence(selectHandleBlock(block), openBlockMenuAtPointer) : openBlockMenuAtPointer;
       command(view.state, view.dispatch);
     },
     [view, block],

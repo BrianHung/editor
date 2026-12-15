@@ -8,9 +8,7 @@ import { column, columnList } from "./schema";
 
 export {
   type ColumnSide,
-  columnWidthsOf,
   insertColumns,
-  MIN_COLUMN_WIDTH,
   placeBeside,
   type PlaceBesideOptions,
   setColumnWidths,

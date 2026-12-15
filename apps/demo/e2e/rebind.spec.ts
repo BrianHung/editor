@@ -25,7 +25,7 @@ test("editLink: ⌘K no longer opens the link field, ⌘⇧K does", async ({ pag
   await expect(field).toBeFocused();
 });
 
-test("showBlockMenu: ⌘/ no longer opens the block's menu, ⌘J does", async ({ page }) => {
+test("openBlockMenu: ⌘/ no longer opens the block's menu, ⌘J does", async ({ page }) => {
   await open(page);
   await page.keyboard.press("ArrowRight");
   const menu = page.getByRole("menu", { name: "Block" });
@@ -35,7 +35,7 @@ test("showBlockMenu: ⌘/ no longer opens the block's menu, ⌘J does", async ({
   await expect(menu).toBeVisible();
 });
 
-test("makeInlineMath: ⌘⌥E no longer makes an equation, ⌘⇧M does", async ({ page }) => {
+test("insertMathInline: ⌘⌥E no longer makes an equation, ⌘⇧M does", async ({ page }) => {
   const text = await open(page);
   await page.keyboard.press("ControlOrMeta+Alt+e");
   await expect(text.locator("[data-node=math_inline], .katex")).toHaveCount(0);

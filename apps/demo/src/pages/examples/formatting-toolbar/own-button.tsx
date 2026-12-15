@@ -2,7 +2,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
 import type { Command } from "prosemirror-state";
-import { FormattingToolbar, ListButtons, MarkButtons, toolbarButton, toolbarSeparator } from "@/components/ui/formatting-toolbar";
+import { FormattingToolbar, ListButtons, MarkButtons, toolbarButton, ToolbarSeparator } from "@/components/ui/formatting-toolbar";
 
 const extension = defineBasicExtension();
 
@@ -20,9 +20,9 @@ export function ToolbarWithOwnButton() {
       <div className="flex w-full max-w-xl flex-col gap-4">
         <FormattingToolbar className="w-fit rounded-editor-menu border border-editor-menu-border bg-editor-menu-background p-1 shadow-editor-menu">
           <MarkButtons marks={["strong", "em", "code"]} />
-          <Toolbar.Separator className={toolbarSeparator} />
+          <ToolbarSeparator />
           <ListButtons />
-          <Toolbar.Separator className={toolbarSeparator} />
+          <ToolbarSeparator />
           <Toolbar.Button aria-label="Capitals" command={uppercase} className={toolbarButton}>
             Aa
           </Toolbar.Button>

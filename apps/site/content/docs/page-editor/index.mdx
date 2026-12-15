@@ -81,7 +81,8 @@ import { PageEditor } from "@/components/page-editor";
 `PageEditor` is its parts and the menus, each a registry item of its own. Assemble them yourself to put a header or a title before the text, or your own menus in place of the defaults:
 
 ```tsx
-import { definePage, openLink, PageEditor } from "@/components/page-editor";
+import { definePage, PageEditor } from "@/components/page-editor";
+import { openLink } from "@/components/ui/link-popover";
 import { PageHeader } from "@/components/ui/page-header";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -161,11 +162,10 @@ const noMath = (type: BlockType) => type.group !== "math";
 
 ```tsx
 import { PageEditor } from "@/components/page-editor";
-import { personMention } from "@/components/ui/mention-menu";
 
 <PageEditor
   mentions={[
-    { name: "People", items: people.map(personMention) },
+    { name: "People", items: people },
     { name: "Pages", search: (query, signal) => searchPages(query, signal) },
   ]}
 />
@@ -205,7 +205,13 @@ Tokens set on an element restyle every editor inside it and leave the rest of th
 
 ### Comments
 
-`onComment` shows Comment in the toolbar and in each block's menu, and is called with the view, the text to comment on selected:
+`onCommentSend` shows Comment in the toolbar and in each block's menu, which opens a box under the text; sending calls it with the view, the text commented on still selected, and the comment:
+
+```tsx
+<PageEditor onCommentSend={(view, comment) => addThread(view.state.selection, comment.doc)} />
+```
+
+`onComment` opens a composer of your own in its place, a thread in the margin say. It is called with the view, the text to comment on selected:
 
 ```tsx
 <PageEditor onComment={(view) => openThread(view.state.selection)} />

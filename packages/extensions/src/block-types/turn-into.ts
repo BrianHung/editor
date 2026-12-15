@@ -5,7 +5,7 @@ import { canJoin, findWrapping, liftTarget, Mapping, ReplaceAroundStep } from "p
 import type { EditorView } from "prosemirror-view";
 import { holdsItems } from "../utils/list";
 import { sharedAttrs } from "../utils/schema";
-import { titled } from "../utils/titled";
+import { hasTitle } from "../utils/titled";
 
 /**
  * Make the selected textblocks `type` with `attrs`, as prosemirror-commands' `setBlockType` does,
@@ -89,7 +89,7 @@ function isWrap(type: NodeType): boolean {
 /** Whether `type` is titled (a toggle heading, a flat list's item), where the command changes a level or a kind rather than toggling. */
 function titledType(type: NodeType): boolean {
   const sample = type.createAndFill();
-  return !!sample && titled(sample);
+  return !!sample && hasTitle(sample);
 }
 
 /**
@@ -104,7 +104,7 @@ function inside($pos: ResolvedPos, into: NodeType, wrap: boolean): boolean {
   for (let d = $pos.depth; d > 0; d--) {
     const node = $pos.node(d);
     if (node.type === into) return true;
-    if (!wrap && (node.type.spec.isolating || (titled(node) && $pos.index(d) !== 0))) return false;
+    if (!wrap && (node.type.spec.isolating || (hasTitle(node) && $pos.index(d) !== 0))) return false;
   }
   return false;
 }
@@ -133,7 +133,7 @@ function selected(doc: Node, from: number, to: number, into?: string): Selected 
     const box = boxOf($pos);
     firstBox ??= box;
     if (box !== firstBox) split = true;
-    const item = titled(parent);
+    const item = hasTitle(parent);
     if (type && inside($pos, type, wrap)) {
       // A later block of an item is its child, which its title's kind or level covers.
       if (!item || index === 0) held.push({ from: pos + 1, to: pos + node.nodeSize - 1 });
@@ -167,7 +167,7 @@ function selected(doc: Node, from: number, to: number, into?: string): Selected 
  */
 function stops($pos: ResolvedPos, depth: number, into?: string): boolean {
   const node = $pos.node(depth);
-  if (depth === 0 || node.type.spec.isolating || titled(node)) return true;
+  if (depth === 0 || node.type.spec.isolating || hasTitle(node)) return true;
   return !!into && (node.type.name === into || $pos.node(depth - 1).type.name === into);
 }
 
@@ -208,7 +208,7 @@ function leaveAll(tr: Transaction, ranges: readonly NodeRange[], into: string | 
   const bounds: { pos: number; steps: number }[] = [];
   for (const range of [...ranges].reverse()) {
     const { from, to } = leave(tr, range, into);
-    if (!children || !titled(range.parent)) continue;
+    if (!children || !hasTitle(range.parent)) continue;
     // Read again where the ranges after it have left: what follows it may have gone.
     const $from = tr.doc.resolve(from);
     for (let i = $from.index(), pos = from + $from.parent.child(i).nodeSize; pos < to; pos += $from.parent.child(++i).nodeSize) {
@@ -238,7 +238,7 @@ function joinChildren(tr: Transaction, bounds: readonly Bound[], steps: number) 
   for (const { pos, depth } of [...bounds].reverse()) {
     const $end = tr.doc.resolve(map.map(pos, -1));
     const title = $end.parent;
-    if ($end.depth <= depth || $end.pos !== $end.end() || !titled(title)) continue;
+    if ($end.depth <= depth || $end.pos !== $end.end() || !hasTitle(title)) continue;
     // The innermost node, from the title out to where the child was, with a block after the one it holds.
     let d = $end.depth - 1;
     while (d > depth && $end.after(d + 1) === $end.end(d)) d--;
@@ -308,7 +308,7 @@ function joinAdjacent(tr: Transaction, type: NodeType, from: number, to: number)
   const joins: number[] = [];
   tr.doc.nodesBetween(from, to, (node, pos, parent, index) => {
     if (node.type !== type) return true;
-    if (titled(node)) return false;
+    if (hasTitle(node)) return false;
     if (index > 0 && pos > from && parent?.child(index - 1).type === type && canJoin(tr.doc, pos)) joins.push(pos);
     return false;
   });

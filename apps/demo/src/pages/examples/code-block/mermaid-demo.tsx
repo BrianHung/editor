@@ -9,5 +9,5 @@ const content = `
 `;
 
 export function MermaidDemo() {
-  return <PageEditor defaultContent={content} label="Mermaid demo" className="w-full max-w-xl pl-12" />;
+  return <PageEditor defaultContent={content} aria-label="Mermaid demo" className="w-full max-w-xl pl-12" />;
 }

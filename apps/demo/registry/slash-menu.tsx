@@ -1,6 +1,6 @@
 "use client";
 
-import { type CompletionResult, type CompletionSource, completionSources, type Option } from "@editor-components/autocomplete";
+import { type CompletionResult, type CompletionSource, completionSources, type CompletionOption } from "@editor-components/autocomplete";
 import { union } from "@editor-components/core";
 import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
 import { type BlockType, blockTypesOf } from "@editor-components/extensions/block-types";
@@ -20,7 +20,7 @@ import { EditorIcons } from "@/components/ui/editor-icons";
  * lists, quote, code, callout, divider, equations, a date, a table, an image, a video, a file, an
  * embed, columns and a table of contents. Block types the editor has that it doesn't name come last.
  */
-export const SLASH_ORDER = [
+export const slashOrder = [
   "text",
   "heading-1",
   "heading-2",
@@ -53,7 +53,7 @@ export const SLASH_ORDER = [
 ];
 
 /** The heading each group is listed under. Groups show in the order their first block comes. */
-export const SLASH_GROUPS: Readonly<Record<string, string>> = {
+export const slashGroups: Readonly<Record<string, string>> = {
   text: "Basic blocks",
   list: "Lists",
   block: "Blocks",
@@ -92,7 +92,7 @@ export function blockCompletion(type: BlockType, completion: Partial<BlockComple
     id: type.id,
     label: type.title,
     keywords: type.keywords && [...type.keywords],
-    section: SLASH_GROUPS[type.group] ?? type.group,
+    section: slashGroups[type.group] ?? type.group,
     icon: Icon && <Icon className="size-(--editor-menu-icon-glyph-size)" />,
     shortcut: type.keys && keysOf(type.keys),
     description: type.description,
@@ -109,7 +109,7 @@ const filtered = (rows: readonly BlockCompletion[]) => rows.map((row) => ({ ...r
 export interface SlashCompletionsOptions {
   /** Which block types it offers; every one the editor has by default. */
   filter?: (type: BlockType) => boolean;
-  /** Their order, by id: `SLASH_ORDER` by default. */
+  /** Their order, by id: `slashOrder` by default. */
   order?: readonly string[];
   /** Words for some block types, by id (`BlockTypeLabels`). */
   labels?: BlockTypeLabels;
@@ -131,7 +131,7 @@ export interface SlashCompletionsOptions {
  */
 export function slashCompletions({
   filter = () => true,
-  order = SLASH_ORDER,
+  order = slashOrder,
   labels = {},
   toCompletion = (type) => blockCompletion(type),
   suggested,
@@ -185,7 +185,7 @@ export function slashCompletions({
 }
 
 /** A block's row: its icon on a tile, its label and description, and its Markdown and keys. */
-export function BlockRow({ option }: { option: Option<BlockCompletion> }) {
+export function BlockRow({ option }: { option: CompletionOption<BlockCompletion> }) {
   const { icon, description, shortcut, markdown } = option.completion;
   return (
     <>

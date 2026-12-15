@@ -1,4 +1,4 @@
-import { addEffects, getHTML, getText, remote, union } from "@editor-components/core";
+import { addEffects, getHTML, getText, remoteEffect, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
@@ -295,7 +295,8 @@ describe("date mentions", () => {
     // put in before the mention and after it.
     const { schema } = view.state;
     const [first, second] = [view.state.doc.child(0), view.state.doc.child(1)];
-    const replaceAll = (content: Fragment) => view.dispatch(addEffects(view.state.tr.replaceWith(0, view.state.doc.content.size, content), remote.of(true)));
+    const replaceAll = (content: Fragment) =>
+      view.dispatch(addEffects(view.state.tr.replaceWith(0, view.state.doc.content.size, content), remoteEffect.of(true)));
     // "Now " before it.
     replaceAll(Fragment.from([first.copy(Fragment.from(schema.text("Now ")).append(first.content)), second]));
     expect(datePickerOf(view.state)).toMatchObject({ pos: 8, date: "2026-12-09" });

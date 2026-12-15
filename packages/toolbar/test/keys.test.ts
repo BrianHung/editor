@@ -1,9 +1,9 @@
-import { addEffects, changedMapping, createState, dispatchTransaction, type Extension, onEffect, remote, union } from "@editor-components/core";
+import { addEffects, changedMapping, createState, dispatchTransaction, type Extension, onEffect, remoteEffect, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
 import { TextSelection } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { bubbleMenuOf, defineBubbleMenu, dismissBubbleMenu, focusToolbar, toolbarFocusRequested } from "../src";
+import { bubbleMenuOf, defineBubbleMenu, closeBubbleMenu, focusToolbar, toolbarFocusRequested } from "../src";
 
 /** Press a key as ProseMirror names it (`Mod-Shift-h`; Mod is Ctrl here); whether a binding took it. */
 function press(view: EditorView, combo: string) {
@@ -52,15 +52,15 @@ test("focusToolbar moves with bind, and aria-keyshortcuts names the key it is bo
 
 test("a dismissed toolbar stays away through another peer's edit above the selection, and comes back when the selection moves", () => {
   const v = mount(union(defineBasicExtension(), defineBubbleMenu()), "<p>one</p><p>hello</p>", 6, 11);
-  dismissBubbleMenu(v.state, v.dispatch);
+  closeBubbleMenu(v.state, v.dispatch);
   // A remote edit above it, as steps.
-  v.dispatch(addEffects(v.state.tr.insertText("zero ", 1), remote.of(true)));
+  v.dispatch(addEffects(v.state.tr.insertText("zero ", 1), remoteEffect.of(true)));
   expect(v.state.doc.textBetween(v.state.selection.from, v.state.selection.to)).toBe("hello");
   expect(bubbleMenuOf(v.state)?.dismissed).not.toBe(null);
   // One written over the whole document, as y-prosemirror writes it, the selection kept in the text.
   const before = v.state;
   const first = before.schema.node("paragraph", null, before.schema.text("first"));
-  const all = addEffects(before.tr.replaceWith(0, before.doc.content.size, before.doc.content.addToStart(first)), remote.of(true));
+  const all = addEffects(before.tr.replaceWith(0, before.doc.content.size, before.doc.content.addToStart(first)), remoteEffect.of(true));
   all.setSelection(before.selection.map(all.doc, changedMapping(all)));
   v.dispatch(all);
   expect(v.state.doc.textBetween(v.state.selection.from, v.state.selection.to)).toBe("hello");

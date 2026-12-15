@@ -85,7 +85,7 @@ const mentions = union(defineBasicExtension(), defineMentions(), defineMentionVi
 </Editor.Root>;
 ```
 
-A section's `items` are filtered as you type; its `search` is asked again as the query changes, with an `AbortSignal` for the answer that is no longer wanted, and shows placeholder rows while it runs. `entities` takes a single list and groups it by kind, under each kind's heading. `people` takes a list of people, as before.
+A section's `items` are filtered as you type; its `search` is asked again as the query changes, with an `AbortSignal` for the answer that is no longer wanted, and shows placeholder rows while it runs. `sectionsByKind(items)` makes the sections from one list of mixed kinds, under each kind's heading. A section is the same while its `name`, `items` and `search` are, so an array written inline doesn't add its sources again each render.
 
 ## Anatomy
 
@@ -97,7 +97,7 @@ import { MentionMenu } from "@/components/ui/mention-menu";
 
 <Editor.Root extension={extension}>
   <Editor.Content />
-  <MentionMenu people={people} dates />
+  <MentionMenu sections={[{ items: people }]} dates />
 </Editor.Root>
 ```
 
@@ -145,11 +145,11 @@ import { union } from "@editor-components/core";
 import { defineMentions } from "@editor-components/mentions";
 import { defineDateMentions } from "@editor-components/mentions/dates";
 import { defineDateMentionViews } from "@editor-components/mentions/react";
-import { MentionMenu, personMention } from "@/components/ui/mention-menu";
+import { MentionMenu } from "@/components/ui/mention-menu";
 
 const mentions = union(defineBasicExtension(), defineMentions(), defineDateMentions({ locale: "en-US" }), defineDateMentionViews());
 
-<MentionMenu sections={[{ name: "People", items: people.map(personMention) }]} dates />;
+<MentionMenu sections={[{ name: "People", items: people }]} dates />;
 ```
 
 `defineDateMentions({ locale })` sets the locale dates are shown in. The registry's `date-picker` is the picker a date mention opens; the [Page Editor](/docs/page-editor/) has both. Without `defineDateMentions()`, a date mention still reads and shows as its date written out ("December 25, 2026").
@@ -203,10 +203,6 @@ const issue = (row: { id: string; key: string; title: string; status: string }):
 ### Mentionable
 
 <PropsTable rows={api.mentionable} />
-
-### Person
-
-<PropsTable rows={api.person} />
 
 ### Data attributes
 

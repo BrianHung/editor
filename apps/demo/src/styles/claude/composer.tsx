@@ -1,9 +1,9 @@
 import { Popover } from "@base-ui/react/popover";
 import { Tooltip } from "@base-ui/react/tooltip";
-import { type Completion, type CompletionSource, defineAutocomplete, type Option } from "@editor-components/autocomplete";
+import { type Completion, type CompletionSource, defineAutocomplete, type CompletionOption } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
-import { pierreLanguage } from "@editor-components/code-highlights/languages";
+import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { attachmentsOf, defineComposer, definePasteAsAttachment, ignoreKeys, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
 import { Priority, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
@@ -244,7 +244,7 @@ const claudeMessage = () =>
       tableText: "lines",
       history: { groupWords: true },
     }),
-    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage: pierreLanguage, options: { theme: cssVariablesTheme } }),
+    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, options: { theme: cssVariablesTheme } }),
   );
 
 /** A button's name under it, near-black in both modes, after 300ms; then the key that does the same, dimmed. */
@@ -301,7 +301,7 @@ function SideNote({ text }: { text?: string }) {
 }
 
 /** A completion's row: its icon in its tint (a skill's dimmed), then its label, a command's match in bold. */
-function Row({ option }: { option: Option<Entry | Artifact> }) {
+function Row({ option }: { option: CompletionOption<Entry | Artifact> }) {
   const c = option.completion;
   return (
     <>

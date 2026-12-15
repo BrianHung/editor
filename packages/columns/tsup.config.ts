@@ -1,13 +1,14 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig([
-  { entry: ["src/index.ts"], format: ["esm"], dts: true, sourcemap: true },
+  // The root entry and `#internal` in one build, so what both use is one shared chunk.
+  { entry: ["src/index.ts", "src/internal.ts"], format: ["esm"], dts: true, sourcemap: true, splitting: true },
   {
     entry: { "react/index": "src/react/index.ts" },
     format: ["esm"],
     dts: true,
     sourcemap: true,
-    external: ["react", "@editor-components/react", "@editor-components/columns"],
+    external: ["react", "@editor-components/react", "@editor-components/columns", "#internal"],
     // The hook is for client components.
     banner: { js: '"use client";' },
   },

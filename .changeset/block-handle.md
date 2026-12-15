@@ -2,4 +2,4 @@
 "@editor-components/block-handle": minor
 ---
 
-First release. A handle beside the block under the pointer: drag it to move the block, or open the block's menu (`defineBlockHandle()`, the named command `showBlockMenu`), with headless parts in `/react`.
+First release. A handle beside the block under the pointer: drag it to move the block, or open the block's menu (`defineBlockHandle()`, the named command `openBlockMenu`), with headless parts in `/react`.

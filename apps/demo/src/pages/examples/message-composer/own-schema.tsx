@@ -1,4 +1,4 @@
-import { defineComposer, type Message } from "@editor-components/composer";
+import { defineComposer, type SentMessage } from "@editor-components/composer";
 import { createState, union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { Schema } from "prosemirror-model";
@@ -38,7 +38,7 @@ const appSchema = new Schema({
 export function OwnSchemaDemo() {
   const [message] = React.useState(() => union(defineComposer(), defineMessage()));
   const [sent, setSent] = React.useState<string[]>([]);
-  const record = ({ text, doc }: Message) => setSent((s) => [...s, `${text}${doc.type.schema === appSchema ? " (in the app's schema)" : ""}`]);
+  const record = ({ text, doc }: SentMessage) => setSent((s) => [...s, `${text}${doc.type.schema === appSchema ? " (in the app's schema)" : ""}`]);
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       <Editor.Root extension={message} schema={appSchema}>

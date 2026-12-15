@@ -1,4 +1,5 @@
-import { type TablePreviewPart, tablePreviewWidget } from "@editor-components/table";
+import type { TablePreviewPart } from "@editor-components/table";
+import { tablePreviewWidget } from "#internal";
 import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-prosemirror";
 import { forwardRef } from "react";
 

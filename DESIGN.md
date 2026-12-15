@@ -28,7 +28,7 @@ CSS tokens for the style, and components you copy into your project and own.
    - Effects (`defineEffect`) and listeners (`transactionListeners`) as CodeMirror has them. An
      effect that holds a position has a `map`, as `StateEffect.define({ map })` does, so it moves
      when its transaction is applied after other changes. Listeners hear what a view applied, which
-     the view records where it dispatches (`dispatchTransaction`, `logTransactions`), so a plugin's
+     the view records where it dispatches (`dispatchTransaction`, `recordTransactions`), so a plugin's
      `apply` only computes its value, and a state the view was given any other way is heard of as a
      gap rather than missed.
    - Positions kept across transactions map through `changedMapping(tr)`, which narrows a
@@ -205,7 +205,7 @@ reasons live here.
 
 - **Transaction listeners.** A view isn't always shown each state in turn: React draws the newest of
   several dispatched in one task. So the view records each dispatch where it applies it, in its
-  `dispatchTransaction` (core's, `Editor.Root`'s, or `logTransactions` in your own), and tells its
+  `dispatchTransaction` (core's, `Editor.Root`'s, or `recordTransactions` in your own), and tells its
   listeners of each, in order, once it draws. A state given to the view any other way, or more
   dispatches before a draw than the log keeps, is heard of as a `gap`. A listener hears only what
   its own view applies: another peer's effects don't travel with its edit. Dispatching from a
@@ -416,7 +416,7 @@ features, without a cycle); `scripts/check-deps.mjs` holds it. The [README](READ
 
 | Package | What | Runs in |
 |---|---|---|
-| `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, commands and helpers over a state or view; `/binding` has `rebaseTransaction` and `logTransactions`, for a view whose state is kept outside it (`Editor.Root`): a transaction rebase is about a view that lags its state, which a plain `EditorView` never does, so the main entry reads as a state and a view. It stays in core rather than `react` because nothing in it is React's: any binding that keeps state outside the view needs it | any JS, ProseMirror only |
+| `@editor-components/core` | `union`, facets, priority, `resolve`, `createState`, commands and helpers over a state or view; `/binding` has `rebaseTransaction` and `recordTransactions`, for a view whose state is kept outside it (`Editor.Root`): a transaction rebase is about a view that lags its state, which a plain `EditorView` never does, so the main entry reads as a state and a view. It stays in core rather than `react` because nothing in it is React's: any binding that keeps state outside the view needs it | any JS, ProseMirror only |
 | `@editor-components/markdown` | Markdown in and out, from each package's rules | any JS |
 | `@editor-components/react` | `Editor.Root`, `Editor.Content`, `useEditorState`, `useEditorView`, `useCommand`, `useExtension`, anchors for popovers (`VirtualAnchor`), and `tokens.css`, `base.css`, `content.css` (every package's styles), `theme.css`, `shadcn.css` | React |
 | `@editor-components/extensions` | One extension per feature, each its own entry (`/bold`, `/list`, `/link`) | any JS |
