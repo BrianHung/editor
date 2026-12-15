@@ -3,6 +3,7 @@ import {
   defineKeymap,
   defineNodes,
   definePlugin,
+  pasteOneLine,
   deleteBackward,
   enter,
   isInCode,
@@ -44,7 +45,7 @@ import {
   toggleCodeCaption,
   toggleSelectedCodeCaption,
 } from "./caption";
-import { pasteOneLine, vscodePastePlugin } from "./paste";
+import { vscodePastePlugin } from "./paste";
 import { codeBlockSpec } from "./schema";
 
 export { codeCaptionSpec, codeFigureSpec, exitCodeCaption, setCodeCaption, toggleCodeCaption, toggleCodeCaptionAt } from "./caption";

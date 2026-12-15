@@ -1,6 +1,4 @@
 import { isInCode, textSlice } from "@editor-components/core";
-import type { Slice } from "prosemirror-model";
-import type { EditorView } from "prosemirror-view";
 import { Plugin, PluginKey } from "prosemirror-state";
 import { normalizeLanguage } from "./languages";
 
@@ -46,15 +44,3 @@ export const vscodePastePlugin = (as: "code" | "lines" = "code") =>
       },
     },
   });
-
-/**
- * Paste `slice` as one line of its text, for a caption: blocks pasted in it would carry its tail
- * out as paragraphs. False when the slice is inline already, which pastes as it is.
- */
-export function pasteOneLine(view: EditorView, slice: Slice): boolean {
-  if (!slice.content.firstChild?.isBlock) return false;
-  const line = slice.content.textBetween(0, slice.content.size, "\n").trim().replace(/\s*\n\s*/g, " ");
-  const tr = line ? view.state.tr.insertText(line) : view.state.tr.deleteSelection();
-  view.dispatch(tr.setMeta("paste", true).setMeta("uiEvent", "paste").scrollIntoView());
-  return true;
-}

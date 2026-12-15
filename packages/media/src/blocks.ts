@@ -1,7 +1,7 @@
-import { deleteBackward, defineKeymap, definePlugin, enter, type Extension, Priority, union, withPriority } from "@editor-components/core";
+import { deleteBackward, defineKeymap, definePlugin, enter, type Extension, pasteOneLine, Priority, union, withPriority } from "@editor-components/core";
 import { defineFileDropHandler, defineFilePasteHandler } from "@editor-components/extensions/files";
 import { isSafeURL } from "@editor-components/extensions/link";
-import type { Command, EditorState } from "prosemirror-state";
+import { type Command, type EditorState, Plugin } from "prosemirror-state";
 import { mediaKeys } from "./keymap";
 import { isCopiedImage } from "./paste";
 import { measureMedia, mediaPlugin } from "./plugin";
@@ -66,6 +66,7 @@ const mediaBase: Extension<never, never> =
         return mediaKeys((node) => names.has(node.type.name)).keys;
       }),
       mediaFiles,
+      definePlugin(new Plugin({ props: { handlePaste: (view, _event, slice) => isMedia(view.state, view.state.selection.$from.parent) && pasteOneLine(view, slice) } })),
       enter.handler((state, dispatch, view) => keysIn(state).enter(state, dispatch, view)),
       deleteBackward.handler((state, dispatch, view) => keysIn(state).backspace(state, dispatch, view)),
     ),

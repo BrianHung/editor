@@ -70,5 +70,5 @@ export { isComposing } from "./composing";
 export { isDOMElement, isDOMNode } from "./dom";
 export { addAttrs } from "./schema";
 export { pluginViewOf, ViewPlugin } from "./plugin-view";
-export { isInCode, leafText, textSlice } from "./text";
+export { isInCode, leafText, pasteOneLine, textSlice } from "./text";
 export { randomId } from "./id";
