@@ -74,6 +74,13 @@ interface Edit {
   docs: readonly Node[];
 }
 
+/** `list[i]`, which the caller knows is there. */
+function item<T>(list: readonly T[], i: number): T {
+  const value = list[i];
+  if (value === undefined) throw new RangeError(`No item at ${i}`);
+  return value;
+}
+
 const emptyJournal: Journal = { docs: [], edits: [], at: -1, others: null, head: null };
 
 const anchorsOf = (comments: readonly Comment[]) => new Map(comments.map((c) => [c.id, c] as const));
@@ -86,7 +93,7 @@ const anchorsOf = (comments: readonly Comment[]) => new Map(comments.map((c) => 
  */
 function rebasePath(path: readonly Step[], others: Mapping, head: Node) {
   const mapping = new Mapping();
-  for (let i = path.length - 1; i >= 0; i--) mapping.appendMap((path[i] as Step).getMap().invert());
+  for (let i = path.length - 1; i >= 0; i--) mapping.appendMap(item(path, i).getMap().invert());
   mapping.appendMapping(others);
   let doc = head;
   const out: { doc: Node; step: Step | null; map: Mapping }[] = [];
@@ -114,14 +121,14 @@ function rebase(journal: Journal, anchors: readonly Comment[]): Journal {
   if (!others || !head) return journal;
   const entryAt = (i: number, doc: Node, map: Mapping): Entry => ({
     doc,
-    anchors: new Map([...(docs[i] as Entry).anchors].map(([id, a]) => [id, mapAnchor(a, map)] as const)),
+    anchors: new Map([...item(docs, i).anchors].map(([id, a]) => [id, mapAnchor(a, map)] as const)),
   });
   // Back to the first: each edit's steps undone, last first.
   const back: Step[] = [];
   const backEnds: number[] = [];
   for (let i = at - 1; i >= 0; i--) {
-    const edit = edits[i] as Edit;
-    for (let j = edit.steps.length - 1; j >= 0; j--) back.push((edit.steps[j] as Step).invert(edit.docs[j] as Node));
+    const edit = item(edits, i);
+    for (let j = edit.steps.length - 1; j >= 0; j--) back.push(item(edit.steps, j).invert(item(edit.docs, j)));
     backEnds[i] = back.length;
   }
   const backward = rebasePath(back, others, head);
@@ -129,35 +136,34 @@ function rebase(journal: Journal, anchors: readonly Comment[]): Journal {
   const forth: Step[] = [];
   const forthEnds: number[] = [];
   for (let i = at; i < edits.length; i++) {
-    forth.push(...(edits[i] as Edit).steps);
+    forth.push(...item(edits, i).steps);
     forthEnds[i + 1] = forth.length;
   }
   const forward = rebasePath(forth, others, head);
-  const reached = (path: ReturnType<typeof rebasePath>, end: number) =>
-    end === 0 ? { doc: head, map: new Mapping() } : (path[end - 1] as (typeof path)[number]);
+  const reached = (path: ReturnType<typeof rebasePath>, end: number) => (end === 0 ? { doc: head, map: new Mapping() } : item(path, end - 1));
   const nextDocs: Entry[] = docs.map((_, i) => {
     if (i === at) return { doc: head, anchors: anchorsOf(anchors) };
-    const { doc, map } = reached(i < at ? backward : forward, i < at ? (backEnds[i] as number) : (forthEnds[i] as number));
+    const { doc, map } = reached(i < at ? backward : forward, i < at ? item(backEnds, i) : item(forthEnds, i));
     return entryAt(i, doc, map);
   });
   const nextEdits: Edit[] = edits.map((_, i) => {
     if (i >= at) {
-      const from = i === at ? 0 : (forthEnds[i] as number);
+      const from = i === at ? 0 : item(forthEnds, i);
       const steps = forward.slice(from, forthEnds[i + 1]);
-      const before = [from === 0 ? head : (forward[from - 1] as (typeof forward)[number]).doc, ...steps.map((s) => s.doc)];
-      return { steps: steps.flatMap((s) => (s.step ? [s.step] : [])), docs: steps.flatMap((s, k) => (s.step ? [before[k] as Node] : [])) };
+      const before = [from === 0 ? head : item(forward, from - 1).doc, ...steps.map((s) => s.doc)];
+      return { steps: steps.flatMap((s) => (s.step ? [s.step] : [])), docs: steps.flatMap((s, k) => (s.step ? [item(before, k)] : [])) };
     }
     // From entry i to i + 1: the rebased undo steps between them, inverted, last first.
-    const from = i + 1 === at ? 0 : (backEnds[i + 1] as number);
-    const to = backEnds[i] as number;
+    const from = i + 1 === at ? 0 : item(backEnds, i + 1);
+    const to = item(backEnds, i);
     const steps: Step[] = [];
     const stepDocs: Node[] = [];
     for (let k = to - 1; k >= from; k--) {
-      const step = (backward[k] as (typeof backward)[number]).step;
+      const step = item(backward, k).step;
       if (!step) continue;
-      const before = k === 0 ? head : (backward[k - 1] as (typeof backward)[number]).doc;
+      const before = k === 0 ? head : item(backward, k - 1).doc;
       steps.push(step.invert(before));
-      stepDocs.push((backward[k] as (typeof backward)[number]).doc);
+      stepDocs.push(item(backward, k).doc);
     }
     return { steps, docs: stepDocs };
   });
@@ -417,7 +423,7 @@ function foundAgain(tr: Transaction, state: EditorState, before: readonly Commen
   if (!find) return mapped;
   let changed = false;
   const next = mapped.map((c, i) => {
-    const was = before[i] as Comment;
+    const was = item(before, i);
     const from = find(was.from, 1);
     const to = find(was.to, -1);
     if (from === null || to === null || (from === c.from && Math.max(from, to) === c.to)) return c;

@@ -107,7 +107,7 @@ export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFT
 interface Binding {
   type: Y.XmlFragment;
   doc: Y.Doc;
-  mapping: Map<Y.AbstractType<unknown>, Node>;
+  mapping: Parameters<typeof absolutePositionToRelativePosition>[2];
 }
 
 const bindingOf = (state: EditorState): Binding | null => ySyncPluginKey.getState(state)?.binding ?? null;
@@ -122,7 +122,7 @@ const keyOf = (pos: number, assoc: -1 | 1) => `${pos}:${assoc}`;
 
 /** A Yjs relative position for `pos`, on its side: `assoc` -1 sticks to what is before it, 1 to what is after. */
 function relativeOf(binding: Binding, pos: number, assoc: -1 | 1): Y.RelativePosition | null {
-  const right = absolutePositionToRelativePosition(pos, binding.type, binding.mapping as never);
+  const right = absolutePositionToRelativePosition(pos, binding.type, binding.mapping);
   if (assoc > 0) return right;
   const at = Y.createAbsolutePositionFromRelativePosition(right, binding.doc);
   return at && Y.createRelativePositionFromTypeIndex(at.type, at.index, -1);
@@ -146,7 +146,7 @@ export function defineYjsPositions(): Extension {
     // deleted, it still names that text, so an undo that puts the text back puts it back inside.
     const before = new Map<string, Y.RelativePosition>();
     for (const [key, relative] of last.get(binding)?.positions ?? []) {
-      const pos = relativePositionToAbsolutePosition(binding.doc, binding.type, relative, binding.mapping as never);
+      const pos = relativePositionToAbsolutePosition(binding.doc, binding.type, relative, binding.mapping);
       const at = keyOf(pos ?? -1, key.endsWith(":1") ? 1 : -1);
       if (pos !== null && !before.has(at)) before.set(at, relative);
     }
@@ -171,7 +171,7 @@ export function defineYjsPositions(): Extension {
       const { binding, positions } = record;
       return (pos, assoc) => {
         const relative = positions.get(keyOf(pos, assoc));
-        return relative ? relativePositionToAbsolutePosition(binding.doc, binding.type, relative, binding.mapping as never) : null;
+        return relative ? relativePositionToAbsolutePosition(binding.doc, binding.type, relative, binding.mapping) : null;
       };
     }),
   );

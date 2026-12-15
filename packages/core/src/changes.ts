@@ -88,7 +88,7 @@ export function changedMapping(tr: Transaction): Mapping {
   if (!tr.steps.some(whole)) mapping.appendMapping(tr.mapping);
   else
     tr.steps.forEach((step, i) => {
-      mapping.appendMap(whole(step, i) ? diffMap(tr.docs[i] as Node, tr.docs[i + 1] ?? tr.doc) : step.getMap());
+      mapping.appendMap(whole(step, i) ? diffMap(tr.docs[i] ?? tr.doc, tr.docs[i + 1] ?? tr.doc) : step.getMap());
     });
   narrowed.set(tr, { steps: tr.steps.length, mapping });
   return mapping;
