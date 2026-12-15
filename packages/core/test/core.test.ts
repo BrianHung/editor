@@ -181,6 +181,26 @@ test("changedRanges: a mark added to or taken from text writes that text, though
   expect(changedRanges([state.apply(added).tr.removeMark(9, 10, bold)])).toEqual([{ from: 9, to: 10 }]);
 });
 
+test("changedRanges: a step with an empty map that changes content, such as undoing a mark put over another of its type, writes where it changed", () => {
+  const link = defineMarks({
+    link: {
+      attrs: { href: {} },
+      inclusive: false,
+      toDOM: (m) => ["a", { href: m.attrs.href }, 0],
+      parseDOM: [{ tag: "a[href]", getAttrs: (d) => ({ href: d.getAttribute("href") }) }],
+    },
+  });
+  const state = createState(union(basics(), link), { content: '<p>one</p><p><a href="a">ab</a>c</p>' });
+  const over = state.tr.addMark(6, 9, state.schema.marks.link!.create({ href: "b" }));
+  const after = state.apply(over);
+  // prosemirror-transform inverts it into a step of several mark steps, a class it doesn't export.
+  const inverse = over.steps[0]!.invert(state.doc);
+  expect(inverse.constructor.name).toBe("MarkSetStep");
+  const undone = after.tr.step(inverse);
+  expect(undone.doc.eq(state.doc)).toBe(true);
+  expect(changedRanges([undone])).toEqual([{ from: 6, to: 9 }]);
+});
+
 test("changedRanges and changedMapping: a step that replaces the whole document, as y-prosemirror's do, counts only where it differs", () => {
   const state = createState(basics(), { content: "<p>one</p><p>two</p><p>three</p>" });
   const local = state.tr.insertText("!", 4); // "one!", before the rewrite

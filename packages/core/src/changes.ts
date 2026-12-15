@@ -1,6 +1,6 @@
 import { Fragment, type Node } from "prosemirror-model";
 import type { Transaction } from "prosemirror-state";
-import { AddMarkStep, AddNodeMarkStep, AttrStep, Mapping, RemoveMarkStep, RemoveNodeMarkStep, ReplaceStep, type Step, StepMap } from "prosemirror-transform";
+import { Mapping, ReplaceStep, type Step, StepMap } from "prosemirror-transform";
 
 // What a transaction changed: its mapping with whole-document replaces narrowed, and the ranges it wrote.
 
@@ -94,26 +94,32 @@ export function changedMapping(tr: Transaction): Mapping {
   return mapping;
 }
 
+/** Whether a step map moves or replaces anything. */
+function maps(map: StepMap): boolean {
+  let any = false;
+  map.forEach(() => void (any = true));
+  return any;
+}
+
 /**
  * The ranges of the last document that `transactions` wrote. With `include`, only the transactions
  * it passes write; the rest still move the ranges.
+ *
+ * What a step wrote is its step map, as prosemirror-changeset reads it. A step that changes content
+ * in place has an empty map (a mark, a node's attributes, and the unexported step that inverts a
+ * mark over a mark), so what it wrote is where the documents before and after it differ.
  */
 export function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): { from: number; to: number }[] {
   let ranges: { from: number; to: number }[] = [];
   for (const tr of transactions) {
     const writes = !include || include(tr);
     changedMapping(tr).maps.forEach((map, i) => {
-      const step = tr.steps[i];
       ranges = ranges.map(({ from, to }) => ({ from: map.map(from, -1), to: map.map(to, 1) }));
       if (!writes) return;
-      if (step instanceof AttrStep || step instanceof AddNodeMarkStep || step instanceof RemoveNodeMarkStep) {
-        const node = (tr.docs[i + 1] ?? tr.doc).nodeAt(step.pos);
-        if (node) ranges.push({ from: step.pos, to: step.pos + node.nodeSize });
-      } else if (step instanceof AddMarkStep || step instanceof RemoveMarkStep) ranges.push({ from: step.from, to: step.to });
-      else
-        map.forEach((_oldFrom, _oldTo, from, to) => {
-          ranges.push({ from, to });
-        });
+      const written = maps(map) ? map : diffMap(tr.docs[i] ?? tr.doc, tr.docs[i + 1] ?? tr.doc);
+      written.forEach((_oldFrom, _oldTo, from, to) => {
+        ranges.push({ from, to });
+      });
     });
   }
   return ranges;

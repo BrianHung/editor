@@ -79,6 +79,8 @@ export function sequence(...commands: Command[]): Command {
         // Applied past the mode's guard, which judges the transaction dispatched whole (the suggest mode rewrites it).
         const own = effectsIn(t);
         const applied = current.applyTransaction(isAllowedDocChange(t) ? t : allowDocChange(t));
+        // A filter refused it (a limit, a lock): the whole sequence doesn't apply.
+        if (!applied.transactions.length) return false;
         for (const each of applied.transactions) extendWith(tr, each, each === t ? own : effectsIn(each), each === t);
         current = applied.state;
       }
