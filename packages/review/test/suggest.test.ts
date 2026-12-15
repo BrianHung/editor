@@ -5,7 +5,7 @@ import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
 import { Fragment, type Node, Slice } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
+import { AllSelection, type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
 import { findWrapping, liftTarget } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
@@ -495,18 +495,19 @@ test("an edit inside a block struck out is refused, the block selected to show w
   type("X");
   expect(view.state.doc.eq(suggested)).toBe(true);
   expect(view.state.selection instanceof NodeSelection && view.state.selection.node === struck).toBe(true);
-  view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 2, view.state.doc.content.size - 2)));
+  // A mark from inside it over what follows formats what follows only.
   view.dispatch(view.state.tr.addMark(2, view.state.doc.content.size - 2, view.state.schema.marks.strong!.create()));
-  expect(view.state.doc.eq(suggested)).toBe(true);
+  expect(view.state.doc.eq(suggested)).toBe(false);
+  expect(view.state.doc.firstChild!.eq(struck)).toBe(true);
   view.updateState(setMode(view.state, "edit"));
   run(acceptAllChanges);
   expect(view.state.doc.textContent).toBe("Helloonetwo worldnext".replace("Hello", "hello"));
 });
 
-test("an edit reaching over a struck block anywhere in its range, a mark or a join, is refused, so accepting never brings the struck text back", () => {
+test("an edit reaching into a struck block, a join or a range ending in it, is refused, so accepting never brings the struck text back", () => {
   const edits: [string, (editor: ReturnType<typeof setup>) => void][] = [
-    ["Mod-b over everything", ({ view, select, press }) => (select(1, view.state.doc.content.size - 1), press("Mod-b"))],
     ["Delete at the end of the block before", ({ view, select, press }) => (select(4), press("Delete") || view.dispatch(view.state.tr.delete(4, 5)))],
+    ["a range from the block before into it, deleted", ({ view }) => view.dispatch(view.state.tr.delete(2, 7))],
   ];
   for (const [name, edit] of edits) {
     current?.destroy();
@@ -526,6 +527,48 @@ test("an edit reaching over a struck block anywhere in its range, a mark or a jo
     view.updateState(setMode(view.state, "edit"));
     run(acceptAllChanges);
     expect(view.state.doc.textContent, name).toBe("onetXYwothree");
+  }
+});
+
+test("a range edit over a whole struck block leaves it as it is and records the rest: deleting, typing or pasting over it, Select All and Delete, a mark", () => {
+  type Editor = ReturnType<typeof setup>;
+  // Each over the same range of `<p>one</p><p>three</p>`, `two` struck between them or not there.
+  const edits: [string, (editor: Editor, from: number, to: number) => void][] = [
+    ["deleted", ({ view, select, press }, from, to) => (select(from, to), press("Backspace") || view.dispatch(view.state.tr.deleteSelection()))],
+    ["typed over", ({ type, select }, from, to) => (select(from, to), type("X"))],
+    ["pasted over", ({ view, select }, from, to) => (select(from, to), paste(view, "<p>a</p><p>b</p>"))],
+    [
+      "Select All and Delete",
+      ({ view, press }) => (
+        view.dispatch(view.state.tr.setSelection(new AllSelection(view.state.doc))), press("Backspace") || view.dispatch(view.state.tr.deleteSelection())
+      ),
+    ],
+    ["made bold", ({ press, select }, from, to) => (select(from - 1, to + 1), press("Mod-b"))],
+  ];
+  for (const [name, edit] of edits) {
+    const made = setup(union(defineBasicExtension(), defineMode("edit")), "<p>one</p><p>three</p>");
+    edit(made, 2, made.view.state.doc.content.size - 2);
+    const expected = made.view.state.doc.toString();
+    made.destroy();
+    current?.destroy();
+    const editor = suggesting("<p>one</p><p>two</p><p>three</p>");
+    const { view, run } = editor;
+    view.dispatch(view.state.tr.delete(5, 10));
+    const struck = view.state;
+    const [strike] = changesOf(struck);
+    edit(editor, 2, view.state.doc.content.size - 2);
+    expect(view.state.doc.eq(struck.doc), `${name} changed nothing`).toBe(false);
+    view.updateState(setMode(view.state, "edit"));
+    const suggested = view.state;
+    const recorded = changesOf(suggested).filter((c) => c.id !== strike!.id);
+    expect(recorded.length, name).toBeGreaterThan(0);
+    // Its suggestions rejected, the struck block is as it was, struck still.
+    for (const { id } of recorded) expect(run(rejectChange(id)), name).toBe(true);
+    expect(view.state.doc.toString(), `${name}, rejected`).toBe(struck.doc.toString());
+    expect(changesOf(view.state), name).toEqual(changesOf(struck));
+    view.updateState(suggested);
+    run(acceptAllChanges);
+    expect(view.state.doc.toString(), `${name}, accepted`).toBe(expected);
   }
 });
 

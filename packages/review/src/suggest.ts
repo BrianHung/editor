@@ -24,6 +24,7 @@ import {
 import { isHistoryTransaction } from "prosemirror-history";
 import { Fragment, type Mark, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import { AddMarkStep, RemoveMarkStep } from "prosemirror-transform";
 
 /** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
 const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -108,11 +109,11 @@ function padded(doc: Node, blocks: readonly Node[]): { doc: Node; offset: number
 
 /**
  * The siblings from `from` to `to` in `doc` as accepting, or rejecting, every suggestion would give
- * them, and where a position among them goes in those. Settled with the top-level blocks holding
- * them, as a suggestion on one of those (a list's type changed) may decide what the siblings can
- * be, and only when they suggest anything.
+ * them (but struck blocks, with `keepStruck`), and where a position among them goes in those.
+ * Settled with the top-level blocks holding them, as a suggestion on one of those (a list's type
+ * changed) may decide what the siblings can be, and only when they suggest anything.
  */
-function settled(doc: Node, from: number, to: number, accept: boolean): { content: Fragment; offset: (pos: number) => number } {
+function settled(doc: Node, from: number, to: number, accept: boolean, keepStruck = false): { content: Fragment; offset: (pos: number) => number } {
   let suggests = false;
   doc.nodesBetween(from, to, (node) => !(suggests ||= node.marks.some((mark) => isSuggestionKind(mark.type.name))));
   const $from = doc.resolve(from);
@@ -121,7 +122,7 @@ function settled(doc: Node, from: number, to: number, accept: boolean): { conten
   const blocks = doc.content.content.slice(first, Math.max(first + 1, last));
   const part = padded(doc, blocks);
   const shift = part.offset - $from.posAtIndex(first, 0);
-  const tr = settle(EditorState.create({ doc: part.doc }), accept, null);
+  const tr = settle(EditorState.create({ doc: part.doc }), accept, null, keepStruck);
   const [a, b] = [tr.mapping.map(from + shift, 1), tr.mapping.map(to + shift, -1)];
   const $a = tr.doc.resolve(a);
   return { content: $a.parent.content.cut($a.parentOffset, b - $a.start()), offset: (pos) => tr.mapping.map(pos + shift) - a };
@@ -130,8 +131,9 @@ function settled(doc: Node, from: number, to: number, accept: boolean): { conten
 /**
  * `tr` recorded as blocks replaced, where prosemirror-suggest-changes can't record it exactly: the
  * blocks it changed, in the deepest node holding them all, stay with a `deletion` mark, and what it
- * made of them follows with an `insertion` mark. Blocks already suggested for insertion go for real, and lend their id. So
- * rejecting gives back the blocks as they were, and accepting leaves what `tr` made.
+ * made of them follows with an `insertion` mark. Blocks already suggested for insertion go for
+ * real, and lend their id; blocks already struck stay. So rejecting gives back the blocks as they
+ * were, and accepting leaves what `tr` made.
  */
 function replacingBlocks(tr: Transaction, generateId: () => string): Transaction {
   const { before, doc: after } = tr;
@@ -161,9 +163,13 @@ function replacingBlocks(tr: Transaction, generateId: () => string): Transaction
     before.slice(from, to).content.forEach((block) => void (id ??= insertion.isInSet(block.marks)?.attrs.id));
     id ??= generateId();
     // The old blocks as rejecting would give them, and the new as accepting would: suggestions in
-    // them (a type changed, a break inserted, a block struck) are theirs no longer, and the mark of
-    // the whole couldn't hold them beside it.
-    const kept = Fragment.from(settled(before, from, to, false).content.content.map((block) => block.mark(deletion.create({ id }).addToSet(block.marks))));
+    // them (a type changed, a break inserted) are theirs no longer, and the mark of the whole
+    // couldn't hold them beside it. A block already struck stays as it is, its own suggestion.
+    const kept = Fragment.from(
+      settled(before, from, to, false, true).content.content.map((block) =>
+        isStruck(block) ? block : block.mark(deletion.create({ id }).addToSet(block.marks)),
+      ),
+    );
     const { content: made, offset } = settled(after, from, to + delta, true);
     const content = kept.append(Fragment.from(made.content.map((block) => block.mark(insertion.create({ id }).addToSet(block.marks)))));
     if (!parent.canReplace(before.resolve(from).index(depth), before.resolve(to).index(depth), content)) continue;
@@ -183,39 +189,66 @@ function replacingBlocks(tr: Transaction, generateId: () => string): Transaction
   return tr;
 }
 
-/**
- * The first block suggested for deletion that `tr` changes, if any: typing in it, a join into it,
- * a mark over it. Where it is in `tr.before`. A struck block is no longer the document's, so an
- * edit to it has nothing to act on, and recorded it would bring the struck text back on accepting.
- */
-function struckIn(tr: Transaction): number | null {
+/** Whether `node` is a block suggested for deletion. */
+const isStruck = (node: Node) => !node.isInline && node.marks.some((mark) => mark.type.name === "deletion");
+
+/** Whether `$pos` is inside a block suggested for deletion. */
+function isInStruck($pos: ResolvedPos): boolean {
+  for (let depth = $pos.depth; depth > 0; depth--) if (isStruck($pos.node(depth))) return true;
+  return false;
+}
+
+/** The outermost blocks suggested for deletion that `tr` changes, and where they are in `tr.before`. */
+function struckChanged(tr: Transaction): { pos: number; node: Node }[] {
   const { before, doc } = tr;
   const start = before.content.findDiffStart(doc.content);
   const end = before.content.findDiffEnd(doc.content);
-  if (start == null || !end) return null;
-  let found: number | null = null;
+  const found: { pos: number; node: Node }[] = [];
+  if (start == null || !end) return found;
   before.nodesBetween(start, Math.max(start, end.a), (node, pos) => {
-    if (found !== null || node.isInline) return false;
-    if (!node.marks.some((mark) => mark.type.name === "deletion")) return true;
-    if (!doc.nodeAt(tr.mapping.map(pos, 1))?.eq(node)) found = pos;
+    if (node.isInline) return false;
+    if (!isStruck(node)) return true;
+    if (!doc.nodeAt(tr.mapping.map(pos, 1))?.eq(node)) found.push({ pos, node });
     return false;
   });
   return found;
 }
 
-/** Whether `$pos` is inside a block suggested for deletion. */
-function isStruck($pos: ResolvedPos): boolean {
-  for (let depth = $pos.depth; depth > 0; depth--) if ($pos.node(depth).marks.some((mark) => mark.type.name === "deletion")) return true;
-  return false;
+/**
+ * `tr` with its marks kept off struck blocks, where it only adds and removes marks: a mark over a
+ * range holding one formats the rest, as a range deleted over one leaves it.
+ */
+function markingAroundStruck(tr: Transaction, state: EditorState): Transaction {
+  if (!tr.steps.every((step) => step instanceof AddMarkStep || step instanceof RemoveMarkStep)) return tr;
+  const around = state.tr;
+  const apply = (step: AddMarkStep | RemoveMarkStep, from: number, to: number) => {
+    if (from < to) around.step(step instanceof AddMarkStep ? new AddMarkStep(from, to, step.mark) : new RemoveMarkStep(from, to, step.mark));
+  };
+  for (const step of tr.steps as (AddMarkStep | RemoveMarkStep)[]) {
+    let from = step.from;
+    around.doc.nodesBetween(step.from, step.to, (node, pos) => {
+      if (!isStruck(node)) return !node.isInline;
+      apply(step, from, pos);
+      from = Math.max(from, pos + node.nodeSize);
+      return false;
+    });
+    apply(step, from, step.to);
+  }
+  return around.doc.eq(tr.doc) ? tr : around.setSelection(tr.selection.map(around.doc, around.mapping));
 }
 
 /**
- * `tr`, recorded as suggestions, which no mode or filter rewrites again. An edit inside a struck
- * block is refused, the block selected to show why.
+ * `tr`, recorded as suggestions, which no mode or filter rewrites again. A struck block is no longer
+ * the document's: a range over all of it leaves it as it is, its own suggestion still, and records
+ * the rest. An edit into one (typing in it, a join, a range ending in it) has nothing there to act
+ * on, and recorded it would bring the struck text back on accepting; it is refused, the block
+ * selected to show why.
  */
-function asProposal(tr: Transaction, state: EditorState): Transaction {
-  const struck = struckIn(tr);
-  if (struck !== null) return state.tr.setSelection(NodeSelection.create(state.doc, struck)).scrollIntoView();
+function asProposal(edit: Transaction, state: EditorState): Transaction {
+  const tr = markingAroundStruck(edit, state);
+  const struck = struckChanged(tr);
+  const into = struck.find(({ pos, node }) => tr.mapping.map(pos, 1) < tr.mapping.map(pos + node.nodeSize, -1));
+  if (into) return state.tr.setSelection(NodeSelection.create(state.doc, into.pos)).scrollIntoView();
   const generateId = facetValue(state, suggestionIds);
   let proposal: Transaction | null = null;
   try {
@@ -223,8 +256,11 @@ function asProposal(tr: Transaction, state: EditorState): Transaction {
   } catch {
     // Recorded as the blocks replaced, below.
   }
-  // Its selection is its own too, and may end up in a block it struck out, where typing on is refused.
-  if (!proposal || isStruck(proposal.selection.$head) || !settlesAsMade(state, tr, proposal)) proposal = replacingBlocks(tr, generateId);
+  // Its selection is its own too, and may end up in a block it struck out, where typing on is
+  // refused; and it may take a struck block deleted whole into its own suggestion.
+  const keepsStruck = (proposal: Transaction) => struck.every(({ pos, node }) => proposal.doc.nodeAt(proposal.mapping.map(pos, 1))?.eq(node));
+  if (!proposal || isInStruck(proposal.selection.$head) || !keepsStruck(proposal) || !settlesAsMade(state, tr, proposal))
+    proposal = replacingBlocks(tr, generateId);
   return asSuggestion(proposal.setMeta(suggestChangesKey, { skip: true }));
 }
 
@@ -415,11 +451,11 @@ function unmodified(node: Node, ours: (mark: Mark) => boolean, undo: boolean) {
 /**
  * Settle the suggestion stored as `id`, or every one when it is null: accepted, its insertions
  * and modifications stay and its deletions go; rejected, its insertions go, its deletions stay and
- * its modifications are undone. prosemirror-suggest-changes' own commands settle every modification
- * in the document with any one suggestion, and take text out with a space beside it, so this
- * settles each node itself.
+ * its modifications are undone; with `keepStruck`, struck blocks stay as they are.
+ * prosemirror-suggest-changes' own commands settle every modification in the document with any
+ * one suggestion, and take text out with a space beside it, so this settles each node itself.
  */
-function settle(state: EditorState, accept: boolean, id: string | number | null): Transaction {
+function settle(state: EditorState, accept: boolean, id: string | number | null, keepStruck = false): Transaction {
   const tr = state.tr;
   const { insertion, deletion, modification } = state.schema.marks;
   const [drop, keep] = accept ? [deletion, insertion] : [insertion, deletion];
@@ -427,6 +463,7 @@ function settle(state: EditorState, accept: boolean, id: string | number | null)
   const edits: { pos: number; edit: (at: number) => unknown }[] = [];
   const breaks: { pos: number; mark: Mark }[] = [];
   state.doc.descendants((node, pos) => {
+    if (keepStruck && isStruck(node)) return false;
     const mark = node.marks.find((mark) => (mark.type === drop || mark.type === keep) && ours(mark));
     const end = (at: number) => at + node.nodeSize;
     if (node.marks.some((mark) => mark.type === modification && ours(mark))) {
