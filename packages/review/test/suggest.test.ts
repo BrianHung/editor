@@ -1,4 +1,4 @@
-import { allowDocChange, defineMode, setMode, union } from "@editor-components/core";
+import { allowDocChange, defineMode, deleteBackward, setMode, union } from "@editor-components/core";
 import { undo } from "@editor-components/extensions/history";
 import { defineBasicExtension } from "@editor-components/basic";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -6,7 +6,7 @@ import { collabPeers, setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
 import { Fragment, type Node, Slice } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection } from "prosemirror-state";
-import { findWrapping } from "prosemirror-transform";
+import { findWrapping, liftTarget } from "prosemirror-transform";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
 import { acceptAllChanges, acceptChange, changesOf, defineSuggestions, proposeEdit, rejectAllChanges, rejectChange } from "../src";
@@ -99,6 +99,98 @@ test("accept all and reject all", () => {
   run(acceptAllChanges);
   expect(view.state.doc.textContent).toBe("Hello?");
   expect(changesOf(view.state)).toEqual([]);
+});
+
+test("accepting or rejecting one suggestion settles that one alone, of any kind: a Turn into, a level, typed text", () => {
+  const { view, run } = suggesting("<p>one</p><p>two</p><p>three</p>");
+  const { heading } = view.state.schema.nodes;
+  view.dispatch(view.state.tr.setBlockType(6, 9, heading!, { level: 1 }));
+  view.dispatch(view.state.tr.insertText("X", 2));
+  view.dispatch(view.state.tr.setBlockType(12, 17, heading!, { level: 2 }));
+  view.updateState(setMode(view.state, "edit"));
+  const suggested = view.state;
+  const [typed, turned, leveled] = changesOf(suggested);
+  expect(changesOf(suggested).map((c) => c.kind)).toEqual(["insert", "format", "format"]);
+  const blocks = () => view.state.doc.content.content.map((block) => `${block.type.name}:${block.textContent}`);
+  expect(run(rejectChange(typed!.id))).toBe(true);
+  expect(blocks()).toEqual(["paragraph:one", "heading:two", "heading:three"]);
+  expect(run(rejectChange(turned!.id))).toBe(true);
+  expect(blocks()).toEqual(["paragraph:one", "paragraph:two", "heading:three"]);
+  expect(changesOf(view.state).map((c) => c.id)).toEqual([leveled!.id]);
+  view.updateState(suggested);
+  expect(run(acceptChange(turned!.id))).toBe(true);
+  expect(changesOf(view.state).map((c) => c.id)).toEqual([typed!.id, leveled!.id]);
+  expect(run(rejectChange(leveled!.id))).toBe(true);
+  expect(blocks()).toEqual(["paragraph:oXne", "heading:two", "paragraph:three"]);
+});
+
+test("random edits, then their suggestions settled one at a time in random order: rejecting each gives back the document, and accepting each what accepting all gives", () => {
+  let seed = 9001;
+  const random = (n: number) => {
+    seed = (seed * 1103515245 + 12345) % 2 ** 31;
+    return Math.floor((seed / 2 ** 31) * n);
+  };
+  const words = ["alpha", "beta", "gamma", "x"];
+  const text = () => Array.from({ length: 1 + random(3) }, () => words[random(words.length)]).join(" ");
+  const block = () =>
+    [
+      () => `<p>${text()}</p>`,
+      () => `<h2>${text()}</h2>`,
+      () => `<p><strong>${text()}</strong> ${text()}</p>`,
+      () => `<ul><li><p>${text()}</p></li><li><p>${text()}</p></li></ul>`,
+      () => `<blockquote><p>${text()}</p></blockquote>`,
+    ][random(5)]!();
+  /** `state`'s suggestions settled one at a time by `settle`, in random order, each answering true and settling its own. */
+  const oneByOne = (state: EditorState, settle: (id: string) => Command, where: string) => {
+    for (let left = changesOf(state); left.length; left = changesOf(state)) {
+      const { id } = left[random(left.length)]!;
+      expect(settle(id)(state), `${where}: a dry run of ${id}`).toBe(true);
+      expect(
+        settle(id)(state, (tr) => void (state = state.apply(tr))),
+        where,
+      ).toBe(true);
+      expect(
+        changesOf(state).some((c) => c.id === id),
+        `${where}: ${id} is still there`,
+      ).toBe(false);
+    }
+    return state.doc;
+  };
+  for (let round = 0; round < 250; round++) {
+    const html = Array.from({ length: 2 + random(3) }, block).join("");
+    current?.destroy();
+    const { view } = suggesting(html);
+    const start = view.state.doc;
+    const { schema } = view.state;
+    for (let i = 0; i < 1 + random(5); i++) {
+      const positions: number[] = [];
+      view.state.doc.descendants((node, pos) => {
+        if (node.isTextblock) for (let p = 0; p <= node.content.size; p++) positions.push(pos + 1 + p);
+      });
+      const [a = 1, b = 1] = [positions[random(positions.length)], positions[random(positions.length)]].sort((x = 0, y = 0) => x - y);
+      const { tr } = view.state;
+      const kind = random(6);
+      if (kind === 0) tr.insertText("ny", a, b);
+      else if (kind === 1) {
+        view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, tr.doc.resolve(a).start())));
+        deleteBackward(view.state, (made) => view.dispatch(closeHistory(made)));
+        continue;
+      } else if (kind === 2) tr.setBlockType(a, b, schema.nodes.heading!, { level: 1 });
+      else if (kind === 3) {
+        const range = tr.doc.resolve(a).blockRange(tr.doc.resolve(b));
+        const target = range && liftTarget(range);
+        if (range && target != null) tr.lift(range, target);
+      } else if (kind === 4 && a < b) tr.removeMark(a, b, schema.marks.strong!);
+      else if (kind === 5) tr.split(a);
+      if (tr.docChanged) view.dispatch(closeHistory(tr));
+    }
+    const suggested = setMode(view.state, "edit");
+    const where = `round ${round}: ${html} as ${view.state.doc}`;
+    expect(oneByOne(suggested, rejectChange, where).toString(), where).toBe(start.toString());
+    let all = suggested.doc;
+    acceptAllChanges(suggested, (tr) => void (all = tr.doc));
+    expect(oneByOne(suggested, acceptChange, where).toString(), where).toBe(all.toString());
+  }
 });
 
 test("in the suggest mode, accepting is refused; undo takes a suggestion back", () => {

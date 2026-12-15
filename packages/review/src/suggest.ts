@@ -14,20 +14,16 @@ import {
   union,
 } from "@editor-components/core";
 import {
-  applySuggestion,
-  applySuggestions,
   deletion,
   insertion,
   modification,
-  revertSuggestion,
-  revertSuggestions,
   suggestChanges,
   suggestChangesKey,
   transformToSuggestionTransaction,
 } from "@handlewithcare/prosemirror-suggest-changes";
 import { isHistoryTransaction } from "prosemirror-history";
 import { Fragment, type Mark, type Node, type ResolvedPos } from "prosemirror-model";
-import { type Command, EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
+import { type Command, EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 
 /** 12 random hex characters, from `getRandomValues`, which works on plain-http pages too. */
 const randomId = (): string => Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -81,8 +77,7 @@ function settlesAsMade(state: EditorState, tr: Transaction, proposal: Transactio
     const from = Math.max(0, Math.min(...ranges.map((range) => range.from)) - 2);
     const tail = Math.max(0, Math.min(...ranges.map((range) => range.tail)) - 2);
     const part = (doc: Node) => padded(doc, doc.content.content.slice(from, doc.childCount - tail)).doc;
-    const settled = (doc: Node, accept: boolean) =>
-      settle(EditorState.create({ doc: part(doc) }), accept, null, accept ? applySuggestions : revertSuggestions).doc;
+    const settled = (doc: Node, accept: boolean) => settle(EditorState.create({ doc: part(doc) }), accept, null).doc;
     return settled(proposal.doc, false).eq(settled(before, false)) && settled(proposal.doc, true).eq(settled(tr.doc, true));
   } catch {
     return false;
@@ -122,7 +117,7 @@ function settled(doc: Node, from: number, to: number, accept: boolean): { conten
   const blocks = doc.content.content.slice(first, Math.max(first + 1, last));
   const part = padded(doc, blocks);
   const shift = part.offset - $from.posAtIndex(first, 0);
-  const tr = settle(EditorState.create({ doc: part.doc }), accept, null, accept ? applySuggestions : revertSuggestions);
+  const tr = settle(EditorState.create({ doc: part.doc }), accept, null);
   const [a, b] = [tr.mapping.map(from + shift, 1), tr.mapping.map(to + shift, -1)];
   const $a = tr.doc.resolve(a);
   return { content: $a.parent.content.cut($a.parentOffset, b - $a.start()), offset: (pos) => tr.mapping.map(pos + shift) - a };
@@ -364,79 +359,131 @@ const breaksAt = (block: Node | null, start: boolean) =>
 const isBreak = (node: Node) => !!node.text && [...node.text].every((char) => char === BREAK);
 
 /**
- * Settle the suggestion stored as `id`, or every one when it is null: accepted, its insertions
- * stay and its deletions go; rejected, the other way round. Whole blocks are settled here, since
- * prosemirror-suggest-changes takes a block out by the text around it, which throws at the
- * document's start; `inline`, its command, settles the rest.
+ * Where the run of `mark` from `pos` ends, going on into the next textblock where it starts with the
+ * same mark: the two halves of a break.
  */
-function settle(state: EditorState, accept: boolean, id: string | number | null, inline: Command): Transaction {
+function markEnd(doc: Node, pos: number, mark: Mark): number {
+  for (;;) {
+    const $pos = doc.resolve(pos);
+    const after = $pos.nodeAfter;
+    if (after) {
+      if (!mark.isInSet(after.marks)) return pos;
+      pos += after.nodeSize;
+      continue;
+    }
+    const next = $pos.depth ? Selection.findFrom(doc.resolve($pos.after()), 1, true) : null;
+    if (!next || !mark.isInSet(next.$from.nodeAfter?.marks ?? [])) return pos;
+    // Only the tokens closing this textblock and opening the next lie between: nothing is skipped.
+    const shared = $pos.sharedDepth(next.from);
+    if (next.from - pos !== $pos.depth - shared + next.$from.depth - shared) return pos;
+    pos = next.from;
+  }
+}
+
+/** `node`'s type, attributes and marks with the modifications `ours` picks taken off, and undone when `undo`. */
+function unmodified(node: Node, ours: (mark: Mark) => boolean, undo: boolean) {
+  const { schema } = node.type;
+  let { type, marks } = node;
+  const attrs: Record<string, unknown> = { ...node.attrs };
+  for (const mark of node.marks) {
+    if (mark.type !== schema.marks.modification || !ours(mark)) continue;
+    marks = mark.removeFromSet(marks);
+    if (!undo) continue;
+    const { type: what, attrName, previousValue, newValue } = mark.attrs;
+    if (what === "nodeType") type = schema.nodes[previousValue] ?? type;
+    else if (what === "attr") attrs[attrName] = previousValue;
+    else if (what === "mark") {
+      if (newValue) marks = schema.markFromJSON(newValue).removeFromSet(marks);
+      if (previousValue) marks = schema.markFromJSON(previousValue).addToSet(marks);
+    }
+  }
+  return { type, attrs, marks };
+}
+
+/**
+ * Settle the suggestion stored as `id`, or every one when it is null: accepted, its insertions
+ * and modifications stay and its deletions go; rejected, its insertions go, its deletions stay and
+ * its modifications are undone. prosemirror-suggest-changes' own commands settle every modification
+ * in the document with any one suggestion, and take text out with a space beside it, so this
+ * settles each node itself.
+ */
+function settle(state: EditorState, accept: boolean, id: string | number | null): Transaction {
   const tr = state.tr;
-  const { insertion, deletion } = state.schema.marks;
+  const { insertion, deletion, modification } = state.schema.marks;
   const [drop, keep] = accept ? [deletion, insertion] : [insertion, deletion];
-  const nodes: { pos: number; node: Node; mark: Mark | null }[] = [];
+  const ours = (mark: Mark) => id === null || mark.attrs.id === id;
+  const edits: { pos: number; edit: (at: number) => unknown }[] = [];
+  const breaks: { pos: number; mark: Mark }[] = [];
   state.doc.descendants((node, pos) => {
-    const mark = node.marks.find((mark) => (mark.type === drop || mark.type === keep) && (id === null || mark.attrs.id === id));
-    // Text to drop goes here too, as it is: the library's own pass takes a space with it when the
-    // text is between two (" b " of "a b c"), unlike the edit. Breaks to drop (zero-width spaces) it
-    // settles itself, joining the blocks around; breaks that stay go here, as it removes only a lone
-    // one, and a break inserted and joined again leaves two.
+    const mark = node.marks.find((mark) => (mark.type === drop || mark.type === keep) && ours(mark));
+    const end = (at: number) => at + node.nodeSize;
+    if (node.marks.some((mark) => mark.type === modification && ours(mark))) {
+      const { type, attrs, marks } = unmodified(node, ours, !accept);
+      edits.push({ pos, edit: (at) => tr.setNodeMarkup(at, type, attrs, marks) });
+    }
     if (node.isInline) {
-      if (mark && (mark.type === drop ? !node.text?.includes(BREAK) : isBreak(node))) nodes.push({ pos, node, mark });
+      // A break to drop joins its block to the next; one to keep goes, its blocks staying parted.
+      if (!mark) return false;
+      if (mark.type === drop && node.text?.includes(BREAK)) breaks.push({ pos, mark });
+      else if (mark.type === drop || isBreak(node)) edits.push({ pos, edit: (at) => tr.delete(at, end(at)) });
+      else edits.push({ pos, edit: (at) => tr.removeMark(at, end(at), mark) });
       return false;
     }
-    if (mark) nodes.push({ pos, node, mark });
-    if (mark?.type === drop) return false;
+    if (mark?.type === drop) {
+      edits.push({ pos, edit: (at) => tr.deleteRange(at, end(at)) });
+      return false;
+    }
+    if (mark) edits.push({ pos, edit: (at) => tr.removeNodeMark(at, mark) });
     // A break joined into a block that can't mark its text (a code block) is left there unmarked.
     if (node.isTextblock && id === null && keep && !node.type.allowsMarkType(keep))
       node.forEach((child, offset) => {
         for (let i = child.text?.indexOf(BREAK) ?? -1; i >= 0; i = child.text?.indexOf(BREAK, i + 1) ?? -1)
-          nodes.push({ pos: pos + 1 + offset + i, node: state.schema.text(BREAK), mark: null });
+          edits.push({ pos: pos + 1 + offset + i, edit: (at) => tr.delete(at, at + 1) });
       });
     return true;
   });
-  for (const { pos, node, mark } of nodes.reverse()) {
+  const mapped = (pos: number) => {
     const { pos: at, deleted } = tr.mapping.mapResult(pos, 1);
-    if (deleted) continue;
-    if (node.isInline) tr.delete(at, at + node.nodeSize);
-    else if (mark?.type === drop) tr.deleteRange(at, at + node.nodeSize);
-    else if (mark) tr.removeNodeMark(at, mark);
+    return deleted ? null : at;
+  };
+  for (const { pos, edit } of edits.reverse()) {
+    const at = mapped(pos);
+    if (at !== null) edit(at);
   }
-  inline(EditorState.create({ doc: tr.doc }), (inner) => {
-    for (const step of inner.steps) tr.step(step);
-  });
+  // In document order, so a break's first half joins through its second, the block before
+  // keeping its type and marks as a join does.
+  for (const { pos, mark } of breaks) {
+    const at = mapped(pos);
+    if (at !== null) tr.delete(at, markEnd(tr.doc, at, mark));
+  }
   return tr.setMeta(suggestChangesKey, { skip: true });
 }
 
-/** Accept a suggestion: its insertion stays, its deletion goes, its modification stays. One undoable step. */
-export const acceptSuggestion =
-  (id: string): Command =>
+/**
+ * A command settling the suggestion with `id`, or every one when it is null; false where there is
+ * none, or outside the `"edit"` mode. Settling takes every mark of a suggestion off, so it changes
+ * the document whenever there is one, and a dry run needn't build the transaction to answer.
+ */
+const settling =
+  (accept: boolean, id: string | null): Command =>
   (state, dispatch) => {
-    const stored = storedId(state, id);
-    if (stored === null || !editing(state)) return false;
-    dispatch?.(settle(state, true, stored, applySuggestion(stored)));
+    const stored = id === null ? null : storedId(state, id);
+    if (!editing(state) || (id === null ? !suggestionsIn(state).length : stored === null)) return false;
+    if (!dispatch) return true;
+    const tr = settle(state, accept, stored);
+    if (!tr.docChanged) return false;
+    dispatch(tr);
     return true;
   };
+
+/** Accept a suggestion: its insertion stays, its deletion goes, its modification stays. One undoable step. */
+export const acceptSuggestion = (id: string): Command => settling(true, id);
 
 /** Reject a suggestion: its insertion goes, its deletion stays, its modification is undone. */
-export const rejectSuggestion =
-  (id: string): Command =>
-  (state, dispatch) => {
-    const stored = storedId(state, id);
-    if (stored === null || !editing(state)) return false;
-    dispatch?.(settle(state, false, stored, revertSuggestion(stored)));
-    return true;
-  };
+export const rejectSuggestion = (id: string): Command => settling(false, id);
 
 /** Accept every suggestion. */
-export const acceptSuggestions: Command = (state, dispatch) => {
-  if (!suggestionsIn(state).length || !editing(state)) return false;
-  dispatch?.(settle(state, true, null, applySuggestions));
-  return true;
-};
+export const acceptSuggestions: Command = settling(true, null);
 
 /** Reject every suggestion. */
-export const rejectSuggestions: Command = (state, dispatch) => {
-  if (!suggestionsIn(state).length || !editing(state)) return false;
-  dispatch?.(settle(state, false, null, revertSuggestions));
-  return true;
-};
+export const rejectSuggestions: Command = settling(false, null);
