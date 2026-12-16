@@ -149,7 +149,7 @@
     --editor-menu-emoji-size: 15px;
     /* The `:` list fits its rows, twelve of them */
     --editor-menu-emoji-width: max-content;
-    --editor-menu-emoji-max-height: calc(12 * var(--editor-menu-item-height) + 2 * var(--editor-menu-padding-block));
+    --editor-menu-emoji-max-height: calc(12 * var(--editor-menu-item-height) + 2 * (var(--editor-menu-padding-block) + var(--editor-menu-border-width)));
     --editor-menu-font-weight: 450;
     --editor-menu-avatar-size: 18px;
     --editor-mention-weight: 450;
