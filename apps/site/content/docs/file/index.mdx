@@ -8,6 +8,7 @@ import { FileDemo } from "@/pages/examples/file/demo";
 import demo from "@/pages/examples/file/demo.tsx?raw";
 import source from "@/registry/file-block.tsx?raw";
 import media from "@/registry/media-controls.tsx?raw";
+import mediaPicker from "@/registry/media-picker.tsx?raw";
 
 <ComponentPreview code={demo}>
   <FileDemo />
@@ -21,7 +22,7 @@ import media from "@/registry/media-controls.tsx?raw";
 
 <PackageManagers dlx="shadcn@latest add @editor/file-block" />
 
-Adds `components/ui/file-block.tsx` and `media-controls.tsx`, and installs the packages they use.
+Adds `components/ui/file-block.tsx`, `media-controls.tsx` and `media-picker.tsx`, and installs the packages they use.
 
 </TabPanel>
 
@@ -40,6 +41,7 @@ Adds `components/ui/file-block.tsx` and `media-controls.tsx`, and installs the p
 <CodeTabs collapse={10}>
   <Code title="components/ui/file-block.tsx" label="file-block.tsx" code={source} />
   <Code title="components/ui/media-controls.tsx" label="media-controls.tsx" code={media} />
+  <Code title="components/ui/media-picker.tsx" label="media-picker.tsx" code={mediaPicker} />
 </CodeTabs>
 
 </Step>
