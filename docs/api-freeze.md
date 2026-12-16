@@ -197,6 +197,22 @@ and a setter takes `pos` optional and last. `check-commands.mjs` holds the rule.
 | find/react | (none) | `UseFind.canReplace` | Replace is off where the mode can't edit, not only without matches. |
 | table/react | `TableDragProps` (six handlers) | `TableDragProps extends DOMAttributes<Element>` | Open to more handlers (a keyboard move) without a break. |
 
+### Fourth pass (audit 22)
+
+The last two packages to freeze, code-highlights and collaboration, and the return types missed
+in the third pass.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| code-highlights | `Highlights` (`Pick<typeof Pierre, …>` with `pierreLight`, `pierreDark`) | `CodeHighlighter`, an interface of the four members the plugin calls | Any rename among `@pierre/highlights`' exports would have broken this package's API, and the theme keys put a product's name in it. The module's own light and dark themes are still the default, read inside. |
+| code-highlights | `options?: HighlightsOptions` (Pierre's `codeToTokens` options) | `theme?: CodeTheme \| { light, dark }` | Named for what it does. The one choice the options carried, the colors, as one theme or a light and a dark one in one `light-dark()` color; how that maps to Pierre's `themes` and `defaultColor` is the package's. |
+| code-highlights | `HighlightsLanguage` | `CodeLexer` | Named for what it is, one language's lexer, not the dependency. |
+| code-highlights | (none) | `CodeTheme` | The type `theme` and `cssVariablesTheme` share. |
+| core | (none) | `historyTransactions`, `isHistoryTransaction(tr, state)` | Beside `remoteTransactions` and `isRemoteTransaction`: an undo or redo by any history the editor has. `defineHistory` adds prosemirror-history's, each binding its own undo manager's. The packages that record edits (comments, the suggest mode, review, the character limit, math) read it rather than prosemirror-history's. |
+| collaboration | `isRemoteTransaction` true for Yjs's and Loro's own undo | false, and `isHistoryTransaction` true | A behavioural contract, settled before the freeze. y-prosemirror (`isUndoRedoOperation`) and loro-prosemirror (an event `by: "local"`, `origin: "undo"`) both class a binding's undo as local; it takes back this editor's own edit, so comments report the anchors it puts back and the suggest mode takes back its suggestion. Automerge has no undo manager: its undo is the editor's history. |
+| collaboration | `defineAutomergeSync`'s remote test: everything dispatched while a peer's change is applied | the change itself (`remoteEffect`) | What a plugin view dispatches in answer to a peer's change is this editor's own. |
+| collaboration, autocomplete, composer, code-highlights | `defineYjsSync`, `defineYjsCursors`, `defineYjsPositions`, `defineLoroSync`, `defineLoroCursors`, `defineAutomergeSync`, `defineAutomergeCursors`, `collaborationCursors`, `defineAutocomplete`, `definePasteAsAttachment`, `defineComposer`, `defineCodeHighlights`: `Extension` | `Extension<never, never>` | They add no nodes or marks; a bare `Extension` widened a union's schema names to `string`. |
+
 ## Kept
 
 | Package | Name | Reason |

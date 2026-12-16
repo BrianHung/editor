@@ -1,16 +1,24 @@
 // .
 import { Extension } from "@editor-components/core";
 import * as Pierre from "@pierre/highlights";
-import { CodeToTokensBaseOptions, ThemeOptions, Theme } from "@pierre/highlights";
-type Highlights = Pick<typeof Pierre, "LiveTokenizer" | "codeToTokens" | "isSupportedLanguage" | "isRegisteredLanguage"> & Partial<Pick<typeof Pierre, "pierreLight" | "pierreDark">>;
-type HighlightsOptions = Omit<CodeToTokensBaseOptions<string>, "lang"> & ThemeOptions;
-type HighlightsLanguage = Pierre.Language;
+import { Theme } from "@pierre/highlights";
+interface CodeHighlighter {
+    readonly LiveTokenizer: typeof Pierre.LiveTokenizer;
+    readonly codeToTokens: typeof Pierre.codeToTokens;
+    readonly isSupportedLanguage: (name: string) => boolean;
+    readonly isRegisteredLanguage: (name: string) => boolean;
+}
+type CodeTheme = Theme;
+type CodeLexer = Pierre.Language;
 interface CodeHighlightsOptions {
-    highlights: Highlights | (() => Promise<Highlights>);
-    loadLanguage?: (name: string) => Promise<HighlightsLanguage | {
-        default: HighlightsLanguage;
+    highlights: CodeHighlighter | (() => Promise<CodeHighlighter>);
+    loadLanguage?: (name: string) => Promise<CodeLexer | {
+        default: CodeLexer;
     }>;
-    options?: HighlightsOptions;
+    theme?: CodeTheme | {
+        light: CodeTheme;
+        dark: CodeTheme;
+    };
     guessLanguage?: (code: string) => string | null;
 }
 declare const codeTokens: {
@@ -32,13 +40,14 @@ declare const codeTokens: {
     readonly tag: "light-dark(#d5512f, #ff855e)";
 };
 type CodeToken = keyof typeof codeTokens;
-declare const cssVariablesTheme: Theme;
-declare function defineCodeHighlights(options: CodeHighlightsOptions): Extension;
-export { type CodeHighlightsOptions, type CodeToken, type Highlights, type HighlightsLanguage, type HighlightsOptions, cssVariablesTheme, defineCodeHighlights };
+declare const cssVariablesTheme: CodeTheme;
+declare function defineCodeHighlights(options: CodeHighlightsOptions): Extension<never, never>;
+export { type CodeHighlighter, type CodeHighlightsOptions, type CodeLexer, type CodeTheme, type CodeToken, cssVariablesTheme, defineCodeHighlights };
 
 // ./languages
-import { Language } from "@pierre/highlights";
+import * as Pierre from "@pierre/highlights";
+type CodeLexer = Pierre.Language;
 declare function loadLanguage(name: string): Promise<{
-    default: Language;
+    default: CodeLexer;
 }>;
 export { loadLanguage };

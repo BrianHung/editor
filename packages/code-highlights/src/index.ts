@@ -2,7 +2,7 @@ import { definePlugin, type Extension } from "@editor-components/core";
 import type { CodeHighlightsOptions } from "./options";
 import { codeHighlightsPlugin, Loader } from "./plugin";
 
-export type { CodeHighlightsOptions, Highlights, HighlightsLanguage, HighlightsOptions } from "./options";
+export type { CodeHighlighter, CodeHighlightsOptions, CodeLexer, CodeTheme } from "./options";
 export { type CodeToken, cssVariablesTheme } from "./themes";
 
 /**

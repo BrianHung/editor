@@ -2,7 +2,8 @@ import type { ThemedToken } from "@pierre/highlights";
 import type { Node } from "prosemirror-model";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { codeBlocks, editBetween, lineStart, lineStarts, merge, replacedLines, textblocksTouched, tokenStyle } from "./lines";
-import { type CodeHighlightsOptions, type Highlights, type HighlightsOptions, withLanguage } from "./options";
+import type { CodeHighlighter, CodeHighlightsOptions, HighlightsOptions } from "./options";
+import { withLanguage } from "./options";
 import type { Tokens } from "./themes";
 import type { Block, Tokenizers } from "./tokenizers";
 
@@ -37,7 +38,7 @@ export const isRoot = (spec: { highlights?: string }) => spec.highlights === "ro
 export const blockOf = (root: Decoration | undefined): Block | null => root?.spec.block ?? null;
 
 /** Whether Pierre highlights `language`. */
-const supported = (pierre: Highlights, language: string) => pierre.isSupportedLanguage(language) || pierre.isRegisteredLanguage(language);
+const supported = (pierre: CodeHighlighter, language: string) => pierre.isSupportedLanguage(language) || pierre.isRegisteredLanguage(language);
 /** What a block without a language is highlighted as, from its code. */
 type GuessLanguage = NonNullable<CodeHighlightsOptions["guessLanguage"]>;
 
@@ -46,7 +47,7 @@ export const languageOf = (node: Node, guess?: GuessLanguage) =>
   String(node.attrs.language || (guess && "language" in node.attrs ? guess(node.textContent) : "") || "").toLowerCase();
 
 /** The theme of tokens from `from`: Pierre with `options`, or a language's tokens, made with them. */
-export function themeOf(from: Highlights | Tokens, options: HighlightsOptions): Theme {
+export function themeOf(from: CodeHighlighter | Tokens, options: HighlightsOptions): Theme {
   const { fg, bg, rootStyle } = typeof from === "function" ? from("", "text") : from.codeToTokens("", withLanguage(options, "text"));
   return { options, rootStyle: rootStyle || (fg && bg ? `--editor-code-theme-foreground:${fg};--editor-code-theme-background:${bg}` : "") };
 }
@@ -74,7 +75,7 @@ const inBlock = (decorations: DecorationSet, node: Node, pos: number) =>
 
 /** What highlights with the live tokenizer: Pierre, the theme, and the editor's tokenizers. */
 export interface Highlighter {
-  readonly pierre: Highlights;
+  readonly pierre: CodeHighlighter;
   readonly theme: Theme;
   readonly tokenizers: Tokenizers;
   readonly guess?: GuessLanguage;

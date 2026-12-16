@@ -71,7 +71,7 @@ test("a block with no language, or one Pierre has no lexer for, stays plain", ()
 });
 
 test("with the CSS-variables theme, each token reads its --editor-code-* variable, falling back to a color", () => {
-  const css = union(defineBasicExtension(), defineCodeHighlights({ highlights, options: { theme: cssVariablesTheme } }));
+  const css = union(defineBasicExtension(), defineCodeHighlights({ highlights, theme: cssVariablesTheme }));
   const state = stateWith('const s = "a"; // b', "typescript", css);
   const style = (text: string) => tokens(state).find(([from, to]) => state.doc.textBetween(from as number, to as number).trim() === text)?.[2];
   expect(style("const")).toMatch(/^color:var\(--editor-code-keyword, light-dark\(#[0-9a-f]+, #[0-9a-f]+\)\);/);
@@ -83,11 +83,18 @@ test("with the CSS-variables theme, each token reads its --editor-code-* variabl
 });
 
 test("with the CSS-variables theme, a class named or made reads --editor-code-class, then the type's; other names the type's", () => {
-  const css = union(defineBasicExtension(), defineCodeHighlights({ highlights, options: { theme: cssVariablesTheme } }));
+  const css = union(defineBasicExtension(), defineCodeHighlights({ highlights, theme: cssVariablesTheme }));
   const state = stateWith("class Foo {}\nconst n = Math.max(1, 2);", "typescript", css);
   const style = (text: string) => tokens(state).find(([from, to]) => state.doc.textBetween(from as number, to as number).trim() === text)?.[2];
   expect(style("Foo")).toMatch(/^color:var\(--editor-code-class, var\(--editor-code-type, light-dark\(/);
   expect(style("Math")).toMatch(/^color:var\(--editor-code-type, /);
+});
+
+test("a light and a dark theme color each token with light-dark()", () => {
+  const paired = union(defineBasicExtension(), defineCodeHighlights({ highlights, theme: { light: highlights.githubLight, dark: highlights.githubDark } }));
+  const state = stateWith("const s = 1;", "typescript", paired);
+  const style = tokens(state).find(([from, to]) => state.doc.textBetween(from as number, to as number).trim() === "const")?.[2];
+  expect(style).toMatch(/^color:light-dark\(#[0-9a-fA-F]+, ?#[0-9a-fA-F]+\)/);
 });
 
 test("replacing code with text that is partly the same keeps every line colored", () => {

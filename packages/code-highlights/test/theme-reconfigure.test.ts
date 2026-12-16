@@ -18,11 +18,11 @@ test("defineCodeHighlights reconfigured in a compartment with other options (a t
   const slot = defineCompartment();
   const state = createState(union(defineBasicExtension(), slot.of(defineCodeHighlights({ highlights }))), { content });
   expect(styles(state).some((s) => s.includes("var(--editor-code-"))).toBe(false);
-  const swapped = slot.reconfigure(state, defineCodeHighlights({ highlights, options: { theme: cssVariablesTheme } }));
+  const swapped = slot.reconfigure(state, defineCodeHighlights({ highlights, theme: cssVariablesTheme }));
   // Even after an edit to the code, which redraws its lines.
   const edited = swapped.apply(swapped.tr.insertText(" ", swapped.doc.content.size - 1));
   // What a state made with the new options draws.
-  const fresh = createState(union(defineBasicExtension(), defineCodeHighlights({ highlights, options: { theme: cssVariablesTheme } })), {
+  const fresh = createState(union(defineBasicExtension(), defineCodeHighlights({ highlights, theme: cssVariablesTheme })), {
     content: edited.doc.toJSON(),
   });
   expect(styles(fresh).some((s) => s.includes("var(--editor-code-"))).toBe(true);
