@@ -1,4 +1,5 @@
 import { createDedentListCommand, createIndentListCommand, isListNode } from "prosemirror-flat-list";
+import type { Node } from "prosemirror-model";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { isFolded } from "../toggle-list/fold";
 
@@ -10,14 +11,25 @@ export const withFlatList =
 
 /**
  * Where the selection ends, as Tab and Shift+Tab take it: past the blocks under an item whose line it
- * ends on, so the item moves with them as a nested list's does, and past a folded toggle's hidden
- * body wherever in it the selection ends.
+ * ends on, so the item moves with them as a nested list's does; past a folded toggle's hidden body
+ * wherever in it the selection ends; and past the blocks after it in an item when the last selected
+ * one can't hold them, so they move out beside it rather than in a new item of their own.
  */
 function selectedTo(state: EditorState): number | undefined {
   const { $to } = state.selection;
-  for (let depth = $to.depth; depth > 0; depth--)
-    if (isListNode($to.node(depth))) return $to.index(depth) === 0 || isFolded(state, $to.before(depth)) ? $to.end(depth) - 1 : undefined;
+  for (let depth = $to.depth; depth > 0; depth--) {
+    const item = $to.node(depth);
+    if (!isListNode(item)) continue;
+    const index = $to.index(depth);
+    return index === 0 || isFolded(state, $to.before(depth)) || !holdsRest(item, index) ? $to.end(depth) - 1 : undefined;
+  }
   return undefined;
+}
+
+/** Whether `item`'s block at `index` can take the blocks after it as its own, as a quote can. */
+function holdsRest(item: Node, index: number): boolean {
+  const block = item.child(index);
+  return block.canReplace(block.childCount, block.childCount, item.content, index + 1, item.childCount);
 }
 
 /** Strict nesting, over the items `selectedTo` reaches. */
