@@ -46,28 +46,6 @@
     --editor-menu-scroll-fade-curve: ease;
     --editor-composer-duration: 200ms;
     --editor-composer-easing: ease;
-    --claude-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
-    --claude-faint: light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.4));
-    --claude-tooltip-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.08);
-    /* A toolbar button's hover and open fill */
-    --claude-button-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.075));
-    --claude-button-active: light-dark(rgb(0 0 0 / 0.145), rgb(255 255 255 / 0.144));
-    /* A button's tooltip: near-black in both modes */
-    --claude-tip-background: #0b0b0b;
-    --claude-tip-shadow: 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(11 11 11 / 0.08);
-    /* The keys' command described beside the `/` list: a tooltip in light, a raised card in dark */
-    --claude-note-background: light-dark(#0b0b0b, #303030);
-    --claude-note-foreground: light-dark(#fff, rgb(255 255 255 / 0.93));
-    --claude-note-shadow: var(--claude-tip-shadow);
-    /* What a command makes, by its color: a doc, slides, a design, a dashboard, a sheet */
-    --claude-tint-blue: light-dark(#1757ac, #6aabf1);
-    --claude-tint-orange: light-dark(#90370f, #f18a59);
-    --claude-tint-violet: light-dark(#5437b8, #a89af0);
-    --claude-tint-red: light-dark(#a42528, #f17778);
-    --claude-tint-green: light-dark(#006c10, #53c556);
-    --claude-amber: #e49c06;
-    --claude-amber-background: rgb(251 179 21 / 0.08);
-    --claude-pill-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.05));
     --editor-font: Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --editor-foreground: light-dark(rgb(0 0 0 / 0.9), rgb(255 255 255 / 0.93));
     --editor-font-size: 15px;
@@ -128,7 +106,7 @@
     --editor-language-search-background: color-mix(in srgb, light-dark(#f0f0f0, #2a2a2a) 40%, transparent);
     --editor-menu-highlight-foreground: #fff;
     --editor-menu-highlight-muted: #fff;
-    --editor-menu-hover: var(--claude-hover);
+    --editor-menu-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
     --editor-menu-hover-foreground: currentColor;
     --editor-menu-match-weight: 600;
     --editor-menu-item-radius: 8px;
@@ -191,7 +169,7 @@
     /* An empty box has voice mode where send goes; a conversation's box shows Enter's key, faint */
     --editor-send-disabled-display: none;
     --editor-send-disabled-background: transparent;
-    --editor-send-disabled-foreground: var(--claude-faint);
+    --editor-send-disabled-foreground: light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.4));
     --editor-menu-item-height: 28px;
     --editor-menu-item-padding-x: 10px;
     --editor-block-menu-footer-padding: 0.25rem 0.5rem;
@@ -210,7 +188,7 @@
 
   /* Lists, measured in Claude: each level 2.5em in, items 0.25em apart; bullets a disc, a circle,
    * then a square from there on; numbers 1., a., then i. from there on. */
-  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) {
+  .style-claude {
     --editor-list-indent: 2.5em;
     --editor-list-item-gap: 0.25em;
     --editor-list-bullet-4: square;
@@ -222,9 +200,9 @@
   }
 
   /* Lists in the prompt box, measured there: 32px in, items with no room between. */
-  .style-claude [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) {
-    --editor-list-indent: 32px;
-    --editor-list-item-gap: 0px;
+  .style-claude {
+    --editor-composer-list-indent: 32px;
+    --editor-composer-list-item-gap: 0px;
   }
 
   /* A list or a to-do after another is the next item, 0.25em on, as a flat list's are. */
@@ -236,8 +214,6 @@
   }
 
   .dark .style-claude {
-    --claude-tooltip-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.24);
-    --claude-note-shadow: var(--claude-tooltip-shadow);
     --editor-menu-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
     --editor-composer-shadow: 0 4px 20px rgb(0 0 0 / 0.035), inset 0 0 0 1px rgb(255 255 255 / 0.08);
     --editor-composer-focus-shadow: 0 4px 20px rgb(0 0 0 / 0.075), inset 0 0 0 1px rgb(255 255 255 / 0.08);
@@ -256,7 +232,7 @@
 
   /* In dark, the keys' row has a 1px ring inside its fill, in the link blue; in light, none */
   .style-claude [data-slot="autocomplete-item"][data-highlighted][data-focus-visible] {
-    outline: 1px solid light-dark(transparent, var(--claude-tint-blue));
+    outline: 1px solid light-dark(transparent, light-dark(#1757ac, #6aabf1));
     outline-offset: -1px;
   }
 
@@ -294,39 +270,39 @@
   /* Inside the prompt box, as Claude draws what is typed there (a reply keeps the page's look): code on
    * a dark panel in both modes, One Dark's, in 14/21, padded 8px with 16px around it; code in a line
    * 13.5px, 1px by 4px in; a quote's rule wide and faint, its text dimmed, 16px in. */
-  .style-claude [data-slot="message-composer"] {
-    --editor-code-block-background: rgb(40 44 52);
-    --editor-code-block-foreground: rgb(171 178 191);
-    --editor-code-text: rgb(171 178 191);
+  .style-claude {
+    --editor-composer-code-block-background: rgb(40 44 52);
+    --editor-composer-code-block-foreground: rgb(171 178 191);
+    --editor-composer-code-text: rgb(171 178 191);
     /* As Claude colors code in its box, measured: names and numbers orange, strings green, comments
        grey and italic; keywords, operators and calls stay the text's */
-    --editor-code-comment: #5c6370;
-    --editor-code-comment-font-style: italic;
-    --editor-code-keyword: currentColor;
-    --editor-code-operator: currentColor;
-    --editor-code-punctuation: rgb(171 178 191);
-    --editor-code-string: #98c379;
-    --editor-code-regex: rgb(86 182 194);
-    --editor-code-number: #d19a66;
-    --editor-code-constant: rgb(209 154 102);
-    --editor-code-function: currentColor;
-    --editor-code-type: rgb(229 192 123);
-    --editor-code-variable: #d19a66;
-    --editor-code-property: rgb(224 108 117);
-    --editor-code-attribute: rgb(209 154 102);
-    --editor-code-tag: rgb(224 108 117);
-    --editor-code-inline-font-size: 13.5px;
-    --editor-code-inline-padding: 1px 4px;
-    --editor-code-inline-radius: 4px;
-    --editor-code-block-radius: 6px;
-    --editor-code-block-font-size: 14px;
-    --editor-code-block-line-height: 21px;
-    --editor-code-block-padding-block: 8px;
-    --editor-code-block-padding-inline: 8px;
-    --editor-code-block-margin-block: 16px;
-    --editor-quote-border: 4px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
-    --editor-quote-foreground: light-dark(rgb(0 0 0 / 0.57), rgb(255 255 255 / 0.57));
-    --editor-quote-padding: 0 0 0 16px;
+    --editor-composer-code-comment: #5c6370;
+    --editor-composer-code-comment-font-style: italic;
+    --editor-composer-code-keyword: currentColor;
+    --editor-composer-code-operator: currentColor;
+    --editor-composer-code-punctuation: rgb(171 178 191);
+    --editor-composer-code-string: #98c379;
+    --editor-composer-code-regex: rgb(86 182 194);
+    --editor-composer-code-number: #d19a66;
+    --editor-composer-code-constant: rgb(209 154 102);
+    --editor-composer-code-function: currentColor;
+    --editor-composer-code-type: rgb(229 192 123);
+    --editor-composer-code-variable: #d19a66;
+    --editor-composer-code-property: rgb(224 108 117);
+    --editor-composer-code-attribute: rgb(209 154 102);
+    --editor-composer-code-tag: rgb(224 108 117);
+    --editor-composer-code-inline-font-size: 13.5px;
+    --editor-composer-code-inline-padding: 1px 4px;
+    --editor-composer-code-inline-radius: 4px;
+    --editor-composer-code-block-radius: 6px;
+    --editor-composer-code-block-font-size: 14px;
+    --editor-composer-code-block-line-height: 21px;
+    --editor-composer-code-block-padding-block: 8px;
+    --editor-composer-code-block-padding-inline: 8px;
+    --editor-composer-code-block-margin-block: 16px;
+    --editor-composer-quote-border: 4px solid light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1));
+    --editor-composer-quote-foreground: light-dark(rgb(0 0 0 / 0.57), rgb(255 255 255 / 0.57));
+    --editor-composer-quote-padding: 0 0 0 16px;
   }
 
   /* Code reaches past the text's 6px on its right, to 8px from the box's edge, as Claude's does. */

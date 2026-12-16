@@ -180,21 +180,21 @@
   }
 
   /* Its menus (paragraph, schedule): 28px rows 24px in, highlighted in its blue, 12px above and below, 4px corners. */
-  .style-slack [role="menu"] {
-    --editor-menu-radius: 4px;
-    --editor-menu-padding-block: 12px;
-    --editor-menu-item-height: 28px;
-    --editor-menu-item-padding-x: 24px;
-    --editor-menu-hover: var(--editor-menu-accent);
-    --editor-menu-highlight: var(--editor-menu-accent);
-    --editor-menu-hover-foreground: #fff;
-    --editor-menu-highlight-foreground: #fff;
-    --editor-menu-separator-margin: 8px;
+  .style-slack {
+    --editor-action-menu-radius: 4px;
+    --editor-action-menu-padding-block: 12px;
+    --editor-action-menu-item-height: 28px;
+    --editor-action-menu-item-padding-x: 24px;
+    --editor-action-menu-hover: var(--editor-menu-accent);
+    --editor-action-menu-highlight: var(--editor-menu-accent);
+    --editor-action-menu-hover-foreground: #fff;
+    --editor-action-menu-highlight-foreground: #fff;
+    --editor-action-menu-separator-margin: 8px;
   }
 
   /* The `@` and `#` menus: at least 420px. */
-  .style-slack [data-menu="people"] {
-    --editor-menu-width: 26.25rem;
+  .style-slack {
+    --editor-people-menu-width: 26.25rem;
   }
 
   /* The people menu doesn't mark what matched; the emoji menu does. */
@@ -204,11 +204,11 @@
   }
 
   /* Blocks in the text, as Slack's message box draws them. */
-  .style-slack [data-slot="message-composer"] {
-    --editor-h1-size: 18px;
-    --editor-h2-size: 15px;
-    --editor-h3-size: 15px;
-    --editor-heading-weight: 900;
+  .style-slack {
+    --editor-composer-h1-size: 18px;
+    --editor-composer-h2-size: 15px;
+    --editor-composer-h3-size: 15px;
+    --editor-composer-heading-weight: 900;
   }
   .style-slack [data-slot="message-composer"] :is(h1, h2, h3) {
     line-height: inherit;
@@ -256,54 +256,6 @@
   .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) pre code {
     border: 0;
     padding: 0;
-  }
-
-  /* A sent message: its text as the box drew it, mentions as links. */
-  .style-slack [data-slot="message-text"] :is(code, pre) {
-    background: var(--editor-code-background);
-    font-family: var(--editor-font-mono);
-  }
-  /* Measured in Slack: a sent message's inline code is red-pink in light and orange in dark, not the box's orange. */
-  .style-slack [data-slot="message-text"] :not(pre) > code {
-    color: light-dark(#c01343, #e8912d);
-  }
-  .style-slack [data-slot="message-text"] :is(ul, ol) {
-    margin: 0;
-    padding-inline-start: 22px;
-  }
-  .style-slack [data-slot="message-text"] li :is(ul, ol) {
-    padding-inline-start: var(--editor-list-indent);
-  }
-  .style-slack [data-slot="message-text"] ul {
-    list-style-type: var(--editor-list-bullet-1);
-  }
-  .style-slack [data-slot="message-text"] ul ul {
-    list-style-type: var(--editor-list-bullet-2);
-  }
-  .style-slack [data-slot="message-text"] ul ul ul {
-    list-style-type: var(--editor-list-bullet-3);
-  }
-  .style-slack [data-slot="message-text"] ol {
-    list-style-type: var(--editor-list-number-1);
-  }
-  .style-slack [data-slot="message-text"] ol ol {
-    list-style-type: var(--editor-list-number-2);
-  }
-  .style-slack [data-slot="message-text"] ol ol ol {
-    list-style-type: var(--editor-list-number-3);
-  }
-  .style-slack [data-slot="message-text"] a {
-    color: var(--editor-link);
-  }
-  .style-slack [data-slot="message-text"] [data-node="mention"] {
-    border-radius: 3px;
-    padding: 0 2px;
-    background: var(--editor-mention-background);
-    color: var(--editor-mention-foreground);
-  }
-  .style-slack [data-slot="message-text"] [data-node="mention"][data-kind="broadcast"] {
-    background: var(--editor-broadcast-background);
-    color: var(--editor-broadcast-foreground);
   }
 
   /* To-dos: Slack's messages have none, so a to-do's text lines up with a bullet's, the box 8px before it. */

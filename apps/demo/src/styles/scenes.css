@@ -1,0 +1,102 @@
+/*
+ * The demo scenes' own chrome around the editor, set on each style's root: the variables the scenes'
+ * components read (a ChatGPT model panel, Claude's buttons and notes, Notion's toolbar chevron), and a
+ * sent Slack message's text, which the scene renders itself. They are the app's, not the looks'
+ * (@editor-components/react/styles/*.css), whose stylesheets hold tokens alone. In the looks' layer,
+ * so the cascade is as it was beside them.
+ */
+@layer editor-components.styles {
+  .style-notion {
+    --notion-toolbar-muted: light-dark(#8e8b86, #ada9a3);
+  }
+
+  .style-claude {
+    --claude-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.15));
+    --claude-faint: light-dark(rgb(0 0 0 / 0.467), rgb(255 255 255 / 0.4));
+    --claude-tooltip-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.08);
+    /* A toolbar button's hover and open fill */
+    --claude-button-hover: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.075));
+    --claude-button-active: light-dark(rgb(0 0 0 / 0.145), rgb(255 255 255 / 0.144));
+    /* A button's tooltip: near-black in both modes */
+    --claude-tip-background: #0b0b0b;
+    --claude-tip-shadow: 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(11 11 11 / 0.08);
+    /* The keys' command described beside the `/` list: a tooltip in light, a raised card in dark */
+    --claude-note-background: light-dark(#0b0b0b, #303030);
+    --claude-note-foreground: light-dark(#fff, rgb(255 255 255 / 0.93));
+    --claude-note-shadow: var(--claude-tip-shadow);
+    /* What a command makes, by its color: a doc, slides, a design, a dashboard, a sheet */
+    --claude-tint-blue: light-dark(#1757ac, #6aabf1);
+    --claude-tint-orange: light-dark(#90370f, #f18a59);
+    --claude-tint-violet: light-dark(#5437b8, #a89af0);
+    --claude-tint-red: light-dark(#a42528, #f17778);
+    --claude-tint-green: light-dark(#006c10, #53c556);
+    --claude-amber: #e49c06;
+    --claude-amber-background: rgb(251 179 21 / 0.08);
+    --claude-pill-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.05));
+  }
+
+  .dark .style-claude {
+    --claude-tooltip-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04), 0 1px 2px rgb(11 11 11 / 0.06), 0 2px 8px rgb(0 0 0 / 0.24);
+    --claude-note-shadow: var(--claude-tooltip-shadow);
+  }
+
+  .style-chatgpt {
+    /* The model's panel: lighter than the menus, and a little less round. */
+    --chatgpt-panel-background: light-dark(rgb(255 255 255 / 0.9), #303030);
+    --chatgpt-panel-shadow: var(--editor-composer-shadow);
+    /* The model's name on its button, darker than the box's icons, as ChatGPT's: light measured, dark the muted text */
+    --chatgpt-model-foreground: light-dark(#5d5d5d, #afafaf);
+  }
+
+  .dark .style-chatgpt {
+    --chatgpt-panel-shadow: inset 0 0 1px rgb(255 255 255 / 0.25), 0 8px 16px -4px rgb(0 0 0 / 0.12);
+  }
+
+  /* A sent message: its text as the box drew it, mentions as links. */
+  .style-slack [data-slot="message-text"] :is(code, pre) {
+    background: var(--editor-code-background);
+    font-family: var(--editor-font-mono);
+  }
+  /* Measured in Slack: a sent message's inline code is red-pink in light and orange in dark, not the box's orange. */
+  .style-slack [data-slot="message-text"] :not(pre) > code {
+    color: light-dark(#c01343, #e8912d);
+  }
+  .style-slack [data-slot="message-text"] :is(ul, ol) {
+    margin: 0;
+    padding-inline-start: 22px;
+  }
+  .style-slack [data-slot="message-text"] li :is(ul, ol) {
+    padding-inline-start: var(--editor-list-indent);
+  }
+  .style-slack [data-slot="message-text"] ul {
+    list-style-type: var(--editor-list-bullet-1);
+  }
+  .style-slack [data-slot="message-text"] ul ul {
+    list-style-type: var(--editor-list-bullet-2);
+  }
+  .style-slack [data-slot="message-text"] ul ul ul {
+    list-style-type: var(--editor-list-bullet-3);
+  }
+  .style-slack [data-slot="message-text"] ol {
+    list-style-type: var(--editor-list-number-1);
+  }
+  .style-slack [data-slot="message-text"] ol ol {
+    list-style-type: var(--editor-list-number-2);
+  }
+  .style-slack [data-slot="message-text"] ol ol ol {
+    list-style-type: var(--editor-list-number-3);
+  }
+  .style-slack [data-slot="message-text"] a {
+    color: var(--editor-link);
+  }
+  .style-slack [data-slot="message-text"] [data-node="mention"] {
+    border-radius: 3px;
+    padding: 0 2px;
+    background: var(--editor-mention-background);
+    color: var(--editor-mention-foreground);
+  }
+  .style-slack [data-slot="message-text"] [data-node="mention"][data-kind="broadcast"] {
+    background: var(--editor-broadcast-background);
+    color: var(--editor-broadcast-foreground);
+  }
+}

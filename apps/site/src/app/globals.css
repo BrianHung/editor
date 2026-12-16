@@ -10,6 +10,8 @@
 @import "@editor-components/react/styles/slack.css";
 @import "@editor-components/react/styles/claude.css";
 @import "@editor-components/react/styles/chatgpt.css";
+/* The demo scenes' own chrome, beside the looks. */
+@import "../../../demo/src/styles/scenes.css";
 @import "@brianhung/docs-ui/styles.css";
 
 /*

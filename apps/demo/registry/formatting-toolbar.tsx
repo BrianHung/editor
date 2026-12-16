@@ -301,10 +301,11 @@ export function BlockMenu({
       <EditorMenuContent
         {...partProps}
         data-slot="toolbar-menu"
+        data-menu="toolbar"
         aria-label={label}
         side={side}
         sideOffset={sideOffset}
-        className={contentClassName}
+        className={cn("w-[var(--editor-toolbar-menu-width,auto)] min-w-[var(--editor-toolbar-menu-min-width,11rem)]", contentClassName)}
         initialFocus={focus.initialFocus}
         finalFocus={focus.finalFocus}
       >
@@ -653,7 +654,9 @@ export function ToolbarMenu({ label = "More", trigger, children }: { label?: str
       <EditorMenuContent
         {...partProps}
         data-slot="toolbar-menu"
+        data-menu="toolbar"
         aria-label={label}
+        className="w-[var(--editor-toolbar-menu-width,auto)] min-w-[var(--editor-toolbar-menu-min-width,11rem)]"
         sideOffset={6}
         initialFocus={focus.initialFocus}
         finalFocus={focus.finalFocus}

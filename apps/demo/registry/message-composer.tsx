@@ -27,6 +27,7 @@ import { defineMentionViews } from "@editor-components/mentions/react";
 import { keepFocus } from "@editor-components/react";
 import { type ComponentProps, type ComponentRef, forwardRef, type ReactElement, type ReactNode, useCallback, useContext, useRef, useState } from "react";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
+import { scopedTokens } from "@/components/ui/editor-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { LinkPopover } from "@/components/ui/link-popover";
@@ -121,8 +122,57 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
  * layout to select. The link popover and the `:` emoji menu are built in, and every menu inside opens
  * against `menuAnchor`.
  */
+/**
+ * The text's tokens the box can set for itself, as --editor-composer-h1-size: what is typed is
+ * often drawn smaller and closer than a page's text.
+ */
+const COMPOSER_SCOPED_TOKENS = [
+  "h1-size",
+  "h2-size",
+  "h3-size",
+  "h1-line-height",
+  "heading-weight",
+  "heading-margin-block",
+  "list-indent",
+  "list-item-gap",
+  "quote-border",
+  "quote-foreground",
+  "quote-padding",
+  "code-inline-background",
+  "code-inline-font-size",
+  "code-inline-padding",
+  "code-inline-radius",
+  "code-block-background",
+  "code-block-foreground",
+  "code-block-radius",
+  "code-block-font-size",
+  "code-block-line-height",
+  "code-block-padding-block",
+  "code-block-padding-inline",
+  "code-block-margin-block",
+  "code-block-margin-inline-end",
+  "code-text",
+  "code-comment",
+  "code-comment-font-style",
+  "code-keyword",
+  "code-operator",
+  "code-punctuation",
+  "code-string",
+  "code-regex",
+  "code-number",
+  "code-constant",
+  "code-function",
+  "code-type",
+  "code-variable",
+  "code-property",
+  "code-attribute",
+  "code-tag",
+];
+// A list's items keep a little air, unless a style says otherwise.
+const composerScope = scopedTokens(["composer"], COMPOSER_SCOPED_TOKENS, { "list-item-gap": "0.125rem" });
+
 const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComposerProps>(function Root(
-  { className, menuSide = "top", emoji = true, docked, children, ...props },
+  { className, menuSide = "top", emoji = true, docked, style, children, ...props },
   ref,
 ) {
   // Menus above the text open above the whole box, not over its top edge.
@@ -144,6 +194,7 @@ const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComp
         "group/composer flex flex-col gap-(--editor-composer-gap) rounded-editor-composer border-(length:--editor-composer-border-width) border-editor-composer-border bg-editor-composer-background p-(--editor-composer-padding) shadow-editor-composer transition-[border-color,box-shadow] duration-(--editor-composer-duration) ease-(--editor-composer-easing) focus-within:border-editor-composer-focus-border focus-within:shadow-editor-composer-focus motion-reduce:transition-none",
         className,
       )}
+      style={{ ...composerScope.outer, ...style }}
       {...props}
     >
       <MenuPlacement side={menuSide} clearance={menuSide === "top" ? box : null}>
@@ -170,15 +221,16 @@ function MenuAnchorPlacement({ children }: { children: ReactNode }) {
 
 /** The text, scrolling past --editor-composer-max-height (--editor-composer-docked-max-height in a docked box); expanded (`Expand`), as tall as --editor-composer-expanded-height. */
 const Content = forwardRef<ComponentRef<typeof ComposerPrimitive.Content>, ComponentProps<typeof ComposerPrimitive.Content>>(function Content(
-  { className, ...props },
+  { className, style, ...props },
   ref,
 ) {
   return (
     <ComposerPrimitive.Content
       ref={ref}
-      // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does; a list's items keep a little air.
+      style={{ ...composerScope.inner, ...style }}
+      // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does.
       className={cn(
-        "max-h-(--editor-composer-max-height) group-data-docked/composer:max-h-(--editor-composer-docked-max-height,var(--editor-composer-max-height)) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] [--editor-list-item-gap:0.125rem] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset) [scrollbar-width:thin] [scrollbar-color:var(--editor-composer-scrollbar-color,auto)]",
+        "max-h-(--editor-composer-max-height) group-data-docked/composer:max-h-(--editor-composer-docked-max-height,var(--editor-composer-max-height)) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset) [scrollbar-width:thin] [scrollbar-color:var(--editor-composer-scrollbar-color,auto)]",
         className as string,
       )}
       {...props}

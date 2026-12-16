@@ -202,37 +202,30 @@
 
   /* The toolbar's dropdowns (text style, lists, more): smaller than the `/` menu, 200px wide with
    * 28px rows and 8px corners, each key in a 20px box. */
-  .style-linear [data-slot="toolbar-menu"] {
-    width: 200px;
-    min-width: 0;
-    --editor-menu-radius: 8px;
-    --editor-menu-item-height: 28px;
-    --editor-menu-item-padding-x: 8px;
-    --editor-menu-item-radius: 4px;
-    --editor-menu-font-weight: 500;
-    --editor-menu-shortcut-gap: 4px;
-  }
-
-  .style-linear [data-slot="toolbar-menu"] [data-slot="shortcut"] kbd {
-    display: flex;
-    width: 20px;
-    height: 20px;
-    align-items: center;
-    justify-content: center;
-    border: 0.5px solid var(--editor-menu-border);
-    border-radius: 4px;
+  .style-linear {
+    --editor-toolbar-menu-width: 200px;
+    --editor-toolbar-menu-min-width: 0px;
+    --editor-toolbar-menu-radius: 8px;
+    --editor-toolbar-menu-item-height: 28px;
+    --editor-toolbar-menu-item-padding-x: 8px;
+    --editor-toolbar-menu-item-radius: 4px;
+    --editor-toolbar-menu-font-weight: 500;
+    --editor-toolbar-menu-shortcut-gap: 4px;
+    --editor-toolbar-menu-key-size: 20px;
+    --editor-toolbar-menu-key-border: 0.5px solid var(--editor-menu-border);
+    --editor-toolbar-menu-key-radius: 4px;
   }
 
   /* Linear draws its `/` menu without a shadow. */
-  .style-linear [data-menu="blocks"] {
-    --editor-menu-shadow: none;
+  .style-linear {
+    --editor-blocks-menu-shadow: none;
   }
 
   /* The `@` menu: wider, with its sections' headings. */
-  .style-linear [data-menu="people"] {
-    --editor-menu-width: 350px;
-    --editor-menu-group-label-display: block;
-    --editor-menu-group-label-padding: 9px 10px 4.6px;
+  .style-linear {
+    --editor-people-menu-width: 350px;
+    --editor-people-menu-group-label-display: block;
+    --editor-people-menu-group-label-padding: 9px 10px 4.6px;
   }
 
   /* Code colors, read with code-highlights' cssVariablesTheme: muted hues on the page's grays. Names stay the text's color. */
@@ -262,7 +255,7 @@
 
   /* Lists, measured in Linear: items 6px apart, each level 24px in; bullets a disc and a circle by
    * turns, numbers 1., a., then i. from there on, in tabular figures; to-dos 6px apart too. */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) {
+  .style-linear {
     --editor-list-indent: 24px;
     --editor-list-item-gap: 6px;
     --editor-list-bullet-3: disc;
@@ -405,7 +398,7 @@
 
   /* A checked box, measured in Linear: filled with the text's color, its check (Linear's own) in the
    * page's, 1px from its start and 2px from its top; the text at 65% opacity, not struck through. */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) {
+  .style-linear {
     --editor-checklist-checked-background: var(--editor-foreground);
     --editor-checklist-check: light-dark(#fff, lch(5.52 0.4 272));
   }
@@ -505,7 +498,7 @@
   /* A code block's header, measured in Linear: not a row of its own but a pill over the block's top
    * right, 6.5px down and 10.5px in, in the block's own fill and border, shown while the block is
    * hovered: the language (12px) and round 26px buttons. */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) {
+  .style-linear {
     /* Line numbers, measured in Linear: a gutter 20px from the code, right-aligned, in its quaternary text. */
     --editor-code-line-numbers-display: block;
     --editor-code-line-number-foreground: light-dark(lch(64.64 1.25 282), lch(36.975 1.2 272));
@@ -582,7 +575,7 @@
 
   /* Its icons are muted until hovered, and Delete ends the row after a 1×16px rule, 2px either side
    * (dark lch(17.873 1.93 272), measured; light a step past the block's border). */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) {
+  .style-linear {
     --editor-code-delete-display: flex;
     --editor-code-separator: light-dark(lch(89 0 282), lch(17.873 1.93 272));
   }

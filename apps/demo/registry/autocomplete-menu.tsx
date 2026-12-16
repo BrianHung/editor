@@ -19,7 +19,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { menuEnter, menuItem, tokenPx, useScrollFade } from "@/components/ui/editor-menu";
+import { menuEnter, menuItem, tokenPx, useMenuScope, useScrollFade } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
 
 /** The part of a menu that scrolls: its list. */
@@ -431,8 +431,9 @@ export interface AutocompleteMenuPopupProps extends ComponentProps<"div"> {
  * its list scrolling with faded edges where a style fades them. Put it in `Positioner`, or in a
  * popover of your own. `data-slot="autocomplete-menu"`.
  */
-const Popup = forwardRef<HTMLDivElement, AutocompleteMenuPopupProps>(function Popup({ menu, className, ...props }, forwarded) {
+const Popup = forwardRef<HTMLDivElement, AutocompleteMenuPopupProps>(function Popup({ menu, className, style, ...props }, forwarded) {
   const { setCard } = useMenu("Popup");
+  const scope = useMenuScope(menu);
   const fade = useScrollFade(scrollingList);
   const ref = useCallback(
     (node: HTMLDivElement | null) => {
@@ -443,18 +444,22 @@ const Popup = forwardRef<HTMLDivElement, AutocompleteMenuPopupProps>(function Po
     },
     [fade, setCard, forwarded],
   );
+  // The box around the card keeps the menu tokens around it, whichever popover holds it, for the card's own (`useMenuScope`).
   return (
-    <div
-      data-slot="autocomplete-menu"
-      data-menu={menu}
-      {...props}
-      ref={ref}
-      className={cn(
-        "relative flex max-h-[min(var(--available-height),var(--editor-menu-max-height,22rem))] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
-        "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background [font-weight:var(--editor-menu-font-weight)] text-editor-menu-foreground shadow-editor-menu",
-        className,
-      )}
-    />
+    <div className="contents" style={scope.outer}>
+      <div
+        data-slot="autocomplete-menu"
+        data-menu={menu}
+        {...props}
+        ref={ref}
+        style={{ ...scope.inner, ...style }}
+        className={cn(
+          "relative flex max-h-[min(var(--available-height),var(--editor-menu-max-height,22rem))] w-[min(var(--editor-menu-width),var(--available-width))] flex-col overflow-hidden",
+          "rounded-editor-menu border-(length:--editor-menu-border-width) border-editor-menu-border bg-editor-menu-background [font-weight:var(--editor-menu-font-weight)] text-editor-menu-foreground shadow-editor-menu",
+          className,
+        )}
+      />
+    </div>
   );
 });
 

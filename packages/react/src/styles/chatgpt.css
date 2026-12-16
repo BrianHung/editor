@@ -160,11 +160,6 @@
     --editor-composer-max-height: min(25dvh, max(1lh, round(down, 25dvh, 1lh)));
     /* Past the cap, ChatGPT's thin scrollbar: a faint thumb, no track */
     --editor-composer-scrollbar-color: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.15)) transparent;
-    /* The model's panel: lighter than the menus, and a little less round. */
-    --chatgpt-panel-background: light-dark(rgb(255 255 255 / 0.9), #303030);
-    --chatgpt-panel-shadow: var(--editor-composer-shadow);
-    /* The model's name on its button, darker than the box's icons, as ChatGPT's: light measured, dark the muted text */
-    --chatgpt-model-foreground: light-dark(#5d5d5d, #afafaf);
   }
 
   .dark .style-chatgpt {
@@ -173,7 +168,6 @@
     /* Measured in a conversation: 95% of #1b1b1b, ringed inside by --color-border-heavy, blurred, not spread */
     --editor-composer-background: rgb(27 27 27 / 0.95);
     --editor-composer-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    --chatgpt-panel-shadow: inset 0 0 1px rgb(255 255 255 / 0.25), 0 8px 16px -4px rgb(0 0 0 / 0.12);
   }
 
   /* With a query, `@` sorts its results under headings that stay at the top as the list scrolls. */
@@ -226,7 +220,7 @@
 
   /* To-dos, measured in ChatGPT's replies: the browser's own 13px box, 0.25em past the text's edge and
    * 8px before the text; checked, in the browser's blue with its check, the text left as it is. */
-  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) {
+  .style-chatgpt {
     --editor-checklist-checked-background: light-dark(#0075ff, #99c8ff);
     --editor-checklist-check: light-dark(#fff, #3b3b3b);
   }
@@ -263,24 +257,24 @@
   /* Inside the box, as ChatGPT draws what is typed there (a reply keeps the page's look): a heading at
    * 24/26, code on black in 12/20 padded 8px and rounder, a quote 12px in past a thin grey rule.
    * Measured in dark; light is code on a light grey. */
-  .style-chatgpt [data-slot="message-composer"] {
-    --editor-h1-size: 24px;
-    --editor-h1-line-height: 26px;
-    --editor-code-block-background: light-dark(#fcfcfc, #000);
-    --editor-code-block-radius: 12px;
-    --editor-code-block-font-size: 12px;
-    --editor-code-block-line-height: 20px;
-    --editor-code-block-padding-block: 8px;
-    --editor-code-block-padding-inline: 8px;
-    --editor-quote-border: 2px solid light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.25));
-    --editor-quote-padding: 0 0 0 12px;
+  .style-chatgpt {
+    --editor-composer-h1-size: 24px;
+    --editor-composer-h1-line-height: 26px;
+    --editor-composer-code-block-background: light-dark(#fcfcfc, #000);
+    --editor-composer-code-block-radius: 12px;
+    --editor-composer-code-block-font-size: 12px;
+    --editor-composer-code-block-line-height: 20px;
+    --editor-composer-code-block-padding-block: 8px;
+    --editor-composer-code-block-padding-inline: 8px;
+    --editor-composer-quote-border: 2px solid light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.25));
+    --editor-composer-quote-padding: 0 0 0 12px;
   }
 
   /* In the box, as ChatGPT draws what is typed there: lists 20px in with no room between items; code in
    * a line at the text's size on a faint shade, 2px corners. */
-  .style-chatgpt [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) {
-    --editor-list-indent: 20px;
-    --editor-list-item-gap: 0px;
+  .style-chatgpt {
+    --editor-composer-list-indent: 20px;
+    --editor-composer-list-item-gap: 0px;
   }
 
   .style-chatgpt [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) :not(pre) > code {

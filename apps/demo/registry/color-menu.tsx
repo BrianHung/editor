@@ -35,7 +35,8 @@ const labelOf = (palette: Palette, color: string) => (color in palette ? palette
 
 /**
  * A letter in a text color over a background: what a color looks like, beside its name. Each is a
- * palette's name or a CSS color. Its size and corners are --editor-color-swatch-size and -radius; its
+ * palette's name or a CSS color. Its size and corners are --editor-color-swatch-size and -radius (in a
+ * menu, --editor-menu-swatch-size and -radius first, which a menu can set for itself); its
  * 1px inner ring --editor-swatch-ring-<name>, by the background or else the text color, falling back
  * to --editor-menu-border. A background alone is a plain tile, as Notion draws one: `letter` shows the
  * A anyway.
@@ -53,7 +54,7 @@ export function ColorSwatch({
   return (
     <span
       aria-hidden
-      className="flex size-[var(--editor-color-swatch-size,20px)] items-center justify-center rounded-[var(--editor-color-swatch-radius,4px)] font-medium text-[length:var(--editor-color-swatch-font-size,0.8rem)]"
+      className="flex size-[var(--editor-menu-swatch-size,var(--editor-color-swatch-size,20px))] items-center justify-center rounded-[var(--editor-menu-swatch-radius,var(--editor-color-swatch-radius,4px))] font-medium text-[length:var(--editor-menu-swatch-font-size,var(--editor-color-swatch-font-size,0.8rem))]"
       style={{
         color: color ? resolveColor(color, "color") : undefined,
         background: background ? resolveColor(background, "background") : undefined,

@@ -8,7 +8,36 @@ import { Editor, rangeAnchor, useEditorView, usePortalContainer } from "@editor-
 import type { EditorView } from "prosemirror-view";
 import { type ComponentRef, forwardRef, type ReactNode, useContext, useMemo, useState } from "react";
 import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
+import { scopedTokens } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
+
+/** Tokens the popover can set for what is in it, as --editor-comment-popover-font-size: its box and text. */
+const commentScope = scopedTokens(
+  ["comment-popover"],
+  [
+    "font-size",
+    "block-padding-block",
+    "block-padding-inline",
+    "composer-background",
+    "composer-border",
+    "composer-focus-border",
+    "composer-radius",
+    "composer-shadow",
+    "composer-padding",
+    "composer-gap",
+    "composer-text-inset",
+    "send-size",
+    "send-icon-size",
+    "send-background",
+    "send-foreground",
+    "send-disabled-background",
+    "send-disabled-foreground",
+    "menu-shadow",
+    "menu-width",
+    "menu-max-height",
+    "menu-item-height",
+  ],
+);
 
 /**
  * A comment box's editor: a message box where ⌘Enter sends and Enter starts a line, made once
@@ -147,10 +176,12 @@ export function CommentPopover({
           collisionPadding={8}
           collisionAvoidance={{ side: "flip", align: "shift", fallbackAxisSide: "none" }}
           className="z-50"
+          style={commentScope.outer}
         >
           <Popover.Popup
             aria-label="Comment"
             data-slot="comment-popover"
+            style={commentScope.inner}
             finalFocus={false}
             className={cn("w-[min(var(--available-width),var(--editor-comment-composer-width,24rem))] outline-none", className)}
           >

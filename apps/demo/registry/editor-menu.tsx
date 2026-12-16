@@ -6,6 +6,7 @@ import { useEditorView, usePortalContainer } from "@editor-components/react";
 import {
   type ComponentProps,
   type ComponentRef,
+  type CSSProperties,
   createContext,
   forwardRef,
   type ReactNode,
@@ -266,10 +267,11 @@ export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.
 
 /** The popup, positioned by its trigger (or `anchor`) and kept on screen. */
 export const EditorMenuContent = forwardRef<HTMLDivElement, EditorMenuContentProps>(function EditorMenuContent(
-  { className, side = "bottom", align = "start", sideOffset = 4, anchor, collisionAvoidance, ...props },
+  { className, side = "bottom", align = "start", sideOffset = 4, anchor, collisionAvoidance, style, ...props },
   ref,
 ) {
   const container = usePortalContainer();
+  const scope = useMenuScope((props as { "data-menu"?: string })["data-menu"], "action");
   const fade = useScrollFade();
   const popupRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -289,10 +291,12 @@ export const EditorMenuContent = forwardRef<HTMLDivElement, EditorMenuContentPro
         collisionAvoidance={collisionAvoidance}
         collisionPadding={8}
         className="z-50"
+        style={scope.outer}
       >
         <Menu.Popup
           {...props}
           ref={popupRef}
+          style={typeof style === "function" ? (state) => ({ ...scope.inner, ...style(state) }) : { ...scope.inner, ...style }}
           className={cn(menuSurface, "max-h-(--available-height) min-w-44 overflow-y-auto [scrollbar-width:thin]", menuMotion, className)}
         />
       </Menu.Positioner>
@@ -363,12 +367,73 @@ function ItemContent({ icon, description, shortcut, children }: Pick<ItemProps, 
 /** A shortcut's keys: each symbol is one, and a key's name, `Del`, is one. */
 const keysOf = (shortcut: string) => (/^\w+$/.test(shortcut) ? [shortcut] : [...shortcut]);
 
+/**
+ * Lets a part set tokens for itself: inside it, --editor-<scope>-<token> stands in for --editor-<token>,
+ * the first scope first, then the value around the part. A property can't fall back to itself, so the
+ * part's parent keeps the value around it as --editor-outer-<token>: spread `outer` on the parent and
+ * `inner` on the part. `around` gives a token the part takes when nothing around it sets one.
+ */
+export function scopedTokens(scopes: readonly (string | undefined)[], tokens: readonly string[], around: Record<string, string> = {}) {
+  const outer: Record<string, string> = {};
+  const inner: Record<string, string> = {};
+  for (const token of tokens) {
+    outer[`--editor-outer-${token}`] = `var(--editor-${token})`;
+    const value = around[token] ? `var(--editor-outer-${token}, ${around[token]})` : `var(--editor-outer-${token})`;
+    inner[`--editor-${token}`] = scopes.reduceRight<string>((rest, scope) => (scope ? `var(--editor-${scope}-${token}, ${rest})` : rest), value);
+  }
+  return { outer: outer as CSSProperties, inner: inner as CSSProperties };
+}
+
+/**
+ * The menu tokens a menu can set for itself by its name (`data-menu`), as
+ * --editor-<name>-menu-item-height; a Base UI menu also by --editor-action-menu-*.
+ */
+export const MENU_SCOPED_TOKENS = [
+  "origin",
+  "width",
+  "max-height",
+  "radius",
+  "shadow",
+  "padding-block",
+  "font-weight",
+  "item-height",
+  "item-padding-x",
+  "item-padding-y",
+  "item-radius",
+  "item-icon-size",
+  "hover",
+  "hover-foreground",
+  "highlight",
+  "highlight-foreground",
+  "label-padding",
+  "group-label-display",
+  "group-label-padding",
+  "separator-margin",
+  "separator-margin-after",
+  "shortcut-gap",
+  "key-size",
+  "key-border",
+  "key-radius",
+  "match-background",
+  "match-color",
+  "swatch-size",
+  "swatch-radius",
+  "swatch-font-size",
+].map((token) => `menu-${token}`);
+
+/** A menu's own tokens, for its name and kind: `scopedTokens` over MENU_SCOPED_TOKENS, kept while they stay the same. */
+export function useMenuScope(...scopes: (string | undefined)[]) {
+  const key = scopes.join(" ");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the scopes are the key.
+  return useMemo(() => scopedTokens(scopes, MENU_SCOPED_TOKENS), [key]);
+}
+
 /** An item's shortcut as `aria-keyshortcuts` names it: `⌘⇧S` is `Meta+Shift+S`, `Del` is `Delete`. */
 const itemKeys = (shortcut: string | readonly string[]) => ariaKeyShortcuts(typeof shortcut === "string" ? keysOf(shortcut) : shortcut);
 
 /**
- * A key at an item's end, `⌘U`; each key in its own `<kbd>`, so a style can box them
- * (`[data-slot=shortcut] kbd`). Hidden from screen readers, which hear the item's `aria-keyshortcuts`.
+ * A key at an item's end, `⌘U`; each key in its own `<kbd>`, boxed --editor-menu-key-size square
+ * with --editor-menu-key-border and -radius where a style sets them (unset, none). Hidden from screen readers, which hear the item's `aria-keyshortcuts`.
  */
 function Shortcut({ keys }: { keys: string | readonly string[] }) {
   return (
@@ -378,8 +443,11 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
       className={`ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) tracking-(--editor-menu-shortcut-tracking) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] ${highlightedMuted}`}
     >
       {(typeof keys === "string" ? keysOf(keys) : keys).map((key, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
-        <kbd key={i} className="font-[inherit]">
+        <kbd
+          // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
+          key={i}
+          className="flex h-(--editor-menu-key-size,auto) w-(--editor-menu-key-size,auto) items-center justify-center rounded-[var(--editor-menu-key-radius,0)] font-[inherit] [border:var(--editor-menu-key-border,none)]"
+        >
           {key}
         </kbd>
       ))}
