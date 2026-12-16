@@ -4,16 +4,19 @@ import { BlockKeysOptions } from "@editor-components/extensions/block-keys";
 import { ClipboardOptions } from "@editor-components/extensions/clipboard";
 import { CodeBlockOptions } from "@editor-components/code-block";
 import { ColorOptions } from "@editor-components/extensions/color";
+import { HistoryOptions } from "@editor-components/extensions/history";
 interface BasicExtensionOptions {
     quoteTrigger?: "\"" | ">" | undefined;
+    quoteEnter?: "continue" | "leave" | undefined;
     codeBlock?: CodeBlockOptions | undefined;
     blockKeys?: BlockKeysOptions | undefined;
     color?: ColorOptions | undefined;
     clipboard?: ClipboardOptions | undefined;
     lists?: "nested" | "flat" | undefined;
+    history?: HistoryOptions | undefined;
 }
 declare const blocksBeforeLists: () => Extension<"doc" | "text" | "paragraph" | "heading", never>;
-declare const rest: ({ quoteTrigger, codeBlock, blockKeys, color, clipboard }: Omit<BasicExtensionOptions, "lists">) => Extension<"toggle_heading" | "blockquote" | "code_block" | "code_figure" | "code_caption" | "horizontal_rule" | "hard_break", "color" | "code" | "strong" | "em" | "underline" | "strike" | "subscript" | "superscript" | "link">;
+declare const rest: ({ quoteTrigger, quoteEnter, codeBlock, blockKeys, color, clipboard, history }: Omit<BasicExtensionOptions, "lists">) => Extension<"toggle_heading" | "blockquote" | "code_block" | "code_figure" | "code_caption" | "horizontal_rule" | "hard_break", "color" | "code" | "strong" | "em" | "underline" | "strike" | "subscript" | "superscript" | "link">;
 declare const flatLists: (toggleTrigger: ">" | null) => Extension<"list", never>;
 declare const nestedLists: (toggleTrigger: ">" | null) => Extension<"bullet_list" | "ordered_list" | "list_item" | "toggle_list" | "checklist_item", never>;
 type Parts<Lists> = ReturnType<typeof blocksBeforeLists> | ReturnType<typeof rest> | (Lists extends "flat" ? ReturnType<typeof flatLists> : ReturnType<typeof nestedLists>);

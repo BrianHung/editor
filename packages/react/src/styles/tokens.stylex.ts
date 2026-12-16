@@ -260,6 +260,8 @@ export const tokens = stylex.defineVars({
   "--editor-menu-emoji-size": "1.15rem",
   "--editor-menu-emoji-width": "18rem",
   "--editor-menu-emoji-max-height": "18rem",
+  "--editor-menu-emoji-cell-size": "2.25rem",
+  "--editor-menu-emoji-cell-glyph-size": "1.5rem",
   "--editor-menu-icon-glyph-size": "1.1rem",
   "--editor-menu-description-gap": "0.25rem",
   "--editor-menu-group-label-display": "block",

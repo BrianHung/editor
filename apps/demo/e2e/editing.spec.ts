@@ -58,6 +58,8 @@ test("Markdown that arrives in one go (an autocorrected word, an IME commit) con
 });
 
 test("a storm of scripted edits, as autofill and extensions make them, keeps the page whole, and its history walks it all back and forth", async ({ page }) => {
+  // Hundreds of undo steps each way, a key press apiece.
+  test.setTimeout(120_000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const text = await atEnd(page);
@@ -95,9 +97,9 @@ test("a storm of scripted edits, as autofill and extensions make them, keeps the
   // the storm's. Each ⌘Z steps one group, and how many there are depends on the browser: WebKit takes a
   // scripted edit from its cancelable beforeinput, so its own undo stack stays empty and the storm's
   // scripted undos do nothing there, leaving more groups. So step until the page is back, within the
-  // history's depth (200): the caret jumps rarely enough that the storm stays well under it.
+  // history's depth (the Notion scene's 1000, as each edit but typing is its own step there).
   const step = async (keys: string, until: string | null) => {
-    for (let i = 0; i < 200 && (await text.textContent()) !== until; i++) await page.keyboard.press(keys);
+    for (let i = 0; i < 1000 && (await text.textContent()) !== until; i++) await page.keyboard.press(keys);
     return text.textContent();
   };
   expect(await step("ControlOrMeta+z", before)).toBe(before);

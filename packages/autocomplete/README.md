@@ -65,7 +65,8 @@ One query per source is in flight at a time. While it is, the last options stay 
 
 | Key | `completionKeys.` | |
 |---|---|---|
-| ↑ ↓, Page Up, Page Down | `next`, `previous`, `nextPage`, `previousPage` | Move the highlight; ↑ and ↓ wrap, through the close option where the list has one |
+| ↑ ↓, Page Up, Page Down | `next`, `previous`, `nextPage`, `previousPage` | Move the highlight; ↑ and ↓ wrap, through the close option where the list has one; in a grid they move a row |
+| → ← | `nextInRow`, `previousInRow` | In a grid (`columns` over 1), move the highlight an option; in a list they move the caret |
 | Enter, Tab | `pick` | Pick the highlighted option; on the close option, or with nothing to pick, close the list |
 | Home, End | `keepCaret` | Kept by a list with a close option, as a menu keeps them; otherwise they move the caret and close it |
 | Escape | `close` | Close, and stay closed for the rest of the word; with `submenuKeys`, in a submenu, go back |
@@ -74,7 +75,9 @@ One query per source is in flight at a time. While it is, the last options stay 
 
 The keys are named commands, bound above every other binding, as CodeMirror's `completionKeymap` is: while the list is open Enter picks rather than sending a message or splitting a block. Rebind one with `completionKeys.pick.bind(["Mod-Enter"])`, or take it off with `bind([])`, and its key goes on to the editor; `keysOf(state, completionKeys.pick)` names the key for a hint. Only Enter or Tab held while a source is still answering is read by the plugin itself, since it is pressed again as it was.
 
-A list that moves its own highlight, such as a grid of emoji with ←→ as well as ↑↓, names itself with `setCompletionList(id, { ownKeys: true })` and listens for its keys on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the plugin leaves it ↑ ↓, Page Up, Page Down, Enter and Tab, and still keeps them from every other binding, so Enter neither sends nor splits a block when the grid has nothing highlighted. Escape, ⌃Space and closing stay with the plugin. The list picks with `acceptCompletionAt(index)` or a command of its own, and sets the text's `aria-controls` and `aria-activedescendant` itself. `completionOptionId(id, list, index)` is the id the text's `aria-activedescendant` names for the option at `index`, for a list drawn its own way to put on each option.
+A list laid out as a grid, such as emoji twelve to a row, says how many options a row holds (`Autocomplete.List`'s `columns`, or `setCompletionList(id, { columns: 12 })`), and the keys above move through it: ↑ ↓ a row, stopping at the edges, ← → an option.
+
+A list that moves its own highlight, such as emoji-components' picker grid, names itself with `setCompletionList(id, { ownKeys: true })` and listens for its keys on the editor's DOM (emoji-components' `keyboardTarget`). While it is named and open, the plugin leaves it ↑ ↓, Page Up, Page Down, Enter and Tab, and still keeps them from every other binding, so Enter neither sends nor splits a block when the grid has nothing highlighted. Escape, ⌃Space and closing stay with the plugin. The list picks with `acceptCompletionAt(index)` or a command of its own, and sets the text's `aria-controls` and `aria-activedescendant` itself. `completionOptionId(id, list, index)` is the id the text's `aria-activedescendant` names for the option at `index`, for a list drawn its own way to put on each option.
 
 ## State
 

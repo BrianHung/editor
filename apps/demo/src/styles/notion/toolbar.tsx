@@ -344,7 +344,7 @@ function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
  */
 export function NotionToolbar({ onComment }: { onComment?: ((view: EditorView) => void) | undefined }) {
   return (
-    <BubbleToolbar className="w-[192px] flex-col items-stretch gap-0" onComment={onComment}>
+    <BubbleToolbar placement="beside" className="w-[192px] flex-col items-stretch gap-0" onComment={onComment}>
       <BlockMenu
         label="Turn into"
         side="right"

@@ -271,6 +271,29 @@ test("a list that takes its own keys gets ↑ ↓ and Enter from the editor's DO
   expect(text(view)).toBe("Heading 2 /bul Heading 2");
 });
 
+test("in a grid ↑ ↓ move a row, stopping at its edges, and ← → an option; in a list ← → stay the caret's", async () => {
+  const { view, type, press, run } = editor(slash);
+  run(setCompletionList("grid", { columns: 2 }));
+  type("/");
+  await settle();
+  // Notetaker, Heading 1 / Heading 2, Bulleted list: two to a row.
+  expect(highlighted(view.state)).toBe("Notetaker");
+  press("ArrowDown");
+  expect(highlighted(view.state)).toBe("Heading 2");
+  press("ArrowDown");
+  expect(highlighted(view.state)).toBe("Bulleted list");
+  press("ArrowLeft");
+  expect(highlighted(view.state)).toBe("Heading 2");
+  press("ArrowUp");
+  press("ArrowUp");
+  expect(highlighted(view.state)).toBe("Notetaker");
+  press("ArrowRight");
+  expect(highlighted(view.state)).toBe("Heading 1");
+
+  run(setCompletionList("list"));
+  expect(press("ArrowLeft")).toBe(false);
+});
+
 test("while a named list is open the text points into it and stays a textbox, and the editor's live region says the count, then the option the highlight rests on", async () => {
   const { view, type, press, run } = editor(slash);
   const region = document.querySelector("[data-slot=autocomplete-announcer]");

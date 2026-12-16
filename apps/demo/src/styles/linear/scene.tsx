@@ -24,7 +24,8 @@ import { LinearMenus, linearMentions } from "./menus";
 // The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus); `> ` makes a quote,
 // Enter on two blank lines at a code block's end leaves it, and Backspace leaves a heading that opens the description one.
 const page = union(
-  definePage({ blockSelection: false, quoteTrigger: ">", blockKeys: { keepFirstHeading: true }, palette }),
+  // A quote goes on line by line until an empty one, as Linear's does.
+  definePage({ blockSelection: false, quoteTrigger: ">", quoteEnter: "continue", blockKeys: { keepFirstHeading: true }, palette }),
   leaveCodeOnTripleEnter(),
   linearMentions,
   linearKeys,
@@ -74,7 +75,8 @@ export function LinearScene() {
               <PageEditor.Root defaultContent={DESCRIPTION} extension={page}>
                 <PageEditor.Content aria-label="Issue description" />
                 <BlockHandle palette={palette} />
-                <EmojiMenu />
+                {/* Linear's `:` list: twelve rows, found by name and keyword. */}
+                <EmojiMenu limit={12} matchBy="search" />
                 <LinearToolbar />
                 <PageEditor.Controls mediaBreakout={false} />
                 <LinearMenus />

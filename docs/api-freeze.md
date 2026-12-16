@@ -313,6 +313,23 @@ hand-written form outside core.
 | core/binding, react | the untracked-input reader reached prosemirror-view's `domObserver` and `domSel`, and the click count its `input.lastClick`, through casts, unchecked | `readMutations(view, mutations)` in `core/binding` and the click count's reset behind one module (`view-internals.ts`) that checks each private shape before using it | A prosemirror-view release that changes one makes the feature step aside (the input is replayed, the click count is left as it is) rather than throw; the two casts go. |
 | repository | `check-api`'s boolean rule matched `x?: boolean;` by line; `check-helpers` matched `.attrs.x` by line; Biome's warnings passed `npm run check` | both read the syntax tree (`scripts/rules.ts`): `boolean \| undefined` counts, and destructuring `node.attrs` is refused; `test/checks.test.ts` holds each to a fixture; `biome check --error-on-warnings` | A guard that can't fail guards nothing; `exactOptionalPropertyTypes` had blinded the first, and the second let eight untyped reads through. |
 
+### Additions (parity 11)
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| extensions/history | `HistoryOptions.groupWords` | `HistoryOptions.group: UndoGrouping` (`"nearby"`, `"burst"`, `"typing"`, `"word"`) | What one undo takes back is one named policy: a chat box undoes its last burst of typing and formatting at once, a page undoes each structural edit on its own, a composer a word at a time. |
+| basic | (none) | `BasicExtensionOptions.history` | A page sets its undo grouping without a second `defineHistory`. |
+| autocomplete | (none) | `CompletionListOptions.columns`, `UseCompletionListOptions.columns`, `Autocomplete.List`'s `columns`; `completionKeys.nextInRow`, `previousInRow` | A completion list laid out as a grid (emoji, twelve to a row): ↑ ↓ move a row and ← → an option, as named commands. |
+| emoji | `:` ranked by the store's shortcode order | exact shortcode, then shortcodes it starts, then later words it starts, then keywords; each tier by your picks, then the search engine's order | `:smi` leads with 😃 and 😄, as the apps do, rather than 😏. |
+| registry/emoji-menu | `EmojiMenu({ className })` | `EmojiMenu({ columns, limit, minQuery, matchBy, className })`, `EmojiMenuProps`, `EmojiMenuRow`, `EmojiMenuCell` | The list and a grid are parts the menu composes; how it finds emoji is `useEmojiCompletions`' options. |
+| registry/autocomplete-menu | (none) | `AutocompleteMenu.List`'s `columns` | Its options as a grid. |
+| registry/page-editor | (none) | `PageOptions.history` | Passed to `defineBasicExtension`, with `quoteTrigger` and `lists`. |
+| extensions/markdown-marks | (new entry) | `defineMarkdownMarks({ delimiters? })`, `MarkdownMarksOptions` | Keeps `**`, `*`, `` ` `` and `~~` in sight around marked text as decorations; the document and its Markdown are unchanged. Token `--editor-markdown-marks-color` (unset, falls back to `--editor-muted`). |
+| registry/formatting-toolbar | `placement: "after" \| "above"` | `placement: "beside"` | Right of the text column, level with the selection, while what the text scrolls in has room; after the selection where it hasn't. |
+| registry/link-popover | (none) | `ToolbarLinkField`, `ToolbarLinkFieldProps` | The selection toolbar turns into the link's field (back, address, Remove) in place of a popover under it, as Linear's does; while it holds the field, the popover steps aside, so one part edits a link at a time. |
+| extensions/blockquote, basic, registry/page-editor | `enter.handler(leaveQuote)` written into the page | `BlockquoteOptions.enter` (`"continue"`, `"leave"`), `BasicExtensionOptions.quoteEnter`, `PageOptions.quoteEnter` (a page's default `"leave"`) | Whether Enter goes on quoting until an empty line (Markdown, Linear) or ends a one-block quote (Notion) is the quote's behaviour, set by name. |
+| react (tokens) | `--editor-menu-emoji-width` inside `min()` | used as the width, `max-content` allowed; `--editor-menu-emoji-cell-size`, `--editor-menu-emoji-cell-glyph-size` | A `:` list that fits its rows, and a grid's cells. |
+
 ## Kept
 
 | Package | Name | Reason |

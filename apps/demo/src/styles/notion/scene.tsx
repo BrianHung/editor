@@ -51,6 +51,9 @@ const page = definePage({
   title: "New page",
   lists: "flat",
   blockKeys: { tabNests: true },
+  // Typing undoes in bursts; each other edit, a Backspace that lifts an item included, on its own,
+  // so undo reaches further back, as Notion's does.
+  history: { group: "typing", depth: 1000 },
   palette,
 });
 const extension = union(page, defineComments());
@@ -110,7 +113,8 @@ export function NotionScene() {
             <PageHeader />
             <PageEditor.Content className="pb-24" />
             <BlockHandle palette={palette} onComment={commentOnBlock(comment)} moveRows={false} lastEdited={lastEdited} />
-            <EmojiMenu />
+            {/* Notion's `:` is a grid of emoji alone, three rows of twelve, found by name and keyword. */}
+            <EmojiMenu columns={12} limit={36} matchBy="search" />
             <NotionToolbar onComment={comment} />
             <CommentPopover
               open={commenting}

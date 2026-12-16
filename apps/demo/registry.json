@@ -637,6 +637,7 @@
         "@editor-components/core",
         "@editor-components/link-popover",
         "@editor-components/react",
+        "prosemirror-state",
         "prosemirror-view",
         "react-aria"
       ],

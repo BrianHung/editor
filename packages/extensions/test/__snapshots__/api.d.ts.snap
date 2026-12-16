@@ -91,10 +91,11 @@ import * as _editor_components_core from "@editor-components/core";
 import { Command } from "prosemirror-state";
 interface BlockquoteOptions {
     trigger?: ">" | "\"" | undefined;
+    enter?: "continue" | "leave" | undefined;
 }
 declare const toggleBlockquote: _editor_components_core.NamedCommand;
 declare const leaveQuote: Command;
-declare function defineBlockquote({ trigger }?: BlockquoteOptions): _editor_components_core.Extension<"blockquote", never>;
+declare function defineBlockquote({ trigger, enter: onEnter }?: BlockquoteOptions): _editor_components_core.Extension<"blockquote", never>;
 export { type BlockquoteOptions, defineBlockquote, leaveQuote, toggleBlockquote };
 
 // ./bold
@@ -423,13 +424,14 @@ export { type HeadingOptions, defineHeading, headingAttrsOf, setHeading, toggleH
 
 // ./history
 import * as _editor_components_core from "@editor-components/core";
+type UndoGrouping = "nearby" | "burst" | "typing" | "word";
 interface HistoryOptions {
     depth?: number | undefined;
     newGroupDelay?: number | undefined;
-    groupWords?: boolean | undefined;
+    group?: UndoGrouping | undefined;
 }
-declare function defineHistory({ depth, newGroupDelay, groupWords }?: HistoryOptions): _editor_components_core.Extension<never, never>;
-export { type HistoryOptions, defineHistory };
+declare function defineHistory({ depth, newGroupDelay, group }?: HistoryOptions): _editor_components_core.Extension<never, never>;
+export { type HistoryOptions, type UndoGrouping, defineHistory };
 
 // ./horizontal-rule
 import * as _editor_components_core from "@editor-components/core";
@@ -575,6 +577,14 @@ declare const defineToggleListMarkdown: () => _editor_components_core.Extension<
 declare const defineUnderlineMarkdown: () => _editor_components_core.Extension<never, never>;
 declare const defineExtensionsMarkdown: () => _editor_components_core.Extension<never, never>;
 export { type ColorMarkdownOptions, defineBlockquoteMarkdown, defineBoldMarkdown, defineCalloutMarkdown, defineChecklistMarkdown, defineCodeMarkdown, defineColorMarkdown, defineExtensionsMarkdown, defineFlatListMarkdown, defineHardBreakMarkdown, defineHeadingMarkdown, defineHorizontalRuleMarkdown, defineItalicMarkdown, defineLinkMarkdown, defineListMarkdown, defineParagraphMarkdown, defineStrikeMarkdown, defineSubscriptMarkdown, defineSuperscriptMarkdown, defineToggleHeadingMarkdown, defineToggleListMarkdown, defineUnderlineMarkdown };
+
+// ./markdown-marks
+import * as _editor_components_core from "@editor-components/core";
+interface MarkdownMarksOptions {
+    delimiters?: Readonly<Record<string, string>> | undefined;
+}
+declare function defineMarkdownMarks({ delimiters }?: MarkdownMarksOptions): _editor_components_core.Extension<never, never>;
+export { type MarkdownMarksOptions, defineMarkdownMarks };
 
 // ./paragraph
 import * as _editor_components_core from "@editor-components/core";

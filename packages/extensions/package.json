@@ -182,6 +182,11 @@
       "types": "./dist/markdown/index.d.ts",
       "default": "./dist/markdown/index.js"
     },
+    "./markdown-marks": {
+      "@editor-components/source": "./src/markdown-marks/index.ts",
+      "types": "./dist/markdown-marks/index.d.ts",
+      "default": "./dist/markdown-marks/index.js"
+    },
     "./paragraph": {
       "@editor-components/source": "./src/paragraph/index.ts",
       "types": "./dist/paragraph/index.d.ts",

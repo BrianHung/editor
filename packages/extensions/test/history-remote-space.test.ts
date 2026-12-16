@@ -8,7 +8,7 @@ import { defineParagraph } from "../src/paragraph";
 import { defineText } from "../src/text";
 
 test("another peer's space doesn't split my undo step", () => {
-  const ed = setup(union(defineDoc(), defineText(), defineParagraph(), defineHistory({ groupWords: true })), "<p>x</p><p></p>");
+  const ed = setup(union(defineDoc(), defineText(), defineParagraph(), defineHistory({ group: "word" })), "<p>x</p><p></p>");
   ed.select(4);
   ed.type("ab");
   // Another peer types a space after their word, in the first paragraph.

@@ -1,6 +1,7 @@
 import { defineBasicExtension } from "@editor-components/basic";
 import { createState, union } from "@editor-components/core";
 import { type EditorState, TextSelection } from "prosemirror-state";
+import { setup } from "@editor-components/test-utils";
 import { expect, test } from "vitest";
 import { leaveQuote } from "../src/blockquote";
 
@@ -39,4 +40,21 @@ test("Enter is left its own at a line's start, on an empty line, in an earlier l
   expect(run(state("<blockquote><p>first</p><p></p></blockquote>", 9)).ran).toBe(false);
   expect(run(state(QUOTE, 4)).ran).toBe(false);
   expect(run(state("<p>text</p>", 3)).ran).toBe(false);
+});
+
+test('quoteEnter "continue" goes on quoting line by line, and an empty line leaves; "leave" ends the quote at once', () => {
+  const quote = (quoteEnter: "continue" | "leave") => {
+    const { type, press, view } = setup(defineBasicExtension({ quoteTrigger: ">", quoteEnter }));
+    type("> one");
+    press("Enter");
+    type("two");
+    press("Enter");
+    press("Enter");
+    type("after");
+    const doc = view.state.doc.toString();
+    view.destroy();
+    return doc;
+  };
+  expect(quote("continue")).toBe('doc(blockquote(paragraph("one"), paragraph("two")), paragraph("after"))');
+  expect(quote("leave")).toBe('doc(blockquote(paragraph("one")), paragraph("two"), paragraph, paragraph("after"))');
 });

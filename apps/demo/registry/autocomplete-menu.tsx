@@ -267,6 +267,8 @@ function useMenu(part: string): MenuState {
 
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);
+/** How many options a row of the list holds: more than one in a grid. */
+const Columns = createContext(1);
 
 /**
  * The menu from the nearest `AutocompleteMenu.Root`, for a popover of your own: `open` is whether it
@@ -311,7 +313,7 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
     if (!dom) return;
     const keys = (event: KeyboardEvent) => {
       setPointer(false);
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") setArrowed(true);
+      if (event.key.startsWith("Arrow")) setArrowed(true);
     };
     dom.addEventListener("keydown", keys);
     return () => dom.removeEventListener("keydown", keys);
@@ -469,27 +471,31 @@ export interface AutocompleteMenuListProps<C extends MenuCompletion = MenuComple
 }
 
 /**
- * The listbox, scrolling: the options under their sections' headings, a line between sections.
+ * The listbox, scrolling: the options under their sections' headings, a line between sections,
+ * or with `columns` a grid of them, which ↑ ↓ move through a row at a time and ← → an option.
  * The row the keys highlight is `data-focus-visible` (--editor-menu-highlight), the one the pointer
  * is on isn't (--editor-menu-hover), as in an `EditorMenu`.
  */
-function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove, className, ...props }: AutocompleteMenuListProps<C>) {
+function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove, className, columns = 1, ...props }: AutocompleteMenuListProps<C>) {
   const { pointer, setPointer, arrowed } = useMenu("List");
   return (
-    <Autocomplete.List
-      {...props}
-      data-arrowed={(arrowed && !pointer) || undefined}
-      onMouseMove={(e) => {
-        if (e.movementX || e.movementY) setPointer(true);
-        onMouseMove?.(e);
-      }}
-      className={cn(
-        "min-h-0 flex-1 overflow-y-auto overscroll-contain py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) [scrollbar-width:thin] empty:p-0",
-        className,
-      )}
-    >
-      {typeof children === "function" || children === undefined ? <Collection<C>>{children}</Collection> : children}
-    </Autocomplete.List>
+    <Columns.Provider value={columns}>
+      <Autocomplete.List
+        {...props}
+        columns={columns}
+        data-arrowed={(arrowed && !pointer) || undefined}
+        onMouseMove={(e) => {
+          if (e.movementX || e.movementY) setPointer(true);
+          onMouseMove?.(e);
+        }}
+        className={cn(
+          "min-h-0 flex-1 overflow-y-auto overscroll-contain py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline) [scrollbar-width:thin] empty:p-0",
+          className,
+        )}
+      >
+        {typeof children === "function" || children === undefined ? <Collection<C>>{children}</Collection> : children}
+      </Autocomplete.List>
+    </Columns.Provider>
   );
 }
 
@@ -499,6 +505,7 @@ function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove
  */
 function Collection<C extends MenuCompletion = MenuCompletion>({ children }: { children?: ((option: CompletionOption<C>) => ReactNode) | undefined }) {
   const { list, pending } = useMenu("Collection");
+  const columns = useContext(Columns);
   const groups = list.groups.map((group) => ({ section: group.section, options: group.options, pending: false }));
   if (pending && list.pending) {
     const found = groups.findIndex((g) => g.section?.name === pending.section.name);
@@ -519,7 +526,10 @@ function Collection<C extends MenuCompletion = MenuCompletion>({ children }: { c
           className="mx-[var(--editor-menu-separator-inset,calc(var(--editor-menu-padding-inline)*-1))] mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator [display:var(--editor-menu-separator-display)]"
         />
       )}
-      <Autocomplete.Group className="flex flex-col gap-(--editor-menu-item-spacing)">
+      <Autocomplete.Group
+        className={columns > 1 ? "grid gap-(--editor-menu-item-spacing)" : "flex flex-col gap-(--editor-menu-item-spacing)"}
+        style={columns > 1 ? { gridTemplateColumns: `repeat(${columns}, max-content)` } : undefined}
+      >
         {group.section && <Autocomplete.GroupLabel className={groupLabel}>{group.section.name}</Autocomplete.GroupLabel>}
         {group.options.map(({ option, index }) => (
           <ItemIndex.Provider

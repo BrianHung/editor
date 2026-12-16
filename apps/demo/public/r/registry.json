@@ -875,6 +875,7 @@
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/link-popover@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
+        "prosemirror-state@^1.4.4",
         "prosemirror-view@1.44.3",
         "react-aria@^3.54.0"
       ],

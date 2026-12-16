@@ -391,6 +391,8 @@
     --editor-focus-mode-opacity: 0.3;
     /* Spaces, line breaks and paragraph ends shown by `defineInvisibleCharacters`. Unset, with a
        fallback: --editor-invisible-characters-color (to --editor-placeholder, then --editor-muted) */
+    /* The delimiters `defineMarkdownMarks` shows around marked text. Unset, with a fallback:
+       --editor-markdown-marks-color (to --editor-muted) */
     /* Other people's cursors (@editor-components/collaboration): each is in its person's color,
        --editor-collab-color; their caret's line, the name above it, which fades after they stop moving
        and shows on hover, and how much of the color tints their selection */
@@ -455,6 +457,9 @@
     --editor-menu-emoji-size: 1.15rem;
     --editor-menu-emoji-width: 18rem;
     --editor-menu-emoji-max-height: 18rem;
+    /* A grid of emoji's cell, and the emoji in it */
+    --editor-menu-emoji-cell-size: 2.25rem;
+    --editor-menu-emoji-cell-glyph-size: 1.5rem;
     --editor-menu-icon-glyph-size: 1.1rem;
     /* Unset, with fallbacks: a menu item's icon box, --editor-menu-item-icon-size (to the glyph size), and its color,
        --editor-menu-icon-foreground (to --editor-menu-muted) */

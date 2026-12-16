@@ -14,7 +14,7 @@
   {
     "file": "apps/demo/registry/page-editor.tsx",
     "name": "definePage",
-    "lines": 90,
+    "lines": 89,
     "why": "The page's extension list, one entry a line: long because a page has every block, not because it does much."
   },
   {

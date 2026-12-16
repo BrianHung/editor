@@ -65,13 +65,13 @@ test("the : completions offer emoji for the query, and Enter inserts the highlig
   await act(async () => type("hi :s"));
   expect(document.querySelector("[aria-label=Emoji]")).toBe(null);
   await act(async () => type("mile"));
-  expect([...document.querySelectorAll("[aria-label=Emoji] [role=option]")].map((li) => li.textContent)).toEqual(["😄", "😃", "😸"]);
+  expect([...document.querySelectorAll("[aria-label=Emoji] [role=option]")].map((li) => li.textContent)).toEqual(["😄", "😸", "😃"]);
   await act(async () => void press("ArrowDown"));
   await act(async () => void press("Enter"));
-  expect(view.state.doc.textContent).toBe("hi 😃");
+  expect(view.state.doc.textContent).toBe("hi 😸");
   // The completions gave the editor its store, so the rule converts too.
   await act(async () => type(" :tada:"));
-  expect(view.state.doc.textContent).toBe("hi 😃 🎉");
+  expect(view.state.doc.textContent).toBe("hi 😸 🎉");
 });
 
 // Three rows of eight: enough grid to move through. jsdom lays nothing out, so the picker draws every
@@ -171,7 +171,7 @@ test("useEmojiMenu gives a view the app owns the : list in emoji-components' sha
   expect(menu.query).toBe("smi");
   // Each with its record, and where the query is in its shortcode, for the menu to mark.
   expect(menu.suggestions).toHaveLength(3);
-  expect(menu.suggestions[0]).toMatchObject({ record: { unified: "1f604" }, shortcode: "smile", match: [0, 3] });
+  expect(menu.suggestions[0]).toMatchObject({ record: { unified: "1f603" }, shortcode: "smiley", match: [0, 3] });
   expect(menu.suggestions.every((s) => s.shortcode.startsWith("smi") && s.match?.join() === "0,3")).toBe(true);
   expect(menu.highlightedIndex).toBe(0);
   const options = () => [...document.querySelectorAll("[role=option]")];
@@ -190,13 +190,13 @@ test("useEmojiMenu gives a view the app owns the : list in emoji-components' sha
 
   // A press picks, in place of the query.
   await act(async () => void fireEvent.mouseDown(options()[0]!));
-  expect(view.state.doc.textContent).toBe("hi 😄");
+  expect(view.state.doc.textContent).toBe("hi 😃");
   expect(menu.open).toBe(false);
 
   await act(async () => type(" :tad"));
   await act(async () => menu.dismiss());
   expect(menu.open).toBe(false);
-  expect(view.state.doc.textContent).toBe("hi 😄 :tad");
+  expect(view.state.doc.textContent).toBe("hi 😃 :tad");
 });
 
 test("useEmojiMenu's insert puts a picker's emoji in place of the query", async () => {

@@ -1,12 +1,13 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { isComposingKey } from "@editor-components/core";
-import { defineLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
-import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
+import { defineFacet, facetValue, isComposingKey } from "@editor-components/core";
+import { defineLinkPopover, isLinkEditorOpen, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
+import { LinkPopover as Parts, LinkPopoverLabels, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
+import type { EditorState } from "prosemirror-state";
 import { keepFocus, useEditorState, useEditorView, useExtension, useLatest, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useId, useMemo, useState } from "react";
+import { type ReactNode, useContext, useId, useMemo, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +45,60 @@ export interface LinkSuggestion {
 export function LinkPopover({ atCursor = true, ...props }: LinkPopoverProps) {
   useExtension(atCursor ? linkPopover : editOnly);
   const ready = useEditorState((state) => linkPopoverOf(state) !== null);
-  return ready ? <Popup {...props} /> : null;
+  // One part edits a link at a time: while a toolbar holds the field, the popover and its focus watch go.
+  const inToolbar = useEditorState(editsLinkInToolbar);
+  return ready && !inToolbar ? <Popup {...props} /> : null;
+}
+
+/** Whether a `ToolbarLinkField` is mounted, to hold the field for selected text. */
+const linkFieldInToolbar = defineFacet<true, boolean>({ name: "linkFieldInToolbar", combine: (inputs) => inputs.length > 0 });
+const holdsLinkField = linkFieldInToolbar.of(true);
+
+/** Whether the link being edited is for selected text in a toolbar that holds the field, rather than for the popover. */
+const editsLinkInToolbar = (state: EditorState) => facetValue(state, linkFieldInToolbar) && isLinkEditorOpen(state) && !state.selection.empty;
+
+/** Props for `ToolbarLinkField`. */
+export interface ToolbarLinkFieldProps {
+  /** The toolbar's buttons, shown while no link is being edited. */
+  children: ReactNode;
+  /** The field while it is empty. Default `LinkPopoverLabels`' `placeholder`. */
+  placeholder?: string | undefined;
+  /** The back button's name for screen readers. Default `"Back"`. */
+  backLabel?: string | undefined;
+}
+
+/**
+ * The selection toolbar turned into the link's field: wrap the toolbar's buttons in it, and its Link
+ * button (`LinkButton`, ⌘K) swaps them for back, the address and Remove, rather than opening the
+ * popover. Enter links the text, Escape or back returns to the buttons. Styled by the --editor-toolbar-* tokens.
+ */
+export function ToolbarLinkField({ children, placeholder, backLabel = "Back" }: ToolbarLinkFieldProps) {
+  useExtension(holdsLinkField);
+  const editing = useEditorState(editsLinkInToolbar);
+  return editing ? <InlineLinkField placeholder={placeholder} backLabel={backLabel} /> : children;
+}
+
+function InlineLinkField({ placeholder, backLabel }: Omit<ToolbarLinkFieldProps, "children">) {
+  const link = useLinkPopover();
+  const labels = useContext(LinkPopoverLabels);
+  return (
+    <Parts.Root value={link}>
+      <div
+        {...link.popupProps}
+        role="group"
+        aria-label={labels.field ?? "Link"}
+        className="flex w-[min(var(--editor-link-popover-width),var(--available-width))] items-center gap-1"
+      >
+        <button type="button" aria-label={backLabel} className={button} onMouseDown={keepFocus()} onClick={() => link.close()}>
+          <EditorIcons.chevronLeft aria-hidden className="size-(--editor-toolbar-icon-size)" />
+        </button>
+        <Parts.Input className={field} placeholder={placeholder} />
+        <Parts.Remove className={button}>
+          <EditorIcons.trash aria-hidden className="size-(--editor-toolbar-icon-size)" />
+        </Parts.Remove>
+      </div>
+    </Parts.Root>
+  );
 }
 
 export interface LinkPopoverProps {

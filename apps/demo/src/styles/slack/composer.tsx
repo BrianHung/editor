@@ -79,7 +79,12 @@ export function slackMessage() {
 /** What a Slack message holds, the box's and a sent one's: `*bold*` as chat apps write it, `#` channels and `@here`, headings and rules. */
 export const slackText = () =>
   union(
-    defineMessage({ inlineSyntax: "chat", mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } } }),
+    defineMessage({
+      inlineSyntax: "chat",
+      mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } },
+      // One ⌘Z takes back the last second of typing and formatting together, as Slack's does.
+      history: { group: "burst", newGroupDelay: 1000 },
+    }),
     defineHeading(),
     defineHorizontalRule(),
   );
