@@ -98,6 +98,7 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre) {
     margin-block: var(--editor-code-block-margin-block, calc(var(--editor-block-gap) + var(--editor-block-padding-block)) var(--editor-block-padding-block));
+    margin-inline-end: var(--editor-code-block-margin-inline-end, var(--editor-box-margin-inline, var(--editor-block-padding-inline)));
   }
 
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1, h2, h3, h4, h5, h6) {
@@ -133,6 +134,14 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child) {
     margin-block-start: 0;
+  }
+  /* Code first in the text keeps --editor-code-block-first-margin-start above it (unset, none). */
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:first-child) {
+    margin-block-start: var(--editor-code-block-first-margin-start, 0);
+  }
+  /* A list or a to-do right after another is --editor-list-run-gap on (unset, the gap between blocks). */
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul, ol, [data-node="checklist_item"]) {
+    margin-block-start: var(--editor-list-run-gap, var(--editor-block-gap));
   }
 
   /* Nested lists: each level's marker by the lists of its kind it is in. */
@@ -1358,6 +1367,7 @@
     background: var(--editor-mention-background);
     color: var(--editor-mention-foreground);
     font-weight: var(--editor-mention-font-weight);
+    margin-inline: var(--editor-mention-margin-inline, 0);
     white-space: nowrap;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -1390,6 +1400,34 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="link"]) {
     cursor: pointer;
+  }
+
+  /*
+   * A page's mention: its color, the room at its sides, its icon's size and gap, and its title
+   * underlined where --editor-page-mention-decoration says, in --editor-page-mention-underline, -thickness
+   * and -offset. A date's: its color and weight. Each falls back to a mention's own.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
+    margin-inline: var(--editor-page-mention-margin-inline, var(--editor-mention-margin-inline, 0));
+    color: var(--editor-page-mention-foreground, var(--editor-mention-foreground));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-icon"]) {
+    width: var(--editor-page-mention-icon-size, var(--editor-mention-icon-size));
+    margin-right: var(--editor-page-mention-icon-gap, var(--editor-mention-icon-gap));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-icon"] img) {
+    width: var(--editor-page-mention-icon-size, var(--editor-mention-icon-size));
+    height: var(--editor-page-mention-icon-size, var(--editor-mention-icon-size));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-label"]) {
+    text-decoration-line: var(--editor-page-mention-decoration, none);
+    text-decoration-color: var(--editor-page-mention-underline, currentColor);
+    text-decoration-thickness: var(--editor-page-mention-underline-thickness, auto);
+    text-underline-offset: var(--editor-page-mention-underline-offset, auto);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
+    color: var(--editor-date-mention-foreground, var(--editor-mention-foreground));
+    font-weight: var(--editor-date-mention-font-weight, var(--editor-mention-font-weight));
   }
 }
 
@@ -2295,6 +2333,12 @@
   }
   :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
     margin-block-start: var(--editor-message-block-gap, var(--editor-block-gap));
+  }
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(ul, ol, [data-node="checklist_item"])
+    + :where(ul, ol, [data-node="checklist_item"]) {
+    margin-block-start: var(--editor-list-run-gap, var(--editor-message-block-gap, var(--editor-block-gap)));
   }
 
   /* Code in a line, as the page's unless --editor-message-code-inline-radius, -padding, -background or -font-size say. */

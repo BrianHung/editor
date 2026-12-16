@@ -206,11 +206,9 @@
   }
 
   /* A list or a to-do after another is the next item, 0.25em on, as a flat list's are. */
-  .style-claude
-    [data-slot="editor-content"]:where(:not([data-unstyled]))
-    > :is(ul, ol, [data-node="checklist_item"])
-    + :is(ul, ol, [data-node="checklist_item"]) {
-    margin-block-start: var(--editor-list-item-gap);
+  .style-claude {
+    --editor-list-run-gap: 0.25em;
+    --editor-composer-list-run-gap: 0px;
   }
 
   .dark .style-claude {
@@ -223,48 +221,31 @@
    * A chip's selected fill reaches 2px past its text: a skill takes no room of its own, an artifact
    * stands 2px apart from the words around it.
    */
-  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"] {
-    margin: 0 -2px;
-  }
-  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="page"] {
-    margin: 0;
+  .style-claude {
+    --editor-mention-margin-inline: -2px;
+    --editor-page-mention-margin-inline: 0px;
   }
 
   /* In dark, the keys' row has a 1px ring inside its fill, in the link blue; in light, none */
-  .style-claude [data-slot="autocomplete-item"][data-highlighted][data-focus-visible] {
-    outline: 1px solid light-dark(transparent, light-dark(#1757ac, #6aabf1));
-    outline-offset: -1px;
+  .style-claude {
+    --editor-menu-focus-ring: inset 0 0 0 1px light-dark(transparent, light-dark(#1757ac, #6aabf1));
   }
 
   /* "Type to filter", after a lone `/` */
-  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) .autocomplete-placeholder {
-    color: var(--editor-placeholder);
-    pointer-events: none;
+  .style-claude {
+    --editor-autocomplete-placeholder-color: var(--editor-placeholder);
   }
 
   /* To-dos, measured in Claude's replies: the browser's 13px box, 0.625em past the text's edge and 0.5em
-   * before the text, which is 2em in (a bullet's is 2.5em); checked, in Claude's blue with a white check,
-   * the text struck through and muted. */
-  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="checklist_item"] {
-    gap: 0.5em;
-    padding-inline-start: 0.625em;
-  }
-
-  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] {
-    padding-inline-start: 2em;
-  }
-
-  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
-    inset-inline-start: 0.625em;
-  }
-
-  .style-claude [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="checklist-box"] {
-    box-sizing: border-box;
-    width: 13px;
-    height: 13px;
-    margin-block-start: calc((1lh - 13px) / 2);
-    border: 1px solid var(--editor-muted);
-    border-radius: 2px;
+   * before the text; checked, in Claude's blue with a white check, the text struck through and muted. */
+  .style-claude {
+    --editor-checklist-inset: 0.625em;
+    --editor-checklist-gap: 0.5em;
+    --editor-checklist-size: 13px;
+    --editor-checklist-offset-y: 0px;
+    --editor-checklist-border-width: 1px;
+    --editor-checklist-border: var(--editor-muted);
+    --editor-checklist-radius: 2px;
   }
 
   /* Inside the prompt box, as Claude draws what is typed there (a reply keeps the page's look): code on
@@ -305,12 +286,10 @@
     --editor-composer-quote-padding: 0 0 0 16px;
   }
 
-  /* Code reaches past the text's 6px on its right, to 8px from the box's edge, as Claude's does. */
-  .style-claude [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) > :where(pre) {
-    margin-inline-end: -6px;
-  }
-  /* Code at the top of the box keeps its 16px above it, as Claude's does. */
-  .style-claude [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) > :where(pre:first-child) {
-    margin-block-start: var(--editor-code-block-margin-block);
+  /* Code reaches past the text's 6px on its right, to 8px from the box's edge, and keeps its 16px above
+     it at the top of the box, as Claude's does. */
+  .style-claude {
+    --editor-composer-code-block-margin-inline-end: -6px;
+    --editor-composer-code-block-first-margin-start: 16px;
   }
 }

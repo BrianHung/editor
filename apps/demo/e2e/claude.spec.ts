@@ -300,10 +300,10 @@ test("Claude, as measured: each list level 2.5em in, items 0.25em apart; a to-do
     { ...todo, done: "line-through 1" },
     { ...todo, done: "none 1" },
   ]);
-  // Flat lists are drawn as nested ones are, but for a flat to-do's text, which is at 2em itself.
+  // Flat lists are drawn as nested ones are, a flat to-do's text too.
   const flat = await listLayout(page.getByLabel("Claude flat lists"));
   expect(flat.items.map(({ y }) => y)).toEqual(ys);
-  expect(flat.items.map(({ x }) => x)).toEqual([37.5, 75, 112.5, 37.5, 75, 112.5, 30, 30]);
+  expect(flat.items.map(({ x }) => x)).toEqual(nested.items.map(({ x }) => x));
   expect(flat.todos.map(({ gap, ...t }) => t)).toEqual(nested.todos.map(({ gap, ...t }) => t));
 
   // Bullets a disc, a circle, then a square from there on; numbers 1., a., then i. from there on.

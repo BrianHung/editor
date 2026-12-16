@@ -32,6 +32,7 @@
     background: var(--editor-mention-background);
     color: var(--editor-mention-foreground);
     font-weight: var(--editor-mention-font-weight);
+    margin-inline: var(--editor-mention-margin-inline, 0);
     white-space: nowrap;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -64,5 +65,33 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="link"]) {
     cursor: pointer;
+  }
+
+  /*
+   * A page's mention: its color, the room at its sides, its icon's size and gap, and its title
+   * underlined where --editor-page-mention-decoration says, in --editor-page-mention-underline, -thickness
+   * and -offset. A date's: its color and weight. Each falls back to a mention's own.
+   */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) {
+    margin-inline: var(--editor-page-mention-margin-inline, var(--editor-mention-margin-inline, 0));
+    color: var(--editor-page-mention-foreground, var(--editor-mention-foreground));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-icon"]) {
+    width: var(--editor-page-mention-icon-size, var(--editor-mention-icon-size));
+    margin-right: var(--editor-page-mention-icon-gap, var(--editor-mention-icon-gap));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-icon"] img) {
+    width: var(--editor-page-mention-icon-size, var(--editor-mention-icon-size));
+    height: var(--editor-page-mention-icon-size, var(--editor-mention-icon-size));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="page"]) :where([data-slot="mention-label"]) {
+    text-decoration-line: var(--editor-page-mention-decoration, none);
+    text-decoration-color: var(--editor-page-mention-underline, currentColor);
+    text-decoration-thickness: var(--editor-page-mention-underline-thickness, auto);
+    text-underline-offset: var(--editor-page-mention-underline-offset, auto);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="mention"][data-kind="date"]) {
+    color: var(--editor-date-mention-foreground, var(--editor-mention-foreground));
+    font-weight: var(--editor-date-mention-font-weight, var(--editor-mention-font-weight));
   }
 }
