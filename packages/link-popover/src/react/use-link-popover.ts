@@ -214,17 +214,18 @@ function useLinkActions(draft: string, setInvalid: (invalid: boolean) => void) {
  * popover this hook draws, so it lives only while the hook does.
  */
 function useTabIntoPopover(viewing: boolean, popover: RefObject<HTMLElement | null>) {
-  // The popover while it shows a link, read when Tab is pressed.
-  const target = useRef<HTMLElement | null>(null);
+  // Read when Tab is pressed: the popover may have mounted since this last rendered.
+  const latest = useRef({ viewing, popover });
   useLayoutEffect(() => {
-    target.current = viewing ? popover.current : null;
+    latest.current = { viewing, popover };
   });
   useExtension(
     useMemo(
       () =>
         withPriority(
           indent.handler(() => {
-            const first = target.current?.querySelector<HTMLElement>(FOCUSABLE);
+            const now = latest.current;
+            const first = now.viewing ? now.popover.current?.querySelector<HTMLElement>(FOCUSABLE) : null;
             first?.focus();
             return !!first;
           }),
