@@ -11,7 +11,7 @@ import { undoGrouping } from "@editor-components/extensions/history";
 import { defineMarkdownMarks } from "@editor-components/extensions/markdown-marks";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds, defineMentions } from "@editor-components/mentions";
-import { defineNodeComponents, Editor, useEditorState, useFocusChange } from "@editor-components/react";
+import { Editor, useEditorState, useFocusChange } from "@editor-components/react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { SFArrowTurnDownLeft } from "sf-symbols-lib/monochrome/SFArrowTurnDownLeft";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
@@ -22,9 +22,10 @@ import { defineMessage, MessageComposer } from "@/components/message-composer";
 import { blobUpload } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/style-portal";
 import { cn } from "@/lib/utils";
-import { ClaudeCompletions, ClaudeMention, claudeCompletions, UploadingAddMenu } from "./claude-menus";
+import { ClaudeCompletions, claudeCompletions, claudeMentionChips, UploadingAddMenu } from "./claude-menus";
 import { ClaudeTools, ModelChoiceProvider, ModelMenu, PermissionMenu } from "./claude-model-menu";
-import { BUTTON, HOVER, ICON, MicrophoneGlyph, MUTED, TEXT, Tip, VoiceGlyph } from "./claude-ui";
+import { BUTTON, HOVER, ICON, MicrophoneGlyph, MUTED, TEXT, TIP, VoiceGlyph } from "./claude-ui";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import "./claude-composer.css";
 
 /**
@@ -54,7 +55,7 @@ const claudeMessage = () =>
   union(
     defineAutocomplete({ sources: [claudeCompletions] }),
     withPriority(defineMentions({ kinds: { ...defaultMentionKinds, skill: { prefix: "/" } }, backspace: "select" }), Priority.high),
-    withPriority(defineNodeComponents({ mention: ClaudeMention }), Priority.high),
+    claudeMentionChips,
     // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
     // sends, Shift+Enter is a new line; ⌘B and ⌘I do nothing, and ⌘K is the app's search; a long
     // paste is a file; lists, quotes and code, which ``` and a space (or ```lang and Shift+Enter) starts with a line after it, highlighted;
@@ -82,11 +83,11 @@ const claudeMessage = () =>
 
 function Voice() {
   return (
-    <Tip label="Use voice mode">
+    <EditorTooltip label="Use voice mode" side="bottom" className={TIP}>
       <button type="button" aria-label="Use voice mode" className={ICON}>
         <VoiceGlyph />
       </button>
-    </Tip>
+    </EditorTooltip>
   );
 }
 
@@ -98,21 +99,21 @@ function VoiceWhileTyping() {
 
 function Dictate() {
   return (
-    <Tip label="Dictate">
+    <EditorTooltip label="Dictate" side="bottom" className={TIP}>
       <button type="button" aria-label="Dictate" className={ICON}>
         <MicrophoneGlyph />
       </button>
-    </Tip>
+    </EditorTooltip>
   );
 }
 
 function Microphone() {
   return (
-    <Tip label="Microphone" side="top">
+    <EditorTooltip label="Microphone" side="top" className={TIP}>
       <button type="button" aria-label="Microphone" className={cn(BUTTON, "-ml-1.5 h-7 w-3.5 rounded-[8px]")} style={{ color: MUTED }}>
         <SFChevronDown size={8} />
       </button>
-    </Tip>
+    </EditorTooltip>
   );
 }
 
@@ -252,7 +253,10 @@ export function ClaudeComposer({ docked, ...props }: ClaudeBoxProps) {
 function Scope({ children }: { children: ReactNode }) {
   return (
     <StylePortal style="claude">
-      <div data-style="claude" className="style-claude @container/claude-box flex w-full flex-col gap-2">
+      <div
+        data-style="claude"
+        className="style-claude @container/claude-box flex w-full flex-col gap-2 [--editor-tooltip-delay:300ms] [--editor-tooltip-offset:4px]"
+      >
         {children}
       </div>
     </StylePortal>

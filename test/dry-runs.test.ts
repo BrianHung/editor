@@ -323,6 +323,7 @@ const creatorsOn = ({
   convertEmbed: () => [embed.convertEmbed("bookmark", embedPos), embed.convertEmbed("embed", bookmarkPos)],
   defineCommand: () => [core.defineCommand({ name: "dryRunCheck" })],
   deleteCodeBlockAt: () => [codeBlock.deleteCodeBlockAt(codePos)],
+  moveBlocksOut: () => [blockActions.moveBlocksOut("elsewhere")],
   editMediaCaptionAt: () => [media.editMediaCaptionAt(imagePos)],
   goToChange: () => [review.goToChange(1), review.goToChange(-1)],
   highlightCompletion: () => [autocomplete.highlightCompletion(0)],

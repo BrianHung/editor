@@ -130,7 +130,7 @@ export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOp
 import * as _editor_components_core from "@editor-components/core";
 import { Filled } from "@editor-components/core";
 import * as react from "react";
-import { FocusEvent } from "react";
+import { FocusEvent, ReactNode } from "react";
 import { NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
 declare const DateMentionView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 declare function defineDateMentionViews(): _editor_components_core.Extension<never, never>;
@@ -177,9 +177,13 @@ interface UseDatePicker {
     };
 }
 declare function useDatePicker(): UseDatePicker;
-declare const MentionView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
+type MentionViewProps = NodeViewComponentProps & {
+    iconElement?: ReactNode | undefined;
+    labelElement?: ReactNode | undefined;
+};
+declare const MentionView: react.ForwardRefExoticComponent<Omit<MentionViewProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 declare function defineMentionViews(): _editor_components_core.Extension<never, never>;
-export { DateMentionView, MentionView, type UseDatePicker, defineDateMentionViews, defineMentionViews, useDatePicker };
+export { DateMentionView, MentionView, type MentionViewProps, type UseDatePicker, defineDateMentionViews, defineMentionViews, useDatePicker };
 
 // ./markdown
 import * as _editor_components_core from "@editor-components/core";

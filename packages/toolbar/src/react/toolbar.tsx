@@ -69,6 +69,11 @@ export interface ButtonProps extends PartProps<"button"> {
    * that can't edit (`"comment"`, `"view"`) too. Otherwise such a mode disables it. Default false.
    */
   keepsDocument?: boolean | undefined;
+  /**
+   * Whether it is enabled, where that isn't whenever `command` applies: a clear-formatting button
+   * that stays on over text with nothing to clear. Keep it stable, as `command`. Default: `command`'s dry run.
+   */
+  enabled?: ((state: EditorState) => boolean) | undefined;
 }
 
 /**
@@ -78,12 +83,14 @@ export interface ButtonProps extends PartProps<"button"> {
  * the arrow keys still reach it, as WAI-ARIA's toolbar pattern recommends.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { command, active, keepsDocument = false, disabled: off, onMouseDown, onClick, render, ...props },
+  { command, active, keepsDocument = false, enabled, disabled: off, onMouseDown, onClick, render, ...props },
   ref,
 ) {
   const view = useEditorView();
   // Asked, without dispatch, on every change, as prosemirror-menu's `enable` is.
-  const runs = useEditorState(useCallback((state: EditorState) => (keepsDocument || isEditable(state)) && command(state), [command, keepsDocument]));
+  const runs = useEditorState(
+    useCallback((state: EditorState) => (keepsDocument || isEditable(state)) && (enabled ?? command)(state), [command, enabled, keepsDocument]),
+  );
   const disabled = !!off || !runs;
   return (
     <Part render={render}>

@@ -12,7 +12,7 @@ import { toggleSuperscript } from "@editor-components/extensions/superscript";
 import { insertMathInline } from "@editor-components/math";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import { Toolbar } from "@editor-components/toolbar/react";
-import type { Command } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
@@ -38,7 +38,7 @@ import { notionPalette as palette } from "./notion-data";
  * press come from the --editor-toolbar-* tokens the style sets on the panel.
  */
 const button =
-  "inline-flex h-7 w-8 flex-none items-center justify-center rounded-[6px] text-editor-toolbar-foreground outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:shadow-[0_0_0_2px_#2383e2] aria-disabled:opacity-40 data-active:text-editor-toolbar-active data-popup-open:bg-editor-toolbar-hover";
+  "inline-flex h-7 w-8 flex-none items-center justify-center rounded-[6px] text-editor-toolbar-foreground outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:shadow-[0_0_0_2px_var(--notion-focus-ring)] aria-disabled:opacity-40 data-active:text-editor-toolbar-active data-popup-open:bg-editor-toolbar-hover";
 const glyph = "flex size-5 items-center justify-center";
 const rule = "mx-2 my-1 h-px flex-none bg-editor-toolbar-border";
 
@@ -91,8 +91,8 @@ function MarkButton({ mark }: { mark: string }) {
   );
 }
 
-/** Clear format, which stays on with text selected even when there is nothing to clear, as Notion's does. */
-const clearFormat: Command = (state, dispatch) => clearFormatting(state, dispatch) || !state.selection.empty;
+/** Clear format stays on with text selected even when there is nothing to clear, as Notion's does. */
+const clearable = (state: EditorState) => !state.selection.empty;
 
 /** Notion's "T" for the block's type, and its "Tx" for clear format: drawn, as SF Symbols has neither. */
 function TextGlyph({ clear }: { clear?: boolean | undefined }) {
@@ -307,7 +307,7 @@ function EquationButton() {
 }
 
 const row =
-  "flex h-7 w-full items-center gap-2 rounded-[6px] pr-2 pl-1.5 text-[14px] text-editor-menu-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:shadow-[0_0_0_2px_#2383e2] data-popup-open:bg-editor-toolbar-hover";
+  "flex h-7 w-full items-center gap-2 rounded-[6px] pr-2 pl-1.5 text-[14px] text-editor-menu-foreground leading-[16.8px] outline-none transition-[background] duration-[20ms] ease-in hover:bg-editor-toolbar-hover focus-visible:shadow-[0_0_0_2px_var(--notion-focus-ring)] data-popup-open:bg-editor-toolbar-hover";
 
 /** "Comment", a row under the grid, as Notion's: for the selection, as ⌘⇧M is. */
 function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
@@ -365,7 +365,7 @@ export function NotionToolbar({ onComment }: { onComment?: ((view: EditorView) =
         <MarkButton mark="em" />
         <MarkButton mark="underline" />
         <Hint label="Clear format">
-          <Toolbar.Button aria-label="Clear format" className={cn(button, "w-7")} command={clearFormat}>
+          <Toolbar.Button aria-label="Clear format" className={cn(button, "w-7")} command={clearFormatting} enabled={clearable}>
             <span className={glyph}>
               <TextGlyph clear />
             </span>

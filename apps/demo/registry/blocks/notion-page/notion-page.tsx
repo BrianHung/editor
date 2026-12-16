@@ -10,6 +10,7 @@ import { pageTitleOf } from "@editor-components/page";
 import { defineSuggestions } from "@editor-components/review";
 import { isImageIcon, usePageAttrs } from "@editor-components/page/react";
 import { keepFocus, useCommand, useEditorState } from "@editor-components/react";
+import type { Slice } from "prosemirror-model";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
@@ -24,6 +25,7 @@ import { CommentThreads, type Threads } from "@/components/comment-threads";
 import { commentOnBlock, definePage, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { BlockHandle } from "@/components/ui/block-handle";
+import type { MoveDestination, MoveToOptions } from "@/components/ui/block-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenu, EditorMenuContent, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
@@ -31,17 +33,13 @@ import type { LinkSuggestion } from "@/components/ui/link-popover";
 import { MentionMenu } from "@/components/ui/mention-menu";
 import { PageAppearanceItems, PageHeader } from "@/components/ui/page-header";
 import { PageOutline } from "@/components/ui/page-outline";
-import { lightDark as ld, StylePortal } from "@/components/ui/style-portal";
+import { StylePortal } from "@/components/ui/style-portal";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { notionEmojiKeywords, notionEmojiRank, notionPalette } from "./notion-data";
 import { NotionMenus, notionMentions } from "./notion-menus";
 import { NotionToolbar } from "./notion-toolbar";
 import "./notion-page.css";
 
-const INK = ld("#2c2c2b", "#f0efed");
-const MUTED = ld("#7d7a75", "#9b9b9b");
-/** "Edited 10h ago" and the sidebar's section headings: Notion's tertiary text. */
-const FAINT = ld("#a19e99", "#9b9b9b");
 const FONT = "ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display', 'Segoe UI', Helvetica, 'Apple Color Emoji', Arial, sans-serif";
 
 const CONTENT = `<h1 data-node="title">Launch plan</h1><p>Type <code>/</code> for blocks, or Markdown: <code>## </code>, <code>- </code>, <code>[] </code>, <code>&gt; </code>, <code>\`\`\`</code>. Select text for the toolbar.</p><h3>This week</h3><ul><li><input type="checkbox" checked><p>Write the one-pager</p><ul><li><p>Goals and non-goals</p></li></ul></li><li><input type="checkbox"><p>Ship the gallery</p></li></ul><h3>Launch</h3><p>Launch when the error rate stays under <span data-node="math_inline">0.1\\%</span> for a day.</p><p></p>`;
@@ -65,7 +63,6 @@ const page = definePage({
 });
 // Blocks copied from Notion paste as themselves; the block menu's Suggest edits records edits as suggestions.
 const extension = union(page, defineComments(), defineSuggestions(), defineNotionPaste());
-let comments = 0;
 /** You, who writes the comments; and the block menu's footer, where the app would know who edited each block. */
 const lastEdited = () => ({ name: "Ada Lovelace", when: "Today at 9:41 AM" });
 
@@ -76,14 +73,24 @@ const PAGES = [
   { icon: "📚", title: "Reading list" },
 ];
 
-/**
- * Where the block menu's Move to takes a block: the sidebar's other pages. They are names alone
- * here; an app appends the blocks to the page it stores.
- */
-const moveTo = {
-  destinations: PAGES.filter((p) => !p.active).map((p) => ({ id: p.title, label: p.title, icon: p.icon })),
-  onMove: () => {},
-};
+/** Where the block menu's Move to takes a block: the sidebar's other pages. */
+const DESTINATIONS: MoveDestination[] = PAGES.filter((p) => !p.active).map((p) => ({ id: p.title, label: p.title, icon: p.icon }));
+
+/** The blocks moved to each other page, by its title, as an app would store them; here, while the page is open. */
+type MovedBlocks = ReadonlyMap<string, readonly Slice[]>;
+
+/** The other pages' moved blocks, and Move to, which appends to them. */
+function useMoveTo(): [MovedBlocks, MoveToOptions] {
+  const [moved, setMoved] = useState<MovedBlocks>(() => new Map());
+  const moveTo = useMemo<MoveToOptions>(
+    () => ({
+      destinations: DESTINATIONS,
+      onMove: (page, blocks) => setMoved((pages) => new Map(pages).set(page.id, [...(pages.get(page.id) ?? []), blocks])),
+    }),
+    [],
+  );
+  return [moved, moveTo];
+}
 
 /** What ⌘K offers under its field, as Notion's "Recents": the other pages, one deeper in with its path. */
 const RECENTS: LinkSuggestion[] = [
@@ -102,24 +109,35 @@ export function NotionPage() {
   // Where the page menu's ⋯ goes, at the top bar's end, and where the page's icon and title go, at its start.
   const [menuSlot, setMenuSlot] = useState<HTMLSpanElement | null>(null);
   const [crumbSlot, setCrumbSlot] = useState<HTMLSpanElement | null>(null);
+  const [moved, moveTo] = useMoveTo();
   return (
     <StylePortal style="notion" palette={notionPalette}>
       <div
         data-style="notion"
-        className="style-notion @container flex min-h-0 flex-1 flex-row"
-        style={{ background: ld("#fff", "#191919"), color: INK, fontFamily: FONT }}
+        className="style-notion @container flex min-h-0 flex-1 flex-row bg-(--notion-page-background) text-(--notion-ink)"
+        style={{ fontFamily: FONT }}
       >
-        <Sidebar />
+        <Sidebar moved={moved} />
         <div ref={setColumn} className="relative flex min-w-0 flex-1 flex-col">
           <TopBar menuSlot={setMenuSlot} crumbSlot={setCrumbSlot} />
-          <Page column={column} menuSlot={menuSlot} crumbSlot={crumbSlot} />
+          <Page column={column} menuSlot={menuSlot} crumbSlot={crumbSlot} moveTo={moveTo} />
         </div>
       </div>
     </StylePortal>
   );
 }
 
-function Page({ column, menuSlot, crumbSlot }: { column: HTMLElement | null; menuSlot: HTMLElement | null; crumbSlot: HTMLElement | null }) {
+function Page({
+  column,
+  menuSlot,
+  crumbSlot,
+  moveTo,
+}: {
+  column: HTMLElement | null;
+  menuSlot: HTMLElement | null;
+  crumbSlot: HTMLElement | null;
+  moveTo: MoveToOptions;
+}) {
   // A comment marks its text, as Notion's do, and its thread is kept here, by the anchor's id: the
   // app's, wherever it stores them.
   const [commenting, setCommenting] = useState(false);
@@ -156,7 +174,7 @@ function Page({ column, menuSlot, crumbSlot }: { column: HTMLElement | null; men
           leading={<Avatar name={lastEdited().name} size={24} />}
           actions={<CommentActions />}
           onSend={(view, message) => {
-            const id = `comment-${++comments}`;
+            const id = `comment-${crypto.randomUUID()}`;
             if (addComment(id)(view.state, view.dispatch)) post(id, message);
           }}
         >
@@ -173,7 +191,7 @@ function Page({ column, menuSlot, crumbSlot }: { column: HTMLElement | null; men
   );
 }
 
-const Avatar = ({ name, size }: { name: string; size: number }) => <UserAvatar name={name} size={size} color="#e16259" fontSize={11} />;
+const Avatar = ({ name, size }: { name: string; size: number }) => <UserAvatar name={name} size={size} color="var(--notion-accent)" fontSize={11} />;
 
 /** Before send in the comment box, as Notion's: a paperclip, and @, which opens the mention menu. */
 function CommentActions() {
@@ -191,7 +209,8 @@ function CommentActions() {
   );
 }
 
-function Sidebar() {
+/** The sidebar, its pages each with the number of blocks moved to it, once there are some. */
+function Sidebar({ moved }: { moved: MovedBlocks }) {
   const row = "flex h-[30px] items-center gap-2 rounded-[6px] px-2 text-[14px] font-medium";
   const nav = [
     { label: "Search", Icon: SFMagnifyingglass },
@@ -201,11 +220,10 @@ function Sidebar() {
   return (
     <nav
       aria-hidden
-      className="hidden w-60 shrink-0 flex-col gap-px px-2 pt-2 @min-[880px]:flex"
-      style={{ background: ld("#f9f8f7", "#202020"), color: ld("#5f5e59", "#9b9b9b"), borderRight: `1px solid ${ld("#f0efed", "rgb(255 255 255 / 0.055)")}` }}
+      className="hidden w-60 shrink-0 flex-col gap-px border-(--notion-sidebar-border) border-r bg-(--notion-sidebar-background) px-2 pt-2 text-(--notion-sidebar-color) @min-[880px]:flex"
     >
-      <div className="flex h-8 items-center gap-2 px-2 font-medium text-[14px]" style={{ color: INK }}>
-        <span className="flex size-[22px] items-center justify-center rounded-[4px] bg-[#e16259] font-semibold text-[12px] text-white">A</span>
+      <div className="flex h-8 items-center gap-2 px-2 font-medium text-(--notion-ink) text-[14px]">
+        <span className="flex size-[22px] items-center justify-center rounded-[4px] bg-(--notion-accent) font-semibold text-[12px] text-white">A</span>
         <span className="truncate">Atlas</span>
         <SFChevronDown size={10} className="opacity-60" />
         <span className="ml-auto flex size-7 items-center justify-center">
@@ -218,13 +236,12 @@ function Sidebar() {
           {label}
         </div>
       ))}
-      <div className="mt-4 mb-px flex h-[30px] items-center px-2 font-medium text-[12px]" style={{ color: FAINT }}>
-        Private
-      </div>
+      <div className="mt-4 mb-px flex h-[30px] items-center px-2 font-medium text-(--notion-faint) text-[12px]">Private</div>
       {PAGES.map((p) => (
-        <div key={p.title} className={row} style={p.active ? { background: ld("rgb(33 27 23 / 0.05)", "rgb(255 255 255 / 0.055)"), color: INK } : undefined}>
+        <div key={p.title} className={p.active ? `${row} bg-(--notion-hover) text-(--notion-ink)` : row}>
           <span className="w-5 text-center text-[16px] leading-none">{p.icon}</span>
           <span className="truncate">{p.title}</span>
+          {moved.has(p.title) && <span className="ml-auto text-(--notion-faint) text-[12px]">{moved.get(p.title)?.length}</span>}
         </div>
       ))}
     </nav>
@@ -234,26 +251,22 @@ function Sidebar() {
 function TopBar({ menuSlot, crumbSlot }: { menuSlot: (slot: HTMLSpanElement | null) => void; crumbSlot: (slot: HTMLSpanElement | null) => void }) {
   return (
     <div className="flex h-11 shrink-0 items-center gap-1 px-3 text-[14px] leading-[1.2]">
-      <span aria-hidden className="hidden h-6 items-center rounded-[4px] px-1.5 @min-[880px]:hidden @min-[480px]:flex" style={{ color: MUTED }}>
+      <span aria-hidden className="hidden h-6 items-center rounded-[4px] px-1.5 text-(--notion-muted) @min-[880px]:hidden @min-[480px]:flex">
         Atlas
       </span>
-      <span aria-hidden className="hidden @min-[880px]:hidden @min-[480px]:inline" style={{ color: ld("rgb(55 53 47 / 0.35)", "rgb(255 255 255 / 0.2)") }}>
+      <span aria-hidden className="hidden text-(--notion-separator) @min-[880px]:hidden @min-[480px]:inline">
         /
       </span>
-      <span ref={crumbSlot} aria-hidden className="flex h-6 min-w-0 items-center gap-1.5 rounded-[4px] px-1.5" style={{ color: INK }} />
+      <span ref={crumbSlot} aria-hidden className="flex h-6 min-w-0 items-center gap-1.5 rounded-[4px] px-1.5" />
       <div className="ml-auto flex items-center gap-1">
         <span aria-hidden className="contents">
-          <span className="hidden px-2 @min-[560px]:inline" style={{ color: FAINT }}>
-            Edited just now
-          </span>
-          <span className="flex h-7 items-center rounded-[4px] px-2" style={{ color: INK }}>
-            Share
-          </span>
-          <span className="flex size-7 items-center justify-center" style={{ color: INK }}>
+          <span className="hidden px-2 text-(--notion-faint) @min-[560px]:inline">Edited just now</span>
+          <span className="flex h-7 items-center rounded-[4px] px-2">Share</span>
+          <span className="flex size-7 items-center justify-center">
             <SFStar size={16} />
           </span>
         </span>
-        <span ref={menuSlot} className="contents" style={{ color: INK }} />
+        <span ref={menuSlot} className="contents" />
       </div>
     </div>
   );
@@ -296,7 +309,7 @@ function PageMenu({ container }: { container: HTMLElement | null }) {
     <EditorMenu>
       <EditorMenuTrigger
         aria-label="Page settings"
-        className="flex size-7 items-center justify-center rounded-[6px] outline-none hover:bg-[rgb(33_27_23/0.05)] focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/5"
+        className="flex size-7 items-center justify-center rounded-[6px] outline-none hover:bg-(--notion-hover) focus-visible:ring-2 focus-visible:ring-ring"
       >
         <SFEllipsis size={16} />
       </EditorMenuTrigger>

@@ -1,18 +1,17 @@
 import { Popover } from "@base-ui/react/popover";
-import { Radio } from "@base-ui/react/radio";
-import { RadioGroup } from "@base-ui/react/radio-group";
 import { Slider } from "@base-ui/react/slider";
 import { usePortalContainer } from "@editor-components/react";
-import { useEffect, useRef, useState } from "react";
-import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
+import { useState } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { efforts } from "./chatgpt-menus";
-import { HOVER, Hint, OPEN, RING } from "./chatgpt-ui";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { ModelList, type ModelOption } from "@/components/ui/model-menu";
+import { HOVER, OPEN, RING } from "./chatgpt-ui";
 
-const MODELS = [
+const MODELS: ModelOption[] = [
   { id: "gpt-6.2", label: "GPT-6.2" },
   { id: "gpt-6", label: "GPT-6" },
-  { id: "gpt-5.6", label: "GPT-5.6", note: "Leaving on December 23" },
+  { id: "gpt-5.6", label: "GPT-5.6", description: "Leaving on December 23" },
 ];
 
 /**
@@ -41,14 +40,14 @@ export function ModelPicker({
   };
   return (
     <Popover.Root open={open} onOpenChange={change}>
-      <Hint label="Thinking effort" keys="⌃⇧M">
+      <EditorTooltip label="Thinking effort" keys={["⌃", "⇧", "M"]} side="bottom" className="chatgpt-hint">
         <Popover.Trigger
           aria-label="Select ChatGPT model"
           className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-(--chatgpt-model-foreground) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
         >
           {open ? "Thinking effort" : efforts[effort]?.label}
         </Popover.Trigger>
-      </Hint>
+      </EditorTooltip>
       <Popover.Portal container={container}>
         <Popover.Positioner side={side} align="end" sideOffset={8} collisionPadding={8} className="z-50">
           <Popover.Popup
@@ -58,11 +57,14 @@ export function ModelPicker({
           >
             {list ? (
               <ModelList
-                model={model}
-                onModelChange={(next) => {
+                options={MODELS}
+                value={model}
+                onValueChange={(next) => {
                   setModel(next);
                   change(false);
                 }}
+                className="p-1 text-[14px] leading-5 [&_[data-slot=model-option-description]]:text-(--editor-muted) [&_[data-slot=model-option-description]]:leading-[14px]"
+                itemClassName={`min-h-9 rounded-xl px-2.5 py-1.5 ${RING} ${HOVER}`}
               />
             ) : (
               <EffortSlider effort={effort} onEffortChange={onEffortChange} onOpenList={() => setList(true)} />
@@ -71,35 +73,6 @@ export function ModelPicker({
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
-  );
-}
-
-/** The models, the current one checked; the list opens on it, for the arrows to move from. */
-function ModelList({ model, onModelChange }: { model: string; onModelChange: (model: string) => void }) {
-  const models = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    models.current?.querySelector<HTMLElement>("[aria-checked=true]")?.focus();
-  }, []);
-  return (
-    <RadioGroup
-      ref={models}
-      aria-label="Model"
-      value={model}
-      onValueChange={(value) => onModelChange(String(value))}
-      className="flex flex-col p-1 text-[14px] leading-5"
-    >
-      {MODELS.map((m) => (
-        <Radio.Root key={m.id} value={m.id} className={`flex min-h-9 items-center gap-2 rounded-xl px-2.5 py-1.5 text-left ${RING} ${HOVER}`}>
-          <span className="flex min-w-0 flex-1 flex-col">
-            {m.label}
-            {m.note && <span className="text-(--editor-muted) text-[13px] leading-[14px]">{m.note}</span>}
-          </span>
-          <Radio.Indicator className="flex size-4 items-center justify-center">
-            <SFCheckmark size={14} />
-          </Radio.Indicator>
-        </Radio.Root>
-      ))}
-    </RadioGroup>
   );
 }
 

@@ -2,10 +2,9 @@ import { Popover } from "@base-ui/react/popover";
 import type { Completion, CompletionOption, CompletionSource } from "@editor-components/autocomplete";
 import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { insertMention } from "@editor-components/mentions";
-import { type NodeViewComponentProps, useEditorState, usePortalContainer } from "@editor-components/react";
-import { NodeSelection } from "prosemirror-state";
+import { usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type CSSProperties, forwardRef, useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { SFArrowUpRight } from "sf-symbols-lib/monochrome/SFArrowUpRight";
 import { SFArrowUpRightSquare } from "sf-symbols-lib/monochrome/SFArrowUpRightSquare";
 import { SFChartBar } from "sf-symbols-lib/monochrome/SFChartBar";
@@ -39,7 +38,9 @@ import {
 } from "@/components/ui/editor-menu";
 import { useFilePicker } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
-import { ICON, type Icon, PlusGlyph, Tip } from "./claude-ui";
+import { ICON, type Icon, PlusGlyph, TIP } from "./claude-ui";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { defineMentionChips } from "@/components/ui/mention-chip";
 
 type Tint = "blue" | "orange" | "violet" | "red" | "green";
 
@@ -144,23 +145,15 @@ function TintedIcon({ Icon, tint, size = 16, className }: { Icon: Icon; tint?: T
  * A skill (`/morning`) or an artifact in the text: one unit the caret steps over, deleted by two
  * Backspaces (the first selects it). A skill's `/` is dimmed; an artifact has its icon.
  */
-export const ClaudeMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function ClaudeMention({ nodeProps, children: _, ...props }, ref) {
-  const { node, getPos } = nodeProps;
-  const { id, kind, label } = node.attrs;
-  const selected = useEditorState((state) => state.selection instanceof NodeSelection && state.selection.from === getPos());
-  const artifact = kind === "page" ? artifactOf(id) : null;
-  const Icon = kind === "page" ? (artifact?.Icon ?? SFDocument) : null;
-  return (
-    <span {...props} ref={ref} contentEditable={false} data-node="mention" data-kind={kind} data-id={id} data-selected={selected ? "" : undefined}>
-      {kind === "skill" && <span data-slot="mention-prefix">/</span>}
-      {Icon && (
-        <span aria-hidden className="mx-0.5 inline-flex size-4 translate-y-[3px] align-baseline">
-          <Icon size={16} />
-        </span>
-      )}
-      {label}
-    </span>
-  );
+export const claudeMentionChips = defineMentionChips({
+  kinds: {
+    page: {
+      icon: ({ id }) => {
+        const Icon = artifactOf(id)?.Icon ?? SFDocument;
+        return <Icon size={16} />;
+      },
+    },
+  },
 });
 
 /** The description of the option the keys are on, to the list's right, with the query in bold. */
@@ -266,11 +259,11 @@ function AddMenu({
 }) {
   return (
     <EditorMenu>
-      <Tip label="Add files, connectors, and more" keys="/">
+      <EditorTooltip label="Add files, connectors, and more" keys={["/"]} side="bottom" className={TIP}>
         <EditorMenuTrigger aria-label="Add files, connectors, and more" className={trigger}>
           <PlusGlyph />
         </EditorMenuTrigger>
-      </Tip>
+      </EditorTooltip>
       <EditorMenuContent side={side} className="w-[311px]">
         <EditorMenuItem icon={<SFPaperclip size={16} />} shortcut="⌘U" onClick={onUpload}>
           Upload or add files

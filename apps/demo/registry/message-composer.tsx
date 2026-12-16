@@ -28,7 +28,7 @@ import { keepFocus, useMergedRef } from "@editor-components/react";
 import { composerScopedTokens } from "@editor-components/react/tokens";
 import { type ComponentProps, type ComponentRef, forwardRef, type ReactElement, type ReactNode, useContext, useRef, useState } from "react";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
-import { scopedTokens } from "@/components/ui/editor-menu";
+import { scopedTokens } from "@/components/ui/scoped-tokens";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
 import { LinkPopover } from "@/components/ui/link-popover";

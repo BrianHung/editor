@@ -1,9 +1,8 @@
 import { defineAutocomplete } from "@editor-components/autocomplete";
-import { Priority, withPriority } from "@editor-components/core";
 import { DateMentionView } from "@editor-components/mentions/react";
-import { defineNodeComponents, type NodeViewComponentProps, useExtension } from "@editor-components/react";
-import { forwardRef } from "react";
+import { useExtension } from "@editor-components/react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import { defineMentionChips } from "@/components/ui/mention-chip";
 import type { EditorIcon } from "@/components/ui/editor-icons";
 import {
   type MentionCompletion,
@@ -75,7 +74,10 @@ const slashSource = slashCompletions({
   keepEmpty: true,
 });
 
-type Status = "backlog" | "todo" | "progress" | "done";
+/** An issue's statuses, each with its color. */
+const STATUS_COLORS = { backlog: "lch(48 1 272)", todo: "lch(64 1 272)", progress: "#f2c94c", done: "#5e6ad2" };
+type Status = keyof typeof STATUS_COLORS;
+const isStatus = (value: string | null | undefined): value is Status => !!value && Object.hasOwn(STATUS_COLORS, value);
 
 interface Issue {
   identifier: string;
@@ -97,7 +99,7 @@ const searchIssues = simulateSearch(ISSUES, (issue, query) => `${issue.identifie
 
 /** An issue's status as Linear draws it: a ring, a half-filled ring, a filled check. */
 function StatusIcon({ status }: { status: Status }) {
-  const color = { backlog: "lch(48 1 272)", todo: "lch(64 1 272)", progress: "#f2c94c", done: "#5e6ad2" }[status];
+  const color = STATUS_COLORS[status];
   return (
     <svg aria-hidden viewBox="0 0 14 14" className="size-3.5" fill="none">
       <circle cx="7" cy="7" r="6" stroke={color} strokeWidth="1.5" strokeDasharray={status === "backlog" ? "1.4 1.74" : undefined} />
@@ -147,26 +149,13 @@ const issueSource = searchMentions(findIssues, { section: ISSUES_SECTION });
 const linearCompletions = defineAutocomplete({ sources: [slashSource, userSource, issueSource] });
 
 /**
- * A mention in the text: an issue is a grey pill of its status, identifier and title; anyone else
- * is `@Name`.
+ * A mention in the text: an issue is a grey pill of its status, identifier and title; a date reads
+ * as Linear's; anyone else is `@Name`.
  */
-export const LinearMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function LinearMention(props, ref) {
-  const { kind, id, identifier, label, status } = props.nodeProps.node.attrs;
-  if (kind !== "issue") return <DateMentionView {...props} ref={ref} />;
-  const { nodeProps: _, children: __, ...rest } = props;
-  return (
-    <span {...rest} ref={ref} contentEditable={false} data-node="mention" data-kind={kind} data-id={id} data-status={status ?? undefined}>
-      <span data-slot="mention-icon" aria-hidden>
-        <StatusIcon status={status} />
-      </span>
-      {identifier && <span data-slot="mention-identifier">{identifier} </span>}
-      <span data-slot="mention-label">{label}</span>
-    </span>
-  );
+export const linearMentionView = defineMentionChips({
+  kinds: { issue: { icon: ({ status }) => isStatus(status) && <StatusIcon status={status} /> } },
+  fallback: DateMentionView,
 });
-
-/** Issue mentions drawn as Linear draws them. */
-export const linearMentionView = withPriority(defineNodeComponents({ mention: LinearMention }), Priority.high);
 
 /** Linear's `/` and `@` menus over one autocomplete: blocks with their Markdown, and users and issues from a slow search. */
 export function LinearMenus() {

@@ -1,5 +1,5 @@
-import { skipHistory, defineCommand, insertParagraph, Priority, union } from "@editor-components/core";
-import { type Attrs, Fragment, type Node, type ResolvedPos } from "prosemirror-model";
+import { addEffects, allowDocChange, defineCommand, defineEffect, insertParagraph, modeOf, Priority, skipHistory, union } from "@editor-components/core";
+import { type Attrs, Fragment, type Node, type ResolvedPos, type Slice } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
 import { holdsItems } from "../utils/list";
@@ -175,6 +175,35 @@ export const deleteBlock: Command = (state, dispatch) => {
   }
   return true;
 };
+
+/** Blocks `moveBlocksOut` took out of the document: where to, as the host named it, and the blocks. */
+export interface MovedBlocks {
+  to: string;
+  content: Slice;
+}
+
+/**
+ * Carried by the transaction that moved blocks out (`moveBlocksOut`), so the host takes them only
+ * once they have left: `onEffect(blocksMovedOut, ({ to, content }) => pages.append(to, content))`.
+ */
+export const blocksMovedOut = defineEffect<MovedBlocks>();
+
+/**
+ * Delete the selected blocks and hand them to the host's place `to` (another page, a channel),
+ * heard as `blocksMovedOut` once the transaction is applied. Only in the `"edit"` mode: a move
+ * can't be a suggestion, as rejecting its deletion would leave the blocks in both places, so it is
+ * marked `allowDocChange` for `proposeEdit` to let through too. Kept out of the undo history for
+ * the same reason: undo would copy the blocks back while the host keeps them.
+ */
+export const moveBlocksOut =
+  (to: string): Command =>
+  (state, dispatch, view) => {
+    const range = blockRangeOf(state);
+    if (!range || modeOf(state) !== "edit") return false;
+    const content = state.doc.slice(range.from, range.to);
+    const moving = (tr: Transaction) => addEffects(allowDocChange(skipHistory(tr)), blocksMovedOut.of({ to, content }));
+    return deleteBlock(state, dispatch && ((tr) => dispatch(moving(tr))), view);
+  };
 
 /** A flat list's attributes that carry to the next item, as its Enter carries them: its kind, not whether it is ticked. */
 const splittableAttrs = (node: Node): Attrs =>

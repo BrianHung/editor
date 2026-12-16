@@ -7,7 +7,7 @@ import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { Priority, defineKeymap, indent, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
-import { defineNodeComponents, Editor, keepFocus, useEditorView } from "@editor-components/react";
+import { Editor, keepFocus, useEditorView } from "@editor-components/react";
 import { defineTable } from "@editor-components/table";
 import type { Command as PMCommand } from "prosemirror-state";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -34,7 +34,7 @@ import { defineMessage, MessageComposer, useFilePicker } from "@/components/mess
 import { blobUpload } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/style-portal";
 import {
-  ChatGPTMention,
+  chatgptMentionChips,
   ChatGPTMenus,
   pasteLinkAsChip,
   type Command,
@@ -46,7 +46,8 @@ import {
   type Tool,
 } from "./chatgpt-menus";
 import { ModelPicker } from "./chatgpt-model-menu";
-import { HOVER, Hint, OPEN, RING } from "./chatgpt-ui";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { HOVER, OPEN, RING } from "./chatgpt-ui";
 import "./chatgpt-composer.css";
 
 /**
@@ -101,7 +102,7 @@ function useChatGPTMessage() {
         effort: () => latest.current.effort,
         onEffort: setEffort,
       }),
-      withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
+      chatgptMentionChips,
       // Before the long-paste and link handlers: a lone web address is a chip, not a file or a link.
       withPriority(pasteLinkAsChip(), Priority.high),
       // ChatGPT's keys and blocks: Enter sends, Shift+Enter is a new line, ↑ in an empty box brings
@@ -184,11 +185,11 @@ export function ChatGPTComposer({
               <MessageComposer.Content className={`mx-1 min-w-0 py-[5px] ${twoRows}`} />
               <MessageComposer.End className="contents">
                 <ModelPicker effort={effort} onEffortChange={setEffort} side={menuSide} finalFocus={backToText} />
-                <Hint label="Dictate" keys="⌃⇧D">
+                <EditorTooltip label="Dictate" keys={["⌃", "⇧", "D"]} side="bottom" className="chatgpt-hint">
                   <button type="button" aria-label="Dictate" onMouseDown={keepFocus()} className={ICON}>
                     <SFMicrophone size={18} />
                   </button>
-                </Hint>
+                </EditorTooltip>
                 <MessageComposer.Send
                   className={SEND}
                   idle={
@@ -266,11 +267,11 @@ function PlusMenu({
   };
   return (
     <EditorMenu>
-      <Hint label="Add files and more" keys="@">
+      <EditorTooltip label="Add files and more" keys={["@"]} side="bottom" className="chatgpt-hint">
         <EditorMenuTrigger aria-label="Add files and more" className={`${ICON} ${OPEN}`}>
           <SFPlus size={15} />
         </EditorMenuTrigger>
-      </Hint>
+      </EditorTooltip>
       <EditorMenuContent
         finalFocus={finalFocus}
         anchor={anchor}

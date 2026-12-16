@@ -39,7 +39,7 @@ import {
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
-export { type LastEdited, MenuSearch, type MoveDestination, type MoveToOptions, MoveToSubmenu } from "@/components/ui/block-menu-sections";
+export { type LastEdited, MenuSearch, type MoveDestination, type MoveToOptions, MoveToSubmenu, useMoveTo } from "@/components/ui/block-menu-sections";
 export {
   type BlockMenuKeysOptions,
   BlockMenuProvider,

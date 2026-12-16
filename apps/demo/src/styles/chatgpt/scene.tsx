@@ -1,6 +1,5 @@
-import { Priority, union, withPriority } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
-import { defineNodeComponents } from "@editor-components/react";
 import { SFBooksVertical } from "sf-symbols-lib/monochrome/SFBooksVertical";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
@@ -16,7 +15,7 @@ import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
 import { type ChatTurn, ChatThread, type SentFilesLook, useSimulatedChat } from "@/components/chat-thread";
 import { defineMessageView } from "@/components/message";
 import { ChatGPTComposer } from "@/registry/blocks/chatgpt-composer/chatgpt-composer";
-import { ChatGPTMention } from "@/registry/blocks/chatgpt-composer/chatgpt-menus";
+import { chatgptMentionChips } from "@/registry/blocks/chatgpt-composer/chatgpt-menus";
 import { ld, SceneFrame } from "../kit";
 import { HOVER, PAGE, SECONDARY, TEXT } from "./colors";
 
@@ -24,7 +23,7 @@ const CHATS = ["Trip ideas for Lisbon", "Explain CRDTs simply", "Rename a git br
 
 /** Messages as the box writes them: its blocks and mentions, an app as its chip; replies' Markdown and code blocks with Copy. */
 const VIEW = union(
-  withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
+  chatgptMentionChips,
   defineMessageView({ mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } }, blocks: ["list", "code"] }),
 );
 

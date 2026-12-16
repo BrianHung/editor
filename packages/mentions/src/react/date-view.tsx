@@ -2,7 +2,7 @@ import { type DateValue, dateLabel, datePickerOf, dateValueOf, formatDateRange, 
 import { defineNodeComponents, type NodeViewComponentProps, useEditorState } from "@editor-components/react";
 import { forwardRef } from "react";
 import { useToday } from "./use-today";
-import { MentionChip } from "./view";
+import { MentionView } from "./view";
 import type { Filled } from "@editor-components/core";
 
 /**
@@ -43,8 +43,8 @@ export const DateMentionView = forwardRef<HTMLSpanElement, NodeViewComponentProp
   const date = dateValueOf(node);
   // A date opens a picker: say so, and whether it is open, to assistive technology.
   const expanded = useEditorState((state) => !!date && datePickerOf(state)?.pos === getPos());
-  if (!date) return <MentionChip {...props} ref={ref} />;
-  return <MentionChip {...props} ref={ref} role="button" aria-haspopup="dialog" aria-expanded={expanded} labelElement={<RelativeDate value={date} />} />;
+  if (!date) return <MentionView {...props} ref={ref} />;
+  return <MentionView {...props} ref={ref} role="button" aria-haspopup="dialog" aria-expanded={expanded} labelElement={<RelativeDate value={date} />} />;
 });
 
 /**

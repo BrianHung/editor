@@ -8,35 +8,21 @@ import {
   EditorMenuGroup,
   EditorMenuItem,
   EditorMenuLabel,
-  EditorMenuRadioGroup,
-  EditorMenuRadioItem,
   EditorMenuSeparator,
   EditorMenuTrigger,
   EditorSubmenu,
   EditorSubmenuTrigger,
 } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
-import { BUTTON, MUTED, TEXT, Tip } from "./claude-ui";
+import { BUTTON, MUTED, TEXT, TIP } from "./claude-ui";
+import { ModelMenuItems, type ModelOption } from "@/components/ui/model-menu";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
 
 /** The current choice's check: blue, at the row's end, white on the keys' fill. */
 const CHECKED =
   "[&_[data-slot=editor-menu-check]_svg]:size-5 [&_[data-slot=editor-menu-check]_svg]:text-(--editor-accent) focus-visible:[&_[data-slot=editor-menu-check]_svg]:text-inherit";
 /** A choice's title over its description, which wraps. */
 const CHOICE = `${CHECKED} min-h-[46px] items-start pt-1 pb-[5px]`;
-
-function Choice({ title, description, aside }: { title: ReactNode; description?: ReactNode | undefined; aside?: ReactNode | undefined }) {
-  return (
-    <span className="flex flex-col whitespace-normal">
-      <span className="flex items-center gap-2">
-        {title}
-        {aside}
-      </span>
-      {description && (
-        <span className="text-[13px] text-editor-menu-muted leading-[17px] group-data-highlighted/item:focus-visible:text-inherit">{description}</span>
-      )}
-    </span>
-  );
-}
 
 /** A small rounded label beside a choice: "Recommended", or a cost in amber. */
 function Pill({ children, warn }: { children: ReactNode; warn?: boolean | undefined }) {
@@ -52,13 +38,28 @@ function Pill({ children, warn }: { children: ReactNode; warn?: boolean | undefi
   );
 }
 
-const MODELS = [
+const MODELS: ModelOption[] = [
   { id: "fable", label: "Fable 5.2", description: "For your toughest challenges" },
   { id: "opus", label: "Opus 5.5", description: "For complex work and everyday tasks" },
   { id: "sonnet", label: "Sonnet 5.5", description: "Most efficient for simpler tasks" },
   { id: "haiku", label: "Haiku 5.5", description: "Fastest for quick answers" },
 ];
-const EFFORTS = ["Low", "Medium", "High", "Extra", "Max"];
+const EFFORTS: ModelOption[] = [
+  { id: "Low", label: "Low" },
+  { id: "Medium", label: "Medium", aside: <Pill>Recommended</Pill> },
+  { id: "High", label: "High" },
+  { id: "Extra", label: "Extra" },
+  {
+    id: "Max",
+    label: "Max",
+    aside: (
+      <Pill warn>
+        <SFBolt size={10} />
+        4× or more usage
+      </Pill>
+    ),
+  },
+];
 
 interface ModelChoice {
   model: string;
@@ -94,13 +95,7 @@ export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" 
         {label} <span style={{ color: MUTED }}>{effort}</span>
       </EditorMenuTrigger>
       <EditorMenuContent side={side} align="end" className="w-[305px]">
-        <EditorMenuRadioGroup value={model} onValueChange={(v) => setModel(String(v))}>
-          {MODELS.map((m) => (
-            <EditorMenuRadioItem key={m.id} value={m.id} className={CHOICE}>
-              <Choice title={m.label} description={m.description} />
-            </EditorMenuRadioItem>
-          ))}
-        </EditorMenuRadioGroup>
+        <ModelMenuItems options={MODELS} value={model} onValueChange={setModel} itemClassName={CHOICE} />
         <EditorMenuSeparator />
         <EditorSubmenu>
           <EditorSubmenuTrigger>
@@ -113,22 +108,7 @@ export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" 
             <p className="px-2.5 py-1 text-[13px] text-editor-menu-muted leading-[17px]">
               Higher effort means more thorough responses, but takes longer and uses your limits faster.
             </p>
-            <EditorMenuRadioGroup value={effort} onValueChange={(v) => setEffort(String(v))}>
-              {EFFORTS.map((e) => (
-                <EditorMenuRadioItem key={e} value={e} className={CHECKED}>
-                  <span className="flex items-center gap-2">
-                    {e}
-                    {e === "Medium" && <Pill>Recommended</Pill>}
-                    {e === "Max" && (
-                      <Pill warn>
-                        <SFBolt size={10} />
-                        4× or more usage
-                      </Pill>
-                    )}
-                  </span>
-                </EditorMenuRadioItem>
-              ))}
-            </EditorMenuRadioGroup>
+            <ModelMenuItems options={EFFORTS} value={effort} onValueChange={setEffort} itemClassName={CHECKED} />
           </EditorMenuContent>
         </EditorSubmenu>
         <EditorMenuSeparator />
@@ -146,8 +126,8 @@ export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" 
 }
 
 const MODES = [
-  { id: "Manual", description: "Claude asks before using new tools or opening new sites.", Icon: SFHandRaised },
-  { id: "Auto", description: "Claude runs on its own and pauses to ask if anything looks unsafe.", Icon: SFForward },
+  { id: "Manual", label: "Manual", description: "Claude asks before using new tools or opening new sites.", Icon: SFHandRaised },
+  { id: "Auto", label: "Auto", description: "Claude runs on its own and pauses to ask if anything looks unsafe.", Icon: SFForward },
 ] as const;
 
 /**
@@ -163,22 +143,21 @@ export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "sm
       : `${BUTTON} h-6 rounded-[6px] px-2 text-[13px] leading-[19px]`;
   return (
     <EditorMenu>
-      <Tip label={current.description}>
+      <EditorTooltip label={current.description} side="bottom" className={TIP}>
         <EditorMenuTrigger aria-label={`Permission mode: ${mode}`} className={button}>
           {size === "large" && <current.Icon aria-hidden size={16} className="hidden size-5 @max-[480px]/claude-box:block" />}
           <span className={size === "large" ? "@max-[480px]/claude-box:hidden" : undefined}>{mode}</span>
         </EditorMenuTrigger>
-      </Tip>
+      </EditorTooltip>
       <EditorMenuContent side={side} align="end" className="w-72">
         <EditorMenuGroup>
           <EditorMenuLabel className="pt-1 font-[435] text-[13px] leading-[17px]">Permission mode</EditorMenuLabel>
-          <EditorMenuRadioGroup value={mode} onValueChange={(v) => setMode(String(v))}>
-            {MODES.map((m) => (
-              <EditorMenuRadioItem key={m.id} value={m.id} className={CHOICE}>
-                <Choice title={m.id} description={<span className="block max-w-[216px]">{m.description}</span>} />
-              </EditorMenuRadioItem>
-            ))}
-          </EditorMenuRadioGroup>
+          <ModelMenuItems
+            options={MODES}
+            value={mode}
+            onValueChange={setMode}
+            itemClassName={`${CHOICE} [&_[data-slot=model-option-description]]:max-w-[216px]`}
+          />
         </EditorMenuGroup>
       </EditorMenuContent>
     </EditorMenu>

@@ -5,7 +5,7 @@ export { defineBaseKeymap };
 
 // ./block-actions
 import * as _editor_components_core from "@editor-components/core";
-import { Node } from "prosemirror-model";
+import { Node, Slice } from "prosemirror-model";
 import { Command, EditorState, Selection } from "prosemirror-state";
 interface BlockRange {
     from: number;
@@ -22,6 +22,12 @@ declare function deletionRange(doc: Node, from: number, to: number): {
     to: number;
 };
 declare const deleteBlock: Command;
+interface MovedBlocks {
+    to: string;
+    content: Slice;
+}
+declare const blocksMovedOut: _editor_components_core.EffectType<MovedBlocks>;
+declare const moveBlocksOut: (to: string) => Command;
 declare const addBlock: (pos: number, { above }?: {
     above?: boolean | undefined;
 }) => Command;
@@ -30,7 +36,7 @@ declare const moveBlockUp: _editor_components_core.NamedCommand;
 declare const moveBlockDown: _editor_components_core.NamedCommand;
 declare const duplicateBlock: _editor_components_core.NamedCommand;
 declare function defineBlockActions(): _editor_components_core.Extension<never, never>;
-export { type BlockRange, addBlock, blockRangeAt, blockRangeOf, defineBlockActions, deleteBlock, deletionRange, duplicateBlock, isFixed, moveBlockDown, moveBlockUp, selectBlockAt };
+export { type BlockRange, type MovedBlocks, addBlock, blockRangeAt, blockRangeOf, blocksMovedOut, defineBlockActions, deleteBlock, deletionRange, duplicateBlock, isFixed, moveBlockDown, moveBlockUp, moveBlocksOut, selectBlockAt };
 
 // ./block-keys
 import * as _editor_components_core from "@editor-components/core";

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "mention-chip",
+  "title": "Mention Chip",
+  "description": "Mentions drawn as an app's chips: each kind's own icon and label in the mention's slots, every other kind as it was. Data in, by kind: `defineMentionChips({ kinds: { issue: { icon } } })`.",
+  "dependencies": [
+    "@editor-components/core@1.0.0-alpha.1",
+    "@editor-components/mentions@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1"
+  ],
+  "registryDependencies": [
+    "@editor/init"
+  ],
+  "files": [
+    {
+      "path": "registry/mention-chip.tsx",
+      "content": "\"use client\";\n\nimport { defineFacet, type Extension, facetValue, Priority, union, withPriority } from \"@editor-components/core\";\nimport { type MentionAttrs, mentionAttrsOf } from \"@editor-components/mentions\";\nimport { MentionView, type MentionViewProps } from \"@editor-components/mentions/react\";\nimport { defineNodeComponents, type NodeViewComponentProps, useEditorState } from \"@editor-components/react\";\nimport { type ComponentType, forwardRef, type ReactNode } from \"react\";\n\n/** How a kind of mention is drawn: its icon, and a label in place of its own, each from its attributes. */\nexport interface MentionChipKind {\n  icon?: ((mention: MentionAttrs) => ReactNode) | undefined;\n  label?: ((mention: MentionAttrs) => ReactNode) | undefined;\n}\n\nexport interface MentionChipsOptions {\n  /** An app's kinds, by name: `{ issue: { icon: ({ status }) => <StatusIcon status={status} /> } }`. */\n  kinds: Readonly<Record<string, MentionChipKind>>;\n  /** What draws every other kind, a person's or a date's. Default `MentionView`. */\n  fallback?: ComponentType<MentionViewProps> | undefined;\n}\n\n/** The kinds every `defineMentionChips` names, merged, and the last fallback given. */\nconst chipOptions = defineFacet<MentionChipsOptions, MentionChipsOptions>({\n  name: \"mentionChips\",\n  combine: (all) => ({\n    kinds: Object.assign({}, ...all.map((o) => o.kinds)),\n    fallback: all.reduce<MentionChipsOptions[\"fallback\"]>((last, o) => o.fallback ?? last, undefined),\n  }),\n});\n\nconst MentionChip = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function MentionChip(props, ref) {\n  const { kinds, fallback: Fallback = MentionView } = useEditorState((state) => facetValue(state, chipOptions));\n  const mention = mentionAttrsOf(props.nodeProps.node);\n  const kind = kinds[mention.kind];\n  if (!kind) return <Fallback {...props} ref={ref} />;\n  const label = kind.label?.(mention);\n  return (\n    <MentionView\n      {...props}\n      ref={ref}\n      iconElement={kind.icon?.(mention)}\n      labelElement={label === undefined ? undefined : <span data-slot=\"mention-label\">{label}</span>}\n    />\n  );\n});\n\n/**\n * Mentions drawn as an app's chips: `MentionView`'s slots, with each kind's own icon and label.\n * Over the default mention views, so it goes beside `defineMentions`.\n */\nexport function defineMentionChips(options: MentionChipsOptions): Extension {\n  return union(chipOptions.of(options), withPriority(defineNodeComponents({ mention: MentionChip }), Priority.high));\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

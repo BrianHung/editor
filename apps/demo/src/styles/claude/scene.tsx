@@ -1,6 +1,5 @@
-import { Priority, union, withPriority } from "@editor-components/core";
+import { union } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
-import { defineNodeComponents } from "@editor-components/react";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFClock } from "sf-symbols-lib/monochrome/SFClock";
@@ -16,7 +15,7 @@ import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp
 import { type ChatTurn, ChatThread, type SentFilesLook, useSimulatedChat } from "@/components/chat-thread";
 import { defineMessageView } from "@/components/message";
 import { ClaudeComposer } from "@/registry/blocks/claude-composer/claude-composer";
-import { ClaudeMention } from "@/registry/blocks/claude-composer/claude-menus";
+import { claudeMentionChips } from "@/registry/blocks/claude-composer/claude-menus";
 import { HOVER, MUTED, TEXT } from "@/registry/blocks/claude-composer/claude-ui";
 import { ld, SceneFrame } from "../kit";
 
@@ -33,7 +32,7 @@ function Spark({ size }: { size: number }) {
 
 /** Messages as the box writes them: its lists, code and chips; a reply's Markdown, and code blocks with Copy. */
 const VIEW = union(
-  withPriority(defineNodeComponents({ mention: ClaudeMention }), Priority.high),
+  claudeMentionChips,
   defineMessageView({ mentions: { kinds: { ...defaultMentionKinds, skill: { prefix: "/" } } }, blocks: ["list", "code"] }),
 );
 

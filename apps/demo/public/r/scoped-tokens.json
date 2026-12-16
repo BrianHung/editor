@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scoped-tokens",
+  "title": "Scoped Tokens",
+  "description": "scopedTokens() and useMenuScope(): a part's tokens under its own name (--editor-<name>-menu-*, --editor-composer-*), falling back to the value around it.",
+  "dependencies": [
+    "@editor-components/react@1.0.0-alpha.1"
+  ],
+  "registryDependencies": [
+    "@editor/init"
+  ],
+  "files": [
+    {
+      "path": "registry/scoped-tokens.ts",
+      "content": "\"use client\";\n\nimport { menuScopedTokens } from \"@editor-components/react/tokens\";\nimport { type CSSProperties, useMemo } from \"react\";\n\n// The chains are inline styles rather than generated CSS because a part's scope is any name a host\n// gives it (`data-menu=\"my-picker\"` reads --editor-my-picker-menu-*): a stylesheet would need every\n// name ahead of time, and CSS can't build a custom property's name from an attribute.\n\n/**\n * Lets a part set tokens for itself: inside it, --editor-<scope>-<token> stands in for --editor-<token>,\n * the first scope first, then the value around the part. A property can't fall back to itself, so the\n * part's parent keeps the value around it as --editor-outer-<token>: spread `outer` on the parent and\n * `inner` on the part. `around` gives a token the part takes when nothing around it sets one.\n */\nexport function scopedTokens(scopes: readonly (string | undefined)[], tokens: readonly string[], around: Record<string, string> = {}) {\n  const outer: CSSProperties & Record<`--${string}`, string> = {};\n  const inner: CSSProperties & Record<`--${string}`, string> = {};\n  for (const token of tokens) {\n    outer[`--editor-outer-${token}`] = `var(--editor-${token})`;\n    const value = around[token] ? `var(--editor-outer-${token}, ${around[token]})` : `var(--editor-outer-${token})`;\n    inner[`--editor-${token}`] = scopes.reduceRight<string>((rest, scope) => (scope ? `var(--editor-${scope}-${token}, ${rest})` : rest), value);\n  }\n  return { outer, inner };\n}\n\n/** A menu's own tokens, for its name and kind: `scopedTokens` over the manifest's `menuScopedTokens`, kept while they stay the same. */\nexport function useMenuScope(...scopes: (string | undefined)[]) {\n  const key = scopes.join(\" \");\n  // biome-ignore lint/correctness/useExhaustiveDependencies: the scopes are the key.\n  return useMemo(() => scopedTokens(scopes, menuScopedTokens), [key]);\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

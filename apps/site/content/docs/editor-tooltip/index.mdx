@@ -79,6 +79,8 @@ import { EditorTooltip } from "@/components/ui/editor-tooltip";
 </EditorTooltip>;
 ```
 
+A host's own buttons can have hints of their own look beside the editor's: give `className` a class that sets `--editor-tooltip-*` tokens, as the ChatGPT recipe's `.chatgpt-hint` draws a dark capsule. The keys are in `[data-slot=editor-tooltip-keys]`.
+
 ## API Reference
 
 <PropsTable rows={api.editorTooltipProps} />

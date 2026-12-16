@@ -8,6 +8,38 @@
     --chatgpt-model-foreground: light-dark(#5d5d5d, #afafaf);
   }
 
+  /* An app's or a link's chip: its 16px icon 3px before the name (mention-chip) */
+  .style-chatgpt [data-node="mention"]:where([data-kind="app"], [data-kind="link"]) {
+    --editor-mention-icon-size: 16px;
+    --editor-mention-icon-gap: 3px;
+  }
+
+  /* The box's buttons' hints: a dark capsule under the button, its keys in a lighter one. */
+  .chatgpt-hint {
+    --editor-tooltip-background: light-dark(#0d0d0d, #212121);
+    --editor-tooltip-foreground: light-dark(#fff, #ededed);
+    --editor-tooltip-muted: var(--editor-tooltip-foreground);
+    --editor-tooltip-radius: 16px;
+    --editor-tooltip-padding-x: 12px;
+    --editor-tooltip-padding-y: 5px;
+    --editor-tooltip-font-size: 14px;
+    --editor-tooltip-font-weight: 600;
+    --editor-tooltip-line-height: 18px;
+    --editor-tooltip-gap: 8px;
+    --editor-tooltip-shadow: 0 8px 18px rgb(15 23 42 / 0.2);
+    --editor-tooltip-key-gap: 0px;
+    --editor-tooltip-key-padding: 0px;
+    --editor-tooltip-key-height: auto;
+  }
+  .chatgpt-hint [data-slot="editor-tooltip-keys"] {
+    align-items: center;
+    height: 18px;
+    padding-inline: 6px;
+    border-radius: 8px;
+    background: light-dark(rgb(255 255 255 / 0.25), rgb(237 237 237 / 0.25));
+    letter-spacing: -0.15px;
+  }
+
   .dark .style-chatgpt {
     --chatgpt-panel-shadow: inset 0 0 1px rgb(255 255 255 / 0.25), 0 8px 16px -4px rgb(0 0 0 / 0.12);
   }
