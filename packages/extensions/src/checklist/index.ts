@@ -83,7 +83,7 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
         parseDOM: [
           {
             tag: "div[data-node=checklist_item]",
-            contentElement: "[data-slot=checklist-text]",
+            contentElement: (dom) => dom.querySelector("[data-slot=checklist-text]") ?? dom,
             getAttrs: (dom) => ({ checked: dom.dataset.checked === "true" }),
           },
           // A to-do list item from elsewhere: GitHub's, Markdown's, Notion's or Google Docs'. Its list

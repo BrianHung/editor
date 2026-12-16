@@ -1,9 +1,9 @@
 import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { definePlugin } from "./builtins";
 import { defineCompartment } from "./compartment";
-import type { Extension } from "./extension";
+import { type Extension, Priority, union, withPriority } from "./extension";
 import { addEffects, defineEffect, effectValues } from "./effect";
-import { defineFacet, facetValue } from "./facet";
+import { defineFacet, facets, facetValue } from "./facet";
 import { isRemoteTransaction } from "./remote";
 
 /**
@@ -18,15 +18,25 @@ const allowed = defineEffect<true>();
 /** Whether `mode` lets the person change the document (directly or as suggestions). */
 export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode === "suggest";
 
-/** Whether the mode of `state` lets `tr` through. */
+/**
+ * Whether the mode of `state` lets `tr` through. The suggest mode lets every change through here:
+ * ProseMirror asks the filters about what a plugin appends before it marks it appended, so this
+ * can't tell a block id given to a suggested block from a keystroke. It refuses the person's edits
+ * at dispatch instead (`unrecorded`), before plugins append to them.
+ */
 function allows(state: EditorState, tr: Transaction): boolean {
   const mode = modeOf(state);
-  if (mode === "edit" || isAllowedDocChange(tr) || isRemoteTransaction(tr, state)) return true;
-  // An edit rewritten as suggestions is marked `allowDocChange` by the filter that rewrote it, and
-  // ProseMirror's own meta is on what a plugin appends.
-  if (mode === "suggest") return !tr.docChanged || tr.getMeta("appendedTransaction") != null;
+  if (mode === "edit" || mode === "suggest" || isAllowedDocChange(tr) || isRemoteTransaction(tr, state)) return true;
   return !tr.docChanged && !tr.storedMarksSet;
 }
+
+/**
+ * In the suggest mode, a local edit dispatched as it was made, which no filter recorded as
+ * suggestions (`defineSuggestions` marks its record `allowDocChange`): refused. Last of the dispatch
+ * filters, so it judges what the others made of the edit.
+ */
+const unrecorded = (tr: Transaction, state: EditorState): Transaction | null =>
+  modeOf(state) === "suggest" && tr.docChanged && !isAllowedDocChange(tr) && !isRemoteTransaction(tr, state) ? null : tr;
 
 /** Mark `tr` as the app's own change, which every mode lets through as it is. Returns `tr`. */
 export function allowDocChange(tr: Transaction): Transaction {
@@ -51,7 +61,7 @@ const guard = new Plugin({
 /** The mode; the first by priority wins, and with none it is `"edit"`. */
 const modeFacet = defineFacet<EditorMode, EditorMode>({
   combine: (modes) => modes[0] ?? "edit",
-  enables: definePlugin(guard),
+  enables: union(definePlugin(guard), withPriority(facets.dispatchFilters.of(unrecorded), Priority.lowest)),
   name: "mode",
 });
 

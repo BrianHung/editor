@@ -23,7 +23,7 @@ import {
   suggestChangesKey,
   transformToSuggestionTransaction,
 } from "@handlewithcare/prosemirror-suggest-changes";
-import { Fragment, type Mark, type Node, type ResolvedPos } from "prosemirror-model";
+import { Fragment, type Mark, type MarkSpec, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { AddMarkStep, Mapping, RemoveMarkStep, ReplaceAroundStep, ReplaceStep, type Step } from "prosemirror-transform";
 
@@ -114,11 +114,21 @@ function changedChildren(a: Node, b: Node): { from: number; tail: number } | nul
 
 /**
  * `blocks` as a document of their own, between two empty blocks, so settling it can drop every one
- * of them without ProseMirror filling the emptied document. The offset of the first block too.
+ * of them without ProseMirror filling the emptied document; with what the document must hold before
+ * them (a page's title) when they don't start with it. The offset of the first block too.
  */
 function padded(doc: Node, blocks: readonly Node[]): { doc: Node; offset: number } {
-  const edge = doc.type.contentMatch.defaultType?.createAndFill();
-  return edge ? { doc: doc.copy(Fragment.from([edge, ...blocks, edge])), offset: edge.nodeSize } : { doc: doc.copy(Fragment.from(blocks)), offset: 0 };
+  const content = Fragment.from(blocks);
+  const start = doc.type.contentMatch;
+  const head = start.fillBefore(content) ?? Fragment.empty;
+  const first = start.matchFragment(head);
+  const edge = first?.defaultType?.createAndFill();
+  const before = edge && first?.matchType(edge.type)?.matchFragment(content) ? head.addToEnd(edge) : head;
+  const end = start.matchFragment(before.append(content));
+  const last = end?.defaultType?.createAndFill();
+  const after = last ? Fragment.from(last) : Fragment.empty;
+  const fill = end?.matchFragment(after)?.fillBefore(Fragment.empty, true) ?? Fragment.empty;
+  return { doc: doc.copy(before.append(content).append(after).append(fill)), offset: before.size };
 }
 
 /**
@@ -452,6 +462,53 @@ const compositionPlugin = () =>
     }),
   });
 
+/** `spec` read before other marks' rules for its tags: a suggestion's `<del>` is not a strikethrough's. */
+const first = (spec: MarkSpec): MarkSpec => ({ ...spec, parseDOM: spec.parseDOM?.map((rule) => ({ priority: 60, ...rule })) });
+
+/** A JSON value from the DOM, or null when it isn't one. */
+function jsonOf(text: string | undefined): unknown {
+  try {
+    return text === undefined ? null : JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * prosemirror-suggest-changes' modification, with every attribute written to the DOM and read
+ * back: the library writes the values as JSON but reads them as text, and leaves `attrName` out, so
+ * a suggested Turn into or attribute in saved HTML couldn't be rejected.
+ */
+const modificationSpec: MarkSpec = {
+  ...modification,
+  toDOM: (mark, inline) => [
+    inline ? "span" : "div",
+    {
+      "data-type": "modification",
+      "data-id": JSON.stringify(mark.attrs.id),
+      "data-mod-type": mark.attrs.type,
+      "data-mod-attr": mark.attrs.attrName ?? undefined,
+      "data-mod-prev-val": JSON.stringify(mark.attrs.previousValue),
+      "data-mod-new-val": JSON.stringify(mark.attrs.newValue),
+    },
+    0,
+  ],
+  parseDOM: ["span", "div"].map((tag) => ({
+    tag: `${tag}[data-type=modification]`,
+    priority: 60,
+    getAttrs: (dom: HTMLElement) =>
+      dom.dataset.id
+        ? {
+            id: jsonOf(dom.dataset.id),
+            type: dom.dataset.modType,
+            attrName: dom.dataset.modAttr ?? null,
+            previousValue: jsonOf(dom.dataset.modPrevVal),
+            newValue: jsonOf(dom.dataset.modNewVal),
+          }
+        : false,
+  })),
+};
+
 /**
  * Suggested edits on prosemirror-suggest-changes: in the `"suggest"` mode, or through
  * `proposeEdit`, an edit is recorded as `insertion`, `deletion` and `modification` marks to accept
@@ -459,7 +516,7 @@ const compositionPlugin = () =>
  */
 export function defineSuggestions({ generateId }: SuggestionsOptions = {}): Extension<never, "insertion" | "deletion" | "modification"> {
   return union(
-    defineMarks({ insertion, deletion, modification }),
+    defineMarks({ insertion: first(insertion), deletion: first(deletion), modification: modificationSpec }),
     facets.blockMarks.of(KINDS),
     definePlugin(suggestChanges()),
     definePlugin(suggestionsPlugin()),

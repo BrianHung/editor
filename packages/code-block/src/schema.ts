@@ -89,7 +89,7 @@ const parseDOM: TagParseRule[] = [
   // GitLab: <pre class="code highlight" lang="ts">
   code((dom) => dom.getAttribute("lang") ?? undefined, { tag: "pre.code.highlight[lang]", getContent: codeContent }),
   // GitHub: <div class="highlight highlight-source-ts"><pre>
-  code((dom) => languageInClass(dom.className) ?? false, { tag: "div.highlight", contentElement: "pre" }),
+  code((dom) => languageInClass(dom.className) ?? false, { tag: "div.highlight", contentElement: (dom) => dom.querySelector("pre") ?? dom }),
   // Prism, highlight.js, Shiki, Markdown renderers: <pre><code class="language-ts">
   code((dom) => languageInClass(dom.querySelector("[class*=lang-], [class*=language-]")?.className ?? "") ?? languageInClass(dom.className) ?? "", {
     tag: "pre",

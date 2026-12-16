@@ -1,6 +1,6 @@
-import { defineKeymap, defineNodes, union } from "@editor-components/core";
+import { changedRanges, defineKeymap, defineNodes, definePlugin, isRemoteTransaction, union } from "@editor-components/core";
 import { chainCommands, exitCode } from "prosemirror-commands";
-import { type Command, TextSelection } from "prosemirror-state";
+import { type Command, Plugin, TextSelection, type Transaction } from "prosemirror-state";
 
 /**
  * A line break inside the block, in place of the selected text (Shift+Enter); over a selected node
@@ -15,6 +15,35 @@ export const insertHardBreak: Command = (state, dispatch) => {
   return true;
 };
 
+/**
+ * A newline in the text of a block that isn't code is a line break, as ProseMirror's join and
+ * `setBlockType` make one: a range deleted from a paragraph into a code block, or a code block's
+ * lines pasted into a paragraph, bring their text as it is, where a newline would show as a break
+ * and be written as a space. The peer that made the edit converts it; another's arrives converted.
+ */
+const newlinesAsBreaks = new Plugin({
+  appendTransaction(trs, _before, state) {
+    const br = state.schema.linebreakReplacement;
+    const local = (tr: Transaction) => tr.docChanged && !isRemoteTransaction(tr, state);
+    if (!br || !trs.some(local)) return null;
+    const tr = state.tr;
+    const seen = new Set<number>();
+    for (const { from, to } of changedRanges(trs, local))
+      state.doc.nodesBetween(from, to, (node, pos, parent) => {
+        if (!node.isText || seen.has(pos) || !parent || parent.type.spec.code || parent.type.whitespace === "pre") return;
+        seen.add(pos);
+        for (const { index } of node.text?.matchAll(/\r?\n|\r/g) ?? []) {
+          const at = tr.mapping.map(pos + index);
+          const end = tr.mapping.map(pos + index + (node.text?.startsWith("\r\n", index) ? 2 : 1));
+          const $at = tr.doc.resolve(at);
+          if ($at.parent.canReplaceWith($at.index(), $at.index(), br)) tr.replaceWith(at, end, br.create());
+          else tr.insertText(" ", at, end);
+        }
+      });
+    return tr.docChanged ? tr : null;
+  },
+});
+
 /** A line break inside a block: Shift+Enter or ⌘Enter; in a code block, either leaves the block instead. */
 export function defineHardBreak() {
   const key = chainCommands(exitCode, insertHardBreak);
@@ -24,5 +53,6 @@ export function defineHardBreak() {
       hard_break: { inline: true, group: "inline", selectable: false, linebreakReplacement: true, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] },
     }),
     defineKeymap({ "Shift-Enter": key, "Mod-Enter": key }),
+    definePlugin(newlinesAsBreaks),
   );
 }

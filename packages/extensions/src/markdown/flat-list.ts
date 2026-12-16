@@ -53,13 +53,15 @@ function markersOf(parent: Node, index: number, items: readonly Node[]): { marke
 
 /**
  * Whether an item is one line of text with only tight items under it, so its run is written tight.
- * A numbered run under it from other than 1 can't interrupt its line in Markdown, so needs a blank line.
+ * A numbered run under it from other than 1, or one starting with an empty item, can't interrupt its
+ * line in Markdown, so needs a blank line.
  */
 function isTight(item: Node): boolean {
   if (item.firstChild?.type.name !== "paragraph") return false;
   for (let i = 1; i < item.childCount; i++) {
     const child = item.child(i);
     if (!isItem(child) || runOf(child) === "toggle" || !isTight(child)) return false;
+    if (i === 1 && child.firstChild?.content.size === 0) return false;
     if (i === 1 && runOf(child) === "ordered" && (child.attrs.order ?? 1) !== 1) return false;
   }
   return true;
@@ -95,7 +97,11 @@ function writeRun(state: MarkdownSerializerState, parent: Node, index: number, i
   }
   const { marker, indent } = markersOf(parent, index, items);
   items.forEach((item, i) => {
-    state.wrapBlock(" ".repeat(indent), marker(i), item, () => state.renderContent(item));
+    state.wrapBlock(" ".repeat(indent), marker(i), item, () => {
+      // A to-do's box is read only before text: a first block of another kind goes under it.
+      if (item.attrs.kind === "task" && item.firstChild?.type.name !== "paragraph") state.closeBlock(item);
+      state.renderContent(item);
+    });
   });
 }
 
@@ -135,6 +141,21 @@ function readItems(state: StateCore) {
       if (task === "checked") token.attrSet("checked", "true");
       if (kind === "ordered" && wrapper && wrapper.seen === 0 && (wrapper.start !== 1 || wrapper.restarts)) token.attrSet("order", String(wrapper.start));
       if (wrapper) wrapper.seen++;
+      // A box alone on its line with blocks under it is the to-do of those blocks (as one is written
+      // whose first block isn't text), not of an empty line.
+      const [open, inline, close, next] = tokens.slice(i + 1, i + 5);
+      if (
+        task &&
+        open?.type === "paragraph_open" &&
+        inline?.type === "inline" &&
+        !inline.children?.length &&
+        close?.type === "paragraph_close" &&
+        next?.type !== "list_item_close"
+      ) {
+        out.push(token);
+        i += 3;
+        continue;
+      }
     }
     out.push(token);
   }

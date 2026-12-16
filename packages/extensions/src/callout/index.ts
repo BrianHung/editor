@@ -39,7 +39,7 @@ export function defineCallout({ icon = "💡", color = "gray" }: CalloutOptions 
         parseDOM: [
           {
             tag: "aside[data-node=callout]",
-            contentElement: "[data-slot=callout-body]",
+            contentElement: (dom) => dom.querySelector("[data-slot=callout-body]") ?? dom,
             getAttrs: (dom) => ({ icon: dom.dataset.icon || icon, color: dom.dataset.color || color }),
           },
         ],

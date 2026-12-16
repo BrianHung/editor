@@ -1,0 +1,351 @@
+import * as A from "@automerge/automerge";
+import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
+import { defineBasicExtension } from "@editor-components/basic";
+import { defineBlockIds } from "@editor-components/block-ids";
+import { defineAutomergeSync } from "@editor-components/collaboration/automerge";
+import { defineLoroSync } from "@editor-components/collaboration/loro";
+import { defineYjsPositions, defineYjsSync } from "@editor-components/collaboration/yjs";
+import {
+  createState,
+  defineMarks,
+  deleteBackward,
+  enter,
+  defineNodes,
+  definePlugin,
+  dispatchTransaction,
+  type Extension,
+  parseContent,
+  toggleMark,
+  undo,
+  redo,
+  union,
+} from "@editor-components/core";
+import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
+import { defineHistory } from "@editor-components/extensions/history";
+import { LoroDoc } from "loro-crdt";
+import {
+  type LoroDocType,
+  createNodeFromLoroObj,
+  LoroUndoPlugin,
+  ROOT_DOC_KEY,
+  redo as loroRedo,
+  undo as loroUndo,
+  updateLoroToPmState,
+} from "loro-prosemirror";
+import type { Node } from "prosemirror-model";
+import { type Command, EditorState, Selection, TextSelection } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+import { prosemirrorToYXmlFragment, redoCommand, undoCommand, yUndoPlugin, yXmlFragmentToProseMirrorRootNode } from "y-prosemirror";
+import * as Y from "yjs";
+import { type Action, numbers, random } from "./kit";
+import { checkIds, checkValid, difference } from "./page";
+
+/** Each peer types only its own letter, so whose text is whose can be counted. */
+const LETTERS = ["a", "b", "c"];
+const START = "<p>One two</p><ul><li><p>Three</p></li></ul><p>Four</p>";
+
+/** A peer: its view, its undo and redo, and the updates it has made that the network hasn't taken yet. */
+interface Peer {
+  view: EditorView;
+  undo: Command;
+  redo: Command;
+  /** Takes what this peer has made since the last call, to send. */
+  take(): unknown[];
+  /** Applies an update another peer made. */
+  receive(update: unknown): void;
+  /** The document this peer's replica holds, as its binding would draw it. */
+  held(): Node;
+  destroy(): void;
+}
+
+/** A way to share one document: makes `count` peers of it. */
+export interface Binding {
+  name: string;
+  /** Whether peers split and join blocks: false where the binding can't keep up with that. */
+  blocks?: boolean;
+  peers(count: number): Peer[];
+}
+
+function viewOf(extension: Extension, content: Node | string) {
+  const place = document.createElement("div");
+  document.body.append(place);
+  const view = new EditorView(place, { state: createState(extension, { content }), dispatchTransaction });
+  return { view, destroy: () => (view.destroy(), place.remove()) };
+}
+
+const basic = () => union(defineBasicExtension(), defineBlockIds());
+
+export const yjs: Binding = {
+  name: "Yjs",
+  peers(count) {
+    const schema = createState(basic()).schema;
+    const seed = new Y.Doc();
+    prosemirrorToYXmlFragment(parseContent(schema, START), seed.getXmlFragment("pm"));
+    const state = Y.encodeStateAsUpdate(seed);
+    return Array.from({ length: count }, () => {
+      const doc = new Y.Doc();
+      Y.applyUpdate(doc, state, "remote");
+      const out: Uint8Array[] = [];
+      doc.on("update", (update: Uint8Array, origin: unknown) => origin !== "remote" && out.push(update));
+      const { view, destroy } = viewOf(union(basic(), defineYjsSync(doc.getXmlFragment("pm")), definePlugin(yUndoPlugin()), defineYjsPositions()), START);
+      return {
+        view,
+        undo: undoCommand,
+        redo: redoCommand,
+        take: () => out.splice(0),
+        receive: (update) => Y.applyUpdate(doc, update as Uint8Array, "remote"),
+        // y-prosemirror draws an empty fragment as the document's least content.
+        held: () => {
+          const node = yXmlFragmentToProseMirrorRootNode(doc.getXmlFragment("pm"), view.state.schema);
+          return node.type.createAndFill(node.attrs, node.content) ?? node;
+        },
+        destroy,
+      };
+    });
+  },
+};
+
+export const loro: Binding = {
+  name: "Loro",
+  peers(count) {
+    const schema = createState(basic()).schema;
+    const seed: LoroDocType = new LoroDoc();
+    updateLoroToPmState(seed, new Map(), EditorState.create({ doc: parseContent(schema, START) }));
+    const state = seed.export({ mode: "snapshot" });
+    return Array.from({ length: count }, (_, i) => {
+      const doc: LoroDocType = new LoroDoc();
+      doc.setPeerId(BigInt(i + 1));
+      doc.import(state);
+      const out: Uint8Array[] = [];
+      const stop = doc.subscribeLocalUpdates((update) => void out.push(update));
+      // No block ids: the ids a Loro undo's append gives back stay in the editor (loro-prosemirror
+      // writes nothing while it undoes, and a later write would be a new undo step, ending the redo).
+      const { view, destroy } = viewOf(union(defineBasicExtension(), defineLoroSync({ doc }), definePlugin(LoroUndoPlugin({ doc }))), START);
+      return {
+        view,
+        undo: (state, dispatch) => loroUndo(state, dispatch ?? (() => {})),
+        redo: (state, dispatch) => loroRedo(state, dispatch ?? (() => {})),
+        take: () => out.splice(0),
+        receive: (update) => void doc.import(update as Uint8Array),
+        held: () => createNodeFromLoroObj(view.state.schema, doc.getMap(ROOT_DOC_KEY), new Map()),
+        destroy: () => (stop(), destroy()),
+      };
+    });
+  },
+};
+
+type Text = { text: string };
+const PATH = ["text"];
+
+/** An Automerge document behind the part of a `DocHandle` the binding uses; what it changes here goes out as changes. */
+function replica(start: A.Doc<Text>) {
+  let doc = A.clone(start);
+  const listeners = new Set<Parameters<DocHandle<Text>["on"]>[1]>();
+  const out: A.Change[][] = [];
+  const commit = (next: A.Doc<Text>, patches: A.Patch[], patchInfo: A.PatchInfo<Text> | undefined) => {
+    doc = next;
+    if (patches.length && patchInfo) for (const listener of listeners) listener({ handle, doc, patches, patchInfo });
+  };
+  const handle: DocHandle<Text> = {
+    doc: () => doc,
+    change(fn) {
+      const before = doc;
+      let patches: A.Patch[] = [];
+      let info: A.PatchInfo<Text> | undefined;
+      const next = A.change(doc, { patchCallback: (p, i) => ((patches = p), (info = i)) }, fn);
+      commit(next, patches, info);
+      out.push(A.getChanges(before, next));
+    },
+    on: (_event, listener) => void listeners.add(listener),
+    off: (_event, listener) => void listeners.delete(listener),
+  };
+  const receive = (changes: A.Change[]) => {
+    let patches: A.Patch[] = [];
+    let info: A.PatchInfo<Text> | undefined;
+    const [next] = A.applyChanges(doc, changes, { patchCallback: (p, i) => ((patches = p), (info = i)) });
+    commit(next, patches, info);
+  };
+  return { handle, receive, take: () => out.splice(0), held: () => pmDocFromSpans(basicSchemaAdapter, A.spans(doc, PATH)) };
+}
+
+export const automerge: Binding = {
+  name: "Automerge",
+  // @automerge/prosemirror 0.2.0 loses block structure both ways: it draws another peer's delete
+  // from a paragraph into a list item as deleting only the paragraph's part (the replica holds
+  // "Oree", the editor "O" and "Three"), and holds a list item split in two paragraphs as one.
+  blocks: false,
+  peers(count) {
+    const { schema } = basicSchemaAdapter;
+    const seed = schema.node("doc", null, [
+      schema.node("paragraph", null, [schema.text("One two")]),
+      schema.node("bullet_list", null, [schema.node("list_item", null, [schema.node("paragraph", null, [schema.text("Three")])])]),
+      schema.node("paragraph", null, [schema.text("Four")]),
+    ]);
+    const start = A.change(A.from<Text>({ text: "" }), (d) => A.updateSpans(d, PATH, pmNodeToSpans(basicSchemaAdapter, seed)));
+    // As each peer loads it, so the peers' blocks start with the attributes the adapter gives them.
+    const content = pmDocFromSpans(basicSchemaAdapter, A.spans(start, PATH));
+    const { nodes, marks } = schema.spec;
+    return Array.from({ length: count }, () => {
+      const { handle, receive, take, held } = replica(start);
+      const { view, destroy } = viewOf(
+        union(
+          defineNodes(nodes),
+          defineMarks(marks),
+          defineHistory(),
+          defineBaseKeymap(),
+          defineAutomergeSync({ handle, path: PATH, adapter: basicSchemaAdapter }),
+        ),
+        content,
+      );
+      return { view, undo, redo, take, receive: (changes) => receive(changes as A.Change[]), held, destroy };
+    });
+  },
+};
+
+const KINDS: [string, number][] = [
+  ["type", 10],
+  ["enter", 3],
+  ["delete", 4],
+  ["bold", 2],
+  ["undo", 4],
+  ["redo", 2],
+  ["flip", 2],
+  ["send", 6],
+  ["deliver", 8],
+];
+const TOTAL = KINDS.reduce((sum, [, weight]) => sum + weight, 0);
+
+/** Actions for `count` peers: each carries which peer acts (or which message is delivered) in its first number. */
+export function generateCollab(seed: number, steps = 40): Action[] {
+  const next = random(seed);
+  return Array.from({ length: 1 + Math.floor(next() * steps) }, () => {
+    let roll = next() * TOTAL;
+    const kind = KINDS.find(([, weight]) => (roll -= weight) < 0)?.[0] ?? "type";
+    return { kind, at: numbers(next, 4) };
+  });
+}
+
+/** Lets the bindings' asynchronous work run: Loro tells of an import after it. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+/** How many of `letter` the document has. */
+const countOf = (doc: Node, letter: string) => doc.textContent.split(letter).length - 1;
+
+/**
+ * Runs `actions` on `count` peers joined through `binding`: each edits on its own copy, sends what it
+ * made, and messages arrive in any order. Throws when an undo takes away another peer's text, or
+ * when, everything delivered, the peers' documents differ.
+ */
+export async function executeCollab(binding: Binding, count: number, actions: Action[]) {
+  const peers = binding.peers(count);
+  // Messages sent and not yet delivered: to whom, and what.
+  const network: { to: number; update: unknown }[] = [];
+  const send = (from: number) => {
+    for (const update of peers[from]!.take()) for (let to = 0; to < count; to++) if (to !== from) network.push({ to, update });
+  };
+  try {
+    await settle();
+    // The peers that start empty receive the page.
+    for (let from = 0; from < count; from++) send(from);
+    while (network.length) {
+      const { to, update } = network.shift()!;
+      peers[to]!.receive(update);
+    }
+    await settle();
+    for (const [index, { kind, at }] of actions.entries()) {
+      const [a = 0, b = 0, c = 0] = at;
+      const who = Math.floor(a * count);
+      const peer = peers[who]!;
+      const { view } = peer;
+      const { doc } = view.state;
+      const pos = (n: number) => Selection.near(doc.resolve(Math.floor(n * (doc.content.size + 1)))).from;
+      try {
+        switch (kind) {
+          case "type": {
+            const at = pos(b);
+            if (doc.resolve(at).parent.inlineContent) view.dispatch(view.state.tr.insertText(LETTERS[who]!.repeat(1 + Math.floor(c * 3)), at));
+            break;
+          }
+          case "enter":
+            if (binding.blocks === false) break;
+            view.dispatch(view.state.tr.setSelection(TextSelection.near(doc.resolve(pos(b)))));
+            (c < 0.5 ? enter : deleteBackward)(view.state, view.dispatch, view);
+            break;
+          case "delete": {
+            let [from, to] = [pos(b), pos(c)].sort((x, y) => x - y) as [number, number];
+            if (binding.blocks === false) to = Math.min(to, doc.resolve(from).end());
+            if (from < to) view.dispatch(view.state.tr.setSelection(TextSelection.between(doc.resolve(from), doc.resolve(to))).deleteSelection());
+            break;
+          }
+          case "bold": {
+            const [from, to] = [pos(b), pos(c)].sort((x, y) => x - y);
+            view.dispatch(view.state.tr.setSelection(TextSelection.between(doc.resolve(from!), doc.resolve(to!))));
+            const strong = view.state.schema.marks.strong;
+            if (strong) toggleMark(strong)(view.state, view.dispatch, view);
+            break;
+          }
+          case "undo":
+          case "redo": {
+            const others = LETTERS.slice(0, count).filter((_, i) => i !== who);
+            const before = others.map((letter) => countOf(view.state.doc, letter));
+            (kind === "undo" ? peer.undo : peer.redo)(view.state, view.dispatch, view);
+            await settle();
+            const after = others.map((letter) => countOf(view.state.doc, letter));
+            // An undo takes back this peer's own edits: another's text can come back (this peer had deleted it), never go.
+            if (kind === "undo" && after.some((n, i) => n < before[i]!))
+              throw new Error(`peer ${who}'s undo took away another peer's text: ${others.join(",")} ${before} -> ${after}\n${view.state.doc}`);
+            break;
+          }
+          case "flip": {
+            // An undo and its redo, nothing arriving between: the page reads as it did.
+            const before = view.state.doc.textContent;
+            if (!peer.undo(view.state, view.dispatch, view)) break;
+            await settle();
+            peer.redo(view.state, view.dispatch, view);
+            await settle();
+            if (view.state.doc.textContent !== before)
+              throw new Error(
+                `peer ${who}'s redo didn't put back what its undo took: ${JSON.stringify(before)} -> ${JSON.stringify(view.state.doc.textContent)}`,
+              );
+            break;
+          }
+          case "send":
+            send(who);
+            break;
+          case "deliver": {
+            if (!network.length) break;
+            const [message] = network.splice(Math.floor(b * network.length), 1);
+            peers[message!.to]!.receive(message!.update);
+            break;
+          }
+        }
+        await settle();
+        checkValid(view.state);
+        checkIds(view.state.doc);
+      } catch (error) {
+        throw new Error(`${binding.name}: action ${index} (${kind}, peer ${who}): ${error instanceof Error ? error.stack : error}`);
+      }
+    }
+    // Everything sent and delivered, in the order the seed gives: every peer has the same page.
+    for (let rounds = 0; rounds < 10; rounds++) {
+      for (let from = 0; from < count; from++) send(from);
+      if (!network.length) break;
+      while (network.length) {
+        const { to, update } = network.pop()!;
+        peers[to]!.receive(update);
+      }
+      await settle();
+    }
+    // Each peer shows what its replica holds, and every peer the same. Each has its own schema: the documents compare as JSON.
+    const json = (doc: Node) => JSON.stringify(doc.toJSON());
+    for (const [i, { view, held }] of peers.entries())
+      if (json(view.state.doc) !== json(held()))
+        throw new Error(`${binding.name}: peer ${i} shows what its replica doesn't hold:\n${view.state.doc}\n${held()}\n${difference(view.state.doc, held())}`);
+    const [first, ...rest] = peers.map((peer) => peer.view.state.doc);
+    for (const [i, doc] of rest.entries())
+      if (json(doc) !== json(first!))
+        throw new Error(`${binding.name}: peer ${i + 1} doesn't converge with peer 0:\n${first}\n${doc}\n${difference(first!, doc)}`);
+  } finally {
+    for (const peer of peers) peer.destroy();
+  }
+}

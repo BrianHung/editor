@@ -13,6 +13,7 @@ import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { absolutePositionToRelativePosition, relativePositionToAbsolutePosition, yCursorPlugin, ySyncPlugin, ySyncPluginKey } from "y-prosemirror";
 import type { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
+import { writeAppended } from "./appended";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
 import { type Collaborator, collaborationCursors } from "./plugin";
 import { presencePlugin } from "./presence";
@@ -30,12 +31,20 @@ interface YjsChange {
  * y-prosemirror's `ySyncPlugin` on `fragment`, with what it brings in from other peers known as
  * theirs (`isRemoteTransaction`). Its own undo and redo (`yUndoPlugin`), which it applies as it
  * applies a peer's change, is this editor's edit, an undo (`isHistoryTransaction`), as Yjs's
- * `UndoManager` origin says and y-prosemirror marks it.
+ * `UndoManager` origin says and y-prosemirror marks it. What other plugins append to either goes
+ * to the fragment too (`writeAppended`).
  */
 export function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension<never, never> {
   const changeOf = (tr: Transaction): YjsChange | undefined => tr.getMeta(ySyncPluginKey);
   return union(
     definePlugin(ySyncPlugin(fragment, options)),
+    // y-prosemirror writes a transaction it didn't draw itself, one that leaves the history alone here.
+    definePlugin(
+      writeAppended(
+        (tr) => changeOf(tr)?.isChangeOrigin === true,
+        (view) => view.dispatch(view.state.tr.setMeta("addToHistory", false)),
+      ),
+    ),
     remoteTransactions.of((tr) => changeOf(tr)?.isChangeOrigin === true && !changeOf(tr)?.isUndoRedoOperation),
     historyTransactions.of((tr) => changeOf(tr)?.isChangeOrigin === true && changeOf(tr)?.isUndoRedoOperation === true),
   );
