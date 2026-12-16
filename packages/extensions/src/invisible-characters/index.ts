@@ -1,4 +1,4 @@
-import { addEffects, changedMapping, changedRanges, defineEffect, definePlugin, effectOf } from "@editor-components/core";
+import { skipHistory, addEffects, changedMapping, changedRanges, defineEffect, definePlugin, effectOf } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { ReplaceAroundStep, ReplaceStep } from "prosemirror-transform";
@@ -47,7 +47,7 @@ export const setInvisibleCharacters =
   (visible: boolean): Command =>
   (state, dispatch) => {
     if (!key.getState(state)) return false;
-    dispatch?.(addEffects(state.tr, setVisible.of(visible)).setMeta("addToHistory", false));
+    dispatch?.(skipHistory(addEffects(state.tr, setVisible.of(visible))));
     return true;
   };
 
@@ -163,7 +163,7 @@ function followScreen(view: EditorView) {
     if (seen === undefined) return;
     const { range } = state;
     const size = view.state.doc.content.size;
-    const draw = (range: Range | null) => view.dispatch(addEffects(view.state.tr, setRange.of(range)).setMeta("addToHistory", false));
+    const draw = (range: Range | null) => view.dispatch(skipHistory(addEffects(view.state.tr, setRange.of(range))));
     // A short document, or one with no layout to go by, is drawn whole.
     if (seen === null || size <= FIRST) {
       if (range !== null) draw(null);

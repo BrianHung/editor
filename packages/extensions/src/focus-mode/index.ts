@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, definePlugin, effectOf } from "@editor-components/core";
+import { skipHistory, addEffects, defineEffect, definePlugin, effectOf } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
@@ -13,7 +13,7 @@ export const setFocusMode =
   (on: boolean): Command =>
   (state, dispatch) => {
     if (key.getState(state) === undefined) return false;
-    dispatch?.(addEffects(state.tr, setOn.of(on)).setMeta("addToHistory", false));
+    dispatch?.(skipHistory(addEffects(state.tr, setOn.of(on))));
     return true;
   };
 

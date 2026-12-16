@@ -1,4 +1,5 @@
 import {
+  skipHistory,
   addEffects,
   ariaKeyShortcuts,
   changedMapping,
@@ -13,6 +14,7 @@ import {
   insertParagraph,
   isInCode,
   keysOf,
+  mapPos,
   Priority,
   union,
   withPriority,
@@ -36,12 +38,7 @@ interface Folds {
 }
 const key = new PluginKey<Folds>("toggle-list");
 /** Fold or unfold the toggle at a position. */
-const flipFold = defineEffect<number>({
-  map: (pos, mapping) => {
-    const moved = mapping.mapResult(pos, 1);
-    return moved.deletedAfter ? undefined : moved.pos;
-  },
-});
+const flipFold = defineEffect<number>({ map: mapPos });
 
 /** Whether `node`, a child of `parent`, is a toggle: an item of a toggle list, a flat list's toggle item, or a toggle heading. */
 const isToggleNode = (node: Node, parent: Node | null) =>
@@ -66,7 +63,7 @@ export const toggleFoldAt =
     const summary = node?.firstChild;
     if (!key.getState(state) || !node || !summary || !isToggleAt(state.doc, pos)) return false;
     if (dispatch) {
-      const tr = addEffects(state.tr, flipFold.of(pos)).setMeta("addToHistory", false);
+      const tr = skipHistory(addEffects(state.tr, flipFold.of(pos)));
       const bodyFrom = pos + 1 + summary.nodeSize;
       const { from, to } = state.selection;
       if (!isFolded(state, pos) && to > bodyFrom && from < pos + node.nodeSize) tr.setSelection(TextSelection.create(tr.doc, bodyFrom - 1));
@@ -381,9 +378,9 @@ function keptFolds(tr: Transaction, folded: ReadonlySet<number>): Set<number> {
   const kept = new Set<number>();
   const lost = new Set<Node>();
   for (const pos of folded) {
-    const moved = mapping.mapResult(pos, 1);
-    if (!moved.deletedAfter) {
-      if (isToggleAt(tr.doc, moved.pos)) kept.add(moved.pos);
+    const moved = mapPos(pos, mapping);
+    if (moved !== undefined) {
+      if (isToggleAt(tr.doc, moved)) kept.add(moved);
     } else {
       const node = tr.before.nodeAt(pos);
       if (node) lost.add(node);

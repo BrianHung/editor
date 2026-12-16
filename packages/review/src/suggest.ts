@@ -26,6 +26,7 @@ import {
 import { Fragment, type Mark, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { AddMarkStep, Mapping, RemoveMarkStep, ReplaceAroundStep, ReplaceStep, type Step } from "prosemirror-transform";
+import { copyMeta } from "@editor-components/core/binding";
 
 const KINDS = ["insertion", "deletion", "modification"] as const;
 
@@ -186,7 +187,8 @@ function replacingBlocks(tr: Transaction, state: EditorState, generateId: () => 
     const content = kept.append(Fragment.from(made.content.map((block) => block.mark(insertion.create({ id }).addToSet(block.marks)))));
     if (!parent.canReplace(before.resolve(from).index(depth), before.resolve(to).index(depth), content)) continue;
     const old = before.slice(from, to).content;
-    const out = withMetaOf(state.tr, tr).insert(to, content.cut(kept.size));
+    // With the edit's meta (a paste's `uiEvent`, `addToHistory`), as prosemirror-suggest-changes carries it to its record.
+    const out = copyMeta(tr, state.tr).insert(to, content.cut(kept.size));
     // Only marked, the old blocks keep every position in them; settled differently, they are replaced.
     if (Fragment.from(old.content.map(struck)).eq(kept))
       old.forEach((block, pos) => void (isStruck(block) || out.addNodeMark(from + pos, deletion.create({ id }))));
@@ -206,15 +208,6 @@ function replacingBlocks(tr: Transaction, state: EditorState, generateId: () => 
     return tr.scrolledIntoView ? out.scrollIntoView() : out;
   }
   return tr;
-}
-
-/** A transaction's metadata, which ProseMirror keeps private: there is no public way to list it. */
-const metaOf = (tr: Transaction) => (tr as unknown as { meta: Record<string, unknown> }).meta;
-
-/** `out` with `tr`'s metadata (a paste's `uiEvent`, `addToHistory`), as prosemirror-suggest-changes carries it over to its record. */
-function withMetaOf(out: Transaction, tr: Transaction): Transaction {
-  Object.assign(metaOf(out), metaOf(tr));
-  return out;
 }
 
 /** Whether `node` is a block suggested for deletion. */

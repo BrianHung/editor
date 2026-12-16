@@ -1,4 +1,6 @@
 import {
+  skipHistory,
+  skipsHistory,
   addEffects,
   changedMapping,
   defineEffect,
@@ -175,7 +177,7 @@ function record(journal: Journal, tr: Transaction, state: EditorState, before: r
   if (!tr.docChanged) return journal;
   // With no comments, an undo has no anchors to put back: nothing to keep, or rebase, as text is typed.
   if (isHistoryTransaction(tr, state) || (!before.length && !after.length)) return emptyJournal;
-  const mine = tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state);
+  const mine = !skipsHistory(tr) && !isRemoteTransaction(tr, state);
   if (!mine) {
     if (!journal.docs.length || journal.head !== tr.before) return emptyJournal;
     const others = new Mapping();
@@ -573,7 +575,7 @@ export const commentsListener = ({ onChange }: CommentsOptions = {}) =>
 
 const run = <T>(state: EditorState, dispatch: ((tr: Transaction) => void) | undefined, effect: Effect<T>) => {
   if (!key.getState(state)) return false;
-  dispatch?.(addEffects(state.tr, effect).setMeta("addToHistory", false));
+  dispatch?.(skipHistory(addEffects(state.tr, effect)));
   return true;
 };
 

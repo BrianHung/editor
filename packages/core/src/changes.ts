@@ -1,6 +1,6 @@
 import { Fragment, type Node } from "prosemirror-model";
 import type { Transaction } from "prosemirror-state";
-import { Mapping, ReplaceStep, type Step, StepMap } from "prosemirror-transform";
+import { type Mappable, Mapping, ReplaceStep, type Step, StepMap } from "prosemirror-transform";
 
 // What a transaction changed: its mapping with whole-document replaces narrowed, and the ranges it wrote.
 
@@ -93,6 +93,19 @@ export function changedMapping(tr: Transaction): Mapping {
   narrowed.set(tr, { steps: tr.steps.length, mapping });
   return mapping;
 }
+
+/**
+ * Where `pos` is after `mapping`, or undefined once the content after it is deleted: how a position
+ * kept across edits (an open menu's block, an effect's target) follows the node it points at.
+ * Pass it as `defineEffect`'s `map`.
+ */
+export function mapPos(pos: number, mapping: Mappable): number | undefined {
+  const moved = mapping.mapResult(pos, 1);
+  return moved.deletedAfter ? undefined : moved.pos;
+}
+
+/** `mapPos` for a position that may be null (nothing open), which stays null. */
+export const mapPosOrNull = (pos: number | null, mapping: Mappable): number | null | undefined => (pos === null ? null : mapPos(pos, mapping));
 
 /** Whether a step map moves or replaces anything. */
 function maps(map: StepMap): boolean {

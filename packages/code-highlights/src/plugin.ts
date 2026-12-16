@@ -1,4 +1,4 @@
-import { addEffects, changedMapping, changedRanges, defineEffect, type Effect, effectsIn, isInCode } from "@editor-components/core";
+import { skipHistory, addEffects, changedMapping, changedRanges, defineEffect, type Effect, effectsIn, isInCode } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { DecorationSet, type EditorView } from "prosemirror-view";
@@ -171,7 +171,7 @@ class HighlightsView implements PluginView {
     // Made for a reconfigure that brought other options: the next transaction draws with them, so
     // one goes now, once ProseMirror has finished taking the new plugins.
     if (this.drawn && this.drawn.config !== loader.options)
-      queueMicrotask(() => !this.destroyed && !this.view.isDestroyed && this.view.dispatch(this.view.state.tr.setMeta("addToHistory", false)));
+      queueMicrotask(() => !this.destroyed && !this.view.isDestroyed && this.view.dispatch(skipHistory(this.view.state.tr)));
     this.paintLanguages();
     this.load();
   }

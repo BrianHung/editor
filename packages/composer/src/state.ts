@@ -1,4 +1,4 @@
-import { defineCompartment, defineEffect, defineFacet, getText, isEditable, facetValue } from "@editor-components/core";
+import { skipHistory, defineCompartment, defineEffect, defineFacet, facetValue, getText, isEditable } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import type { Attachment, ComposerConfig, ComposerState, SendRule } from "./types";
@@ -86,7 +86,7 @@ export const detached = defineEffect<string>();
 export const uploaded = defineEffect<{ id: string } & Partial<Pick<Attachment, "status" | "src">>>();
 
 /** A transaction that only changes the box's own state: not an edit, so not an undo step. */
-export const ui = (tr: Transaction) => tr.setMeta("addToHistory", false);
+export const ui = (tr: Transaction) => skipHistory(tr);
 
 export const none: readonly Attachment[] = [];
 

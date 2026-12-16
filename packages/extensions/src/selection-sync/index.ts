@@ -1,4 +1,4 @@
-import { Priority, definePlugin, withPriority } from "@editor-components/core";
+import { skipHistory, definePlugin, Priority, withPriority } from "@editor-components/core";
 import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
@@ -26,7 +26,7 @@ function syncSelection(view: EditorView): void {
   const $anchor = doc.resolve(anchor);
   const $head = doc.resolve(head);
   if (!$anchor.parent.inlineContent || !$head.parent.inlineContent) return;
-  view.dispatch(view.state.tr.setSelection(TextSelection.between($anchor, $head)).setMeta("addToHistory", false));
+  view.dispatch(skipHistory(view.state.tr.setSelection(TextSelection.between($anchor, $head))));
 }
 
 /**

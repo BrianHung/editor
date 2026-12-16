@@ -1,6 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
+import { isComposingKey } from "@editor-components/core";
 import { defineLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import { keepFocus, useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
@@ -199,6 +200,8 @@ function EditWithSuggestions({
             return row && !("web" in row) ? row.href : undefined;
           }}
           onKeyDown={(e) => {
+            // An IME's arrows pick its candidates, not a suggestion.
+            if (isComposingKey(e.nativeEvent)) return;
             const count = latest.current.shown.length;
             if (!count || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
             e.preventDefault();

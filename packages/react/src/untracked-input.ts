@@ -1,4 +1,5 @@
-import { Plugin, type Transaction } from "prosemirror-state";
+import { enter, redo, undo } from "@editor-components/core";
+import { type Command, Plugin, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 /**
@@ -12,7 +13,7 @@ import type { EditorView } from "prosemirror-view";
  * see (text beside a widget, a line the browser adds outside a code block's text) is applied as
  * the input says: its text typed, or Enter pressed, where the cursor is. An undo or redo is never
  * read: the browser's undo stack holds its own edits, which were all put back, so what it replays
- * is DOM React has since redrawn. It is the editor's, as ⌘Z and ⇧⌘Z make it.
+ * is DOM React has since redrawn. It is the editor's, through its `undo` and `redo`.
  */
 export function untrackedInput(): Plugin {
   return new Plugin({
@@ -100,9 +101,9 @@ function readMutations(view: EditorView, mutations: MutationRecord[]): Transacti
 }
 
 /**
- * An edit the read couldn't see, made as the keys would make it at the selection: text through
- * `handleTextInput`, so input rules run; a paragraph or a line break as Enter or Shift+Enter; an
- * undo or a redo as ⌘Z or ⇧⌘Z (Ctrl off a Mac), so it is the editor's history that steps.
+ * An edit the read couldn't see, made at the selection as the editor would make it: text through
+ * `handleTextInput`, so input rules run; a paragraph, an undo or a redo through the named command,
+ * so it is the editor's history that steps, whatever keys an app bound them to.
  */
 function replay(view: EditorView, type: string, data: string | null): boolean {
   if (type === "insertText" && data) {
@@ -111,23 +112,22 @@ function replay(view: EditorView, type: string, data: string | null): boolean {
     if (!view.someProp("handleTextInput", (f) => f(view, from, to, data, typed))) view.dispatch(typed().scrollIntoView());
     return true;
   }
-  const key = KEYS[type];
-  if (!key) return false;
-  const win = view.dom.ownerDocument.defaultView ?? globalThis.window;
-  const mac = /Mac|iP(hone|[oa]d)/.test(win.navigator.platform);
-  const { mod, ...init } = key;
-  const event = new win.KeyboardEvent("keydown", { ...init, metaKey: !!mod && mac, ctrlKey: !!mod && !mac, cancelable: true });
-  view.someProp("handleKeyDown", (f) => f(view, event));
+  if (type === "insertLineBreak") {
+    // No one command makes a line break (a hard break's, the composer's and an equation's each bind
+    // Shift-Enter), so it is the key, which needs no modifier and so no test of the platform.
+    const win = view.dom.ownerDocument.defaultView ?? globalThis.window;
+    const event = new win.KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, shiftKey: true, cancelable: true });
+    view.someProp("handleKeyDown", (f) => f(view, event));
+    return true;
+  }
+  const command = commands[type];
+  if (!command) return false;
+  command(view.state, view.dispatch, view);
   return true;
 }
 
-/** The keys an input that isn't text is made with. */
-const KEYS: Record<string, KeyboardEventInit & { mod?: boolean }> = {
-  insertParagraph: { key: "Enter", code: "Enter", keyCode: 13 },
-  insertLineBreak: { key: "Enter", code: "Enter", keyCode: 13, shiftKey: true },
-  historyUndo: { key: "z", code: "KeyZ", keyCode: 90, mod: true },
-  historyRedo: { key: "z", code: "KeyZ", keyCode: 90, mod: true, shiftKey: true },
-};
+/** The command each input that isn't text replays. */
+const commands: Readonly<Partial<Record<string, Command>>> = { insertParagraph: enter, historyUndo: undo, historyRedo: redo };
 
 /** prosemirror-view's own reader of DOM changes and its record of the DOM selection, which its types keep internal: the queue of mutations and the read that turns them into a transaction, and the write of the state's selection into the DOM. */
 interface Internals {

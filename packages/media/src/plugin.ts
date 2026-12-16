@@ -1,4 +1,5 @@
 import {
+  skipHistory,
   addEffects,
   allowDocChange,
   changedMapping,
@@ -190,7 +191,7 @@ function applySize(view: EditorView, src: string, size: { width: number; height:
     if (spec && node.attrs[spec.source ?? "src"] === src && node.attrs.aspectRatio === null) setAttrs(tr, pos, sizeAttrs(node, size, spec));
     return node.isBlock && !node.isTextblock;
   });
-  if (tr.docChanged) view.dispatch(allowDocChange(tr).setMeta("addToHistory", false));
+  if (tr.docChanged) view.dispatch(skipHistory(allowDocChange(tr)));
 }
 
 const sameUploads = (a: ReadonlyMap<string, UploadPresenceStatus> | null | undefined, b: ReadonlyMap<string, UploadPresenceStatus>) =>
@@ -287,8 +288,7 @@ class MediaView implements PluginView {
       if (!read) return;
       const next = new Map<string, UploadPresenceStatus>();
       for (const { id, status } of read) next.set(id, status);
-      if (!sameUploads(mediaKey.getState(view.state)?.peers, next))
-        view.dispatch(addEffects(view.state.tr, peerUploads.of(next)).setMeta("addToHistory", false));
+      if (!sameUploads(mediaKey.getState(view.state)?.peers, next)) view.dispatch(skipHistory(addEffects(view.state.tr, peerUploads.of(next))));
     });
   };
 }
@@ -320,7 +320,7 @@ export function mediaPlugin(): Plugin<MediaState> {
         if (!attrs) return;
         setAttrs(tr, pos, { ...attrs, ...SETTLED });
       });
-      return tr.docChanged ? allowDocChange(tr).setMeta("addToHistory", false) : null;
+      return tr.docChanged ? skipHistory(allowDocChange(tr)) : null;
     },
     view: mediaViews.view,
     props: {

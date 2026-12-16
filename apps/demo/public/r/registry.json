@@ -872,6 +872,7 @@
       "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink; adds defineLinkPopover.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
+        "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/link-popover@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
         "prosemirror-view@1.44.3",

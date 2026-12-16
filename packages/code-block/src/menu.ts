@@ -1,4 +1,4 @@
-import { addEffects, changedMapping, defineEffect, effectOf } from "@editor-components/core";
+import { skipHistory, addEffects, changedMapping, defineEffect, effectOf, mapPosOrNull } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { isCodeBlock, targetCodeBlock } from "./schema";
 
@@ -6,14 +6,7 @@ import { isCodeBlock, targetCodeBlock } from "./schema";
 const key = new PluginKey<number | null>("code-language-menu");
 
 /** Open the language menu of the code block at a position, or close it (null). */
-const setMenu = defineEffect<number | null>({
-  set: true,
-  map: (pos, mapping) => {
-    if (pos === null) return null;
-    const moved = mapping.mapResult(pos, 1);
-    return moved.deletedAfter ? undefined : moved.pos;
-  },
-});
+const setMenu = defineEffect<number | null>({ set: true, map: mapPosOrNull });
 
 /** The position of the code block whose language menu is open, if any. */
 export const codeLanguageMenuOf = (state: EditorState): number | null => key.getState(state) ?? null;
@@ -44,7 +37,7 @@ function openMenu(pos?: number): Command {
   return (state, dispatch) => {
     const block = targetCodeBlock(state, pos);
     if (key.getState(state) === undefined || !block) return false;
-    dispatch?.(addEffects(state.tr, setMenu.of(block.pos)).setMeta("addToHistory", false));
+    dispatch?.(skipHistory(addEffects(state.tr, setMenu.of(block.pos))));
     return true;
   };
 }
@@ -52,6 +45,6 @@ function openMenu(pos?: number): Command {
 /** Close the language menu. */
 export const closeCodeLanguageMenu: Command = (state, dispatch) => {
   if (codeLanguageMenuOf(state) === null) return false;
-  dispatch?.(addEffects(state.tr, setMenu.of(null)).setMeta("addToHistory", false));
+  dispatch?.(skipHistory(addEffects(state.tr, setMenu.of(null))));
   return true;
 };

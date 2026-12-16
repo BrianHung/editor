@@ -1,7 +1,7 @@
 import { announce } from "@react-aria/live-announcer";
-import { defineKeymap, isComposingKey, Priority, withPriority } from "@editor-components/core";
+import { defineKeymap, Priority, withPriority } from "@editor-components/core";
 import { type FindOptions, openFind } from "@editor-components/find";
-import { useEditorView, useExtension, Part, type PartProps } from "@editor-components/react";
+import { fieldKeyDown, useEditorView, useExtension, Part, type PartProps } from "@editor-components/react";
 import { keydownHandler } from "prosemirror-keymap";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -93,11 +93,9 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
 
   const view = useEditorView();
   const handle = keyHandler({ Escape: () => find.close(), "Mod-g": find.next, "Shift-Mod-g": find.previous, "Mod-f": find.show });
-  const keyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    onKeyDown?.(e);
-    if (isComposingKey(e.nativeEvent) || e.defaultPrevented) return;
+  const keyDown = fieldKeyDown(onKeyDown, (e: KeyboardEvent<HTMLDivElement>) => {
     if (handle(view, e)) e.preventDefault();
-  };
+  });
 
   return (
     <FindContext.Provider value={context}>
@@ -127,12 +125,11 @@ type KeyHandler = ((e: KeyboardEvent<HTMLInputElement>) => void) | undefined;
  * the Root and closes find.
  */
 function keys(user: KeyHandler, aria: KeyHandler, own: (e: KeyboardEvent<HTMLInputElement>) => boolean) {
-  return (e: KeyboardEvent<HTMLInputElement>) => {
-    user?.(e);
-    if (isComposingKey(e.nativeEvent) || e.defaultPrevented || e.key === "Escape") return;
+  return fieldKeyDown(user, (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") return;
     if (own(e)) e.preventDefault();
     else aria?.(e);
-  };
+  });
 }
 
 /** Props for `Find.Input` and `Find.ReplaceInput`. */

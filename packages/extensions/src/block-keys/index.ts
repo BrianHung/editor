@@ -1,4 +1,4 @@
-import { Priority, defineKeymap, deleteBackward, indent, outdent, union, withPriority } from "@editor-components/core";
+import { skipHistory, defineKeymap, deleteBackward, indent, outdent, Priority, union, withPriority } from "@editor-components/core";
 import { Fragment, type Node } from "prosemirror-model";
 import { type Command, TextSelection } from "prosemirror-state";
 import { canJoin } from "prosemirror-transform";
@@ -41,7 +41,7 @@ const selectBlockThenAll: Command = (state, dispatch) => {
   const start = $from.start();
   const end = $from.end();
   if ($from.pos === start && $to.pos === end) return false;
-  dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, start, end)).setMeta("addToHistory", false));
+  dispatch?.(skipHistory(state.tr.setSelection(TextSelection.create(state.doc, start, end))));
   return true;
 };
 

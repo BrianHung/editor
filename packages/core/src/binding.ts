@@ -4,4 +4,4 @@
  */
 
 export { recordTransactions } from "./listen";
-export { rebaseTransaction } from "./transaction";
+export { copyMeta, rebaseTransaction } from "./transaction";

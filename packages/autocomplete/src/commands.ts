@@ -1,9 +1,9 @@
-import { addEffects, type Effect, isEditable } from "@editor-components/core";
+import { skipHistory, addEffects, type Effect, isEditable } from "@editor-components/core";
 import type { Command, EditorState } from "prosemirror-state";
 import { type AutocompleteState, cursor } from "./active";
 import { closeEffect, highlightEffect, key, pickedEffect, listEffect, listGoneEffect, startEffect, submenuEffect } from "./state";
 
-const ui = <T>(state: EditorState, effect: Effect<T>) => addEffects(state.tr, effect).setMeta("addToHistory", false);
+const ui = <T>(state: EditorState, effect: Effect<T>) => skipHistory(addEffects(state.tr, effect));
 
 /** Open the list where the cursor is, asking every source: ⌃Space. Applies with `defineAutocomplete`. */
 export const openCompletion: Command = (state, dispatch) => {
@@ -96,10 +96,10 @@ function pick(index: number | null): Command {
     const tr = addEffects(state.tr, closeEffect.of(false));
     if (typeof apply === "string") dispatch(tr.insertText(apply, from, to).scrollIntoView());
     else if (view) {
-      dispatch(addEffects(tr, pickedEffect.of(true)).setMeta("addToHistory", false));
+      dispatch(skipHistory(addEffects(tr, pickedEffect.of(true))));
       apply(view, completion, from, to);
       // An apply that dispatched nothing (it opened a dialog): the next keystroke is typing again.
-      if (key.getState(view.state)?.picked) view.dispatch(view.state.tr.setMeta("addToHistory", false));
+      if (key.getState(view.state)?.picked) view.dispatch(skipHistory(view.state.tr));
     }
     return true;
   };

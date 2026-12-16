@@ -1,4 +1,5 @@
 import {
+  skipHistory,
   addEffects,
   changedMapping,
   createState,
@@ -116,9 +117,8 @@ export function collabPeers(
       if (next.doc.eq(peer.state.doc)) return;
       // One step from 0 to the end, as y-prosemirror writes another peer's change.
       const before = peer.state;
-      const tr = addEffects(before.tr.replaceWith(0, before.doc.content.size, next.doc.content), remoteEffect.of(true), wroteAs.of(incoming.mapping)).setMeta(
-        "addToHistory",
-        false,
+      const tr = skipHistory(
+        addEffects(before.tr.replaceWith(0, before.doc.content.size, next.doc.content), remoteEffect.of(true), wroteAs.of(incoming.mapping)),
       );
       tr.setSelection(before.selection.map(tr.doc, changedMapping(tr)));
       const applied = before.applyTransaction(tr);

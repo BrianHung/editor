@@ -33,6 +33,16 @@ export function isHistoryTransaction(tr: Transaction, state: EditorState): boole
   return false;
 }
 
+/**
+ * Keep `tr` out of the undo history, as every history reads it (prosemirror-history's,
+ * y-prosemirror's and the bindings' `addToHistory: false`): a selection, a view's bookkeeping, or a
+ * change undo should step over. Returns the transaction.
+ */
+export const skipHistory = (tr: Transaction): Transaction => tr.setMeta("addToHistory", false);
+
+/** Whether `tr` is kept out of the undo history (`skipHistory`). */
+export const skipsHistory = (tr: Transaction): boolean => tr.getMeta("addToHistory") === false;
+
 /** A position to find again after another peer's change: `assoc` -1 to stay after what is before it, 1 before what is after it. */
 export interface KeptPosition {
   pos: number;

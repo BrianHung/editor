@@ -1,4 +1,5 @@
 import {
+  skipHistory,
   allowDocChange,
   changedRanges,
   definePlugin,
@@ -92,7 +93,7 @@ function fill(view: EditorView, url: string, meta: LinkMetadata | null) {
     }
   });
   // The page's title isn't the reader's edit: no mode refuses it, as a bookmark's card isn't refused.
-  if (tr.docChanged) view.dispatch(allowDocChange(tr).setMeta("addToHistory", false));
+  if (tr.docChanged) view.dispatch(skipHistory(allowDocChange(tr)));
 }
 
 /** What one editor asked `resolveLink`, by address, and what aborts its lookups when it goes. */

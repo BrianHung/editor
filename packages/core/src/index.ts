@@ -40,7 +40,7 @@ export { type Content, getHTML, type GetHTMLOptions, getText, parseContent } fro
 export { type CreateStateOptions, createState, setContent } from "./state";
 export { dispatchTransaction, filterDispatch } from "./dispatch";
 export { sequence } from "./transaction";
-export { changedMapping, changedRanges } from "./changes";
+export { changedMapping, changedRanges, mapPos, mapPosOrNull } from "./changes";
 export {
   historyTransactions,
   isHistoryTransaction,
@@ -51,6 +51,8 @@ export {
   remoteEffect,
   positionFinderOf,
   remoteTransactions,
+  skipHistory,
+  skipsHistory,
 } from "./remote";
 export { type Components, resolveExtension, type ResolveExtensionOptions, type ResolvedExtension } from "./resolve";
 export {
@@ -78,7 +80,7 @@ export {
   undo,
   wrapIn,
 } from "./commands";
-export { isComposing, isComposingKey } from "./composing";
+export { isComposing, isComposingKey, watchCompositions } from "./composing";
 export { isDOMElement, isDOMNode } from "./dom";
 export { addAttrs } from "./schema";
 export { pluginViewOf, ViewPlugin } from "./plugin-view";

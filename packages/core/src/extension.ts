@@ -41,7 +41,7 @@ export interface Extension<Nodes extends string = string, Marks extends string =
   readonly [names]?: { nodes: Nodes; marks: Marks };
 }
 
-/** What an extension holds, kept out of its public type. */
+/** An extension's contents, kept in a WeakMap so its public type is opaque. */
 export interface ExtensionNode {
   readonly parts: readonly Part[] | null;
   readonly children: readonly Extension[] | null;
@@ -59,7 +59,6 @@ export function makeExtension<Nodes extends string = never, Marks extends string
   return extension;
 }
 
-/** What an extension holds. */
 export function nodeOf(extension: Extension): ExtensionNode {
   const node = contents.get(extension);
   if (!node) throw new TypeError("Not an extension: make one with a define* function, facet.of() or union().");

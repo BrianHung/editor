@@ -1,4 +1,4 @@
-import { addEffects, defineEffect } from "@editor-components/core";
+import { addEffects, defineEffect, mapPosOrNull } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import type { UploadPresenceStatus } from "./presence";
@@ -37,14 +37,7 @@ export const uploadDone = defineEffect<{ id: string; settle?: Record<string, unk
 /** What an upload gave its block, to give it again if an undone block comes back (redo). */
 export const uploadSettled = defineEffect<{ id: string; attrs: Record<string, unknown> }>();
 /** Open the picker of the block at a position, or close it (null). */
-export const pickerEffect = defineEffect<number | null>({
-  set: true,
-  map: (pos, mapping) => {
-    if (pos === null) return null;
-    const moved = mapping.mapResult(pos, 1);
-    return moved.deletedAfter ? undefined : moved.pos;
-  },
-});
+export const pickerEffect = defineEffect<number | null>({ set: true, map: mapPosOrNull });
 /** What other peers' presence says they are uploading, by id. */
 export const peerUploads = defineEffect<ReadonlyMap<string, UploadPresenceStatus>>({ set: true });
 

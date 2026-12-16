@@ -1,4 +1,5 @@
 import {
+  skipHistory,
   addEffects,
   allowDocChange,
   changedMapping,
@@ -7,6 +8,7 @@ import {
   effectValues,
   facetValue,
   isRemoteTransaction,
+  mapPos,
   ViewPlugin,
 } from "@editor-components/core";
 import { changedNodes } from "@editor-components/extensions/changes";
@@ -103,7 +105,7 @@ const lookupViews = new ViewPlugin((): PluginView => {
         const settle = (meta: BookmarkMetadata | null) => {
           if (view.isDestroyed) return;
           // The editor's own write, not the person's: every mode lets it through, and undo skips it.
-          const tr = allowDocChange(view.state.tr).setMeta("addToHistory", false);
+          const tr = skipHistory(allowDocChange(view.state.tr));
           if (meta) fill(tr, url, meta);
           view.dispatch(addEffects(tr, bookmarkSettled.of(url)));
         };
@@ -136,8 +138,8 @@ function bookmarkPlugin(fetchBookmark: FetchBookmark) {
           // A bookmark only edited (its caption typed in) keeps its link: a failed lookup isn't asked again.
           // One put in just before a bookmark of the same link maps onto it, but nothing was there before it.
           const sameLink = (node: Node, pos: number) => {
-            const was = back.mapResult(pos, 1);
-            const old = was.deletedAfter ? null : tr.before.nodeAt(was.pos);
+            const was = mapPos(pos, back);
+            const old = was === undefined ? null : tr.before.nodeAt(was);
             return old?.type === node.type && old.attrs.url === node.attrs.url;
           };
           const urls = new Set(

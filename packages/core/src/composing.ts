@@ -1,41 +1,44 @@
 import { keydownHandler } from "prosemirror-keymap";
 import { type Command, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { isDOMNode } from "./dom";
 import { safari } from "./platform";
 
 /** Whether the IME has the key: while composing, and keyCode 229, which browsers send for the keys an IME takes. */
 const imeKey = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229;
 
-/** When a composition last ended in each document. */
-const endedAt = new WeakMap<Document, number>();
+/** The keys Safari sent first after a composition ended: each commits the composed text. */
+const commits = new WeakSet<Event>();
+const watched = new WeakSet<Document>();
 
 /**
- * Watch `doc` for the end of a composition. Its first key is 229 or `isComposing`, so a field
- * that asks of every key starts watching before the composition can end.
+ * Watch `doc` for the key Safari sends first, within 500ms, after `compositionend`. That key, an
+ * Enter more often than not, commits the composed text, so it is the IME's, as prosemirror-view
+ * decides for the editor's own text. The mark is made in the capture phase, before any handler
+ * asks, so every handler that asks of the same event gets the same answer. A field that takes
+ * keys of its own watches as its first key arrives, which is a composition's first key or earlier.
  */
-function watch(doc: Document) {
-  if (endedAt.has(doc)) return;
-  endedAt.set(doc, -1e8);
-  doc.addEventListener("compositionend", (event) => endedAt.set(doc, event.timeStamp), true);
+export function watchCompositions(doc: Document): void {
+  if (watched.has(doc)) return;
+  watched.add(doc);
+  let endedAt = Number.NEGATIVE_INFINITY;
+  doc.addEventListener("compositionend", (event) => (endedAt = event.timeStamp), true);
+  doc.addEventListener(
+    "keydown",
+    (event) => {
+      if (safari && event.timeStamp - endedAt < 500) commits.add(event);
+      endedAt = Number.NEGATIVE_INFINITY;
+    },
+    true,
+  );
 }
 
 /**
  * Whether a key belongs to an IME composition, from the event alone: what a text field of its own
- * (a link's, an equation's) asks before it acts on Enter. Yes while composing, for keyCode 229,
- * and, as prosemirror-view decides for its own text, for the first key Safari sends within 500ms
- * after `compositionend`: the Enter that commits the text, never the field's to take. Ask it of
- * every key, so the end is seen.
+ * (a link's, an equation's) asks before it acts on Enter. Yes while composing, for keyCode 229, and
+ * for Safari's committing key in a document `watchCompositions` watches. The answer depends on the
+ * event only, so the app's handler and the part's agree.
  */
-export function isComposingKey(event: KeyboardEvent): boolean {
-  const doc = isDOMNode(event.target) ? event.target.ownerDocument : null;
-  if (doc) watch(doc);
-  if (imeKey(event)) return true;
-  if (!safari || !doc || Math.abs(event.timeStamp - (endedAt.get(doc) ?? -1e8)) >= 500) return false;
-  // Once: a second Enter is the field's.
-  endedAt.set(doc, -1e8);
-  return true;
-}
+export const isComposingKey = (event: KeyboardEvent): boolean => imeKey(event) || commits.has(event);
 
 /**
  * Whether a key in the editor's text belongs to an IME composition: while the view composes, and

@@ -1,23 +1,26 @@
 import { expect, test } from "vitest";
-import { isComposingKey } from "../src";
+import { isComposingKey, watchCompositions } from "../src";
 
 // What a text field outside the editor (a link's, an equation's) asks before it takes Enter. jsdom
 // says it is Safari, whose Enter that commits Japanese, Chinese or Korean text comes after
 // `compositionend`, as keyCode 229 or as a plain Enter.
-test("a field's Enter is the IME's while it composes, as keyCode 229, and once right after the composition ends", () => {
+test("a key is the IME's while it composes, as keyCode 229, and for the first key after the composition ends, whoever asks", () => {
   const field = document.body.appendChild(document.createElement("input"));
+  watchCompositions(document);
   const enter = (init: KeyboardEventInit & { keyCode?: number } = {}) => {
     const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, ...init });
     if (init.keyCode !== undefined) Object.defineProperty(event, "keyCode", { value: init.keyCode });
     field.dispatchEvent(event);
-    return isComposingKey(event);
+    return event;
   };
-  expect(enter()).toBe(false);
-  expect(enter({ isComposing: true })).toBe(true);
-  expect(enter({ keyCode: 229 })).toBe(true);
+  expect(isComposingKey(enter())).toBe(false);
+  expect(isComposingKey(enter({ isComposing: true }))).toBe(true);
+  expect(isComposingKey(enter({ keyCode: 229 }))).toBe(true);
   field.dispatchEvent(new CompositionEvent("compositionend", { data: "日本", bubbles: true }));
-  expect(enter()).toBe(true);
+  const commit = enter();
+  // The app's handler and the part's both ask of the one event, and agree.
+  expect([isComposingKey(commit), isComposingKey(commit)]).toEqual([true, true]);
   // The next Enter is the field's.
-  expect(enter()).toBe(false);
+  expect(isComposingKey(enter())).toBe(false);
   field.remove();
 });

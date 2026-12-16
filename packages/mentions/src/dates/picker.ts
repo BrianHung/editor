@@ -1,4 +1,4 @@
-import { addEffects, changedMapping, defineEffect, effectOf, isComposing, isRemoteTransaction } from "@editor-components/core";
+import { skipHistory, addEffects, changedMapping, defineEffect, effectOf, isComposing, isRemoteTransaction, mapPosOrNull } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -11,14 +11,7 @@ export interface DatePicker extends Required<DateValue> {
 }
 
 /** Opens the picker on the date mention at a position, or with `null` closes it. */
-const setOpen = defineEffect<number | null>({
-  set: true,
-  map: (pos, mapping) => {
-    if (pos === null) return null;
-    const moved = mapping.mapResult(pos, 1);
-    return moved.deletedAfter ? undefined : moved.pos;
-  },
-});
+const setOpen = defineEffect<number | null>({ set: true, map: mapPosOrNull });
 
 const key = new PluginKey<number | null>("date-picker");
 
@@ -64,14 +57,14 @@ export const openDatePickerAt =
   (pos: number): Command =>
   (state, dispatch) => {
     if (!hasDatePicker(state) || !isDateMention(state.doc.nodeAt(pos))) return false;
-    dispatch?.(addEffects(state.tr, setOpen.of(pos)).setMeta("addToHistory", false));
+    dispatch?.(skipHistory(addEffects(state.tr, setOpen.of(pos))));
     return true;
   };
 
 /** Close the date picker. */
 export const closeDatePicker: Command = (state, dispatch) => {
   if (key.getState(state) == null) return false;
-  dispatch?.(addEffects(state.tr, setOpen.of(null)).setMeta("addToHistory", false));
+  dispatch?.(skipHistory(addEffects(state.tr, setOpen.of(null))));
   return true;
 };
 
@@ -180,9 +173,7 @@ export const insertToday: Command = (state, dispatch) => insertDateMention(toISO
 /** A click on a date mention opens its picker. Selectable or not, the cursor goes after it, where Escape and a pick leave it. */
 function openOnClick(view: EditorView, _pos: number, node: Node, nodePos: number, _event: MouseEvent, direct: boolean): boolean {
   if (!direct || !view.editable || !isDateMention(node)) return false;
-  view.dispatch(
-    addEffects(view.state.tr.setSelection(TextSelection.create(view.state.doc, nodePos + node.nodeSize)), setOpen.of(nodePos)).setMeta("addToHistory", false),
-  );
+  view.dispatch(skipHistory(addEffects(view.state.tr.setSelection(TextSelection.create(view.state.doc, nodePos + node.nodeSize)), setOpen.of(nodePos))));
   return true;
 }
 

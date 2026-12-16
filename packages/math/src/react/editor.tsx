@@ -1,5 +1,5 @@
-import { deleteBackward, isComposingKey, redo, undo } from "@editor-components/core";
-import { keepFocus, Part, type PartProps, useEditorState, useEditorView, useEffectListener } from "@editor-components/react";
+import { deleteBackward, redo, undo } from "@editor-components/core";
+import { fieldKeyDown, keepFocus, Part, type PartProps, useEditorState, useEditorView, useEffectListener } from "@editor-components/react";
 import { mathEditingOf, mathOpened } from "@editor-components/math";
 import { forwardRef, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Command } from "prosemirror-state";
@@ -60,9 +60,7 @@ const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Fi
     input.value = latex;
     if (input.ownerDocument.activeElement === input) input.setSelectionRange(from, to);
   }, [latex]);
-  const keyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    onKeyDown?.(e);
-    if (isComposingKey(e.nativeEvent) || e.defaultPrevented) return;
+  const keyDown = fieldKeyDown(onKeyDown, (e: KeyboardEvent<HTMLTextAreaElement>) => {
     const input = e.currentTarget;
     const collapsed = input.selectionStart === input.selectionEnd;
     const plain = !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey;
@@ -95,7 +93,7 @@ const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Fi
         close({ exit: "after" });
       }
     }
-  };
+  });
   return (
     <Part render={render}>
       <textarea

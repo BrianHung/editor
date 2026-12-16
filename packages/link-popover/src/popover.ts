@@ -1,4 +1,6 @@
 import {
+  skipHistory,
+  skipsHistory,
   addEffects,
   changedMapping,
   defineCommand,
@@ -41,7 +43,7 @@ const setEditing = defineEffect<boolean>();
 const setDismissed = defineEffect<Range | null>();
 
 /** A transaction of the popover's alone, outside the history. */
-const ui = (state: EditorState, ...effects: Effect<unknown>[]) => addEffects(state.tr, ...effects).setMeta("addToHistory", false);
+const ui = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
 
 /** The link popover's state, or null in an editor without `defineLinkPopover`. */
 export function linkPopoverOf(state: EditorState): LinkPopoverState | null {
@@ -91,7 +93,7 @@ function apply(tr: Transaction, value: PluginState, state: EditorState): PluginS
   let { editing, dismissed } = value;
   // A click, a key or an edit here closes the editor. Another peer's edit maps what is open, and so
   // does one kept out of the undo history (an upload or a looked-up card arriving), which nobody made here just now.
-  const edited = tr.docChanged && tr.getMeta("addToHistory") !== false;
+  const edited = tr.docChanged && !skipsHistory(tr);
   if (editing && !isRemoteTransaction(tr, state) && (tr.selectionSet || edited)) editing = false;
   if (dismissed) {
     const mapping = changedMapping(tr);

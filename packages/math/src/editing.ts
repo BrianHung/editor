@@ -7,6 +7,7 @@ import {
   isDOMNode,
   isHistoryTransaction,
   isRemoteTransaction,
+  mapPos,
 } from "@editor-components/core";
 import type { Fragment, Node as PMNode, Slice } from "prosemirror-model";
 import { undoInputRule } from "prosemirror-inputrules";
@@ -56,8 +57,8 @@ const setOpen = defineEffect<Open | null>({
   set: true,
   map: (open, mapping) => {
     if (!open) return null;
-    const moved = mapping.mapResult(open.pos, 1);
-    return moved.deletedAfter ? undefined : { ...open, pos: moved.pos };
+    const pos = mapPos(open.pos, mapping);
+    return pos === undefined ? undefined : { ...open, pos };
   },
 });
 
@@ -74,12 +75,7 @@ const modes = new WeakMap<Plugin, MathEditMode>();
  * `useEffectListener`, so a popover's field starts afresh each time one opens, the same one again
  * included.
  */
-export const mathOpened = defineEffect<number>({
-  map: (pos, mapping) => {
-    const moved = mapping.mapResult(pos, 1);
-    return moved.deletedAfter ? undefined : moved.pos;
-  },
-});
+export const mathOpened = defineEffect<number>({ map: mapPos });
 
 /** An equation node, inline or block. */
 export const isMath = (node: PMNode | null | undefined): node is PMNode => node?.type.name === "math_inline" || node?.type.name === "math_block";

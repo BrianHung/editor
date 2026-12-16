@@ -1,5 +1,5 @@
 import { closeHistory } from "prosemirror-history";
-import { addEffects, isInCode, isEditable, randomId, textSlice } from "@editor-components/core";
+import { skipHistory, addEffects, isEditable, isInCode, randomId, textSlice } from "@editor-components/core";
 import { type Command, type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { handlersOf } from "./handlers";
@@ -168,7 +168,7 @@ export const convertAttachmentToText =
       const put = isInCode(state.selection.$from)
         ? state.tr.insertText(text.replace(/\r\n?/g, "\n"))
         : state.tr.replaceSelection(textSlice(state.schema, text));
-      const tr = addEffects(put, detached.of(id)).setMeta("addToHistory", false);
+      const tr = skipHistory(addEffects(put, detached.of(id)));
       dispatch(tr.scrollIntoView());
     }
     return true;

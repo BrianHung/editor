@@ -69,7 +69,6 @@ export const holdEffect = defineEffect<boolean>();
 /** Sources' answers to their requests. */
 export const answerEffect = defineEffect<readonly Answer[]>();
 
-/** The plugin's key. */
 export const key = new PluginKey<PluginState>("autocomplete");
 
 /** A source asked nothing. */

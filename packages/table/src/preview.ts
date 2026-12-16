@@ -1,4 +1,4 @@
-import { addEffects, changedMapping, defineEffect, defineFacet, effectOf, effectValues, facetValue } from "@editor-components/core";
+import { skipHistory, addEffects, changedMapping, defineEffect, defineFacet, effectOf, effectValues, facetValue, mapPos } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import { columnIsHeader, rowIsHeader, TableMap } from "prosemirror-tables";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -22,8 +22,8 @@ export const setPreview = defineEffect<TableResizePreview | null>({
   set: true,
   map: (preview, mapping) => {
     if (!preview) return null;
-    const moved = mapping.mapResult(preview.pos, 1);
-    return moved.deletedAfter ? undefined : { ...preview, pos: moved.pos };
+    const pos = mapPos(preview.pos, mapping);
+    return pos === undefined ? undefined : { ...preview, pos };
   },
 });
 
@@ -44,7 +44,7 @@ export const previewTableResize =
     }
     const current = previewKey.getState(state) ?? null;
     if (same(current, next)) return true;
-    dispatch?.(addEffects(state.tr, setPreview.of(next)).setMeta("addToHistory", false));
+    dispatch?.(skipHistory(addEffects(state.tr, setPreview.of(next))));
     return true;
   };
 

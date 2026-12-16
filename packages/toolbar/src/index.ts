@@ -1,4 +1,5 @@
 import {
+  skipHistory,
   addEffects,
   ariaKeyShortcuts,
   changedMapping,
@@ -40,7 +41,7 @@ export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.
  */
 const focusBubbleMenu: Command = (state, dispatch) => {
   if (!key.getState(state) || state.selection.empty) return false;
-  dispatch?.(addEffects(state.tr, toolbarFocusRequested.of(null)).setMeta("addToHistory", false));
+  dispatch?.(skipHistory(addEffects(state.tr, toolbarFocusRequested.of(null))));
   return true;
 };
 
@@ -51,7 +52,7 @@ const focusBubbleMenu: Command = (state, dispatch) => {
 export const closeBubbleMenu: Command = (state, dispatch) => {
   const value = key.getState(state);
   if (!value || state.selection.empty) return false;
-  dispatch?.(addEffects(state.tr, setState.of({ ...value, dismissed: state.selection.getBookmark() })).setMeta("addToHistory", false));
+  dispatch?.(skipHistory(addEffects(state.tr, setState.of({ ...value, dismissed: state.selection.getBookmark() }))));
   return true;
 };
 

@@ -1,4 +1,5 @@
 import {
+  skipHistory,
   addEffects,
   changedMapping,
   defineEffect,
@@ -6,8 +7,8 @@ import {
   definePlugin,
   effectOf,
   facetValue,
-  isInCode,
   isEditable,
+  isInCode,
   isRemoteTransaction,
   Priority,
   withPriority,
@@ -118,7 +119,7 @@ export const pasteLinkAs =
     const target = link ?? pastedLinkOf(state);
     if (!target) return false;
     if (kind === "link") {
-      dispatch?.(state.tr.setSelection(TextSelection.create(state.doc, target.to)).setMeta("addToHistory", false));
+      dispatch?.(skipHistory(state.tr.setSelection(TextSelection.create(state.doc, target.to))));
       return true;
     }
     const choice = facetValue(state, pasteLinkChoices).find((c) => c.kind === kind);

@@ -632,7 +632,7 @@
       "type": "registry:ui",
       "title": "Link Popover",
       "description": "The link at the cursor in a Base UI popover: open, copy, edit or remove it; ⌘K edits. Needs defineLink; adds defineLinkPopover.",
-      "dependencies": ["@base-ui/react", "@editor-components/link-popover", "@editor-components/react", "prosemirror-view", "react-aria"],
+      "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/link-popover", "@editor-components/react", "prosemirror-view", "react-aria"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons"],
       "files": [
         {

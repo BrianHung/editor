@@ -1,4 +1,4 @@
-import { addEffects, isEditable, randomId } from "@editor-components/core";
+import { skipHistory, addEffects, isEditable, randomId } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { givingWay, mediaAt, mediaInsertPoint, placeMedia } from "./commands";
@@ -115,6 +115,6 @@ export function retryMediaUpload(view: EditorView, pos?: number): Promise<boolea
   const tr = failed.before
     ? bookkeeping(setAttrs(view.state.tr, block.pos, { ...uploads.fileAttrs(block.spec, failed.id), ...marker(failed.id, failed.name) }))
     : view.state.tr;
-  view.dispatch(addEffects(tr, uploadRetried.of(failed.id)).setMeta("addToHistory", false));
+  view.dispatch(skipHistory(addEffects(tr, uploadRetried.of(failed.id))));
   return outcome;
 }

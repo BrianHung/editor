@@ -1,4 +1,4 @@
-import { addEffects, type Extension, createState, parseContent, remoteEffect, resolveExtension } from "@editor-components/core";
+import { skipHistory, addEffects, createState, type Extension, parseContent, remoteEffect, resolveExtension } from "@editor-components/core";
 import { ProseMirror, reactKeys } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
@@ -48,7 +48,7 @@ const TRANSLATABLE = { translate: "yes" };
  * writes in reply skips, and kept out of history.
  */
 function replaced(state: EditorState, doc: Node): EditorState {
-  const tr = addEffects(state.tr, remoteEffect.of(true)).setMeta("addToHistory", false);
+  const tr = skipHistory(addEffects(state.tr, remoteEffect.of(true)));
   for (const [name, value] of Object.entries(doc.attrs)) if (state.doc.attrs[name] !== value) tr.setDocAttribute(name, value);
   const start = state.doc.content.findDiffStart(doc.content);
   if (start !== null) {

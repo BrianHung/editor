@@ -1,4 +1,5 @@
 import {
+  skipHistory,
   addEffects,
   changedMapping,
   defineEffect,
@@ -188,7 +189,7 @@ export function setCollaborators(collaborators: readonly Collaborator[]): Comman
       const placed = collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: clamp(doc, c.anchor), head: clamp(doc, c.head) } : c));
       if (same(placed, before.collaborators)) return true;
       const moved = movedBetween(before.collaborators, placed);
-      dispatch(addEffects(state.tr, replaceCollaborators.of({ collaborators: placed, moved })).setMeta("addToHistory", false));
+      dispatch(skipHistory(addEffects(state.tr, replaceCollaborators.of({ collaborators: placed, moved }))));
     }
     return true;
   };

@@ -16,7 +16,8 @@ async function compose(page: Page, field: Locator, text: string) {
   await page.keyboard.press("Enter");
 }
 
-test("the Enter that commits IME text in the link field is the IME's; the next one links", async ({ page }) => {
+// The registry's suggestion list asks of every key before the field does: both get one answer.
+test("the Enter that commits IME text in the link field is the IME's, whoever asks; the next one links", async ({ page }) => {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();

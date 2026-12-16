@@ -1,4 +1,4 @@
-import { addEffects, changedRanges, defineEffect, effectOf, effectValues, isRemoteTransaction } from "@editor-components/core";
+import { skipHistory, addEffects, changedRanges, defineEffect, effectOf, effectValues, isRemoteTransaction } from "@editor-components/core";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { placeBeside, rowAt } from "./commands";
@@ -44,7 +44,7 @@ export const previewColumnWidths =
     const row = rowAt(state, pos);
     if (!row || (widths && widths.length !== row.node.childCount)) return false;
     const next = widths && { pos: row.pos, widths };
-    if (dispatch && !samePreview(columnWidthsPreviewOf(state), next)) dispatch(addEffects(state.tr, setPreview.of(next)).setMeta("addToHistory", false));
+    if (dispatch && !samePreview(columnWidthsPreviewOf(state), next)) dispatch(skipHistory(addEffects(state.tr, setPreview.of(next))));
     return true;
   };
 
@@ -75,8 +75,7 @@ class DropBeside implements PluginView {
 
   private set(drop: ColumnDrop | null) {
     const current = columnDrop(this.view.state);
-    if (current?.pos !== drop?.pos || current?.side !== drop?.side)
-      this.view.dispatch(addEffects(this.view.state.tr, setDrop.of(drop)).setMeta("addToHistory", false));
+    if (current?.pos !== drop?.pos || current?.side !== drop?.side) this.view.dispatch(skipHistory(addEffects(this.view.state.tr, setDrop.of(drop))));
   }
 
   private over = (event: DragEvent) => {

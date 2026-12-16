@@ -3,15 +3,21 @@ import { Mapping, StepMap } from "prosemirror-transform";
 import { changedMapping } from "./changes";
 import { type Effect, effectsIn, mapEffects, setEffects } from "./effect";
 import { allowDocChange, isAllowedDocChange } from "./mode";
+import { skipHistory, skipsHistory } from "./remote";
 
 // Transactions made from others: several commands' as one, and one moved onto a newer state.
 
 /** A transaction's meta, which ProseMirror keeps private but a command may set under any key (`closeHistory`'s). */
 const metaOf = (tr: Transaction) => (tr as unknown as { meta: Readonly<Record<string, unknown>> }).meta;
 
-/** Copy `from`'s meta to `to`, but `skip`'s. The caller sets the effects after; an appended transaction's mark is its own. */
-function carryMeta(from: Transaction, to: Transaction, skip?: string) {
-  for (const [key, value] of Object.entries(metaOf(from))) if (key !== "appendedTransaction" && key !== skip) to.setMeta(key, value);
+/**
+ * Copy `from`'s meta to `to`, for a transaction made in place of another (a rebase, a suggestion's
+ * record): every key a command set, under any name, but those in `skip`. An appended transaction's
+ * mark is its own, so it is never copied. Returns `to`.
+ */
+export function copyMeta(from: Transaction, to: Transaction, skip: readonly string[] = []): Transaction {
+  for (const [key, value] of Object.entries(metaOf(from))) if (key !== "appendedTransaction" && !skip.includes(key)) to.setMeta(key, value);
+  return to;
 }
 
 /**
@@ -26,7 +32,7 @@ function extendWith(tr: Transaction, next: Transaction, effects: readonly Effect
   if (next.storedMarksSet) tr.setStoredMarks(next.storedMarks);
   if (next.scrolledIntoView) tr.scrollIntoView();
   // An appended transaction's meta is about it alone: a normalizer's `addToHistory: false` isn't the command's.
-  if (own) carryMeta(next, tr, "addToHistory");
+  if (own) copyMeta(next, tr, ["addToHistory"]);
   return setEffects(tr, carried);
 }
 
@@ -54,7 +60,7 @@ export function rebaseTransaction(tr: Transaction, applied: readonly Transaction
   if (tr.storedMarksSet) next.setStoredMarks(tr.storedMarks);
   if (tr.scrolledIntoView) next.scrollIntoView();
   next.setTime(tr.time);
-  carryMeta(tr, next);
+  copyMeta(tr, next);
   return setEffects(next, mapEffects(effectsIn(tr), mapping));
 }
 
@@ -92,7 +98,7 @@ export function sequence(...commands: Command[]): Command {
       }
     }
     const edits = own.filter((t) => t.docChanged);
-    if ((edits.length ? edits : own).every((t) => t.getMeta("addToHistory") === false)) tr.setMeta("addToHistory", false);
+    if ((edits.length ? edits : own).every(skipsHistory)) skipHistory(tr);
     dispatch(tr);
     return true;
   };

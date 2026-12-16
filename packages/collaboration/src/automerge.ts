@@ -1,13 +1,14 @@
 import * as A from "@automerge/automerge/slim";
 import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
 import {
+  skipsHistory,
   addEffects,
   definePlugin,
   type Extension,
   facets,
   isRemoteTransaction,
-  Priority,
   pluginViewOf,
+  Priority,
   remoteEffect,
   transactionListeners,
   union,
@@ -226,7 +227,7 @@ export function defineAutomergeCursors({
   // Sent again after each edit made here, though an Automerge cursor doesn't move as text is typed
   // before it, so others see this person typing. Another peer's edits only move it.
   const published = transactionListeners.of(({ view, transactions, startState, state }) => {
-    const typed = transactions.some((tr) => tr.docChanged && tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state));
+    const typed = transactions.some((tr) => tr.docChanged && !skipsHistory(tr) && !isRemoteTransaction(tr, state));
     if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) pluginViewOf(view, publishers)?.publish(typed);
   });
 

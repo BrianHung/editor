@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, effectOf, isEditable, isRemoteTransaction, transactionListeners } from "@editor-components/core";
+import { skipHistory, addEffects, defineEffect, effectOf, isEditable, isRemoteTransaction, transactionListeners } from "@editor-components/core";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import { getMatchHighlights, getSearchState, replaceAll, replaceNext, SearchQuery, setSearchState } from "prosemirror-search";
@@ -77,7 +77,7 @@ function update(
   const options = { ...prev.options, ...change.options };
   const next: PluginState = { ...prev, ...change, options, error: null };
   if (next.open && options.regex && next.query) next.error = regexError(next.query);
-  const tr = addEffects(state.tr, setFind.of(next)).setMeta("addToHistory", false);
+  const tr = skipHistory(addEffects(state.tr, setFind.of(next)));
   if (!next.open) return setSearchState(tr, nothing);
   const query = searchQuery(next);
   const { from } = state.selection;
@@ -230,7 +230,7 @@ export const setFindReplacement =
     if (!find) return false;
     if (dispatch) {
       const next = { ...find, replacement };
-      const tr = addEffects(state.tr, setFind.of(next)).setMeta("addToHistory", false);
+      const tr = skipHistory(addEffects(state.tr, setFind.of(next)));
       const search = getSearchState(state);
       dispatch(find.open && search ? setSearchState(tr, searchQuery(next), search.range) : tr);
     }

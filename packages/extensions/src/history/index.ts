@@ -1,4 +1,4 @@
-import { definePlugin, facets, historyTransactions, isEditable, isRemoteTransaction, redo, undo, union } from "@editor-components/core";
+import { skipsHistory, definePlugin, facets, historyTransactions, isEditable, isRemoteTransaction, redo, undo, union } from "@editor-components/core";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
 import { closeHistory, history, isHistoryTransaction, redo as historyRedo, undo as historyUndo } from "prosemirror-history";
@@ -18,7 +18,7 @@ export interface HistoryOptions {
  * come with marks the same keystroke set (an autolink on the word before it).
  */
 function closeAtWord(tr: Transaction, state: EditorState): Transaction {
-  if (isRemoteTransaction(tr, state) || tr.getMeta("addToHistory") === false) return tr;
+  if (isRemoteTransaction(tr, state) || skipsHistory(tr)) return tr;
   const [step, ...rest] = tr.steps;
   if (rest.some((s) => !(s instanceof AddMarkStep || s instanceof RemoveMarkStep))) return tr;
   if (!(step instanceof ReplaceStep) || step.from !== step.to || step.slice.content.childCount !== 1) return tr;

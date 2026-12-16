@@ -1,4 +1,4 @@
-import { defineCommand, insertParagraph, Priority, union } from "@editor-components/core";
+import { skipHistory, defineCommand, insertParagraph, Priority, union } from "@editor-components/core";
 import { type Attrs, Fragment, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
@@ -227,7 +227,7 @@ export const selectBlockAt =
     if (!range || range.endIndex - range.startIndex !== 1) return false;
     const node = state.doc.nodeAt(range.from);
     if (!node || !NodeSelection.isSelectable(node)) return false;
-    dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, range.from)).setMeta("addToHistory", false));
+    dispatch?.(skipHistory(state.tr.setSelection(NodeSelection.create(state.doc, range.from))));
     return true;
   };
 

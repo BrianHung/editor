@@ -34,6 +34,7 @@ import {
 } from "./facet";
 import { mac } from "./platform";
 import { assertIn, schemaOf } from "./schema";
+import { skipHistory } from "./remote";
 
 /**
  * Every part in an extension tree, highest priority first, each once, where it is highest. A
@@ -315,4 +316,4 @@ function applySwaps(built: Built, tr: Transaction, value: Swapped | null): Swapp
 
 /** Add the effect that swaps what `compartment` holds for `extension`. Returns `tr`. */
 export const addSwap = (tr: Transaction, compartment: CompartmentRef, extension: Extension): Transaction =>
-  addEffects(tr, swapped.of({ compartment, extension })).setMeta("addToHistory", false);
+  skipHistory(addEffects(tr, swapped.of({ compartment, extension })));

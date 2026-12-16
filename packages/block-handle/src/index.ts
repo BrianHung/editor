@@ -1,4 +1,5 @@
 import {
+  skipHistory,
   addEffects,
   changedMapping,
   defineCommand,
@@ -6,14 +7,15 @@ import {
   definePlugin,
   type Effect,
   effectsIn,
-  isRemoteTransaction,
-  Priority,
-  type TransactionUpdate,
-  transactionListeners,
-  union,
   isDOMElement,
   isDOMNode,
+  isRemoteTransaction,
+  mapPos,
   pluginViewOf,
+  Priority,
+  transactionListeners,
+  type TransactionUpdate,
+  union,
   ViewPlugin,
 } from "@editor-components/core";
 import { type BlockRange, blockRangeAt, blockRangeOf } from "@editor-components/extensions/block-actions";
@@ -46,7 +48,7 @@ function apply(tr: Transaction, value: BlockHandleState): BlockHandleState {
 }
 
 /** A transaction of the handle's alone, outside the history. */
-const handleTr = (state: EditorState, ...effects: Effect<unknown>[]) => addEffects(state.tr, ...effects).setMeta("addToHistory", false);
+const handleTr = (state: EditorState, ...effects: Effect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
 
 const openMenu =
   (from: "pointer" | "keyboard"): Command =>
@@ -299,8 +301,7 @@ class HandleView implements PluginView {
     for (const tr of transactions) {
       if (pos !== null && tr.docChanged) {
         if (isRemoteTransaction(tr, state)) {
-          const mapped = changedMapping(tr).mapResult(pos, 1);
-          pos = mapped.deletedAfter ? null : mapped.pos;
+          pos = mapPos(pos, changedMapping(tr)) ?? null;
         } else if (!dragging) pos = null;
       }
       for (const effect of effectsIn(tr)) if (effect.is(setDragging)) dragging = effect.value;

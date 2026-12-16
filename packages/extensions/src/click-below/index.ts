@@ -1,4 +1,4 @@
-import { Priority, definePlugin, insertParagraph, withPriority, isDOMElement } from "@editor-components/core";
+import { skipHistory, definePlugin, insertParagraph, isDOMElement, Priority, withPriority } from "@editor-components/core";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
@@ -38,12 +38,7 @@ export function defineClickBelow({ node = "paragraph" }: ClickBelowOptions = {})
               if (!type || !last || !view.editable || event.button !== 0 || !isBelowLastBlock(view, event.clientY)) return false;
               const end = doc.content.size;
               if (last.type === type && last.content.size === 0) {
-                view.dispatch(
-                  view.state.tr
-                    .setSelection(TextSelection.create(doc, end - 1))
-                    .scrollIntoView()
-                    .setMeta("addToHistory", false),
-                );
+                view.dispatch(skipHistory(view.state.tr.setSelection(TextSelection.create(doc, end - 1)).scrollIntoView()));
                 return true;
               }
               return insertParagraph(end, { type })(view.state, view.dispatch);

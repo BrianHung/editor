@@ -1,4 +1,5 @@
 import {
+  skipsHistory,
   addEffects,
   changedMapping,
   changedRanges,
@@ -229,7 +230,7 @@ function afterEdit(prev: Review, tr: Transaction, state: EditorState): { review:
 function keptAfter(review: Review, tr: Transaction, state: EditorState): Review {
   const root: Transaction = tr.getMeta("appendedTransaction") ?? tr;
   const history = isHistoryTransaction(root, state);
-  const recorded = !history && root.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state);
+  const recorded = !history && !skipsHistory(root) && !isRemoteTransaction(tr, state);
   const keys = history || recorded ? toDocument : review.keys;
   return { ...review, keys, undone: recorded && review.undone.length ? [] : review.undone };
 }

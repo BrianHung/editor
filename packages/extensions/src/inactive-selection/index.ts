@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, definePlugin, effectOf } from "@editor-components/core";
+import { skipHistory, addEffects, defineEffect, definePlugin, effectOf } from "@editor-components/core";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
@@ -26,13 +26,12 @@ export function defineInactiveSelection() {
           return DecorationSet.create(state.doc, [Decoration.inline(selection.from, selection.to, { "data-inactive-selection": "" })]);
         },
         handleDOMEvents: {
-          focus: (view) => (view.dispatch(addEffects(view.state.tr, setFocused.of(true)).setMeta("addToHistory", false)), false),
-          blur: (view) => (view.dispatch(addEffects(view.state.tr, setFocused.of(false)).setMeta("addToHistory", false)), false),
+          focus: (view) => (view.dispatch(skipHistory(addEffects(view.state.tr, setFocused.of(true)))), false),
+          blur: (view) => (view.dispatch(skipHistory(addEffects(view.state.tr, setFocused.of(false)))), false),
         },
       },
       view: (view) => {
-        if (view.hasFocus())
-          queueMicrotask(() => !view.isDestroyed && view.dispatch(addEffects(view.state.tr, setFocused.of(true)).setMeta("addToHistory", false)));
+        if (view.hasFocus()) queueMicrotask(() => !view.isDestroyed && view.dispatch(skipHistory(addEffects(view.state.tr, setFocused.of(true)))));
         return {};
       },
     }),

@@ -12,7 +12,7 @@ export interface FacetConfig<I, O> {
   combine?: (inputs: readonly I[]) => O;
   /** An extension added, once, to any editor that has an input to this facet. */
   enables?: Extension;
-  /** A name for debugging. */
+  /** Shown in errors and dev tools in place of an anonymous facet. */
   name?: string;
 }
 
