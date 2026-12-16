@@ -1165,6 +1165,7 @@
         "@editor-components/math",
         "@editor-components/page",
         "@editor-components/react",
+        "@editor-components/review",
         "@editor-components/toolbar",
         "prosemirror-state",
         "prosemirror-view",

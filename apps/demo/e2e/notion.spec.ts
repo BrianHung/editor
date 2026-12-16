@@ -564,3 +564,31 @@ test("Comment under the panel's grid, or ⌘⇧M, marks the text selected with t
   await page.keyboard.press("Enter");
   await expect(text.locator("[data-comment]")).toHaveText(["worth", "word"]);
 });
+
+test("blocks copied from Notion paste as themselves: a toggle with its body, from Notion's own clipboard data", async ({ page }) => {
+  const text = await atEnd(page);
+  const block = (id: string, type: string, title: string, content?: string[]) => ({ value: { id, type, properties: { title: [[title]] }, content } });
+  const json = JSON.stringify({
+    blocks: [{ blockId: "t", blockSubtree: { block: { t: block("t", "toggle", "Pasted toggle", ["b"]), b: block("b", "text", "Its body") } } }],
+  });
+  await text.evaluate((node, json) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", "Pasted toggle\nIts body");
+    data.setData("text/_notion-blocks-v3-production", json);
+    node.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  }, json);
+  const toggle = text.locator('[data-list-kind="toggle"]', { hasText: "Pasted toggle" });
+  await expect(toggle.locator("p")).toHaveText(["Pasted toggle", "Its body"]);
+});
+
+test("the block menu has Notion's Move to, to the other pages, and Suggest edits", async ({ page }) => {
+  await atEnd(page);
+  await page.keyboard.type("move me");
+  await page.keyboard.press("ControlOrMeta+/");
+  const menu = page.getByRole("menu", { name: "Block" });
+  await expect(menu.getByRole("menuitemcheckbox", { name: "Suggest edits" })).toHaveAttribute("aria-checked", "false");
+  await menu.getByRole("menuitem", { name: "Move to" }).click();
+  await expect(page.locator("[data-menu=move-to]").getByRole("menuitem")).toHaveText([/Meeting notes$/, /Roadmap$/, /Reading list$/]);
+  await page.locator("[data-menu=move-to]").getByRole("menuitem", { name: "Roadmap" }).click();
+  await expect(page.getByRole("region", { name: "Notion" }).getByText("move me")).toHaveCount(0);
+});

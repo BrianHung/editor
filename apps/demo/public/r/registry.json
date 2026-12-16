@@ -1541,6 +1541,7 @@
         "@editor-components/math@1.0.0-alpha.1",
         "@editor-components/page@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
+        "@editor-components/review@1.0.0-alpha.1",
         "@editor-components/toolbar@1.0.0-alpha.1",
         "prosemirror-state@^1.4.4",
         "prosemirror-view@1.44.3",

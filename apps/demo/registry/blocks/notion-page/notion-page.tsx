@@ -4,8 +4,10 @@ import { openCompletionWith } from "@editor-components/autocomplete";
 import { addComment, defineComments } from "@editor-components/comments";
 import type { SentMessage } from "@editor-components/composer";
 import { parseContent, resolveExtension, union } from "@editor-components/core";
+import { defineNotionPaste } from "@editor-components/extensions/clipboard/notion";
 import { undoGrouping } from "@editor-components/extensions/history";
 import { pageTitleOf } from "@editor-components/page";
+import { defineSuggestions } from "@editor-components/review";
 import { isImageIcon, usePageAttrs } from "@editor-components/page/react";
 import { keepFocus, useCommand, useEditorState } from "@editor-components/react";
 import { useMemo, useState } from "react";
@@ -61,7 +63,8 @@ const page = definePage({
   codeBlock: { indentUnit: "	" },
   palette: notionPalette,
 });
-const extension = union(page, defineComments());
+// Blocks copied from Notion paste as themselves; the block menu's Suggest edits records edits as suggestions.
+const extension = union(page, defineComments(), defineSuggestions(), defineNotionPaste());
 let comments = 0;
 /** You, who writes the comments; and the block menu's footer, where the app would know who edited each block. */
 const lastEdited = () => ({ name: "Ada Lovelace", when: "Today at 9:41 AM" });
@@ -72,6 +75,15 @@ const PAGES = [
   { icon: "🗺️", title: "Roadmap" },
   { icon: "📚", title: "Reading list" },
 ];
+
+/**
+ * Where the block menu's Move to takes a block: the sidebar's other pages. They are names alone
+ * here; an app appends the blocks to the page it stores.
+ */
+const moveTo = {
+  destinations: PAGES.filter((p) => !p.active).map((p) => ({ id: p.title, label: p.title, icon: p.icon })),
+  onMove: () => {},
+};
 
 /** What ⌘K offers under its field, as Notion's "Recents": the other pages, one deeper in with its path. */
 const RECENTS: LinkSuggestion[] = [
@@ -131,7 +143,7 @@ function Page({ column, menuSlot, crumbSlot }: { column: HTMLElement | null; men
       <PageEditor.Root defaultContent={content} extension={extension}>
         <PageHeader />
         <PageEditor.Content className="pb-24" />
-        <BlockHandle palette={notionPalette} onComment={commentOnBlock(comment)} moveRows={false} lastEdited={lastEdited} />
+        <BlockHandle palette={notionPalette} onComment={commentOnBlock(comment)} moveRows={false} moveTo={moveTo} suggestEdits lastEdited={lastEdited} />
         {/* Notion's `:` is a grid of emoji alone, three rows of twelve, found by name and keyword, in its order. */}
         <EmojiMenu columns={12} limit={36} matchBy="search" rank={notionEmojiRank} keywords={notionEmojiKeywords} />
         <NotionToolbar onComment={comment} />
