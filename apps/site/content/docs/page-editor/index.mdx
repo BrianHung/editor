@@ -7,6 +7,9 @@ import * as api from "@/docs/api";
 import { PageEditorDemo } from "@/pages/examples/page-editor/demo";
 import demo from "@/pages/examples/page-editor/demo.tsx?raw";
 import pageEditor from "@/registry/page-editor.tsx?raw";
+import pageExtensions from "@/registry/page-extensions.ts?raw";
+import pageCodeHeader from "@/registry/page-code-header.tsx?raw";
+import pageLinkAddress from "@/registry/page-link-address.tsx?raw";
 import { PageWithAppTitle } from "@/pages/examples/composition/page-title";
 import titleDemo from "@/pages/examples/composition/page-title.tsx?raw";
 import { PageEditorViewMode } from "@/pages/examples/page-editor/view-mode";
@@ -28,7 +31,7 @@ import restyledDemo from "@/pages/examples/page-editor/restyled.tsx?raw";
 
 <PackageManagers dlx="shadcn@latest add @editor/page-editor" />
 
-Adds `components/page-editor.tsx` with the slash menu, formatting toolbar, block handle, link popover, table controls, math editor, code language menu and find bar it uses, and installs the packages they build on.
+Adds `components/page-editor.tsx`, its extensions (`page-extensions.ts`), code block header (`page-code-header.tsx`) and link card (`page-link-address.tsx`), with the slash menu, formatting toolbar, block handle, link popover, table controls, math editor, code language menu and find bar it uses, and installs the packages they build on.
 
 </TabPanel>
 
@@ -46,6 +49,9 @@ Adds `components/page-editor.tsx` with the slash menu, formatting toolbar, block
 
 <CodeTabs collapse={10}>
   <Code title="components/page-editor.tsx" label="page-editor.tsx" code={pageEditor} />
+  <Code title="components/page-extensions.ts" label="page-extensions.ts" code={pageExtensions} />
+  <Code title="components/page-code-header.tsx" label="page-code-header.tsx" code={pageCodeHeader} />
+  <Code title="components/page-link-address.tsx" label="page-link-address.tsx" code={pageLinkAddress} />
 </CodeTabs>
 
 <RegistryNeeds items="page-editor" />

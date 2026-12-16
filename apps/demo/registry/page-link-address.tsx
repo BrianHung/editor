@@ -1,0 +1,61 @@
+"use client";
+
+import { linkAttrsOf } from "@editor-components/extensions/link";
+import { keepFocus, useEditorView } from "@editor-components/react";
+import type { Node } from "prosemirror-model";
+import { TextSelection } from "prosemirror-state";
+import { useState } from "react";
+import { EditorIcons } from "@/components/ui/editor-icons";
+import { openLink } from "@/components/ui/link-popover";
+import type { LinkPreviewTarget } from "@/components/ui/link-preview";
+import { cn } from "@/lib/utils";
+
+/** A link's card: its address, as Notion's shows under a link the pointer rests on. */
+export const linkAddress = (target: LinkPreviewTarget) => target.kind === "link" && <LinkAddress href={target.href} from={target.from} />;
+
+/** Where the link to `href` nearest `pos` starts: the card is kept per address, and the text may have moved since it was made. */
+function linkNear(doc: Node, href: string, pos: number): number | null {
+  let found: number | null = null;
+  doc.descendants((node, at) => {
+    if (
+      node.isText &&
+      node.marks.some((mark) => mark.type.name === "link" && linkAttrsOf(mark).href === href) &&
+      (found === null || Math.abs(at - pos) < Math.abs(found - pos))
+    )
+      found = at;
+  });
+  return found;
+}
+
+/** The address, Copy and Edit, which puts the cursor in the link and opens its field (⌘K's). */
+function LinkAddress({ href, from }: { href: string; from: number }) {
+  const view = useEditorView();
+  const [copied, setCopied] = useState(false);
+  const edit = () => {
+    const at = view && linkNear(view.state.doc, href, from);
+    if (!view || at === null) return;
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, at + 1)));
+    // Once this click is over: the field would take it for a press outside it, and lose its focus.
+    setTimeout(() => !view.isDestroyed && openLink(view));
+  };
+  const button =
+    "flex h-6 flex-none items-center gap-1 rounded-editor-toolbar-button px-1 text-editor-menu-muted outline-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:editor-focus-ring";
+  return (
+    <p className="flex min-w-0 items-center gap-1 text-[var(--editor-link-preview-muted,var(--editor-menu-muted))]">
+      <EditorIcons.open aria-hidden className="size-3.5 flex-none" />
+      <span className="min-w-0 flex-1 truncate">{href}</span>
+      <button
+        type="button"
+        aria-label={copied ? "Copied" : "Copy link"}
+        onMouseDown={keepFocus()}
+        onClick={() => void navigator.clipboard?.writeText(href).then(() => setCopied(true))}
+        className={button}
+      >
+        {copied ? <EditorIcons.check aria-hidden className="size-3.5" /> : <EditorIcons.copy aria-hidden className="size-3.5" />}
+      </button>
+      <button type="button" aria-label="Edit link" onMouseDown={keepFocus()} onClick={edit} className={cn(button, "text-editor-menu-foreground")}>
+        Edit
+      </button>
+    </p>
+  );
+}

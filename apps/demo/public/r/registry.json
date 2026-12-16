@@ -107,6 +107,22 @@
         {
           "path": "registry/editor-menu.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/editor-menu-items.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/editor-submenu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/editor-menu-surface.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/editor-menu-focus.ts",
+          "type": "registry:ui"
         }
       ]
     },
@@ -438,6 +454,18 @@
         {
           "path": "registry/block-menu-sections.tsx",
           "type": "registry:ui"
+        },
+        {
+          "path": "registry/block-menu-parts.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/block-menu-code.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/block-menu-move-to.tsx",
+          "type": "registry:ui"
         }
       ]
     },
@@ -643,6 +671,10 @@
       "files": [
         {
           "path": "registry/media-controls.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/media-picker.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1198,6 +1230,18 @@
       "files": [
         {
           "path": "registry/page-editor.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/page-extensions.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/page-code-header.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/page-link-address.tsx",
           "type": "registry:component"
         }
       ]

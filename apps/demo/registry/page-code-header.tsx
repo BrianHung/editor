@@ -1,0 +1,77 @@
+"use client";
+
+import { useCodeBlock } from "@editor-components/code-block/react";
+import { type CodePreview, codePreviewOf, setCodePreview } from "@editor-components/mermaid";
+import { keepFocus, useEditorView } from "@editor-components/react";
+import { BlockActionsButton } from "@/components/ui/block-menu";
+import { EditorIcons } from "@/components/ui/editor-icons";
+import { EditorMenu, EditorMenuContent, EditorMenuRadioGroup, EditorMenuRadioItem, EditorMenuTrigger } from "@/components/ui/editor-menu";
+import { EditorTooltip } from "@/components/ui/editor-tooltip";
+import { CodeHeaderCopy, CodeHeaderLanguage, CodeHeaderWrap, codeHeaderButton } from "@/components/ui/code-language-menu";
+import { DiagramActions } from "@/components/ui/diagram-viewer";
+
+const PREVIEW_MODES = [
+  { mode: "code", label: "Code", icon: EditorIcons.showCode },
+  { mode: "preview", label: "Preview", icon: EditorIcons.showPreview },
+  { mode: "split", label: "Split", icon: EditorIcons.showSplit },
+] as const;
+
+/** For a diagram's code block (Mermaid): show its code, its diagram, or both. */
+function CodePreviewMenu() {
+  const { node, getPos } = useCodeBlock();
+  const view = useEditorView();
+  const mode = codePreviewOf(node);
+  const current = PREVIEW_MODES.find((m) => m.mode === mode);
+  if (!current) return null;
+  return (
+    <EditorMenu>
+      <EditorTooltip label="Code, preview or both">
+        <EditorMenuTrigger aria-label={`Show: ${current.label}`} className={codeHeaderButton} onMouseDown={keepFocus()}>
+          <current.icon aria-hidden className="size-4" />
+        </EditorMenuTrigger>
+      </EditorTooltip>
+      <EditorMenuContent align="end" finalFocus={() => view?.dom ?? true}>
+        <EditorMenuRadioGroup value={mode} onValueChange={(next: CodePreview) => view && setCodePreview(next, getPos())(view.state, view.dispatch)}>
+          {PREVIEW_MODES.map((m) => (
+            <EditorMenuRadioItem key={m.mode} value={m.mode} closeOnClick icon={<m.icon className="size-4" />}>
+              {m.label}
+            </EditorMenuRadioItem>
+          ))}
+        </EditorMenuRadioGroup>
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+
+/**
+ * A code block's header: its language, which opens the language menu, and Copy, Wrap, the
+ * block's menu (⋯) and Delete where a style shows it, shown while the block is hovered or focused.
+ * A diagram's block adds Code, Preview or Split, Expand and Download.
+ */
+export function CodeHeader() {
+  const { editable, remove, getPos } = useCodeBlock();
+  return (
+    <>
+      <CodeHeaderLanguage />
+      <span data-slot="code-actions" className="flex">
+        {editable && <CodePreviewMenu />}
+        <DiagramActions className={codeHeaderButton} />
+        <CodeHeaderCopy />
+        {editable && (
+          <>
+            <CodeHeaderWrap />
+            <BlockActionsButton getPos={getPos} className={codeHeaderButton} />
+            {/* Shown where a style sets --editor-code-delete-display. */}
+            <span data-slot="code-delete">
+              <EditorTooltip label="Delete">
+                <button type="button" aria-label="Delete code block" className={codeHeaderButton} onMouseDown={keepFocus()} onClick={remove}>
+                  <EditorIcons.trash aria-hidden className="size-4" />
+                </button>
+              </EditorTooltip>
+            </span>
+          </>
+        )}
+      </span>
+    </>
+  );
+}

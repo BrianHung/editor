@@ -5,6 +5,10 @@ description: A menu in the editor's look, on Base UI's Menu, with icons, descrip
 
 import * as api from "@/docs/api";
 import source from "@/registry/editor-menu.tsx?raw";
+import itemsSource from "@/registry/editor-menu-items.tsx?raw";
+import submenuSource from "@/registry/editor-submenu.tsx?raw";
+import surfaceSource from "@/registry/editor-menu-surface.ts?raw";
+import focusSource from "@/registry/editor-menu-focus.ts?raw";
 import { EditorMenuDemo } from "@/pages/examples/editor-menu/demo";
 import demo from "@/pages/examples/editor-menu/demo.tsx?raw";
 
@@ -22,7 +26,7 @@ The menus the toolbar, the [Block Menu](/docs/block-menu/), the [Color Menu](/do
 
 <PackageManagers dlx="shadcn@latest add @editor/editor-menu" />
 
-Adds `components/ui/editor-menu.tsx` and installs the packages and items it uses.
+Adds `components/ui/editor-menu.tsx`, with its rows (`editor-menu-items.tsx`), submenus (`editor-submenu.tsx`), look (`editor-menu-surface.ts`) and focus (`editor-menu-focus.ts`), and installs the packages and items they use.
 
 </TabPanel>
 
@@ -40,6 +44,10 @@ Adds `components/ui/editor-menu.tsx` and installs the packages and items it uses
 
 <CodeTabs collapse={10}>
   <Code title="components/ui/editor-menu.tsx" label="editor-menu.tsx" code={source} />
+  <Code title="components/ui/editor-menu-items.tsx" label="editor-menu-items.tsx" code={itemsSource} />
+  <Code title="components/ui/editor-submenu.tsx" label="editor-submenu.tsx" code={submenuSource} />
+  <Code title="components/ui/editor-menu-surface.ts" label="editor-menu-surface.ts" code={surfaceSource} />
+  <Code title="components/ui/editor-menu-focus.ts" label="editor-menu-focus.ts" code={focusSource} />
 </CodeTabs>
 
 <RegistryNeeds items="editor-menu" />

@@ -13,7 +13,7 @@
       "why": "The equation's own CodeMirror-like field: its keys, its composition and its sync with the node, one lifecycle."
     },
     {
-      "file": "apps/demo/registry/page-editor.tsx",
+      "file": "apps/demo/registry/page-extensions.ts",
       "name": "definePage",
       "lines": 89,
       "why": "The page's extension list, one entry a line: long because a page has every block, not because it does much."
@@ -38,29 +38,9 @@
       "why": "The component tokens, one table: each a line, data rather than code."
     },
     {
-      "file": "apps/demo/registry/editor-menu.tsx",
-      "lines": 524,
-      "why": "Not split yet."
-    },
-    {
-      "file": "apps/demo/registry/page-editor.tsx",
-      "lines": 517,
-      "why": "Not split yet."
-    },
-    {
-      "file": "apps/demo/registry/media-controls.tsx",
-      "lines": 471,
-      "why": "Not split yet."
-    },
-    {
       "file": "packages/code-highlights/src/languages.ts",
       "lines": 462,
       "why": "The languages a code block knows, one table: each an entry, data rather than code."
-    },
-    {
-      "file": "apps/demo/registry/block-menu-sections.tsx",
-      "lines": 440,
-      "why": "Not split yet."
     }
   ]
 }
