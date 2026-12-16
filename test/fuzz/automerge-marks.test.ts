@@ -22,4 +22,4 @@ const actions = [
 ];
 
 test.fails("three Automerge peers keep a mark toggled while typing is in flight (upstream bug)", () =>
-  executeCollab({ ...automerge, markPeers: undefined }, 3, actions));
+  executeCollab({ ...automerge, markPeers: 3 }, 3, actions));
