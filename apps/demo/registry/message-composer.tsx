@@ -152,6 +152,7 @@ const COMPOSER_SCOPED_TOKENS = [
   "code-block-margin-block",
   "code-block-margin-inline-end",
   "code-text",
+  "code-text-line-height",
   "code-comment",
   "code-comment-font-style",
   "code-keyword",
@@ -219,7 +220,7 @@ function MenuAnchorPlacement({ children }: { children: ReactNode }) {
   );
 }
 
-/** The text, scrolling past --editor-composer-max-height (--editor-composer-docked-max-height in a docked box); expanded (`Expand`), as tall as --editor-composer-expanded-height. */
+/** The text, at least --editor-composer-multiline-min-height tall (1lh) once it has a row to itself, scrolling past --editor-composer-max-height (--editor-composer-docked-max-height in a docked box); expanded (`Expand`), as tall as --editor-composer-expanded-height. */
 const Content = forwardRef<ComponentRef<typeof ComposerPrimitive.Content>, ComponentProps<typeof ComposerPrimitive.Content>>(function Content(
   { className, style, ...props },
   ref,
@@ -230,7 +231,7 @@ const Content = forwardRef<ComponentRef<typeof ComposerPrimitive.Content>, Compo
       style={{ ...composerScope.inner, ...style }}
       // A line Shift+Enter starts is a paragraph, which sits right under the last, as a line does.
       className={cn(
-        "max-h-(--editor-composer-max-height) group-data-docked/composer:max-h-(--editor-composer-docked-max-height,var(--editor-composer-max-height)) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset) [scrollbar-width:thin] [scrollbar-color:var(--editor-composer-scrollbar-color,auto)]",
+        "max-h-(--editor-composer-max-height) group-data-docked/composer:max-h-(--editor-composer-docked-max-height,var(--editor-composer-max-height)) group-data-expanded/composer:h-(--editor-composer-expanded-height,min(60vh,40rem)) group-data-expanded/composer:max-h-none [--editor-block-gap:0] group-data-multiline/composer:[--editor-min-height:var(--editor-composer-multiline-min-height,1lh)] min-h-0 flex-1 overflow-y-auto px-(--editor-composer-text-inset) [scrollbar-width:thin] [scrollbar-color:var(--editor-composer-scrollbar-color,auto)]",
         className as string,
       )}
       {...props}

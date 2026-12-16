@@ -171,51 +171,41 @@
   }
 
   /* With a query, `@` sorts its results under headings that stay at the top as the list scrolls. */
-  .style-chatgpt [data-slot="autocomplete-group-label"] {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    padding: 8px 8px 4px;
-    line-height: 20px;
-    background: var(--editor-menu-background);
-  }
-
-  .style-chatgpt [data-slot="autocomplete-group"]:first-child > [data-slot="autocomplete-group-label"] {
-    padding-top: 4px;
+  .style-chatgpt {
+    --editor-menu-group-label-position: sticky;
+    --editor-menu-group-label-background: var(--editor-menu-background);
+    --editor-menu-group-label-padding: 8px 8px 4px;
+    --editor-menu-first-group-label-padding: 4px 8px 4px;
+    --editor-menu-group-label-line-height: 20px;
   }
 
   /* Once the text has the top row to itself, it is at least two lines tall, as ChatGPT's
      `clamp(1lh, …, 2lh)` (a one-line code block's box is 127px); the box keeps its 26px radius. */
-  .style-chatgpt [data-slot="message-composer"][data-multiline] :where([data-slot="editor-content"]:not([data-unstyled])) {
-    min-height: 2lh;
+  .style-chatgpt {
+    --editor-composer-multiline-min-height: 2lh;
   }
 
-  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) :where(a) {
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) :where(a):hover {
-    text-decoration: underline;
-  }
-
-  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) strong {
-    font-weight: 600;
-  }
-
-  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) :not(pre) > code {
-    border-radius: 4px;
-    padding: 2px 4px;
-    font-size: 14px;
+  /* Links medium, underlined only under the pointer, in the text's own underline; bold at 600; code in a
+     line 14px, 2px by 4px in, 4px corners. */
+  .style-chatgpt {
+    --editor-link-weight: 500;
+    --editor-link-decoration: none;
+    --editor-link-hover-decoration: underline;
+    --editor-link-underline: currentColor;
+    --editor-link-underline-thickness: auto;
+    --editor-strong-weight: 600;
+    --editor-code-inline-radius: 4px;
+    --editor-code-inline-padding: 2px 4px;
+    --editor-code-inline-font-size: 14px;
   }
 
   /* A message's code in a line, as ChatGPT's replies draw it: rounder and wider than the page's, and a
    * shade over the page in dark mode. */
-  .style-chatgpt [data-slot="message"] [data-slot="editor-content"]:where(:not([data-unstyled])) :not(pre) > code {
-    border-radius: 6px;
-    padding: 1px 6px;
-    background: light-dark(#ececec, rgb(246 246 246 / 0.12));
-    font-size: 0.92em;
+  .style-chatgpt {
+    --editor-message-code-inline-radius: 6px;
+    --editor-message-code-inline-padding: 1px 6px;
+    --editor-message-code-inline-background: light-dark(#ececec, rgb(246 246 246 / 0.12));
+    --editor-message-code-inline-font-size: 0.92em;
   }
 
   /* To-dos, measured in ChatGPT's replies: the browser's own 13px box, 0.25em past the text's edge and
@@ -223,35 +213,15 @@
   .style-chatgpt {
     --editor-checklist-checked-background: light-dark(#0075ff, #99c8ff);
     --editor-checklist-check: light-dark(#fff, #3b3b3b);
-  }
-
-  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="checklist_item"] {
-    gap: 8px;
-    padding-inline-start: 0.25em;
-  }
-
-  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] {
-    padding-inline-start: calc(0.25em + 21px);
-  }
-
-  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
-    inset-inline-start: 0.25em;
-  }
-
-  .style-chatgpt [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="checklist-box"] {
-    box-sizing: border-box;
-    width: 13px;
-    height: 13px;
-    margin-block-start: calc((1lh - 13px) / 2);
-    border: 1px solid var(--editor-muted);
-    border-radius: 2px;
-  }
-
-  .style-chatgpt
-    [data-slot="editor-content"]:where(:not([data-unstyled]))
-    :is([data-checked="true"] [data-slot="checklist-text"], .prosemirror-flat-list[data-list-checked] > .list-content > :first-child) {
-    color: inherit;
-    text-decoration: none;
+    --editor-checklist-inset: 0.25em;
+    --editor-checklist-gap: 8px;
+    --editor-checklist-size: 13px;
+    --editor-checklist-offset-y: 0px;
+    --editor-checklist-border-width: 1px;
+    --editor-checklist-border: var(--editor-muted);
+    --editor-checklist-radius: 2px;
+    --editor-checklist-checked-foreground: currentColor;
+    --editor-checklist-checked-decoration: none;
   }
 
   /* Inside the box, as ChatGPT draws what is typed there (a reply keeps the page's look): a heading at
@@ -277,17 +247,14 @@
     --editor-composer-list-item-gap: 0px;
   }
 
-  .style-chatgpt [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) :not(pre) > code {
-    border-radius: 2px;
-    background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
-    font-size: 1em;
+  .style-chatgpt {
+    --editor-composer-code-inline-radius: 2px;
+    --editor-composer-code-inline-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.1));
+    --editor-composer-code-inline-font-size: 1em;
   }
 
-  /* ChatGPT's code is 20px on its first line and 18px on each after: its `pre` is 20, its `code` 18. An
-   * inline `code` would keep the `pre`'s 20px strut on every line, so it is a block at least a line tall. */
-  .style-chatgpt [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) pre > code {
-    display: block;
-    min-height: 20px;
-    line-height: 18px;
+  /* ChatGPT's code is 20px on its first line and 18px on each after: its `pre` is 20, its `code` 18. */
+  .style-chatgpt {
+    --editor-composer-code-text-line-height: 18px;
   }
 }

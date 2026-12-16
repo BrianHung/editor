@@ -39,6 +39,14 @@
     margin-block-start: var(--editor-message-block-gap, var(--editor-block-gap));
   }
 
+  /* Code in a line, as the page's unless --editor-message-code-inline-radius, -padding, -background or -font-size say. */
+  :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
+    border-radius: var(--editor-message-code-inline-radius, var(--editor-code-inline-radius));
+    padding: var(--editor-message-code-inline-padding, var(--editor-code-inline-padding));
+    background: var(--editor-message-code-inline-background, var(--editor-code-inline-background, var(--editor-code-background)));
+    font-size: var(--editor-message-code-inline-font-size, var(--editor-code-inline-font-size, 0.85em));
+  }
+
   /* After the last character while more is coming: a dot that pulses, still where motion is reduced. */
   :where([data-slot="message-caret"]) {
     display: inline-block;

@@ -227,8 +227,13 @@ export function MenuSkeleton({ rows = [0.55, 0.9, 0.7] }: { rows?: readonly numb
   );
 }
 
+/**
+ * A section's heading: --editor-menu-group-label-padding (the first section's,
+ * --editor-menu-first-group-label-padding), and, where --editor-menu-group-label-position is sticky,
+ * held at the list's top over --editor-menu-group-label-background as the list scrolls.
+ */
 const groupLabel =
-  "p-[var(--editor-menu-group-label-padding,var(--editor-menu-group-label-padding-top,6px)_var(--editor-menu-item-padding-x)_4px)] [font-weight:var(--editor-menu-group-label-weight)] text-(length:--editor-menu-group-label-size) text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))] leading-[var(--editor-menu-group-label-line-height,1.2)] [display:var(--editor-menu-group-label-display)]";
+  "p-[var(--editor-menu-group-label-padding,var(--editor-menu-group-label-padding-top,6px)_var(--editor-menu-item-padding-x)_4px)] in-[[data-slot=autocomplete-group]:first-child]:p-[var(--editor-menu-first-group-label-padding,var(--editor-menu-group-label-padding,var(--editor-menu-group-label-padding-top,6px)_var(--editor-menu-item-padding-x)_4px))] [position:var(--editor-menu-group-label-position,static)] top-0 z-1 bg-[var(--editor-menu-group-label-background,transparent)] [font-weight:var(--editor-menu-group-label-weight)] text-(length:--editor-menu-group-label-size) text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))] leading-[var(--editor-menu-group-label-line-height,1.2)] [display:var(--editor-menu-group-label-display)]";
 
 /** Rows a slow source's section shows while it searches, from `AutocompleteMenu.Pending` with a `section`. */
 interface PendingRows {

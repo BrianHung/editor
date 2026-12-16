@@ -27,7 +27,7 @@
 
 @layer editor-components.base {
   :where([data-slot="editor-content"]:not([data-unstyled])) {
-    min-height: 1lh;
+    min-height: var(--editor-min-height, 1lh);
     outline: none;
     white-space: pre-wrap;
     overflow-wrap: break-word;
@@ -200,9 +200,13 @@
     color: var(--editor-quote-foreground, inherit);
   }
 
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(strong) {
+    font-weight: var(--editor-strong-weight, bolder);
+  }
+
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
     border-radius: var(--editor-code-inline-radius);
-    background: var(--editor-code-background);
+    background: var(--editor-code-inline-background, var(--editor-code-background));
     color: var(--editor-code-foreground);
     padding: var(--editor-code-inline-padding);
     font-family: var(--editor-font-mono);
@@ -228,7 +232,15 @@
     color: inherit;
     padding: 0;
     font-size: 1em;
-    line-height: inherit;
+    line-height: var(--editor-code-text-line-height, inherit);
+  }
+  /* Code's own line height under the block's: the first line keeps the block's, so the code is a block
+     at least that tall, and the block's line height doesn't hold up every line after. */
+  @container editor-content not style(--editor-code-text-line-height: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre > code) {
+      display: block;
+      min-height: var(--editor-code-block-line-height, 1lh);
+    }
   }
   /* Long lines scroll sideways unless the block wraps them (`data-wrap`). */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not([data-wrap])) {
@@ -254,10 +266,14 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
     color: var(--editor-link);
     opacity: var(--editor-link-opacity);
-    text-decoration: underline;
+    font-weight: var(--editor-link-weight, inherit);
+    text-decoration-line: var(--editor-link-decoration, underline);
     text-decoration-color: var(--editor-link-underline, var(--editor-muted));
     text-decoration-thickness: var(--editor-link-underline-thickness);
     text-underline-offset: var(--editor-link-underline-offset);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(a):hover {
+    text-decoration-line: var(--editor-link-hover-decoration, var(--editor-link-decoration, underline));
   }
 
   /*
@@ -546,9 +562,10 @@
     user-select: none;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
-    padding-inline-start: calc(var(--editor-checklist-size) + var(--editor-checklist-gap));
+    padding-inline-start: calc(var(--editor-checklist-inset, 0px) + var(--editor-checklist-size) + var(--editor-checklist-gap));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
+    inset-inline-start: var(--editor-checklist-inset, 0px);
     justify-content: flex-start;
     width: auto;
   }
@@ -668,8 +685,9 @@
   }
   /* A to-do's box and its ticked text, as a to-do block's; a toggle's arrow, as a toggle list's. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
-    color: var(--editor-muted);
-    text-decoration: line-through;
+    color: var(--editor-checklist-checked-foreground, var(--editor-muted));
+    text-decoration: var(--editor-checklist-checked-decoration, line-through);
+    opacity: var(--editor-checklist-checked-opacity, 1);
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(.prosemirror-flat-list[data-list-kind="toggle"])
@@ -913,10 +931,15 @@
     display: flex;
     align-items: flex-start;
     gap: var(--editor-checklist-gap);
+    padding-inline-start: var(--editor-checklist-inset, 0px);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
+    padding-inline-start: calc(var(--editor-block-padding-inline) + var(--editor-checklist-inset, 0px));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
     position: relative;
     flex: none;
+    box-sizing: border-box;
     margin-block-start: calc((1lh - var(--editor-checklist-size)) / 2 + var(--editor-checklist-offset-y));
     width: var(--editor-checklist-size);
     height: var(--editor-checklist-size);
@@ -948,8 +971,9 @@
     min-width: 0;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
-    color: var(--editor-muted);
-    text-decoration: line-through;
+    color: var(--editor-checklist-checked-foreground, var(--editor-muted));
+    text-decoration: var(--editor-checklist-checked-decoration, line-through);
+    opacity: var(--editor-checklist-checked-opacity, 1);
   }
   @container style(--editor-list-markers: boxed) {
     :where([data-slot="editor-content"]:not([data-unstyled]))
@@ -2271,6 +2295,14 @@
   }
   :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
     margin-block-start: var(--editor-message-block-gap, var(--editor-block-gap));
+  }
+
+  /* Code in a line, as the page's unless --editor-message-code-inline-radius, -padding, -background or -font-size say. */
+  :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
+    border-radius: var(--editor-message-code-inline-radius, var(--editor-code-inline-radius));
+    padding: var(--editor-message-code-inline-padding, var(--editor-code-inline-padding));
+    background: var(--editor-message-code-inline-background, var(--editor-code-inline-background, var(--editor-code-background)));
+    font-size: var(--editor-message-code-inline-font-size, var(--editor-code-inline-font-size, 0.85em));
   }
 
   /* After the last character while more is coming: a dot that pulses, still where motion is reduced. */

@@ -29,7 +29,7 @@
 
 @layer editor-components.base {
   :where([data-slot="editor-content"]:not([data-unstyled])) {
-    min-height: 1lh;
+    min-height: var(--editor-min-height, 1lh);
     outline: none;
     white-space: pre-wrap;
     overflow-wrap: break-word;
@@ -202,9 +202,13 @@
     color: var(--editor-quote-foreground, inherit);
   }
 
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(strong) {
+    font-weight: var(--editor-strong-weight, bolder);
+  }
+
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
     border-radius: var(--editor-code-inline-radius);
-    background: var(--editor-code-background);
+    background: var(--editor-code-inline-background, var(--editor-code-background));
     color: var(--editor-code-foreground);
     padding: var(--editor-code-inline-padding);
     font-family: var(--editor-font-mono);
@@ -230,7 +234,15 @@
     color: inherit;
     padding: 0;
     font-size: 1em;
-    line-height: inherit;
+    line-height: var(--editor-code-text-line-height, inherit);
+  }
+  /* Code's own line height under the block's: the first line keeps the block's, so the code is a block
+     at least that tall, and the block's line height doesn't hold up every line after. */
+  @container editor-content not style(--editor-code-text-line-height: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre > code) {
+      display: block;
+      min-height: var(--editor-code-block-line-height, 1lh);
+    }
   }
   /* Long lines scroll sideways unless the block wraps them (`data-wrap`). */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:not([data-wrap])) {
@@ -256,10 +268,14 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
     color: var(--editor-link);
     opacity: var(--editor-link-opacity);
-    text-decoration: underline;
+    font-weight: var(--editor-link-weight, inherit);
+    text-decoration-line: var(--editor-link-decoration, underline);
     text-decoration-color: var(--editor-link-underline, var(--editor-muted));
     text-decoration-thickness: var(--editor-link-underline-thickness);
     text-underline-offset: var(--editor-link-underline-offset);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(a):hover {
+    text-decoration-line: var(--editor-link-hover-decoration, var(--editor-link-decoration, underline));
   }
 
   /*

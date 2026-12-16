@@ -50,9 +50,10 @@
     user-select: none;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) {
-    padding-inline-start: calc(var(--editor-checklist-size) + var(--editor-checklist-gap));
+    padding-inline-start: calc(var(--editor-checklist-inset, 0px) + var(--editor-checklist-size) + var(--editor-checklist-gap));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="task"]) > :where(.list-marker) {
+    inset-inline-start: var(--editor-checklist-inset, 0px);
     justify-content: flex-start;
     width: auto;
   }
@@ -172,8 +173,9 @@
   }
   /* A to-do's box and its ticked text, as a to-do block's; a toggle's arrow, as a toggle list's. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-checked]) > :where(.list-content) > :where(:first-child) {
-    color: var(--editor-muted);
-    text-decoration: line-through;
+    color: var(--editor-checklist-checked-foreground, var(--editor-muted));
+    text-decoration: var(--editor-checklist-checked-decoration, line-through);
+    opacity: var(--editor-checklist-checked-opacity, 1);
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(.prosemirror-flat-list[data-list-kind="toggle"])
@@ -417,10 +419,15 @@
     display: flex;
     align-items: flex-start;
     gap: var(--editor-checklist-gap);
+    padding-inline-start: var(--editor-checklist-inset, 0px);
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
+    padding-inline-start: calc(var(--editor-block-padding-inline) + var(--editor-checklist-inset, 0px));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-box"]) {
     position: relative;
     flex: none;
+    box-sizing: border-box;
     margin-block-start: calc((1lh - var(--editor-checklist-size)) / 2 + var(--editor-checklist-offset-y));
     width: var(--editor-checklist-size);
     height: var(--editor-checklist-size);
@@ -452,8 +459,9 @@
     min-width: 0;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-checked="true"] [data-slot="checklist-text"]) {
-    color: var(--editor-muted);
-    text-decoration: line-through;
+    color: var(--editor-checklist-checked-foreground, var(--editor-muted));
+    text-decoration: var(--editor-checklist-checked-decoration, line-through);
+    opacity: var(--editor-checklist-checked-opacity, 1);
   }
   @container style(--editor-list-markers: boxed) {
     :where([data-slot="editor-content"]:not([data-unstyled]))
