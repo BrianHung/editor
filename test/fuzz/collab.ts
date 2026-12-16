@@ -178,9 +178,8 @@ export const automerge: Binding = {
   // draws a mark across blocks into an invalid list.
   blocks: false,
   // And among three peers, a mark toggled while two others' typing in its block is in flight is
-  // drawn with the text out of order: the replica holds "Tcccccchree", the editor "Threcccccce"
-  // (SEED=104 at FUZZ_RUNS=200). The editor shows what the binding patches in; this code only
-  // tags those transactions as remote.
+  // drawn with the text out of order (docs/upstream/automerge-prosemirror-marks.md, and the
+  // test.fails repro in automerge-marks.test.ts).
   markPeers: 2,
   peers(count) {
     const { schema } = basicSchemaAdapter;
