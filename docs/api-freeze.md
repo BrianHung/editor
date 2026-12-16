@@ -285,6 +285,10 @@ hand-written form outside core.
 | code-block, extensions, toc, block-ids | (none) | `codeBlockAttrsOf`, `headingAttrsOf`, `orderedListAttrsOf`, `flatListAttrsOf`, `checklistAttrsOf`, `calloutAttrsOf`, `linkAttrsOf`, `colorAttrsOf`, `tableOfContentsAttrsOf`, `blockIdOf` | Each node or mark type's reader, for code outside its package (the registry's block menu and page editor). |
 | extensions/flat-list | `data-list-collapsed` read from pasted HTML and written to copied HTML | neither | Folding is the editor's own state, not the attribute; before launch there is no document that needs it. |
 | react | untracked undo, redo and Enter replayed as a keydown (⌘Z, built from a second test of the platform) | replayed through `undo`, `redo` and `enter` | An app that rebinds undo (`undo.bind(["Mod-u"])`) kept its replay. |
+| registry/slash-menu | `keysOf(shortcut)` | removed: `keyLabels(shortcut)` from `editor-tooltip` | It shadowed core's `keysOf(state, command)` with another meaning, and only renamed `keyLabels`. |
+| registry/slash-menu | `runBlock` dispatched the `/query`'s deletion, then ran the command | one transaction, `sequence(deleteRange, command)`; a command that doesn't apply still clears the query | One undo takes the block and the query back together. |
+| registry/formatting-toolbar | `BlockMenu`'s props inline | `BlockMenuProps` | Its props as a type to extend, as the other parts have. |
+| registry/editor-menu | `data-menu` read through a cast | `EditorMenuContentProps["data-menu"]` | The menu's name, which scopes its tokens, is a typed prop. |
 
 ## Kept
 

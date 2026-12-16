@@ -1027,6 +1027,7 @@
       "registryDependencies": [
         "@editor/init",
         "utils",
+        "@editor/editor-menu",
         "@editor/autocomplete-menu",
         "@editor/emoji-menu",
         "@editor/link-popover",
@@ -1054,6 +1055,7 @@
       "registryDependencies": [
         "@editor/init",
         "utils",
+        "@editor/editor-menu",
         "@editor/message-composer"
       ],
       "files": [

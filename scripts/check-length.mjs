@@ -28,7 +28,13 @@ function nameOf(node) {
 
 const found = new Map();
 for (const file of files) {
-  const source = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const source = ts.createSourceFile(
+    file,
+    readFileSync(file, "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+    file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+  );
   const line = (pos) => source.getLineAndCharacterOfPosition(pos).line + 1;
   const visit = (node, outer) => {
     let inner = outer;
