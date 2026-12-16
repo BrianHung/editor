@@ -421,3 +421,15 @@ test("with prosemirror-collab, accepting the base's only removed block while a p
   expect(a!.state.doc.toJSON()).toEqual(b!.state.doc.toJSON());
   expect(changesOf(a!.state).map((c) => c.id)).toEqual(["changed:0:0"]);
 });
+
+// prosemirror-transform inverts an AddMarkStep over text that had the same mark type with other
+// attributes into a step whose map is empty; the review reads where it wrote all the same.
+test("after undoing a link put over another link, the review shows no change", () => {
+  current = setup(union(defineBasicExtension(), defineReview(), defineMode({ mode: "edit" })), '<p><a href="https://a.example">ab</a>c</p>');
+  const { view, run } = current;
+  run(showReview('<p><a href="https://a.example">ab</a>c</p>'));
+  view.dispatch(view.state.tr.addMark(1, 4, view.state.schema.marks.link!.create({ href: "https://b.example" })));
+  expect(changesOf(view.state)).toHaveLength(1);
+  run(undo);
+  expect(changesOf(view.state)).toEqual([]);
+});
