@@ -2,6 +2,7 @@ import { facetValue } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import { uploadPresence } from "./presence";
 import { mediaKey, uploadOf } from "./state";
+import { optionalTextAttr } from "./schema";
 
 /* What a block filling in from a file shows: this peer's upload, or another's as presence says. */
 
@@ -44,10 +45,10 @@ export function mediaUploadAt(state: EditorState, pos: number): MediaUploadState
       progress: local.failed ? null : local.progress,
     };
   const node = state.doc.nodeAt(pos);
-  const id: unknown = node?.attrs.upload;
-  if (!node || typeof id !== "string") return null;
-  const name: unknown = node.attrs.uploadName;
+  const id = node && optionalTextAttr(node, "upload");
+  if (!node || id === null) return null;
+  const name = optionalTextAttr(node, "uploadName");
   const peers = mediaKey.getState(state)?.peers;
   const status = !facetValue(state, uploadPresence) ? "stale" : peers ? (peers.get(id) ?? "stale") : "uploading";
-  return { status, local: false, name: typeof name === "string" ? name : null, preview: null, progress: null };
+  return { status, local: false, name, preview: null, progress: null };
 }

@@ -1,8 +1,8 @@
-import { defineNodes, union } from "@editor-components/core";
+import { attrsReader, defineNodes, union } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
 import { insertMedia } from "./commands";
-import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
+import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { defineMediaBlock, isFileURL, isSafeMediaSrc } from "./blocks";
 import type { MediaFileOptions } from "./spec";
 import { measureVideo } from "./measure";
@@ -11,16 +11,21 @@ import {
   type MediaAttrs,
   type MediaWidth,
   mediaAttrs,
-  mediaAttrsOf,
   mediaFigureAttrs,
-  optionalTextAttr,
   parseMediaFigure,
   parseMediaWidth,
-  textAttr,
   parseUpload,
   uploadAttrs,
   uploadDOMAttrs,
 } from "./schema";
+
+const videoAttrSpecs = {
+  src: { default: "", validate: "string" },
+  poster: { default: null, validate: "string|null" },
+  title: { default: null, validate: "string|null" },
+  ...mediaAttrs,
+  ...uploadAttrs,
+} as const satisfies Record<string, AttributeSpec>;
 
 /** A video's attributes, as they are in its JSON. */
 export interface VideoAttrs extends MediaAttrs {
@@ -36,13 +41,7 @@ export interface VideoAttrs extends MediaAttrs {
 }
 
 /** A video block's attributes, typed. */
-export const videoAttrsOf = (node: Node): VideoAttrs => ({
-  ...mediaAttrsOf(node),
-  src: textAttr(node, "src"),
-  poster: optionalTextAttr(node, "poster"),
-  title: optionalTextAttr(node, "title"),
-  upload: optionalTextAttr(node, "upload"),
-});
+export const videoAttrsOf: (node: Node) => VideoAttrs = attrsReader(videoAttrSpecs);
 
 /** A link to a video file, by its extension (`.mp4`, `.webm`, `.mov`…), or a `data:video` URL. */
 const isVideoURL = (text: string): boolean => isFileURL(text, "video", ["mp4", "m4v", "webm", "ogv", "ogg", "mov"]) && isSafeMediaSrc(text, "video");
@@ -74,13 +73,7 @@ export const videoNode: NodeSpec = {
   defining: true,
   selectable: true,
   draggable: true,
-  attrs: {
-    src: { default: "", validate: "string" },
-    poster: { default: null, validate: "string|null" },
-    title: { default: null, validate: "string|null" },
-    ...mediaAttrs,
-    ...uploadAttrs,
-  },
+  attrs: videoAttrSpecs,
   parseDOM: [
     {
       tag: "figure[data-node=video]",

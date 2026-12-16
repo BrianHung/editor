@@ -3,7 +3,7 @@ import * as _editor_components_core from "@editor-components/core";
 import { Extension } from "@editor-components/core";
 import { EditorState, Command, Transaction } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
-import { AttributeSpec, Node } from "prosemirror-model";
+import { Node } from "prosemirror-model";
 interface MediaUploadProgress {
     loaded: number;
     total: number;
@@ -55,9 +55,34 @@ interface MediaAttrs {
     align: MediaAlign;
     aspectRatio: number | null;
 }
+declare function validWidth(value: unknown): asserts value is MediaWidth;
+declare function validAlign(value: unknown): asserts value is MediaAlign;
+declare function validAspectRatio(value: unknown): asserts value is number | null;
+declare const mediaAttrs: {
+    readonly width: {
+        readonly default: null;
+        readonly validate: typeof validWidth;
+    };
+    readonly align: {
+        readonly default: "center";
+        readonly validate: typeof validAlign;
+    };
+    readonly aspectRatio: {
+        readonly default: null;
+        readonly validate: typeof validAspectRatio;
+    };
+};
 declare const mediaAttrsOf: (node: Node) => MediaAttrs;
-declare const mediaAttrs: Record<keyof MediaAttrs, AttributeSpec>;
-declare const uploadAttrs: Record<"upload" | "uploadName", AttributeSpec>;
+declare const uploadAttrs: {
+    readonly upload: {
+        readonly default: null;
+        readonly validate: "string|null";
+    };
+    readonly uploadName: {
+        readonly default: null;
+        readonly validate: "string|null";
+    };
+};
 declare const parseMediaSize: (value: string | null) => number | null;
 declare const parseMediaWidth: (value: string | null) => MediaWidth;
 declare const parseMediaAlign: (value: string | null) => MediaAlign;

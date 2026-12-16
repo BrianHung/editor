@@ -18,7 +18,7 @@ import type { EditorView } from "prosemirror-view";
 import { isMedia, type MediaBlockSpec, mediaSpec } from "./spec";
 import { isCopiedImage, pastedURL, pasteMediaURL } from "./paste";
 import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./presence";
-import { optionalTextAttr } from "./schema";
+import { mediaAttrsOf, optionalTextAttr, textAttr } from "./schema";
 import {
   addUploads,
   blockOfUpload,
@@ -58,7 +58,7 @@ function locate(upload: Upload, tr: Transaction, state: EditorState): Upload | n
   const mapped = changedMapping(tr).mapResult(upload.pos);
   const node = mapped.deleted ? null : state.doc.nodeAt(mapped.pos);
   if (upload.failed && upload.before) return node && isMedia(state, node) ? { ...upload, pos: mapped.pos } : null;
-  if (node?.attrs.upload === upload.id) return mapped.pos === upload.pos ? upload : { ...upload, pos: mapped.pos };
+  if (node && optionalTextAttr(node, "upload") === upload.id) return mapped.pos === upload.pos ? upload : { ...upload, pos: mapped.pos };
   const pos = blockOfUpload(state.doc, upload.id);
   return pos === null ? null : { ...upload, pos };
 }
@@ -169,8 +169,8 @@ export const measureMedia = transactionListeners.of(({ transactions, state, view
   if (!ranges.length || !media) return;
   const { measuring, measures } = media;
   blocksIn(state, ranges, (node, _pos, spec) => {
-    const src = node.attrs[spec.source ?? "src"];
-    if (!spec.measure || node.attrs.aspectRatio !== null || node.attrs.upload || typeof src !== "string" || !src || measuring.has(src)) return;
+    const src = textAttr(node, spec.source ?? "src");
+    if (!spec.measure || mediaAttrsOf(node).aspectRatio !== null || optionalTextAttr(node, "upload") || !src || measuring.has(src)) return;
     measuring.add(src);
     spec.measure(src, { ownerDocument: view.dom.ownerDocument, signal: measures.signal }).then(
       (size) => {
@@ -188,7 +188,7 @@ function applySize(view: EditorView, src: string, size: { width: number; height:
   const tr = view.state.tr;
   view.state.doc.descendants((node, pos) => {
     const spec = mediaSpec(view.state, node.type.name);
-    if (spec && node.attrs[spec.source ?? "src"] === src && node.attrs.aspectRatio === null) setAttrs(tr, pos, sizeAttrs(node, size, spec));
+    if (spec && textAttr(node, spec.source ?? "src") === src && mediaAttrsOf(node).aspectRatio === null) setAttrs(tr, pos, sizeAttrs(node, size, spec));
     return node.isBlock && !node.isTextblock;
   });
   if (tr.docChanged) view.dispatch(skipHistory(allowDocChange(tr)));

@@ -1,3 +1,4 @@
+import { attrsReader } from "@editor-components/core";
 import type { AttributeSpec, Node } from "prosemirror-model";
 
 /**
@@ -17,8 +18,9 @@ const isPositive = (value: unknown): value is number => typeof value === "number
 const isMediaWidth = (value: unknown): value is MediaWidth => value === null || isPositive(value) || isPercent(value);
 
 /*
- * Attributes read from a node, typed. ProseMirror keeps them as `any`; the schema's `validate` keeps
- * them the shape these return, and a node without one (another type) gets its default.
+ * An attribute of a node of any type, which may not have it: a media block's source, named by its
+ * spec, or the upload a block of any kind may hold. A node of a known type reads through its
+ * `…AttrsOf` instead.
  */
 
 /** A string attribute, or `""`. */
@@ -58,51 +60,46 @@ export interface MediaAttrs {
   aspectRatio: number | null;
 }
 
-/** A media block's `width`, `align` and `aspectRatio`. */
-export const mediaAttrsOf = (node: Node): MediaAttrs => {
-  const { width, align, aspectRatio } = node.attrs;
-  return {
-    width: isMediaWidth(width) ? width : null,
-    align: isMediaAlign(align) ? align : "center",
-    aspectRatio: isPositive(aspectRatio) ? aspectRatio : null,
-  };
-};
+/* ProseMirror's `validate` for each, typed as an assertion, so `attrsReader` reads the type it allows. */
+
+function validWidth(value: unknown): asserts value is MediaWidth {
+  if (!isMediaWidth(value)) throw new RangeError(`Unknown media width: ${String(value)}`);
+}
+
+function validAlign(value: unknown): asserts value is MediaAlign {
+  if (!isMediaAlign(value)) throw new RangeError(`Unknown media alignment: ${String(value)}`);
+}
+
+function validAspectRatio(value: unknown): asserts value is number | null {
+  if (value !== null && !isPositive(value)) throw new RangeError(`Unknown media aspect ratio: ${String(value)}`);
+}
 
 /** `width`, `align` and `aspectRatio`, for a media block's `attrs`: `attrs: { src: …, ...mediaAttrs }`. */
-export const mediaAttrs: Record<keyof MediaAttrs, AttributeSpec> = {
-  width: {
-    default: null,
-    validate: (value) => {
-      if (!isMediaWidth(value)) throw new RangeError(`Unknown media width: ${String(value)}`);
-    },
-  },
-  align: {
-    default: "center",
-    validate: (value) => {
-      if (!isMediaAlign(value)) throw new RangeError(`Unknown media alignment: ${String(value)}`);
-    },
-  },
-  aspectRatio: {
-    default: null,
-    validate: (value) => {
-      if (value !== null && !isPositive(value)) throw new RangeError(`Unknown media aspect ratio: ${String(value)}`);
-    },
-  },
-};
+export const mediaAttrs = {
+  width: { default: null, validate: validWidth },
+  align: { default: "center", validate: validAlign },
+  aspectRatio: { default: null, validate: validAspectRatio },
+} as const satisfies Record<keyof MediaAttrs, AttributeSpec>;
+
+/** A media block's `width`, `align` and `aspectRatio`. */
+export const mediaAttrsOf: (node: Node) => MediaAttrs = attrsReader(mediaAttrs);
 
 /** `upload` and `uploadName`, what a block keeps of an upload into it, so every peer sees it. */
-export const uploadAttrs: Record<"upload" | "uploadName", AttributeSpec> = {
+export const uploadAttrs = {
   upload: { default: null, validate: "string|null" },
   uploadName: { default: null, validate: "string|null" },
-};
+} as const satisfies Record<"upload" | "uploadName", AttributeSpec>;
+
+const uploadAttrsOf = attrsReader(uploadAttrs);
 
 /**
  * A block's upload as its element's `data-upload` and `data-upload-name`: the clipboard holds HTML,
  * so a copy of a block still uploading reads back as one, and takes the file when it lands.
  */
-export function uploadDOMAttrs({ attrs }: Node): Record<string, string> {
-  if (typeof attrs.upload !== "string") return {};
-  return typeof attrs.uploadName === "string" ? { "data-upload": attrs.upload, "data-upload-name": attrs.uploadName } : { "data-upload": attrs.upload };
+export function uploadDOMAttrs(node: Node): Record<string, string> {
+  const { upload, uploadName } = uploadAttrsOf(node);
+  if (upload === null) return {};
+  return uploadName === null ? { "data-upload": upload } : { "data-upload": upload, "data-upload-name": uploadName };
 }
 
 /** A block's `upload` and `uploadName` from its element's `data-upload` and `data-upload-name`. */

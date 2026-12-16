@@ -1,10 +1,18 @@
-import { defineNodes, Priority, union, withPriority } from "@editor-components/core";
+import { attrsReader, defineNodes, Priority, union, withPriority } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { insertMedia } from "./commands";
-import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
+import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
 import { defineMediaBlock, isSafeMediaSrc } from "./blocks";
 import type { MediaFileOptions } from "./spec";
-import { optionalNumberAttr, optionalTextAttr, parseUpload, textAttr, uploadAttrs, uploadDOMAttrs } from "./schema";
+import { parseUpload, uploadAttrs, uploadDOMAttrs } from "./schema";
+
+const fileAttrSpecs = {
+  src: { default: "", validate: "string" },
+  name: { default: "", validate: "string" },
+  size: { default: null, validate: "number|null" },
+  mimeType: { default: null, validate: "string|null" },
+  ...uploadAttrs,
+} as const satisfies Record<string, AttributeSpec>;
 
 /** A file block's attributes, as they are in its JSON. */
 export interface FileAttrs {
@@ -37,13 +45,7 @@ const byteSize = (value: string | null) => {
 };
 
 /** A file block's attributes, typed. */
-export const fileAttrsOf = (node: Node): FileAttrs => ({
-  src: textAttr(node, "src"),
-  name: textAttr(node, "name"),
-  size: optionalNumberAttr(node, "size"),
-  mimeType: optionalTextAttr(node, "mimeType"),
-  upload: optionalTextAttr(node, "upload"),
-});
+export const fileAttrsOf: (node: Node) => FileAttrs = attrsReader(fileAttrSpecs);
 
 /**
  * A file on its own line: an atom with `src`, `name`, `size` and `mimeType`. In HTML it is
@@ -55,13 +57,7 @@ export const fileNode: NodeSpec = {
   atom: true,
   selectable: true,
   draggable: true,
-  attrs: {
-    src: { default: "", validate: "string" },
-    name: { default: "", validate: "string" },
-    size: { default: null, validate: "number|null" },
-    mimeType: { default: null, validate: "string|null" },
-    ...uploadAttrs,
-  },
+  attrs: fileAttrSpecs,
   parseDOM: [
     {
       tag: "div[data-node=file]",
@@ -87,7 +83,7 @@ export const fileNode: NodeSpec = {
     if (mimeType) attrs["data-mime-type"] = mimeType;
     return ["div", attrs, ["a", { ...(isSafeMediaSrc(src) ? { href: src } : {}), download: name }, name || src]];
   },
-  leafText: (node) => textAttr(node, "name"),
+  leafText: (node) => fileAttrsOf(node).name,
 };
 
 /** A file's attributes, from the file itself: its name, size and type. */

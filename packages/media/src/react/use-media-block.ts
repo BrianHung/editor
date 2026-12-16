@@ -9,7 +9,7 @@ import {
   retryMediaUpload,
   setMediaAttrs,
 } from "@editor-components/media";
-import { mediaPickerOf, mediaUploadAt, spansWidth } from "#internal";
+import { mediaPickerOf, mediaUploadAt, optionalNumberAttr, spansWidth } from "#internal";
 import { shallowEqual, useEditable, useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
@@ -159,7 +159,7 @@ export function useMediaBlockState({
 
   const { width, align, aspectRatio } = mediaAttrsOf(node);
   // An embed has a height of its own; other blocks take theirs from their width and shape.
-  const height = typeof node.attrs.height === "number" ? node.attrs.height : null;
+  const height = optionalNumberAttr(node, "height");
   const spans = spansWidth(node.attrs);
   /** Its width in pixels, when it has one; a share of the column is measured instead. */
   const px = typeof width === "number" ? width : null;

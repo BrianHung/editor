@@ -1,4 +1,4 @@
-import { isSafeMediaSrc, parseMediaAlign, parseMediaWidth } from "@editor-components/media";
+import { isSafeMediaSrc, mediaAttrsOf, parseMediaAlign, parseMediaWidth } from "@editor-components/media";
 import {
   container,
   defineMarkdown,
@@ -22,7 +22,10 @@ function imageMarkdown(state: MarkdownSerializerState, { src, alt, title }: Node
 }
 
 /** Whether an image block is written as a figure: it has a caption, a width or an alignment. */
-const isFigure = (node: Node) => node.content.size > 0 || node.attrs.width !== null || node.attrs.align !== "center";
+const isFigure = (node: Node) => {
+  const { width, align } = mediaAttrsOf(node);
+  return node.content.size > 0 || width !== null || align !== "center";
+};
 
 /** An alignment other than the default, which is left out. */
 const alignOf = (align: string) => (align === "center" ? null : align);

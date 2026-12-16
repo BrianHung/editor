@@ -1,14 +1,6 @@
-import {
-  type MediaAttrs,
-  type MediaWidth,
-  mediaAttrs,
-  mediaAttrsOf,
-  mediaFigureAttrs,
-  parseMediaFigure,
-  parseMediaSize,
-  parseMediaWidth,
-} from "@editor-components/media";
-import { type DOMOutputSpec, DOMSerializer, type Node, type NodeSpec } from "prosemirror-model";
+import { type MediaAttrs, type MediaWidth, mediaAttrs, mediaFigureAttrs, parseMediaFigure, parseMediaSize, parseMediaWidth } from "@editor-components/media";
+import { attrsReader } from "@editor-components/core";
+import { type AttributeSpec, type DOMOutputSpec, DOMSerializer, type Node, type NodeSpec } from "prosemirror-model";
 import {
   bookmarkPicture,
   EMBED_REFERRER_POLICY,
@@ -51,23 +43,33 @@ declare module "@editor-components/media" {
   }
 }
 
-const text = (value: unknown): string | null => (typeof value === "string" ? value : null);
+/** The link an embed and a bookmark both hold. */
+const urlAttrs = { url: { default: "", validate: "string" } } as const satisfies Record<string, AttributeSpec>;
+
+const urlAttrsOf = attrsReader(urlAttrs);
+
+/** The link of an embed or a bookmark. */
+export const linkedURLOf = (node: Node): string => urlAttrsOf(node).url;
+
+const embedAttrs = {
+  ...urlAttrs,
+  ...mediaAttrs,
+  height: { default: null, validate: "number|null" },
+} as const satisfies Record<string, AttributeSpec>;
+
+const bookmarkAttrs = {
+  ...urlAttrs,
+  title: { default: null, validate: "string|null" },
+  description: { default: null, validate: "string|null" },
+  image: { default: null, validate: "string|null" },
+  icon: { default: null, validate: "string|null" },
+} as const satisfies Record<string, AttributeSpec>;
 
 /** An embed's attributes, typed. */
-export const embedAttrsOf = (node: Node): EmbedAttrs => ({
-  ...mediaAttrsOf(node),
-  url: text(node.attrs.url) ?? "",
-  height: typeof node.attrs.height === "number" ? node.attrs.height : null,
-});
+export const embedAttrsOf: (node: Node) => EmbedAttrs = attrsReader(embedAttrs);
 
 /** A bookmark's attributes, typed. */
-export const bookmarkAttrsOf = (node: Node): BookmarkAttrs => ({
-  url: text(node.attrs.url) ?? "",
-  title: text(node.attrs.title),
-  description: text(node.attrs.description),
-  image: text(node.attrs.image),
-  icon: text(node.attrs.icon),
-});
+export const bookmarkAttrsOf: (node: Node) => BookmarkAttrs = attrsReader(bookmarkAttrs);
 
 const safe = (value: string | null): string | null => (value && isSafeEmbedSrc(value) ? value : null);
 
@@ -81,11 +83,7 @@ export const embedSpec: NodeSpec = {
   defining: true,
   selectable: true,
   draggable: true,
-  attrs: {
-    url: { default: "", validate: "string" },
-    ...mediaAttrs,
-    height: { default: null, validate: "number|null" },
-  },
+  attrs: embedAttrs,
   parseDOM: [
     {
       tag: "figure[data-node=embed]",
@@ -154,13 +152,7 @@ export const bookmarkSpec: NodeSpec = {
   defining: true,
   selectable: true,
   draggable: true,
-  attrs: {
-    url: { default: "", validate: "string" },
-    title: { default: null, validate: "string|null" },
-    description: { default: null, validate: "string|null" },
-    image: { default: null, validate: "string|null" },
-    icon: { default: null, validate: "string|null" },
-  },
+  attrs: bookmarkAttrs,
   parseDOM: [
     {
       tag: "figure[data-node=bookmark]",

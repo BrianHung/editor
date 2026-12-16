@@ -6,6 +6,7 @@ import { type MediaBlockSpec, type MediaSize, mediaSpec } from "./spec";
 import { type UploadPresence, type UploadPresenceStatus, uploadPresence } from "./presence";
 import { findUpload, mediaKey, type Upload, uploadDone, uploadFailed, uploadProgress, uploadSettled } from "./state";
 import { type MediaUploadProgress, uploaderOf } from "./uploader";
+import { mediaAttrsOf, optionalTextAttr } from "./schema";
 
 /*
  * The uploads a view runs, beside it rather than in its state: their aborts and files, who waits for
@@ -29,7 +30,7 @@ const SETTLE_GRACE = 5_000;
 export function sizeAttrs(node: Node, { width, height }: MediaSize, spec?: MediaBlockSpec): Record<string, unknown> {
   if (!("aspectRatio" in node.attrs) || !(width > 0) || !(height > 0)) return {};
   const attrs: Record<string, unknown> = { aspectRatio: Math.round((width / height) * 10000) / 10000 };
-  if (!spec?.naturalWidth && "width" in node.attrs && node.attrs.width === null) attrs.width = Math.round(width);
+  if (!spec?.naturalWidth && "width" in node.attrs && mediaAttrsOf(node).width === null) attrs.width = Math.round(width);
   return attrs;
 }
 
@@ -93,7 +94,7 @@ function writeShape(batch: Batch, { upload, node, spec }: Found, size: MediaSize
 function holdersOf(doc: Node, upload: Upload): number[] {
   const holders = [upload.pos];
   doc.descendants((child, pos) => {
-    if (pos !== upload.pos && child.attrs.upload === upload.id) holders.push(pos);
+    if (pos !== upload.pos && optionalTextAttr(child, "upload") === upload.id) holders.push(pos);
     return !child.isTextblock;
   });
   return holders;

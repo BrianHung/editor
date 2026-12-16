@@ -86,3 +86,4 @@ export { addAttrs } from "./schema";
 export { pluginViewOf, ViewPlugin } from "./plugin-view";
 export { isInCode, leafText, pasteOneLine, textSlice } from "./text";
 export { randomId } from "./id";
+export { type AttrsOf, type AttrType, attrsReader } from "./attrs";

@@ -2,6 +2,7 @@ import { addEffects, defineEffect, mapPosOrNull } from "@editor-components/core"
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import type { UploadPresenceStatus } from "./presence";
+import { optionalTextAttr } from "./schema";
 
 /** A file this peer is uploading into a block, or failed to. */
 export interface Upload {
@@ -67,8 +68,9 @@ export const uploadAt = (state: EditorState, pos: number): Upload | undefined =>
 
 /** This peer's upload into the block at `pos`: the one there, or, in a copy pasted while it ran, the one whose marker it holds. */
 export function uploadOf(state: EditorState, pos: number): Upload | undefined {
-  const id: unknown = state.doc.nodeAt(pos)?.attrs.upload;
-  return uploadAt(state, pos) ?? (typeof id === "string" ? findUpload(state, id) : undefined);
+  const node = state.doc.nodeAt(pos);
+  const id = node && optionalTextAttr(node, "upload");
+  return uploadAt(state, pos) ?? (id ? findUpload(state, id) : undefined);
 }
 
 /** Where the block holding the upload `id` is in `doc`, or null. */
@@ -76,7 +78,7 @@ export function blockOfUpload(doc: Node, id: string): number | null {
   let found: number | null = null;
   doc.descendants((node, pos) => {
     if (found !== null) return false;
-    if (node.attrs.upload === id) found = pos;
+    if (optionalTextAttr(node, "upload") === id) found = pos;
     return node.isBlock && !node.isTextblock;
   });
   return found;

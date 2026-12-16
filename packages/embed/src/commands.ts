@@ -7,6 +7,7 @@ import type { PastedLink } from "@editor-components/extensions/link";
 import { isCaptioned } from "./plugin";
 import { embedProviders, genericProvider, parseEmbedURL, type ResolvedEmbed, resolveEmbed } from "./providers";
 import type { BookmarkAttrs, EmbedAttrs } from "./schema";
+import { linkedURLOf } from "./schema";
 
 /** The link's frame, from the editor's providers; null when none takes it. */
 export const resolveIn = (state: EditorState, url: string): ResolvedEmbed | null => resolveEmbed(url, facetValue(state, embedProviders));
@@ -73,9 +74,10 @@ export const convertEmbed =
     const at = pos ?? (state.selection instanceof NodeSelection ? state.selection.from : -1);
     const node = at >= 0 ? state.doc.nodeAt(at) : null;
     const type = state.schema.nodes[to];
-    if (!node || !isCaptioned(node) || !type || node.type === type || !node.attrs.url) return false;
-    const resolved = to === "embed" ? resolveIn(state, node.attrs.url) : null;
+    const url = node && linkedURLOf(node);
+    if (!node || !isCaptioned(node) || !type || node.type === type || !url) return false;
+    const resolved = to === "embed" ? resolveIn(state, url) : null;
     if (to === "embed" && !resolved) return false;
-    dispatch?.(convertBlock(closeHistory(state.tr), at, type, resolved ? frameAttrs(resolved) : { url: node.attrs.url }).scrollIntoView());
+    dispatch?.(convertBlock(closeHistory(state.tr), at, type, resolved ? frameAttrs(resolved) : { url }).scrollIntoView());
     return true;
   };
