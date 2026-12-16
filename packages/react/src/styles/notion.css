@@ -644,6 +644,13 @@
     line-height: 20px;
   }
 
+  /* While a comment is written, the text it is on is drawn as commented text, as it will be once sent.
+     The box is in a portal, so it is looked for in the whole document. */
+  :root:has(.style-notion [data-slot="comment-popover"]) .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) [data-inactive-selection] {
+    background: var(--editor-comment-background);
+    border-bottom: var(--editor-comment-underline);
+    padding-bottom: var(--editor-comment-underline-offset);
+  }
   /* The comment box's text is a line, not a page's block: none of the page's room around it. */
   .style-notion [data-slot="comment-popover"] [data-slot="editor-content"]:where(:not([data-unstyled])) {
     --editor-block-padding-block: 0px;

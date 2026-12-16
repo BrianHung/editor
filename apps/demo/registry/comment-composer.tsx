@@ -3,10 +3,9 @@
 import { Popover } from "@base-ui/react/popover";
 import { defineComposer, type SentMessage, newLineOnEnter, newLineOnShiftEnter, sendOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { type Composer, ComposerLabels } from "@editor-components/composer/react";
-import { definePlugin, type Extension, union } from "@editor-components/core";
-import { Editor, rangeAnchor, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
-import { Plugin } from "prosemirror-state";
-import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
+import { type Extension, union } from "@editor-components/core";
+import { Editor, rangeAnchor, useEditorView, usePortalContainer } from "@editor-components/react";
+import type { EditorView } from "prosemirror-view";
 import { type ComponentRef, forwardRef, type ReactNode, useContext, useMemo, useState } from "react";
 import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
 import { cn } from "@/lib/utils";
@@ -109,16 +108,6 @@ export interface CommentPopoverProps extends Pick<CommentComposerProps, "layout"
   className?: string;
 }
 
-/** While the box is open, the text it comments on is drawn as commented text (`data-comment`), as it will be once sent. */
-const draft = definePlugin(
-  new Plugin({
-    props: {
-      decorations: ({ doc, selection }) =>
-        selection.empty ? null : DecorationSet.create(doc, [Decoration.inline(selection.from, selection.to, { "data-comment": "" })]),
-    },
-  }),
-);
-
 /**
  * A comment box in a popover under the editor's selection. It takes focus as it opens, so what is
  * typed next is the comment, and the selected text is drawn as commented. Enter sends and
@@ -143,7 +132,6 @@ export function CommentPopover({
   const container = usePortalContainer();
   const [extension] = useState(() => union(defineComposer(), sendOnEnter(), newLineOnShiftEnter(), defineMessage()));
   const anchor = useMemo(() => (open && view ? rangeAnchor(view, view.state.selection) : null), [open, view]);
-  useExtension(open ? draft : null);
   const close = (refocus: boolean) => {
     onOpenChange(false);
     if (refocus) view?.focus();

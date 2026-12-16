@@ -253,10 +253,12 @@ export interface MediaPickerTab {
 
 /**
  * Opening, the picker's tab takes focus without a ring, as from a click (the browser draws one when
- * focus comes from the text); an arrow or Tab press shows it.
+ * focus comes from the text); an arrow or Tab press shows it. A panel with a link field opens on it.
  */
 const focusTab = (popup: HTMLElement | null) => {
-  popup?.querySelector<HTMLElement>("[role=tab][aria-selected=true]")?.focus({ focusVisible: false } as FocusOptions);
+  // A panel opening on a link field leaves it to take focus itself.
+  if (!popup || popup.querySelector("[role=tabpanel] input[type=url]")) return true;
+  popup.querySelector<HTMLElement>("[role=tab][aria-selected=true]")?.focus({ focusVisible: false } as FocusOptions);
   return false;
 };
 

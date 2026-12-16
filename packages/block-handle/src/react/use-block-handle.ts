@@ -114,12 +114,15 @@ export function useBlockHandle(): UseBlockHandle {
     return value;
   }, shallowEqual);
   const menuOpen = menu !== null;
-  // Text selected has the formatting toolbar over it: the handle steps aside until it is a cursor again.
-  const selecting = useEditorState((state) => state.selection instanceof TextSelection && !state.selection.empty);
   // While the menu is open it acts on the selection, so the handle stays on the selection's block.
   const pos = useEditorState((state) => (menuOpen ? (blockRangeOf(state)?.from ?? null) : hovered));
   // The handle's blocks, a new value only when they move or become others, not on each keystroke in them.
   const block = useEditorState((state) => (pos !== null && pos < state.doc.content.size ? blockFor(state, pos) : null), sameRange);
+  // Text selected in its block has the formatting toolbar over it: the handle steps aside until it is a cursor again.
+  const selecting = useEditorState((state) => {
+    const { selection } = state;
+    return selection instanceof TextSelection && !selection.empty && !!block && block.from < selection.to && block.to > selection.from;
+  });
 
   const setMenuOpen = useCallback(
     (open: boolean) => {
