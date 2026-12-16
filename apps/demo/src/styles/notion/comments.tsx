@@ -2,6 +2,7 @@ import { Popover } from "@base-ui/react/popover";
 import { defineComposer, newLineOnShiftEnter, type SentMessage, sendOnEnter } from "@editor-components/composer";
 import { useComments } from "@editor-components/comments/react";
 import { union } from "@editor-components/core";
+import type { Node } from "prosemirror-model";
 import { Editor, useEditorView, usePortalContainer } from "@editor-components/react";
 import { useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -23,21 +24,24 @@ export type Threads = ReadonlyMap<string, readonly ThreadMessage[]>;
 const VIEW = defineMessageView();
 
 /**
- * The page's comments, as Notion shows them: a count in the margin beside each block with any,
- * and the thread of the comment clicked (its text, or its count) under that text, with a box to reply.
+ * The page's comments, as Notion shows them: a count in the margin beside each block with any, one
+ * more beside the selection's block while a comment on it is being written (`drafting`), and the
+ * thread of the comment clicked (its text, or its count) under that text, with a box to reply.
  */
 export function PageComments({
   threads,
   onReply,
   container,
+  drafting = false,
 }: {
   threads: Threads;
   onReply: (id: string, message: SentMessage) => void;
   container: HTMLElement | null;
+  drafting?: boolean;
 }) {
   return (
     <>
-      <Margin threads={threads} container={container} />
+      <Margin threads={threads} container={container} drafting={drafting} />
       <ActiveThread threads={threads} onReply={onReply} />
     </>
   );
@@ -99,8 +103,14 @@ interface Marker {
   left: number;
 }
 
-/** The count of comments beside each block that has any, in the page's right margin. A click opens its first. */
-function Margin({ threads, container }: { threads: Threads; container: HTMLElement | null }) {
+/** The top-level block around `pos`, where its count goes. */
+const blockAt = (doc: Node, pos: number) => {
+  const $pos = doc.resolve(pos);
+  return $pos.depth ? $pos.before(1) : pos;
+};
+
+/** The count of comments beside each block that has any, and the draft's, in the page's right margin. A click opens its first. */
+function Margin({ threads, container, drafting }: { threads: Threads; container: HTMLElement | null; drafting: boolean }) {
   const view = useEditorView();
   const { comments, setActive } = useComments();
   const [markers, setMarkers] = useState<Marker[]>([]);
@@ -111,17 +121,19 @@ function Margin({ threads, container }: { threads: Threads; container: HTMLEleme
       const blocks = new Map<number, string[]>();
       for (const c of comments) {
         if (c.orphaned || !threads.has(c.id)) continue;
-        const $from = view.state.doc.resolve(c.from);
-        const pos = $from.depth ? $from.before(1) : c.from;
+        const pos = blockAt(view.state.doc, c.from);
         blocks.set(pos, [...(blocks.get(pos) ?? []), c.id]);
       }
+      // The comment being written counts beside its block, as Notion's draft does.
+      const draft = drafting ? blockAt(view.state.doc, view.state.selection.from) : null;
+      if (draft !== null && !blocks.has(draft)) blocks.set(draft, []);
       const box = container.getBoundingClientRect();
       setMarkers(
         [...blocks].flatMap(([pos, ids]) => {
           const dom = view.nodeDOM(pos);
           if (!(dom instanceof HTMLElement)) return [];
           const rect = dom.getBoundingClientRect();
-          const count = ids.reduce((sum, id) => sum + (threads.get(id)?.length ?? 0), 0);
+          const count = ids.reduce((sum, id) => sum + (threads.get(id)?.length ?? 0), pos === draft ? 1 : 0);
           // On the block's first line, below its padding, as Notion centres the count on it.
           const top = rect.top - box.top + container.scrollTop + Number.parseFloat(getComputedStyle(dom).paddingTop);
           return [{ ids, count, top, left: rect.right - box.left + 8 }];
@@ -133,7 +145,7 @@ function Margin({ threads, container }: { threads: Threads; container: HTMLEleme
     const observer = new ResizeObserver(measure);
     observer.observe(view.dom);
     return () => observer.disconnect();
-  }, [view, container, comments, threads]);
+  }, [view, container, comments, threads, drafting]);
 
   if (!container) return null;
   // In the page's scroller, so the counts scroll with their blocks.
@@ -141,7 +153,7 @@ function Margin({ threads, container }: { threads: Threads; container: HTMLEleme
     <div aria-label="Comments in the margin" role="group" className="pointer-events-none absolute inset-x-0 top-0 hidden @min-[640px]:block">
       {markers.map((marker) => (
         <button
-          key={marker.ids[0]}
+          key={marker.ids[0] ?? "draft"}
           type="button"
           aria-label={`${marker.count} ${marker.count === 1 ? "comment" : "comments"}`}
           onMouseDown={(event) => event.preventDefault()}
