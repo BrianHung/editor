@@ -41,10 +41,13 @@ function propsOf(element: ReactElement): Record<string, unknown> {
 
 /** The part's props under the element's own: class names joined, styles merged, both handlers and both refs kept. */
 function mergeProps(part: Record<string, unknown>, own: Record<string, unknown>, ref: (node: unknown) => void): Record<string, unknown> {
-  const merged: Record<string, unknown> = { ...part, ...own };
-  for (const [key, mine] of Object.entries(part)) {
-    const theirs = own[key];
-    if (theirs === undefined || mine === undefined) continue;
+  const merged: Record<string, unknown> = { ...part };
+  for (const [key, theirs] of Object.entries(own)) {
+    // As in React and Base UI, a prop given as `undefined` is not given: the part's stays.
+    if (theirs === undefined) continue;
+    const mine = part[key];
+    merged[key] = theirs;
+    if (mine === undefined) continue;
     if (key === "className" && typeof mine === "string" && typeof theirs === "string") merged[key] = `${mine} ${theirs}`;
     else if (key === "style" && isRecord(mine) && isRecord(theirs)) merged[key] = { ...mine, ...theirs };
     else if (key === "ref") merged[key] = ref;
