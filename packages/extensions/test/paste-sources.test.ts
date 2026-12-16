@@ -59,7 +59,12 @@ test("a source of your own is read when its data is pasted, through its own pars
     "<p></p>",
   );
   const event = Object.assign(new Event("paste", { bubbles: true, cancelable: true }), {
-    clipboardData: { types: [WIKI, "text/plain"], files: [], items: [], getData: (type: string) => ({ [WIKI]: "one\ntwo", "text/plain": "one two" })[type] ?? "" },
+    clipboardData: {
+      types: [WIKI, "text/plain"],
+      files: [],
+      items: [],
+      getData: (type: string) => ({ [WIKI]: "one\ntwo", "text/plain": "one two" })[type] ?? "",
+    },
   });
   view.dom.dispatchEvent(event);
   expect(view.state.doc.textContent).toBe("~one~two");

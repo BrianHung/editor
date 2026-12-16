@@ -2,7 +2,7 @@
 
 import { type BlockType, blockTypeOf, blockTypesOf } from "@editor-components/extensions/block-types";
 import { useEditorState } from "@editor-components/react";
-import type { EditorState } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
 import { createContext, type ReactNode, useContext, useMemo } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 
@@ -120,3 +120,19 @@ export const currentChoice = <C extends BlockChoice>(state: EditorState, choices
   );
   return choices.find((c) => c.type === type);
 };
+
+/** What picking a block type in a menu runs: its `turnInto`, or for one that only goes in, its `insert`. */
+export const commandOf = (choice: BlockChoice | undefined): Command | undefined => choice && (choice.type.turnInto ?? choice.type.insert);
+
+/** The ids of the choices whose commands can run now, by a dry run of each. */
+export const useRunnable = (choices: BlockChoice[], run: (state: EditorState, command: Command) => boolean = (state, command) => command(state)) =>
+  useEditorState(
+    (state) =>
+      choices
+        .filter((c) => {
+          const command = commandOf(c);
+          return !!command && run(state, command);
+        })
+        .map((c) => c.type.id),
+    (a, b) => a.length === b.length && a.every((id, i) => id === b[i]),
+  );

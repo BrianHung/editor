@@ -1,229 +1,22 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { autocompleteOf, type Completion, type CompletionSection, type CompletionOption } from "@editor-components/autocomplete";
-import { Autocomplete, type CompletionGroup, type UseAutocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { useEditorState, useEditorView, useIsomorphicLayoutEffect, useMergedRef, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
-import {
-  type ComponentProps,
-  type ComponentRef,
-  createContext,
-  Fragment,
-  forwardRef,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { menuEnter, menuItem, tokenPx, useMenuScope, useScrollFade } from "@/components/ui/editor-menu";
+import type { CompletionOption, CompletionSection } from "@editor-components/autocomplete";
+import { Autocomplete, type CompletionGroup, useCompletionPreview } from "@editor-components/autocomplete/react";
+import { useIsomorphicLayoutEffect, useMergedRef, usePortalContainer } from "@editor-components/react";
+import { type ComponentProps, type ComponentRef, createContext, Fragment, forwardRef, type ReactNode, useContext } from "react";
+import { AutocompleteMenuRoot as Root, type AutocompleteMenuRootProps, useAutocompleteMenuState } from "@/components/ui/autocomplete-menu-state";
+import { type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-row";
+import { menuEnter, menuItem, useMenuScope, useScrollFade } from "@/components/ui/editor-menu";
+import { type MenuPlacementProps, useMenuPlacement } from "@/components/ui/menu-placement";
 import { cn } from "@/lib/utils";
+
+export { type AutocompleteMenuRootProps, useAutocompleteMenu } from "@/components/ui/autocomplete-menu-state";
+export { EnterHint, Match, MenuBadge, type MenuCompletion, MenuLabel, MenuRow, MenuSkeleton } from "@/components/ui/autocomplete-row";
+export { MenuPlacement, type MenuPlacementProps } from "@/components/ui/menu-placement";
 
 /** The part of a menu that scrolls: its list. */
 const scrollingList = (menu: HTMLElement) => menu.querySelector<HTMLElement>("[data-slot=autocomplete-list]");
-
-/** Where a menu opens: `AutocompleteMenu.Positioner`'s props, and what `MenuPlacement` sets for every one inside it. */
-export interface MenuPlacementProps {
-  /**
-   * Which side of the line it opens on: below (`bottom`, the default) or above (`top`). A message box
-   * at the bottom of its window opens its menus above. Either flips when there's no room.
-   */
-  side?: "top" | "bottom" | undefined;
-  /** What it opens against, instead of the query's chip: the whole message box, or an element or anchor of the app's. */
-  anchor?: Element | VirtualAnchor | null | undefined;
-  /** The gap between the menu and what it opens against (negative overlaps it); --editor-menu-trigger-gap by default. */
-  sideOffset?: number | undefined;
-  /** How far it moves along the line from its start (negative, back); --editor-menu-trigger-shift by default. */
-  alignOffset?: number | undefined;
-  /** With `anchor`, only the side comes from it: along the line the menu stays at the chip. */
-  followChip?: boolean | undefined;
-  /**
-   * A box it opens clear of: still at the query's chip along the line, but past the box's top or
-   * bottom edge rather than over it. A menu above a message box's text sits above the whole box.
-   */
-  clearance?: Element | null | undefined;
-  /** The region it stays inside, flipping and shrinking to fit it: a panel, a card. The viewport when unset. */
-  collisionBoundary?: Element | null | undefined;
-}
-
-const Placement = createContext<MenuPlacementProps>({});
-
-/**
- * Where every `AutocompleteMenu.Positioner` inside opens, unless it says otherwise, over an outer
- * `MenuPlacement`'s, prop by prop (a prop given as `undefined` clears the outer one's). `MessageComposer`
- * opens its menus above the box with it; a card keeps them inside itself with `collisionBoundary`.
- */
-export function MenuPlacement({ children, ...placement }: MenuPlacementProps & { children?: ReactNode | undefined }) {
-  const outer = useContext(Placement);
-  const { side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary } = { ...outer, ...placement };
-  const value = useMemo(
-    () => ({ side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary }),
-    [side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary],
-  );
-  return <Placement.Provider value={value}>{children}</Placement.Provider>;
-}
-
-/** The chip's left and width, with `box`'s top and height: a menu on it opens at the chip, clear of the box. */
-function clearOf(chip: VirtualAnchor, box: Element | VirtualAnchor): VirtualAnchor {
-  return {
-    contextElement: chip.contextElement ?? (box instanceof Element ? box : box.contextElement),
-    getBoundingClientRect() {
-      const c = chip.getBoundingClientRect();
-      const b = box.getBoundingClientRect();
-      return new DOMRect(c.x, b.y, c.width, b.height);
-    },
-  };
-}
-
-/** A completion as a menu row shows it: an icon, a shortcut, a badge and a preview, beside `Completion`'s label and detail. */
-export interface MenuCompletion extends Completion {
-  /** The row's icon, before its label. */
-  icon?: ReactNode | undefined;
-  /**
-   * Keys that do the same, shown at the row's end where a style shows them: one string as it is
-   * typed (`#`, `1.`), or a list of keys, each in its own box (`["⌘", "⌥", "1"]`).
-   */
-  shortcut?: string | readonly string[] | undefined;
-  /** A word after the label in a pill: "New", "Beta". */
-  badge?: string | undefined;
-  /** What picking it does, when not what its label says: "Turn into", after the label and muted in every look. */
-  action?: string | undefined;
-  /** Shown beside the menu while the row is highlighted, where a style shows previews. */
-  preview?: ReactNode | undefined;
-  /** Tells the row from another with the same label and detail, as React's key: a block's insert and its Turn into. */
-  id?: string | undefined;
-}
-
-/** A row's shortcut: one string as typed, or each key in its own `<kbd>`, which a style can box. Hidden from the option's name, which is its label. */
-function Shortcut({ keys }: { keys: string | readonly string[] }) {
-  return (
-    <kbd
-      aria-hidden
-      data-slot="shortcut"
-      className="ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) [font-weight:var(--editor-menu-shortcut-weight)] font-sans text-(length:--editor-menu-shortcut-size) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] tracking-(--editor-menu-shortcut-tracking) [display:var(--editor-menu-shortcut-display)]"
-    >
-      {typeof keys === "string"
-        ? keys
-        : keys.map((key, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
-            <kbd key={i} className="font-[inherit]">
-              {key}
-            </kbd>
-          ))}
-    </kbd>
-  );
-}
-
-/** A completion's label with the part the query matched in `<mark>`s, colored by --editor-menu-match-*. */
-export const MenuLabel = forwardRef<ComponentRef<typeof Autocomplete.Label>, ComponentProps<typeof Autocomplete.Label>>(function MenuLabel(
-  { className, ...props },
-  ref,
-) {
-  return (
-    <Autocomplete.Label
-      ref={ref}
-      {...props}
-      className={cn(
-        "[&_mark]:bg-(--editor-menu-match-background) [&_mark]:font-(--editor-menu-match-weight) [&_mark]:text-(--editor-menu-match-color)",
-        className,
-      )}
-    />
-  );
-});
-
-/** `text` with the first run that matches `query` in a `<mark>`, colored by --editor-menu-match-*: for text that isn't a completion's label. */
-export function Match({ text, query }: { text: string; query: string }) {
-  const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
-  if (at < 0) return text;
-  return (
-    <>
-      {text.slice(0, at)}
-      <mark data-slot="match" className="bg-(--editor-menu-match-background) font-(--editor-menu-match-weight) text-(--editor-menu-match-color)">
-        {text.slice(at, at + query.length)}
-      </mark>
-      {text.slice(at + query.length)}
-    </>
-  );
-}
-
-/** "Enter", on the highlighted row only, where a style shows it (--editor-menu-enter-display). */
-export function EnterHint() {
-  return (
-    <kbd
-      aria-hidden
-      className="ml-auto hidden flex-none rounded-[4px] bg-editor-menu-enter-background px-1 font-sans text-[13px] text-editor-menu-enter-foreground leading-[21px] group-data-highlighted/item:[display:var(--editor-menu-enter-display)]"
-    >
-      Enter
-    </kbd>
-  );
-}
-
-/** A word after a row's label in a pill: "New", "Agent". */
-export function MenuBadge({ children }: { children: ReactNode }) {
-  return (
-    <span
-      data-slot="badge"
-      className="flex-none rounded-[var(--editor-menu-badge-radius,4px)] bg-[var(--editor-menu-badge-background,var(--editor-menu-highlight))] px-[var(--editor-menu-badge-padding-x,4px)] py-[var(--editor-menu-badge-padding-y,2px)] font-medium text-[length:var(--editor-menu-badge-size,11px)] text-[var(--editor-menu-badge-foreground,var(--editor-accent))] leading-none"
-    >
-      {children}
-    </span>
-  );
-}
-
-/** A row's icon, label (with the match marked), detail, badge and shortcut. */
-export function MenuRow({ option }: { option: CompletionOption<MenuCompletion> }) {
-  const { icon, detail, shortcut, badge, action } = option.completion;
-  return (
-    <>
-      {icon && (
-        <span
-          aria-hidden
-          className="flex size-[var(--editor-menu-item-icon-size,var(--editor-menu-icon-glyph-size))] flex-none items-center justify-center text-editor-menu-icon-foreground group-data-highlighted/item:text-[var(--editor-menu-icon-highlight-foreground,inherit)]"
-        >
-          {icon}
-        </span>
-      )}
-      <span className="flex min-w-0 flex-1 items-center gap-(--editor-menu-description-gap)">
-        <MenuLabel option={option} className="truncate" />
-        {action && <span className="flex-none text-editor-menu-muted"> · {action}</span>}
-        {detail && (
-          <span className="flex-none text-[length:var(--editor-menu-detail-size,inherit)] text-editor-menu-muted [display:var(--editor-menu-description-display)]">
-            {detail}
-          </span>
-        )}
-        {badge && <MenuBadge>{badge}</MenuBadge>}
-      </span>
-      {shortcut && <Shortcut keys={shortcut} />}
-    </>
-  );
-}
-
-/**
- * Rows standing in for results a source is still searching for: an icon and a line of text each,
- * of different lengths, in --editor-menu-skeleton.
- */
-export function MenuSkeleton({ rows = [0.55, 0.9, 0.7] }: { rows?: readonly number[] | undefined }) {
-  return (
-    <div data-slot="menu-skeleton" aria-hidden className="flex flex-col gap-(--editor-menu-item-spacing)">
-      {rows.map((width, i) => (
-        <div
-          // biome-ignore lint/suspicious/noArrayIndexKey: placeholder rows don't move.
-          key={i}
-          className="flex h-[var(--editor-menu-skeleton-height,calc(var(--editor-menu-item-height)+6px))] items-center gap-(--editor-menu-item-gap) px-(--editor-menu-item-padding-x)"
-        >
-          <span className="flex w-[var(--editor-menu-item-icon-size,var(--editor-menu-icon-glyph-size))] flex-none justify-center">
-            <span className="h-[18px] w-4 rounded-[5px] bg-[var(--editor-menu-skeleton,light-dark(rgb(0_0_0/0.06),rgb(255_255_255/0.055)))]" />
-          </span>
-          <span
-            className="h-3.5 rounded-[5px] bg-[var(--editor-menu-skeleton,light-dark(rgb(0_0_0/0.06),rgb(255_255_255/0.055)))]"
-            style={{ width: `${width * 100}%`, maxWidth: "calc(100% - 2.5rem)" }}
-          />
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /**
  * A section's heading: --editor-menu-group-label-padding (the first section's,
@@ -233,125 +26,10 @@ export function MenuSkeleton({ rows = [0.55, 0.9, 0.7] }: { rows?: readonly numb
 const groupLabel =
   "p-[var(--editor-menu-group-label-padding,var(--editor-menu-group-label-padding-top,6px)_var(--editor-menu-item-padding-x)_4px)] in-[[data-slot=autocomplete-group]:first-child]:p-[var(--editor-menu-first-group-label-padding,var(--editor-menu-group-label-padding,var(--editor-menu-group-label-padding-top,6px)_var(--editor-menu-item-padding-x)_4px))] [position:var(--editor-menu-group-label-position,static)] top-0 z-1 bg-[var(--editor-menu-group-label-background,transparent)] [font-weight:var(--editor-menu-group-label-weight)] text-(length:--editor-menu-group-label-size) text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))] leading-[var(--editor-menu-group-label-line-height,1.2)] [display:var(--editor-menu-group-label-display)]";
 
-/** Rows a slow source's section shows while it searches, from `AutocompleteMenu.Pending` with a `section`. */
-interface PendingRows {
-  section: CompletionSection;
-  rows: ReactNode;
-}
-
-interface MenuState {
-  list: UseAutocomplete<MenuCompletion>;
-  /** Whether the menu shows: its trigger's list is open, with something to show. */
-  open: boolean;
-  /** Nothing to list, and nothing to say so: only a close row, if anything, shows. */
-  bare: boolean;
-  /** Whether the pointer, rather than the keys, highlights rows: it moved in the list since the last key. */
-  pointer: boolean;
-  setPointer: (pointer: boolean) => void;
-  /** Whether an arrow key has moved the highlight since the list opened: the keys' row is ringed only then. */
-  arrowed: boolean;
-  pending: PendingRows | null;
-  setPending: (pending: PendingRows | null) => void;
-  /** The menu's card, which a preview lines up with. */
-  card: HTMLElement | null;
-  setCard: (card: HTMLElement | null) => void;
-}
-
-const MenuContext = createContext<MenuState | null>(null);
-
-function useMenu(part: string): MenuState {
-  const value = useContext(MenuContext);
-  if (!value) throw new Error(`<AutocompleteMenu.${part}> must be inside <AutocompleteMenu.Root>.`);
-  return value;
-}
-
 /** An item's index in the list, from the `List` that renders it. */
 const ItemIndex = createContext<number | null>(null);
 /** How many options a row of the list holds: more than one in a grid. */
 const Columns = createContext(1);
-
-/**
- * The menu from the nearest `AutocompleteMenu.Root`, for a popover of your own: `open` is whether it
- * shows (its trigger's list is open and has something to show), and the rest is `useAutocomplete()`'s:
- * `anchor` at the query, `popupProps` for the popup, `close()` for `onOpenChange`.
- */
-export function useAutocompleteMenu<C extends MenuCompletion = MenuCompletion>(): UseAutocomplete<C> {
-  const { list, open } = useMenu("Root");
-  // The list's completions are the sources' own; the app names their type, as for `useAutocomplete<C>()`.
-  return useMemo(() => ({ ...(list as UseAutocomplete<C>), open }), [list, open]);
-}
-
-/** Props for `AutocompleteMenu.Root`. */
-export interface AutocompleteMenuRootProps {
-  /**
-   * The characters the list's query starts with (`/`, `@`, or several): this menu shows only those
-   * lists, so one editor can have a menu per trigger. Without it, it shows whatever list is open.
-   */
-  trigger?: string | readonly string[] | undefined;
-  /** Stay open when nothing matches, to show `AutocompleteMenu.Empty`. Closed by default. */
-  openWhenEmpty?: boolean | undefined;
-  /** Stay open while a source answers with nothing listed yet, to show `AutocompleteMenu.Pending`. Closed by default. */
-  openWhilePending?: boolean | undefined;
-  /** The menu's parts: a `Positioner`, or a popover of your own that reads `useAutocompleteMenu()`. */
-  children?: ReactNode | undefined;
-}
-
-/**
- * The menu's state, for the parts inside: whether its trigger's list is open and has something to
- * show, which row the keys or the pointer highlight, and the completion list's ARIA (`Autocomplete.Root`).
- * It renders nothing: put `AutocompleteMenu.Positioner` in it, or a popover of your own that reads
- * `useAutocompleteMenu()`.
- */
-function Root({ trigger, openWhenEmpty = false, openWhilePending = false, children }: AutocompleteMenuRootProps) {
-  const list = useAutocomplete<MenuCompletion>();
-  const view = useEditorView();
-  // The pointer moving in the list highlights rows its way; a key in the text hands them back to the keys.
-  const [pointer, setPointer] = useState(false);
-  const [arrowed, setArrowed] = useState(false);
-  const dom = view?.dom;
-  useEffect(() => {
-    if (!dom) return;
-    const keys = (event: KeyboardEvent) => {
-      setPointer(false);
-      if (event.key.startsWith("Arrow")) setArrowed(true);
-    };
-    dom.addEventListener("keydown", keys);
-    return () => dom.removeEventListener("keydown", keys);
-  }, [dom]);
-  // Each list starts afresh, whatever the keys did while none was open.
-  const [wasOpen, setWasOpen] = useState(list.open);
-  if (wasOpen !== list.open) {
-    setWasOpen(list.open);
-    setPointer(false);
-    setArrowed(false);
-  }
-  // Which trigger the open list's range starts with.
-  const mine = useEditorState((state) => {
-    if (!trigger) return true;
-    const from = autocompleteOf(state)?.from;
-    if (from == null) return false;
-    const text = state.doc.textBetween(from, Math.min(from + 4, state.doc.content.size));
-    return (typeof trigger === "string" ? [trigger] : trigger).some((t) => text.startsWith(t));
-  });
-  const [pending, setPending] = useState<PendingRows | null>(null);
-  const [card, setCard] = useState<HTMLElement | null>(null);
-  // Nothing to list: with a close row, that row is all that shows.
-  const bare = !list.options.length && !(list.pending ? openWhilePending : openWhenEmpty);
-  const open = list.open && mine && !(bare && !list.closeOption);
-  // While the popup fades out, it draws the list it closed on, not the emptied one ("No results").
-  const shown = useRef(list);
-  if (open) shown.current = list;
-  const drawn = open ? list : shown.current;
-  const value = useMemo(
-    (): MenuState => ({ list: drawn, open, bare, pointer, setPointer, arrowed, pending, setPending, card, setCard }),
-    [drawn, open, bare, pointer, arrowed, pending, card],
-  );
-  return (
-    <MenuContext.Provider value={value}>
-      <Autocomplete.Root value={drawn}>{children}</Autocomplete.Root>
-    </MenuContext.Provider>
-  );
-}
 
 /** Props for `AutocompleteMenu.Positioner`. */
 export interface AutocompleteMenuPositionerProps extends MenuPlacementProps {
@@ -368,48 +46,13 @@ export interface AutocompleteMenuPositionerProps extends MenuPlacementProps {
  * `AutocompleteMenu.Preview` beside it.
  */
 function Positioner({ className, children, ...props }: AutocompleteMenuPositionerProps) {
-  const { list, open } = useMenu("Positioner");
-  const view = useEditorView();
+  const { list, open } = useAutocompleteMenuState("Positioner");
   const container = usePortalContainer();
-  const placed = useContext(Placement);
-  const element = props.anchor ?? placed.anchor ?? null;
-  // An anchor of its own opens the menu against it; the placement's may follow the chip along the line.
-  const followChip = props.anchor ? props.followChip : (props.followChip ?? placed.followChip);
-  const clearance = props.clearance ?? placed.clearance ?? null;
-  const sideOffset = props.sideOffset ?? placed.sideOffset;
-  const alignOffset = props.alignOffset ?? placed.alignOffset;
-  const chip = list.anchor;
-  const anchor = useMemo(() => {
-    if (element) return followChip && chip ? clearOf(chip, element) : element;
-    return clearance && chip ? clearOf(chip, clearance) : chip;
-  }, [element, followChip, clearance, chip]);
-
-  // A submenu shows in the list's place: on the side the list took, flipped or not, rather than
-  // flipping back to the preferred side because it is shorter.
-  const positioner = useRef<HTMLDivElement>(null);
-  const inSubmenu = !!list.parent;
-  const [kept, setKept] = useState<"top" | "bottom" | null>(null);
-  // As the submenu commits, before the positioner places it again: where the list was placed.
-  useIsomorphicLayoutEffect(() => {
-    const placed = positioner.current?.getAttribute("data-side");
-    setKept(inSubmenu && (placed === "top" || placed === "bottom") ? placed : null);
-  }, [inSubmenu]);
-
+  const position = useMenuPlacement(props, { chip: list.anchor, submenu: !!list.parent });
   return (
     <Popover.Root open={open} onOpenChange={(next) => !next && list.close()}>
       <Popover.Portal container={container}>
-        <Popover.Positioner
-          ref={positioner}
-          anchor={anchor}
-          side={(inSubmenu && kept) || (props.side ?? placed.side ?? "bottom")}
-          align="start"
-          sideOffset={sideOffset ?? (() => tokenPx(view?.dom, "--editor-menu-trigger-gap", 4))}
-          alignOffset={alignOffset ?? (() => tokenPx(view?.dom, "--editor-menu-trigger-shift", 0))}
-          collisionPadding={8}
-          collisionBoundary={props.collisionBoundary ?? placed.collisionBoundary ?? "clipping-ancestors"}
-          collisionAvoidance={{ side: inSubmenu && kept ? "none" : "flip", align: "shift", fallbackAxisSide: "none" }}
-          className="z-50"
-        >
+        <Popover.Positioner {...position} className="z-50">
           <Popover.Popup
             {...list.popupProps}
             initialFocus={false}
@@ -437,7 +80,7 @@ export interface AutocompleteMenuPopupProps extends ComponentProps<"div"> {
  * popover of your own. `data-slot="autocomplete-menu"`.
  */
 const Popup = forwardRef<HTMLDivElement, AutocompleteMenuPopupProps>(function Popup({ menu, className, style, ...props }, forwarded) {
-  const { setCard } = useMenu("Popup");
+  const { setCard } = useAutocompleteMenuState("Popup");
   const scope = useMenuScope(menu);
   const fade = useScrollFade(scrollingList);
   const ref = useMergedRef(useMergedRef(setCard, fade), forwarded);
@@ -477,7 +120,7 @@ export interface AutocompleteMenuListProps<C extends MenuCompletion = MenuComple
  * is on isn't (--editor-menu-hover), as in an `EditorMenu`.
  */
 function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove, className, columns = 1, ...props }: AutocompleteMenuListProps<C>) {
-  const { pointer, setPointer, arrowed } = useMenu("List");
+  const { pointer, setPointer, arrowed } = useAutocompleteMenuState("List");
   return (
     <Columns.Provider value={columns}>
       <Autocomplete.List
@@ -530,7 +173,7 @@ function item<C extends MenuCompletion>(
  * source's `Pending` rows at the end of its section. `children` renders each option's `Item`.
  */
 function Collection<C extends MenuCompletion = MenuCompletion>({ children }: { children?: ((option: CompletionOption<C>) => ReactNode) | undefined }) {
-  const { list, pending } = useMenu("Collection");
+  const { list, pending } = useAutocompleteMenuState("Collection");
   const columns = useContext(Columns);
   const groups = list.groups.map((group) => ({ section: group.section, options: group.options, pending: false }));
   if (pending && list.pending) {
@@ -578,7 +221,7 @@ export type AutocompleteMenuItemProps = Omit<Autocomplete.ItemProps, "index">;
  * Its content is yours: `MenuRow`, or a row of your own.
  */
 const Item = forwardRef<ComponentRef<typeof Autocomplete.Item>, AutocompleteMenuItemProps>(function Item({ className, ...props }, ref) {
-  const { list, pointer } = useMenu("Item");
+  const { list, pointer } = useAutocompleteMenuState("Item");
   const index = useContext(ItemIndex);
   if (index === null) throw new Error("<AutocompleteMenu.Item> must be rendered by <AutocompleteMenu.List>.");
   return (
@@ -597,7 +240,7 @@ const status =
 
 /** Shown when nothing matches, after `List`: "No results". Needs `openWhenEmpty` on the `Root`. */
 const Empty = forwardRef<HTMLDivElement, ComponentProps<"div">>(function Empty({ className, children, ...props }, ref) {
-  useMenu("Empty");
+  useAutocompleteMenuState("Empty");
   return <Autocomplete.Status ref={ref} {...props} empty={children} className={cn(status, className)} />;
 });
 
@@ -612,7 +255,7 @@ export interface AutocompleteMenuPendingProps extends ComponentProps<"div"> {
  * at the end of that section: `<MenuSkeleton />`. Needs `openWhilePending` on the `Root`.
  */
 const Pending = forwardRef<HTMLDivElement, AutocompleteMenuPendingProps>(function Pending({ section, className, children, ...props }, ref) {
-  const { setPending } = useMenu("Pending");
+  const { setPending } = useAutocompleteMenuState("Pending");
   useIsomorphicLayoutEffect(() => {
     if (!section) return;
     setPending({ section, rows: children });
@@ -627,7 +270,7 @@ const Pending = forwardRef<HTMLDivElement, AutocompleteMenuPendingProps>(functio
  * (`useAutocompleteMenu().close` closes the list). Hidden while it has nothing to show.
  */
 const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(function Footer({ className, ...props }, ref) {
-  const { bare } = useMenu("Footer");
+  const { bare } = useAutocompleteMenuState("Footer");
   return (
     <div
       ref={ref}
@@ -656,7 +299,7 @@ const CloseItem = forwardRef<ComponentRef<typeof Autocomplete.CloseItem>, Autoco
   { hint, className, children, onMouseMove, ...props },
   ref,
 ) {
-  const { list, pointer, setPointer } = useMenu("CloseItem");
+  const { list, pointer, setPointer } = useAutocompleteMenuState("CloseItem");
   return (
     <Autocomplete.CloseItem
       ref={ref}
@@ -685,50 +328,9 @@ const CloseItem = forwardRef<ComponentRef<typeof Autocomplete.CloseItem>, Autoco
  * shows only its rows.
  */
 const Preview = forwardRef<HTMLDivElement, ComponentProps<"div">>(function Preview({ className, ...props }, ref) {
-  const { list, open, card } = useMenu("Preview");
-  const highlighted = list.highlighted;
-  const [moved, setMoved] = useState(false);
-  const openedAt = useRef<number | null>(null);
-  useEffect(() => {
-    if (!open) {
-      openedAt.current = null;
-      setMoved(false);
-    } else if (openedAt.current === null) openedAt.current = highlighted;
-    else if (highlighted !== openedAt.current) setMoved(true);
-  }, [open, highlighted]);
-  useEffect(() => {
-    if (!open || !card) return;
-    const move = () => setMoved(true);
-    card.addEventListener("pointermove", move, { once: true });
-    return () => card.removeEventListener("pointermove", move);
-  }, [open, card]);
-  const preview = open && moved ? list.highlightedOption?.completion.preview : undefined;
-  // The highlighted row's middle, from the card's top, for the preview to center on.
-  const [middle, setMiddle] = useState<number | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: measured again when the highlight moves.
-  useIsomorphicLayoutEffect(() => {
-    if (!preview) return;
-    let frame = 0;
-    const place = () => {
-      const row = card?.querySelector<HTMLElement>("[data-slot=autocomplete-item][data-highlighted]");
-      const box = card?.getBoundingClientRect();
-      // The popup mounts a frame after the list opens: look again then.
-      if (!row || !box) {
-        frame = requestAnimationFrame(place);
-        return;
-      }
-      const r = row.getBoundingClientRect();
-      setMiddle(r.top + r.height / 2 - box.top);
-    };
-    place();
-    const el = card?.querySelector("[data-slot=autocomplete-list]");
-    el?.addEventListener("scroll", place);
-    return () => {
-      cancelAnimationFrame(frame);
-      el?.removeEventListener("scroll", place);
-    };
-  }, [preview, highlighted, card]);
-  if (!preview || middle === null) return null;
+  const { list, open, card } = useAutocompleteMenuState("Preview");
+  const { preview, top } = useCompletionPreview(card, { open, highlighted: list.highlighted, preview: list.highlightedOption?.completion.preview });
+  if (!preview || top === null) return null;
   return (
     <div
       ref={ref}
@@ -739,7 +341,7 @@ const Preview = forwardRef<HTMLDivElement, ComponentProps<"div">>(function Previ
         "absolute left-[calc(100%+var(--editor-menu-preview-gap,0.5rem))] w-[var(--editor-menu-preview-width,15rem)] -translate-y-1/2 rounded-[var(--editor-menu-preview-radius,var(--editor-menu-radius))] border-[length:var(--editor-menu-preview-border-width,var(--editor-menu-border-width))] border-editor-menu-border bg-[var(--editor-menu-preview-background,var(--editor-menu-background))] p-[var(--editor-menu-preview-padding,0.5rem)] text-[var(--editor-menu-preview-foreground,var(--editor-menu-foreground))] [box-shadow:var(--editor-menu-preview-shadow,var(--editor-menu-shadow))] [display:var(--editor-menu-preview-display,none)]",
         className,
       )}
-      style={{ top: middle }}
+      style={{ top }}
     >
       {preview}
     </div>

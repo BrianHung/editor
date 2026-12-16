@@ -106,7 +106,7 @@ The trigger and query are in a `[data-autocomplete-query]` span whose value is t
 - `open` and `anchor`, a `VirtualAnchor` at the query's chip, for a popover.
 - `popupProps`, to spread on the popover's popup, so a press in it keeps the text's focus.
 - `options`, the same in `groups` by section, `pending`, and the `query` typed after the trigger.
-- `highlighted` and `highlightedOption`, for a preview beside the list.
+- `highlighted` and `highlightedOption`, for a preview beside the list: `useCompletionPreview(popup, { open, highlighted, preview })` gives the preview once the highlight has moved, and its row's middle (`top`) to center it on.
 - `parent` and `path`, in a submenu: the option it opened from and the indexes to it.
 - `highlight(index)`, `accept(index)` and `close()`.
 
@@ -145,4 +145,4 @@ const list = useAutocomplete<Block>();
 | Import | Contents |
 |---|---|
 | `@editor-components/autocomplete` | `defineAutocomplete`, `completionSources`, `completionKeys`, `CompletionContext`, `openCompletion`, `openCompletionWith`, `closeCompletion`, `acceptCompletion`, `acceptCompletionAt`, `highlightCompletion`, `setCompletionList`, `completionOptionId`, `autocompleteOf`, `matchLabel`, `matchKeyword`, `AutocompleteOptions`, `AutocompleteState`, `AnnouncedList`, `Completion`, `CompletionAnnouncements`, `CompletionListOptions`, `CompletionOption`, `CompletionResult`, `CompletionSection`, `CompletionSource`, `LabelMatch`, `LabelMatchRanges` |
-| `@editor-components/autocomplete/react` | `Autocomplete.*`, `useAutocomplete`, `useCompletionList`, `CompletionGroup`, `UseAutocomplete`, `UseCompletionListOptions` |
+| `@editor-components/autocomplete/react` | `Autocomplete.*`, `useAutocomplete`, `useCompletionList`, `useCompletionPreview`, `CompletionGroup`, `CompletionPreview`, `UseAutocomplete`, `UseCompletionListOptions`, `UseCompletionPreviewOptions` |

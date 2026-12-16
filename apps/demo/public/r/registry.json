@@ -113,6 +113,64 @@
       ]
     },
     {
+      "name": "autocomplete-row",
+      "type": "registry:ui",
+      "title": "Autocomplete Row",
+      "description": "A completion's row in an Autocomplete Menu: its icon, label with the match marked, detail, badge and shortcut (MenuRow and its parts), Match for text that isn't a label, EnterHint, and MenuSkeleton rows while a source searches.",
+      "dependencies": [
+        "@editor-components/autocomplete@1.0.0-alpha.1"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "registry/autocomplete-row.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "menu-placement",
+      "type": "registry:ui",
+      "title": "Menu Placement",
+      "description": "Where an Autocomplete Menu opens: below or above the query's chip, against an element of the app's, clear of a box or inside a region. MenuPlacement sets it for every menu inside; useMenuPlacement gives Base UI's positioner its props.",
+      "dependencies": [
+        "@editor-components/react@1.0.0-alpha.1"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/editor-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/menu-placement.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "autocomplete-menu-state",
+      "type": "registry:ui",
+      "title": "Autocomplete Menu State",
+      "description": "An Autocomplete Menu without its look: AutocompleteMenuRoot, which shows its trigger's list (open when empty or while a source answers, if asked), keeps the list it closed on while it fades, and knows whether the keys or the pointer highlight; useAutocompleteMenu for a popover of your own, and useAutocompleteMenuState for a part of your own.",
+      "dependencies": [
+        "@editor-components/autocomplete@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/autocomplete-row"
+      ],
+      "files": [
+        {
+          "path": "registry/autocomplete-menu-state.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "autocomplete-menu",
       "type": "registry:ui",
       "title": "Autocomplete Menu",
@@ -125,7 +183,10 @@
       "registryDependencies": [
         "@editor/init",
         "utils",
-        "@editor/editor-menu"
+        "@editor/autocomplete-menu-state",
+        "@editor/autocomplete-row",
+        "@editor/editor-menu",
+        "@editor/menu-placement"
       ],
       "files": [
         {
@@ -302,12 +363,11 @@
       ]
     },
     {
-      "name": "block-menu",
+      "name": "block-menu-state",
       "type": "registry:ui",
-      "title": "Block Menu",
-      "description": "A block's actions: Turn into, Color (or a code block's caption, wrap and language), Copy link, Duplicate, Move, Delete, the host's comment and own actions, and who last edited it. In the block handle's menu or a ⋯ button (BlockActionsButton), with their keys.",
+      "title": "Block Menu State",
+      "description": "A block's menu without its look: what it acts on (useBlockMenu, useBlockMenuState, BlockMenuProvider), onBlock to run a command for the selection on a whole block, the menu's keys without the menu (useBlockMenuKeys: copy a link, comment, suggest, open at #id), and what it reads of a block (useBlockInfo, useBlockKinds).",
       "dependencies": [
-        "@base-ui/react@^1.9.0",
         "@editor-components/block-ids@1.0.0-alpha.1",
         "@editor-components/block-selection@1.0.0-alpha.1",
         "@editor-components/code-block@1.0.0-alpha.1",
@@ -320,17 +380,98 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "@editor/block-types",
+        "@editor/editor-menu"
+      ],
+      "files": [
+        {
+          "path": "registry/block-menu-state.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "block-menu-sections",
+      "type": "registry:ui",
+      "title": "Block Menu Sections",
+      "description": "The rows of a block's menu, each for the block useBlockMenu gives: Turn into and Color submenus (rows of their own while searching), a code block's Caption, Copy code, Wrap code and Language, Copy link, Duplicate, Move and Delete, the host's Comment and Suggest edits, the footer with who last edited it, and the menu's search field (MenuSearch).",
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "@editor-components/code-block@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "prosemirror-state@^1.4.4"
+      ],
+      "registryDependencies": [
+        "@editor/init",
         "utils",
+        "@editor/block-menu-state",
+        "@editor/block-types",
         "@editor/code-language-menu",
         "@editor/color-menu",
         "@editor/editor-menu",
-        "@editor/editor-icons",
-        "@editor/formatting-toolbar",
-        "@editor/block-types"
+        "@editor/editor-icons"
+      ],
+      "files": [
+        {
+          "path": "registry/block-menu-sections.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "block-menu",
+      "type": "registry:ui",
+      "title": "Block Menu",
+      "description": "A block's actions: Turn into, Color (or a code block's caption, wrap and language), Copy link, Duplicate, Move, Delete, the host's comment and own actions, and who last edited it. In the block handle's menu or a ⋯ button (BlockActionsButton), with their keys.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/block-menu-sections",
+        "@editor/block-menu-state",
+        "@editor/editor-menu",
+        "@editor/editor-icons"
       ],
       "files": [
         {
           "path": "registry/block-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toolbar-buttons",
+      "type": "registry:ui",
+      "title": "Toolbar Buttons",
+      "description": "A formatting toolbar's buttons, each shown when the editor's schema has what it makes: the marks (MarkButtons), a block type (BlockTypeButton, ListButtons), link, quote, code block, highlight, equation and clear formatting, with ToolbarSeparator and the toolbarButton look; and those that open a Base UI menu: BlockMenu (the block types, or some, as Turn into or List) and ToolbarMenu for what doesn't fit (MarkItem, BlockItem).",
+      "dependencies": [
+        "@editor-components/code-block@1.0.0-alpha.1",
+        "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/extensions@1.0.0-alpha.1",
+        "@editor-components/link-popover@1.0.0-alpha.1",
+        "@editor-components/math@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
+        "@editor-components/toolbar@1.0.0-alpha.1",
+        "prosemirror-view@1.44.3",
+        "react-aria@^3.54.0"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/block-types",
+        "@editor/editor-menu",
+        "@editor/editor-tooltip",
+        "@editor/editor-icons"
+      ],
+      "files": [
+        {
+          "path": "registry/toolbar-buttons.tsx",
           "type": "registry:ui"
         }
       ]
@@ -342,11 +483,8 @@
       "description": "Mark buttons as a toolbar row, or a toolbar after the selection (BubbleToolbar): turn into, marks, link, equation, color, clear formatting, quote, code block, lists, comment and your actions, in Base UI popovers and menus.",
       "dependencies": [
         "@base-ui/react@^1.9.0",
-        "@editor-components/code-block@1.0.0-alpha.1",
         "@editor-components/core@1.0.0-alpha.1",
         "@editor-components/extensions@1.0.0-alpha.1",
-        "@editor-components/link-popover@1.0.0-alpha.1",
-        "@editor-components/math@1.0.0-alpha.1",
         "@editor-components/react@1.0.0-alpha.1",
         "@editor-components/toolbar@1.0.0-alpha.1",
         "prosemirror-state@^1.4.4",
@@ -356,11 +494,11 @@
       "registryDependencies": [
         "@editor/init",
         "utils",
+        "@editor/block-types",
         "@editor/color-menu",
-        "@editor/editor-menu",
         "@editor/editor-tooltip",
         "@editor/editor-icons",
-        "@editor/block-types"
+        "@editor/toolbar-buttons"
       ],
       "files": [
         {

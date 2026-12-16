@@ -142,4 +142,3 @@ function sourceHTML(state: EditorState, data: DataTransfer, doc: Document): stri
   }
   return null;
 }
-

@@ -48,4 +48,6 @@ if (bundles.length)
   );
 if (camel.length) console.error(`String values in camelCase; write them in kebab-case, as data-* attributes take them:\n  ${camel.join("\n  ")}`);
 if (missing.length || wide.length || bundles.length || camel.length) process.exit(1);
-console.log("Every published package snapshots its API, names its extensions' nodes and marks, has no bundle of boolean options, and writes its string values in kebab-case.");
+console.log(
+  "Every published package snapshots its API, names its extensions' nodes and marks, has no bundle of boolean options, and writes its string values in kebab-case.",
+);

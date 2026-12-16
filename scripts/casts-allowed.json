@@ -70,7 +70,7 @@
     "why": "`typedAttrs`: ProseMirror's `Attrs` is `{ [k: string]: any }`; `attrsReader` gives it the type its specs' `validate` and defaults say, the check ProseMirror makes in `node.check()`."
   },
   {
-    "file": "apps/demo/registry/autocomplete-menu.tsx",
+    "file": "apps/demo/registry/autocomplete-menu-state.tsx",
     "code": "list as UseAutocomplete<C>",
     "why": "`useAutocompleteMenu<C>`: the menu's context holds the list for any completion type; the app names its sources' type, as `useAutocomplete<C>()` does (`optionsAs`)."
   },

@@ -67,7 +67,17 @@ const select = (state: EditorState) => {
   if (!popover) throw new Error("useLinkPopover needs defineLinkPopover() in the editor's extension.");
   const link = linkAt(state);
   const { from, to, empty } = state.selection;
-  return { ...popover, shows: !!linkPopoverTarget(state), inToolbar: linkEditorOf(state) === "toolbar", empty, from, to, linkFrom: link?.from ?? -1, linkTo: link?.to ?? -1, linkHref: link?.href ?? null };
+  return {
+    ...popover,
+    shows: !!linkPopoverTarget(state),
+    inToolbar: linkEditorOf(state) === "toolbar",
+    empty,
+    from,
+    to,
+    linkFrom: link?.from ?? -1,
+    linkTo: link?.to ?? -1,
+    linkHref: link?.href ?? null,
+  };
 };
 
 const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex='-1'])";
