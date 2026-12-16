@@ -761,8 +761,20 @@
     width: auto;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list:not([data-list-kind])) > :where(.list-marker),
-  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="toggle"]) > :where(.list-marker) {
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list:is([data-list-kind="toggle"], [data-list-kind="plain"]))
+    > :where(.list-marker) {
     display: none;
+  }
+  /* A plain item, a block with blocks under it: its line where the blocks beside it are, the blocks under it in by a list's indent. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="plain"]) {
+    padding-inline-start: 0;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list[data-list-kind="plain"])
+    > :where(.list-content)
+    > :where(:not(:first-child)) {
+    margin-inline-start: var(--editor-list-indent);
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))

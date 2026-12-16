@@ -29,13 +29,18 @@ import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTas
 import { listTypes } from "../utils/list-types";
 import { blockOfFirstLine } from "../utils/first-line";
 import { flatListAttrs, flatListAttrsOf } from "./attrs";
+import { splitPlainLine, unwrapBarePlainItems } from "./plain";
 
 export { flatListAttrsOf } from "./attrs";
 
-/** The kinds of item a flat list has: prosemirror-flat-list's own. */
-export type ListKind = "bullet" | "ordered" | "task" | "toggle";
+/**
+ * The kinds of item a flat list has: prosemirror-flat-list's own, and `"plain"`, a block with blocks
+ * under it and no marker, which Shift+Tab leaves when a block leaves an item taking the blocks after it.
+ */
+export type ListKind = "bullet" | "ordered" | "task" | "toggle" | "plain";
 
-const listKind = (kind: string): ListKind | null => (kind === "bullet" || kind === "ordered" || kind === "task" || kind === "toggle" ? kind : null);
+const kinds: readonly string[] = ["bullet", "ordered", "task", "toggle", "plain"] satisfies ListKind[];
+const isListKind = (kind: string): kind is ListKind => kinds.includes(kind);
 
 /**
  * Make the selected blocks items of this kind, turn the items they are into this kind, or, when
@@ -45,7 +50,8 @@ export const toggleList = ({ kind }: { kind: ListKind }): Command => withFlatLis
 /** The kind of item whose first line holds the selection's start, or null outside a list. */
 function listKindOf(state: EditorState): ListKind | null {
   const item = blockOfFirstLine(state.selection.$from);
-  return item && isListNode(item) ? listKind(flatListAttrsOf(item).kind) : null;
+  const kind = item && isListNode(item) ? flatListAttrsOf(item).kind : null;
+  return kind && isListKind(kind) ? kind : null;
 }
 
 /**
@@ -132,6 +138,8 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
     // own, so a host that draws nodes itself (React) draws them too. Folding is this reader's own.
     definePlugin(createListEventPlugin()),
     defineFolding(labels),
+    definePlugin(unwrapBarePlainItems),
+    enter.handler(splitPlainLine),
     enter.handler(createSplitListCommand({ strict: true })),
     deleteBackward.handler(joinListUp),
     deleteBackward.handler(joinAfterList(isListNode)),

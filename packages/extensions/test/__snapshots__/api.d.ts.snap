@@ -408,7 +408,7 @@ declare const flatListAttrsOf: (of: {
         readonly validate: "boolean";
     };
 }>;
-type ListKind = "bullet" | "ordered" | "task" | "toggle";
+type ListKind = "bullet" | "ordered" | "task" | "toggle" | "plain";
 declare const toggleList: ({ kind }: {
     kind: ListKind;
 }) => Command;

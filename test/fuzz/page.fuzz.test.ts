@@ -18,6 +18,7 @@ test("the fuzzer's page starts with one of each block", () => {
       "horizontal_rule",
       "list:bullet",
       "list:ordered",
+      "list:plain",
       "list:task",
       "list:toggle",
       "math_inline",
@@ -33,4 +34,4 @@ test("the fuzzer's page starts with one of each block", () => {
   `);
 });
 
-fuzz("a Notion page keeps its invariants through random edits", { runs: 50, generate: generatePage, execute: executePage });
+fuzz("a Notion page keeps its invariants through random edits", { runs: 100, generate: generatePage, execute: executePage });

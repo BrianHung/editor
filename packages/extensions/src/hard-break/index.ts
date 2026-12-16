@@ -28,17 +28,23 @@ const newlinesAsBreaks = new Plugin({
     if (!br || !trs.some(local)) return null;
     const tr = state.tr;
     const seen = new Set<number>();
+    // Every textblock an edit touched, whole: a join brings text in beside where it wrote.
     for (const { from, to } of changedRanges(trs, local))
-      state.doc.nodesBetween(from, to, (node, pos, parent) => {
-        if (!node.isText || seen.has(pos) || !parent || parent.type.spec.code || parent.type.whitespace === "pre") return;
-        seen.add(pos);
-        for (const { index } of node.text?.matchAll(/\r?\n|\r/g) ?? []) {
-          const at = tr.mapping.map(pos + index);
-          const end = tr.mapping.map(pos + index + (node.text?.startsWith("\r\n", index) ? 2 : 1));
-          const $at = tr.doc.resolve(at);
-          if ($at.parent.canReplaceWith($at.index(), $at.index(), br)) tr.replaceWith(at, end, br.create());
-          else tr.insertText(" ", at, end);
-        }
+      state.doc.nodesBetween(from, to, (block, start) => {
+        if (!block.isTextblock) return true;
+        if (seen.has(start) || block.type.spec.code || block.type.whitespace === "pre") return false;
+        seen.add(start);
+        block.forEach((node, offset) => {
+          const pos = start + 1 + offset;
+          for (const { index } of node.text?.matchAll(/\r?\n|\r/g) ?? []) {
+            const at = tr.mapping.map(pos + index);
+            const end = tr.mapping.map(pos + index + (node.text?.startsWith("\r\n", index) ? 2 : 1));
+            const $at = tr.doc.resolve(at);
+            if ($at.parent.canReplaceWith($at.index(), $at.index(), br)) tr.replaceWith(at, end, br.create());
+            else tr.insertText(" ", at, end);
+          }
+        });
+        return false;
       });
     return tr.docChanged ? tr : null;
   },

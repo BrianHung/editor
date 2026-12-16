@@ -45,6 +45,7 @@ export const START = [
   `<ul><li><input type="checkbox" checked><p>Done</p></li><li><input type="checkbox"><p>To do</p></li></ul>`,
   `<div data-list-kind="toggle"><p>Toggle</p><p>Inside the toggle</p><div data-list-kind="bullet"><p>Deeper</p></div></div>`,
   `<div data-list-kind="toggle"><p>Another toggle</p><p>Its body</p></div>`,
+  `<div data-list-kind="plain"><p>A line</p><p>Under it</p></div>`,
   `<div data-node="toggle_heading"><h3>Toggle heading</h3><p>Under it</p></div>`,
   `<blockquote><p>A quote</p></blockquote>`,
   `<aside data-node="callout"><p>A callout</p></aside>`,
@@ -185,8 +186,8 @@ export function lineDifference(a: string, b: string): string {
 type Json = { type: string; text?: string; marks?: { type: string }[]; content?: Json[]; attrs?: Record<string, unknown> };
 
 /**
- * `node` as JSON, as HTML can keep it: each run of whitespace one space, none at a textblock's
- * edges, and no marks on a table's cells and rows, which HTML can't wrap in an element.
+ * `node` as JSON, as HTML can keep it: its inline content as `collapsed`, and no marks on a table's
+ * cells and rows, which HTML can't wrap in an element.
  */
 function asHTMLKeeps(node: Json, parentRole?: string): Json {
   const out: Json = { ...node };
@@ -194,25 +195,47 @@ function asHTMLKeeps(node: Json, parentRole?: string): Json {
   if (!node.content) return out;
   const role = node.type === "table" ? "table" : node.type === "table_row" ? "row" : undefined;
   let content = node.content.map((child) => asHTMLKeeps(child, role));
-  if (content.some((child) => child.text !== undefined)) {
-    // A line starts at the block's start and after a break: whitespace there, and before a break, goes.
-    let atLine = true;
-    content = content.flatMap((child, i) => {
-      const lineEnds = !content[i + 1] || content[i + 1]?.type === "hard_break";
-      if (child.text === undefined) {
-        atLine = child.type === "hard_break";
-        return [child];
-      }
-      let text = child.text.replace(/\s+/g, " ");
-      if (atLine) text = text.replace(/^ /, "");
-      if (lineEnds) text = text.replace(/ $/, "");
-      if (text) atLine = text.endsWith(" ");
-      return text ? [{ ...child, text }] : [];
-    });
-  }
+  if (content.some((child) => child.text !== undefined)) content = collapsed(content);
   if (content.length) out.content = content;
   else delete out.content;
   return out;
+}
+
+/**
+ * Inline content as HTML's whitespace leaves it: each run of whitespace one space, across runs of
+ * text too, none at a line's start or end (the block's edges and a break's), and runs left with
+ * the same marks side by side one run.
+ */
+function collapsed(content: Json[]): Json[] {
+  const out: Json[] = [];
+  // Whether text here follows whitespace or a line's start, where a space goes.
+  let spaced = true;
+  for (const child of content) {
+    if (child.text === undefined) {
+      if (child.type === "hard_break") trimLineEnd(out);
+      spaced = child.type === "hard_break";
+      out.push(child);
+      continue;
+    }
+    const text = child.text.replace(/\s+/g, " ").replace(spaced ? /^ / : /(?!)/, "");
+    if (!text) continue;
+    spaced = text.endsWith(" ");
+    const last = out.at(-1);
+    if (last?.text !== undefined && JSON.stringify(last.marks ?? []) === JSON.stringify(child.marks ?? []))
+      out[out.length - 1] = { ...last, text: last.text + text };
+    else out.push({ ...child, text });
+  }
+  trimLineEnd(out);
+  return out;
+}
+
+/** The space at the end of the line `out` ends with taken off, and a run it empties. */
+function trimLineEnd(out: Json[]) {
+  const last = out.at(-1);
+  if (last?.text === undefined || !last.text.endsWith(" ")) return;
+  const text = last.text.slice(0, -1);
+  if (text) out[out.length - 1] = { ...last, text };
+  else out.pop();
 }
 
 /**
@@ -328,12 +351,19 @@ function release(view: EditorView) {
   if (guard) view.dom.ownerDocument.removeEventListener("selectionchange", guard);
 }
 
+/** Throws on a plain item with nothing under it, which an edit that leaves one takes away. */
+function checkPlainItems(doc: Node) {
+  for (const pos of positionsOf(doc, (node) => node.type.name === "list" && node.attrs.kind === "plain" && node.childCount < 2))
+    throw new Error(`the plain item at ${pos} has nothing under it: ${doc.nodeAt(pos)}`);
+}
+
 /** Kinds that only ever change the document through history, or not at all. */
 const NOT_EDITS = new Set(["select", "fold", "mode", "swap"]);
 
 function checkStep(before: EditorState, after: EditorState, action: Action) {
   checkValid(after);
   checkIds(after.doc);
+  checkPlainItems(after.doc);
   checkRoundTrips(after);
   // What isn't an edit adds no undo step: an appended transaction doesn't reach the history unless it means to.
   if (NOT_EDITS.has(action.kind) && undoDepth(after) > undoDepth(before))
@@ -351,8 +381,16 @@ function checkStep(before: EditorState, after: EditorState, action: Action) {
           action.at[0],
         )
       : undefined;
+  // Or the toggle the action left the cursor in, which shows it: Tab carrying a line into a folded one.
+  const holdsCursor = (pos: number) => {
+    const node = pos < after.doc.content.size ? after.doc.nodeAt(pos) : null;
+    return !!node && isToggle(node) && after.selection.from > pos && after.selection.to < pos + node.nodeSize;
+  };
   const aimed = (pos: number, end: number) =>
-    pos === folding || (edge !== undefined && edge > pos && edge < end) || [before.selection, after.selection].some(({ from, to }) => from <= end && to >= pos);
+    pos === folding ||
+    (edge !== undefined && edge > pos && edge < end) ||
+    [before.selection, after.selection].some(({ from, to }) => from <= end && to >= pos) ||
+    holdsCursor(pos);
   const bodies = foldedBodies(after).map(({ body }) => body);
   for (const { pos, end, body } of foldedBodies(before)) {
     if (aimed(pos, end)) continue;

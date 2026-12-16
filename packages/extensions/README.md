@@ -40,7 +40,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineList` | `-`, `*`, `1.` then space; ⌘⇧8, ⌘⇧7; Tab and Shift+Tab nest, as core's `indent` and `outdent` |
 | `defineChecklist` | `[]` then space; ⌘Enter or a click on the box ticks, in an editable editor |
 | `defineToggleList` | `>` then space; ⌘Enter folds |
-| `defineFlatList` | In place of the three above: `-`, `1.`, `[]` and `>` then space make an item of that kind; Tab and Shift+Tab nest, as core's `indent` and `outdent` (`outdent` does nothing at the top level); ⌘⇧8, ⌘⇧7; ⌘Enter ticks a to-do or folds a toggle; `toggleList({ kind })` |
+| `defineFlatList` | In place of the three above: `-`, `1.`, `[]` and `>` then space make an item of that kind; Tab and Shift+Tab nest, as core's `indent` and `outdent` (`outdent` does nothing at the top level); Shift+Tab on a block in an item's body takes the blocks after it under it as a `"plain"` item, a block with blocks under it and no marker, which is its line again once nothing is under it; ⌘⇧8, ⌘⇧7; ⌘Enter ticks a to-do or folds a toggle; `toggleList({ kind })` |
 | `defineToggleHeading` | `>` then space at the start of a heading; ⌘Enter folds; Backspace at its start makes it a plain heading |
 | `defineBlockquote` | `>` then space, or `"` with `trigger: '"'`; ⌘⇧9 |
 | `defineCallout` | Blocks in a tinted box with an emoji; `toggleCallout` |

@@ -2,7 +2,6 @@ import { createDedentListCommand, createIndentListCommand, isListNode } from "pr
 import type { Node } from "prosemirror-model";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { isFolded } from "../toggle-list/fold";
-import { flatListAttrsOf } from "./attrs";
 
 /** `command` in an editor with `defineFlatList`'s `list`, and false in one without, where prosemirror-flat-list's own throw. */
 export const withFlatList =
@@ -31,9 +30,9 @@ function holdsRest(item: Node, index: number): boolean {
 /**
  * Shift+Tab on blocks in an item's body, with blocks after them the last can't hold (a paragraph
  * can't hold a paragraph): the item splits before the selection, so its first block becomes the
- * line of an item of the same kind, beside the one it left, and the blocks after it nest under it,
- * as Notion's outdented block takes them. Never a new item for those alone, which would give them a
- * marker of their own.
+ * line of a plain item beside the one it left, and the blocks after it nest under it, as Notion's
+ * outdented block takes them. The line stays what it was, with no marker: never a bullet or a toggle
+ * it wasn't, for the blocks it took.
  */
 function splitOut(state: EditorState): Transaction | null {
   const { $from, $to } = state.selection;
@@ -45,7 +44,7 @@ function splitOut(state: EditorState): Transaction | null {
   if (depth === 0 || index === 0 || $to.depth < depth || $to.before(depth) !== $from.before(depth)) return null;
   const last = $to.index(depth);
   if (last >= item.childCount - 1 || isFolded(state, $from.before(depth)) || holdsRest(item, last)) return null;
-  return state.tr.split($from.posAtIndex(index, depth), 1, [{ type: item.type, attrs: { kind: flatListAttrsOf(item).kind } }]);
+  return state.tr.split($from.posAtIndex(index, depth), 1, [{ type: item.type, attrs: { kind: "plain" } }]);
 }
 
 /** Strict nesting, over the items `selectedTo` reaches. */

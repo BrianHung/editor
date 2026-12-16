@@ -3,8 +3,8 @@ import { type Node, Schema } from "prosemirror-model";
 import { toggles } from "./toggle-list";
 import { flatListAttrsOf } from "@editor-components/extensions/flat-list";
 
-/** Whether `node` is a flat list's item. */
-const isItem = (node: Node | null | undefined): node is Node => !!node?.type.isInGroup("flatList");
+/** Whether `node` is a flat list's item with a marker, which Markdown writes in a list: not a plain item. */
+const isItem = (node: Node | null | undefined): node is Node => !!node?.type.isInGroup("flatList") && flatListAttrsOf(node).kind !== "plain";
 
 /**
  * Which items Markdown writes as one list: numbered items together, toggles together (in a
@@ -177,13 +177,16 @@ const flatItems: MarkdownItPlugin = (md) => {
  * A flat list's items as Markdown's lists: bullets as `- `, numbers from their run's first (`3. `),
  * to-dos as GitHub's `- [ ] `, and toggles as `- ` items in a `:::toggle` container. Each run of
  * items of one kind is one list, numbers that start again a list of their own (`1) `, as Markdown
- * parts two lists by their delimiters), and what is nested under an item is indented under it.
+ * parts two lists by their delimiters), and what is nested under an item is indented under it. A
+ * plain item is its blocks, its line and those under it one after another.
  */
 export const defineFlatListMarkdown = () =>
   defineMarkdown({
     containers: { list: (node) => runOf(node) === "toggle" },
     nodes: {
       list: (state, node, parent, index) => {
+        // A plain item's blocks, one after another, as Markdown nests blocks only under a marker.
+        if (!isItem(node)) return state.renderContent(node);
         // A later item of a run: written with the first.
         if (!startsRun(parent, index)) return;
         const items = run(parent, index);

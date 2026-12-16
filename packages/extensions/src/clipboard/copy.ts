@@ -34,6 +34,14 @@ function flatItemsAsLists(root: DocumentFragment | HTMLElement, doc: Document) {
   const made = new Set<Element>();
   for (const item of [...root.querySelectorAll("div.prosemirror-flat-list")]) {
     const kind = item.getAttribute("data-list-kind") ?? "bullet";
+    // A plain item is no list: its blocks, which other apps read as they are and this editor nests again.
+    if (kind === "plain") {
+      const plain = doc.createElement("div");
+      plain.setAttribute("data-list-kind", "plain");
+      plain.append(...(item.querySelector(":scope > .list-content")?.childNodes ?? []));
+      item.replaceWith(plain);
+      continue;
+    }
     const list = doc.createElement(kind === "ordered" ? "ol" : "ul");
     const li = doc.createElement("li");
     const order = item.getAttribute("data-list-order");

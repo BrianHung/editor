@@ -377,6 +377,7 @@ hand-written form outside core.
 | Package | Before | After | Reason |
 |---|---|---|---|
 | extensions/clipboard, code-block, math, mentions | `NotionBlock`, `NotionBlockContext` and `PasteSources.notion` in `/clipboard`; `defineClipboard` reading Notion's JSON; checklist, flat lists, toggle lists, callouts, code blocks, math and mentions each registering a Notion parser | `/clipboard/notion`: `defineNotionPaste()`, `NotionBlock`, `NotionBlockContext`, and `notion` merged into `PasteSources` from there; `interface PasteSources {}` in `/clipboard`; `pasteSourceReaders: Facet<PasteSourceReader<PasteSource>>` | The main entries name no product (`check-api` fails on one). Notion's format is read in one place, writing each kind as the HTML its node already parses, so no package carries a Notion parser, and an app that never pastes from Notion never loads one. |
+| extensions/flat-list | Shift+Tab on a line in a toggle's or item's body made it an item of the same kind (a toggle with an arrow) to hold the blocks after it | `ListKind` adds `"plain"`: a block with blocks under it and no marker, unwrapped once nothing is under it | The outdented line stays the plain line it was, as Notion keeps it; Markdown writes its blocks side by side. |
 
 ## Kept
 

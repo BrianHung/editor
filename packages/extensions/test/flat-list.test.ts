@@ -124,18 +124,41 @@ describe("flat list keys", () => {
     }
   });
 
-  test("Shift-Tab on a line in an item's body makes it an item of that kind beside it, the blocks after it nested under it, never under a new bullet", () => {
+  test("Shift-Tab on a line in an item's body leaves it the plain line it was, beside the item, the blocks after it under it", () => {
     const { press, view, select } = page(
       '<ul data-node="toggle_list"><li><p>t</p><p>a</p><pre><code>c</code></pre></li></ul><ul><li><p>b</p><p>d</p></li></ul>',
     );
     select(6); // in "a"
     press("Shift-Tab");
-    expect(outline(view.state.doc)).toBe('toggle("t") toggle("a" "c") bullet("b" "d")');
+    expect(outline(view.state.doc)).toBe('toggle("t") plain("a" "c") bullet("b" "d")');
     expect(view.state.selection.$from.parent.textContent).toBe("a");
+    // Enter at the end of its line starts the first block under it.
+    press("End");
+    press("Enter");
+    expect(outline(view.state.doc)).toBe('toggle("t") plain("a" "" "c") bullet("b" "d")');
     // With nothing after it, the block comes out on its own.
     select(view.state.doc.content.size - 2); // in "d"
     press("Shift-Tab");
-    expect(outline(view.state.doc)).toBe('toggle("t") toggle("a" "c") bullet("b") "d"');
+    expect(outline(view.state.doc)).toBe('toggle("t") plain("a" "" "c") bullet("b") "d"');
+  });
+
+  test("a plain item whose last block under it leaves is its line again", () => {
+    const { press, view, select } = page('<div data-list-kind="plain"><p>a</p><p>b</p></div>');
+    expect(outline(view.state.doc)).toBe('plain("a" "b")');
+    select(6); // in "b"
+    press("Shift-Tab");
+    expect(outline(view.state.doc)).toBe('"a" "b"');
+  });
+
+  test("a plain item is its blocks in Markdown, and itself in the HTML it copies", () => {
+    const content = '<div data-list-kind="plain"><p>a</p><p>b</p></div><ul><li><p>c</p></li></ul>';
+    const { view } = (current = setup(union(defineBasicExtension({ lists: "flat" }), defineExtensionsMarkdown()), content));
+    const markdown = markdownOf(view.state);
+    expect(markdown.serialize(view.state.doc)).toBe("a\n\nb\n\n- c\n");
+    const { dom } = view.serializeForClipboard(view.state.doc.slice(0, view.state.doc.content.size));
+    const pasted = setup(defineBasicExtension({ lists: "flat" }), dom.innerHTML);
+    expect(outline(pasted.view.state.doc)).toBe('plain("a" "b") bullet("c")');
+    pasted.destroy();
   });
 
   test("Shift-Tab on a top-level item leaves it in its list", () => {
