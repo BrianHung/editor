@@ -76,9 +76,10 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 | mention | `<span data-node="mention" data-id data-kind data-label …>@Ada</span>` | Nothing |
 | page title and settings | Front matter: `title`, and each setting that isn't its default | Nothing. Without a `title`, a first `# heading` becomes the title |
 | hard break | A backslash at the end of the line, `<br>` in a heading or a table's cell; `<br>` and two trailing spaces read as one | A break at the end of a block |
-| bold, italic, strike, code, link | `**`, `*`, `~~`, backticks, `[text](href "title")`, and `[text](<a b.html>)` for an address with a space | A space in an address reads back as `%20`, as markdown-it encodes it |
+| bold, italic, strike, code, link | `**`, `*`, `~~`, backticks, `[text](href "title")`, and `[text](<a b.html>)` for an address with a space | A space in an address reads back as `%20`, as markdown-it encodes it. Emphasis holding emphasis, where its edge meets a letter (`Tw*~~o~~*`): CommonMark reads delimiters between punctuation and a letter as text |
 | underline, subscript, superscript | `<u>`, `<sub>`, `<sup>` | Nothing |
 | color | `<span data-color>` for text, `<mark data-background>` for a background; a plain `<mark>` reads as yellow | Nothing |
+| suggestions (`insertion`, `deletion`, `modification`) | Not written: their text is written as it is, inserted and deleted alike | The suggestions |
 | Any block's id, alignment, color and layout (`wide`, `full`) | Not written | All of them |
 
 Block ids are left out: a document read from Markdown is new content, and `defineBlockIds` gives its blocks ids.

@@ -21,7 +21,7 @@ import {
 } from "@editor-components/core";
 import { chainCommands } from "prosemirror-commands";
 import type { Node } from "prosemirror-model";
-import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { blockOfFirstLine } from "../utils/first-line";
 import { joinTextblockTo } from "../utils/join";
@@ -66,7 +66,8 @@ export const toggleFoldAt =
       const tr = skipHistory(addEffects(state.tr, flipFold.of(pos)));
       const bodyFrom = pos + 1 + summary.nodeSize;
       const { from, to } = state.selection;
-      if (!isFolded(state, pos) && to > bodyFrom && from < pos + node.nodeSize) tr.setSelection(TextSelection.create(tr.doc, bodyFrom - 1));
+      // To the end of the summary's text, or the summary itself when it holds none (a divider).
+      if (!isFolded(state, pos) && to > bodyFrom && from < pos + node.nodeSize) tr.setSelection(Selection.near(tr.doc.resolve(bodyFrom), -1));
       dispatch(tr);
     }
     return true;

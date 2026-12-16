@@ -551,6 +551,64 @@ test("an edit inside a block struck out is refused, the block selected to show w
   expect(view.state.doc.textContent).toBe("Helloonetwo worldnext".replace("Hello", "hello"));
 });
 
+test("a mark over many pasted blocks, suggested as inserted, is recorded once in each", () => {
+  const { view, select, press, run } = suggesting("<p>one</p><p>two</p>");
+  select(9);
+  paste(view, Array.from({ length: 8 }, (_, i) => `<p>line ${i}</p>`).join(""));
+  const pasted = view.state.doc;
+  select(1, pasted.content.size - 1);
+  press("Mod-b");
+  // In place, as a format, not the blocks struck and inserted again.
+  expect(view.state.doc.firstChild!.marks).toEqual([]);
+  setMode("edit")(view.state, view.dispatch);
+  const suggested = view.state;
+  run(acceptAllChanges);
+  view.state.doc.forEach((block) => {
+    expect(block.firstChild!.marks.map((mark) => mark.type.name)).toEqual(["strong"]);
+  });
+  view.updateState(suggested);
+  run(rejectAllChanges);
+  expect(view.state.doc.toString()).toBe('doc(paragraph("one"), paragraph("two"))');
+});
+
+test("a list item's paragraph after a struck one can't be turned into a heading, as the item, settled, couldn't start with one", () => {
+  const { view, select } = suggesting("<ul><li><p>gone</p></li></ul>");
+  const { schema } = view.state;
+  const [deleted, inserted] = [schema.marks.deletion!.create({ id: "a" }), schema.marks.insertion!.create({ id: "a" })];
+  const item = schema.nodes.list_item!.create(null, [
+    schema.nodes.paragraph!.create(null, schema.text("gone"), [deleted]),
+    schema.nodes.paragraph!.create(null, schema.text("new"), [inserted]),
+  ]);
+  view.dispatch(allowDocChange(view.state.tr.replaceWith(1, view.state.doc.content.size - 1, item)));
+  const suggested = view.state.doc;
+  select(10);
+  view.dispatch(view.state.tr.setBlockType(10, 10, schema.nodes.heading!, { level: 1 }));
+  expect(view.state.doc.eq(suggested)).toBe(true);
+});
+
+test("a paste over the second half of a line Return parted, with a block suggested between the halves, takes both halves along", () => {
+  const { view, select, run } = suggesting("<p>x</p>");
+  const { schema } = view.state;
+  const inserted = (id: string) => [schema.marks.insertion!.create({ id })];
+  const paragraph = (...content: Node[]) => schema.nodes.paragraph!.create(null, content);
+  // "A quote" parted after "A ", then a line suggested between the halves.
+  const quote = schema.nodes.blockquote!.create(null, [
+    paragraph(schema.text("A "), schema.text("\u200B", inserted("break"))),
+    schema.nodes.paragraph!.create(null, schema.text("mid"), inserted("mid")),
+    paragraph(schema.text("\u200B", inserted("break")), schema.text("quote")),
+  ]);
+  view.dispatch(allowDocChange(view.state.tr.replaceWith(0, view.state.doc.content.size, [quote, paragraph(schema.text("end"))])));
+  select(start(view, "quote") + 1, start(view, "quote") + 6);
+  paste(view, "<p>x</p><p>y</p>");
+  setMode("edit")(view.state, view.dispatch);
+  const suggested = view.state;
+  run(acceptAllChanges);
+  expect(view.state.doc.toString()).toBe('doc(blockquote(paragraph("A "), paragraph("mid"), paragraph("x"), paragraph("y")), paragraph("end"))');
+  view.updateState(suggested);
+  run(rejectAllChanges);
+  expect(view.state.doc.toString()).toBe('doc(blockquote(paragraph("A quote")), paragraph("end"))');
+});
+
 test("an edit reaching into a struck block, a join or a range ending in it, is refused, so accepting never brings the struck text back", () => {
   const edits: [string, (editor: ReturnType<typeof setup>) => void][] = [
     ["Delete at the end of the block before", ({ view, select, press }) => (select(4), press("Delete") || view.dispatch(view.state.tr.delete(4, 5)))],
