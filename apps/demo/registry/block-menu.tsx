@@ -3,7 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { blockIdOf, findBlock } from "@editor-components/block-ids";
 import { codeBlockAttrsOf, codeLanguages, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
-import { defineKeymap, sequence } from "@editor-components/core";
+import { defineKeymap, isDOMElement, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf, type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
@@ -273,7 +273,8 @@ export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
       if (!found) return;
       const tr = view.state.tr.setSelection(Selection.near(view.state.doc.resolve(found.pos + 1)));
       view.dispatch(tr.scrollIntoView());
-      (view.nodeDOM(found.pos) as Element | null)?.scrollIntoView?.({ block: "center" });
+      const dom = view.nodeDOM(found.pos);
+      if (isDOMElement(dom)) dom.scrollIntoView({ block: "center" });
     };
     go();
     window.addEventListener("hashchange", go);

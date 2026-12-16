@@ -131,15 +131,21 @@ export function MediaToolbarButton({
 /** Where the block sits: an alignment, the column's width, or (on a page) past the text column. */
 type Placement = MediaAlign | "column" | NonNullable<UseMediaToolbar["layout"]>;
 
-const CENTER = { value: "center" as Placement, label: "Center", icon: <EditorIcons.alignCenter className="size-3.5" /> };
-const ALIGNS: { value: Placement; label: string; icon: ReactNode }[] = [
+interface PlacementOption {
+  value: Placement;
+  label: string;
+  icon: ReactNode;
+}
+
+const CENTER: PlacementOption = { value: "center", label: "Center", icon: <EditorIcons.alignCenter className="size-3.5" /> };
+const ALIGNS: PlacementOption[] = [
   { value: "start", label: "Start", icon: <EditorIcons.alignLeft className="size-3.5" /> },
   CENTER,
   { value: "end", label: "End", icon: <EditorIcons.alignRight className="size-3.5" /> },
   { value: "column", label: "Column width", icon: <EditorIcons.fullWidth className="size-3.5" /> },
 ];
 /** Past the text column, on a page (the block's `layout`): wider than the text, or across the page. */
-const BREAKOUTS: { value: Placement; label: string; icon: ReactNode }[] = [
+const BREAKOUTS: PlacementOption[] = [
   { value: "wide", label: "Wide", icon: <EditorIcons.expand className="size-3.5" /> },
   { value: "full", label: "Full width", icon: <EditorIcons.page className="size-3.5" /> },
 ];
@@ -177,7 +183,13 @@ export function MediaAlignMenu({ toolbar, sizes = false, breakout = false }: { t
         </Toolbar.Button>
       </EditorTooltip>
       <EditorMenuContent align="end">
-        <EditorMenuRadioGroup value={value} onValueChange={(next) => place(toolbar, next as Placement)}>
+        <EditorMenuRadioGroup
+          value={value}
+          onValueChange={(next) => {
+            const option = aligns.find((a) => a.value === next);
+            if (option) place(toolbar, option.value);
+          }}
+        >
           <EditorMenuLabel>Align</EditorMenuLabel>
           {aligns.map((a) => (
             <EditorMenuRadioItem key={a.value} value={a.value} icon={a.icon}>

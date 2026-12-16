@@ -155,7 +155,7 @@ export async function filePart({ file, src, type, name, preview }: SentAttachmen
     src ??
     (await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
+      reader.onload = () => (typeof reader.result === "string" ? resolve(reader.result) : reject(reader.error));
       reader.onerror = () => reject(reader.error);
       reader.readAsDataURL(file);
     }));

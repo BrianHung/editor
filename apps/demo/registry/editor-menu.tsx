@@ -264,15 +264,17 @@ export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.
    * that test when upgrading Base UI.
    */
   initialFocus?: boolean | (() => boolean);
+  /** The menu's name, which scopes its tokens: --editor-<name>-menu-*. */
+  "data-menu"?: string;
 }
 
 /** The popup, positioned by its trigger (or `anchor`) and kept on screen. */
 export const EditorMenuContent = forwardRef<HTMLDivElement, EditorMenuContentProps>(function EditorMenuContent(
-  { className, side = "bottom", align = "start", sideOffset = 4, anchor, collisionAvoidance, style, ...props },
+  { className, side = "bottom", align = "start", sideOffset = 4, anchor, collisionAvoidance, style, "data-menu": menu, ...props },
   ref,
 ) {
   const container = usePortalContainer();
-  const scope = useMenuScope((props as { "data-menu"?: string })["data-menu"], "action");
+  const scope = useMenuScope(menu, "action");
   const fade = useScrollFade();
   const popupRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -296,6 +298,7 @@ export const EditorMenuContent = forwardRef<HTMLDivElement, EditorMenuContentPro
       >
         <Menu.Popup
           {...props}
+          data-menu={menu}
           ref={popupRef}
           style={typeof style === "function" ? (state) => ({ ...scope.inner, ...style(state) }) : { ...scope.inner, ...style }}
           className={cn(menuSurface, "max-h-(--available-height) min-w-44 overflow-y-auto [scrollbar-width:thin]", menuMotion, className)}
@@ -352,7 +355,7 @@ function ItemContent({ icon, description, shortcut, children }: Pick<ItemProps, 
         </span>
       )}
       <span className="min-w-0 flex-1 truncate">
-        {children as ReactNode}
+        {children}
         {description && (
           <>
             {" "}
@@ -366,7 +369,7 @@ function ItemContent({ icon, description, shortcut, children }: Pick<ItemProps, 
 }
 
 /** A shortcut's keys: each symbol is one, and a key's name, `Del`, is one. */
-const keysOf = (shortcut: string) => (/^\w+$/.test(shortcut) ? [shortcut] : [...shortcut]);
+const splitKeys = (shortcut: string) => (/^\w+$/.test(shortcut) ? [shortcut] : [...shortcut]);
 
 /**
  * Lets a part set tokens for itself: inside it, --editor-<scope>-<token> stands in for --editor-<token>,
@@ -375,14 +378,14 @@ const keysOf = (shortcut: string) => (/^\w+$/.test(shortcut) ? [shortcut] : [...
  * `inner` on the part. `around` gives a token the part takes when nothing around it sets one.
  */
 export function scopedTokens(scopes: readonly (string | undefined)[], tokens: readonly string[], around: Record<string, string> = {}) {
-  const outer: Record<string, string> = {};
-  const inner: Record<string, string> = {};
+  const outer: CSSProperties & Record<`--${string}`, string> = {};
+  const inner: CSSProperties & Record<`--${string}`, string> = {};
   for (const token of tokens) {
     outer[`--editor-outer-${token}`] = `var(--editor-${token})`;
     const value = around[token] ? `var(--editor-outer-${token}, ${around[token]})` : `var(--editor-outer-${token})`;
     inner[`--editor-${token}`] = scopes.reduceRight<string>((rest, scope) => (scope ? `var(--editor-${scope}-${token}, ${rest})` : rest), value);
   }
-  return { outer: outer as CSSProperties, inner: inner as CSSProperties };
+  return { outer, inner };
 }
 
 /**
@@ -430,7 +433,7 @@ export function useMenuScope(...scopes: (string | undefined)[]) {
 }
 
 /** An item's shortcut as `aria-keyshortcuts` names it: `⌘⇧S` is `Meta+Shift+S`, `Del` is `Delete`. */
-const itemKeys = (shortcut: string | readonly string[]) => ariaKeyShortcuts(typeof shortcut === "string" ? keysOf(shortcut) : shortcut);
+const itemKeys = (shortcut: string | readonly string[]) => ariaKeyShortcuts(typeof shortcut === "string" ? splitKeys(shortcut) : shortcut);
 
 /**
  * A key at an item's end, `⌘U`; each key in its own `<kbd>`, boxed --editor-menu-key-size square
@@ -443,7 +446,7 @@ function Shortcut({ keys }: { keys: string | readonly string[] }) {
       data-slot="shortcut"
       className={`ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) tracking-(--editor-menu-shortcut-tracking) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] ${highlightedMuted}`}
     >
-      {(typeof keys === "string" ? keysOf(keys) : keys).map((key, i) => (
+      {(typeof keys === "string" ? splitKeys(keys) : keys).map((key, i) => (
         <kbd
           // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
           key={i}
@@ -467,7 +470,7 @@ export const EditorMenuSeparator = forwardRef<ComponentRef<typeof Menu.Separator
       {...props}
       className={cn(
         "mx-[var(--editor-menu-separator-inset,calc(var(--editor-menu-padding-inline)*-1))] mt-(--editor-menu-separator-margin) mb-[var(--editor-menu-separator-margin-after,var(--editor-menu-separator-margin))] h-[var(--editor-menu-separator-height,var(--editor-menu-border-width))] bg-editor-menu-separator",
-        className as string,
+        className,
       )}
     />
   );
@@ -484,7 +487,7 @@ export const EditorMenuLabel = forwardRef<ComponentRef<typeof Menu.GroupLabel>, 
       {...props}
       className={cn(
         "p-[var(--editor-menu-label-padding,6px_var(--editor-menu-item-padding-x)_4px)] font-(--editor-menu-group-label-weight) text-(length:--editor-menu-group-label-size) text-[var(--editor-menu-group-label-color,var(--editor-menu-muted))] leading-[var(--editor-menu-group-label-line-height,1.2)]",
-        className as string,
+        className,
       )}
     />
   );
@@ -496,7 +499,7 @@ export const EditorSubmenuTrigger = forwardRef<
   Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.SubmenuTrigger>
 >(function EditorSubmenuTrigger({ className, icon, description, children, ...props }, ref) {
   return (
-    <Menu.SubmenuTrigger ref={ref} {...props} className={cn(menuItem, className as string)}>
+    <Menu.SubmenuTrigger ref={ref} {...props} className={cn(menuItem, className)}>
       <ItemContent icon={icon} description={description}>
         {children}
       </ItemContent>
@@ -531,7 +534,7 @@ export const EditorMenuRadioGroup = Menu.RadioGroup;
 export const EditorMenuRadioItem = forwardRef<ComponentRef<typeof Menu.RadioItem>, EditorMenuItemProps & ComponentProps<typeof Menu.RadioItem>>(
   function EditorMenuRadioItem({ className, icon, description, shortcut, children, ...props }, ref) {
     return (
-      <Menu.RadioItem ref={ref} aria-keyshortcuts={shortcut && itemKeys(shortcut)} {...props} className={cn(menuItem, className as string)}>
+      <Menu.RadioItem ref={ref} aria-keyshortcuts={shortcut && itemKeys(shortcut)} {...props} className={cn(menuItem, className)}>
         <ItemContent icon={icon} description={description}>
           {children}
         </ItemContent>
@@ -553,7 +556,7 @@ export const EditorMenuCheckboxItem = forwardRef<
   Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.CheckboxItem> & { indicator?: "check" | "switch" }
 >(function EditorMenuCheckboxItem({ className, icon, description, indicator = "check", children, ...props }, ref) {
   return (
-    <Menu.CheckboxItem ref={ref} {...props} className={cn(menuItem, className as string)}>
+    <Menu.CheckboxItem ref={ref} {...props} className={cn(menuItem, className)}>
       <ItemContent icon={icon} description={description}>
         {children}
       </ItemContent>

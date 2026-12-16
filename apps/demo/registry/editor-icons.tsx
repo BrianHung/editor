@@ -222,7 +222,7 @@ function sf(Glyph: Glyph, { weight = 0.5, fill = FILL, className: own }: { weigh
   const [width, height] = ARTWORK[name] ?? [24, 24];
   const side = Math.max(width, height) / fill;
   const viewBox = `${(width - side) / 2} ${(height - side) / 2} ${side} ${side}`;
-  const style = { "--sf-weight": `${weight}px` } as CSSProperties;
+  const style: CSSProperties & { "--sf-weight": string } = { "--sf-weight": `${weight}px` };
   const Icon = ({ className, "aria-hidden": hidden = true }: EditorIconProps) => (
     <Glyph aria-hidden={hidden} viewBox={viewBox} className={cn(ink, own, className)} style={style} />
   );
