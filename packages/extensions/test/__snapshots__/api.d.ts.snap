@@ -17,6 +17,10 @@ interface BlockRange {
 declare const isFixed: (node: Node, parent: Node) => boolean;
 declare function blockRangeOf(state: EditorState, selection?: Selection): BlockRange | null;
 declare function blockRangeAt(state: EditorState, pos: number): BlockRange | null;
+declare function deletionRange(doc: Node, from: number, to: number): {
+    from: number;
+    to: number;
+};
 declare const deleteBlock: Command;
 declare const addBlock: (pos: number, { above }?: {
     above?: boolean;
@@ -26,7 +30,7 @@ declare const moveBlockUp: _editor_components_core.NamedCommand;
 declare const moveBlockDown: _editor_components_core.NamedCommand;
 declare const duplicateBlock: _editor_components_core.NamedCommand;
 declare function defineBlockActions(): _editor_components_core.Extension<never, never>;
-export { type BlockRange, addBlock, blockRangeAt, blockRangeOf, defineBlockActions, deleteBlock, duplicateBlock, isFixed, moveBlockDown, moveBlockUp, selectBlockAt };
+export { type BlockRange, addBlock, blockRangeAt, blockRangeOf, defineBlockActions, deleteBlock, deletionRange, duplicateBlock, isFixed, moveBlockDown, moveBlockUp, selectBlockAt };
 
 // ./block-keys
 import * as _editor_components_core from "@editor-components/core";

@@ -40,8 +40,18 @@ class ComposerView {
   private readonly running = new Map<string, AbortController>();
 
   constructor(private readonly view: EditorView) {
-    // A view made on a state another had (a box remounted) takes the files its tray already shows.
-    this.adopt(key.getState(view.state)?.attachments ?? none);
+    // A view made on a state another had (a box remounted) takes the files its tray already shows,
+    // and hears how a send the other started ends.
+    const value = key.getState(view.state);
+    this.adopt(value?.attachments ?? none);
+    const sent = value?.pending;
+    const outcome = sent && deliveries.get(sent);
+    if (sent && outcome) void outcome.then((failed) => this.settle(sent, failed));
+  }
+
+  /** Start the uploads the tray shows as running and nothing runs: the ones a box remounted mid-upload stopped. */
+  resume() {
+    for (const a of attachmentsOf(this.view.state)) if (a.status === "uploading" && !this.running.has(a.id)) this.upload(a);
   }
 
   heard({ startState, state }: TransactionUpdate) {
@@ -141,23 +151,30 @@ class ComposerView {
       return file ? [{ ...a, ...file }] : [];
     });
     const message = { text: textOf(doc), doc, attachments };
-    const settle = (failed: boolean) => {
-      const { view } = this;
-      const value = key.getState(view.state);
-      if (view.isDestroyed || value?.pending !== sent) return;
-      const back = failed && !configOf(view.state).editing && !textOf(view.state.doc) && !value.attachments?.length;
-      const tr = ui(addEffects(view.state.tr, settled.of(back ? sent : null)));
-      if (back) tr.replaceWith(0, view.state.doc.content.size, doc.content);
-      view.dispatch(tr);
-    };
-    Promise.resolve()
+    const outcome = Promise.resolve()
       .then(() => this.handlers?.onSend?.(message))
       .then(
-        () => settle(false),
-        () => settle(true),
+        () => false,
+        () => true,
       );
+    deliveries.set(sent, outcome);
+    void outcome.then((failed) => this.settle(sent, failed));
+  }
+
+  /** `sent` went out, or `failed`: the box can send again, and a failed message comes back into an empty box. */
+  private settle(sent: Sent, failed: boolean) {
+    const { view } = this;
+    const value = key.getState(view.state);
+    if (view.isDestroyed || value?.pending !== sent) return;
+    const back = failed && !configOf(view.state).editing && !textOf(view.state.doc) && !value.attachments?.length;
+    const tr = ui(addEffects(view.state.tr, settled.of(back ? sent : null)));
+    if (back) tr.replaceWith(0, view.state.doc.content.size, sent.doc.content);
+    view.dispatch(tr);
   }
 }
+
+/** How each send ended, whether it failed: a view mounted on the state while it was pending (a box remounted) settles it too. */
+const deliveries = new WeakMap<Sent, Promise<boolean>>();
 
 const composers = new ViewPlugin((view) => new ComposerView(view));
 
