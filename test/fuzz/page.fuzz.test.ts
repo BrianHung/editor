@@ -34,4 +34,4 @@ test("the fuzzer's page starts with one of each block", () => {
   `);
 });
 
-fuzz("a Notion page keeps its invariants through random edits", { runs: 100, generate: generatePage, execute: executePage });
+fuzz("a Notion page keeps its invariants through random edits", { runs: 300, generate: generatePage, execute: executePage, timeout: 180_000 });

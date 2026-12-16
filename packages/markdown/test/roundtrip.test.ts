@@ -239,10 +239,13 @@ describe("blocks with attributes", () => {
     expect(md).toBe("> $$\n> a\\\\\n> b\n> $$\n\n- item\n\n  $$\n  x^2\n  $$\n");
   });
 
-  test("an equation that dollars wouldn't read back is its HTML: against a word or digit, another equation, or with a $ or a closing \\", () => {
-    expect(roundTrips(doc(p("US", n("math_inline", "x"), " b")))).toBe('US<span data-node="math_inline">x</span> b\n');
-    roundTrips(doc(p("a ", n("math_inline", "x_1 *y* [z] <w> & `q`"), "5")));
-    roundTrips(doc(p(n("math_inline", "a"), n("math_inline", "b"), " ", n("math_inline", "x\\"), " $", n("math_inline", "c"))));
+  test("an equation is dollars wherever it is: against a word or digit, another equation, or with a $, a closing \\ or a line break", () => {
+    expect(roundTrips(doc(p("US", n("math_inline", "x"), "b")))).toBe("US$x$b\n");
+    expect(roundTrips(doc(p("a ", n("math_inline", "x_1 *y* [z] <w> & `q`"), "5")))).toBe("a $x_1 *y* [z] <w> & `q`$&#53;\n");
+    expect(markdown.serialize(doc(p(n("math_inline", "a\n|---|\n::::b"))))).toBe("$a |---| ::::b$\n");
+    roundTrips(doc(p(n("math_inline", "a"), n("math_inline", "b"), " ", n("math_inline", "x\\\\"), " $", n("math_inline", "c"))));
+    // A backslash ending one would escape its closing `$`: TeX that can't end so is written with one more.
+    expect(markdown.serialize(doc(p(n("math_inline", "x\\"))))).toBe("$x\\\\$\n");
     expect(markdown.serialize(doc(p("a ", n("math_inline", "\\$5"), " b")))).toBe("a $\\$5$ b\n");
   });
 
@@ -321,7 +324,7 @@ describe("tables", () => {
 
   test("an equation's TeX in a cell is written as it is, the | escaped once for the row", () => {
     const d = doc(n("table", n("table_row", n("table_header", "h")), n("table_row", n("table_cell", null, "a", n("math_inline", "|x|"), "b"))));
-    expect(markdown.serialize(d)).toBe('| h |\n| --- |\n| a<span data-node="math_inline">\\|x\\|</span>b |\n');
+    expect(markdown.serialize(d)).toBe("| h |\n| --- |\n| a$\\|x\\|$b |\n");
   });
 
   test("what GitHub's tables can't hold is lost: a first row of plain cells becomes the header", () => {

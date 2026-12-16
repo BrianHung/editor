@@ -27,6 +27,7 @@ interface MarkdownRule {
     tokens?: Readonly<Record<string, ParseSpec>> | undefined;
     plugins?: readonly MarkdownItPlugin[] | undefined;
     escape?: RegExp | undefined;
+    escapeAfter?: Readonly<Record<string, RegExp>> | undefined;
     frontMatter?: FrontMatterRule | undefined;
 }
 declare const markdownRules: _editor_components_core.Facet<MarkdownRule, readonly MarkdownRule[]>;
@@ -55,6 +56,7 @@ interface HtmlElementOptions {
     atom?: boolean | undefined;
 }
 declare function htmlElement(name: string, match: (tag: string, attrs: Readonly<Record<string, string>>) => boolean, { atom }?: HtmlElementOptions): MarkdownItPlugin;
+declare function closedBefore(state: MarkdownSerializerState): string;
 declare const skipBlankLine: (state: MarkdownSerializerState) => void;
 declare function inlineMarkdown(state: MarkdownSerializerState, node: Node, escaping: string): string;
 declare function writeContainer(state: MarkdownSerializerState, node: Node, name: string, attrs: Readonly<Record<string, AttrValue>>, body?: (state: MarkdownSerializerState) => void): void;
@@ -65,4 +67,4 @@ interface MarkdownStream {
     done(): Node;
 }
 declare function streamMarkdown(markdown: Markdown): MarkdownStream;
-export { type AttrValue, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, Markdown, type MarkdownItPlugin, type MarkdownPasteOptions, type MarkdownRule, type MarkdownStream, type NodeSerializer, closingToken, container, defineMarkdown, defineMarkdownCopy, defineMarkdownPaste, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, looksLikeMarkdown, markdownOf, markdownRules, markdownSlice, parseAttrs, skipBlankLine, streamMarkdown, tokenAttrs, writeContainer };
+export { type AttrValue, type FrontMatterRule, type HtmlElementOptions, type MarkSerializerSpec, Markdown, type MarkdownItPlugin, type MarkdownPasteOptions, type MarkdownRule, type MarkdownStream, type NodeSerializer, closedBefore, closingToken, container, defineMarkdown, defineMarkdownCopy, defineMarkdownPaste, formatAttrs, htmlElement, htmlTag, inlineMarkdown, leafContainer, looksLikeMarkdown, markdownOf, markdownRules, markdownSlice, parseAttrs, skipBlankLine, streamMarkdown, tokenAttrs, writeContainer };

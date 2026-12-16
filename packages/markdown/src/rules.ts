@@ -40,6 +40,11 @@ export interface MarkdownRule {
   plugins?: readonly MarkdownItPlugin[] | undefined;
   /** Characters escaped in text, so they aren't read back as syntax: `/\$/g` where `$` starts math. */
   escape?: RegExp | undefined;
+  /**
+   * A character escaped, as a character reference, at the start of text right after a node, by node
+   * name: `{ math_inline: /\d/ }`, where a digit after an equation's closing `$` would keep it open.
+   */
+  escapeAfter?: Readonly<Record<string, RegExp>> | undefined;
   /** Front matter this rule reads and writes. */
   frontMatter?: FrontMatterRule | undefined;
 }

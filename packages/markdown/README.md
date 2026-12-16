@@ -66,7 +66,7 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 | toggle list, toggle heading | `:::toggle` holding the list, or the heading and its blocks | Nothing |
 | callout | `:::callout{icon color}`. GitHub's alerts (`> [!TIP]`) read as callouts | Nothing |
 | code block, Mermaid | A fence with the language: ```` ```ts {wrap caption="…"} ```` (a caption reads as a `code_figure`), ```` ```mermaid {preview="code"} ````; code in the language `math` is ```` ```math {} ````, as a bare ```` ```math ```` is an equation | Nothing here; GitHub reads only an info string's first word, so it shows such a block as an equation |
-| math | `$x$` and `$$` blocks, the block's lines inside a quote or list item like any other's. A `$` in text is escaped. An equation in a line that dollars wouldn't read back (right next to a letter or digit, `a$x$`) is its `<span data-node="math_inline">`, and a block with a line ending in `$$` a ```` ```math ```` fence, which reads as an equation | Spaces at either end of an equation. An empty equation in a line |
+| math | `$x$` and `$$` blocks, the block's lines inside a quote or list item like any other's. An equation in a line is always `$x$`, read as pandoc reads it (no space inside either dollar, no digit after the closing one), so a digit right after it is a reference (`$x$&#53;`). A `$` in text is escaped, and a block with a line ending in `$$` is a ```` ```math ```` fence, which reads as an equation | Spaces at either end of an equation. An empty equation in a line. A line break in one, written as a space, and a `$` or a backslash that would end it early or late, escaped |
 | table | GitHub's table, the first row the header; `<br>` for a line break in a cell | Merged cells, column widths, a header column, alignment. A first row of plain cells becomes the header |
 | image | `![alt](src "title")`; with a caption, width or alignment, in `:::figure{width align}` with the caption | Aspect ratio, an upload in progress. An empty `alt` reads as none |
 | inline image | `![alt](src)`; `<img>` reads as one | Nothing |
@@ -77,7 +77,7 @@ Lossless means `markdown.parse(markdown.serialize(doc))` gives `doc` back.
 | mention | `<span data-node="mention" data-id data-kind data-label …>@Ada</span>` | Nothing |
 | page title and settings | Front matter: `title`, and each setting that isn't its default | Nothing. Without a `title`, a first `# heading` becomes the title |
 | hard break | A backslash at the end of the line, `<br>` in a heading or a table's cell; `<br>` and two trailing spaces read as one | A break at the end of a block |
-| bold, italic, strike, code, link | `**`, `*`, `~~`, backticks, `[text](href "title")`, and `[text](<a b.html>)` for an address with a space | A space in an address reads back as `%20`, as markdown-it encodes it. Emphasis holding emphasis, where its edge meets a letter (`Tw*~~o~~*`): CommonMark reads delimiters between punctuation and a letter as text |
+| bold, italic, strike, code, link | `**`, `*`, `~~`, backticks, `[text](href "title")`, and `[text](<a b.html>)` for an address with a space. Emphasis opening where a delimiter of its own character closed is `__`/`_`, or `<strong>`/`<em>` between two letters, so the two never join into one run; code that starts and ends with a space or a backtick has a space inside each fence | A space in an address reads back as `%20`, as markdown-it encodes it. Whitespace at either end of a mark, moved outside it. Emphasis holding emphasis, where its edge meets a letter (`Tw*~~o~~*`): CommonMark reads delimiters between punctuation and a letter as text |
 | underline, subscript, superscript | `<u>`, `<sub>`, `<sup>` | Nothing |
 | color | `<span data-color>` for text, `<mark data-background>` for a background; a plain `<mark>` reads as yellow | Nothing |
 | suggestions (`insertion`, `deletion`, `modification`) | Not written: their text is written as it is, inserted and deleted alike | The suggestions |
@@ -134,6 +134,7 @@ defineMarkdown({
 | `tokens` | How each markdown-it token is read: prosemirror-markdown's `ParseSpec` |
 | `plugins` | markdown-it plugins the tokens need. A core rule can read the schema from `state.env.schema` |
 | `escape` | Characters to escape in text, so they aren't read back as syntax: `/\$/` |
+| `escapeAfter` | A first character of text written as a reference right after a node, by node name: `{ math_inline: /\d/ }`, as an equation's closing `$` doesn't close before a digit |
 | `frontMatter` | `write(doc)` returns keys for the front matter; `read(doc, data)` applies them, `data` being its top-level `key: value` lines |
 
 The syntax helpers the packages use are exported:
@@ -144,6 +145,7 @@ The syntax helpers the packages use are exported:
 - `writeContainer(state, node, name, attrs, body?)` writes a container, its fence longer than any inside it.
 - `inlineMarkdown(state, node, escaping)` is a node's inline content as a Markdown string, written by a `MarkdownSerializerState` of its own with `state`'s writers and options, for a writer that escapes `escaping` in all of it (a table's cell escapes every `|`); text's own escape of it is left out.
 - `htmlTag(tag, attrs)`, `formatAttrs`, `parseAttrs`, `tokenAttrs` and `closingToken` (the index of the token closing an open one, for a core rule) cover the rest.
+- `closedBefore(state)` is the mark delimiters closed right before what is written next (`**`), for a mark writer whose delimiter would join them into one run (emphasis opens with `_` there).
 - `skipBlankLine(state)` puts the next block on the next line, with no blank line between, for a tight list's item whose blocks markdown-it reads as two without one (a fence beside a paragraph).
 
 ## Why prosemirror-markdown

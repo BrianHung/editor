@@ -11,6 +11,7 @@ export {
 } from "./rules";
 export {
   type AttrValue,
+  closedBefore,
   closingToken,
   container,
   formatAttrs,

@@ -208,6 +208,8 @@ interface OpenState extends MarkdownSerializerState {
   readonly nodes: Record<string, NodeSerializer>;
   readonly marks: Record<string, MarkSerializerSpec>;
   readonly out: string;
+  /** The textblock being written: its Markdown so far, each mark delimiter in it, and whether it starts a line. */
+  readonly inlineContext: { text: string; markup: readonly { from: number; to: number; open: boolean }[]; start: boolean } | null;
   flushClose(size?: number): void;
 }
 
@@ -223,6 +225,29 @@ const SerializerState = MarkdownSerializerState as unknown as new (
 
 /** `state`, with its writers (see `OpenState`). */
 const open = (state: MarkdownSerializerState): OpenState => state as OpenState;
+
+/** Whether what is written next in a textblock starts a line of the output, with no delimiter or text before it there. */
+export function startsLine(state: MarkdownSerializerState): boolean {
+  const inline = open(state).inlineContext;
+  return !inline || (inline.text ? inline.text.endsWith("\n") : inline.start);
+}
+
+/**
+ * The mark delimiters closed right before what is written next in a textblock, as written (`**`,
+ * `*`), or "" when text or an opening delimiter comes right before it. A delimiter opening there with
+ * the same character would join them into one run, which reads as neither.
+ */
+export function closedBefore(state: MarkdownSerializerState): string {
+  const inline = open(state).inlineContext;
+  if (!inline) return "";
+  let from = inline.text.length;
+  for (const markup of [...inline.markup].reverse()) {
+    if (markup.open || markup.to !== from) break;
+    from = markup.from;
+  }
+  // Whitespace they close over is moved out after them (`expelEnclosingWhitespace`), between them and what comes next.
+  return /\s$/.test(inline.text.slice(0, from)) ? "" : inline.text.slice(from);
+}
 
 /**
  * Put the next block on the line after the block just written, with no blank line between them, as

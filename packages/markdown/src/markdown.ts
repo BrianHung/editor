@@ -3,8 +3,9 @@ import { tasklist } from "@mdit/plugin-tasklist";
 import { editorError, facetValue } from "@editor-components/core";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec } from "prosemirror-markdown";
-import { type Fragment, type Mark, type Node, type Schema, Slice } from "prosemirror-model";
+import { Fragment, type Mark, type Node, type Schema, Slice } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
+import { startsLine } from "./syntax";
 import { type FrontMatterRule, type MarkdownItPlugin, type MarkdownRule, type MarkSerializerSpec, markdownRules, type NodeSerializer } from "./rules";
 
 /** Whether a parse spec's node or mark is in the schema. */
@@ -122,22 +123,20 @@ function escapes(rules: readonly MarkdownRule[]): RegExp {
     `(?<=(?<![A-Za-z0-9])(?:${anyCase("http")}${anyCase("s")}?|${anyCase("ftp")})):(?=//)`,
     `(?<=(?<![A-Za-z0-9])${anyCase("mailto")}):`,
     "(?<=[\\w.+-])@(?=[\\w-]+(?:\\.[\\w-]+)+)",
-    // At the start of a line, `1)` starts a list as `1.` does (prosemirror-markdown escapes that one,
-    // but not alone on its line, nor a `+` alone or before a tab), and `:::` a container. Escaped
-    // elsewhere in a line too, where it reads the same.
-    "(?<=^\\d+)\\)(?=\\s|$)",
-    "(?<=^\\d+)\\.(?=[ \\t]*$)",
-    "^\\+(?=\\s|$)",
-    "^:(?=::)",
     // A heading's closing `#`s, after a space (or its `# `) at the end of its line, are dropped:
     // escaped anywhere, `\#` reading as `#`.
     "(?<=^|[ \\t])#(?=#*[ \\t]*$)",
-    // A line of `=` under a line is a heading's underline: after a hard break, it would be.
-    "^=(?==*[ \\t]*$)",
     ...rules.flatMap((r) => (r.escape ? [r.escape.source] : [])),
   ];
   return new RegExp(sources.map((s) => `(?:${s})`).join("|"), "g");
 }
+
+/**
+ * What starts a block only where a line starts, beyond what prosemirror-markdown escapes there: `1)`,
+ * which starts a list as `1.` does; `1.` alone on its line, and `+` alone or before a tab; `:::`, a
+ * container; and a line of `=` under a line, a heading's underline (after a hard break it would be).
+ */
+const LINE_START = /(?<=^\d+)\)(?=\s|$)|(?<=^\d+)\.(?=[ \t]*$)|^\+(?=\s|$)|^:(?=::)|^=(?==*[ \t]*$)/;
 
 /**
  * What a parsed document's text read as: its content, less the nodes the schema puts before any
@@ -208,37 +207,39 @@ function readFrontMatter(yaml: string): Record<string, unknown> {
 }
 
 /**
- * `write`, for text that starts a line: a textblock's first, or the first after a hard break, which
- * Markdown reads as a line's start too, though prosemirror-markdown escapes only a block's. Leading
- * whitespace is written as a reference (Markdown drops it, or reads four spaces as code), and after
- * a break, what would start a block (`- `, `# `, `1. `, `> `) is escaped.
+ * `write`, for text where what is around it matters. Whitespace a line starts or a block ends with
+ * (a textblock's first text or the first after a hard break; its last) is written as a reference,
+ * as Markdown drops it (or reads four leading spaces as code), and so is a first character a rule's
+ * `escapeAfter` names for the node before. Where the text starts a line of the output, after no mark's
+ * delimiter, what would start a block there is escaped (`- `, `# `, `1. `, `:::`, `LINE_START`).
  */
-function atLineStart(write: NodeSerializer): NodeSerializer {
+function textWriter(write: NodeSerializer, escapeAfter: ReadonlyMap<string, RegExp>): NodeSerializer {
   const wrapped: NodeSerializer = (state, node, parent, index) => {
-    const afterBreak = parent.maybeChild(index - 1)?.type.name === (state.options.hardBreakNodeName ?? "hard_break");
+    const before = parent.maybeChild(index - 1);
+    const afterBreak = before?.type.name === (state.options.hardBreakNodeName ?? "hard_break");
     const text = node.text ?? "";
-    // Markdown drops whitespace at a block's end too, so it is written as a reference there.
+    const rest = (from: number) => node.type.schema.text(text.slice(from), node.marks);
     if (parent.isTextblock && index === parent.childCount - 1 && /[ \t]$/.test(text)) {
       if (text.length > 1) wrapped(state, node.type.schema.text(text.slice(0, -1), node.marks), parent, index);
       state.text(text.endsWith("\t") ? "&#9;" : "&#32;", false);
       return;
     }
-    if (!parent.isTextblock || (index > 0 && !afterBreak)) return write(state, node, parent, index);
-    if (/^[ \t]/.test(text)) {
-      state.text(text.startsWith("\t") ? "&#9;" : "&#32;", false);
-      if (text.length > 1) write(state, node.type.schema.text(text.slice(1), node.marks), parent, index);
+    const first = text.codePointAt(0) ?? 0;
+    const startsBlockLine = parent.isTextblock && (index === 0 || afterBreak);
+    if ((startsBlockLine && /^[ \t]/.test(text)) || (before && escapeAfter.get(before.type.name)?.test(String.fromCodePoint(first)))) {
+      state.text(`&#${first};`, false);
+      if (text.length > String.fromCodePoint(first).length) write(state, rest(String.fromCodePoint(first).length), parent, index);
       return;
     }
+    if (!startsLine(state)) return write(state, node, parent, index);
     // prosemirror-markdown escapes `1.` before any whitespace, but writes a space after it.
     const number = /^\d+\.(?=\t)/.exec(text)?.[0];
     if (number) {
       state.text(`${number.slice(0, -1)}\\.`, false);
-      write(state, node.type.schema.text(text.slice(number.length), node.marks), parent, index);
+      write(state, rest(number.length), parent, index);
       return;
     }
-    const escaped = afterBreak ? state.esc(text, true) : null;
-    if (escaped !== null && escaped !== state.esc(text)) state.text(escaped, false);
-    else write(state, node, parent, index);
+    state.text(state.esc(text, true).replace(LINE_START, "\\$&"), false);
   };
   return wrapped;
 }
@@ -296,6 +297,48 @@ function restoreExcludedMarks(parser: MarkdownParser, tokens: Readonly<Record<st
   }
 }
 
+/** A whitespace-only run of text. */
+const isBlank = (node: Node | undefined) => !!node?.isText && !/\S/.test(node.text ?? "");
+
+/** `content` with whitespace at either end of a run of an `expels` mark taken out of it. */
+function expelFrom(content: Fragment, expels: (mark: Mark) => boolean): Fragment {
+  // Each text split where its whitespace starts and ends, so a run's edges are pieces of their own.
+  const pieces: Node[] = [];
+  content.forEach((child) => {
+    if (!child.isText || !child.marks.some(expels)) return void pieces.push(child);
+    const [, ...parts] = /^(\s*)([\s\S]*?)(\s*)$/.exec(child.text ?? "") ?? [];
+    for (const text of parts) if (text) pieces.push(child.type.schema.text(text, child.marks));
+  });
+  const marks = pieces.map((piece) => piece.marks);
+  pieces.forEach((piece, start) => {
+    for (const mark of piece.marks) {
+      if (!expels(mark) || mark.isInSet(pieces[start - 1]?.marks ?? [])) continue;
+      let end = start;
+      while (pieces[end] && mark.isInSet(pieces[end]?.marks ?? [])) end++;
+      const drop = (i: number) => (marks[i] = mark.removeFromSet(marks[i] ?? []));
+      let from = start;
+      for (; from < end && isBlank(pieces[from]); from++) drop(from);
+      for (let to = end - 1; to > from && isBlank(pieces[to]); to--) drop(to);
+    }
+  });
+  return Fragment.fromArray(pieces.map((piece, i) => (piece.isText ? piece.mark(marks[i] ?? []) : piece)));
+}
+
+/**
+ * `node` with whitespace at either end of an `expels` mark moved out of it, as Markdown can't keep it
+ * there (`**a **` is no emphasis): done before writing, prosemirror-markdown's own move
+ * (`expelEnclosingWhitespace`), made as it writes, can leave a delimiter against the whitespace when
+ * a mark covers whitespace alone.
+ */
+function expelWhitespace(node: Node, expels: (mark: Mark) => boolean): Node {
+  if (node.isLeaf) return node;
+  const content = node.isTextblock ? expelFrom(node.content, expels) : node.content;
+  const children: Node[] = [];
+  content.forEach((child) => void children.push(node.isTextblock ? child : expelWhitespace(child, expels)));
+  const next = Fragment.fromArray(children);
+  return next.eq(node.content) ? node : node.copy(next);
+}
+
 /** A schema's Markdown: a `MarkdownSerializer` and a `MarkdownParser` built from rules. */
 export class Markdown {
   /** Writes documents, by the rules' `nodes` and `marks`. Attributes no rule writes are left out. */
@@ -303,6 +346,8 @@ export class Markdown {
   /** Reads documents, by the rules' `tokens`, over markdown-it with the rules' `plugins`. */
   readonly parser: MarkdownParser;
   private readonly frontMatter: readonly FrontMatterRule[];
+  /** Whether a mark's writer moves whitespace at its ends out of it. */
+  private readonly expels: (mark: Mark) => boolean;
 
   constructor(
     readonly schema: Schema,
@@ -313,8 +358,10 @@ export class Markdown {
     const marks: Record<string, MarkSerializerSpec> = {};
     const tokens: Record<string, ParseSpec> = {};
     const plugins: MarkdownItPlugin[] = [];
+    const escapeAfter = new Map<string, RegExp>();
     // Highest priority first: the first rule for a name is the one kept.
     for (const rule of rules) {
+      for (const [name, pattern] of Object.entries(rule.escapeAfter ?? {})) if (!escapeAfter.has(name)) escapeAfter.set(name, pattern);
       for (const [name, write] of Object.entries(rule.nodes ?? {})) if (schema.nodes[name]) nodes[name] ??= write;
       for (const [name, is] of Object.entries(rule.containers ?? {})) containers[name] ??= is;
       for (const [name, spec] of Object.entries(rule.marks ?? {})) if (schema.marks[name]) marks[name] ??= spec;
@@ -329,13 +376,14 @@ export class Markdown {
       const is = containers[node.type.name];
       return is === true || is?.(node) === true;
     };
-    if (nodes.text) nodes.text = atLineStart(nodes.text);
+    if (nodes.text) nodes.text = textWriter(nodes.text, escapeAfter);
     // prosemirror-markdown hands its options to the writers as they are: `writeContainer` reads `containers`.
     const options = { escapeExtraCharacters: escapes(rules), strict: false, containers: isContainer };
     this.serializer = new MarkdownSerializer(nodes, marks, options);
     this.parser = new MarkdownParser(schema, md, tokens);
     restoreExcludedMarks(this.parser, tokens);
     this.frontMatter = rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : []));
+    this.expels = (mark) => !!marks[mark.type.name]?.expelEnclosingWhitespace;
   }
 
   /** `doc` as Markdown, front matter first when a rule writes some. */
@@ -343,7 +391,7 @@ export class Markdown {
     const data: Record<string, unknown> = Object.assign({}, ...this.frontMatter.map((r) => r.write?.(doc) ?? {}));
     const keys = Object.entries(data).filter(([, value]) => value !== undefined);
     const head = keys.length ? `---\n${keys.map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join("\n")}\n---\n\n` : "";
-    const body = this.serializer.serialize(doc, { tightLists: true });
+    const body = this.serializer.serialize(expelWhitespace(doc, this.expels), { tightLists: true });
     return head + body + (body ? "\n" : "");
   }
 

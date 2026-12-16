@@ -1,5 +1,12 @@
-import { defineMarkdown } from "@editor-components/markdown";
+import { defineMarkdown, htmlElement } from "@editor-components/markdown";
 import { emphasisWriter } from "./defaults";
 
-/** Italic as `*`, or `_` where it opens again right after bold closes inside it. */
-export const defineItalicMarkdown = () => defineMarkdown({ marks: { em: emphasisWriter("em", "*", "_") }, tokens: { em: { mark: "em" } } });
+const element = htmlElement("html_em", (tag) => tag === "em" || tag === "i");
+
+/** Italic as `*`, `_` or `<em>`, whichever reads back where it opens (`emphasisWriter`). */
+export const defineItalicMarkdown = () =>
+  defineMarkdown({
+    marks: { em: emphasisWriter("em", { stars: "*", underscores: "_", element: "em" }) },
+    tokens: { em: { mark: "em" }, html_em: { mark: "em" } },
+    plugins: [element],
+  });
