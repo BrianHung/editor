@@ -37,8 +37,8 @@ test("Markdown that arrives in one go (an autocorrected word, an IME commit) con
   const text = await atEnd(page);
   const before = await text.textContent();
   const blocks = await text.locator(":scope > *").count();
-  await page.keyboard.insertText("make **this bold** ");
-  await page.keyboard.insertText("see www.example.com ");
+  await page.keyboard.insertText("make **this bold**");
+  await page.keyboard.insertText(" see www.example.com ");
   await page.keyboard.press("Enter");
   await page.keyboard.insertText("```");
   await page.keyboard.insertText(" ");
