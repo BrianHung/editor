@@ -44,17 +44,59 @@ test("Markdown that arrives in one go (an autocorrected word, an IME commit) con
   await page.keyboard.type(" see ");
   await insert("www.example.com ");
   await page.keyboard.press("Enter");
+  // The block forms at the third backtick, so what follows is the code's own first line, with no indent.
   await insert("```");
-  await insert(" ");
   await page.keyboard.type("let a = 1");
   await expect(text.locator("strong")).toHaveText("this bold");
   await expect(text.getByRole("link", { name: "www.example.com" })).toHaveAttribute("href", "https://www.example.com");
-  await expect(text.locator("pre").last()).toContainText("let a = 1");
+  await expect(text.locator("pre code").last()).toHaveText("let a = 1");
   for (const keys of ["ControlOrMeta+z", "ControlOrMeta+Shift+z", "ControlOrMeta+z"]) for (let i = 0; i < 20; i++) await page.keyboard.press(keys);
   expect(errors).toEqual([]);
   await expect(text).toHaveText(before ?? "");
   await expect(text.locator(":scope > *")).toHaveCount(blocks);
   await expect(text.locator("strong", { hasText: "this bold" })).toHaveCount(0);
+});
+
+test("a storm of scripted edits, as autofill and extensions make them, keeps the page whole, and its history walks it all back and forth", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const text = await atEnd(page);
+  const before = await text.textContent();
+  // Seeded, so a failure replays: text, Enter, deletes, and the browser's own undo and redo, a task or two apart, at carets anywhere.
+  const stormed = await text.evaluate(async (editor) => {
+    for (const start of [7, 29, 13]) {
+      let seed = start;
+      const random = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+      const pick = <T>(items: T[]) => items[Math.floor(random() * items.length)] as T;
+      const edits = [
+        () => document.execCommand("insertText", false, pick(["a", "bc", " ", "**x** ", "- ", "> "])),
+        () => document.execCommand("insertParagraph"),
+        () => document.execCommand("delete"),
+        () => document.execCommand("forwardDelete"),
+        () => document.execCommand("undo"),
+        () => document.execCommand("redo"),
+      ];
+      for (let i = 0; i < 300; i++) {
+        if (random() < 0.2) {
+          const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+          const texts: Text[] = [];
+          while (walker.nextNode()) texts.push(walker.currentNode as Text);
+          const node = pick(texts);
+          if (node) getSelection()?.collapse(node, Math.floor(random() * (node.length + 1)));
+        }
+        pick(edits)();
+        await new Promise((resolve) => setTimeout(resolve, Math.floor(random() * 3)));
+      }
+    }
+    return editor.textContent;
+  });
+  expect(errors).toEqual([]);
+  // Every edit went through the editor's history: undoing it all is the page as it was, and redoing it the storm's.
+  for (let i = 0; i < 150; i++) await page.keyboard.press("ControlOrMeta+z");
+  await expect.poll(() => text.textContent()).toBe(before);
+  for (let i = 0; i < 150; i++) await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect.poll(() => text.textContent()).toBe(stormed);
+  expect(errors).toEqual([]);
 });
 
 test("to-dos continue on Enter, end on an empty one, and tick on a click", async ({ page }) => {
