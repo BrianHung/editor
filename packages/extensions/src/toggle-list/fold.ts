@@ -397,34 +397,42 @@ function reveal(tr: Transaction, folded: ReadonlySet<number>): ReadonlySet<numbe
 }
 
 /**
+ * Whether `node` is `was` but for its own marks: a block a suggestion strikes out, or marks inserted,
+ * where the change took it out and put it back, is still the toggle it was.
+ */
+const isSameBlock = (node: Node, was: Node) => node.hasMarkup(was.type, was.attrs, node.marks) && node.content.eq(was.content);
+
+/**
  * The folds after `tr`: each mapped, and one whose toggle was deleted kept on the very same node
- * where the change put it back. A fold is the reader's, outside the document, so every change that
- * rebuilds a range around a toggle (moving a block past it, lifting it out of a list, an undo)
- * would drop it; a node is a value, so one equal to it put back is the toggle as it was.
+ * where the change put it back, the nearest to where it was when there are two (a suggestion's
+ * struck block and its inserted copy). A fold is the reader's, outside the document, so every
+ * change that rebuilds a range around a toggle (moving a block past it, lifting it out of a list,
+ * an undo) would drop it; a node is a value, so one equal to it put back is the toggle as it was.
  */
 function keptFolds(tr: Transaction, folded: ReadonlySet<number>): Set<number> {
   const mapping = changedMapping(tr);
   const kept = new Set<number>();
-  const lost: Node[] = [];
+  const lost: { near: number; was: Node }[] = [];
   for (const pos of folded) {
     const moved = mapPos(pos, mapping);
     if (moved !== undefined) {
       if (isToggleAt(tr.doc, moved)) kept.add(moved);
     } else {
-      const node = tr.before.nodeAt(pos);
-      if (node) lost.push(node);
+      const was = tr.before.nodeAt(pos);
+      if (was) lost.push({ near: mapping.map(pos, -1), was });
     }
   }
   // Found by value, not identity: a command that rebuilds a list (flat-list's indent) puts back a copy.
-  for (const { from, to } of lost.length ? changedRanges([tr]) : [])
-    tr.doc.nodesBetween(from, to, (node, pos) => {
-      const at = kept.has(pos) ? -1 : lost.findIndex((was) => was.eq(node));
-      if (at >= 0) {
-        lost.splice(at, 1);
-        kept.add(pos);
-      }
-      return lost.length > 0 && !node.isTextblock;
-    });
+  const ranges = lost.length ? changedRanges([tr]) : [];
+  for (const { near, was } of lost) {
+    let found = -1;
+    for (const { from, to } of ranges)
+      tr.doc.nodesBetween(from, to, (node, pos) => {
+        if (!kept.has(pos) && isSameBlock(node, was) && (found < 0 || Math.abs(pos - near) < Math.abs(found - near))) found = pos;
+        return !node.isTextblock;
+      });
+    if (found >= 0) kept.add(found);
+  }
   return kept;
 }
 
