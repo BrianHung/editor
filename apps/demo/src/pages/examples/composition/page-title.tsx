@@ -1,3 +1,4 @@
+import { isComposingKey } from "@editor-components/core";
 import { useEditorView } from "@editor-components/react";
 import { TextSelection } from "prosemirror-state";
 import { useState } from "react";
@@ -21,7 +22,7 @@ function TitleField({ title, onTitle }: { title: string; onTitle: (title: string
       onChange={(e) => onTitle(e.target.value)}
       onKeyDown={(e) => {
         const end = e.currentTarget.selectionStart === title.length;
-        if (!view || !(e.key === "Enter" || (e.key === "ArrowDown" && end))) return;
+        if (!view || isComposingKey(e.nativeEvent) || !(e.key === "Enter" || (e.key === "ArrowDown" && end))) return;
         e.preventDefault();
         view.dispatch(view.state.tr.setSelection(TextSelection.atStart(view.state.doc)));
         view.focus();

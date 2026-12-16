@@ -26,6 +26,8 @@ const extension = union(
 
 A block is highlighted in its `language`. One with no language, or one Pierre has no lexer for, stays plain.
 
+`highlights`, `loadLanguage` and `theme` are typed here (`CodeHighlighter`, `CodeLexer`, `CodeTheme`) as what this package reads of `@pierre/highlights`, which the module and its languages and themes satisfy as they are. A release of Pierre changes none of these types; one this package can't use is a new peer range, and requiring a new minor of Pierre while it is 0.x (a major once it is 1.0) is a major of this package (docs/releasing.md, "What a version promises").
+
 ## Loading
 
 Code is plain until its highlighter arrives, then highlighted once, then kept up to date one edit at a time:

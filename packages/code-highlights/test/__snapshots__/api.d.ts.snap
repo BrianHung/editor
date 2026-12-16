@@ -1,15 +1,69 @@
 // .
 import { Extension } from "@editor-components/core";
-import * as Pierre from "@pierre/highlights";
-import { Theme } from "@pierre/highlights";
-interface CodeHighlighter {
-    readonly LiveTokenizer: typeof Pierre.LiveTokenizer;
-    readonly codeToTokens: typeof Pierre.codeToTokens;
-    readonly isSupportedLanguage: (name: string) => boolean;
-    readonly isRegisteredLanguage: (name: string) => boolean;
+interface CodeTheme {
+    readonly name: string;
+    readonly appearance: string;
+    readonly style: object;
+    readonly cssVariables?: true | object;
 }
-type CodeTheme = Theme;
-type CodeLexer = Pierre.Language;
+interface CodeLexer {
+    readonly name: string;
+    readonly aliases: Readonly<Record<string, number>>;
+    readonly wasm: string | WebAssembly.Module;
+}
+interface HighlightsOptions {
+    readonly theme?: unknown;
+    readonly themes?: Readonly<Record<string, unknown>>;
+    readonly defaultColor?: string | false;
+}
+interface LanguageOptions extends HighlightsOptions {
+    readonly lang: string;
+}
+interface HighlightedToken {
+    readonly content: string;
+    readonly offset: number;
+    readonly color?: string;
+    readonly fontStyle?: number;
+    readonly htmlStyle?: Readonly<Record<string, string>>;
+}
+interface HighlightedCode {
+    readonly tokens: readonly (readonly HighlightedToken[])[];
+    readonly fg?: string;
+    readonly bg?: string;
+    readonly rootStyle?: string;
+}
+interface TextPosition {
+    readonly line: number;
+    readonly character: number;
+}
+interface TextEdit {
+    readonly range: {
+        readonly start: TextPosition;
+        readonly end: TextPosition;
+    };
+    readonly newText: string;
+}
+declare class LiveTokenizer {
+    constructor(options: LanguageOptions & {
+        readonly code?: string;
+    });
+    applyEdits(edits: readonly TextEdit[]): {
+        readonly lineChanges: readonly {
+            readonly newStartLine: number;
+            readonly newEndLine: number;
+        }[];
+    };
+    getLineTokens(line: number): {
+        readonly tokens: readonly HighlightedToken[];
+    };
+    dispose(): void;
+}
+interface CodeHighlighter {
+    readonly LiveTokenizer: typeof LiveTokenizer;
+    codeToTokens(code: string, options: LanguageOptions): HighlightedCode;
+    isSupportedLanguage(name: string): boolean;
+    isRegisteredLanguage(name: string): boolean;
+}
 interface CodeHighlightsOptions {
     highlights: CodeHighlighter | (() => Promise<CodeHighlighter>);
     loadLanguage?: (name: string) => Promise<CodeLexer | {
@@ -45,8 +99,11 @@ declare function defineCodeHighlights(options: CodeHighlightsOptions): Extension
 export { type CodeHighlighter, type CodeHighlightsOptions, type CodeLexer, type CodeTheme, type CodeToken, cssVariablesTheme, defineCodeHighlights };
 
 // ./languages
-import * as Pierre from "@pierre/highlights";
-type CodeLexer = Pierre.Language;
+interface CodeLexer {
+    readonly name: string;
+    readonly aliases: Readonly<Record<string, number>>;
+    readonly wasm: string | WebAssembly.Module;
+}
 declare function loadLanguage(name: string): Promise<{
     default: CodeLexer;
 }>;

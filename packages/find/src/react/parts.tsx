@@ -1,5 +1,5 @@
 import { announce } from "@react-aria/live-announcer";
-import { defineKeymap, Priority, withPriority } from "@editor-components/core";
+import { defineKeymap, isComposingKey, Priority, withPriority } from "@editor-components/core";
 import { type FindOptions, openFind } from "@editor-components/find";
 import { useEditorView, useExtension, Part, type PartProps } from "@editor-components/react";
 import { keydownHandler } from "prosemirror-keymap";
@@ -95,7 +95,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value:
   const handle = keyHandler({ Escape: () => find.close(), "Mod-g": find.next, "Shift-Mod-g": find.previous, "Mod-f": find.show });
   const keyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e);
-    if (e.defaultPrevented || e.nativeEvent.isComposing) return;
+    if (isComposingKey(e.nativeEvent) || e.defaultPrevented) return;
     if (handle(view, e)) e.preventDefault();
   };
 
@@ -129,7 +129,7 @@ type KeyHandler = ((e: KeyboardEvent<HTMLInputElement>) => void) | undefined;
 function keys(user: KeyHandler, aria: KeyHandler, own: (e: KeyboardEvent<HTMLInputElement>) => boolean) {
   return (e: KeyboardEvent<HTMLInputElement>) => {
     user?.(e);
-    if (e.defaultPrevented || e.nativeEvent.isComposing || e.key === "Escape") return;
+    if (isComposingKey(e.nativeEvent) || e.defaultPrevented || e.key === "Escape") return;
     if (own(e)) e.preventDefault();
     else aria?.(e);
   };

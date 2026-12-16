@@ -1,4 +1,4 @@
-import { deleteBackward, redo, undo } from "@editor-components/core";
+import { deleteBackward, isComposingKey, redo, undo } from "@editor-components/core";
 import { keepFocus, Part, type PartProps, useEditorState, useEditorView, useEffectListener } from "@editor-components/react";
 import { mathEditingOf, mathOpened } from "@editor-components/math";
 import { forwardRef, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -62,7 +62,7 @@ const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Fi
   }, [latex]);
   const keyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(e);
-    if (e.defaultPrevented || e.nativeEvent.isComposing) return;
+    if (isComposingKey(e.nativeEvent) || e.defaultPrevented) return;
     const input = e.currentTarget;
     const collapsed = input.selectionStart === input.selectionEnd;
     const plain = !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey;

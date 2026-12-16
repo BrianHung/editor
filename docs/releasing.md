@@ -21,6 +21,35 @@ repository variable `RELEASE_ENABLED` is `true`. CONTRIBUTING.md has the version
   the first release happens. The publish gate still applies: nothing is published until
   coauthor runs on the library.
 
+## What a version promises
+
+From 1.0, each package follows semver over its API snapshot (`test/__snapshots__/api.d.ts.snap`)
+and over what the snapshot can't show:
+
+- **Its own types and names.** Removing or renaming an export, narrowing what a function takes or
+  widening what it returns is a major. Adding is a minor.
+- **Upstream types it exposes.** Where a package's API is another library's types, that library's
+  majors are ours: a major of the upstream (a minor, while it is 0.x) that a package moves to is a
+  major of the package. These are:
+  - ProseMirror's (`prosemirror-model`, `-state`, `-view`, `-transform`) across every package;
+  - `@handlewithcare/react-prosemirror` in `react` (`NodeViewComponentProps`,
+    `MarkViewComponentProps`, `Editor.Content`'s props);
+  - y-prosemirror in `collaboration` (`YjsSyncOptions`), and loro-prosemirror there too
+    (`defineLoroSync`'s `LoroSyncPluginProps`).
+
+  `code-highlights` declares its own types for what it reads of `@pierre/highlights`
+  (`CodeHighlighter`, `CodeLexer`, `CodeTheme`), so Pierre's releases change none of its API; it is
+  the peer range that moves, and requiring a new minor of Pierre while it is 0.x is a major of
+  `code-highlights` all the same, since apps must move with it. A peer range only widens within a
+  major.
+- **The styling surface.** Every `--editor-*` token in `@editor-components/react/tokens.css` (and
+  `tokens.stylex`), every `data-slot` and every `data-*` state attribute a part or view sets
+  (`scripts/check-data-attrs.mjs` lists the states), and each package's CSS layer name are API: removing
+  or renaming one is a major; adding one is a minor. A token's default value, the look itself, can
+  change in a minor, with a changeset that says so.
+- **Behaviour the docs state**, such as which transactions are remote (`isRemoteTransaction`) or
+  history (`isHistoryTransaction`): changing a documented contract is a major.
+
 ## Rehearse locally
 
 This publishes nothing and changes nothing you commit. Work in a throwaway copy, because

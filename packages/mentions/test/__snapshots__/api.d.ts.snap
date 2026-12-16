@@ -1,5 +1,5 @@
 // .
-import * as _editor_components_core from "@editor-components/core";
+import { Extension } from "@editor-components/core";
 import { Node, NodeSpec } from "prosemirror-model";
 import { Command } from "prosemirror-state";
 declare const mentionAttrsOf: (node: Node) => MentionAttrs;
@@ -43,7 +43,7 @@ interface MentionsOptions {
     backspace?: "delete" | "select" | "text";
     selectable?: boolean;
 }
-declare function defineMentions({ kinds, resolvePage, resolveLink, backspace, selectable }?: MentionsOptions): _editor_components_core.Extension<string, string>;
+declare function defineMentions({ kinds, resolvePage, resolveLink, backspace, selectable, }?: MentionsOptions): Extension<"mention", never>;
 export { type LinkMetadata, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type ResolveLink, type ResolvePage, defaultMentionKinds, defineMentions, insertMention, mentionAttrsOf, mentionSpec, unmentionBackward };
 
 // ./dates

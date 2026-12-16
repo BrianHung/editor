@@ -99,7 +99,7 @@ test("a source given without its shape is measured, and keeps its box: its shape
   const [[, options]] = measure.mock.calls as unknown as [[string, MediaMeasureOptions]];
   expect(options.signal.aborted).toBe(false);
   // Another source is measured again; a width of its own stays.
-  run(setMediaLink("https://cdn.example/b.mp3", { width: 200 }, 0));
+  run(setMediaLink("https://cdn.example/b.mp3", { attrs: { width: 200 }, pos: 0 }));
   await vi.runAllTimersAsync();
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ aspectRatio: 1.7778, width: 200 });
   expect(measure).toHaveBeenCalledTimes(2);

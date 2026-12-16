@@ -272,7 +272,7 @@ export function useMediaPicker({ types }: UseMediaOptions = {}): UseMediaPicker 
     submit: useCallback(
       (url: string, attrs?: Record<string, unknown>) => {
         if (!view || pos === null) return false;
-        const done = setMediaLink(url, attrs, pos)(view.state, view.dispatch);
+        const done = setMediaLink(url, { attrs, pos })(view.state, view.dispatch);
         if (done) view.focus();
         return done;
       },

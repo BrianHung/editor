@@ -213,6 +213,27 @@ in the third pass.
 | collaboration | `defineAutomergeSync`'s remote test: everything dispatched while a peer's change is applied | the change itself (`remoteEffect`) | What a plugin view dispatches in answer to a peer's change is this editor's own. |
 | collaboration, autocomplete, composer, code-highlights | `defineYjsSync`, `defineYjsCursors`, `defineYjsPositions`, `defineLoroSync`, `defineLoroCursors`, `defineAutomergeSync`, `defineAutomergeCursors`, `collaborationCursors`, `defineAutocomplete`, `definePasteAsAttachment`, `defineComposer`, `defineCodeHighlights`: `Extension` | `Extension<never, never>` | They add no nodes or marks; a bare `Extension` widened a union's schema names to `string`. |
 
+### Fifth pass (audit 23): the last
+
+Every open API question is settled here; nothing in this document is left to decide after 1.0.
+Audit 22's A1 (code-highlights' third-party types), A3 (bare `Extension` returns) and A5
+(upstream-owned types and tokens) close with it. What a version promises, upstream majors and the
+styling surface included, is in `docs/releasing.md` ("What a version promises").
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| media | `setMediaLink(url, attrs?, pos?)` | `setMediaLink(url, { attrs, pos }?)`, `SetMediaLinkOptions` | No positional optional after another, as `setMediaAttrs(attrs, { pos, name })`. `check-commands.mjs` now fails on any creator with two optional parameters in a row. |
+| code-highlights | `CodeHighlighter`'s members, `CodeLexer` and `CodeTheme` as `@pierre/highlights@0.6` types | the package's own: `CodeHighlighter` (`LiveTokenizer`, `codeToTokens`, `isSupportedLanguage`, `isRegisteredLanguage`), `CodeLexer` (`name`, `aliases`, `wasm`), `CodeTheme` (`name`, `appearance`, `style`, `cssVariables`) | A 0.x peer's next minor would otherwise be a breaking change here. The module, its languages and themes are assignable to them as they are; `tsc` on this package, not apps, is where a Pierre change shows. The package freezes at 1.0 with the rest. |
+| composer | `sendOnEnter`, `sendOnModEnter`, `newLineOnShiftEnter`, `newLineOnEnter`, `cancelOnEscape`, `recallOnArrows`, `editLastOnArrowUp`, `continueListOnSend`: `() => Extension` | `() => Extension<never, never>` | A bare `Extension` widened a union's node and mark names to `string`. |
+| collaboration | `defineCollaborationCursors: (options?) => Extension` | `Extension<never, never>` | Same. |
+| mentions | `defineMentions(options?): Extension<string, string>` | `Extension<"mention", never>` | Same; its optional parts were spread from arrays, which lost the tuple. `check-api.mjs` now fails on any exported function in a snapshot that returns a bare `Extension` or one with `string` names. |
+| react | `Root.onStateChange(state, tr)`, the dispatched transaction only | `onStateChange(state, transactions)`, the dispatched one first, then those plugins appended | As `EditorState.applyTransaction` returns them: an app reading `docChanged` or `steps` sees a block id or a trailing paragraph too. |
+| core | (none) | `isComposingKey(event)` | What a text field of its own asks before it acts on Enter: `isComposing`, keyCode 229, and Safari's first key within 500ms after `compositionend`, as prosemirror-view decides for its text. `isComposing(view, event)` reads the first two beside `view.composing`. Find, the link field and the equation field use it; `docs/api-conventions.md` ("Keys") makes it the rule. |
+| core | `sequence` carried each command's `addToHistory: false` onto the whole transaction | its edits are in the history unless every edit in it is out | A selection or fold step before a deletion left the deletion out of undo. Decided once for the sequence; `rebaseTransaction` still carries its one transaction's meta. |
+| core | the mode guard refused an undo or redo in `"comment"` and `"view"` | `isHistoryTransaction` passes every mode; `defineHistory`'s undo and redo run only where `isEditable` | A binding's undo writes the shared document before it is dispatched, so refusing it parted the editor from every peer. Whether an undo may run is the command's to say, before it changes anything. |
+| core | marks in the schema in priority order | code marks (`code: true`) last | So inline code is always innermost: HTML and Markdown write a superscript around it, never inside its backticks. |
+| collaboration | a binding's undo was history whenever any `UndoManager` made it | only while this editor's own undo manager is undoing | Two editors on one `Y.Doc`: the other's undo is a peer's change here. Yjs and Loro decide it in one place (`bindingTransactions`), and each says only how its binding marks what it applies and how its undo manager says it is running. |
+
 ### Additions (parity 8)
 
 | Package | Before | After | Reason |

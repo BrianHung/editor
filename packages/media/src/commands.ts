@@ -224,14 +224,22 @@ function mediaLinkTarget(state: EditorState, pos: number, url: string): { type: 
   return null;
 }
 
+/** Which media block `setMediaLink` changes, and what else it sets. */
+export interface SetMediaLinkOptions {
+  /** Other attributes to set with the link: `{ alt }`. */
+  attrs?: Readonly<Record<string, unknown>>;
+  /** The block's position. Default: the block whose picker is open, else the selected one. */
+  pos?: number;
+}
+
 /**
  * Give a media block (the one whose picker is open, else the selected one) a link as its source, from its picker, with any
- * other attributes (`{ alt }`), and close the picker. A link the block doesn't take but another
+ * other attributes (`{ attrs: { alt } }`), and close the picker. A link the block doesn't take but another
  * claims turns it into that block, keeping its caption, width and alignment. A link in place of an
  * upload stops the upload. Fails, changing nothing, when no block takes the link.
  */
 export const setMediaLink =
-  (url: string, attrs: Record<string, unknown> = {}, pos?: number): Command =>
+  (url: string, { attrs, pos }: SetMediaLinkOptions = {}): Command =>
   (state, dispatch) => {
     const block = mediaAt(state, pos ?? mediaPickerOf(state) ?? undefined);
     const target = block && mediaLinkTarget(state, block.pos, url);

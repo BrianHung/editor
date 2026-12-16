@@ -212,15 +212,15 @@ test("a video site's link given to a video's picker makes an embed in its place,
   press("Mod-Alt-m");
   type("Demo");
   press("Mod-Alt-m");
-  expect(run(setMediaLink("https://example.com/page", {}, 0))).toBe(false);
-  expect(run(setMediaLink("https://video.example/v/abc", {}, 0))).toBe(true);
+  expect(run(setMediaLink("https://example.com/page", { pos: 0 }))).toBe(false);
+  expect(run(setMediaLink("https://video.example/v/abc", { pos: 0 }))).toBe(true);
   expect(doc()).toBe('doc(embed("Demo"), paragraph)');
   // At its provider's shape; its size changes, never its link.
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ url: "https://video.example/v/abc", aspectRatio: 16 / 9 });
   expect(run(setEmbedAttrs({ height: 240, url: "https://example.com" }, 0))).toBe(true);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ url: "https://video.example/v/abc", height: 240 });
 
-  expect(run(setMediaLink("https://cdn.example/clip.mp4", {}, 0))).toBe(true);
+  expect(run(setMediaLink("https://cdn.example/clip.mp4", { pos: 0 }))).toBe(true);
   expect(doc()).toBe('doc(video("Demo"), paragraph)');
   expect(view.state.selection).toBeInstanceOf(NodeSelection);
 });
