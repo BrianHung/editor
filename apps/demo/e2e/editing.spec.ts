@@ -149,6 +149,16 @@ test("the toolbar floats over the selection and toggles bold", async ({ page }) 
   await page.keyboard.press("ControlOrMeta+b");
   await expect(text.locator("strong")).toHaveCount(0);
 
+  // Partly bold is not bold: the button is off, and ⌘B bolds all of it, as Google Docs and Notion do.
+  await bold.click();
+  for (let i = 0; i < 2; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await expect(bold).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("ControlOrMeta+b");
+  await expect(text.locator("strong")).toHaveText("s bold");
+  await expect(bold).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ControlOrMeta+b");
+  await expect(text.locator("strong")).toHaveCount(0);
+
   // From the keyboard: Alt+F10 goes into the toolbar, the arrows along it, Escape back to the text.
   const toolbar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
   await page.keyboard.press("Alt+F10");
