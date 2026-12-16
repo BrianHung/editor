@@ -7,12 +7,12 @@ interface CollaboratorIdentity {
     color: string;
 }
 interface Collaborator extends CollaboratorIdentity {
-    anchor?: number;
-    head?: number;
+    anchor?: number | undefined;
+    head?: number | undefined;
 }
 interface CollaborationCursorsOptions {
-    collaborators?: readonly Collaborator[];
-    idleAfter?: number;
+    collaborators?: readonly Collaborator[] | undefined;
+    idleAfter?: number | undefined;
 }
 declare const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension<never, never>;
 declare function setCollaborators(collaborators: readonly Collaborator[]): Command;
@@ -31,8 +31,8 @@ interface YjsCursorsOptions {
     user?: {
         name: string;
         color: string;
-    };
-    idleAfter?: number;
+    } | undefined;
+    idleAfter?: number | undefined;
 }
 declare function defineYjsCursors({ awareness, user, idleAfter }: YjsCursorsOptions): Extension<never, never>;
 declare function defineYjsPositions(): Extension<never, never>;
@@ -47,8 +47,8 @@ interface LoroCursorsOptions {
     user?: {
         name: string;
         color: string;
-    };
-    idleAfter?: number;
+    } | undefined;
+    idleAfter?: number | undefined;
 }
 declare function defineLoroCursors({ store, user, idleAfter }: LoroCursorsOptions): Extension<never, never>;
 export { type LoroCursorsOptions, defineLoroCursors, defineLoroSync };
@@ -65,8 +65,8 @@ interface AutomergeCursorPresence {
     user?: {
         name: string;
         color: string;
-    };
-    cursor?: AutomergeCursor | null;
+    } | undefined;
+    cursor?: AutomergeCursor | null | undefined;
 }
 interface AutomergePresence {
     broadcast(channel: string, value: unknown): void;
@@ -82,8 +82,8 @@ interface AutomergePresence {
     off(event: "snapshot" | "goodbye" | "pruning", listener: () => void): unknown;
 }
 interface AutomergePresenceEvent {
-    peerId?: string;
-    channel?: string;
+    peerId?: string | undefined;
+    channel?: string | undefined;
     value?: unknown;
 }
 interface AutomergeDocHandle {
@@ -97,8 +97,8 @@ interface AutomergeCursorsOptions {
     user?: {
         name: string;
         color: string;
-    };
-    idleAfter?: number;
+    } | undefined;
+    idleAfter?: number | undefined;
 }
 declare function defineAutomergeCursors({ handle, path, adapter, presence, user, idleAfter, }: AutomergeCursorsOptions): Extension<never, never>;
 interface AutomergeSyncOptions<T = unknown> {

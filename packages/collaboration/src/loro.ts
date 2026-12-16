@@ -37,9 +37,9 @@ export interface LoroCursorsOptions {
   /** The store (loro-prosemirror's `CursorEphemeralStore`) people's cursors travel in. */
   store: CursorEphemeralStore;
   /** Who is at this editor, sent with its cursor. */
-  user?: { name: string; color: string };
+  user?: { name: string; color: string } | undefined;
   /** How long, in ms, a caret's name stays after its person last moved or typed. Default 3000. */
-  idleAfter?: number;
+  idleAfter?: number | undefined;
 }
 
 /** Loro's peer ids are decimal numbers, as its `PeerID` type says; its cursors plugin hands them over as strings. */
@@ -59,7 +59,7 @@ export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER 
     return identify(peer, who);
   };
   const cursors = LoroEphemeralCursorPlugin(store, {
-    user,
+    ...(user && { user }),
     createCursor: (peer) => activity.caret(identity(peer), ownerDocument ?? document),
     createSelection: (peer) => selectionAttrs(identity(peer)),
   });

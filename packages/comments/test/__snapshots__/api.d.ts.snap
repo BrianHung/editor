@@ -16,7 +16,7 @@ interface CommentsState {
 declare function commentsOf(state: EditorState): CommentsState;
 declare const commentsAt: (state: EditorState, pos: number) => readonly CommentRange[];
 interface CommentsOptions {
-    onChange?: (comments: readonly CommentRange[]) => void;
+    onChange?: ((comments: readonly CommentRange[]) => void) | undefined;
 }
 declare const addComment: (id: string, range?: {
     from: number;

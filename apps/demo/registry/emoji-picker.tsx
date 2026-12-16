@@ -18,7 +18,7 @@ const ICON_BUTTON =
  * `Editor.Root`.
  * Styled by the --editor-menu-* tokens.
  */
-export function EmojiPickerPanel({ className, autoFocus = true, ...props }: Omit<EmojiPicker.RootProps, "children"> & { autoFocus?: boolean }) {
+export function EmojiPickerPanel({ className, autoFocus = true, ...props }: Omit<EmojiPicker.RootProps, "children"> & { autoFocus?: boolean | undefined }) {
   return (
     <EmojiPicker.Root
       {...props}
@@ -94,13 +94,13 @@ export interface EmojiPickerButtonProps extends Omit<EmojiPicker.RootProps, "chi
   /** The button's content, such as an icon. */
   children: ReactNode;
   /** Classes for the button. */
-  className?: string;
+  className?: string | undefined;
   /** The button's accessible name. Default `"Emoji"`. */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /** Which side of the button the picker opens on. Default `"top"`. */
-  side?: "top" | "bottom";
+  side?: "top" | "bottom" | undefined;
   /** How the picker lines up with the button. Default `"start"`. */
-  align?: "start" | "center" | "end";
+  align?: "start" | "center" | "end" | undefined;
 }
 
 /**

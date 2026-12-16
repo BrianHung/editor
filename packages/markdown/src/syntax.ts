@@ -101,7 +101,7 @@ function joinInline(state: StateCore, inlines: readonly Token[]): Token {
  * A markdown-it plugin reading a container whose body is a caption as `container_<name>_open`, one
  * inline token and `container_<name>_close`. With `caption: false` it is one `container_<name>` token.
  */
-export function leafContainer(name: string, { caption = true }: { caption?: boolean } = {}): MarkdownItPlugin {
+export function leafContainer(name: string, { caption = true }: { caption?: boolean | undefined } = {}): MarkdownItPlugin {
   return (md) => {
     md.use(container(name));
     if (hasRule(md, `container_${name}_leaf`, "core")) return;
@@ -143,7 +143,7 @@ const endTag = (html: string) => /^<\/([a-zA-Z][\w-]*)\s*>$/.exec(html.trim())?.
 /** Options for `htmlElement`. */
 export interface HtmlElementOptions {
   /** The element is one node with no content, such as a mention: one `name` token, its text as the token's `content`. */
-  atom?: boolean;
+  atom?: boolean | undefined;
 }
 
 /**
@@ -243,7 +243,7 @@ export function inlineMarkdown(state: MarkdownSerializerState, node: Node, escap
   const quoted = escaping.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
   const inner = new SerializerState(nodes, marks, {
     ...state.options,
-    escapeExtraCharacters: extra && new RegExp(`(?!${quoted})(?:${extra.source})`, "g"),
+    ...(extra && { escapeExtraCharacters: new RegExp(`(?!${quoted})(?:${extra.source})`, "g") }),
   });
   inner.renderInline(node);
   return inner.out;

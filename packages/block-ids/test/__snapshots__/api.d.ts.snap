@@ -3,8 +3,8 @@ import { Extension } from "@editor-components/core";
 import { NodeType, Node } from "prosemirror-model";
 import { EditorState } from "prosemirror-state";
 interface BlockIdsOptions {
-    types?: readonly string[] | ((type: NodeType) => boolean);
-    generateId?: () => string;
+    types?: readonly string[] | ((type: NodeType) => boolean) | undefined;
+    generateId?: (() => string) | undefined;
 }
 declare const blockIdOf: (node: Node) => string | null;
 declare function defineBlockIds({ types, generateId }?: BlockIdsOptions): Extension<never, never>;

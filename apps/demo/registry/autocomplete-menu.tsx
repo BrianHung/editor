@@ -31,22 +31,22 @@ export interface MenuPlacementProps {
    * Which side of the line it opens on: below (`bottom`, the default) or above (`top`). A message box
    * at the bottom of its window opens its menus above. Either flips when there's no room.
    */
-  side?: "top" | "bottom";
+  side?: "top" | "bottom" | undefined;
   /** What it opens against, instead of the query's chip: the whole message box, or an element or anchor of the app's. */
-  anchor?: Element | VirtualAnchor | null;
+  anchor?: Element | VirtualAnchor | null | undefined;
   /** The gap between the menu and what it opens against (negative overlaps it); --editor-menu-trigger-gap by default. */
-  sideOffset?: number;
+  sideOffset?: number | undefined;
   /** How far it moves along the line from its start (negative, back); --editor-menu-trigger-shift by default. */
-  alignOffset?: number;
+  alignOffset?: number | undefined;
   /** With `anchor`, only the side comes from it: along the line the menu stays at the chip. */
-  followChip?: boolean;
+  followChip?: boolean | undefined;
   /**
    * A box it opens clear of: still at the query's chip along the line, but past the box's top or
    * bottom edge rather than over it. A menu above a message box's text sits above the whole box.
    */
-  clearance?: Element | null;
+  clearance?: Element | null | undefined;
   /** The region it stays inside, flipping and shrinking to fit it: a panel, a card. The viewport when unset. */
-  collisionBoundary?: Element | null;
+  collisionBoundary?: Element | null | undefined;
 }
 
 const Placement = createContext<MenuPlacementProps>({});
@@ -56,7 +56,7 @@ const Placement = createContext<MenuPlacementProps>({});
  * `MenuPlacement`'s, prop by prop (a prop given as `undefined` clears the outer one's). `MessageComposer`
  * opens its menus above the box with it; a card keeps them inside itself with `collisionBoundary`.
  */
-export function MenuPlacement({ children, ...placement }: MenuPlacementProps & { children?: ReactNode }) {
+export function MenuPlacement({ children, ...placement }: MenuPlacementProps & { children?: ReactNode | undefined }) {
   const outer = useContext(Placement);
   const { side, anchor, sideOffset, alignOffset, followChip, clearance, collisionBoundary } = { ...outer, ...placement };
   const value = useMemo(
@@ -81,20 +81,20 @@ function clearOf(chip: VirtualAnchor, box: Element | VirtualAnchor): VirtualAnch
 /** A completion as a menu row shows it: an icon, a shortcut, a badge and a preview, beside `Completion`'s label and detail. */
 export interface MenuCompletion extends Completion {
   /** The row's icon, before its label. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /**
    * Keys that do the same, shown at the row's end where a style shows them: one string as it is
    * typed (`#`, `1.`), or a list of keys, each in its own box (`["⌘", "⌥", "1"]`).
    */
-  shortcut?: string | readonly string[];
+  shortcut?: string | readonly string[] | undefined;
   /** A word after the label in a pill: "New", "Beta". */
-  badge?: string;
+  badge?: string | undefined;
   /** What picking it does, when not what its label says: "Turn into", after the label and muted in every look. */
-  action?: string;
+  action?: string | undefined;
   /** Shown beside the menu while the row is highlighted, where a style shows previews. */
-  preview?: ReactNode;
+  preview?: ReactNode | undefined;
   /** Tells the row from another with the same label and detail, as React's key: a block's insert and its Turn into. */
-  id?: string;
+  id?: string | undefined;
 }
 
 /** A row's shortcut: one string as typed, or each key in its own `<kbd>`, which a style can box. Hidden from the option's name, which is its label. */
@@ -205,7 +205,7 @@ export function MenuRow({ option }: { option: CompletionOption<MenuCompletion> }
  * Rows standing in for results a source is still searching for: an icon and a line of text each,
  * of different lengths, in --editor-menu-skeleton.
  */
-export function MenuSkeleton({ rows = [0.55, 0.9, 0.7] }: { rows?: readonly number[] }) {
+export function MenuSkeleton({ rows = [0.55, 0.9, 0.7] }: { rows?: readonly number[] | undefined }) {
   return (
     <div data-slot="menu-skeleton" aria-hidden className="flex flex-col gap-(--editor-menu-item-spacing)">
       {rows.map((width, i) => (
@@ -287,13 +287,13 @@ export interface AutocompleteMenuRootProps {
    * The characters the list's query starts with (`/`, `@`, or several): this menu shows only those
    * lists, so one editor can have a menu per trigger. Without it, it shows whatever list is open.
    */
-  trigger?: string | readonly string[];
+  trigger?: string | readonly string[] | undefined;
   /** Stay open when nothing matches, to show `AutocompleteMenu.Empty`. Closed by default. */
-  openWhenEmpty?: boolean;
+  openWhenEmpty?: boolean | undefined;
   /** Stay open while a source answers with nothing listed yet, to show `AutocompleteMenu.Pending`. Closed by default. */
-  openWhilePending?: boolean;
+  openWhilePending?: boolean | undefined;
   /** The menu's parts: a `Positioner`, or a popover of your own that reads `useAutocompleteMenu()`. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /**
@@ -356,9 +356,9 @@ function Root({ trigger, openWhenEmpty = false, openWhilePending = false, childr
 /** Props for `AutocompleteMenu.Positioner`. */
 export interface AutocompleteMenuPositionerProps extends MenuPlacementProps {
   /** Classes for the popup the menu's card and preview sit in. */
-  className?: string;
+  className?: string | undefined;
   /** The card (`Popup`) and, beside it, `Preview`. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /**
@@ -428,7 +428,7 @@ function Positioner({ className, children, ...props }: AutocompleteMenuPositione
 /** Props for `AutocompleteMenu.Popup`. */
 export interface AutocompleteMenuPopupProps extends ComponentProps<"div"> {
   /** Names the menu for a style, as `data-menu`: `"blocks"`, `"people"`. */
-  menu?: string;
+  menu?: string | undefined;
 }
 
 /**
@@ -475,7 +475,7 @@ export interface AutocompleteMenuListProps<C extends MenuCompletion = MenuComple
    * Or the list's content, `AutocompleteMenu.Collection` and anything after it in the list's scroll
    * (a hint such as "Type to search"). Each option's icon, label, detail and shortcut by default.
    */
-  children?: ((option: CompletionOption<C>) => ReactNode) | ReactNode;
+  children?: ((option: CompletionOption<C>) => ReactNode) | ReactNode | undefined;
 }
 
 /**
@@ -507,7 +507,7 @@ function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove
  * The options, in `List`: each section's under its heading, a line between sections, and a slow
  * source's `Pending` rows at the end of its section. `children` renders each option's `Item`.
  */
-function Collection<C extends MenuCompletion = MenuCompletion>({ children }: { children?: (option: CompletionOption<C>) => ReactNode }) {
+function Collection<C extends MenuCompletion = MenuCompletion>({ children }: { children?: ((option: CompletionOption<C>) => ReactNode) | undefined }) {
   const { list, pending } = useMenu("Collection");
   const groups = list.groups.map((group) => ({ section: group.section, options: group.options, pending: false }));
   if (pending && list.pending) {
@@ -586,7 +586,7 @@ const Empty = forwardRef<HTMLDivElement, ComponentProps<"div">>(function Empty({
 /** Props for `AutocompleteMenu.Pending`. */
 export interface AutocompleteMenuPendingProps extends ComponentProps<"div"> {
   /** The section a slow source answers in: its rows show there, under the last answer's, rather than after the list. */
-  section?: CompletionSection;
+  section?: CompletionSection | undefined;
 }
 
 /**
@@ -627,7 +627,7 @@ const Footer = forwardRef<HTMLDivElement, ComponentProps<"div">>(function Footer
 /** Props for `AutocompleteMenu.CloseItem`. */
 export interface AutocompleteMenuCloseItemProps extends AutocompleteMenuItemProps {
   /** A key at the row's end: `esc`. */
-  hint?: ReactNode;
+  hint?: ReactNode | undefined;
 }
 
 /**
@@ -733,11 +733,11 @@ export interface AutocompleteMenuProps<C extends MenuCompletion = MenuCompletion
   /** What a screen reader calls the list: "Blocks", "People". */
   "aria-label": string;
   /** Names the menu for a style, as `data-menu`: `"blocks"`, `"people"`. */
-  menu?: string;
+  menu?: string | undefined;
   /** Classes for the card. */
-  className?: string;
+  className?: string | undefined;
   /** A row's content, for completions of your own; by default its icon, label, detail and shortcut (`MenuRow`). */
-  children?: (option: CompletionOption<C>) => ReactNode;
+  children?: ((option: CompletionOption<C>) => ReactNode) | undefined;
 }
 
 /**

@@ -8,7 +8,7 @@ import { useKatex } from "./use-katex";
 /** How `UseMathEditor.close` closes the equation. */
 export interface MathCloseOptions extends CloseOptions {
   /** Where the cursor goes: by default after an inline equation, onto a block one. */
-  exit?: MathExit;
+  exit?: MathExit | undefined;
 }
 
 /** The equation open in a popover and what can be done to it; what `MathEditor`'s parts are built from. */

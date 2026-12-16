@@ -1,6 +1,6 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
-import { Extension } from "@editor-components/core";
+import { Filled, Extension } from "@editor-components/core";
 import { MediaUpload } from "@editor-components/media";
 import { EditorState, Command } from "prosemirror-state";
 import { Node } from "prosemirror-model";
@@ -35,17 +35,17 @@ interface SentMessage {
     attachments: readonly SentAttachment[];
 }
 interface ComposerOptions extends ComposerConfig {
-    attachments?: boolean;
-    placeholderDecoration?: boolean;
+    attachments?: boolean | undefined;
+    placeholderDecoration?: boolean | undefined;
 }
 interface ComposerHandlers {
-    onSend?: (message: SentMessage) => unknown;
-    onRefused?: (reason: string) => void;
-    onCancel?: () => void;
-    onEditLast?: () => void;
-    onStop?: () => void;
-    onFiles?: (files: File[]) => void;
-    upload?: MediaUpload;
+    onSend?: ((message: SentMessage) => unknown) | undefined;
+    onRefused?: ((reason: string) => void) | undefined;
+    onCancel?: (() => void) | undefined;
+    onEditLast?: (() => void) | undefined;
+    onStop?: (() => void) | undefined;
+    onFiles?: ((files: File[]) => void) | undefined;
+    upload?: MediaUpload | undefined;
 }
 interface ComposerState {
     pending: boolean;
@@ -55,9 +55,9 @@ interface ComposerState {
     streaming: boolean;
 }
 interface ComposerConfig {
-    editing?: boolean;
-    placeholder?: string | null;
-    streaming?: boolean;
+    editing?: boolean | undefined;
+    placeholder?: string | null | undefined;
+    streaming?: boolean | undefined;
 }
 type SendRule = (state: EditorState) => string | null;
 declare const canSend: (state: EditorState) => boolean;
@@ -66,7 +66,7 @@ declare const convertAttachmentToText: (id: string) => Command;
 declare const removeAttachment: (id: string) => Command;
 declare const retryAttachment: (id: string) => Command;
 declare const sendRules: _editor_components_core.Facet<SendRule, readonly SendRule[]>;
-declare const composerConfig: _editor_components_core.Facet<ComposerConfig, Required<ComposerConfig>>;
+declare const composerConfig: _editor_components_core.Facet<ComposerConfig, Filled<ComposerConfig>>;
 declare const trayFocusRequested: _editor_components_core.EffectType<null>;
 declare function composerOf(state: EditorState): ComposerState | null;
 declare const attachmentsOf: (state: EditorState) => readonly Attachment[];
@@ -77,7 +77,7 @@ declare const attachmentFilesOf: (view: EditorView) => AttachmentFiles | null;
 declare const uploadProgressOf: (view: EditorView) => UploadProgress | null;
 declare function connectComposer(view: EditorView, handlers: ComposerHandlers): () => void;
 interface PasteAsAttachmentOptions {
-    minLength?: number;
+    minLength?: number | undefined;
 }
 declare function definePasteAsAttachment({ minLength }?: PasteAsAttachmentOptions): Extension<never, never>;
 declare const sendMessage: _editor_components_core.NamedCommand;
@@ -107,7 +107,7 @@ import * as _editor_components_react from "@editor-components/react";
 import { PartProps, Editor, VirtualAnchor } from "@editor-components/react";
 import { Content as Content$1 } from "@editor-components/core";
 interface AttachmentsProps extends Omit<PartProps<"div">, "children"> {
-    children?: (attachment: Attachment$1) => ReactNode;
+    children?: ((attachment: Attachment$1) => ReactNode) | undefined;
 }
 declare const Attachments: react.ForwardRefExoticComponent<Omit<AttachmentsProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface UseAttachment {
@@ -123,13 +123,13 @@ interface UseAttachment {
 }
 declare function useAttachment(): UseAttachment;
 interface AttachmentProps extends PartProps<"div"> {
-    attachment?: Attachment$1;
+    attachment?: Attachment$1 | undefined;
 }
 declare const Attachment: react.ForwardRefExoticComponent<Omit<AttachmentProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const AttachmentPreview: react.ForwardRefExoticComponent<Omit<react.ClassAttributes<HTMLImageElement> & react.ImgHTMLAttributes<HTMLImageElement> & {
     render?: _editor_components_react.RenderProp<"img"> | undefined;
 } & {
-    children?: ReactNode;
+    children?: ReactNode | undefined;
 }, "ref"> & react.RefAttributes<HTMLImageElement>>;
 declare const AttachmentName: react.ForwardRefExoticComponent<Omit<PartProps<"span">, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 declare const AttachmentSize: react.ForwardRefExoticComponent<Omit<PartProps<"span">, "ref"> & react.RefAttributes<HTMLSpanElement>>;
@@ -141,14 +141,14 @@ declare const AttachmentEdit: react.ForwardRefExoticComponent<Omit<PartProps<"bu
 declare const AttachmentRemove: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
 interface RootProps extends Omit<PartProps<"div">, "autoFocus">, ComposerHandlers {
-    editing?: boolean;
-    streaming?: boolean;
-    placeholder?: string | null;
-    menuAnchor?: MenuAnchor;
+    editing?: boolean | undefined;
+    streaming?: boolean | undefined;
+    placeholder?: string | null | undefined;
+    menuAnchor?: MenuAnchor | undefined;
 }
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 type ContentProps = Omit<ComponentProps<typeof Editor.Content>, "autoFocus"> & {
-    autoFocus?: boolean | "start" | "end";
+    autoFocus?: boolean | "start" | "end" | undefined;
 };
 declare function Content({ autoFocus, ...props }: ContentProps): react.JSX.Element;
 declare const Header: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;

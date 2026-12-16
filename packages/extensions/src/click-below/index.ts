@@ -5,7 +5,7 @@ import type { EditorView } from "prosemirror-view";
 /** Options for `defineClickBelow`. */
 export interface ClickBelowOptions {
   /** The block a click below the last one starts. Default `paragraph`. */
-  node?: string;
+  node?: string | undefined;
 }
 
 const key = new PluginKey("click-below");

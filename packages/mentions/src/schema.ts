@@ -1,4 +1,4 @@
-import { attrsReader, isInCode } from "@editor-components/core";
+import { attrsReader, type Filled, isInCode } from "@editor-components/core";
 import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { dataAttr, OPTIONAL } from "./attrs";
@@ -32,7 +32,7 @@ const mentionAttrs = {
 } as const satisfies Record<"id" | "kind" | "label" | (typeof OPTIONAL)[number], AttributeSpec>;
 
 /** A mention's attributes, typed. */
-export const mentionAttrsOf: (node: Node) => Required<MentionAttrs> = attrsReader(mentionAttrs);
+export const mentionAttrsOf: (node: Node) => Filled<MentionAttrs> = attrsReader(mentionAttrs);
 
 /**
  * What a mention points at: an id in your app, what kind of thing it is, and the text it shows. The
@@ -41,24 +41,24 @@ export const mentionAttrsOf: (node: Node) => Required<MentionAttrs> = attrsReade
 export interface MentionAttrs {
   id: string;
   /** `"person"` (the default), `"group"`, `"page"`, `"issue"`, `"project"`, `"channel"`, `"date"`, `"link"` (a web page), or a kind of your own. */
-  kind?: "person" | "group" | "page" | "issue" | "project" | "channel" | "date" | "link" | (string & {});
+  kind?: "person" | "group" | "page" | "issue" | "project" | "channel" | "date" | "link" | (string & {}) | undefined;
   label: string;
   /** An emoji, or a picture's URL, shown before the label. */
-  icon?: string | null;
+  icon?: string | null | undefined;
   /** A short reference shown before the label, such as an issue's `ENG-123`. */
-  identifier?: string | null;
+  identifier?: string | null | undefined;
   /** A state for styling, such as an issue's `"done"`. Not shown as text. */
-  status?: string | null;
+  status?: string | null | undefined;
   /** Where the mentioned thing lives. */
-  url?: string | null;
+  url?: string | null | undefined;
   /** A date mention's day or time, as ISO 8601 (`2026-12-10`, `2026-12-10T15:00-08:00`), which it shows relative to today. */
-  date?: string | null;
+  date?: string | null | undefined;
   /** The end of a date mention's range, of the same kind as `date`. */
-  end?: string | null;
+  end?: string | null | undefined;
   /** The time zone a date mention's times are shown in (`"Asia/Tokyo"`); null for the reader's. */
-  timeZone?: string | null;
+  timeZone?: string | null | undefined;
   /** How a date mention writes its days (`DateFormat`); null for relative to today. */
-  format?: string | null;
+  format?: string | null | undefined;
 }
 
 /** How a kind of mention reads as plain text: `prefix` comes before its label. */
@@ -95,9 +95,9 @@ export function mentionText(attrs: MentionAttrs, kinds: Record<string, MentionKi
 /** Options for `mentionSpec`. */
 export interface MentionSpecOptions {
   /** How each kind reads as plain text. Defaults to `defaultMentionKinds`. */
-  kinds?: Record<string, MentionKind>;
+  kinds?: Record<string, MentionKind> | undefined;
   /** Whether a mention can be the selected node. Default true. */
-  selectable?: boolean;
+  selectable?: boolean | undefined;
 }
 
 /** A mention's attributes as its HTML has them, which `toDOM` and the React view both write so a copy keeps them. */

@@ -5,7 +5,7 @@ import { Mapping } from "prosemirror-transform";
 /** Options for `defineTrailingNode`. */
 export interface TrailingNodeOptions {
   /** The block kept at the end. Default `paragraph`. */
-  node?: string;
+  node?: string | undefined;
 }
 
 const key = new PluginKey("trailing-node");

@@ -19,7 +19,7 @@ export interface RootProps {
   /** What `useLinkPopover()` returns, for the parts inside. */
   value: UseLinkPopover;
   /** The parts. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /** Gives the parts the popover from `useLinkPopover`, so the component that made it can position it. */
@@ -30,7 +30,7 @@ export function Root({ value, children }: RootProps) {
 /** Props for `LinkPopover.Input`. */
 export type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
   /** What Enter links to instead of the typed href, when something is picked: a highlighted suggestion's href. */
-  enterHref?: () => string | undefined;
+  enterHref?: (() => string | undefined) | undefined;
 };
 
 /**
@@ -119,7 +119,7 @@ const Action = forwardRef<HTMLButtonElement, ButtonProps & { slot: string; onPre
   forwarded,
 ) {
   const ref = useObjectRef(forwarded);
-  const { buttonProps } = useButton({ onPress, isDisabled: disabled, "aria-label": props["aria-label"] ?? label }, ref);
+  const { buttonProps } = useButton({ onPress, isDisabled: !!disabled, "aria-label": props["aria-label"] ?? label }, ref);
   return (
     <Part render={render}>
       <button {...mergeProps(props, buttonProps)} ref={ref} data-slot={slot}>

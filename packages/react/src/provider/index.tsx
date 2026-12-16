@@ -13,7 +13,7 @@ export interface ProviderProps {
   /** The view's state, as you render it: a new one on every transaction. */
   state: EditorState;
   /** The parts and hooks that read the view. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 const ownerAddsPlugins = () => {

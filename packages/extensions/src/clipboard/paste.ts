@@ -132,11 +132,11 @@ function tablesAsText(doc: Document, as: TableText) {
 /** Options for `normalizePastedHTML`. */
 export interface NormalizeOptions {
   /** The editor's lists: to-dos nest in flat lists, and follow one another in nested ones. */
-  lists?: "nested" | "flat";
+  lists?: "nested" | "flat" | undefined;
   /** Whether the editor has tables. Without, a table comes in as text, a paragraph a row, as `tableText` says. Default true. */
-  tables?: boolean;
+  tables?: boolean | undefined;
   /** How a table comes in without tables: a Markdown table (the default) or tab-separated lines. */
-  tableText?: TableText;
+  tableText?: TableText | undefined;
 }
 
 /**

@@ -100,9 +100,9 @@ const nestInBlockAbove: Command = (state, dispatch) => {
 /** Options for `defineBlockKeys`. */
 export interface BlockKeysOptions {
   /** Backspace at the start of a heading that is the first block leaves it a heading, rather than turning it into text. */
-  keepFirstHeading?: boolean;
+  keepFirstHeading?: boolean | undefined;
   /** Tab moves a block into the block above it, under a list's last item or into a toggle or quote, as `indent`'s last handler. */
-  tabNests?: boolean;
+  tabNests?: boolean | undefined;
 }
 
 /** Keys for a page of blocks: Tab stays in the page, Backspace unformats before it joins, ⌘A grows. */

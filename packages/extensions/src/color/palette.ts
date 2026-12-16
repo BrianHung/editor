@@ -6,9 +6,9 @@ export type PaletteValue = string | { light: string; dark: string };
 /** One of a palette's colors: what it gives text and backgrounds, and what a menu calls it. */
 export interface PaletteEntry {
   /** What a menu says. Default the name, capitalized. */
-  label?: string;
-  color?: PaletteValue;
-  background?: PaletteValue;
+  label?: string | undefined;
+  color?: PaletteValue | undefined;
+  background?: PaletteValue | undefined;
 }
 
 /** Named colors, in the order a menu lists them: `{ red: { color: "#e03e3e", background: { light: "#fdebec", dark: "#522e2a" } } }`. */

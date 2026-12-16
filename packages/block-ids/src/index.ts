@@ -20,9 +20,9 @@ export interface BlockIdsOptions {
    * The node types that get an id: names, or a test of each type. Defaults to every textblock and
    * every other block that holds blocks, except `doc`.
    */
-  types?: readonly string[] | ((type: NodeType) => boolean);
+  types?: readonly string[] | ((type: NodeType) => boolean) | undefined;
   /** Makes a new id. Defaults to 12 random hex characters. */
-  generateId?: () => string;
+  generateId?: (() => string) | undefined;
 }
 
 /** The attribute a block's id is kept in. */

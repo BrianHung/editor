@@ -3,6 +3,7 @@ import { defineNodeComponents, type NodeViewComponentProps, useEditorState } fro
 import { forwardRef } from "react";
 import { useToday } from "./use-today";
 import { MentionChip } from "./view";
+import type { Filled } from "@editor-components/core";
 
 /**
  * A date mention's day or time, relative to today, as a `<time>`: "Today", "Tomorrow 3:00 PM",
@@ -10,7 +11,7 @@ import { MentionChip } from "./view";
  * while the page hydrates, today and the reader's time zone aren't known, so it is the date written
  * out, as in plain text, until the next render.
  */
-function RelativeDate({ value }: { value: Required<DateValue> }) {
+function RelativeDate({ value }: { value: Filled<DateValue> }) {
   const today = useToday();
   const locale = useEditorState(mentionLocaleOf);
   if (!today) return <span data-slot="mention-label">{dateLabel(value)}</span>;

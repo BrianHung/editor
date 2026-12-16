@@ -52,14 +52,14 @@ export interface YjsCursorsOptions {
   /** The awareness (y-protocols) people's cursors travel in. */
   awareness: Awareness;
   /** Who is at this editor, written to the awareness's `user` field. Leave it out if the app sets that field. */
-  user?: { name: string; color: string };
+  user?: { name: string; color: string } | undefined;
   /** How long, in ms, a caret's name stays after its person last moved or typed. Default 3000. */
-  idleAfter?: number;
+  idleAfter?: number | undefined;
 }
 
 interface AwarenessUser {
-  name?: string;
-  color?: string;
+  name?: string | undefined;
+  color?: string | undefined;
 }
 
 type ChangeListener = (change: { added: number[]; updated: number[]; removed: number[] }, origin: unknown) => void;

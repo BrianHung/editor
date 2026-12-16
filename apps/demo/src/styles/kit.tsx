@@ -32,9 +32,9 @@ export function SceneFrame({
 }: {
   label: string;
   styleId: StyleId;
-  height?: number;
-  className?: string;
-  style?: React.CSSProperties;
+  height?: number | undefined;
+  className?: string | undefined;
+  style?: React.CSSProperties | undefined;
   children: React.ReactNode;
 }) {
   const flush = React.useContext(SceneFlush);
@@ -79,7 +79,19 @@ export function StylePortal({ styleId, children }: { styleId: StyleId; children:
   );
 }
 
-export function Avatar({ name, size, color, radius = "9999px", fontSize }: { name: string; size: number; color: string; radius?: string; fontSize?: number }) {
+export function Avatar({
+  name,
+  size,
+  color,
+  radius = "9999px",
+  fontSize,
+}: {
+  name: string;
+  size: number;
+  color: string;
+  radius?: string | undefined;
+  fontSize?: number | undefined;
+}) {
   const initials = name
     .split(/\s+/)
     .map((w) => w[0])

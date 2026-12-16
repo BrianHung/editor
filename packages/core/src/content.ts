@@ -33,7 +33,7 @@ export function parseContent(schema: Schema, content: Content): Node {
 /** Options for `getHTML`. */
 export interface GetHTMLOptions {
   /** Writes the nodes and marks instead of the schema's own: one that inlines colors, say. */
-  serializer?: DOMSerializer;
+  serializer?: DOMSerializer | undefined;
 }
 
 /**

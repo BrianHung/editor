@@ -5,10 +5,10 @@ export interface NotionBlock {
   id: string;
   /** Notion's name for its kind: `"to_do"`, `"equation"`. */
   type: string;
-  properties?: Record<string, unknown>;
-  format?: Record<string, unknown>;
+  properties?: Record<string, unknown> | undefined;
+  format?: Record<string, unknown> | undefined;
   /** The ids of the blocks under it. */
-  content?: string[];
+  content?: string[] | undefined;
 }
 
 /** What a reader writes its HTML with, in the document being pasted into. */
@@ -30,7 +30,7 @@ export interface NotionBlockReader {
   /** The kind it reads, Notion's name for it: `"to_do"`, `"callout"`. */
   type: string;
   /** For a kind of list item: the list a run of them goes in, whose items `toHTML` gives. */
-  list?: (ctx: NotionContext) => HTMLElement;
+  list?: ((ctx: NotionContext) => HTMLElement) | undefined;
   /** The block as HTML this editor's schema parses; none leaves it out. */
   toHTML(block: NotionBlock, ctx: NotionContext): Node[];
 }

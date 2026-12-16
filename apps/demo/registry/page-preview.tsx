@@ -16,10 +16,10 @@ export interface PagePreviewProps {
   /** The page's content, as `Editor.Root` takes it: HTML, ProseMirror JSON or a node. A new value redraws it. */
   content: Content;
   /** The page's extensions, so its blocks draw as they do on the page. Default `defineBasicExtension()`. */
-  extension?: Extension;
+  extension?: Extension | undefined;
   /** The page's name, for assistive technology; the preview itself is a picture of it. */
   label: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 /**

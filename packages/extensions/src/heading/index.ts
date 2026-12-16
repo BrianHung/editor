@@ -11,7 +11,7 @@ export interface HeadingOptions {
    * How many levels are offered, by `#`s typed and ⌘⌥1…: 4 by default, at most 6. Content keeps
    * every level from 1 to 6, so a pasted `<h5>` stays a level-5 heading.
    */
-  levels?: number;
+  levels?: number | undefined;
 }
 
 const headingAttrs = { level: { default: 1, validate: "number" } } as const satisfies Record<string, AttributeSpec>;

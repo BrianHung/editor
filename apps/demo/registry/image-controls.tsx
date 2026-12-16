@@ -67,7 +67,7 @@ function AltField({ alt, onAltChange }: { alt: string | null; onAltChange: (alt:
  * The picker of an image block waiting for an image (or one being replaced), flush under it: Upload
  * or Link. Alt text is the image's own, from its toolbar once it is in.
  */
-export function ImagePicker({ className }: { className?: string }) {
+export function ImagePicker({ className }: { className?: string | undefined }) {
   const picker = useImagePicker();
   return (
     <MediaPicker
@@ -153,7 +153,7 @@ function AltTextButton({ toolbar }: { toolbar: UseImageToolbar }) {
  * parts, on Base UI.
  * With `breakout`, its placements include Wide and Full width (its `layout`), for a page with room past its text column.
  */
-export function ImageToolbar({ className, breakout = false }: { className?: string; breakout?: boolean }) {
+export function ImageToolbar({ className, breakout = false }: { className?: string | undefined; breakout?: boolean | undefined }) {
   const toolbar = useImageToolbar();
   return (
     <MediaToolbar toolbar={toolbar} label="Image" className={className}>
@@ -168,7 +168,7 @@ export function ImageToolbar({ className, breakout = false }: { className?: stri
 }
 
 /** Everything an image needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `defineImage()` and `defineImageViews()` from `@editor-components/media`. */
-export function ImageControls({ breakout = false }: { breakout?: boolean } = {}) {
+export function ImageControls({ breakout = false }: { breakout?: boolean | undefined } = {}) {
   return (
     <>
       <ImageToolbar breakout={breakout} />

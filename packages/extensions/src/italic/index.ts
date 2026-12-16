@@ -8,7 +8,7 @@ export const toggleItalic = defineCommand({ name: "toggleItalic", keys: ["Mod-i"
 /** Options for `defineItalic`. */
 export interface ItalicOptions {
   /** What typed around text makes it italic: `*` and `_` by default; `["_"]` where `*` is bold (`defineBold`'s `delimiters`). */
-  delimiters?: readonly string[];
+  delimiters?: readonly string[] | undefined;
 }
 
 /** Italic (`em`): ⌘I (`toggleItalic`), and `*text*` or `_text_` as you type. */

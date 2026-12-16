@@ -8,7 +8,7 @@ import { rangeAnchor, shallowEqual, useEditorState, useEditorView, useEffectList
 /** Options for `useBubbleMenu`. */
 export interface UseBubbleMenuOptions {
   /** Whether to show for this selection. By default: some text is selected, outside code. */
-  shouldShow?: (state: EditorState) => boolean;
+  shouldShow?: ((state: EditorState) => boolean) | undefined;
 }
 
 const textSelected = (state: EditorState) => {

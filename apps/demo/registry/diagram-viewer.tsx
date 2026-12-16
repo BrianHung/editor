@@ -22,7 +22,7 @@ function groundOf(element: Element | null): string {
 
 export interface DiagramActionsProps {
   /** Each button's classes: the header's size and padding. */
-  className?: string;
+  className?: string | undefined;
 }
 
 /**

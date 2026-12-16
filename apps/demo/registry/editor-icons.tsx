@@ -98,9 +98,9 @@ import { cn } from "@/lib/utils";
  */
 export interface EditorIconProps {
   /** Its size and color: `size-4`, `text-muted-foreground`. */
-  className?: string;
+  className?: string | undefined;
   /** Hidden from screen readers unless set false, for an icon that is the only content of a labelled control. Default true. */
-  "aria-hidden"?: boolean | "true" | "false";
+  "aria-hidden"?: boolean | "true" | "false" | undefined;
 }
 
 export type EditorIcon = ComponentType<EditorIconProps>;
@@ -217,7 +217,10 @@ const FILL = 0.84;
  * strokes are thinner than Lucide's, so it is outlined `weight` pixels wider, to sit like the text
  * beside it; 0 for a glyph that is bold already. A tall, narrow glyph can ask for more `fill`.
  */
-function sf(Glyph: Glyph, { weight = 0.5, fill = FILL, className: own }: { weight?: number; fill?: number; className?: string } = {}): EditorIcon {
+function sf(
+  Glyph: Glyph,
+  { weight = 0.5, fill = FILL, className: own }: { weight?: number | undefined; fill?: number | undefined; className?: string | undefined } = {},
+): EditorIcon {
   const name = Glyph.displayName ?? "";
   const [width, height] = ARTWORK[name] ?? [24, 24];
   const side = Math.max(width, height) / fill;

@@ -13,8 +13,8 @@ const MSO_LIST = /mso-list:\s*(l\d+)\s+level(\d+)/i;
 const NUMBERED = /^\(?(\d+|[a-z]{1,3})[.)]$/i;
 
 /** How each list level is numbered, from the `@list l0:level1 { mso-level-number-format: … }` rules in Word's styles. */
-function listFormats(doc: Document): Map<string, { bullet: boolean; start?: number }> {
-  const formats = new Map<string, { bullet: boolean; start?: number }>();
+function listFormats(doc: Document): Map<string, { bullet: boolean; start?: number | undefined }> {
+  const formats = new Map<string, { bullet: boolean; start?: number | undefined }>();
   const css = [...doc.querySelectorAll("style")].map((style) => style.textContent ?? "").join("\n");
   for (const [, list, level, body = ""] of css.matchAll(/@list\s+(l\d+):level(\d+)\s*\{([^}]*)\}/gi)) {
     const format = /mso-level-number-format:\s*([\w-]+)/i.exec(body)?.[1]?.toLowerCase();

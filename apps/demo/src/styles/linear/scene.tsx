@@ -171,7 +171,7 @@ function Breadcrumb() {
   );
 }
 
-function Prop({ children, muted = false }: { children: ReactNode; muted?: boolean }) {
+function Prop({ children, muted = false }: { children: ReactNode; muted?: boolean | undefined }) {
   return (
     <div className="flex h-8 items-center">
       <span className={`-ml-1.5 flex h-7 items-center gap-1.5 rounded-full pr-2.5 pl-1.5 font-medium text-[13px] ${muted ? MUTED : ""}`}>{children}</span>

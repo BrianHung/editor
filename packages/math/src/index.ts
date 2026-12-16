@@ -54,14 +54,14 @@ export interface MathOptions {
    * `"in-place"`: in the line itself, the source standing where the equation was while the cursor
    * is in it.
    */
-  edit?: MathEditMode;
+  edit?: MathEditMode | undefined;
   /**
    * Whether there are inline equations, `math_inline`, as well as block ones. Default true. False
    * leaves out the node, the `$x^2$` rules, ⌘⌥E (`insertMathInline`) and the "Inline equation" block
    * type, for a host that can't store an inline node with text of its own: an equation is then
    * always a block.
    */
-  inline?: boolean;
+  inline?: boolean | undefined;
 }
 
 /**

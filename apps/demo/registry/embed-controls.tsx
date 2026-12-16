@@ -25,7 +25,7 @@ const listed = (titles: readonly string[], and = "and") =>
  * The picker under an embed waiting for a link, or one being replaced: a field for the link and a
  * button that embeds it. Its hint names the sites the editor's providers embed.
  */
-export function EmbedPicker({ className }: { className?: string }) {
+export function EmbedPicker({ className }: { className?: string | undefined }) {
   const picker = useEmbedPicker();
   // The providers' names; the generic one, which takes any page, as "*".
   const sites = useEditorState((state) => facetValue(state, embedProviders).map((p) => (p === genericProvider ? "*" : p.title)), shallowEqual);
@@ -62,7 +62,7 @@ export function EmbedPicker({ className }: { className?: string }) {
  * and delete. Media Controls' parts, on Base UI.
  * With `breakout`, its placements include Wide and Full width (its `layout`), for a page with room past its text column.
  */
-export function EmbedToolbar({ className, breakout = false }: { className?: string; breakout?: boolean }) {
+export function EmbedToolbar({ className, breakout = false }: { className?: string | undefined; breakout?: boolean | undefined }) {
   const toolbar = useEmbedToolbar();
   const original = toolbar.provider ? `View on ${toolbar.provider}` : "View original";
   return (
@@ -85,7 +85,7 @@ export function EmbedToolbar({ className, breakout = false }: { className?: stri
  * Everything embeds and bookmarks need around them: the toolbar of a selected one and the picker of
  * one waiting. Paste Menu offers a pasted link as a bookmark or an embed.
  */
-export function EmbedControls({ breakout = false }: { breakout?: boolean } = {}) {
+export function EmbedControls({ breakout = false }: { breakout?: boolean | undefined } = {}) {
   return (
     <>
       <EmbedToolbar breakout={breakout} />

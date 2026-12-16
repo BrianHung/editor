@@ -54,12 +54,12 @@ declare const setCodeWrap: (wrap: boolean, pos?: number) => Command;
 declare const toggleCodeWrap: Command;
 declare const toggleCodeWrapAt: (pos: number) => Command;
 interface CodeBlockOptions {
-    defaultLanguage?: string | (() => string);
-    pasteFromEditor?: "code" | "lines";
-    fenceOn?: "backticks" | "enter" | "space";
-    lineAfterFence?: boolean;
-    indentUnit?: string | null;
-    captions?: boolean;
+    defaultLanguage?: string | (() => string) | undefined;
+    pasteFromEditor?: "code" | "lines" | undefined;
+    fenceOn?: "backticks" | "enter" | "space" | undefined;
+    lineAfterFence?: boolean | undefined;
+    indentUnit?: string | null | undefined;
+    captions?: boolean | undefined;
 }
 declare const leaveCodeOnTripleEnter: () => Extension<never, never>;
 declare const leaveCodeOnClosingFence: () => Extension<never, never>;
@@ -108,8 +108,8 @@ interface UseCodeLanguageMenu {
     anchor: VirtualAnchor | null;
 }
 interface UseCodeLanguageMenuOptions {
-    languages?: readonly CodeLanguage[];
-    onPick?: (language: string) => void;
+    languages?: readonly CodeLanguage[] | undefined;
+    onPick?: ((language: string) => void) | undefined;
 }
 declare function useCodeLanguageMenu({ languages, onPick }?: UseCodeLanguageMenuOptions): UseCodeLanguageMenu;
 type ButtonProps = Omit<PartProps<"button">, "type">;
@@ -125,9 +125,9 @@ declare namespace parts {
 }
 declare function CodeBlockHeader(): react.JSX.Element;
 interface CodeBlockViewOptions {
-    header?: ComponentType;
-    preview?: ComponentType;
-    lineNumbers?: boolean;
+    header?: ComponentType | undefined;
+    preview?: ComponentType | undefined;
+    lineNumbers?: boolean | undefined;
 }
 declare function defineCodeBlockViews({ header, preview, lineNumbers }?: CodeBlockViewOptions): _editor_components_core.Extension<never, never>;
 export { parts as CodeBlock, CodeBlockHeader, CodeBlockLabels, type CodeBlockViewOptions, type UseCodeBlock, type UseCodeLanguageMenu, type UseCodeLanguageMenuOptions, defineCodeBlockViews, useCodeBlock, useCodeLanguageMenu };
@@ -135,7 +135,7 @@ export { parts as CodeBlock, CodeBlockHeader, CodeBlockLabels, type CodeBlockVie
 // ./markdown
 import * as _editor_components_core from "@editor-components/core";
 interface CodeBlockMarkdownOptions {
-    captions?: boolean;
+    captions?: boolean | undefined;
 }
 declare const defineCodeBlockMarkdown: ({ captions }?: CodeBlockMarkdownOptions) => _editor_components_core.Extension<never, never>;
 export { type CodeBlockMarkdownOptions, defineCodeBlockMarkdown };

@@ -63,7 +63,7 @@ export interface MediaToolbarProps {
   label: string;
   /** Its buttons: `MediaAlignMenu`, `MediaCaptionButton`, `MediaReplaceButton`, `MediaDeleteButton` and your own. */
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
 function MediaToolbarPopup({ toolbar, label, children, className }: MediaToolbarProps) {
@@ -114,8 +114,8 @@ export function MediaToolbarButton({
   children,
 }: {
   label: string;
-  keys?: string[];
-  pressed?: boolean;
+  keys?: string[] | undefined;
+  pressed?: boolean | undefined;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -170,7 +170,15 @@ const SIZES: { share: number | null; label: string }[] = [
  * menu from the toolbar. With `breakout`, also Wide and Full width, past the text column, for a page
  * whose layout has room for them.
  */
-export function MediaAlignMenu({ toolbar, sizes = false, breakout = false }: { toolbar: UseMediaToolbar; sizes?: boolean; breakout?: boolean }) {
+export function MediaAlignMenu({
+  toolbar,
+  sizes = false,
+  breakout = false,
+}: {
+  toolbar: UseMediaToolbar;
+  sizes?: boolean | undefined;
+  breakout?: boolean | undefined;
+}) {
   const aligns = breakout ? [...ALIGNS, ...BREAKOUTS] : ALIGNS;
   const value = placementOf(toolbar);
   const current = [...ALIGNS, ...BREAKOUTS].find((a) => a.value === value) ?? CENTER;
@@ -225,7 +233,7 @@ export function MediaCaptionButton({ toolbar }: { toolbar: UseMediaToolbar }) {
 }
 
 /** The source, opened in a new tab. Only `http(s)` sources: a `data:` URL has nowhere to go. */
-export function MediaViewOriginal({ href, label = "View original" }: { href: string; label?: string }) {
+export function MediaViewOriginal({ href, label = "View original" }: { href: string; label?: string | undefined }) {
   if (!/^https?:\/\//i.test(href)) return null;
   return (
     <EditorTooltip label={label}>
@@ -294,8 +302,8 @@ export function MediaPicker({
   /** Its tabs, the first open. */
   tabs: MediaPickerTab[];
   /** Its width in pixels: 540 for images, 300 otherwise. Default `300`. */
-  width?: number;
-  className?: string;
+  width?: number | undefined;
+  className?: string | undefined;
 }) {
   const container = usePortalContainer();
   const popup = useRef<HTMLDivElement>(null);
@@ -326,7 +334,7 @@ export function MediaPicker({
 }
 
 /** A picker's tabs over their panels, with `actions` (Remove) at the end of the tab row. */
-export function MediaPickerTabs({ tabs, actions }: { tabs: MediaPickerTab[]; actions?: ReactNode }) {
+export function MediaPickerTabs({ tabs, actions }: { tabs: MediaPickerTab[]; actions?: ReactNode | undefined }) {
   const tab =
     "relative h-(--editor-media-tab-height) rounded-[var(--editor-media-button-radius,var(--editor-menu-item-radius))] px-(--editor-media-tab-padding-x) text-[var(--editor-media-tab-foreground,var(--editor-menu-muted))] text-sm outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-active:text-editor-menu-foreground";
   return (
@@ -363,19 +371,19 @@ export function MediaLinkForm({
   children,
 }: {
   /** The field's first value: the block's own link, when it has one. */
-  initial?: string;
+  initial?: string | undefined;
   /** The field's placeholder: "Paste the image link…". */
   placeholder: string;
   /** The button's words: "Embed image". */
   submitLabel: string;
   /** A line under the field. */
-  hint?: string;
+  hint?: string | undefined;
   /** What the field says when `onSubmit` refuses the link. */
   error: string;
   /** Puts the link in; returns whether it went in. */
   onSubmit: (url: string) => boolean;
   /** More fields, between the link and the button (alt text). */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }) {
   const [url, setUrl] = useState(initial);
   const [invalid, setInvalid] = useState(false);

@@ -43,7 +43,17 @@ const glyph = "flex size-5 items-center justify-center";
 const rule = "mx-2 my-1 h-px flex-none bg-editor-toolbar-border";
 
 /** A button's name and the keys its command is bound to, stacked, above it. */
-function Hint({ label, command, side = "top", children }: { label: string; command?: NamedCommand; side?: "top" | "left"; children: ReactElement }) {
+function Hint({
+  label,
+  command,
+  side = "top",
+  children,
+}: {
+  label: string;
+  command?: NamedCommand | undefined;
+  side?: "top" | "left" | undefined;
+  children: ReactElement;
+}) {
   const keys = useShortcut(command)?.keys.join("");
   return (
     <EditorTooltip
@@ -85,7 +95,7 @@ function MarkButton({ mark }: { mark: string }) {
 const clearFormat: Command = (state, dispatch) => clearFormatting(state, dispatch) || !state.selection.empty;
 
 /** Notion's "T" for the block's type, and its "Tx" for clear format: drawn, as SF Symbols has neither. */
-function TextGlyph({ clear }: { clear?: boolean }) {
+function TextGlyph({ clear }: { clear?: boolean | undefined }) {
   return (
     <svg aria-hidden viewBox="0 0 20 20" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round">
       {clear ? <path d="M3.5 4.5h9M8 4.5V15.5M12.5 11.5l4 4.5M16.5 11.5l-4 4.5" /> : <path d="M4.5 4.5h11M10 4.5v11" />}
@@ -133,7 +143,7 @@ const NAMES = Object.keys(palette);
 const ringOf = (color?: string) => (color && color !== DEFAULT ? `var(--editor-swatch-ring-${color}, var(--editor-swatch-ring))` : "var(--editor-swatch-ring)");
 
 /** A 30px cell with its 26px swatch: an `A` in the color, or a square of the background. */
-function SwatchFace({ text, background }: { text?: string; background?: string }) {
+function SwatchFace({ text, background }: { text?: string | undefined; background?: string | undefined }) {
   return (
     <span
       aria-hidden
@@ -153,7 +163,7 @@ function SwatchFace({ text, background }: { text?: string; background?: string }
 
 const cell = "group/swatch flex size-[30px] items-center justify-center rounded-[6px] outline-none data-highlighted:bg-editor-menu-highlight";
 
-function Swatch({ value, label, text, background }: { value: string; label: string; text?: string; background?: string }) {
+function Swatch({ value, label, text, background }: { value: string; label: string; text?: string | undefined; background?: string | undefined }) {
   return (
     <Menu.RadioItem value={value} closeOnClick aria-label={label} className={cell}>
       <SwatchFace text={text} background={background} />
@@ -332,7 +342,7 @@ function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
  * It opens 16px right of and below where the selection ends. Alt+F10 from the text moves into it,
  * the arrows move along it, Escape goes back.
  */
-export function NotionToolbar({ onComment }: { onComment?: (view: EditorView) => void }) {
+export function NotionToolbar({ onComment }: { onComment?: ((view: EditorView) => void) | undefined }) {
   return (
     <BubbleToolbar className="w-[192px] flex-col items-stretch gap-0" onComment={onComment}>
       <BlockMenu

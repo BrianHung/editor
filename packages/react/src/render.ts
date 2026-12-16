@@ -17,7 +17,7 @@ export type RenderProp<T extends PartTag = PartTag> = ReactElement | ((props: Co
  */
 export type PartProps<T extends PartTag> = ComponentPropsWithRef<T> & {
   /** What to draw in place of the part's element, as Base UI's `render`: see `RenderProp`. */
-  render?: RenderProp<T>;
+  render?: RenderProp<T> | undefined;
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
@@ -72,7 +72,7 @@ const callRender = (render: (props: never) => ReactElement, props: Record<string
  * same props (see `RenderProp`). Every headless part draws through it, so each takes `render` the
  * same way: `<Part render={render}><button data-slot="…" {...props} ref={ref} /></Part>`.
  */
-export function Part({ render, children }: { render?: ReactElement | ((props: never) => ReactElement); children: ReactElement }): ReactElement {
+export function Part({ render, children }: { render?: ReactElement | ((props: never) => ReactElement) | undefined; children: ReactElement }): ReactElement {
   const props = propsOf(children);
   const own = render && typeof render !== "function" ? propsOf(render) : null;
   const [theirs, mine] = [own?.ref, props.ref];

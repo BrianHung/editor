@@ -20,14 +20,18 @@ function selectedTo(state: EditorState): number | undefined {
   return undefined;
 }
 
+/** Strict nesting, over the items `selectedTo` reaches. */
+function strictTo(state: EditorState): { strict: true; to?: number } {
+  const to = selectedTo(state);
+  return to === undefined ? { strict: true } : { strict: true, to };
+}
+
 /**
  * Nest the selected items one level deeper, under the item before them (Tab). Strict, as a page of
  * blocks has it: an item is never more than one level under the line above.
  */
-export const indentList: Command = withFlatList((state, dispatch, view) =>
-  createIndentListCommand({ strict: true, to: selectedTo(state) })(state, dispatch, view),
-);
-const dedent: Command = (state, dispatch, view) => createDedentListCommand({ strict: true, to: selectedTo(state) })(state, dispatch, view);
+export const indentList: Command = withFlatList((state, dispatch, view) => createIndentListCommand(strictTo(state))(state, dispatch, view));
+const dedent: Command = (state, dispatch, view) => createDedentListCommand(strictTo(state))(state, dispatch, view);
 /**
  * Move the selected items one level out (Shift+Tab). An item at the top stays where it is: it leaves
  * its list by Backspace, or by Enter when empty.

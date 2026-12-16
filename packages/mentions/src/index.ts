@@ -21,26 +21,26 @@ export {
 /** Options for `defineMentions`. */
 export interface MentionsOptions {
   /** How each kind reads as plain text. Defaults to `@` before people, groups and dates, `#` before channels, and nothing before the rest. */
-  kinds?: Record<string, MentionKind>;
+  kinds?: Record<string, MentionKind> | undefined;
   /** Turn a typed `[[Title]]` into a mention of the page this finds. Without it, `[[` is text. */
-  resolvePage?: ResolvePage;
+  resolvePage?: ResolvePage | undefined;
   /**
    * Looks up a web page's title and icon, for mentions of it. With it, a web address pasted over no
    * selection offers "Mention" in the paste menu (`pasteLinkChoices`): a chip with the site's icon and
    * the page's title, showing the address's host until this answers and the address if it fails.
    * It may answer at once or with a promise.
    */
-  resolveLink?: ResolveLink;
+  resolveLink?: ResolveLink | undefined;
   /**
    * What Backspace just after a mention does: `"delete"` it whole (the default), `"select"` it so the
    * next Backspace deletes it, or turn it back into `"text"`, less its last character.
    */
-  backspace?: "delete" | "select" | "text";
+  backspace?: "delete" | "select" | "text" | undefined;
   /**
    * Whether a mention can be the selected node, as a click selects it. When false, the caret only
    * steps over it. Default true.
    */
-  selectable?: boolean;
+  selectable?: boolean | undefined;
 }
 
 /** Notion's date, a day or a range, as a date mention reading as its first day. */

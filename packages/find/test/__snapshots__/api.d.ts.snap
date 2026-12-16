@@ -67,7 +67,7 @@ interface UseFind extends FindState {
 declare function useFind(): UseFind;
 interface RootProps extends PartProps<"div"> {
     value: UseFind;
-    children?: ReactNode;
+    children?: ReactNode | undefined;
 }
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange">;

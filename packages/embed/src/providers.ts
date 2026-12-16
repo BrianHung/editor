@@ -6,9 +6,9 @@ export interface EmbedMatch {
   /** The `https:` address the iframe loads. */
   src: string;
   /** Width over height, for content that keeps its shape (a video): the frame's height follows its width. */
-  aspectRatio?: number;
+  aspectRatio?: number | undefined;
   /** The frame's starting height in CSS pixels, for content without a fixed shape. Ignored with `aspectRatio`. */
-  height?: number;
+  height?: number | undefined;
 }
 
 /** A site whose links can be embedded: how a link becomes a frame, and what that frame may do. */
@@ -22,7 +22,7 @@ export interface EmbedProvider {
   /** The iframe's `sandbox` allowances, less any that would navigate the page, open dialogs or download. */
   sandbox: readonly string[];
   /** Features the frame may use on its own origin, by name: its `allow` attribute. */
-  allow?: readonly string[];
+  allow?: readonly string[] | undefined;
 }
 
 /** The providers an editor embeds links from, highest priority first. */

@@ -33,7 +33,7 @@ export interface RootProps extends PartProps<"div"> {
   /** The header's state, from `usePageHeader()`. */
   value: UsePageHeader;
   /** The cover, the icon and the buttons that add them. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 const HeaderContext = createContext<UsePageHeader | null>(null);

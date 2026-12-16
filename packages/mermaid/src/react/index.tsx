@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 /** Props for `MermaidPreview`. */
 export interface MermaidPreviewProps extends RenderMermaidOptions {
   /** How long typing pauses before the diagram redraws, in ms. Default 300. */
-  delay?: number;
+  delay?: number | undefined;
   /** The diagram's accessible name. Default "Diagram". */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
 }
 
 /** Mermaid's dark theme under light text, its default under dark text. */

@@ -205,7 +205,7 @@ export function defineImage({ upload, accept = (file) => file.type.startsWith("i
 
 /** An image in the line, in place of the selection. */
 export const insertImageInline =
-  (attrs: { src: string; alt?: string | null; title?: string | null }): Command =>
+  (attrs: { src: string; alt?: string | null | undefined; title?: string | null | undefined }): Command =>
   (state, dispatch) => {
     const type = state.schema.nodes.image_inline;
     const { $from, $to } = state.selection;

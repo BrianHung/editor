@@ -31,6 +31,7 @@ export {
   defineFacet,
   type Facet,
   type FacetConfig,
+  type Filled,
   facets,
   facetValue,
   type MarkComponent,

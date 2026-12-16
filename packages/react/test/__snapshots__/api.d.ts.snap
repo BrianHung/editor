@@ -8,34 +8,34 @@ import { EditorState, Transaction, Command } from "prosemirror-state";
 import { EditorView, DecorationSource } from "prosemirror-view";
 import { Schema, Node } from "prosemirror-model";
 type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
-    as?: ComponentProps<typeof ProseMirrorDoc>["as"];
-    unstyled?: boolean;
+    as?: ComponentProps<typeof ProseMirrorDoc>["as"] | undefined;
+    unstyled?: boolean | undefined;
 };
 type ModeLabels = Record<EditorMode, string>;
 declare const ModeLabels: react.Context<Partial<ModeLabels>>;
-declare function Content({ unstyled, ...props }: ContentProps): react.JSX.Element;
+declare function Content({ unstyled, as, ...given }: ContentProps): react.JSX.Element;
 interface ProviderProps {
     view: EditorView | null;
     state: EditorState;
-    children?: ReactNode;
+    children?: ReactNode | undefined;
 }
 declare function Provider({ view, state, children }: ProviderProps): react.JSX.Element;
 interface RootProps {
     extension: Extension;
-    schema?: Schema;
-    defaultContent?: Content$1;
-    onDocChange?: (doc: Node, state: EditorState) => void;
-    onStateChange?: (state: EditorState, transactions: readonly Transaction[]) => void;
-    mode?: EditorMode;
-    children?: ReactNode;
+    schema?: Schema | undefined;
+    defaultContent?: Content$1 | undefined;
+    onDocChange?: ((doc: Node, state: EditorState) => void) | undefined;
+    onStateChange?: ((state: EditorState, transactions: readonly Transaction[]) => void) | undefined;
+    mode?: EditorMode | undefined;
+    children?: ReactNode | undefined;
 }
 declare function Root({ extension: initial, schema, defaultContent, onDocChange, onStateChange, mode, children }: RootProps): react.JSX.Element;
 interface StaticProps {
     extension: Extension;
-    schema?: Schema;
+    schema?: Schema | undefined;
     content: Node | Record<string, unknown>;
-    decorations?: (state: EditorState) => DecorationSource | null | undefined;
-    children?: ReactNode;
+    decorations?: ((state: EditorState) => DecorationSource | null | undefined) | undefined;
+    children?: ReactNode | undefined;
 }
 declare function Static({ extension: given, schema: givenSchema, content, decorations, children }: StaticProps): react.JSX.Element;
 declare const index_parts_Content: typeof Content;
@@ -59,7 +59,7 @@ declare function useCommand(): (command: Command) => boolean;
 declare function useCommandEffect(make: () => Command | null | undefined, deps: DependencyList): void;
 declare function useExtension(extension: Extension | null | undefined): void;
 interface UseKeymapOptions {
-    priority?: Priority;
+    priority?: Priority | undefined;
 }
 declare function useKeymap(keys: KeyBindings, { priority }?: UseKeymapOptions): void;
 declare function useCompartment(compartment: Compartment, extension: Extension): void;
@@ -77,7 +77,7 @@ declare function defineNodeComponents(components: Readonly<Record<string, Compon
 declare function defineMarkComponents(components: Readonly<Record<string, ComponentType<MarkViewComponentProps>>>): Extension<never, never>;
 interface VirtualAnchor {
     getBoundingClientRect: () => DOMRect;
-    contextElement?: Element;
+    contextElement?: Element | undefined;
 }
 declare function elementAnchor(find: () => Element | null | undefined, fallback?: Element): VirtualAnchor;
 interface DocRange {
@@ -92,12 +92,12 @@ interface UseCopy {
     copy: (text: string) => void;
 }
 interface UseCopyOptions {
-    duration?: number;
+    duration?: number | undefined;
 }
 declare function useCopy({ duration }?: UseCopyOptions): UseCopy;
 declare const keepFocus: <T extends Element>(onMouseDown?: MouseEventHandler<T>) => MouseEventHandler<T>;
 interface CloseOptions {
-    focus?: boolean;
+    focus?: boolean | undefined;
 }
 interface FieldKeyEvent {
     readonly nativeEvent: KeyboardEvent;
@@ -108,15 +108,15 @@ declare function useMergedRef<T>(own: Ref<T> | undefined, passed: Ref<T> | undef
 type PartTag = keyof JSX.IntrinsicElements;
 type RenderProp<T extends PartTag = PartTag> = ReactElement | ((props: ComponentPropsWithRef<T>) => ReactElement);
 type PartProps<T extends PartTag> = ComponentPropsWithRef<T> & {
-    render?: RenderProp<T>;
+    render?: RenderProp<T> | undefined;
 };
 declare function Part({ render, children }: {
-    render?: ReactElement | ((props: never) => ReactElement);
+    render?: ReactElement | ((props: never) => ReactElement) | undefined;
     children: ReactElement;
 }): ReactElement;
 interface PortalContainerProviderProps {
     container: HTMLElement | null;
-    children?: ReactNode;
+    children?: ReactNode | undefined;
 }
 declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
 declare function usePortalContainer(): HTMLElement | undefined;

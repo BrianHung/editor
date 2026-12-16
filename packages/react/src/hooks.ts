@@ -129,7 +129,7 @@ export function useExtension(extension: Extension | null | undefined): void {
 /** Options for `useKeymap`. */
 export interface UseKeymapOptions {
   /** Where its keys sit among the editor's: default, so above a named command's (low) and below a menu's (highest). */
-  priority?: Priority;
+  priority?: Priority | undefined;
 }
 
 /**

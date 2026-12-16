@@ -1,4 +1,4 @@
-import { isDOMElement } from "@editor-components/core";
+import { type Filled, isDOMElement } from "@editor-components/core";
 import {
   closeDatePicker,
   type DateChange,
@@ -17,7 +17,7 @@ export interface UseDatePicker {
   /** A date mention's picker is open. */
   open: boolean;
   /** What it holds (its `date`, `end`, `timeZone` and `format`), or null while none is open. */
-  value: Required<DateValue> | null;
+  value: Filled<DateValue> | null;
   /** The locale to write days in, from `defineDateMentions({ locale })`; undefined for the runtime's. */
   locale: Intl.LocalesArgument;
   /** Point it at another date (`setMentionDate`) and close the picker, focus back in the text. */

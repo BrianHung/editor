@@ -37,13 +37,13 @@ function useHandle(part: string): UseBlockHandle {
  * The handle's state, for the parts inside: the block under the pointer, its drag and its menu
  * (`useBlockHandle`). Adds `defineBlockHandle` while mounted, and renders its parts once it is in.
  */
-function Root({ children }: { children?: ReactNode }) {
+function Root({ children }: { children?: ReactNode | undefined }) {
   useExtension(blockHandle);
   const ready = useEditorState((state) => blockHandleOf(state) !== null);
   return ready ? <Ready>{children}</Ready> : null;
 }
 
-function Ready({ children }: { children?: ReactNode }) {
+function Ready({ children }: { children?: ReactNode | undefined }) {
   const handle = useBlockHandle();
   return (
     <HandleContext.Provider value={handle}>
@@ -59,7 +59,7 @@ function Ready({ children }: { children?: ReactNode }) {
  * at once. The gap to the text (--editor-handle-offset) is its own padding, so the pointer crossing
  * it stays on the handle. `data-slot="block-handle"`.
  */
-function Positioner({ className, children }: { className?: string; children?: ReactNode }) {
+function Positioner({ className, children }: { className?: string | undefined; children?: ReactNode | undefined }) {
   const handle = useHandle("Positioner");
   const popup = useRef<HTMLDivElement>(null);
   const moving = useHandleMove(handle, popup);
@@ -141,7 +141,7 @@ function useHandleMove(handle: UseBlockHandle, popup: RefObject<HTMLDivElement |
 }
 
 /** + with its tooltip: adds a block below (⌥ above), and with `slash` types `/` in it, to open a slash menu. */
-function Add({ slash = true, className }: { slash?: boolean; className?: string }) {
+function Add({ slash = true, className }: { slash?: boolean | undefined; className?: string | undefined }) {
   return (
     <EditorTooltip
       label={
@@ -164,7 +164,7 @@ function Add({ slash = true, className }: { slash?: boolean; className?: string 
  * selects the block, as a drag does. ⌘/ opens it from the text for the block with the cursor, and
  * Escape then puts focus back there.
  */
-function HandleMenu({ children }: { children?: ReactNode }) {
+function HandleMenu({ children }: { children?: ReactNode | undefined }) {
   const handle = useHandle("Menu");
   const { focus, filter, state } = useBlockMenuState({ block: handle.block, open: handle.menuOpen, submenuProps: handle.partProps });
   return (
@@ -191,7 +191,7 @@ function HandleMenu({ children }: { children?: ReactNode }) {
 const MenuParts = createContext<Pick<ReturnType<typeof useBlockMenuState>, "focus" | "filter"> | null>(null);
 
 /** ⋮⋮ with its tooltip: drags the block, and is the trigger of `Menu`. */
-function Drag({ className }: { className?: string }) {
+function Drag({ className }: { className?: string | undefined }) {
   return (
     <EditorTooltip
       label={
@@ -221,9 +221,9 @@ const MenuContent = forwardRef<HTMLDivElement, EditorMenuContentProps>(function 
 });
 
 export interface BlockHandleProps extends BlockMenuItemsProps {
-  className?: string;
+  className?: string | undefined;
   /** Whether + types `/` in the new block, to open a slash menu. Default true. */
-  slash?: boolean;
+  slash?: boolean | undefined;
 }
 
 /** The block menu's keys (`useBlockMenuKeys`), bound while the handle is. */

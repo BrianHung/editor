@@ -34,7 +34,7 @@ export const uploadFailed = defineEffect<string>();
 /** A failed upload is tried again, by id. */
 export const uploadRetried = defineEffect<string>();
 /** An upload over, with what it gave its block (`settle`). */
-export const uploadDone = defineEffect<{ id: string; settle?: Record<string, unknown> }>();
+export const uploadDone = defineEffect<{ id: string; settle?: Record<string, unknown> | undefined }>();
 /** What an upload gave its block, to give it again if an undone block comes back (redo). */
 export const uploadSettled = defineEffect<{ id: string; attrs: Record<string, unknown> }>();
 /** Open the picker of the block at a position, or close it (null). */

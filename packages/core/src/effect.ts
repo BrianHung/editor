@@ -31,9 +31,9 @@ export interface EffectSpec<T> {
    * How a value moves through a mapping, returning undefined when what it points at is gone: CodeMirror's
    * `StateEffect.define({ map })`. Without it, the value is carried as it is.
    */
-  map?: (value: T, mapping: Mappable) => T | undefined;
+  map?: ((value: T, mapping: Mappable) => T | undefined) | undefined;
   /** Each effect sets the whole value, so a transaction's last is all that counts (`effectOf`). */
-  set?: boolean;
+  set?: boolean | undefined;
 }
 
 class StateEffect<T> implements Effect<T> {

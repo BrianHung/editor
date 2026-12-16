@@ -6,11 +6,11 @@ import { closeHistory, history, isHistoryTransaction, redo as historyRedo, undo 
 /** Options for `defineHistory`. */
 export interface HistoryOptions {
   /** How many undo steps are kept. */
-  depth?: number;
+  depth?: number | undefined;
   /** Edits closer together than this (ms) undo as one. */
-  newGroupDelay?: number;
+  newGroupDelay?: number | undefined;
   /** Undo takes back a word typed at a time, with the space before it, not a whole burst of typing. Default false. */
-  groupWords?: boolean;
+  groupWords?: boolean | undefined;
 }
 
 /**

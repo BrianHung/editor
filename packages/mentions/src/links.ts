@@ -22,7 +22,7 @@ import { type MentionAttrs, mentionAttrsOf, mentionTypeFor } from "./schema";
 export interface LinkMetadata {
   title: string;
   /** The site's icon (its favicon), as an `https:` address. */
-  icon?: string | null;
+  icon?: string | null | undefined;
 }
 
 /**

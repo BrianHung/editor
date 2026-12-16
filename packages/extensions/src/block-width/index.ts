@@ -75,7 +75,7 @@ export interface BlockWidthOptions {
   /** The node type that takes a width. */
   type: string;
   /** The widths it takes. Default both. */
-  widths?: readonly BlockWidth[];
+  widths?: readonly BlockWidth[] | undefined;
 }
 
 /**

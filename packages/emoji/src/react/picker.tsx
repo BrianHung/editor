@@ -33,15 +33,15 @@ export const EmojiPicker: Omit<typeof Parts, "Root"> & { Root: typeof Root } = {
 // The parts' props by name, as every package's parts have them: `EmojiPicker.RootProps`.
 export declare namespace EmojiPicker {
   /** Props for `EmojiPicker.Root`. */
-  interface RootProps extends Omit<EmojiPickerRootProps, "onSelect"> {
+  interface RootProps extends Omit<EmojiPickerRootProps, "onSelect" | "frequent"> {
     /**
      * A "Frequently used" section first, of the emoji picked most and most recently here, in the `:`
      * menu and by `:shortcode:`: how many it shows, which ones, or `false` to leave it out. Defaults to
      * 16. emoji-components keeps them in `localStorage`; wrap the editor in its `EmojiProvider` with
      * `frequents` and `onFrequentsChange` to keep them elsewhere.
      */
-    frequent?: EmojiPickerRootProps["frequent"];
+    frequent?: EmojiPickerRootProps["frequent"] | undefined;
     /** Do what was picked. Defaults to inserting the emoji at the editor's selection. */
-    onSelect?: (selection: EmojiSelection, view: EditorView) => void;
+    onSelect?: ((selection: EmojiSelection, view: EditorView) => void) | undefined;
   }
 }

@@ -21,30 +21,30 @@ export interface RootProps {
    * it (`createState`'s `schema`): one a CRDT binding's document is in, so that document, as
    * `defaultContent`, is used as it is. Read once.
    */
-  schema?: Schema;
+  schema?: Schema | undefined;
   /**
    * What it starts with: a ProseMirror node, its JSON, or HTML. Read once. HTML needs a DOM to parse,
    * so a server renders the editor empty and the browser fills it in once it hydrates; pass JSON
    * to render the content on the server too.
    */
-  defaultContent?: Content;
+  defaultContent?: Content | undefined;
   /** Called after every change to the document (not on selection moves). */
-  onDocChange?: (doc: Node, state: EditorState) => void;
+  onDocChange?: ((doc: Node, state: EditorState) => void) | undefined;
   /**
    * Called after every dispatch the editor applies, with the new state and the transactions that
    * made it: the dispatched one first, then those plugins appended to it (a block's id, a trailing
    * paragraph), as `EditorState.applyTransaction` returns them. A dispatch a filter refused calls
    * nothing.
    */
-  onStateChange?: (state: EditorState, transactions: readonly Transaction[]) => void;
+  onStateChange?: ((state: EditorState, transactions: readonly Transaction[]) => void) | undefined;
   /**
    * What the person may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"`. In
    * `"comment"` and `"view"` nothing they do changes the document, and another peer's edits still
    * arrive. It can change while the editor runs.
    */
-  mode?: EditorMode;
+  mode?: EditorMode | undefined;
   /** The parts: `Editor.Content` for the text, and the toolbars and menus that read the editor. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 const subscribeNever = () => () => {};

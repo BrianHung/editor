@@ -42,7 +42,7 @@ export interface DateMentionsOptions {
    * the picker, all read with `mentionLocaleOf(state)`. Default: the runtime's. What a date mention
    * stores, and reads as in plain text, doesn't depend on it.
    */
-  locale?: Intl.LocalesArgument;
+  locale?: Intl.LocalesArgument | undefined;
 }
 
 /**

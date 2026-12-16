@@ -27,8 +27,8 @@ export const openLink = (view: EditorView) => openLinkEditor(view.state, view.di
 export interface LinkSuggestion {
   title: string;
   href: string;
-  description?: string;
-  icon?: ReactNode;
+  description?: string | undefined;
+  icon?: ReactNode | undefined;
 }
 
 /**
@@ -48,19 +48,19 @@ export function LinkPopover({ atCursor = true, ...props }: LinkPopoverProps) {
 }
 
 export interface LinkPopoverProps {
-  className?: string;
+  className?: string | undefined;
   /**
    * Whether it shows the link a cursor rests in. Default true; false opens it only to edit (⌘K, or
    * Edit on the card), leaving a link's card to `LinkPreview`, as Notion's page does: a cursor in a
    * link opens nothing, and the keyboard reaches the link through ⌘K.
    */
-  atCursor?: boolean;
+  atCursor?: boolean | undefined;
   /** Pages offered under the field while it is empty or matches them; none when unset. */
-  suggestions?: LinkSuggestion[];
+  suggestions?: LinkSuggestion[] | undefined;
   /** The suggestions' heading. Default `"Recents"`. */
-  suggestionsLabel?: string;
+  suggestionsLabel?: string | undefined;
   /** The field while it is empty, with suggestions to search. Default `"Paste link or search pages"`. */
-  searchPlaceholder?: string;
+  searchPlaceholder?: string | undefined;
 }
 
 function Popup({ className, suggestions, suggestionsLabel = "Recents", searchPlaceholder = "Paste link or search pages" }: LinkPopoverProps) {

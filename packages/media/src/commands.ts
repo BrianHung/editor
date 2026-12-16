@@ -107,9 +107,9 @@ export const insertMedia =
 /** Which media block `setMediaAttrs` changes. */
 export interface SetMediaAttrsOptions<N extends string = string> {
   /** The block's position. Default: the selected block. */
-  pos?: number;
+  pos?: number | undefined;
   /** Only a block of this kind, whose attributes `attrs` is typed as: `{ name: "image" }`. */
-  name?: N;
+  name?: N | undefined;
 }
 
 /**
@@ -227,9 +227,9 @@ function mediaLinkTarget(state: EditorState, pos: number, url: string): { type: 
 /** Which media block `setMediaLink` changes, and what else it sets. */
 export interface SetMediaLinkOptions {
   /** Other attributes to set with the link: `{ alt }`. */
-  attrs?: Readonly<Record<string, unknown>>;
+  attrs?: Readonly<Record<string, unknown>> | undefined;
   /** The block's position. Default: the block whose picker is open, else the selected one. */
-  pos?: number;
+  pos?: number | undefined;
 }
 
 /**

@@ -87,7 +87,7 @@ export interface CopyOptions {
   /** The document's schema, which reads the copy back. */
   schema: Schema;
   /** Writes the plain text across blocks: `@editor-components/markdown`'s `markdownOf`. Without it, the blocks' text a blank line apart. */
-  markdown?: Markdown | null;
+  markdown?: Markdown | null | undefined;
 }
 
 /**

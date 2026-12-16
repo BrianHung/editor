@@ -80,7 +80,7 @@ export const ToolbarSeparator = forwardRef<ComponentRef<typeof Toolbar.Separator
 });
 
 /** A button's tooltip: its label, then the keys its command is bound to in the editor. */
-function Hint({ label, command, children }: { label: string; command?: NamedCommand; children: ReactElement }) {
+function Hint({ label, command, children }: { label: string; command?: NamedCommand | undefined; children: ReactElement }) {
   return (
     <EditorTooltip label={label} command={command}>
       {children}
@@ -98,7 +98,7 @@ const useMarks = (names: string[]) => {
 };
 
 /** Buttons for the marks the editor has. Pass `marks` to choose and order them. */
-export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: string[] }) {
+export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: string[] | undefined }) {
   return useMarks(marks).map((m) => (
     <Hint key={m.mark} label={m.label} command={m.command}>
       <Toolbar.Mark mark={m.mark} aria-label={m.label} className={toolbarButton}>
@@ -109,29 +109,29 @@ export function MarkButtons({ marks = MARKS.map((m) => m.mark) }: { marks?: stri
 }
 
 export interface FormattingToolbarProps {
-  className?: string;
+  className?: string | undefined;
   /**
    * Your own buttons instead of the default row: `MarkButtons`, `ListButtons`, `BlockTypeButton`,
    * `LinkButton`, `ColorMenu` and the rest, in any order. Leave `ColorMenu` out for a row without color.
    */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
   /**
    * The marks the default row offers, in order; those the schema lacks are left out. A link is
    * `LinkButton`, not a mark here. Not read when you give `children`: give `MarkButtons` its own
    * `marks`. Default bold, italic, underline, strikethrough and code.
    */
-  marks?: string[];
+  marks?: string[] | undefined;
   /**
    * The colors the default row's color menu offers. Not read when you give `children`: give
    * `ColorMenu` its own `palette`. Default `palette` from color-palette.
    */
-  palette?: Palette;
+  palette?: Palette | undefined;
   /**
    * Folded behind a toggle, as a chat box's formatting is: the toggle ("Show formatting", `Aa`) unfolds
    * the row in its place, and the row ends with one that folds it again. It unfolds by itself once
    * the text is formatted, a mark typed (`*bold*`) or a list started.
    */
-  collapsible?: boolean;
+  collapsible?: boolean | undefined;
 }
 
 /** Whether the text is formatted: a mark on some of it, or a block other than a paragraph. For a message's few lines. */
@@ -189,7 +189,7 @@ export interface BlockTypeButtonProps {
   /** The block type's id: `"bulleted-list"`, `"heading-2"`. */
   id: string;
   /** Its tooltip. Default the type's label. */
-  label?: string;
+  label?: string | undefined;
 }
 
 /** The named commands that make block types, by id, whose keys a block type's button names. */
@@ -237,30 +237,30 @@ export const useBubblePart = () => useContext(BubblePart);
 export interface BlockMenuProps {
   label: string;
   /** The block types it offers, by id, in this order; by default every one "Turn into" can make. */
-  ids?: readonly string[];
+  ids?: readonly string[] | undefined;
   /** How it says some of them, by id: a style's own words, keys or icons. */
-  looks?: BlockLooks;
+  looks?: BlockLooks | undefined;
   trigger: (current: BlockChoice | undefined) => ReactNode;
   /** Classes for the button; a toolbar button's by default. */
-  className?: string;
-  contentClassName?: string;
+  className?: string | undefined;
+  contentClassName?: string | undefined;
   /** Where focus goes when Escape closes a menu the keys opened: back to the text (the default), or its button. */
-  escapeTo?: "button" | "text";
+  escapeTo?: "button" | "text" | undefined;
   /** Which side of the button the menu opens on, and how far from it. */
-  side?: "top" | "bottom" | "right";
-  sideOffset?: number;
+  side?: "top" | "bottom" | "right" | undefined;
+  sideOffset?: number | undefined;
   /**
    * Open while the pointer rests on the button, after Base UI's submenu delay, as a submenu does;
    * pressing still opens it, for touch and the keys. Default true for a row whose menu opens beside it
    * (`side="right"`), as Notion's Turn into does, and false for a button whose menu drops below.
    */
-  openOnHover?: boolean;
+  openOnHover?: boolean | undefined;
   /** After the trigger's content; `null` for none. */
-  chevron?: ReactNode;
+  chevron?: ReactNode | undefined;
   /** Name the button in a tooltip while the pointer rests on it. Default true. */
-  tooltip?: boolean;
+  tooltip?: boolean | undefined;
   /** Each row ends with the keys that make its type (`BlockType.keys`), unless `looks` gives its own. */
-  shortcuts?: boolean;
+  shortcuts?: boolean | undefined;
 }
 
 /**
@@ -344,7 +344,7 @@ export const useRunnable = (choices: BlockChoice[], run: (state: EditorState, co
   );
 
 /** A menu's choices, each enabled while its command can run or it is the `current` one. Mounted only while the menu is open. */
-function ChoiceItems({ items, current, shortcuts }: { items: BlockChoice[]; current?: string; shortcuts?: boolean }) {
+function ChoiceItems({ items, current, shortcuts }: { items: BlockChoice[]; current?: string | undefined; shortcuts?: boolean | undefined }) {
   const runnable = useRunnable(items);
   const names = useContext(KeyNames);
   return items.map((choice) => (
@@ -363,30 +363,30 @@ function ChoiceItems({ items, current, shortcuts }: { items: BlockChoice[]; curr
 }
 
 export interface BubbleToolbarProps {
-  className?: string;
+  className?: string | undefined;
   /**
    * After the selection (the default): below where it ends, `offset` from its end on both axes, so it never
    * covers the line above. Or centered over the selection. On a phone it docks at the foot of the
    * screen, above the keyboard, either way.
    */
-  placement?: "after" | "above";
+  placement?: "after" | "above" | undefined;
   /** How far from the selection, in pixels. Default 16 after, 8 above. */
-  offset?: number;
+  offset?: number | undefined;
   /** The marks to offer, in order; those the schema lacks are left out. */
-  marks?: string[];
+  marks?: string[] | undefined;
   /** Opens your link popover for the selection (`openLinkEditor` from `@editor-components/link-popover`). The button shows when this is set and the schema has links. */
-  onLink?: (view: EditorView) => void;
+  onLink?: ((view: EditorView) => void) | undefined;
   /**
    * Comments on the selection: anchor a thread to it (`addComment` from `@editor-components/comments`)
    * and open your composer. The Comment button shows when this is set, in the comment mode too.
    */
-  onComment?: (view: EditorView) => void;
+  onComment?: ((view: EditorView) => void) | undefined;
   /** Your actions after the formatting: comment, Ask AI. */
-  actions?: ReactNode;
+  actions?: ReactNode | undefined;
   /** The colors the color menu offers. Default `palette` from color-palette. */
-  palette?: Palette;
+  palette?: Palette | undefined;
   /** Your own buttons instead of the default row: `BlockMenu`, `MarkButtons`, `LinkButton`, in any order. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /** The link button: opens `onLink` for the selection; its tooltip names `editLink`'s keys. Shown when the schema has links. */
@@ -601,7 +601,7 @@ function DefaultButtons({ marks, onLink, onComment, actions, palette }: Pick<Bub
 }
 
 /** Quote, on and off (`toggleBlockquote`). Shown when the schema has quotes. */
-export function QuoteButton({ label = "Quote" }: { label?: string }) {
+export function QuoteButton({ label = "Quote" }: { label?: string | undefined }) {
   const has = useEditorState((state) => !!state.schema.nodes.blockquote);
   const quoted = useEditorState((state) => isActive(state, "blockquote"));
   if (!has) return null;
@@ -615,7 +615,7 @@ export function QuoteButton({ label = "Quote" }: { label?: string }) {
 }
 
 /** Code block, on and off; its tooltip names `setCodeBlock`'s keys. Shown when the schema has code blocks. */
-export function CodeBlockButton({ label = "Code block" }: { label?: string }) {
+export function CodeBlockButton({ label = "Code block" }: { label?: string | undefined }) {
   const has = useEditorState((state) => !!state.schema.nodes.code_block);
   if (!has) return null;
   return (
@@ -628,7 +628,7 @@ export function CodeBlockButton({ label = "Code block" }: { label?: string }) {
 }
 
 /** Highlight, on and off (`toggleHighlight`: the color picked last, or yellow). Shown when the schema has colors. */
-export function HighlightButton({ label = "Highlight" }: { label?: string }) {
+export function HighlightButton({ label = "Highlight" }: { label?: string | undefined }) {
   const has = useEditorState((state) => !!state.schema.marks.color);
   if (!has) return null;
   return (
@@ -644,7 +644,7 @@ export function HighlightButton({ label = "Highlight" }: { label?: string }) {
  * A toolbar button that opens a menu of more, "…" by default: what doesn't fit in the row, as
  * `MarkItem`s and `BlockItem`s. A pick runs, and focus goes back to the text.
  */
-export function ToolbarMenu({ label = "More", trigger, children }: { label?: string; trigger?: ReactNode; children: ReactNode }) {
+export function ToolbarMenu({ label = "More", trigger, children }: { label?: string | undefined; trigger?: ReactNode | undefined; children: ReactNode }) {
   const partProps = useContext(BubblePart);
   const focus = useMenuFocus({ escapeTo: "text" });
   return (
@@ -688,7 +688,7 @@ export function MarkItem({ mark }: { mark: string }) {
 }
 
 /** A block type as a `ToolbarMenu` item, by id: turning the selection into one, or inserting it. Shown when the editor has it. */
-export function BlockItem({ id, label }: { id: string; label?: string }) {
+export function BlockItem({ id, label }: { id: string; label?: string | undefined }) {
   const view = useEditorView();
   const ids = useMemo(() => [id], [id]);
   const [choice] = useBlockChoices({ ids });
@@ -702,7 +702,7 @@ export function BlockItem({ id, label }: { id: string; label?: string }) {
 }
 
 /** Clear formatting: the styles off the selection, its links kept (`clearFormatting`). */
-export function ClearFormattingButton({ label = "Clear formatting" }: { label?: string }) {
+export function ClearFormattingButton({ label = "Clear formatting" }: { label?: string | undefined }) {
   return (
     <Hint label={label}>
       <Toolbar.Button aria-label={label} className={toolbarButton} command={clearFormatting}>
@@ -713,7 +713,7 @@ export function ClearFormattingButton({ label = "Clear formatting" }: { label?: 
 }
 
 /** The selection as an inline equation, its text the TeX. Shown when the schema has equations. */
-export function EquationButton({ label = "Equation" }: { label?: string }) {
+export function EquationButton({ label = "Equation" }: { label?: string | undefined }) {
   const has = useEditorState((state) => !!state.schema.nodes.math_inline);
   if (!has) return null;
   return (

@@ -7,12 +7,12 @@ declare function diagramSize(svg: SVGSVGElement): {
     height: number;
 };
 interface DiagramImageOptions {
-    type?: string;
-    scale?: number;
-    background?: string;
+    type?: string | undefined;
+    scale?: number | undefined;
+    background?: string | undefined;
 }
 declare function downloadDiagram(svg: SVGSVGElement, { name, ...options }?: DiagramImageOptions & {
-    name?: string;
+    name?: string | undefined;
 }): Promise<void>;
 type CodePreview = "code" | "preview" | "split";
 declare function codePreviewOf(node: Node | null | undefined): CodePreview | null;
@@ -26,11 +26,11 @@ type MermaidResult = {
     error: string;
 };
 interface RenderMermaidOptions {
-    load?: () => Promise<{
+    load?: (() => Promise<{
         default: MermaidApi;
-    }>;
-    theme?: string;
-    signal?: AbortSignal;
+    }>) | undefined;
+    theme?: string | undefined;
+    signal?: AbortSignal | undefined;
 }
 interface MermaidApi {
     initialize(config: Record<string, unknown>): void;
@@ -56,8 +56,8 @@ interface UseMermaidDiagram {
 }
 declare function useMermaidDiagram(): UseMermaidDiagram;
 interface MermaidPreviewProps extends RenderMermaidOptions {
-    delay?: number;
-    "aria-label"?: string;
+    delay?: number | undefined;
+    "aria-label"?: string | undefined;
 }
 declare function MermaidPreview({ load, theme, delay, "aria-label": label }: MermaidPreviewProps): react.JSX.Element | null;
 export { MermaidPreview, type MermaidPreviewProps, type UseMermaidDiagram, useMermaidDiagram };

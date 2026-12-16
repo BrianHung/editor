@@ -83,11 +83,11 @@ export interface EditorTooltipProps {
   /** What it says. In a `<b>`, the words to stand out: `<><b>Drag</b> to move</>`. */
   label: ReactNode;
   /** The command the button runs: its keys, read from the editor's keymap, show after the label, and are the button's `aria-keyshortcuts`. */
-  command?: NamedCommand;
+  command?: NamedCommand | undefined;
   /** Keys to show for a button that runs no named command, each in its own box where a style boxes them: `["⌘", "B"]`. */
-  keys?: readonly string[];
+  keys?: readonly string[] | undefined;
   /** Which side of the trigger it shows on. Unset, the style says (--editor-tooltip-side), or above. */
-  side?: Side;
+  side?: Side | undefined;
   /** The button it describes. It keeps its own aria-label; the tooltip only shows. */
   children: ReactElement;
 }

@@ -66,7 +66,7 @@ export class CompletionContext {
    * starts. A query is at most 32 characters with no space; with `spaced`, single spaces too (a
    * full name), but no line break. Null in code, a code block's or an inline code mark's.
    */
-  trigger(chars: string, { spaced = false }: { spaced?: boolean } = {}): { from: number; queryFrom: number; to: number; query: string } | null {
+  trigger(chars: string, { spaced = false }: { spaced?: boolean | undefined } = {}): { from: number; queryFrom: number; to: number; query: string } | null {
     const $pos = this.state.doc.resolve(this.pos);
     if (isInCode($pos) || $pos.marks().some((mark) => mark.type.spec.code)) return null;
     const text = this.textBefore();

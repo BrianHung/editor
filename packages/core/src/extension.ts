@@ -47,7 +47,7 @@ export interface ExtensionNode {
   readonly children: readonly Extension[] | null;
   readonly priority: Priority | undefined;
   /** Set on `compartment.of(…)`: its children are what the compartment holds now. */
-  readonly compartment?: CompartmentRef;
+  readonly compartment?: CompartmentRef | undefined;
 }
 
 const contents = new WeakMap<Extension, ExtensionNode>();

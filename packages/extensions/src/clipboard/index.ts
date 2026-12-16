@@ -58,17 +58,17 @@ export interface ClipboardOptions {
    * palette and the scheme to write (`{ palette, scheme: "light" }`), as `colorSerializer` takes them.
    * Default: as the editor draws them, which is `var(--editor-color-…)` for a palette's names.
    */
-  colors?: ColorResolver | { palette: Palette; scheme: "light" | "dark" };
+  colors?: ColorResolver | { palette: Palette; scheme: "light" | "dark" } | undefined;
   /**
    * Copied plain text: `"blocks"`, the words, blocks a blank line apart (the default), or `"lines"`,
    * a line per block and list items with their markers (`- `, `1. `), as a message box has its text.
    */
-  plainText?: PlainText;
+  plainText?: PlainText | undefined;
   /**
    * How a table pasted into an editor without tables comes in: `"markdown"`, a Markdown table (the
    * default), or `"lines"`, a line per row, its cells a tab apart, as a spreadsheet copies one.
    */
-  tableText?: TableText;
+  tableText?: TableText | undefined;
 }
 
 /**

@@ -3,8 +3,8 @@ import * as _editor_components_core from "@editor-components/core";
 import { Command } from "prosemirror-state";
 type TableAxis = "row" | "column";
 interface TableResize {
-    row?: number;
-    column?: number;
+    row?: number | undefined;
+    column?: number | undefined;
 }
 interface TableLine {
     axis: TableAxis;
@@ -34,14 +34,14 @@ type TablePreviewPart = {
 interface InsertTableOptions {
     rows: number;
     columns: number;
-    headerRow?: boolean;
+    headerRow?: boolean | undefined;
 }
 declare const insertTable: ({ rows, columns, headerRow }: InsertTableOptions) => Command;
 declare const exitTable: Command;
 interface TableOptions {
-    resizable?: boolean;
-    minColumnWidth?: number;
-    stickyHeader?: boolean;
+    resizable?: boolean | undefined;
+    minColumnWidth?: number | undefined;
+    stickyHeader?: boolean | undefined;
 }
 declare function defineTable({ resizable, minColumnWidth, stickyHeader }?: TableOptions): _editor_components_core.Extension<"table" | "table_row" | "table_cell" | "table_header", never>;
 export { type InsertTableOptions, type TableAxis, type TableCellTag, type TableLine, type TableOptions, type TablePreviewPart, type TableResize, type TableResizePreview, appendTableLine, clearTableLine, defineTable, deleteTableLine, duplicateTableLine, exitTable, insertTable, insertTableLine, moveTableLine, previewTableResize, resizeTable, selectTableLine, toggleTableHeader };
@@ -88,9 +88,9 @@ interface OpenTableMenu {
     anchor: VirtualAnchor;
 }
 interface TableMenuChange {
-    reason?: string;
-    axis?: TableAxis;
-    trigger?: Element | null;
+    reason?: string | undefined;
+    axis?: TableAxis | undefined;
+    trigger?: Element | null | undefined;
 }
 type TableLineCommand = (tablePos: number, line: TableLine) => Command;
 interface UseTableControls {
@@ -114,7 +114,7 @@ interface UseTableControls {
 declare function useTableControls(): UseTableControls;
 interface RootProps {
     value: UseTableControls;
-    children?: ReactNode;
+    children?: ReactNode | undefined;
 }
 declare function Root({ value, children }: RootProps): react.JSX.Element;
 interface GripProps extends PartProps<"button"> {

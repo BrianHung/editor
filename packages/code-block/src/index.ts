@@ -107,35 +107,35 @@ const fenceOnEnter =
 /** Options for `defineCodeBlock`. */
 export interface CodeBlockOptions {
   /** The language a new block starts in, when ``` names none: a language, or a function read each time (the last one picked, say). */
-  defaultLanguage?: string | (() => string);
+  defaultLanguage?: string | (() => string) | undefined;
   /**
    * How code copied from VS Code (its `vscode-editor-data`) comes in: `"code"`, a code block in its
    * language (the default), or `"lines"`, a paragraph a line with its indent kept.
    */
-  pasteFromEditor?: "code" | "lines";
+  pasteFromEditor?: "code" | "lines" | undefined;
   /**
    * When ```` ``` ```` makes a block: `"backticks"`, as the third is typed (the default); `"enter"`,
    * on Enter after it, taking the language typed after the fence: ```` ```js ````; or `"space"`, on
    * a space after it as well as on Enter, as a chat box does.
    */
-  fenceOn?: "backticks" | "enter" | "space";
+  fenceOn?: "backticks" | "enter" | "space" | undefined;
   /**
    * A block a fence makes at the end of the document (or of what holds it) gets an empty paragraph
    * after it, a line to leave the code for, as some chat boxes have. Leaving the block from the
    * keyboard then moves to that line rather than adding another. Default false.
    */
-  lineAfterFence?: boolean;
+  lineAfterFence?: boolean | undefined;
   /**
    * What Tab indents code by, and Shift+Tab takes off: two spaces by default, or `"\t"`; null leaves
    * both keys to the page, where Tab moves focus on (and so does `""`).
    */
-  indentUnit?: string | null;
+  indentUnit?: string | null | undefined;
   /**
    * Whether a block can have a caption: the `code_figure` and `code_caption` nodes, ⌘⌥M, and the
    * caption's own Enter, Backspace and Escape. Default true. Pass false for a schema without them,
    * with `defineCodeBlockMarkdown({ captions: false })`.
    */
-  captions?: boolean;
+  captions?: boolean | undefined;
 }
 
 /*

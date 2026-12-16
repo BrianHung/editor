@@ -40,7 +40,7 @@ export interface Tool {
   icon: Icon;
   kind: "action" | "tool" | "app";
   /** The pill's text, when it differs from the label. */
-  pill?: string;
+  pill?: string | undefined;
 }
 
 export const TOOLS: Tool[] = [
@@ -61,10 +61,10 @@ export const TOOLS: Tool[] = [
 /** The `/` commands. Model opens a submenu of the efforts; one with `tool` turns that tool on. */
 export interface Command {
   label: string;
-  description?: string;
+  description?: string | undefined;
   icon: Icon;
-  model?: boolean;
-  tool?: Tool;
+  model?: boolean | undefined;
+  tool?: Tool | undefined;
 }
 
 /** The thinking efforts, in the model button's slider and `/` Model's submenu. */
@@ -93,11 +93,11 @@ const SECTIONS = { action: { name: "Add", rank: 0 }, tool: { name: "Plugins", ra
 /** A row of the `@` and `/` menus: a tool or app, or a command. */
 interface ChatGPTCompletion extends MenuCompletion {
   /** Optional, so the base `Completion` stays assignable to it (its `apply` takes `this`). */
-  glyph?: Icon;
+  glyph?: Icon | undefined;
   /** The effort in use, checked in `/` Model's submenu. */
-  checked?: boolean;
+  checked?: boolean | undefined;
   /** A `/` command, not a tool or app. */
-  command?: boolean;
+  command?: boolean | undefined;
 }
 
 /**
@@ -204,7 +204,19 @@ export const ChatGPTMention = forwardRef<HTMLSpanElement, NodeViewComponentProps
  * A row as the app draws it: icon, then the label and its description 12px apart, and a chevron on
  * one with a submenu. A submenu's rows have no icons, and a check on the one in use.
  */
-function Row({ icon: Icon, label, description, more, checked }: { icon?: Icon; label: ReactNode; description?: string; more?: boolean; checked?: boolean }) {
+function Row({
+  icon: Icon,
+  label,
+  description,
+  more,
+  checked,
+}: {
+  icon?: Icon | undefined;
+  label: ReactNode;
+  description?: string | undefined;
+  more?: boolean | undefined;
+  checked?: boolean | undefined;
+}) {
   return (
     <>
       {Icon && (
@@ -237,7 +249,7 @@ export function SearchHint() {
 }
 
 /** The `@` and `/` menus, as wide as the box, on `side` of it: one list, named for what it holds. */
-export function ChatGPTMenus({ anchor, side }: { anchor: Element | null; side?: "top" | "bottom" }) {
+export function ChatGPTMenus({ anchor, side }: { anchor: Element | null; side?: "top" | "bottom" | undefined }) {
   const list = useAutocomplete<ChatGPTCompletion>();
   const commands = !!list.options[0]?.completion.command;
   return (

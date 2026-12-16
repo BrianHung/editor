@@ -15,7 +15,7 @@ interface MathEditing {
 declare const mathOpened: _editor_components_core.EffectType<number>;
 declare const mathEditingOf: (state: EditorState) => MathEditing | null;
 interface OpenMathOptions {
-    select?: MathSelect;
+    select?: MathSelect | undefined;
 }
 declare const openMathAt: (pos: number, { select }?: OpenMathOptions) => Command;
 declare const closeMath: Command;
@@ -25,8 +25,8 @@ declare const insertMathBlock: Command;
 declare const mathInlineSpec: NodeSpec;
 declare const mathBlockSpec: NodeSpec;
 interface MathOptions {
-    edit?: MathEditMode;
-    inline?: boolean;
+    edit?: MathEditMode | undefined;
+    inline?: boolean | undefined;
 }
 declare const insertMathInline: _editor_components_core.NamedCommand;
 declare function defineMath({ edit, inline }?: MathOptions): _editor_components_core.Extension<"math_block" | "math_inline", never>;
@@ -53,7 +53,7 @@ interface MathLabels {
 }
 declare const MathLabels: react.Context<Partial<MathLabels>>;
 interface MathCloseOptions extends CloseOptions {
-    exit?: MathExit;
+    exit?: MathExit | undefined;
 }
 interface UseMathEditor {
     open: boolean;

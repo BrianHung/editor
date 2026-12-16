@@ -51,6 +51,7 @@ async function peers(text: string) {
     const loroText = children instanceof LoroList ? children.get(0) : null;
     if (!(loroText instanceof LoroText)) throw new Error("No text to point at");
     const at = loroText.getCursor(offset);
+    if (!at) throw new Error("No cursor at the offset");
     bob.setLocal({ anchor: at, focus: at, user: { name: "Bob", color: "#e03e3e" } });
     await settle();
   };

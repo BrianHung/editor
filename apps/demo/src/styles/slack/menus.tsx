@@ -10,9 +10,9 @@ import { people } from "../people";
 export interface Member {
   id: string;
   name: string;
-  detail?: string;
+  detail?: string | undefined;
   presence: "active" | "away";
-  you?: boolean;
+  you?: boolean | undefined;
 }
 
 /** The scene's workspace: you are Ada; Alan and Margaret are away. */
@@ -34,12 +34,12 @@ export const CHANNELS = ["announcements", "design", "general", "random"];
 
 /** A row of the `@`, `#` and `/` lists: a member, a notify-everyone mention (`@here`), a channel, or a shortcut. */
 interface SlackOption extends MenuCompletion {
-  kind?: "person" | "broadcast" | "channel" | "shortcut";
-  member?: Member;
+  kind?: "person" | "broadcast" | "channel" | "shortcut" | undefined;
+  member?: Member | undefined;
   /** What a notify-everyone mention or a shortcut does. */
-  description?: string;
+  description?: string | undefined;
   /** What a shortcut takes: `[someone or #channel] [what] [when]`. */
-  usage?: string;
+  usage?: string | undefined;
 }
 
 /**
@@ -119,7 +119,7 @@ export const channelsSource: CompletionSource<SlackOption> = (context) => {
 
 interface Shortcut {
   name: string;
-  usage?: string;
+  usage?: string | undefined;
   description: string;
 }
 

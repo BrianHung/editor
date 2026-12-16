@@ -14,7 +14,7 @@ import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
  */
 
 /** Words for block types, by id, in place of each type's own English: `{ "heading-1": { title: "Titre 1" } }`. */
-export type BlockTypeLabels = Readonly<Record<string, { title?: string; description?: string }>>;
+export type BlockTypeLabels = Readonly<Record<string, { title?: string | undefined; description?: string | undefined }>>;
 
 /** Other words for block types: wrap the editor in `<BlockTypeLabels.Provider value={…}>`. */
 export const BlockTypeLabels = createContext<BlockTypeLabels>({});
@@ -45,11 +45,11 @@ export interface BlockChoice {
   /** The row's words: the type's title, or what `looks` says. */
   label: string;
   /** Shown instead of the label: the label in its heading's size. */
-  content?: ReactNode;
+  content?: ReactNode | undefined;
   /** The keys that do the same, as shown: ⌘⌥1. */
-  shortcut?: string;
+  shortcut?: string | undefined;
   /** The row's icon: the one the type names (`blockIcon`), or what `looks` says. */
-  icon?: EditorIcon;
+  icon?: EditorIcon | undefined;
 }
 
 /** How a style says some block types, by id: each replaces what it names (a label, a shortcut, an icon). */
@@ -94,9 +94,9 @@ export const inOrder = (types: readonly BlockType[], order: readonly string[]): 
 
 export interface BlockChoicesOptions {
   /** Only the types of these ids, in this order. By default every type that "Turn into" can make, in `turnIntoOrder`. */
-  ids?: readonly string[];
+  ids?: readonly string[] | undefined;
   /** How a style says some types, by id: a label, a shortcut or an icon of its own. */
-  looks?: BlockLooks;
+  looks?: BlockLooks | undefined;
 }
 
 /** The block types the editor has, as rows: each its title and icon, or what `looks` says for it. */

@@ -12,7 +12,7 @@ export interface UseActiveHeadingOptions {
    * How far down the scrolling box, as a fraction of its height, a heading's top must pass to become
    * the one being read. Default 1/3.
    */
-  line?: number;
+  line?: number | undefined;
 }
 
 /**

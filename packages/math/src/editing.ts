@@ -129,7 +129,7 @@ export function enterMathIn(tr: Transaction, pos: number, select: MathSelect, ed
 /** How `openMathAt` opens an equation. */
 export interface OpenMathOptions {
   /** What of its source the cursor lands on: all of it by default. */
-  select?: MathSelect;
+  select?: MathSelect | undefined;
 }
 
 /** Open the equation at `pos` for editing, with the cursor on `select` of its source. */
@@ -382,7 +382,7 @@ export const mathEditingPlugin = (edit: MathEditMode) => {
         const side = inside ? ($head.parentOffset === 0 ? 1 : -1) : $head.nodeAfter?.type.name === "math_inline" ? -1 : 1;
         const { node, offset } = view.domAtPos($head.pos, side);
         // A shadow root has `getSelection` only where the browser gives it one (Chromium), which its type doesn't say.
-        const root: DocumentOrShadowRoot & { getSelection?: () => globalThis.Selection | null } = view.root;
+        const root: DocumentOrShadowRoot & { getSelection?: (() => globalThis.Selection | null) | undefined } = view.root;
         const domSelection = root.getSelection?.();
         if (domSelection && (domSelection.anchorNode !== node || domSelection.anchorOffset !== offset)) domSelection.collapse(node, offset);
       },

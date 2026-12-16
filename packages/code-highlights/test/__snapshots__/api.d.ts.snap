@@ -4,7 +4,7 @@ interface CodeTheme {
     readonly name: string;
     readonly appearance: string;
     readonly style: object;
-    readonly cssVariables?: true | object;
+    readonly cssVariables?: true | object | undefined;
 }
 interface CodeLexer {
     readonly name: string;
@@ -13,8 +13,8 @@ interface CodeLexer {
 }
 interface HighlightsOptions {
     readonly theme?: unknown;
-    readonly themes?: Readonly<Record<string, unknown>>;
-    readonly defaultColor?: string | false;
+    readonly themes?: Readonly<Record<string, unknown>> | undefined;
+    readonly defaultColor?: string | false | undefined;
 }
 interface LanguageOptions extends HighlightsOptions {
     readonly lang: string;
@@ -22,15 +22,15 @@ interface LanguageOptions extends HighlightsOptions {
 interface HighlightedToken {
     readonly content: string;
     readonly offset: number;
-    readonly color?: string;
-    readonly fontStyle?: number;
-    readonly htmlStyle?: Readonly<Record<string, string>>;
+    readonly color?: string | undefined;
+    readonly fontStyle?: number | undefined;
+    readonly htmlStyle?: Readonly<Record<string, string>> | undefined;
 }
 interface HighlightedCode {
     readonly tokens: readonly (readonly HighlightedToken[])[];
-    readonly fg?: string;
-    readonly bg?: string;
-    readonly rootStyle?: string;
+    readonly fg?: string | undefined;
+    readonly bg?: string | undefined;
+    readonly rootStyle?: string | undefined;
 }
 interface TextPosition {
     readonly line: number;
@@ -45,7 +45,7 @@ interface TextEdit {
 }
 declare class LiveTokenizer {
     constructor(options: LanguageOptions & {
-        readonly code?: string;
+        readonly code?: string | undefined;
     });
     applyEdits(edits: readonly TextEdit[]): {
         readonly lineChanges: readonly {
@@ -66,14 +66,14 @@ interface CodeHighlighter {
 }
 interface CodeHighlightsOptions {
     highlights: CodeHighlighter | (() => Promise<CodeHighlighter>);
-    loadLanguage?: (name: string) => Promise<CodeLexer | {
+    loadLanguage?: ((name: string) => Promise<CodeLexer | {
         default: CodeLexer;
-    }>;
+    }>) | undefined;
     theme?: CodeTheme | {
         light: CodeTheme;
         dark: CodeTheme;
-    };
-    guessLanguage?: (code: string) => string | null;
+    } | undefined;
+    guessLanguage?: ((code: string) => string | null) | undefined;
 }
 declare const codeTokens: {
     readonly text: "currentColor";

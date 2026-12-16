@@ -7,7 +7,7 @@ import { useEditorState, useEditorView, Part, type PartProps } from "@editor-com
 
 /** Props for `Toolbar.Root` and `Toolbar.Group`. */
 export interface RootProps extends PartProps<"div"> {
-  "aria-orientation"?: "horizontal" | "vertical";
+  "aria-orientation"?: "horizontal" | "vertical" | undefined;
 }
 
 /** Whether a key pressed here belongs to a field (a link's URL) rather than to the toolbar. */
@@ -22,7 +22,10 @@ const inField = (target: EventTarget) =>
  */
 function useRow({ "aria-orientation": orientation = "horizontal", onKeyDownCapture, ...props }: RootProps, forwarded: ForwardedRef<HTMLDivElement>) {
   const ref = useObjectRef(forwarded);
-  const { toolbarProps } = useToolbar({ ...props, orientation }, ref);
+  // Of the props, the toolbar reads only its labels; the rest are the element's, merged below.
+  const { "aria-label": label, "aria-labelledby": labelledBy } = props;
+  const labels = { ...(label === undefined ? {} : { "aria-label": label }), ...(labelledBy === undefined ? {} : { "aria-labelledby": labelledBy }) };
+  const { toolbarProps } = useToolbar({ ...labels, orientation }, ref);
   const { onKeyDownCapture: rove, ...rest } = toolbarProps;
   return {
     ref,
@@ -60,12 +63,12 @@ export interface ButtonProps extends PartProps<"button"> {
   /** What it does: any ProseMirror command. Disabled when it wouldn't apply. */
   command: Command;
   /** Whether it shows as on (`aria-pressed`, `data-active`). Leave unset for a plain button. */
-  active?: boolean;
+  active?: boolean | undefined;
   /**
    * The command leaves the document as it is (it comments, folds or selects), so it applies in a mode
    * that can't edit (`"comment"`, `"view"`) too. Otherwise such a mode disables it. Default false.
    */
-  keepsDocument?: boolean;
+  keepsDocument?: boolean | undefined;
 }
 
 /**
@@ -113,7 +116,7 @@ export interface MarkProps extends Omit<ButtonProps, "command" | "active"> {
   /** The mark's name in the schema: `"strong"`, `"em"`, `"code"`. */
   mark: string;
   /** The mark's attributes, to toggle one with these only. */
-  attrs?: Attrs;
+  attrs?: Attrs | undefined;
 }
 
 /** Toggles a mark, pressed while it is on the selection. */
@@ -128,7 +131,7 @@ export interface BlockProps extends Omit<ButtonProps, "command" | "active"> {
   /** The textblock's name: `"heading"`, `"code_block"`. Pressed again, it turns back into a paragraph. */
   node: string;
   /** The node's attributes: `{ level: 2 }` for a second-level heading. */
-  attrs?: Attrs;
+  attrs?: Attrs | undefined;
 }
 
 /** Turns the selected blocks into a type, pressed while they are that type. */
@@ -141,7 +144,7 @@ export const Block = forwardRef<HTMLButtonElement, BlockProps>(function Block({ 
 /** Props for `Toolbar.Separator`. */
 export interface SeparatorProps extends PartProps<"div"> {
   /** Which way the line runs; a toolbar's row needs a vertical one. Default `"vertical"`. */
-  orientation?: "horizontal" | "vertical";
+  orientation?: "horizontal" | "vertical" | undefined;
 }
 
 /** A line between groups of buttons: React Aria's `useSeparator`, across the toolbar's direction. */

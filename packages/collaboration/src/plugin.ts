@@ -23,16 +23,16 @@ import { Activity, type CollaboratorIdentity, createCaret, selectionAttrs } from
  * document (their editor isn't focused).
  */
 export interface Collaborator extends CollaboratorIdentity {
-  anchor?: number;
-  head?: number;
+  anchor?: number | undefined;
+  head?: number | undefined;
 }
 
 /** Options for `defineCollaborationCursors`. */
 export interface CollaborationCursorsOptions {
   /** The people here when the editor starts. Later, `setCollaborators` replaces them. */
-  collaborators?: readonly Collaborator[];
+  collaborators?: readonly Collaborator[] | undefined;
   /** How long, in ms, a caret's name stays after its person last moved or typed. Default 3000. */
-  idleAfter?: number;
+  idleAfter?: number | undefined;
 }
 
 interface PluginState {
@@ -95,11 +95,11 @@ function movedBetween(before: readonly Collaborator[], after: readonly Collabora
 /** Options for `collaborationCursors`. */
 interface CollaborationCursorsPluginOptions {
   /** The people here when the editor starts. */
-  collaborators?: readonly Collaborator[];
+  collaborators?: readonly Collaborator[] | undefined;
   /** How long a caret's name stays, for an editor's own `Activity`. */
-  idleAfter?: number;
+  idleAfter?: number | undefined;
   /** An adapter's activity, shared by every editor on its awareness, which also marks the carets it draws itself. */
-  activity?: Activity;
+  activity?: Activity | undefined;
 }
 
 /** An editor's carets: whose names show, by who has moved lately. */

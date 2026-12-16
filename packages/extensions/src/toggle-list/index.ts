@@ -17,9 +17,9 @@ export const toggleToggleList: Command = toggleList("toggle_list");
 /** Options for `defineToggleList`. */
 export interface ToggleListOptions {
   /** What typing makes a toggle list: `> ` by default, or null for nothing, leaving `> ` to a quote. */
-  trigger?: ">" | null;
+  trigger?: ">" | null | undefined;
   /** The arrow's name for screen readers. Shared with toggle headings: the first extension's holds. */
-  labels?: Partial<ToggleLabels>;
+  labels?: Partial<ToggleLabels> | undefined;
 }
 
 /**

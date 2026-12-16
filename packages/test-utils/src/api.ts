@@ -35,7 +35,7 @@ function surface(file: string, text: string): string {
 }
 
 /** The package's code entries, as `[subpath, source file]`: every export with a source condition. */
-function entriesOf(manifest: { exports?: Record<string, unknown> }): [string, string][] {
+function entriesOf(manifest: { exports?: Record<string, unknown> | undefined }): [string, string][] {
   return Object.entries(manifest.exports ?? {}).flatMap(([subpath, target]) => {
     const source = typeof target === "object" && target !== null ? (target as Record<string, unknown>)[SOURCE] : undefined;
     return typeof source === "string" && /\.tsx?$/.test(source) ? [[subpath, source] as [string, string]] : [];

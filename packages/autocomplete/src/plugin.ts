@@ -1,4 +1,4 @@
-import { pluginViewOf, ViewPlugin } from "@editor-components/core";
+import { type Filled, pluginViewOf, ViewPlugin } from "@editor-components/core";
 import { type EditorState, Plugin } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { completionOptionId } from "./commands";
@@ -9,7 +9,7 @@ import { applyAutocomplete, initAutocomplete, key, type PluginState } from "./st
 import { CompletionView } from "./view";
 
 /** The plugin, reading its sources and options from each state (from facets). */
-export function autocompletePlugin(read: (state: EditorState) => Required<AutocompleteOptions>): Plugin<PluginState> {
+export function autocompletePlugin(read: (state: EditorState) => Filled<AutocompleteOptions>): Plugin<PluginState> {
   const completions = new ViewPlugin((view) => new CompletionView(view, read));
   return new Plugin<PluginState>({
     key,

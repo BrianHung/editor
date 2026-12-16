@@ -260,8 +260,8 @@ function Cover({ page, covers }: { page: UsePageHeader; covers: PageCover[] }) {
 /** Props for `PageHeader`. */
 export interface PageHeaderProps {
   /** The covers the gallery offers, and Add cover picks from. Default `pageCovers`. */
-  covers?: PageCover[];
-  className?: string;
+  covers?: PageCover[] | undefined;
+  className?: string | undefined;
 }
 
 /**
@@ -411,7 +411,7 @@ export function PageAppearanceItems() {
 }
 
 /** A ⋯ button with the page's appearance settings in a menu. Put it inside `Editor.Root`. */
-export function PageSettingsMenu({ className }: { className?: string }) {
+export function PageSettingsMenu({ className }: { className?: string | undefined }) {
   return (
     <EditorMenu>
       <EditorMenuTrigger

@@ -29,7 +29,7 @@ const PAGES = [
 ];
 
 /** Renders a page: links to the others above it, in a column (or wide, for the gallery). */
-export function mount(page: React.ReactNode, { wide = false }: { wide?: boolean } = {}) {
+export function mount(page: React.ReactNode, { wide = false }: { wide?: boolean | undefined } = {}) {
   const here = location.pathname;
   const root = document.getElementById("root");
   if (!root) throw new Error("The page has no #root to mount in.");

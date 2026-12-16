@@ -16,9 +16,9 @@ export function SentFiles({
   className,
 }: {
   files: readonly SentAttachment[] | undefined;
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   kind: (file: SentAttachment) => ReactNode;
-  className?: string;
+  className?: string | undefined;
 }) {
   if (!files?.length) return null;
   return (

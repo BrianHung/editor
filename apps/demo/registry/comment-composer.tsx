@@ -48,20 +48,20 @@ export const defineCommentComposer = (): Extension => union(defineComposer(), se
 
 export interface CommentComposerProps extends MessageComposerProps {
   /** Files attached, above the text. */
-  attached?: ReactNode;
+  attached?: ReactNode | undefined;
   /** Before send: attach, emoji. */
-  actions?: ReactNode;
+  actions?: ReactNode | undefined;
   /** Menus: `<MentionMenu sections={…} />` for people and pages. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
   /** Focus the text as it mounts: the caret at the end (`true`), or the start (`"start"`). Read once. */
-  autoFocus?: Composer.ContentProps["autoFocus"];
+  autoFocus?: Composer.ContentProps["autoFocus"] | undefined;
   /** In the `row` layout, before the text on its first line: the writer's avatar. */
-  leading?: ReactNode;
+  leading?: ReactNode | undefined;
   /**
    * `stacked` (the default): the text, then a row of its actions, Cancel and send. `row`: one line,
    * `leading`, the text, then the actions and send; as the text grows, they stay on its last line.
    */
-  layout?: "stacked" | "row";
+  layout?: "stacked" | "row" | undefined;
 }
 
 /** Send, or Save while editing: an arrow in a circle, or the word in a pill. */
@@ -128,13 +128,13 @@ export interface CommentPopoverProps extends Pick<CommentComposerProps, "layout"
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSend: CommentHandler;
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** Where the box lines up with the selection: its start (the default), its middle, or its end. */
-  align?: "start" | "center" | "end";
+  align?: "start" | "center" | "end" | undefined;
   /** How far below the selection the box is, in pixels. Default 8. */
-  sideOffset?: number;
+  sideOffset?: number | undefined;
   /** The popup's class. Its width is --editor-comment-composer-width, 24rem unset, at most the room there is. */
-  className?: string;
+  className?: string | undefined;
 }
 
 /**

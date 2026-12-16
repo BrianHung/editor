@@ -19,20 +19,20 @@ export interface RootProps extends Omit<PartProps<"div">, "content"> {
    */
   extension: Extension;
   /** The message as a document: a ProseMirror node (a composer's `onSend` gives one) or its JSON. */
-  content?: Node | Record<string, unknown>;
+  content?: Node | Record<string, unknown> | undefined;
   /**
    * The message as Markdown, read by the extension's rules. While `streaming`, give it each time with
    * more on the end, as it arrives: only the block being written is read again, and the blocks
    * before it keep their elements.
    */
-  markdown?: string;
+  markdown?: string | undefined;
   /**
    * More of `markdown` is coming. The block being written reads as it will once finished (an open
    * `**` is closed, a lone `-` waits for its text), a caret (`[data-slot=message-caret]`) follows the
    * last character, and the root has `data-streaming`. Set it false when the text is complete: the
    * message is read exactly, as `Markdown.parse` reads it.
    */
-  streaming?: boolean;
+  streaming?: boolean | undefined;
 }
 
 /** What an extension draws messages with: its schema, and its Markdown when it has rules. */

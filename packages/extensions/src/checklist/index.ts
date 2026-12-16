@@ -68,7 +68,7 @@ export { checklistAttrsOf } from "./attrs";
 
 /** Options for `defineChecklist`. */
 export interface ChecklistOptions {
-  labels?: Partial<ChecklistLabels>;
+  labels?: Partial<ChecklistLabels> | undefined;
 }
 
 /**

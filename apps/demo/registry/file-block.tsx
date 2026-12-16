@@ -142,7 +142,7 @@ export const FileBlock = forwardRef<HTMLElement, NodeViewComponentProps>(functio
 });
 
 /** The picker of a file block waiting for a file (or one being replaced), flush under it: Upload, or a Link to the file. */
-export function FilePicker({ className }: { className?: string }) {
+export function FilePicker({ className }: { className?: string | undefined }) {
   const picker = useFilePicker();
   return (
     <MediaPicker

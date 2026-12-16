@@ -4,5 +4,5 @@ import type { ComponentType } from "react";
 /** Options for `defineImageViews`, `defineVideoViews` and `defineFileViews`. */
 export interface MediaViewsOptions {
   /** A view of your own, on `MediaBlock`'s parts; the package's view of that node by default. */
-  component?: ComponentType<NodeViewComponentProps>;
+  component?: ComponentType<NodeViewComponentProps> | undefined;
 }

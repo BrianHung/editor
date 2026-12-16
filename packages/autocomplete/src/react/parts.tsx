@@ -23,7 +23,7 @@ export interface RootProps<C extends Completion = Completion> {
   /** What `useAutocomplete()` returns, for the parts inside. */
   value: UseAutocomplete<C>;
   /** The parts. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /** Gives the parts the list from `useAutocomplete`. */
@@ -213,9 +213,9 @@ function highlighted(label: string, match: CompletionOption["match"]): ReactNode
 /** Props for `Status`. */
 export interface StatusProps extends PartProps<"div"> {
   /** Shown while a source is answering and nothing is listed yet. */
-  pending?: ReactNode;
+  pending?: ReactNode | undefined;
   /** Shown when nothing matches. */
-  empty?: ReactNode;
+  empty?: ReactNode | undefined;
 }
 
 /**

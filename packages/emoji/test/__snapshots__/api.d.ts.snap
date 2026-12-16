@@ -19,17 +19,17 @@ interface EmojiMatch {
     record: EmojiRecord;
 }
 interface EmojiCompletion extends Completion {
-    emoji?: EmojiMatch;
+    emoji?: EmojiMatch | undefined;
 }
 interface EmojiCompletionsOptions {
-    limit?: number;
-    minQuery?: number;
-    matchBy?: "shortcode" | "search";
+    limit?: number | undefined;
+    minQuery?: number | undefined;
+    matchBy?: "shortcode" | "search" | undefined;
 }
 declare function defineEmojiCompletions(options?: EmojiCompletionsOptions): _editor_components_core.Extension<never, never>;
 interface EmojiOptions {
-    store?: EmojiStore;
-    lazy?: boolean;
+    store?: EmojiStore | undefined;
+    lazy?: boolean | undefined;
 }
 declare function defineEmoji({ store, lazy }?: EmojiOptions): _editor_components_core.Extension<never, never>;
 export { type EmojiCompletion, type EmojiCompletionsOptions, type EmojiMatch, type EmojiOptions, defineEmoji, defineEmojiCompletions, insertEmoji };
@@ -49,7 +49,7 @@ interface EmojiMenuAnchor {
     readonly contextElement: Element | undefined;
 }
 interface UseEmojiMenuOptions {
-    ownKeys?: boolean;
+    ownKeys?: boolean | undefined;
 }
 interface UseEmojiMenu {
     open: boolean;
@@ -90,9 +90,9 @@ declare const EmojiPicker: Omit<typeof EmojiPicker$1, "Root"> & {
     Root: typeof Root;
 };
 declare namespace EmojiPicker {
-    interface RootProps extends Omit<EmojiPickerRootProps, "onSelect"> {
-        frequent?: EmojiPickerRootProps["frequent"];
-        onSelect?: (selection: EmojiSelection$1, view: EditorView) => void;
+    interface RootProps extends Omit<EmojiPickerRootProps, "onSelect" | "frequent"> {
+        frequent?: EmojiPickerRootProps["frequent"] | undefined;
+        onSelect?: ((selection: EmojiSelection$1, view: EditorView) => void) | undefined;
     }
 }
 export { type EmojiMenuAnchor, EmojiPicker, type UseEmojiCompletionsOptions, type UseEmojiMenu, type UseEmojiMenuOptions, useEmojiCompletions, useEmojiMenu };

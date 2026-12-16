@@ -20,7 +20,7 @@ import { bookkeeping, marker, setAttrs, type Uploads } from "./uploads";
 export async function uploadMedia(
   view: EditorView,
   files: Iterable<File>,
-  { pos, attrs = {} }: { pos?: number; attrs?: Record<string, unknown> } = {},
+  { pos, attrs = {} }: { pos?: number | undefined; attrs?: Record<string, unknown> | undefined } = {},
 ): Promise<boolean> {
   const { state } = view;
   // Asked first, so no preview's object URL is made for uploads that can't run.

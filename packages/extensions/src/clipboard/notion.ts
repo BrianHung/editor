@@ -305,7 +305,7 @@ function parseNotionBlocks(json: string): { all: Map<string, NotionBlock>; top: 
 export function notionBlocksToHTML(
   json: string,
   doc: Document,
-  { blocks = [], inlines = [] }: { blocks?: readonly NotionBlockReader[]; inlines?: readonly NotionInlineReader[] } = {},
+  { blocks = [], inlines = [] }: { blocks?: readonly NotionBlockReader[] | undefined; inlines?: readonly NotionInlineReader[] | undefined } = {},
 ): string | null {
   const parsed = parseNotionBlocks(json);
   if (!parsed) return null;

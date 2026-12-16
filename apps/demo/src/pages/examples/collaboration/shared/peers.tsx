@@ -20,7 +20,7 @@ export const people: [Person, Person] = [
 export interface Pair {
   binding: Extension;
   connect: () => Extension;
-  content?: Content;
+  content?: Content | undefined;
 }
 
 export const SEED = "<p>Two editors, one document: type in either. Turn one offline, edit both, and turn it back on.</p>";

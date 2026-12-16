@@ -6,13 +6,13 @@ import { useMode } from "../hooks";
 /** Props for `Editor.Content`: `ProseMirrorDoc`'s, and `unstyled`. */
 export type ContentProps = Omit<ComponentProps<typeof ProseMirrorDoc>, "as"> & {
   /** The element the text is rendered as. Default a `div`. */
-  as?: ComponentProps<typeof ProseMirrorDoc>["as"];
+  as?: ComponentProps<typeof ProseMirrorDoc>["as"] | undefined;
   /**
    * Take none of the library's CSS (base.css, content.css, a package's styles.css, a look), though the
    * page imports it for other editors: for text that a style of yours draws whole, as a message box
    * styled like the app's messages. Renders `data-unstyled`, which every library rule leaves out.
    */
-  unstyled?: boolean;
+  unstyled?: boolean | undefined;
 };
 
 /** What the text says, to assistive technology, about each mode (its `aria-description`); empty says nothing. */
@@ -33,7 +33,8 @@ export const ModeLabels = createContext<Partial<ModeLabels>>({});
  * The editable text, `role="textbox"` with `aria-multiline` and `[data-slot=editor-content]`,
  * read-only in the `"comment"` and `"view"` modes.
  */
-export function Content({ unstyled, ...props }: ContentProps) {
+export function Content({ unstyled, as, ...given }: ContentProps) {
+  const props = as ? { as, ...given } : given;
   const mode = useMode();
   const description = (useContext(ModeLabels)[mode] ?? english[mode]) || undefined;
   const unstyledAttr = unstyled || undefined;

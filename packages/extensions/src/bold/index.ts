@@ -11,7 +11,7 @@ export interface BoldOptions {
    * What typed around text makes it bold: Markdown's `**` by default, or `*` too where a single
    * asterisk is bold, as chat apps write it (`["**", "*"]`, with `defineItalic({ delimiters: ["_"] })`).
    */
-  delimiters?: readonly string[];
+  delimiters?: readonly string[] | undefined;
 }
 
 /** Bold (`strong`): ⌘B (`toggleBold`), and `**text**` as you type. */

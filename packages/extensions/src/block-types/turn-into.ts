@@ -43,12 +43,12 @@ export interface TurnIntoOptions {
    * The wrapper the command makes, by node name (`bullet_list`, `blockquote`, `toggle_heading`): a
    * block already in one stays in it, so the command can toggle it or change its level.
    */
-  into?: string;
+  into?: string | undefined;
   /**
    * Whether the block's children go with it into what the command makes, as a list or quote takes
    * them in. Without it they follow the block, one level out.
    */
-  children?: boolean;
+  children?: boolean | undefined;
 }
 
 /** A span of text positions, from the start of one textblock to the end of another. */

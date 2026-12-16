@@ -218,7 +218,7 @@ const fromKeys = (event: Event) => event instanceof KeyboardEvent || (event.type
  * its button, as in WAI-ARIA's menu button pattern, unless `escapeTo` is `"text"`. A press outside
  * that focused something else leaves focus there.
  */
-export function useMenuFocus({ escapeTo = "button" }: { escapeTo?: "button" | "text" } = {}) {
+export function useMenuFocus({ escapeTo = "button" }: { escapeTo?: "button" | "text" | undefined } = {}) {
   const view = useEditorView();
   const last = useRef({ byKeys: false, byHover: false, closed: "" });
   return useMemo(
@@ -247,25 +247,25 @@ export function useMenuFocus({ escapeTo = "button" }: { escapeTo?: "button" | "t
 }
 
 export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.Popup>, "className"> {
-  className?: string;
+  className?: string | undefined;
   /** Which side of the trigger it opens on. Default `"bottom"`. */
-  side?: ComponentProps<typeof Menu.Positioner>["side"];
+  side?: ComponentProps<typeof Menu.Positioner>["side"] | undefined;
   /** How it lines up with the trigger. Default `"start"`. */
-  align?: ComponentProps<typeof Menu.Positioner>["align"];
+  align?: ComponentProps<typeof Menu.Positioner>["align"] | undefined;
   /** Its distance from the trigger, in pixels. Default `4`. */
-  sideOffset?: number;
+  sideOffset?: number | undefined;
   /** What it opens against, when not its trigger: the whole message box, say. */
-  anchor?: ComponentProps<typeof Menu.Positioner>["anchor"];
+  anchor?: ComponentProps<typeof Menu.Positioner>["anchor"] | undefined;
   /** How it stays on screen, as Base UI's positioner takes it. Default: flips its side and alignment. */
-  collisionAvoidance?: ComponentProps<typeof Menu.Positioner>["collisionAvoidance"];
+  collisionAvoidance?: ComponentProps<typeof Menu.Positioner>["collisionAvoidance"] | undefined;
   /**
    * Whether it takes focus as it opens (the default). `Menu.Popup` reads this though Base UI 1.9's
    * types leave it out; the e2e test "a toolbar coming up under a resting pointer…" pins it, so check
    * that test when upgrading Base UI.
    */
-  initialFocus?: boolean | (() => boolean);
+  initialFocus?: boolean | (() => boolean) | undefined;
   /** The menu's name, which scopes its tokens: --editor-<name>-menu-*. */
-  "data-menu"?: string;
+  "data-menu"?: string | undefined;
 }
 
 /** The popup, positioned by its trigger (or `anchor`) and kept on screen. */
@@ -309,15 +309,15 @@ export const EditorMenuContent = forwardRef<HTMLDivElement, EditorMenuContentPro
 });
 
 export interface EditorMenuItemProps extends Omit<ComponentProps<typeof Menu.Item>, "className"> {
-  className?: string;
+  className?: string | undefined;
   /** Before the label. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** After the label, in the muted color: "Upload from computer". Shown as the style says (--editor-menu-description-display). */
-  description?: ReactNode;
+  description?: ReactNode | undefined;
   /** At the end: a key, `⌘U` or `["⌘", "U"]`, for an action no named command runs. */
-  shortcut?: string | readonly string[];
+  shortcut?: string | readonly string[] | undefined;
   /** The command the item runs, whose keys, read from the editor's keymap, show at its end in place of `shortcut`. Inside an editor. */
-  command?: NamedCommand;
+  command?: NamedCommand | undefined;
 }
 
 /** One action. */
@@ -325,7 +325,7 @@ export const EditorMenuItem = forwardRef<ComponentRef<typeof Menu.Item>, EditorM
   return command ? <BoundItem ref={ref} command={command} {...props} /> : <Item ref={ref} {...props} />;
 });
 
-type ItemProps = Omit<EditorMenuItemProps, "command"> & { aria?: string };
+type ItemProps = Omit<EditorMenuItemProps, "command"> & { aria?: string | undefined };
 
 const Item = forwardRef<ComponentRef<typeof Menu.Item>, ItemProps>(function Item({ className, icon, description, shortcut, aria, children, ...props }, ref) {
   return (
@@ -553,7 +553,7 @@ export const EditorMenuRadioItem = forwardRef<ComponentRef<typeof Menu.RadioItem
  */
 export const EditorMenuCheckboxItem = forwardRef<
   ComponentRef<typeof Menu.CheckboxItem>,
-  Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.CheckboxItem> & { indicator?: "check" | "switch" }
+  Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.CheckboxItem> & { indicator?: "check" | "switch" | undefined }
 >(function EditorMenuCheckboxItem({ className, icon, description, indicator = "check", children, ...props }, ref) {
   return (
     <Menu.CheckboxItem ref={ref} {...props} className={cn(menuItem, className)}>

@@ -134,9 +134,9 @@ const encoder: TokenEncoder<number | string> = {
  * only the blocks it did.
  */
 interface Pair {
-  equal?: boolean;
+  equal?: boolean | undefined;
   /** The text changes, as positions in each block's content. */
-  text?: readonly TextChange[];
+  text?: readonly TextChange[] | undefined;
 }
 const pairs = new WeakMap<Node, WeakMap<Node, Pair>>();
 

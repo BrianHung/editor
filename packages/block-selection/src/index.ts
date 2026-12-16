@@ -38,19 +38,19 @@ export interface BlockSelectionOptions {
    * Whether pressing in the margin beside or between blocks and dragging selects the blocks the box
    * crosses. Default true.
    */
-  marquee?: boolean;
+  marquee?: boolean | undefined;
   /** How far beside the text a press still starts a box, in px. Default 120. */
-  margin?: number;
+  margin?: number | undefined;
   /**
    * Whether typing a character replaces the selected blocks with it. Default false: the key does
    * nothing, since Escape out of a menu selects the block and a stray key would otherwise erase it.
    */
-  typingReplaces?: boolean;
+  typingReplaces?: boolean | undefined;
   /**
    * What a screen reader hears as blocks are selected, since the text's own selection is hidden:
    * "3 blocks selected" by default. False says nothing.
    */
-  announce?: ((count: number) => string) | false;
+  announce?: ((count: number) => string) | false | undefined;
 }
 
 /**

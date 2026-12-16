@@ -90,7 +90,7 @@ export class BlockSelection extends Selection {
   }
 
   toJSON() {
-    const json: { type: string; anchor: number; head: number; origin?: number } = { type: "block", anchor: this.anchor, head: this.head };
+    const json: { type: string; anchor: number; head: number; origin?: number | undefined } = { type: "block", anchor: this.anchor, head: this.head };
     if (this.origin !== this.anchorBlock) json.origin = this.origin;
     return json;
   }

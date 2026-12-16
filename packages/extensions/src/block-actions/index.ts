@@ -203,7 +203,7 @@ function nextOfKind(node: Node, $at: ResolvedPos): Node | null {
  * stands for the item.
  */
 export const addBlock =
-  (pos: number, { above = false }: { above?: boolean } = {}): Command =>
+  (pos: number, { above = false }: { above?: boolean | undefined } = {}): Command =>
   (state, dispatch) => {
     const node = state.doc.nodeAt(pos);
     if (!node?.isBlock) return false;

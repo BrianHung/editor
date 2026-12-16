@@ -5,7 +5,7 @@ export interface LeveledItem {
   level: number;
   ordered: boolean;
   /** The first number of a numbered list, when it isn't 1. */
-  start?: number;
+  start?: number | undefined;
 }
 
 /**

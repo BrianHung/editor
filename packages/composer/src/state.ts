@@ -1,4 +1,4 @@
-import { skipHistory, defineCompartment, defineEffect, defineFacet, facetValue, getText, isEditable } from "@editor-components/core";
+import { defineCompartment, defineEffect, defineFacet, facetValue, type Filled, getText, isEditable, skipHistory } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import type { Attachment, ComposerConfig, ComposerState, SendRule } from "./types";
@@ -52,7 +52,7 @@ export const sendRules = defineFacet<SendRule>({ name: "sendRules" });
  * editor runs: `settings.swap(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`,
  * which is not an edit. `Composer.Root` sets them from its props, above both.
  */
-export const composerConfig = defineFacet<ComposerConfig, Required<ComposerConfig>>({
+export const composerConfig = defineFacet<ComposerConfig, Filled<ComposerConfig>>({
   name: "composerConfig",
   combine: (inputs) => ({
     editing: inputs.find((input) => input.editing !== undefined)?.editing ?? false,
@@ -65,7 +65,7 @@ export const composerConfig = defineFacet<ComposerConfig, Required<ComposerConfi
 export const rootSettings = defineCompartment("composer-root");
 
 /** What the box is shown as in `state`. */
-export const configOf = (state: EditorState): Required<ComposerConfig> => facetValue(state, composerConfig);
+export const configOf = (state: EditorState): Filled<ComposerConfig> => facetValue(state, composerConfig);
 
 /**
  * The tray was asked to take focus (`focusAttachments`, ← or ↑ from the start of the text): an event,
@@ -76,7 +76,7 @@ export const trayFocusRequested = defineEffect<null>();
 /** A file going into the tray: with its text when it is text pasted. */
 export interface Attaching {
   file: File;
-  text?: string;
+  text?: string | undefined;
 }
 /** Files into the tray, each with its new id. The files go to the view; the state keeps what describes them. */
 export const attached = defineEffect<readonly (Attaching & { id: string })[]>();

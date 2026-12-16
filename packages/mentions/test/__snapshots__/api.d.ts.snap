@@ -1,33 +1,33 @@
 // .
-import { Extension } from "@editor-components/core";
+import { Filled, Extension } from "@editor-components/core";
 import { Node, NodeSpec } from "prosemirror-model";
 import { Command } from "prosemirror-state";
-declare const mentionAttrsOf: (node: Node) => Required<MentionAttrs>;
+declare const mentionAttrsOf: (node: Node) => Filled<MentionAttrs>;
 interface MentionAttrs {
     id: string;
-    kind?: "person" | "group" | "page" | "issue" | "project" | "channel" | "date" | "link" | (string & {});
+    kind?: "person" | "group" | "page" | "issue" | "project" | "channel" | "date" | "link" | (string & {}) | undefined;
     label: string;
-    icon?: string | null;
-    identifier?: string | null;
-    status?: string | null;
-    url?: string | null;
-    date?: string | null;
-    end?: string | null;
-    timeZone?: string | null;
-    format?: string | null;
+    icon?: string | null | undefined;
+    identifier?: string | null | undefined;
+    status?: string | null | undefined;
+    url?: string | null | undefined;
+    date?: string | null | undefined;
+    end?: string | null | undefined;
+    timeZone?: string | null | undefined;
+    format?: string | null | undefined;
 }
 interface MentionKind {
     prefix: string;
 }
 declare const defaultMentionKinds: Record<string, MentionKind>;
 interface MentionSpecOptions {
-    kinds?: Record<string, MentionKind>;
-    selectable?: boolean;
+    kinds?: Record<string, MentionKind> | undefined;
+    selectable?: boolean | undefined;
 }
 declare function mentionSpec({ kinds, selectable }?: MentionSpecOptions): NodeSpec;
 interface LinkMetadata {
     title: string;
-    icon?: string | null;
+    icon?: string | null | undefined;
 }
 type ResolveLink = (url: string, signal: AbortSignal) => LinkMetadata | null | Promise<LinkMetadata | null>;
 type ResolvePage = (title: string) => Omit<MentionAttrs, "kind"> | null;
@@ -37,25 +37,26 @@ declare const insertMention: (attrs: MentionAttrs, range?: {
 }) => Command;
 declare const unmentionBackward: Command;
 interface MentionsOptions {
-    kinds?: Record<string, MentionKind>;
-    resolvePage?: ResolvePage;
-    resolveLink?: ResolveLink;
-    backspace?: "delete" | "select" | "text";
-    selectable?: boolean;
+    kinds?: Record<string, MentionKind> | undefined;
+    resolvePage?: ResolvePage | undefined;
+    resolveLink?: ResolveLink | undefined;
+    backspace?: "delete" | "select" | "text" | undefined;
+    selectable?: boolean | undefined;
 }
 declare function defineMentions({ kinds, resolvePage, resolveLink, backspace, selectable, }?: MentionsOptions): Extension<"mention", never>;
 export { type LinkMetadata, type MentionAttrs, type MentionKind, type MentionSpecOptions, type MentionsOptions, type ResolveLink, type ResolvePage, defaultMentionKinds, defineMentions, insertMention, mentionAttrsOf, mentionSpec, unmentionBackward };
 
 // ./dates
 import * as _editor_components_core from "@editor-components/core";
+import { Filled } from "@editor-components/core";
 import { EditorState, Command } from "prosemirror-state";
 import { Node } from "prosemirror-model";
 import { MentionAttrs } from "@editor-components/mentions";
 declare function toISODate(date: Date): string;
 declare function fromISODate(iso: string): Date | null;
 interface DateOptions {
-    today?: string;
-    locale?: Intl.LocalesArgument;
+    today?: string | undefined;
+    locale?: Intl.LocalesArgument | undefined;
 }
 declare function formatLongDate(iso: string, { locale }?: Pick<DateOptions, "locale">): string;
 declare function dayAndTime(iso: string, timeZone?: string): {
@@ -67,9 +68,9 @@ declare const dateFormats: readonly DateFormat[];
 declare const isDateFormat: (value: unknown) => value is DateFormat;
 interface DateValue {
     date: string;
-    end?: string | null;
-    timeZone?: string | null;
-    format?: DateFormat | null;
+    end?: string | null | undefined;
+    timeZone?: string | null | undefined;
+    format?: DateFormat | null | undefined;
 }
 declare function formatDateRange(value: string | DateValue, { today, locale }?: DateOptions): {
     start: string;
@@ -84,10 +85,10 @@ interface DateSuggestion {
 }
 declare function dateSuggestions(query: string, { today, locale }?: DateOptions): DateSuggestion[];
 declare const mentionLocaleOf: (state: EditorState) => Intl.LocalesArgument;
-interface DatePicker extends Required<DateValue> {
+interface DatePicker extends Filled<DateValue> {
     pos: number;
 }
-declare function dateValueOf(node: Node | null | undefined): Required<DateValue> | null;
+declare function dateValueOf(node: Node | null | undefined): Filled<DateValue> | null;
 declare const dateMentionAttrs: (value: string | DateValue) => MentionAttrs | null;
 declare const datePickerOf: (state: EditorState) => DatePicker | null;
 declare const openDatePickerAt: (pos: number) => Command;
@@ -95,11 +96,11 @@ declare const closeDatePicker: Command;
 type DateChange = {
     days: {
         from: string;
-        to?: string | null;
+        to?: string | null | undefined;
     };
 } | {
     time: string;
-    of?: "start" | "end";
+    of?: "start" | "end" | undefined;
 } | {
     includeEnd: boolean;
 } | {
@@ -114,19 +115,20 @@ interface InsertDateMentionOptions {
     range?: {
         from: number;
         to: number;
-    };
-    open?: boolean;
+    } | undefined;
+    open?: boolean | undefined;
 }
 declare const insertDateMention: (date: string | DateValue, { range, open }?: InsertDateMentionOptions) => Command;
 declare const insertToday: Command;
 interface DateMentionsOptions {
-    locale?: Intl.LocalesArgument;
+    locale?: Intl.LocalesArgument | undefined;
 }
 declare function defineDateMentions({ locale }?: DateMentionsOptions): _editor_components_core.Extension<never, never>;
 export { type DateChange, type DateFormat, type DateMentionsOptions, type DateOptions, type DatePicker, type DateSuggestion, type DateValue, type InsertDateMentionOptions, type Weekday, closeDatePicker, dateFormats, dateLabel, dateMentionAttrs, datePickerOf, dateSuggestions, dateValueOf, dayAndTime, defineDateMentions, firstDayOfWeek, formatDateRange, formatLongDate, fromISODate, insertDateMention, insertToday, isDateFormat, mentionLocaleOf, openDatePickerAt, setMentionDate, toISODate };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";
+import { Filled } from "@editor-components/core";
 import * as react from "react";
 import { FocusEvent } from "react";
 import { NodeViewComponentProps, CloseOptions, VirtualAnchor } from "@editor-components/react";
@@ -135,18 +137,18 @@ declare function defineDateMentionViews(): _editor_components_core.Extension<nev
 type DateFormat = "relative" | "full" | "month-day-year" | "day-month-year" | "year-month-day";
 interface DateValue {
     date: string;
-    end?: string | null;
-    timeZone?: string | null;
-    format?: DateFormat | null;
+    end?: string | null | undefined;
+    timeZone?: string | null | undefined;
+    format?: DateFormat | null | undefined;
 }
 type DateChange = {
     days: {
         from: string;
-        to?: string | null;
+        to?: string | null | undefined;
     };
 } | {
     time: string;
-    of?: "start" | "end";
+    of?: "start" | "end" | undefined;
 } | {
     includeEnd: boolean;
 } | {
@@ -158,7 +160,7 @@ type DateChange = {
 };
 interface UseDatePicker {
     open: boolean;
-    value: Required<DateValue> | null;
+    value: Filled<DateValue> | null;
     locale: Intl.LocalesArgument;
     setDate: (date: string | DateValue) => void;
     change: (change: DateChange) => void;
@@ -183,7 +185,7 @@ export { DateMentionView, MentionView, type UseDatePicker, defineDateMentionView
 import * as _editor_components_core from "@editor-components/core";
 import { MentionKind } from "@editor-components/mentions";
 interface MentionsMarkdownOptions {
-    kinds?: Record<string, MentionKind>;
+    kinds?: Record<string, MentionKind> | undefined;
 }
 declare const defineMentionsMarkdown: ({ kinds }?: MentionsMarkdownOptions) => _editor_components_core.Extension<never, never>;
 export { type MentionsMarkdownOptions, defineMentionsMarkdown };

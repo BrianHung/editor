@@ -1,14 +1,14 @@
 /** Which URLs `isSafeURL` lets through. */
 export interface SafeURLOptions {
   /** The schemes a URL may have, lower case and without the colon. Default `["http", "https", "mailto", "tel"]`. */
-  schemes?: readonly string[];
+  schemes?: readonly string[] | undefined;
   /**
    * The `data:` URLs it may be, by media type: prefixes (`["image/"]`), or a test of the type. By
    * default none: a `data:` URL can hold a page or a script.
    */
-  data?: readonly string[] | ((type: string) => boolean);
+  data?: readonly string[] | ((type: string) => boolean) | undefined;
   /** Whether a URL without a scheme (`/docs`, `#top`, `a.png`) may be. Default true. */
-  relative?: boolean;
+  relative?: boolean | undefined;
 }
 
 const LINK_SCHEMES = ["http", "https", "mailto", "tel"];

@@ -7,9 +7,9 @@ export interface UseCompletionListOptions {
   /** The listbox's id, which the text's `aria-controls` names. */
   id: string;
   /** The listbox's `aria-label`, which announcements say: "Blocks, 12 results". */
-  label?: string;
+  label?: string | undefined;
   /** The list moves its own highlight and picks with its own keys (`setCompletionList`'s `ownKeys`). */
-  ownKeys?: boolean;
+  ownKeys?: boolean | undefined;
 }
 
 /**

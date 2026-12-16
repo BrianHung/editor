@@ -57,7 +57,7 @@ export const toggleInvisibleCharacters: Command = (state, dispatch) => setInvisi
 /** Options for `defineInvisibleCharacters`. */
 export interface InvisibleCharactersOptions {
   /** Whether they show from the start. Default true. */
-  visible?: boolean;
+  visible?: boolean | undefined;
 }
 
 const glyph = (kind: InvisibleCharacter) => (view: EditorView) => {

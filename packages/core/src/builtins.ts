@@ -41,9 +41,9 @@ export function defineMarks<const S extends SpecMap<MarkSpec>>(specs: S): Extens
 /** An attribute another extension adds to a node type, with how it reads from and writes to the DOM. */
 export interface NodeAttrSpec extends AttributeSpec {
   /** The DOM attribute it is written as, or a function returning attributes to merge. */
-  toDOM?: string | ((value: unknown) => Record<string, string> | null | undefined);
+  toDOM?: string | ((value: unknown) => Record<string, string> | null | undefined) | undefined;
   /** Read it back from a parsed element. Defaults to the `toDOM` attribute when that is a string. */
-  parseDOM?: (dom: HTMLElement) => unknown;
+  parseDOM?: ((dom: HTMLElement) => unknown) | undefined;
 }
 
 /** The node types an attribute goes on: a name, `"*"` for the `block` group, or a test of each type. */

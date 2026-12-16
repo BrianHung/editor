@@ -18,7 +18,7 @@ import {
  * or a Link to a video file or a video site. A YouTube, Vimeo or Loom link makes an embed, when the
  * editor has `defineEmbed()`.
  */
-export function VideoPicker({ className }: { className?: string }) {
+export function VideoPicker({ className }: { className?: string | undefined }) {
   const picker = useVideoPicker();
   return (
     <MediaPicker
@@ -51,7 +51,7 @@ export function VideoPicker({ className }: { className?: string }) {
  * on Base UI.
  * With `breakout`, its placements include Wide and Full width (its `layout`), for a page with room past its text column.
  */
-export function VideoToolbar({ className, breakout = false }: { className?: string; breakout?: boolean }) {
+export function VideoToolbar({ className, breakout = false }: { className?: string | undefined; breakout?: boolean | undefined }) {
   const toolbar = useVideoToolbar();
   return (
     <MediaToolbar toolbar={toolbar} label="Video" className={className}>
@@ -65,7 +65,7 @@ export function VideoToolbar({ className, breakout = false }: { className?: stri
 }
 
 /** Everything a video needs around it: the toolbar of a selected one, and the picker of one waiting. Needs `defineVideo()` and `defineVideoViews()` from `@editor-components/media`. */
-export function VideoControls({ breakout = false }: { breakout?: boolean } = {}) {
+export function VideoControls({ breakout = false }: { breakout?: boolean | undefined } = {}) {
   return (
     <>
       <VideoToolbar breakout={breakout} />

@@ -29,29 +29,29 @@ export interface Mentionable {
   /** A person's name, a page's title, an issue's title. */
   label: string;
   /** Muted text after the label: "Engineering", a page's parent. */
-  detail?: string;
+  detail?: string | undefined;
   /** A person's picture's URL. Their initial is shown without one. */
-  avatar?: string;
+  avatar?: string | undefined;
   /**
    * The row's icon: an emoji (which the mention shows too), or a node of your own, such as an
    * issue's status. The kind's icon is shown without one.
    */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** A short reference shown before the label, such as an issue's `ENG-123`. */
-  identifier?: string;
+  identifier?: string | undefined;
   /** A state the mention keeps for styling, such as an issue's `"done"`. */
-  status?: string;
+  status?: string | undefined;
   /** Where it lives. */
-  url?: string;
+  url?: string | undefined;
   /** More words the query matches. */
-  keywords?: readonly string[];
+  keywords?: readonly string[] | undefined;
   /** A word after the label in a pill: "Agent", "Guest". */
-  badge?: string;
+  badge?: string | undefined;
 }
 
 /** A row of the `@` list: what it mentions. */
 export interface MentionCompletion extends MenuCompletion {
-  mention?: Mentionable;
+  mention?: Mentionable | undefined;
 }
 
 /** The mention a `Mentionable` becomes: its id, kind and label, and its emoji, identifier, status and URL when it has them. */
@@ -111,9 +111,9 @@ const KIND_ICONS: Record<string, EditorIcon> = {
 
 export interface MentionCompletionsOptions {
   /** A heading over them: "People", "Issues". */
-  section?: string | CompletionSection;
+  section?: string | CompletionSection | undefined;
   /** Keep the list up when nothing matches, for the menu's `empty`. */
-  keepEmpty?: boolean;
+  keepEmpty?: boolean | undefined;
 }
 
 const completion = (item: Mentionable, section?: string | CompletionSection): MentionCompletion => ({
@@ -149,7 +149,7 @@ export function searchMentions(search: MentionSearch, { section, keepEmpty }: Me
 
 export interface DateCompletionsOptions {
   /** The heading over them. "Date" by default, first in the list. */
-  section?: string | CompletionSection;
+  section?: string | CompletionSection | undefined;
 }
 
 /**
@@ -238,11 +238,11 @@ export function MentionRow({ option }: { option: CompletionOption<MentionComplet
 /** A group of the `@` list: a heading, and the things under it, listed or searched for. */
 export interface MentionSection {
   /** The heading: "Users", "Issues". None for a list without headings. */
-  name?: string;
+  name?: string | undefined;
   /** The things to mention, filtered as you type. */
-  items?: readonly Mentionable[];
+  items?: readonly Mentionable[] | undefined;
   /** Or a search that finds them, for a list too long to send whole. */
-  search?: MentionSearch;
+  search?: MentionSearch | undefined;
 }
 
 /** `items` grouped by kind, under each kind's heading, in the order the kinds first appear. */
@@ -253,12 +253,12 @@ export function sectionsByKind(items: readonly Mentionable[]): MentionSection[] 
 
 export interface MentionMenuProps {
   /** Sections in order, each with its heading and its things, or a search for them. `sectionsByKind(items)` groups one list by kind. */
-  sections?: readonly MentionSection[];
+  sections?: readonly MentionSection[] | undefined;
   /** Days first, under "Date": Today and Tomorrow, then what the query names (`tom`, `next fri`, `dec 25`). */
-  dates?: boolean;
+  dates?: boolean | undefined;
   /** When nothing matches. "No results" by default. */
-  empty?: ReactNode;
-  className?: string;
+  empty?: ReactNode | undefined;
+  className?: string | undefined;
 }
 
 /**

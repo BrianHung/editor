@@ -55,19 +55,19 @@ export type MenuAnchor = "caret" | "box" | Element | VirtualAnchor;
 /** Props for `Composer.Root`: what the box calls, and how it shows. Every one is live. */
 export interface RootProps extends Omit<PartProps<"div">, "autoFocus">, ComposerHandlers {
   /** Editing a message already sent: send saves, `Composer.Cancel` shows, and Escape cancels. */
-  editing?: boolean;
+  editing?: boolean | undefined;
   /** A reply is coming in: nothing sends, `Composer.Stop` shows, and pressing it calls `onStop`. */
-  streaming?: boolean;
+  streaming?: boolean | undefined;
   /**
    * Shown while the box is empty, and the text's name (`Composer.Content`) unless it has an
    * `aria-label`; null shows none, over `defineComposer`'s.
    */
-  placeholder?: string | null;
+  placeholder?: string | null | undefined;
   /**
    * What the box's menus open against, given to them by `useComposer().menuAnchor`: `"caret"` (the
    * default), `"box"`, or an element or anchor of yours. On the box as `data-menu-anchor`.
    */
-  menuAnchor?: MenuAnchor;
+  menuAnchor?: MenuAnchor | undefined;
 }
 
 /** How many frames `autoFocus` tries for: half a second, the time a popover takes to open. */
@@ -245,7 +245,7 @@ export type ContentProps = Omit<ComponentProps<typeof Editor.Content>, "autoFocu
    * tries again on each frame, for a moment, while the text can't take focus yet (laid out hidden
    * first, in a popover that is opening).
    */
-  autoFocus?: boolean | "start" | "end";
+  autoFocus?: boolean | "start" | "end" | undefined;
 };
 
 /**

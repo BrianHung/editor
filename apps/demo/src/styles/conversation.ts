@@ -9,10 +9,10 @@ import { useEffect, useRef, useState } from "react";
 export type Turn = {
   id: number;
   role: "user" | "assistant";
-  doc?: Node;
-  files?: readonly SentAttachment[];
-  markdown?: string;
-  streaming?: boolean;
+  doc?: Node | undefined;
+  files?: readonly SentAttachment[] | undefined;
+  markdown?: string | undefined;
+  streaming?: boolean | undefined;
 };
 
 /** How many characters each tick of the stream adds: a model's tokens, a few characters each. */
@@ -35,7 +35,7 @@ export function useConversation(initial: Turn[], reply: string) {
     current.current = null;
     write(stream.id, stream.at, true);
   };
-  const send = ({ doc, attachments }: { doc: Node; attachments?: readonly SentAttachment[] }) => {
+  const send = ({ doc, attachments }: { doc: Node; attachments?: readonly SentAttachment[] | undefined }) => {
     stop();
     const id = Date.now();
     setMessages((m) => [...m, { id, role: "user", doc, files: attachments }, { id: id + 1, role: "assistant", markdown: "", streaming: true }]);

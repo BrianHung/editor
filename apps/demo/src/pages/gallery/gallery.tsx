@@ -33,15 +33,15 @@ function GalleryCard({
   className,
   previewClassName,
 }: {
-  title?: string;
-  description?: string;
+  title?: string | undefined;
+  description?: string | undefined;
   code: string;
   file: string;
-  lang?: Lang;
-  appStyle?: Style;
+  lang?: Lang | undefined;
+  appStyle?: Style | undefined;
   children: React.ReactNode;
-  className?: string;
-  previewClassName?: string;
+  className?: string | undefined;
+  previewClassName?: string | undefined;
 }) {
   const [open, setOpen] = React.useState(false);
   // Menus opened in a card stay in it, rather than over the cards around it.

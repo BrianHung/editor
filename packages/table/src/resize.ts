@@ -45,8 +45,8 @@ function emptyAtEnd(table: Node, axis: TableAxis): number {
 
 /** How many rows and columns to add at a table's end (negative: empty ones to remove). */
 export interface TableResize {
-  row?: number;
-  column?: number;
+  row?: number | undefined;
+  column?: number | undefined;
 }
 
 /**

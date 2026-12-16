@@ -43,7 +43,7 @@ export interface EditorContextValue {
   /** Have a compartment hold `extension`; returns how to give it back what the tree gives it. */
   reconfigure: (compartment: Compartment, extension: Extension) => () => void;
   /** Drawn by `Editor.Static`: nothing can edit it, whatever its state's mode. */
-  drawnOnly?: boolean;
+  drawnOnly?: boolean | undefined;
 }
 
 /** The nearest `Editor.Root`'s or `Editor.Provider`'s store and view. */

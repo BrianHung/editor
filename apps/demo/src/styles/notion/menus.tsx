@@ -233,7 +233,7 @@ interface Page {
   icon: string;
   title: string;
   /** Where it is: "Atlas / Launch plan". */
-  path?: string;
+  path?: string | undefined;
 }
 
 /** The workspace's pages, as the search server knows them. */

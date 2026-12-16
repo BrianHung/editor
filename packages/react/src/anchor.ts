@@ -10,7 +10,7 @@ import type { EditorView } from "prosemirror-view";
 export interface VirtualAnchor {
   getBoundingClientRect: () => DOMRect;
   /** The element whose scrolling and resizing move it, so the popover follows. */
-  contextElement?: Element;
+  contextElement?: Element | undefined;
 }
 
 /**

@@ -25,32 +25,32 @@ export interface BlockType {
   /** Its name, in English: `"Heading 1"`. */
   title: string;
   /** A line on what it is, in English: `"Big section heading."` */
-  description?: string;
+  description?: string | undefined;
   /** The kind of block it is, for a menu's sections: `"text"`, `"list"`, `"block"`, `"media"`, `"math"`, `"inline"`, `"layout"`. */
   group: string;
   /** Other words it is found by: `["h1", "title"]`. */
-  keywords?: readonly string[];
+  keywords?: readonly string[] | undefined;
   /** The icon an app draws for it, by name in the app's own set: `"heading1"`, `"bulletList"`. */
-  icon?: string;
+  icon?: string | undefined;
   /** What typed at a line's start makes it: `"##"`, `"-"`, `"[]"`. */
-  markdown?: string;
+  markdown?: string | undefined;
   /** The keys that make it, as ProseMirror writes them: `"Mod-Alt-1"`. */
-  keys?: string;
+  keys?: string | undefined;
   /**
    * The node it makes, by its schema name: `"heading"`, `"bullet_list"`, `"list"` for a flat list's
    * every kind. With `attrs`, it says which block this is in the document, for an app that maps
    * block types to its own. Every type the packages add has one; an entry of yours that only runs a
    * command (opens the `@` menu) may leave it out.
    */
-  node?: string;
+  node?: string | undefined;
   /** The attributes that tell this kind from others of the same node: `{ level: 1 }`, a flat list's `{ kind: "task" }`. */
-  attrs?: Attrs;
+  attrs?: Attrs | undefined;
   /** Inserts one at the selection: what `/` runs. Without it, `/` runs `turnInto`. */
-  insert?: Command;
+  insert?: Command | undefined;
   /** Makes the selected blocks this kind, from any block (`turnInto`): what "Turn into" runs. Without it, "Turn into" doesn't offer it. */
-  turnInto?: Command;
+  turnInto?: Command | undefined;
   /** Whether the selection is in one. */
-  isActive?: (state: EditorState) => boolean;
+  isActive?: ((state: EditorState) => boolean) | undefined;
 }
 
 /** The kinds of block an editor offers, from its extensions, highest priority first. */

@@ -129,7 +129,7 @@ export interface UseMediaToolbar {
 /** Options for `useMediaToolbar` and `useMediaPicker`. */
 export interface UseMediaOptions {
   /** Only blocks of these types (`["image"]`). By default every media block. */
-  types?: readonly string[];
+  types?: readonly string[] | undefined;
 }
 
 /**

@@ -55,7 +55,7 @@ const GRAY_TEXT = 0.15;
  * Pasted colors as the nearest of `palette`'s names by hue, dropping what reads as no color and any
  * hue further than `maxHueDistance` degrees (40) from every entry's.
  */
-export function matchPalette(palette: Palette, { maxHueDistance = 40 }: { maxHueDistance?: number } = {}): PastedColor {
+export function matchPalette(palette: Palette, { maxHueDistance = 40 }: { maxHueDistance?: number | undefined } = {}): PastedColor {
   const entries = (kind: ColorKind) =>
     Object.entries(palette).flatMap(([name, entry]) => {
       const value = entry[kind];

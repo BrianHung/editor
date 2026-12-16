@@ -106,10 +106,10 @@ export function CodeLanguageMenu({
   className,
 }: {
   /** The languages offered, in order. Default `codeLanguages` from `@editor-components/code-block`. */
-  languages?: readonly CodeLanguage[];
+  languages?: readonly CodeLanguage[] | undefined;
   /** Hears each choice, to start the next block in it. Default `rememberCodeLanguage`. */
-  onPick?: (language: string) => void;
-  className?: string;
+  onPick?: ((language: string) => void) | undefined;
+  className?: string | undefined;
 }) {
   const menu = useCodeLanguageMenu({ languages, onPick });
   const container = usePortalContainer();

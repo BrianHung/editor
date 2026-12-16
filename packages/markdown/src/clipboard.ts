@@ -7,7 +7,7 @@ import { markdownRules } from "./rules";
 /** Options for `defineMarkdownPaste`. */
 export interface MarkdownPasteOptions {
   /** Whether pasted text is Markdown. Default `looksLikeMarkdown`. */
-  test?: (text: string) => boolean;
+  test?: ((text: string) => boolean) | undefined;
 }
 
 const BLOCK = /^ {0,3}(#{1,6}\s|[-*+]\s|\d{1,9}[.)]\s|>\s?|```|~~~|:::|\$\$|\|.*\|\s*$|([-*_])(\s*\2){2,}\s*$)/m;

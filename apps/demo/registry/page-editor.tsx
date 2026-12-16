@@ -83,36 +83,36 @@ import { linkAttrsOf } from "@editor-components/extensions/link";
 
 export interface PageOptions {
   /** Shown in an empty paragraph; a heading shows "Heading 1" and so on. Default `"Write, or type '/' for commands…"`. */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** Options for `defineMentions`: whether a mention can be selected, what Backspace after one does. */
-  mentions?: MentionsOptions;
+  mentions?: MentionsOptions | undefined;
   /** Options for `defineImage`: where pasted, dropped and chosen image files are uploaded. */
-  images?: MediaFileOptions;
+  images?: MediaFileOptions | undefined;
   /** Options for `defineVideo`: where pasted, dropped and chosen video files are uploaded. */
-  videos?: MediaFileOptions;
+  videos?: MediaFileOptions | undefined;
   /**
    * Options for `defineEmbed`: the sites whose links embed (`providers`, such as Embed Providers'
    * list), and `fetchBookmark` for a bookmark's card. No site embeds when unset: a pasted link offers a bookmark.
    */
-  embeds?: EmbedOptions;
+  embeds?: EmbedOptions | undefined;
   /** Ids on every block, for links to a block (Copy link); false gives only headings ids, for the table of contents. Default true. */
-  blockIds?: boolean;
+  blockIds?: boolean | undefined;
   /** Blocks selected as blocks: Escape, Shift-↑ and ↓, and a box dragged from the margin. Default true. */
-  blockSelection?: boolean;
+  blockSelection?: boolean | undefined;
   /** A title as the page's first node (`definePageTitle`), with this placeholder; none when unset. */
-  title?: string;
+  title?: string | undefined;
   /** What typing makes a quote: `" ` (the default, `> ` making a toggle list) or `> `. */
-  quoteTrigger?: '"' | ">";
+  quoteTrigger?: '"' | ">" | undefined;
   /** Which lists the page has: `"nested"` (the default), lists of list items, or `"flat"`, one node per item, of any kind. */
-  lists?: "nested" | "flat";
+  lists?: "nested" | "flat" | undefined;
   /** Options for code blocks (`defineCodeBlock`); a key out of one is an extension beside the page's: `leaveCodeOnTripleEnter()`. */
-  codeBlock?: CodeBlockOptions;
+  codeBlock?: CodeBlockOptions | undefined;
   /** Options for equations (`defineMath`): `edit` for where their TeX is edited, `inline: false` for block equations only. */
-  math?: MathOptions;
+  math?: MathOptions | undefined;
   /** Options for the page's keys (`defineBlockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests: false` for Tab not to nest a block in the one above (on by default). */
-  blockKeys?: BlockKeysOptions;
+  blockKeys?: BlockKeysOptions | undefined;
   /** The colors pasted ones become the nearest of, and copied ones are written as. Default `palette` from color-palette. */
-  palette?: Palette;
+  palette?: Palette | undefined;
 }
 
 const PREVIEW_MODES = [
@@ -312,19 +312,19 @@ export interface PageEditorRootProps {
    * The first document, as HTML or ProseMirror JSON, read on mount. HTML is parsed in the browser, so a
    * server renders the editor empty; pass JSON to render the content on the server.
    */
-  defaultContent?: DocContent;
+  defaultContent?: DocContent | undefined;
   /** Your own extensions instead of `definePage()`. Read once. */
-  extension?: Extension;
+  extension?: Extension | undefined;
   /** Called with each new document. */
-  onDocChange?: (doc: Node) => void;
+  onDocChange?: ((doc: Node) => void) | undefined;
   /**
    * What the person may do: `"edit"` (the default), `"suggest"` (needs `defineSuggestions` from
    * @editor-components/review in `extension`), `"comment"` (select and comment, through the
    * toolbar's `actions`) or `"view"`. Read-only modes hide the handle, the menus and the formatting.
    */
-  mode?: EditorMode;
+  mode?: EditorMode | undefined;
   /** The page's parts, in the order they render: a header, `PageEditor.Content`, the menus and `PageEditor.Controls`. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /**
@@ -401,9 +401,9 @@ function LinkAddress({ href, from }: { href: string; from: number }) {
 /** Props for `PageEditor.Controls`. */
 export interface PageEditorControlsProps {
   /** Pages offered under the link field (⌘K), "Recents"; none when unset. */
-  linkSuggestions?: LinkSuggestion[];
+  linkSuggestions?: LinkSuggestion[] | undefined;
   /** An image's, video's and embed's placements include Wide and Full width, past the text column (its `layout`). Default true. */
-  mediaBreakout?: boolean;
+  mediaBreakout?: boolean | undefined;
 }
 
 /**
@@ -432,30 +432,30 @@ function Controls({ linkSuggestions, mediaBreakout = true }: PageEditorControlsP
 }
 
 export interface PageEditorProps extends Omit<PageEditorRootProps, "children">, PageEditorControlsProps {
-  className?: string;
+  className?: string | undefined;
   /** The text's accessible name. "Page text" by default. */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /**
    * What the `@` menu offers after the days: people and pages, each a section listed or searched
    * for (`MentionSection`). Only days when unset.
    */
-  mentions?: MentionSection[];
+  mentions?: MentionSection[] | undefined;
   /**
    * Comment, in the toolbar and in each block's menu (the block's text selected first), opens a box
    * under the text (`CommentPopover`), and sending calls this with the text still selected in `view`.
    * Anchor a thread to it (`addComment` from `@editor-components/comments`).
    */
-  onCommentSend?: CommentHandler;
+  onCommentSend?: CommentHandler | undefined;
   /**
    * Comment, in the toolbar and in each block's menu, calls this with the text selected in `view`,
    * to open a composer of your own (a thread in the margin, say) in place of the box under the text.
    * No Comment when neither this nor `onCommentSend` is set.
    */
-  onComment?: (view: EditorView) => void;
+  onComment?: ((view: EditorView) => void) | undefined;
   /** The colors the toolbar's and the block menu's Color offer. Default `palette` from color-palette. */
-  palette?: Palette;
+  palette?: Palette | undefined;
   /** More parts inside the editor: an `EmojiPickerButton`, a page outline. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /**

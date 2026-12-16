@@ -37,7 +37,7 @@ export function PageComments({
   threads: Threads;
   onReply: (id: string, message: SentMessage) => void;
   container: HTMLElement | null;
-  drafting?: boolean;
+  drafting?: boolean | undefined;
 }) {
   return (
     <>

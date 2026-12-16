@@ -43,9 +43,9 @@ export interface OpenTableMenu {
  * (`axis`, of the hovered table) and the element to hang it from (`trigger`).
  */
 export interface TableMenuChange {
-  reason?: string;
-  axis?: TableAxis;
-  trigger?: Element | null;
+  reason?: string | undefined;
+  axis?: TableAxis | undefined;
+  trigger?: Element | null | undefined;
 }
 
 /**

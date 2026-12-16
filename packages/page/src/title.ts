@@ -5,7 +5,7 @@ import { Decoration, DecorationSet } from "prosemirror-view";
 /** Options for `definePageTitle`. */
 export interface PageTitleOptions {
   /** What an empty title shows. Default "Untitled". */
-  placeholder?: string;
+  placeholder?: string | undefined;
 }
 
 /**

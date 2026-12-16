@@ -52,8 +52,8 @@ function insetOf(element: Element) {
  */
 export interface FindBarProps {
   /** Whether it offers Replace and Replace all. Default true. */
-  replace?: boolean;
-  className?: string;
+  replace?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function FindBar({ replace = true, className }: FindBarProps) {

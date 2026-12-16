@@ -15,7 +15,7 @@ declare class CompletionContext {
         text: string;
     } | null;
     trigger(chars: string, { spaced }?: {
-        spaced?: boolean;
+        spaced?: boolean | undefined;
     }): {
         from: number;
         queryFrom: number;
@@ -38,31 +38,31 @@ declare function matchLabel(label: string, query: string): LabelMatch | null;
 declare function matchKeyword(keyword: string, query: string): LabelMatch | null;
 interface CompletionSection {
     name: string;
-    rank?: number;
+    rank?: number | undefined;
 }
 interface Completion {
     label: string;
-    displayLabel?: string;
-    detail?: string;
-    keywords?: readonly string[];
-    boost?: number;
-    section?: string | CompletionSection;
-    apply?: string | Apply<this>;
-    submenu?: readonly Completion[];
+    displayLabel?: string | undefined;
+    detail?: string | undefined;
+    keywords?: readonly string[] | undefined;
+    boost?: number | undefined;
+    section?: string | CompletionSection | undefined;
+    apply?: string | Apply<this> | undefined;
+    submenu?: readonly Completion[] | undefined;
 }
 type Apply<C> = {
     apply(view: EditorView, completion: C, from: number, to: number): void;
 }["apply"];
 interface CompletionResult<C extends Completion = Completion> {
     from: number;
-    to?: number;
-    queryFrom?: number;
+    to?: number | undefined;
+    queryFrom?: number | undefined;
     options: readonly C[];
-    validFor?: RegExp | ((query: string, from: number, to: number, state: EditorState) => boolean);
-    filter?: boolean;
-    placeholder?: string;
-    keepEmpty?: boolean | number;
-    closeOption?: boolean;
+    validFor?: RegExp | ((query: string, from: number, to: number, state: EditorState) => boolean) | undefined;
+    filter?: boolean | undefined;
+    placeholder?: string | undefined;
+    keepEmpty?: boolean | number | undefined;
+    closeOption?: boolean | undefined;
 }
 type CompletionSource<C extends Completion = Completion> = (context: CompletionContext) => CompletionResult<C> | null | Promise<CompletionResult<C> | null>;
 interface CompletionOption<C extends Completion = Completion> {
@@ -91,11 +91,11 @@ interface CompletionAnnouncements {
     option(option: CompletionOption, index: number, count: number, list: AnnouncedList): string;
 }
 interface AutocompleteOptions {
-    sources?: readonly CompletionSource[];
-    activateOnTyping?: boolean;
-    closeOnBlur?: boolean;
-    submenuKeys?: boolean;
-    announce?: CompletionAnnouncements | false;
+    sources?: readonly CompletionSource[] | undefined;
+    activateOnTyping?: boolean | undefined;
+    closeOnBlur?: boolean | undefined;
+    submenuKeys?: boolean | undefined;
+    announce?: CompletionAnnouncements | false | undefined;
 }
 declare const openCompletion: Command;
 declare const openCompletionWith: (trigger: string) => Command;
@@ -105,9 +105,9 @@ declare const acceptCompletion: Command;
 declare const acceptCompletionAt: (index: number) => Command;
 declare const completionOptionId: (id: string, list: Pick<AutocompleteState, "path">, index: number) => string;
 interface CompletionListOptions {
-    ifCurrent?: string;
-    ownKeys?: boolean;
-    label?: string;
+    ifCurrent?: string | undefined;
+    ownKeys?: boolean | undefined;
+    label?: string | undefined;
 }
 declare const setCompletionList: (id: string | null, { ifCurrent, ownKeys, label }?: CompletionListOptions) => Command;
 declare const completionKeys: {
@@ -162,7 +162,7 @@ interface UseAutocomplete<C extends Completion = Completion> {
 declare function useAutocomplete<C extends Completion = Completion>(): UseAutocomplete<C>;
 interface RootProps<C extends Completion = Completion> {
     value: UseAutocomplete<C>;
-    children?: ReactNode;
+    children?: ReactNode | undefined;
 }
 declare function Root<C extends Completion>({ value, children }: RootProps<C>): react.JSX.Element;
 interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
@@ -183,8 +183,8 @@ interface LabelProps extends PartProps<"span"> {
 }
 declare const Label: react.ForwardRefExoticComponent<Omit<LabelProps, "ref"> & react.RefAttributes<HTMLSpanElement>>;
 interface StatusProps extends PartProps<"div"> {
-    pending?: ReactNode;
-    empty?: ReactNode;
+    pending?: ReactNode | undefined;
+    empty?: ReactNode | undefined;
 }
 declare const Status: react.ForwardRefExoticComponent<Omit<StatusProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const parts_CloseItem: typeof CloseItem;
@@ -207,8 +207,8 @@ declare namespace parts {
 }
 interface UseCompletionListOptions {
     id: string;
-    label?: string;
-    ownKeys?: boolean;
+    label?: string | undefined;
+    ownKeys?: boolean | undefined;
 }
 declare function useCompletionList({ id, label, ownKeys }: UseCompletionListOptions): void;
 export { parts as Autocomplete, type CompletionGroup, type UseAutocomplete, type UseCompletionListOptions, useAutocomplete, useCompletionList };

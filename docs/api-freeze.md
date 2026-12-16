@@ -293,6 +293,7 @@ hand-written form outside core.
 | registry/formatting-toolbar | `BlockMenu`'s props inline | `BlockMenuProps` | Its props as a type to extend, as the other parts have. |
 | registry/editor-menu | `data-menu` read through a cast | `EditorMenuContentProps["data-menu"]` | The menu's name, which scopes its tokens, is a typed prop. |
 | react | parts merged their ref with a forwarded one by hand; the latest-callback ref written out at each hook | `useMergedRef(own, passed)`; `useLatest` inside | One way to give a part's element to both. `Editor.Root` is now its hooks (`useRebasingDispatch`, `useDeferredContent`, `useAddedExtensions`, `useModeProp`), and it and `Editor.Provider` keep one stack of compartment asks; no props change. |
+| all packages | optional options and props typed `?: T`, refusing an explicit `undefined` under `exactOptionalPropertyTypes` | `?: T \| undefined` throughout; core's `Filled<T>` for what a facet's `combine` fills in | The repository compiles with `exactOptionalPropertyTypes`, and a caller with it can forward an option it was given, as with Base UI's props. `Required<Options>` kept `undefined` under the flag, so a combined config is `Filled<Options>`. |
 
 ## Kept
 

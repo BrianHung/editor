@@ -15,9 +15,9 @@ export type MarkdownItPlugin = (md: MarkdownIt) => void;
 /** What a rule reads from and writes to front matter, the `---` block of `key: value` lines a file can start with. */
 export interface FrontMatterRule {
   /** The keys to write for `doc`, or null for none. Values are written as JSON. */
-  write?: (doc: Node) => Readonly<Record<string, unknown>> | null;
+  write?: ((doc: Node) => Readonly<Record<string, unknown>> | null) | undefined;
   /** The document with what the front matter says applied: its attributes, a title. Called once per parse, with every key read. */
-  read?: (doc: Node, data: Readonly<Record<string, unknown>>) => Node;
+  read?: ((doc: Node, data: Readonly<Record<string, unknown>>) => Node) | undefined;
 }
 
 /**
@@ -26,22 +26,22 @@ export interface FrontMatterRule {
  */
 export interface MarkdownRule {
   /** How nodes are written, by node name. */
-  nodes?: Readonly<Record<string, NodeSerializer>>;
+  nodes?: Readonly<Record<string, NodeSerializer>> | undefined;
   /**
    * The nodes `nodes` writes as containers (`writeContainer`), by node name: `true`, or whether this
    * one is. A container holding one takes a longer fence.
    */
-  containers?: Readonly<Record<string, true | ((node: Node) => boolean)>>;
+  containers?: Readonly<Record<string, true | ((node: Node) => boolean)>> | undefined;
   /** How marks are written, by mark name. */
-  marks?: Readonly<Record<string, MarkSerializerSpec>>;
+  marks?: Readonly<Record<string, MarkSerializerSpec>> | undefined;
   /** How markdown-it's tokens become nodes and marks, by token name: prosemirror-markdown's `ParseSpec`. */
-  tokens?: Readonly<Record<string, ParseSpec>>;
+  tokens?: Readonly<Record<string, ParseSpec>> | undefined;
   /** markdown-it plugins that make the tokens: `tex` for `$…$`, a container for `:::callout`. */
-  plugins?: readonly MarkdownItPlugin[];
+  plugins?: readonly MarkdownItPlugin[] | undefined;
   /** Characters escaped in text, so they aren't read back as syntax: `/\$/g` where `$` starts math. */
-  escape?: RegExp;
+  escape?: RegExp | undefined;
   /** Front matter this rule reads and writes. */
-  frontMatter?: FrontMatterRule;
+  frontMatter?: FrontMatterRule | undefined;
 }
 
 /** Markdown rules, highest priority first. The first rule for a node, mark or token is the one used. */

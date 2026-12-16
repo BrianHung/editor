@@ -55,7 +55,7 @@ export interface SuggestionsOptions {
    * An id for a new suggestion. By default a random one, so two people suggesting at once never
    * share one; typing next to a suggestion of your own extends it, with its id.
    */
-  generateId?: () => string;
+  generateId?: (() => string) | undefined;
 }
 
 /** How the editor's suggestions get their ids: the first `defineSuggestions`'s. */
@@ -543,7 +543,7 @@ const compositionPlugin = () =>
   });
 
 /** `spec` read before other marks' rules for its tags: a suggestion's `<del>` is not a strikethrough's. */
-const first = (spec: MarkSpec): MarkSpec => ({ ...spec, parseDOM: spec.parseDOM?.map((rule) => ({ priority: 60, ...rule })) });
+const first = ({ parseDOM, ...spec }: MarkSpec): MarkSpec => (parseDOM ? { ...spec, parseDOM: parseDOM.map((rule) => ({ priority: 60, ...rule })) } : spec);
 
 /** A JSON value from the DOM, or null when it isn't one. */
 function jsonOf(text: string | undefined): unknown {

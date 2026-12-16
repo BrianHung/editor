@@ -11,7 +11,11 @@ export interface CollaboratorIdentity {
 }
 
 /** `user` as a collaborator with id `id`, named `User <label>` and drawn orange when it says nothing. */
-export const identify = (id: string, user: { name?: string; color?: string } | undefined, label = id.slice(0, 6)): CollaboratorIdentity => ({
+export const identify = (
+  id: string,
+  user: { name?: string | undefined; color?: string | undefined } | undefined,
+  label = id.slice(0, 6),
+): CollaboratorIdentity => ({
   id,
   name: user?.name ?? `User ${label}`,
   color: user?.color ?? "#ffa500",
@@ -23,7 +27,7 @@ export const identify = (id: string, user: { name?: string; color?: string } | u
  */
 export function createCaret(
   { id, name, color }: CollaboratorIdentity,
-  { idle = false, ownerDocument }: { idle?: boolean; ownerDocument: Document },
+  { idle = false, ownerDocument }: { idle?: boolean | undefined; ownerDocument: Document },
 ): HTMLElement {
   const caret = ownerDocument.createElement("span");
   caret.setAttribute("data-slot", "collaborator-caret");

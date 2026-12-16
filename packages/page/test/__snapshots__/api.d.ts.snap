@@ -12,7 +12,7 @@ interface PageAttrs {
     smallText: boolean;
 }
 interface PageTitleOptions {
-    placeholder?: string;
+    placeholder?: string | undefined;
 }
 declare function definePageTitle({ placeholder }?: PageTitleOptions): _editor_components_core.Extension<"doc" | "title", never>;
 declare const pageTitleOf: (state: EditorState) => string | null;
@@ -48,7 +48,7 @@ interface PageHeaderLabels {
 declare const PageHeaderLabels: react.Context<Partial<PageHeaderLabels>>;
 interface RootProps extends PartProps<"div"> {
     value: UsePageHeader;
-    children?: ReactNode;
+    children?: ReactNode | undefined;
 }
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 type CoverProps = Omit<PartProps<"img">, "src">;

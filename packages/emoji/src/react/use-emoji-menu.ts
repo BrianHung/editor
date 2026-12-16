@@ -33,7 +33,7 @@ export interface UseEmojiMenuOptions {
    * it the arrows, Enter and Tab, and keeps Escape (`setCompletionList`'s `ownKeys`). Pick with
    * `insert`.
    */
-  ownKeys?: boolean;
+  ownKeys?: boolean | undefined;
 }
 
 /**

@@ -14,8 +14,8 @@ const comment = defineCommentComposer();
 interface Comment {
   id: number;
   author: string;
-  markdown?: string;
-  content?: Record<string, unknown>;
+  markdown?: string | undefined;
+  content?: Record<string, unknown> | undefined;
 }
 
 /** The issue's activity: the comments so far, each a `Message`, and a box for the next. */

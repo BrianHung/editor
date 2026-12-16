@@ -61,7 +61,7 @@ const captionedFences: MarkdownItPlugin = (md) => {
 /** Options for `defineCodeBlockMarkdown`. */
 export interface CodeBlockMarkdownOptions {
   /** Read and write a fence's caption, as `defineCodeBlock({ captions })` has them. Defaults to true. */
-  captions?: boolean;
+  captions?: boolean | undefined;
 }
 
 /**

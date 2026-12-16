@@ -1,4 +1,4 @@
-import { isDOMNode } from "@editor-components/core";
+import { type Filled, isDOMNode } from "@editor-components/core";
 import {
   closeMediaPicker,
   type MediaAlign,
@@ -46,16 +46,16 @@ export type MediaStatus = "empty" | "uploading" | "failed" | "stale" | "ready";
 /** Options for `MediaBlock.Root`: what the block draws from, and how small it resizes. */
 export interface MediaBlockOptions {
   /** The attribute that holds the block's source. Default `"src"`. */
-  source?: string;
+  source?: string | undefined;
   /**
    * Without a width, the block is as wide as the column (a player, a page), rather than as wide as
    * its content (an image). Dragging it to the column's width then stores no width.
    */
-  fill?: boolean;
+  fill?: boolean | undefined;
   /** The narrowest a drag makes it. Default `MIN_MEDIA_WIDTH`. */
-  minWidth?: number;
+  minWidth?: number | undefined;
   /** The shortest a drag from the bottom makes it. Default `MIN_MEDIA_HEIGHT`. */
-  minHeight?: number;
+  minHeight?: number | undefined;
 }
 
 /** A media block's node view: its state, and the props for each of its parts. */
@@ -222,7 +222,7 @@ function useMediaActions(view: EditorView | null, getPos: () => number) {
   return { select, setPickerOpen, retry, remove };
 }
 
-interface ResizeOptions extends Required<Pick<MediaBlockOptions, "fill" | "minWidth" | "minHeight">> {
+interface ResizeOptions extends Filled<Pick<MediaBlockOptions, "fill" | "minWidth" | "minHeight">> {
   view: EditorView | null;
   editable: boolean;
   /** The element the content is drawn in, measured as a drag starts. */

@@ -6,7 +6,7 @@ import { usePortalContainer } from "@editor-components/react";
 import { cn } from "@/lib/utils";
 
 export interface ColumnControlsProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 /**

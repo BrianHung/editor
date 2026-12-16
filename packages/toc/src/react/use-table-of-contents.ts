@@ -19,7 +19,7 @@ export interface UseTableOfContentsOptions extends ScrollToHeadingOptions {
    * Whether to list a heading: `(heading) => heading.level <= 3` lists the top three levels. Asked
    * again only when the headings change, so give it a stable function to keep the list the same.
    */
-  filter?: (heading: Heading) => boolean;
+  filter?: ((heading: Heading) => boolean) | undefined;
 }
 
 /** A table of contents block's state, from `useTableOfContents`. */

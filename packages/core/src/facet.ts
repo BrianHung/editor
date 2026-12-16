@@ -6,14 +6,20 @@ import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
 import type { Made } from "./resolve";
 import { type AnyFacet, type CompartmentRef, type Extension, type ExtensionContext, leaf, makeExtension, type Part, type PluginSource } from "./extension";
 
+/**
+ * Options with every one set, as a facet's `combine` gives them back once it fills in the defaults:
+ * `Required`, without the `undefined` an option may be passed as.
+ */
+export type Filled<T> = { [K in keyof T]-?: Exclude<T[K], undefined> };
+
 /** How a facet's inputs become its value. */
 export interface FacetConfig<I, O> {
   /** The facet's value from its inputs, highest priority first. Defaults to the array of inputs. */
-  combine?: (inputs: readonly I[]) => O;
+  combine?: ((inputs: readonly I[]) => O) | undefined;
   /** An extension added, once, to any editor that has an input to this facet. */
-  enables?: Extension;
+  enables?: Extension | undefined;
   /** Shown in errors and dev tools in place of an anonymous facet. */
-  name?: string;
+  name?: string | undefined;
 }
 
 declare const types: unique symbol;

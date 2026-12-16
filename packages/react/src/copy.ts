@@ -9,7 +9,7 @@ export interface UseCopy {
 /** Options for `useCopy`. */
 export interface UseCopyOptions {
   /** How long `copied` stays true after a copy, in ms. Default 1500. */
-  duration?: number;
+  duration?: number | undefined;
 }
 
 /**

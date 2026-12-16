@@ -52,7 +52,7 @@ export interface RootProps extends PartProps<"div"> {
   /** Find in the editor, from `useFind()`. */
   value: UseFind;
   /** The find bar's fields and buttons. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /**
@@ -62,7 +62,11 @@ export interface RootProps extends PartProps<"div"> {
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ value: find, children, onKeyDown, render, ...props }, forwarded) {
   const labels = useFindLabels();
   const ref = useObjectRef(forwarded);
-  const { landmarkProps } = useLandmark({ role: "search", "aria-label": props["aria-label"] ?? labels.find, "aria-labelledby": props["aria-labelledby"] }, ref);
+  const labelledBy = props["aria-labelledby"];
+  const { landmarkProps } = useLandmark(
+    { role: "search", "aria-label": props["aria-label"] ?? labels.find, ...(labelledBy === undefined ? {} : { "aria-labelledby": labelledBy }) },
+    ref,
+  );
   const context = useMemo(() => ({ find }), [find]);
   // ⌘F in the text, with find already open, takes focus back to the field.
   const field = find.inputRef;

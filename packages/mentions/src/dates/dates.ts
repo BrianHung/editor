@@ -1,3 +1,4 @@
+import type { Filled } from "@editor-components/core";
 /**
  * Dates as a date mention keeps them, as ISO 8601: a day on the calendar (`2026-12-10`), which has no
  * time zone and means the same day to every reader; or a time, to the minute, with its offset from
@@ -43,9 +44,9 @@ function addDays(iso: string, days: number): string | null {
 /** Options for reading and writing dates. */
 export interface DateOptions {
   /** The day it is now, as ISO 8601. Default: today, where the code runs. */
-  today?: string;
+  today?: string | undefined;
   /** The locale to write in, and whose weeks `next friday` counts in, as `Intl` takes it. Default: the runtime's. */
-  locale?: Intl.LocalesArgument;
+  locale?: Intl.LocalesArgument | undefined;
 }
 
 /** "today" in the locale's words, with a capital: it begins the mention's text, in the locale's own case. */
@@ -128,7 +129,7 @@ function offsetText(minutes: number): string {
  * is `2026-12-10T15:00-08:00`. A time a clock skips as daylight saving starts is the hour before it.
  * Null for a day, time or time zone that isn't one.
  */
-export function toISODateTime(day: string, time: string, { timeZone }: { timeZone?: string } = {}): string | null {
+export function toISODateTime(day: string, time: string, { timeZone }: { timeZone?: string | undefined } = {}): string | null {
   if (!fromISODate(day) || !CLOCK.test(time) || (timeZone !== undefined && !isTimeZone(timeZone))) return null;
   const wall = Date.parse(`${day}T${time}Z`);
   // The zone's offset where the time would be at UTC, then again where that puts it: twice settles a
@@ -170,11 +171,11 @@ export interface DateValue {
   /** An ISO day (`2026-12-10`) or time with its offset (`2026-12-10T15:00-08:00`). */
   date: string;
   /** The range's end, of the same kind as `date` and not before it; null for one day or time. */
-  end?: string | null;
+  end?: string | null | undefined;
   /** An IANA time zone (`"Asia/Tokyo"`) the times are shown in, with its name; null for the reader's own, unnamed. */
-  timeZone?: string | null;
+  timeZone?: string | null | undefined;
   /** How its days are written; null for `"relative"`. */
-  format?: DateFormat | null;
+  format?: DateFormat | null | undefined;
 }
 
 /** Whether two ISO values are of one kind: both days, or both times. */
@@ -188,7 +189,7 @@ const sortKey = (iso: string) => (fromISODate(iso) ? utc(iso) : Date.parse(iso))
  * kind (the two swapped when the end comes first), a time zone `Intl` knows, a format of
  * `dateFormats`; `"relative"` and the defaults as null.
  */
-export function normalizeDate(value: string | DateValue): Required<DateValue> | null {
+export function normalizeDate(value: string | DateValue): Filled<DateValue> | null {
   const { date, end = null, timeZone = null, format = null } = typeof value === "string" ? { date: value } : value;
   if (!dayAndTime(date) || (end !== null && (!dayAndTime(end) || !sameKind(date, end)))) return null;
   if ((timeZone !== null && !isTimeZone(timeZone)) || (format !== null && !isDateFormat(format))) return null;

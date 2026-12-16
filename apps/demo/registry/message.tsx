@@ -31,7 +31,7 @@ export interface MessageProps extends ComponentProps<typeof MessagePrimitive.Roo
    * `plain`, text on the page (a reply, a channel's message), or `bubble`, at the end of its row in a
    * bubble (your own, in a conversation), by the --editor-message-bubble-* tokens.
    */
-  variant?: "plain" | "bubble";
+  variant?: "plain" | "bubble" | undefined;
 }
 
 /**

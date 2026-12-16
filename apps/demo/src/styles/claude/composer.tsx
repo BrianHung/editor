@@ -79,7 +79,7 @@ type Tint = "blue" | "orange" | "violet" | "red" | "green";
 
 /** A completion of ours: what picking it does takes any completion, so ours stay `Completion`s. */
 interface Item extends Omit<MenuCompletion, "apply"> {
-  apply?: (view: EditorView, completion: Completion, from: number, to: number) => void;
+  apply?: ((view: EditorView, completion: Completion, from: number, to: number) => void) | undefined;
 }
 
 /** Hover fills it; pressed, or open and hovered, fills it darker. */
@@ -130,9 +130,9 @@ interface Entry extends Item {
   description: string;
   Icon: Icon;
   /** What a command makes, in its color. */
-  tint?: Tint;
+  tint?: Tint | undefined;
   /** A skill goes into the text as a chip; a command does what it says. */
-  skill?: boolean;
+  skill?: boolean | undefined;
 }
 
 const command = (id: string, label: string, description: string, Icon: Icon, tint?: Tint): Entry => ({
@@ -167,7 +167,7 @@ interface Artifact extends Item {
   kind: "artifact";
   id: string;
   Icon: Icon;
-  tint?: Tint;
+  tint?: Tint | undefined;
 }
 
 const ARTIFACTS: Artifact[] = (
@@ -200,7 +200,7 @@ const completions: CompletionSource<Entry | Artifact> = (ctx) => {
 };
 
 /** An icon in its tint, which gives way to the row's color while the keys are on it. */
-function TintedIcon({ Icon, tint, size = 16, className }: { Icon: Icon; tint?: Tint; size?: number; className?: string }) {
+function TintedIcon({ Icon, tint, size = 16, className }: { Icon: Icon; tint?: Tint | undefined; size?: number | undefined; className?: string | undefined }) {
   return (
     <span
       aria-hidden
@@ -287,7 +287,17 @@ const claudeMessage = () =>
   );
 
 /** A button's name under it, near-black in both modes, after 300ms; then the key that does the same, dimmed. */
-function Tip({ label, keys, side = "bottom", children }: { label: ReactNode; keys?: string; side?: "top" | "bottom"; children: ReactElement }) {
+function Tip({
+  label,
+  keys,
+  side = "bottom",
+  children,
+}: {
+  label: ReactNode;
+  keys?: string | undefined;
+  side?: "top" | "bottom" | undefined;
+  children: ReactElement;
+}) {
   const container = usePortalContainer();
   return (
     <Tooltip.Root>
@@ -305,7 +315,7 @@ function Tip({ label, keys, side = "bottom", children }: { label: ReactNode; key
 }
 
 /** The description of the option the keys are on, to the list's right, with the query in bold. */
-function SideNote({ text }: { text?: string }) {
+function SideNote({ text }: { text?: string | undefined }) {
   const container = usePortalContainer();
   const list = useAutocomplete();
   const [option, setOption] = useState<HTMLElement | null>(null);
@@ -394,7 +404,17 @@ function ClaudeCompletions() {
  * The `+` menu: files, Drive, then design systems, plugins and devices, then research. With `phone`,
  * on a phone it also has what the box's row leaves out there: Dictate.
  */
-function AddMenu({ trigger, side = "bottom", phone, onUpload }: { trigger: string; side?: "top" | "bottom"; phone?: boolean; onUpload?: () => void }) {
+function AddMenu({
+  trigger,
+  side = "bottom",
+  phone,
+  onUpload,
+}: {
+  trigger: string;
+  side?: "top" | "bottom" | undefined;
+  phone?: boolean | undefined;
+  onUpload?: (() => void) | undefined;
+}) {
   return (
     <EditorMenu>
       <Tip label="Add files, connectors, and more" keys="/">
@@ -488,7 +508,7 @@ const CHECKED =
 /** A choice's title over its description, which wraps. */
 const CHOICE = `${CHECKED} min-h-[46px] items-start pt-1 pb-[5px]`;
 
-function Choice({ title, description, aside }: { title: ReactNode; description?: ReactNode; aside?: ReactNode }) {
+function Choice({ title, description, aside }: { title: ReactNode; description?: ReactNode | undefined; aside?: ReactNode | undefined }) {
   return (
     <span className="flex flex-col whitespace-normal">
       <span className="flex items-center gap-2">
@@ -503,7 +523,7 @@ function Choice({ title, description, aside }: { title: ReactNode; description?:
 }
 
 /** A small rounded label beside a choice: "Recommended", or a cost in amber. */
-function Pill({ children, warn }: { children: ReactNode; warn?: boolean }) {
+function Pill({ children, warn }: { children: ReactNode; warn?: boolean | undefined }) {
   return (
     <span
       className={cn(
@@ -542,7 +562,7 @@ export function ModelChoiceProvider({ children }: { children: ReactNode }) {
 }
 
 /** The model and its effort, under the box: a menu of models with their descriptions, effort in a submenu. */
-export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" | "large"; side?: "top" | "bottom" }) {
+export function ModelMenu({ size = "large", side = "bottom" }: { size?: "small" | "large" | undefined; side?: "top" | "bottom" | undefined }) {
   const shared = useContext(ModelChoice);
   const [ownModel, setOwnModel] = useState("opus");
   const [ownEffort, setOwnEffort] = useState("High");
@@ -618,7 +638,7 @@ const MODES = [
  * How much Claude does on its own: its tooltip says what the current mode means. Under a new chat's
  * box narrower than 480px (the scene's `claude-box` container), it shows the mode's icon alone, as Claude does.
  */
-export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "small" | "large"; side?: "top" | "bottom" }) {
+export function PermissionMenu({ size = "large", side = "bottom" }: { size?: "small" | "large" | undefined; side?: "top" | "bottom" | undefined }) {
   const [mode, setMode] = useState("Auto");
   const current = MODES.find((m) => m.id === mode) ?? MODES[1];
   const button =
@@ -687,7 +707,7 @@ function Microphone() {
 
 export interface ClaudeComposerProps extends StyleComposerProps {
   /** In a conversation the box is one line, its buttons beside the text and the model under it (`ClaudeTools`). */
-  docked?: boolean;
+  docked?: boolean | undefined;
 }
 
 /** Where the box's files go: your storage; here, the page keeps each as a blob: URL. */

@@ -7,7 +7,7 @@ interface LinkPopoverState {
     dismissed: boolean;
 }
 interface LinkPopoverOptions {
-    atCursor?: boolean;
+    atCursor?: boolean | undefined;
 }
 declare function linkPopoverOf(state: EditorState): LinkPopoverState | null;
 declare const isLinkEditorOpen: (state: EditorState) => boolean;
@@ -64,11 +64,11 @@ interface UseLinkPopover {
 declare function useLinkPopover(): UseLinkPopover;
 interface RootProps {
     value: UseLinkPopover;
-    children?: ReactNode;
+    children?: ReactNode | undefined;
 }
 declare function Root({ value, children }: RootProps): react.JSX.Element;
 type InputProps = Omit<PartProps<"input">, "value" | "defaultValue" | "onChange" | "type"> & {
-    enterHref?: () => string | undefined;
+    enterHref?: (() => string | undefined) | undefined;
 };
 declare const Input: react.ForwardRefExoticComponent<Omit<InputProps, "ref"> & react.RefAttributes<HTMLInputElement>>;
 type OpenProps = Omit<PartProps<"a">, "href">;
@@ -99,8 +99,8 @@ interface LinkPopoverLabels {
 }
 declare const LinkPopoverLabels: react.Context<Partial<LinkPopoverLabels>>;
 interface UseLinkPreviewOptions {
-    delay?: number;
-    closeDelay?: number;
+    delay?: number | undefined;
+    closeDelay?: number | undefined;
 }
 interface UseLinkPreview {
     open: boolean;

@@ -18,7 +18,7 @@ export interface RootProps {
   /** What `useTableControls()` returns, for the parts inside. */
   value: UseTableControls;
   /** The parts. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /**

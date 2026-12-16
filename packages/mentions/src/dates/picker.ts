@@ -1,4 +1,14 @@
-import { skipHistory, addEffects, changedMapping, defineEffect, effectOf, isComposing, isRemoteTransaction, mapPosOrNull } from "@editor-components/core";
+import {
+  addEffects,
+  changedMapping,
+  defineEffect,
+  effectOf,
+  type Filled,
+  isComposing,
+  isRemoteTransaction,
+  mapPosOrNull,
+  skipHistory,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -6,7 +16,7 @@ import { insertMention, type MentionAttrs, mentionAttrsOf } from "@editor-compon
 import { type DateFormat, type DateValue, dateLabel, dayAndTime, isDateFormat, normalizeDate, toISODate, toISODateTime } from "./dates";
 
 /** The date mention whose picker is open: where it is, and what it holds. */
-export interface DatePicker extends Required<DateValue> {
+export interface DatePicker extends Filled<DateValue> {
   pos: number;
 }
 
@@ -20,7 +30,7 @@ export const isDateMention = (node: Node | null | undefined): node is Node =>
   node?.type.name === "mention" && mentionAttrsOf(node).kind === "date" && mentionAttrsOf(node).date !== null;
 
 /** What a date mention holds, from its attributes; null for a node that isn't one, or holds no date. */
-export function dateValueOf(node: Node | null | undefined): Required<DateValue> | null {
+export function dateValueOf(node: Node | null | undefined): Filled<DateValue> | null {
   if (!isDateMention(node)) return null;
   const { date, end, timeZone, format } = mentionAttrsOf(node);
   return date === null ? null : normalizeDate({ date, end, timeZone, format: isDateFormat(format) ? format : null });
@@ -67,9 +77,9 @@ export const closeDatePicker: Command = (state, dispatch) => {
 /** A change a date picker makes to a date mention; see `setMentionDate`. */
 export type DateChange =
   /** The days picked on the calendar, as ISO days, keeping their times: `to` the end's, null for none, left out to keep it. */
-  | { days: { from: string; to?: string | null } }
+  | { days: { from: string; to?: string | null | undefined } }
   /** A time, 24-hour (`"15:00"`), for the start (which takes the end with it) or the end, in the mention's time zone or the reader's. */
-  | { time: string; of?: "start" | "end" }
+  | { time: string; of?: "start" | "end" | undefined }
   /** An end: on the start's day, an hour after it when it has a time; or none. */
   | { includeEnd: boolean }
   /** Times: 9:00 to the start, 10:00 to an end; or the days alone. */
@@ -82,7 +92,7 @@ export type DateChange =
 const HOUR = 3_600_000;
 
 /** `value` with `change` made, in its time zone or where the code runs; null when the change makes no date. */
-function changed(value: Required<DateValue>, change: DateChange): DateValue | null {
+function changed(value: Filled<DateValue>, change: DateChange): DateValue | null {
   const zone = value.timeZone ?? undefined;
   const start = dayAndTime(value.date, zone);
   const end = value.end === null ? null : dayAndTime(value.end, zone);
@@ -148,9 +158,9 @@ export const setMentionDate =
 /** Options for `insertDateMention`. */
 export interface InsertDateMentionOptions {
   /** What it replaces, as `insertMention` takes it: a completion's `@query`. Default: the selection. */
-  range?: { from: number; to: number };
+  range?: { from: number; to: number } | undefined;
   /** Open the picker on it once it is in. Default false. */
-  open?: boolean;
+  open?: boolean | undefined;
 }
 
 /** Put a mention of `date`, a day or time or a range as ISO 8601, in, followed by a space, as `insertMention` does. */

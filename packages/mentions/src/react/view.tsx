@@ -8,7 +8,7 @@ import { forwardRef, type ReactNode } from "react";
 const isPicture = (icon: string) => /^(https?:|data:|\/|\.)/.test(icon);
 
 /** What `MentionView` draws, and what `DateMentionView` draws for a date: a label of its own in place of the text. */
-export type MentionChipProps = NodeViewComponentProps & { labelElement?: ReactNode };
+export type MentionChipProps = NodeViewComponentProps & { labelElement?: ReactNode | undefined };
 
 /** A mention's chip, with `labelElement` (a `[data-slot=mention-label]` element) in place of its label's text when given. */
 export const MentionChip = forwardRef<HTMLSpanElement, MentionChipProps>(function MentionChip({ nodeProps, children: _, labelElement, ...props }, ref) {

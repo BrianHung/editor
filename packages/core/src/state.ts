@@ -12,19 +12,19 @@ import { resolveExtension } from "./resolve";
 /** Options for `createState`. */
 export interface CreateStateOptions {
   /** The schema, which must hold the extension's nodes and marks. Made from them by default. */
-  schema?: Schema;
+  schema?: Schema | undefined;
   /** The document. Defaults to an empty one. */
-  content?: Content;
+  content?: Content | undefined;
   /** Where the cursor starts. */
-  selection?: "start" | "end";
+  selection?: "start" | "end" | undefined;
 }
 
 /** An `EditorState` with the schema and plugins `extension` makes. */
 export function createState(extension: Extension, { schema: given, content, selection }: CreateStateOptions = {}): EditorState {
   const { schema, plugins } = resolveExtension(extension, { schema: given });
   const doc = content === undefined ? emptyDoc(schema) : parseContent(schema, content);
-  const at = selection === "end" ? Selection.atEnd(doc) : selection === "start" ? Selection.atStart(doc) : undefined;
-  return EditorState.create({ schema, plugins, doc, selection: at });
+  if (selection === undefined) return EditorState.create({ schema, plugins, doc });
+  return EditorState.create({ schema, plugins, doc, selection: selection === "end" ? Selection.atEnd(doc) : Selection.atStart(doc) });
 }
 
 function emptyDoc(schema: Schema): Node {

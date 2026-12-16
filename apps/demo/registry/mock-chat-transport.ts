@@ -4,9 +4,9 @@ export interface MockChatTransportOptions {
   /** The reply to the conversation so far, as Markdown. */
   reply: (messages: UIMessage[]) => string;
   /** Characters a chunk. Default 4. */
-  chunkSize?: number;
+  chunkSize?: number | undefined;
   /** Milliseconds between chunks. Default 24. */
-  delay?: number;
+  delay?: number | undefined;
 }
 
 /**

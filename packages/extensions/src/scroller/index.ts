@@ -1,7 +1,7 @@
 /** Options for `scrollerOf`. */
 export interface ScrollerOptions {
   /** Only an element whose content overflows it, so one that scrolls now. */
-  overflowing?: boolean;
+  overflowing?: boolean | undefined;
 }
 
 /**

@@ -72,7 +72,7 @@ const modeCompartment = defineCompartment("mode");
 
 export interface ModeOptions {
   /** What the person may do. Default `"edit"`. */
-  mode?: EditorMode;
+  mode?: EditorMode | undefined;
 }
 
 /** The editor's mode, `"edit"` by default, which `setMode` switches while it runs. */

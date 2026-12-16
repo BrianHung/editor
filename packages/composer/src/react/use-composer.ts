@@ -23,7 +23,7 @@ import { createContext, useContext, useMemo } from "react";
 export interface ComposerContextValue {
   editing: boolean;
   streaming: boolean;
-  placeholder?: string;
+  placeholder?: string | undefined;
   multiline: boolean;
   focused: boolean;
   /** Given more room by `Composer.Expand`. */

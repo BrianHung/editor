@@ -81,7 +81,7 @@ const linkTarget = (state: EditorState) => linkAt(state) ?? (state.selection.emp
 /** Options for `setLink`. */
 export interface SetLinkOptions {
   /** The link's title, shown as a tooltip. Default the title the link already has, or none. */
-  title?: string | null;
+  title?: string | null | undefined;
 }
 
 /**
@@ -256,7 +256,7 @@ const linkPastedText = () =>
 /** Options for `defineLink`. */
 export interface LinkOptions {
   /** Whether a web address typed and followed by a space, or in pasted text, becomes a link. Default true. */
-  autolink?: boolean;
+  autolink?: boolean | undefined;
 }
 
 /**

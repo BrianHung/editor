@@ -17,10 +17,10 @@ export interface LinkPreviewProps extends UseLinkPreviewOptions {
    */
   children: (target: LinkPreviewTarget) => ReactNode | Promise<ReactNode>;
   /** How long past the delay a card waits for a slow lookup before it opens with `fallback`, in ms. Default 1000. */
-  maxWait?: number;
+  maxWait?: number | undefined;
   /** Shown in a card whose lookup is still going after `maxWait`. */
-  fallback?: ReactNode;
-  className?: string;
+  fallback?: ReactNode | undefined;
+  className?: string | undefined;
 }
 
 /** What `children` gave for a link or mention: ready, or a promise still settling. */

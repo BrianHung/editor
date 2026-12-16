@@ -19,13 +19,13 @@ export interface EmojiMatch {
 /** Options for `findEmoji`. */
 export interface FindEmojiOptions {
   /** How many to return. Defaults to 8. */
-  limit?: number;
+  limit?: number | undefined;
   /**
    * What the query is matched against, as in emoji-components' suggestions: `"shortcode"`, the
    * shortcodes it starts (`:thu` → `thumbsup`), or `"search"`, names and keywords, through the
    * store's search engine (`:happy` → 😄). Defaults to `"shortcode"`.
    */
-  matchBy?: "shortcode" | "search";
+  matchBy?: "shortcode" | "search" | undefined;
 }
 
 /**
@@ -38,12 +38,12 @@ export interface FindEmojiOptions {
 export function findEmoji(
   store: EmojiStore,
   query: string,
-  { limit = 8, matchBy = "shortcode", signal }: FindEmojiOptions & { signal?: AbortSignal },
+  { limit = 8, matchBy = "shortcode", signal }: FindEmojiOptions & { signal?: AbortSignal | undefined },
 ): EmojiMatch[] | Promise<EmojiMatch[]> {
   const q = query.trim().replace(/^:+|:+$/g, "");
   if (!q || limit <= 0 || store.status() !== "ready") return [];
   if (matchBy === "shortcode") return matches(store, store.completeShortcode(q, limit));
-  const found = store.query(q, { limit, signal });
+  const found = store.query(q, signal ? { limit, signal } : { limit });
   const all = (records: readonly EmojiRecord[]) => matches(store, records.map(searched));
   return Array.isArray(found) ? all(found) : found.then(all);
 }

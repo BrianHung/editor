@@ -62,7 +62,7 @@ const REPLY = [
   "Want the same steps for a branch you've already merged?",
 ].join("\n");
 
-export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" }) {
+export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" | undefined }) {
   const { messages, send, stop, streaming } = useConversation(view === "chat" ? CONVERSATION : [], REPLY);
   // The newest message in view, as the reply grows.
   const list = useRef<HTMLDivElement>(null);

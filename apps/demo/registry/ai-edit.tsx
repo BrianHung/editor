@@ -61,9 +61,9 @@ export interface AiEditProps {
   /** Where the instruction goes: your route's `DefaultChatTransport`. Its messages are `aiEditPrompt(instruction, selection)`. */
   transport: ChatTransport<UIMessage>;
   /** The edits offered before anything is typed. Default `aiEdits`. */
-  edits?: string[];
+  edits?: string[] | undefined;
   /** Inside: the toolbar that has `AiEdit.Trigger`. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /**
@@ -171,7 +171,7 @@ function Root({ transport, edits = aiEdits, children }: AiEditProps) {
 }
 
 /** "Ask AI", for the formatting toolbar's `actions`: opens the menu on the selection, where the text can be edited. */
-function Trigger({ className }: { className?: string }) {
+function Trigger({ className }: { className?: string | undefined }) {
   const context = useContext(AiEditContext);
   if (!context) throw new Error("AiEdit.Trigger must be inside AiEdit.");
   const { open } = context;

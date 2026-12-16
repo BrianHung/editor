@@ -8,9 +8,9 @@ import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 /** Options for `useLinkPreview`. */
 export interface UseLinkPreviewOptions {
   /** How long the pointer or the selection rests on a link or mention before its card opens, in ms. Default 500. */
-  delay?: number;
+  delay?: number | undefined;
   /** How long the pointer may be off both the link and the card before the card closes, in ms. Default 150. */
-  closeDelay?: number;
+  closeDelay?: number | undefined;
 }
 
 /** What `useLinkPreview` returns. */

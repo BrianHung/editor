@@ -12,14 +12,14 @@ export { CodeBlockHeader } from "./header";
 /** Options for `defineCodeBlockViews`. */
 export interface CodeBlockViewOptions {
   /** Your own header, drawn from `useCodeBlock()`; `CodeBlockHeader` by default. */
-  header?: ComponentType;
+  header?: ComponentType | undefined;
   /** What shows under the code: a diagram from `@editor-components/mermaid/react`. */
-  preview?: ComponentType;
+  preview?: ComponentType | undefined;
   /**
    * A gutter of line numbers before the code (`[data-slot=code-gutter]`), shown where a style sets
    * `--editor-code-line-numbers-display` (none by default) and hidden while lines wrap.
    */
-  lineNumbers?: boolean;
+  lineNumbers?: boolean | undefined;
 }
 
 /**

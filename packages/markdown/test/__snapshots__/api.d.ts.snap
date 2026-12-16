@@ -8,7 +8,7 @@ import { EditorState } from "prosemirror-state";
 import { MarkdownIt, Token } from "markdown-it";
 export { StateCore, Token } from "markdown-it";
 interface MarkdownPasteOptions {
-    test?: (text: string) => boolean;
+    test?: ((text: string) => boolean) | undefined;
 }
 declare const looksLikeMarkdown: (text: string) => boolean;
 declare function defineMarkdownPaste({ test }?: MarkdownPasteOptions): _editor_components_core.Extension<never, never>;
@@ -17,17 +17,17 @@ type NodeSerializer = MarkdownSerializer["nodes"][string];
 type MarkSerializerSpec = MarkdownSerializer["marks"][string];
 type MarkdownItPlugin = (md: MarkdownIt) => void;
 interface FrontMatterRule {
-    write?: (doc: Node) => Readonly<Record<string, unknown>> | null;
-    read?: (doc: Node, data: Readonly<Record<string, unknown>>) => Node;
+    write?: ((doc: Node) => Readonly<Record<string, unknown>> | null) | undefined;
+    read?: ((doc: Node, data: Readonly<Record<string, unknown>>) => Node) | undefined;
 }
 interface MarkdownRule {
-    nodes?: Readonly<Record<string, NodeSerializer>>;
-    containers?: Readonly<Record<string, true | ((node: Node) => boolean)>>;
-    marks?: Readonly<Record<string, MarkSerializerSpec>>;
-    tokens?: Readonly<Record<string, ParseSpec>>;
-    plugins?: readonly MarkdownItPlugin[];
-    escape?: RegExp;
-    frontMatter?: FrontMatterRule;
+    nodes?: Readonly<Record<string, NodeSerializer>> | undefined;
+    containers?: Readonly<Record<string, true | ((node: Node) => boolean)>> | undefined;
+    marks?: Readonly<Record<string, MarkSerializerSpec>> | undefined;
+    tokens?: Readonly<Record<string, ParseSpec>> | undefined;
+    plugins?: readonly MarkdownItPlugin[] | undefined;
+    escape?: RegExp | undefined;
+    frontMatter?: FrontMatterRule | undefined;
 }
 declare const markdownRules: _editor_components_core.Facet<MarkdownRule, readonly MarkdownRule[]>;
 declare const defineMarkdown: (rule: MarkdownRule) => Extension<never, never>;
@@ -49,10 +49,10 @@ declare const tokenAttrs: (token: Token) => Record<string, string>;
 declare function closingToken(tokens: readonly Token[], open: number): number;
 declare function container(name: string): MarkdownItPlugin;
 declare function leafContainer(name: string, { caption }?: {
-    caption?: boolean;
+    caption?: boolean | undefined;
 }): MarkdownItPlugin;
 interface HtmlElementOptions {
-    atom?: boolean;
+    atom?: boolean | undefined;
 }
 declare function htmlElement(name: string, match: (tag: string, attrs: Readonly<Record<string, string>>) => boolean, { atom }?: HtmlElementOptions): MarkdownItPlugin;
 declare const skipBlankLine: (state: MarkdownSerializerState) => void;

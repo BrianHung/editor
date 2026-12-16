@@ -28,7 +28,7 @@ function toText(view: EditorView) {
 /** Props for `Composer.Attachments`. */
 export interface AttachmentsProps extends Omit<PartProps<"div">, "children"> {
   /** Each file's item; a `Composer.Attachment` with its preview, name, size, progress, error, retry and remove by default. */
-  children?: (attachment: AttachmentValue) => ReactNode;
+  children?: ((attachment: AttachmentValue) => ReactNode) | undefined;
 }
 
 /**
@@ -180,7 +180,7 @@ export function useAttachment(): UseAttachment {
 /** Props for `Composer.Attachment`. */
 export interface AttachmentProps extends PartProps<"div"> {
   /** Its file. Inside `Composer.Attachments`' children function, the file that call was given. */
-  attachment?: AttachmentValue;
+  attachment?: AttachmentValue | undefined;
 }
 
 /**
@@ -229,7 +229,7 @@ export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(function A
 });
 
 /** An image's thumbnail, from its preview; nothing for other files, unless given children to show instead (an icon). */
-export const AttachmentPreview = forwardRef<HTMLImageElement, PartProps<"img"> & { children?: ReactNode }>(function AttachmentPreview(
+export const AttachmentPreview = forwardRef<HTMLImageElement, PartProps<"img"> & { children?: ReactNode | undefined }>(function AttachmentPreview(
   { children, render, ...props },
   ref,
 ) {

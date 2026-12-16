@@ -6,7 +6,7 @@ const PortalContainer = createContext<HTMLElement | null>(null);
 export interface PortalContainerProviderProps {
   /** The element the floating parts inside portal to; null means `document.body`. */
   container: HTMLElement | null;
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /**

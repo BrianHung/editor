@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * equation, styled by the --editor-menu-* tokens. With `defineMath({ edit: "in-place" })` the source
  * is edited in the line instead, and this never opens.
  */
-export function MathEditor({ className }: { className?: string }) {
+export function MathEditor({ className }: { className?: string | undefined }) {
   const { open, block, anchor, close } = useMathEditor();
   const container = usePortalContainer();
   return (

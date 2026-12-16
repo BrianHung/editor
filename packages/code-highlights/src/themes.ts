@@ -85,7 +85,7 @@ export type CodeToken = keyof typeof codeTokens;
 
 // Pierre's scopes to tokens. A dotted scope not listed takes its parent's (`keyword.control`, `keyword`);
 // the rest are listed as `text`, since Pierre gives an unlisted one `--editor-code-foreground`.
-type Scope = CodeToken | { color: CodeToken; font_style?: string; font_weight?: number };
+type Scope = CodeToken | { color: CodeToken; font_style?: string | undefined; font_weight?: number | undefined };
 const scopes: [scope: string, token: Scope][] = [
   ["attribute", "attribute"],
   ["boolean", "number"],

@@ -8,13 +8,13 @@ import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
 export interface PageOutlineProps {
-  className?: string;
+  className?: string | undefined;
   /** The outline's name, for screen readers. */
-  label?: string;
+  label?: string | undefined;
   /** Fewer headings than this, and it shows nothing. Default 2. */
-  minHeadings?: number;
+  minHeadings?: number | undefined;
   /** A positioned box to draw it in, such as the one around the page's scrolling area; by default, where it is. */
-  container?: HTMLElement | null;
+  container?: HTMLElement | null | undefined;
 }
 
 const outlineDepth = (depth: number): CSSProperties & { "--outline-depth": number } => ({ "--outline-depth": depth });

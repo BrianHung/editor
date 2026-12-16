@@ -15,16 +15,16 @@ export interface StaticProps {
    */
   extension: Extension;
   /** A schema to use rather than one made from the extension (`createState`'s `schema`). Read once. */
-  schema?: Schema;
+  schema?: Schema | undefined;
   /**
    * The document: a ProseMirror node or its JSON. A new value is drawn as the difference from the
    * last, so the blocks that didn't change keep their elements, and their node views their state.
    */
   content: Node | Record<string, unknown>;
   /** ProseMirror's `decorations` prop: decorations to draw, from the state drawn. */
-  decorations?: (state: EditorState) => DecorationSource | null | undefined;
+  decorations?: ((state: EditorState) => DecorationSource | null | undefined) | undefined;
   /** The parts inside: `Editor.Content` for the document. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /** The schema each extension was first drawn with, so every document drawn with it shares one. */
@@ -98,7 +98,7 @@ export function Static({ extension: given, schema: givenSchema, content, decorat
         static
         state={state}
         attributes={TRANSLATABLE}
-        decorations={decorations}
+        {...(decorations && { decorations })}
         nodeViewComponents={resolved.components.nodes}
         markViewComponents={resolved.components.marks}
       >

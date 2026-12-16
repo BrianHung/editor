@@ -26,16 +26,16 @@ interface MediaSize {
 }
 interface MediaBlockSpec {
     name: string;
-    source?: string;
-    accept?: (file: File) => boolean;
-    upload?: MediaUpload;
-    fileAttrs?: (file: File) => Record<string, unknown>;
-    measure?: (src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>;
-    naturalWidth?: boolean;
-    link?: (url: string, state: EditorState) => Record<string, unknown> | null;
-    claimLinks?: boolean;
-    fileURL?: (url: string) => boolean;
-    pasteLink?: (view: EditorView, url: string) => boolean;
+    source?: string | undefined;
+    accept?: ((file: File) => boolean) | undefined;
+    upload?: MediaUpload | undefined;
+    fileAttrs?: ((file: File) => Record<string, unknown>) | undefined;
+    measure?: ((src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>) | undefined;
+    naturalWidth?: boolean | undefined;
+    link?: ((url: string, state: EditorState) => Record<string, unknown> | null) | undefined;
+    claimLinks?: boolean | undefined;
+    fileURL?: ((url: string) => boolean) | undefined;
+    pasteLink?: ((view: EditorView, url: string) => boolean) | undefined;
 }
 type MediaFileOptions = Pick<MediaBlockSpec, "upload" | "accept" | "naturalWidth">;
 declare const isSafeMediaSrc: (src: string, kind?: string) => boolean;
@@ -98,8 +98,8 @@ interface ImageAttrs extends MediaAttrs {
 declare function defineImage({ upload, accept, naturalWidth }?: MediaFileOptions): _editor_components_core.Extension<"image" | "image_inline", never>;
 declare const insertImageInline: (attrs: {
     src: string;
-    alt?: string | null;
-    title?: string | null;
+    alt?: string | null | undefined;
+    title?: string | null | undefined;
 }) => Command;
 interface VideoAttrs extends MediaAttrs {
     src: string;
@@ -118,8 +118,8 @@ interface MediaBlockAttrs {
 type MediaBlockAttrsOf<N extends string> = N extends keyof MediaBlockAttrs ? MediaBlockAttrs[N] : Readonly<Record<string, unknown>>;
 declare const insertMedia: <N extends string>(name: N, attrs?: Partial<MediaBlockAttrsOf<N>>) => Command;
 interface SetMediaAttrsOptions<N extends string = string> {
-    pos?: number;
-    name?: N;
+    pos?: number | undefined;
+    name?: N | undefined;
 }
 declare const setMediaAttrs: <N extends string = string>(attrs: Partial<MediaBlockAttrsOf<N> & MediaAttrs>, { pos, name }?: SetMediaAttrsOptions<N>) => Command;
 declare const setMediaAlign: (align: MediaAlign, pos?: number) => Command;
@@ -132,8 +132,8 @@ declare const openMediaPicker: Command;
 declare const openMediaPickerAt: (pos: number) => Command;
 declare const closeMediaPicker: Command;
 interface SetMediaLinkOptions {
-    attrs?: Readonly<Record<string, unknown>>;
-    pos?: number;
+    attrs?: Readonly<Record<string, unknown>> | undefined;
+    pos?: number | undefined;
 }
 declare const setMediaLink: (url: string, { attrs, pos }?: SetMediaLinkOptions) => Command;
 declare function pasteMediaURL(view: EditorView, url: string): boolean;
@@ -149,8 +149,8 @@ interface UploadPresence {
 }
 declare const defineUploadPresence: (presence: UploadPresence) => Extension<never, never>;
 declare function uploadMedia(view: EditorView, files: Iterable<File>, { pos, attrs }?: {
-    pos?: number;
-    attrs?: Record<string, unknown>;
+    pos?: number | undefined;
+    attrs?: Record<string, unknown> | undefined;
 }): Promise<boolean>;
 declare function replaceMedia(view: EditorView, file: File, pos?: number): Promise<boolean>;
 declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean>;
@@ -167,10 +167,10 @@ import { BlockWidth } from "@editor-components/extensions/block-width";
 type MediaResizeSide = "left" | "right" | "bottom";
 type MediaStatus = "empty" | "uploading" | "failed" | "stale" | "ready";
 interface MediaBlockOptions {
-    source?: string;
-    fill?: boolean;
-    minWidth?: number;
-    minHeight?: number;
+    source?: string | undefined;
+    fill?: boolean | undefined;
+    minWidth?: number | undefined;
+    minHeight?: number | undefined;
 }
 interface UseMediaBlock {
     node: Node;
@@ -204,11 +204,11 @@ interface UseMediaBlock {
 }
 declare function useMediaBlock(): UseMediaBlock;
 type RootProps = Omit<NodeViewComponentProps, "nodeProps"> & MediaBlockOptions & {
-    "data-placeholder"?: string;
+    "data-placeholder"?: string | undefined;
 };
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLElement>>;
 interface FrameProps extends PartProps<"div"> {
-    selectOnPress?: boolean;
+    selectOnPress?: boolean | undefined;
 }
 declare const Frame: react.ForwardRefExoticComponent<Omit<FrameProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface ResizeProps extends PartProps<"div"> {
@@ -220,11 +220,11 @@ declare const Placeholder: react.ForwardRefExoticComponent<Omit<PartProps<"butto
 declare const Status: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const LoadError: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface CaptionProps extends PartProps<"figcaption"> {
-    placeholder?: string;
+    placeholder?: string | undefined;
 }
 declare const Caption: react.ForwardRefExoticComponent<Omit<CaptionProps, "ref"> & react.RefAttributes<HTMLElement>>;
 interface MediaViewsOptions {
-    component?: ComponentType<NodeViewComponentProps>;
+    component?: ComponentType<NodeViewComponentProps> | undefined;
 }
 type FileRowProps = PartProps<"div">;
 declare const FileRow: react.ForwardRefExoticComponent<Omit<FileRowProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
@@ -289,7 +289,7 @@ interface UseMediaToolbar {
     };
 }
 interface UseMediaOptions {
-    types?: readonly string[];
+    types?: readonly string[] | undefined;
 }
 declare function useMediaToolbar({ types }?: UseMediaOptions): UseMediaToolbar;
 interface UseMediaPicker {

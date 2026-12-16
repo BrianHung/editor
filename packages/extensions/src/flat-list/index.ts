@@ -109,9 +109,9 @@ function listInputRule(regexp: RegExp, getAttrs: ListAttributes | ListInputRuleA
 /** Options for `defineFlatList`. */
 export interface FlatListOptions {
   /** What typing makes a toggle: `> ` by default, or null for nothing, leaving `> ` to a quote. */
-  toggleTrigger?: ">" | null;
+  toggleTrigger?: ">" | null | undefined;
   /** Words a to-do's box and a toggle's arrow have, for people who can't see them. */
-  labels?: Partial<ChecklistLabels & ToggleLabels>;
+  labels?: Partial<ChecklistLabels & ToggleLabels> | undefined;
 }
 
 /**

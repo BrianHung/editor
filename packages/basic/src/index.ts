@@ -39,22 +39,22 @@ export interface BasicExtensionOptions {
    * What typing makes a quote: `" ` (the default, with `> ` making a toggle list), or `> `, as
    * Markdown has it (toggle lists are then made with `toggleToggleList` only).
    */
-  quoteTrigger?: '"' | ">";
+  quoteTrigger?: '"' | ">" | undefined;
   /** Options for `defineCodeBlock`: its default language, and whether blank lines at its end leave it. */
-  codeBlock?: CodeBlockOptions;
+  codeBlock?: CodeBlockOptions | undefined;
   /** Options for `defineBlockKeys`: whether the first block's heading stays one on Backspace, and whether Tab nests a block in the one above. */
-  blockKeys?: BlockKeysOptions;
+  blockKeys?: BlockKeysOptions | undefined;
   /** Options for `defineColor`: how a color's value becomes CSS, which blocks take colors, and what pasted colors become. */
-  color?: ColorOptions;
+  color?: ColorOptions | undefined;
   /** Options for `defineClipboard`: how copied HTML writes colors, how copied plain text breaks blocks, and how a table pasted with no tables comes in. */
-  clipboard?: ClipboardOptions;
+  clipboard?: ClipboardOptions | undefined;
   /**
    * Which lists: `"nested"` (the default), ProseMirror's own list schema with to-dos and toggle
    * lists of their own (`defineList`, `defineChecklist`, `defineToggleList`), or `"flat"`, one
    * `list` node per item of any kind (`defineFlatList`). A document's schema is fixed, so this is
    * chosen per editor; content moves between the two as HTML or Markdown.
    */
-  lists?: "nested" | "flat";
+  lists?: "nested" | "flat" | undefined;
 }
 
 const blocksBeforeLists = () => union(defineDoc(), defineText(), defineParagraph(), defineHeading());
@@ -105,7 +105,7 @@ export type BasicExtension<Lists extends "nested" | "flat" = "nested" | "flat"> 
  * opt-in.
  */
 export function defineBasicExtension(options: BasicExtensionOptions & { lists: "flat" }): BasicExtension<"flat">;
-export function defineBasicExtension(options?: BasicExtensionOptions & { lists?: "nested" }): BasicExtension<"nested">;
+export function defineBasicExtension(options?: BasicExtensionOptions & { lists?: "nested" | undefined }): BasicExtension<"nested">;
 export function defineBasicExtension(options?: BasicExtensionOptions): BasicExtension;
 export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard, lists = "nested" }: BasicExtensionOptions = {}) {
   const toggleTrigger = quoteTrigger === ">" ? null : ">";

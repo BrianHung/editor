@@ -153,7 +153,7 @@ export function headingPosOf(state: EditorState, heading: Heading): number | nul
 /** How `scrollToHeading` moves. */
 export interface ScrollToHeadingOptions {
   /** `"auto"`, a jump, or `"smooth"`; smooth is a jump when the reader prefers reduced motion. Default `"auto"`. */
-  behavior?: ScrollBehavior;
+  behavior?: ScrollBehavior | undefined;
 }
 
 /** The heading a table of contents last went to, and how it scrolls there. */

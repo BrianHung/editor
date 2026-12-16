@@ -119,7 +119,7 @@ const backspaceToHeading: Command = (state, dispatch) => {
 /** Options for `defineToggleHeading`. */
 export interface ToggleHeadingOptions {
   /** The arrow's name for screen readers. Shared with toggle lists: the first extension's holds. */
-  labels?: Partial<ToggleLabels>;
+  labels?: Partial<ToggleLabels> | undefined;
 }
 
 /**

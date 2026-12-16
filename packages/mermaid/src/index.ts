@@ -63,14 +63,14 @@ export type MermaidResult = { svg: string; error?: undefined } | { svg?: undefin
 /** Options for `renderMermaid`. */
 export interface RenderMermaidOptions {
   /** Loads Mermaid, so it is fetched only when a diagram first draws. Default `() => import("mermaid")`. */
-  load?: () => Promise<{ default: MermaidApi }>;
+  load?: (() => Promise<{ default: MermaidApi }>) | undefined;
   /** Mermaid's theme: `"default"`, `"dark"`, `"neutral"`. Default `"default"`. */
-  theme?: string;
+  theme?: string | undefined;
   /**
    * Cancels the render while it waits its turn (renders run one at a time): it then rejects with
    * `signal.reason`, as `fetch` does, and Mermaid never runs. One already drawing finishes.
    */
-  signal?: AbortSignal;
+  signal?: AbortSignal | undefined;
 }
 
 /** The part of Mermaid's API this package uses. */

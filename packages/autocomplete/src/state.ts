@@ -1,4 +1,4 @@
-import { changedMapping, defineEffect, effectsIn } from "@editor-components/core";
+import { changedMapping, defineEffect, effectsIn, type Filled } from "@editor-components/core";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
 import type { AutocompleteOptions } from "./config";
@@ -187,7 +187,7 @@ function takeAnswers(active: readonly Active[], answers: readonly Answer[], stat
 }
 
 /** The plugin state of a new editor: every source asked nothing, and no list. */
-export const initAutocomplete = (state: EditorState, read: (state: EditorState) => Required<AutocompleteOptions>): PluginState => ({
+export const initAutocomplete = (state: EditorState, read: (state: EditorState) => Filled<AutocompleteOptions>): PluginState => ({
   sources: read(state).sources,
   active: read(state).sources.map(() => inactive),
   open: null,
@@ -282,7 +282,7 @@ export function applyAutocomplete(
   value: PluginState,
   before: EditorState,
   state: EditorState,
-  read: (state: EditorState) => Required<AutocompleteOptions>,
+  read: (state: EditorState) => Filled<AutocompleteOptions>,
 ): PluginState {
   const kind = value.picked && tr.docChanged ? "mapped" : changeKind(tr, before);
   const picked = effectsIn(tr).some((effect) => effect.is(pickedEffect));

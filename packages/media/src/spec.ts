@@ -27,13 +27,13 @@ export interface MediaBlockSpec {
   /** The node's name: `"image"`. */
   name: string;
   /** The attribute that holds its source, empty while it waits for one. Default `"src"`. */
-  source?: string;
+  source?: string | undefined;
   /** Which files it takes, when pasted, dropped or chosen. None without it. */
-  accept?: (file: File) => boolean;
+  accept?: ((file: File) => boolean) | undefined;
   /** Where its files upload. Default: the app's (`defineMediaUpload`), else a `data:` URL. */
-  upload?: MediaUpload;
+  upload?: MediaUpload | undefined;
   /** The attributes a block takes from its file as it goes in (its name, size and type). */
-  fileAttrs?: (file: File) => Record<string, unknown>;
+  fileAttrs?: ((file: File) => Record<string, unknown>) | undefined;
   /**
    * How big a source is, loaded off the page: a file as it starts uploading, a link as it goes in.
    * The block stores the shape it gives as `aspectRatio` (and its width, when it has none, unless
@@ -41,31 +41,31 @@ export interface MediaBlockSpec {
    * measures it, in the editor's own document, and stops (answering null) when `signal` aborts:
    * the block or the editor went.
    */
-  measure?: (src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>;
+  measure?: ((src: string, options: MediaMeasureOptions) => Promise<MediaSize | null>) | undefined;
   /**
    * Leave a block's `width` unset as its file goes in, so it shows at the file's own width, no wider
    * than its column, until someone resizes it. Off by default: the width the file measured at is
    * stored, so the block keeps that size wherever the document is shown.
    */
-  naturalWidth?: boolean;
+  naturalWidth?: boolean | undefined;
   /** The attributes for a link given in its picker, or null when it doesn't take the link. */
-  link?: (url: string, state: EditorState) => Record<string, unknown> | null;
+  link?: ((url: string, state: EditorState) => Record<string, unknown> | null) | undefined;
   /**
    * Links other media blocks turn down come here: a video file given to an embed becomes a video,
    * a video site's page given to a video becomes an embed. Off by default.
    */
-  claimLinks?: boolean;
+  claimLinks?: boolean | undefined;
   /**
    * Whether a link pasted alone on an empty line is the address of a file this block shows (an
    * image's, a video's): it becomes the block, with the link as its source. See `pasteMediaURL`.
    */
-  fileURL?: (url: string) => boolean;
+  fileURL?: ((url: string) => boolean) | undefined;
   /**
    * A link pasted alone on an empty line that no block's `fileURL` takes: put in what it becomes
    * (an embed, or a link a menu offers to turn into one) and return true, or return false to leave
    * it to the text. See `pasteMediaURL`.
    */
-  pasteLink?: (view: EditorView, url: string) => boolean;
+  pasteLink?: ((view: EditorView, url: string) => boolean) | undefined;
 }
 
 /** The options `defineImage`, `defineVideo` and `defineFile` take for their files: `defineImage({ upload })`. */

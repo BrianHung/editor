@@ -27,7 +27,7 @@ export interface Peer {
    * (core's `recordTransactions`), as a view's `dispatchTransaction` records it. Show it each new state
    * with `view.updateState(peer.state)`.
    */
-  view?: EditorView;
+  view?: EditorView | undefined;
   /** Make an edit here, as the person would: dispatched as a view does (through the dispatch filters), plugins append to it, and it waits to be sent. */
   edit(make: (state: EditorState) => Transaction): void;
 }
@@ -49,13 +49,13 @@ export interface CollabPeersOptions {
    * y-prosemirror does, rather than as the steps that made it (prosemirror-collab). The selection is
    * kept where it was in the text, as y-prosemirror keeps it through relative positions.
    */
-  wholeDocument?: boolean;
+  wholeDocument?: boolean | undefined;
   /**
    * With `wholeDocument`, find kept positions (`keptPositions`) through the steps the change stands
    * for, as a binding that follows them does (y-prosemirror through relative positions). Default
    * true; false leaves them to `changedMapping`'s diff.
    */
-  findPositions?: boolean;
+  findPositions?: boolean | undefined;
 }
 
 /**

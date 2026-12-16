@@ -52,15 +52,15 @@ interface UseBlockHandle {
 declare function useBlockHandle(): UseBlockHandle;
 interface RootProps {
     value: UseBlockHandle;
-    children?: ReactNode;
+    children?: ReactNode | undefined;
 }
 declare function Root({ value, children }: RootProps): react.JSX.Element;
 interface AddProps extends PartProps<"button"> {
-    insertText?: string;
+    insertText?: string | undefined;
 }
 declare const Add: react.ForwardRefExoticComponent<Omit<AddProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 interface DragProps extends PartProps<"button"> {
-    render?: RenderProp<"button">;
+    render?: RenderProp<"button"> | undefined;
 }
 declare const Drag: react.ForwardRefExoticComponent<Omit<DragProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const parts_Add: typeof Add;

@@ -66,7 +66,7 @@ const REPLY = [
   "Then I can draft the first version.",
 ].join("\n");
 
-export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" }) {
+export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" | undefined }) {
   const { messages, send: reply, stop, streaming } = useConversation(view === "chat" ? CONVERSATION : [], REPLY);
   const send: StyleComposerProps["onSend"] = reply;
   // The newest message in view, as the reply grows.

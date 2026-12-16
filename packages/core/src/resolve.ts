@@ -74,11 +74,11 @@ export interface ResolvedExtension<Nodes extends string = string, Marks extends 
 /** Options for `resolveExtension`. */
 export interface ResolveExtensionOptions {
   /** The schema to use, which must hold the tree's nodes and marks. Made from them by default. */
-  schema?: Schema;
+  schema?: Schema | undefined;
   /** What each compartment holds, where it isn't what the tree gives it. */
-  compartments?: ReadonlyMap<CompartmentRef, Extension>;
+  compartments?: ReadonlyMap<CompartmentRef, Extension> | undefined;
   /** A state of the editor being reconfigured, whose plugins are reused where their parts are unchanged. */
-  state?: EditorState;
+  state?: EditorState | undefined;
 }
 
 type Bindings = Readonly<Record<string, Command | null>>;

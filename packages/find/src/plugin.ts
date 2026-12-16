@@ -72,7 +72,7 @@ function regexError(source: string): string | null {
 function update(
   state: EditorState,
   prev: PluginState,
-  change: Partial<Omit<PluginState, "options" | "error">> & { options?: Partial<FindOptions> },
+  change: Partial<Omit<PluginState, "options" | "error">> & { options?: Partial<FindOptions> | undefined },
 ): Transaction {
   const options = { ...prev.options, ...change.options };
   const next: PluginState = { ...prev, ...change, options, error: null };

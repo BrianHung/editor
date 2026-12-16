@@ -8,9 +8,9 @@ export { BookmarkView, EmbedLabels, EmbedView } from "./view";
 /** Options for `defineEmbedViews`. */
 export interface EmbedViewsOptions {
   /** The view of an embed; `EmbedView` by default. */
-  component?: ComponentType<NodeViewComponentProps>;
+  component?: ComponentType<NodeViewComponentProps> | undefined;
   /** The view of a bookmark; `BookmarkView` by default. */
-  bookmark?: ComponentType<NodeViewComponentProps>;
+  bookmark?: ComponentType<NodeViewComponentProps> | undefined;
 }
 
 /** Embeds and bookmarks drawn with React, by `EmbedView` and `BookmarkView` or views of your own. */

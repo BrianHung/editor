@@ -30,7 +30,7 @@ export interface LinkPopoverOptions {
    * False: it opens only to edit (⌘K, or Edit on a link's card), and a link is shown only by the
    * card the pointer opens (`useLinkPreview`).
    */
-  atCursor?: boolean;
+  atCursor?: boolean | undefined;
 }
 
 type Range = { from: number; to: number };

@@ -455,7 +455,7 @@ export interface CommentsOptions {
    * `addComment` or `removeComment`. Never for another peer's edit, which moves the anchors here
    * too but is that peer's to report, and never for `setComments`, which loads what the app has.
    */
-  onChange?: (comments: readonly CommentRange[]) => void;
+  onChange?: ((comments: readonly CommentRange[]) => void) | undefined;
 }
 
 /**

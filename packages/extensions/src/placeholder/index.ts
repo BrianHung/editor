@@ -8,12 +8,12 @@ export interface PlaceholderOptions {
   /** The text, or a function of the empty block ("Heading 1" on an empty heading). */
   text: string | ((block: { type: string; attrs: Record<string, unknown> }, state: EditorState) => string | null);
   /** Where it shows: only when the whole document is empty, or on whichever empty block has the cursor. */
-  strategy?: "doc" | "block";
+  strategy?: "doc" | "block" | undefined;
   /**
    * Mark the empty block with `data-placeholder` for CSS to draw. On by default; off, the placeholder
    * is only the editor's `aria-placeholder`, for an app that draws its own.
    */
-  decoration?: boolean;
+  decoration?: boolean | undefined;
 }
 
 /** The placeholder of the document's one empty block, or null when the document has text. */

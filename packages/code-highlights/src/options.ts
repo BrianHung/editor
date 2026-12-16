@@ -12,7 +12,7 @@ export interface CodeTheme {
   /** Its editor colors and syntax styles. */
   readonly style: object;
   /** Colors as CSS variables: `true`, or the prefix and fallbacks of each (`cssVariablesTheme`'s). */
-  readonly cssVariables?: true | object;
+  readonly cssVariables?: true | object | undefined;
 }
 
 /** One language's lexer, as `@pierre/highlights/langs/<name>` exports it. */
@@ -26,8 +26,8 @@ export interface CodeLexer {
 /** How the highlighter highlights: one theme (`theme`), or several in CSS variables (`themes`, `defaultColor`). Themes go to it as they are. */
 export interface HighlightsOptions {
   readonly theme?: unknown;
-  readonly themes?: Readonly<Record<string, unknown>>;
-  readonly defaultColor?: string | false;
+  readonly themes?: Readonly<Record<string, unknown>> | undefined;
+  readonly defaultColor?: string | false | undefined;
 }
 
 /** `HighlightsOptions` for one language. */
@@ -39,19 +39,19 @@ export interface LanguageOptions extends HighlightsOptions {
 export interface HighlightedToken {
   readonly content: string;
   readonly offset: number;
-  readonly color?: string;
+  readonly color?: string | undefined;
   /** Shiki's flags: italic 1, bold 2, underline 4, strikethrough 8. */
-  readonly fontStyle?: number;
+  readonly fontStyle?: number | undefined;
   /** Its whole style, with several themes. */
-  readonly htmlStyle?: Readonly<Record<string, string>>;
+  readonly htmlStyle?: Readonly<Record<string, string>> | undefined;
 }
 
 /** Code highlighted whole: each line's tokens, and the colors around them. */
 export interface HighlightedCode {
   readonly tokens: readonly (readonly HighlightedToken[])[];
-  readonly fg?: string;
-  readonly bg?: string;
-  readonly rootStyle?: string;
+  readonly fg?: string | undefined;
+  readonly bg?: string | undefined;
+  readonly rootStyle?: string | undefined;
 }
 
 /** A position in the live tokenizer's text, by line and UTF-16 column. */
@@ -71,7 +71,7 @@ export interface TextEdit {
  * is, so that its constructor, whose options name Pierre's own theme types, compares with this one.
  */
 export declare class LiveTokenizer {
-  constructor(options: LanguageOptions & { readonly code?: string });
+  constructor(options: LanguageOptions & { readonly code?: string | undefined });
   /** Apply `edits`, saying which lines, as numbered after them, were tokenized again. */
   applyEdits(edits: readonly TextEdit[]): { readonly lineChanges: readonly { readonly newStartLine: number; readonly newEndLine: number }[] };
   getLineTokens(line: number): { readonly tokens: readonly HighlightedToken[] };
@@ -94,7 +94,7 @@ export interface CodeHighlighter {
 export const withLanguage = (options: HighlightsOptions, lang: string): LanguageOptions => ({ ...options, lang });
 
 /** The highlighter as the module is, with the light and dark themes it brings. */
-export type WithDefaultThemes = CodeHighlighter & { readonly pierreLight?: CodeTheme; readonly pierreDark?: CodeTheme };
+export type WithDefaultThemes = CodeHighlighter & { readonly pierreLight?: CodeTheme | undefined; readonly pierreDark?: CodeTheme | undefined };
 
 /** Pierre's options for `theme`: one theme, or a light and a dark one in one `light-dark()` color. */
 export function optionsOf(theme: CodeTheme | { light: CodeTheme; dark: CodeTheme }): HighlightsOptions {
@@ -115,17 +115,17 @@ export interface CodeHighlightsOptions {
    * language arrives (about 20 KB, not the whole module). `highlights` then loads while the browser
    * is idle, or as soon as the cursor is in code; a read-only editor never fetches it.
    */
-  loadLanguage?: (name: string) => Promise<CodeLexer | { default: CodeLexer }>;
+  loadLanguage?: ((name: string) => Promise<CodeLexer | { default: CodeLexer }>) | undefined;
   /**
    * The colors: one theme, or a light and a dark one in one `light-dark()` color, so the page's
    * `color-scheme` picks one and switching needs no re-highlight. By default the highlighter's own
    * light and dark themes. `cssVariablesTheme` colors each token with a `--editor-code-*` variable.
    */
-  theme?: CodeTheme | { light: CodeTheme; dark: CodeTheme };
+  theme?: CodeTheme | { light: CodeTheme; dark: CodeTheme } | undefined;
   /**
    * The language to highlight a code block that has none in, from its code, or null to leave it
    * plain: for a box whose fences name no language, highlighted as what it looks like. The block's
    * `language` stays empty. Called again as the code changes.
    */
-  guessLanguage?: (code: string) => string | null;
+  guessLanguage?: ((code: string) => string | null) | undefined;
 }

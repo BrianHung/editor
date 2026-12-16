@@ -31,8 +31,8 @@ export interface AutomergeCursor {
 
 /** What `defineAutomergeCursors` reads from presence: each person's `user` and `cursor` channels. */
 export interface AutomergeCursorPresence {
-  user?: { name: string; color: string };
-  cursor?: AutomergeCursor | null;
+  user?: { name: string; color: string } | undefined;
+  cursor?: AutomergeCursor | null | undefined;
 }
 
 /**
@@ -51,8 +51,8 @@ export interface AutomergePresence {
 
 /** What a presence event says: an `update` names the peer and the channel it changed. */
 export interface AutomergePresenceEvent {
-  peerId?: string;
-  channel?: string;
+  peerId?: string | undefined;
+  channel?: string | undefined;
   value?: unknown;
 }
 
@@ -72,9 +72,9 @@ export interface AutomergeCursorsOptions {
   /** automerge-repo's `Presence` for the document (started by the app). */
   presence: AutomergePresence;
   /** Who is at this editor, broadcast on the `user` channel. Leave it out if the app broadcasts it. */
-  user?: { name: string; color: string };
+  user?: { name: string; color: string } | undefined;
   /** How long, in ms, a caret's name stays after its person last moved or typed. Default 3000. */
-  idleAfter?: number;
+  idleAfter?: number | undefined;
 }
 
 /** Where the text is: the handle, the path to it, and the adapter, as given to `syncPlugin`. */

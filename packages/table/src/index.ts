@@ -144,7 +144,8 @@ function intoCellOnDrop(view: EditorView, event: DragEvent, slice: Slice, moved:
 
 const nodes = tableNodes({ tableGroup: "block", cellContent: "inline*", cellAttributes: {} });
 for (const name of ["table_cell", "table_header"] as const) {
-  nodes[name].parseDOM = nodes[name].parseDOM?.map((rule) => ({ ...rule, contentElement: cellContent }));
+  const rules = nodes[name].parseDOM;
+  if (rules) nodes[name].parseDOM = rules.map((rule) => ({ ...rule, contentElement: cellContent }));
 }
 
 /** Options for `insertTable`. */
@@ -152,7 +153,7 @@ export interface InsertTableOptions {
   rows: number;
   columns: number;
   /** The first row is header cells (`table_header`). Default false. */
-  headerRow?: boolean;
+  headerRow?: boolean | undefined;
 }
 
 /**
@@ -271,11 +272,11 @@ const arrowOut =
 /** Options for `defineTable`. */
 export interface TableOptions {
   /** Columns can be resized by dragging the border at their right. Default true. */
-  resizable?: boolean;
+  resizable?: boolean | undefined;
   /** The narrowest a dragged column gets, in pixels. Default 32. */
-  minColumnWidth?: number;
+  minColumnWidth?: number | undefined;
   /** A header row stays in view while the rest of a long table scrolls under it. Default true. */
-  stickyHeader?: boolean;
+  stickyHeader?: boolean | undefined;
 }
 
 /**

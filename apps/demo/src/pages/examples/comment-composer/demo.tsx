@@ -51,7 +51,7 @@ interface Comment {
   id: number;
   text: string;
   /** The comment as written, to edit it with its marks and mentions. */
-  doc?: Node;
+  doc?: Node | undefined;
 }
 
 /** A comment written before the page loaded, as a document. */

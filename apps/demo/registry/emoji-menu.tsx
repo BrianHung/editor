@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  * the `:` completions to the editor while it is mounted. Needs `defineEmoji()`. It waits for two
  * characters after the colon, and stays closed while nothing matches.
  */
-export function EmojiMenu({ className }: { className?: string }) {
+export function EmojiMenu({ className }: { className?: string | undefined }) {
   useEmojiCompletions();
   const { query } = useAutocomplete();
   return (

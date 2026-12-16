@@ -17,7 +17,7 @@ export interface RootProps {
   /** What `useBlockHandle()` returns, for the parts inside. */
   value: UseBlockHandle;
   /** The parts. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 /**
@@ -44,7 +44,7 @@ export interface AddProps extends PartProps<"button"> {
    * Text typed into the new block, as a person would type it: `"/"` opens a slash menu on it.
    * Nothing by default.
    */
-  insertText?: string;
+  insertText?: string | undefined;
 }
 
 /**
@@ -85,7 +85,7 @@ export interface DragProps extends PartProps<"button"> {
    * What to render instead of a `<button>`, as Base UI's `render`: the trigger of the block's menu
    * (`<Menu.Trigger />`), so the same button drags and opens it.
    */
-  render?: RenderProp<"button">;
+  render?: RenderProp<"button"> | undefined;
 }
 
 /**

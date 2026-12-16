@@ -6,7 +6,7 @@ import { useKatex } from "./use-katex";
 import { useMathLabels } from "./labels";
 
 /** A node view's props, with the open equation's node decoration (`data-editing`) merged in. */
-export type MathViewProps = Omit<NodeViewComponentProps, "ref"> & { "data-editing"?: MathEditMode };
+export type MathViewProps = Omit<NodeViewComponentProps, "ref"> & { "data-editing"?: MathEditMode | undefined };
 
 /**
  * What an equation shows, and its state as `data-*`. The source is the node's text, in

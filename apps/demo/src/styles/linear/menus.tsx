@@ -19,16 +19,16 @@ import { Avatar } from "../kit";
 import { people } from "../people";
 
 /** A heading's glyph, H with its level below: type, not an icon. */
-function HeadingGlyph({ level, className }: { level: number; className?: string }) {
+function HeadingGlyph({ level, className }: { level: number; className?: string | undefined }) {
   return (
     <span className={`flex items-baseline justify-center font-semibold text-[12px] leading-none ${className ?? ""}`}>
       H<span className="text-[7px]">{level}</span>
     </span>
   );
 }
-const H1 = ({ className }: { className?: string }) => <HeadingGlyph level={1} className={className} />;
-const H2 = ({ className }: { className?: string }) => <HeadingGlyph level={2} className={className} />;
-const H3 = ({ className }: { className?: string }) => <HeadingGlyph level={3} className={className} />;
+const H1 = ({ className }: { className?: string | undefined }) => <HeadingGlyph level={1} className={className} />;
+const H2 = ({ className }: { className?: string | undefined }) => <HeadingGlyph level={2} className={className} />;
+const H3 = ({ className }: { className?: string | undefined }) => <HeadingGlyph level={3} className={className} />;
 
 type Group = "Headings" | "Lists" | "Media" | "Blocks";
 // Linear's groups have no headings, only a line between them.
@@ -38,7 +38,7 @@ const GROUPS: Group[] = ["Headings", "Lists", "Media", "Blocks"];
  * The `/` menu's block types, in Linear's order and groups, in its words where they differ from the
  * type's, each with the Markdown that makes it (the type's, or Linear's own).
  */
-const LINEAR_BLOCKS: Readonly<Record<string, { group: Group; label?: string; markdown?: string; icon?: EditorIcon }>> = {
+const LINEAR_BLOCKS: Readonly<Record<string, { group: Group; label?: string | undefined; markdown?: string | undefined; icon?: EditorIcon | undefined }>> = {
   "heading-1": { group: "Headings", icon: H1 },
   "heading-2": { group: "Headings", icon: H2 },
   "heading-3": { group: "Headings", icon: H3 },

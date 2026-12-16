@@ -1,4 +1,4 @@
-import { skipHistory, addEffects } from "@editor-components/core";
+import { addEffects, type Filled, skipHistory } from "@editor-components/core";
 import type { EditorState, PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { Announcer } from "./announce";
@@ -31,7 +31,7 @@ export class CompletionView implements PluginView {
 
   constructor(
     private readonly view: EditorView,
-    private readonly read: (state: EditorState) => Required<AutocompleteOptions>,
+    private readonly read: (state: EditorState) => Filled<AutocompleteOptions>,
   ) {
     this.update();
   }

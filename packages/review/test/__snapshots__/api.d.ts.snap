@@ -22,7 +22,7 @@ declare function defineReview(): Extension<never, never>;
 declare function showReview(before: Content): Command;
 declare const hideReview: Command;
 interface SuggestionsOptions {
-    generateId?: () => string;
+    generateId?: (() => string) | undefined;
 }
 declare function defineSuggestions({ generateId }?: SuggestionsOptions): Extension<never, "insertion" | "deletion" | "modification">;
 declare const proposeEdit: (command: Command) => Command;

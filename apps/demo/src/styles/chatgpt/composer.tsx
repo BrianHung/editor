@@ -77,9 +77,9 @@ export function ChatGPTComposer({
   voiceWhenEmpty = false,
   children,
 }: StyleComposerProps & {
-  menuSide?: "top" | "bottom";
+  menuSide?: "top" | "bottom" | undefined;
   /** Start Voice in Send's place while the box is empty and no tool is on, as some of ChatGPT's accounts have. Default false. */
-  voiceWhenEmpty?: boolean;
+  voiceWhenEmpty?: boolean | undefined;
 }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const [tool, setTool] = useState<Tool | null>(null);

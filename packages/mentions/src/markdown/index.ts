@@ -5,7 +5,7 @@ import { dataAttr, mentionText, OPTIONAL } from "#internal";
 /** Options for `defineMentionsMarkdown`. */
 export interface MentionsMarkdownOptions {
   /** How each kind reads as text, as `defineMentions` was given. Default `defaultMentionKinds`. */
-  kinds?: Record<string, MentionKind>;
+  kinds?: Record<string, MentionKind> | undefined;
 }
 
 const element = htmlElement("html_mention", (tag, attrs) => tag === "span" && attrs["data-node"] === "mention", { atom: true });

@@ -7,7 +7,7 @@ import { nodeType } from "../utils/schema";
 /** Options for `defineBlockquote`. */
 export interface BlockquoteOptions {
   /** What typing makes a quote: Markdown's `> ` by default, or `" ` where `> ` makes a toggle list. */
-  trigger?: ">" | '"';
+  trigger?: ">" | '"' | undefined;
 }
 
 /** Wrap the selection in a quote, or lift it out of one: ⌘⇧9. Move it with `toggleBlockquote.bind(keys)`. */

@@ -46,9 +46,9 @@ export function ColorSwatch({
   background,
   letter = color != null || background === undefined,
 }: {
-  color?: string | null;
-  background?: string | null;
-  letter?: boolean;
+  color?: string | null | undefined;
+  background?: string | null | undefined;
+  letter?: boolean | undefined;
 }) {
   const tint = background ?? color;
   return (
@@ -110,7 +110,7 @@ export const colorName = ({ kind, color }: PickedColor, palette: Palette = defau
 
 export interface ColorItemsProps {
   /** The colors to offer, in order. Default `palette` from color-palette. */
-  palette?: Palette;
+  palette?: Palette | undefined;
   /** The current text color, or null for none (or a mix). */
   text: string | null;
   /** The current background, or null for none (or a mix). */
@@ -120,7 +120,7 @@ export interface ColorItemsProps {
   /** Called with the background picked: a palette's name, or null for the default. */
   onBackground: (color: string | null) => void;
   /** Shown first, under "Last used", when given and not empty: the color picked last, with ⌘⇧H, which applies it (`defineLastColorKey`). */
-  recent?: PickedColor[];
+  recent?: PickedColor[] | undefined;
 }
 
 const DEFAULT = "default";
@@ -191,11 +191,11 @@ export function useSelectionColors() {
 
 export interface ColorMenuProps {
   /** The colors to offer, in order. Default `palette` from color-palette. */
-  palette?: Palette;
+  palette?: Palette | undefined;
   /** Classes for the trigger: a toolbar's button. */
-  className?: string;
+  className?: string | undefined;
   /** Spread on the popup when the menu opens from a bubble toolbar (`useBubbleMenu().partProps`). */
-  partProps?: object;
+  partProps?: object | undefined;
 }
 
 /**

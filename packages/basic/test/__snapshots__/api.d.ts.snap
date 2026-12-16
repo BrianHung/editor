@@ -5,12 +5,12 @@ import { ClipboardOptions } from "@editor-components/extensions/clipboard";
 import { CodeBlockOptions } from "@editor-components/code-block";
 import { ColorOptions } from "@editor-components/extensions/color";
 interface BasicExtensionOptions {
-    quoteTrigger?: "\"" | ">";
-    codeBlock?: CodeBlockOptions;
-    blockKeys?: BlockKeysOptions;
-    color?: ColorOptions;
-    clipboard?: ClipboardOptions;
-    lists?: "nested" | "flat";
+    quoteTrigger?: "\"" | ">" | undefined;
+    codeBlock?: CodeBlockOptions | undefined;
+    blockKeys?: BlockKeysOptions | undefined;
+    color?: ColorOptions | undefined;
+    clipboard?: ClipboardOptions | undefined;
+    lists?: "nested" | "flat" | undefined;
 }
 declare const blocksBeforeLists: () => Extension<"doc" | "text" | "paragraph" | "heading", never>;
 declare const rest: ({ quoteTrigger, codeBlock, blockKeys, color, clipboard }: Omit<BasicExtensionOptions, "lists">) => Extension<"toggle_heading" | "blockquote" | "code_block" | "code_figure" | "code_caption" | "horizontal_rule" | "hard_break", "color" | "code" | "strong" | "em" | "underline" | "strike" | "subscript" | "superscript" | "link">;
@@ -22,7 +22,7 @@ declare function defineBasicExtension(options: BasicExtensionOptions & {
     lists: "flat";
 }): BasicExtension<"flat">;
 declare function defineBasicExtension(options?: BasicExtensionOptions & {
-    lists?: "nested";
+    lists?: "nested" | undefined;
 }): BasicExtension<"nested">;
 declare function defineBasicExtension(options?: BasicExtensionOptions): BasicExtension;
 export { type BasicExtension, type BasicExtensionOptions, defineBasicExtension };

@@ -40,30 +40,30 @@ export type MessageBlock = "list" | "quote" | "code" | "heading";
 
 export interface MessageOptions {
   /** Options for `defineMentions`: more kinds (`channel`), what Backspace after one does. */
-  mentions?: MentionsOptions;
+  mentions?: MentionsOptions | undefined;
   /**
    * The blocks it holds, beyond paragraphs: lists, quotes and code by default. A block left out isn't
    * in the schema, so neither its Markdown shortcut (`- `, `> `, ```` ``` ````, `# `) nor its `/` item
    * is there, and pasted ones come in as paragraphs.
    */
-  blocks?: readonly MessageBlock[];
+  blocks?: readonly MessageBlock[] | undefined;
   /** Options for its code blocks (`defineCodeBlock`). */
-  code?: CodeBlockOptions;
+  code?: CodeBlockOptions | undefined;
   /**
    * The keys out of a code block, which a box wants, as its line key (Enter, or Shift+Enter where
    * Enter sends) is a new line in one: `leaveCodeOnTripleEnter()`, `leaveCodeOnClosingFence()` or
    * `leaveCodeOnArrowDown()`. Default the first and the last, as most editors.
    */
-  leaveCode?: Extension<never, never>;
+  leaveCode?: Extension<never, never> | undefined;
   /** Options for `defineHistory`: undo a word at a time (`groupWords`). */
-  history?: HistoryOptions;
+  history?: HistoryOptions | undefined;
   /** How a pasted table comes in where the schema has no tables: a Markdown table (the default), or tab-separated `"lines"`. */
-  tableText?: TableText;
+  tableText?: TableText | undefined;
   /**
    * What typed around text formats it: Markdown's (the default), `**bold**` and `*italic*` or
    * `_italic_`; or `"chat"`, as chat apps write it, `*bold*` and `_italic_`. `~strike~` and `` `code` `` either way.
    */
-  inlineSyntax?: "markdown" | "chat";
+  inlineSyntax?: "markdown" | "chat" | undefined;
 }
 
 /**
@@ -112,14 +112,14 @@ export function defineMessage({
 
 export interface MessageComposerProps extends ComponentProps<typeof ComposerPrimitive.Root> {
   /** Which side menus open on: above the box (`top`), for one at the bottom of its window, or below the line (`bottom`). */
-  menuSide?: "top" | "bottom";
+  menuSide?: "top" | "bottom" | undefined;
   /** Whether `:` offers emoji. Default true. */
-  emoji?: boolean;
+  emoji?: boolean | undefined;
   /**
    * Whether the box sits under a conversation, as a reply box (`data-docked`): its text then scrolls
    * past --editor-composer-docked-max-height, where a style sets one.
    */
-  docked?: boolean;
+  docked?: boolean | undefined;
 }
 
 /**
@@ -334,11 +334,11 @@ const Attachments = forwardRef<ComponentRef<typeof ComposerPrimitive.Attachments
 
 interface AttachmentCardProps extends ComponentProps<typeof ComposerPrimitive.Attachment> {
   /** Before the name, for a file that isn't an image: a file's tile by default; null for none. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** Under the name: its size, or what else says what it is. */
   meta: ReactNode;
   /** A button of its own, after the name. */
-  action?: ReactNode;
+  action?: ReactNode | undefined;
 }
 
 const FILE_TILE = (
@@ -407,11 +407,11 @@ const Attachment = forwardRef<ComponentRef<typeof ComposerPrimitive.Attachment>,
 
 export interface PastedAttachmentProps extends ComponentProps<typeof ComposerPrimitive.Attachment> {
   /** Before the name: a file's tile by default; null for none. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** Under the name: "Pasted · N lines" by default. */
-  meta?: ReactNode;
+  meta?: ReactNode | undefined;
   /** After the name: Edit, which puts the text back, by default; a style's own (`ComposerPrimitive.AttachmentEdit`) in its place, or null for none. */
-  action?: ReactNode;
+  action?: ReactNode | undefined;
 }
 
 /**
@@ -451,7 +451,7 @@ const PastedAttachment = forwardRef<ComponentRef<typeof ComposerPrimitive.Attach
 
 export interface MessageComposerSendProps extends ComponentProps<typeof ComposerPrimitive.Send> {
   /** In send's place while there is nothing to send: a voice button. */
-  idle?: ReactNode;
+  idle?: ReactNode | undefined;
 }
 
 const SEND =

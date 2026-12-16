@@ -29,7 +29,7 @@ export interface TypographyOptions {
    * The groups of replacements it makes. Default `defaultTypographyRules`;
    * `[...defaultTypographyRules, "guillemets"]` adds one, and a filter of them leaves one out.
    */
-  rules?: readonly TypographyRule[];
+  rules?: readonly TypographyRule[] | undefined;
 }
 
 const replacements = (pairs: [RegExp, string][]) => pairs.map(([pattern, to]) => new InputRule(pattern, to, { inCodeMark: false }));

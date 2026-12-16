@@ -31,8 +31,8 @@ interface RootSpec {
 }
 
 /** Whether a decoration's spec is a token's, or a block's root. */
-const isToken = (spec: { highlights?: string }) => spec.highlights === "token";
-export const isRoot = (spec: { highlights?: string }) => spec.highlights === "root";
+const isToken = (spec: { highlights?: string | undefined }) => spec.highlights === "token";
+export const isRoot = (spec: { highlights?: string | undefined }) => spec.highlights === "root";
 /** The `Block` a block's node decoration carries; null for one painted before Pierre. */
 export const blockOf = (root: Decoration | undefined): Block | null => root?.spec.block ?? null;
 
@@ -77,7 +77,7 @@ export interface Highlighter {
   readonly pierre: CodeHighlighter;
   readonly theme: Theme;
   readonly tokenizers: Tokenizers;
-  readonly guess?: GuessLanguage;
+  readonly guess?: GuessLanguage | undefined;
 }
 
 /**

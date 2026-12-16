@@ -26,9 +26,9 @@ export interface UseCodeLanguageMenu {
 /** Options for `useCodeLanguageMenu`. */
 export interface UseCodeLanguageMenuOptions {
   /** What the menu offers. Default `codeLanguages`. */
-  languages?: readonly CodeLanguage[];
+  languages?: readonly CodeLanguage[] | undefined;
   /** Hears each choice, to start the next block in it. */
-  onPick?: (language: string) => void;
+  onPick?: ((language: string) => void) | undefined;
 }
 
 /** The language menu open in the nearest `<Editor.Root>`. */

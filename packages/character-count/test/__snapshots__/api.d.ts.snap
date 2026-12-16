@@ -12,8 +12,8 @@ declare function countText(doc: Node, range?: {
 }): CharacterCount;
 declare function selectionCountOf(state: EditorState): CharacterCount;
 interface CharacterCountOptions {
-    maxCharacters?: number;
-    maxWords?: number;
+    maxCharacters?: number | undefined;
+    maxWords?: number | undefined;
 }
 interface CharacterCountState extends CharacterCount {
     selection: CharacterCount | null;

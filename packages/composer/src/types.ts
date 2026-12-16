@@ -80,13 +80,13 @@ export interface ComposerOptions extends ComposerConfig {
    * A tray of files that go with the message: files pasted or dropped go to it, and
    * `addAttachments(files)` adds them. The message can be sent with no text once each has uploaded.
    */
-  attachments?: boolean;
+  attachments?: boolean | undefined;
   /**
    * Mark the empty box's block with the placeholder, as `data-placeholder`, for CSS to draw. On by
    * default; off, the placeholder is only the text's `aria-placeholder` (and `Composer.Content`'s
    * name), for a box that draws its own (`[data-slot=composer][data-empty]`).
    */
-  placeholderDecoration?: boolean;
+  placeholderDecoration?: boolean | undefined;
 }
 
 /**
@@ -99,30 +99,30 @@ export interface ComposerHandlers {
    * Called with the message. Return a promise to hold the box pending until it settles: send is off
    * while it is. A message that fails comes back into the box if the box is empty again (no text, no files) and it wasn't an edit.
    */
-  onSend?: (message: SentMessage) => unknown;
+  onSend?: ((message: SentMessage) => unknown) | undefined;
   /**
    * Called with the reason when a send is refused (`sendRules`): the send key, the Send button or
    * `send()` was pressed with a message a rule holds back. Say why here (a toast); the rule itself
    * only answers.
    */
-  onRefused?: (reason: string) => void;
+  onRefused?: ((reason: string) => void) | undefined;
   /** Called by `cancelEdit`, which Escape runs while editing: leave without saving. */
-  onCancel?: () => void;
+  onCancel?: (() => void) | undefined;
   /**
    * Called by `editLastMessage`, which ↑ runs in an empty box with `editLastOnArrowUp()`: open your
    * last message to edit. Without it, ↑ moves the caret as ever.
    */
-  onEditLast?: () => void;
+  onEditLast?: (() => void) | undefined;
   /** Called by `stopReply`, the Stop button's, while a reply streams: stop it. */
-  onStop?: () => void;
+  onStop?: (() => void) | undefined;
   /** Takes the files pasted or dropped in the box, for an app that keeps files itself. Without it, they go to the tray, or to the editor. */
-  onFiles?: (files: File[]) => void;
+  onFiles?: ((files: File[]) => void) | undefined;
   /**
    * Uploads each file put in the tray, as `defineMediaUpload`'s does a media block's: it calls
    * `onProgress`, stops when `signal` aborts (the file was removed, or the box closed), and gives back
    * where the file went. Without it, a file is ready as soon as it is attached.
    */
-  upload?: MediaUpload;
+  upload?: MediaUpload | undefined;
 }
 
 /** What `composerOf` reads. */
@@ -145,14 +145,14 @@ export interface ComposerConfig {
    * Editing a message already sent: sending saves it, and the text stays while the save lands, for
    * the app to close the box; Escape cancels.
    */
-  editing?: boolean;
+  editing?: boolean | undefined;
   /**
    * Shown while the box is empty: its `aria-placeholder`, and `data-placeholder` on its block unless
    * `defineComposer({ placeholderDecoration: false })`; null shows none.
    */
-  placeholder?: string | null;
+  placeholder?: string | null | undefined;
   /** A reply to the conversation is coming in: nothing sends until it ends, and `stopReply` calls `onStop`. */
-  streaming?: boolean;
+  streaming?: boolean | undefined;
 }
 
 /** A rule in `sendRules`: why the message can't go, or null. */

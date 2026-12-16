@@ -11,7 +11,7 @@ import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMed
 export type RootProps = Omit<NodeViewComponentProps, "nodeProps"> &
   MediaBlockOptions & {
     /** Taken off the node view's props, so the `<figure>` doesn't get it; `Caption` shows the placeholder. */
-    "data-placeholder"?: string;
+    "data-placeholder"?: string | undefined;
   };
 
 /**
@@ -56,7 +56,7 @@ export const Root = forwardRef<HTMLElement, RootProps>(function MediaBlockRoot(
 /** Props for `MediaBlock.Frame`. */
 export interface FrameProps extends PartProps<"div"> {
   /** Pressing it selects the block, unless the press is on a button, a link or a resize handle. Default true. */
-  selectOnPress?: boolean;
+  selectOnPress?: boolean | undefined;
 }
 
 /**
@@ -255,7 +255,7 @@ function hostOf(src: string | null | undefined): string | null {
 /** Props for `MediaBlock.Caption`. */
 export interface CaptionProps extends PartProps<"figcaption"> {
   /** Shown while the cursor is in an empty caption. Default `MediaLabels`' caption. */
-  placeholder?: string;
+  placeholder?: string | undefined;
 }
 
 /**

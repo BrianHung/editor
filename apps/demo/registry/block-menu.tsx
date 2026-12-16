@@ -3,7 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { blockIdOf, findBlock } from "@editor-components/block-ids";
 import { codeBlockAttrsOf, codeLanguages, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
-import { defineKeymap, isDOMElement, sequence } from "@editor-components/core";
+import { defineKeymap, type Filled, isDOMElement, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf, type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
@@ -103,7 +103,7 @@ export interface BlockMenuState {
   /** What was typed in the menu's search field. */
   query: string;
   /** Props for each submenu's popup, so the pointer moving onto one keeps the handle. */
-  submenuProps?: object;
+  submenuProps?: object | undefined;
   /** Where an action wants focus once the menu closes (a new caption), for the menu's `finalFocus`. */
   focusAfter: { current: (() => HTMLElement | null) | null };
 }
@@ -122,7 +122,7 @@ export function useBlockMenu(): BlockMenuState {
  * `filter.root` on `EditorMenu`, call `focus.onOpenChange` from its `onOpenChange`, and give
  * `provider` to `BlockMenuContext` around the menu's content (`BlockMenuContent`).
  */
-export function useBlockMenuState({ block, open, submenuProps }: { block: BlockRange | null; open: boolean; submenuProps?: object }) {
+export function useBlockMenuState({ block, open, submenuProps }: { block: BlockRange | null; open: boolean; submenuProps?: object | undefined }) {
   const focus = useMenuFocus();
   const filter = useMenuFilter();
   const focusAfter = useRef<(() => HTMLElement | null) | null>(null);
@@ -174,7 +174,7 @@ export interface LastEdited {
   /** Who: a person's or an agent's name. */
   name: string;
   /** A picture beside the name: an `<img>` or initials. */
-  avatar?: ReactNode;
+  avatar?: ReactNode | undefined;
   /** When, as it should read: "Today at 5:03 PM". */
   when: string;
 }
@@ -182,23 +182,23 @@ export interface LastEdited {
 /** What ⌘⌃L, ⌘⇧M and ⌘⇧⌥X do: the block's address, and the host's comment and suggestion. */
 export interface BlockMenuKeysOptions {
   /** The address of a block, from its id (`defineBlockIds`): this page with `#id` by default. */
-  linkTo?: (id: string) => string;
+  linkTo?: ((id: string) => string) | undefined;
   /** Comment on the block (⌘⇧M): open the host's thread, say with `addComment` from @editor-components/comments. */
-  onComment?: (block: BlockRange, view: EditorView) => void;
+  onComment?: ((block: BlockRange, view: EditorView) => void) | undefined;
   /** Suggest edits to the block (⌘⇧⌥X), as the host's review does them. */
-  onSuggestEdits?: (block: BlockRange) => void;
+  onSuggestEdits?: ((block: BlockRange) => void) | undefined;
 }
 
 /** What a host adds to a block's menu. Every option is optional; an action without one is left out. */
 export interface BlockMenuItemsProps extends BlockMenuKeysOptions {
   /** Who last edited the block, for the menu's footer. */
-  lastEdited?: (block: BlockRange) => LastEdited | null;
+  lastEdited?: ((block: BlockRange) => LastEdited | null) | undefined;
   /** The colors Color offers. Default `palette` from color-palette. */
-  palette?: Palette;
+  palette?: Palette | undefined;
   /** Rows for Move up and Move down, which ⌘⇧↑ and ⌘⇧↓ do anyway. Default true. */
-  moveRows?: boolean;
+  moveRows?: boolean | undefined;
   /** More actions in their own group: "Move to", "Ask AI". `EditorMenuItem`s; `useBlockMenu().block` is the block. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }
 
 const defaultLink = (id: string) => `${location.origin}${location.pathname}${location.search}#${id}`;
@@ -436,7 +436,7 @@ function TurnIntoSubmenu({ block, kinds, current }: { block: BlockRange } & Bloc
 }
 
 /** Color ▸, or while searching the colors as rows of their own, "Brown text" and "Brown background", as Notion's are. */
-function ColorSubmenu({ block, current, palette }: { block: BlockRange; current: BlockKinds["current"]; palette?: Palette }) {
+function ColorSubmenu({ block, current, palette }: { block: BlockRange; current: BlockKinds["current"]; palette?: Palette | undefined }) {
   const { query, submenuProps } = useBlockMenu();
   const schema = useEditorState((state) => state.schema);
   const recentColors = useRecentColors();
@@ -511,12 +511,7 @@ function CodeItems({ block, info }: { block: BlockRange; info: BlockInfoState })
 }
 
 /** Copy link (for a block with an id), Duplicate, Move up and down, and Delete. */
-function BlockActions({
-  block,
-  linked,
-  linkTo,
-  moveRows,
-}: { block: BlockRange; linked: boolean } & Required<Pick<BlockMenuItemsProps, "linkTo" | "moveRows">>) {
+function BlockActions({ block, linked, linkTo, moveRows }: { block: BlockRange; linked: boolean } & Filled<Pick<BlockMenuItemsProps, "linkTo" | "moveRows">>) {
   const view = useEditorView();
   const run = useRun();
   return (
@@ -612,7 +607,7 @@ function LanguageSubmenu({
   block: BlockRange;
   language: string;
   run: (command: Command) => void;
-  submenuProps?: object;
+  submenuProps?: object | undefined;
 }) {
   const filter = useMenuFilter();
   return (
@@ -685,9 +680,9 @@ export function BlockActionsButton({
   /** The block's position, as a node view's `getPos` gives it. */
   getPos: () => number;
   /** Classes for the ⋯ button. */
-  className?: string;
+  className?: string | undefined;
   /** The menu's items. Default `<BlockMenuItems />`. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const block = useEditorState(

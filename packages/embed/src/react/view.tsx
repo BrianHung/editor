@@ -34,7 +34,7 @@ export function useEmbedLabels(): EmbedLabels {
 const MIN_EMBED_WIDTH = 160;
 const MIN_EMBED_HEIGHT = 80;
 
-type Props = NodeViewComponentProps & { "data-placeholder"?: string };
+type Props = NodeViewComponentProps & { "data-placeholder"?: string | undefined };
 
 /** A store that never changes, for a value read once on the client (`useSyncExternalStore`). */
 const unchanging = () => () => {};

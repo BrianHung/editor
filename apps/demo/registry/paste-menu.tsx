@@ -48,7 +48,7 @@ const pasteSource: CompletionSource<MenuCompletion> = (ctx) => {
  * picks, and Escape or typing on keeps the link. On Autocomplete Menu, a listbox the text keeps
  * focus over; `pasteLinkChoices` from `@editor-components/extensions/link` is what it offers.
  */
-export function PasteMenu({ className }: { className?: string }) {
+export function PasteMenu({ className }: { className?: string | undefined }) {
   const view = useEditorView();
   const link = useEditorState(pastedLinkOf, shallowEqual);
   useExtension(useMemo(() => completionSources.of(pasteSource), []));

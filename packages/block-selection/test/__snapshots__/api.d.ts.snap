@@ -24,7 +24,7 @@ declare class BlockSelection extends Selection {
         type: string;
         anchor: number;
         head: number;
-        origin?: number;
+        origin?: number | undefined;
     };
     static fromJSON(doc: Node, json: {
         anchor?: unknown;
@@ -36,10 +36,10 @@ declare class BlockSelection extends Selection {
 declare const isBlockSelection: (selection: Selection) => selection is BlockSelection;
 declare const keepBlockSelection: (command: Command) => Command;
 interface BlockSelectionOptions {
-    marquee?: boolean;
-    margin?: number;
-    typingReplaces?: boolean;
-    announce?: ((count: number) => string) | false;
+    marquee?: boolean | undefined;
+    margin?: number | undefined;
+    typingReplaces?: boolean | undefined;
+    announce?: ((count: number) => string) | false | undefined;
 }
 declare function defineBlockSelection({ marquee: box, margin, typingReplaces, announce }?: BlockSelectionOptions): _editor_components_core.Extension<never, never>;
 export { BlockSelection, type BlockSelectionOptions, defineBlockSelection, isBlockSelection, keepBlockSelection };

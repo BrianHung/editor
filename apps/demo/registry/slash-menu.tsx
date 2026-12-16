@@ -76,9 +76,9 @@ export interface BlockCompletion extends MenuCompletion {
   /** Its block type's id. */
   id: string;
   /** What the description, under or after the label, says. */
-  description?: string;
+  description?: string | undefined;
   /** The Markdown that makes the block, at the row's end. */
-  markdown?: string;
+  markdown?: string | undefined;
 }
 
 const deleteRange =
@@ -151,21 +151,21 @@ function withTurnInto(found: readonly BlockCompletion[], turnInto: readonly Bloc
 
 export interface SlashCompletionsOptions {
   /** Which block types it offers; every one the editor has by default. */
-  filter?: (type: BlockType) => boolean;
+  filter?: ((type: BlockType) => boolean) | undefined;
   /** Their order, by id: `slashOrder` by default. */
-  order?: readonly string[];
+  order?: readonly string[] | undefined;
   /** Words for some block types, by id (`BlockTypeLabels`). */
-  labels?: BlockTypeLabels;
+  labels?: BlockTypeLabels | undefined;
   /** Each block type as a row; `blockCompletion` by default. */
-  toCompletion?: (type: BlockType) => BlockCompletion;
+  toCompletion?: ((type: BlockType) => BlockCompletion) | undefined;
   /** Rows before the blocks while nothing is typed after `/`, from the block types offered: a Suggested section. */
-  suggested?: (types: readonly BlockType[]) => BlockCompletion[];
+  suggested?: ((types: readonly BlockType[]) => BlockCompletion[]) | undefined;
   /** Keep the list up when nothing matches, for the menu's `empty`: always, or for this many characters past the last match. */
-  keepEmpty?: boolean | number;
+  keepEmpty?: boolean | number | undefined;
   /** End the list with an option that closes it, for the menu's `closeOption` row. */
-  closeOption?: boolean;
+  closeOption?: boolean | undefined;
   /** Shown after `/` while nothing is typed: "Type to search". */
-  placeholder?: string;
+  placeholder?: string | undefined;
 }
 
 /**
@@ -293,7 +293,7 @@ export function BlockRow({ option }: { option: CompletionOption<BlockCompletion>
  * colors for the block's text or its background ("Red text", "Red background"), Duplicate and
  * Delete. None while nothing is typed after `/`.
  */
-export function slashActions({ palette = defaultPalette }: { palette?: Palette } = {}): CompletionSource<BlockCompletion> {
+export function slashActions({ palette = defaultPalette }: { palette?: Palette | undefined } = {}): CompletionSource<BlockCompletion> {
   const kinds = [
     { kind: "text", swatch: (color: string) => ({ color }), set: setColor },
     { kind: "background", swatch: (background: string) => ({ background }), set: setBackground },
@@ -336,7 +336,15 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette }
  * With nothing matching, the list stays open for two more characters, then closes and the text
  * stays, as in Notion.
  */
-export function useSlashCompletions({ filter, actions, palette }: { filter?: (type: BlockType) => boolean; actions?: boolean; palette?: Palette } = {}) {
+export function useSlashCompletions({
+  filter,
+  actions,
+  palette,
+}: {
+  filter?: ((type: BlockType) => boolean) | undefined;
+  actions?: boolean | undefined;
+  palette?: Palette | undefined;
+} = {}) {
   const labels = useContext(BlockTypeLabels);
   useExtension(
     useMemo(
@@ -359,14 +367,14 @@ export function SlashMenu({
   className,
 }: {
   /** Which block types it offers; every one the editor has by default. Keep it the same between renders. */
-  filter?: (type: BlockType) => boolean;
+  filter?: ((type: BlockType) => boolean) | undefined;
   /** Colors and block actions too, found by a search (`slashActions`): for a page, not a message. */
-  actions?: boolean;
+  actions?: boolean | undefined;
   /** The colors `actions` offers. Default `palette` from color-palette. */
-  palette?: Palette;
+  palette?: Palette | undefined;
   /** What shows when nothing matches, for two characters past the last match; Enter then closes the menu and keeps the text. */
-  empty?: ReactNode;
-  className?: string;
+  empty?: ReactNode | undefined;
+  className?: string | undefined;
 }) {
   useSlashCompletions({ filter, actions, palette });
   return (

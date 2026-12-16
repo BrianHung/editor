@@ -19,13 +19,13 @@ export interface EmojiOptions {
    * The emoji data, from `createEmojiStore()`. Leave it out in React: the menu and picker give the
    * editor emoji-components' store. Without one, shortcodes stay as text.
    */
-  store?: EmojiStore;
+  store?: EmojiStore | undefined;
   /**
    * Load the data when a `:` query first asks for it (`:sm`, with `defineEmojiCompletions`), rather than
    * once the editor is on the page, for an editor on every screen (a message composer) that mostly
    * goes without emoji. A `:shortcode:` typed before the data is in stays as text.
    */
-  lazy?: boolean;
+  lazy?: boolean | undefined;
 }
 
 /**

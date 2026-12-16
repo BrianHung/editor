@@ -29,11 +29,11 @@ export interface AiChatProps {
   /** Where messages go: `new DefaultChatTransport({ api: "/api/chat" })` for your route. */
   transport: ChatTransport<UIMessage>;
   /** Draws an assistant turn's Markdown; `Message` by default. */
-  renderReply?: (markdown: string, streaming: boolean) => ReactNode;
+  renderReply?: ((markdown: string, streaming: boolean) => ReactNode) | undefined;
   /** The empty box's hint. Default "Ask anything". */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** On the column of turns and the box; give it a height, and the turns scroll inside it. */
-  className?: string;
+  className?: string | undefined;
 }
 
 /**
@@ -166,7 +166,7 @@ export async function filePart({ file, src, type, name, preview }: SentAttachmen
  * Puts a reply in the message box as a paste of its Markdown is: its lists, quotes and code as nodes,
  * a table as its Markdown. In an empty box it is the draft; otherwise it goes in at the cursor. Inside `AiChat`.
  */
-export function CopyToComposer({ markdown: reply, className }: { markdown: string; className?: string }) {
+export function CopyToComposer({ markdown: reply, className }: { markdown: string; className?: string | undefined }) {
   const run = useCommand();
   const { focus } = useComposer();
   return (

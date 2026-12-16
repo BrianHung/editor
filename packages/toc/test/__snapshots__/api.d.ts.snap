@@ -12,7 +12,7 @@ declare function isHeading(type: NodeType): boolean;
 declare function headingsOf(state: EditorState): readonly Heading[];
 declare function headingPosOf(state: EditorState, heading: Heading): number | null;
 interface ScrollToHeadingOptions {
-    behavior?: ScrollBehavior;
+    behavior?: ScrollBehavior | undefined;
 }
 declare const scrollToHeading: (target: Heading | string, { behavior }?: ScrollToHeadingOptions) => Command;
 interface TableOfContentsAttrs {
@@ -40,7 +40,7 @@ import * as react from "react";
 import { CSSProperties, MouseEvent, ComponentType } from "react";
 interface UseActiveHeadingOptions {
     headings: readonly Heading[];
-    line?: number;
+    line?: number | undefined;
 }
 declare function useActiveHeading({ headings: list, line }: UseActiveHeadingOptions): Heading | null;
 interface TableOfContentsLabels {
@@ -50,7 +50,7 @@ interface TableOfContentsLabels {
 declare const TableOfContentsLabels: react.Context<Partial<TableOfContentsLabels>>;
 declare function useHeadings(): readonly Heading[];
 interface UseTableOfContentsOptions extends ScrollToHeadingOptions {
-    filter?: (heading: Heading) => boolean;
+    filter?: ((heading: Heading) => boolean) | undefined;
 }
 interface UseTableOfContents {
     headings: readonly Heading[];
@@ -67,12 +67,12 @@ interface UseTableOfContents {
 }
 declare function useTableOfContents(options?: UseTableOfContentsOptions): UseTableOfContents;
 interface TableOfContentsViewProps extends NodeViewComponentProps {
-    options?: UseTableOfContentsOptions;
+    options?: UseTableOfContentsOptions | undefined;
 }
 declare const TableOfContentsView: react.ForwardRefExoticComponent<Omit<TableOfContentsViewProps, "ref"> & react.RefAttributes<HTMLElement>>;
 interface TableOfContentsViewsOptions {
-    component?: ComponentType<NodeViewComponentProps>;
-    filter?: (heading: Heading) => boolean;
+    component?: ComponentType<NodeViewComponentProps> | undefined;
+    filter?: ((heading: Heading) => boolean) | undefined;
 }
 declare function defineTableOfContentsViews({ component, filter }?: TableOfContentsViewsOptions): _editor_components_core.Extension<never, never>;
 export { TableOfContentsLabels, TableOfContentsView, type TableOfContentsViewProps, type TableOfContentsViewsOptions, type UseActiveHeadingOptions, type UseTableOfContents, type UseTableOfContentsOptions, defineTableOfContentsViews, useActiveHeading, useHeadings, useTableOfContents };

@@ -28,18 +28,18 @@ export { colorSerializer } from "./serializer";
 /** Options for `defineColor`. */
 export interface ColorOptions {
   /** Turns a stored value into CSS. Default `resolveColor`: CSS colors as they are, names as `var(--editor-<kind>-<name>)`. */
-  resolve?: ColorResolver;
+  resolve?: ColorResolver | undefined;
   /**
    * What a color pasted as an inline style becomes. Default: dropped, since another app writes its
    * theme's colors on everything (Google Docs gives all text `color: #000000`). `matchPalette(palette)`
    * keeps the ones near a palette's colors, as their names. Colors copied from this editor keep their
    * stored values either way.
    */
-  paste?: PastedColor;
+  paste?: PastedColor | undefined;
   /** Block types that take a color and a background of their own too, such as `["paragraph", "heading"]`. Default none. */
-  blocks?: readonly string[];
+  blocks?: readonly string[] | undefined;
   /** The background `toggleHighlight` (⌘⇧H) gives, and a pasted `<mark>` has. Default `"yellow"`. */
-  highlight?: string;
+  highlight?: string | undefined;
 }
 
 /**

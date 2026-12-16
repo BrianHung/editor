@@ -100,9 +100,9 @@ export const insertNode =
 /** Options for `insertParagraph`. */
 export interface InsertParagraphOptions {
   /** The textblock to insert. Defaults to the schema's plain block. */
-  type?: NodeType | string;
+  type?: NodeType | string | undefined;
   /** Its content. Defaults to none. */
-  content?: Fragment;
+  content?: Fragment | undefined;
 }
 
 /** A command that inserts a textblock between blocks at `pos` and puts the cursor in it. */
@@ -232,11 +232,11 @@ export interface CommandOptions {
   /** Its name, for debugging. */
   name: string;
   /** Keys bound to the command, once any extension adds a handler or binds it: `["Enter"]`. */
-  keys?: readonly string[];
+  keys?: readonly string[] | undefined;
   /** The priority its keys are bound at. Defaults to low. */
-  priority?: Priority;
+  priority?: Priority | undefined;
   /** What runs when no handler applies. */
-  fallback?: Command;
+  fallback?: Command | undefined;
 }
 
 /** Each named command's keys in a state, for `keysOf`. */

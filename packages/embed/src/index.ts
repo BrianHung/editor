@@ -20,9 +20,9 @@ export interface EmbedOptions {
    * `embed-provider-*` recipes copied in. None by default, so a pasted link is offered as a bookmark
    * or a link only. `embedProviders.of` adds one from elsewhere.
    */
-  providers?: readonly EmbedProvider[];
+  providers?: readonly EmbedProvider[] | undefined;
   /** Embed any `https:` page no provider takes, in a frame that may only run scripts, keep its own site's storage and open new tabs. Off by default. */
-  generic?: boolean;
+  generic?: boolean | undefined;
   /**
    * What an `https:` link pasted on an empty line does: `"menu"` leaves it a link and offers
    * Bookmark, and Embed when a provider takes it, in the paste menu (`pasteLinkChoices` from
@@ -30,12 +30,12 @@ export interface EmbedOptions {
    * `"link"` leaves it to the text, offering neither. Undo after either turns it back into the link.
    * Image and video addresses go first (media's `pasteMediaURL`). Default `"menu"`.
    */
-  paste?: EmbedPaste;
+  paste?: EmbedPaste | undefined;
   /**
    * Looks up a bookmarked page's title, description, picture and icon, for a bookmark put in on this
    * peer. Without it, a bookmark shows its link.
    */
-  fetchBookmark?: FetchBookmark;
+  fetchBookmark?: FetchBookmark | undefined;
 }
 
 /**

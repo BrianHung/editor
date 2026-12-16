@@ -13,7 +13,7 @@ const alignmentOf = (node: Node): Alignment | null => (isAlignment(node.attrs.al
 /** Options for `defineTextAlign`. */
 export interface TextAlignOptions {
   /** The textblocks that can be aligned. Default paragraphs and headings. */
-  types?: readonly string[];
+  types?: readonly string[] | undefined;
 }
 
 /**

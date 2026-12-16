@@ -18,28 +18,28 @@ import { Attrs } from "prosemirror-model";
 import { Command, EditorState } from "prosemirror-state";
 import { PartProps, VirtualAnchor } from "@editor-components/react";
 interface RootProps extends PartProps<"div"> {
-    "aria-orientation"?: "horizontal" | "vertical";
+    "aria-orientation"?: "horizontal" | "vertical" | undefined;
 }
 declare const Root: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const Group: react.ForwardRefExoticComponent<Omit<RootProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface ButtonProps extends PartProps<"button"> {
     command: Command;
-    active?: boolean;
-    keepsDocument?: boolean;
+    active?: boolean | undefined;
+    keepsDocument?: boolean | undefined;
 }
 declare const Button: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 interface MarkProps extends Omit<ButtonProps, "command" | "active"> {
     mark: string;
-    attrs?: Attrs;
+    attrs?: Attrs | undefined;
 }
 declare const Mark: react.ForwardRefExoticComponent<Omit<MarkProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 interface BlockProps extends Omit<ButtonProps, "command" | "active"> {
     node: string;
-    attrs?: Attrs;
+    attrs?: Attrs | undefined;
 }
 declare const Block: react.ForwardRefExoticComponent<Omit<BlockProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 interface SeparatorProps extends PartProps<"div"> {
-    orientation?: "horizontal" | "vertical";
+    orientation?: "horizontal" | "vertical" | undefined;
 }
 declare const Separator: react.ForwardRefExoticComponent<Omit<SeparatorProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const toolbar_Block: typeof Block;
@@ -57,7 +57,7 @@ declare namespace toolbar {
     export { toolbar_Block as Block, type toolbar_BlockProps as BlockProps, toolbar_Button as Button, type toolbar_ButtonProps as ButtonProps, toolbar_Group as Group, toolbar_Mark as Mark, type toolbar_MarkProps as MarkProps, toolbar_Root as Root, type toolbar_RootProps as RootProps, toolbar_Separator as Separator, type toolbar_SeparatorProps as SeparatorProps };
 }
 interface UseBubbleMenuOptions {
-    shouldShow?: (state: EditorState) => boolean;
+    shouldShow?: ((state: EditorState) => boolean) | undefined;
 }
 interface UseBubbleMenu {
     open: boolean;

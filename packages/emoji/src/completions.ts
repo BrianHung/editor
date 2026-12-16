@@ -7,21 +7,21 @@ import { configuredCompletionsOf, emojiStoreOf } from "./store";
 
 /** An emoji as `@editor-components/autocomplete` offers it: its shortcode as the label, and the match. */
 export interface EmojiCompletion extends Completion {
-  emoji?: EmojiMatch;
+  emoji?: EmojiMatch | undefined;
 }
 
 /** Options for `defineEmojiCompletions`. */
 export interface EmojiCompletionsOptions {
   /** How many emoji it offers. Defaults to 8. */
-  limit?: number;
+  limit?: number | undefined;
   /** How many characters after the colon before it offers any. Defaults to 2, so `:D` stays text. */
-  minQuery?: number;
+  minQuery?: number | undefined;
   /**
    * What follows the colon is matched against: the shortcodes it starts (`"shortcode"`, the
    * default), or names and keywords, through the store's search engine (`"search"`, for a menu
    * that finds 😄 for `:happy`).
    */
-  matchBy?: "shortcode" | "search";
+  matchBy?: "shortcode" | "search" | undefined;
 }
 
 /** Whether the editor has `defineEmojiCompletions`, so `useEmojiCompletions` adds no source of its own. */

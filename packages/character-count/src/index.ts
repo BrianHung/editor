@@ -144,9 +144,9 @@ export interface CharacterCountOptions {
    * The most characters the document may have; typing past it does nothing. None by default. Text
    * an input method composes is never refused, so a composition can end past it.
    */
-  maxCharacters?: number;
+  maxCharacters?: number | undefined;
   /** The most words the document may have; typing past it does nothing. None by default. */
-  maxWords?: number;
+  maxWords?: number | undefined;
 }
 
 /** A document's count and limits, and the selection's count. */

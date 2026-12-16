@@ -23,7 +23,7 @@ export const toggleFocusMode: Command = (state, dispatch) => setFocusMode(!isFoc
 /** Options for `defineFocusMode`. */
 export interface FocusModeOptions {
   /** Whether it starts on. Default false. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
 }
 
 /**

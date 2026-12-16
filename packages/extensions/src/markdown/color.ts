@@ -10,7 +10,7 @@ const tagOf = (mark: Mark) => (colorAttrsOf(mark).background ? "mark" : "span");
 /** Options for `defineColorMarkdown`. */
 export interface ColorMarkdownOptions {
   /** The background a `<mark>` from elsewhere has: `defineColor`'s `highlight`. Default `"yellow"`. */
-  highlight?: string;
+  highlight?: string | undefined;
 }
 
 /**

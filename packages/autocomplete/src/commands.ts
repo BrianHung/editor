@@ -138,15 +138,15 @@ export interface CompletionListOptions {
    * With a null id, the list of this id goes, wherever it is: one mounted after it stays on screen,
    * and when it was the one on screen, the list mounted before it comes back.
    */
-  ifCurrent?: string;
+  ifCurrent?: string | undefined;
   /**
    * Whether the list takes ↑ ↓, Page Up and Down, Enter and Tab itself, listening on the editor's
    * DOM as a grid does; it then sets the text's `aria-controls` and `aria-activedescendant` and
    * picks with `acceptCompletionAt(index)`.
    */
-  ownKeys?: boolean;
+  ownKeys?: boolean | undefined;
   /** The listbox's accessible name, its `aria-label`, for announcements to say: "Blocks, 12 results". */
-  label?: string;
+  label?: string | undefined;
 }
 
 /**

@@ -43,7 +43,7 @@ async function highlight(code: string, lang: Lang) {
 
 export type { Lang };
 
-export function CodeBlock({ code, lang = "tsx", className }: { code: string; lang?: Lang; className?: string }) {
+export function CodeBlock({ code, lang = "tsx", className }: { code: string; lang?: Lang | undefined; className?: string | undefined }) {
   const text = code.trim();
   const [html, setHtml] = React.useState(() => cache.get(`${lang}\0${text}`));
   React.useEffect(() => {
@@ -81,7 +81,7 @@ export function CodeBlock({ code, lang = "tsx", className }: { code: string; lan
   );
 }
 
-export function CopyButton({ text, className }: { text: string; className?: string }) {
+export function CopyButton({ text, className }: { text: string; className?: string | undefined }) {
   const [copied, setCopied] = React.useState(false);
   const label = copied ? "Copied" : "Copy code";
   return (
@@ -124,9 +124,9 @@ export function Tabs<T extends string>({
   onChange: (value: T) => void;
   items: TabItem<T>[];
   label: string;
-  className?: string;
-  size?: "sm" | "md";
-  bordered?: boolean;
+  className?: string | undefined;
+  size?: "sm" | "md" | undefined;
+  bordered?: boolean | undefined;
 }) {
   return (
     <TabsRoot value={value} onValueChange={(v) => onChange(v as T)} className={cn("max-w-full min-w-0 gap-0", !bordered && "self-stretch")}>

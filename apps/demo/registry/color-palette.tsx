@@ -25,9 +25,9 @@ export function PaletteStyle({
   selector,
 }: {
   /** The colors to write. Default `palette`, above. */
-  palette?: Palette;
+  palette?: Palette | undefined;
   /** Where the variables are set. Default `:where(:root)`, the whole page. */
-  selector?: string;
+  selector?: string | undefined;
 }) {
   return <style>{paletteCSS(colors, selector)}</style>;
 }

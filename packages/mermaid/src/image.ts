@@ -13,11 +13,11 @@ const isSVG = (node: Node): node is SVGSVGElement => isDOMElement(node) && node.
 /** Options for `diagramImage` and `downloadDiagram`. */
 export interface DiagramImageOptions {
   /** `"image/svg+xml"` (the default), `"image/png"` or `"image/jpeg"`. */
-  type?: string;
+  type?: string | undefined;
   /** Pixels per unit of a PNG or JPEG. Default 2. */
-  scale?: number;
+  scale?: number | undefined;
   /** What a PNG or JPEG is drawn on; a JPEG needs one. Default none for PNG, white for JPEG. */
-  background?: string;
+  background?: string | undefined;
 }
 
 /**
@@ -63,7 +63,10 @@ export async function diagramImage(svg: SVGSVGElement, { type = "image/svg+xml",
 const EXTENSIONS: Record<string, string> = { "image/svg+xml": "svg", "image/png": "png", "image/jpeg": "jpg" };
 
 /** Save a drawn diagram as `name` (default `"diagram"`), as an SVG, PNG or JPEG (`diagramImage`). */
-export async function downloadDiagram(svg: SVGSVGElement, { name = "diagram", ...options }: DiagramImageOptions & { name?: string } = {}): Promise<void> {
+export async function downloadDiagram(
+  svg: SVGSVGElement,
+  { name = "diagram", ...options }: DiagramImageOptions & { name?: string | undefined } = {},
+): Promise<void> {
   const blob = await diagramImage(svg, options);
   const url = URL.createObjectURL(blob);
   const link = svg.ownerDocument.createElement("a");

@@ -58,7 +58,7 @@ function DateField({
   time: string | null;
   locale: Intl.LocalesArgument;
   onTime: (time: string) => void;
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 }) {
   return (
     <div className={field}>
@@ -160,7 +160,7 @@ function SelectRow({
  * `defineDateMentions({ locale })`'s, its look the --editor-menu-* tokens. Needs `defineMentions()`,
  * `defineDateMentions()` and `defineDateMentionViews()`.
  */
-export function DatePicker({ className }: { className?: string }) {
+export function DatePicker({ className }: { className?: string | undefined }) {
   const picker = useDatePicker();
   const { open, value, close, anchor, popupProps } = picker;
   const container = usePortalContainer();
@@ -261,13 +261,22 @@ function DateCalendar({ picker, start, end }: { picker: UseDatePicker; start: Da
       mode="range"
       required
       selected={from && { from, to }}
-      defaultMonth={from}
+      {...(from && { defaultMonth: from })}
       onSelect={pickRange}
       weekStartsOn={firstDayOfWeek(locale)}
       autoFocus
     />
   ) : (
-    <Calendar key={pos} mode="single" required selected={from} defaultMonth={from} onSelect={pickDay} weekStartsOn={firstDayOfWeek(locale)} autoFocus />
+    <Calendar
+      key={pos}
+      mode="single"
+      required
+      selected={from}
+      {...(from && { defaultMonth: from })}
+      onSelect={pickDay}
+      weekStartsOn={firstDayOfWeek(locale)}
+      autoFocus
+    />
   );
 }
 

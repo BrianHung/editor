@@ -5,15 +5,15 @@ import { NodeSpec, DOMSerializer } from "prosemirror-model";
 import { Command } from "prosemirror-state";
 interface EmbedMatch {
     src: string;
-    aspectRatio?: number;
-    height?: number;
+    aspectRatio?: number | undefined;
+    height?: number | undefined;
 }
 interface EmbedProvider {
     name: string;
     title: string;
     match(url: URL): EmbedMatch | null;
     sandbox: readonly string[];
-    allow?: readonly string[];
+    allow?: readonly string[] | undefined;
 }
 declare const embedProviders: _editor_components_core.Facet<EmbedProvider, readonly EmbedProvider[]>;
 declare const genericProvider: EmbedProvider;
@@ -47,10 +47,10 @@ declare const insertBookmark: (url: string) => Command;
 declare const setEmbedAttrs: (attrs: Partial<EmbedAttrs> | Partial<BookmarkAttrs>, pos?: number) => Command;
 declare const convertEmbed: (to: "embed" | "bookmark", pos?: number) => Command;
 interface EmbedOptions {
-    providers?: readonly EmbedProvider[];
-    generic?: boolean;
-    paste?: EmbedPaste;
-    fetchBookmark?: FetchBookmark;
+    providers?: readonly EmbedProvider[] | undefined;
+    generic?: boolean | undefined;
+    paste?: EmbedPaste | undefined;
+    fetchBookmark?: FetchBookmark | undefined;
 }
 declare function defineEmbed({ providers: given, generic, paste, fetchBookmark }?: EmbedOptions): _editor_components_core.Extension<"embed" | "bookmark", never>;
 export { type BookmarkAttrs, type BookmarkMetadata, type EmbedAttrs, type EmbedMatch, type EmbedOptions, type EmbedProvider, type FetchBookmark, bookmarkSpec, convertEmbed, defineEmbed, embedProviders, embedSerializer, embedSpec, genericProvider, insertBookmark, insertEmbed, setEmbedAttrs };
@@ -79,13 +79,13 @@ interface EmbedLabels {
 }
 declare const EmbedLabels: react.Context<Partial<EmbedLabels>>;
 type Props = NodeViewComponentProps & {
-    "data-placeholder"?: string;
+    "data-placeholder"?: string | undefined;
 };
 declare const EmbedView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
 declare const BookmarkView: react.ForwardRefExoticComponent<Omit<Props, "ref"> & react.RefAttributes<HTMLElement>>;
 interface EmbedViewsOptions {
-    component?: ComponentType<NodeViewComponentProps>;
-    bookmark?: ComponentType<NodeViewComponentProps>;
+    component?: ComponentType<NodeViewComponentProps> | undefined;
+    bookmark?: ComponentType<NodeViewComponentProps> | undefined;
 }
 declare function defineEmbedViews({ component, bookmark }?: EmbedViewsOptions): _editor_components_core.Extension<never, never>;
 export { BookmarkView, EmbedLabels, EmbedView, type EmbedViewsOptions, type UseEmbedPicker, type UseEmbedToolbar, defineEmbedViews, useEmbedPicker, useEmbedToolbar };

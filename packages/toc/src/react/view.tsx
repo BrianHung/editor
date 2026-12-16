@@ -7,7 +7,7 @@ import { type UseTableOfContentsOptions, useTableOfContents } from "./use-table-
 /** `TableOfContentsView`'s props: a node view's, and which headings it lists. */
 export interface TableOfContentsViewProps extends NodeViewComponentProps {
   /** Passed to `useTableOfContents`: a `filter`, say. `defineTableOfContentsViews({ filter })` gives it. */
-  options?: UseTableOfContentsOptions;
+  options?: UseTableOfContentsOptions | undefined;
 }
 
 /**
