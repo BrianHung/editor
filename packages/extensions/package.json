@@ -87,6 +87,11 @@
       "types": "./dist/clipboard/index.d.ts",
       "default": "./dist/clipboard/index.js"
     },
+    "./clipboard/notion": {
+      "@editor-components/source": "./src/clipboard/notion/index.ts",
+      "types": "./dist/clipboard/notion/index.d.ts",
+      "default": "./dist/clipboard/notion/index.js"
+    },
     "./code": {
       "@editor-components/source": "./src/code/index.ts",
       "types": "./dist/code/index.d.ts",

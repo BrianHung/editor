@@ -1,5 +1,4 @@
 import { isInCode, textSlice } from "@editor-components/core";
-import type { PastedBlockParser } from "@editor-components/extensions/clipboard";
 import { Plugin, PluginKey } from "prosemirror-state";
 import { normalizeCodeLanguage } from "./languages";
 
@@ -53,19 +52,3 @@ export const vscodePastePlugin = (as: "code" | "lines" = "code") =>
       },
     },
   });
-
-/** Notion's names for code languages, as ids (`"Plain Text"` is none). */
-const notionLanguage = (name: string) => {
-  const id = name.trim().toLowerCase();
-  return id === "plain text" ? "" : id.replace(/\s+/g, "-");
-};
-
-/** Notion's code block, in its language. */
-export const notionCode: PastedBlockParser<"notion"> = {
-  source: "notion",
-  type: "code",
-  toHTML(b, ctx) {
-    const language = notionLanguage(ctx.text(b, "language"));
-    return [ctx.el("pre", language ? { "data-language": language } : {}, ctx.el("code", {}, ctx.text(b, "title")))];
-  },
-};

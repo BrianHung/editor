@@ -15,7 +15,8 @@ import { defineParagraph } from "../src/paragraph";
 import { defineFlatList } from "../src/flat-list";
 import { defineText } from "../src/text";
 import { clipboardText } from "../src/clipboard/copy";
-import { notionBlocksToHTML } from "../src/clipboard/notion";
+import { defineNotionPaste } from "../src/clipboard/notion";
+import { notionBlocksToHTML } from "../src/clipboard/notion/reader";
 import { normalizePastedHTML } from "../src/clipboard/paste";
 import { matchPalette, type Palette } from "../src/color";
 import { defineBasicExtension } from "@editor-components/basic";
@@ -52,6 +53,7 @@ afterEach(() => current?.destroy());
 
 const extension = union(
   defineBasicExtension({ color: { paste: matchPalette(palette) }, clipboard: { colors: { palette, scheme: "light" } } }),
+  defineNotionPaste(),
   defineCallout(),
   defineTable(),
   image,
@@ -279,11 +281,13 @@ describe("Notion", () => {
     }
   });
 
-  test("a placeholder no extension reads is its text: an equation's TeX, a date's day, nothing for a person", () => {
-    const blocks = (...runs: unknown[]) =>
-      JSON.stringify({ blocks: [{ blockId: "a", blockSubtree: { block: { a: { value: { type: "text", properties: { title: runs } } } } } }] });
+  test("a placeholder whose node the schema hasn't is its text: an equation's TeX, a date's day, nothing for a person", () => {
     const runs = [["Due "], ["‣", [["d", { type: "date", start_date: "2026-12-16" }]]], [" by "], ["‣", [["u", "u1"]]], [": "], ["⁍", [["e", "x^2"]]]];
-    expect(notionBlocksToHTML(blocks(...runs), document)).toBe("<p>Due 2026-12-16 by : x^2</p>");
+    const json = JSON.stringify({ blocks: [{ blockId: "a", blockSubtree: { block: { a: { value: { type: "text", properties: { title: runs } } } } } }] });
+    const ed = editor();
+    ed.select(1);
+    paste(ed.view, { "text/_notion-blocks-v3-production": json });
+    expect(ed.view.state.doc.textContent).toBe("Due 2026-12-16 by : x^2");
   });
 
   test("its HTML alone still gives to-dos and a callout", () => {

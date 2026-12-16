@@ -198,21 +198,7 @@ interface PastedBlockContext<Block extends PastedBlock = PastedBlock> {
     el(tag: string, attrs?: Record<string, string>, ...children: (Node | string)[]): HTMLElement;
     children(block: Block): Node[];
 }
-interface NotionBlock extends PastedBlock {
-    properties?: Record<string, unknown> | undefined;
-    format?: Record<string, unknown> | undefined;
-    content?: string[] | undefined;
-}
-interface NotionBlockContext extends PastedBlockContext<NotionBlock> {
-    rich(block: NotionBlock, key: string): Node[];
-    text(block: NotionBlock, key: string): string;
-    words(block: NotionBlock): Node[];
-}
 interface PasteSources {
-    notion: {
-        block: NotionBlock;
-        context: NotionBlockContext;
-    };
 }
 type PasteSource = keyof PasteSources;
 interface PastedBlockParser<Source extends PasteSource> {
@@ -232,9 +218,6 @@ type BlockParsers = {
 type InlineParsers = {
     [Source in PasteSource]: PastedInlineParser<Source>;
 };
-type Readers = {
-    [Source in PasteSource]: PasteSourceReader<Source>;
-};
 declare const pastedBlockParsers: Facet<BlockParsers[PasteSource]>;
 declare const pastedInlineParsers: Facet<InlineParsers[PasteSource]>;
 interface PasteSourceParsers<Source extends PasteSource> {
@@ -246,7 +229,7 @@ interface PasteSourceReader<Source extends PasteSource> {
     type: string;
     toHTML(data: string, doc: Document, state: EditorState): string | null;
 }
-declare const pasteSourceReaders: Facet<Readers[PasteSource]>;
+declare const pasteSourceReaders: Facet<PasteSourceReader<PasteSource>>;
 declare const parsersOf: <Source extends PasteSource>(state: EditorState, source: Source) => PasteSourceParsers<Source>;
 interface ClipboardOptions {
     colors?: ColorResolver | {
@@ -257,7 +240,38 @@ interface ClipboardOptions {
     tableText?: TableText | undefined;
 }
 declare function defineClipboard({ colors, plainText, tableText }?: ClipboardOptions): _editor_components_core.Extension<never, never>;
-export { type ClipboardOptions, type NotionBlock, type NotionBlockContext, type PasteSource, type PasteSourceParsers, type PasteSourceReader, type PasteSources, type PastedBlock, type PastedBlockContext, type PastedBlockParser, type PastedInlineParser, type PlainText, type TableText, defineClipboard, parsersOf, pasteSourceReaders, pastedBlockParsers, pastedInlineParsers };
+export { type ClipboardOptions, type PasteSource, type PasteSourceParsers, type PasteSourceReader, type PasteSources, type PastedBlock, type PastedBlockContext, type PastedBlockParser, type PastedInlineParser, type PlainText, type TableText, defineClipboard, parsersOf, pasteSourceReaders, pastedBlockParsers, pastedInlineParsers };
+
+// ./clipboard/notion
+import { Extension } from "@editor-components/core";
+interface PastedBlock {
+    id: string;
+    type: string;
+}
+interface PastedBlockContext<Block extends PastedBlock = PastedBlock> {
+    el(tag: string, attrs?: Record<string, string>, ...children: (Node | string)[]): HTMLElement;
+    children(block: Block): Node[];
+}
+interface NotionBlock extends PastedBlock {
+    properties?: Record<string, unknown> | undefined;
+    format?: Record<string, unknown> | undefined;
+    content?: string[] | undefined;
+}
+interface NotionBlockContext extends PastedBlockContext<NotionBlock> {
+    rich(block: NotionBlock, key: string): Node[];
+    text(block: NotionBlock, key: string): string;
+    words(block: NotionBlock): Node[];
+}
+declare module "@editor-components/extensions/clipboard" {
+    interface PasteSources {
+        notion: {
+            block: NotionBlock;
+            context: NotionBlockContext;
+        };
+    }
+}
+declare function defineNotionPaste(): Extension<never, never>;
+export { type NotionBlock, type NotionBlockContext, defineNotionPaste };
 
 // ./code
 import * as _editor_components_core from "@editor-components/core";

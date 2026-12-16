@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { notionBlocksToHTML } from "../src/clipboard/notion";
+import { notionBlocksToHTML } from "../src/clipboard/notion/reader";
 
 // The JSON is read as untrusted, but a block listed among its own children recurses forever.
 test("a Notion block that holds itself doesn't overflow the stack", () => {

@@ -1,6 +1,7 @@
 import { onEffect, union } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { defineBasicExtension } from "@editor-components/basic";
+import { defineNotionPaste } from "@editor-components/extensions/clipboard/notion";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -21,7 +22,8 @@ import { mathClipboardText } from "../src/editing";
 import { deleteCodeBlock, setCodeLanguage } from "@editor-components/code-block";
 
 let current: ReturnType<typeof setup> | undefined;
-const page = (content?: string, edit: MathEditMode = "popover") => (current = setup(union(defineBasicExtension(), defineMath({ edit })), content));
+const page = (content?: string, edit: MathEditMode = "popover") =>
+  (current = setup(union(defineBasicExtension(), defineNotionPaste(), defineMath({ edit })), content));
 afterEach(() => current?.destroy());
 
 describe("typing dollar signs", () => {
@@ -215,7 +217,7 @@ test("Notion's equations paste as equations, inline and block", () => {
 });
 
 describe("block equations only", () => {
-  const blocksOnly = (content?: string) => (current = setup(union(defineBasicExtension(), defineMath({ inline: false })), content));
+  const blocksOnly = (content?: string) => (current = setup(union(defineBasicExtension(), defineNotionPaste(), defineMath({ inline: false })), content));
 
   test("pasted inline math is its TeX in the line; displayed math is still a block equation", () => {
     const { view, doc } = blocksOnly("<p></p>");

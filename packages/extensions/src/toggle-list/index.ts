@@ -6,8 +6,6 @@ import { isItemOf, toggleList } from "../utils/list";
 import { defineFolding, type ToggleLabels } from "./fold";
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
-import { pastedBlockParsers } from "../clipboard/pasted-blocks";
-import { notionToggles } from "./notion";
 
 export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "./fold";
 
@@ -40,7 +38,6 @@ export function defineToggleList({ trigger = ">", labels }: ToggleListOptions = 
       },
     }),
     defineFolding(labels),
-    pastedBlockParsers.of(notionToggles),
     trigger ? defineInputRule(({ schema }) => wrappingInputRule(/^>\s$/, nodeType(schema, "toggle_list"))) : union(),
     blockTypes.of({
       ...listTypes.toggle,

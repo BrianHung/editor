@@ -3,15 +3,12 @@ import { Fragment, type Schema, Slice } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
 import { clipboardSerializer, clipboardText, type PlainText } from "./copy";
-import { notionPasteSource } from "./notion";
 import { pasteSourceReaders } from "./pasted-blocks";
 import { normalizePastedHTML, type TableText } from "./paste";
 
 export type { PlainText } from "./copy";
 export type { TableText } from "./paste";
 export {
-  type NotionBlock,
-  type NotionBlockContext,
   type PasteSource,
   type PasteSources,
   type PastedBlock,
@@ -87,9 +84,10 @@ export interface ClipboardOptions {
 }
 
 /**
- * Copy and paste with Word, Google Docs and Notion, keeping their lists, marks, to-dos, toggles,
- * callouts, code and tables (as text, a Markdown table or tab-separated lines, in an editor without tables); pasted colors go
- * through `colors`.
+ * Copy and paste with Word, Google Docs and other editors' HTML, keeping their lists, marks, to-dos,
+ * toggles, callouts, code and tables (as text, a Markdown table or tab-separated lines, in an editor
+ * without tables); pasted colors go through `colors`. An editor's own clipboard format for blocks is
+ * read first by a `pasteSourceReaders` entry, Notion's by `defineNotionPaste()` from `./clipboard/notion`.
  */
 export function defineClipboard({ colors, plainText = "blocks", tableText = "markdown" }: ClipboardOptions = {}) {
   // Plain text at the lowest priority, so any other extension's (Markdown's `defineMarkdownCopy`, math's) is used instead.
@@ -130,7 +128,7 @@ export function defineClipboard({ colors, plainText = "blocks", tableText = "mar
     ),
     Priority.lowest,
   );
-  return union(html, text, plain, pasteSourceReaders.of(notionPasteSource));
+  return union(html, text, plain);
 }
 
 /** The clipboard's blocks as HTML, read by the first source whose data is on it and reads. */

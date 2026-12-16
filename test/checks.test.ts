@@ -2,7 +2,7 @@
 // The repository's checks fail on what they are for: a check that can't fail guards nothing.
 import { expect, test } from "vitest";
 import { isEditorToken } from "../packages/react/src/styles/tokens";
-import { attrsReads, booleanBundles, camelCaseValues, misreadFallbacks, undeclaredTokens, usedTokens } from "../scripts/rules";
+import { attrsReads, booleanBundles, camelCaseValues, misreadFallbacks, productNames, undeclaredTokens, usedTokens } from "../scripts/rules";
 
 test("an options interface over the boolean budget fails, however its booleans are written", () => {
   const snapshot = `
@@ -37,6 +37,26 @@ type NodeProps = Props["nodeProps"];`;
   expect(camelCaseValues(snapshot).map(({ line, value }) => [line, value])).toEqual([
     [3, "atCaret"],
     [4, "monthDayYear"],
+  ]);
+});
+
+test("a product's name in an entry's API fails, as a name or a value, but in an entry named for it", () => {
+  const snapshot = `// ./clipboard
+interface PasteSources {
+    notion: { block: NotionBlock };
+}
+type Preset = "default" | "slack";
+declare function defineClipboard(): void;
+
+// ./clipboard/notion
+interface NotionBlock { id: string }
+declare function defineNotionPaste(): void;
+declare const linearColors: string[];`;
+  expect(productNames(snapshot).map(({ entry, line, name }) => [entry, line, name])).toEqual([
+    ["./clipboard", 3, "notion"],
+    ["./clipboard", 3, "NotionBlock"],
+    ["./clipboard", 5, "slack"],
+    ["./clipboard/notion", 11, "linearColors"],
   ]);
 });
 

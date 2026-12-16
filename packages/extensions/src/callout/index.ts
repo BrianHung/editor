@@ -3,7 +3,6 @@ import { blockTypes, turnInto } from "../block-types";
 import type { AttributeSpec } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 import { liftAtLineStart } from "../utils/lift";
-import { type PastedBlockParser, pastedBlockParsers } from "../clipboard/pasted-blocks";
 
 /** A callout's icon and colour. */
 export interface CalloutAttrs {
@@ -28,25 +27,6 @@ export type CalloutOptions = Partial<CalloutAttrs>;
 const calloutAttrs = { icon: { validate: "string" }, color: { validate: "string" } } as const satisfies Record<string, AttributeSpec>;
 
 export const calloutAttrsOf = attrsReader(calloutAttrs);
-
-/** Notion's callout, with its emoji (not an uploaded icon) and its color, background or not, by name. */
-const notionCallout: PastedBlockParser<"notion"> = {
-  source: "notion",
-  type: "callout",
-  toHTML(b, ctx) {
-    const icon = b.format?.page_icon;
-    const attrs: Record<string, string> = { "data-node": "callout" };
-    if (typeof icon === "string" && !/^(https?:|\/)/.test(icon)) attrs["data-icon"] = icon;
-    const color = /^([a-z]+)(_background)?$/.exec(String(b.format?.block_color ?? ""))?.[1];
-    if (color && color !== "default") attrs["data-color"] = color;
-    // Notion keeps a callout's words in blocks under it, and its own title empty.
-    const text = ctx.rich(b, "title");
-    const body = ctx.children(b);
-    return [
-      ctx.el("aside", attrs, ctx.el("div", { "data-slot": "callout-body" }, ...(text.length || !body.length ? [ctx.el("p", {}, ...text)] : []), ...body)),
-    ];
-  },
-};
 
 /**
  * Callouts: blocks in a tinted box with an emoji, and `toggleCallout`. The colour is a name your
@@ -81,7 +61,6 @@ export function defineCallout({ icon = "💡", color = "gray" }: CalloutOptions 
       },
     }),
     deleteBackward.handler(unwrapAtStart),
-    pastedBlockParsers.of(notionCallout),
     blockTypes.of({
       id: "callout",
       title: "Callout",

@@ -224,10 +224,21 @@ On a page (`@editor-components/page`), a block can sit wider than the text colum
 
 ### Pasting from another editor
 
-`defineClipboard` reads another editor's own clipboard format for blocks (`PasteSources`: so far `notion`, Notion's blocks as JSON, each a `NotionBlock`) before its HTML. A parser is typed by its source's block and what it writes with (`NotionBlockContext`), and `PasteSources` is an interface, so a source is added without changing the others. Each kind of block and inline placeholder is parsed by the extension whose node stands for it, through two facets from `/clipboard`, `pastedBlockParsers` and `pastedInlineParsers`: checklists, flat lists, toggle lists and callouts here, code blocks, math and mentions in their packages. A kind none reads is its words as a paragraph; a placeholder none reads is its text (an equation's TeX, a date's day).
+`defineClipboard` reads another editor's own clipboard format for blocks before its HTML, through a reader in `pasteSourceReaders` for each. Notion's, its blocks as JSON, is `defineNotionPaste()` from `/clipboard/notion`, beside `defineClipboard`:
+
+```ts
+import { union } from "@editor-components/core";
+import { defineClipboard } from "@editor-components/extensions/clipboard";
+import { defineNotionPaste } from "@editor-components/extensions/clipboard/notion";
+
+const clipboard = union(defineClipboard(), defineNotionPaste());
+```
+
+It writes each kind of Notion's block as the HTML this editor writes for its node (a to-do, a toggle, a callout, code in its language, an equation, a date mention), which that node's own parse rules read, so a kind whose node the schema has becomes it, and one whose node it hasn't is its words: an equation's TeX, a date's day. A source is a key of `PasteSources`, an interface its entry merges itself into, and a parser is typed by its source's block and what it writes with (`NotionBlock`, `NotionBlockContext`). Two facets from `/clipboard` read a kind your own way, ahead of the source's: `pastedBlockParsers` and `pastedInlineParsers`.
 
 ```ts
 import { pastedBlockParsers } from "@editor-components/extensions/clipboard";
+import "@editor-components/extensions/clipboard/notion";
 
 const quotes = pastedBlockParsers.of({
   source: "notion",
@@ -238,7 +249,7 @@ const quotes = pastedBlockParsers.of({
 
 `pastedInlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder (Notion's `"d"` a date, `"e"` an equation) from its argument. The highest-priority parser of a source's kind is the one used.
 
-A source of your own is a key merged into `PasteSources` and a reader in `pasteSourceReaders`: the clipboard type its data is on, and `toHTML(data, doc, state)`, which writes each block through `parsersOf(state, source)` and returns null when the data isn't its. Notion is the first reader `defineClipboard` adds; on a paste, the first reader by priority whose type is on the clipboard and that reads it wins.
+A source of your own is a key merged into `PasteSources` and a reader in `pasteSourceReaders`: the clipboard type its data is on, and `toHTML(data, doc, state)`, which writes each block through `parsersOf(state, source)` and returns null when the data isn't its. On a paste, the first reader by priority whose type is on the clipboard and that reads it wins.
 
 ```ts
 import type { PastedBlock, PastedBlockContext } from "@editor-components/extensions/clipboard";

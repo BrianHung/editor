@@ -1,5 +1,4 @@
 import { type Extension, Priority, defineInputRule, defineNodes, definePlugin, deleteBackward, union, withPriority } from "@editor-components/core";
-import { type PastedInlineParser, pastedInlineParsers } from "@editor-components/extensions/clipboard";
 import { pasteLinkChoices } from "@editor-components/extensions/link";
 import { deleteMentionBefore, unmentionBackward, selectMentionBefore } from "./commands";
 import { defineLinkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";
@@ -43,19 +42,6 @@ export interface MentionsOptions {
   selectable?: boolean | undefined;
 }
 
-/** Notion's date, a day or a range, as a date mention reading as its first day. */
-const notionDate: PastedInlineParser<"notion"> = {
-  source: "notion",
-  annotation: "d",
-  toHTML(arg, ctx) {
-    if (typeof arg !== "object" || arg === null || !("start_date" in arg) || typeof arg.start_date !== "string") return null;
-    const start = arg.start_date;
-    const end = "end_date" in arg && typeof arg.end_date === "string" && arg.end_date !== start ? arg.end_date : null;
-    const attrs = { "data-node": "mention", "data-kind": "date", "data-id": end ? `${start}/${end}` : start, "data-date": start };
-    return ctx.el("span", { ...attrs, ...(end && { "data-end": end }), "data-label": start }, start);
-  },
-};
-
 /**
  * Mentions of people, pages, issues, channels, dates, web pages or any kind of your own: the `mention` node, and Backspace after one deleting it whole
  * (`backspace: "select"` selects it first; `"text"` turns it back into text). Insert one with
@@ -76,7 +62,6 @@ export function defineMentions({
     resolvePage ? defineInputRule(pageLinkRule(resolvePage)) : union(),
     withPriority(deleteBackward.handler(press), Priority.high),
     definePlugin(openLinkMentions()),
-    pastedInlineParsers.of(notionDate),
     resolveLink ? union(pasteLinkChoices.of(linkMentionChoice), defineLinkLookups(resolveLink)) : union(),
   );
 }

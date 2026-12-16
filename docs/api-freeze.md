@@ -372,6 +372,12 @@ hand-written form outside core.
 | core | each facet of options listed every option by hand (`inputs.find((input) => input.limit !== undefined)?.limit`), in emoji, composer and autocomplete | `combineConfig(inputs, defaults)`, `CombinedConfig` | CodeMirror's `combineConfig`: a new option is one default, not a new line in every `combine`. |
 | autocomplete/react, registry | the preview beside the highlighted row measured inside the registry's 793-line `autocomplete-menu`; `block-menu` (713) and `formatting-toolbar` (682) one file each | `useCompletionPreview(popup, { open, highlighted, preview })` → `{ preview, top }`, `CompletionPreview`, `UseCompletionPreviewOptions`; registry items `autocomplete-menu-state`, `autocomplete-row`, `menu-placement`, `block-menu-state`, `block-menu-sections`, `toolbar-buttons`, each re-exported from its old item; `commandOf`, `useRunnable` in `block-types` | Headless behaviour in the package; each registry file a part of one concern under ~400 lines, so an app copies what it restyles. |
 
+### Round 10
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| extensions/clipboard, code-block, math, mentions | `NotionBlock`, `NotionBlockContext` and `PasteSources.notion` in `/clipboard`; `defineClipboard` reading Notion's JSON; checklist, flat lists, toggle lists, callouts, code blocks, math and mentions each registering a Notion parser | `/clipboard/notion`: `defineNotionPaste()`, `NotionBlock`, `NotionBlockContext`, and `notion` merged into `PasteSources` from there; `interface PasteSources {}` in `/clipboard`; `pasteSourceReaders: Facet<PasteSourceReader<PasteSource>>` | The main entries name no product (`check-api` fails on one). Notion's format is read in one place, writing each kind as the HTML its node already parses, so no package carries a Notion parser, and an app that never pastes from Notion never loads one. |
+
 ## Kept
 
 | Package | Name | Reason |

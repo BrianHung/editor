@@ -1,5 +1,6 @@
 import { addEffects, getHTML, getText, remoteEffect, union } from "@editor-components/core";
 import { defineBasicExtension } from "@editor-components/basic";
+import { defineNotionPaste } from "@editor-components/extensions/clipboard/notion";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
@@ -211,7 +212,7 @@ function pasteNotion(view: EditorView, runs: unknown[], type?: { type: string; p
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
-const page = (content = "<p>Due</p>") => (current = setup(union(defineBasicExtension(), defineMentions(), defineDateMentions()), content));
+const page = (content = "<p>Due</p>") => (current = setup(union(defineBasicExtension(), defineNotionPaste(), defineMentions(), defineDateMentions()), content));
 
 test("Notion's dates paste as date mentions, a range with its end", () => {
   const { view } = page("<p></p>");

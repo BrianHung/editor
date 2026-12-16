@@ -7,7 +7,6 @@ import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTas
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
 import { checklistAttrs, checklistAttrsOf } from "./attrs";
-import { pastedBlockParsers } from "../clipboard/pasted-blocks";
 
 /**
  * Enter in a to-do starts the next one, unticked, over a selection too (which it deletes first); with
@@ -104,18 +103,6 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
       },
     }),
     enter.handler(continueTodo),
-    pastedBlockParsers.of({
-      source: "notion",
-      type: "to_do",
-      toHTML: (b, ctx) => [
-        ctx.el(
-          "div",
-          { "data-node": "checklist_item", "data-checked": String(ctx.text(b, "checked") === "Yes") },
-          ctx.el("div", { "data-slot": "checklist-text" }, ...ctx.words(b)),
-        ),
-        ...ctx.children(b),
-      ],
-    }),
     toggleChecked.keymap,
     todoShortcuts,
     defineInputRule(({ schema }) => textblockRule(/^\[( |x|X)?\]\s$/, nodeType(schema, "checklist_item"), (m) => ({ checked: m[1] === "x" || m[1] === "X" }))),

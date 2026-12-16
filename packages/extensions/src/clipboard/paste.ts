@@ -1,7 +1,7 @@
 import { COPIED_FROM } from "./copy";
 import { monospaceCode } from "./code";
 import { cleanGoogleDocs } from "./google-docs";
-import { cleanNotionHTML } from "./notion";
+import { cleanNotionHTML } from "./notion-html";
 import { cleanWord } from "./word";
 import { checkboxInput, isTaskItem } from "../utils/task";
 
