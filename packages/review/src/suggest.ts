@@ -72,13 +72,14 @@ export function defineSuggestions({ generateId, onBlocksReplaced }: SuggestionsO
 /**
  * Run `command` with its edit recorded as a suggestion, in any mode, `"view"` too: a mode limits
  * what the reader types, not what the app proposes, and a suggestion changes nothing until it is
- * accepted. Without `defineSuggestions`, it returns false.
+ * accepted. An edit the command marks `allowDocChange` goes through as it is, as the suggest mode
+ * lets it. Without `defineSuggestions`, it returns false.
  */
 export const proposeEdit =
   (command: Command): Command =>
   (state, dispatch, view) => {
     if (!state.schema.marks.insertion) return false;
-    return command(state, dispatch && ((tr) => dispatch(tr.docChanged ? asProposal(tr, state) : tr)), view);
+    return command(state, dispatch && ((tr) => dispatch(tr.docChanged && !isAllowedDocChange(tr) ? asProposal(tr, state) : tr)), view);
   };
 
 // Settling makes a change, which only the `"edit"` mode lets through, so the commands below make

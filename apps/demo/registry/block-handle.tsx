@@ -14,6 +14,7 @@ import {
   BlockMenuProvider,
   useBlockMenuKeys,
   useBlockMenuState,
+  useMoveTo,
 } from "@/components/ui/block-menu";
 import { EditorMenu, type EditorMenuContentProps, EditorMenuTrigger } from "@/components/ui/editor-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
@@ -226,9 +227,10 @@ export interface BlockHandleProps extends BlockMenuItemsProps {
   slash?: boolean | undefined;
 }
 
-/** The block menu's keys (`useBlockMenuKeys`), bound while the handle is. */
-function Keys(options: BlockMenuKeysOptions) {
+/** The block menu's keys (`useBlockMenuKeys`), bound while the handle is, and Move to's `onMove` (`useMoveTo`). */
+function Keys({ moveTo, ...options }: BlockMenuKeysOptions & Pick<BlockHandleProps, "moveTo">) {
   useBlockMenuKeys(options);
+  useMoveTo(moveTo);
   return null;
 }
 
@@ -254,7 +256,7 @@ function Keys(options: BlockMenuKeysOptions) {
 function Handle({ className, slash, linkTo, onComment, suggestEdits, ...menu }: BlockHandleProps) {
   return (
     <Root>
-      <Keys linkTo={linkTo} onComment={onComment} suggestEdits={suggestEdits} />
+      <Keys linkTo={linkTo} onComment={onComment} suggestEdits={suggestEdits} moveTo={menu.moveTo} />
       <Positioner className={className}>
         <Add slash={slash} />
         <HandleMenu>

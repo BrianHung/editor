@@ -2,12 +2,21 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { codeLanguages, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
-import { modeOf, sequence } from "@editor-components/core";
-import { type BlockRange, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
+import { addTransactionListener, effectValues, modeOf, sequence } from "@editor-components/core";
+import {
+  type BlockRange,
+  blocksMovedOut,
+  deleteBlock,
+  duplicateBlock,
+  moveBlockDown,
+  moveBlocksOut,
+  moveBlockUp,
+} from "@editor-components/extensions/block-actions";
 import { type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
-import { useEditorState, useEditorView } from "@editor-components/react";
-import type { Command, EditorState } from "prosemirror-state";
-import { type ReactNode, useState } from "react";
+import { useEditorState, useEditorView, useLatest } from "@editor-components/react";
+import type { Slice } from "prosemirror-model";
+import type { Command } from "prosemirror-state";
+import { type ReactNode, useEffect, useState } from "react";
 import {
   type BlockMenuKeysOptions,
   canSuggest,
@@ -233,7 +242,7 @@ export function BlockActionItems({
           </EditorMenuItem>
         </>
       )}
-      {moveTo && <MoveToSubmenu block={block} {...moveTo} />}
+      {moveTo && <MoveToSubmenu block={block} destinations={moveTo.destinations} />}
       <EditorMenuItem icon={<EditorIcons.trash className={icon} />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock))}>
         Delete
       </EditorMenuItem>
@@ -268,9 +277,6 @@ export function ReviewItems({ block, onComment, suggestEdits }: { block: BlockRa
   );
 }
 
-/** Blocks as a slice of the document: prosemirror-model's `Slice`. */
-type Slice = ReturnType<EditorState["doc"]["slice"]>;
-
 /** A place a block can be moved to, as the host lists them: another page, a channel. */
 export interface MoveDestination {
   id: string;
@@ -283,22 +289,47 @@ export interface MoveDestination {
 export interface MoveToOptions {
   /** The places offered, in order; the search field filters them by label. */
   destinations: readonly MoveDestination[];
-  /** Take the blocks to `destination`: `content` is them, as a slice of this document. They are deleted here after. */
+  /**
+   * Take the blocks to `destination`: `content` is them, as a slice of this document. Called once
+   * they have left it (`blocksMovedOut`), so a move the editor refused, as while suggesting, never is.
+   */
   onMove: (destination: MoveDestination, content: Slice) => void;
 }
 
-/** Move to ▸: the host's destinations, filtered as you type, as Notion's page picker is; or while searching the menu, rows of their own. */
-export function MoveToSubmenu({ block, destinations, onMove }: { block: BlockRange } & MoveToOptions) {
+/**
+ * Hands the blocks Move to took out to `onMove`, as each move is applied. It listens for as long as
+ * the editor is up, as the menu that started the move has closed by the time it lands.
+ */
+export function useMoveTo(moveTo: MoveToOptions | undefined) {
+  const view = useEditorView();
+  const latest = useLatest(moveTo);
+  useEffect(
+    () =>
+      view
+        ? addTransactionListener(view, ({ transactions }) => {
+            for (const tr of transactions)
+              for (const { to, content } of effectValues(tr, blocksMovedOut)) {
+                const destination = latest.current?.destinations.find((d) => d.id === to);
+                if (destination) latest.current?.onMove(destination, content);
+              }
+          })
+        : undefined,
+    [view],
+  );
+}
+
+/**
+ * Move to ▸: the host's destinations, filtered as you type, as Notion's page picker is; or while
+ * searching the menu, rows of their own. Left out where the blocks can't move, as while suggesting.
+ */
+export function MoveToSubmenu({ block, destinations }: { block: BlockRange } & Pick<MoveToOptions, "destinations">) {
   const { query, submenuProps } = useBlockMenu();
   const filter = useMenuFilter();
   const run = useRun();
-  const move = (destination: MoveDestination) =>
-    run((state, dispatch, view) => {
-      onMove(destination, state.doc.slice(block.from, block.to));
-      return onBlock(block, deleteBlock)(state, dispatch, view);
-    });
+  const movable = useEditorState((state) => onBlock(block, moveBlocksOut(""))(state));
+  if (!movable) return null;
   const rows = destinations.map((destination) => (
-    <EditorMenuItem key={destination.id} icon={destination.icon} onClick={() => move(destination)}>
+    <EditorMenuItem key={destination.id} icon={destination.icon} onClick={() => run(onBlock(block, moveBlocksOut(destination.id)))}>
       {query.trim() === "" ? destination.label : `Move to ${destination.label}`}
     </EditorMenuItem>
   ));

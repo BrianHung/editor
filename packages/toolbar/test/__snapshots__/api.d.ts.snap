@@ -26,6 +26,7 @@ interface ButtonProps extends PartProps<"button"> {
     command: Command;
     active?: boolean | undefined;
     keepsDocument?: boolean | undefined;
+    enabled?: ((state: EditorState) => boolean) | undefined;
 }
 declare const Button: react.ForwardRefExoticComponent<Omit<ButtonProps, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 interface MarkProps extends Omit<ButtonProps, "command" | "active"> {
