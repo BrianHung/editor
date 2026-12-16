@@ -1,7 +1,7 @@
 import { defineBasicExtension } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { Editor, type VirtualAnchor } from "@editor-components/react";
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { defineBubbleMenu } from "../src";
 import { type BubblePlacement, type BubblePlacementResult, useBubblePlacement } from "../src/react";
@@ -66,4 +66,26 @@ test.each([
   else if (at === end) expect(box?.x).toBe(180 + 16);
   else expect(box).toEqual(selection.getBoundingClientRect());
   expect(result.hidesWithAnchor).toBe(side === "top" ? at !== "dock" : side === "right");
+});
+
+test("beside the column, it fits again when what the text scrolls in is resized", () => {
+  const observers: (() => void)[] = [];
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(changed: () => void) {
+        observers.push(changed);
+      }
+      observe() {}
+      disconnect() {}
+    },
+  );
+  phone = false;
+  screenWidth = COLUMN_END + 16 + POPUP_WIDTH;
+  expect(place("beside").side).toBe("right");
+  screenWidth -= 1;
+  act(() => {
+    for (const changed of observers) changed();
+  });
+  expect(found?.side).toBe("bottom");
 });
