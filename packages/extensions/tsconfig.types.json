@@ -6,7 +6,9 @@
     "emitDeclarationOnly": true,
     "rootDir": "src",
     "outDir": ".types",
-    "customConditions": []
+    "customConditions": [],
+    // Its own features, which its Markdown imports by name, are the ones being built.
+    "paths": { "@editor-components/extensions/*": ["./src/*/index.ts"] }
   },
   "include": ["src"]
 }
