@@ -5,7 +5,9 @@ import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
 
-const files = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages/*/src/**.tsx"], { encoding: "utf8" })
+const files = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages/*/src/**.tsx", "apps/demo/registry/**.ts", "apps/demo/registry/**.tsx"], {
+  encoding: "utf8",
+})
   .split("\n")
   .filter((f) => /\.tsx?$/.test(f) && !f.startsWith("packages/test-utils/"));
 const allowed = new Set(JSON.parse(readFileSync(new URL("./casts-allowed.json", import.meta.url), "utf8")).map((a) => `${a.file}: ${a.code}`));

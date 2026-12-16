@@ -3,7 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { blockIdOf, findBlock } from "@editor-components/block-ids";
 import { codeBlockAttrsOf, codeLanguages, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
-import { defineKeymap, sequence } from "@editor-components/core";
+import { defineKeymap, isDOMElement, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf, type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
@@ -273,7 +273,8 @@ export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
       if (!found) return;
       const tr = view.state.tr.setSelection(Selection.near(view.state.doc.resolve(found.pos + 1)));
       view.dispatch(tr.scrollIntoView());
-      (view.nodeDOM(found.pos) as Element | null)?.scrollIntoView?.({ block: "center" });
+      const dom = view.nodeDOM(found.pos);
+      if (isDOMElement(dom)) dom.scrollIntoView({ block: "center" });
     };
     go();
     window.addEventListener("hashchange", go);
@@ -332,16 +333,49 @@ function Items({
   palette,
   moveRows = true,
 }: BlockMenuItemsProps & { block: BlockRange }) {
-  const { open, query, submenuProps, focusAfter } = useBlockMenu();
+  const { open, query } = useBlockMenu();
   const { kinds, current } = useBlockKinds(block, open);
-  const recentColors = useRecentColors();
-  const [turnIntoRow, setTurnIntoRow] = useState<HTMLElement | null>(null);
+  const info = useBlockInfo(block);
+  const searching = query.trim() !== "";
+  return (
+    <>
+      <MenuSearch placeholder="Search actions…" />
+      <Menu.List aria-label="Block" className={blockMenuList}>
+        {!searching && current.label && (
+          <div data-slot="block-menu-label" className={sectionLabel}>
+            {current.label}
+          </div>
+        )}
+        {kinds.length > 0 && <TurnIntoSubmenu block={block} kinds={kinds} current={current} />}
+        {info.code ? <CodeItems block={block} info={info} /> : <ColorSubmenu block={block} current={current} palette={palette} />}
+        {!searching && <EditorMenuSeparator />}
+        <BlockActions block={block} linked={!!info.id} linkTo={linkTo} moveRows={moveRows} />
+        {(onComment || onSuggestEdits) && !searching && <EditorMenuSeparator />}
+        <ReviewItems block={block} onComment={onComment} onSuggestEdits={onSuggestEdits} />
+        {children && !searching && <EditorMenuSeparator />}
+        {children}
+        {!searching && (
+          <>
+            <EditorMenuSeparator />
+            <BlockInfo edited={lastEdited?.(block) ?? null} words={info.words} characters={info.characters} />
+          </>
+        )}
+      </Menu.List>
+    </>
+  );
+}
+
+/** Runs a row's command on the editor's current state. */
+function useRun() {
   const view = useEditorView();
-  const run = (command: Command) => {
+  return (command: Command) => {
     if (view) command(view.state, view.dispatch, view);
   };
-  const schema = useEditorState((state) => state.schema);
-  const info = useEditorState((state) => {
+}
+
+/** What the menu says of its block: whether it is code (and its settings), its link id, and its length. */
+function useBlockInfo(block: BlockRange) {
+  return useEditorState((state) => {
     // A code block with a caption is in a figure, which is the block.
     const top = state.doc.nodeAt(block.from);
     const node = codeOf(top);
@@ -357,10 +391,17 @@ function Items({
       characters: text.length,
     };
   }, shallowEqual);
-  const edited = lastEdited?.(block) ?? null;
-  const searching = query.trim() !== "";
+}
 
-  const turnInto = (
+type BlockInfoState = ReturnType<typeof useBlockInfo>;
+type BlockKinds = ReturnType<typeof useBlockKinds>;
+
+/** Turn into ▸, or while searching the kinds as rows of their own. */
+function TurnIntoSubmenu({ block, kinds, current }: { block: BlockRange } & BlockKinds) {
+  const { query, submenuProps } = useBlockMenu();
+  const [row, setRow] = useState<HTMLElement | null>(null);
+  const run = useRun();
+  const items = (
     <EditorMenuRadioGroup
       value={current.kind}
       onValueChange={(id: string) => {
@@ -371,9 +412,38 @@ function Items({
       <KindItems block={block} kinds={kinds} current={current.kind} />
     </EditorMenuRadioGroup>
   );
+  if (query.trim() !== "") return items;
+  return (
+    <EditorSubmenu>
+      <EditorSubmenuTrigger ref={setRow} icon={<EditorIcons.turnInto className={icon} />}>
+        Turn into
+      </EditorSubmenuTrigger>
+      {/* Its long list starts level with the menu's top, as Notion's does, rather than at its row,
+          and moves up to stay on screen rather than hanging from the menu's foot. */}
+      <EditorMenuContent
+        side="right"
+        align="start"
+        anchor={row?.closest<HTMLElement>("[role=menu]") ?? row}
+        collisionAvoidance={{ side: "flip", align: "shift" }}
+        data-menu="turn-into"
+        className="max-h-[min(var(--available-height),var(--editor-turn-into-menu-max-height,var(--available-height)))] w-[var(--editor-turn-into-menu-width,auto)]"
+        {...submenuProps}
+      >
+        {items}
+      </EditorMenuContent>
+    </EditorSubmenu>
+  );
+}
 
-  // While searching, the colors are rows of their own, "Brown text" and "Brown background", as Notion's are.
-  const colorItems = (
+/** Color ▸, or while searching the colors as rows of their own, "Brown text" and "Brown background", as Notion's are. */
+function ColorSubmenu({ block, current, palette }: { block: BlockRange; current: BlockKinds["current"]; palette?: Palette }) {
+  const { query, submenuProps } = useBlockMenu();
+  const schema = useEditorState((state) => state.schema);
+  const recentColors = useRecentColors();
+  const run = useRun();
+  const searching = query.trim() !== "";
+  if (!schema.marks.color) return null;
+  const items = (
     <ColorItems
       palette={palette}
       text={current.text}
@@ -389,159 +459,143 @@ function Items({
       }}
     />
   );
+  if (searching) return items;
+  return (
+    <EditorSubmenu>
+      <EditorSubmenuTrigger icon={<EditorIcons.color className={icon} />}>Color</EditorSubmenuTrigger>
+      <EditorMenuContent side="right" align="start" data-menu="color" className="w-[var(--editor-color-menu-width,auto)]" {...submenuProps}>
+        {items}
+      </EditorMenuContent>
+    </EditorSubmenu>
+  );
+}
 
-  const kindItems = (
+/** A code block's rows: Caption, Copy code, Wrap code and Language ▸. */
+function CodeItems({ block, info }: { block: BlockRange; info: BlockInfoState }) {
+  const { submenuProps, focusAfter } = useBlockMenu();
+  const view = useEditorView();
+  const figures = useEditorState((state) => !!state.schema.nodes.code_figure);
+  const run = useRun();
+  return (
     <>
-      {kinds.length > 0 &&
-        (searching ? (
-          turnInto
-        ) : (
-          <EditorSubmenu>
-            <EditorSubmenuTrigger ref={setTurnIntoRow} icon={<EditorIcons.turnInto className={icon} />}>
-              Turn into
-            </EditorSubmenuTrigger>
-            {/* Its long list starts level with the menu's top, as Notion's does, rather than at its row,
-                and moves up to stay on screen rather than hanging from the menu's foot. */}
-            <EditorMenuContent
-              side="right"
-              align="start"
-              anchor={turnIntoRow?.closest<HTMLElement>("[role=menu]") ?? turnIntoRow}
-              collisionAvoidance={{ side: "flip", align: "shift" }}
-              data-menu="turn-into"
-              className="max-h-[min(var(--available-height),var(--editor-turn-into-menu-max-height,var(--available-height)))] w-[var(--editor-turn-into-menu-width,auto)]"
-              {...submenuProps}
-            >
-              {turnInto}
-            </EditorMenuContent>
-          </EditorSubmenu>
-        ))}
-      {info.code ? (
+      {figures && (
+        <EditorMenuItem
+          icon={<EditorIcons.caption className={icon} />}
+          shortcut="⌘⌥M"
+          onClick={() => {
+            // A new caption takes the cursor, so the text takes focus back.
+            if (!info.captioned) focusAfter.current = () => view?.dom ?? null;
+            run(setCodeCaption(info.captioned ? null : "", block.from));
+          }}
+        >
+          Caption
+        </EditorMenuItem>
+      )}
+      <EditorMenuItem
+        icon={<EditorIcons.copy className={icon} />}
+        onClick={() => navigator.clipboard?.writeText(codeOf(view?.state.doc.nodeAt(block.from))?.textContent ?? "").catch(() => {})}
+      >
+        Copy code
+      </EditorMenuItem>
+      <EditorMenuCheckboxItem
+        indicator="switch"
+        icon={<EditorIcons.wrap className={icon} />}
+        checked={info.wrap}
+        onCheckedChange={(wrap: boolean) => run(setCodeWrap(wrap, block.from))}
+      >
+        Wrap code
+      </EditorMenuCheckboxItem>
+      <LanguageSubmenu block={block} language={info.language} run={run} submenuProps={submenuProps} />
+    </>
+  );
+}
+
+/** Copy link (for a block with an id), Duplicate, Move up and down, and Delete. */
+function BlockActions({
+  block,
+  linked,
+  linkTo,
+  moveRows,
+}: { block: BlockRange; linked: boolean } & Required<Pick<BlockMenuItemsProps, "linkTo" | "moveRows">>) {
+  const view = useEditorView();
+  const run = useRun();
+  return (
+    <>
+      {linked && (
+        <EditorMenuItem icon={<EditorIcons.link className={icon} />} shortcut="⌘⌃L" onClick={() => view && copyLink(view.state, block, linkTo)}>
+          Copy link to block
+        </EditorMenuItem>
+      )}
+      <EditorMenuItem icon={<EditorIcons.copy className={icon} />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock))}>
+        Duplicate
+      </EditorMenuItem>
+      {moveRows && (
         <>
-          {schema.nodes.code_figure && (
-            <EditorMenuItem
-              icon={<EditorIcons.caption className={icon} />}
-              shortcut="⌘⌥M"
-              onClick={() => {
-                // A new caption takes the cursor, so the text takes focus back.
-                if (!info.captioned) focusAfter.current = () => view?.dom ?? null;
-                run(setCodeCaption(info.captioned ? null : "", block.from));
-              }}
-            >
-              Caption
-            </EditorMenuItem>
-          )}
           <EditorMenuItem
-            icon={<EditorIcons.copy className={icon} />}
-            onClick={() => navigator.clipboard?.writeText(codeOf(view?.state.doc.nodeAt(block.from))?.textContent ?? "").catch(() => {})}
+            icon={<EditorIcons.moveUp className={icon} />}
+            shortcut="⌘⇧↑"
+            disabled={block.startIndex === 0}
+            onClick={() => run(onBlock(block, moveBlockUp))}
           >
-            Copy code
+            Move up
           </EditorMenuItem>
-          <EditorMenuCheckboxItem
-            indicator="switch"
-            icon={<EditorIcons.wrap className={icon} />}
-            checked={info.wrap}
-            onCheckedChange={(wrap: boolean) => run(setCodeWrap(wrap, block.from))}
+          <EditorMenuItem
+            icon={<EditorIcons.moveDown className={icon} />}
+            shortcut="⌘⇧↓"
+            disabled={block.endIndex >= block.parent.childCount}
+            onClick={() => run(onBlock(block, moveBlockDown))}
           >
-            Wrap code
-          </EditorMenuCheckboxItem>
-          <LanguageSubmenu block={block} language={info.language} run={run} submenuProps={submenuProps} />
+            Move down
+          </EditorMenuItem>
         </>
-      ) : (
-        schema.marks.color &&
-        (searching ? (
-          colorItems
-        ) : (
-          <EditorSubmenu>
-            <EditorSubmenuTrigger icon={<EditorIcons.color className={icon} />}>Color</EditorSubmenuTrigger>
-            <EditorMenuContent side="right" align="start" data-menu="color" className="w-[var(--editor-color-menu-width,auto)]" {...submenuProps}>
-              {colorItems}
-            </EditorMenuContent>
-          </EditorSubmenu>
-        ))
+      )}
+      <EditorMenuItem icon={<EditorIcons.trash className={icon} />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock))}>
+        Delete
+      </EditorMenuItem>
+    </>
+  );
+}
+
+/** The host's Comment and Suggest edits. */
+function ReviewItems({ block, onComment, onSuggestEdits }: { block: BlockRange } & Pick<BlockMenuItemsProps, "onComment" | "onSuggestEdits">) {
+  const view = useEditorView();
+  return (
+    <>
+      {onComment && (
+        <EditorMenuItem icon={<EditorIcons.comment className={icon} />} shortcut="⌘⇧M" onClick={() => view && onComment(block, view)}>
+          Comment
+        </EditorMenuItem>
+      )}
+      {onSuggestEdits && (
+        <EditorMenuItem icon={<EditorIcons.suggest className={icon} />} shortcut="⌘⇧⌥X" onClick={() => onSuggestEdits(block)}>
+          Suggest edits
+        </EditorMenuItem>
       )}
     </>
   );
+}
 
+/** The footer: who last edited the block and when, and how long it is. */
+function BlockInfo({ edited, words, characters }: { edited: LastEdited | null; words: number; characters: number }) {
   return (
-    <>
-      <MenuSearch placeholder="Search actions…" />
-      <Menu.List aria-label="Block" className={blockMenuList}>
-        {!searching && current.label && (
-          <div data-slot="block-menu-label" className={sectionLabel}>
-            {current.label}
-          </div>
-        )}
-        {kindItems}
-        {!searching && <EditorMenuSeparator />}
-        {info.id && (
-          <EditorMenuItem icon={<EditorIcons.link className={icon} />} shortcut="⌘⌃L" onClick={() => view && copyLink(view.state, block, linkTo)}>
-            Copy link to block
-          </EditorMenuItem>
-        )}
-        <EditorMenuItem icon={<EditorIcons.copy className={icon} />} shortcut="⌘D" onClick={() => run(onBlock(block, duplicateBlock))}>
-          Duplicate
-        </EditorMenuItem>
-        {moveRows && (
-          <>
-            <EditorMenuItem
-              icon={<EditorIcons.moveUp className={icon} />}
-              shortcut="⌘⇧↑"
-              disabled={block.startIndex === 0}
-              onClick={() => run(onBlock(block, moveBlockUp))}
-            >
-              Move up
-            </EditorMenuItem>
-            <EditorMenuItem
-              icon={<EditorIcons.moveDown className={icon} />}
-              shortcut="⌘⇧↓"
-              disabled={block.endIndex >= block.parent.childCount}
-              onClick={() => run(onBlock(block, moveBlockDown))}
-            >
-              Move down
-            </EditorMenuItem>
-          </>
-        )}
-        <EditorMenuItem icon={<EditorIcons.trash className={icon} />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock))}>
-          Delete
-        </EditorMenuItem>
-        {(onComment || onSuggestEdits) && !searching && <EditorMenuSeparator />}
-        {onComment && (
-          <EditorMenuItem icon={<EditorIcons.comment className={icon} />} shortcut="⌘⇧M" onClick={() => view && onComment(block, view)}>
-            Comment
-          </EditorMenuItem>
-        )}
-        {onSuggestEdits && (
-          <EditorMenuItem icon={<EditorIcons.suggest className={icon} />} shortcut="⌘⇧⌥X" onClick={() => onSuggestEdits(block)}>
-            Suggest edits
-          </EditorMenuItem>
-        )}
-        {children && !searching && <EditorMenuSeparator />}
-        {children}
-        {!searching && (
-          <>
-            <EditorMenuSeparator />
-            <div
-              data-slot="block-menu-footer"
-              className="flex flex-col p-[var(--editor-block-menu-footer-padding,0.25rem_var(--editor-menu-item-padding-x))] text-(length:--editor-menu-shortcut-size) text-editor-menu-muted leading-4"
-            >
-              {edited && (
-                <>
-                  <span className="font-(--editor-menu-group-label-weight)">Last edited</span>
-                  <span className="flex items-center gap-1">
-                    {edited.avatar}
-                    {edited.name}
-                  </span>
-                  <span>{edited.when}</span>
-                </>
-              )}
-              <span>
-                {info.words} {info.words === 1 ? "word" : "words"}, {info.characters} {info.characters === 1 ? "character" : "characters"}
-              </span>
-            </div>
-          </>
-        )}
-      </Menu.List>
-    </>
+    <div
+      data-slot="block-menu-footer"
+      className="flex flex-col p-[var(--editor-block-menu-footer-padding,0.25rem_var(--editor-menu-item-padding-x))] text-(length:--editor-menu-shortcut-size) text-editor-menu-muted leading-4"
+    >
+      {edited && (
+        <>
+          <span className="font-(--editor-menu-group-label-weight)">Last edited</span>
+          <span className="flex items-center gap-1">
+            {edited.avatar}
+            {edited.name}
+          </span>
+          <span>{edited.when}</span>
+        </>
+      )}
+      <span>
+        {words} {words === 1 ? "word" : "words"}, {characters} {characters === 1 ? "character" : "characters"}
+      </span>
+    </div>
   );
 }
 

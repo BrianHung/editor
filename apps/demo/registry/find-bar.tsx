@@ -60,65 +60,10 @@ export function FindBar({ replace = true, className }: FindBarProps) {
   const find = useFind();
   const container = usePortalContainer();
   const { anchor } = find;
-  // The top right corner of the frame that scrolls the text (a panel's, under its header, its
-  // scrollbar included), as Notion places its bar, whatever the length or width of the page in it;
-  // with only the window scrolling, the editor's, kept in view while the top of a long page is
-  // scrolled away. In from it by the inset.
-  const corner = useMemo(
-    () => ({
-      getBoundingClientRect: () => {
-        const text = anchor?.contextElement;
-        if (!anchor || !text) return new DOMRect();
-        const scroller = scrollerOf(text);
-        const box = anchor.getBoundingClientRect();
-        const frame = scroller?.getBoundingClientRect();
-        const inset = insetOf(text);
-        const top = frame ? Math.max(frame.top, 0) : Math.min(Math.max(box.top, 0), box.bottom);
-        return new DOMRect((frame ?? box).right - inset, top + inset, 0, 0);
-      },
-      contextElement: anchor?.contextElement,
-    }),
-    [anchor],
-  );
-  // It stays inside that frame, in from its sides by the inset, however narrow a phone makes it.
-  const [frame, inset] = useMemo((): [Element | "clipping-ancestors", number] => {
-    const text = anchor?.contextElement;
-    return text ? [scrollerOf(text) ?? "clipping-ancestors", insetOf(text)] : ["clipping-ancestors", 8];
-  }, [anchor]);
-  // Find selects its match, as ⌘G steps, and leaves it selected as it closes; that's not a
-  // selection of the person's, so a toolbar over the selection stays away until they make one, as
-  // Notion shows none over its matches.
-  const view = useEditorView();
-  const match = find.open ? find.matches[find.current] : undefined;
-  const [from, to] = [match?.from, match?.to];
-  // After React's commit, as a dispatch during it would flush a render inside this one and be lost,
-  // and only while that match is still the selection, so it is the one the toolbar is put away for.
-  useLayoutEffect(() => {
-    if (!view || from === undefined) return;
-    queueMicrotask(() => {
-      const { selection } = view.state;
-      if (!view.isDestroyed && selection.from === from && selection.to === to) closeBubbleMenu(view.state, view.dispatch);
-    });
-  }, [from, to, view]);
-  // While it's open, what scrolls the text keeps the bar's height as scroll padding, so a match is
-  // brought into view below the bar rather than under it.
+  const { corner, frame, inset } = useFrameCorner(anchor);
+  useQuietToolbar(find);
   const [popup, setPopup] = useState<HTMLElement | null>(null);
-  useLayoutEffect(() => {
-    const scroller = find.open && popup && anchor?.contextElement && scrollerOf(anchor.contextElement);
-    if (!popup || !scroller) return;
-    const before = scroller.style.scrollPaddingTop;
-    const fit = () => {
-      scroller.style.scrollPaddingTop = `${popup.offsetHeight + 16}px`;
-      scroller.querySelector(".ProseMirror-active-search-match")?.scrollIntoView({ block: "nearest" });
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(popup);
-    return () => {
-      observer.disconnect();
-      scroller.style.scrollPaddingTop = before;
-    };
-  }, [find.open, popup, anchor]);
+  useMatchesBelow(find.open ? popup : null, anchor);
   return (
     <Popover.Root
       open={find.open}
@@ -142,44 +87,132 @@ export function FindBar({ replace = true, className }: FindBarProps) {
             )}
           >
             <Find.Root value={find} className="flex flex-col gap-1 py-(--editor-menu-padding-block) px-(--editor-menu-padding-inline)">
-              <div className="flex items-center gap-1">
-                <div className={cn(field, "has-[[data-invalid]]:border-destructive")}>
-                  <Find.Input className={input} />
-                  {OPTIONS.map(({ option, label, icon: Icon }) => (
-                    <Find.Toggle
-                      key={option}
-                      option={option}
-                      title={label}
-                      className={cn(button, "size-6 text-editor-menu-muted data-selected:bg-editor-menu-highlight data-selected:text-editor-toolbar-active")}
-                    >
-                      <Icon aria-hidden className="size-(--editor-toolbar-icon-size)" />
-                    </Find.Toggle>
-                  ))}
-                </div>
-                <Find.Count className="min-w-16 flex-none text-center text-editor-menu-muted text-xs tabular-nums data-empty:text-destructive/80" />
-                <Find.Previous title="Previous match ⇧⌘G" className={button}>
-                  <EditorIcons.chevronUp aria-hidden className="size-(--editor-toolbar-icon-size)" />
-                </Find.Previous>
-                <Find.Next title="Next match ⌘G" className={button}>
-                  <EditorIcons.chevronDown aria-hidden className="size-(--editor-toolbar-icon-size)" />
-                </Find.Next>
-                <Find.Close title="Close Esc" className={button}>
-                  <EditorIcons.close aria-hidden className="size-(--editor-toolbar-icon-size)" />
-                </Find.Close>
-              </div>
-              {replace && (
-                <div className="flex items-center gap-1">
-                  <div className={field}>
-                    <Find.ReplaceInput className={input} />
-                  </div>
-                  <Find.Replace className={text}>Replace</Find.Replace>
-                  <Find.ReplaceAll className={text}>All</Find.ReplaceAll>
-                </div>
-              )}
+              <FindRow />
+              {replace && <ReplaceRow />}
             </Find.Root>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+type Anchor = ReturnType<typeof useFind>["anchor"];
+
+/**
+ * Where the bar goes: the top right corner of the frame that scrolls the text (a panel's, under its
+ * header, its scrollbar included), as Notion places its bar, whatever the length or width of the page
+ * in it; with only the window scrolling, the editor's, kept in view while the top of a long page is
+ * scrolled away. In from it by the inset, and kept inside it, however narrow a phone makes it.
+ */
+function useFrameCorner(anchor: Anchor) {
+  const corner = useMemo(
+    () => ({
+      getBoundingClientRect: () => {
+        const text = anchor?.contextElement;
+        if (!anchor || !text) return new DOMRect();
+        const scroller = scrollerOf(text);
+        const box = anchor.getBoundingClientRect();
+        const frame = scroller?.getBoundingClientRect();
+        const inset = insetOf(text);
+        const top = frame ? Math.max(frame.top, 0) : Math.min(Math.max(box.top, 0), box.bottom);
+        return new DOMRect((frame ?? box).right - inset, top + inset, 0, 0);
+      },
+      contextElement: anchor?.contextElement,
+    }),
+    [anchor],
+  );
+  // It stays inside that frame, in from its sides by the inset, however narrow a phone makes it.
+  const [frame, inset] = useMemo((): [Element | "clipping-ancestors", number] => {
+    const text = anchor?.contextElement;
+    return text ? [scrollerOf(text) ?? "clipping-ancestors", insetOf(text)] : ["clipping-ancestors", 8];
+  }, [anchor]);
+  return { corner, frame, inset };
+}
+
+/**
+ * Find selects its match, as ⌘G steps, and leaves it selected as it closes; that's not a selection of
+ * the person's, so a toolbar over the selection stays away until they make one, as Notion shows none
+ * over its matches.
+ */
+function useQuietToolbar(find: ReturnType<typeof useFind>) {
+  const view = useEditorView();
+  const match = find.open ? find.matches[find.current] : undefined;
+  const [from, to] = [match?.from, match?.to];
+  // After React's commit, as a dispatch during it would flush a render inside this one and be lost,
+  // and only while that match is still the selection, so it is the one the toolbar is put away for.
+  useLayoutEffect(() => {
+    if (!view || from === undefined) return;
+    queueMicrotask(() => {
+      const { selection } = view.state;
+      if (!view.isDestroyed && selection.from === from && selection.to === to) closeBubbleMenu(view.state, view.dispatch);
+    });
+  }, [from, to, view]);
+}
+
+/**
+ * While the bar is open, what scrolls the text keeps its height as scroll padding, so a match is
+ * brought into view below the bar rather than under it.
+ */
+function useMatchesBelow(popup: HTMLElement | null, anchor: Anchor) {
+  useLayoutEffect(() => {
+    const scroller = popup && anchor?.contextElement && scrollerOf(anchor.contextElement);
+    if (!popup || !scroller) return;
+    const before = scroller.style.scrollPaddingTop;
+    const fit = () => {
+      scroller.style.scrollPaddingTop = `${popup.offsetHeight + 16}px`;
+      scroller.querySelector(".ProseMirror-active-search-match")?.scrollIntoView({ block: "nearest" });
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(popup);
+    return () => {
+      observer.disconnect();
+      scroller.style.scrollPaddingTop = before;
+    };
+  }, [popup, anchor]);
+}
+
+/** The find field with its options, the count, and the previous, next and close buttons. */
+function FindRow() {
+  return (
+    <div className="flex items-center gap-1">
+      <div className={cn(field, "has-[[data-invalid]]:border-destructive")}>
+        <Find.Input className={input} />
+        {OPTIONS.map(({ option, label, icon: Icon }) => (
+          <Find.Toggle
+            key={option}
+            option={option}
+            title={label}
+            className={cn(button, "size-6 text-editor-menu-muted data-selected:bg-editor-menu-highlight data-selected:text-editor-toolbar-active")}
+          >
+            <Icon aria-hidden className="size-(--editor-toolbar-icon-size)" />
+          </Find.Toggle>
+        ))}
+      </div>
+      <Find.Count className="min-w-16 flex-none text-center text-editor-menu-muted text-xs tabular-nums data-empty:text-destructive/80" />
+      <Find.Previous title="Previous match ⇧⌘G" className={button}>
+        <EditorIcons.chevronUp aria-hidden className="size-(--editor-toolbar-icon-size)" />
+      </Find.Previous>
+      <Find.Next title="Next match ⌘G" className={button}>
+        <EditorIcons.chevronDown aria-hidden className="size-(--editor-toolbar-icon-size)" />
+      </Find.Next>
+      <Find.Close title="Close Esc" className={button}>
+        <EditorIcons.close aria-hidden className="size-(--editor-toolbar-icon-size)" />
+      </Find.Close>
+    </div>
+  );
+}
+
+/** The replace field, Replace and Replace all. */
+function ReplaceRow() {
+  return (
+    <div className="flex items-center gap-1">
+      <div className={field}>
+        <Find.ReplaceInput className={input} />
+      </div>
+      <Find.Replace className={text}>Replace</Find.Replace>
+      <Find.ReplaceAll className={text}>All</Find.ReplaceAll>
+    </div>
   );
 }

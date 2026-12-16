@@ -17,6 +17,7 @@ export interface PageOutlineProps {
   container?: HTMLElement | null;
 }
 
+const outlineDepth = (depth: number): CSSProperties & { "--outline-depth": number } => ({ "--outline-depth": depth });
 /**
  * The page's headings at its right edge: a short line for each, longer for larger headings, the one
  * being read lit. Pointing at the lines, or tabbing to them, opens the list of headings; a click
@@ -64,7 +65,7 @@ export function PageOutline({ className, label = "Outline", minHeadings = 2, con
                 href={heading.id ? `#${heading.id}` : "#"}
                 aria-current={heading === active ? "location" : undefined}
                 onClick={go(heading)}
-                style={{ "--outline-depth": heading.level - min } as CSSProperties}
+                style={outlineDepth(heading.level - min)}
                 className="block rounded-[4px] py-1 ps-[calc(4px+var(--outline-depth)*12px)] pe-1 text-[color:var(--editor-outline-foreground,var(--editor-muted))] text-[13px] leading-[1.3] no-underline transition-colors duration-150 hover:text-[color:var(--editor-outline-hover-foreground,var(--editor-foreground))] hover:bg-(--editor-outline-hover-background) focus-visible:outline-2 focus-visible:outline-(--editor-accent) aria-[current=location]:text-[color:var(--editor-outline-active-foreground,var(--editor-accent))]"
               >
                 <span className="line-clamp-2">{heading.text}</span>

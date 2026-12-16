@@ -102,6 +102,12 @@ export function usePointerDrag<D extends PointerDrag>(
     [view, current, follow, finish],
   );
 
+  useEscapeDrops(view, active, finish);
+  return { active, propsFor, finish };
+}
+
+/** While a drag is on, Escape drops it, before anything else hears the key. */
+function useEscapeDrops(view: EditorView | null, active: boolean, finish: (commit: boolean) => void) {
   useEffect(() => {
     if (!active) return;
     const key = (e: KeyboardEvent) => {
@@ -114,6 +120,4 @@ export function usePointerDrag<D extends PointerDrag>(
     win?.addEventListener("keydown", key, true);
     return () => win?.removeEventListener("keydown", key, true);
   }, [view, active, finish]);
-
-  return { active, propsFor, finish };
 }

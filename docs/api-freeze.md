@@ -288,6 +288,10 @@ hand-written form outside core.
 | code-block | `CodeBlockOptions.leaveOnTripleEnter`, `leaveOnArrowDown`, `leaveOnClosingFence` | `leaveCodeOnTripleEnter()`, `leaveCodeOnArrowDown()`, `leaveCodeOnClosingFence()`, extensions beside `defineCodeBlock()` | Each option only added one binding inside; as extensions they compose like the composer's key behaviours. `check-api.mjs` fails an options interface with more than three boolean fields. |
 | extensions/typography | `TypographyOptions` of ten booleans (`quotes`, `guillemets`…) | `rules?: readonly TypographyRule[]`, `defaultTypographyRules` | One list of named groups in place of a bundle of booleans: `[...defaultTypographyRules, "guillemets"]` adds one. |
 | extensions/clipboard | Notion's paste wrote math, mention, to-do, toggle, callout and code markup itself | `notionBlocks`, `notionInlines` facets (`NotionBlockReader`, `NotionInlineReader`, `NotionContext`, `NotionBlock`); checklist, flat lists, toggle lists, callouts, code-block, math and mentions each read their own kinds | A node of a package can take part in Notion's paste, and a renamed one can't silently break it. A placeholder no reader takes is its text (an equation's TeX, a date's day), as before where the schema had no such node. |
+| registry/slash-menu | `keysOf(shortcut)` | removed: `keyLabels(shortcut)` from `editor-tooltip` | It shadowed core's `keysOf(state, command)` with another meaning, and only renamed `keyLabels`. |
+| registry/slash-menu | `runBlock` dispatched the `/query`'s deletion, then ran the command | one transaction, `sequence(deleteRange, command)`; a command that doesn't apply still clears the query | One undo takes the block and the query back together. |
+| registry/formatting-toolbar | `BlockMenu`'s props inline | `BlockMenuProps` | Its props as a type to extend, as the other parts have. |
+| registry/editor-menu | `data-menu` read through a cast | `EditorMenuContentProps["data-menu"]` | The menu's name, which scopes its tokens, is a typed prop. |
 
 ## Kept
 

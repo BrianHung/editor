@@ -18,7 +18,9 @@ const ms = (value: string, fallback: number) => {
   return Number.isNaN(n) ? fallback : value.endsWith("ms") || !value.endsWith("s") ? n : n * 1000;
 };
 
-type Side = "top" | "bottom" | "left" | "right";
+const SIDES = ["top", "bottom", "left", "right"] as const;
+type Side = (typeof SIDES)[number];
+const isSide = (value: string): value is Side => SIDES.some((side) => side === value);
 
 const KEY_NAMES: Record<string, string> = {
   "⌘": "Meta",
@@ -120,7 +122,7 @@ export function EditorTooltip({ label, command, keys: given, side, children }: E
     >
       <Tooltip.Trigger delay={delay} render={children} {...(aria && { "aria-keyshortcuts": aria })} />
       <Tooltip.Portal container={container}>
-        <Tooltip.Positioner side={side ?? ((tokenSide as Side) || "top")} sideOffset={gap} className="z-50">
+        <Tooltip.Positioner side={side ?? (isSide(tokenSide) ? tokenSide : "top")} sideOffset={gap} className="z-50">
           <Tooltip.Popup
             data-slot="editor-tooltip"
             className={cn(

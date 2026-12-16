@@ -3,7 +3,7 @@ import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/e
 import { closeLinkEditor, closeLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { linkPopoverTarget } from "#internal";
 import type { EditorState } from "prosemirror-state";
-import { type FocusEvent as ReactFocusEvent, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type FocusEvent as ReactFocusEvent, type RefObject, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   type CloseOptions,
   rangeAnchor,
@@ -96,7 +96,46 @@ export function useLinkPopover(): UseLinkPopover {
     }
   }
 
-  // Shown while the text or the popover has focus.
+  const { popover, popoverRef, focused, onBlur } = usePopoverFocus();
+  // The link a cursor rests in, while the text has focus.
+  const viewing = !s.editing && s.shows && focused;
+  const open = !!view && (s.editing || viewing);
+  const { close, remove, submit, edit } = useLinkActions(draft, setInvalid);
+  useTabIntoPopover(viewing, popover);
+
+  // While it closes (and fades), the popover keeps showing the link it showed, where it was,
+  // rather than an empty one at the cursor.
+  const now = { link, mode, from: link?.from ?? s.from, to: link?.to ?? s.to };
+  const [last, setLast] = useState(now);
+  if (open && (last.link !== now.link || last.mode !== now.mode || last.from !== now.from || last.to !== now.to)) setLast(now);
+  const shown = open ? now : last;
+  const { from, to } = shown;
+  return {
+    open,
+    mode: shown.mode,
+    href: shown.mode === "edit" ? draft : (shown.link?.href ?? ""),
+    link: shown.link,
+    invalid,
+    editable,
+    anchor: useMemo(() => (view ? rangeAnchor(view, { from, to }) : null), [view, from, to]),
+    setHref: useCallback((href: string) => {
+      setDraft(href);
+      setInvalid(false);
+    }, []),
+    submit,
+    remove,
+    edit,
+    close,
+    popupProps: { ref: popoverRef, "data-slot": "link-popover", "data-mode": shown.mode, onBlur },
+  };
+}
+
+/**
+ * Whether the text or the popover has focus, for the popover to show while one does: focus leaving
+ * both closes the link editor too. `onBlur` goes on the popover.
+ */
+function usePopoverFocus() {
+  const view = useEditorView();
   const popover = useRef<HTMLElement | null>(null);
   const popoverRef = useCallback((element: HTMLElement | null) => {
     popover.current = element;
@@ -112,10 +151,20 @@ export function useLinkPopover(): UseLinkPopover {
     else if (!(isDOMNode(event.relatedTarget) && popover.current?.contains(event.relatedTarget))) blurred();
   });
 
-  // The link a cursor rests in, while the text has focus.
-  const viewing = !s.editing && s.shows && focused;
-  const open = !!view && (s.editing || viewing);
+  const onBlur = useCallback(
+    (e: ReactFocusEvent<HTMLElement>) => {
+      const to = e.relatedTarget;
+      if (!(isDOMNode(to) && (e.currentTarget.contains(to) || view?.dom.contains(to)))) blurred();
+    },
+    [view, blurred],
+  );
 
+  return { popover, popoverRef, focused, onBlur };
+}
+
+/** Closing, removing, submitting and editing the link, each giving the text its focus back. */
+function useLinkActions(draft: string, setInvalid: (invalid: boolean) => void) {
+  const view = useEditorView();
   const close = useCallback(
     ({ focus = true }: CloseOptions = {}) => {
       if (!view) return;
@@ -150,25 +199,33 @@ export function useLinkPopover(): UseLinkPopover {
       view.focus();
       return true;
     },
-    [view, draft, remove, close],
+    [view, draft, remove, close, setInvalid],
   );
 
   const edit = useCallback(() => {
     if (view) openLinkEditor(view.state, view.dispatch);
   }, [view]);
 
-  // Tab, while the popover shows a link, moves focus into it rather than indenting. A key on the
-  // popover this hook draws, so it lives only while the hook does.
-  const latest = useRef(viewing);
+  return { close, remove, submit, edit };
+}
+
+/**
+ * Tab, while the popover shows a link, moves focus into it rather than indenting. A key on the
+ * popover this hook draws, so it lives only while the hook does.
+ */
+function useTabIntoPopover(viewing: boolean, popover: RefObject<HTMLElement | null>) {
+  // Read when Tab is pressed: the popover may have mounted since this last rendered.
+  const latest = useRef({ viewing, popover });
   useLayoutEffect(() => {
-    latest.current = viewing;
+    latest.current = { viewing, popover };
   });
   useExtension(
     useMemo(
       () =>
         withPriority(
           indent.handler(() => {
-            const first = latest.current ? popover.current?.querySelector<HTMLElement>(FOCUSABLE) : null;
+            const now = latest.current;
+            const first = now.viewing ? now.popover.current?.querySelector<HTMLElement>(FOCUSABLE) : null;
             first?.focus();
             return !!first;
           }),
@@ -177,38 +234,4 @@ export function useLinkPopover(): UseLinkPopover {
       [],
     ),
   );
-
-  const onBlur = useCallback(
-    (e: ReactFocusEvent<HTMLElement>) => {
-      const to = e.relatedTarget;
-      if (!(isDOMNode(to) && (e.currentTarget.contains(to) || view?.dom.contains(to)))) blurred();
-    },
-    [view, blurred],
-  );
-
-  // While it closes (and fades), the popover keeps showing the link it showed, where it was,
-  // rather than an empty one at the cursor.
-  const now = { link, mode, from: link?.from ?? s.from, to: link?.to ?? s.to };
-  const [last, setLast] = useState(now);
-  if (open && (last.link !== now.link || last.mode !== now.mode || last.from !== now.from || last.to !== now.to)) setLast(now);
-  const shown = open ? now : last;
-  const { from, to } = shown;
-  return {
-    open,
-    mode: shown.mode,
-    href: shown.mode === "edit" ? draft : (shown.link?.href ?? ""),
-    link: shown.link,
-    invalid,
-    editable,
-    anchor: useMemo(() => (view ? rangeAnchor(view, { from, to }) : null), [view, from, to]),
-    setHref: useCallback((href: string) => {
-      setDraft(href);
-      setInvalid(false);
-    }, []),
-    submit,
-    remove,
-    edit,
-    close,
-    popupProps: { ref: popoverRef, "data-slot": "link-popover", "data-mode": shown.mode, onBlur },
-  };
 }

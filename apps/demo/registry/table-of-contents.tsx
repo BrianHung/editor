@@ -3,7 +3,7 @@
 import { resolveColor } from "@editor-components/extensions/color";
 import type { NodeViewComponentProps } from "@editor-components/react";
 import { defineTableOfContentsViews, useTableOfContents } from "@editor-components/toc/react";
-import { type CSSProperties, forwardRef } from "react";
+import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,7 +16,7 @@ export const TableOfContents = forwardRef<HTMLElement, NodeViewComponentProps>(f
   ref,
 ) {
   const toc = useTableOfContents();
-  const style = toc.color ? ({ ...props.style, color: resolveColor(toc.color, "color") } as CSSProperties) : props.style;
+  const style = toc.color ? { ...props.style, color: resolveColor(toc.color, "color") } : props.style;
   return (
     <nav
       {...props}

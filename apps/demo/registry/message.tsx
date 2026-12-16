@@ -67,7 +67,7 @@ const Content = forwardRef<ComponentRef<typeof MessagePrimitive.Content>, Compon
   { className, ...props },
   ref,
 ) {
-  return <MessagePrimitive.Content ref={ref} className={cn("break-words", className as string)} {...props} />;
+  return <MessagePrimitive.Content ref={ref} className={cn("break-words", className)} {...props} />;
 });
 
 export const Message = Object.assign(Root, { Content });

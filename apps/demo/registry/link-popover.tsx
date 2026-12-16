@@ -18,6 +18,7 @@ const button =
 
 const linkPopover = defineLinkPopover();
 const editOnly = defineLinkPopover({ atCursor: false });
+const ALIGNS = ["start", "center", "end"] as const;
 
 /** The link popover's field, for the selection: a toolbar's Link button (`onLink={openLink}`). */
 export const openLink = (view: EditorView) => openLinkEditor(view.state, view.dispatch, view);
@@ -71,7 +72,7 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents", searchPla
     const read = (token: string) => (view?.dom ? getComputedStyle(view.dom).getPropertyValue(token).trim() : "");
     const align = read("--editor-link-popover-align");
     return {
-      align: (align === "center" || align === "end" ? align : "start") as "start" | "center" | "end",
+      align: ALIGNS.find((a) => a === align) ?? "start",
       offset: Number.parseFloat(read("--editor-link-popover-offset")) || 6,
     };
   }, [view]);

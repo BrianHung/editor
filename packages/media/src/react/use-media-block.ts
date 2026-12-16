@@ -14,10 +14,12 @@ import { shallowEqual, useEditable, useEditorState, useEditorView, useNodeProps 
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import type { Node } from "prosemirror-model";
 import { NodeSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import {
   createContext,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type RefObject,
   useCallback,
   useContext,
   useEffect,
@@ -152,23 +154,52 @@ export function useMediaBlockState({
     return !!frame.current && isDOMNode(event.target) && frame.current.contains(event.target);
   });
 
-  const [live, setLive] = useState<Size | null>(null);
-  // A drag still under way when the block goes (a peer deleted it) stops with it.
-  const stopDrag = useRef<(() => void) | null>(null);
-  useEffect(() => () => stopDrag.current?.(), []);
-
   const { width, align, aspectRatio } = mediaAttrsOf(node);
   // An embed has a height of its own; other blocks take theirs from their width and shape.
   const height = optionalNumberAttr(node, "height");
   const spans = spansWidth(node.attrs);
-  /** Its width in pixels, when it has one; a share of the column is measured instead. */
-  const px = typeof width === "number" ? width : null;
   const value: unknown = node.attrs[source];
   const own = typeof value === "string" ? value : "";
   const preview = upload?.local ? upload.preview : null;
+  const { select, setPickerOpen, retry, remove } = useMediaActions(view, getPos);
+  const { live, startResize, resizeByKey } = useMediaResize({ view, editable, frame, node, getPos, width, height, align, fill, minWidth, minHeight });
   const status: MediaStatus =
     upload?.status === "failed" || upload?.status === "stale" ? upload.status : upload && (upload.local || !own) ? "uploading" : own ? "ready" : "empty";
 
+  return {
+    node,
+    getPos,
+    selected,
+    inCaption,
+    pickerOpen,
+    editable,
+    status,
+    uploadName: upload?.name ?? null,
+    canRetry: !!upload?.local,
+    preview,
+    progress: upload?.local ? upload.progress : null,
+    src: preview ?? own,
+    align,
+    width: live ? live.width : width,
+    spans,
+    height: live ? live.height : height,
+    aspectRatio: aspectRatio ?? null,
+    minWidth,
+    minHeight,
+    resizing: !!live,
+    dragging,
+    select,
+    setPickerOpen,
+    retry,
+    remove,
+    startResize,
+    resizeByKey,
+    frameRef,
+  };
+}
+
+/** Selecting the block, opening its picker, and retrying or removing its upload. */
+function useMediaActions(view: EditorView | null, getPos: () => number) {
   const select = useCallback(() => {
     if (!view) return;
     view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, getPos())));
@@ -187,6 +218,34 @@ export function useMediaBlockState({
   const remove = useCallback(() => {
     if (view && !view.isDestroyed) removeMediaAt(getPos())(view.state, view.dispatch);
   }, [view, getPos]);
+
+  return { select, setPickerOpen, retry, remove };
+}
+
+interface ResizeOptions extends Required<Pick<MediaBlockOptions, "fill" | "minWidth" | "minHeight">> {
+  view: EditorView | null;
+  editable: boolean;
+  /** The element the content is drawn in, measured as a drag starts. */
+  frame: RefObject<HTMLDivElement | null>;
+  node: Node;
+  getPos: () => number;
+  width: MediaWidth;
+  height: number | null;
+  align: MediaAlign;
+}
+
+/**
+ * Resizing by the block's handles: the size drawn while a handle is dragged (`live`), stored on the
+ * block on release; and by the arrow keys, stored at once.
+ */
+function useMediaResize({ view, editable, frame, node, getPos, width, height, align, fill, minWidth, minHeight }: ResizeOptions) {
+  const [live, setLive] = useState<Size | null>(null);
+  // A drag still under way when the block goes (a peer deleted it) stops with it.
+  const stopDrag = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopDrag.current?.(), []);
+
+  /** Its width in pixels, when it has one; a share of the column is measured instead. */
+  const px = typeof width === "number" ? width : null;
 
   /** The size a handle moved by `dx`, `dy` from where it started gives, from the frame's size then. */
   const sizeFor = (side: MediaResizeSide, rect: { width: number; height: number }, column: number, dx: number, dy: number): Size => {
@@ -250,36 +309,7 @@ export function useMediaBlockState({
     commitSize(side, sizeFor(side, { width: px ?? rect.width, height: height ?? rect.height }, column, step, step));
   };
 
-  return {
-    node,
-    getPos,
-    selected,
-    inCaption,
-    pickerOpen,
-    editable,
-    status,
-    uploadName: upload?.name ?? null,
-    canRetry: !!upload?.local,
-    preview,
-    progress: upload?.local ? upload.progress : null,
-    src: preview ?? own,
-    align,
-    width: live ? live.width : width,
-    spans,
-    height: live ? live.height : height,
-    aspectRatio: aspectRatio ?? null,
-    minWidth,
-    minHeight,
-    resizing: !!live,
-    dragging,
-    select,
-    setPickerOpen,
-    retry,
-    remove,
-    startResize,
-    resizeByKey,
-    frameRef,
-  };
+  return { live, startResize, resizeByKey };
 }
 
 /** @internal The block `MediaBlock.Root` draws, for its parts. */

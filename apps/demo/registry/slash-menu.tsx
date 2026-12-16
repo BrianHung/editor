@@ -8,7 +8,7 @@ import {
   matchKeyword,
   matchLabel,
 } from "@editor-components/autocomplete";
-import { union } from "@editor-components/core";
+import { sequence, union } from "@editor-components/core";
 import { deleteBlock, duplicateBlock } from "@editor-components/extensions/block-actions";
 import { type BlockType, blockTypesOf } from "@editor-components/extensions/block-types";
 import { type Palette, setBackground, setColor } from "@editor-components/extensions/color";
@@ -71,9 +71,6 @@ export const slashGroups: Readonly<Record<string, string>> = {
   layout: "Layout",
 };
 
-/** `Mod-Alt-1` as the keys shown, one by one: ⌘ ⌥ 1 (`keyLabels`). */
-export const keysOf = (shortcut: string) => keyLabels(shortcut);
-
 /** A block type as a completion. */
 export interface BlockCompletion extends MenuCompletion {
   /** Its block type's id. */
@@ -84,10 +81,16 @@ export interface BlockCompletion extends MenuCompletion {
   markdown?: string;
 }
 
-/** Removes the `/query`, then runs the block's command. */
+const deleteRange =
+  (from: number, to: number): Command =>
+  (state, dispatch) => {
+    dispatch?.(state.tr.delete(from, to));
+    return true;
+  };
+
+/** Removes the `/query` and runs the block's command, as one change: one undo takes both back. A command that doesn't apply still clears the query. */
 export const runBlock = (command: Command) => (view: EditorView, _: unknown, from: number, to: number) => {
-  view.dispatch(view.state.tr.delete(from, to));
-  command(view.state, view.dispatch, view);
+  if (!sequence(deleteRange(from, to), command)(view.state, view.dispatch, view)) deleteRange(from, to)(view.state, view.dispatch);
 };
 
 /** A block type as a row of the `/` list, under its group: it runs `insert`, or `turnInto`. `completion` overrides any of it (the icon's size, a section of its own). */
@@ -100,7 +103,7 @@ export function blockCompletion(type: BlockType, completion: Partial<BlockComple
     keywords: type.keywords && [...type.keywords],
     section: slashGroups[type.group] ?? type.group,
     icon: Icon && <Icon className="size-(--editor-menu-icon-glyph-size)" />,
-    shortcut: type.keys && keysOf(type.keys),
+    shortcut: type.keys && keyLabels(type.keys),
     description: type.description,
     markdown: type.markdown,
     apply: command ? runBlock(command) : () => {},
@@ -311,7 +314,7 @@ export function slashActions({ palette = defaultPalette }: { palette?: Palette }
       id: "duplicate",
       label: "Duplicate",
       icon: <EditorIcons.copy className="size-(--editor-menu-icon-glyph-size)" />,
-      shortcut: keysOf("Mod-d"),
+      shortcut: keyLabels("Mod-d"),
       apply: runBlock(duplicateBlock),
     },
     {

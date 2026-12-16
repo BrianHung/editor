@@ -92,13 +92,20 @@ export interface Made {
   rules: ReadonlyMap<Part, PartMade<InputRule>>;
   bindings: ReadonlyMap<Part, PartMade<Bindings>>;
   /** Each keymap's plugin, with the bindings and the keys it kept. */
-  keymaps: ReadonlyMap<Part, { from: Bindings; left: string | null; plugin: Plugin }>;
+  keymaps: ReadonlyMap<Part, KeymapMade>;
   /** The keys each command is bound to once higher keymaps' `null`s took theirs, for `keysOf`. */
   commandKeys: ReadonlyMap<Command, ReadonlySet<string>>;
   /** The one input-rules plugin and the one node-views plugin, with what each was made from. */
   rulesPlugin: { from: readonly InputRule[]; plugin: Plugin } | null;
   viewsPlugin: { from: Readonly<Record<string, NodeViewConstructor>>; plugin: Plugin } | null;
   components: Components;
+}
+
+/** A keymap's plugin, with the bindings it was made from and the keys it kept (null for all of them). */
+interface KeymapMade {
+  from: Bindings;
+  left: string | null;
+  plugin: Plugin;
 }
 
 /** What a part made, with the inputs of the facets it read while making it. */
@@ -155,6 +162,71 @@ export function resolveExtension<E extends Extension>(
   if (before && before.root === extension && sameItems(before.made.parts, parts) && sameMap(before.contents, contents))
     return { schema: typed<E>(schema), plugins: [...before.plugins], components: before.made.components };
   const old = before?.made;
+  const { values, ctx, once } = partMaker(schema, groups);
+  const made = { plugins: new Map<Part, PartMade<Plugin>>(), rules: new Map<Part, PartMade<InputRule>>(), bindings: new Map<Part, PartMade<Bindings>>() };
+  const keymaps = new Map<Part, { from: Bindings; left: string | null; plugin: Plugin }>();
+  const commandKeys = new Map<Command, Set<string>>();
+  const plugins: Plugin[] = [];
+  const rules: InputRule[] = [];
+  const views: Record<string, NodeViewConstructor> = {};
+  const nodeComponents: Record<string, NodeComponent> = {};
+  const markComponents: Record<string, MarkComponent> = {};
+  // The one input-rules plugin goes where the highest rule is, so rules keep their place among plugins.
+  let rulesAt = -1;
+  // Keys a keymap bound to `null`, which no lower keymap gets.
+  const unbound = new Set<string>();
+  for (const part of parts) {
+    if (isInput(part, facets.plugins)) {
+      const source = part.value;
+      plugins.push(...once(old?.plugins.get(part), made.plugins, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
+    } else if (isInput(part, facets.keymaps)) {
+      const source = part.value;
+      const [bindings = NONE] = once(old?.bindings.get(part), made.bindings, part, () => [typeof source === "function" ? source(ctx) : source]);
+      const keymap = resolveKeymap(bindings, old?.keymaps.get(part), unbound, commandKeys);
+      keymaps.set(part, keymap);
+      plugins.push(keymap.plugin);
+    } else if (isInput(part, facets.inputRules)) {
+      if (rulesAt < 0) rulesAt = plugins.length;
+      const source = part.value;
+      rules.push(...once(old?.rules.get(part), made.rules, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
+    } else if (isInput(part, facets.nodeViews)) {
+      // A node has one view: the highest of its views and components.
+      const { name, view } = part.value;
+      if (!(name in nodeComponents)) views[name] ??= view;
+    } else if (isInput(part, facets.nodeComponents)) {
+      const { name, component } = part.value;
+      if (!(name in views)) nodeComponents[name] ??= component;
+    } else if (isInput(part, facets.markComponents)) {
+      markComponents[part.value.name] ??= part.value.component;
+    }
+  }
+  const rulesPlugin = resolveRules(old?.rulesPlugin ?? null, rules);
+  if (rulesPlugin) plugins.splice(rulesAt, 0, rulesPlugin.plugin);
+  const viewsPlugin = resolveViews(old?.viewsPlugin ?? null, views);
+  if (viewsPlugin) plugins.push(viewsPlugin.plugin);
+  plugins.push(clickCount, transactionLog);
+  const components = resolveComponents(old?.components, nodeComponents, markComponents);
+  // A new configuration gets a new plugin to mark it, so its states are found to have its values.
+  const built = configuration(
+    values,
+    extension,
+    contents,
+    compartments,
+    { parts, ...made, keymaps, commandKeys, rulesPlugin, viewsPlugin, components },
+    applySwaps,
+  );
+  plugins.push(built.plugin);
+  const out = firstOfEachKey(plugins);
+  built.plugins = out;
+  return { schema: typed<E>(schema), plugins: out, components };
+}
+
+/**
+ * What parts are made with: each facet's value (for plugins to read as they are made, and for
+ * `facetValue` to hand back), the context that reads them, and `once`, which makes a part again only
+ * when the inputs of a facet it read changed (a compartment's `reconfigure`).
+ */
+function partMaker(schema: Schema, groups: ReadonlyMap<AnyFacet, readonly Part[]>) {
   // Each facet's value, for plugins to read as they are made, and for `facetValue` to hand back.
   const values = new Map<AnyFacet, unknown>();
   for (const [facet, list] of groups) values.set(facet, facet.combine(list.map((p) => p.value)));
@@ -183,78 +255,43 @@ export function resolveExtension<E extends Extension>(
     into.set(part, had);
     return had.out;
   };
-  const made = { plugins: new Map<Part, PartMade<Plugin>>(), rules: new Map<Part, PartMade<InputRule>>(), bindings: new Map<Part, PartMade<Bindings>>() };
-  const keymaps = new Map<Part, { from: Bindings; left: string | null; plugin: Plugin }>();
-  const commandKeys = new Map<Command, Set<string>>();
-  const plugins: Plugin[] = [];
-  const rules: InputRule[] = [];
-  const views: Record<string, NodeViewConstructor> = {};
-  const nodeComponents: Record<string, NodeComponent> = {};
-  const markComponents: Record<string, MarkComponent> = {};
-  // The one input-rules plugin goes where the highest rule is, so rules keep their place among plugins.
-  let rulesAt = -1;
-  // Keys a keymap bound to `null`, which no lower keymap gets.
-  const unbound = new Set<string>();
-  for (const part of parts) {
-    if (isInput(part, facets.plugins)) {
-      const source = part.value;
-      plugins.push(...once(old?.plugins.get(part), made.plugins, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
-    } else if (isInput(part, facets.keymaps)) {
-      const source = part.value;
-      const [bindings = NONE] = once(old?.bindings.get(part), made.bindings, part, () => [typeof source === "function" ? source(ctx) : source]);
-      // A higher keymap's `null` takes its key from this one: the same plugin while what it leaves out is.
-      const kept = Object.entries(bindings).filter(([key, command]) => command && !unbound.has(normalizeKey(key)));
-      // The keys a higher keymap left it, or null for all of them.
-      const left = kept.length === Object.keys(bindings).length ? null : kept.map(([key]) => key).join(" ");
-      let had = old?.keymaps.get(part);
-      if (!had || had.from !== bindings || had.left !== left)
-        had = { from: bindings, left, plugin: composingKeymap(Object.fromEntries(kept.filter((entry): entry is [string, Command] => !!entry[1]))) };
-      keymaps.set(part, had);
-      plugins.push(had.plugin);
-      for (const [key, command] of kept) if (command) commandKeys.set(command, (commandKeys.get(command) ?? new Set()).add(key));
-      for (const [key, command] of Object.entries(bindings)) if (command === null) unbound.add(normalizeKey(key));
-    } else if (isInput(part, facets.inputRules)) {
-      if (rulesAt < 0) rulesAt = plugins.length;
-      const source = part.value;
-      rules.push(...once(old?.rules.get(part), made.rules, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
-    } else if (isInput(part, facets.nodeViews)) {
-      // A node has one view: the highest of its views and components.
-      const { name, view } = part.value;
-      if (!(name in nodeComponents)) views[name] ??= view;
-    } else if (isInput(part, facets.nodeComponents)) {
-      const { name, component } = part.value;
-      if (!(name in views)) nodeComponents[name] ??= component;
-    } else if (isInput(part, facets.markComponents)) {
-      markComponents[part.value.name] ??= part.value.component;
-    }
-  }
-  let rulesPlugin = old?.rulesPlugin ?? null;
-  if (!rules.length) rulesPlugin = null;
-  else if (!rulesPlugin || !sameItems(rulesPlugin.from, rules)) rulesPlugin = { from: rules, plugin: inputRules({ rules }) };
-  if (rulesPlugin) plugins.splice(rulesAt, 0, rulesPlugin.plugin);
-  const names = Object.keys(views);
-  let viewsPlugin = old?.viewsPlugin ?? null;
-  if (!names.length) viewsPlugin = null;
-  else if (!viewsPlugin || !sameRecord(viewsPlugin.from, views)) viewsPlugin = { from: views, plugin: new Plugin({ props: { nodeViews: views } }) };
-  if (viewsPlugin) plugins.push(viewsPlugin.plugin);
-  plugins.push(clickCount, transactionLog);
-  // The same objects while nothing changed, so a framework doesn't redraw its node views.
+  return { values, ctx, once };
+}
+
+/**
+ * A keymap's plugin, for the keys no higher keymap took with a `null` (recorded in `unbound` for the
+ * lower ones): the one it had while its bindings and what they leave out are the same. Records the
+ * keys each command kept in `commandKeys`.
+ */
+function resolveKeymap(bindings: Bindings, had: KeymapMade | undefined, unbound: Set<string>, commandKeys: Map<Command, Set<string>>): KeymapMade {
+  const kept = Object.entries(bindings).filter((entry): entry is [string, Command] => !!entry[1] && !unbound.has(normalizeKey(entry[0])));
+  const left = kept.length === Object.keys(bindings).length ? null : kept.map(([key]) => key).join(" ");
+  for (const [key, command] of kept) commandKeys.set(command, (commandKeys.get(command) ?? new Set()).add(key));
+  for (const [key, command] of Object.entries(bindings)) if (command === null) unbound.add(normalizeKey(key));
+  return had && had.from === bindings && had.left === left ? had : { from: bindings, left, plugin: composingKeymap(Object.fromEntries(kept)) };
+}
+
+/** The one input-rules plugin, the one it was while the rules are the same. */
+function resolveRules(had: Made["rulesPlugin"], rules: readonly InputRule[]): Made["rulesPlugin"] {
+  if (!rules.length) return null;
+  return had && sameItems(had.from, rules) ? had : { from: rules, plugin: inputRules({ rules }) };
+}
+
+/** The one node-views plugin, the one it was while the views are the same. */
+function resolveViews(had: Made["viewsPlugin"], views: Readonly<Record<string, NodeViewConstructor>>): Made["viewsPlugin"] {
+  if (!Object.keys(views).length) return null;
+  return had && sameRecord(had.from, views) ? had : { from: views, plugin: new Plugin({ props: { nodeViews: views } }) };
+}
+
+/** The node and mark components: the same objects while nothing changed, so a framework doesn't redraw its node views. */
+function resolveComponents(
+  had: Components | undefined,
+  nodeComponents: Record<string, NodeComponent>,
+  markComponents: Record<string, MarkComponent>,
+): Components {
   const nodes = Object.keys(nodeComponents).length ? nodeComponents : NONE;
   const marks = Object.keys(markComponents).length ? markComponents : NONE;
-  const components = old && sameRecord(old.components.nodes, nodes) && sameRecord(old.components.marks, marks) ? old.components : { nodes, marks };
-  // A new configuration gets a new plugin to mark it, so its states are found to have its values.
-  const built = configuration(
-    values,
-    extension,
-    contents,
-    compartments,
-    { parts, ...made, keymaps, commandKeys, rulesPlugin, viewsPlugin, components },
-    applySwaps,
-  );
-  plugins.push(built.plugin);
-  const out = firstOfEachKey(plugins);
-  built.plugins = out;
-  return { schema: typed<E>(schema), plugins: out, components };
+  return had && sameRecord(had.nodes, nodes) && sameRecord(had.marks, marks) ? had : { nodes, marks };
 }
 
 /**

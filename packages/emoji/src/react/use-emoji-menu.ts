@@ -1,5 +1,5 @@
 import { CompletionContext, completionOptionId } from "@editor-components/autocomplete";
-import { useAutocomplete, useCompletionList } from "@editor-components/autocomplete/react";
+import { type UseAutocomplete, useAutocomplete, useCompletionList } from "@editor-components/autocomplete/react";
 import { useEditorState, useEditorView } from "@editor-components/react";
 import type { EmojiSelection, KeyLike, ShortcodeCompletion } from "@emoji-components/core";
 import { useEmojiLabels } from "emoji-components";
@@ -97,17 +97,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
   useCompletionList({ id, label: labels.suggestions, ownKeys });
 
   // The emoji among the options, and where each is in the list: another source may answer beside them.
-  const { suggestions, at } = useMemo(() => {
-    const suggestions: ShortcodeCompletion[] = [];
-    const at: number[] = [];
-    list.options.forEach((option, index) => {
-      const emoji = option.completion.emoji;
-      if (!emoji) return;
-      suggestions.push({ record: emoji.record, shortcode: emoji.shortcode, match: emoji.match });
-      at.push(index);
-    });
-    return { suggestions, at };
-  }, [list.options]);
+  const { suggestions, at } = useMemo(() => emojiOptions(list.options), [list.options]);
   const open = list.open && suggestions.length > 0;
   const highlightedIndex = at.indexOf(list.highlighted);
   const optionId = (index: number) => completionOptionId(id, list, at[index] ?? -1);
@@ -163,6 +153,42 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
     insert,
     dismiss: close,
     onKeyDown: () => false,
+    ...propGetters({ id, open, highlightedIndex, optionId, label: labels.suggestions, pick, highlight }),
+  };
+}
+
+/** The emoji among the options, and where each is in the list: another source may answer beside them. */
+function emojiOptions(options: UseAutocomplete<EmojiCompletion>["options"]) {
+  const suggestions: ShortcodeCompletion[] = [];
+  const at: number[] = [];
+  options.forEach((option, index) => {
+    const emoji = option.completion.emoji;
+    if (!emoji) return;
+    suggestions.push({ record: emoji.record, shortcode: emoji.shortcode, match: emoji.match });
+    at.push(index);
+  });
+  return { suggestions, at };
+}
+
+/** The text's, the list's and each option's ARIA and handlers, as a combobox and its listbox. */
+function propGetters({
+  id,
+  open,
+  highlightedIndex,
+  optionId,
+  label,
+  pick,
+  highlight,
+}: {
+  id: string;
+  open: boolean;
+  highlightedIndex: number;
+  optionId: (index: number) => string;
+  label: string;
+  pick: (index: number) => void;
+  highlight: (index: number) => void;
+}): Pick<UseEmojiMenu, "getInputProps" | "getListProps" | "getOptionProps"> {
+  return {
     getInputProps: (props) =>
       merge(props, {
         role: "combobox",
@@ -173,7 +199,7 @@ export function useEmojiMenu({ ownKeys = false }: UseEmojiMenuOptions = {}): Use
         ref: noRef,
       } as const),
     getListProps: (props) =>
-      merge(Object.assign({ "aria-label": labels.suggestions }, props), {
+      merge(Object.assign({ "aria-label": label }, props), {
         id,
         role: "listbox",
         // A press in the list keeps the text's focus and selection.

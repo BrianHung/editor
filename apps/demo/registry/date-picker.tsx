@@ -161,26 +161,12 @@ function SelectRow({
  * `defineDateMentions()` and `defineDateMentionViews()`.
  */
 export function DatePicker({ className }: { className?: string }) {
-  const { open, value, locale, setDate, change, close, anchor, popupProps, partProps } = useDatePicker();
+  const picker = useDatePicker();
+  const { open, value, close, anchor, popupProps } = picker;
   const container = usePortalContainer();
-  // Which mention it is open on: its calendar is drawn afresh, on its month, for each.
-  const pos = useEditorState((state) => datePickerOf(state)?.pos ?? null);
   const zone = value?.timeZone ?? undefined;
   const start = value && dayAndTime(value.date, zone);
   const end = value?.end ? dayAndTime(value.end, zone) : null;
-  const timed = !!start && start.time !== null;
-  const ranged = !!end;
-  const from = (start && fromISODate(start.day)) || undefined;
-  const to = (end && fromISODate(end.day)) || undefined;
-  const formats = useMemo(() => Object.fromEntries(dateFormats.map((format) => [format, FORMAT_LABELS[format]])), []);
-  const pickDay = (day: Date | undefined) => {
-    if (!day) return;
-    if (timed) change({ days: { from: toISODate(day) } });
-    else setDate(toISODate(day));
-  };
-  const pickRange = (range: DateRange | undefined) => {
-    if (range?.from) change({ days: { from: toISODate(range.from), to: toISODate(range.to ?? range.from) } });
-  };
   return (
     <Popover.Root
       open={open}
@@ -213,79 +199,102 @@ export function DatePicker({ className }: { className?: string }) {
           >
             {value && start && (
               <>
-                <div className="flex flex-col gap-1.5">
-                  <DateField
-                    label={ranged ? "Start" : "Date"}
-                    timeLabel={ranged ? "Start time" : "Time"}
-                    day={start.day}
-                    time={start.time}
-                    locale={locale}
-                    onTime={(time) => change({ time })}
-                  >
-                    {!ranged && !timed && (
-                      <button
-                        type="button"
-                        className={cn(control, "font-medium text-editor-menu-muted text-xs")}
-                        onClick={() => setDate(toISODate(new Date()))}
-                      >
-                        Today
-                      </button>
-                    )}
-                  </DateField>
-                  {end && (
-                    <DateField label="End" timeLabel="End time" day={end.day} time={end.time} locale={locale} onTime={(time) => change({ time, of: "end" })} />
-                  )}
-                </div>
-                {/* Keyed by the mention, so another mention's picker opens on its own month, and one calendar
-                    stays as an end or times come and go, focus where it was. */}
-                {ranged ? (
-                  <Calendar
-                    key={pos}
-                    mode="range"
-                    required
-                    selected={from && { from, to }}
-                    defaultMonth={from}
-                    onSelect={pickRange}
-                    weekStartsOn={firstDayOfWeek(locale)}
-                    autoFocus
-                  />
-                ) : (
-                  <Calendar
-                    key={pos}
-                    mode="single"
-                    required
-                    selected={from}
-                    defaultMonth={from}
-                    onSelect={pickDay}
-                    weekStartsOn={firstDayOfWeek(locale)}
-                    autoFocus
-                  />
-                )}
-                <div className="-mx-1 flex flex-col border-editor-menu-border border-t pt-1.5">
-                  <ToggleRow label="End date" checked={ranged} onCheckedChange={(includeEnd) => change({ includeEnd })} />
-                  <ToggleRow label="Include time" checked={timed} onCheckedChange={(includeTime) => change({ includeTime })} />
-                  <SelectRow
-                    label="Date format"
-                    value={value.format ?? "relative"}
-                    items={formats}
-                    partProps={partProps}
-                    onValueChange={(format) => isDateFormat(format) && change({ format })}
-                  />
-                  {timed && (
-                    <SelectRow
-                      label="Time zone"
-                      value={value.timeZone ?? LOCAL}
-                      items={timeZones()}
-                      partProps={partProps}
-                      onValueChange={(timeZone) => change({ timeZone: timeZone === LOCAL ? null : timeZone })}
-                    />
-                  )}
-                </div>
+                <DateFields picker={picker} start={start} end={end} />
+                <DateCalendar picker={picker} start={start} end={end} />
+                <DateOptions picker={picker} timed={start.time !== null} ranged={!!end} />
               </>
             )}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+type DayAndTime = { day: string; time: string | null };
+
+/** The date's start (with Today, for a plain date) and its end, each with its time. */
+function DateFields({ picker, start, end }: { picker: UseDatePicker; start: DayAndTime; end: DayAndTime | null }) {
+  const { locale, setDate, change } = picker;
+  const ranged = !!end;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <DateField
+        label={ranged ? "Start" : "Date"}
+        timeLabel={ranged ? "Start time" : "Time"}
+        day={start.day}
+        time={start.time}
+        locale={locale}
+        onTime={(time) => change({ time })}
+      >
+        {!ranged && start.time === null && (
+          <button type="button" className={cn(control, "font-medium text-editor-menu-muted text-xs")} onClick={() => setDate(toISODate(new Date()))}>
+            Today
+          </button>
+        )}
+      </DateField>
+      {end && <DateField label="End" timeLabel="End time" day={end.day} time={end.time} locale={locale} onTime={(time) => change({ time, of: "end" })} />}
+    </div>
+  );
+}
+
+/** The month, picking a day, or a range while the date has an end. */
+function DateCalendar({ picker, start, end }: { picker: UseDatePicker; start: DayAndTime; end: DayAndTime | null }) {
+  const { locale, setDate, change } = picker;
+  // Which mention it is open on: its calendar is drawn afresh, on its month, for each.
+  const pos = useEditorState((state) => datePickerOf(state)?.pos ?? null);
+  const from = fromISODate(start.day) || undefined;
+  const to = (end && fromISODate(end.day)) || undefined;
+  const pickDay = (day: Date | undefined) => {
+    if (!day) return;
+    if (start.time !== null) change({ days: { from: toISODate(day) } });
+    else setDate(toISODate(day));
+  };
+  const pickRange = (range: DateRange | undefined) => {
+    if (range?.from) change({ days: { from: toISODate(range.from), to: toISODate(range.to ?? range.from) } });
+  };
+  // Keyed by the mention, so another mention's picker opens on its own month, and one calendar
+  // stays as an end or times come and go, focus where it was.
+  return end ? (
+    <Calendar
+      key={pos}
+      mode="range"
+      required
+      selected={from && { from, to }}
+      defaultMonth={from}
+      onSelect={pickRange}
+      weekStartsOn={firstDayOfWeek(locale)}
+      autoFocus
+    />
+  ) : (
+    <Calendar key={pos} mode="single" required selected={from} defaultMonth={from} onSelect={pickDay} weekStartsOn={firstDayOfWeek(locale)} autoFocus />
+  );
+}
+
+/** End date and Include time, the format, and with a time its zone. */
+function DateOptions({ picker, timed, ranged }: { picker: UseDatePicker; timed: boolean; ranged: boolean }) {
+  const { value, change, partProps } = picker;
+  const formats = useMemo(() => Object.fromEntries(dateFormats.map((format) => [format, FORMAT_LABELS[format]])), []);
+  return (
+    <div className="-mx-1 flex flex-col border-editor-menu-border border-t pt-1.5">
+      <ToggleRow label="End date" checked={ranged} onCheckedChange={(includeEnd) => change({ includeEnd })} />
+      <ToggleRow label="Include time" checked={timed} onCheckedChange={(includeTime) => change({ includeTime })} />
+      <SelectRow
+        label="Date format"
+        value={value?.format ?? "relative"}
+        items={formats}
+        partProps={partProps}
+        onValueChange={(format) => isDateFormat(format) && change({ format })}
+      />
+      {timed && (
+        <SelectRow
+          label="Time zone"
+          value={value?.timeZone ?? LOCAL}
+          items={timeZones()}
+          partProps={partProps}
+          onValueChange={(timeZone) => change({ timeZone: timeZone === LOCAL ? null : timeZone })}
+        />
+      )}
+    </div>
   );
 }
