@@ -52,9 +52,9 @@ const EMOJI_RANK = [
   "wink",
   "blush",
   "smirk",
-  "smiley_cat",
   "smile_cat",
   "smirk_cat",
+  "smiley_cat",
   "smiling_imp",
 ];
 const EMOJI_KEYWORDS: EmojiKeywords = { wink: ["smile"] };

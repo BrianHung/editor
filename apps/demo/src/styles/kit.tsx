@@ -1,3 +1,4 @@
+import { EmojiProvider, type Frequents } from "emoji-components";
 import * as React from "react";
 import { palette } from "@/components/ui/color-palette";
 import { StylePortal } from "@/components/ui/style-portal";
@@ -11,6 +12,32 @@ export { lightDark as ld } from "@/components/ui/style-portal";
 export const PALETTES: Record<StyleId, typeof palette> = { notion: notionPalette, linear: palette, slack: palette, claude: palette, chatgpt: palette };
 
 export const SCENE_HEIGHT = 640;
+
+/**
+ * Each style's frequently used emoji, under a key of its own: one store would let a pick in the
+ * Notion scene reorder Slack's `:` list, where each app only knows its own.
+ */
+export function StyleEmoji({ styleId, children }: { styleId: StyleId; children: React.ReactNode }) {
+  const key = `emoji-components:frequents:${styleId}`;
+  const [frequents, setFrequents] = React.useState<Frequents>({});
+  React.useEffect(() => {
+    try {
+      setFrequents(JSON.parse(localStorage.getItem(key) ?? "{}"));
+    } catch {}
+  }, [key]);
+  const change = React.useCallback(
+    (next: Frequents) => {
+      setFrequents(next);
+      localStorage.setItem(key, JSON.stringify(next));
+    },
+    [key],
+  );
+  return (
+    <EmojiProvider frequents={frequents} onFrequentsChange={change}>
+      {children}
+    </EmojiProvider>
+  );
+}
 
 /**
  * Whether a scene fills the frame it is shown in, edge to edge: its window drops its own border,
@@ -50,7 +77,7 @@ export function SceneFrame({
       style={{ height: SCENE_HEIGHT, ...style }}
     >
       <StylePortal style={styleId} palette={PALETTES[styleId]}>
-        {children}
+        <StyleEmoji styleId={styleId}>{children}</StyleEmoji>
       </StylePortal>
     </section>
   );

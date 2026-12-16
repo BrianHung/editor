@@ -336,12 +336,12 @@ function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
 /**
  * The panel by the selection: "Turn into" on top, then a grid of text color, bold, italic,
  * underline, clear format, link, strikethrough, code, equation and more, and Comment with `onComment`.
- * It opens 16px right of and below where the selection ends. Alt+F10 from the text moves into it,
+ * It opens after the selection, below where it ends, as Notion's does however wide the page. Alt+F10 from the text moves into it,
  * the arrows move along it, Escape goes back.
  */
 export function NotionToolbar({ onComment }: { onComment?: ((view: EditorView) => void) | undefined }) {
   return (
-    <BubbleToolbar placement="beside" className="w-[192px] flex-col items-stretch gap-0" onComment={onComment}>
+    <BubbleToolbar placement="after" className="w-[192px] flex-col items-stretch gap-0" onComment={onComment}>
       <BlockMenu
         label="Turn into"
         side="right"

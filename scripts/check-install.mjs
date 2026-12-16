@@ -238,7 +238,7 @@ try {
   }
 
   /** A shadcn app in `work/name`, not yet installed: Tailwind, components.json naming the served registry, and `page`. */
-  function shadcnApp(name, { port, tarball, pm, page }) {
+  function shadcnApp(name, { port, tarball, pm, page, overrides = tarball }) {
     const config = JSON.parse(sample("installation", "## Components", "components.json"));
     return scaffold(
       name,
@@ -269,9 +269,36 @@ try {
         "src/page.tsx": page,
         "src/main.tsx": main("index.css"),
       },
-      tarball,
+      overrides,
     );
   }
+  /** The packages a registry item and the items it needs list in their `dependencies`. */
+  function itemPackages(name, seen = new Set()) {
+    if (name === "utils" || seen.has(name)) return [];
+    seen.add(name);
+    const item = json(join(registry, `${name}.json`));
+    return [
+      ...(item.dependencies ?? []).map((dep) => spec(dep)[0]),
+      ...(item.registryDependencies ?? []).flatMap((dep) => itemPackages(dep.replace(/^@editor\//, ""), seen)),
+    ];
+  }
+
+  /** Ours of `names`, with each one's dependencies and required peers: what installing them installs. */
+  function ourPackages(names) {
+    const manifests = new Map(publicPackages().map(({ manifest }) => [manifest.name, publishedManifest(manifest)]));
+    const found = new Set();
+    const visit = (name) => {
+      const manifest = manifests.get(name);
+      if (!manifest || found.has(name)) return;
+      found.add(name);
+      const optional = manifest.peerDependenciesMeta ?? {};
+      const peers = Object.keys(manifest.peerDependencies ?? {}).filter((peer) => !optional[peer]?.optional);
+      for (const dep of [...Object.keys(manifest.dependencies ?? {}), ...peers]) visit(dep);
+    };
+    for (const name of names) visit(name);
+    return found;
+  }
+
   const shadcnIn = (dir, args) => cli(join(root, "node_modules/.bin/shadcn"), args, dir);
 
   const checks = {
@@ -377,7 +404,10 @@ try {
       try {
         for (const [block, recipePage] of Object.entries(RECIPES)) {
           const name = `recipe-${block}`;
-          const dir = shadcnApp(name, { port, tarball, pm: "npm", page: recipePage });
+          // npm refuses an override of an optional peer that nothing installs, so only what this block does.
+          const used = ourPackages(itemPackages(block));
+          const overrides = Object.fromEntries(Object.entries(tarball).filter(([pkg]) => used.has(pkg)));
+          const dir = shadcnApp(name, { port, tarball, pm: "npm", page: recipePage, overrides });
           install(name, dir);
           console.log(`\n${name}: shadcn add @editor/${block}`);
           await shadcnIn(dir, ["add", `@editor/${block}`, "--yes"]);

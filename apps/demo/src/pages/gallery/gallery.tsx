@@ -21,7 +21,7 @@ import { definePage, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/style-portal";
 import { blockFiles, installCommand, registrySource, STYLES, type Style, type StyleComposerProps, type StyleId, styleById, styleSheet } from "@/styles";
-import { PALETTES, SceneFlush } from "@/styles/kit";
+import { PALETTES, SceneFlush, StyleEmoji } from "@/styles/kit";
 import { cn } from "@/lib/utils";
 
 function GalleryCard({
@@ -69,7 +69,7 @@ function GalleryCard({
             <MenuPlacement collisionBoundary={preview}>
               {appStyle ? (
                 <StylePortal style={appStyle.id} palette={PALETTES[appStyle.id]}>
-                  {children}
+                  <StyleEmoji styleId={appStyle.id}>{children}</StyleEmoji>
                 </StylePortal>
               ) : (
                 children

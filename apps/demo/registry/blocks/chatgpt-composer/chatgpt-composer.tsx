@@ -33,7 +33,18 @@ import { guessLanguage } from "@/components/guess-language";
 import { defineMessage, MessageComposer, useFilePicker } from "@/components/message-composer";
 import { blobUpload } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/style-portal";
-import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, efforts, insertApp, SearchHint, tools, type Tool } from "./chatgpt-menus";
+import {
+  ChatGPTMention,
+  ChatGPTMenus,
+  pasteLinkAsChip,
+  type Command,
+  defineChatGPTMenus,
+  efforts,
+  insertApp,
+  SearchHint,
+  tools,
+  type Tool,
+} from "./chatgpt-menus";
 import { ModelPicker } from "./chatgpt-model-menu";
 import { HOVER, Hint, OPEN, RING } from "./chatgpt-ui";
 import "./chatgpt-composer.css";
@@ -91,6 +102,8 @@ function useChatGPTMessage() {
         onEffort: setEffort,
       }),
       withPriority(defineNodeComponents({ mention: ChatGPTMention }), Priority.high),
+      // Before the long-paste and link handlers: a lone web address is a chip, not a file or a link.
+      withPriority(pasteLinkAsChip(), Priority.high),
       // ChatGPT's keys and blocks: Enter sends, Shift+Enter is a new line, ↑ in an empty box brings
       // back the last message; ⌘E does nothing, and ⌘K is the app's search; a long paste is a file;
       // lists, quotes, code (Tab a tab at the line's start, a closing ``` out) and headings, and tables

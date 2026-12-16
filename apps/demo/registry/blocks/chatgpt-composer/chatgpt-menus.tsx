@@ -1,8 +1,11 @@
 import { defineAutocomplete } from "@editor-components/autocomplete";
+import { definePlugin, isInCode } from "@editor-components/core";
+import { isSafeURL } from "@editor-components/extensions/link";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
 import { insertMention } from "@editor-components/mentions";
 import { MentionView } from "@editor-components/mentions/react";
 import type { NodeViewComponentProps } from "@editor-components/react";
+import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentType, forwardRef, type ReactNode } from "react";
 import { SFBinoculars } from "sf-symbols-lib/monochrome/SFBinoculars";
@@ -182,11 +185,50 @@ export function defineChatGPTMenus({
   });
 }
 
-/** An app's chip: its icon and name in the accent color, one unit the caret steps over. People's mentions stay as they are. */
+/**
+ * A web address pasted alone becomes a chip of its site, as ChatGPT's box makes one: a mention of
+ * kind `"link"` with no label, so it reads as the address when sent. Pasted into code, it stays text.
+ */
+export const pasteLinkAsChip = () =>
+  definePlugin(
+    ({ schema }) =>
+      new Plugin({
+        props: {
+          handlePaste(view, event) {
+            const url = event.clipboardData?.getData("text/plain").trim() ?? "";
+            const type = schema.nodes.mention;
+            const { selection } = view.state;
+            if (!type || !/^https?:\/\/\S+$/i.test(url) || !isSafeURL(url) || isInCode(selection.$from)) return false;
+            const tr = view.state.tr.replaceSelectionWith(type.create({ id: url, kind: "link", label: "", url }), false);
+            view.dispatch(
+              tr
+                .setSelection(TextSelection.create(tr.doc, tr.mapping.map(selection.to)))
+                .setMeta("uiEvent", "paste")
+                .scrollIntoView(),
+            );
+            return true;
+          },
+        },
+      }),
+  );
+
+/** The site a link chip names: `chatgpt.com`. */
+function siteOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+/**
+ * An app's chip: its icon and name in the accent color, one unit the caret steps over; a link's, a
+ * globe and its site. People's mentions stay as they are.
+ */
 export const ChatGPTMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function ChatGPTMention(props, ref) {
-  const { id, kind, label } = props.nodeProps.node.attrs;
-  if (kind !== "app") return <MentionView {...props} ref={ref} />;
-  const Icon = tools.find((t) => t.id === id)?.icon;
+  const { id, kind, label, url } = props.nodeProps.node.attrs;
+  if (kind !== "app" && kind !== "link") return <MentionView {...props} ref={ref} />;
+  const Icon = kind === "link" ? SFGlobe : tools.find((t) => t.id === id)?.icon;
   const { nodeProps: _, children: __, ...rest } = props;
   return (
     <span {...rest} ref={ref} contentEditable={false} data-node="mention" data-kind={kind} data-id={id}>
@@ -195,7 +237,7 @@ export const ChatGPTMention = forwardRef<HTMLSpanElement, NodeViewComponentProps
           <Icon size={16} />
         </span>
       )}
-      {label}
+      {kind === "link" ? siteOf(url) : label}
     </span>
   );
 });
