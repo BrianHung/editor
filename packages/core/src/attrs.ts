@@ -21,8 +21,8 @@ type Named<T extends string> = T extends "string"
 /** The types a `validate` string names, `"string|null"` being `string | null`. */
 type Validated<V extends string> = V extends `${infer T}|${infer Rest}` ? Named<T> | Validated<Rest> : Named<V>;
 
-/** A literal default's type, widened: `""` is a string. */
-type Widened<D> = D extends string ? string : D extends number ? number : D extends boolean ? boolean : D;
+/** A literal default's type, widened: `""` is a string. A `null` default says nothing of the values to come. */
+type Widened<D> = D extends string ? string : D extends number ? number : D extends boolean ? boolean : D extends null ? unknown : D;
 
 /**
  * One attribute's type, from the check ProseMirror makes of its value: what a `validate` string

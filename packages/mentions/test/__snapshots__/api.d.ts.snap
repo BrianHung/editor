@@ -2,7 +2,7 @@
 import { Extension } from "@editor-components/core";
 import { Node, NodeSpec } from "prosemirror-model";
 import { Command } from "prosemirror-state";
-declare const mentionAttrsOf: (node: Node) => MentionAttrs;
+declare const mentionAttrsOf: (node: Node) => Required<MentionAttrs>;
 interface MentionAttrs {
     id: string;
     kind?: "person" | "group" | "page" | "issue" | "project" | "channel" | "date" | "link" | (string & {});
@@ -87,7 +87,7 @@ declare const mentionLocaleOf: (state: EditorState) => Intl.LocalesArgument;
 interface DatePicker extends Required<DateValue> {
     pos: number;
 }
-declare const dateValueOf: (node: Node | null | undefined) => Required<DateValue> | null;
+declare function dateValueOf(node: Node | null | undefined): Required<DateValue> | null;
 declare const dateMentionAttrs: (value: string | DateValue) => MentionAttrs | null;
 declare const datePickerOf: (state: EditorState) => DatePicker | null;
 declare const openDatePickerAt: (pos: number) => Command;

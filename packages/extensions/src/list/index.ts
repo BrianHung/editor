@@ -1,8 +1,8 @@
-import { defineCommand, defineInputRule, defineNodes, deleteBackward, enter, indent, outdent, Priority, union } from "@editor-components/core";
+import { attrsReader, defineCommand, defineInputRule, defineNodes, deleteBackward, enter, indent, outdent, Priority, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import { chainCommands, splitBlock } from "prosemirror-commands";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
-import { type Attrs, type Node, NodeRange, type NodeType } from "prosemirror-model";
+import { type Attrs, type AttributeSpec, type Node, NodeRange, type NodeType } from "prosemirror-model";
 import { splitListItem as pmSplitListItem } from "prosemirror-schema-list";
 import type { Command, EditorState } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
@@ -119,6 +119,14 @@ export const continueList: Command = chainCommands(splitItem, liftEmpty);
 /** Start the next list item at the selection, or take an empty one out of the whole list, as a chat box's Enter does. */
 export const continueOrLeaveList: Command = chainCommands(leaveEmpty, splitItem);
 
+const orderedListAttrs = {
+  order: { default: 1, validate: "number" },
+  tight: { default: true, validate: "boolean" },
+} as const satisfies Record<string, AttributeSpec>;
+
+/** An ordered list's first number, and whether Markdown writes it `tight`, its items without blank lines between. */
+export const orderedListAttrsOf = attrsReader(orderedListAttrs);
+
 /**
  * Bulleted and numbered lists: `- `, `* ` or `1. ` as you type (in an item of the other kind, turning
  * its list into that kind); Enter starts the next item (on an empty item, leaves the list); Backspace
@@ -141,7 +149,7 @@ export function defineList() {
     }),
     defineNodes({
       ordered_list: {
-        attrs: { order: { default: 1, validate: "number" }, tight: { default: true, validate: "boolean" } },
+        attrs: orderedListAttrs,
         content: "list_item+",
         group: "block",
         parseDOM: [
@@ -154,7 +162,10 @@ export function defineList() {
             },
           },
         ],
-        toDOM: (node) => (node.attrs.order === 1 ? ["ol", 0] : ["ol", { start: node.attrs.order }, 0]),
+        toDOM: (node) => {
+          const { order } = orderedListAttrsOf(node);
+          return order === 1 ? ["ol", 0] : ["ol", { start: order }, 0];
+        },
       },
     }),
     defineNodes({ list_item: { content: "paragraph block*", defining: true, parseDOM: [{ tag: "li" }], toDOM: () => ["li", 0] } }),
@@ -174,7 +185,7 @@ export function defineList() {
         /^(\d+)\.\s$/,
         nodeType(schema, "ordered_list"),
         (m) => ({ order: Number(m[1]) }),
-        (m, node) => node.childCount + node.attrs.order === Number(m[1]),
+        (m, node) => node.childCount + orderedListAttrsOf(node).order === Number(m[1]),
       ),
     ]),
     blockTypes.of({

@@ -39,7 +39,7 @@ function RelativeDate({ value }: { value: Required<DateValue> }) {
  */
 export const DateMentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function DateMentionView(props, ref) {
   const { node, getPos } = props.nodeProps;
-  const date = node.attrs.kind === "date" ? dateValueOf(node) : null;
+  const date = dateValueOf(node);
   // A date opens a picker: say so, and whether it is open, to assistive technology.
   const expanded = useEditorState((state) => !!date && datePickerOf(state)?.pos === getPos());
   if (!date) return <MentionChip {...props} ref={ref} />;

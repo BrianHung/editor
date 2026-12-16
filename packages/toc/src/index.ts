@@ -1,8 +1,19 @@
-import { addEffects, changedMapping, changedRanges, defineEffect, defineNodes, definePlugin, effectOf, union, isDOMElement } from "@editor-components/core";
+import {
+  attrsReader,
+  addEffects,
+  changedMapping,
+  changedRanges,
+  defineEffect,
+  defineNodes,
+  definePlugin,
+  effectOf,
+  union,
+  isDOMElement,
+} from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { resolveColor } from "@editor-components/extensions/color";
-import type { Node, NodeSpec, NodeType } from "prosemirror-model";
+import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
@@ -218,6 +229,11 @@ export interface TableOfContentsAttrs {
   color: string | null;
 }
 
+const tocAttrs = { color: { default: null, validate: "string|null" } } as const satisfies Record<string, AttributeSpec>;
+
+/** A table of contents' text `color`, a palette's name or a CSS color, or null for the page's. */
+export const tableOfContentsAttrsOf = attrsReader(tocAttrs);
+
 /**
  * A block that lists the document's headings: an atom, so it holds nothing of its own and is drawn
  * from the headings as they are. In HTML it is an empty `<nav data-node="table_of_contents">`; its view
@@ -228,10 +244,10 @@ export const tableOfContentsSpec: NodeSpec = {
   atom: true,
   selectable: true,
   draggable: true,
-  attrs: { color: { default: null, validate: "string|null" } },
+  attrs: tocAttrs,
   parseDOM: [{ tag: "nav[data-node=table_of_contents]", getAttrs: (dom) => ({ color: dom.getAttribute("data-color") }) }],
   toDOM: (node) => {
-    const color: string | null = node.attrs.color;
+    const { color } = tableOfContentsAttrsOf(node);
     const css = color ? resolveColor(color, "color") : undefined;
     return ["nav", { "data-node": "table_of_contents", ...(color ? { "data-color": color } : {}), ...(css ? { style: `color: ${css}` } : {}) }];
   },
@@ -275,7 +291,7 @@ export const setTableOfContentsColor =
   (state, dispatch) => {
     const at = pos ?? (state.selection instanceof NodeSelection ? state.selection.from : -1);
     const node = at < 0 || at > state.doc.content.size ? null : state.doc.nodeAt(at);
-    if (node?.type.name !== "table_of_contents" || node.attrs.color === color) return false;
+    if (node?.type.name !== "table_of_contents" || tableOfContentsAttrsOf(node).color === color) return false;
     dispatch?.(state.tr.setNodeAttribute(at, "color", color));
     return true;
   };

@@ -1,5 +1,6 @@
 import {
   allowDocChange,
+  attrsReader,
   changedMapping,
   changedRanges,
   defineFacet,
@@ -88,17 +89,32 @@ function settlesAsMade(state: EditorState, tr: Transaction, proposal: Transactio
   return typesGoBack(part(proposal.doc)) && settled(proposal.doc, false).eq(settled(before, false)) && settled(proposal.doc, true).eq(settled(tr.doc, true));
 }
 
+/** The attributes of prosemirror-suggest-changes' marks, as its schema declares them. */
+const suggestionAttrsOf = attrsReader({
+  // Its `suggestionIdValidate`, which it doesn't export.
+  id: { validate: "number|string" },
+  type: { default: "", validate: "string" },
+  attrName: { default: null, validate: "string|null" },
+  previousValue: { default: null },
+  newValue: { default: null },
+});
+
 /**
  * Whether each block of `doc` whose type is suggested could be given its type back as it is. A code
  * block made a heading and then split holds a suggested break, a mark a code block can't hold, so
  * rejecting the heading alone couldn't be done.
  */
+/** A suggestion mark's id, or undefined without a mark. */
+const suggestionIdOf = (mark: Mark | undefined): string | number | undefined => mark && suggestionAttrsOf(mark).id;
+
 function typesGoBack(doc: Node): boolean {
   let back = true;
   doc.descendants((node) => {
     for (const mark of node.marks)
-      if (mark.type.name === "modification" && mark.attrs.type === "nodeType")
-        back &&= !!doc.type.schema.nodes[mark.attrs.previousValue]?.validContent(node.content);
+      if (mark.type.name === "modification" && suggestionAttrsOf(mark).type === "nodeType") {
+        const previous = suggestionAttrsOf(mark).previousValue;
+        back &&= typeof previous === "string" && !!doc.type.schema.nodes[previous]?.validContent(node.content);
+      }
     return back;
   });
   return back;
@@ -186,7 +202,7 @@ function replacingBlocks(tr: Transaction, state: EditorState, generateId: () => 
     // The edit may have moved blocks across this depth (a lift): then the blocks it made aren't siblings here.
     if ($made.depth !== depth || !$made.sameParent(after.resolve(to + delta))) continue;
     let id: unknown;
-    before.slice(from, to).content.forEach((block) => void (id ??= insertion.isInSet(block.marks)?.attrs.id));
+    before.slice(from, to).content.forEach((block) => void (id ??= suggestionIdOf(insertion.isInSet(block.marks))));
     id ??= generateId();
     const struck = (block: Node) => (isStruck(block) ? block : block.mark(deletion.create({ id }).addToSet(block.marks)));
     // The old blocks as rejecting would give them, and the new as accepting would: suggestions in
@@ -545,18 +561,21 @@ function jsonOf(text: string | undefined): unknown {
  */
 const modificationSpec: MarkSpec = {
   ...modification,
-  toDOM: (mark, inline) => [
-    inline ? "span" : "div",
-    {
-      "data-type": "modification",
-      "data-id": JSON.stringify(mark.attrs.id),
-      "data-mod-type": mark.attrs.type,
-      "data-mod-attr": mark.attrs.attrName ?? undefined,
-      "data-mod-prev-val": JSON.stringify(mark.attrs.previousValue),
-      "data-mod-new-val": JSON.stringify(mark.attrs.newValue),
-    },
-    0,
-  ],
+  toDOM: (mark, inline) => {
+    const { id, type, attrName, previousValue, newValue } = suggestionAttrsOf(mark);
+    return [
+      inline ? "span" : "div",
+      {
+        "data-type": "modification",
+        "data-id": JSON.stringify(id),
+        "data-mod-type": type,
+        "data-mod-attr": attrName ?? undefined,
+        "data-mod-prev-val": JSON.stringify(previousValue),
+        "data-mod-new-val": JSON.stringify(newValue),
+      },
+      0,
+    ];
+  },
   parseDOM: ["span", "div"].map((tag) => ({
     tag: `${tag}[data-type=modification]`,
     priority: 60,
@@ -628,7 +647,14 @@ function piecesIn(doc: Node, from: number, to: number): Piece[] {
     for (const mark of node.marks) {
       const kind = mark.type.name;
       if (isSuggestionKind(kind))
-        out.push({ id: String(mark.attrs.id), stored: mark.attrs.id, kind, from: pos, to: pos + node.nodeSize, text: node.textContent });
+        out.push({
+          id: String(suggestionAttrsOf(mark).id),
+          stored: suggestionAttrsOf(mark).id,
+          kind,
+          from: pos,
+          to: pos + node.nodeSize,
+          text: node.textContent,
+        });
     }
   });
   return out;
@@ -709,7 +735,7 @@ function breakAt(block: Node | null, start: boolean): unknown {
   while (node && !node.isText) node = start ? node.firstChild : node.lastChild;
   const text = node?.text ?? "";
   if (!node || text[start ? 0 : text.length - 1] !== BREAK) return undefined;
-  return node.marks.find((mark) => mark.attrs.id != null)?.attrs.id;
+  return suggestionIdOf(node.marks.find((mark) => isSuggestionKind(mark.type.name)));
 }
 
 /**
@@ -788,7 +814,7 @@ function settle(state: EditorState, accept: boolean, id: string | number | null,
   const tr = state.tr;
   const { insertion, deletion, modification } = state.schema.marks;
   const [drop, keep] = accept ? [deletion, insertion] : [insertion, deletion];
-  const ours = (mark: Mark) => id === null || mark.attrs.id === id;
+  const ours = (mark: Mark) => id === null || suggestionAttrsOf(mark).id === id;
   const edits: { pos: number; edit: (at: number) => unknown }[] = [];
   const breaks: { pos: number; mark: Mark }[] = [];
   const markups: ({ pos: number } & ReturnType<typeof unmodified>)[] = [];

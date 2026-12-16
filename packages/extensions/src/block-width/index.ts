@@ -27,8 +27,10 @@ const widthTypes: Facet<WidthInput> = defineFacet<WidthInput>({
   enables: definePlugin((ctx) => {
     const types = new Set(ctx.facet(widthTypes).map((w) => w.type));
     // The attribute goes on the node view's own element too, whatever draws it: a decoration.
-    const decoration = (node: Node, pos: number) =>
-      types.has(node.type.name) && isBlockWidth(node.attrs.layout) ? Decoration.node(pos, pos + node.nodeSize, { "data-layout": node.attrs.layout }) : null;
+    const decoration = (node: Node, pos: number) => {
+      const width = types.has(node.type.name) ? blockWidthOf(node) : null;
+      return width ? Decoration.node(pos, pos + node.nodeSize, { "data-layout": width }) : null;
+    };
     const decorate = (doc: Node) => {
       const decorations: Decoration[] = [];
       doc.forEach((node, pos) => {
@@ -117,7 +119,7 @@ export const setBlockWidth =
     if (at === null) return false;
     const node = state.doc.nodeAt(at);
     if (!node || !("layout" in node.attrs) || state.doc.resolve(at).depth !== 0) return false;
-    if (node.attrs.layout === width) return false;
+    if (blockWidthOf(node) === width) return false;
     try {
       node.type.create({ ...node.attrs, layout: width });
     } catch {

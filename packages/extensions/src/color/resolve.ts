@@ -1,3 +1,5 @@
+import { attrsReader } from "@editor-components/core";
+import type { AttributeSpec } from "prosemirror-model";
 /** Which of the two a value colors. */
 export type ColorKind = "color" | "background";
 
@@ -22,6 +24,14 @@ const isName = (value: string) => /^[a-z0-9-]+$/i.test(value);
  * name; write a raw color as a hex or a function.
  */
 export const resolveColor: ColorResolver = (value, kind) => (isCSSColor(value) ? value : isName(value) ? `var(--editor-${kind}-${value})` : undefined);
+
+export const colorAttrs = {
+  color: { default: null, validate: "string|null" },
+  background: { default: null, validate: "string|null" },
+} as const satisfies Record<ColorKind, AttributeSpec>;
+
+/** The `color` and `background` of a color mark, or of a block that takes them (`defineColor`'s `blocks`). */
+export const colorAttrsOf = attrsReader(colorAttrs);
 
 /** A color's two attributes, as text and blocks hold them. */
 export interface ColorAttrs {

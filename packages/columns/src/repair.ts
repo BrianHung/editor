@@ -57,7 +57,7 @@ export function repairRows(state: EditorState, ranges: readonly { from: number; 
     const shares = filledWidths(row);
     let at = pos + 1;
     row.forEach((column, _, i) => {
-      if (column.attrs.width !== shares[i]) tr.setNodeAttribute(at, "width", shares[i]);
+      if (columnWidthOf(column) !== shares[i]) tr.setNodeAttribute(at, "width", shares[i]);
       at += column.nodeSize;
     });
   }

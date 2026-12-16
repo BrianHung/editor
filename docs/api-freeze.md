@@ -280,6 +280,10 @@ hand-written form outside core.
 | core | (none) | `mapPos(pos, mapping)`, `mapPosOrNull` | A position that follows its node through edits, gone once the content after it is deleted; written out in nine places before. |
 | core | (none) | `skipHistory(tr)`, `skipsHistory(tr)` | prosemirror-history's private `addToHistory` string, set or read by hand in 36 files. |
 | core/binding | (none) | `copyMeta(from, to, skip?)` | A transaction made in place of another carries its meta; the suggest mode had a second private reader of it. |
+| core | (none) | `attrsReader(specs)`, `AttrsOf`, `AttrType` | A node's or mark's attributes typed from the specs it is made with (a `validate` string names the type, a `validate` assertion function asserts it), in place of `Attrs`' `any`. It returns `node.attrs`, so it costs nothing. `check-helpers.mjs` refuses `.attrs.x` outside the readers and a listed few probes of a node of any type. |
+| media, embed, mentions, columns | `mediaAttrsOf`, `imageAttrsOf`, `videoAttrsOf`, `fileAttrsOf`, `embedAttrsOf`, `bookmarkAttrsOf`, `mentionAttrsOf`, `columnWidthOf` coerced each attribute | readers from the specs; `mediaAttrs` and `uploadAttrs` are typed `as const`, with assertion validators | One way to read a node's attributes; the per-package coercers go. `mentionAttrsOf` returns `Required<MentionAttrs>`. |
+| code-block, extensions, toc, block-ids | (none) | `codeBlockAttrsOf`, `headingAttrsOf`, `orderedListAttrsOf`, `flatListAttrsOf`, `checklistAttrsOf`, `calloutAttrsOf`, `linkAttrsOf`, `colorAttrsOf`, `tableOfContentsAttrsOf`, `blockIdOf` | Each node or mark type's reader, for code outside its package (the registry's block menu and page editor). |
+| extensions/flat-list | `data-list-collapsed` read from pasted HTML and written to copied HTML | neither | Folding is the editor's own state, not the attribute; before launch there is no document that needs it. |
 | react | untracked undo, redo and Enter replayed as a keydown (⌘Z, built from a second test of the platform) | replayed through `undo`, `redo` and `enter` | An app that rebinds undo (`undo.bind(["Mod-u"])`) kept its replay. |
 
 ## Kept

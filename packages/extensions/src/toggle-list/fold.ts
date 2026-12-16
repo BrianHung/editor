@@ -25,6 +25,7 @@ import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selec
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { blockOfFirstLine } from "../utils/first-line";
 import { joinTextblockTo } from "../utils/join";
+import { flatListAttrsOf } from "../flat-list";
 
 /**
  * What toggle lists, flat lists' toggles and toggle headings share: a toggle is a block whose first child is its
@@ -44,7 +45,7 @@ const flipFold = defineEffect<number>({ map: mapPos });
 const isToggleNode = (node: Node, parent: Node | null) =>
   node.type.name === "toggle_heading" ||
   (node.type.name === "list_item" && parent?.type.name === "toggle_list") ||
-  (node.type.name === "list" && node.attrs.kind === "toggle");
+  (node.type.name === "list" && flatListAttrsOf(node).kind === "toggle");
 
 /** Whether the node at `pos` is a toggle. */
 const isToggleAt = (doc: Node, pos: number) => {

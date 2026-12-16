@@ -1,5 +1,6 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
+import * as prosemirror_model from "prosemirror-model";
 import { NodeSpec, Node } from "prosemirror-model";
 import { Command, EditorState } from "prosemirror-state";
 declare const codeFigureSpec: NodeSpec;
@@ -12,6 +13,18 @@ declare function targetCodeBlock(state: EditorState, pos?: number): {
     pos: number;
     node: Node;
 } | null;
+declare const codeBlockAttrsOf: (of: {
+    readonly attrs: prosemirror_model.Attrs;
+}) => _editor_components_core.AttrsOf<{
+    readonly language: {
+        readonly default: "";
+        readonly validate: "string";
+    };
+    readonly wrap: {
+        readonly default: false;
+        readonly validate: "boolean";
+    };
+}>;
 declare const codeBlockSpec: NodeSpec;
 declare const setCodeBlock: _editor_components_core.NamedCommand;
 declare const exitCodeBlock: _editor_components_core.NamedCommand;
@@ -51,7 +64,7 @@ interface CodeBlockOptions {
     captions?: boolean;
 }
 declare function defineCodeBlock({ defaultLanguage, leaveOnTripleEnter, leaveOnArrowDown, leaveOnClosingFence, pasteFromEditor, fenceOn, lineAfterFence, indentUnit, captions, }?: CodeBlockOptions): _editor_components_core.Extension<"code_block" | "code_figure" | "code_caption", never>;
-export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlockSpec, codeBlockToParagraph, codeCaptionSpec, codeFigureSpec, codeLanguageLabel, codeLanguages, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, exitCodeBlock, exitCodeCaption, indentCode, indentCodeLines, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, newlineKeepingIndent, normalizeCodeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
+export { type CodeBlockOptions, type CodeLanguage, closeCodeLanguageMenu, codeBlockAttrsOf, codeBlockSpec, codeBlockToParagraph, codeCaptionSpec, codeFigureSpec, codeLanguageLabel, codeLanguages, defineCodeBlock, deleteCodeBlock, deleteCodeBlockAt, exitCodeBlock, exitCodeCaption, indentCode, indentCodeLines, leaveCodeAfterBlankLines, leaveCodeAfterFence, leaveCodeBelow, newlineKeepingIndent, normalizeCodeLanguage, openCodeLanguageMenu, openCodeLanguageMenuAt, outdentCode, setCodeBlock, setCodeCaption, setCodeLanguage, setCodeWrap, targetCodeBlock, toggleCodeCaption, toggleCodeCaptionAt, toggleCodeWrap, toggleCodeWrapAt };
 
 // ./react
 import * as _editor_components_core from "@editor-components/core";

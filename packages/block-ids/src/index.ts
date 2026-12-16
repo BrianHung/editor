@@ -28,6 +28,12 @@ export interface BlockIdsOptions {
 /** The attribute a block's id is kept in. */
 const BLOCK_ID = "id";
 
+/** A block's id, or null for one without (not given one yet, or of a type that takes none). */
+export const blockIdOf = (node: Node): string | null => {
+  const id: unknown = node.attrs[BLOCK_ID];
+  return typeof id === "string" ? id : null;
+};
+
 const isDefaultBlock = (type: NodeType) => type.isBlock && !type.isLeaf && type !== type.schema.topNodeType;
 
 interface IdsState {

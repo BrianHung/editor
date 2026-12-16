@@ -68,5 +68,10 @@
     "file": "packages/markdown/src/markdown.ts",
     "code": "parser as unknown as { tokenHandlers: Record<string, TokenHandler> }",
     "why": "`handlersOf`: a `MarkdownParser`'s token handlers, which prosemirror-markdown's types leave out (`@internal`); `restoreExcludedMarks` wraps a mark's so closing it puts back the marks it excluded."
+  },
+  {
+    "file": "packages/core/src/attrs.ts",
+    "code": "of.attrs as A",
+    "why": "`typedAttrs`: ProseMirror's `Attrs` is `{ [k: string]: any }`; `attrsReader` gives it the type its specs' `validate` and defaults say, the check ProseMirror makes in `node.check()`."
   }
 ]

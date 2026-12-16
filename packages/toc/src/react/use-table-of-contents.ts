@@ -1,5 +1,5 @@
 import { isDOMElement } from "@editor-components/core";
-import { type Heading, headingsOf, type ScrollToHeadingOptions, scrollToHeading } from "@editor-components/toc";
+import { type Heading, headingsOf, scrollToHeading, type ScrollToHeadingOptions, tableOfContentsAttrsOf } from "@editor-components/toc";
 import { useEditorState, useEditorView, useNodeProps } from "@editor-components/react";
 import { useStopEvent } from "@handlewithcare/react-prosemirror";
 import { type CSSProperties, type MouseEvent, useCallback, useMemo } from "react";
@@ -71,6 +71,6 @@ export function useTableOfContents(options?: UseTableOfContentsOptions): UseTabl
     }),
     [view, minLevel, options],
   );
-  const color: string | null = block.node.attrs.color;
+  const { color } = tableOfContentsAttrsOf(block.node);
   return { headings: list, minLevel, color, labels, getLinkProps };
 }

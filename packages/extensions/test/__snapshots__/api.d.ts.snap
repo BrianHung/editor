@@ -108,6 +108,7 @@ export { type BoldOptions, defineBold, toggleBold };
 
 // ./callout
 import * as _editor_components_core from "@editor-components/core";
+import * as prosemirror_model from "prosemirror-model";
 import { Command } from "prosemirror-state";
 interface CalloutAttrs {
     icon: string;
@@ -115,8 +116,18 @@ interface CalloutAttrs {
 }
 declare const toggleCallout: Command;
 type CalloutOptions = Partial<CalloutAttrs>;
+declare const calloutAttrsOf: (of: {
+    readonly attrs: prosemirror_model.Attrs;
+}) => _editor_components_core.AttrsOf<{
+    readonly icon: {
+        readonly validate: "string";
+    };
+    readonly color: {
+        readonly validate: "string";
+    };
+}>;
 declare function defineCallout({ icon, color }?: CalloutOptions): _editor_components_core.Extension<"callout", never>;
-export { type CalloutAttrs, type CalloutOptions, defineCallout, toggleCallout };
+export { type CalloutAttrs, type CalloutOptions, calloutAttrsOf, defineCallout, toggleCallout };
 
 // ./changes
 import { Node } from "prosemirror-model";
@@ -131,6 +142,7 @@ export { changedNodes };
 
 // ./checklist
 import * as _editor_components_core from "@editor-components/core";
+import * as prosemirror_model from "prosemirror-model";
 import { Command } from "prosemirror-state";
 declare const toggleChecked: _editor_components_core.NamedCommand;
 declare const setChecklist: Command;
@@ -140,8 +152,16 @@ interface ChecklistLabels {
 interface ChecklistOptions {
     labels?: Partial<ChecklistLabels>;
 }
+declare const checklistAttrsOf: (of: {
+    readonly attrs: prosemirror_model.Attrs;
+}) => _editor_components_core.AttrsOf<{
+    readonly checked: {
+        readonly default: false;
+        readonly validate: "boolean";
+    };
+}>;
 declare function defineChecklist({ labels }?: ChecklistOptions): _editor_components_core.Extension<"checklist_item", never>;
-export { type ChecklistLabels, type ChecklistOptions, defineChecklist, setChecklist, toggleChecked };
+export { type ChecklistLabels, type ChecklistOptions, checklistAttrsOf, defineChecklist, setChecklist, toggleChecked };
 
 // ./click-below
 import * as _editor_components_core from "@editor-components/core";
@@ -186,8 +206,9 @@ export { defineCode, toggleCode };
 
 // ./color
 import * as _editor_components_core from "@editor-components/core";
-import { EditorState, Command } from "prosemirror-state";
+import * as prosemirror_model from "prosemirror-model";
 import { Schema, DOMSerializer } from "prosemirror-model";
+import { EditorState, Command } from "prosemirror-state";
 type PaletteValue = string | {
     light: string;
     dark: string;
@@ -203,6 +224,18 @@ declare function paletteCSS(palette: Palette, selector?: string): string;
 type ColorKind = "color" | "background";
 type ColorResolver = (value: string, kind: ColorKind) => string | undefined;
 declare const resolveColor: ColorResolver;
+declare const colorAttrsOf: (of: {
+    readonly attrs: prosemirror_model.Attrs;
+}) => _editor_components_core.AttrsOf<{
+    readonly color: {
+        readonly default: null;
+        readonly validate: "string|null";
+    };
+    readonly background: {
+        readonly default: null;
+        readonly validate: "string|null";
+    };
+}>;
 interface ColorAttrs {
     color: string | null;
     background: string | null;
@@ -234,7 +267,7 @@ interface ColorOptions {
     highlight?: string;
 }
 declare function defineColor({ resolve, paste, blocks, highlight }?: ColorOptions): _editor_components_core.Extension<never, "color">;
-export { type ColorAttrs, type ColorKind, type ColorOptions, type ColorResolver, type Palette, type PaletteEntry, type PaletteValue, type PastedColor, backgroundOf, blockColorOf, colorOf, colorSerializer, defineColor, matchPalette, paletteCSS, paletteLabel, resolveColor, setBackground, setBlockColor, setColor, toggleBackground, toggleHighlight };
+export { type ColorAttrs, type ColorKind, type ColorOptions, type ColorResolver, type Palette, type PaletteEntry, type PaletteValue, type PastedColor, backgroundOf, blockColorOf, colorAttrsOf, colorOf, colorSerializer, defineColor, matchPalette, paletteCSS, paletteLabel, resolveColor, setBackground, setBlockColor, setColor, toggleBackground, toggleHighlight };
 
 // ./doc
 import * as _editor_components_core from "@editor-components/core";
@@ -268,6 +301,7 @@ export { type FileDropOptions, type FileHandler, type FilePasteOptions, defineFi
 
 // ./flat-list
 import * as _editor_components_core from "@editor-components/core";
+import * as prosemirror_model from "prosemirror-model";
 import { EditorState, Command } from "prosemirror-state";
 interface ChecklistLabels {
     checkbox: string;
@@ -279,6 +313,27 @@ interface ToggleLabels {
     toggle: string;
 }
 type ListKind = "bullet" | "ordered" | "task" | "toggle";
+declare const flatListAttrsOf: (of: {
+    readonly attrs: prosemirror_model.Attrs;
+}) => _editor_components_core.AttrsOf<{
+    readonly kind: {
+        readonly default: "bullet";
+        readonly splittable: true;
+        readonly validate: "string";
+    };
+    readonly order: {
+        readonly default: null;
+        readonly validate: "number|null";
+    };
+    readonly checked: {
+        readonly default: false;
+        readonly validate: "boolean";
+    };
+    readonly collapsed: {
+        readonly default: false;
+        readonly validate: "boolean";
+    };
+}>;
 declare const toggleList: ({ kind }: {
     kind: ListKind;
 }) => Command;
@@ -287,7 +342,7 @@ interface FlatListOptions {
     labels?: Partial<ChecklistLabels & ToggleLabels>;
 }
 declare function defineFlatList({ toggleTrigger, labels }?: FlatListOptions): _editor_components_core.Extension<"list", never>;
-export { type FlatListOptions, type ListKind, type ToggleLabels, defineFlatList, isFolded, toggleFold, toggleFoldAt, toggleList };
+export { type FlatListOptions, type ListKind, type ToggleLabels, defineFlatList, flatListAttrsOf, isFolded, toggleFold, toggleFoldAt, toggleList };
 
 // ./focus-mode
 import * as _editor_components_core from "@editor-components/core";
@@ -315,10 +370,19 @@ export { defineHardBreak, insertHardBreak };
 
 // ./heading
 import * as _editor_components_core from "@editor-components/core";
+import * as prosemirror_model from "prosemirror-model";
 import { Command } from "prosemirror-state";
 interface HeadingOptions {
     levels?: number;
 }
+declare const headingAttrsOf: (of: {
+    readonly attrs: prosemirror_model.Attrs;
+}) => _editor_components_core.AttrsOf<{
+    readonly level: {
+        readonly default: 1;
+        readonly validate: "number";
+    };
+}>;
 declare const setHeading: (attrs: {
     level: number;
 }) => Command;
@@ -326,7 +390,7 @@ declare const toggleHeading: (attrs: {
     level: number;
 }) => Command;
 declare function defineHeading(options?: HeadingOptions): _editor_components_core.Extension<"heading", never>;
-export { type HeadingOptions, defineHeading, setHeading, toggleHeading };
+export { type HeadingOptions, defineHeading, headingAttrsOf, setHeading, toggleHeading };
 
 // ./history
 import * as _editor_components_core from "@editor-components/core";
@@ -379,6 +443,7 @@ export { type ItalicOptions, defineItalic, toggleItalic };
 
 // ./link
 import * as _editor_components_core from "@editor-components/core";
+import * as prosemirror_model from "prosemirror-model";
 import { Command, EditorState } from "prosemirror-state";
 interface SafeURLOptions {
     schemes?: readonly string[];
@@ -409,6 +474,17 @@ declare function linkAt(state: EditorState, range?: {
     from: number;
     to: number;
 }): LinkRange | null;
+declare const linkAttrsOf: (of: {
+    readonly attrs: prosemirror_model.Attrs;
+}) => _editor_components_core.AttrsOf<{
+    readonly href: {
+        readonly validate: "string";
+    };
+    readonly title: {
+        readonly default: null;
+        readonly validate: "string|null";
+    };
+}>;
 interface SetLinkOptions {
     title?: string | null;
 }
@@ -418,17 +494,30 @@ interface LinkOptions {
     autolink?: boolean;
 }
 declare function defineLink({ autolink }?: LinkOptions): _editor_components_core.Extension<never, "link">;
-export { type LinkOptions, type LinkRange, type PasteLinkChoice, type PastedLink, type SafeURLOptions, type SetLinkOptions, defineLink, isSafeURL, linkAt, normalizeHref, pasteLinkAs, pasteLinkChoices, pasteLinkChoicesOf, pastedLinkOf, removeLink, setLink };
+export { type LinkOptions, type LinkRange, type PasteLinkChoice, type PastedLink, type SafeURLOptions, type SetLinkOptions, defineLink, isSafeURL, linkAt, linkAttrsOf, normalizeHref, pasteLinkAs, pasteLinkChoices, pasteLinkChoicesOf, pastedLinkOf, removeLink, setLink };
 
 // ./list
 import * as _editor_components_core from "@editor-components/core";
+import { Attrs } from "prosemirror-model";
 import { Command } from "prosemirror-state";
 declare const toggleBulletList: _editor_components_core.NamedCommand;
 declare const toggleOrderedList: _editor_components_core.NamedCommand;
 declare const continueList: Command;
 declare const continueOrLeaveList: Command;
+declare const orderedListAttrsOf: (of: {
+    readonly attrs: Attrs;
+}) => _editor_components_core.AttrsOf<{
+    readonly order: {
+        readonly default: 1;
+        readonly validate: "number";
+    };
+    readonly tight: {
+        readonly default: true;
+        readonly validate: "boolean";
+    };
+}>;
 declare function defineList(): _editor_components_core.Extension<"list_item" | "bullet_list" | "ordered_list", never>;
-export { continueList, continueOrLeaveList, defineList, toggleBulletList, toggleOrderedList };
+export { continueList, continueOrLeaveList, defineList, orderedListAttrsOf, toggleBulletList, toggleOrderedList };
 
 // ./markdown
 import * as _editor_components_core from "@editor-components/core";

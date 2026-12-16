@@ -33,7 +33,7 @@ export interface LinkMetadata {
 export type ResolveLink = (url: string, signal: AbortSignal) => LinkMetadata | null | Promise<LinkMetadata | null>;
 
 /** Whether a node is a mention of a web page. */
-export const isLinkMention = (node: Node | null | undefined): node is Node => node?.type.name === "mention" && node.attrs.kind === "link";
+export const isLinkMention = (node: Node | null | undefined): node is Node => node?.type.name === "mention" && mentionAttrsOf(node).kind === "link";
 
 /**
  * A mention of a web page: `kind: "link"`, the address as its `url` and id, and no label until
@@ -88,7 +88,7 @@ function fill(view: EditorView, url: string, meta: LinkMetadata | null) {
   const tr = view.state.tr;
   const title = typeof meta?.title === "string" ? meta.title.trim() : "";
   view.state.doc.descendants((node, pos) => {
-    if (isLinkMention(node) && node.attrs.url === url && !node.attrs.label) {
+    if (isLinkMention(node) && mentionAttrsOf(node).url === url && !mentionAttrsOf(node).label) {
       tr.setNodeMarkup(pos, undefined, { ...node.attrs, label: title || url, icon: title ? iconOf(meta?.icon) : null });
     }
   });

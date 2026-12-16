@@ -1,6 +1,6 @@
-import { defineInputRule, defineKeymap, defineNodes, definePlugin, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
+import { attrsReader, defineInputRule, defineKeymap, defineNodes, definePlugin, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
 import { type BlockType, blockTypes, turnInto } from "../block-types";
-import type { DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
+import type { AttributeSpec, DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
 import {
   createListEventPlugin,
   createListInputRuleHandler,
@@ -32,6 +32,19 @@ import { blockOfFirstLine } from "../utils/first-line";
 /** The kinds of item a flat list has: prosemirror-flat-list's own. */
 export type ListKind = "bullet" | "ordered" | "task" | "toggle";
 
+const listKind = (kind: string): ListKind | null => (kind === "bullet" || kind === "ordered" || kind === "task" || kind === "toggle" ? kind : null);
+
+/** prosemirror-flat-list's attributes, with the types it gives them. */
+const flatListAttrs = {
+  kind: { default: "bullet", splittable: true, validate: "string" },
+  order: { default: null, validate: "number|null" },
+  checked: { default: false, validate: "boolean" },
+  collapsed: { default: false, validate: "boolean" },
+} as const satisfies Record<string, AttributeSpec & { splittable?: boolean }>;
+
+/** A flat list item's `kind` (a `ListKind`), its `order` when it starts a numbering again, and a to-do's `checked`. */
+export const flatListAttrsOf = attrsReader(flatListAttrs);
+
 /**
  * Make the selected blocks items of this kind, turn the items they are into this kind, or, when
  * they already are, take them out of their list (⌘⇧8, ⌘⇧7).
@@ -40,7 +53,7 @@ export const toggleList = ({ kind }: { kind: ListKind }): Command => withFlatLis
 /** The kind of item whose first line holds the selection's start, or null outside a list. */
 function listKindOf(state: EditorState): ListKind | null {
   const item = blockOfFirstLine(state.selection.$from);
-  return item && isListNode(item) ? item.attrs.kind : null;
+  return item && isListNode(item) ? listKind(flatListAttrsOf(item).kind) : null;
 }
 
 /**
@@ -48,7 +61,7 @@ function listKindOf(state: EditorState): ListKind | null {
  * markers are drawn in CSS, in the same box; a toggle's arrow is its fold's.
  */
 const markers = (node: Node, labels: ChecklistLabels): DOMOutputSpec[] =>
-  node.attrs.kind === "task" ? [["span", checkboxAttrs(!!node.attrs.checked, labels.checkbox)]] : [];
+  flatListAttrsOf(node).kind === "task" ? [["span", checkboxAttrs(flatListAttrsOf(node).checked, labels.checkbox)]] : [];
 
 /**
  * This editor's other lists, read as items of a flat list: a to-do block, a toggle list's items, and
@@ -63,7 +76,7 @@ const parseRules: TagParseRule[] = [
   {
     tag: "ul[data-node=toggle_list] > li",
     priority: 60,
-    getAttrs: (dom): ListAttributes => ({ kind: "toggle", collapsed: dom.hasAttribute("data-list-collapsed") }),
+    getAttrs: (): ListAttributes => ({ kind: "toggle" }),
   },
   { tag: "li", priority: 60, getAttrs: (dom): ListAttributes | false => isTaskItem(dom) && { kind: "task", checked: isTaskChecked(dom) } },
   checkboxImageRule,
@@ -73,7 +86,6 @@ const parseRules: TagParseRule[] = [
       kind: dom.getAttribute("data-list-kind") || dom.getAttribute("data-list") || "bullet",
       order: parseInteger(dom.getAttribute("data-list-order")),
       checked: dom.hasAttribute("data-list-checked"),
-      collapsed: dom.hasAttribute("data-list-collapsed"),
     }),
   },
 ];
@@ -85,7 +97,7 @@ const parseRules: TagParseRule[] = [
  */
 function attributesOf(node: Node) {
   const attrs = defaultAttributesGetter(node);
-  return attrs["data-list-kind"] ? attrs : { ...attrs, "data-list": String(node.attrs.kind) };
+  return attrs["data-list-kind"] ? attrs : { ...attrs, "data-list": flatListAttrsOf(node).kind };
 }
 
 /**
@@ -119,6 +131,7 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
     defineNodes({
       list: {
         ...spec,
+        attrs: flatListAttrs,
         parseDOM: [...parseRules, ...(spec.parseDOM ?? [])],
         toDOM: (node) => listToDOM({ node, getMarkers: (n) => markers(n, checkbox), getAttributes: attributesOf }),
       },

@@ -77,6 +77,9 @@ import { SlashMenu } from "@/components/ui/slash-menu";
 import { defineTableOfContentsBlock } from "@/components/ui/table-of-contents";
 import { TableControls } from "@/components/ui/table-controls";
 import { VideoControls } from "@/components/ui/video-controls";
+import { headingAttrsOf } from "@editor-components/extensions/heading";
+import { flatListAttrsOf } from "@editor-components/extensions/flat-list";
+import { linkAttrsOf } from "@editor-components/extensions/link";
 
 export interface PageOptions {
   /** Shown in an empty paragraph; a heading shows "Heading 1" and so on. Default `"Write, or type '/' for commands…"`. */
@@ -268,7 +271,7 @@ export function definePage({
     definePlaceholder({
       text: (block, state) => {
         if (block.type === "title" || state.schema.nodes[block.type]?.spec.tableRole) return null;
-        return block.type === "heading" ? `Heading ${block.attrs.level}` : (itemPlaceholder(block.type, state) ?? placeholder);
+        return block.type === "heading" ? `Heading ${headingAttrsOf(block).level}` : (itemPlaceholder(block.type, state) ?? placeholder);
       },
     }),
   );
@@ -290,7 +293,7 @@ function itemPlaceholder(type: string, state: EditorState): string | null {
   const { $from } = state.selection;
   if ($from.depth < 2 || $from.index(-1) !== 0) return null;
   const item = $from.node(-1);
-  const kind = item.type.name === "list" ? String(item.attrs.kind) : item.type.name === "list_item" ? $from.node(-2).type.name : "";
+  const kind = item.type.name === "list" ? flatListAttrsOf(item).kind : item.type.name === "list_item" ? $from.node(-2).type.name : "";
   return ITEM_PLACEHOLDERS[kind] ?? null;
 }
 
@@ -354,7 +357,7 @@ function linkNear(doc: Node, href: string, pos: number): number | null {
   doc.descendants((node, at) => {
     if (
       node.isText &&
-      node.marks.some((mark) => mark.type.name === "link" && mark.attrs.href === href) &&
+      node.marks.some((mark) => mark.type.name === "link" && linkAttrsOf(mark).href === href) &&
       (found === null || Math.abs(at - pos) < Math.abs(found - pos))
     )
       found = at;

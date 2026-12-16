@@ -146,7 +146,7 @@ export const setColumnWidths =
     const sum = widths.reduce((a, b) => a + b, 0);
     const shares = widths.map((width) => round(width / sum));
     if (shares.some((share) => share < round(MIN_COLUMN_WIDTH))) return false;
-    if (shares.every((share, i) => list.child(i).attrs.width === share)) return false;
+    if (shares.every((share, i) => columnWidthOf(list.child(i)) === share)) return false;
     if (dispatch) {
       const tr = state.tr;
       let pos = listPos + 1;
@@ -245,7 +245,7 @@ function placeBesideTr(state: EditorState, t: Types, from: number, to: number, t
     const $at = tr.doc.resolve(at);
     const list = $at.parent;
     const n = list.childCount;
-    const set = list.children.some((c) => c.attrs.width !== null);
+    const set = list.children.some((c) => columnWidthOf(c) !== null);
     // The new column takes an equal share; the others give it up in proportion.
     const widths = columnWidthsOf(list).map((w) => round((w * n) / (n + 1)));
     start = side === "left" ? at : at + node.nodeSize;

@@ -1,5 +1,5 @@
-import { isInCode } from "@editor-components/core";
-import type { Node, NodeSpec, NodeType } from "prosemirror-model";
+import { attrsReader, isInCode } from "@editor-components/core";
+import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { dataAttr, OPTIONAL } from "./attrs";
 
@@ -15,26 +15,24 @@ export function mentionTypeFor(state: EditorState, from: number, to = from): Nod
   return $from.parent.canReplaceWith($from.index(), $to.indexAfter(), type) ? type : null;
 }
 
+const optional = { default: null, validate: "string|null" } as const satisfies AttributeSpec;
+
+const mentionAttrs = {
+  id: { validate: "string" },
+  kind: { default: "person", validate: "string" },
+  label: { default: "", validate: "string" },
+  icon: optional,
+  identifier: optional,
+  status: optional,
+  url: optional,
+  date: optional,
+  end: optional,
+  timeZone: optional,
+  format: optional,
+} as const satisfies Record<"id" | "kind" | "label" | (typeof OPTIONAL)[number], AttributeSpec>;
+
 /** A mention's attributes, typed. */
-export const mentionAttrsOf = (node: Node): MentionAttrs => {
-  const read = (name: string): string | null => {
-    const value: unknown = node.attrs[name];
-    return typeof value === "string" ? value : null;
-  };
-  return {
-    id: read("id") ?? "",
-    kind: read("kind") ?? "person",
-    label: read("label") ?? "",
-    icon: read("icon"),
-    identifier: read("identifier"),
-    status: read("status"),
-    url: read("url"),
-    date: read("date"),
-    end: read("end"),
-    timeZone: read("timeZone"),
-    format: read("format"),
-  };
-};
+export const mentionAttrsOf: (node: Node) => Required<MentionAttrs> = attrsReader(mentionAttrs);
 
 /**
  * What a mention points at: an id in your app, what kind of thing it is, and the text it shows. The
@@ -104,10 +102,14 @@ export interface MentionSpecOptions {
 
 /** A mention's attributes as its HTML has them, which `toDOM` and the React view both write so a copy keeps them. */
 export function mentionDOMAttrs(node: Node): Record<string, string> {
-  const attrs: Record<string, string> = { "data-node": "mention", "data-kind": node.attrs.kind, "data-id": node.attrs.id };
-  for (const name of OPTIONAL) if (node.attrs[name] != null) attrs[dataAttr(name)] = node.attrs[name];
+  const mention = mentionAttrsOf(node);
+  const attrs: Record<string, string> = { "data-node": "mention", "data-kind": mention.kind, "data-id": mention.id };
+  for (const name of OPTIONAL) {
+    const value = mention[name];
+    if (value !== null) attrs[dataAttr(name)] = value;
+  }
   // No label of its own: what shows (a link's address) isn't one, so the HTML says it is empty.
-  if (!node.attrs.label) attrs["data-label"] = "";
+  if (!mention.label) attrs["data-label"] = "";
   return attrs;
 }
 
@@ -125,12 +127,7 @@ export function mentionSpec({ kinds = defaultMentionKinds, selectable = true }: 
     inline: true,
     atom: true,
     selectable,
-    attrs: {
-      id: { validate: "string" },
-      kind: { default: "person", validate: "string" },
-      label: { default: "", validate: "string" },
-      ...Object.fromEntries(OPTIONAL.map((name) => [name, { default: null, validate: "string|null" }])),
-    },
+    attrs: mentionAttrs,
     parseDOM: [
       {
         tag: "span[data-node=mention]",

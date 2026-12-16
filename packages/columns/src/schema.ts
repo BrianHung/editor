@@ -1,7 +1,11 @@
-import type { DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
+import { attrsReader } from "@editor-components/core";
+import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec } from "prosemirror-model";
+
+const columnAttrs = { width: { default: null, validate: "number|null" } } as const satisfies Record<string, AttributeSpec>;
+const columnAttrsOf = attrsReader(columnAttrs);
 
 /** A column's share of its row, or `null` for an equal share. */
-export const columnWidthOf = (column: Node): number | null => (typeof column.attrs.width === "number" ? column.attrs.width : null);
+export const columnWidthOf = (column: Node): number | null => columnAttrsOf(column).width;
 
 /** A width from `data-width`: a share of the row between 0 and 1, or `null` for an equal share. */
 function widthOf(dom: HTMLElement): number | null {
@@ -31,7 +35,7 @@ export const column: NodeSpec = {
   // Its blocks stay in it: Backspace and Delete don't join across columns on their own.
   isolating: true,
   selectable: false,
-  attrs: { width: { default: null, validate: "number|null" } },
+  attrs: columnAttrs,
   parseDOM: [{ tag: "div[data-node=column]", getAttrs: (dom) => ({ width: widthOf(dom) }) }],
   toDOM: (node): DOMOutputSpec => {
     const width = columnWidthOf(node);

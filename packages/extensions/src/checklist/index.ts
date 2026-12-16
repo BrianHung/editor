@@ -1,6 +1,7 @@
-import { defineInputRule, defineNodes, definePlugin, enter, isActive, setBlockType, union, isDOMElement } from "@editor-components/core";
+import { attrsReader, defineInputRule, defineNodes, definePlugin, enter, isActive, setBlockType, union, isDOMElement } from "@editor-components/core";
 import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
+import type { AttributeSpec } from "prosemirror-model";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
 import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTaskItem, taskText, todoShortcuts, toggleChecked } from "../utils/task";
@@ -45,7 +46,7 @@ const pressToTick = () =>
           if (node.type.name !== "checklist_item") return false;
           const pos = $pos.before();
           event.preventDefault();
-          view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, checked: !node.attrs.checked }));
+          view.dispatch(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, checked: !checklistAttrsOf(node).checked }));
           return true;
         },
       },
@@ -67,6 +68,11 @@ export interface ChecklistOptions {
   labels?: Partial<ChecklistLabels>;
 }
 
+const checklistAttrs = { checked: { default: false, validate: "boolean" } } as const satisfies Record<string, AttributeSpec>;
+
+/** Whether a to-do is `checked`. */
+export const checklistAttrsOf = attrsReader(checklistAttrs);
+
 /**
  * To-dos: `[] ` (or `[x] `) as you type, Enter continues them and ends them on an
  * empty one, ⌘Enter ticks, and a click on the box ticks. Each is a block of its own, not a list.
@@ -76,7 +82,7 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
   return union(
     defineNodes({
       checklist_item: {
-        attrs: { checked: { default: false, validate: "boolean" } },
+        attrs: checklistAttrs,
         content: "inline*",
         group: "block",
         defining: true,
@@ -93,8 +99,8 @@ export function defineChecklist({ labels }: ChecklistOptions = {}) {
         ],
         toDOM: (node) => [
           "div",
-          { "data-node": "checklist_item", "data-checked": String(!!node.attrs.checked) },
-          ["span", { ...checkboxAttrs(!!node.attrs.checked, checkbox), contenteditable: "false" }],
+          { "data-node": "checklist_item", "data-checked": String(checklistAttrsOf(node).checked) },
+          ["span", { ...checkboxAttrs(checklistAttrsOf(node).checked, checkbox), contenteditable: "false" }],
           ["div", { "data-slot": "checklist-text" }, 0],
         ],
       },

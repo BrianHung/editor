@@ -3,6 +3,7 @@ import { type Command, type EditorState, Selection, TextSelection } from "prosem
 import { ReplaceAroundStep } from "prosemirror-transform";
 import { defineCommand, Priority } from "@editor-components/core";
 import { targetCodeBlock } from "./schema";
+import { blockWidthOf } from "@editor-components/extensions/block-width";
 
 /*
  * A code block's caption is a node: `code_caption`, the second child of a `code_figure` whose first
@@ -80,7 +81,7 @@ export const setCodeCaption =
         const wasInCaption = state.selection.$from.parent === figure.node.lastChild;
         // The figure's open and close, and the caption with them, go; the code between stays.
         const tr = state.tr.step(new ReplaceAroundStep(figure.pos, end, block.pos, block.pos + block.node.nodeSize, Slice.empty, 0));
-        const layout = figure.node.attrs.layout ?? null;
+        const layout = blockWidthOf(figure.node);
         if (layout !== null) tr.setNodeAttribute(figure.pos, "layout", layout);
         if (wasInCaption) tr.setSelection(Selection.near(tr.doc.resolve(figure.pos + block.node.nodeSize - 1), -1));
         dispatch(tr.scrollIntoView());
@@ -100,7 +101,7 @@ export const setCodeCaption =
     if (!$block.parent.canReplaceWith($block.index(), $block.index() + 1, figureType)) return false;
     if (dispatch) {
       // The width goes with the figure, which is what sits on the page.
-      const layout = block.node.attrs.layout ?? null;
+      const layout = blockWidthOf(block.node);
       const tr = state.tr;
       if (layout !== null) tr.setNodeAttribute(block.pos, "layout", null);
       // A figure holding only the caption, opened around the code: the code goes in ahead of the caption.

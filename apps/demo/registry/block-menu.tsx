@@ -1,8 +1,8 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { findBlock } from "@editor-components/block-ids";
-import { codeLanguages, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
+import { blockIdOf, findBlock } from "@editor-components/block-ids";
+import { codeBlockAttrsOf, codeLanguages, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
 import { defineKeymap, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf, type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
@@ -204,7 +204,10 @@ export interface BlockMenuItemsProps extends BlockMenuKeysOptions {
 const defaultLink = (id: string) => `${location.origin}${location.pathname}${location.search}#${id}`;
 
 /** The block's id, when the editor gives blocks ids. */
-const idOf = (state: EditorState, block: BlockRange) => (state.doc.nodeAt(block.from)?.attrs.id as string | null | undefined) ?? null;
+const idOf = (state: EditorState, block: BlockRange) => {
+  const node = state.doc.nodeAt(block.from);
+  return node && blockIdOf(node);
+};
 
 /** The range of the top-level block at the selection, for keys that act on it without the menu. */
 function blockAtSelection(state: EditorState): BlockRange | null {
@@ -343,11 +346,12 @@ function Items({
     const top = state.doc.nodeAt(block.from);
     const node = codeOf(top);
     const text = state.doc.textBetween(block.from, Math.min(block.to, state.doc.content.size), " ", " ");
+    const attrs = node?.type.name === "code_block" ? codeBlockAttrsOf(node) : null;
     return {
       code: !!node?.type.spec.code,
-      wrap: !!node?.attrs.wrap,
+      wrap: attrs?.wrap ?? false,
       captioned: top?.type.name === "code_figure",
-      language: (node?.attrs.language as string | undefined) ?? "",
+      language: attrs?.language ?? "",
       id: idOf(state, block),
       words: text.split(/\s+/).filter(Boolean).length,
       characters: text.length,

@@ -1,7 +1,7 @@
 import { addAttrs } from "@editor-components/core";
 import { DOMSerializer, type Schema } from "prosemirror-model";
 import type { Palette } from "./palette";
-import { type ColorResolver, colorDOMAttrs, isCSSColor, KINDS } from "./resolve";
+import { colorAttrsOf, colorDOMAttrs, type ColorResolver, isCSSColor, KINDS } from "./resolve";
 
 /** A resolver that writes out `palette`'s colors for one scheme, for HTML read without the palette's CSS. CSS colors pass through. */
 const paletteResolver =
@@ -28,12 +28,17 @@ export function colorSerializer(schema: Schema, colors: ColorResolver | { palett
     const attrs = type.spec.attrs;
     if (!write || !attrs || !KINDS.every((kind) => kind in attrs)) continue;
     nodes[name] = (node) => {
-      if (!node.attrs.color && !node.attrs.background) return write(node);
+      const colors = colorAttrsOf(node);
+      if (!colors.color && !colors.background) return write(node);
       const plain = node.type.create({ ...node.attrs, color: null, background: null }, node.content, node.marks);
-      return addAttrs(write(plain), colorDOMAttrs(node.attrs, resolve));
+      return addAttrs(write(plain), colorDOMAttrs(colors, resolve));
     };
   }
   const marks = { ...base.marks };
-  if (schema.marks.color) marks.color = (mark) => [mark.attrs.background ? "mark" : "span", colorDOMAttrs(mark.attrs, resolve), 0];
+  if (schema.marks.color)
+    marks.color = (mark) => {
+      const colors = colorAttrsOf(mark);
+      return [colors.background ? "mark" : "span", colorDOMAttrs(colors, resolve), 0];
+    };
   return new DOMSerializer(nodes, marks);
 }

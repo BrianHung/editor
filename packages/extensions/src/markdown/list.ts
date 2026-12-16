@@ -1,5 +1,6 @@
 import { defineMarkdown, skipBlankLine, type Token } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
+import { orderedListAttrsOf } from "@editor-components/extensions/list";
 
 /**
  * Whether markdown-it read the list opening at `i` as tight: its items' paragraphs hidden. A list
@@ -53,10 +54,10 @@ function looseWhereNeeded(list: Node): Node {
   let interrupts = false;
   list.forEach((item) => {
     item.forEach((child, _, i) => {
-      if (i && child.type.name === "ordered_list" && child.attrs.order !== 1 && item.child(i - 1).type.name === "paragraph") interrupts = true;
+      if (i && child.type.name === "ordered_list" && orderedListAttrsOf(child).order !== 1 && item.child(i - 1).type.name === "paragraph") interrupts = true;
     });
   });
-  return interrupts && list.attrs.tight ? list.type.create({ ...list.attrs, tight: false }, list.content, list.marks) : list;
+  return interrupts && orderedListAttrsOf(list).tight ? list.type.create({ ...list.attrs, tight: false }, list.content, list.marks) : list;
 }
 
 /** Whether `node` is written as a fence: code, captioned or not. */
@@ -75,7 +76,7 @@ export const defineListMarkdown = () =>
         state.renderList(looseWhereNeeded(node), "  ", () => bullet);
       },
       ordered_list: (state, node, parent, index) => {
-        const start: number = node.attrs.order ?? 1;
+        const start = orderedListAttrsOf(node).order;
         const end = markers(parent)[index] ?? ". ";
         const width = String(start + node.childCount - 1).length;
         state.renderList(looseWhereNeeded(node), " ".repeat(width + 2), (i) => `${String(start + i).padStart(width, " ")}${end}`);
@@ -89,7 +90,7 @@ export const defineListMarkdown = () =>
           if (i < first) return;
           // The blank line between an item's blocks would make markdown-it read the list as loose; a
           // fence needs none, as it interrupts a paragraph and ends itself.
-          if (parent.attrs.tight && i > first && (isFence(child) || isFence(node.child(i - 1)))) skipBlankLine(state);
+          if (orderedListAttrsOf(parent).tight && i > first && (isFence(child) || isFence(node.child(i - 1)))) skipBlankLine(state);
           state.render(child, node, i);
         });
       },

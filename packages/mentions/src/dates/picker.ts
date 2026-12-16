@@ -2,7 +2,7 @@ import { skipHistory, addEffects, changedMapping, defineEffect, effectOf, isComp
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { insertMention, type MentionAttrs } from "@editor-components/mentions";
+import { insertMention, type MentionAttrs, mentionAttrsOf } from "@editor-components/mentions";
 import { type DateFormat, type DateValue, dateLabel, dayAndTime, isDateFormat, normalizeDate, toISODate, toISODateTime } from "./dates";
 
 /** The date mention whose picker is open: where it is, and what it holds. */
@@ -17,18 +17,14 @@ const key = new PluginKey<number | null>("date-picker");
 
 /** Whether a node is a mention of a day. */
 export const isDateMention = (node: Node | null | undefined): node is Node =>
-  node?.type.name === "mention" && node.attrs.kind === "date" && typeof node.attrs.date === "string";
+  node?.type.name === "mention" && mentionAttrsOf(node).kind === "date" && mentionAttrsOf(node).date !== null;
 
 /** What a date mention holds, from its attributes; null for a node that isn't one, or holds no date. */
-export const dateValueOf = (node: Node | null | undefined): Required<DateValue> | null =>
-  isDateMention(node)
-    ? normalizeDate({
-        date: node.attrs.date,
-        end: typeof node.attrs.end === "string" ? node.attrs.end : null,
-        timeZone: typeof node.attrs.timeZone === "string" ? node.attrs.timeZone : null,
-        format: isDateFormat(node.attrs.format) ? node.attrs.format : null,
-      })
-    : null;
+export function dateValueOf(node: Node | null | undefined): Required<DateValue> | null {
+  if (!isDateMention(node)) return null;
+  const { date, end, timeZone, format } = mentionAttrsOf(node);
+  return date === null ? null : normalizeDate({ date, end, timeZone, format: isDateFormat(format) ? format : null });
+}
 
 /**
  * The attributes of a mention of a day or a time, or a range of either, given as ISO 8601 (`normalizeDate`):

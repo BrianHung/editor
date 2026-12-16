@@ -1,4 +1,5 @@
 import { container, defineMarkdown, tokenAttrs, writeContainer } from "@editor-components/markdown";
+import { columnWidthOf } from "#internal";
 
 /**
  * Columns have no Markdown, so a row is a container of containers, its fence longer than theirs:
@@ -10,7 +11,7 @@ export const defineColumnsMarkdown = () =>
     containers: { column_list: true, column: true },
     nodes: {
       column_list: (state, node) => writeContainer(state, node, "columns", {}, (inner) => inner.renderContent(node)),
-      column: (state, node) => writeContainer(state, node, "column", { width: node.attrs.width }, (inner) => inner.renderContent(node)),
+      column: (state, node) => writeContainer(state, node, "column", { width: columnWidthOf(node) }, (inner) => inner.renderContent(node)),
     },
     tokens: {
       container_columns: { block: "column_list" },

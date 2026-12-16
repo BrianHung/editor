@@ -6,10 +6,11 @@ interface BlockIdsOptions {
     types?: readonly string[] | ((type: NodeType) => boolean);
     generateId?: () => string;
 }
+declare const blockIdOf: (node: Node) => string | null;
 declare function defineBlockIds({ types, generateId }?: BlockIdsOptions): Extension<never, never>;
 declare function findBlock(state: EditorState, id: string): {
     node: Node;
     pos: number;
 } | null;
 declare function blockIdAt(state: EditorState, pos?: number): string | null;
-export { type BlockIdsOptions, blockIdAt, defineBlockIds, findBlock };
+export { type BlockIdsOptions, blockIdAt, blockIdOf, defineBlockIds, findBlock };

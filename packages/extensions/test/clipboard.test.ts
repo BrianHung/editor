@@ -500,19 +500,6 @@ describe("pasted text that needs a closer read", () => {
     expect(into.view.state.doc.firstChild?.attrs).toMatchObject({ checked: true, background: "red" });
     into.destroy();
   });
-
-  test("a flat list item's `collapsed` attribute survives a copy and a paste back", () => {
-    const ed = (current = setup(
-      defineBasicExtension({ lists: "flat" }),
-      '<ul><li data-list-kind="toggle" data-list-collapsed><p>t</p><p>hidden</p></li></ul>',
-    ));
-    expect(ed.view.state.doc.firstChild?.attrs.collapsed).toBe(true);
-    const { dom } = copyAll(ed);
-    const into = setup(defineBasicExtension({ lists: "flat" }), "<p></p>");
-    paste(into.view, { "text/html": dom.innerHTML });
-    expect(into.view.state.doc.firstChild?.attrs).toMatchObject({ kind: "toggle", collapsed: true });
-    into.destroy();
-  });
 });
 
 describe("copied out, lists", () => {

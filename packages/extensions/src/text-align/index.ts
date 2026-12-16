@@ -1,11 +1,14 @@
 import { defineKeymap, defineNodeAttr, union } from "@editor-components/core";
-import type { NodeType } from "prosemirror-model";
+import type { Node, NodeType } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 
 const ALIGNMENTS = ["left", "center", "right", "justify"] as const;
 export type Alignment = (typeof ALIGNMENTS)[number];
 
 const isAlignment = (value: unknown): value is Alignment => ALIGNMENTS.some((alignment) => alignment === value);
+
+/** A textblock's alignment, or null at the start, as text reads, and for a block that takes none. */
+const alignmentOf = (node: Node): Alignment | null => (isAlignment(node.attrs.align) ? node.attrs.align : null);
 
 /** Options for `defineTextAlign`. */
 export interface TextAlignOptions {
@@ -27,7 +30,7 @@ export const setTextAlign =
       if (!node.isTextblock) return true;
       if ("align" in node.attrs) {
         applies = true;
-        if (node.attrs.align !== align) changed.push(pos);
+        if (alignmentOf(node) !== align) changed.push(pos);
       }
       return false;
     });
@@ -41,10 +44,7 @@ export const setTextAlign =
   };
 
 /** The alignment of the textblock the selection starts in: null for the start, as text reads. */
-export const textAlignOf = (state: EditorState): Alignment | null => {
-  const align = state.selection.$from.parent.attrs.align;
-  return isAlignment(align) ? align : null;
-};
+export const textAlignOf = (state: EditorState): Alignment | null => alignmentOf(state.selection.$from.parent);
 
 /**
  * Left, center, right and justified paragraphs and headings: an `align` attribute, written as
