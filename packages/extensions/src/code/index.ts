@@ -1,10 +1,9 @@
-import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
-import type { Command } from "prosemirror-state";
+import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
 import { markRule } from "../utils/rules";
 import { markType } from "../utils/schema";
 
-/** Toggle inline code on the selection. */
-export const toggleCode: Command = toggleMark("code");
+/** Toggle inline code on the selection: ⌘E. Move it with `toggleCode.bind(keys)`. */
+export const toggleCode = defineCommand({ name: "toggleCode", keys: ["Mod-e"], priority: Priority.default, fallback: toggleMark("code") });
 
 /**
  * Inline code: ⌘E, `` `text` `` as you type, and `toggleCode`. It keeps the text's other marks (bold
@@ -13,7 +12,7 @@ export const toggleCode: Command = toggleMark("code");
 export function defineCode() {
   return union(
     defineMarks({ code: { excludes: "code link color", code: true, parseDOM: [{ tag: "code" }], toDOM: () => ["code", 0] } }),
-    defineKeymap({ "Mod-e": toggleCode }),
+    toggleCode.keymap,
     defineInputRule(({ schema }) => markRule(/`([^`]+)`$/, markType(schema, "code"))),
   );
 }

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { lineEnd } from "./keys";
 import { positioned } from "./position";
 
 async function slackBox(page: Page) {
@@ -109,23 +110,39 @@ test("Slack: @ loads the members (with presence) and the notify-everyone mention
   await expect(sent.locator('[data-node=mention][data-kind="broadcast"]')).toHaveText("@here");
 });
 
-test("Slack: buttons have Slack's tooltips, and the send button's menu schedules", async ({ page }) => {
-  const { slack } = await slackBox(page);
-  await slack.getByRole("button", { name: "Bold" }).hover();
-  const tip = page.getByRole("tooltip");
-  await expect(tip).toHaveText("Bold⌘B");
-  await page.keyboard.type("later");
-  await slack.getByRole("button", { name: "Schedule for later" }).click();
-  const schedule = page.getByRole("menu");
-  await expect(schedule.getByRole("menuitem")).toHaveText(["Tomorrow at 9:00 AM", "Monday at 9:00 AM", "Custom time"]);
-});
+test("Slack: *bold* is bold and unfolds the formatting; each tooltip names the key that runs it; ⌘⇧U links; the clock schedules and the arrow sends", async ({
+  page,
+}) => {
+  const { slack, box } = await slackBox(page);
+  await expect(slack.getByRole("button", { name: "Show formatting" })).toHaveAttribute("aria-expanded", "false");
+  await expect(slack.getByRole("button", { name: "Bold" })).toHaveCount(0);
+  await page.keyboard.type("ship *today* see docs");
+  await expect(box.locator("strong")).toHaveText("today");
+  await expect(box.locator("em")).toHaveCount(0);
+  await expect(slack.getByRole("button", { name: "Hide formatting" })).toHaveAttribute("aria-expanded", "true");
 
-test("Slack: a draft shows the drafts pencil, 34px wide and 4px left of send", async ({ page }) => {
-  const { slack } = await slackBox(page);
-  const drafts = slack.getByRole("button", { name: "Manage drafts" });
-  await expect(drafts).toHaveCount(0);
-  await page.keyboard.type("hi");
-  const [d, s] = await Promise.all([drafts.boundingBox(), slack.getByRole("button", { name: "Send now" }).boundingBox()]);
-  expect(d!.width).toBe(34);
-  expect(s!.x - (d!.x + d!.width)).toBe(4);
+  // The tooltip's keys are the binding's, which the scene moved from ⌘⇧S to ⌘⇧X.
+  const strike = slack.getByRole("button", { name: "Strikethrough" });
+  await expect(strike).toHaveAttribute("aria-keyshortcuts", process.platform === "darwin" ? "Meta+Shift+X" : "Control+Shift+X");
+  await strike.hover();
+  await expect(page.locator("[data-slot=editor-tooltip]")).toHaveText(process.platform === "darwin" ? "Strikethrough⌘ShiftX" : "StrikethroughCtrlShiftX");
+
+  await box.click();
+  await page.keyboard.press(lineEnd);
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("ControlOrMeta+Shift+u");
+  const field = page.getByRole("textbox", { name: "Link" });
+  await expect(field).toBeFocused();
+  await field.fill("example.com");
+  await page.keyboard.press("Enter");
+  await expect(box.locator('a[href="https://example.com"]')).toHaveText("docs");
+
+  await slack.getByRole("button", { name: "Schedule for later" }).click();
+  await expect(page.getByRole("menu").getByRole("menuitem")).toHaveText(["Tomorrow at 9:00 AM", "Monday at 9:00 AM", "Custom time"]);
+  await page.keyboard.press("Escape");
+  await slack.getByRole("button", { name: "Send now" }).click();
+  const sent = slack.locator('[data-slot="message-text"]').last();
+  await expect(sent.locator("strong")).toHaveText("today");
+  await expect(sent.locator('a[href="https://example.com"]')).toHaveText("docs");
+  await expect(slack.getByRole("button", { name: "Schedule for later" })).toHaveCount(0);
 });

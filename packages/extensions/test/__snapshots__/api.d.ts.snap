@@ -92,17 +92,19 @@ import { Command } from "prosemirror-state";
 interface BlockquoteOptions {
     trigger?: ">" | "\"";
 }
-declare const toggleBlockquote: Command;
+declare const toggleBlockquote: _editor_components_core.NamedCommand;
 declare const leaveQuote: Command;
 declare function defineBlockquote({ trigger }?: BlockquoteOptions): _editor_components_core.Extension<"blockquote", never>;
 export { type BlockquoteOptions, defineBlockquote, leaveQuote, toggleBlockquote };
 
 // ./bold
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "prosemirror-state";
-declare const toggleBold: Command;
-declare function defineBold(): _editor_components_core.Extension<never, "strong">;
-export { defineBold, toggleBold };
+declare const toggleBold: _editor_components_core.NamedCommand;
+interface BoldOptions {
+    delimiters?: readonly string[];
+}
+declare function defineBold({ delimiters }?: BoldOptions): _editor_components_core.Extension<never, "strong">;
+export { type BoldOptions, defineBold, toggleBold };
 
 // ./callout
 import * as _editor_components_core from "@editor-components/core";
@@ -178,8 +180,7 @@ export { type ClipboardOptions, type PlainText, type TableText, defineClipboard 
 
 // ./code
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "prosemirror-state";
-declare const toggleCode: Command;
+declare const toggleCode: _editor_components_core.NamedCommand;
 declare function defineCode(): _editor_components_core.Extension<never, "code">;
 export { defineCode, toggleCode };
 
@@ -369,10 +370,12 @@ export { type InvisibleCharacter, type InvisibleCharactersOptions, defineInvisib
 
 // ./italic
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "prosemirror-state";
-declare const toggleItalic: Command;
-declare function defineItalic(): _editor_components_core.Extension<never, "em">;
-export { defineItalic, toggleItalic };
+declare const toggleItalic: _editor_components_core.NamedCommand;
+interface ItalicOptions {
+    delimiters?: readonly string[];
+}
+declare function defineItalic({ delimiters }?: ItalicOptions): _editor_components_core.Extension<never, "em">;
+export { type ItalicOptions, defineItalic, toggleItalic };
 
 // ./link
 import * as _editor_components_core from "@editor-components/core";
@@ -420,8 +423,8 @@ export { type LinkOptions, type LinkRange, type PasteLinkChoice, type PastedLink
 // ./list
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "prosemirror-state";
-declare const toggleBulletList: Command;
-declare const toggleOrderedList: Command;
+declare const toggleBulletList: _editor_components_core.NamedCommand;
+declare const toggleOrderedList: _editor_components_core.NamedCommand;
 declare const continueList: Command;
 declare const continueOrLeaveList: Command;
 declare function defineList(): _editor_components_core.Extension<"list_item" | "bullet_list" | "ordered_list", never>;
@@ -490,22 +493,19 @@ export { defineSelectionSync };
 
 // ./strike
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "prosemirror-state";
-declare const toggleStrike: Command;
+declare const toggleStrike: _editor_components_core.NamedCommand;
 declare function defineStrike(): _editor_components_core.Extension<never, "strike">;
 export { defineStrike, toggleStrike };
 
 // ./subscript
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "prosemirror-state";
-declare const toggleSubscript: Command;
+declare const toggleSubscript: _editor_components_core.NamedCommand;
 declare function defineSubscript(): _editor_components_core.Extension<never, "subscript">;
 export { defineSubscript, toggleSubscript };
 
 // ./superscript
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "prosemirror-state";
-declare const toggleSuperscript: Command;
+declare const toggleSuperscript: _editor_components_core.NamedCommand;
 declare function defineSuperscript(): _editor_components_core.Extension<never, "superscript">;
 export { defineSuperscript, toggleSuperscript };
 
@@ -595,7 +595,6 @@ export { type TypographyOptions, defineTypography };
 
 // ./underline
 import * as _editor_components_core from "@editor-components/core";
-import { Command } from "prosemirror-state";
-declare const toggleUnderline: Command;
+declare const toggleUnderline: _editor_components_core.NamedCommand;
 declare function defineUnderline(): _editor_components_core.Extension<never, "underline">;
 export { defineUnderline, toggleUnderline };

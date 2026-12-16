@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
+import type { NamedCommand } from "@editor-components/core";
 import { useEditorView, usePortalContainer } from "@editor-components/react";
 import {
   type ComponentProps,
@@ -16,7 +17,7 @@ import {
   useState,
 } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
-import { ariaKeyShortcuts } from "@/components/ui/editor-tooltip";
+import { ariaKeyShortcuts, useShortcut } from "@/components/ui/editor-tooltip";
 import { cn } from "@/lib/utils";
 
 /**
@@ -305,17 +306,22 @@ export interface EditorMenuItemProps extends Omit<ComponentProps<typeof Menu.Ite
   icon?: ReactNode;
   /** After the label, in the muted color: "Upload from computer". Shown as the style says (--editor-menu-description-display). */
   description?: ReactNode;
-  /** At the end: a key, `⌘U`. */
-  shortcut?: string;
+  /** At the end: a key, `⌘U` or `["⌘", "U"]`, for an action no named command runs. */
+  shortcut?: string | readonly string[];
+  /** The command the item runs, whose keys, read from the editor's keymap, show at its end in place of `shortcut`. Inside an editor. */
+  command?: NamedCommand;
 }
 
 /** One action. */
-export const EditorMenuItem = forwardRef<ComponentRef<typeof Menu.Item>, EditorMenuItemProps>(function EditorMenuItem(
-  { className, icon, description, shortcut, children, ...props },
-  ref,
-) {
+export const EditorMenuItem = forwardRef<ComponentRef<typeof Menu.Item>, EditorMenuItemProps>(function EditorMenuItem({ command, ...props }, ref) {
+  return command ? <BoundItem ref={ref} command={command} {...props} /> : <Item ref={ref} {...props} />;
+});
+
+type ItemProps = Omit<EditorMenuItemProps, "command"> & { aria?: string };
+
+const Item = forwardRef<ComponentRef<typeof Menu.Item>, ItemProps>(function Item({ className, icon, description, shortcut, aria, children, ...props }, ref) {
   return (
-    <Menu.Item ref={ref} aria-keyshortcuts={shortcut && itemKeys(shortcut)} {...props} className={cn(menuItem, className)}>
+    <Menu.Item ref={ref} aria-keyshortcuts={aria ?? (shortcut && itemKeys(shortcut))} {...props} className={cn(menuItem, className)}>
       <ItemContent icon={icon} description={description} shortcut={shortcut}>
         {children}
       </ItemContent>
@@ -323,7 +329,13 @@ export const EditorMenuItem = forwardRef<ComponentRef<typeof Menu.Item>, EditorM
   );
 });
 
-function ItemContent({ icon, description, shortcut, children }: Pick<EditorMenuItemProps, "icon" | "description" | "shortcut" | "children">) {
+/** An item whose shortcut is its command's keys in the editor. */
+const BoundItem = forwardRef<ComponentRef<typeof Menu.Item>, ItemProps & { command: NamedCommand }>(function BoundItem({ command, shortcut, ...props }, ref) {
+  const bound = useShortcut(command);
+  return <Item ref={ref} shortcut={bound?.keys ?? shortcut} aria={bound?.aria} {...props} />;
+});
+
+function ItemContent({ icon, description, shortcut, children }: Pick<ItemProps, "icon" | "description" | "shortcut" | "children">) {
   return (
     <>
       {icon && (
@@ -352,20 +364,20 @@ function ItemContent({ icon, description, shortcut, children }: Pick<EditorMenuI
 const keysOf = (shortcut: string) => (/^\w+$/.test(shortcut) ? [shortcut] : [...shortcut]);
 
 /** An item's shortcut as `aria-keyshortcuts` names it: `⌘⇧S` is `Meta+Shift+S`, `Del` is `Delete`. */
-const itemKeys = (shortcut: string) => ariaKeyShortcuts(keysOf(shortcut));
+const itemKeys = (shortcut: string | readonly string[]) => ariaKeyShortcuts(typeof shortcut === "string" ? keysOf(shortcut) : shortcut);
 
 /**
  * A key at an item's end, `⌘U`; each key in its own `<kbd>`, so a style can box them
  * (`[data-slot=shortcut] kbd`). Hidden from screen readers, which hear the item's `aria-keyshortcuts`.
  */
-function Shortcut({ keys }: { keys: string }) {
+function Shortcut({ keys }: { keys: string | readonly string[] }) {
   return (
     <kbd
       aria-hidden
       data-slot="shortcut"
       className={`ml-auto flex flex-none gap-(--editor-menu-shortcut-gap) font-(--editor-menu-shortcut-weight) font-sans text-(length:--editor-menu-shortcut-size) tracking-(--editor-menu-shortcut-tracking) text-[var(--editor-menu-shortcut-color,var(--editor-menu-muted))] ${highlightedMuted}`}
     >
-      {keysOf(keys).map((key, i) => (
+      {(typeof keys === "string" ? keysOf(keys) : keys).map((key, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.
         <kbd key={i} className="font-[inherit]">
           {key}

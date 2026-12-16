@@ -38,7 +38,9 @@ import { SFDocument } from "sf-symbols-lib/monochrome/SFDocument";
 import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
 import { SFEllipsis } from "sf-symbols-lib/monochrome/SFEllipsis";
 import { SFEraser } from "sf-symbols-lib/monochrome/SFEraser";
+import { SFClock } from "sf-symbols-lib/monochrome/SFClock";
 import { SFFaceSmiling } from "sf-symbols-lib/monochrome/SFFaceSmiling";
+import { SFHighlighter } from "sf-symbols-lib/monochrome/SFHighlighter";
 import { SFGlobe } from "sf-symbols-lib/monochrome/SFGlobe";
 import { SFItalic } from "sf-symbols-lib/monochrome/SFItalic";
 import { SFLightbulb } from "sf-symbols-lib/monochrome/SFLightbulb";
@@ -150,7 +152,9 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFDocument: [21.33, 26.92],
   SFDocumentOnDocument: [25.95, 31.51],
   SFEraser: [25.11, 24.94],
+  SFClock: [25.8, 25.46],
   SFFaceSmiling: [25.8, 25.46],
+  SFHighlighter: [26.47, 26.4],
   SFGlobe: [25.8, 25.46],
   SFItalic: [13.29, 18.08],
   SFLightbulb: [17.01, 29.91],
@@ -358,4 +362,6 @@ export const EditorIcons = {
   project: sf(SFCube),
   channel: sf(SFNumber),
   date: sf(SFCalendar),
+  schedule: sf(SFClock),
+  highlight: sf(SFHighlighter),
 } satisfies Record<string, EditorIcon>;

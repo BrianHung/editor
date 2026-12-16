@@ -1,4 +1,4 @@
-import { defineInputRule, defineKeymap, defineNodes, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
+import { defineCommand, defineInputRule, defineNodes, deleteBackward, enter, indent, outdent, Priority, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import { chainCommands, splitBlock } from "prosemirror-commands";
 import { InputRule, wrappingInputRule } from "prosemirror-inputrules";
@@ -96,10 +96,20 @@ const convertingInputRule = (regexp: RegExp, type: NodeType, getAttrs?: (match: 
     return state.tr.delete(start, end).setNodeMarkup($start.before(-2), type, { ...sharedAttrs(list, type), ...getAttrs?.(match) });
   });
 
-/** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one. */
-export const toggleBulletList: Command = toggleList("bullet_list");
-/** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one. */
-export const toggleOrderedList: Command = toggleList("ordered_list");
+/** Wrap the selection in a bulleted list, lift it out of one, or turn the list it is in into one: ⌘⇧8. Move it with `toggleBulletList.bind(keys)`. */
+export const toggleBulletList = defineCommand({
+  name: "toggleBulletList",
+  keys: ["Mod-Shift-8"],
+  priority: Priority.default,
+  fallback: toggleList("bullet_list"),
+});
+/** Wrap the selection in a numbered list, lift it out of one, or turn the list it is in into one: ⌘⇧7. Move it with `toggleOrderedList.bind(keys)`. */
+export const toggleOrderedList = defineCommand({
+  name: "toggleOrderedList",
+  keys: ["Mod-Shift-7"],
+  priority: Priority.default,
+  fallback: toggleList("ordered_list"),
+});
 
 /**
  * Start the next list item at the selection, or move an empty one out a level (Enter).
@@ -154,7 +164,8 @@ export function defineList() {
     deleteBackward.handler(joinAfterList(holdsItems)),
     indent.handler(indentListItem),
     outdent.handler(outdentListItem),
-    defineKeymap({ "Mod-Shift-8": toggleBulletList, "Mod-Shift-7": toggleOrderedList }),
+    toggleBulletList.keymap,
+    toggleOrderedList.keymap,
     defineInputRule(({ schema }) => [
       convertingInputRule(/^\s*[-+*]\s$/, nodeType(schema, "bullet_list")),
       convertingInputRule(/^(\d+)\.\s$/, nodeType(schema, "ordered_list"), (m) => ({ order: Number(m[1]) })),

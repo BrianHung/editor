@@ -243,6 +243,12 @@ styling surface included, is in `docs/releasing.md` ("What a version promises").
 | extensions/toggle-list | (none) | `data-empty` on `[data-slot=toggle-button]` | A toggle with nothing inside, for a style to draw its arrow fainter. |
 | extensions/code | `excludes: "_"` | `excludes: "code link color"` | Inline code keeps bold, italic, underline and strike, as Notion's does. |
 | core | (none) | a mark's `excludes` names only marks and groups the editor has | A mark can exclude one an editor may leave out (`link`, `color`) without the schema throwing. |
+| extensions | `toggleBold`, `toggleItalic`, `toggleUnderline`, `toggleStrike`, `toggleCode`, `toggleSuperscript`, `toggleSubscript`, `toggleBulletList`, `toggleOrderedList`, `toggleBlockquote` as `Command`s | named commands (`NamedCommand`), with their keys | A host moves one with `.bind(keys)`, and a tooltip or menu reads its keys with `keysOf`, so a label can never name a key the editor doesn't bind. |
+| extensions | (none) | `defineBold({ delimiters })`, `defineItalic({ delimiters })`, `BoldOptions`, `ItalicOptions` | What typed around text makes the mark: `*bold*` and `_italic_`, as chat apps write them, beside Markdown's `**bold**` and `*italic*`. |
+| registry | (none) | `defineMessage({ inlineSyntax: "markdown" \| "chat" })` | A message box picks its typed formatting by behaviour; `"chat"` is `*bold*` and `_italic_`. |
+| registry | `QuoteButton`, `CodeBlockButton`, `EquationButton`, `ClearFormattingButton`, `BlockTypeButton` `title` ("Quote ⌘⇧9"); `MarkType.keys` | `label`; `MarkType.command` | The tooltip's keys come from the command's binding (`EditorTooltip`'s `command`, `useShortcut`), never a string beside it. |
+| registry | (none) | `EditorTooltip`'s `command`, `useShortcut`, `keyLabels`, `KeyNames`; `EditorMenuItem`'s `command`; `FormattingToolbar`'s `collapsible`; `ToolbarMenu`, `MarkItem`, `BlockItem`, `HighlightButton`; `BlockMenu`'s `shortcuts` and `side="top"`; `commentOnSelection` | Shortcut labels read from the keymap, a chat box's formatting folded behind `Aa`, and a toolbar's "…" menu, as parts every style composes. |
+| react (tokens) | (none) | `--editor-tooltip-direction`, `--editor-tooltip-key-background`, `--editor-tooltip-key-font-weight`, `--editor-attach-radius`, `--editor-attach-background`, `--editor-attach-hover` | A tooltip with its keys under its label in chips, and the attach button's own shape, as tokens a style sets. |
 
 ### Additions (parity 9)
 

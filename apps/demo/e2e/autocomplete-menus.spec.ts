@@ -145,13 +145,15 @@ test("Linear's @ menu finds issues by identifier, each with its status, identifi
   await expect(mention).toHaveAttribute("data-status", "progress");
 });
 
-test("Linear's / menu: groups split by lines, no headings, keys in boxes", async ({ page }) => {
+test("Linear's / menu: groups split by lines, no headings, each row ending with its Markdown", async ({ page }) => {
   await atEnd(page, "Linear");
   await page.keyboard.type("/");
   const menu = page.getByRole("listbox", { name: "Blocks" });
-  await expect(menu.locator("[data-slot=menu-separator]")).toHaveCount(2);
+  // Headings, lists, media, blocks.
+  await expect(menu.locator("[data-slot=menu-separator]")).toHaveCount(3);
   await expect(menu.getByText("Headings", { exact: true })).toBeHidden();
-  await expect(menu.getByRole("option", { name: "Heading 1" }).locator("kbd kbd")).toHaveText(["⌘", "⌥", "1"]);
+  await expect(menu.getByRole("option", { name: "Heading 1" }).locator("[data-slot=markdown]")).toHaveText("#");
+  await expect(menu.getByRole("option", { name: "Blockquote" }).locator("[data-slot=markdown]")).toHaveText(">");
 });
 
 test("Mentions: one @ menu lists people, pages and issues under headings; each picks into its own chip", async ({ page }) => {

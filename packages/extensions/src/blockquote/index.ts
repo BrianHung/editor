@@ -1,4 +1,4 @@
-import { defineInputRule, defineKeymap, defineNodes, isInCode, insertParagraph, isActive, toggleWrap, union } from "@editor-components/core";
+import { defineCommand, defineInputRule, defineNodes, isInCode, insertParagraph, isActive, Priority, toggleWrap, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import type { Command } from "prosemirror-state";
 import { wrappingInputRule } from "prosemirror-inputrules";
@@ -10,8 +10,13 @@ export interface BlockquoteOptions {
   trigger?: ">" | '"';
 }
 
-/** Wrap the selection in a quote, or lift it out of one. */
-export const toggleBlockquote: Command = toggleWrap("blockquote");
+/** Wrap the selection in a quote, or lift it out of one: ⌘⇧9. Move it with `toggleBlockquote.bind(keys)`. */
+export const toggleBlockquote = defineCommand({
+  name: "toggleBlockquote",
+  keys: ["Mod-Shift-9"],
+  priority: Priority.default,
+  fallback: toggleWrap("blockquote"),
+});
 
 /**
  * Enter in a quote's last line: a text block after the quote, taking the text after the cursor, for
@@ -39,7 +44,7 @@ export function defineBlockquote({ trigger = ">" }: BlockquoteOptions = {}) {
         toDOM: () => ["blockquote", 0],
       },
     }),
-    defineKeymap({ "Mod-Shift-9": toggleBlockquote }),
+    toggleBlockquote.keymap,
     defineInputRule(({ schema }) => wrappingInputRule(trigger === ">" ? /^\s*>\s$/ : /^["“”]\s$/, nodeType(schema, "blockquote"))),
     blockTypes.of({
       id: "quote",

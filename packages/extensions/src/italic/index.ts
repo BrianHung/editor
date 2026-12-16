@@ -1,13 +1,18 @@
-import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
-import type { Command } from "prosemirror-state";
-import { markRule } from "../utils/rules";
+import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
+import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
-/** Toggle italic on the selection. */
-export const toggleItalic: Command = toggleMark("em");
+/** Toggle italic on the selection: ⌘I. Move it with `toggleItalic.bind(keys)`. */
+export const toggleItalic = defineCommand({ name: "toggleItalic", keys: ["Mod-i"], priority: Priority.default, fallback: toggleMark("em") });
 
-/** Italic (`em`): ⌘I, `*text*` or `_text_` as you type, and `toggleItalic`. */
-export function defineItalic() {
+/** Options for `defineItalic`. */
+export interface ItalicOptions {
+  /** What typed around text makes it italic: `*` and `_` by default; `["_"]` where `*` is bold (`defineBold`'s `delimiters`). */
+  delimiters?: readonly string[];
+}
+
+/** Italic (`em`): ⌘I (`toggleItalic`), and `*text*` or `_text_` as you type. */
+export function defineItalic({ delimiters = ["*", "_"] }: ItalicOptions = {}) {
   return union(
     defineMarks({
       em: {
@@ -15,10 +20,7 @@ export function defineItalic() {
         toDOM: () => ["em", 0],
       },
     }),
-    defineKeymap({ "Mod-i": toggleItalic }),
-    defineInputRule(({ schema }) => [
-      markRule(/(?<![*\w])\*([^*\s](?:[^*]*[^*\s])?)\*$/, markType(schema, "em")),
-      markRule(/(?<![_\w])_([^_\s](?:[^_]*[^_\s])?)_$/, markType(schema, "em")),
-    ]),
+    toggleItalic.keymap,
+    defineInputRule(({ schema }) => delimiterRules(delimiters, markType(schema, "em"))),
   );
 }

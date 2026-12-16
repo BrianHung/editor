@@ -1,5 +1,11 @@
 import { Menu } from "@base-ui/react/menu";
-import { clearFormatting } from "@editor-components/core";
+import { clearFormatting, type NamedCommand } from "@editor-components/core";
+import { toggleBold } from "@editor-components/extensions/bold";
+import { toggleCode } from "@editor-components/extensions/code";
+import { toggleItalic } from "@editor-components/extensions/italic";
+import { toggleStrike } from "@editor-components/extensions/strike";
+import { toggleUnderline } from "@editor-components/extensions/underline";
+import { editLink } from "@editor-components/link-popover";
 import { paletteLabel, resolveColor, setBackground, setColor } from "@editor-components/extensions/color";
 import { toggleSubscript } from "@editor-components/extensions/subscript";
 import { toggleSuperscript } from "@editor-components/extensions/superscript";
@@ -21,8 +27,8 @@ import {
   EditorMenuTrigger,
   useMenuFocus,
 } from "@/components/ui/editor-menu";
-import { EditorTooltip } from "@/components/ui/editor-tooltip";
-import { BlockMenu, BubbleToolbar, useBubblePart } from "@/components/ui/formatting-toolbar";
+import { EditorTooltip, useShortcut } from "@/components/ui/editor-tooltip";
+import { BlockMenu, BubbleToolbar, commentOnSelection, useBubblePart } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/ui/link-popover";
 import { cn } from "@/lib/utils";
 import { palette } from "./palette";
@@ -36,8 +42,9 @@ const button =
 const glyph = "flex size-5 items-center justify-center";
 const rule = "mx-2 my-1 h-px flex-none bg-editor-toolbar-border";
 
-/** A button's name and its keys, stacked, above it. */
-function Hint({ label, keys, side = "top", children }: { label: string; keys?: string; side?: "top" | "left"; children: ReactElement }) {
+/** A button's name and the keys its command is bound to, stacked, above it. */
+function Hint({ label, command, side = "top", children }: { label: string; command?: NamedCommand; side?: "top" | "left"; children: ReactElement }) {
+  const keys = useShortcut(command)?.keys.join("");
   return (
     <EditorTooltip
       side={side}
@@ -53,12 +60,12 @@ function Hint({ label, keys, side = "top", children }: { label: string; keys?: s
   );
 }
 
-const MARKS: { mark: string; name: string; hint: string; keys: string; icon: ReactNode }[] = [
-  { mark: "strong", name: "Bold", hint: "Bold", keys: "⌘B", icon: <EditorIcons.bold className="size-[18px]" /> },
-  { mark: "em", name: "Italic", hint: "Italicize", keys: "⌘I", icon: <EditorIcons.italic className="size-[18px]" /> },
-  { mark: "underline", name: "Underline", hint: "Underline", keys: "⌘U", icon: <EditorIcons.underline className="size-[19px]" /> },
-  { mark: "strike", name: "Strikethrough", hint: "Strike-through", keys: "⌘⇧S", icon: <EditorIcons.strikethrough className="size-[19px]" /> },
-  { mark: "code", name: "Code", hint: "Mark as code", keys: "⌘E", icon: <EditorIcons.code className="size-[19px]" /> },
+const MARKS: { mark: string; name: string; hint: string; command: NamedCommand; icon: ReactNode }[] = [
+  { mark: "strong", name: "Bold", hint: "Bold", command: toggleBold, icon: <EditorIcons.bold className="size-[18px]" /> },
+  { mark: "em", name: "Italic", hint: "Italicize", command: toggleItalic, icon: <EditorIcons.italic className="size-[18px]" /> },
+  { mark: "underline", name: "Underline", hint: "Underline", command: toggleUnderline, icon: <EditorIcons.underline className="size-[19px]" /> },
+  { mark: "strike", name: "Strikethrough", hint: "Strike-through", command: toggleStrike, icon: <EditorIcons.strikethrough className="size-[19px]" /> },
+  { mark: "code", name: "Code", hint: "Mark as code", command: toggleCode, icon: <EditorIcons.code className="size-[19px]" /> },
 ];
 
 function MarkButton({ mark }: { mark: string }) {
@@ -66,7 +73,7 @@ function MarkButton({ mark }: { mark: string }) {
   const has = useEditorState((state) => !!state.schema.marks[mark]);
   if (!m || !has) return null;
   return (
-    <Hint label={m.hint} keys={m.keys}>
+    <Hint label={m.hint} command={m.command}>
       <Toolbar.Mark mark={mark} aria-label={m.name} className={button}>
         <span className={glyph}>{m.icon}</span>
       </Toolbar.Mark>
@@ -105,7 +112,7 @@ function MoreButton() {
       </Hint>
       <EditorMenuContent {...partProps} aria-label="More formatting" sideOffset={4} initialFocus={focus.initialFocus} finalFocus={focus.finalFocus}>
         {marks.map((m) => (
-          <EditorMenuItem key={m.mark} shortcut={m.keys} onClick={() => view && m.command(view.state, view.dispatch, view)}>
+          <EditorMenuItem key={m.mark} command={m.command} onClick={() => view && m.command(view.state, view.dispatch, view)}>
             {m.name}
           </EditorMenuItem>
         ))}
@@ -114,9 +121,9 @@ function MoreButton() {
   );
 }
 
-const MORE: { mark: string; name: string; keys: string; command: Command }[] = [
-  { mark: "superscript", name: "Superscript", keys: "⌘.", command: toggleSuperscript },
-  { mark: "subscript", name: "Subscript", keys: "⌘,", command: toggleSubscript },
+const MORE: { mark: string; name: string; command: NamedCommand }[] = [
+  { mark: "superscript", name: "Superscript", command: toggleSuperscript },
+  { mark: "subscript", name: "Subscript", command: toggleSubscript },
 ];
 
 const DEFAULT = "default";
@@ -259,7 +266,7 @@ function LinkButton() {
   const has = useEditorState((state) => !!state.schema.marks.link);
   if (!has) return null;
   return (
-    <Hint label="Add link" keys="⌘K">
+    <Hint label="Add link" command={editLink}>
       <Toolbar.Button
         aria-label="Link"
         className={button}
@@ -282,7 +289,7 @@ function EquationButton() {
   const has = useEditorState((state) => !!state.schema.nodes.math_inline);
   if (!has) return null;
   return (
-    <Hint label="Mark as equation" keys="⌘⌥E">
+    <Hint label="Mark as equation" command={insertMathInline}>
       <Toolbar.Button aria-label="Equation" className={button} command={insertMathInline}>
         <span className={glyph}>
           <EditorIcons.mathInline className="size-[19px]" />
@@ -299,7 +306,7 @@ const row =
 function CommentRow({ onComment }: { onComment: (view: EditorView) => void }) {
   const view = useEditorView();
   return (
-    <Hint label="Comment" keys="⌘⇧M" side="left">
+    <Hint label="Comment" command={commentOnSelection} side="left">
       <Toolbar.Button
         aria-label="Comment"
         className={row}

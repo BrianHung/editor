@@ -141,7 +141,7 @@ export function ColorItems({ palette = defaultPalette, text, background, onText,
               <EditorMenuItem
                 key={`${picked.kind}-${picked.color}`}
                 closeOnClick
-                shortcut="⌘⇧H"
+                command={toggleHighlight}
                 icon={picked.kind === "text" ? <ColorSwatch color={picked.color} /> : <ColorSwatch background={picked.color} />}
                 onClick={() => (picked.kind === "text" ? onText : onBackground)(picked.color)}
               >

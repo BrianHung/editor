@@ -74,7 +74,7 @@ export const CommentComposer = forwardRef<ComponentRef<typeof MessageComposer>, 
     >
       {attached && <MessageComposer.Header className={cn(layout === "row" && "basis-full")}>{attached}</MessageComposer.Header>}
       {layout === "row" && leading && (
-        <span data-slot="comment-composer-leading" className="flex flex-none self-start">
+        <span data-slot="comment-composer-leading" className="flex h-lh flex-none items-center self-start">
           {leading}
         </span>
       )}
