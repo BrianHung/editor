@@ -163,9 +163,9 @@ function Presence({ presence }: { presence: Member["presence"] }) {
   return (
     <svg aria-label={presence === "active" ? "Active" : "Away"} role="img" viewBox="0 0 20 20" className="size-5 flex-none">
       {presence === "active" ? (
-        <circle cx="10" cy="10" r="4.5" className="fill-(--editor-presence-active)" />
+        <circle cx="10" cy="10" r="4.5" className="fill-(--slack-presence-active)" />
       ) : (
-        <circle cx="10" cy="10" r="3.75" strokeWidth="1.5" className="fill-none stroke-(--editor-presence-away)" />
+        <circle cx="10" cy="10" r="3.75" strokeWidth="1.5" className="fill-none stroke-(--slack-presence-away)" />
       )}
     </svg>
   );
@@ -206,7 +206,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
             /{c.label}
             {c.usage && ` ${c.usage}`}
           </span>
-          <span className="truncate text-[13px] text-(--editor-menu-description) leading-[18px]">
+          <span className="truncate text-[13px] text-(--slack-menu-description) leading-[18px]">
             <span className="font-bold">Slack</span> · {c.description}
           </span>
         </span>

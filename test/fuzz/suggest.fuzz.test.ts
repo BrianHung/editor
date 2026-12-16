@@ -13,7 +13,7 @@ import {
   undo,
   union,
 } from "@editor-components/core";
-import { acceptAllChanges, changesOf, defineSuggestions, rejectAllChanges } from "@editor-components/review";
+import { acceptAllChanges, changesOf, defineSuggestions, type ReplacedBlocks, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
@@ -41,10 +41,12 @@ const START = "<h2>Title</h2><p>One two</p><ul><li><p>Three</p></li></ul><p>Four
 const OURS = /[a你]/g;
 const PEERS = /b/g;
 
+/** Each edit recorded as its blocks replaced says why, and only a throw carries the library's error. */
+const replaced: ReplacedBlocks[] = [];
 const suggesting = (clientID: string): Extension =>
   union(
     defineBasicExtension(),
-    defineSuggestions(),
+    defineSuggestions({ onBlocksReplaced: (why) => replaced.push(why) }),
     defineMode({ mode: "suggest" }),
     definePlugin(() => collab({ clientID })),
   );
@@ -128,6 +130,9 @@ async function execute(actions: Action[]) {
     view.dispatch(missed(view.state));
   };
   const check = (what: string) => {
+    for (const { reason, error } of replaced.splice(0))
+      if (!reason || (reason === "the library threw") !== error instanceof Error)
+        throw new Error(`${what}: recorded as replaced, saying "${reason}" with ${error}`);
     const { doc } = view.state;
     doc.check();
     const listed = changesOf(view.state);

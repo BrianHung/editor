@@ -17,7 +17,7 @@ import { presencePlugin } from "./presence";
  * loro-prosemirror's `LoroSyncPlugin`, with what it brings in from other peers known as theirs
  * (`isRemoteTransaction`): the updates it applies, and the state it loads. An undo or redo of this
  * editor's own undo manager (`LoroUndoPlugin`), which it applies as it applies a peer's update, is
- * this editor's (`isHistoryTransaction`); another editor's on the same `LoroDoc` is a peer's.
+ * this editor's (`isUndoRedo`); another editor's on the same `LoroDoc` is a peer's.
  */
 export function defineLoroSync(options: LoroSyncPluginProps): Extension<never, never> {
   return union(

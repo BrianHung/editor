@@ -58,7 +58,7 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `isRemoteTransaction` | Whether a transaction brings in another peer's edit. See [Collaboration](#collaboration). |
 | `remoteEffect` | The effect that marks a transaction as another peer's edit. |
 | `remoteTransactions` | Facet: how a binding's own remote transactions are recognised. |
-| `isHistoryTransaction` | Whether a transaction undoes or redoes an edit made here, by any history the editor has. See [Collaboration](#collaboration). |
+| `isUndoRedo` | Whether a transaction undoes or redoes an edit made here, by any history the editor has. See [Collaboration](#collaboration). |
 | `historyTransactions` | Facet: how a history's undo and redo are recognised (`defineHistory` adds prosemirror-history's). |
 
 `getHTML` and `getText` work anywhere. Parsing HTML (`parseContent`, or `content` given as a string) needs a DOM; on a server, pass documents as JSON. In React, `Editor.Root` waits for the browser to parse HTML content.
@@ -251,12 +251,12 @@ remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === tru
 
 Don't tell them apart by `addToHistory: false`: local edits kept out of undo carry it too.
 
-A binding's own undo (y-prosemirror's `yUndoPlugin`, loro-prosemirror's `LoroUndoPlugin`) is applied by the binding as it applies a peer's change, but it takes back an edit made here: it is this editor's own, never remote, and it is an undo, as prosemirror-history's is. `isHistoryTransaction(tr, state)` says so for every history the editor has, through `historyTransactions`; `defineHistory` adds prosemirror-history's, and each `define…Sync` its binding's. This is how y-prosemirror (`isUndoRedoOperation`) and loro-prosemirror (an event `by: "local"`) themselves tell it apart. The packages that record edits (comments' anchors, the suggest mode, the character limit) take an undo back rather than record it, so read `isHistoryTransaction` rather than prosemirror-history's own. An app with prosemirror-history's plugin and not `defineHistory` adds it:
+A binding's own undo (y-prosemirror's `yUndoPlugin`, loro-prosemirror's `LoroUndoPlugin`) is applied by the binding as it applies a peer's change, but it takes back an edit made here: it is this editor's own, never remote, and it is an undo, as prosemirror-history's is. `isUndoRedo(tr, state)` says so for every history the editor has, through `historyTransactions`; `defineHistory` adds prosemirror-history's, and each `define…Sync` its binding's. This is how y-prosemirror (`isUndoRedoOperation`) and loro-prosemirror (an event `by: "local"`) themselves tell it apart. The packages that record edits (comments' anchors, the suggest mode, the character limit) take an undo back rather than record it, so read `isUndoRedo` rather than prosemirror-history's own. An app with prosemirror-history's plugin and not `defineHistory` adds it:
 
 ```ts
-import { isHistoryTransaction } from "prosemirror-history";
+import { isUndoRedo } from "prosemirror-history";
 
-historyTransactions.of(isHistoryTransaction);
+historyTransactions.of(isUndoRedo);
 ```
 
 A plugin that writes in `appendTransaction` (an id, a normalized attribute) skips remote transactions, so only the peer that made an edit writes what follows from it:

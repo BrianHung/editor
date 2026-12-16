@@ -7,6 +7,7 @@ import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { attachmentsOf, defineComposer, definePasteAsAttachment, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
 import { leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-components/code-block";
 import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
+import { undoGrouping } from "@editor-components/extensions/history";
 import { defineMarkdownMarks } from "@editor-components/extensions/markdown-marks";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
@@ -282,7 +283,7 @@ const claudeMessage = () =>
       leaveCode: union(leaveCodeOnClosingFence(), leaveCodeOnArrowDown()),
       // A pasted table as tab-separated lines, as claude.ai takes one.
       tableText: "lines",
-      history: { group: "word" },
+      history: { group: undoGrouping.word },
     }),
     defineMarkdownMarks({ delimiters: { strong: "**", em: "*" }, show: "atCaret" }),
     // A bare fence is highlighted as what it looks like, as Claude's is.

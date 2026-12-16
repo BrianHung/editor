@@ -70,7 +70,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 
 Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](../markdown/README.md). Each feature's Markdown rule is in `@editor-components/extensions/markdown`: `defineExtensionsMarkdown()` adds all of them.
 
-`defineBasicExtension({ quoteTrigger: ">" })` gives `> ` to quotes, as Markdown does, and none to toggle lists; by default `" ` makes a quote and `> ` a toggle list.
+`defineBasicExtension({ blockquote: { trigger: ">" } })` gives `> ` to quotes, as Markdown does, and none to toggle lists; by default `" ` makes a quote and `> ` a toggle list.
 
 ### Typography
 
@@ -224,7 +224,7 @@ On a page (`@editor-components/page`), a block can sit wider than the text colum
 
 ### Pasting from another editor
 
-`defineClipboard` reads another editor's own clipboard format for blocks (`PasteSource`: so far `"notion"`, Notion's blocks as JSON) before its HTML. Each kind of block and inline placeholder is parsed by the extension whose node stands for it, through two facets from `/clipboard`, `pastedBlockParsers` and `pastedInlineParsers`: checklists, flat lists, toggle lists and callouts here, code blocks, math and mentions in their packages. A kind none reads is its words as a paragraph; a placeholder none reads is its text (an equation's TeX, a date's day).
+`defineClipboard` reads another editor's own clipboard format for blocks (`PasteSources`: so far `notion`, Notion's blocks as JSON, each a `NotionBlock`) before its HTML. A parser is typed by its source's block and what it writes with (`NotionBlockContext`), and `PasteSources` is an interface, so a source is added without changing the others. Each kind of block and inline placeholder is parsed by the extension whose node stands for it, through two facets from `/clipboard`, `pastedBlockParsers` and `pastedInlineParsers`: checklists, flat lists, toggle lists and callouts here, code blocks, math and mentions in their packages. A kind none reads is its words as a paragraph; a placeholder none reads is its text (an equation's TeX, a date's day).
 
 ```ts
 import { pastedBlockParsers } from "@editor-components/extensions/clipboard";

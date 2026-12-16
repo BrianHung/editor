@@ -189,34 +189,49 @@ type ColorKind = "color" | "background";
 type ColorResolver = (value: string, kind: ColorKind) => string | undefined;
 type PlainText = "blocks" | "lines";
 type TableText = "markdown" | "lines";
-type PasteSource = "notion";
 interface PastedBlock {
     id: string;
     type: string;
+}
+interface PastedBlockContext<Block extends PastedBlock = PastedBlock> {
+    el(tag: string, attrs?: Record<string, string>, ...children: (Node | string)[]): HTMLElement;
+    children(block: Block): Node[];
+}
+interface NotionBlock extends PastedBlock {
     properties?: Record<string, unknown> | undefined;
     format?: Record<string, unknown> | undefined;
     content?: string[] | undefined;
 }
-interface PastedBlockContext {
-    el(tag: string, attrs?: Record<string, string>, ...children: (Node | string)[]): HTMLElement;
-    rich(block: PastedBlock, key: string): Node[];
-    text(block: PastedBlock, key: string): string;
-    words(block: PastedBlock): Node[];
-    children(block: PastedBlock): Node[];
+interface NotionBlockContext extends PastedBlockContext<NotionBlock> {
+    rich(block: NotionBlock, key: string): Node[];
+    text(block: NotionBlock, key: string): string;
+    words(block: NotionBlock): Node[];
 }
-interface PastedBlockParser {
-    source: PasteSource;
+interface PasteSources {
+    notion: {
+        block: NotionBlock;
+        context: NotionBlockContext;
+    };
+}
+type PasteSource = keyof PasteSources;
+interface PastedBlockParser<Source extends PasteSource> {
+    source: Source;
     type: string;
-    list?: ((ctx: PastedBlockContext) => HTMLElement) | undefined;
-    toHTML(block: PastedBlock, ctx: PastedBlockContext): Node[];
+    list?: ((ctx: PasteSources[Source]["context"]) => HTMLElement) | undefined;
+    toHTML(block: PasteSources[Source]["block"], ctx: PasteSources[Source]["context"]): Node[];
 }
-interface PastedInlineParser {
-    source: PasteSource;
+interface PastedInlineParser<Source extends PasteSource> {
+    source: Source;
     annotation: string;
-    toHTML(arg: unknown, ctx: PastedBlockContext): Node | null;
+    toHTML(arg: unknown, ctx: PasteSources[Source]["context"]): Node | null;
 }
-declare const pastedBlockParsers: Facet<PastedBlockParser>;
-declare const pastedInlineParsers: Facet<PastedInlineParser>;
+type AnyOf<Parser extends Record<PasteSource, unknown>> = Parser[PasteSource];
+declare const pastedBlockParsers: Facet<AnyOf<{
+    [Source in PasteSource]: PastedBlockParser<Source>;
+}>>;
+declare const pastedInlineParsers: Facet<AnyOf<{
+    [Source in PasteSource]: PastedInlineParser<Source>;
+}>>;
 interface ClipboardOptions {
     colors?: ColorResolver | {
         palette: Palette;
@@ -226,7 +241,7 @@ interface ClipboardOptions {
     tableText?: TableText | undefined;
 }
 declare function defineClipboard({ colors, plainText, tableText }?: ClipboardOptions): _editor_components_core.Extension<never, never>;
-export { type ClipboardOptions, type PasteSource, type PastedBlock, type PastedBlockContext, type PastedBlockParser, type PastedInlineParser, type PlainText, type TableText, defineClipboard, pastedBlockParsers, pastedInlineParsers };
+export { type ClipboardOptions, type NotionBlock, type NotionBlockContext, type PasteSource, type PasteSources, type PastedBlock, type PastedBlockContext, type PastedBlockParser, type PastedInlineParser, type PlainText, type TableText, defineClipboard, pastedBlockParsers, pastedInlineParsers };
 
 // ./code
 import * as _editor_components_core from "@editor-components/core";
@@ -424,14 +439,27 @@ export { type HeadingOptions, defineHeading, headingAttrsOf, setHeading, toggleH
 
 // ./history
 import * as _editor_components_core from "@editor-components/core";
-type UndoGrouping = "nearby" | "burst" | "typing" | "word";
+import { Transaction, EditorState } from "prosemirror-state";
+interface UndoEdit {
+    tr: Transaction;
+    state: EditorState;
+    previous: Transaction | null;
+    delay: number;
+}
+type UndoGrouping = (edit: UndoEdit) => "join" | "split" | "nearby";
+declare const undoGrouping: {
+    readonly nearby: () => "nearby";
+    readonly burst: ({ tr, previous, delay }: UndoEdit) => "join" | "split";
+    readonly typing: ({ tr, previous }: UndoEdit) => "split" | "nearby";
+    readonly word: ({ tr, state }: UndoEdit) => "split" | "nearby";
+};
 interface HistoryOptions {
     depth?: number | undefined;
     newGroupDelay?: number | undefined;
     group?: UndoGrouping | undefined;
 }
 declare function defineHistory({ depth, newGroupDelay, group }?: HistoryOptions): _editor_components_core.Extension<never, never>;
-export { type HistoryOptions, type UndoGrouping, defineHistory };
+export { type HistoryOptions, type UndoEdit, type UndoGrouping, defineHistory, undoGrouping };
 
 // ./horizontal-rule
 import * as _editor_components_core from "@editor-components/core";

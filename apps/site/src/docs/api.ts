@@ -11,7 +11,7 @@ export const shortcuts: string[][] = [
   ["To-do", "`[]` then space; ⌘Enter toggles"],
   ["Toggle list", "`>` then space; ⌘Enter folds"],
   ["Toggle heading", "`>` then space at the start of a heading; ⌘Enter folds"],
-  ["Quote", '`"` then space; `>` with `defineBasicExtension({ quoteTrigger: ">" })`, which leaves toggle lists to the `/` menu'],
+  ["Quote", '`"` then space; `>` with `defineBasicExtension({ blockquote: { trigger: ">" } })`, which leaves toggle lists to the `/` menu'],
   ["Code block", "` ``` `; Tab indents selected lines"],
   ["Divider", "`---`"],
   ["Bold, italic, underline, strike, code", "⌘B, ⌘I, ⌘U, ⌘⇧S, ⌘E; `**`, `*` or `_`, `~~` or `~`, `` ` ``"],

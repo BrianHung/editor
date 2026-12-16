@@ -7,39 +7,13 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { LAYERS } from "../packages/react/scripts/layers.ts";
 import { isEditorToken } from "../packages/react/src/styles/tokens.ts";
 import { undeclaredTokens } from "./rules.ts";
 
 export const root = fileURLToPath(new URL("..", import.meta.url));
 
-/**
- * The layers, weakest first: the tokens, the text, each package's styles, then the looks. Packages
- * whose rules meet on the same element are in the order content.css had them in, so the later one
- * still wins: a selected block's tint (block-selection) gives way to a callout's own corners
- * (extensions), and media's rules to embed's.
- */
-export const LAYERS = [
-  "tokens",
-  "base",
-  "toc",
-  "block-selection",
-  "autocomplete",
-  "extensions",
-  "code-block",
-  "mermaid",
-  "collaboration",
-  "mentions",
-  "page",
-  "table",
-  "math",
-  "media",
-  "embed",
-  "columns",
-  "comments",
-  "review",
-  "message",
-  "styles",
-];
+export { LAYERS };
 
 export const layerName = (layer) => `editor-components.${layer}`;
 

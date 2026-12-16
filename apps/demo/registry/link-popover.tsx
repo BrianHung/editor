@@ -1,8 +1,8 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { defineFacet, facetValue, isComposingKey } from "@editor-components/core";
-import { defineLinkPopover, isLinkEditorOpen, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
+import { isComposingKey } from "@editor-components/core";
+import { defineLinkPopover, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { LinkPopover as Parts, LinkPopoverLabels, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
 import type { EditorState } from "prosemirror-state";
 import { keepFocus, useEditorState, useEditorView, useExtension, useLatest, usePortalContainer } from "@editor-components/react";
@@ -46,16 +46,12 @@ export function LinkPopover({ atCursor = true, ...props }: LinkPopoverProps) {
   useExtension(atCursor ? linkPopover : editOnly);
   const ready = useEditorState((state) => linkPopoverOf(state) !== null);
   // One part edits a link at a time: while a toolbar holds the field, the popover and its focus watch go.
-  const inToolbar = useEditorState(editsLinkInToolbar);
+  const inToolbar = useEditorState(editsInToolbar);
   return ready && !inToolbar ? <Popup {...props} /> : null;
 }
 
-/** Whether a `ToolbarLinkField` is mounted, to hold the field for selected text. */
-const linkFieldInToolbar = defineFacet<true, boolean>({ name: "linkFieldInToolbar", combine: (inputs) => inputs.length > 0 });
-const holdsLinkField = linkFieldInToolbar.of(true);
-
-/** Whether the link being edited is for selected text in a toolbar that holds the field, rather than for the popover. */
-const editsLinkInToolbar = (state: EditorState) => facetValue(state, linkFieldInToolbar) && isLinkEditorOpen(state) && !state.selection.empty;
+const holdsLinkField = linkEditorHost.of("toolbar");
+const editsInToolbar = (state: EditorState) => linkEditorOf(state) === "toolbar";
 
 /** Props for `ToolbarLinkField`. */
 export interface ToolbarLinkFieldProps {
@@ -68,13 +64,13 @@ export interface ToolbarLinkFieldProps {
 }
 
 /**
- * The selection toolbar turned into the link's field: wrap the toolbar's buttons in it, and its Link
- * button (`LinkButton`, ⌘K) swaps them for back, the address and Remove, rather than opening the
- * popover. Enter links the text, Escape or back returns to the buttons. Styled by the --editor-toolbar-* tokens.
+ * The selection toolbar turned into the link's field (`linkEditorHost`): wrap the toolbar's buttons
+ * in it, and its Link button (`LinkButton`, ⌘K) swaps them for back, the address and Remove, rather
+ * than opening the popover. Enter links the text, Escape or back returns to the buttons. Styled by the --editor-toolbar-* tokens.
  */
 export function ToolbarLinkField({ children, placeholder, backLabel = "Back" }: ToolbarLinkFieldProps) {
   useExtension(holdsLinkField);
-  const editing = useEditorState(editsLinkInToolbar);
+  const editing = useEditorState(editsInToolbar);
   return editing ? <InlineLinkField placeholder={placeholder} backLabel={backLabel} /> : children;
 }
 

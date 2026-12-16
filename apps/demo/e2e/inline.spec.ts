@@ -43,13 +43,16 @@ test("a mention is one character: the cursor steps over it, Backspace takes it w
   await expect(text.locator("p").last()).toHaveText("hi x");
 });
 
-test("`:` suggests emoji by name; Enter puts the emoji in, Escape leaves what was typed", async ({ page }) => {
+test("`:` suggests emoji by name in a grid; Enter puts the emoji in, Escape leaves what was typed", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type(":smile");
-  const menu = page.getByRole("listbox", { name: "Emoji" });
+  // Notion's, twelve to a row: rows of cells, the highlighted one the text's active descendant.
+  const menu = page.getByRole("grid", { name: "Emoji" });
   await expect(menu).toBeVisible();
   await expect(text).toBeFocused();
-  const first = (await menu.getByRole("option").first().textContent())!;
+  const cell = menu.getByRole("row").first().getByRole("gridcell").first();
+  await expect(text).toHaveAttribute("aria-activedescendant", (await cell.getAttribute("id"))!);
+  const first = (await cell.textContent())!;
   await page.keyboard.press("Enter");
   await expect(menu).toHaveCount(0);
   await expect(text.locator("p").last()).not.toContainText(":smile");

@@ -12,6 +12,9 @@ interface Value {
 }
 const Context = createContext<Value | null>(null);
 
+/** Whether the parts are in a grid (`List`'s `columns`): rows of cells rather than a list of options. */
+const InGrid = createContext(false);
+
 function useList(part: string): Value {
   const value = useContext(Context);
   if (!value) throw new Error(`<Autocomplete.${part}> must be inside <Autocomplete.Root>.`);
@@ -42,32 +45,49 @@ export interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
 }
 
 /**
- * The listbox, or with `columns` a grid of options: while it is mounted, the text's `aria-controls` names it and its
- * `aria-activedescendant` points at the highlighted option, so focus stays in the text, and its
- * name is what announcements say ("Blocks, 12 results"). `aria-busy` and `data-pending` while a
- * source is answering. A press in it keeps the text's focus and selection.
+ * The listbox, or with `columns` a grid of options in `Row`s, each a cell: while it is mounted, the
+ * text's `aria-controls` names it and its `aria-activedescendant` points at the highlighted option,
+ * so focus stays in the text, and its name is what announcements say ("Blocks, 12 results").
+ * `aria-busy` and `data-pending` while a source is answering. A press in it keeps the text's focus
+ * and selection.
  */
 export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMouseDown, children, render, columns, ...props }, ref) {
   const { list, id } = useList("List");
   const label = list.parent ? list.parent.completion.label : props["aria-label"];
   useCompletionList({ id, label, columns });
+  const grid = (columns ?? 1) > 1;
+  return (
+    <InGrid.Provider value={grid}>
+      <Part render={render}>
+        {/* biome-ignore lint/a11y: a listbox or, with columns, a grid; Biome reads no role from a conditional. */}
+        <div
+          data-slot="autocomplete-list"
+          {...props}
+          ref={ref}
+          aria-label={label}
+          data-submenu={list.parent ? "" : undefined}
+          id={id}
+          role={grid ? "grid" : "listbox"}
+          aria-owns={list.closeOption ? completionOptionId(id, list, list.options.length) : undefined}
+          aria-busy={list.pending || undefined}
+          data-pending={list.pending || undefined}
+          onMouseDown={keepFocus(onMouseDown)}
+        >
+          {children}
+        </div>
+      </Part>
+    </InGrid.Provider>
+  );
+});
+
+/** Props for `Row`. */
+export type RowProps = PartProps<"div">;
+
+/** One row of a grid's cells (`List`'s `columns`), the `Item`s ↑ and ↓ move between. */
+export const Row = forwardRef<HTMLDivElement, RowProps>(function Row({ render, ...props }, ref) {
   return (
     <Part render={render}>
-      <div
-        data-slot="autocomplete-list"
-        {...props}
-        ref={ref}
-        aria-label={label}
-        data-submenu={list.parent ? "" : undefined}
-        id={id}
-        role="listbox"
-        aria-owns={list.closeOption ? completionOptionId(id, list, list.options.length) : undefined}
-        aria-busy={list.pending || undefined}
-        data-pending={list.pending || undefined}
-        onMouseDown={keepFocus(onMouseDown)}
-      >
-        {children}
-      </div>
+      <div data-slot="autocomplete-row" role="row" {...props} ref={ref} />
     </Part>
   );
 });
@@ -78,13 +98,15 @@ export type GroupProps = PartProps<"div">;
 /** The group a `GroupLabel` names: the setter of its `aria-labelledby`. */
 const GroupContext = createContext<((id: string | undefined) => void) | null>(null);
 
-/** A section's options, under a `GroupLabel`: `role="group"`, named by it. */
+/** A section's options, under a `GroupLabel`: `role="group"`, or in a grid its rows' `rowgroup`, named by it. */
 export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group({ render, ...props }, ref) {
   const [labelId, setLabelId] = useState<string | undefined>();
+  const grid = useContext(InGrid);
   return (
     <GroupContext.Provider value={setLabelId}>
       <Part render={render}>
-        <div data-slot="autocomplete-group" role="group" aria-labelledby={labelId} {...props} ref={ref} />
+        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: a group or, in a grid, a rowgroup; Biome reads no role from a conditional. */}
+        <div data-slot="autocomplete-group" role={grid ? "rowgroup" : "group"} aria-labelledby={labelId} {...props} ref={ref} />
       </Part>
     </GroupContext.Provider>
   );
@@ -116,7 +138,8 @@ export interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
 }
 
 /**
- * One option: `data-highlighted` and `aria-selected` while highlighted, scrolled into view then.
+ * One option, or in a grid one cell (`gridcell`): `data-highlighted` and `aria-selected` while
+ * highlighted, scrolled into view then.
  * Moving the pointer onto it highlights it, and a click picks it. One with a `submenu` has
  * `aria-haspopup`, and a click shows its submenu in the list's place; the text's
  * `aria-activedescendant` follows into it. Mark hints in it (a shortcut, "Enter") `aria-hidden`,
@@ -128,17 +151,19 @@ export const Item = forwardRef<HTMLDivElement, ItemProps>(function Item({ index,
   const refs = useMergedRef(ref, forwarded);
   const highlighted = list.highlighted === index;
   const submenu = !!list.options[index]?.completion.submenu?.length;
+  const grid = useContext(InGrid);
   useIsomorphicLayoutEffect(() => {
     if (highlighted) ref.current?.scrollIntoView({ block: "nearest" });
   }, [highlighted]);
   return (
     <Part render={render}>
+      {/* biome-ignore lint/a11y: an option or, in a grid, a gridcell; Biome reads no role from a conditional. */}
       <div
         data-slot="autocomplete-item"
         {...props}
         ref={refs}
         id={completionOptionId(id, list, index)}
-        role="option"
+        role={grid ? "gridcell" : "option"}
         aria-selected={highlighted}
         aria-haspopup={submenu ? "listbox" : undefined}
         data-highlighted={highlighted || undefined}

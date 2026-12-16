@@ -5,7 +5,10 @@ import {
   changedMapping,
   defineCommand,
   defineEffect,
+  defineFacet,
   definePlugin,
+  type Facet,
+  facetValue,
   type Effect,
   effectsIn,
   isRemoteTransaction,
@@ -61,6 +64,23 @@ export function linkPopoverTarget(state: EditorState): Range | null {
 
 /** Whether the link editor is open: a popover shows a field for the href while it is. */
 export const isLinkEditorOpen = (state: EditorState): boolean => key.getState(state)?.editing ?? false;
+
+/**
+ * Where the link's field shows for selected text: `"popover"`, under the text (the default), or
+ * `"toolbar"`, in place of the selection toolbar's buttons, as Linear's does. A toolbar that holds
+ * the field adds `linkEditorHost.of("toolbar")` while it is mounted; then the popover steps aside, so
+ * one part edits a link at a time. A link the cursor rests in is always the popover's.
+ */
+export const linkEditorHost: Facet<"popover" | "toolbar", "popover" | "toolbar"> = defineFacet({
+  name: "linkEditorHost",
+  combine: (hosts) => (hosts.includes("toolbar") ? "toolbar" : "popover"),
+});
+
+/** Which part edits the link now (`linkEditorHost`), or null while the link editor is closed. */
+export function linkEditorOf(state: EditorState): "popover" | "toolbar" | null {
+  if (!isLinkEditorOpen(state)) return null;
+  return state.selection.empty ? "popover" : facetValue(state, linkEditorHost);
+}
 
 /**
  * Open the link editor (⌘K) for the link around the cursor, or for the selected text. Does nothing

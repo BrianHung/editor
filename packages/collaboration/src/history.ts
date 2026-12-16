@@ -17,7 +17,7 @@ const undone = defineEffect<true>({ set: true });
 
 /**
  * Whose a binding's transactions are. A CRDT binding draws another peer's change and its undo
- * manager's undo alike (`applied`), so one is this editor's undo or redo (`isHistoryTransaction`)
+ * manager's undo alike (`applied`), so one is this editor's undo or redo (`isUndoRedo`)
  * only while this editor's own undo manager runs it (`undoing`), and another peer's change
  * (`isRemoteTransaction`) otherwise: another editor's undo on the same document is that editor's.
  * Asked as the transaction is dispatched, the moment the undo manager says it is undoing.

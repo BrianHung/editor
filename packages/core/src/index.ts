@@ -42,9 +42,8 @@ export { type CreateStateOptions, createState, setContent } from "./state";
 export { dispatchTransaction, filterDispatch } from "./dispatch";
 export { sequence } from "./transaction";
 export { changedMapping, changedRanges, mapPos, mapPosOrNull } from "./changes";
+export { historyTransactions, imeCompositionOf, isUndoRedo, setUndoGroup, skipHistory, skipsHistory, undoGroupOf } from "./history";
 export {
-  historyTransactions,
-  isHistoryTransaction,
   positionFinders,
   isRemoteTransaction,
   type KeptPosition,
@@ -52,8 +51,6 @@ export {
   remoteEffect,
   positionFinderOf,
   remoteTransactions,
-  skipHistory,
-  skipsHistory,
 } from "./remote";
 export { type Components, resolveExtension, type ResolveExtensionOptions, type ResolvedExtension } from "./resolve";
 export {

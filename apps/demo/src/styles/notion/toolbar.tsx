@@ -147,7 +147,7 @@ function SwatchFace({ text, background }: { text?: string | undefined; backgroun
   return (
     <span
       aria-hidden
-      className="flex size-[26px] items-center justify-center rounded-[6px] font-medium text-[16px] shadow-[inset_0_0_0_1px_var(--ring)] group-data-checked/swatch:shadow-[inset_0_0_0_2px_var(--editor-swatch-checked-ring)]"
+      className="flex size-[26px] items-center justify-center rounded-[6px] font-medium text-[16px] shadow-[inset_0_0_0_1px_var(--ring)] group-data-checked/swatch:shadow-[inset_0_0_0_2px_var(--notion-swatch-checked-ring)]"
       style={
         {
           "--ring": ringOf(background ?? text),

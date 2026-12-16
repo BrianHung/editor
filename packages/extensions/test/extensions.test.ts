@@ -65,8 +65,8 @@ describe("Markdown as you type", () => {
     expect(doc()).toBe(`doc(paragraph("${typed.replace(/"/g, '\\"')}"))`);
   });
 
-  test('with `quoteTrigger: ">"`, `> ` makes a quote and no toggle list, as in Markdown', () => {
-    current = setup(defineBasicExtension({ quoteTrigger: ">" }));
+  test('with `blockquote: { trigger: ">" }`, `> ` makes a quote and no toggle list, as in Markdown', () => {
+    current = setup(defineBasicExtension({ blockquote: { trigger: ">" } }));
     current.type("> ");
     expect(current.doc()).toBe("doc(blockquote(paragraph))");
   });

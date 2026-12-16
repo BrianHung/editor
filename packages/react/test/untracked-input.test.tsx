@@ -38,7 +38,7 @@ test.each([
 ])("text the browser wrote itself (%s, as execCommand does) reaches the state, and the key after it neither throws nor loses it", async (char, after) => {
   const errors = vi.spyOn(console, "error").mockImplementation(() => {});
   render(
-    <Editor.Root extension={defineBasicExtension({ quoteTrigger: ">" })} defaultContent="<p>one</p><p></p>">
+    <Editor.Root extension={defineBasicExtension({ blockquote: { trigger: ">" } })} defaultContent="<p>one</p><p></p>">
       <Probe />
       <Editor.Content />
     </Editor.Root>,

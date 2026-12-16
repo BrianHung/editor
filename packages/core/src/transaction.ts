@@ -1,9 +1,9 @@
-import type { Command, EditorState, Transaction } from "prosemirror-state";
+import type { Command, EditorState, Selection, Transaction } from "prosemirror-state";
 import { Mapping, StepMap } from "prosemirror-transform";
 import { changedMapping } from "./changes";
 import { type Effect, effectsIn, mapEffects, setEffects } from "./effect";
 import { allowDocChange, isAllowedDocChange } from "./mode";
-import { skipHistory, skipsHistory } from "./remote";
+import { skipHistory, skipsHistory } from "./history";
 
 // Transactions made from others: several commands' as one, and one moved onto a newer state.
 
@@ -18,6 +18,16 @@ const metaOf = (tr: Transaction) => (tr as unknown as { meta: Readonly<Record<st
 export function copyMeta(from: Transaction, to: Transaction, skip: readonly string[] = []): Transaction {
   for (const [key, value] of Object.entries(metaOf(from))) if (key !== "appendedTransaction" && !skip.includes(key)) to.setMeta(key, value);
   return to;
+}
+
+/**
+ * Give `to`, made in place of `from`, what `from` sets besides its steps: `selection` (`from`'s, as
+ * it falls in `to`'s document), its stored marks and its scroll. Returns `to`.
+ */
+export function carryOver(from: Transaction, to: Transaction, selection: Selection): Transaction {
+  to.setSelection(selection);
+  if (from.storedMarksSet) to.setStoredMarks(from.storedMarks);
+  return from.scrolledIntoView ? to.scrollIntoView() : to;
 }
 
 /**

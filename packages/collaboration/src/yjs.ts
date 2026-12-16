@@ -24,7 +24,7 @@ export type YjsSyncOptions = NonNullable<Parameters<typeof ySyncPlugin>[1]>;
  * y-prosemirror's `ySyncPlugin` on `fragment`, with what it brings in from other peers known as
  * theirs (`isRemoteTransaction`). An undo or redo of this editor's own undo manager
  * (`yUndoPlugin`), which it applies as it applies a peer's change, is this editor's
- * (`isHistoryTransaction`); another editor's on the same `Y.Doc` is a peer's. What other plugins
+ * (`isUndoRedo`); another editor's on the same `Y.Doc` is a peer's. What other plugins
  * append to either goes to the fragment too (`writeAppended`).
  */
 export function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension<never, never> {

@@ -9,7 +9,7 @@ import {
   effectsIn,
   effectValues,
   type Extension,
-  isHistoryTransaction,
+  isUndoRedo,
   isRemoteTransaction,
   modeOf,
   parseContent,
@@ -229,7 +229,7 @@ function afterEdit(prev: Review, tr: Transaction, state: EditorState): { review:
 /** `review` after `tr`'s edit, for ⌘Z and ⌘⇧Z: as `afterEdit` says, apart from the changes. */
 function keptAfter(review: Review, tr: Transaction, state: EditorState): Review {
   const root: Transaction = tr.getMeta("appendedTransaction") ?? tr;
-  const history = isHistoryTransaction(root, state);
+  const history = isUndoRedo(root, state);
   const recorded = !history && !skipsHistory(root) && !isRemoteTransaction(tr, state);
   const keys = history || recorded ? toDocument : review.keys;
   return { ...review, keys, undone: recorded && review.undone.length ? [] : review.undone };

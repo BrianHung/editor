@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { autocompleteOf, type Completion, type CompletionSection, type CompletionOption } from "@editor-components/autocomplete";
-import { Autocomplete, type UseAutocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
+import { Autocomplete, type CompletionGroup, type UseAutocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
 import { useEditorState, useEditorView, useIsomorphicLayoutEffect, useMergedRef, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
 import {
   type ComponentProps,
@@ -499,6 +499,32 @@ function List<C extends MenuCompletion = MenuCompletion>({ children, onMouseMove
   );
 }
 
+/** `options` in rows of `columns`, for a grid. */
+const rowsOf = <T,>(options: readonly T[], columns: number): T[][] =>
+  Array.from({ length: Math.ceil(options.length / columns) }, (_, i) => options.slice(i * columns, (i + 1) * columns));
+
+/** One option's `Item`, as `children` renders it, or a `MenuRow`. */
+function item<C extends MenuCompletion>(
+  { option, index }: CompletionGroup<MenuCompletion>["options"][number],
+  children: ((option: CompletionOption<C>) => ReactNode) | undefined,
+) {
+  return (
+    <ItemIndex.Provider
+      key={`${option.source}-${option.section?.name ?? ""}-${option.completion.id ?? option.completion.label}-${option.completion.detail ?? ""}`}
+      value={index}
+    >
+      {children ? (
+        // The list's completions are the sources' own; the app names their type, as for `useAutocomplete<C>()`.
+        children(option as CompletionOption<C>)
+      ) : (
+        <Item>
+          <MenuRow option={option} />
+        </Item>
+      )}
+    </ItemIndex.Provider>
+  );
+}
+
 /**
  * The options, in `List`: each section's under its heading, a line between sections, and a slow
  * source's `Pending` rows at the end of its section. `children` renders each option's `Item`.
@@ -531,21 +557,13 @@ function Collection<C extends MenuCompletion = MenuCompletion>({ children }: { c
         style={columns > 1 ? { gridTemplateColumns: `repeat(${columns}, max-content)` } : undefined}
       >
         {group.section && <Autocomplete.GroupLabel className={groupLabel}>{group.section.name}</Autocomplete.GroupLabel>}
-        {group.options.map(({ option, index }) => (
-          <ItemIndex.Provider
-            key={`${option.source}-${option.section?.name ?? ""}-${option.completion.id ?? option.completion.label}-${option.completion.detail ?? ""}`}
-            value={index}
-          >
-            {children ? (
-              // The list's completions are the sources' own; the app names their type, as for `useAutocomplete<C>()`.
-              children(option as CompletionOption<C>)
-            ) : (
-              <Item>
-                <MenuRow option={option} />
-              </Item>
-            )}
-          </ItemIndex.Provider>
-        ))}
+        {columns > 1
+          ? rowsOf(group.options, columns).map((row) => (
+              <Autocomplete.Row key={row[0]?.index} className="col-span-full grid grid-cols-subgrid">
+                {row.map((entry) => item(entry, children))}
+              </Autocomplete.Row>
+            ))
+          : group.options.map((entry) => item(entry, children))}
         {group.pending && pending?.rows}
       </Autocomplete.Group>
     </Fragment>

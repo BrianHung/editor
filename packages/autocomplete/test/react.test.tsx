@@ -30,53 +30,63 @@ const people: CompletionSource = (ctx) => {
 };
 
 let view: EditorView;
-function Menu() {
+/** The menu, a list or with `columns` a grid, its options in rows of that many. */
+function Menu({ columns = 1 }: { columns?: number }) {
   const mounted = useEditorView();
   if (mounted) view = mounted;
   const list = useAutocomplete();
   if (!list.open) return null;
   return (
     <Autocomplete.Root value={list}>
-      <Autocomplete.List aria-label="People">
-        {list.groups.map((group) => (
-          <Autocomplete.Group key={group.section?.name}>
-            {group.section && <Autocomplete.GroupLabel>{group.section.name}</Autocomplete.GroupLabel>}
-            {group.options.map(({ option, index }) => (
-              <Autocomplete.Item key={option.completion.label} index={index}>
-                <Autocomplete.Label option={option} />
-              </Autocomplete.Item>
-            ))}
-          </Autocomplete.Group>
-        ))}
+      <Autocomplete.List aria-label="People" columns={columns}>
+        {list.groups.map((group) => {
+          const items = group.options.map(({ option, index }) => (
+            <Autocomplete.Item key={option.completion.label} index={index}>
+              <Autocomplete.Label option={option} />
+            </Autocomplete.Item>
+          ));
+          return (
+            <Autocomplete.Group key={group.section?.name}>
+              {group.section && <Autocomplete.GroupLabel>{group.section.name}</Autocomplete.GroupLabel>}
+              {columns > 1 ? <Autocomplete.Row>{items}</Autocomplete.Row> : items}
+            </Autocomplete.Group>
+          );
+        })}
       </Autocomplete.List>
     </Autocomplete.Root>
   );
 }
 
-test("the list is a listbox the text controls, with grouped options, the highlight as aria-activedescendant, and the match marked", async () => {
-  render(
-    <Editor.Root extension={union(defineBasicExtension(), defineAutocomplete({ sources: [people] }))} defaultContent="<p>hi </p>">
-      <Menu />
-      <Editor.Content />
-    </Editor.Root>,
-  );
-  await act(async () => {});
-  await act(async () => view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4))));
-  // Typed one character at a time, as a person does.
-  for (const ch of "@al") await act(async () => view.dispatch(view.state.tr.insertText(ch)));
+test.each([
+  { columns: 1, list: "listbox", group: "group", option: "[role=option]" },
+  { columns: 2, list: "grid", group: "rowgroup", option: "[role=row] > [role=gridcell]" },
+])(
+  "the $list the text controls has grouped options, the highlight as aria-activedescendant, and the match marked",
+  async ({ columns, list: role, group: groupRole, option }) => {
+    render(
+      <Editor.Root extension={union(defineBasicExtension(), defineAutocomplete({ sources: [people] }))} defaultContent="<p>hi </p>">
+        <Menu columns={columns} />
+        <Editor.Content />
+      </Editor.Root>,
+    );
+    await act(async () => {});
+    await act(async () => view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4))));
+    // Typed one character at a time, as a person does.
+    for (const ch of "@al") await act(async () => view.dispatch(view.state.tr.insertText(ch)));
 
-  const list = document.querySelector("[role=listbox]")!;
-  expect(view.dom.getAttribute("aria-controls")).toBe(list.id);
-  const group = list.querySelector("[role=group]")!;
-  expect(document.getElementById(group.getAttribute("aria-labelledby")!)?.textContent).toBe("People");
-  const options = [...list.querySelectorAll("[role=option]")];
-  // A prefix first, then initials.
-  expect(options.map((o) => o.textContent)).toEqual(["Alan Turing", "Ada Lovelace"]);
-  expect(view.dom.getAttribute("aria-activedescendant")).toBe(options[0]!.id);
-  expect(options[0]!.getAttribute("aria-selected")).toBe("true");
-  expect(options[0]!.querySelector("mark")?.textContent).toBe("Al");
-  expect(view.dom.querySelector("[data-autocomplete-query]")?.textContent).toBe("@al");
-});
+    const list = document.querySelector(`[role=${role}]`)!;
+    expect(view.dom.getAttribute("aria-controls")).toBe(list.id);
+    const group = list.querySelector(`[role=${groupRole}]`)!;
+    expect(document.getElementById(group.getAttribute("aria-labelledby")!)?.textContent).toBe("People");
+    const options = [...list.querySelectorAll(option)];
+    // A prefix first, then initials.
+    expect(options.map((o) => o.textContent)).toEqual(["Alan Turing", "Ada Lovelace"]);
+    expect(view.dom.getAttribute("aria-activedescendant")).toBe(options[0]!.id);
+    expect(options[0]!.getAttribute("aria-selected")).toBe("true");
+    expect(options[0]!.querySelector("mark")?.textContent).toBe("Al");
+    expect(view.dom.querySelector("[data-autocomplete-query]")?.textContent).toBe("@al");
+  },
+);
 
 test("under Editor.Root, typing a trigger and a query opens the list with nothing dispatched while plugin views update", async () => {
   // Plugin views update inside React's commit there (react-prosemirror's layout effect), where a

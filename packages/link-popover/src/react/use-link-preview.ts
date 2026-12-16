@@ -1,7 +1,7 @@
 import { isDOMElement, isDOMNode } from "@editor-components/core";
 import { isLinkEditorOpen, type LinkPreviewTarget, previewTargetAt } from "@editor-components/link-popover";
 import { linkPopoverTarget, previewTargetOf } from "#internal";
-import { elementAnchor, rangeAnchor, useEditorState, useEditorView, useFocusChange, type VirtualAnchor } from "@editor-components/react";
+import { elementAnchor, rangeAnchor, shallowEqual, useEditorState, useEditorView, useFocusChange, type VirtualAnchor } from "@editor-components/react";
 import type { Dispatch, PointerEvent as ReactPointerEvent } from "react";
 import type { EditorView } from "prosemirror-view";
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
@@ -166,16 +166,16 @@ function usePointerAndKeys(view: EditorView | null, dispatch: Dispatch<Action>) 
  * unless one of those covers it.
  */
 function useUncovered(focused: boolean) {
-  const popoverRange = useEditorState((state) => {
+  const covering = useEditorState((state) => {
     const range = linkPopoverTarget(state);
     // At a resting cursor the popover shows only while the text has focus; an edit shows regardless.
-    return range && (focused || isLinkEditorOpen(state)) ? `${range.from}:${range.to}` : "";
-  });
-  const selectedRange = useEditorState(({ selection }) => (selection.empty ? "" : `${selection.from}:${selection.to}`));
-  const covering = popoverRange || selectedRange;
+    if (range && (focused || isLinkEditorOpen(state))) return { from: range.from, to: range.to };
+    const { selection } = state;
+    return selection.empty ? null : { from: selection.from, to: selection.to };
+  }, shallowEqual);
   return (preview: Preview | null): Preview | null => {
     if (!covering || !preview || preview.source === SELECTION) return preview;
-    const [from = 0, to = 0] = covering.split(":").map(Number);
+    const { from, to } = covering;
     const { target } = preview;
     const [start, end] = target.kind === "link" ? [target.from, target.to] : [target.pos, target.pos + 1];
     return start < to && end > from ? null : preview;

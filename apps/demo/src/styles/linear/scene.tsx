@@ -29,8 +29,7 @@ const page = union(
   // A code block starts as plain text, made by ``` and a space, which it takes, as Linear's is.
   definePage({
     blockSelection: false,
-    quoteTrigger: ">",
-    quoteEnter: "continue",
+    blockquote: { trigger: ">", enter: "continue" },
     blockKeys: { keepFirstHeading: true },
     codeBlock: { defaultLanguage: "", fenceOn: "space" },
     palette,

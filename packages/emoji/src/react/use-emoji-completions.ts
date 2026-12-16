@@ -8,7 +8,7 @@ import { completionOptions, definedEmojiCompletions, emojiCompletions, listOptio
 import { useEditorEmojiStore } from "./use-editor-emoji-store";
 
 /** Options for `useEmojiCompletions`: `emojiCompletions`' own. */
-export interface UseEmojiCompletionsOptions extends EmojiCompletionsOptions {}
+export type UseEmojiCompletionsOptions = EmojiCompletionsOptions;
 
 /** The source the hook adds, one for every component that calls it, so two add it once. */
 const added = emojiCompletions();

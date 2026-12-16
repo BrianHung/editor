@@ -7,7 +7,7 @@ import {
   type Effect,
   effectsIn,
   effectValues,
-  isHistoryTransaction,
+  isUndoRedo,
   isRemoteTransaction,
   type KeptPosition,
   positionFinderOf,
@@ -176,7 +176,7 @@ function rebase(journal: Journal, anchors: readonly CommentRange[]): Journal {
 function record(journal: Journal, tr: Transaction, state: EditorState, before: readonly CommentRange[], after: readonly CommentRange[]): Journal {
   if (!tr.docChanged) return journal;
   // With no comments, an undo has no anchors to put back: nothing to keep, or rebase, as text is typed.
-  if (isHistoryTransaction(tr, state) || (!before.length && !after.length)) return emptyJournal;
+  if (isUndoRedo(tr, state) || (!before.length && !after.length)) return emptyJournal;
   const mine = !skipsHistory(tr) && !isRemoteTransaction(tr, state);
   if (!mine) {
     if (!journal.docs.length || journal.head !== tr.before) return emptyJournal;
@@ -507,7 +507,7 @@ export function commentsPlugin(): Plugin<PluginState> {
     state: {
       init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, cuts: new Map(), journal: emptyJournal }),
       apply(tr, prev, _old, state) {
-        const history = isHistoryTransaction(tr, state);
+        const history = isUndoRedo(tr, state);
         const mapped = tr.docChanged ? mapComments(tr, history, prev.comments, prev.cuts) : { comments: prev.comments, cuts: prev.cuts, restored: false };
         let { comments, cuts, restored } = mapped;
         // A binding's change, another peer's or its own undo: it found the ends again where it can.

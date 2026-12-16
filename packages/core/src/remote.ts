@@ -17,32 +17,6 @@ export function isRemoteTransaction(tr: Transaction, state: EditorState): boolea
   return false;
 }
 
-/**
- * Tests that tell undo and redo apart from other edits: prosemirror-history's (`defineHistory` adds
- * it) and a collaboration binding's own undo manager's (`defineYjsSync`, `defineLoroSync`).
- */
-export const historyTransactions = defineFacet<(tr: Transaction) => boolean>({ name: "historyTransactions" });
-
-/**
- * Whether `tr` undoes or redoes an edit made in this editor, by any history it has
- * (`historyTransactions`). Such a transaction is this editor's own, never another peer's, even
- * when a binding applies it as it applies a peer's change. `state` is any state of the editor.
- */
-export function isHistoryTransaction(tr: Transaction, state: EditorState): boolean {
-  for (const recognise of facetValue(state, historyTransactions)) if (recognise(tr)) return true;
-  return false;
-}
-
-/**
- * Keep `tr` out of the undo history, as every history reads it (prosemirror-history's,
- * y-prosemirror's and the bindings' `addToHistory: false`): a selection, a view's bookkeeping, or a
- * change undo should step over. Returns the transaction.
- */
-export const skipHistory = (tr: Transaction): Transaction => tr.setMeta("addToHistory", false);
-
-/** Whether `tr` is kept out of the undo history (`skipHistory`). */
-export const skipsHistory = (tr: Transaction): boolean => tr.getMeta("addToHistory") === false;
-
 /** A position to find again after another peer's change: `assoc` -1 to stay after what is before it, 1 before what is after it. */
 export interface KeptPosition {
   pos: number;

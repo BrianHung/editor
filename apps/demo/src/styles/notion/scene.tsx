@@ -6,6 +6,7 @@ import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
 import { addComment, defineComments } from "@editor-components/comments";
 import { parseContent, resolveExtension, union } from "@editor-components/core";
+import { undoGrouping } from "@editor-components/extensions/history";
 import { pageTitleOf } from "@editor-components/page";
 import { isImageIcon, usePageAttrs } from "@editor-components/page/react";
 import { keepFocus, useCommand, useEditorState } from "@editor-components/react";
@@ -54,9 +55,9 @@ const page = definePage({
   blockKeys: { tabNests: true },
   // Edits in quick succession at one place undo together, two quick Backspaces that lift an item
   // included; paced ones undo one at a time. Undo reaches far back, as Notion's does.
-  history: { group: "nearby", depth: 1000 },
+  history: { group: undoGrouping.nearby, depth: 1000 },
   // Tab in code inserts a tab, as Notion's does.
-  codeBlock: { indentUnit: "\t" },
+  codeBlock: { indentUnit: "	" },
   palette,
 });
 const extension = union(page, defineComments());

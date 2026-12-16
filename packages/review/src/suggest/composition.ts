@@ -1,5 +1,5 @@
 // What an IME composes in the suggest mode: let through as typed, recorded once the composition ends.
-import { allowDocChange, modeOf, skipHistory } from "@editor-components/core";
+import { allowDocChange, imeCompositionOf, modeOf, skipHistory } from "@editor-components/core";
 import { suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
 import { EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
 import { Mapping, ReplaceStep, type Step } from "prosemirror-transform";
@@ -7,7 +7,7 @@ import { type Node, Slice } from "prosemirror-model";
 import { asProposal } from "./record";
 
 /** Whether ProseMirror dispatched `tr` for text an IME is composing. */
-export const isComposed = (tr: Transaction) => tr.getMeta("composition") != null;
+export const isComposed = (tr: Transaction) => imeCompositionOf(tr) !== null;
 
 /** A step made since a composition began: the document it applies to, and whether the IME made it. */
 interface Made {

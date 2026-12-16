@@ -1428,7 +1428,7 @@
      --editor-code-header-radius (4px). */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:has(> [data-slot="code-header"])) {
     position: relative;
-    padding-block-start: calc(var(--editor-code-block-padding-block) + var(--editor-code-header-space, var(--editor-code-header-height)));
+    padding-block-start: calc(var(--editor-code-block-padding-block) + var(--editor-code-header-space));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) {
     position: absolute;
