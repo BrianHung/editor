@@ -27,7 +27,9 @@ export {
 export { addTransactionListener, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./listen";
 export { allowDocChange, defineMode, type EditorMode, isAllowedDocChange, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
 export {
+  type CombinedConfig,
   type ComponentTypes,
+  combineConfig,
   defineFacet,
   type Facet,
   type FacetConfig,

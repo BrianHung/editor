@@ -16,7 +16,7 @@ export type BubblePlacement = "above" | "after" | "beside";
 export interface UseBubblePlacementOptions {
   /** Where it goes. Default `"after"`. */
   placement?: BubblePlacement | undefined;
-  /** How far from the selection, or the column, in px. Default 8 above, 16 after or beside. */
+  /** How far from the selection, the column or the dock, in px. Default 8 above or docked, 16 after or beside. */
   offset?: number | undefined;
   /**
    * The media query under which it docks at the foot of what shows above the keyboard, where a
@@ -110,7 +110,8 @@ function fitsBeside(view: EditorView, width: number, gap: number): boolean {
  * Where a toolbar over the selected text goes, for `useBubbleMenu`'s `menu`: above or after the
  * selection, or beside the text column while it fits there, and docked above the keyboard on a phone.
  * The geometry is the editor's own document's, so it works in a frame, and beside the column it
- * fits again whenever the popup's width changes (a field swapped in for its buttons).
+ * fits again whenever the popup's width changes (a field swapped in for its buttons) or what the
+ * text scrolls in is resized.
  *
  * ```tsx
  * const menu = useBubbleMenu();
@@ -125,7 +126,7 @@ export function useBubblePlacement(
   const view = useEditorView();
   const docked = useMatches(view, dock);
   const dockAnchor = useDock(view, docked);
-  const gap = offset ?? (placement === "above" ? 8 : 16);
+  const gap = offset ?? (placement === "above" || docked ? 8 : 16);
 
   const [popup, setPopup] = useState<HTMLElement | null>(null);
   const [width, setWidth] = useState(0);
@@ -140,10 +141,22 @@ export function useBubblePlacement(
   }, [popup]);
 
   const besideWanted = placement === "beside" && open && !docked;
+  // Measured by the effect below and cleared by its cleanup, so an answer never outlives the
+  // selection, width and room it was measured for.
   const [fits, setFits] = useState(false);
   useIsomorphicLayoutEffect(() => {
     // Again for each selection: it may start in a block whose column ends elsewhere.
-    if (besideWanted && view && anchor && width) setFits(fitsBeside(view, width, gap));
+    if (!besideWanted || !view || !anchor || !width) return;
+    const measure = () => setFits(fitsBeside(view, width, gap));
+    measure();
+    const ResizeObserver = view.dom.ownerDocument.defaultView?.ResizeObserver;
+    const observer = ResizeObserver && new ResizeObserver(measure);
+    observer?.observe(scrollerOf(view.dom) ?? view.dom.ownerDocument.documentElement);
+    observer?.observe(view.dom);
+    return () => {
+      observer?.disconnect();
+      setFits(false);
+    };
   }, [besideWanted, view, anchor, width, gap]);
   const beside = besideWanted && fits;
 
@@ -174,7 +187,7 @@ export function useBubblePlacement(
   );
 
   if (dockAnchor)
-    return { anchor: dockAnchor, side: "top", align: "center", sideOffset: 8, collisionBoundary: undefined, hidesWithAnchor: false, ref: setPopup };
+    return { anchor: dockAnchor, side: "top", align: "center", sideOffset: gap, collisionBoundary: undefined, hidesWithAnchor: false, ref: setPopup };
   const boundary = (open && view && scrollerOf(view.dom)) || undefined;
   if (besideAnchor)
     return { anchor: besideAnchor, side: "right", align: "start", sideOffset: gap, collisionBoundary: boundary, hidesWithAnchor: true, ref: setPopup };

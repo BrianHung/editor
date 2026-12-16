@@ -1,4 +1,4 @@
-import { defineFacet, type Filled } from "@editor-components/core";
+import { combineConfig, defineFacet, type Filled } from "@editor-components/core";
 import { type CompletionAnnouncements, defaultAnnouncements } from "./announce";
 import type { CompletionSource } from "./types";
 
@@ -30,10 +30,5 @@ export type Config = Filled<Omit<AutocompleteOptions, "sources">>;
 /** The options besides the sources; of several, the highest priority that sets an option wins. */
 export const config = defineFacet<Omit<AutocompleteOptions, "sources">, Config>({
   name: "autocompleteConfig",
-  combine: (inputs) => ({
-    activateOnTyping: inputs.find((c) => c.activateOnTyping !== undefined)?.activateOnTyping ?? true,
-    closeOnBlur: inputs.find((c) => c.closeOnBlur !== undefined)?.closeOnBlur ?? true,
-    submenuKeys: inputs.find((c) => c.submenuKeys !== undefined)?.submenuKeys ?? false,
-    announce: inputs.find((c) => c.announce !== undefined)?.announce ?? defaultAnnouncements,
-  }),
+  combine: (inputs) => combineConfig(inputs, { activateOnTyping: true, closeOnBlur: true, submenuKeys: false, announce: defaultAnnouncements }),
 });

@@ -34,8 +34,12 @@ export interface UndoEdit {
  */
 export type UndoGrouping = (edit: UndoEdit) => "join" | "split" | "nearby";
 
-/** Whether `tr` is someone's own edit, for the history to record: not a remote one, an undo, or one it skips. */
-const recorded = (tr: Transaction, state: EditorState) => tr.docChanged && !isRemoteTransaction(tr, state) && !skipsHistory(tr) && !isHistoryStep(tr);
+/**
+ * Whether `tr` is an edit of someone's own for a grouping to place: not a remote one, an undo, or one
+ * the history skips, nor one appended to another, which prosemirror-history keeps in that one's step.
+ */
+const placed = (tr: Transaction, state: EditorState) =>
+  tr.docChanged && !isRemoteTransaction(tr, state) && !skipsHistory(tr) && !isHistoryStep(tr) && !tr.getMeta("appendedTransaction");
 
 /** Whether every step of `tr` types or deletes text inside one line, changing no block and no mark. */
 function isTyping(tr: Transaction): boolean {
@@ -109,13 +113,13 @@ const placeEdits = (group: UndoGrouping, delay: number) =>
         key: lastEdit,
         state: {
           init: (): LastEdit => ({ tr: null, group: 0 }),
-          apply: (tr, last, state) => (recorded(tr, state) ? { tr, group: undoGroupOf(tr) ?? last.group } : last),
+          apply: (tr, last, state) => (placed(tr, state) ? { tr, group: undoGroupOf(tr) ?? last.group } : last),
         },
       }),
     ),
     facets.dispatchFilters.of((tr, state) => {
       const last = lastEdit.getState(state);
-      if (!last || !recorded(tr, state)) return tr;
+      if (!last || !placed(tr, state)) return tr;
       const place = group({ tr, state, previous: last.tr, delay });
       if (place === "nearby") return tr;
       return place === "join" ? setUndoGroup(tr, last.group) : setUndoGroup(closeHistory(tr), last.group + 1);

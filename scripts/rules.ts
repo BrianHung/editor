@@ -45,6 +45,29 @@ export function booleanBundles(text: string, max: number): BooleanBundle[] {
   return found;
 }
 
+/** Type arguments that name keys of a type rather than values of one: `Omit<Props, "onClick">`. */
+const KEY_TYPES = new Set(["Pick", "Omit", "Exclude", "Extract"]);
+
+/**
+ * Each string value of a union in a declaration file written in camelCase rather than kebab-case
+ * (`"atCaret"`, not `"at-caret"`), leaving out keys named by `Pick`, `Omit` and indexed access.
+ */
+export function camelCaseValues(text: string): { line: number; value: string }[] {
+  const source = parse("api.d.ts", text);
+  const found: { line: number; value: string }[] = [];
+  walk(source, (node) => {
+    if (!ts.isLiteralTypeNode(node) || !ts.isStringLiteral(node.literal) || !/^[a-z]+[A-Z]/.test(node.literal.text)) return;
+    if (!ts.isUnionTypeNode(node.parent)) return;
+    for (let at: ts.Node = node.parent; !ts.isSourceFile(at); at = at.parent) {
+      if (ts.isIndexedAccessTypeNode(at)) return;
+      const name = ts.isTypeReferenceNode(at) ? at.typeName : ts.isExpressionWithTypeArguments(at) ? at.expression : null;
+      if (name && ts.isIdentifier(name) && KEY_TYPES.has(name.text)) return;
+    }
+    found.push({ line: lineOf(source, node), value: node.literal.text });
+  });
+  return found;
+}
+
 export interface Found {
   readonly line: number;
   readonly code: string;
@@ -118,4 +141,63 @@ export function misreadFallbacks(text: string, declared: ReadonlyMap<string, Dec
     else if (!reaches(fallback, token.fallback)) found.add(`${name} falls back to ${fallback}, not ${token.fallback} as the manifest declares`);
   }
   return [...found].sort();
+}
+
+/** A token group as the manifest writes it, for the checks on its docs and grouping. */
+interface DocumentedGroup {
+  readonly heading: string;
+  readonly tokens: readonly { readonly name: string; readonly fallback?: string | undefined; readonly doc?: string | undefined }[];
+}
+
+const tokenNames = (text: string) => [...new Set([...text.matchAll(/--editor-[\w-]*\w(?![\w$-])/g)].map((match) => match[0]))];
+const saysUnset = (text: string) => /\bunset\b|\bfall(?:s|ing)?[ -]?back\b/i.test(text);
+
+/**
+ * Each group heading or token doc that says what isn't its own: a heading names what its tokens are
+ * for, never a token; a doc names only its group-mates; and neither says a token is unset or what it
+ * falls back to, which tokens.css writes from `fallback`.
+ */
+export function tokenDocProblems(groups: readonly DocumentedGroup[]): string[] {
+  const problems: string[] = [];
+  for (const group of groups) {
+    const at = `the group "${group.heading}"`;
+    for (const name of tokenNames(group.heading))
+      problems.push(`${at} names ${name} in its heading: say what its tokens are for, and what each does in its own doc`);
+    if (saysUnset(group.heading)) problems.push(`${at} says in its heading what is unset or falls back: tokens.css writes that from each token's fallback`);
+    const mates = new Set(group.tokens.map((token) => token.name));
+    for (const { name, fallback, doc = "" } of group.tokens) {
+      for (const other of tokenNames(doc)) {
+        if (other === fallback) problems.push(`${name}'s doc names its fallback, ${other}, which tokens.css writes beside it: drop it from the doc`);
+        else if (!mates.has(other)) problems.push(`${name}'s doc names ${other}, which isn't in ${at}: say it in words, or group the two together`);
+      }
+      if (saysUnset(doc)) problems.push(`${name}'s doc says it is unset or falls back, which tokens.css writes from its fallback: drop it from the doc`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * Each token in a group of two or more that shares no using file with any group-mate (`files`: the
+ * files that use each token), so it is filed with tokens it has nothing to do with. A token no file
+ * uses is left to the check that it is used, and one in `except` is let be.
+ */
+export function strayTokens(
+  groups: readonly DocumentedGroup[],
+  files: ReadonlyMap<string, ReadonlySet<string>>,
+  except: ReadonlySet<string> = new Set(),
+): string[] {
+  const problems: string[] = [];
+  for (const group of groups) {
+    if (group.tokens.length < 2) continue;
+    for (const { name } of group.tokens) {
+      const mine = files.get(name);
+      if (!mine?.size || except.has(name)) continue;
+      const shares = group.tokens.some((other) => other.name !== name && [...(files.get(other.name) ?? [])].some((file) => mine.has(file)));
+      if (!shares)
+        problems.push(
+          `${name} is grouped with tokens no file uses beside it, in the group "${group.heading}": move it to the group of the tokens ${[...mine].join(", ")} use`,
+        );
+    }
+  }
+  return problems;
 }

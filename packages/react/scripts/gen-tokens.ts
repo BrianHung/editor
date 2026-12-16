@@ -34,23 +34,19 @@ function comment(text: string, indent: string): string {
   return lines.join("\n");
 }
 
-/** A group's tokens left unset, each with the token read in its place. */
-const unsetOf = (group: TokenGroup) =>
-  group.tokens.filter((token) => token.value === undefined).map(({ name, fallback }) => (fallback ? `${name} (falls back to ${fallback})` : name));
-
-/** A group in tokens.css: what it does, its defaults, and the tokens it leaves unset. */
-function groupCss(group: TokenGroup): string[] {
-  const unset = unsetOf(group);
-  return [
-    comment(group.doc, "    "),
-    ...(unset.length ? [comment(`Unset: ${unset.join(", ")}.`, "    ")] : []),
-    ...group.tokens.flatMap(({ name, value }) => (value === undefined ? [] : [`    ${name}: ${value};`])),
-  ];
+/** A token in tokens.css: its default under its doc, or, left unset, a comment on what it is and falls back to. */
+function tokenCss({ name, value, fallback, doc }: TokenGroup["tokens"][number]): string[] {
+  if (value !== undefined) return [...(doc ? [comment(doc, "    ")] : []), `    ${name}: ${value};`];
+  const unset = `${name} (unset${fallback ? `; falls back to ${fallback}` : ""})`;
+  return [comment(doc ? `${unset}: ${doc}` : `${unset}.`, "    ")];
 }
+
+/** A group in tokens.css: its heading, then each token. */
+const groupCss = (group: TokenGroup): string[] => [comment(`# ${group.heading}`, "    "), ...group.tokens.flatMap(tokenCss)];
 
 /** tokens.css: the layers' order, then each group's defaults on the root, under the comments that explain them. */
 export function tokensCss(groups: readonly TokenGroup[] = tokenGroups): string {
-  const body = groups.flatMap(groupCss);
+  const body = groups.map(groupCss).flatMap((lines, i) => (i ? ["", ...lines] : lines));
   return [
     comment(
       `${NOTE} The editor's style, as component tokens. Every part reads these; set any of them on an ancestor (or :root) to restyle it. Defaults follow the light or dark color scheme. Every token is in the \`editor-components.tokens\` layer, so one you set yourself, on :root or closer, wins.`,

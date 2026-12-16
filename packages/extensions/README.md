@@ -64,7 +64,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineTrailingNode` | An empty paragraph after a last block that isn't one. Opt-in |
 | `definePlaceholder` | Text on an empty block, as `data-placeholder`, and the editor's `aria-placeholder` while the document is empty; `decoration: false` keeps only the `aria-placeholder`, for an app that draws its own. Opt-in |
 | `defineFocusMode` | Every block but the one with the cursor fades; `setFocusMode(on)` and `toggleFocusMode`. Opt-in |
-| `defineMarkdownMarks` | The Markdown around marked text kept in sight (`**bold**`, `*italic*`, `` `code` ``, `~~struck~~`), as decorations only; `delimiters` by mark name, `show: "atCaret"` only around the text being edited. Opt-in. See [Markdown marks](#markdown-marks) |
+| `defineMarkdownMarks` | The Markdown around marked text kept in sight (`**bold**`, `*italic*`, `` `code` ``, `~~struck~~`), as decorations only; `delimiters` by mark name, `show: "at-caret"` only around the text being edited. Opt-in. See [Markdown marks](#markdown-marks) |
 | `defineInvisibleCharacters` | Spaces as ·, line breaks as ¬ and each paragraph's end as ¶, as decorations only; `setInvisibleCharacters(visible)`, `toggleInvisibleCharacters`, `isInvisibleCharacters(state)`. Opt-in. See [Invisible characters](#invisible-characters) |
 | `defineTypography` | Smart quotes and apostrophes, `--` —, `...` …, `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `+/-` ±, `(c)` ©, `(r)` ®, `(tm)` ™, `1/2` ½, `1/4` ¼, `3/4` ¾; each group off with an option; `<<` «, `2x3` 2×3 and `^2` ² on with theirs. Opt-in. See [Typography](#typography) |
 
@@ -102,7 +102,7 @@ Three more, which Notion doesn't have, are made only when `rules` has them:
 
 ### Markdown marks
 
-`defineMarkdownMarks({ delimiters?, show? })` keeps the Markdown that marks text in sight, as a plain-text composer does: bold reads `**bold**`, still bold, with the asterisks dimmed. With `show: "atCaret"` they show only around the marked runs the caret is in or beside, or the selection touches, as a composer that hides its Markdown until you edit it does; `"always"` is the default. `delimiters` maps a mark's name to what is drawn before and after each run of it (default `strong` `**`, `em` `*`, `code` `` ` ``, `strike` `~~`); a mark it leaves out shows none. Nested marks nest their delimiters as Markdown writes them. Each is a `[data-slot="editor-markdown-mark"]` widget with a `data-edge` of `open` or `close`, in `--editor-markdown-marks-color` (unset, falling back to `--editor-muted`); the document, the selection, what is copied and what serializes never change. Shown always, a transaction maps them and redraws only the text blocks it touched; at the caret, they are drawn for the one or two text blocks the selection is in.
+`defineMarkdownMarks({ delimiters?, show? })` keeps the Markdown that marks text in sight, as a plain-text composer does: bold reads `**bold**`, still bold, with the asterisks dimmed. With `show: "at-caret"` they show only around the marked runs the caret is in or beside, or the selection touches, as a composer that hides its Markdown until you edit it does; `"always"` is the default. `delimiters` maps a mark's name to what is drawn before and after each run of it (default `strong` `**`, `em` `*`, `code` `` ` ``, `strike` `~~`); a mark it leaves out shows none. Nested marks nest their delimiters as Markdown writes them. Each is a `[data-slot="editor-markdown-mark"]` widget with a `data-edge` of `open` or `close`, in `--editor-markdown-marks-color` (unset, falling back to `--editor-muted`); the document, the selection, what is copied and what serializes never change. Shown always, a transaction maps them and redraws only the text blocks it touched; at the caret, they are drawn for the one or two text blocks the selection is in.
 
 A space each is an element, so a long document (past about 10,000 positions, a few screens of text) is drawn only on screen and as much again either side, at least 2,000 positions. The editor measures what is on screen (`posAtCoords` at the top and bottom of the window) once a frame after a scroll, a resize or an edit, and draws more only when what is on screen isn't drawn yet. An editor with no layout to measure, as in a test's DOM, draws the whole document. On a document of 100,000 words, this takes making the state from 226 ms to what it costs without them, a keystroke from 0.48 to 0.05 ms, and another peer's keystroke through y-prosemirror from 181 to 0.2 ms.
 
@@ -237,6 +237,28 @@ const quotes = pastedBlockParsers.of({
 ```
 
 `pastedInlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder (Notion's `"d"` a date, `"e"` an equation) from its argument. The highest-priority parser of a source's kind is the one used.
+
+A source of your own is a key merged into `PasteSources` and a reader in `pasteSourceReaders`: the clipboard type its data is on, and `toHTML(data, doc, state)`, which writes each block through `parsersOf(state, source)` and returns null when the data isn't its. Notion is the first reader `defineClipboard` adds; on a paste, the first reader by priority whose type is on the clipboard and that reads it wins.
+
+```ts
+import type { PastedBlock, PastedBlockContext } from "@editor-components/extensions/clipboard";
+import { parsersOf, pasteSourceReaders } from "@editor-components/extensions/clipboard";
+
+interface WikiBlock extends PastedBlock {
+  markup: string;
+}
+declare module "@editor-components/extensions/clipboard" {
+  interface PasteSources {
+    wiki: { block: WikiBlock; context: PastedBlockContext<WikiBlock> };
+  }
+}
+
+const wiki = pasteSourceReaders.of({
+  source: "wiki",
+  type: "text/x-wiki-blocks",
+  toHTML: (data, doc, state) => writeWiki(JSON.parse(data), doc, parsersOf(state, "wiki")),
+});
+```
 
 ### Files pasted and dropped
 

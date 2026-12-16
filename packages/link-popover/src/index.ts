@@ -4,6 +4,7 @@ export {
   defineLinkPopover,
   editLink,
   isLinkEditorOpen,
+  type LinkEditorHost,
   linkEditorHost,
   linkEditorOf,
   type LinkPopoverOptions,

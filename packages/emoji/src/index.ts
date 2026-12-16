@@ -5,7 +5,7 @@ import { emojiConfig, emojiPlugin, emojiStoreOf, listOptions, recordTypedEmoji, 
 
 export { insertEmoji } from "./commands";
 export { defineEmojiCompletions, type EmojiCompletion, type EmojiCompletionsOptions } from "./completions";
-export type { EmojiKeywords, EmojiMatch, EmojiRanking } from "./search";
+export type { EmojiKeywords, EmojiMatch, EmojiRank } from "./search";
 
 /**
  * What the React parts swap in while they are mounted: emoji-components' store, under every

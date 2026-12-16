@@ -3,8 +3,8 @@ import { Fragment, type Schema, Slice } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
 import { clipboardSerializer, clipboardText, type PlainText } from "./copy";
-import { NOTION_BLOCKS, notionBlocksToHTML } from "./notion";
-import { parsersOf, pastedBlockParsers, pastedInlineParsers } from "./pasted-blocks";
+import { notionPasteSource } from "./notion";
+import { pasteSourceReaders } from "./pasted-blocks";
 import { normalizePastedHTML, type TableText } from "./paste";
 
 export type { PlainText } from "./copy";
@@ -18,13 +18,17 @@ export {
   type PastedBlockParser,
   type PastedBlockContext,
   type PastedInlineParser,
+  type PasteSourceParsers,
+  type PasteSourceReader,
+  parsersOf,
   pastedBlockParsers,
   pastedInlineParsers,
+  pasteSourceReaders,
 } from "./pasted-blocks";
 
-/** Slices ProseMirror read from a paste's plain text (⌘⇧V pastes it so), which Notion's blocks stay out of. */
+/** Slices ProseMirror read from a paste's plain text (⌘⇧V pastes it so), which a source's blocks stay out of. */
 const plainPastes = new WeakSet<Slice>();
-/** Notion's blocks handed back to the view as HTML, which comes back through `handlePaste` with the same event. */
+/** A source's blocks handed back to the view as HTML, which comes back through `handlePaste` with the same event. */
 const pasting = new WeakSet<Event>();
 
 /** Which lists a schema has: flat ones when it has a node of prosemirror-flat-list's group. */
@@ -102,9 +106,9 @@ export function defineClipboard({ colors, plainText = "blocks", tableText = "mar
             normalizePastedHTML(html, view.dom.ownerDocument, { lists: listsOf(view.state.schema), tables: !!view.state.schema.nodes.table, tableText }),
           clipboardSerializer: clipboardSerializer(schema, colors),
           handlePaste(view, event, slice) {
-            const json = event.clipboardData?.getData(NOTION_BLOCKS);
-            if (!json || plainPastes.has(slice) || pasting.has(event) || isInCode(view.state.selection.$from)) return false;
-            const html = notionBlocksToHTML(json, view.dom.ownerDocument, notionParsers(view.state));
+            const data = event.clipboardData;
+            if (!data || plainPastes.has(slice) || pasting.has(event) || isInCode(view.state.selection.$from)) return false;
+            const html = sourceHTML(view.state, data, view.dom.ownerDocument);
             if (!html) return false;
             pasting.add(event);
             return view.pasteHTML(html, event);
@@ -126,11 +130,15 @@ export function defineClipboard({ colors, plainText = "blocks", tableText = "mar
     ),
     Priority.lowest,
   );
-  return union(html, text, plain);
+  return union(html, text, plain, pasteSourceReaders.of(notionPasteSource));
 }
 
-/** Notion's parsers of blocks and inline placeholders, highest priority first. */
-const notionParsers = (state: EditorState) => ({
-  blocks: parsersOf(facetValue(state, pastedBlockParsers), "notion"),
-  inlines: parsersOf(facetValue(state, pastedInlineParsers), "notion"),
-});
+/** The clipboard's blocks as HTML, read by the first source whose data is on it and reads. */
+function sourceHTML(state: EditorState, data: DataTransfer, doc: Document): string | null {
+  for (const reader of facetValue(state, pasteSourceReaders)) {
+    const text = data.getData(reader.type);
+    const html = text ? reader.toHTML(text, doc, state) : null;
+    if (html) return html;
+  }
+  return null;
+}

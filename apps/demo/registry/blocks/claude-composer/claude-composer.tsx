@@ -75,7 +75,7 @@ const claudeMessage = () =>
       tableText: "lines",
       history: { group: undoGrouping.word },
     }),
-    defineMarkdownMarks({ delimiters: { strong: "**", em: "*" }, show: "atCaret" }),
+    defineMarkdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" }),
     // A bare fence is highlighted as what it looks like, as Claude's is.
     defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
   );

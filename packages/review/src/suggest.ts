@@ -8,6 +8,7 @@ import {
   isUndoRedo,
   isRemoteTransaction,
   modeOf,
+  onEffect,
   union,
 } from "@editor-components/core";
 import { deletion, insertion, suggestChanges, suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
@@ -15,7 +16,7 @@ import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { compositionPlugin, isComposed } from "./suggest/composition";
 import { storedId, suggestionsIn, suggestionsPlugin } from "./suggest/find";
 import { first, KINDS, modificationSpec } from "./suggest/marks";
-import { asProposal, blocksReplacedListeners, type ReplacedBlocks, suggestionIds } from "./suggest/record";
+import { asProposal, blocksReplaced, type ReplacedBlocks, suggestionIds } from "./suggest/record";
 import { settle } from "./suggest/settle";
 
 export { type Suggestion, suggestionsIn } from "./suggest/find";
@@ -28,9 +29,10 @@ export interface SuggestionsOptions {
    */
   generateId?: (() => string) | undefined;
   /**
-   * Told when an edit is recorded as the blocks it changed replaced, rather than as
-   * prosemirror-suggest-changes' exact record: why, and the error the library threw, if it did. For
-   * a log: rejecting gives back the document before the edit either way.
+   * Told when an edit recorded as the blocks it changed replaced, rather than as
+   * prosemirror-suggest-changes' exact record, is applied: why, and the error the library threw, if
+   * it did. For a log: rejecting gives back the document before the edit either way. The same as
+   * `onEffect(blocksReplaced, …)`.
    */
   onBlocksReplaced?: ((why: ReplacedBlocks) => void) | undefined;
 }
@@ -63,7 +65,7 @@ export function defineSuggestions({ generateId, onBlocksReplaced }: SuggestionsO
     definePlugin(compositionPlugin()),
     facets.dispatchFilters.of(suggest),
     generateId ? suggestionIds.of(generateId) : union(),
-    onBlocksReplaced ? blocksReplacedListeners.of(onBlocksReplaced) : union(),
+    onBlocksReplaced ? onEffect(blocksReplaced, onBlocksReplaced) : union(),
   );
 }
 

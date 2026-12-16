@@ -2,7 +2,7 @@ import { type Completion, type CompletionContext, type CompletionResult, type Co
 import { defineFacet, union } from "@editor-components/core";
 import type { EditorView } from "prosemirror-view";
 import { insertEmoji } from "./commands";
-import { type EmojiKeywords, type EmojiMatch, type EmojiRanking, findEmoji } from "./search";
+import { type EmojiKeywords, type EmojiMatch, type EmojiRank, findEmoji } from "./search";
 import { configuredCompletionsOf, emojiStoreOf } from "./store";
 
 /** An emoji as `@editor-components/autocomplete` offers it: its shortcode as the label, and the match. */
@@ -27,7 +27,7 @@ export interface EmojiCompletionsOptions {
    * the query; `"shortest"`, the shortest shortcode first, as a chat app lists them; or a list of
    * shortcodes an app offers first, in its order.
    */
-  rank?: EmojiRanking | undefined;
+  rank?: EmojiRank | undefined;
   /** More words emoji are found by, each emoji's by a shortcode of it, as an app's own search has them: `{ wink: ["smile"] }`. */
   keywords?: EmojiKeywords | undefined;
 }

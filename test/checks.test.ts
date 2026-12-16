@@ -2,7 +2,7 @@
 // The repository's checks fail on what they are for: a check that can't fail guards nothing.
 import { expect, test } from "vitest";
 import { isEditorToken } from "../packages/react/src/styles/tokens";
-import { attrsReads, booleanBundles, misreadFallbacks, undeclaredTokens, usedTokens } from "../scripts/rules";
+import { attrsReads, booleanBundles, camelCaseValues, misreadFallbacks, undeclaredTokens, usedTokens } from "../scripts/rules";
 
 test("an options interface over the boolean budget fails, however its booleans are written", () => {
   const snapshot = `
@@ -23,6 +23,21 @@ interface NotAnOptionsBag {
     a: boolean; b: boolean; c: boolean; d: boolean;
 }`;
   expect(booleanBundles(snapshot, 3)).toEqual([{ name: "FeedOptions", line: 2, booleans: 4 }]);
+});
+
+test("a camelCase string value fails, but not a key Omit, Pick or an index names", () => {
+  const snapshot = `
+interface MarksOptions {
+    show?: "always" | "atCaret" | undefined;
+    order?: "day-month-year" | "monthDayYear";
+}
+interface Props extends Omit<Base, "onSelect" | "autoFocus"> {}
+type Picked = Pick<Media, "aspectRatio" | "align">;
+type NodeProps = Props["nodeProps"];`;
+  expect(camelCaseValues(snapshot).map(({ line, value }) => [line, value])).toEqual([
+    [3, "atCaret"],
+    [4, "monthDayYear"],
+  ]);
 });
 
 test("an attribute read by name fails, as a member, a string key or a destructure", () => {

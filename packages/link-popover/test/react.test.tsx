@@ -6,7 +6,7 @@ import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test, vi } from "vitest";
 import { Editor, useEditorView } from "@editor-components/react";
-import { defineLinkPopover, isLinkEditorOpen, previewTargetAt } from "../src";
+import { defineLinkPopover, isLinkEditorOpen, linkEditorHost, openLinkEditor, previewTargetAt } from "../src";
 import { previewTargetOf } from "../src/preview";
 import { LinkPopover, type UseLinkPreview, useLinkPopover, useLinkPreview } from "../src/react";
 
@@ -58,9 +58,9 @@ const keyDown = (key: string, mod = false) =>
 
 const cursor = (pos: number) => act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos))));
 
-function mount(content: string | Record<string, unknown>) {
+function mount(content: string | Record<string, unknown>, editorExtension = extension) {
   render(
-    <Editor.Root extension={extension} defaultContent={content}>
+    <Editor.Root extension={editorExtension} defaultContent={content}>
       <Probe />
       <Editor.Content />
       <Popover />
@@ -128,6 +128,17 @@ test("⌘K edits a selection or a link, not a bare cursor; another peer's edit k
   press("Mod-k");
   select(14);
   expect(isLinkEditorOpen(view.state)).toBe(false);
+});
+
+test("the popover steps aside while a toolbar holds the link's field, but not for a link the cursor rests in", async () => {
+  await mount('<p>read the <a href="https://a.com">guide</a> now</p>', union(extension, linkEditorHost.of("toolbar")));
+  await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5))));
+  await act(async () => void openLinkEditor(view.state, view.dispatch));
+  expect(isLinkEditorOpen(view.state)).toBe(true);
+  expect(document.querySelector('[data-slot="link-popover"]')).toBeNull();
+  await cursor(12);
+  await keyDown("k", true);
+  expect(document.querySelector('[data-slot="link-popover"]')).not.toBeNull();
 });
 
 test("a closed popover stays closed through edits that move its link, and opens again in another link", async () => {

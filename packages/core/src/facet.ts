@@ -12,6 +12,29 @@ import { type AnyFacet, type CompartmentRef, type Extension, type ExtensionConte
  */
 export type Filled<T> = { [K in keyof T]-?: Exclude<T[K], undefined> };
 
+/** What `combineConfig` gives back: each option set, or else its default. */
+export type CombinedConfig<Options, Defaults> = { [K in keyof Options]-?: Exclude<Options[K], undefined> | (K extends keyof Defaults ? Defaults[K] : never) };
+
+/**
+ * Options from several inputs as one, for a facet's `combine`, as CodeMirror's `combineConfig`: each
+ * from the first input (the highest priority) that sets it, else from `defaults`, which names every
+ * option. `combine: (inputs) => combineConfig(inputs, { limit: 20, placeholder: null })`.
+ */
+export function combineConfig<Options extends object, const Defaults extends { readonly [K in keyof Options]-?: unknown }>(
+  inputs: readonly Options[],
+  defaults: Defaults,
+): CombinedConfig<Options, Defaults> {
+  const combined: Record<string, unknown> = { ...defaults };
+  const set = new Set<string>();
+  for (const input of inputs)
+    for (const [key, value] of Object.entries(input))
+      if (value !== undefined && key in defaults && !set.has(key)) {
+        set.add(key);
+        combined[key] = value;
+      }
+  return combined as CombinedConfig<Options, Defaults>;
+}
+
 /** How a facet's inputs become its value. */
 export interface FacetConfig<I, O> {
   /** The facet's value from its inputs, highest priority first. Defaults to the array of inputs. */

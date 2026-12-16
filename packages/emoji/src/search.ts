@@ -26,7 +26,7 @@ export interface EmojiMatch {
  * - a list of shortcodes: these first, in its order, as an app ranks the emoji it offers; the rest
  *   as `"common"`.
  */
-export type EmojiRanking = "common" | "shortest" | readonly string[];
+export type EmojiRank = "common" | "shortest" | readonly string[];
 
 /**
  * More words emoji are found by, each emoji's by one of its shortcodes, as an app's own search has
@@ -45,7 +45,7 @@ export interface FindEmojiOptions {
    */
   matchBy?: "shortcode" | "search" | undefined;
   /** How emoji that match alike are ordered. Defaults to `"common"`. */
-  rank?: EmojiRanking | undefined;
+  rank?: EmojiRank | undefined;
   /** More words emoji are found by than the data's own. */
   keywords?: EmojiKeywords | undefined;
 }
@@ -99,7 +99,7 @@ const nameOf = (record: EmojiRecord) => record.shortcodes[0] ?? record.name.repl
 const codeOf = ({ record, shortcode }: Ranked) => shortcode ?? nameOf(record);
 
 /** An order for matches alike in all else, as `rank` says; `common` is how commonly each means the query, lowest first. */
-function byRank<T extends Ranked>(rank: EmojiRanking, common: (match: T) => number): (a: T, b: T) => number {
+function byRank<T extends Ranked>(rank: EmojiRank, common: (match: T) => number): (a: T, b: T) => number {
   const byCommon = (a: T, b: T) => common(a) - common(b);
   if (rank === "common") return byCommon;
   if (rank === "shortest") return (a, b) => codeOf(a).length - codeOf(b).length || codeOf(a).localeCompare(codeOf(b));
@@ -115,7 +115,7 @@ function byRank<T extends Ranked>(rank: EmojiRanking, common: (match: T) => numb
  * `rank` says, its `"common"` the store's search engine's order over names and keywords. The
  * engine's answer counts only when it comes at once; a slow one leaves the shortcode's order.
  */
-function byRelevance(store: EmojiStore, q: string, rank: EmojiRanking, keyworded: readonly EmojiRecord[]): ShortcodeCompletion[] {
+function byRelevance(store: EmojiStore, q: string, rank: EmojiRank, keyworded: readonly EmojiRecord[]): ShortcodeCompletion[] {
   const found = [...store.completeShortcode(q, CANDIDATES), ...keyworded.map((record) => ({ record, shortcode: nameOf(record), match: null }))];
   const searched = store.query(q, { limit: CANDIDATES });
   const common = new Map(Array.isArray(searched) ? searched.map((record, i) => [record.unified, i]) : []);

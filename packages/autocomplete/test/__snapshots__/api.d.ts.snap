@@ -220,4 +220,14 @@ interface UseCompletionListOptions {
     columns?: number | undefined;
 }
 declare function useCompletionList({ id, label, ownKeys, columns }: UseCompletionListOptions): void;
-export { parts as Autocomplete, type CompletionGroup, type UseAutocomplete, type UseCompletionListOptions, useAutocomplete, useCompletionList };
+interface UseCompletionPreviewOptions<T> {
+    open: boolean;
+    highlighted: number;
+    preview: T | undefined;
+}
+interface CompletionPreview<T> {
+    preview: T | undefined;
+    top: number | null;
+}
+declare function useCompletionPreview<T>(popup: HTMLElement | null, { open, highlighted, preview }: UseCompletionPreviewOptions<T>): CompletionPreview<T>;
+export { parts as Autocomplete, type CompletionGroup, type CompletionPreview, type UseAutocomplete, type UseCompletionListOptions, type UseCompletionPreviewOptions, useAutocomplete, useCompletionList, useCompletionPreview };

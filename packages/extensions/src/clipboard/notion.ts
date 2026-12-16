@@ -1,6 +1,14 @@
 import { isDOMElement } from "@editor-components/core";
 import { checkboxInput } from "../utils/task";
-import type { NotionBlock, NotionBlockContext, PastedBlockParser, PastedInlineParser } from "./pasted-blocks";
+import {
+  type NotionBlock,
+  type NotionBlockContext,
+  type PastedBlockParser,
+  type PastedInlineParser,
+  type PasteSourceParsers,
+  type PasteSourceReader,
+  parsersOf,
+} from "./pasted-blocks";
 /**
  * Notion. Its HTML is its Markdown export as HTML: a to-do is an item that starts `[x]`, a callout is
  * the text `<aside>`, and colors and toggles aren't in it. The blocks themselves are on the clipboard
@@ -315,19 +323,23 @@ function parseNotionBlocks(json: string): { all: Map<string, NotionBlock>; top: 
 }
 
 /**
- * Notion's blocks as HTML in this editor's own markup, each kind through its reader (`pastedBlockParsers`,
+ * Notion's blocks as HTML in this editor's own markup, each kind through its parser (`pastedBlockParsers`,
  * `pastedInlineParsers`), so each becomes ours as far as the schema has it.
  */
 export function notionBlocksToHTML(
   json: string,
   doc: Document,
-  {
-    blocks = [],
-    inlines = [],
-  }: { blocks?: readonly PastedBlockParser<"notion">[] | undefined; inlines?: readonly PastedInlineParser<"notion">[] | undefined } = {},
+  { blocks, inlines }: PasteSourceParsers<"notion"> = { blocks: [], inlines: [] },
 ): string | null {
   const parsed = parseNotionBlocks(json);
   if (!parsed) return null;
   const reader = new NotionReader(doc, parsed.all, blocks, inlines);
   return reader.el("div", {}, ...reader.blocks(parsed.top)).innerHTML;
 }
+
+/** Notion's clipboard JSON, which it puts beside its HTML: `defineClipboard`'s first source. */
+export const notionPasteSource: PasteSourceReader<"notion"> = {
+  source: "notion",
+  type: NOTION_BLOCKS,
+  toHTML: (json, doc, state) => notionBlocksToHTML(json, doc, parsersOf(state, "notion")),
+};

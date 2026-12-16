@@ -70,7 +70,7 @@ The parts are `LinkPopover.Root`, `.Input`, `.Open`, `.Copy`, `.Edit` and `.Remo
 
 The editor's state is plain ProseMirror: `isLinkEditorOpen(state)`, `openLinkEditor`, `closeLinkEditor` and `closeLinkPopover`. The editor closes when the selection moves or the text is edited here; another peer's edit keeps it open, as does one kept out of the undo history (`addToHistory: false`, an upload or a looked-up card arriving). A closed popover stays closed until the cursor moves to another link.
 
-One part edits a link at a time. A selection toolbar that turns into the link's field adds `linkEditorHost.of("toolbar")` while it is mounted; `linkEditorOf(state)` then says `"toolbar"` for selected text being linked, and the popover, which renders only when it says `"popover"`, steps aside. A link the cursor rests in is always the popover's.
+One part edits a link at a time. A selection toolbar that turns into the link's field adds `linkEditorHost.of("toolbar")` while it is mounted; `linkEditorOf(state)` then says `"toolbar"` for selected text being linked, and the popover steps aside: `useLinkPopover().open` stays false. A link the cursor rests in is always the popover's.
 
 ## The preview card
 
@@ -91,7 +91,7 @@ const { open, target, pending, anchor, popupProps, close } = useLinkPreview();
 
 | Import | Contents |
 |---|---|
-| `@editor-components/link-popover` | `defineLinkPopover`, `linkPopoverOf`, `isLinkEditorOpen`, `linkEditorHost`, `linkEditorOf`, `openLinkEditor`, `closeLinkEditor`, `closeLinkPopover`, `editLink`, `previewTargetAt`, `LinkPopoverOptions`, `LinkPopoverState`, `LinkPreviewTarget` |
+| `@editor-components/link-popover` | `defineLinkPopover`, `linkPopoverOf`, `isLinkEditorOpen`, `linkEditorHost`, `LinkEditorHost`, `linkEditorOf`, `openLinkEditor`, `closeLinkEditor`, `closeLinkPopover`, `editLink`, `previewTargetAt`, `LinkPopoverOptions`, `LinkPopoverState`, `LinkPreviewTarget` |
 | `@editor-components/link-popover/react` | `LinkPopover.*`, `useLinkPopover`, `useLinkPreview`, `LinkPopoverLabels`, `UseLinkPopover`, `UseLinkPreview`, `UseLinkPreviewOptions` |
 
 ## License

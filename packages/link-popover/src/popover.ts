@@ -65,19 +65,22 @@ export function linkPopoverTarget(state: EditorState): Range | null {
 /** Whether the link editor is open: a popover shows a field for the href while it is. */
 export const isLinkEditorOpen = (state: EditorState): boolean => key.getState(state)?.editing ?? false;
 
+/** A part that edits a link: the popover under the text, or a toolbar that holds the field. */
+export type LinkEditorHost = "popover" | "toolbar";
+
 /**
  * Where the link's field shows for selected text: `"popover"`, under the text (the default), or
  * `"toolbar"`, in place of the selection toolbar's buttons, as Linear's does. A toolbar that holds
  * the field adds `linkEditorHost.of("toolbar")` while it is mounted; then the popover steps aside, so
  * one part edits a link at a time. A link the cursor rests in is always the popover's.
  */
-export const linkEditorHost: Facet<"popover" | "toolbar", "popover" | "toolbar"> = defineFacet({
+export const linkEditorHost: Facet<LinkEditorHost, LinkEditorHost> = defineFacet({
   name: "linkEditorHost",
   combine: (hosts) => (hosts.includes("toolbar") ? "toolbar" : "popover"),
 });
 
 /** Which part edits the link now (`linkEditorHost`), or null while the link editor is closed. */
-export function linkEditorOf(state: EditorState): "popover" | "toolbar" | null {
+export function linkEditorOf(state: EditorState): LinkEditorHost | null {
   if (!isLinkEditorOpen(state)) return null;
   return state.selection.empty ? "popover" : facetValue(state, linkEditorHost);
 }

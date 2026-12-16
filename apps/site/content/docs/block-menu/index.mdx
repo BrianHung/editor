@@ -5,6 +5,8 @@ description: A block's actions, such as Turn into, Color, Copy link, Duplicate, 
 
 import * as api from "@/docs/api";
 import source from "@/registry/block-menu.tsx?raw";
+import blockMenuStateSource from "@/registry/block-menu-state.tsx?raw";
+import blockMenuSectionsSource from "@/registry/block-menu-sections.tsx?raw";
 import { BlockMenuDemo } from "@/pages/examples/block-menu/demo";
 import demo from "@/pages/examples/block-menu/demo.tsx?raw";
 
@@ -22,7 +24,7 @@ The menu the [Block Handle](/docs/block-handle/) opens, and a code block's ⋯ b
 
 <PackageManagers dlx="shadcn@latest add @editor/block-menu" />
 
-Adds `components/ui/block-menu.tsx` and installs the packages and items it uses.
+Adds `components/ui/block-menu.tsx`, with its state (`block-menu-state.tsx`) and rows (`block-menu-sections.tsx`), and installs the packages and items they use.
 
 </TabPanel>
 
@@ -40,6 +42,8 @@ Adds `components/ui/block-menu.tsx` and installs the packages and items it uses.
 
 <CodeTabs collapse={10}>
   <Code title="components/ui/block-menu.tsx" label="block-menu.tsx" code={source} />
+  <Code title="components/ui/block-menu-state.tsx" label="block-menu-state.tsx" code={blockMenuStateSource} />
+  <Code title="components/ui/block-menu-sections.tsx" label="block-menu-sections.tsx" code={blockMenuSectionsSource} />
 </CodeTabs>
 
 <RegistryNeeds items="block-menu" />

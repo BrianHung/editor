@@ -1,6 +1,6 @@
 import { indent, isDOMNode, Priority, withPriority } from "@editor-components/core";
 import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/extensions/link";
-import { closeLinkEditor, closeLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
+import { closeLinkEditor, closeLinkPopover, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { linkPopoverTarget } from "#internal";
 import type { EditorState } from "prosemirror-state";
 import { type FocusEvent as ReactFocusEvent, type RefObject, useCallback, useMemo, useRef, useState } from "react";
@@ -19,7 +19,7 @@ import {
 
 /** The link at the cursor and what can be done to it; what `LinkPopover`'s parts are built from. */
 export interface UseLinkPopover {
-  /** Whether the popover shows. */
+  /** Whether the popover shows: never while a toolbar holds the link's field (`linkEditorHost`). */
   open: boolean;
   /**
    * `"view"` while the cursor rests in a link: focus stays in the text, and Tab moves it into the
@@ -67,7 +67,17 @@ const select = (state: EditorState) => {
   if (!popover) throw new Error("useLinkPopover needs defineLinkPopover() in the editor's extension.");
   const link = linkAt(state);
   const { from, to, empty } = state.selection;
-  return { ...popover, shows: !!linkPopoverTarget(state), empty, from, to, linkFrom: link?.from ?? -1, linkTo: link?.to ?? -1, linkHref: link?.href ?? null };
+  return {
+    ...popover,
+    shows: !!linkPopoverTarget(state),
+    inToolbar: linkEditorOf(state) === "toolbar",
+    empty,
+    from,
+    to,
+    linkFrom: link?.from ?? -1,
+    linkTo: link?.to ?? -1,
+    linkHref: link?.href ?? null,
+  };
 };
 
 const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex='-1'])";
@@ -100,7 +110,7 @@ export function useLinkPopover(): UseLinkPopover {
   const { popover, popoverRef, focused, onBlur } = usePopoverFocus();
   // The link a cursor rests in, while the text has focus.
   const viewing = !s.editing && s.shows && focused;
-  const open = !!view && (s.editing || viewing);
+  const open = !!view && !s.inToolbar && (s.editing || viewing);
   const { close, remove, submit, edit } = useLinkActions(draft, setInvalid);
   useTabIntoPopover(viewing, popover);
 
