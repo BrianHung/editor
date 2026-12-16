@@ -5,7 +5,7 @@ import { givingWay, mediaAt, mediaInsertPoint, placeMedia } from "./commands";
 import { uploadsOf } from "./plugin";
 import { mediaSpec, specFor } from "./spec";
 import { addUploads, mediaKey, type Upload, uploadAt, uploadOf, uploadDone, uploadRetried } from "./state";
-import { bookkeeping, marker, setAttrs, type Uploads } from "./uploads";
+import { bookkeeping, holdersOf, marker, setAttrs, type Uploads } from "./uploads";
 
 /* Uploading files into media blocks: new blocks for dropped and pasted files, a block's source, a retry. */
 
@@ -89,17 +89,23 @@ export function replaceMediaWith(view: EditorView, file: File, pos?: number, att
   const { node, spec } = block;
   const given = Object.fromEntries(Object.entries(attrs).filter(([name, value]) => name in node.attrs && value !== undefined));
   const fileAttrs = { ...spec.fileAttrs?.(file), ...given };
-  // A replacement still running gives way to this one: what the block had is what it had before that.
+  // What the block had is what it had before any upload into it, its own or the one a copy of it
+  // holds; a block a new upload is still putting in had nothing, so this one puts it in instead.
   const running = uploadAt(view.state, block.pos);
-  const before = running?.before ?? Object.fromEntries(Object.keys(fileAttrs).map((name) => [name, node.attrs[name]]));
+  const held = running ?? uploadOf(view.state, block.pos);
+  const before = held ? held.before : Object.fromEntries(Object.keys(fileAttrs).map((name) => [name, node.attrs[name]]));
   const uploads = uploadsOf(view);
   if (!uploads) return Promise.resolve(false);
   const upload: Upload = { id: randomId(), pos: block.pos, name: file.name, preview: URL.createObjectURL(file), progress: null, failed: false, before };
   uploads.files.set(upload.id, file);
   const outcome = uploads.outcome(upload.id);
   uploads.publish([upload]);
-  const tr = setAttrs(view.state.tr, block.pos, { ...fileAttrs, ...marker(upload.id, file.name) });
-  if (running) addEffects(tr, uploadDone.of({ id: running.id }));
+  // The block's own upload gives way to it, and it takes over every block that one runs in: copies
+  // pasted meanwhile, and copies taken meanwhile and pasted later. A copy's is the original's, left to run.
+  const takeOver = { ...fileAttrs, ...marker(upload.id, file.name) };
+  const tr = view.state.tr;
+  for (const pos of running ? holdersOf(view.state.doc, running) : [block.pos]) setAttrs(tr, pos, takeOver);
+  if (running) addEffects(tr, uploadDone.of({ id: running.id, settle: takeOver }));
   view.dispatch(addEffects(bookkeeping(tr), addUploads.of([upload])));
   return startedIn(view.state, uploads, [upload]) ? outcome : Promise.resolve(false);
 }

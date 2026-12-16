@@ -298,6 +298,24 @@ const mediaViews = new ViewPlugin((view) => new MediaView(view));
 /** The uploads `view` runs, or null in an editor without media blocks. */
 export const uploadsOf = (view: EditorView): Uploads | null => pluginViewOf(view, mediaViews)?.uploads ?? null;
 
+/**
+ * What a block marked with the upload `id` takes once it is over here: its source, or, where a
+ * replacement took over from it, that one's marker, and so on down the replacements that took over
+ * in turn, to one still running or over too. Undefined for one running or not this peer's.
+ */
+function settledAttrs(media: MediaState, id: string | null): Record<string, unknown> | undefined {
+  let attrs: Record<string, unknown> | undefined;
+  const seen = new Set<string>();
+  while (id && !seen.has(id) && !media.uploads.some((u) => u.id === id)) {
+    const next = media.finished.get(id);
+    if (!next) break;
+    seen.add(id);
+    attrs = { ...attrs, ...SETTLED, ...next };
+    id = typeof next.upload === "string" ? next.upload : null;
+  }
+  return attrs;
+}
+
 /** The shared plugin of media blocks: uploads, links pasted and the picker's state. */
 export function mediaPlugin(): Plugin<MediaState> {
   const plugin: Plugin<MediaState> = new Plugin<MediaState>({
@@ -315,10 +333,8 @@ export function mediaPlugin(): Plugin<MediaState> {
       if (!media?.finished.size || !trs.some((tr) => tr.docChanged)) return null;
       const tr = state.tr;
       blocksIn(state, changedRanges(trs), (node, pos) => {
-        const id = optionalTextAttr(node, "upload");
-        const attrs = id && !media.uploads.some((u) => u.id === id) ? media.finished.get(id) : undefined;
-        if (!attrs) return;
-        setAttrs(tr, pos, { ...attrs, ...SETTLED });
+        const attrs = settledAttrs(media, optionalTextAttr(node, "upload"));
+        if (attrs) setAttrs(tr, pos, attrs);
       });
       return tr.docChanged ? skipHistory(allowDocChange(tr)) : null;
     },
