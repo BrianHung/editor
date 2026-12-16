@@ -21,12 +21,17 @@ declare const redoAcceptChange: Command;
 declare function defineReview(): Extension<never, never>;
 declare function showReview(before: Content): Command;
 declare const hideReview: Command;
+interface ReplacedBlocks {
+    reason: string;
+    error?: Error | undefined;
+}
 interface SuggestionsOptions {
     generateId?: (() => string) | undefined;
+    onBlocksReplaced?: ((why: ReplacedBlocks) => void) | undefined;
 }
-declare function defineSuggestions({ generateId }?: SuggestionsOptions): Extension<never, "insertion" | "deletion" | "modification">;
+declare function defineSuggestions({ generateId, onBlocksReplaced }?: SuggestionsOptions): Extension<never, "insertion" | "deletion" | "modification">;
 declare const proposeEdit: (command: Command) => Command;
-export { type Change, type SuggestionsOptions, acceptAllChanges, acceptChange, changesOf, currentChangeOf, defineReview, defineSuggestions, goToChange, hideReview, proposeEdit, redoAcceptChange, rejectAllChanges, rejectChange, selectChange, showReview, undoAcceptChange };
+export { type Change, type ReplacedBlocks, type SuggestionsOptions, acceptAllChanges, acceptChange, changesOf, currentChangeOf, defineReview, defineSuggestions, goToChange, hideReview, proposeEdit, redoAcceptChange, rejectAllChanges, rejectChange, selectChange, showReview, undoAcceptChange };
 
 // ./react
 import { VirtualAnchor } from "@editor-components/react";

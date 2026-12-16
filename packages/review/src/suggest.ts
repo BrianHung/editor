@@ -15,7 +15,7 @@ import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { compositionPlugin, isComposed } from "./suggest/composition";
 import { storedId, suggestionsIn, suggestionsPlugin } from "./suggest/find";
 import { first, KINDS, modificationSpec } from "./suggest/marks";
-import { asProposal, suggestionIds } from "./suggest/record";
+import { asProposal, blocksReplacedListeners, type ReplacedBlocks, suggestionIds } from "./suggest/record";
 import { settle } from "./suggest/settle";
 
 export { type Suggestion, suggestionsIn } from "./suggest/find";
@@ -27,6 +27,12 @@ export interface SuggestionsOptions {
    * share one; typing next to a suggestion of your own extends it, with its id.
    */
   generateId?: (() => string) | undefined;
+  /**
+   * Told when an edit is recorded as the blocks it changed replaced, rather than as
+   * prosemirror-suggest-changes' exact record: why, and the error the library threw, if it did. For
+   * a log: rejecting gives back the document before the edit either way.
+   */
+  onBlocksReplaced?: ((why: ReplacedBlocks) => void) | undefined;
 }
 
 /** A transaction already rewritten as suggestions, or an accept or reject: prosemirror-suggest-changes marks it to skip. */
@@ -48,7 +54,7 @@ const suggest = (tr: Transaction, state: EditorState) => {
  * `proposeEdit`, an edit is recorded as `insertion`, `deletion` and `modification` marks to accept
  * or reject.
  */
-export function defineSuggestions({ generateId }: SuggestionsOptions = {}): Extension<never, "insertion" | "deletion" | "modification"> {
+export function defineSuggestions({ generateId, onBlocksReplaced }: SuggestionsOptions = {}): Extension<never, "insertion" | "deletion" | "modification"> {
   return union(
     defineMarks({ insertion: first(insertion), deletion: first(deletion), modification: modificationSpec }),
     facets.blockMarks.of(KINDS),
@@ -57,6 +63,7 @@ export function defineSuggestions({ generateId }: SuggestionsOptions = {}): Exte
     definePlugin(compositionPlugin()),
     facets.dispatchFilters.of(suggest),
     generateId ? suggestionIds.of(generateId) : union(),
+    onBlocksReplaced ? blocksReplacedListeners.of(onBlocksReplaced) : union(),
   );
 }
 

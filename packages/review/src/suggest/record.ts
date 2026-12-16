@@ -11,6 +11,17 @@ import { changedChildren, padded, partOf, settle, settled } from "./settle";
 /** How the editor's suggestions get their ids: the first `defineSuggestions`'s. */
 export const suggestionIds = defineFacet<() => string, () => string>({ combine: (ids) => ids[0] ?? randomId, name: "suggestionIds" });
 
+/** Why an edit was recorded as its blocks replaced: what the library's record broke, and the error it threw, if it did. */
+export interface ReplacedBlocks {
+  /** What the exact record would have broken, in words, for a log: "a step history can't undo". */
+  reason: string;
+  /** What prosemirror-suggest-changes, or ProseMirror under it, threw. */
+  error?: Error | undefined;
+}
+
+/** Told each time an edit is recorded as its blocks replaced (`SuggestionsOptions.onBlocksReplaced`). */
+export const blocksReplacedListeners = defineFacet<(why: ReplacedBlocks) => void>({ name: "blocksReplacedListeners" });
+
 /**
  * Whether history can invert `step`: prosemirror-suggest-changes makes some replace-around steps
  * whose gap lies outside their range, which apply but can't be undone.
@@ -324,8 +335,15 @@ export function asProposal(edit: Transaction, state: EditorState): Transaction {
   if (refused) return refused;
   const generateId = facetValue(state, suggestionIds);
   const library = libraryRecord(tr, state, generateId);
-  const exact = library instanceof Error ? null : inexactness(library, tr, state) ? null : placing(library, tr);
-  return finished(exact ?? replacingBlocks(tr, state, generateId), state);
+  if (library instanceof Error) return replaced(tr, state, generateId, { reason: "the library threw", error: library });
+  const reason = inexactness(library, tr, state);
+  return reason ? replaced(tr, state, generateId, { reason }) : finished(placing(library, tr), state);
+}
+
+/** `tr` recorded as the blocks it changed replaced, told to `blocksReplacedListeners` with why. */
+function replaced(tr: Transaction, state: EditorState, generateId: () => string, why: ReplacedBlocks): Transaction {
+  for (const listener of facetValue(state, blocksReplacedListeners)) listener(why);
+  return finished(replacingBlocks(tr, state, generateId), state);
 }
 
 /** The edit as it acts on `state`'s document, whose struck blocks are no longer its own. */
