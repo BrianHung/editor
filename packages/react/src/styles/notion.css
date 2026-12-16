@@ -499,6 +499,8 @@
     /* A toggle list's arrow sits 4px further out, its middle 14px from the page's text, as Notion's */
     --editor-toggle-list-gap: 4px;
     --editor-toggle-radius: 4px;
+    /* A toggle with nothing inside has a faint arrow, the placeholder's grey. */
+    --editor-toggle-empty-foreground: var(--editor-placeholder);
     --editor-toggle-hover-background: var(--editor-toolbar-hover);
     --editor-toggle-duration: 200ms;
     --editor-toggle-easing: ease-out;

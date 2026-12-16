@@ -260,8 +260,11 @@ export interface ToggleLabels {
 
 const english: ToggleLabels = { toggle: "Contents" };
 
-/** The arrow before a summary: a button that says whether its toggle is open, and folds it when pressed. */
-function arrow(folded: boolean, labels: ToggleLabels) {
+/**
+ * The arrow before a summary: a button that says whether its toggle is open, and folds it when
+ * pressed; `data-empty` with nothing inside, for a style to draw it fainter.
+ */
+function arrow(folded: boolean, empty: boolean, labels: ToggleLabels) {
   return (view: EditorView, getPos: () => number | undefined) => {
     const button = view.dom.ownerDocument.createElement("span");
     button.dataset.slot = "toggle-button";
@@ -269,6 +272,7 @@ function arrow(folded: boolean, labels: ToggleLabels) {
     button.setAttribute("role", "button");
     button.setAttribute("aria-label", labels.toggle);
     button.setAttribute("aria-expanded", String(!folded));
+    if (empty) button.dataset.empty = "";
     // Pressed from the keyboard on its line, as a to-do's box is: focusable, but not a tab stop, as
     // Tab stays in the text.
     button.tabIndex = -1;
@@ -310,9 +314,11 @@ function decorationsBetween(doc: Node, from: number, to: number, folded: Readonl
     if (node.isTextblock) return false;
     if (isToggleNode(node, parent) && node.firstChild?.isTextblock) {
       const closed = folded.has(pos);
+      const empty = node.childCount === 1;
       if (closed) decorations.push(Decoration.node(pos, pos + node.nodeSize, { "data-folded": "" }));
-      decorations.push(Decoration.widget(pos + 2, arrow(closed, labels), { side: -1, key: closed ? "toggle-closed" : "toggle-open", ignoreSelection: true }));
-      if (!closed && node.childCount === 1)
+      const key = `toggle-${closed ? "closed" : "open"}${empty ? "-empty" : ""}`;
+      decorations.push(Decoration.widget(pos + 2, arrow(closed, empty, labels), { side: -1, key, ignoreSelection: true }));
+      if (!closed && empty)
         decorations.push(Decoration.widget(pos + node.nodeSize - 1, emptyLine, { side: 1, key: "toggle-empty", ignoreSelection: true }));
     }
     return true;

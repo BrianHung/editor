@@ -341,6 +341,25 @@ test.describe("motion", () => {
     await expect(text).toBeFocused();
   });
 
+  test("the handle steps aside while text is selected with the keys, under the toolbar, whose Clear format is on, and comes back at a cursor", async ({ page }) => {
+    const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+    const blocks = text.locator(":scope > :not([data-node=title])");
+    const handle = page.locator("[data-slot=block-handle]");
+    await blocks.nth(0).click();
+    await blocks.nth(0).hover();
+    await expect(handle).toBeVisible();
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Shift+ArrowLeft");
+    const bar = page.locator("[data-slot=bubble-menu]").getByRole("toolbar", { name: "Formatting" });
+    await expect(bar).toBeVisible();
+    // Clear format is on with nothing to clear, as Notion's.
+    await expect(bar.getByRole("button", { name: "Clear format" })).not.toHaveAttribute("aria-disabled");
+    await blocks.nth(0).hover({ position: { x: 4, y: 4 } });
+    await expect(handle).toBeHidden();
+    await page.keyboard.press("ArrowRight");
+    await blocks.nth(0).hover();
+    await expect(handle).toBeVisible();
+  });
+
   test("the handle fades out before it moves to the next block, then shows there at once; its menu grows from its middle", async ({ page }) => {
     const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
     // The title has no handle: the blocks are after it.

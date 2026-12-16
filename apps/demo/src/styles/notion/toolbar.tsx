@@ -74,6 +74,9 @@ function MarkButton({ mark }: { mark: string }) {
   );
 }
 
+/** Clear format, which stays on with text selected even when there is nothing to clear, as Notion's does. */
+const clearFormat: Command = (state, dispatch) => clearFormatting(state, dispatch) || !state.selection.empty;
+
 /** Notion's "T" for the block's type, and its "Tx" for clear format: drawn, as SF Symbols has neither. */
 function TextGlyph({ clear }: { clear?: boolean }) {
   return (
@@ -348,7 +351,7 @@ export function NotionToolbar({ onComment }: { onComment?: (view: EditorView) =>
         <MarkButton mark="em" />
         <MarkButton mark="underline" />
         <Hint label="Clear format">
-          <Toolbar.Button aria-label="Clear format" className={cn(button, "w-7")} command={clearFormatting}>
+          <Toolbar.Button aria-label="Clear format" className={cn(button, "w-7")} command={clearFormat}>
             <span className={glyph}>
               <TextGlyph clear />
             </span>

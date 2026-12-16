@@ -111,6 +111,24 @@ test("the handle follows its block through another peer's edit, stays while the 
   expect(handle.open).toBe(false);
 });
 
+test("the handle hides while text is selected, as the formatting toolbar is up then, and comes back once it is a cursor", async () => {
+  await mount();
+  view.posAtCoords = () => ({ pos: 2, inside: -1, affinity: 0 });
+  const hover = async () =>
+    act(async () => {
+      view.dom.dispatchEvent(new MouseEvent("mousemove", { clientX: 1, clientY: 1 }));
+      vi.advanceTimersToNextFrame();
+    });
+  await hover();
+  expect(handle.open).toBe(true);
+  await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 4))));
+  await hover();
+  expect(handle.open).toBe(false);
+  await act(async () => void view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 4))));
+  await hover();
+  expect(handle.open).toBe(true);
+});
+
 test("⌘/ with blocks selected opens the menu for all of them, keeping them selected", async () => {
   await mount(union(defineBasicExtension(), defineBlockSelection(), defineBlockHandle()));
   await act(async () => {

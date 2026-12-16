@@ -468,6 +468,19 @@ describe("hardening", () => {
     expect(arrow().getAttribute("aria-expanded")).toBe("true");
   });
 
+  test("an empty toggle's arrow says so, open or folded, until a block goes inside", () => {
+    const { view, type, press } = page();
+    type("> summary");
+    const arrow = () => view.dom.querySelector("[data-slot=toggle-button]")!;
+    expect(arrow().hasAttribute("data-empty")).toBe(true);
+    press("Mod-Enter");
+    expect(arrow().hasAttribute("data-empty")).toBe(true);
+    press("Mod-Enter");
+    press("Enter");
+    type("inside");
+    expect(arrow().hasAttribute("data-empty")).toBe(false);
+  });
+
   test("toggle headings: `> ` on a heading, Enter goes inside, and folded, Enter starts the text after it", () => {
     const { view, type, press, doc } = page();
     type("## ");

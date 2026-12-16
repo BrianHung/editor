@@ -37,6 +37,12 @@ test("an empty image takes a link at once; its alt text comes from its toolbar a
   const editor = page.getByLabel("Image demo");
   const empty = editor.locator("[data-node=image][data-empty]");
   await empty.getByRole("button", { name: "Add an image" }).click();
+  // Clicked open, its first tab has focus but no ring; an arrow key shows it.
+  const upload = page.getByRole("tab", { name: "Upload" });
+  await expect(upload).toBeFocused();
+  expect(await upload.evaluate((el) => el.matches(":focus-visible"))).toBe(false);
+  await page.keyboard.press("ArrowRight");
+  expect(await page.getByRole("tab", { name: "Link" }).evaluate((el) => el.matches(":focus-visible"))).toBe(true);
   await page.getByRole("tab", { name: "Link" }).click();
   await expect(page.getByText("Paste a link that starts with https://.")).toBeHidden();
   const src = new URL("/images/leaf.svg", page.url()).href;

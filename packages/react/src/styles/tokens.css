@@ -238,6 +238,7 @@
     /* Unset, with a fallback: --editor-toggle-body-padding-block, above and below each line inside an open
        toggle, under its summary (--editor-list-item-padding-block, as an item's lines) */
     --editor-toggle-foreground: currentColor;
+    /* Unset, with a fallback: --editor-toggle-empty-foreground, the arrow of a toggle with nothing inside (--editor-toggle-foreground) */
     --editor-toggle-hover-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
     --editor-toggle-hover-duration: 20ms;
     --editor-toggle-duration: 150ms;

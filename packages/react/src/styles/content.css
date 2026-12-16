@@ -751,6 +751,9 @@
     inset-inline-end: calc(100% + var(--editor-toggle-list-gap, var(--editor-toggle-gap)));
     top: calc((1lh - var(--editor-toggle-size)) / 2 + var(--editor-toggle-offset-y) + var(--editor-list-item-padding-block));
   }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"][data-empty]) {
+    color: var(--editor-toggle-empty-foreground, var(--editor-toggle-foreground));
+  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-button"]:hover) {
     background: var(--editor-toggle-hover-background);
   }

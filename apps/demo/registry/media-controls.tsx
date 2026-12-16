@@ -252,6 +252,15 @@ export interface MediaPickerTab {
 }
 
 /**
+ * Opening, the picker's tab takes focus without a ring, as from a click (the browser draws one when
+ * focus comes from the text); an arrow or Tab press shows it.
+ */
+const focusTab = (popup: HTMLElement | null) => {
+  popup?.querySelector<HTMLElement>("[role=tab][aria-selected=true]")?.focus({ focusVisible: false } as FocusOptions);
+  return false;
+};
+
+/**
  * A media picker, flush under the block it is for and centred on it: tabs (Upload, Link…) over
  * their panels, in a Base UI popover that flips above the block or shifts along it when there is no
  * room. Escape or a click elsewhere closes it. `width` in pixels: 540 for images, 300 otherwise.
@@ -275,6 +284,7 @@ export function MediaPicker({
   className?: string;
 }) {
   const container = usePortalContainer();
+  const popup = useRef<HTMLDivElement>(null);
   return (
     <Popover.Root
       open={picker.open}
@@ -286,6 +296,8 @@ export function MediaPicker({
         <Popover.Positioner anchor={picker.anchor} side="bottom" align="center" sideOffset={0} collisionPadding={8} className="z-50">
           <Popover.Popup
             aria-label={label}
+            ref={popup}
+            initialFocus={() => focusTab(popup.current)}
             finalFocus={false}
             style={{ width: `min(var(--available-width), ${width}px)` }}
             className={cn("origin-(--transform-origin) p-0 font-editor text-sm", mediaSurface, className)}
