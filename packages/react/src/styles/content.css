@@ -96,12 +96,16 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote, aside) {
     margin-block: calc(var(--editor-block-gap) + var(--editor-block-padding-block)) var(--editor-block-padding-block);
   }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where(blockquote) {
+    margin-block: var(--editor-quote-margin-block, calc(var(--editor-block-gap) + var(--editor-block-padding-block)) var(--editor-block-padding-block));
+  }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre) {
     margin-block: var(--editor-code-block-margin-block, calc(var(--editor-block-gap) + var(--editor-block-padding-block)) var(--editor-block-padding-block));
     margin-inline-end: var(--editor-code-block-margin-inline-end, var(--editor-box-margin-inline, var(--editor-block-padding-inline)));
   }
 
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1, h2, h3, h4, h5, h6) {
+    margin-block-end: var(--editor-heading-margin-end, 0);
     font-weight: var(--editor-heading-weight);
     line-height: var(--editor-heading-line-height);
     /* Unset, a heading has its parent's spacing, the text's however that was set: a class of yours too. */
@@ -109,27 +113,33 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
     font-size: var(--editor-h1-size);
+    font-weight: var(--editor-h1-weight, var(--editor-heading-weight));
     line-height: var(--editor-h1-line-height, var(--editor-heading-line-height));
     margin-block-start: var(--editor-h1-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
     font-size: var(--editor-h2-size);
+    font-weight: var(--editor-h2-weight, var(--editor-heading-weight));
     margin-block-start: var(--editor-h2-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
     font-size: var(--editor-h3-size);
+    font-weight: var(--editor-h3-weight, var(--editor-heading-weight));
     margin-block-start: var(--editor-h3-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4) {
     font-size: var(--editor-h4-size);
+    font-weight: var(--editor-h4-weight, var(--editor-heading-weight));
     margin-block-start: var(--editor-h4-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5) {
     font-size: var(--editor-h5-size);
+    font-weight: var(--editor-h5-weight, var(--editor-heading-weight));
     margin-block-start: var(--editor-h5-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
     font-size: var(--editor-h6-size);
+    font-weight: var(--editor-h6-weight, var(--editor-heading-weight));
     margin-block-start: var(--editor-h6-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child) {
@@ -208,12 +218,29 @@
     padding: var(--editor-quote-padding);
     color: var(--editor-quote-foreground, inherit);
   }
+  /* A quote's rule drawn as a bar of its own, --editor-quote-bar-width wide (unset, the border is the
+     rule), with --editor-quote-bar-radius corners in --editor-quote-bar-color. */
+  @container editor-content not style(--editor-quote-bar-width: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote) {
+      position: relative;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(blockquote)::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: var(--editor-quote-bar-width);
+      border-radius: var(--editor-quote-bar-radius, 0);
+      background: var(--editor-quote-bar-color, currentColor);
+    }
+  }
 
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(strong) {
     font-weight: var(--editor-strong-weight, bolder);
   }
 
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
+    border: var(--editor-code-inline-border, none);
     border-radius: var(--editor-code-inline-radius);
     background: var(--editor-code-inline-background, var(--editor-code-background));
     color: var(--editor-code-foreground);
@@ -223,6 +250,7 @@
     line-height: var(--editor-code-inline-line-height, inherit);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre) {
+    border: var(--editor-code-block-border, none);
     border-radius: var(--editor-code-block-radius, var(--editor-radius));
     background: var(--editor-code-block-background, var(--editor-code-background));
     color: var(--editor-code-block-foreground, inherit);
@@ -237,6 +265,7 @@
     contain: inline-size;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
+    border: none;
     background: none;
     color: inherit;
     padding: 0;

@@ -198,9 +198,9 @@
   }
 
   /* The people menu doesn't mark what matched; the emoji menu does. */
-  .style-slack [role="listbox"][aria-label="People"] mark[data-slot="match"] {
-    background: none;
-    color: inherit;
+  .style-slack {
+    --editor-people-menu-match-background: none;
+    --editor-people-menu-match-color: currentColor;
   }
 
   /* Blocks in the text, as Slack's message box draws them. */
@@ -210,65 +210,42 @@
     --editor-composer-h3-size: 15px;
     --editor-composer-heading-weight: 900;
   }
-  .style-slack [data-slot="message-composer"] :is(h1, h2, h3) {
-    line-height: inherit;
-    margin-block: 0 4px;
+  .style-slack {
+    --editor-composer-heading-line-height: var(--editor-line-height);
+    --editor-composer-h1-margin-start: 0px;
+    --editor-composer-h2-margin-start: 15px;
+    --editor-composer-h3-margin-start: 15px;
+    --editor-composer-heading-margin-end: 4px;
+    --editor-composer-h3-weight: 700;
   }
-  .style-slack [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) > :is(h2, h3):not(:first-child) {
-    margin-block-start: 15px;
-  }
-  .style-slack [data-slot="message-composer"] h3 {
-    font-weight: 700;
-  }
-  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) blockquote {
-    position: relative;
-    margin-block: 4px;
-    border: 0;
-    padding-inline-start: 16px;
-  }
-  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) blockquote::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    width: 4px;
-    border-radius: 8px;
-    background: light-dark(#dddddd, #b9babd);
-  }
-  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) hr {
-    margin-block: 8px;
-    border-block-start-color: light-dark(rgb(94 93 96 / 0.45), rgb(121 124 129 / 0.5));
-  }
-  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) :is(pre, code) {
-    border: 1px solid light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13));
-    font-size: 12px;
-  }
-  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) pre {
-    margin-block: 4px;
-    border-radius: 4px;
-    padding: 8px;
-    line-height: 18px;
-  }
-  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) code {
-    border-radius: 3px;
-    padding: 2px 3px 1px;
-  }
-  .style-slack :is([data-slot="editor-content"]:where(:not([data-unstyled])), [data-slot="message-text"]) pre code {
-    border: 0;
-    padding: 0;
+
+  /* A quote 16px in past a 4px rounded bar; a divider 8px from what's around it; code 12px in a 1px
+     border, a block 4px apart on 18px lines padded 8px, code in a line 2px by 3px in. */
+  .style-slack {
+    --editor-quote-margin-block: 4px;
+    --editor-quote-border: none;
+    --editor-quote-padding: 0 0 0 16px;
+    --editor-quote-bar-width: 4px;
+    --editor-quote-bar-radius: 8px;
+    --editor-quote-bar-color: light-dark(#dddddd, #b9babd);
+    --editor-divider-margin-block: 8px;
+    --editor-divider: light-dark(rgb(94 93 96 / 0.45), rgb(121 124 129 / 0.5));
+    --editor-code-block-border: 1px solid light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13));
+    --editor-code-block-font-size: 12px;
+    --editor-code-block-margin-block: 4px;
+    --editor-code-block-radius: 4px;
+    --editor-code-block-padding-block: 8px;
+    --editor-code-block-padding-inline: 8px;
+    --editor-code-block-line-height: 18px;
+    --editor-code-inline-border: 1px solid light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13));
+    --editor-code-inline-font-size: 12px;
+    --editor-code-inline-radius: 3px;
+    --editor-code-inline-padding: 2px 3px 1px;
   }
 
   /* To-dos: Slack's messages have none, so a to-do's text lines up with a bullet's, the box 8px before it. */
-  .style-slack [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="checklist_item"] {
-    gap: 8px;
-    padding-inline-start: calc(var(--editor-list-indent) - 1em - 8px);
-  }
-
-  .style-slack [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] {
-    padding-inline-start: var(--editor-list-indent);
-  }
-
-  .style-slack [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] > .list-marker {
-    inset-inline-start: calc(var(--editor-list-indent) - 1em - 8px);
+  .style-slack {
+    --editor-checklist-gap: 8px;
+    --editor-checklist-inset: calc(var(--editor-list-indent) - 1em - 8px);
   }
 }

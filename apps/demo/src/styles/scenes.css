@@ -99,4 +99,41 @@
     background: var(--editor-broadcast-background);
     color: var(--editor-broadcast-foreground);
   }
+  .style-slack [data-slot="message-text"] blockquote {
+    position: relative;
+    margin-block: 4px;
+    border: 0;
+    padding-inline-start: 16px;
+  }
+  .style-slack [data-slot="message-text"] blockquote::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 4px;
+    border-radius: 8px;
+    background: light-dark(#dddddd, #b9babd);
+  }
+  .style-slack [data-slot="message-text"] hr {
+    margin-block: 8px;
+    border-block-start-color: light-dark(rgb(94 93 96 / 0.45), rgb(121 124 129 / 0.5));
+  }
+  .style-slack [data-slot="message-text"] :is(pre, code) {
+    border: 1px solid light-dark(rgb(29 28 29 / 0.13), rgb(232 232 232 / 0.13));
+    font-size: 12px;
+  }
+  .style-slack [data-slot="message-text"] pre {
+    margin-block: 4px;
+    border-radius: 4px;
+    padding: 8px;
+    line-height: 18px;
+  }
+  .style-slack [data-slot="message-text"] code {
+    border-radius: 3px;
+    padding: 2px 3px 1px;
+  }
+  .style-slack [data-slot="message-text"] pre code {
+    border: 0;
+    padding: 0;
+  }
 }
