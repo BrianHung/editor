@@ -61,7 +61,7 @@ interface Peer {
 /** A way to share one document: makes `count` peers of it. */
 export interface Binding {
   name: string;
-  /** Whether peers split and join blocks: false where the binding can't keep up with that. */
+  /** Whether peers split, join and format across blocks: false where the binding can't keep up with that. */
   blocks?: boolean;
   peers(count: number): Peer[];
 }
@@ -172,7 +172,8 @@ export const automerge: Binding = {
   name: "Automerge",
   // @automerge/prosemirror 0.2.0 loses block structure both ways: it draws another peer's delete
   // from a paragraph into a list item as deleting only the paragraph's part (the replica holds
-  // "Oree", the editor "O" and "Three"), and holds a list item split in two paragraphs as one.
+  // "Oree", the editor "O" and "Three"), holds a list item split in two paragraphs as one, and
+  // draws a mark across blocks into an invalid list.
   blocks: false,
   peers(count) {
     const { schema } = basicSchemaAdapter;
@@ -278,7 +279,8 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             break;
           }
           case "bold": {
-            const [from, to] = [pos(b), pos(c)].sort((x, y) => x - y);
+            let [from, to] = [pos(b), pos(c)].sort((x, y) => x - y) as [number, number];
+            if (binding.blocks === false) to = Math.min(to, doc.resolve(from).end());
             view.dispatch(view.state.tr.setSelection(TextSelection.between(doc.resolve(from!), doc.resolve(to!))));
             const strong = view.state.schema.marks.strong;
             if (strong) toggleMark(strong)(view.state, view.dispatch, view);
