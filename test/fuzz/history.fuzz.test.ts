@@ -14,9 +14,11 @@ import { type Action, fuzz, numbers, pick, random } from "./kit";
 // grouping that marks an edit the way an IME's is marked would take it past them. For each grouping,
 // with edits, pauses longer than the grouping's delay, undo and redo:
 //
+// - an IME's text goes in whole, as typed: past the limit, and unmarked in the suggest mode until
+//   its composition ends;
 // - with a limit, no edit but an IME's or an undo's takes the document past it, or further past;
-// - in the suggest mode, nothing typed survives rejecting every suggestion, and an undo leaves what
-//   rejecting gives as it was;
+// - in the suggest mode, nothing typed or composed survives rejecting every suggestion, and an undo
+//   leaves what rejecting gives as it was;
 // - undoing everything gives back the document the run started with.
 
 const START = "<p>One two</p><p>Three</p>";
@@ -73,13 +75,16 @@ async function execute(actions: Action[]) {
     } else if (kind === "undo") undo(view.state, view.dispatch, view);
     else if (kind === "redo") redo(view.state, view.dispatch, view);
     // An IME's text, which the view numbers from 1; the suggest mode records it once the view stops composing.
-    else if (kind === "compose") view.dispatch(view.state.tr.insertText("你").setMeta("composition", 1));
-    else EDITS[kind]?.(view.state, view.dispatch, view);
+    else if (kind === "compose") {
+      const typed = view.state.tr.insertText("你").doc;
+      view.dispatch(view.state.tr.insertText("你").setMeta("composition", 1));
+      if (!view.state.doc.eq(typed)) fail(kind, `the composed text went in as ${view.state.doc}, not as typed: ${typed}`);
+    } else EDITS[kind]?.(view.state, view.dispatch, view);
     await new Promise<void>((resolve) => queueMicrotask(resolve));
     view.state.doc.check();
 
     if (suggesting) {
-      if (/a/.test(rejected().textContent)) fail(kind, "typed text survives rejecting every suggestion");
+      if (/a|你/.test(rejected().textContent)) fail(kind, "typed text survives rejecting every suggestion");
       if (kind === "undo" && !rejected().eq(before.rejected)) fail(kind, "an undo changed what rejecting gives");
     } else if (kind !== "compose" && kind !== "undo" && kind !== "redo") {
       const characters = characterCountOf(view.state).characters;

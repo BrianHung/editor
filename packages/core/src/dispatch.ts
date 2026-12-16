@@ -1,6 +1,7 @@
 import type { Transaction, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { facets, facetValue } from "./facet";
+import { historyComposition } from "./history";
 import { recordTransactions } from "./listen";
 
 // How a view applies a transaction: through the dispatch filters, recorded for the listeners, then shown.
@@ -12,7 +13,7 @@ export function filterDispatch(state: EditorState, tr: Transaction): Transaction
     next = filter(next, state);
     if (!next) return null;
   }
-  return next;
+  return historyComposition(next);
 }
 
 /** A view's `dispatchTransaction`: filter the transaction, apply it, log it for the listeners, show it. */

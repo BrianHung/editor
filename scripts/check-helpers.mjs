@@ -17,7 +17,7 @@ const rules = [
   { form: /["']addToHistory["']/, use: "skipHistory(tr) or skipsHistory(tr) from @editor-components/core" },
   {
     form: /(get|set)Meta\(\s*["']composition["']/,
-    use: "imeCompositionOf(tr) for an IME's text, or setUndoGroup and undoGroupOf for an undo group, from @editor-components/core: the meta means both",
+    use: "imeCompositionOf(tr) for an IME's text, or setUndoGroup and undoGroupOf for an undo group, from @editor-components/core: the view owns the meta",
     registry: true,
   },
   { form: /\.deletedAfter\b/, use: "mapPos(pos, mapping) or mapPosOrNull from @editor-components/core" },

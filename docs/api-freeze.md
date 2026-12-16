@@ -358,6 +358,13 @@ hand-written form outside core.
 | emoji | ties broken by the search engine's order | `EmojiCompletionsOptions.rank: EmojiRanking` (`"common"`, `"shortest"`, a list of shortcodes), `EmojiCompletionsOptions.keywords: EmojiKeywords`; `useEmojiCompletions` and the registry's `EmojiMenu` take both | How an app orders its `:` list is its data, not a special case: a chat app lists the shortest shortcode first, another app its own order, and finds emoji by words the data lacks. |
 | extensions/flat-list | Shift-Tab on a line in an item's body took the blocks after it out beside it | the item splits there: the line becomes an item of the same kind beside it, the blocks after it nested under it | An outdented block takes what came after it as its children, as Notion's does, without a new item of their own. |
 
+### Audit 27
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `setUndoGroup` wrote ProseMirror's `composition` meta, so a grouping that placed an IME's edit wrote over the view's number | `setUndoGroup` and `undoGroupOf` use a meta of their own; core's `filterDispatch` hands the group to prosemirror-history only on a transaction no IME made | Under `undoGrouping.burst` or `typing`, an IME's text was cut by the character limit and suggested mid-composition: the second time one meta's two meanings collided. Now no one but the view writes `composition`, and the history fuzz's `compose` step checks the text goes in whole and unmarked. |
+| extensions/history | a grouping placed a transaction appended to another (the suggest mode's record of a composition) | appended transactions stay in the step of the one they follow | prosemirror-history keeps them together; a `"split"` broke the composition's undo in two. |
+
 ## Kept
 
 | Package | Name | Reason |
