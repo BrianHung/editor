@@ -18,7 +18,7 @@ interface EmojiMatch {
     ] | null;
     record: EmojiRecord;
 }
-type EmojiRanking = "common" | "shortest" | readonly string[];
+type EmojiRank = "common" | "shortest" | readonly string[];
 type EmojiKeywords = Readonly<Record<string, readonly string[]>>;
 interface EmojiCompletion extends Completion {
     emoji?: EmojiMatch | undefined;
@@ -27,7 +27,7 @@ interface EmojiCompletionsOptions {
     limit?: number | undefined;
     minQuery?: number | undefined;
     matchBy?: "shortcode" | "search" | undefined;
-    rank?: EmojiRanking | undefined;
+    rank?: EmojiRank | undefined;
     keywords?: EmojiKeywords | undefined;
 }
 declare function defineEmojiCompletions(options?: EmojiCompletionsOptions): _editor_components_core.Extension<never, never>;
@@ -36,7 +36,7 @@ interface EmojiOptions {
     lazy?: boolean | undefined;
 }
 declare function defineEmoji({ store, lazy }?: EmojiOptions): _editor_components_core.Extension<never, never>;
-export { type EmojiCompletion, type EmojiCompletionsOptions, type EmojiKeywords, type EmojiMatch, type EmojiOptions, type EmojiRanking, defineEmoji, defineEmojiCompletions, insertEmoji };
+export { type EmojiCompletion, type EmojiCompletionsOptions, type EmojiKeywords, type EmojiMatch, type EmojiOptions, type EmojiRank, defineEmoji, defineEmojiCompletions, insertEmoji };
 
 // ./react
 import { EmojiCompletionsOptions } from "@editor-components/emoji";

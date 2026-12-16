@@ -45,6 +45,29 @@ export function booleanBundles(text: string, max: number): BooleanBundle[] {
   return found;
 }
 
+/** Type arguments that name keys of a type rather than values of one: `Omit<Props, "onClick">`. */
+const KEY_TYPES = new Set(["Pick", "Omit", "Exclude", "Extract"]);
+
+/**
+ * Each string value of a union in a declaration file written in camelCase rather than kebab-case
+ * (`"atCaret"`, not `"at-caret"`), leaving out keys named by `Pick`, `Omit` and indexed access.
+ */
+export function camelCaseValues(text: string): { line: number; value: string }[] {
+  const source = parse("api.d.ts", text);
+  const found: { line: number; value: string }[] = [];
+  walk(source, (node) => {
+    if (!ts.isLiteralTypeNode(node) || !ts.isStringLiteral(node.literal) || !/^[a-z]+[A-Z]/.test(node.literal.text)) return;
+    if (!ts.isUnionTypeNode(node.parent)) return;
+    for (let at: ts.Node = node.parent; !ts.isSourceFile(at); at = at.parent) {
+      if (ts.isIndexedAccessTypeNode(at)) return;
+      const name = ts.isTypeReferenceNode(at) ? at.typeName : ts.isExpressionWithTypeArguments(at) ? at.expression : null;
+      if (name && ts.isIdentifier(name) && KEY_TYPES.has(name.text)) return;
+    }
+    found.push({ line: lineOf(source, node), value: node.literal.text });
+  });
+  return found;
+}
+
 export interface Found {
   readonly line: number;
   readonly code: string;

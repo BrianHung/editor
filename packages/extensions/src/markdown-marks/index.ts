@@ -11,11 +11,11 @@ export interface MarkdownMarksOptions {
    */
   delimiters?: Readonly<Record<string, string>> | undefined;
   /**
-   * When they show: `"always"` (the default), around every marked run; or `"atCaret"`, only around
+   * When they show: `"always"` (the default), around every marked run; or `"at-caret"`, only around
    * the runs the caret is in or beside (or the selection touches), as a composer that hides its
    * Markdown until you edit it does.
    */
-  show?: "always" | "atCaret" | undefined;
+  show?: "always" | "at-caret" | undefined;
 }
 
 const DELIMITERS: Readonly<Record<string, string>> = { strong: "**", em: "*", code: "`", strike: "~~" };
@@ -112,11 +112,11 @@ function atCaret(delimiters: Readonly<Record<string, string>>) {
 
 /**
  * The Markdown around marked text kept in sight, as a plain-text composer shows it: `**bold**`,
- * `*italic*`, `` `code` ``, `~~struck~~`, each still drawn in its mark; with `show: "atCaret"`, only
+ * `*italic*`, `` `code` ``, `~~struck~~`, each still drawn in its mark; with `show: "at-caret"`, only
  * around the text being edited. The delimiters are `[data-slot="editor-markdown-mark"]` decorations
  * with a `data-edge`, never text to select, copy or delete; the document and what it serializes to
  * are unchanged.
  */
 export function defineMarkdownMarks({ delimiters = DELIMITERS, show = "always" }: MarkdownMarksOptions = {}) {
-  return definePlugin(show === "atCaret" ? atCaret(delimiters) : always(delimiters));
+  return definePlugin(show === "at-caret" ? atCaret(delimiters) : always(delimiters));
 }

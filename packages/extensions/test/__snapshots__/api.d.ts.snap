@@ -626,7 +626,7 @@ export { type ColorMarkdownOptions, defineBlockquoteMarkdown, defineBoldMarkdown
 import * as _editor_components_core from "@editor-components/core";
 interface MarkdownMarksOptions {
     delimiters?: Readonly<Record<string, string>> | undefined;
-    show?: "always" | "atCaret" | undefined;
+    show?: "always" | "at-caret" | undefined;
 }
 declare function defineMarkdownMarks({ delimiters, show }?: MarkdownMarksOptions): _editor_components_core.Extension<never, never>;
 export { type MarkdownMarksOptions, defineMarkdownMarks };

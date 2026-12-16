@@ -23,7 +23,7 @@ test("marked text shows its Markdown, nested as written, kept up as marks change
 
 test("at the caret, only the runs it is in or beside show theirs, and only the marks asked for", () => {
   const { view, select } = (current = setup(
-    union(defineBasicExtension(), defineMarkdownMarks({ delimiters: { strong: "**", em: "*" }, show: "atCaret" })),
+    union(defineBasicExtension(), defineMarkdownMarks({ delimiters: { strong: "**", em: "*" }, show: "at-caret" })),
     "<p>a <strong>b <em>c</em></strong> <code>d</code></p><p><em>e</em></p>",
   ));
   const shown = () => view.dom.textContent;

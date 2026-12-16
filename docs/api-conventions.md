@@ -433,6 +433,10 @@ state (`scripts/check-data-attrs.mjs`): a new element is named with `data-node` 
   composer's key behaviours are: `union(defineCodeBlock(), leaveCodeOnTripleEnter())`. An options
   interface has at most three boolean fields (`scripts/check-api.mjs`); a set of named behaviours
   is a list (`defineTypography({ rules })`).
+- A string value an option takes is kebab-case, as a `data-*` attribute that reflects it is:
+  `show: "at-caret"`, `edit: "in-place"`, `"day-month-year"`. A single word is lowercase. A type is
+  named for one value of it (`EmojiRank`, as `rank` takes it). `scripts/check-api.mjs` refuses a
+  camelCase value in any published union.
 - Node and mark names are ProseMirror's own where one exists (`paragraph`, `strong`, `code_block`,
   `bullet_list`), so documents stay portable. Node and mark names and their attributes are stored in
   documents, so they are part of the public API: renaming one is a breaking change.
