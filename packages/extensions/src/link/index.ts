@@ -4,6 +4,7 @@ import { Fragment, type MarkType, type Node, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { canMark } from "../utils/marks";
+import { withTyped } from "../utils/rules";
 import { markType } from "../utils/schema";
 import { isSafeURL } from "./url";
 
@@ -188,17 +189,17 @@ const autolinkRule = (type: MarkType) =>
   new InputRule(
     // A line break or other inline node before the address reads as `\ufffc`.
     /(?:^|[\s(\ufffc])((?:https?:\/\/|www\.)[^\s<>\ufffc]+)\s$/i,
-    (state, match, start, end) => {
-      const typed = match[1];
-      if (!typed) return null;
-      const url = trimURL(typed);
+    (state, match, start, end, typed) => {
+      const address = match[1];
+      if (!address) return null;
+      const url = trimURL(address);
       const href = normalizeHref(url);
-      // The rule fires on the space, which isn't in the document yet: the address ends just before it.
-      const space = start + match[0].length - 1;
-      const from = space - typed.length;
+      const { tr, to: space } = withTyped(state, match, start, end, typed);
+      // The address ends just before the space.
+      const from = space - 1 - address.length;
       const to = from + url.length;
-      if (!href || from >= to || state.doc.rangeHasMark(from, to, type) || !canMark(state.doc, from, to, type)) return null;
-      return state.tr.insertText(match[0].slice(-1), space, end).addMark(from, to, type.create({ href }));
+      if (!href || from >= to || tr.doc.rangeHasMark(from, to, type) || !canMark(tr.doc, from, to, type)) return null;
+      return tr.addMark(from, to, type.create({ href }));
     },
     { inCodeMark: false },
   );

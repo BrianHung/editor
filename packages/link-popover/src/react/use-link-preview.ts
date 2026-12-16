@@ -1,6 +1,6 @@
 import { isDOMElement, isDOMNode } from "@editor-components/core";
-import { type LinkPreviewTarget, previewTargetAt } from "@editor-components/link-popover";
-import { previewTargetOf } from "#internal";
+import { isLinkEditorOpen, type LinkPreviewTarget, previewTargetAt } from "@editor-components/link-popover";
+import { linkPopoverTarget, previewTargetOf } from "#internal";
 import { elementAnchor, rangeAnchor, useEditorState, useEditorView, useFocusChange, type VirtualAnchor } from "@editor-components/react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
@@ -164,11 +164,18 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
   const selection = focused ? selected : null;
   useEffect(() => dispatch({ type: "select", target: selection }), [selection]);
 
-  // Text selected over the pointer's link has its toolbar up: the card waits, as Notion's does.
+  // Text selected over the pointer's link has its toolbar up, and the link popover's own link has
+  // the popover: the card waits, as Notion's does. One card for a link at a time.
+  const popoverRange = useEditorState((state) => {
+    const range = linkPopoverTarget(state);
+    // At a resting cursor the popover shows only while the text has focus; an edit shows regardless.
+    return range && (focused || isLinkEditorOpen(state)) ? `${range.from}:${range.to}` : "";
+  });
   const selectedRange = useEditorState(({ selection }) => (selection.empty ? "" : `${selection.from}:${selection.to}`));
+  const covering = popoverRange || selectedRange;
   const uncovered = (preview: Preview | null): Preview | null => {
-    if (!selectedRange || !preview || preview.source === SELECTION) return preview;
-    const [from = 0, to = 0] = selectedRange.split(":").map(Number);
+    if (!covering || !preview || preview.source === SELECTION) return preview;
+    const [from = 0, to = 0] = covering.split(":").map(Number);
     const { target } = preview;
     const [start, end] = target.kind === "link" ? [target.from, target.to] : [target.pos, target.pos + 1];
     return start < to && end > from ? null : preview;

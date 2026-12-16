@@ -19,12 +19,16 @@ const markType = (schema: Schema, type: MarkType | string): MarkType | undefined
 /** Whether `attrs` has every attribute in `want`. */
 const hasAttrs = (attrs: Attrs, want?: Attrs | null) => !want || Object.entries(want).every(([k, v]) => attrs[k] === v);
 
-/** prosemirror-commands' `toggleMark`, for a mark type or its name. */
+/**
+ * prosemirror-commands' `toggleMark`, for a mark type or its name. On a selection only partly marked
+ * it adds the mark to all of it, as Google Docs and Notion do: it takes the mark off only where
+ * `isActive` says it is on, the whole selection.
+ */
 export const toggleMark =
   (type: MarkType | string, attrs?: Attrs | null, options?: Parameters<typeof pmToggleMark>[2]): Command =>
   (state, dispatch) => {
     const mark = markType(state.schema, type);
-    return !!mark && pmToggleMark(mark, attrs, options)(state, dispatch);
+    return !!mark && pmToggleMark(mark, attrs, { removeWhenPresent: false, ...options })(state, dispatch);
   };
 
 /** prosemirror-commands' `setBlockType`, for a node type or its name. */
@@ -133,12 +137,30 @@ export const clearFormatting: Command = (state, dispatch) => {
   return true;
 };
 
-/** Whether `mark` is in the selection, or stored at the cursor. */
+/**
+ * Whether `mark` is on all of the selection, or stored at the cursor: on every inline node in each
+ * range that can take it, but for whitespace, as prosemirror-commands' `toggleMark` reads it with
+ * `removeWhenPresent: false`. A selection only partly marked doesn't have it.
+ */
 function isMarkActive(state: EditorState, mark: MarkType, attrs?: Attrs): boolean {
-  const { from, to, empty, $from } = state.selection;
-  const matches = (marks: readonly { type: MarkType; attrs: Attrs }[]) => marks.some((m) => m.type === mark && hasAttrs(m.attrs, attrs));
-  if (empty) return matches(state.storedMarks ?? $from.marks());
-  return state.doc.rangeHasMark(from, to, mark) && (!attrs || matches(state.doc.resolve(from + 1).marks()));
+  const { empty, $from, ranges } = state.selection;
+  const has = (marks: readonly { type: MarkType; attrs: Attrs }[]) => marks.some((m) => m.type === mark && hasAttrs(m.attrs, attrs));
+  if (empty) return has(state.storedMarks ?? $from.marks());
+  let any = false;
+  let all = true;
+  for (const range of ranges) {
+    const [from, to] = [range.$from.pos, range.$to.pos];
+    state.doc.nodesBetween(from, to, (node, pos, parent) => {
+      if (!all) return false;
+      if (!node.isInline || !parent?.type.allowsMarkType(mark)) return true;
+      if (node.isText && /^\s*$/.test(node.textBetween(Math.max(0, from - pos), Math.min(node.nodeSize, to - pos)))) return false;
+      any = true;
+      if (!has(node.marks)) all = false;
+      return false;
+    });
+  }
+  // Only whitespace selected: whether any of it has the mark, which the toggle then takes off.
+  return any ? all : ranges.some((r) => state.doc.rangeHasMark(r.$from.pos, r.$to.pos, mark));
 }
 
 /** Whether every selected textblock is `node`, with `attrs`. */

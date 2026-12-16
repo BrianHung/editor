@@ -31,6 +31,32 @@ test("Markdown as you type, in a real browser", async ({ page }) => {
   await expect(text.locator("[data-list-kind] code")).toHaveText("code");
 });
 
+test("Markdown that arrives in one go (an autocorrected word, an IME commit) converts, and undo and redo walk it back and forth cleanly", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const text = await atEnd(page);
+  const before = await text.textContent();
+  const blocks = await text.locator(":scope > *").count();
+  // As the browser inserts an autocorrected word: one input event for all of it.
+  const insert = (chunk: string) => page.evaluate((t) => document.execCommand("insertText", false, t), chunk);
+  await page.keyboard.type("make ");
+  await insert("**this bold**");
+  await page.keyboard.type(" see ");
+  await insert("www.example.com ");
+  await page.keyboard.press("Enter");
+  await insert("```");
+  await insert(" ");
+  await page.keyboard.type("let a = 1");
+  await expect(text.locator("strong")).toHaveText("this bold");
+  await expect(text.getByRole("link", { name: "www.example.com" })).toHaveAttribute("href", "https://www.example.com");
+  await expect(text.locator("pre").last()).toContainText("let a = 1");
+  for (const keys of ["ControlOrMeta+z", "ControlOrMeta+Shift+z", "ControlOrMeta+z"]) for (let i = 0; i < 20; i++) await page.keyboard.press(keys);
+  expect(errors).toEqual([]);
+  await expect(text).toHaveText(before ?? "");
+  await expect(text.locator(":scope > *")).toHaveCount(blocks);
+  await expect(text.locator("strong", { hasText: "this bold" })).toHaveCount(0);
+});
+
 test("to-dos continue on Enter, end on an empty one, and tick on a click", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("[] first");
@@ -124,6 +150,16 @@ test("the toolbar floats over the selection and toggles bold", async ({ page }) 
   await bold.click();
   await expect(bold).toHaveAttribute("aria-pressed", "true");
   await expect(text.locator("strong")).toHaveText("bold");
+  await page.keyboard.press("ControlOrMeta+b");
+  await expect(text.locator("strong")).toHaveCount(0);
+
+  // Partly bold is not bold: the button is off, and ⌘B bolds all of it, as Google Docs and Notion do.
+  await bold.click();
+  for (let i = 0; i < 2; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await expect(bold).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("ControlOrMeta+b");
+  await expect(text.locator("strong")).toHaveText("s bold");
+  await expect(bold).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("ControlOrMeta+b");
   await expect(text.locator("strong")).toHaveCount(0);
 
