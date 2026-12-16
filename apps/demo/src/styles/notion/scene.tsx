@@ -29,6 +29,7 @@ import { PageComments, type Threads } from "./comments";
 import { NOTION_MENTIONS, NotionMenus } from "./menus";
 import { NotionPageMenu } from "./page-menu";
 import { NotionToolbar } from "./toolbar";
+import { NOTION_EMOJI_KEYWORDS, NOTION_EMOJI_RANK } from "./emoji";
 
 const INK = ld("#2c2c2b", "#f0efed");
 const MUTED = ld("#7d7a75", "#9b9b9b");
@@ -51,9 +52,11 @@ const page = definePage({
   title: "New page",
   lists: "flat",
   blockKeys: { tabNests: true },
-  // Typing undoes in bursts; each other edit, a Backspace that lifts an item included, on its own,
-  // so undo reaches further back, as Notion's does.
-  history: { group: "typing", depth: 1000 },
+  // Edits in quick succession at one place undo together, two quick Backspaces that lift an item
+  // included; paced ones undo one at a time. Undo reaches far back, as Notion's does.
+  history: { group: "nearby", depth: 1000 },
+  // Tab in code inserts a tab, as Notion's does.
+  codeBlock: { indentUnit: "\t" },
   palette,
 });
 const extension = union(page, defineComments());
@@ -113,8 +116,8 @@ export function NotionScene() {
             <PageHeader />
             <PageEditor.Content className="pb-24" />
             <BlockHandle palette={palette} onComment={commentOnBlock(comment)} moveRows={false} lastEdited={lastEdited} />
-            {/* Notion's `:` is a grid of emoji alone, three rows of twelve, found by name and keyword. */}
-            <EmojiMenu columns={12} limit={36} matchBy="search" />
+            {/* Notion's `:` is a grid of emoji alone, three rows of twelve, found by name and keyword, in its order. */}
+            <EmojiMenu columns={12} limit={36} matchBy="search" rank={NOTION_EMOJI_RANK} keywords={NOTION_EMOJI_KEYWORDS} />
             <NotionToolbar onComment={comment} />
             <CommentPopover
               open={commenting}

@@ -2,6 +2,7 @@ import { defineAutocomplete, openCompletion } from "@editor-components/autocompl
 import { setCodeBlock } from "@editor-components/code-block";
 import { continueListOnSend, defineComposer, editLastOnArrowUp, newLineOnShiftEnter, sendMessage, sendOnEnter } from "@editor-components/composer";
 import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
+import { defineEmojiCompletions } from "@editor-components/emoji";
 import { toggleCode } from "@editor-components/extensions/code";
 import { defineHeading } from "@editor-components/extensions/heading";
 import { defineHorizontalRule } from "@editor-components/extensions/horizontal-rule";
@@ -35,10 +36,10 @@ import {
   ToolbarSeparator,
   toolbarButton,
 } from "@/components/ui/formatting-toolbar";
-import { openLink } from "@/components/ui/link-popover";
 import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
 import type { StyleComposerProps } from "../style";
+import { SlackLinkDialog } from "./link-dialog";
 import { loadDirectory, SlackMenus, slackSource } from "./menus";
 
 /** Where the box's files go: your storage; here, the page keeps each as a blob: URL. */
@@ -61,6 +62,8 @@ export function slackMessage() {
     toggleCode.bind(["Mod-Shift-c"]),
     setCodeBlock.bind(["Mod-Alt-Shift-c"]),
     defineAutocomplete({ sources: [slackSource] }),
+    // `:smi` offers smile, smirk, smiley: Slack lists the shortest shortcode first.
+    defineEmojiCompletions({ rank: "shortest" }),
     // Backspace after a mention turns it back into its text, less a letter, and opens the list on it.
     withPriority(
       defineKeymap({
@@ -137,6 +140,7 @@ export function SlackComposer({ placeholder = "Message #general", onSend, onEdit
                 </MessageComposer.End>
               </MessageComposer.Footer>
               <SlackMenus />
+              <SlackLinkDialog />
               <NewLineHint />
               {children}
             </MessageComposer>
@@ -187,7 +191,7 @@ function Formatting() {
         trigger={() => <EditorIcons.paragraph className="size-(--editor-toolbar-icon-size)" />}
       />
       <ToolbarSeparator />
-      <LinkButton onLink={openLink} />
+      <LinkButton onLink={(view) => editLink(view.state, view.dispatch, view)} />
       <BlockTypeButton id="numbered-list" label="Ordered list" />
       <BlockTypeButton id="bulleted-list" />
       <ToolbarSeparator />

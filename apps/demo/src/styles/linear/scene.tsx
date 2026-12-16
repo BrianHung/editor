@@ -1,6 +1,7 @@
 import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
 import { leaveCodeOnTripleEnter } from "@editor-components/code-block";
 import { union } from "@editor-components/core";
+import type { EmojiKeywords } from "@editor-components/emoji";
 import { Editor } from "@editor-components/react";
 import { type ReactNode, useState } from "react";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
@@ -25,11 +26,36 @@ import { LinearMenus, linearMentions } from "./menus";
 // Enter on two blank lines at a code block's end leaves it, and Backspace leaves a heading that opens the description one.
 const page = union(
   // A quote goes on line by line until an empty one, as Linear's does.
-  definePage({ blockSelection: false, quoteTrigger: ">", quoteEnter: "continue", blockKeys: { keepFirstHeading: true }, palette }),
+  // A code block starts as plain text, made by ``` and a space, which it takes, as Linear's is.
+  definePage({
+    blockSelection: false,
+    quoteTrigger: ">",
+    quoteEnter: "continue",
+    blockKeys: { keepFirstHeading: true },
+    codeBlock: { defaultLanguage: "", fenceOn: "space" },
+    palette,
+  }),
   leaveCodeOnTripleEnter(),
   linearMentions,
   linearKeys,
 );
+
+/** The faces Linear's `:` list offers first, in its order (`:smi` shows these twelve), and a word it finds one by that the data lacks. */
+const LINEAR_EMOJI_RANK = [
+  "smiley",
+  "smile",
+  "slightly_smiling_face",
+  "grinning",
+  "sweat_smile",
+  "wink",
+  "blush",
+  "smirk",
+  "smiley_cat",
+  "smile_cat",
+  "smirk_cat",
+  "smiling_imp",
+];
+const LINEAR_EMOJI_KEYWORDS: EmojiKeywords = { wink: ["smile"] };
 
 const PLACEHOLDER = "Leave a comment…";
 
@@ -75,8 +101,8 @@ export function LinearScene() {
               <PageEditor.Root defaultContent={DESCRIPTION} extension={page}>
                 <PageEditor.Content aria-label="Issue description" />
                 <BlockHandle palette={palette} />
-                {/* Linear's `:` list: twelve rows, found by name and keyword. */}
-                <EmojiMenu limit={12} matchBy="search" />
+                {/* Linear's `:` list: twelve rows, found by name and keyword, in its order. */}
+                <EmojiMenu limit={12} matchBy="search" rank={LINEAR_EMOJI_RANK} keywords={LINEAR_EMOJI_KEYWORDS} />
                 <LinearToolbar />
                 <PageEditor.Controls mediaBreakout={false} />
                 <LinearMenus />

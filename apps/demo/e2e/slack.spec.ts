@@ -130,8 +130,11 @@ test("Slack: *bold* is bold and unfolds the formatting; each tooltip names the k
   await box.click();
   await page.keyboard.press(lineEnd);
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  // ⌘⇧U opens Slack's "Add link" dialog, the selected text in it.
   await page.keyboard.press("ControlOrMeta+Shift+u");
-  const field = page.getByRole("textbox", { name: "Link" });
+  const dialog = page.getByRole("dialog", { name: "Add link" });
+  await expect(dialog.getByRole("textbox", { name: "Text" })).toHaveValue("docs");
+  const field = dialog.getByRole("textbox", { name: "Link" });
   await expect(field).toBeFocused();
   await field.fill("example.com");
   await page.keyboard.press("Enter");
