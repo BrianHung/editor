@@ -1,6 +1,6 @@
 // .
 import * as react from "react";
-import { ComponentProps, ReactNode, DependencyList, ComponentType, MouseEventHandler, Ref, RefCallback, ReactElement, JSX, ComponentPropsWithRef } from "react";
+import { ComponentProps, ReactNode, DependencyList, ComponentType, MouseEventHandler, RefCallback, ReactElement, JSX, ComponentPropsWithRef } from "react";
 import { EditorMode, Extension, Content as Content$1, Priority, Compartment, EffectType, TransactionUpdate, KeyBindings } from "@editor-components/core";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
@@ -104,7 +104,10 @@ interface FieldKeyEvent {
     readonly currentTarget: EventTarget & Element;
 }
 declare function fieldKeyDown<E extends FieldKeyEvent>(user: ((event: E) => void) | undefined, own: (event: E) => void, pass?: (event: E) => void): (event: E) => void;
-declare function useMergedRef<T>(own: Ref<T> | undefined, passed: Ref<T> | undefined): RefCallback<T>;
+type SetRef<T> = RefCallback<T> | {
+    current: T | null;
+} | null | undefined;
+declare function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T>;
 type PartTag = keyof JSX.IntrinsicElements;
 type RenderProp<T extends PartTag = PartTag> = ReactElement | ((props: ComponentPropsWithRef<T>) => ReactElement);
 type PartProps<T extends PartTag> = ComponentPropsWithRef<T> & {
