@@ -41,17 +41,21 @@ export const closeCompletion: Command = (state, dispatch) => {
 };
 
 /**
- * Move the highlight by one option, or by a page, down (1) or up (-1). By one, it wraps from the
- * last to the first, through the close option where the list has one.
+ * Move the highlight by one option, a row or a page, down (1) or up (-1). By one, it wraps from the
+ * last to the first, through the close option where the list has one; a row is one option in a
+ * list, and a grid's (`setCompletionList`'s `columns`) stops at its edges, as a page does.
  */
-export function moveCompletionHighlight(dir: -1 | 1, by: "option" | "page" = "option"): Command {
+export function moveCompletionHighlight(dir: -1 | 1, by: "option" | "row" | "page" = "option"): Command {
   return (state, dispatch) => {
-    const open = key.getState(state)?.open;
+    const value = key.getState(state);
+    const open = value?.open;
     if (!open) return false;
     const count = open.options.length + (open.closeOption ? 1 : 0);
     if (!count) return true;
-    let index = open.highlighted + dir * (by === "page" ? 8 : 1);
-    index = by === "page" ? Math.max(0, Math.min(count - 1, index)) : (index + count) % count;
+    const columns = by === "row" ? (value.list?.columns ?? 1) : 1;
+    const step = by === "page" ? 8 : columns;
+    let index = open.highlighted + dir * step;
+    index = step > 1 ? Math.max(0, Math.min(count - 1, index)) : (index + count) % count;
     dispatch?.(ui(state, highlightEffect.of(index)));
     return true;
   };
@@ -147,6 +151,11 @@ export interface CompletionListOptions {
   ownKeys?: boolean | undefined;
   /** The listbox's accessible name, its `aria-label`, for announcements to say: "Blocks, 12 results". */
   label?: string | undefined;
+  /**
+   * How many options a row holds, for a list laid out as a grid (emoji, 12 to a row): ↑ and ↓ then
+   * move a row, ← and → an option. 1, a list, by default.
+   */
+  columns?: number | undefined;
 }
 
 /**
@@ -155,11 +164,11 @@ export interface CompletionListOptions {
  * mounted over. `Autocomplete.List` does this; a list of your own calls it.
  */
 export const setCompletionList =
-  (id: string | null, { ifCurrent, ownKeys = false, label }: CompletionListOptions = {}): Command =>
+  (id: string | null, { ifCurrent, ownKeys = false, label, columns = 1 }: CompletionListOptions = {}): Command =>
   (state, dispatch) => {
     const value = key.getState(state);
     if (!value) return false;
-    if (id !== null) dispatch?.(ui(state, listEffect.of({ id, ownKeys, label })));
+    if (id !== null) dispatch?.(ui(state, listEffect.of({ id, ownKeys, label, columns })));
     else if (ifCurrent === undefined ? value.list : value.list?.id === ifCurrent || value.under.some((l) => l.id === ifCurrent))
       dispatch?.(ui(state, listGoneEffect.of(ifCurrent ?? null)));
     else return false;

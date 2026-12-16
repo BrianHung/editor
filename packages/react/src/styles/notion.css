@@ -131,6 +131,9 @@
     --editor-menu-icon-foreground: light-dark(#383836, #e6e5e3);
     --editor-menu-item-icon-size: 20px;
     --editor-menu-item-height: 32px;
+    /* The `:` grid, twelve emoji to a row */
+    --editor-menu-emoji-cell-size: 32px;
+    --editor-menu-emoji-cell-glyph-size: 24px;
     --editor-menu-item-spacing: 1px;
     --editor-menu-item-padding-x: 8px;
     --editor-menu-item-gap: 8px;

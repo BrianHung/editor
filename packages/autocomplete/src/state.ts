@@ -20,6 +20,8 @@ export interface List {
   ownKeys: boolean;
   /** Its accessible name, which announcements read. */
   label: string | undefined;
+  /** How many options a row holds: more than one in a grid, where ↑ ↓ move a row and ← → an option. */
+  columns: number;
 }
 
 /** The plugin's state: the sources and where each is, and the list on screen. */

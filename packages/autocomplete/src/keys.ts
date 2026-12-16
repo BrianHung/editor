@@ -21,6 +21,12 @@ const whileOpen =
   (state, dispatch, view) =>
     !!openList(state) && (ownsKeys(state) || command(state, dispatch, view));
 
+/** Run `command` while a grid is open: a list with more than one option to a row. */
+const inGrid =
+  (command: Command): Command =>
+  (state, dispatch, view) =>
+    (key.getState(state)?.list?.columns ?? 1) > 1 && whileOpen(command)(state, dispatch, view);
+
 /** Run `command` while a list is open whose keys are the plugin's, and its options give submenu keys. */
 const withSubmenuKeys =
   (command: Command): Command =>
@@ -32,12 +38,14 @@ const command = (name: string, keys: readonly string[], fallback: Command): Name
 /**
  * The open list's keys as named commands, bound above the editor's own as CodeMirror's
  * `completionKeymap` is: `start`, `next`, `previous`, `nextPage`, `previousPage`, `pick`, `close`,
- * `openSubmenu`, `closeSubmenu` and `keepCaret`.
+ * `openSubmenu`, `closeSubmenu`, `keepCaret`, and in a grid `nextInRow` and `previousInRow`.
  */
 export const completionKeys = {
   start: command("startCompletion", ["Ctrl-Space"], (state, dispatch, view) => !openList(state) && openCompletion(state, dispatch, view)),
-  next: command("nextCompletion", ["ArrowDown"], whileOpen(moveCompletionHighlight(1))),
-  previous: command("previousCompletion", ["ArrowUp"], whileOpen(moveCompletionHighlight(-1))),
+  next: command("nextCompletion", ["ArrowDown"], whileOpen(moveCompletionHighlight(1, "row"))),
+  previous: command("previousCompletion", ["ArrowUp"], whileOpen(moveCompletionHighlight(-1, "row"))),
+  nextInRow: command("nextCompletionInRow", ["ArrowRight"], inGrid(moveCompletionHighlight(1))),
+  previousInRow: command("previousCompletionInRow", ["ArrowLeft"], inGrid(moveCompletionHighlight(-1))),
   nextPage: command("nextCompletionPage", ["PageDown"], whileOpen(moveCompletionHighlight(1, "page"))),
   previousPage: command("previousCompletionPage", ["PageUp"], whileOpen(moveCompletionHighlight(-1, "page"))),
   pick: command(

@@ -108,12 +108,15 @@ interface CompletionListOptions {
     ifCurrent?: string | undefined;
     ownKeys?: boolean | undefined;
     label?: string | undefined;
+    columns?: number | undefined;
 }
-declare const setCompletionList: (id: string | null, { ifCurrent, ownKeys, label }?: CompletionListOptions) => Command;
+declare const setCompletionList: (id: string | null, { ifCurrent, ownKeys, label, columns }?: CompletionListOptions) => Command;
 declare const completionKeys: {
     start: NamedCommand;
     next: NamedCommand;
     previous: NamedCommand;
+    nextInRow: NamedCommand;
+    previousInRow: NamedCommand;
     nextPage: NamedCommand;
     previousPage: NamedCommand;
     pick: NamedCommand;
@@ -167,6 +170,7 @@ interface RootProps<C extends Completion = Completion> {
 declare function Root<C extends Completion>({ value, children }: RootProps<C>): react.JSX.Element;
 interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
     "aria-label": string;
+    columns?: number | undefined;
 }
 declare const List: react.ForwardRefExoticComponent<Omit<ListProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 type GroupProps = PartProps<"div">;
@@ -209,6 +213,7 @@ interface UseCompletionListOptions {
     id: string;
     label?: string | undefined;
     ownKeys?: boolean | undefined;
+    columns?: number | undefined;
 }
-declare function useCompletionList({ id, label, ownKeys }: UseCompletionListOptions): void;
+declare function useCompletionList({ id, label, ownKeys, columns }: UseCompletionListOptions): void;
 export { parts as Autocomplete, type CompletionGroup, type UseAutocomplete, type UseCompletionListOptions, useAutocomplete, useCompletionList };

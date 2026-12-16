@@ -455,6 +455,9 @@
     --editor-menu-emoji-size: 1.15rem;
     --editor-menu-emoji-width: 18rem;
     --editor-menu-emoji-max-height: 18rem;
+    /* A grid of emoji's cell, and the emoji in it */
+    --editor-menu-emoji-cell-size: 2.25rem;
+    --editor-menu-emoji-cell-glyph-size: 1.5rem;
     --editor-menu-icon-glyph-size: 1.1rem;
     /* Unset, with fallbacks: a menu item's icon box, --editor-menu-item-icon-size (to the glyph size), and its color,
        --editor-menu-icon-foreground (to --editor-menu-muted) */

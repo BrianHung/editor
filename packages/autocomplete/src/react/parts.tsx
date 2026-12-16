@@ -37,18 +37,20 @@ export function Root<C extends Completion>({ value, children }: RootProps<C>) {
 export interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
   /** What a screen reader calls it: "Blocks", "People". A submenu is named by its option's label. */
   "aria-label": string;
+  /** How many options a row holds, for a grid: ↑ ↓ move a row and ← → an option. 1, a list, by default. */
+  columns?: number | undefined;
 }
 
 /**
- * The listbox: while it is mounted, the text's `aria-controls` names it and its
+ * The listbox, or with `columns` a grid of options: while it is mounted, the text's `aria-controls` names it and its
  * `aria-activedescendant` points at the highlighted option, so focus stays in the text, and its
  * name is what announcements say ("Blocks, 12 results"). `aria-busy` and `data-pending` while a
  * source is answering. A press in it keeps the text's focus and selection.
  */
-export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMouseDown, children, render, ...props }, ref) {
+export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMouseDown, children, render, columns, ...props }, ref) {
   const { list, id } = useList("List");
   const label = list.parent ? list.parent.completion.label : props["aria-label"];
-  useCompletionList({ id, label });
+  useCompletionList({ id, label, columns });
   return (
     <Part render={render}>
       <div

@@ -125,7 +125,7 @@ describe("flat list keys", () => {
   });
 
   test("Shift-Tab on a line in a toggle's body takes the blocks after it out beside it, never under a new bullet", () => {
-    const { press, view, select } = page("<ul data-node=\"toggle_list\"><li><p>t</p><p>a</p><pre><code>c</code></pre></li></ul>");
+    const { press, view, select } = page('<ul data-node="toggle_list"><li><p>t</p><p>a</p><pre><code>c</code></pre></li></ul>');
     select(6); // in "a"
     press("Shift-Tab");
     expect(outline(view.state.doc)).toBe('toggle("t") "a" "c"');

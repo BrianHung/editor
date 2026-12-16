@@ -110,7 +110,8 @@ export function NotionScene() {
             <PageHeader />
             <PageEditor.Content className="pb-24" />
             <BlockHandle palette={palette} onComment={commentOnBlock(comment)} moveRows={false} lastEdited={lastEdited} />
-            <EmojiMenu />
+            {/* Notion's `:` is a grid of emoji alone, three rows of twelve, found by name and keyword. */}
+            <EmojiMenu columns={12} limit={36} matchBy="search" />
             <NotionToolbar onComment={comment} />
             <CommentPopover
               open={commenting}

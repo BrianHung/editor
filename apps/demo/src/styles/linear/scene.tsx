@@ -74,7 +74,8 @@ export function LinearScene() {
               <PageEditor.Root defaultContent={DESCRIPTION} extension={page}>
                 <PageEditor.Content aria-label="Issue description" />
                 <BlockHandle palette={palette} />
-                <EmojiMenu />
+                {/* Linear's `:` list: twelve rows, found by name and keyword. */}
+                <EmojiMenu limit={12} matchBy="search" />
                 <LinearToolbar />
                 <PageEditor.Controls mediaBreakout={false} />
                 <LinearMenus />
