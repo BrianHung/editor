@@ -89,7 +89,8 @@ test("Linear, as measured: Inter at 15/24px, 450, -0.1px; a list 6px under the t
   await page.keyboard.type("> a quote");
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");
-  await page.keyboard.type("```code");
+  // ``` and a space make the block, as Linear's do.
+  await page.keyboard.type("``` code");
   // Each block's text from the description's edge, and how far under the block before it it starts.
   const layout = () =>
     text.evaluate((root) => {
