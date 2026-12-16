@@ -19,7 +19,7 @@ export interface PasteAsAttachmentOptions {
  * measured, and attached, as the text it becomes. Needs `defineComposer({ attachments: true })`; how the chip looks is the tray's
  * (`data-pasted`, `AttachmentLines`, `AttachmentEdit`).
  */
-export function definePasteAsAttachment({ minLength = 5000 }: PasteAsAttachmentOptions = {}): Extension {
+export function definePasteAsAttachment({ minLength = 5000 }: PasteAsAttachmentOptions = {}): Extension<never, never> {
   // Before the text's own paste handling (Markdown, code from an editor, at high priority), which would
   // take it inline, whatever order the extensions come in.
   return withPriority(

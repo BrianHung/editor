@@ -1,14 +1,18 @@
 import * as A from "@automerge/automerge/slim";
 import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
 import {
+  addEffects,
   definePlugin,
   type Extension,
+  facets,
   isRemoteTransaction,
+  Priority,
   pluginViewOf,
-  remoteTransactions,
+  remoteEffect,
   transactionListeners,
   union,
   ViewPlugin,
+  withPriority,
 } from "@editor-components/core";
 import type { Node, Schema } from "prosemirror-model";
 import { Plugin, type PluginView } from "prosemirror-state";
@@ -187,7 +191,14 @@ const PRESENCE_EVENTS = ["snapshot", "goodbye", "pruning"] as const;
  * Other people's cursors from automerge-repo's `Presence`, this editor's sent as Automerge cursors
  * on the `cursor` channel while it has focus.
  */
-export function defineAutomergeCursors({ handle, path, adapter, presence, user, idleAfter = DEFAULT_IDLE_AFTER }: AutomergeCursorsOptions): Extension {
+export function defineAutomergeCursors({
+  handle,
+  path,
+  adapter,
+  presence,
+  user,
+  idleAfter = DEFAULT_IDLE_AFTER,
+}: AutomergeCursorsOptions): Extension<never, never> {
   const activity = new Activity(idleAfter);
   const text: Text = { handle, path, adapter };
 
@@ -256,10 +267,13 @@ function withSchema(adapter: SchemaAdapter, schema: Schema): SchemaAdapter {
  * @automerge/prosemirror's `syncPlugin` for this editor, with what it brings in from other peers
  * known as theirs (`isRemoteTransaction`). The plugin marks nothing on the transactions it
  * dispatches, so it is given the handle through one that notes when it is applying another peer's
- * change; what plugins append to that change is this editor's own. Made once per schema, so a
- * reconfigure keeps it.
+ * change, and the first transaction dispatched meanwhile, the change, is marked `remoteEffect`.
+ * What plugins append to it, or a plugin view dispatches in answer, is this editor's own. Automerge
+ * has no undo manager of its own: undo is the editor's history (`defineHistory`). Made once per
+ * schema, so a reconfigure keeps it.
  */
-export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension {
+export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncOptions<T>): Extension<never, never> {
+  // Whether the binding is applying another peer's change and has yet to dispatch it.
   let applying = false;
   type Listener = Parameters<DocHandle<T>["on"]>[1];
   const wrapped = new WeakMap<Listener, Listener>();
@@ -290,6 +304,13 @@ export function defineAutomergeSync<T>({ handle, path, adapter }: AutomergeSyncO
       if (made?.schema !== schema) made = { schema, plugin: syncPlugin({ adapter: withSchema(adapter, schema), handle: noting, path }) };
       return made.plugin;
     }),
-    remoteTransactions.of((tr) => applying && !tr.getMeta("appendedTransaction")),
+    withPriority(
+      facets.dispatchFilters.of((tr) => {
+        if (!applying) return tr;
+        applying = false;
+        return addEffects(tr, remoteEffect.of(true));
+      }),
+      Priority.highest,
+    ),
   );
 }

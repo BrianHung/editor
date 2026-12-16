@@ -1,5 +1,13 @@
-import { defineFacet, definePlugin, type Extension, type Facet, facetValue, isRemoteTransaction, leafText } from "@editor-components/core";
-import { isHistoryTransaction } from "prosemirror-history";
+import {
+  defineFacet,
+  definePlugin,
+  type Extension,
+  type Facet,
+  facetValue,
+  isHistoryTransaction,
+  isRemoteTransaction,
+  leafText,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 
@@ -115,7 +123,7 @@ function limitPlugin(limits: Limits): Plugin[] {
   return [
     new Plugin({
       filterTransaction(tr, state) {
-        if (!tr.docChanged || isRemoteTransaction(tr, state) || tr.getMeta("composition") !== undefined || isHistoryTransaction(tr)) return true;
+        if (!tr.docChanged || isRemoteTransaction(tr, state) || tr.getMeta("composition") !== undefined || isHistoryTransaction(tr, state)) return true;
         const after = countText(tr.doc);
         if (within(after, limits)) return true;
         // Each count on its own: one already over its limit may not grow, the other may grow to its own.

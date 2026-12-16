@@ -9,6 +9,7 @@ import {
   facets,
   facetValue,
   isAllowedDocChange,
+  isHistoryTransaction,
   isRemoteTransaction,
   modeOf,
   randomId,
@@ -22,7 +23,6 @@ import {
   suggestChangesKey,
   transformToSuggestionTransaction,
 } from "@handlewithcare/prosemirror-suggest-changes";
-import { isHistoryTransaction } from "prosemirror-history";
 import { Fragment, type Mark, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { AddMarkStep, Mapping, RemoveMarkStep, ReplaceAroundStep, ReplaceStep, type Step } from "prosemirror-transform";
@@ -372,7 +372,7 @@ function asProposal(edit: Transaction, state: EditorState): Transaction {
 const suggest = (tr: Transaction, state: EditorState) => {
   if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isSkipped(tr) || isAllowedDocChange(tr)) return tr;
   // What an IME composes goes in as typed, so the composition isn't broken; it is recorded once it ends.
-  return isHistoryTransaction(tr) || isComposed(tr) ? allowDocChange(tr) : asProposal(tr, state);
+  return isHistoryTransaction(tr, state) || isComposed(tr) ? allowDocChange(tr) : asProposal(tr, state);
 };
 
 /** Whether ProseMirror dispatched `tr` for text an IME is composing. */

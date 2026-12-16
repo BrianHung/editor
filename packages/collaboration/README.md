@@ -14,6 +14,8 @@ Each adapter's libraries are optional peer dependencies: install the ones for yo
 
 Each adapter's `define…Sync` is its binding's sync plugin, with the transactions that bring in another peer's edit known as theirs: `isRemoteTransaction(tr, state)` from `@editor-components/core` says so, the same for every binding, and the packages that write in response to an edit (block ids, comments, the suggest mode) leave those alone.
 
+A binding's own undo and redo (Yjs's `yUndoPlugin`, Loro's `LoroUndoPlugin`) is this editor's edit, not another peer's, though the binding applies it the same way: `isRemoteTransaction` is false for it and core's `isHistoryTransaction(tr, state)` true, as for prosemirror-history's undo. So comments report the anchors an undo puts back, and the suggest mode takes back what it suggested rather than suggesting the undo. Automerge has no undo manager: its undo is the editor's history (`defineHistory`).
+
 ## Yjs
 
 `defineYjsSync(fragment, options?)` is y-prosemirror's `ySyncPlugin`. `defineYjsCursors` is its `yCursorPlugin`, drawing this package's caret and selection:

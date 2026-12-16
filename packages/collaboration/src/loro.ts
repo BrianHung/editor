@@ -1,21 +1,46 @@
-import { definePlugin, type Extension, remoteTransactions, union } from "@editor-components/core";
+import {
+  addEffects,
+  defineEffect,
+  definePlugin,
+  effectOf,
+  type Extension,
+  facets,
+  historyTransactions,
+  Priority,
+  remoteTransactions,
+  union,
+  withPriority,
+} from "@editor-components/core";
 import type { PeerID } from "loro-crdt";
 import { type CursorEphemeralStore, LoroEphemeralCursorPlugin, LoroSyncPlugin, type LoroSyncPluginProps, loroSyncPluginKey } from "loro-prosemirror";
+import type { Transaction } from "prosemirror-state";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
 import { type Collaborator, collaborationCursors } from "./plugin";
 import { presencePlugin } from "./presence";
 
+/** Marks loro-prosemirror's drawing of this editor's own Loro undo or redo. */
+const undoneEffect = defineEffect<true>({ set: true });
+
 /**
  * loro-prosemirror's `LoroSyncPlugin`, with what it brings in from other peers known as theirs
- * (`isRemoteTransaction`): the updates it applies, and the state it loads.
+ * (`isRemoteTransaction`): the updates it applies, and the state it loads. Its own undo and redo
+ * (`LoroUndoPlugin`), which it applies as it applies a peer's update, is this editor's edit, an undo
+ * (`isHistoryTransaction`), as Loro's event says (`by: "local"`, `origin: "undo"`): the plugin keeps
+ * that as its state's `changedBy` while it dispatches.
  */
-export function defineLoroSync(options: LoroSyncPluginProps): Extension {
+export function defineLoroSync(options: LoroSyncPluginProps): Extension<never, never> {
+  const typeOf = (tr: Transaction): string | undefined => tr.getMeta(loroSyncPluginKey)?.type;
+  const undone = (tr: Transaction) => effectOf(tr, undoneEffect) === true;
   return union(
     definePlugin(LoroSyncPlugin(options)),
-    remoteTransactions.of((tr) => {
-      const type = tr.getMeta(loroSyncPluginKey)?.type;
-      return type === "non-local-updates" || type === "update-state";
-    }),
+    withPriority(
+      facets.dispatchFilters.of((tr, state) =>
+        typeOf(tr) === "non-local-updates" && loroSyncPluginKey.getState(state)?.changedBy === "local" ? addEffects(tr, undoneEffect.of(true)) : tr,
+      ),
+      Priority.highest,
+    ),
+    remoteTransactions.of((tr) => (typeOf(tr) === "non-local-updates" && !undone(tr)) || typeOf(tr) === "update-state"),
+    historyTransactions.of(undone),
   );
 }
 
@@ -36,7 +61,7 @@ const isPeerID = (peer: string): peer is PeerID => /^\d+$/.test(peer);
  * Other people's cursors from a Loro `CursorEphemeralStore`, through loro-prosemirror's
  * `LoroEphemeralCursorPlugin` drawing this package's carets.
  */
-export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension {
+export function defineLoroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: LoroCursorsOptions): Extension<never, never> {
   const activity = new Activity(idleAfter);
   // loro-prosemirror builds a caret with no view to hand: in the document of the view it draws in,
   // which the presence below remembers.

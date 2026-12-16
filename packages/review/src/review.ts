@@ -8,6 +8,7 @@ import {
   effectsIn,
   effectValues,
   type Extension,
+  isHistoryTransaction,
   isRemoteTransaction,
   modeOf,
   parseContent,
@@ -17,7 +18,7 @@ import {
   union,
   withPriority,
 } from "@editor-components/core";
-import { closeHistory, isHistoryTransaction, redoDepth, undoDepth } from "prosemirror-history";
+import { closeHistory, redoDepth, undoDepth } from "prosemirror-history";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { Transform } from "prosemirror-transform";
@@ -227,7 +228,7 @@ function afterEdit(prev: Review, tr: Transaction, state: EditorState): { review:
 /** `review` after `tr`'s edit, for ⌘Z and ⌘⇧Z: as `afterEdit` says, apart from the changes. */
 function keptAfter(review: Review, tr: Transaction, state: EditorState): Review {
   const root: Transaction = tr.getMeta("appendedTransaction") ?? tr;
-  const history = isHistoryTransaction(root);
+  const history = isHistoryTransaction(root, state);
   const recorded = !history && root.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state);
   const keys = history || recorded ? toDocument : review.keys;
   return { ...review, keys, undone: recorded && review.undone.length ? [] : review.undone };

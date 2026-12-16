@@ -1,6 +1,14 @@
-import { addEffects, changedMapping, defineEffect, effectOf, isDOMElement, isDOMNode, isRemoteTransaction } from "@editor-components/core";
+import {
+  addEffects,
+  changedMapping,
+  defineEffect,
+  effectOf,
+  isDOMElement,
+  isDOMNode,
+  isHistoryTransaction,
+  isRemoteTransaction,
+} from "@editor-components/core";
 import type { Fragment, Node as PMNode, Slice } from "prosemirror-model";
-import { isHistoryTransaction } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
@@ -387,7 +395,7 @@ export const mathEditingPlugin = (edit: MathEditMode) => {
     // selection left it removes it, and never in an undo or redo, which would lose the redo.
     appendTransaction(transactions, oldState, newState) {
       if (!transactions.some((tr) => tr.docChanged || tr.selectionSet)) return null;
-      if (transactions.some((tr) => isRemoteTransaction(tr, newState) || isHistoryTransaction(tr))) return null;
+      if (transactions.some((tr) => isRemoteTransaction(tr, newState) || isHistoryTransaction(tr, newState))) return null;
       const was = openOf(oldState);
       if (!was) return null;
       let pos = was.pos;
