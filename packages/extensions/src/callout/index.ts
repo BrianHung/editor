@@ -30,7 +30,7 @@ const calloutAttrs = { icon: { validate: "string" }, color: { validate: "string"
 export const calloutAttrsOf = attrsReader(calloutAttrs);
 
 /** Notion's callout, with its emoji (not an uploaded icon) and its color, background or not, by name. */
-const notionCallout: PastedBlockParser = {
+const notionCallout: PastedBlockParser<"notion"> = {
   source: "notion",
   type: "callout",
   toHTML(b, ctx) {

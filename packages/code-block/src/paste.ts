@@ -61,7 +61,7 @@ const notionLanguage = (name: string) => {
 };
 
 /** Notion's code block, in its language. */
-export const notionCode: PastedBlockParser = {
+export const notionCode: PastedBlockParser<"notion"> = {
   source: "notion",
   type: "code",
   toHTML(b, ctx) {

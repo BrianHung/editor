@@ -44,7 +44,7 @@ export interface MentionsOptions {
 }
 
 /** Notion's date, a day or a range, as a date mention reading as its first day. */
-const notionDate: PastedInlineParser = {
+const notionDate: PastedInlineParser<"notion"> = {
   source: "notion",
   annotation: "d",
   toHTML(arg, ctx) {

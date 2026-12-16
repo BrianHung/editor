@@ -4,13 +4,16 @@ import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
 import { clipboardSerializer, clipboardText, type PlainText } from "./copy";
 import { NOTION_BLOCKS, notionBlocksToHTML } from "./notion";
-import { type PasteSource, pastedBlockParsers, pastedInlineParsers } from "./pasted-blocks";
+import { parsersOf, pastedBlockParsers, pastedInlineParsers } from "./pasted-blocks";
 import { normalizePastedHTML, type TableText } from "./paste";
 
 export type { PlainText } from "./copy";
 export type { TableText } from "./paste";
 export {
+  type NotionBlock,
+  type NotionBlockContext,
   type PasteSource,
+  type PasteSources,
   type PastedBlock,
   type PastedBlockParser,
   type PastedBlockContext,
@@ -101,7 +104,7 @@ export function defineClipboard({ colors, plainText = "blocks", tableText = "mar
           handlePaste(view, event, slice) {
             const json = event.clipboardData?.getData(NOTION_BLOCKS);
             if (!json || plainPastes.has(slice) || pasting.has(event) || isInCode(view.state.selection.$from)) return false;
-            const html = notionBlocksToHTML(json, view.dom.ownerDocument, parsersFor(view.state, "notion"));
+            const html = notionBlocksToHTML(json, view.dom.ownerDocument, notionParsers(view.state));
             if (!html) return false;
             pasting.add(event);
             return view.pasteHTML(html, event);
@@ -126,8 +129,8 @@ export function defineClipboard({ colors, plainText = "blocks", tableText = "mar
   return union(html, text, plain);
 }
 
-/** The parsers of `source`'s blocks and inline placeholders, highest priority first. */
-const parsersFor = (state: EditorState, source: PasteSource) => ({
-  blocks: facetValue(state, pastedBlockParsers).filter((parser) => parser.source === source),
-  inlines: facetValue(state, pastedInlineParsers).filter((parser) => parser.source === source),
+/** Notion's parsers of blocks and inline placeholders, highest priority first. */
+const notionParsers = (state: EditorState) => ({
+  blocks: parsersOf(facetValue(state, pastedBlockParsers), "notion"),
+  inlines: parsersOf(facetValue(state, pastedInlineParsers), "notion"),
 });
