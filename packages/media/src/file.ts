@@ -62,7 +62,8 @@ export const fileNode: NodeSpec = {
     {
       tag: "div[data-node=file]",
       getAttrs: (dom) => {
-        const link = dom.querySelector("a[href]");
+        // Without an address while it uploads, its link still has its name.
+        const link = dom.querySelector("a");
         const href = link?.getAttribute("href") ?? "";
         const src = isSafeMediaSrc(href) ? href.trim() : "";
         return {

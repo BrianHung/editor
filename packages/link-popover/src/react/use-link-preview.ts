@@ -2,7 +2,8 @@ import { isDOMElement, isDOMNode } from "@editor-components/core";
 import { isLinkEditorOpen, type LinkPreviewTarget, previewTargetAt } from "@editor-components/link-popover";
 import { linkPopoverTarget, previewTargetOf } from "#internal";
 import { elementAnchor, rangeAnchor, useEditorState, useEditorView, useFocusChange, type VirtualAnchor } from "@editor-components/react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type { Dispatch, PointerEvent as ReactPointerEvent } from "react";
+import type { EditorView } from "prosemirror-view";
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 
 /** Options for `useLinkPreview`. */
@@ -103,40 +104,31 @@ function reduce(state: PreviewState, action: Action): PreviewState {
 /** The preview a still-connected source has: a card whose link or mention an edit removed has none. */
 const live = (preview: Preview | null) => (preview && (preview.source === SELECTION || preview.source.isConnected) ? preview : null);
 
-/**
- * A card for the link or mention the pointer rests on, or the selection is on, in the editor: a
- * selected mention, or the cursor in a link when the editor has no link popover. `pending` says which
- * before the card opens, to start loading what it holds. Moving from one to another while a card
- * shows switches at once. Escape closes the card, and any key one the pointer opened. Hovering needs a pointer that can hover; the
- * selection works everywhere, so keyboard users get the same card.
- */
-export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreviewOptions = {}): UseLinkPreview {
-  const view = useEditorView();
-  const [state, dispatch] = useReducer(reduce, { shown: null, resting: null, leaving: false });
-
-  // Resting long enough opens the card; a selection resting on a link it types in keeps its place.
+/** The timers between the reducer's states: resting long enough opens the card, leaving long enough closes it. */
+function usePreviewTimers(state: PreviewState, dispatch: Dispatch<Action>, delay: number, closeDelay: number) {
+  // A selection resting on a link it types in keeps its place.
   const resting = state.resting && (state.resting.source === SELECTION ? `${SELECTION}:${idOf(state.resting.target)}` : state.resting.source);
   useEffect(() => {
     if (!resting) return;
     const timer = setTimeout(() => dispatch({ type: "open" }), delay);
     return () => clearTimeout(timer);
-  }, [resting, delay]);
+  }, [resting, delay, dispatch]);
   useEffect(() => {
     if (!state.leaving) return;
     const timer = setTimeout(() => dispatch({ type: "close" }), closeDelay);
     return () => clearTimeout(timer);
-  }, [state.leaving, closeDelay]);
+  }, [state.leaving, closeDelay, dispatch]);
+}
 
-  // Keys: Escape closes any card; any other closes one the pointer opened, and stops one from opening.
+/** What the pointer and the keys say: the link or mention under the pointer, read as it arrives; Escape closes any card, another key one the pointer opened. */
+function usePointerAndKeys(view: EditorView | null, dispatch: Dispatch<Action>) {
   useEffect(() => {
     const dom = view?.dom;
     if (!dom) return;
     const keydown = (event: KeyboardEvent) => dispatch({ type: "key", escape: event.key === "Escape" });
     dom.addEventListener("keydown", keydown);
     return () => dom.removeEventListener("keydown", keydown);
-  }, [view]);
-
-  // The pointer, its link or mention read from the document as it arrives.
+  }, [view, dispatch]);
   useEffect(() => {
     if (!view?.dom.ownerDocument.defaultView?.matchMedia?.("(hover: hover)").matches) return;
     const { dom } = view;
@@ -155,7 +147,43 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
       dom.removeEventListener("pointerover", over);
       dom.removeEventListener("pointerleave", leave);
     };
-  }, [view]);
+  }, [view, dispatch]);
+}
+
+/**
+ * Text selected over the pointer's link has its toolbar up, and the link popover's own link has
+ * the popover: the card waits, as Notion's does. One card for a link at a time. Gives a preview
+ * unless one of those covers it.
+ */
+function useUncovered(focused: boolean) {
+  const popoverRange = useEditorState((state) => {
+    const range = linkPopoverTarget(state);
+    // At a resting cursor the popover shows only while the text has focus; an edit shows regardless.
+    return range && (focused || isLinkEditorOpen(state)) ? `${range.from}:${range.to}` : "";
+  });
+  const selectedRange = useEditorState(({ selection }) => (selection.empty ? "" : `${selection.from}:${selection.to}`));
+  const covering = popoverRange || selectedRange;
+  return (preview: Preview | null): Preview | null => {
+    if (!covering || !preview || preview.source === SELECTION) return preview;
+    const [from = 0, to = 0] = covering.split(":").map(Number);
+    const { target } = preview;
+    const [start, end] = target.kind === "link" ? [target.from, target.to] : [target.pos, target.pos + 1];
+    return start < to && end > from ? null : preview;
+  };
+}
+
+/**
+ * A card for the link or mention the pointer rests on, or the selection is on, in the editor: a
+ * selected mention, or the cursor in a link when the editor has no link popover. `pending` says which
+ * before the card opens, to start loading what it holds. Moving from one to another while a card
+ * shows switches at once. Escape closes the card, and any key one the pointer opened. Hovering needs a pointer that can hover; the
+ * selection works everywhere, so keyboard users get the same card.
+ */
+export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreviewOptions = {}): UseLinkPreview {
+  const view = useEditorView();
+  const [state, dispatch] = useReducer(reduce, { shown: null, resting: null, leaving: false });
+  usePreviewTimers(state, dispatch, delay, closeDelay);
+  usePointerAndKeys(view, dispatch);
 
   // The selection, while the editor has focus.
   const [focused, setFocused] = useState(false);
@@ -164,22 +192,7 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
   const selection = focused ? selected : null;
   useEffect(() => dispatch({ type: "select", target: selection }), [selection]);
 
-  // Text selected over the pointer's link has its toolbar up, and the link popover's own link has
-  // the popover: the card waits, as Notion's does. One card for a link at a time.
-  const popoverRange = useEditorState((state) => {
-    const range = linkPopoverTarget(state);
-    // At a resting cursor the popover shows only while the text has focus; an edit shows regardless.
-    return range && (focused || isLinkEditorOpen(state)) ? `${range.from}:${range.to}` : "";
-  });
-  const selectedRange = useEditorState(({ selection }) => (selection.empty ? "" : `${selection.from}:${selection.to}`));
-  const covering = popoverRange || selectedRange;
-  const uncovered = (preview: Preview | null): Preview | null => {
-    if (!covering || !preview || preview.source === SELECTION) return preview;
-    const [from = 0, to = 0] = covering.split(":").map(Number);
-    const { target } = preview;
-    const [start, end] = target.kind === "link" ? [target.from, target.to] : [target.pos, target.pos + 1];
-    return start < to && end > from ? null : preview;
-  };
+  const uncovered = useUncovered(focused);
   const shown = uncovered(live(state.shown));
   const anchor = useMemo(() => {
     if (!view || !shown) return null;

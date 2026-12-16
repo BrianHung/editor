@@ -17,7 +17,7 @@ import {
 } from "@editor-components/core";
 import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
-import { notionBlocks } from "@editor-components/extensions/clipboard";
+import { pastedBlockParsers } from "@editor-components/extensions/clipboard";
 import { exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
 import type { Attrs } from "prosemirror-model";
@@ -192,7 +192,7 @@ export function defineCodeBlock({
       : union(),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
     withPriority(definePlugin(vscodePastePlugin(pasteFromEditor)), Priority.high),
-    notionBlocks.of(notionCode),
+    pastedBlockParsers.of(notionCode),
     blockTypes.of({
       id: "code",
       title: "Code",

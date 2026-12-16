@@ -319,6 +319,69 @@ export const undoMathRule: Command = (state, dispatch) => {
  * Tracks the open equation and marks it with a node decoration (`data-editing` with the edit mode);
  * opens an equation when it is clicked; removes an inline equation left empty as it closes.
  */
+/** The open equation after `tr`: as set, or mapped, and closed once it isn't the selected node. */
+function openAfter(edit: MathEditMode, tr: Transaction, value: PluginState, state: EditorState): PluginState {
+  if (edit === "in-place") return value;
+  const set = effectOf(tr, setOpen);
+  if (set === null) return value.open ? { ...value, open: null } : value;
+  if (set) return { ...value, open: set };
+  if (!value.open) return value;
+  const mapped = changedMapping(tr).mapResult(value.open.pos);
+  // Open only while it is the selected node: a click or a key that moves the selection
+  // elsewhere (another equation, the text) closes it, as does the equation going.
+  const { selection } = state;
+  if (mapped.deleted || !isMath(state.doc.nodeAt(mapped.pos)) || !(selection instanceof NodeSelection && selection.from === mapped.pos)) {
+    return { ...value, open: null };
+  }
+  return mapped.pos === value.open.pos ? value : { ...value, open: { ...value.open, pos: mapped.pos } };
+}
+
+/**
+ * In place, the browser's cursor beside an equation and at the near end of its source are the
+ * same DOM position to ProseMirror, which then leaves it where it was: the cursor going in or
+ * out of an inline equation is put where it belongs, so typing lands on the right side. The
+ * view draws a cursor leaning into the node before it, with no public way to pick the side,
+ * so this writes the DOM selection after the view has drawn it (DESIGN.md, internals).
+ */
+function placeCursorBeside(edit: MathEditMode, view: EditorView, prev: EditorState) {
+  const { selection } = view.state;
+  // Never while composing: the IME owns the DOM selection then, and moving it ends the composition.
+  if (edit !== "in-place" || !selection.empty || view.composing || !view.hasFocus()) return;
+  const now = openOf(view.state)?.pos;
+  if (now === openOf(prev)?.pos) return;
+  const $head = selection.$head;
+  const inside = now !== undefined;
+  if (!(inside ? $head.parent.isInline : $head.nodeBefore?.type.name === "math_inline" || $head.nodeAfter?.type.name === "math_inline")) return;
+  // Into the source from its start, or out before the equation, the position leans right.
+  const side = inside ? ($head.parentOffset === 0 ? 1 : -1) : $head.nodeAfter?.type.name === "math_inline" ? -1 : 1;
+  const { node, offset } = view.domAtPos($head.pos, side);
+  // A shadow root has `getSelection` only where the browser gives it one (Chromium), which its type doesn't say.
+  const root: DocumentOrShadowRoot & { getSelection?: (() => globalThis.Selection | null) | undefined } = view.root;
+  const domSelection = root.getSelection?.();
+  if (domSelection && (domSelection.anchorNode !== node || domSelection.anchorOffset !== offset)) domSelection.collapse(node, offset);
+}
+
+/**
+ * An inline equation closed empty has nothing to show, so it goes. Only the peer whose
+ * selection left it removes it, and never in an undo or redo, which would lose the redo.
+ */
+function removeClosedEmpty(transactions: readonly Transaction[], oldState: EditorState, newState: EditorState): Transaction | null {
+  if (!transactions.some((tr) => tr.docChanged || tr.selectionSet)) return null;
+  if (transactions.some((tr) => isRemoteTransaction(tr, newState) || isHistoryTransaction(tr, newState))) return null;
+  const was = openOf(oldState);
+  if (!was) return null;
+  let pos = was.pos;
+  for (const tr of transactions) {
+    const mapped = changedMapping(tr).mapResult(pos);
+    if (mapped.deleted) return null;
+    pos = mapped.pos;
+  }
+  if (openOf(newState)?.pos === pos) return null;
+  const node = newState.doc.nodeAt(pos);
+  if (node?.type.name !== "math_inline" || node.content.size > 0) return null;
+  return newState.tr.delete(pos, pos + node.nodeSize);
+}
+
 export const mathEditingPlugin = (edit: MathEditMode) => {
   const plugin = new Plugin<PluginState>({
     key,
@@ -347,64 +410,10 @@ export const mathEditingPlugin = (edit: MathEditMode) => {
     },
     state: {
       init: () => ({ open: null }),
-      apply(tr, value, _old, state) {
-        if (edit === "in-place") return value;
-        const set = effectOf(tr, setOpen);
-        if (set === null) return value.open ? { ...value, open: null } : value;
-        if (set) return { ...value, open: set };
-        if (!value.open) return value;
-        const mapped = changedMapping(tr).mapResult(value.open.pos);
-        // Open only while it is the selected node: a click or a key that moves the selection
-        // elsewhere (another equation, the text) closes it, as does the equation going.
-        const { selection } = state;
-        if (mapped.deleted || !isMath(state.doc.nodeAt(mapped.pos)) || !(selection instanceof NodeSelection && selection.from === mapped.pos)) {
-          return { ...value, open: null };
-        }
-        return mapped.pos === value.open.pos ? value : { ...value, open: { ...value.open, pos: mapped.pos } };
-      },
+      apply: (tr, value, _old, state) => openAfter(edit, tr, value, state),
     },
-    // In place, the browser's cursor beside an equation and at the near end of its source are the
-    // same DOM position to ProseMirror, which then leaves it where it was: the cursor going in or
-    // out of an inline equation is put where it belongs, so typing lands on the right side. The
-    // view draws a cursor leaning into the node before it, with no public way to pick the side,
-    // so this writes the DOM selection after the view has drawn it (DESIGN.md, internals).
-    view: () => ({
-      update(view, prev) {
-        const { selection } = view.state;
-        // Never while composing: the IME owns the DOM selection then, and moving it ends the composition.
-        if (edit !== "in-place" || !selection.empty || view.composing || !view.hasFocus()) return;
-        const now = openOf(view.state)?.pos;
-        if (now === openOf(prev)?.pos) return;
-        const $head = selection.$head;
-        const inside = now !== undefined;
-        if (!(inside ? $head.parent.isInline : $head.nodeBefore?.type.name === "math_inline" || $head.nodeAfter?.type.name === "math_inline")) return;
-        // Into the source from its start, or out before the equation, the position leans right.
-        const side = inside ? ($head.parentOffset === 0 ? 1 : -1) : $head.nodeAfter?.type.name === "math_inline" ? -1 : 1;
-        const { node, offset } = view.domAtPos($head.pos, side);
-        // A shadow root has `getSelection` only where the browser gives it one (Chromium), which its type doesn't say.
-        const root: DocumentOrShadowRoot & { getSelection?: (() => globalThis.Selection | null) | undefined } = view.root;
-        const domSelection = root.getSelection?.();
-        if (domSelection && (domSelection.anchorNode !== node || domSelection.anchorOffset !== offset)) domSelection.collapse(node, offset);
-      },
-    }),
-    // An inline equation closed empty has nothing to show, so it goes. Only the peer whose
-    // selection left it removes it, and never in an undo or redo, which would lose the redo.
-    appendTransaction(transactions, oldState, newState) {
-      if (!transactions.some((tr) => tr.docChanged || tr.selectionSet)) return null;
-      if (transactions.some((tr) => isRemoteTransaction(tr, newState) || isHistoryTransaction(tr, newState))) return null;
-      const was = openOf(oldState);
-      if (!was) return null;
-      let pos = was.pos;
-      for (const tr of transactions) {
-        const mapped = changedMapping(tr).mapResult(pos);
-        if (mapped.deleted) return null;
-        pos = mapped.pos;
-      }
-      if (openOf(newState)?.pos === pos) return null;
-      const node = newState.doc.nodeAt(pos);
-      if (node?.type.name !== "math_inline" || node.content.size > 0) return null;
-      return newState.tr.delete(pos, pos + node.nodeSize);
-    },
+    view: () => ({ update: (view, prev) => placeCursorBeside(edit, view, prev) }),
+    appendTransaction: removeClosedEmpty,
   });
   modes.set(plugin, edit);
   return plugin;

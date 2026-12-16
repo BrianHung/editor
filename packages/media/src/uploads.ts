@@ -91,7 +91,7 @@ function writeShape(batch: Batch, { upload, node, spec }: Found, size: MediaSize
 }
 
 /** The block the upload runs in, and any copy of it pasted while it ran, which holds its marker too. */
-function holdersOf(doc: Node, upload: Upload): number[] {
+export function holdersOf(doc: Node, upload: Upload): number[] {
   const holders = [upload.pos];
   doc.descendants((child, pos) => {
     if (pos !== upload.pos && optionalTextAttr(child, "upload") === upload.id) holders.push(pos);

@@ -199,6 +199,46 @@ function Popup({ className, suggestions, suggestionsLabel = "Recents", searchPla
 /** Whether `text` reads as a web address rather than a page's title: one word with a dot, a colon or a slash. */
 const isAddress = (text: string) => /^\S+$/.test(text) && /[.:/]/.test(text);
 
+/** A suggestion, or the address typed in, offered as a web page. */
+type Suggested = LinkSuggestion | { title: string; href: string; description: string; web: true };
+
+/** One row of the suggestions: its icon, its title and its description. */
+function SuggestionRow({
+  id,
+  suggestion: s,
+  highlighted,
+  onHighlight,
+  onPick,
+}: {
+  id: string;
+  suggestion: Suggested;
+  highlighted: boolean;
+  onHighlight: () => void;
+  onPick: () => void;
+}) {
+  return (
+    <div
+      id={id}
+      role="option"
+      aria-selected={highlighted}
+      data-highlighted={highlighted ? "" : undefined}
+      tabIndex={-1}
+      onMouseDown={keepFocus()}
+      onMouseMove={onHighlight}
+      onClick={onPick}
+      className="flex min-h-7 cursor-default items-center gap-[9px] rounded-(--editor-menu-item-radius) py-1 pr-2 pl-[9px] data-highlighted:bg-editor-menu-highlight"
+    >
+      <span aria-hidden className="flex size-[18px] flex-none items-center justify-center text-[var(--editor-link-suggestion-icon,var(--editor-menu-muted))]">
+        {"web" in s ? <EditorIcons.open className="size-[18px]" /> : (s.icon ?? <EditorIcons.page className="size-[18px]" />)}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-[14px] leading-5">{s.title}</span>
+        {s.description && <span className="truncate text-[12px] text-editor-menu-muted leading-[17px]">{s.description}</span>}
+      </span>
+    </div>
+  );
+}
+
 /**
  * The field over its suggestions: the popover's padding goes around the field alone, 8px over the
  * list, and the list keeps 4px to the popover's edges. Rows are 28px (45 with a description), 1px apart.
@@ -219,9 +259,9 @@ function EditWithSuggestions({
   // An address typed in is offered last, as Notion's "Link to web page".
   const typed = link.href.trim();
   const shown = useMemo(
-    () => [
+    (): Suggested[] => [
       ...suggestions.filter((s) => !query || s.title.toLowerCase().includes(query)),
-      ...(isAddress(typed) ? [{ title: typed, href: typed, description: "Link to web page", web: true }] : []),
+      ...(isAddress(typed) ? [{ title: typed, href: typed, description: "Link to web page", web: true } satisfies Suggested] : []),
     ],
     [suggestions, query, typed],
   );
@@ -277,29 +317,14 @@ function EditWithSuggestions({
           )}
           <div role="listbox" id={`${id}-list`} aria-label={label} className="flex flex-col gap-px">
             {shown.map((s, i) => (
-              <div
+              <SuggestionRow
                 key={"web" in s ? "web" : s.href}
                 id={`${id}-${i}`}
-                role="option"
-                aria-selected={s === highlighted}
-                data-highlighted={s === highlighted ? "" : undefined}
-                tabIndex={-1}
-                onMouseDown={keepFocus()}
-                onMouseMove={() => setActive(i)}
-                onClick={() => link.submit("web" in s ? undefined : s.href)}
-                className="flex min-h-7 cursor-default items-center gap-[9px] rounded-(--editor-menu-item-radius) py-1 pr-2 pl-[9px] data-highlighted:bg-editor-menu-highlight"
-              >
-                <span
-                  aria-hidden
-                  className="flex size-[18px] flex-none items-center justify-center text-[var(--editor-link-suggestion-icon,var(--editor-menu-muted))]"
-                >
-                  {"web" in s ? <EditorIcons.open className="size-[18px]" /> : (s.icon ?? <EditorIcons.page className="size-[18px]" />)}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[14px] leading-5">{s.title}</span>
-                  {s.description && <span className="truncate text-[12px] text-editor-menu-muted leading-[17px]">{s.description}</span>}
-                </span>
-              </div>
+                suggestion={s}
+                highlighted={s === highlighted}
+                onHighlight={() => setActive(i)}
+                onPick={() => link.submit("web" in s ? undefined : s.href)}
+              />
             ))}
           </div>
         </div>

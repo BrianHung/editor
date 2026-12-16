@@ -1,6 +1,6 @@
 import { isDOMElement } from "@editor-components/core";
 import { checkboxInput } from "../utils/task";
-import type { NotionBlock, NotionBlockReader, NotionContext, NotionInlineReader } from "./notion-blocks";
+import type { PastedBlock, PastedBlockParser, PastedBlockContext, PastedInlineParser } from "./pasted-blocks";
 /**
  * Notion. Its HTML is its Markdown export as HTML: a to-do is an item that starts `[x]`, a callout is
  * the text `<aside>`, and colors and toggles aren't in it. The blocks themselves are on the clipboard
@@ -72,7 +72,7 @@ type RichText = [string, ([string] | [string, unknown])[]?][];
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
 /** `value` as a block, from Notion's JSON as it is on the clipboard, or null when it isn't one. */
-function notionBlock(id: string, value: unknown): NotionBlock | null {
+function notionBlock(id: string, value: unknown): PastedBlock | null {
   if (!isObject(value) || typeof value.type !== "string") return null;
   const { type, properties, format, content } = value;
   return {
@@ -92,7 +92,7 @@ function colorAttrs(color: unknown): Record<string, string> {
 }
 
 /** A block's rich-text property, `title` or `caption`: its runs of text, leaving out what isn't one. */
-function richText(block: NotionBlock, key: string): RichText {
+function richText(block: PastedBlock, key: string): RichText {
   const value = block.properties?.[key];
   if (!Array.isArray(value)) return [];
   return value.flatMap((run): RichText => {
@@ -112,7 +112,7 @@ const markTags: Record<string, string> = { b: "strong", i: "em", _: "u", s: "s",
 const placeholders = new Set(["e", "d", "u", "p"]);
 
 /**
- * A placeholder's text where no `notionInlines` reader takes it: an equation's TeX, a date's first
+ * A placeholder's text where no `pastedInlineParsers` reader takes it: an equation's TeX, a date's first
  * day; a person or a page is left out, as its name isn't on the clipboard.
  */
 function placeholderText(kind: string, arg: unknown, text: string): string {
@@ -121,17 +121,31 @@ function placeholderText(kind: string, arg: unknown, text: string): string {
   return kind === "u" || kind === "p" ? "" : text;
 }
 
-/** Blocks every schema reads as plain HTML, used where no extension's `notionBlocks` reader takes the kind. */
-const plainBlocks: readonly NotionBlockReader[] = [
-  ...(["header", "sub_header", "sub_sub_header"] as const).map((type, level) => ({
-    type,
-    toHTML: (b: NotionBlock, ctx: NotionContext) => [ctx.el(`h${level + 1}`, {}, ...ctx.words(b)), ...ctx.children(b)],
-  })),
-  { type: "bulleted_list", list: (ctx) => ctx.el("ul"), toHTML: (b, ctx) => [ctx.el("li", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))] },
-  { type: "numbered_list", list: (ctx) => ctx.el("ol"), toHTML: (b, ctx) => [ctx.el("li", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))] },
-  { type: "quote", toHTML: (b, ctx) => [ctx.el("blockquote", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))] },
-  { type: "divider", toHTML: (_, ctx) => [ctx.el("hr")] },
+/** Blocks every schema reads as plain HTML, used where no extension's `pastedBlockParsers` reader takes the kind. */
+const plainBlocks: readonly PastedBlockParser[] = [
+  ...(["header", "sub_header", "sub_sub_header"] as const).map(
+    (type, level): PastedBlockParser => ({
+      source: "notion",
+      type,
+      toHTML: (b: PastedBlock, ctx: PastedBlockContext) => [ctx.el(`h${level + 1}`, {}, ...ctx.words(b)), ...ctx.children(b)],
+    }),
+  ),
   {
+    source: "notion",
+    type: "bulleted_list",
+    list: (ctx) => ctx.el("ul"),
+    toHTML: (b, ctx) => [ctx.el("li", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))],
+  },
+  {
+    source: "notion",
+    type: "numbered_list",
+    list: (ctx) => ctx.el("ol"),
+    toHTML: (b, ctx) => [ctx.el("li", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))],
+  },
+  { source: "notion", type: "quote", toHTML: (b, ctx) => [ctx.el("blockquote", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))] },
+  { source: "notion", type: "divider", toHTML: (_, ctx) => [ctx.el("hr")] },
+  {
+    source: "notion",
     type: "image",
     toHTML(b, ctx) {
       const src = ctx.text(b, "source");
@@ -142,7 +156,8 @@ const plainBlocks: readonly NotionBlockReader[] = [
     },
   },
   ...["bookmark", "embed", "video", "file", "pdf"].map(
-    (type): NotionBlockReader => ({
+    (type): PastedBlockParser => ({
+      source: "notion",
       type,
       toHTML(b, ctx) {
         const src = ctx.text(b, "link") || ctx.text(b, "source");
@@ -151,8 +166,8 @@ const plainBlocks: readonly NotionBlockReader[] = [
       },
     }),
   ),
-  ...["column_list", "column"].map((type): NotionBlockReader => ({ type, toHTML: (b, ctx) => ctx.children(b) })),
-  ...["page", "alias", "table_row"].map((type): NotionBlockReader => ({ type, toHTML: () => [] })),
+  ...["column_list", "column"].map((type): PastedBlockParser => ({ source: "notion", type, toHTML: (b, ctx) => ctx.children(b) })),
+  ...["page", "alias", "table_row"].map((type): PastedBlockParser => ({ source: "notion", type, toHTML: () => [] })),
 ];
 
 /** The first reader of each kind, highest priority first. */
@@ -163,18 +178,18 @@ function byKind<R>(readers: readonly R[], kind: (reader: R) => string): Map<stri
 }
 
 /** Notion's blocks from one clipboard, written as HTML through the readers. */
-class NotionReader implements NotionContext {
-  private readonly readers: Map<string, NotionBlockReader>;
-  private readonly inlines: Map<string, NotionInlineReader>;
+class NotionReader implements PastedBlockContext {
+  private readonly readers: Map<string, PastedBlockParser>;
+  private readonly inlines: Map<string, PastedInlineParser>;
   // The blocks written out, each once: the JSON is untrusted, and a block listed under itself, or
   // many times over at each level, would never end.
-  private readonly written = new Set<NotionBlock>();
+  private readonly written = new Set<PastedBlock>();
 
   constructor(
     private readonly doc: Document,
-    private readonly all: ReadonlyMap<string, NotionBlock>,
-    blocks: readonly NotionBlockReader[],
-    inlines: readonly NotionInlineReader[],
+    private readonly all: ReadonlyMap<string, PastedBlock>,
+    blocks: readonly PastedBlockParser[],
+    inlines: readonly PastedInlineParser[],
   ) {
     this.readers = byKind([...blocks, tableReader(all), ...plainBlocks], (reader) => reader.type);
     this.inlines = byKind(inlines, (reader) => reader.annotation);
@@ -187,23 +202,23 @@ class NotionReader implements NotionContext {
     return node;
   }
 
-  text(block: NotionBlock, key: string): string {
+  text(block: PastedBlock, key: string): string {
     return richText(block, key)
       .map(([text]) => text)
       .join("");
   }
 
-  rich(block: NotionBlock, key: string): Node[] {
+  rich(block: PastedBlock, key: string): Node[] {
     return richText(block, key).map(([text, annotations = []]) => this.run(text, annotations));
   }
 
-  words(block: NotionBlock): Node[] {
+  words(block: PastedBlock): Node[] {
     const attrs = colorAttrs(block.format?.block_color);
     const title = this.rich(block, "title");
     return Object.keys(attrs).length ? [this.el("span", attrs, ...title)] : title;
   }
 
-  children(block: NotionBlock): Node[] {
+  children(block: PastedBlock): Node[] {
     return this.blocks(block.content ?? []);
   }
 
@@ -253,14 +268,15 @@ class NotionReader implements NotionContext {
   }
 
   /** Text, and any kind no reader takes: its words as a paragraph, then what is under it. */
-  private paragraph(b: NotionBlock): Node[] {
+  private paragraph(b: PastedBlock): Node[] {
     const text = this.words(b);
     return [...(text.length ? [this.el("p", {}, ...text)] : b.type === "text" ? [this.el("p")] : []), ...this.children(b)];
   }
 }
 
 /** A table: its rows are blocks of their own, their cells properties by column. */
-const tableReader = (all: ReadonlyMap<string, NotionBlock>): NotionBlockReader => ({
+const tableReader = (all: ReadonlyMap<string, PastedBlock>): PastedBlockParser => ({
+  source: "notion",
   type: "table",
   toHTML(b, ctx) {
     const order = b.format?.table_block_column_order;
@@ -271,14 +287,14 @@ const tableReader = (all: ReadonlyMap<string, NotionBlock>): NotionBlockReader =
       const row = all.get(id);
       return row?.type === "table_row" ? [row] : [];
     });
-    const cell = (row: NotionBlock, r: number, column: unknown, c: number) =>
+    const cell = (row: PastedBlock, r: number, column: unknown, c: number) =>
       ctx.el((headerRow && r === 0) || (headerColumn && c === 0) ? "th" : "td", {}, ...(typeof column === "string" ? ctx.rich(row, column) : []));
     return [ctx.el("table", {}, ctx.el("tbody", {}, ...rows.map((row, r) => ctx.el("tr", {}, ...columns.map((column, c) => cell(row, r, column, c))))))];
   },
 });
 
 /** Every block on the clipboard by id, and the ids of the top ones, or null when there are none. */
-function parseNotionBlocks(json: string): { all: Map<string, NotionBlock>; top: string[] } | null {
+function parseNotionBlocks(json: string): { all: Map<string, PastedBlock>; top: string[] } | null {
   let data: unknown;
   try {
     data = JSON.parse(json);
@@ -287,7 +303,7 @@ function parseNotionBlocks(json: string): { all: Map<string, NotionBlock>; top: 
   }
   const entries = isObject(data) && Array.isArray(data.blocks) ? data.blocks.filter(isObject) : [];
   if (!entries.length) return null;
-  const all = new Map<string, NotionBlock>();
+  const all = new Map<string, PastedBlock>();
   for (const { blockSubtree } of entries) {
     if (!isObject(blockSubtree) || !isObject(blockSubtree.block)) continue;
     for (const [id, entry] of Object.entries(blockSubtree.block)) {
@@ -299,13 +315,13 @@ function parseNotionBlocks(json: string): { all: Map<string, NotionBlock>; top: 
 }
 
 /**
- * Notion's blocks as HTML in this editor's own markup, each kind through its reader (`notionBlocks`,
- * `notionInlines`), so each becomes ours as far as the schema has it.
+ * Notion's blocks as HTML in this editor's own markup, each kind through its reader (`pastedBlockParsers`,
+ * `pastedInlineParsers`), so each becomes ours as far as the schema has it.
  */
 export function notionBlocksToHTML(
   json: string,
   doc: Document,
-  { blocks = [], inlines = [] }: { blocks?: readonly NotionBlockReader[] | undefined; inlines?: readonly NotionInlineReader[] | undefined } = {},
+  { blocks = [], inlines = [] }: { blocks?: readonly PastedBlockParser[] | undefined; inlines?: readonly PastedInlineParser[] | undefined } = {},
 ): string | null {
   const parsed = parseNotionBlocks(json);
   if (!parsed) return null;

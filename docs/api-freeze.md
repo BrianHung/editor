@@ -287,13 +287,19 @@ hand-written form outside core.
 | react | untracked undo, redo and Enter replayed as a keydown (⌘Z, built from a second test of the platform) | replayed through `undo`, `redo` and `enter` | An app that rebinds undo (`undo.bind(["Mod-u"])`) kept its replay. |
 | code-block | `CodeBlockOptions.leaveOnTripleEnter`, `leaveOnArrowDown`, `leaveOnClosingFence` | `leaveCodeOnTripleEnter()`, `leaveCodeOnArrowDown()`, `leaveCodeOnClosingFence()`, extensions beside `defineCodeBlock()` | Each option only added one binding inside; as extensions they compose like the composer's key behaviours. `check-api.mjs` fails an options interface with more than three boolean fields. |
 | extensions/typography | `TypographyOptions` of ten booleans (`quotes`, `guillemets`…) | `rules?: readonly TypographyRule[]`, `defaultTypographyRules` | One list of named groups in place of a bundle of booleans: `[...defaultTypographyRules, "guillemets"]` adds one. |
-| extensions/clipboard | Notion's paste wrote math, mention, to-do, toggle, callout and code markup itself | `notionBlocks`, `notionInlines` facets (`NotionBlockReader`, `NotionInlineReader`, `NotionContext`, `NotionBlock`); checklist, flat lists, toggle lists, callouts, code-block, math and mentions each read their own kinds | A node of a package can take part in Notion's paste, and a renamed one can't silently break it. A placeholder no reader takes is its text (an equation's TeX, a date's day), as before where the schema had no such node. |
+| extensions/clipboard | Notion's paste wrote math, mention, to-do, toggle, callout and code markup itself | `pastedBlockParsers`, `pastedInlineParsers` facets (`PastedBlockParser`, `PastedInlineParser`, `PastedBlockContext`, `PastedBlock`); checklist, flat lists, toggle lists, callouts, code-block, math and mentions each read their own kinds | A node of a package can take part in Notion's paste, and a renamed one can't silently break it. A placeholder no reader takes is its text (an equation's TeX, a date's day), as before where the schema had no such node. |
 | registry/slash-menu | `keysOf(shortcut)` | removed: `keyLabels(shortcut)` from `editor-tooltip` | It shadowed core's `keysOf(state, command)` with another meaning, and only renamed `keyLabels`. |
 | registry/slash-menu | `runBlock` dispatched the `/query`'s deletion, then ran the command | one transaction, `sequence(deleteRange, command)`; a command that doesn't apply still clears the query | One undo takes the block and the query back together. |
 | registry/formatting-toolbar | `BlockMenu`'s props inline | `BlockMenuProps` | Its props as a type to extend, as the other parts have. |
 | registry/editor-menu | `data-menu` read through a cast | `EditorMenuContentProps["data-menu"]` | The menu's name, which scopes its tokens, is a typed prop. |
 | react | parts merged their ref with a forwarded one by hand; the latest-callback ref written out at each hook | `useMergedRef(own, passed)`; `useLatest` inside | One way to give a part's element to both. `Editor.Root` is now its hooks (`useRebasingDispatch`, `useDeferredContent`, `useAddedExtensions`, `useModeProp`), and it and `Editor.Provider` keep one stack of compartment asks; no props change. |
 | all packages | optional options and props typed `?: T`, refusing an explicit `undefined` under `exactOptionalPropertyTypes` | `?: T \| undefined` throughout; core's `Filled<T>` for what a facet's `combine` fills in | The repository compiles with `exactOptionalPropertyTypes`, and a caller with it can forward an option it was given, as with Base UI's props. `Required<Options>` kept `undefined` under the flag, so a combined config is `Filled<Options>`. |
+
+### Renamed (audit 25)
+
+| Package | Was | Is | Why |
+| --- | --- | --- | --- |
+| extensions/clipboard | `notionBlocks`, `notionInlines`, `NotionBlockReader`, `NotionInlineReader`, `NotionContext`, `NotionBlock` | `pastedBlockParsers`, `pastedInlineParsers`, `PastedBlockParser`, `PastedInlineParser`, `PastedBlockContext`, `PastedBlock`; each parser names its `source` (`PasteSource`, `"notion"`) | Named for what they do, parse blocks pasted from another editor; Notion is in the values, not the API. |
 
 ### Additions (parity 11)
 
@@ -305,7 +311,7 @@ hand-written form outside core.
 | emoji | `:` ranked by the store's shortcode order | exact shortcode, then shortcodes it starts, then later words it starts, then keywords; each tier by your picks, then the search engine's order | `:smi` leads with 😃 and 😄, as the apps do, rather than 😏. |
 | registry/emoji-menu | `EmojiMenu({ className })` | `EmojiMenu({ columns, limit, minQuery, matchBy, className })`, `EmojiMenuProps`, `EmojiMenuRow`, `EmojiMenuCell` | The list and a grid are parts the menu composes; how it finds emoji is `useEmojiCompletions`' options. |
 | registry/autocomplete-menu | (none) | `AutocompleteMenu.List`'s `columns` | Its options as a grid. |
-| registry/page-editor | (none) | `PageOptions.history` | Passed to `defineBasicExtension`. |
+| registry/page-editor | (none) | `PageOptions.history` | Passed to `defineBasicExtension`, with `quoteTrigger` and `lists`. |
 | extensions/markdown-marks | (new entry) | `defineMarkdownMarks({ delimiters? })`, `MarkdownMarksOptions` | Keeps `**`, `*`, `` ` `` and `~~` in sight around marked text as decorations; the document and its Markdown are unchanged. Token `--editor-markdown-marks-color` (unset, falls back to `--editor-muted`). |
 | registry/formatting-toolbar | `placement: "after" \| "above"` | `placement: "beside"` | Right of the text column, level with the selection, while what the text scrolls in has room; after the selection where it hasn't. |
 | registry/link-popover | (none) | `ToolbarLinkField`, `ToolbarLinkFieldProps` | The selection toolbar turns into the link's field (back, address, Remove) in place of a popover under it, as Linear's does; while it holds the field, the popover steps aside, so one part edits a link at a time. |

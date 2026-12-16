@@ -1,15 +1,23 @@
 import { definePlugin, facetValue, isInCode, Priority, union, withPriority } from "@editor-components/core";
 import { Fragment, type Schema, Slice } from "prosemirror-model";
-import { Plugin } from "prosemirror-state";
+import { type EditorState, Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
 import { clipboardSerializer, clipboardText, type PlainText } from "./copy";
 import { NOTION_BLOCKS, notionBlocksToHTML } from "./notion";
-import { notionBlocks, notionInlines } from "./notion-blocks";
+import { type PasteSource, pastedBlockParsers, pastedInlineParsers } from "./pasted-blocks";
 import { normalizePastedHTML, type TableText } from "./paste";
 
 export type { PlainText } from "./copy";
 export type { TableText } from "./paste";
-export { type NotionBlock, type NotionBlockReader, type NotionContext, type NotionInlineReader, notionBlocks, notionInlines } from "./notion-blocks";
+export {
+  type PasteSource,
+  type PastedBlock,
+  type PastedBlockParser,
+  type PastedBlockContext,
+  type PastedInlineParser,
+  pastedBlockParsers,
+  pastedInlineParsers,
+} from "./pasted-blocks";
 
 /** Slices ProseMirror read from a paste's plain text (⌘⇧V pastes it so), which Notion's blocks stay out of. */
 const plainPastes = new WeakSet<Slice>();
@@ -93,8 +101,7 @@ export function defineClipboard({ colors, plainText = "blocks", tableText = "mar
           handlePaste(view, event, slice) {
             const json = event.clipboardData?.getData(NOTION_BLOCKS);
             if (!json || plainPastes.has(slice) || pasting.has(event) || isInCode(view.state.selection.$from)) return false;
-            const readers = { blocks: facetValue(view.state, notionBlocks), inlines: facetValue(view.state, notionInlines) };
-            const html = notionBlocksToHTML(json, view.dom.ownerDocument, readers);
+            const html = notionBlocksToHTML(json, view.dom.ownerDocument, parsersFor(view.state, "notion"));
             if (!html) return false;
             pasting.add(event);
             return view.pasteHTML(html, event);
@@ -118,3 +125,9 @@ export function defineClipboard({ colors, plainText = "blocks", tableText = "mar
   );
   return union(html, text, plain);
 }
+
+/** The parsers of `source`'s blocks and inline placeholders, highest priority first. */
+const parsersFor = (state: EditorState, source: PasteSource) => ({
+  blocks: facetValue(state, pastedBlockParsers).filter((parser) => parser.source === source),
+  inlines: facetValue(state, pastedInlineParsers).filter((parser) => parser.source === source),
+});

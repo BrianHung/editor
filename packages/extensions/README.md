@@ -153,7 +153,7 @@ Each block extension adds its kinds of block to the `blockTypes` facet (below), 
 
 ### Toggles
 
-A toggle list's items and toggle headings fold away the blocks under their first line. The arrow before the first line is a button named "Contents"; pass `labels: { toggle }` to `defineToggleList` or `defineToggleHeading` to name it in another language. A to-do's box is named "Done", and `defineChecklist({ labels: { checkbox } })` renames it. Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the content. `toggleFoldAt(pos)` and `isFolded(state, pos)` work on both. ⌘Enter is the named command `toggleFold`, and a to-do's is `toggleChecked`: move either with `.bind(keys)`, and the arrow's and the line's `aria-keyshortcuts` say the keys bound. A fold is kept when its toggle is moved or lifted out of a list whole, and Backspace or Delete beside a folded toggle joins its first line, never what is folded away. `setToggleHeading({ level })` makes the block at the cursor a toggle heading; a heading brings its section, the blocks up to the next heading of its level or higher. Backspace at its start makes it a plain heading, followed by what was inside, and `isToggleHeading(state, level?)` reports whether the cursor is in one. Selecting text in a folded toggle unfolds it.
+A toggle list's items and toggle headings fold away the blocks under their first line. The arrow before the first line is a button named "Contents"; pass `labels: { toggle }` to `defineToggleList` or `defineToggleHeading` to name it in another language. A to-do's box is named "Done", and `defineChecklist({ labels: { checkbox } })` renames it. Whether a toggle is folded belongs to the reader, not the document: it is kept in the editor's state, so folding never edits the content. `toggleFoldAt(pos)` and `isFolded(state, pos)` work on both. ⌘Enter is the named command `toggleFold`, and a to-do's is `toggleChecked`: move either with `.bind(keys)`, and the arrow's and the line's `aria-keyshortcuts` say the keys bound. A fold is kept when its toggle is moved or lifted out of a list whole, and Backspace or Delete at a toggle's edge joins the two lines that meet there, never the toggle with the blocks beside it: the line after a toggle joins its last line in sight (a folded toggle's first line, never what is folded away), and Delete before a toggle selects it. `setToggleHeading({ level })` makes the block at the cursor a toggle heading; a heading brings its section, the blocks up to the next heading of its level or higher. Backspace at its start makes it a plain heading, followed by what was inside, and `isToggleHeading(state, level?)` reports whether the cursor is in one. Selecting text in a folded toggle unfolds it.
 
 ### Colors
 
@@ -222,20 +222,21 @@ blockTypes.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node
 
 On a page (`@editor-components/page`), a block can sit wider than the text column. `@editor-components/extensions/block-width` is where code blocks, rows of columns, embeds and media each declare it, and `@editor-components/page/styles.css` reads the one attribute they share. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(width, pos?)` sets it, on the selection's block by default, and `blockWidthOf(node)` reads it. Each package declares its own blocks; `@editor-components/page/styles.css` places them on the page's grid.
 
-### Pasting from Notion
+### Pasting from another editor
 
-`defineClipboard` reads Notion's own clipboard data, its blocks as JSON, before its HTML. Each kind of block and inline placeholder is read by the extension whose node stands for it, through two facets from `/clipboard`: checklists, flat lists, toggle lists and callouts here, code blocks, math and mentions in their packages. A kind none reads is its words as a paragraph; a placeholder none reads is its text (an equation's TeX, a date's day).
+`defineClipboard` reads another editor's own clipboard format for blocks (`PasteSource`: so far `"notion"`, Notion's blocks as JSON) before its HTML. Each kind of block and inline placeholder is parsed by the extension whose node stands for it, through two facets from `/clipboard`, `pastedBlockParsers` and `pastedInlineParsers`: checklists, flat lists, toggle lists and callouts here, code blocks, math and mentions in their packages. A kind none reads is its words as a paragraph; a placeholder none reads is its text (an equation's TeX, a date's day).
 
 ```ts
-import { notionBlocks } from "@editor-components/extensions/clipboard";
+import { pastedBlockParsers } from "@editor-components/extensions/clipboard";
 
-const quotes = notionBlocks.of({
+const quotes = pastedBlockParsers.of({
+  source: "notion",
   type: "quote",
   toHTML: (block, ctx) => [ctx.el("blockquote", { "data-node": "pull_quote" }, ...ctx.words(block)), ...ctx.children(block)],
 });
 ```
 
-`notionInlines.of({ annotation, toHTML })` reads an inline placeholder (`"d"` a date, `"e"` an equation) from its argument. The highest-priority reader of a kind is the one used.
+`pastedInlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder (Notion's `"d"` a date, `"e"` an equation) from its argument. The highest-priority parser of a source's kind is the one used.
 
 ### Files pasted and dropped
 

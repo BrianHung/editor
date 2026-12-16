@@ -2,32 +2,8 @@
   {
     "file": "apps/demo/registry/link-popover.tsx",
     "name": "EditWithSuggestions",
-    "lines": 104,
-    "why": "A field over a suggestion list in one Base UI Autocomplete: the list's rows are the next part to pull out."
-  },
-  {
-    "file": "apps/demo/registry/table-controls.tsx",
-    "name": "TableControls",
-    "lines": 101,
-    "why": "Grips, menus and + bars placed over one hovered table; each is already a part, and this lays them out."
-  },
-  {
-    "file": "apps/demo/registry/ai-edit.tsx",
-    "name": "Root",
-    "lines": 97,
-    "why": "The streaming state machine (ask, stream, accept, retry, discard) that its parts read from context."
-  },
-  {
-    "file": "packages/link-popover/src/react/use-link-preview.ts",
-    "name": "useLinkPreview",
-    "lines": 95,
-    "why": "Hover and selection sources with one open/switch/close timer between them; split with the timer as its own hook."
-  },
-  {
-    "file": "apps/demo/registry/diagram-viewer.tsx",
-    "name": "DiagramViewer",
-    "lines": 93,
-    "why": "A dialog and its zoom bar sharing one zoom state; the bar is the next part to pull out."
+    "lines": 89,
+    "why": "A field over its suggestion list, both reading one highlighted row; each row is its own part (SuggestionRow)."
   },
   {
     "file": "packages/math/src/react/editor.tsx",
@@ -38,7 +14,7 @@
   {
     "file": "apps/demo/registry/page-editor.tsx",
     "name": "definePage",
-    "lines": 90,
+    "lines": 89,
     "why": "The page's extension list, one entry a line: long because a page has every block, not because it does much."
   },
   {
@@ -48,21 +24,9 @@
     "why": "The message box's state as data-* attributes and its callbacks wired to the editor; mostly the props it passes through."
   },
   {
-    "file": "packages/math/src/editing.ts",
-    "name": "mathEditingPlugin",
-    "lines": 90,
-    "why": "One plugin's state, decorations and click handling, which read the same open-equation state."
-  },
-  {
     "file": "packages/block-selection/src/index.ts",
     "name": "defineBlockSelection",
     "lines": 89,
     "why": "The extension's keymap and plugins in one union: each binding is a line, the behaviour lives in commands.ts and marquee.ts."
-  },
-  {
-    "file": "packages/comments/src/comments.ts",
-    "name": "commentsPlugin",
-    "lines": 89,
-    "why": "One plugin's state mapping, decorations and click handling over the same anchors."
   }
 ]

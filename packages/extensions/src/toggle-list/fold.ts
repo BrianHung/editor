@@ -196,26 +196,36 @@ const deleteEmptyBody: Command = (state, dispatch) => {
 };
 
 /**
- * A folded toggle reads as its summary: what is next to it joins the summary, never a line folded
- * away. The end of the summary of the outermost folded toggle that the content before `pos` ends
- * in, or null.
+ * Backspace and Delete at a toggle's edge join the two lines that meet there, and nothing else: the
+ * toggle never takes in the blocks after it, nor gives up its summary. (ProseMirror's join would
+ * wrap the next block into the toggle and then join the toggle with the one after, making that
+ * one's summary a line of this one's body.) A folded toggle reads as its summary, so the line that
+ * meets the block before or after it is the summary, never a line folded away.
+ *
+ * The end of the last line before `pos` someone sees, when the content before `pos` ends in a
+ * toggle: an open one's last line, a folded one's summary. Null when it ends in no toggle; `-1` when
+ * it does, but what ends it is no line (a divider), which a join can't reach.
  */
-function foldedSummaryBefore(state: EditorState, pos: number): number | null {
-  let node = state.doc.resolve(pos).nodeBefore;
+function lineBefore(state: EditorState, pos: number): number | null {
+  const { doc } = state;
+  let node = doc.resolve(pos).nodeBefore;
   let at = pos - (node?.nodeSize ?? 0);
+  let toggle = false;
   while (node && !node.isTextblock) {
-    if (isFolded(state, at) && node.firstChild) return at + node.firstChild.nodeSize;
+    if (isToggleNode(node, doc.resolve(at).parent)) {
+      toggle = true;
+      if (isFolded(state, at)) return node.firstChild?.isTextblock ? at + node.firstChild.nodeSize : -1;
+    }
     const last: Node | null = node.lastChild;
     at += node.nodeSize - 1 - (last?.nodeSize ?? 0);
     node = last;
   }
-  return null;
+  if (!toggle) return null;
+  return node ? at + node.nodeSize - 1 : -1;
 }
 
-/** Move the textblock at `from` to the end of the summary ending at `end`, which is before it. */
-function joinToSummary(state: EditorState, end: number, from: number, dispatch?: (tr: Transaction) => void) {
-  const block = state.doc.nodeAt(from);
-  if (!block?.isTextblock) return false;
+/** Move the textblock at `from` to the end of the line ending at `end`, which is before it, and put the cursor at the join. */
+function joinLines(state: EditorState, end: number, from: number, dispatch?: (tr: Transaction) => void) {
   if (dispatch) {
     const tr = joinTextblockTo(state.tr, end, from);
     dispatch(tr.setSelection(TextSelection.create(tr.doc, end)).scrollIntoView());
@@ -223,49 +233,55 @@ function joinToSummary(state: EditorState, end: number, from: number, dispatch?:
   return true;
 }
 
-/** Where the block after `pos` starts, climbing out of the parents `pos` ends. */
-function blockAfter(doc: Node, pos: number) {
-  let $after = doc.resolve(pos);
-  while ($after.depth && $after.index() === $after.parent.childCount) $after = doc.resolve($after.after());
-  return $after;
+/** Select the block at `pos`, as ProseMirror selects a block Delete can't join. */
+function selectBlock(state: EditorState, pos: number, dispatch?: (tr: Transaction) => void) {
+  dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, pos)).scrollIntoView());
+  return true;
 }
 
-/** Backspace at the start of a block right after a folded toggle joins the block to the summary. */
-const joinBackwardToFold: Command = (state, dispatch) => {
+/** Where the block after `pos` starts, climbing out of the parents `pos` ends; and whether one of those was a toggle. */
+function blockAfter(doc: Node, pos: number) {
+  let $after = doc.resolve(pos);
+  let toggle = false;
+  while ($after.depth && $after.index() === $after.parent.childCount) {
+    toggle ||= isToggleNode($after.parent, $after.node($after.depth - 1));
+    $after = doc.resolve($after.after());
+  }
+  return { $after, toggle };
+}
+
+/** The first toggle down the first children of the block at `pos`, which a Delete before it reaches, or null. */
+function toggleStarting(doc: Node, pos: number): number | null {
+  for (let at = pos, node = doc.nodeAt(pos); node && !node.isTextblock; at++, node = node.firstChild) if (isToggleNode(node, doc.resolve(at).parent)) return at;
+  return null;
+}
+
+/** Backspace at the start of a block right after a toggle: the block's line joins the toggle's last line in sight. */
+const joinBackwardAcrossToggle: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;
   if (!empty || $from.parentOffset > 0 || !$from.parent.isTextblock || $from.index(-1) === 0) return false;
-  const end = foldedSummaryBefore(state, $from.before());
-  return end !== null && joinToSummary(state, end, $from.before(), dispatch);
+  const end = lineBefore(state, $from.before());
+  if (end === null) return false;
+  if (end < 0) return selectBlock(state, $from.before() - (state.doc.resolve($from.before()).nodeBefore?.nodeSize ?? 0), dispatch);
+  return joinLines(state, end, $from.before(), dispatch);
 };
 
 /**
- * Delete at the end of a folded summary joins the block after the toggle to it; with no textblock
- * there, it does nothing.
+ * Delete at the end of a line: from a folded summary or a toggle's last line, the next block's line
+ * joins this one when it is a line; before a toggle, or a block a line can't take, Delete selects it.
  */
-const joinForwardFromFold: Command = (state, dispatch) => {
-  const { $from, empty } = state.selection;
-  const summary = summaryAt(state);
-  if (!summary || !empty || $from.parentOffset < $from.parent.content.size || !isFolded(state, summary.pos)) return false;
-  const $after = blockAfter(state.doc, summary.pos + summary.node.nodeSize);
-  if (!$after.nodeAfter?.isTextblock) return true;
-  return joinToSummary(state, $from.pos, $after.pos, dispatch);
-};
-
-/**
- * Delete at the end of the line before a folded toggle selects the toggle, as ProseMirror selects a
- * block it can't join into: joining would lift the summary out and show the first line folded under it.
- */
-const selectFoldAfter: Command = (state, dispatch) => {
+const joinForwardAcrossToggle: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;
   if (!empty || !$from.parent.isTextblock || $from.parentOffset < $from.parent.content.size) return false;
-  const $after = blockAfter(state.doc, $from.after());
-  // Down the first children of what comes next to its first line: a folded toggle on the way is what Delete reaches.
-  for (let pos = $after.pos, node = $after.nodeAfter; node && !node.isTextblock; pos++, node = node.firstChild)
-    if (isFolded(state, pos)) {
-      dispatch?.(state.tr.setSelection(NodeSelection.create(state.doc, pos)).scrollIntoView());
-      return true;
-    }
-  return false;
+  const summary = summaryAt(state);
+  const folded = !!summary && isFolded(state, summary.pos);
+  const { $after, toggle } = blockAfter(state.doc, folded && summary ? summary.pos + summary.node.nodeSize : $from.after());
+  const next = $after.nodeAfter;
+  if (!next) return folded;
+  const ahead = toggleStarting(state.doc, $after.pos);
+  if (ahead !== null) return selectBlock(state, ahead, dispatch);
+  if (!folded && !toggle) return false;
+  return next.isTextblock ? joinLines(state, $from.pos, $after.pos, dispatch) : selectBlock(state, $after.pos, dispatch);
 };
 
 /** Words the arrow before a toggle's summary has, for people who can't see it. */
@@ -445,15 +461,15 @@ const foldPlugin = (labels: ToggleLabels) =>
     },
   });
 
-/** Folding, its arrows, Enter on a summary, ⌘Enter, Backspace in an empty body and joins beside a folded toggle, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
+/** Folding, its arrows, Enter on a summary, ⌘Enter, Backspace in an empty body and joins at a toggle's edges, for every kind of toggle. Each toggle extension adds it; given twice, the first is kept. */
 export const defineFolding = (labels: Partial<ToggleLabels> = {}) =>
   withPriority(
     union(
       definePlugin(foldPlugin({ ...english, ...labels })),
       toggleFold.keymap,
       enter.handler(chainCommands(enterAtSummaryStart, enterAtSummaryEnd, splitFoldedSummary)),
-      deleteBackward.handler(chainCommands(deleteEmptyBody, joinBackwardToFold)),
-      deleteForward.handler(chainCommands(joinForwardFromFold, selectFoldAfter)),
+      deleteBackward.handler(chainCommands(deleteEmptyBody, joinBackwardAcrossToggle)),
+      deleteForward.handler(joinForwardAcrossToggle),
     ),
     Priority.high,
   );

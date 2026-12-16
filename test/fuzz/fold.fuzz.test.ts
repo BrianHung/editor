@@ -16,7 +16,8 @@ import { checkValid, difference } from "./page";
 //
 // - the cursor is never in a folded body, so what is typed next is never hidden;
 // - a folded body the edit didn't select keeps its blocks, folded under a summary: Enter, Backspace,
-//   Delete, Tab, Shift-Tab, a move or a paste beside it never joins a hidden line or drops the fold;
+//   Delete, Tab, Shift-Tab, a move or a paste beside it never joins a hidden line or drops the fold,
+//   and Backspace or Delete at a toggle's edge never joins it with the toggle after it;
 // - no toggle folds that wasn't folded (deleting a folded toggle doesn't fold the one after it);
 // - undo gives back the document as it was before the edit.
 
