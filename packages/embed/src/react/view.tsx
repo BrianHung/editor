@@ -3,7 +3,7 @@ import { embedProviders } from "@editor-components/embed";
 import { bookmarkAttrsOf, embedAttrsOf, embedFrameAttrs, isBookmarkPending, isSafeEmbedSrc, parseEmbedURL, resolveEmbed } from "#internal";
 import { MediaBlock, useMediaBlock } from "@editor-components/media/react";
 import { type NodeViewComponentProps, useEditorState, useEditorView } from "@editor-components/react";
-import { type CSSProperties, createContext, forwardRef, useContext, useMemo, useState } from "react";
+import { type CSSProperties, createContext, forwardRef, useContext, useMemo, useState, useSyncExternalStore } from "react";
 
 /** The words embeds show; their captions take `MediaLabels`' from `@editor-components/media/react`. */
 export interface EmbedLabels {
@@ -36,6 +36,9 @@ const MIN_EMBED_HEIGHT = 80;
 
 type Props = NodeViewComponentProps & { "data-placeholder"?: string };
 
+/** A store that never changes, for a value read once on the client (`useSyncExternalStore`). */
+const unchanging = () => () => {};
+
 /** The frame of a link a provider takes, or the link alone when none does. */
 function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrameAttrs> | null; loading: boolean; onLoad: (src: string) => void }) {
   const block = useMediaBlock();
@@ -59,7 +62,9 @@ function Frame({ frame, loading, onLoad }: { frame: ReturnType<typeof embedFrame
   return (
     <>
       <iframe
-        key={frame.src}
+        // A sandbox applies from the frame's next navigation: a new one (the page's origin known
+        // once hydrated) is a new frame.
+        key={`${frame.src} ${frame.sandbox}`}
         src={frame.src}
         sandbox={frame.sandbox}
         allow={frame.allow || undefined}
@@ -87,8 +92,14 @@ export const EmbedView = forwardRef<HTMLElement, Props>(function EmbedView({ nod
   const { url, aspectRatio } = embedAttrsOf(nodeProps.node);
   const providers = useEditorState((state) => facetValue(state, embedProviders));
   const resolved = useMemo(() => (url ? resolveEmbed(url, providers) : null), [url, providers]);
-  // The origin of the editor's own window, which isn't the global one in a frame.
-  const origin = useEditorView()?.dom.ownerDocument.defaultView?.location.origin;
+  // The origin of the editor's own window, which isn't the global one in a frame; unknown (null) on
+  // a server and while hydrating, so a frame drawn there is drawn as for the page's own origin.
+  const view = useEditorView();
+  const origin = useSyncExternalStore(
+    unchanging,
+    () => (view?.dom.ownerDocument.defaultView ?? globalThis).location.origin,
+    () => null,
+  );
   const frame = useMemo(() => resolved && embedFrameAttrs(resolved, origin), [resolved, origin]);
   const [loaded, setLoaded] = useState<string | null>(null);
   const loading = !!frame && loaded !== frame.src;

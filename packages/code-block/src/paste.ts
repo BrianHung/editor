@@ -31,6 +31,8 @@ export const vscodePastePlugin = (as: "code" | "lines" = "code") =>
         // default paste puts the text in as one line.
         const { $from } = view.state.selection;
         if (!text || $from.parent.type.spec.isolating) return false;
+        // A fragment of one line (a name) pasted into text is text: only lines are code.
+        if (!text.includes("\n") && $from.parent.isTextblock && $from.parent.content.size > 0) return false;
         if (as === "lines" && view.state.schema.nodes.paragraph) {
           // Marked as ProseMirror marks its own pastes, for what listens for them.
           const tr = view.state.tr.replaceSelection(textSlice(view.state.schema, text)).setMeta("paste", true).setMeta("uiEvent", "paste");
