@@ -295,6 +295,19 @@ hand-written form outside core.
 | react | parts merged their ref with a forwarded one by hand; the latest-callback ref written out at each hook | `useMergedRef(own, passed)`; `useLatest` inside | One way to give a part's element to both. `Editor.Root` is now its hooks (`useRebasingDispatch`, `useDeferredContent`, `useAddedExtensions`, `useModeProp`), and it and `Editor.Provider` keep one stack of compartment asks; no props change. |
 | all packages | optional options and props typed `?: T`, refusing an explicit `undefined` under `exactOptionalPropertyTypes` | `?: T \| undefined` throughout; core's `Filled<T>` for what a facet's `combine` fills in | The repository compiles with `exactOptionalPropertyTypes`, and a caller with it can forward an option it was given, as with Base UI's props. `Required<Options>` kept `undefined` under the flag, so a combined config is `Filled<Options>`. |
 
+### Additions (parity 11)
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| extensions/history | `HistoryOptions.groupWords` | `HistoryOptions.group: UndoGrouping` (`"nearby"`, `"burst"`, `"typing"`, `"word"`) | What one undo takes back is one named policy: a chat box undoes its last burst of typing and formatting at once, a page undoes each structural edit on its own, a composer a word at a time. |
+| basic | (none) | `BasicExtensionOptions.history` | A page sets its undo grouping without a second `defineHistory`. |
+| autocomplete | (none) | `CompletionListOptions.columns`, `UseCompletionListOptions.columns`, `Autocomplete.List`'s `columns`; `completionKeys.nextInRow`, `previousInRow` | A completion list laid out as a grid (emoji, twelve to a row): ↑ ↓ move a row and ← → an option, as named commands. |
+| emoji | `:` ranked by the store's shortcode order | exact shortcode, then shortcodes it starts, then later words it starts, then keywords; each tier by your picks, then the search engine's order | `:smi` leads with 😃 and 😄, as the apps do, rather than 😏. |
+| registry/emoji-menu | `EmojiMenu({ className })` | `EmojiMenu({ columns, limit, minQuery, matchBy, className })`, `EmojiMenuProps`, `EmojiMenuRow`, `EmojiMenuCell` | The list and a grid are parts the menu composes; how it finds emoji is `useEmojiCompletions`' options. |
+| registry/autocomplete-menu | (none) | `AutocompleteMenu.List`'s `columns` | Its options as a grid. |
+| registry/page-editor | (none) | `PageOptions.history` | Passed to `defineBasicExtension`. |
+| react (tokens) | `--editor-menu-emoji-width` inside `min()` | used as the width, `max-content` allowed; `--editor-menu-emoji-cell-size`, `--editor-menu-emoji-cell-glyph-size` | A `:` list that fits its rows, and a grid's cells. |
+
 ## Kept
 
 | Package | Name | Reason |

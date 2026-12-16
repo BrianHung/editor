@@ -16,7 +16,7 @@ import { defineFlatList } from "@editor-components/extensions/flat-list";
 import { defineGapCursor } from "@editor-components/extensions/gap-cursor";
 import { defineHardBreak } from "@editor-components/extensions/hard-break";
 import { defineHeading } from "@editor-components/extensions/heading";
-import { defineHistory } from "@editor-components/extensions/history";
+import { defineHistory, type HistoryOptions } from "@editor-components/extensions/history";
 import { defineHorizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { defineCompositionSpan } from "@editor-components/extensions/composition-span";
 import { defineInactiveSelection } from "@editor-components/extensions/inactive-selection";
@@ -55,11 +55,13 @@ export interface BasicExtensionOptions {
    * chosen per editor; content moves between the two as HTML or Markdown.
    */
   lists?: "nested" | "flat" | undefined;
+  /** Options for `defineHistory`: how many steps it keeps, and what one undo takes back (`group`). */
+  history?: HistoryOptions | undefined;
 }
 
 const blocksBeforeLists = () => union(defineDoc(), defineText(), defineParagraph(), defineHeading());
 /** What comes after the lists, in this order, which is the schema's. */
-const rest = ({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard }: Omit<BasicExtensionOptions, "lists">) =>
+const rest = ({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard, history }: Omit<BasicExtensionOptions, "lists">) =>
   union(
     defineToggleHeading(),
     defineBlockquote({ trigger: quoteTrigger }),
@@ -76,7 +78,7 @@ const rest = ({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard }: Om
     defineColor(color),
     defineLink(),
     defineClipboard(clipboard),
-    defineHistory(),
+    defineHistory(history),
     defineSelectionSync(),
     defineBlockKeys(blockKeys),
     defineBlockActions(),
@@ -107,11 +109,11 @@ export type BasicExtension<Lists extends "nested" | "flat" = "nested" | "flat"> 
 export function defineBasicExtension(options: BasicExtensionOptions & { lists: "flat" }): BasicExtension<"flat">;
 export function defineBasicExtension(options?: BasicExtensionOptions & { lists?: "nested" | undefined }): BasicExtension<"nested">;
 export function defineBasicExtension(options?: BasicExtensionOptions): BasicExtension;
-export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard, lists = "nested" }: BasicExtensionOptions = {}) {
+export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard, history, lists = "nested" }: BasicExtensionOptions = {}) {
   const toggleTrigger = quoteTrigger === ">" ? null : ">";
   return union(
     blocksBeforeLists(),
     lists === "flat" ? flatLists(toggleTrigger) : nestedLists(toggleTrigger),
-    rest({ quoteTrigger, codeBlock, blockKeys, color, clipboard }),
+    rest({ quoteTrigger, codeBlock, blockKeys, color, clipboard, history }),
   );
 }

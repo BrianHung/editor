@@ -420,13 +420,14 @@ export { type HeadingOptions, defineHeading, headingAttrsOf, setHeading, toggleH
 
 // ./history
 import * as _editor_components_core from "@editor-components/core";
+type UndoGrouping = "nearby" | "burst" | "typing" | "word";
 interface HistoryOptions {
     depth?: number | undefined;
     newGroupDelay?: number | undefined;
-    groupWords?: boolean | undefined;
+    group?: UndoGrouping | undefined;
 }
-declare function defineHistory({ depth, newGroupDelay, groupWords }?: HistoryOptions): _editor_components_core.Extension<never, never>;
-export { type HistoryOptions, defineHistory };
+declare function defineHistory({ depth, newGroupDelay, group }?: HistoryOptions): _editor_components_core.Extension<never, never>;
+export { type HistoryOptions, type UndoGrouping, defineHistory };
 
 // ./horizontal-rule
 import * as _editor_components_core from "@editor-components/core";

@@ -20,20 +20,50 @@ test("typing undoes as one step, however many words", () => {
   expect(view.state.doc.textContent).toBe("");
 });
 
-test("with groupWords, a space that also marks the word (an autolink) still ends it", () => {
-  const { type, run, view } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineLink(), defineHistory({ groupWords: true }))));
+test('group "word": a space that also marks the word (an autolink) still ends it', () => {
+  const { type, run, view } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineLink(), defineHistory({ group: "word" }))));
   type("see https://a.com next");
   run(undo);
   expect(view.state.doc.textContent).toBe("see https://a.com");
 });
 
-test("with groupWords, undo takes back a word at a time, with the space before it", () => {
-  const { type, run, view } = editor({ groupWords: true });
+test('group "word": undo takes back a word at a time, with the space before it', () => {
+  const { type, run, view } = editor({ group: "word" });
   type("one two  three");
   run(undo);
   expect(view.state.doc.textContent).toBe("one two");
   run(undo);
   expect(view.state.doc.textContent).toBe("one");
+  run(undo);
+  expect(view.state.doc.textContent).toBe("");
+});
+
+test('group "typing": typing undoes together, and each other edit on its own, however quick, as a page undoes', () => {
+  const { type, press, run, view, select } = (current = setup(
+    defineBasicExtension({ lists: "flat", history: { group: "typing" } }),
+    "<ul><li><p>a</p><ul><li><p>b</p></li></ul></li></ul>",
+  ));
+  const outline = () => view.state.doc.toString();
+  const start = outline();
+  select(6); // the start of "b"
+  press("Backspace"); // "b" becomes a line under "a"
+  const lifted = outline();
+  press("Backspace"); // and joins it
+  type("cd");
+  run(undo);
+  expect(view.state.doc.textContent).toBe("ab");
+  run(undo);
+  expect(outline()).toBe(lifted);
+  run(undo);
+  expect(outline()).toBe(start);
+});
+
+test('group "burst": typing and the formatting between, anywhere in it, undo as one', () => {
+  const { type, press, run, view, select } = (current = setup(defineBasicExtension({ history: { group: "burst" } }), "<p></p>"));
+  type("one **two** three");
+  select(1, 4);
+  press("Mod-b");
+  expect(view.state.doc.toString()).toBe('doc(paragraph(strong("one"), " ", strong("two"), " three"))');
   run(undo);
   expect(view.state.doc.textContent).toBe("");
 });

@@ -280,7 +280,7 @@ const claudeMessage = () =>
       leaveCode: union(leaveCodeOnClosingFence(), leaveCodeOnArrowDown()),
       // A pasted table as tab-separated lines, as claude.ai takes one.
       tableText: "lines",
-      history: { groupWords: true },
+      history: { group: "word" },
     }),
     // A bare fence is highlighted as what it looks like, as Claude's is.
     defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),

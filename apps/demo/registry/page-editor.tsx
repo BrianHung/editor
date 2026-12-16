@@ -9,6 +9,7 @@ import { defineColumns } from "@editor-components/columns";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { type Content as DocContent, type EditorMode, enter, type Extension, union } from "@editor-components/core";
 import type { BlockKeysOptions } from "@editor-components/extensions/block-keys";
+import type { HistoryOptions } from "@editor-components/extensions/history";
 import { leaveQuote } from "@editor-components/extensions/blockquote";
 import { defineCallout } from "@editor-components/extensions/callout";
 import { matchPalette } from "@editor-components/extensions/color";
@@ -111,6 +112,8 @@ export interface PageOptions {
   math?: MathOptions | undefined;
   /** Options for the page's keys (`defineBlockKeys`): `keepFirstHeading` for Backspace to leave the first block's heading one, `tabNests: false` for Tab not to nest a block in the one above (on by default). */
   blockKeys?: BlockKeysOptions | undefined;
+  /** Options for undo (`defineHistory`): `group: "typing"` for every edit but typing to undo on its own. */
+  history?: HistoryOptions | undefined;
   /** The colors pasted ones become the nearest of, and copied ones are written as. Default `palette` from color-palette. */
   palette?: Palette | undefined;
 }
@@ -200,6 +203,7 @@ export function definePage({
   codeBlock,
   blockKeys,
   math,
+  history,
   palette = defaultPalette,
 }: PageOptions = {}) {
   return union(
@@ -213,6 +217,7 @@ export function definePage({
       blockKeys: { tabNests: true, ...blockKeys },
       color: { paste: matchPalette(palette), blocks: ["paragraph", "heading"] },
       clipboard: { colors: { palette, scheme: "light" } },
+      history,
     }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
