@@ -1,0 +1,265 @@
+import { defineAutocomplete, openCompletion } from "@editor-components/autocomplete";
+import { setCodeBlock } from "@editor-components/code-block";
+import {
+  continueListOnSend,
+  defineComposer,
+  editLastOnArrowUp,
+  newLineOnShiftEnter,
+  type SentMessage,
+  sendMessage,
+  sendOnEnter,
+} from "@editor-components/composer";
+import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
+import { defineEmojiCompletions } from "@editor-components/emoji";
+import { toggleCode } from "@editor-components/extensions/code";
+import { defineHeading } from "@editor-components/extensions/heading";
+import { undoGrouping } from "@editor-components/extensions/history";
+import { defineHorizontalRule } from "@editor-components/extensions/horizontal-rule";
+import { toggleStrike } from "@editor-components/extensions/strike";
+import { editLink } from "@editor-components/link-popover";
+import { defaultMentionKinds, unmentionBackward } from "@editor-components/mentions";
+import { Editor } from "@editor-components/react";
+import { type ReactNode, useEffect, useState } from "react";
+import type { BlockLooks } from "@/components/ui/block-types";
+import { EditorIcons } from "@/components/ui/editor-icons";
+import {
+  EditorMenu,
+  EditorMenuContent,
+  EditorMenuGroup,
+  EditorMenuItem,
+  EditorMenuLabel,
+  EditorMenuSeparator,
+  EditorMenuTrigger,
+} from "@/components/ui/editor-menu";
+import { EditorTooltip, KeyNames } from "@/components/ui/editor-tooltip";
+import { EmojiPickerButton } from "@/components/ui/emoji-picker";
+import {
+  BlockMenu,
+  BlockTypeButton,
+  CodeBlockButton,
+  FormattingToolbar,
+  LinkButton,
+  MarkButtons,
+  QuoteButton,
+  ToolbarSeparator,
+  toolbarButton,
+} from "@/components/ui/formatting-toolbar";
+import { defineMessage, MessageComposer, useComposer } from "@/components/message-composer";
+import { blobUpload } from "@/components/sample-data";
+import { MenuPlacement } from "@/components/ui/autocomplete-menu";
+import { LinkDialog } from "@/components/ui/link-dialog";
+import { StylePortal } from "@/components/ui/style-portal";
+import { loadDirectory, SlackMenus, slackSource } from "./slack-menus";
+import "./slack-composer.css";
+
+/**
+ * Slack's message: its keys (Enter sends, but in a list starts the next item; ↑ edits your last
+ * message; ⌘⇧U links, ⌘⇧X strikes, ⌘⇧C is code), `@` and `#` lists that load the members and
+ * channels, and `/` for its shortcuts. Made once for each box.
+ */
+export function slackMessage() {
+  return union(
+    defineComposer({ attachments: true }),
+    sendOnEnter(),
+    newLineOnShiftEnter(),
+    continueListOnSend(),
+    editLastOnArrowUp(),
+    editLink.bind(["Mod-Shift-u"]),
+    toggleStrike.bind(["Mod-Shift-x"]),
+    toggleCode.bind(["Mod-Shift-c"]),
+    setCodeBlock.bind(["Mod-Alt-Shift-c"]),
+    defineAutocomplete({ sources: [slackSource] }),
+    // `:smi` offers smile, smirk, smiley: Slack lists the shortest shortcode first.
+    defineEmojiCompletions({ rank: "shortest" }),
+    // Backspace after a mention turns it back into its text, less a letter, and opens the list on it.
+    withPriority(
+      defineKeymap({
+        Backspace: (state, dispatch, view) => {
+          if (!unmentionBackward(state, dispatch)) return false;
+          if (view) openCompletion(view.state, view.dispatch, view);
+          return true;
+        },
+      }),
+      Priority.high,
+    ),
+    slackText(),
+  );
+}
+
+/** What a Slack message holds, the box's and a sent one's: `*bold*` as chat apps write it, `#` channels and `@here`, headings and rules. */
+export const slackText = () =>
+  union(
+    defineMessage({
+      inlineSyntax: "chat",
+      mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } },
+      // One ⌘Z takes back the last second of typing and formatting together, as Slack's does.
+      history: { group: undoGrouping.burst, newGroupDelay: 1000 },
+    }),
+    defineHeading(),
+    defineHorizontalRule(),
+  );
+
+/** Slack spells its modifier keys out. */
+const SLACK_KEY_NAMES = { Shift: "Shift", Alt: "Option", Enter: "Return" };
+
+export interface SlackComposerProps {
+  /** Default "Message #general". */
+  placeholder?: string | undefined;
+  /** Gets the message: its text, and its document for showing it with its marks and mentions. */
+  onSend: (message: SentMessage) => void;
+  /** ↑ in the empty box: open your last message to edit. */
+  onEditLast?: (() => void) | undefined;
+  /** More of the box's parts, such as menus of your own. */
+  children?: ReactNode | undefined;
+}
+
+/**
+ * Slack's box: the text, its expand button at the end of the first line; under it, one row of attach,
+ * emoji and drafts, then formatting folded behind `Aa`; at the end, schedule and send. `@` and `#`
+ * load the members and channels, `/` lists the shortcuts, and ⌘⇧U opens the link dialog.
+ */
+export function SlackComposer({ placeholder = "Message #general", onSend, onEditLast, children }: SlackComposerProps) {
+  const [text, setText] = useState<HTMLElement | null>(null);
+  // The members and channels start loading with the box, as Slack's do with the app.
+  useEffect(() => {
+    loadDirectory();
+  }, []);
+  const [extension] = useState(slackMessage);
+  // Menus open over the box, their bottom edge just inside the text's top, and along the line at the
+  // trigger: their left edge 17px left of its glyph.
+  return (
+    <StylePortal style="slack">
+      <MenuPlacement anchor={text} sideOffset={-3} alignOffset={-17} followChip>
+        <KeyNames.Provider value={SLACK_KEY_NAMES}>
+          {/* The hint under the box shows while it has focus; the room under the box is its. */}
+          <div data-style="slack" className="style-slack group/slack-input relative pb-5">
+            <Editor.Root extension={extension}>
+              <MessageComposer placeholder={placeholder} onSend={onSend} onEditLast={onEditLast} upload={blobUpload}>
+                <div className="flex items-start">
+                  <MessageComposer.Content ref={setText} className="min-h-[38.5px] py-2" />
+                  <MessageComposer.Expand aria-label="Expand composer" className="m-1.5 group-data-empty/composer:invisible" />
+                </div>
+                {/* Files pasted, dropped or attached sit under the text, as Slack's do. */}
+                <MessageComposer.Attachments className="mx-2" />
+                <MessageComposer.Footer className="p-1.5">
+                  <MessageComposer.Start>
+                    <MessageComposer.Attach aria-label="Attach" />
+                    <EmojiPickerButton aria-label="Emoji" className={toolbarButton}>
+                      <EditorIcons.emoji className="size-[18px]" />
+                    </EmojiPickerButton>
+                    <Drafts />
+                    <span aria-hidden className="mx-1 h-5 w-px flex-none bg-editor-toolbar-border" />
+                    <Formatting />
+                  </MessageComposer.Start>
+                  <MessageComposer.End className="gap-1">
+                    <Schedule />
+                    <EditorTooltip label="Send now" command={sendMessage}>
+                      <MessageComposer.Send aria-label="Send now" />
+                    </EditorTooltip>
+                  </MessageComposer.End>
+                </MessageComposer.Footer>
+                <SlackMenus />
+                <LinkDialog />
+                <NewLineHint />
+                {children}
+              </MessageComposer>
+            </Editor.Root>
+          </div>
+        </KeyNames.Provider>
+      </MenuPlacement>
+    </StylePortal>
+  );
+}
+
+/** "Shift + Return to add a new line", under the box's right edge, while it has focus and text. */
+function NewLineHint() {
+  const { isEmpty } = useComposer();
+  return (
+    <p
+      aria-hidden
+      className="invisible absolute inset-x-0 bottom-0 h-4 truncate pr-2 text-right font-editor text-(--slack-hint-foreground) text-[10.5px] leading-4 group-focus-within/slack-input:visible"
+    >
+      {!isEmpty && (
+        <>
+          <b>Shift + Return</b> to add a new line
+        </>
+      )}
+    </p>
+  );
+}
+
+/** The paragraph menu: the line as a paragraph or one of three headings, in Slack's words. */
+const TEXT_STYLES = ["text", "heading-1", "heading-2", "heading-3"];
+const TEXT_LOOKS: BlockLooks = {
+  text: { label: "Paragraph" },
+  "heading-1": { label: "Big heading" },
+  "heading-2": { label: "Medium heading" },
+  "heading-3": { label: "Small heading" },
+};
+
+/** Slack's formatting, in its order, folded behind `Aa` until it is asked for or the text is formatted. */
+function Formatting() {
+  return (
+    <FormattingToolbar collapsible>
+      <MarkButtons marks={["strong", "em", "underline", "strike"]} />
+      <BlockMenu
+        label="Paragraph"
+        ids={TEXT_STYLES}
+        looks={TEXT_LOOKS}
+        side="top"
+        escapeTo="button"
+        trigger={() => <EditorIcons.paragraph className="size-(--editor-toolbar-icon-size)" />}
+      />
+      <ToolbarSeparator />
+      <LinkButton onLink={(view) => editLink(view.state, view.dispatch, view)} />
+      <BlockTypeButton id="numbered-list" label="Ordered list" />
+      <BlockTypeButton id="bulleted-list" />
+      <ToolbarSeparator />
+      <QuoteButton label="Blockquote" />
+      <MarkButtons marks={["code"]} />
+      <CodeBlockButton />
+      <BlockTypeButton id="divider" />
+    </FormattingToolbar>
+  );
+}
+
+/** Your drafts, a pencil: on once there is one. */
+function Drafts() {
+  const { isEmpty } = useComposer();
+  return (
+    <EditorTooltip label="Manage drafts">
+      <button type="button" aria-label="Manage drafts" disabled={isEmpty} className={`${toolbarButton} disabled:opacity-40`}>
+        <EditorIcons.edit className="size-[18px]" />
+      </button>
+    </EditorTooltip>
+  );
+}
+
+const SCHEDULES = ["Tomorrow at 9:00 AM", "Monday at 9:00 AM"];
+
+/** Schedule for later, beside send while there is something to send: a menu of when. */
+function Schedule() {
+  const { isEmpty } = useComposer();
+  if (isEmpty) return null;
+  return (
+    <EditorMenu>
+      <EditorTooltip label="Schedule for later">
+        <EditorMenuTrigger aria-label="Schedule for later" className={`${toolbarButton} rounded-editor-send`}>
+          <EditorIcons.schedule className="size-[18px]" />
+        </EditorMenuTrigger>
+      </EditorTooltip>
+      <EditorMenuContent side="top" align="end">
+        <EditorMenuGroup>
+          <EditorMenuLabel>Schedule message</EditorMenuLabel>
+          {SCHEDULES.map((when) => (
+            <EditorMenuItem key={when} closeOnClick>
+              {when}
+            </EditorMenuItem>
+          ))}
+        </EditorMenuGroup>
+        <EditorMenuSeparator />
+        <EditorMenuItem closeOnClick>Custom time</EditorMenuItem>
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}

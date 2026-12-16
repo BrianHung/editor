@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "style-portal",
+  "title": "Style Portal",
+  "description": "Gives a style's menus and popovers somewhere to open: a portal root with the style's class, and its palette written as CSS variables. lightDark() picks a color by the color scheme.",
+  "dependencies": [
+    "@editor-components/extensions@1.0.0-alpha.1",
+    "@editor-components/react@1.0.0-alpha.1"
+  ],
+  "registryDependencies": [
+    "@editor/init",
+    "@editor/color-palette"
+  ],
+  "files": [
+    {
+      "path": "registry/style-portal.tsx",
+      "content": "import type { Palette } from \"@editor-components/extensions/color\";\nimport { PortalContainerProvider } from \"@editor-components/react\";\nimport { type ReactNode, useEffect, useState } from \"react\";\nimport { PaletteStyle } from \"@/components/ui/color-palette\";\n\n/** A color for each color scheme, as `color-scheme` picks: `light-dark(light, dark)`. */\nexport const lightDark = (light: string, dark: string) => `light-dark(${light}, ${dark})`;\n\nexport interface StylePortalProps {\n  /** The look, as its stylesheet scopes it: `.style-<style>` and `[data-style=<style>]`. */\n  style: string;\n  /** Its colors for text and backgrounds, for the text and the color menus both. */\n  palette?: Palette | undefined;\n  children: ReactNode;\n}\n\n/**\n * The editor's floating parts inside a portal target at the end of the body that has the look's\n * class, so its menus get the look's tokens without the box around the editor clipping them. Put\n * the same class on an ancestor of the editor for the text.\n */\nexport function StylePortal({ style, palette, children }: StylePortalProps) {\n  const [container, setContainer] = useState<HTMLElement | null>(null);\n  useEffect(() => {\n    const el = document.createElement(\"div\");\n    el.className = `style-${style}`;\n    el.dataset.style = style;\n    document.body.append(el);\n    setContainer(el);\n    return () => el.remove();\n  }, [style]);\n  return (\n    <PortalContainerProvider container={container}>\n      {palette && <PaletteStyle palette={palette} selector={`.style-${style}`} />}\n      {children}\n    </PortalContainerProvider>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

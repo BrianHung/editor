@@ -7,11 +7,11 @@ import { SFDocumentBadgePlus } from "sf-symbols-lib/monochrome/SFDocumentBadgePl
 import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { cn } from "@/lib/utils";
-import { ld, SceneFrame } from "../kit";
-import { people } from "../people";
 import { Message } from "@/components/message";
 import { MessageComposer } from "@/components/message-composer";
-import { SlackComposer, slackMessage, slackText } from "./composer";
+import { people } from "@/components/sample-data";
+import { SlackComposer, slackMessage, slackText } from "@/registry/blocks/slack-composer/slack-composer";
+import { ld, SceneFrame } from "../kit";
 
 /** A message: its text, and its document, as the box wrote it or as a plain line. */
 type Post = { id: number; author: string; color: string; time: string; text: string; doc: Node | Record<string, unknown> };

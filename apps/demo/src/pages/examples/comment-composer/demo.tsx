@@ -11,8 +11,9 @@ import { CommentComposer } from "@/components/comment-composer";
 import { defineMessage } from "@/components/message-composer";
 import { type Mentionable, MentionMenu, sectionsByKind } from "@/components/ui/mention-menu";
 import { SlashMenu } from "@/components/ui/slash-menu";
-import { StylePortal } from "@/styles/kit";
-import { people } from "@/styles/people";
+import { people } from "@/components/sample-data";
+import { StylePortal } from "@/components/ui/style-portal";
+import { PALETTES } from "@/styles/kit";
 
 const mentionable: Mentionable[] = [
   ...people.slice(0, 3),
@@ -65,7 +66,7 @@ function Thread({ styleId, keys, placeholder }: { styleId: "linear" | "notion"; 
   const [editing, setEditing] = React.useState<number | null>(null);
   return (
     <div data-style={styleId} className={`style-${styleId} flex w-full max-w-xl flex-col gap-3 text-(--editor-foreground)`}>
-      <StylePortal styleId={styleId}>
+      <StylePortal style={styleId} palette={PALETTES[styleId]}>
         {comments.map((c) =>
           editing === c.id ? (
             <Editor.Root key={c.id} extension={extension} defaultContent={c.doc ?? plain(c.text)}>

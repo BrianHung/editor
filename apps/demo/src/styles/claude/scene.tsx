@@ -1,7 +1,6 @@
 import { Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponents } from "@editor-components/react";
-import { useEffect, useRef } from "react";
 import { SFArrowClockwise } from "sf-symbols-lib/monochrome/SFArrowClockwise";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFClock } from "sf-symbols-lib/monochrome/SFClock";
@@ -14,13 +13,12 @@ import { SFPlus } from "sf-symbols-lib/monochrome/SFPlus";
 import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSpeakerWave2 } from "sf-symbols-lib/monochrome/SFSpeakerWave2";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
-import { defineMessageView, Message } from "@/components/message";
-import { type Turn, useConversation } from "../conversation";
+import { type ChatTurn, ChatThread, type SentFilesLook, useSimulatedChat } from "@/components/chat-thread";
+import { defineMessageView } from "@/components/message";
+import { ClaudeComposer } from "@/registry/blocks/claude-composer/claude-composer";
+import { ClaudeMention } from "@/registry/blocks/claude-composer/claude-menus";
+import { HOVER, MUTED, TEXT } from "@/registry/blocks/claude-composer/claude-ui";
 import { ld, SceneFrame } from "../kit";
-import { hasText, SentFiles } from "../sent-files";
-import type { StyleComposerProps } from "../style";
-import { TEXT, MUTED, BORDER, HOVER, ACCENT, SERIF } from "./colors";
-import { ClaudeComposer, ClaudeMention, ClaudeTools, ModelChoiceProvider, ModelMenu, PermissionMenu } from "./composer";
 
 function Spark({ size }: { size: number }) {
   return (
@@ -39,7 +37,7 @@ const VIEW = union(
   defineMessageView({ mentions: { kinds: { ...defaultMentionKinds, skill: { prefix: "/" } } }, blocks: ["list", "code"] }),
 );
 
-const CONVERSATION: Turn[] = [
+const CONVERSATION: ChatTurn[] = [
   { id: 1, role: "user", markdown: "Can you turn my launch notes into a short checklist?" },
   {
     id: 2,
@@ -66,39 +64,46 @@ const REPLY = [
   "Then I can draft the first version.",
 ].join("\n");
 
-export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" | undefined }) {
-  const { messages, send: reply, stop, streaming } = useConversation(view === "chat" ? CONVERSATION : [], REPLY);
-  const send: StyleComposerProps["onSend"] = reply;
-  // The newest message in view, as the reply grows.
-  const list = useRef<HTMLDivElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls as the messages change
-  useEffect(() => {
-    list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [messages]);
-  const composer = messages.length ? (
-    <div className="@container/claude-box flex w-full flex-col gap-2">
-      <ClaudeComposer docked placeholder="Reply" onSend={send} streaming={streaming} onStop={stop} />
-      <ClaudeTools />
-    </div>
-  ) : (
-    <ModelChoiceProvider>
-      <div className="@container/claude-box flex w-full flex-col gap-2">
-        <ClaudeComposer placeholder="How can I help you today?" onSend={send} streaming={streaming} onStop={stop} />
-        <div className="flex items-center px-1.5 font-[435] text-[14px]">
-          <span aria-hidden className={`flex h-7 items-center gap-1.5 rounded-[8px] px-2.5 ${HOVER}`}>
-            Project <SFChevronDown size={9} style={{ color: MUTED }} />
+/** Claude's accent, its mark's orange. */
+const ACCENT = "#d97757";
+/** The sidebar's divider, measured in Claude: 10% in light and dark. */
+const BORDER = ld("rgb(0 0 0 / 0.1)", "rgb(255 255 255 / 0.1)");
+/** Claude sets its greeting and replies in Anthropic Serif; Literata, from Google Fonts, stands in: the closest measured match in x-height, width and stroke. */
+const SERIF = "Literata, ui-serif, Georgia, 'Times New Roman', serif";
+
+/** A file sent with a message: a card of its name, and "Pasted" or "File" under it. */
+const FILES: SentFilesLook = {
+  className: "flex w-56 items-center rounded-xl border border-black/10 px-3.5 py-2.5 dark:border-white/10",
+  kind: (file) => (file.pasted ? "Pasted" : "File"),
+};
+
+/** Under a reply once it has ended: copy, read aloud, the thumbs and retry. */
+const ACTIONS = [SFDocumentOnDocument, SFSpeakerWave2, SFHandThumbsup, SFHandThumbsdown, SFArrowClockwise];
+
+/** As Claude's: the actions once the reply has ended, and the mark under the last reply alone. */
+const replyFooter = (m: ChatTurn, last: boolean) => (
+  <>
+    {!m.streaming && (
+      <div data-slot="reply-actions" className="-ml-1.5 mt-2 flex items-center" style={{ color: MUTED }} aria-hidden>
+        {ACTIONS.map((Icon, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons
+          <span key={i} className={`flex size-6 items-center justify-center rounded-[6px] ${HOVER}`}>
+            <Icon size={14} />
           </span>
-          <span className="ml-auto flex items-center gap-0.5">
-            {/* On a phone the model is in the box's row. */}
-            <span className="contents @max-[400px]/claude-box:hidden">
-              <ModelMenu />
-            </span>
-            <PermissionMenu />
-          </span>
-        </div>
+        ))}
       </div>
-    </ModelChoiceProvider>
-  );
+    )}
+    {last && (
+      <span data-slot="reply-mark" className="mt-2 block w-fit">
+        <Spark size={28} />
+      </span>
+    )}
+  </>
+);
+
+/** The claude-composer block in Claude's window: a new chat, or a conversation with a stand-in model. */
+export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" | undefined }) {
+  const { messages, send, stop, streaming } = useSimulatedChat(view === "chat" ? CONVERSATION : [], REPLY);
   return (
     <SceneFrame label="Claude" styleId="claude" className="flex-row" style={{ background: ld("#fff", "#191919"), borderColor: BORDER, color: TEXT }}>
       <Sidebar />
@@ -114,43 +119,10 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" | undefi
               Share
             </span>
           </div>
-          <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-4">
-            <div className="mx-auto flex max-w-[768px] flex-col gap-6 pt-4 pb-6">
-              {messages.map((m, index) =>
-                m.role === "user" ? (
-                  <div key={m.id} className="flex flex-col gap-2">
-                    <SentFiles
-                      files={m.files}
-                      className="flex w-56 items-center rounded-xl border border-black/10 px-3.5 py-2.5 dark:border-white/10"
-                      kind={(file) => (file.pasted ? "Pasted" : "File")}
-                    />
-                    {(hasText(m.doc) || m.markdown) && <Message variant="bubble" extension={VIEW} content={m.doc} markdown={m.markdown} />}
-                  </div>
-                ) : (
-                  <div key={m.id}>
-                    <Message extension={VIEW} markdown={m.markdown ?? ""} streaming={m.streaming} />
-                    {/* As Claude's: the actions once the reply has ended, and the mark under the last reply alone. */}
-                    {!m.streaming && (
-                      <div data-slot="reply-actions" className="-ml-1.5 mt-2 flex items-center" style={{ color: MUTED }} aria-hidden>
-                        {[SFDocumentOnDocument, SFSpeakerWave2, SFHandThumbsup, SFHandThumbsdown, SFArrowClockwise].map((Icon, i) => (
-                          // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons
-                          <span key={i} className={`flex size-6 items-center justify-center rounded-[6px] ${HOVER}`}>
-                            <Icon size={14} />
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    {index === messages.length - 1 && (
-                      <span data-slot="reply-mark" className="mt-2 block w-fit">
-                        <Spark size={28} />
-                      </span>
-                    )}
-                  </div>
-                ),
-              )}
-            </div>
+          <ChatThread messages={messages} extension={VIEW} files={FILES} replyFooter={replyFooter} />
+          <div className="mx-auto w-full max-w-[800px] shrink-0 px-4 pb-4">
+            <ClaudeComposer docked placeholder="Reply" onSend={send} streaming={streaming} onStop={stop} />
           </div>
-          <div className="mx-auto w-full max-w-[800px] shrink-0 px-4 pb-4">{composer}</div>
         </div>
       ) : (
         <div className="flex min-w-0 flex-1 flex-col items-center justify-center px-4 pb-16">
@@ -159,7 +131,7 @@ export function ClaudeScene({ view = "home" }: { view?: "home" | "chat" | undefi
               <Spark size={30} />
               What can I help you with?
             </h2>
-            {composer}
+            <ClaudeComposer placeholder="How can I help you today?" onSend={send} streaming={streaming} onStop={stop} />
           </div>
         </div>
       )}

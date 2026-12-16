@@ -1,0 +1,14 @@
+/* The box's own parts' colors, beside the look's tokens (@editor-components/react/styles/chatgpt.css). */
+@layer editor-components.styles {
+  .style-chatgpt {
+    /* The model's panel: lighter than the menus, and a little less round. */
+    --chatgpt-panel-background: light-dark(rgb(255 255 255 / 0.9), #303030);
+    --chatgpt-panel-shadow: var(--editor-composer-shadow);
+    /* The model's name on its button, darker than the box's icons, as ChatGPT's: light measured, dark the muted text */
+    --chatgpt-model-foreground: light-dark(#5d5d5d, #afafaf);
+  }
+
+  .dark .style-chatgpt {
+    --chatgpt-panel-shadow: inset 0 0 1px rgb(255 255 255 / 0.25), 0 8px 16px -4px rgb(0 0 0 / 0.12);
+  }
+}

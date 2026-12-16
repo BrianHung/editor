@@ -1,7 +1,6 @@
 import { Priority, union, withPriority } from "@editor-components/core";
 import { defaultMentionKinds } from "@editor-components/mentions";
 import { defineNodeComponents } from "@editor-components/react";
-import { useEffect, useRef } from "react";
 import { SFBooksVertical } from "sf-symbols-lib/monochrome/SFBooksVertical";
 import { SFChevronDown } from "sf-symbols-lib/monochrome/SFChevronDown";
 import { SFDocumentOnDocument } from "sf-symbols-lib/monochrome/SFDocumentOnDocument";
@@ -14,13 +13,12 @@ import { SFSidebarLeft } from "sf-symbols-lib/monochrome/SFSidebarLeft";
 import { SFSquareAndArrowUp } from "sf-symbols-lib/monochrome/SFSquareAndArrowUp";
 import { SFSquareAndPencil } from "sf-symbols-lib/monochrome/SFSquareAndPencil";
 import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
-import { type Turn, useConversation } from "../conversation";
+import { type ChatTurn, ChatThread, type SentFilesLook, useSimulatedChat } from "@/components/chat-thread";
+import { defineMessageView } from "@/components/message";
+import { ChatGPTComposer } from "@/registry/blocks/chatgpt-composer/chatgpt-composer";
+import { ChatGPTMention } from "@/registry/blocks/chatgpt-composer/chatgpt-menus";
 import { ld, SceneFrame } from "../kit";
-import { hasText, SentFiles } from "../sent-files";
-import { TEXT, SECONDARY, HOVER, PAGE } from "./colors";
-import { Message, defineMessageView } from "@/components/message";
-import { ChatGPTComposer } from "./composer";
-import { ChatGPTMention } from "./menus";
+import { HOVER, PAGE, SECONDARY, TEXT } from "./colors";
 
 const CHATS = ["Trip ideas for Lisbon", "Explain CRDTs simply", "Rename a git branch", "Sourdough schedule"];
 
@@ -30,7 +28,7 @@ const VIEW = union(
   defineMessageView({ mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } }, blocks: ["list", "code"] }),
 );
 
-const CONVERSATION: Turn[] = [
+const CONVERSATION: ChatTurn[] = [
   { id: 1, role: "user", markdown: "How do I rename a git branch?" },
   {
     id: 2,
@@ -62,14 +60,23 @@ const REPLY = [
   "Want the same steps for a branch you've already merged?",
 ].join("\n");
 
+/** A file sent with a message: a card with a black tile, its name, and "Pasted text" or "File" under it. */
+const FILES: SentFilesLook = {
+  className: "flex w-64 items-center gap-2 rounded-2xl border border-black/10 p-2 dark:border-white/10",
+  icon: (
+    <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-[10px] bg-black text-white">
+      <SFTextAlignleft size={14} />
+    </span>
+  ),
+  kind: (file) => (file.pasted ? "Pasted text" : "File"),
+};
+
+/** Under a reply once it has ended: copy, the thumbs, read aloud and retry. */
+const ACTIONS = [SFDocumentOnDocument, SFHandThumbsup, SFHandThumbsdown, SFSpeakerWave2, SFArrowClockwise];
+
+/** The chatgpt-composer block in ChatGPT's window: a new chat, or a conversation with a stand-in model. */
 export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" | undefined }) {
-  const { messages, send, stop, streaming } = useConversation(view === "chat" ? CONVERSATION : [], REPLY);
-  // The newest message in view, as the reply grows.
-  const list = useRef<HTMLDivElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls as the messages change
-  useEffect(() => {
-    list.current?.scrollTo({ top: list.current.scrollHeight });
-  }, [messages]);
+  const { messages, send, stop, streaming } = useSimulatedChat(view === "chat" ? CONVERSATION : [], REPLY);
   const composer = <ChatGPTComposer menuSide={messages.length ? "top" : "bottom"} onSend={send} streaming={streaming} onStop={stop} />;
   return (
     <SceneFrame label="ChatGPT" styleId="chatgpt" className="flex-row border-black/10 dark:border-white/10" style={{ background: PAGE, color: TEXT }}>
@@ -93,41 +100,23 @@ export function ChatGPTScene({ view = "home" }: { view?: "home" | "chat" | undef
         </div>
         {messages.length ? (
           <>
-            <div ref={list} className="min-h-0 flex-1 overflow-y-auto px-4">
-              <div className="mx-auto flex max-w-[768px] flex-col gap-6 pt-4 pb-6">
-                {messages.map((m) =>
-                  m.role === "user" ? (
-                    <div key={m.id} className="flex flex-col gap-2">
-                      <SentFiles
-                        files={m.files}
-                        className="flex w-64 items-center gap-2 rounded-2xl border border-black/10 p-2 dark:border-white/10"
-                        icon={
-                          <span aria-hidden className="flex size-10 flex-none items-center justify-center rounded-[10px] bg-black text-white">
-                            <SFTextAlignleft size={14} />
-                          </span>
-                        }
-                        kind={(file) => (file.pasted ? "Pasted text" : "File")}
-                      />
-                      {(hasText(m.doc) || m.markdown) && <Message variant="bubble" extension={VIEW} content={m.doc} markdown={m.markdown} />}
-                    </div>
-                  ) : (
-                    <div key={m.id}>
-                      <Message extension={VIEW} markdown={m.markdown ?? ""} streaming={m.streaming} />
-                      {!m.streaming && (
-                        <div className="-ml-2 mt-2 flex items-center" style={{ color: SECONDARY }} aria-hidden>
-                          {[SFDocumentOnDocument, SFHandThumbsup, SFHandThumbsdown, SFSpeakerWave2, SFArrowClockwise].map((Icon, i) => (
-                            // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons
-                            <span key={i} className="flex size-8 items-center justify-center rounded-lg">
-                              <Icon size={18} />
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ),
-                )}
-              </div>
-            </div>
+            <ChatThread
+              messages={messages}
+              extension={VIEW}
+              files={FILES}
+              replyFooter={(m) =>
+                !m.streaming && (
+                  <div className="-ml-2 mt-2 flex items-center" style={{ color: SECONDARY }} aria-hidden>
+                    {ACTIONS.map((Icon, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: a fixed row of icons
+                      <span key={i} className="flex size-8 items-center justify-center rounded-lg">
+                        <Icon size={18} />
+                      </span>
+                    ))}
+                  </div>
+                )
+              }
+            />
             <div className="mx-auto w-full max-w-[800px] shrink-0 px-4 pb-2">
               {composer}
               <p className="py-2 text-center text-[12px]" style={{ color: SECONDARY }}>

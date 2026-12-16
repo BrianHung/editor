@@ -1,4 +1,3 @@
-import type { Palette } from "@editor-components/extensions/color";
 import type { SentMessage } from "@editor-components/composer";
 import type { ComponentType, ReactNode } from "react";
 import type { MentionSection } from "@/components/ui/mention-menu";
@@ -11,10 +10,10 @@ export type SceneView = "home" | "chat";
 export interface Style {
   id: StyleId;
   label: string;
-  /** The registry item the scene is built on. */
-  item: "page-editor" | "message-composer";
+  /** The registry block the scene shows, as `npx shadcn add` names it. */
+  block: "notion-page" | "linear-issue" | "slack-composer" | "chatgpt-composer" | "claude-composer";
   Scene: ComponentType<{ view?: SceneView | undefined }>;
-  /** The product's message box, composed from the registry's parts; `MessageComposer` when unset. */
+  /** The product's message box, from its block; `MessageComposer` when unset. */
   Composer?: ComponentType<StyleComposerProps> | undefined;
   /** What its `@` menu lists, under its headings: users and issues, people and pages. People alone when unset. */
   mentions?: MentionSection[] | undefined;
@@ -24,8 +23,6 @@ export interface Style {
   chat?: boolean | undefined;
   /** The product's own page colors, light and dark, for a surface shown alone. */
   surface: { background: string; color: string };
-  /** Its colors for text and backgrounds, from its folder's palette.ts. */
-  palette: Palette;
 }
 
 /** What a style's message box takes. */
@@ -35,9 +32,4 @@ export interface StyleComposerProps {
   onSend: (message: SentMessage) => void;
   /** Menus: `<MentionMenu sections={…} />`. */
   children?: ReactNode | undefined;
-  /** A reply is streaming in: the box shows Stop in Send's place, which calls `onStop`. */
-  streaming?: boolean | undefined;
-  onStop?: (() => void) | undefined;
-  /** Open your last message to edit, for a box whose ↑ does (Slack's). */
-  onEditLast?: (() => void) | undefined;
 }
