@@ -3,22 +3,10 @@
 import { Menu } from "@base-ui/react/menu";
 import type { NamedCommand } from "@editor-components/core";
 import { useEditorView, useMergedRef, usePortalContainer } from "@editor-components/react";
-import { menuScopedTokens } from "@editor-components/react/tokens";
-import {
-  type ComponentProps,
-  type ComponentRef,
-  type CSSProperties,
-  createContext,
-  forwardRef,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type ComponentProps, type ComponentRef, createContext, forwardRef, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { ariaKeyShortcuts, useShortcut } from "@/components/ui/editor-tooltip";
+import { useMenuScope } from "@/components/ui/scoped-tokens";
 import { cn } from "@/lib/utils";
 
 /**
@@ -363,30 +351,6 @@ function ItemContent({ icon, description, shortcut, children }: Pick<ItemProps, 
 
 /** A shortcut's keys: each symbol is one, and a key's name, `Del`, is one. */
 const splitKeys = (shortcut: string) => (/^\w+$/.test(shortcut) ? [shortcut] : [...shortcut]);
-
-/**
- * Lets a part set tokens for itself: inside it, --editor-<scope>-<token> stands in for --editor-<token>,
- * the first scope first, then the value around the part. A property can't fall back to itself, so the
- * part's parent keeps the value around it as --editor-outer-<token>: spread `outer` on the parent and
- * `inner` on the part. `around` gives a token the part takes when nothing around it sets one.
- */
-export function scopedTokens(scopes: readonly (string | undefined)[], tokens: readonly string[], around: Record<string, string> = {}) {
-  const outer: CSSProperties & Record<`--${string}`, string> = {};
-  const inner: CSSProperties & Record<`--${string}`, string> = {};
-  for (const token of tokens) {
-    outer[`--editor-outer-${token}`] = `var(--editor-${token})`;
-    const value = around[token] ? `var(--editor-outer-${token}, ${around[token]})` : `var(--editor-outer-${token})`;
-    inner[`--editor-${token}`] = scopes.reduceRight<string>((rest, scope) => (scope ? `var(--editor-${scope}-${token}, ${rest})` : rest), value);
-  }
-  return { outer, inner };
-}
-
-/** A menu's own tokens, for its name and kind: `scopedTokens` over the manifest's `menuScopedTokens`, kept while they stay the same. */
-export function useMenuScope(...scopes: (string | undefined)[]) {
-  const key = scopes.join(" ");
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the scopes are the key.
-  return useMemo(() => scopedTokens(scopes, menuScopedTokens), [key]);
-}
 
 /** An item's shortcut as `aria-keyshortcuts` names it: `⌘⇧S` is `Meta+Shift+S`, `Del` is `Delete`. */
 const itemKeys = (shortcut: string | readonly string[]) => ariaKeyShortcuts(typeof shortcut === "string" ? splitKeys(shortcut) : shortcut);

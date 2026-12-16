@@ -9,7 +9,7 @@ import { commentPopoverScopedTokens } from "@editor-components/react/tokens";
 import type { EditorView } from "prosemirror-view";
 import { type ComponentRef, forwardRef, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
-import { scopedTokens } from "@/components/ui/editor-menu";
+import { scopedTokens } from "@/components/ui/scoped-tokens";
 import { cn } from "@/lib/utils";
 
 /** Tokens the popover can set for what is in it, as --editor-comment-popover-font-size: its box and text. */

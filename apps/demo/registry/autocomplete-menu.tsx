@@ -7,7 +7,8 @@ import { useIsomorphicLayoutEffect, useMergedRef, usePortalContainer } from "@ed
 import { type ComponentProps, type ComponentRef, createContext, Fragment, forwardRef, type ReactNode, useContext } from "react";
 import { AutocompleteMenuRoot as Root, type AutocompleteMenuRootProps, useAutocompleteMenuState } from "@/components/ui/autocomplete-menu-state";
 import { type MenuCompletion, MenuRow } from "@/components/ui/autocomplete-row";
-import { menuEnter, menuItem, useMenuScope, useScrollFade } from "@/components/ui/editor-menu";
+import { menuEnter, menuItem, useScrollFade } from "@/components/ui/editor-menu";
+import { useMenuScope } from "@/components/ui/scoped-tokens";
 import { type MenuPlacementProps, useMenuPlacement } from "@/components/ui/menu-placement";
 import { cn } from "@/lib/utils";
 

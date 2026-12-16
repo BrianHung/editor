@@ -392,6 +392,17 @@ No package's API changes. The registry gains the app recreations as blocks, and 
 | registry (block-menu, block-handle) | Move to only as an item of the host's own in `children` | `moveTo: { destinations, onMove }` and `MoveToSubmenu`: the host's places in a filtered submenu; the block is handed over as a `Slice` and deleted here | Notion's Move to, with no page picker built in. |
 | registry (editor-menu) | A submenu's row opened only on hover, or from the keys | `EditorSubmenu` opens on a click of its row as well | A press before the hover delay, or with a pointer already still on the row, did nothing. |
 
+### Round 11: Move to, recipes' shared parts
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| extensions/block-actions | Move to deleted the block inside a command and handed it to the host before the dispatch was known | `moveBlocksOut(to): Command`, `blocksMovedOut: EffectType<MovedBlocks>`, `MovedBlocks { to, content: Slice }`: the delete carries the blocks in an effect, heard once applied; only in the `"edit"` mode, marked `allowDocChange`, kept out of history | A refused dispatch, a rejected suggestion or an undo left the blocks in both places. A move can't be a suggestion, so it isn't one. |
+| review | `proposeEdit` recorded every edit as a suggestion | an edit the command marks `allowDocChange` goes through as it is | As the suggest mode lets the app's own changes through; `proposeEdit(moveBlocksOut(…))` moves rather than strikes. |
+| registry (block-menu, block-handle) | `onMove` called by the menu before the delete | `onMove` heard through `useMoveTo(moveTo)` (in `BlockHandle`), after the move is applied; Move to left out while suggesting; `MoveToSubmenu` takes `destinations` | The host hears of a move the editor made, never of one it refused. |
+| toolbar | `Toolbar.Button` enabled exactly when its command applies | `enabled?: (state) => boolean` | A button that stays on with nothing to do (Notion's Clear format) no longer needs a command that claims it ran. |
+| mentions/react | `MentionView` drew the `icon` attribute only | `MentionView` takes `iconElement` and `labelElement`; `MentionViewProps` | An app's chip is the same slots with its own icon, not a copy of the view. |
+| registry | three apps' own mention chips, two model lists, two tooltip helpers, menu scopes in `editor-menu` | `mention-chip` (`defineMentionChips({ kinds, fallback })`), `model-menu` (`ModelOption`, `ModelMenuItems`, `ModelList`, `ModelOptionLabel`), `EditorTooltip({ className })` with `[data-slot=editor-tooltip-keys]`, `scoped-tokens` (`scopedTokens`, `useMenuScope`, moved from `editor-menu`) | Recipes pass data to shared parts. Scopes stay inline styles: a menu's name is any a host gives, and CSS can't build a property name from an attribute. |
+
 ## Kept
 
 | Package | Name | Reason |

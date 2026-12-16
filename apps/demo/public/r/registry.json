@@ -69,6 +69,24 @@
       ]
     },
     {
+      "name": "scoped-tokens",
+      "type": "registry:ui",
+      "title": "Scoped Tokens",
+      "description": "scopedTokens() and useMenuScope(): a part's tokens under its own name (--editor-<name>-menu-*, --editor-composer-*), falling back to the value around it.",
+      "dependencies": [
+        "@editor-components/react@1.0.0-alpha.1"
+      ],
+      "registryDependencies": [
+        "@editor/init"
+      ],
+      "files": [
+        {
+          "path": "registry/scoped-tokens.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "editor-menu",
       "type": "registry:ui",
       "title": "Editor Menu",
@@ -82,7 +100,8 @@
         "@editor/init",
         "utils",
         "@editor/editor-icons",
-        "@editor/editor-tooltip"
+        "@editor/editor-tooltip",
+        "@editor/scoped-tokens"
       ],
       "files": [
         {
@@ -186,7 +205,8 @@
         "@editor/autocomplete-menu-state",
         "@editor/autocomplete-row",
         "@editor/editor-menu",
-        "@editor/menu-placement"
+        "@editor/menu-placement",
+        "@editor/scoped-tokens"
       ],
       "files": [
         {
@@ -1171,7 +1191,8 @@
         "@editor/autocomplete-menu",
         "@editor/emoji-menu",
         "@editor/link-popover",
-        "@editor/editor-icons"
+        "@editor/editor-icons",
+        "@editor/scoped-tokens"
       ],
       "files": [
         {
@@ -1196,7 +1217,8 @@
         "@editor/init",
         "utils",
         "@editor/editor-menu",
-        "@editor/message-composer"
+        "@editor/message-composer",
+        "@editor/scoped-tokens"
       ],
       "files": [
         {
