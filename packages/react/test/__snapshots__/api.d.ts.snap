@@ -129,6 +129,8 @@ declare const tokens: stylex.VarGroup<Readonly<{
     "--editor-link-opacity": string;
     "--editor-comment-background": string;
     "--editor-comment-active-background": string;
+    "--editor-comment-underline": string;
+    "--editor-comment-underline-offset": string;
     "--editor-suggestion-inserted": string;
     "--editor-suggestion-inserted-background": string;
     "--editor-suggestion-deleted": string;
@@ -260,6 +262,9 @@ declare const tokens: stylex.VarGroup<Readonly<{
     "--editor-media-handle-border": string;
     "--editor-media-caption-foreground": string;
     "--editor-media-caption-size": string;
+    "--editor-media-error-background": string;
+    "--editor-media-error-foreground": string;
+    "--editor-media-error-min-height": string;
     "--editor-media-picker-padding": string;
     "--editor-media-picker-gap": string;
     "--editor-media-tabs-height": string;

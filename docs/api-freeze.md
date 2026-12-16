@@ -197,6 +197,16 @@ and a setter takes `pos` optional and last. `check-commands.mjs` holds the rule.
 | find/react | (none) | `UseFind.canReplace` | Replace is off where the mode can't edit, not only without matches. |
 | table/react | `TableDragProps` (six handlers) | `TableDragProps extends DOMAttributes<Element>` | Open to more handlers (a keyboard move) without a break. |
 
+### Additions (parity 8)
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| media/react | (none) | `MediaBlock.LoadError` (`[data-slot=media-error]`, `[data-slot=media-error-source]`), `MediaLabels.loadFailed` | An image whose source doesn't load says so in its place, naming the host, instead of the browser's broken glyph. |
+| react (tokens) | (none) | `--editor-comment-underline`, `--editor-comment-underline-offset`, `--editor-comment-composer-width`, `--editor-media-error-*`, `--editor-toggle-empty-foreground` | Looks Notion draws (commented text underlined, its comment box's width, the panel of an image that didn't load, an empty toggle's faint arrow) as tokens a style sets. |
+| extensions/toggle-list | (none) | `data-empty` on `[data-slot=toggle-button]` | A toggle with nothing inside, for a style to draw its arrow fainter. |
+| extensions/code | `excludes: "_"` | `excludes: "code link color"` | Inline code keeps bold, italic, underline and strike, as Notion's does. |
+| core | (none) | a mark's `excludes` names only marks and groups the editor has | A mark can exclude one an editor may leave out (`link`, `color`) without the schema throwing. |
+
 ## Kept
 
 | Package | Name | Reason |

@@ -228,7 +228,9 @@ test("Claude, as measured: the reply box under a conversation stops at seven lin
   expect(outer.height).toBeCloseTo(227, 0);
 });
 
-test("Claude, as measured: ``` and a space start code 16px below the text's top and 8px from the box's right, with an empty line after it", async ({ page }) => {
+test("Claude, as measured: ``` and a space start code 16px below the text's top and 8px from the box's right, with an empty line after it", async ({
+  page,
+}) => {
   const { scene, box } = await claudeReply(page);
   const composer = scene.locator("[data-slot=message-composer]");
   await page.keyboard.type("``` // sum it");

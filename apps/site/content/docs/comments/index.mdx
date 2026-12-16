@@ -94,6 +94,9 @@ The styles color both with tokens, so a [theme](/docs/theming/) can change them:
 :root {
   --editor-comment-background: color-mix(in oklab, #f5c400 25%, transparent);
   --editor-comment-active-background: color-mix(in oklab, #f5c400 55%, transparent);
+  /* A line under it, as Notion draws one, and the room above that line. */
+  --editor-comment-underline: 2px solid rgb(255 212 0 / 0.56);
+  --editor-comment-underline-offset: 1px;
 }
 ```
 

@@ -318,8 +318,7 @@ function decorationsBetween(doc: Node, from: number, to: number, folded: Readonl
       if (closed) decorations.push(Decoration.node(pos, pos + node.nodeSize, { "data-folded": "" }));
       const key = `toggle-${closed ? "closed" : "open"}${empty ? "-empty" : ""}`;
       decorations.push(Decoration.widget(pos + 2, arrow(closed, empty, labels), { side: -1, key, ignoreSelection: true }));
-      if (!closed && empty)
-        decorations.push(Decoration.widget(pos + node.nodeSize - 1, emptyLine, { side: 1, key: "toggle-empty", ignoreSelection: true }));
+      if (!closed && empty) decorations.push(Decoration.widget(pos + node.nodeSize - 1, emptyLine, { side: 1, key: "toggle-empty", ignoreSelection: true }));
     }
     return true;
   });

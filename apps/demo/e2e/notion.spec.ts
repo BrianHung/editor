@@ -341,7 +341,9 @@ test.describe("motion", () => {
     await expect(text).toBeFocused();
   });
 
-  test("the handle steps aside while text is selected with the keys, under the toolbar, whose Clear format is on, and comes back at a cursor", async ({ page }) => {
+  test("the handle steps aside while text is selected with the keys, under the toolbar, whose Clear format is on, and comes back at a cursor", async ({
+    page,
+  }) => {
     const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
     const blocks = text.locator(":scope > :not([data-node=title])");
     const handle = page.locator("[data-slot=block-handle]");

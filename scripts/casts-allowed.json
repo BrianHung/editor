@@ -61,7 +61,7 @@
   },
   {
     "file": "packages/react/src/untracked-input.ts",
-    "code": "view as unknown as { domObserver: DOMObserver }",
-    "why": "`domObserverOf`: prosemirror-view keeps its DOM observer out of its types, and an edit the browser made without `beforeinput` is read with it, as react-prosemirror reads a composition."
+    "code": "view as unknown as Internals",
+    "why": "`internalsOf`: prosemirror-view keeps its DOM observer and selection writer out of its types; an edit the browser made without `beforeinput` is read with the observer, with the selection writer held still, as react-prosemirror reads a composition."
   }
 ]

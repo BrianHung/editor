@@ -106,7 +106,8 @@ function replay(view: EditorView, type: string, data: string | null): boolean {
     return true;
   }
   if (type !== "insertParagraph" && type !== "insertLineBreak") return false;
-  const enter = new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, shiftKey: type === "insertLineBreak", cancelable: true });
+  const win = view.dom.ownerDocument.defaultView ?? globalThis.window;
+  const enter = new win.KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, shiftKey: type === "insertLineBreak", cancelable: true });
   view.someProp("handleKeyDown", (f) => f(view, enter));
   return true;
 }
