@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { focusSettled, lineEnd } from "./keys";
+import { focusSettled, lineEnd, selectToLineStart } from "./keys";
 import { positioned, toMiddle } from "./position";
 
 test.beforeEach(async ({ page }) => {
@@ -87,6 +87,19 @@ test("a script's text lands in a toggle made a moment before, its Enter in code 
   });
   await expect(page.getByText("This sample stopped working")).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("⌘E makes bold, italic text code and keeps it bold and italic, as Notion does", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("both");
+  await page.keyboard.press(selectToLineStart);
+  await page.keyboard.press("ControlOrMeta+b");
+  await page.keyboard.press("ControlOrMeta+i");
+  await page.keyboard.press("ControlOrMeta+e");
+  const code = text.locator("p").last().locator("code");
+  await expect(code).toHaveText("both");
+  await expect(code.locator("xpath=ancestor::strong")).toHaveCount(1);
+  await expect(code.locator("xpath=ancestor::em")).toHaveCount(1);
 });
 
 test("Enter at the end of a folded toggle starts another toggle after it, folded too, as Notion's", async ({ page }) => {
@@ -278,6 +291,23 @@ test.describe("motion", () => {
     const s = getComputedStyle(el.closest("[role=presentation]")!);
     return `${s.transitionDuration} ${s.transitionTimingFunction} ${s.transitionDelay}`;
   };
+
+  test("the / and @ menus stop at 40% of the window's height, as Notion's", async ({ page }) => {
+    await page.setViewportSize({ width: 1300, height: 857 });
+    await atEnd(page);
+    for (const [trigger, name] of [
+      ["/", "Blocks"],
+      ["@", "People"],
+    ] as const) {
+      await page.keyboard.type(trigger);
+      const menu = page.getByRole("listbox", { name });
+      await expect(menu).toBeVisible();
+      const card = menu.locator("xpath=ancestor-or-self::*[@data-menu][1]");
+      await expect.poll(async () => (await card.boundingBox())?.height).toBeLessThanOrEqual(343);
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Backspace");
+    }
+  });
 
   test("menus fade in from 96% over 200ms and go at once; keys ring their row; the selection's panel fades in 30ms late", async ({ page }) => {
     const text = await atEnd(page);

@@ -30,6 +30,7 @@ export function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
   // The first (highest) definition of a name wins, so an app can replace an extension's node.
   for (const { name, spec } of valuesOf(groups, facets.nodes)) if (!nodes.has(name)) nodes.set(name, spec);
   for (const { name, spec } of valuesOf(groups, facets.marks)) if (!marks.has(name)) marks.set(name, spec);
+  excludeOnlyPresent(marks);
   const attrs = valuesOf(groups, facets.nodeAttrs);
   if (!nodes.has("doc")) throw new Error("No `doc` node: add defineDoc() from @editor-components/extensions, or a `doc` in defineNodes().");
   if (!nodes.has("text")) throw new Error("No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes().");
@@ -55,6 +56,21 @@ export function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
     }
   }
   return new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) });
+}
+
+/**
+ * Each mark's `excludes` cut to the marks and groups there are, so an extension can name one the
+ * editor may not have (inline code excludes links, in an editor with or without them); ProseMirror
+ * throws on a name it doesn't know. One left with none of its names excludes itself, as by default.
+ */
+function excludeOnlyPresent(marks: Map<string, MarkSpec>) {
+  const known = new Set([...marks.keys(), ...[...marks.values()].flatMap((spec) => spec.group?.split(" ") ?? [])]);
+  for (const [name, spec] of marks) {
+    if (!spec.excludes || spec.excludes === "_") continue;
+    const names = spec.excludes.split(" ").filter(Boolean);
+    const kept = names.filter((n) => known.has(n));
+    if (kept.length < names.length) marks.set(name, { ...spec, excludes: kept.length ? kept.join(" ") : name });
+  }
 }
 
 /** A node spec with extra attributes, read in its parse rules and written by its toDOM. */

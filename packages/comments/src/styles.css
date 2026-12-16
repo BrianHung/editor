@@ -29,6 +29,8 @@
   /* Commented text, from @editor-components/comments, and the comment that is open. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment]) {
     background: var(--editor-comment-background);
+    border-bottom: var(--editor-comment-underline);
+    padding-bottom: var(--editor-comment-underline-offset);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-comment][data-active]) {
     background: var(--editor-comment-active-background);

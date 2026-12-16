@@ -46,6 +46,9 @@
     /* Commented text (@editor-components/comments), and the comment that is open */
     --editor-comment-background: light-dark(rgb(234 179 8 / 0.2), rgb(250 204 21 / 0.16));
     --editor-comment-active-background: light-dark(rgb(234 179 8 / 0.42), rgb(250 204 21 / 0.34));
+    /* A line under commented text, as a border (`2px solid …`), and the room between it and the text */
+    --editor-comment-underline: none;
+    --editor-comment-underline-offset: 0;
     /* Suggested edits (the "suggest" mode): inserted text, and deleted text, struck through */
     --editor-suggestion-inserted: light-dark(#15803d, #4ade80);
     --editor-suggestion-inserted-background: light-dark(rgb(22 163 74 / 0.1), rgb(74 222 128 / 0.12));
@@ -603,6 +606,7 @@
     --editor-composer-gap: 0.5rem;
     --editor-composer-text-inset: 0.25rem;
     --editor-composer-max-height: 12rem;
+    /* Unset, with a fallback: --editor-comment-composer-width, a comment box's width under the selection, to 24rem */
     /* Unset, with a fallback: --editor-composer-docked-max-height, a reply box's cap (`docked`), to --editor-composer-max-height */
     /* Unset, with a fallback: --editor-composer-scrollbar-color, the thin scrollbar's thumb and track past the cap (`scrollbar-color`), to the browser's */
     /* Around the row of buttons under the text, inside the box's own padding */

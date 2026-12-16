@@ -53,6 +53,7 @@ import { SFMinus } from "sf-symbols-lib/monochrome/SFMinus";
 import { SFMinusMagnifyingglass } from "sf-symbols-lib/monochrome/SFMinusMagnifyingglass";
 import { SFNumber } from "sf-symbols-lib/monochrome/SFNumber";
 import { SFPaintbrush } from "sf-symbols-lib/monochrome/SFPaintbrush";
+import { SFPaperclip } from "sf-symbols-lib/monochrome/SFPaperclip";
 import { SFPaperplaneFill } from "sf-symbols-lib/monochrome/SFPaperplaneFill";
 import { SFParagraphsign } from "sf-symbols-lib/monochrome/SFParagraphsign";
 import { SFPencil } from "sf-symbols-lib/monochrome/SFPencil";
@@ -154,6 +155,7 @@ const ARTWORK: Record<string, [width: number, height: number]> = {
   SFItalic: [13.29, 18.08],
   SFLightbulb: [17.01, 29.91],
   SFLink: [26.69, 26.59],
+  SFPaperclip: [23.99, 27.07],
   SFPencilLine: [27.08, 23.1],
   SFListBullet: [25.48, 18.19],
   SFListBulletIndent: [31.66, 18.19],
@@ -341,6 +343,7 @@ export const EditorIcons = {
   chevronUp: sf(SFChevronUp),
   // Message boxes
   at: sf(SFAt),
+  attach: sf(SFPaperclip),
   videoClip: sf(SFVideo),
   microphone: sf(SFMicrophone),
   shortcuts: sf(SFSquareSlash),

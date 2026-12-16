@@ -137,7 +137,8 @@
     --editor-menu-item-gap: 8px;
     --editor-menu-item-radius: 6px;
     --editor-menu-width: 324px;
-    --editor-menu-max-height: 448px;
+    /* The `/` and `@` menus stop at 40% of the window's height, as Notion's do (343px in an 857px window). */
+    --editor-menu-max-height: min(40vh, 448px);
     --editor-menu-trigger-gap: 6.5px;
     --editor-menu-trigger-shift: -1px;
     --editor-menu-group-label-size: 12px;
@@ -302,6 +303,11 @@
     --editor-mention-font-weight: 500;
     --editor-mention-prefix-opacity: 0.6;
     --editor-mention-selected-background: rgb(35 131 226 / 0.14);
+    /* Commented text, measured in Notion (dark): a faint yellow with a 2px line 1px under it; the open comment's stronger. */
+    --editor-comment-background: light-dark(rgb(255 212 0 / 0.14), rgb(255 203 0 / 0.12));
+    --editor-comment-active-background: light-dark(rgb(255 212 0 / 0.32), rgb(255 203 0 / 0.24));
+    --editor-comment-underline: 2px solid light-dark(rgb(255 212 0 / 0.56), rgb(255 203 0 / 0.35));
+    --editor-comment-underline-offset: 1px;
     --editor-menu-shadow: rgb(25 25 25 / 0.05) 0 20px 24px 0, rgb(25 25 25 / 0.027) 0 5px 8px 0, rgb(42 28 0 / 0.07) 0 0 0 1px;
     /* Motion, measured in Notion: menus (`/`, `@`, the block menu) fade in from 96% over 200ms and
      * go at once; the selection's panel fades in from 98% over 100ms, 30ms after the selection, and
@@ -388,10 +394,31 @@
     --editor-menu-item-height: 29px;
   }
 
-  /* The `@` menu: 330px wide, 28px rows. */
+  /* The comment box under the selection, measured in Notion (dark): one 470×44 row on a 10px radius,
+   * a 24px avatar 10px in, 14px text, and a 20px send, grey until there is text. */
+  .style-notion [data-slot="comment-popover"] {
+    --editor-comment-composer-width: 470px;
+    --editor-font-size: 14px;
+    --editor-composer-background: light-dark(#fff, #252525);
+    --editor-composer-border: light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.055));
+    --editor-composer-focus-border: light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.055));
+    --editor-composer-radius: 10px;
+    --editor-composer-shadow: var(--editor-menu-shadow);
+    --editor-composer-padding: 9px 10px;
+    --editor-composer-gap: 8px;
+    --editor-composer-text-inset: 0;
+    --editor-send-size: 20px;
+    --editor-send-icon-size: 12px;
+    --editor-send-background: #2383e2;
+    --editor-send-foreground: #fff;
+    --editor-send-disabled-background: light-dark(rgb(55 53 47 / 0.2), rgb(255 255 255 / 0.25));
+    --editor-send-disabled-foreground: light-dark(#fff, #252525);
+  }
+
+  /* The `@` menu: 330px wide, 28px rows, at most 40% of the window tall. */
   .style-notion [data-menu="people"] {
     --editor-menu-width: 330px;
-    --editor-menu-max-height: 493px;
+    --editor-menu-max-height: min(40vh, 493px);
     --editor-menu-item-height: 28px;
   }
 
@@ -607,5 +634,11 @@
   .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) :is(td, th) {
     font-size: 14px;
     line-height: 20px;
+  }
+
+  /* The comment box's text is a line, not a page's block: none of the page's room around it. */
+  .style-notion [data-slot="comment-popover"] [data-slot="editor-content"] {
+    --editor-block-padding-block: 0px;
+    --editor-block-padding-inline: 0px;
   }
 }

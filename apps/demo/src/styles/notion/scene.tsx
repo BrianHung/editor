@@ -8,7 +8,8 @@ import { addComment, defineComments } from "@editor-components/comments";
 import { parseContent, resolveExtension, union } from "@editor-components/core";
 import { pageTitleOf } from "@editor-components/page";
 import { isImageIcon, usePageAttrs } from "@editor-components/page/react";
-import { useEditorState } from "@editor-components/react";
+import { keepFocus, useCommand, useEditorState } from "@editor-components/react";
+import { openCompletionWith } from "@editor-components/autocomplete";
 import type { SentMessage } from "@editor-components/composer";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
@@ -17,13 +18,15 @@ import { commentOnBlock, definePage, PageEditor } from "@/components/page-editor
 import { PageHeader } from "@/components/ui/page-header";
 import { BlockHandle } from "@/components/ui/block-handle";
 import { EmojiMenu } from "@/components/ui/emoji-menu";
+import { EditorIcons } from "@/components/ui/editor-icons";
+import { MentionMenu } from "@/components/ui/mention-menu";
 import type { LinkSuggestion } from "@/components/ui/link-popover";
 import { PageOutline } from "@/components/ui/page-outline";
-import { ld, SceneFrame } from "../kit";
+import { Avatar, ld, SceneFrame } from "../kit";
 import { palette } from "./palette";
 import { people } from "../people";
 import { PageComments, type Threads } from "./comments";
-import { NotionMenus } from "./menus";
+import { NOTION_MENTIONS, NotionMenus } from "./menus";
 import { NotionPageMenu } from "./page-menu";
 import { NotionToolbar } from "./toolbar";
 
@@ -112,11 +115,18 @@ export function NotionScene() {
             <CommentPopover
               open={commenting}
               onOpenChange={setCommenting}
+              align="center"
+              sideOffset={4}
+              layout="row"
+              leading={<Avatar name={lastEdited().name} size={24} color="#e16259" fontSize={11} />}
+              actions={<CommentActions />}
               onSend={(view, message) => {
                 const id = `comment-${++comments}`;
                 if (addComment(id)(view.state, view.dispatch)) post(id, message);
               }}
-            />
+            >
+              <MentionMenu sections={NOTION_MENTIONS(people)} />
+            </CommentPopover>
             <PageComments threads={threads} onReply={post} container={scroller} />
             <PageEditor.Controls linkSuggestions={RECENTS} mediaBreakout={false} />
             <NotionMenus people={people} />
@@ -127,6 +137,22 @@ export function NotionScene() {
         </div>
       </div>
     </SceneFrame>
+  );
+}
+
+/** Before send in the comment box, as Notion's: a paperclip, and @, which opens the mention menu. */
+function CommentActions() {
+  const run = useCommand();
+  const icon = "flex size-6 items-center justify-center rounded-[6px] text-(--editor-muted) hover:bg-(--editor-toolbar-hover)";
+  return (
+    <>
+      <span aria-hidden className={icon}>
+        <EditorIcons.attach className="size-4" />
+      </span>
+      <button type="button" aria-label="Mention" className={icon} onMouseDown={keepFocus()} onClick={() => run(openCompletionWith("@"))}>
+        <EditorIcons.at className="size-4" />
+      </button>
+    </>
   );
 }
 

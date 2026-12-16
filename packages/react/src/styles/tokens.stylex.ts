@@ -13,6 +13,8 @@ export const tokens = stylex.defineVars({
   "--editor-link-opacity": "1",
   "--editor-comment-background": "light-dark(rgb(234 179 8 / 0.2), rgb(250 204 21 / 0.16))",
   "--editor-comment-active-background": "light-dark(rgb(234 179 8 / 0.42), rgb(250 204 21 / 0.34))",
+  "--editor-comment-underline": "none",
+  "--editor-comment-underline-offset": "0",
   "--editor-suggestion-inserted": "light-dark(#15803d, #4ade80)",
   "--editor-suggestion-inserted-background": "light-dark(rgb(22 163 74 / 0.1), rgb(74 222 128 / 0.12))",
   "--editor-suggestion-deleted": "light-dark(#b91c1c, #f87171)",
