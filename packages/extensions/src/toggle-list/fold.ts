@@ -25,7 +25,7 @@ import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selec
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
 import { blockOfFirstLine } from "../utils/first-line";
 import { joinTextblockTo } from "../utils/join";
-import { flatListAttrsOf } from "../flat-list";
+import { flatListAttrsOf } from "../flat-list/attrs";
 
 /**
  * What toggle lists, flat lists' toggles and toggle headings share: a toggle is a block whose first child is its

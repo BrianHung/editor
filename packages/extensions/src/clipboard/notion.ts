@@ -108,6 +108,9 @@ const safeURL = (url: unknown): url is string => typeof url === "string" && /^(h
 /** The marks Notion's annotations stand for, as HTML any schema reads. */
 const markTags: Record<string, string> = { b: "strong", i: "em", _: "u", s: "s", c: "code" };
 
+/** Notion's annotations that stand for a node, whose run's text is only a placeholder: an equation, a date, a person, a page. */
+const placeholders = new Set(["e", "d", "u", "p"]);
+
 /**
  * A placeholder's text where no `notionInlines` reader takes it: an equation's TeX, a date's first
  * day; a person or a page is left out, as its name isn't on the clipboard.
@@ -208,8 +211,8 @@ class NotionReader implements NotionContext {
   private run(text: string, annotations: readonly ([string] | [string, unknown])[]): Node {
     let node: Node = this.doc.createTextNode(text);
     for (const [kind, arg] of annotations) {
-      if (kind !== "e" && kind !== "d" && kind !== "u" && kind !== "p") continue;
-      node = this.inlines.get(kind)?.toHTML(arg, this) ?? this.doc.createTextNode(placeholderText(kind, arg, text));
+      const reader = this.inlines.get(kind);
+      if (reader || placeholders.has(kind)) node = reader?.toHTML(arg, this) ?? this.doc.createTextNode(placeholderText(kind, arg, text));
     }
     for (const [kind, arg] of annotations) {
       const tag = markTags[kind];

@@ -142,16 +142,9 @@ export { changedNodes };
 
 // ./checklist
 import * as _editor_components_core from "@editor-components/core";
-import * as prosemirror_model from "prosemirror-model";
 import { Command } from "prosemirror-state";
+import * as prosemirror_model from "prosemirror-model";
 declare const toggleChecked: _editor_components_core.NamedCommand;
-declare const setChecklist: Command;
-interface ChecklistLabels {
-    checkbox: string;
-}
-interface ChecklistOptions {
-    labels?: Partial<ChecklistLabels>;
-}
 declare const checklistAttrsOf: (of: {
     readonly attrs: prosemirror_model.Attrs;
 }) => _editor_components_core.AttrsOf<{
@@ -160,6 +153,13 @@ declare const checklistAttrsOf: (of: {
         readonly validate: "boolean";
     };
 }>;
+declare const setChecklist: Command;
+interface ChecklistLabels {
+    checkbox: string;
+}
+interface ChecklistOptions {
+    labels?: Partial<ChecklistLabels>;
+}
 declare function defineChecklist({ labels }?: ChecklistOptions): _editor_components_core.Extension<"checklist_item", never>;
 export { type ChecklistLabels, type ChecklistOptions, checklistAttrsOf, defineChecklist, setChecklist, toggleChecked };
 
@@ -327,8 +327,8 @@ export { type FileDropOptions, type FileHandler, type FilePasteOptions, defineFi
 
 // ./flat-list
 import * as _editor_components_core from "@editor-components/core";
-import * as prosemirror_model from "prosemirror-model";
 import { EditorState, Command } from "prosemirror-state";
+import * as prosemirror_model from "prosemirror-model";
 interface ChecklistLabels {
     checkbox: string;
 }
@@ -338,7 +338,6 @@ declare const toggleFold: _editor_components_core.NamedCommand;
 interface ToggleLabels {
     toggle: string;
 }
-type ListKind = "bullet" | "ordered" | "task" | "toggle";
 declare const flatListAttrsOf: (of: {
     readonly attrs: prosemirror_model.Attrs;
 }) => _editor_components_core.AttrsOf<{
@@ -360,6 +359,7 @@ declare const flatListAttrsOf: (of: {
         readonly validate: "boolean";
     };
 }>;
+type ListKind = "bullet" | "ordered" | "task" | "toggle";
 declare const toggleList: ({ kind }: {
     kind: ListKind;
 }) => Command;

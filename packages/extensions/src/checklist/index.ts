@@ -1,12 +1,12 @@
-import { attrsReader, defineInputRule, defineNodes, definePlugin, enter, isActive, setBlockType, union, isDOMElement } from "@editor-components/core";
+import { defineInputRule, defineNodes, definePlugin, enter, isActive, setBlockType, union, isDOMElement } from "@editor-components/core";
 import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { splitBlockAs } from "prosemirror-commands";
-import type { AttributeSpec } from "prosemirror-model";
 import { type Command, Plugin } from "prosemirror-state";
 import { textblockRule } from "../utils/rules";
 import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTaskItem, taskText, todoShortcuts, toggleChecked } from "../utils/task";
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
+import { checklistAttrs, checklistAttrsOf } from "./attrs";
 import { notionBlocks } from "../clipboard/notion-blocks";
 
 /**
@@ -64,15 +64,12 @@ export interface ChecklistLabels {
   checkbox: string;
 }
 
+export { checklistAttrsOf } from "./attrs";
+
 /** Options for `defineChecklist`. */
 export interface ChecklistOptions {
   labels?: Partial<ChecklistLabels>;
 }
-
-const checklistAttrs = { checked: { default: false, validate: "boolean" } } as const satisfies Record<string, AttributeSpec>;
-
-/** Whether a to-do is `checked`. */
-export const checklistAttrsOf = attrsReader(checklistAttrs);
 
 /**
  * To-dos: `[] ` (or `[x] `) as you type, Enter continues them and ends them on an
