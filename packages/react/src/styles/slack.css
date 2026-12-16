@@ -116,7 +116,9 @@
     --editor-toolbar-active-hover: light-dark(rgb(29 28 29 / 0.2), rgb(209 210 211 / 0.2));
     --editor-toolbar-border: light-dark(#5e5d6021, #797c814d);
     --editor-composer-background: light-dark(#fff, #212428);
-    --editor-composer-radius: 8px;
+    /* Today's box, measured in Slack: 12px corners; one row under the text; schedule and send apart, 28px squares with 8px corners. */
+    --editor-composer-radius: 12px;
+    --editor-composer-max-height: 329px;
     /* Light, from Slack's own variables: --dt_color-otl-ter at rest, --dt_color-otl-sec focused. */
     --editor-composer-border: light-dark(rgb(94 93 96 / 0.13), #565856);
     --editor-composer-focus-border: light-dark(rgb(94 93 96 / 0.45), #797c81);
@@ -127,9 +129,13 @@
     --editor-composer-text-inset: 12px;
     --editor-send-background: #007a5a;
     --editor-send-foreground: #fff;
-    --editor-send-radius: 4px 0 0 4px;
+    --editor-send-radius: 8px;
     --editor-send-size: 28px;
-    --editor-send-width: 32px;
+    --editor-send-icon-size: 16px;
+    /* Attach: a plus in a faint circle. */
+    --editor-attach-radius: 9999px;
+    --editor-attach-background: light-dark(rgb(29 28 29 / 0.06), rgb(248 248 248 / 0.06));
+    --editor-attach-hover: light-dark(rgb(29 28 29 / 0.22), rgb(248 248 248 / 0.14));
     --editor-send-disabled-background: transparent;
     --editor-send-disabled-foreground: light-dark(rgb(29 28 29 / 0.3), rgb(248 248 248 / 0.3));
     /* The autocomplete's sections (people, then @channel and the like) carry no heading or rule. */
@@ -144,21 +150,46 @@
     --editor-toolbar-disabled: light-dark(rgb(29 28 29 / 0.7), rgb(232 232 232 / 0.7));
     --editor-focus-ring: light-dark(#1264a3, #1d9bd1);
     --editor-hint-foreground: light-dark(#616061, #ababad);
-    /* Tooltips: the button's name over its keys, each key in a chip. */
+    /* Tooltips: the button's name in bold over its keys, each key in a chip, the key words spelled out (Shift, Option, Return). */
+    --editor-tooltip-delay: 500ms;
+    --editor-tooltip-offset: 15px;
+    --editor-tooltip-direction: column;
+    --editor-tooltip-gap: 4px;
+    --editor-tooltip-font-size: 13px;
+    --editor-tooltip-font-weight: 700;
+    --editor-tooltip-key-font-weight: 400;
+    --editor-tooltip-key-height: 20px;
+    --editor-tooltip-key-gap: 4px;
+    --editor-tooltip-key-padding: 4px;
+    --editor-tooltip-key-radius: 4px;
+    --editor-tooltip-key-foreground: light-dark(#fff, #f8f8f8);
     --editor-tooltip-background: light-dark(#1d1c1d, #212428);
     --editor-tooltip-foreground: light-dark(#fff, #f8f8f8);
     --editor-tooltip-muted: light-dark(#fff, #f8f8f8);
     --editor-tooltip-key-background: #000;
     --editor-tooltip-radius: 8px;
-    --editor-tooltip-padding-x: 8px;
-    --editor-tooltip-padding-y: 4px;
+    --editor-tooltip-padding-x: 12px;
+    --editor-tooltip-padding-y: 8px;
     --editor-tooltip-line-height: 1.4;
     --editor-tooltip-arrow-display: none;
     /* A 1px glow that sets it off a surface of its own color. */
-    --editor-tooltip-outline: light-dark(transparent, #797c81);
+    --editor-tooltip-shadow: 0 0 0 1px light-dark(transparent, #797c81);
     /* A sent message's mention of @channel, @here or @everyone (light: --dt_color-surf-hgl-3). */
     --editor-broadcast-background: light-dark(rgb(255 198 0 / 0.18), rgb(242 199 68 / 0.2));
     --editor-broadcast-foreground: light-dark(#1d1c1d, #f2c744);
+  }
+
+  /* Its menus (paragraph, schedule): 28px rows 24px in, highlighted in its blue, 12px above and below, 4px corners. */
+  .style-slack [role="menu"] {
+    --editor-menu-radius: 4px;
+    --editor-menu-padding-block: 12px;
+    --editor-menu-item-height: 28px;
+    --editor-menu-item-padding-x: 24px;
+    --editor-menu-hover: var(--editor-menu-accent);
+    --editor-menu-highlight: var(--editor-menu-accent);
+    --editor-menu-hover-foreground: #fff;
+    --editor-menu-highlight-foreground: #fff;
+    --editor-menu-separator-margin: 8px;
   }
 
   /* The `@` and `#` menus: at least 420px. */

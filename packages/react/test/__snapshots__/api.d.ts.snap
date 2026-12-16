@@ -434,11 +434,13 @@ declare const tokens: stylex.VarGroup<Readonly<{
     "--editor-tooltip-font-weight": string;
     "--editor-tooltip-line-height": string;
     "--editor-tooltip-gap": string;
+    "--editor-tooltip-direction": string;
     "--editor-tooltip-key-height": string;
     "--editor-tooltip-key-gap": string;
     "--editor-tooltip-key-padding": string;
     "--editor-tooltip-key-radius": string;
     "--editor-tooltip-key-border": string;
+    "--editor-tooltip-key-background": string;
     "--editor-tooltip-arrow-display": string;
     "--editor-tooltip-arrow-size": string;
     "--editor-toolbar-border-width": string;
@@ -477,6 +479,7 @@ declare const tokens: stylex.VarGroup<Readonly<{
     "--editor-send-radius": string;
     "--editor-send-size": string;
     "--editor-send-icon-size": string;
+    "--editor-attach-background": string;
     "--editor-attachment-size": string;
     "--editor-attachment-radius": string;
     "--editor-attachment-background": string;

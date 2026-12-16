@@ -63,8 +63,10 @@
     --editor-border: light-dark(lch(89.84 0 282), lch(18.48 1.48 272));
     --editor-table-header-stuck-shadow: 0 1px 0 light-dark(#e5e5e5, #2e2e2e);
     --editor-switch-background: light-dark(#e5e5e5, #2e2e2e);
-    --editor-menu-background: light-dark(lch(100 0 282), lch(12.72 0.85 272));
-    --editor-menu-border: light-dark(lch(91.9 0 282), lch(25.68 1.93 272));
+    /* Linear's raised surfaces, measured in dark: a menu and the toolbar 16.43 L, their edges a step
+     * further up (the menu's 29.39, the toolbar's 38.03); a quote's bar 20.03. */
+    --editor-menu-background: light-dark(lch(100 0 282), lch(16.433 1.3 272));
+    --editor-menu-border: light-dark(lch(91.9 0 282), lch(29.39 1.93 272));
     --editor-menu-radius: 10px;
     /* Light; dark's is under .dark */
     --editor-menu-shadow: lch(0 0 0 / 0.02) 0 6px 18px, lch(0 0 0 / 0.04) 0 3px 9px, lch(0 0 0 / 0.04) 0 1px 1px;
@@ -84,9 +86,9 @@
     --editor-menu-width: 240px;
     --editor-menu-max-height: 495px;
     --editor-menu-description-display: none;
-    --editor-menu-shortcut-display: flex;
-    /* Linear's menus show the keys, not the Markdown. */
-    --editor-menu-markdown-display: none;
+    /* Linear's `/` menu ends each row with the Markdown that makes it, not its keys. */
+    --editor-menu-shortcut-display: none;
+    --editor-menu-markdown-display: flex;
     --editor-menu-shortcut-gap: 3px;
     --editor-avatar-background: #5e6ad2;
     --editor-avatar-foreground: #fff;
@@ -96,16 +98,17 @@
     --editor-mention-radius: 0;
     --editor-mention-padding: 0;
     --editor-mention-font-weight: 500;
-    --editor-toolbar-background: light-dark(lch(100 0 282), lch(12.72 0.85 272));
-    --editor-toolbar-border: light-dark(lch(86.5 0 282), lch(34.32 1.93 272));
-    --editor-toolbar-radius: 8px;
+    /* The selection's toolbar: a pill of round 28px buttons, on the menus' surface. */
+    --editor-toolbar-background: var(--editor-menu-background);
+    --editor-toolbar-border: light-dark(lch(86.5 0 282), lch(38.03 1.93 272));
+    --editor-toolbar-radius: 9999px;
     --editor-toolbar-border-width: 0.5px;
     /* In light, measured on Linear's comment toolbar: its tooltips' softer, two-layer shadow. */
     --editor-toolbar-shadow: lch(0 0 0 / 0.02) 0 3px 6px -2px, lch(0 0 0 / 0.04) 0 1px 1px;
     --editor-toolbar-padding: 4px;
     --editor-toolbar-gap: 6px;
-    --editor-toolbar-button-size: 26px;
-    --editor-toolbar-button-radius: 4px;
+    --editor-toolbar-button-size: 28px;
+    --editor-toolbar-button-radius: 9999px;
     --editor-toolbar-button-duration: 0ms;
     --editor-toolbar-icon-size: 16px;
     --editor-toolbar-foreground: light-dark(lch(40 1 282), lch(64.714 1.425 272));
@@ -114,7 +117,7 @@
     --editor-toolbar-active-background: light-dark(lch(94.854 0.5 282), lch(18.233 1.75 272));
     --editor-toolbar-active: light-dark(lch(9.794 0 282), lch(91.178 1.425 272));
     --editor-composer-background: light-dark(lch(100 0 282), lch(9.232 0.85 272));
-    --editor-composer-radius: 8px;
+    --editor-composer-radius: 10px;
     --editor-composer-border: light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
     --editor-composer-border-width: 0.5px;
     /* Focused, its border lightens over 150ms (dark). */
@@ -195,6 +198,34 @@
     margin: 0;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+
+  /* The toolbar's dropdowns (text style, lists, more): smaller than the `/` menu, 200px wide with
+   * 28px rows and 8px corners, each key in a 20px box. */
+  .style-linear [data-slot="toolbar-menu"] {
+    width: 200px;
+    min-width: 0;
+    --editor-menu-radius: 8px;
+    --editor-menu-item-height: 28px;
+    --editor-menu-item-padding-x: 8px;
+    --editor-menu-item-radius: 4px;
+    --editor-menu-font-weight: 500;
+    --editor-menu-shortcut-gap: 4px;
+  }
+
+  .style-linear [data-slot="toolbar-menu"] [data-slot="shortcut"] kbd {
+    display: flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border: 0.5px solid var(--editor-menu-border);
+    border-radius: 4px;
+  }
+
+  /* Linear draws its `/` menu without a shadow. */
+  .style-linear [data-menu="blocks"] {
+    --editor-menu-shadow: none;
   }
 
   /* The `@` menu: wider, with its sections' headings. */
@@ -331,7 +362,7 @@
     inset-inline-start: 0;
     width: 4px;
     border-radius: 2px;
-    background: light-dark(lch(84.44 0 282), lch(16.32 1.48 272));
+    background: light-dark(lch(84.44 0 282), lch(20.03 1.48 272));
   }
 
   /* Inline code: 15/16 of the text, a faint fill and a hairline ring. */

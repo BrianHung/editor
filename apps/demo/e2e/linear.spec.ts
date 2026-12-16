@@ -189,17 +189,19 @@ test("Linear, as measured: a to-do's 14px box, rounded 3px, its text 24px in and
   expect(await listLayout(page.getByLabel("Linear flat lists"))).toEqual(nested);
 });
 
-test("Linear, as measured: the comment box's 0.5px ring and 8px corners, its text 12px down and 16px in, send a 24px circle 18px from the right and 14px from the bottom", async ({
+test("Linear, as measured: the comment box is one row with 10px corners: a 20px avatar on the text's line, the text 12px down, send a 24px circle 16px in", async ({
   page,
 }) => {
   const { scene, box } = await comment(page);
   const composer = scene.locator("[data-slot=message-composer]");
-  expect(await css(composer, ["border-radius", "padding"])).toEqual({ "border-radius": "8px", padding: "12px 16px" });
+  expect(await css(composer, ["border-radius", "padding"])).toEqual({ "border-radius": "10px", padding: "12px 16px" });
   expect(await css(box, ["font-size", "line-height", "font-weight"])).toEqual({ "font-size": "15px", "line-height": "24px", "font-weight": "450" });
+  const avatar = await inside(composer.locator("[data-slot=comment-composer-leading] > *"), composer);
+  expect([avatar.top, avatar.left]).toEqual([14, 16]);
   const line = await inside(box.locator("p").first(), composer);
-  expect([line.top, line.left]).toEqual([12, 16]);
+  expect([line.top, line.left]).toEqual([12, 44]);
   const send = await inside(scene.getByRole("button", { name: "Send" }), composer);
-  expect([send.right, send.bottom]).toEqual([18, 14]);
+  expect([send.top, send.right, send.bottom]).toEqual([12, 16, 12]);
   expect(await css(scene.getByRole("button", { name: "Send" }), ["width", "height", "border-radius"])).toEqual({
     width: "24px",
     height: "24px",
@@ -217,6 +219,9 @@ test("Linear: / opens its blocks below the caret, and marks the query", async ({
   await expect(menu).toBeVisible();
   await expect(menu.getByRole("option")).toHaveText([/Numbered list/]);
   await expect(box.locator("[data-autocomplete-query]")).toHaveText("/numb");
+  // A row ends with the Markdown that makes the block, not its keys.
+  await expect(menu.getByRole("option").locator("[data-slot=markdown]")).toHaveText("1.");
+  await expect(menu.getByRole("option").locator("[data-slot=shortcut]")).toBeHidden();
   const caret = (await box.boundingBox())!;
   expect((await positioned(menu)).y).toBeGreaterThan(caret.y);
   await page.keyboard.press("Escape");
@@ -267,7 +272,7 @@ test("Linear: ⌘⇧9 makes a numbered list", async ({ page }) => {
   await expect(box.locator("ol li")).toHaveText("one");
 });
 
-test("Linear: the selection toolbar runs in Linear's order", async ({ page }) => {
+test("Linear: the selection toolbar is a pill in Linear's order, and its … menu underlines and quotes", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tab", { name: "Linear", exact: true }).click();
   const text = page.getByRole("region", { name: "Linear" }).getByLabel("Issue description");
@@ -275,16 +280,24 @@ test("Linear: the selection toolbar runs in Linear's order", async ({ page }) =>
   await focusSettled(page);
   await page.keyboard.press(lineEnd);
   await page.keyboard.press(selectToLineStart);
-  const bar = page.getByRole("toolbar", { name: "Formatting" });
+  const bar = page.getByRole("toolbar", { name: "Formatting" }).filter({ has: page.getByRole("button", { name: "More" }) });
   await expect(bar).toBeVisible();
+  expect(await css(bar, ["border-radius"])).toEqual({ "border-radius": "9999px" });
   const labels = () => bar.locator(":scope > *").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
-  await expect
-    .poll(labels)
-    .toEqual(["Text style: Regular text", "Bold", "Italic", "Strikethrough", "Underline", "Link", "Quote", "Code", "Code block", "List"]);
+  await expect.poll(labels).toEqual(["Text style: Regular text", "List", "Bold", "Italic", "Code", "Highlight", "Link", "More"]);
   await bar.getByRole("button", { name: /Text style/ }).click();
   await expect(page.getByRole("menuitemradio")).toHaveText([/Regular text/, /Heading 1/, /Heading 2/, /Heading 3/]);
   await page.keyboard.press("Escape");
   await expect(text).toBeFocused();
+
+  await bar.getByRole("button", { name: "More" }).click();
+  const more = page.getByRole("menu");
+  await expect(more.getByRole("menuitem")).toHaveText([/Underline/, /Strikethrough/, /Quote/, /Code block/, /Collapsible section/, /Callout/]);
+  await more.getByRole("menuitem", { name: /Underline/ }).click();
+  await expect(text.locator("p").first().locator("u")).toHaveCount(1);
+  await bar.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menu").getByRole("menuitem", { name: /Quote/ }).click();
+  await expect(text.locator("blockquote")).toHaveCount(1);
 });
 
 test("Linear: a code block's line numbers stay put while its code scrolls; Enter on two blank lines at its end leaves it", async ({ page }) => {

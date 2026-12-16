@@ -17,7 +17,7 @@ import { definePage, PageEditor } from "@/components/page-editor";
 import { Avatar, ld, SceneFrame } from "../kit";
 import type { StyleComposerProps } from "../style";
 import { palette } from "./palette";
-import { LinearKeys, LinearToolbar } from "./blocks";
+import { LinearToolbar, linearKeys } from "./blocks";
 import { LinearMenus, linearMentions } from "./menus";
 
 // The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus); `> ` makes a quote,
@@ -25,29 +25,24 @@ import { LinearMenus, linearMentions } from "./menus";
 const page = union(
   definePage({ blockSelection: false, quoteTrigger: ">", codeBlock: { leaveOnTripleEnter: true }, blockKeys: { keepFirstHeading: true }, palette }),
   linearMentions,
+  linearKeys,
 );
 
 const PLACEHOLDER = "Leave a comment…";
 
 // Linear's comment keys: ⌘Enter sends, Enter (and Shift+Enter) starts a line.
-const commentExtension = union(defineComposer(), linearMentions, sendOnModEnter(), newLineOnEnter(), defineMessage());
+const commentExtension = union(defineComposer(), linearMentions, linearKeys, sendOnModEnter(), newLineOnEnter(), defineMessage());
 
+// The page's colors are the style's tokens (linear.css): its text, the brightest and the muted, its lines, and a comment's card.
 const C = {
   panel: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"),
-  panelBorder: ld("lch(89.84 0 282)", "lch(13.08 1.48 272)"),
-  title: ld("lch(9.794 0 282)", "lch(100 0 272)"),
-  text: ld("lch(19.588 1.25 282)", "lch(90.451 1.2 272)"),
-  muted: ld("lch(39.176 1.25 282)", "lch(61.803 1.2 272)"),
-  card: ld("lch(100 0 282)", "lch(9.232 0.85 272)"),
-  cardBorder: ld("lch(91.9 0 282)", "lch(16.793 1.93 272)"),
-  divider: ld("lch(89.84 0 282)", "lch(18.48 1.48 272)"),
-  status: ld("lch(64.64 1.25 282)", "lch(61.8 1.2 272)"),
-  // A comment's text, author and time, measured in Linear: a step off the description's.
-  comment: ld("lch(20 1 282)", "lch(90.826 1.425 272)"),
-  author: ld("lch(10 0 282)", "lch(100 0 272)"),
-  time: ld("lch(40 1 282)", "lch(63.304 1.425 272)"),
+  title: "var(--editor-menu-foreground)",
+  text: "var(--editor-foreground)",
+  muted: "var(--editor-menu-muted)",
+  card: "var(--editor-composer-background)",
+  cardBorder: "var(--editor-composer-border)",
+  divider: "var(--editor-border)",
 };
-const FONT = "'Inter Variable', Inter, 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const CARD_SHADOW = "shadow-[0_3px_6px_-2px_lch(0_0_0/0.02),0_1px_1px_lch(0_0_0/0.04)] dark:shadow-[0_0.5px_1px_1px_lch(0_0_0/0.3)]";
 const BODY = "text-[15px] leading-6 font-[450] tracking-[-0.1px]";
 
@@ -72,7 +67,7 @@ export function LinearScene() {
   const send: StyleComposerProps["onSend"] = ({ text }) =>
     setComments((cs) => [...cs, { id: Date.now(), author: "Ada Lovelace", color: "#5e6ad2", time: "just now", text }]);
   return (
-    <SceneFrame label="Linear" styleId="linear" style={{ background: C.panel, borderColor: C.panelBorder, color: C.text, fontFamily: FONT }}>
+    <SceneFrame label="Linear" styleId="linear" style={{ background: C.panel, borderColor: C.divider, color: C.text, fontFamily: "var(--editor-font)" }}>
       <Breadcrumb />
       <div className="flex min-h-0 flex-1">
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-10 [scrollbar-width:none] @min-[640px]:px-[53.5px]">
@@ -87,7 +82,6 @@ export function LinearScene() {
                 <EmojiMenu />
                 <LinearToolbar />
                 <PageEditor.Controls mediaBreakout={false} />
-                <LinearKeys />
                 <LinearMenus />
                 {/* Inside the editor, so a picked emoji goes into the description. */}
                 <div className="mt-[26px] -ml-1.5 flex h-7 items-center gap-1">
@@ -128,16 +122,14 @@ export function LinearScene() {
                 >
                   <header className="flex h-5 items-center gap-2">
                     <Avatar name={c.author} size={20} color={c.color} fontSize={9} />
-                    <span className="font-medium text-[13px]" style={{ color: C.author }}>
+                    <span className="font-medium text-[13px]" style={{ color: C.title }}>
                       {c.author}
                     </span>
-                    <span className="font-[450] text-[13px]" style={{ color: C.time }}>
+                    <span className="font-[450] text-[13px]" style={{ color: C.muted }}>
                       {c.time}
                     </span>
                   </header>
-                  <p className={`mt-2 whitespace-pre-wrap ${BODY}`} style={{ color: C.comment }}>
-                    {c.text}
-                  </p>
+                  <p className={`mt-2 whitespace-pre-wrap ${BODY}`}>{c.text}</p>
                 </article>
               ))}
             </div>
@@ -146,14 +138,14 @@ export function LinearScene() {
                 <CommentComposer
                   placeholder={PLACEHOLDER}
                   onSend={send}
-                  className="min-h-[83px]"
+                  layout="row"
+                  leading={<Avatar name="Ada Lovelace" size={20} color="#5e6ad2" fontSize={9} />}
                   actions={
-                    <span className="mr-2 flex size-6 items-center justify-center" style={{ color: C.text }} aria-hidden>
+                    <span className="mr-2 flex size-6 items-center justify-center" aria-hidden>
                       <SFPaperclip size={14} />
                     </span>
                   }
                 >
-                  <LinearKeys />
                   <LinearMenus />
                 </CommentComposer>
               </Editor.Root>
@@ -215,7 +207,7 @@ function Properties() {
       </div>
       <Prop>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-          <circle cx="7" cy="7" r="6" style={{ stroke: C.status }} strokeWidth="1.5" />
+          <circle cx="7" cy="7" r="6" style={{ stroke: C.muted }} strokeWidth="1.5" />
         </svg>
         Todo
       </Prop>

@@ -21,6 +21,7 @@ import { BlockTypeLabels, blockIcon, inOrder } from "@/components/ui/block-types
 import { ColorSwatch, colorName } from "@/components/ui/color-menu";
 import { palette as defaultPalette } from "@/components/ui/color-palette";
 import { EditorIcons } from "@/components/ui/editor-icons";
+import { keyLabels } from "@/components/ui/editor-tooltip";
 
 /**
  * The `/` menu's order, as Notion's: text, headings and toggle headings, lists, to-dos and toggle
@@ -70,10 +71,8 @@ export const slashGroups: Readonly<Record<string, string>> = {
   layout: "Layout",
 };
 
-const SYMBOLS: Record<string, string> = { Mod: "⌘", Alt: "⌥", Shift: "⇧", Ctrl: "⌃" };
-
-/** `Mod-Alt-1` as the keys a Mac shows, one by one: ⌘ ⌥ 1. */
-export const keysOf = (shortcut: string) => shortcut.split(/-(?!$)/).map((key) => SYMBOLS[key] ?? key.toUpperCase());
+/** `Mod-Alt-1` as the keys shown, one by one: ⌘ ⌥ 1 (`keyLabels`). */
+export const keysOf = (shortcut: string) => keyLabels(shortcut);
 
 /** A block type as a completion. */
 export interface BlockCompletion extends MenuCompletion {

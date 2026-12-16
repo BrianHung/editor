@@ -59,7 +59,7 @@
       "type": "registry:ui",
       "title": "Editor Menu",
       "description": "A menu in the editor's look, on Base UI's Menu: items with an icon, description and shortcut, radio items, submenus. The + menu of a message box, a toolbar's Turn into.",
-      "dependencies": ["@base-ui/react", "@editor-components/react"],
+      "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-icons", "@editor/editor-tooltip"],
       "files": [
         {
@@ -73,7 +73,7 @@
       "type": "registry:ui",
       "title": "Editor Tooltip",
       "description": "A hint over an editor button after the pointer rests on it, with its keys in boxes: Base UI's Tooltip, its delay, side and look from the --editor-tooltip-* tokens.",
-      "dependencies": ["@base-ui/react", "@editor-components/react"],
+      "dependencies": ["@base-ui/react", "@editor-components/core", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "utils"],
       "files": [
         {
@@ -115,7 +115,8 @@
         "@editor/block-types",
         "@editor/color-menu",
         "@editor/color-palette",
-        "@editor/editor-icons"
+        "@editor/editor-icons",
+        "@editor/editor-tooltip"
       ],
       "files": [
         {
@@ -255,8 +256,10 @@
       "description": "Mark buttons as a toolbar row, or a toolbar after the selection (BubbleToolbar): turn into, marks, link, equation, color, clear formatting, quote, code block, lists, comment and your actions, in Base UI popovers and menus.",
       "dependencies": [
         "@base-ui/react",
+        "@editor-components/code-block",
         "@editor-components/core",
         "@editor-components/extensions",
+        "@editor-components/link-popover",
         "@editor-components/math",
         "@editor-components/react",
         "@editor-components/toolbar",

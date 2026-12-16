@@ -204,7 +204,7 @@ function Row({ option }: { option: CompletionOption<SlackOption> }) {
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-bold leading-[22px]">
             /{c.label}
-            {c.usage && <span className="font-normal"> {c.usage}</span>}
+            {c.usage && ` ${c.usage}`}
           </span>
           <span className="truncate text-[13px] text-(--editor-menu-description) leading-[18px]">
             <span className="font-bold">Slack</span> · {c.description}

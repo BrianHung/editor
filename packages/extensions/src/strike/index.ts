@@ -1,12 +1,16 @@
-import { defineInputRule, defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
-import type { Command } from "prosemirror-state";
-import { markRule } from "../utils/rules";
+import { defineCommand, defineInputRule, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
+import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
 
-/** Toggle strikethrough on the selection. */
-export const toggleStrike: Command = toggleMark("strike");
+/** Toggle strikethrough on the selection: ⌘⇧S or ⌘⇧X. Move it with `toggleStrike.bind(keys)`. */
+export const toggleStrike = defineCommand({
+  name: "toggleStrike",
+  keys: ["Mod-Shift-s", "Mod-Shift-x"],
+  priority: Priority.default,
+  fallback: toggleMark("strike"),
+});
 
-/** Strikethrough: ⌘⇧S, `~~text~~` or `~text~` as you type, and `toggleStrike`. */
+/** Strikethrough: ⌘⇧S or ⌘⇧X (`toggleStrike`), and `~~text~~` or `~text~` as you type. */
 export function defineStrike() {
   return union(
     defineMarks({
@@ -20,10 +24,7 @@ export function defineStrike() {
         toDOM: () => ["s", 0],
       },
     }),
-    defineKeymap({ "Mod-Shift-s": toggleStrike, "Mod-Shift-x": toggleStrike }),
-    defineInputRule(({ schema }) => [
-      markRule(/~~([^~\s](?:[^~]*[^~\s])?)~~$/, markType(schema, "strike")),
-      markRule(/(?<![~\w])~([^~\s](?:[^~]*[^~\s])?)~$/, markType(schema, "strike")),
-    ]),
+    toggleStrike.keymap,
+    defineInputRule(({ schema }) => delimiterRules(["~~", "~"], markType(schema, "strike"))),
   );
 }

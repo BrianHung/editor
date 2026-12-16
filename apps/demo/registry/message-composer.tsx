@@ -56,6 +56,11 @@ export interface MessageOptions {
   history?: HistoryOptions;
   /** How a pasted table comes in where the schema has no tables: a Markdown table (the default), or tab-separated `"lines"`. */
   tableText?: TableText;
+  /**
+   * What typed around text formats it: Markdown's (the default), `**bold**` and `*italic*` or
+   * `_italic_`; or `"chat"`, as chat apps write it, `*bold*` and `_italic_`. `~strike~` and `` `code` `` either way.
+   */
+  inlineSyntax?: "markdown" | "chat";
 }
 
 /**
@@ -64,7 +69,8 @@ export interface MessageOptions {
  * `defineComposer()`, whose keys send: Enter sends and Shift+Enter starts a line, unless a key
  * behaviour beside it moves them: `union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`.
  */
-export function defineMessage({ mentions, blocks = ["list", "quote", "code"], code, history, tableText }: MessageOptions = {}) {
+export function defineMessage({ mentions, blocks = ["list", "quote", "code"], code, history, tableText, inlineSyntax = "markdown" }: MessageOptions = {}) {
+  const chat = inlineSyntax === "chat";
   return union(
     defineDoc(),
     defineText(),
@@ -74,8 +80,8 @@ export function defineMessage({ mentions, blocks = ["list", "quote", "code"], co
     blocks.includes("code") ? defineCodeBlock({ leaveOnTripleEnter: true, leaveOnArrowDown: true, ...code }) : union(),
     blocks.includes("heading") ? defineHeading({ levels: 3 }) : union(),
     defineHardBreak(),
-    defineBold(),
-    defineItalic(),
+    defineBold({ delimiters: chat ? ["**", "*"] : ["**"] }),
+    defineItalic({ delimiters: chat ? ["_"] : ["*", "_"] }),
     defineUnderline(),
     defineStrike(),
     defineCode(),
@@ -459,7 +465,7 @@ export function useFilePicker(): [open: () => void, input: ReactElement] {
 
 /**
  * Attach, beside the text: a plus that opens the system's file picker, whose files go to the tray
- * (`useFilePicker`). Named by `ComposerLabels`' `attach`, "Attach files" in English. Not there in a box
+ * (`useFilePicker`), drawn by the --editor-attach-* tokens. Named by `ComposerLabels`' `attach`, "Attach files" in English. Not there in a box
  * that takes no files (`defineComposer` without `attachments`).
  */
 const Attach = forwardRef<HTMLButtonElement, ComponentProps<"button">>(function Attach({ className, children, onClick, onMouseDown, ...props }, ref) {
@@ -474,7 +480,7 @@ const Attach = forwardRef<HTMLButtonElement, ComponentProps<"button">>(function 
         type="button"
         aria-label={label}
         className={cn(
-          "inline-flex size-(--editor-send-size) flex-none items-center justify-center rounded-editor-send text-(--editor-muted) hover:bg-(--editor-toolbar-hover) hover:text-(--editor-foreground)",
+          "inline-flex size-(--editor-send-size) flex-none items-center justify-center rounded-[var(--editor-attach-radius,var(--editor-send-radius))] bg-(--editor-attach-background) text-(--editor-muted) hover:bg-[var(--editor-attach-hover,var(--editor-toolbar-hover))] hover:text-(--editor-foreground)",
           className,
         )}
         {...props}

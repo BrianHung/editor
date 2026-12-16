@@ -4,6 +4,7 @@ import { DateMentionView } from "@editor-components/mentions/react";
 import { defineNodeComponents, type NodeViewComponentProps, useExtension } from "@editor-components/react";
 import { forwardRef } from "react";
 import { AutocompleteMenu } from "@/components/ui/autocomplete-menu";
+import type { EditorIcon } from "@/components/ui/editor-icons";
 import {
   type MentionCompletion,
   type Mentionable,
@@ -13,29 +14,62 @@ import {
   mentionCompletions,
   searchMentions,
 } from "@/components/ui/mention-menu";
-import { blockCompletion, keysOf, slashCompletions } from "@/components/ui/slash-menu";
+import { type BlockCompletion, BlockRow, blockCompletion, slashCompletions } from "@/components/ui/slash-menu";
 import { Avatar } from "../kit";
 import { people } from "../people";
-import { LINEAR_BLOCKS } from "./blocks";
 
-// Linear's groups have no headings, only a line between them; the rank keeps their order.
-const GROUPS = ["Headings", "Lists", "Blocks"];
-const ORDER = Object.keys(LINEAR_BLOCKS);
+/** A heading's glyph, H with its level below: type, not an icon. */
+function HeadingGlyph({ level, className }: { level: number; className?: string }) {
+  return (
+    <span className={`flex items-baseline justify-center font-semibold text-[12px] leading-none ${className ?? ""}`}>
+      H<span className="text-[7px]">{level}</span>
+    </span>
+  );
+}
+const H1 = ({ className }: { className?: string }) => <HeadingGlyph level={1} className={className} />;
+const H2 = ({ className }: { className?: string }) => <HeadingGlyph level={2} className={className} />;
+const H3 = ({ className }: { className?: string }) => <HeadingGlyph level={3} className={className} />;
+
+type Group = "Headings" | "Lists" | "Media" | "Blocks";
+// Linear's groups have no headings, only a line between them.
+const GROUPS: Group[] = ["Headings", "Lists", "Media", "Blocks"];
+
+/**
+ * The `/` menu's block types, in Linear's order and groups, in its words where they differ from the
+ * type's, each with the Markdown that makes it (the type's, or Linear's own).
+ */
+const LINEAR_BLOCKS: Readonly<Record<string, { group: Group; label?: string; markdown?: string; icon?: EditorIcon }>> = {
+  "heading-1": { group: "Headings", icon: H1 },
+  "heading-2": { group: "Headings", icon: H2 },
+  "heading-3": { group: "Headings", icon: H3 },
+  "bulleted-list": { group: "Lists" },
+  "numbered-list": { group: "Lists" },
+  "to-do-list": { group: "Lists", label: "Checklist" },
+  image: { group: "Media", label: "Insert media…" },
+  file: { group: "Media", label: "Attach files…" },
+  quote: { group: "Blocks", label: "Blockquote", markdown: ">" },
+  callout: { group: "Blocks", markdown: "!!" },
+  "toggle-list": { group: "Blocks", label: "Collapsible section", markdown: ">>>" },
+  code: { group: "Blocks", label: "Code block" },
+  table: { group: "Blocks", markdown: "|--" },
+  divider: { group: "Blocks" },
+  "math-block": { group: "Blocks", label: "LaTeX math block" },
+  date: { group: "Blocks" },
+};
 
 // Linear keeps the menu up with "No results found" rather than closing it.
 const slashSource = slashCompletions({
   filter: (type) => type.id in LINEAR_BLOCKS,
-  order: ORDER,
+  order: Object.keys(LINEAR_BLOCKS),
   toCompletion: (type) => {
     const look = LINEAR_BLOCKS[type.id];
+    const group = look?.group ?? "Blocks";
     return blockCompletion(type, {
-      label: look?.label,
-      keywords: look?.keywords,
-      shortcut: look?.keys && keysOf(look.keys),
+      ...(look?.label && { label: look.label }),
+      ...(look?.markdown && { markdown: look.markdown }),
+      ...(look?.icon && { icon: <look.icon className="size-4" /> }),
       description: undefined,
-      markdown: undefined,
-      section: { name: look?.group ?? "Blocks", rank: GROUPS.indexOf(look?.group ?? "Blocks") },
-      icon: look && <look.icon className="size-4" />,
+      section: { name: group, rank: GROUPS.indexOf(group) },
     });
   },
   keepEmpty: true,
@@ -147,7 +181,7 @@ export const LinearMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>
 /** Issue mentions drawn as Linear draws them. */
 export const linearMentions = withPriority(defineNodeComponents({ mention: LinearMention }), Priority.high);
 
-/** Linear's `/` and `@` menus over one autocomplete: blocks with their keys, and users and issues from a slow search. */
+/** Linear's `/` and `@` menus over one autocomplete: blocks with their Markdown, and users and issues from a slow search. */
 export function LinearMenus() {
   useExtension(linearCompletions);
   return (
@@ -155,7 +189,13 @@ export function LinearMenus() {
       <AutocompleteMenu.Root trigger="/" openWhenEmpty>
         <AutocompleteMenu.Positioner>
           <AutocompleteMenu.Popup menu="blocks">
-            <AutocompleteMenu.List aria-label="Blocks" />
+            <AutocompleteMenu.List<BlockCompletion> aria-label="Blocks">
+              {(option) => (
+                <AutocompleteMenu.Item>
+                  <BlockRow option={option} />
+                </AutocompleteMenu.Item>
+              )}
+            </AutocompleteMenu.List>
             <AutocompleteMenu.Empty>
               <span className="flex h-[22px] items-center gap-2 text-[13px] text-editor-menu-foreground">
                 No results found <span className="text-editor-menu-muted">Dismiss</span>

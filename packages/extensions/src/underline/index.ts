@@ -1,8 +1,7 @@
-import { defineKeymap, defineMarks, toggleMark, union } from "@editor-components/core";
-import type { Command } from "prosemirror-state";
+import { defineCommand, defineMarks, Priority, toggleMark, union } from "@editor-components/core";
 
-/** Toggle underline on the selection. */
-export const toggleUnderline: Command = toggleMark("underline");
+/** Toggle underline on the selection: ⌘U. Move it with `toggleUnderline.bind(keys)`. */
+export const toggleUnderline = defineCommand({ name: "toggleUnderline", keys: ["Mod-u"], priority: Priority.default, fallback: toggleMark("underline") });
 
 /** Underline: ⌘U and `toggleUnderline`. */
 export function defineUnderline() {
@@ -13,6 +12,6 @@ export function defineUnderline() {
         toDOM: () => ["u", 0],
       },
     }),
-    defineKeymap({ "Mod-u": toggleUnderline }),
+    toggleUnderline.keymap,
   );
 }

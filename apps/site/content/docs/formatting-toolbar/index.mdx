@@ -119,6 +119,21 @@ import { openLink } from "@/components/ui/link-popover";
 </BubbleToolbar>
 ```
 
+A button's tooltip reads its keys from the editor: each mark's `command` is a named command, and `EditorTooltip command={toggleStrike}` shows whatever `toggleStrike.bind(["Mod-Shift-x"])` bound, so a label can't name a key that does nothing. Wrap a toolbar in `KeyNames.Provider value={{ Shift: "Shift", Enter: "Return" }}` to spell keys out. The rest go in `ToolbarMenu`, a "…" menu of `MarkItem`s and `BlockItem`s:
+
+```tsx
+<BubbleToolbar>
+  <MarkButtons marks={["strong", "em", "code"]} />
+  <LinkButton onLink={openLink} />
+  <ToolbarMenu>
+    <MarkItem mark="underline" />
+    <BlockItem id="quote" />
+  </ToolbarMenu>
+</BubbleToolbar>
+```
+
+In a message box, `FormattingToolbar collapsible` is one `Aa` button until it's pressed or the text is formatted (`*bold*` typed, a list started); then its buttons unfold in its place, the last one folding them again.
+
 ## Examples
 
 ### Over the selection

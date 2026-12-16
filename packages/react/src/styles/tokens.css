@@ -556,7 +556,8 @@
     --editor-tooltip-background: light-dark(#171717, #fafafa);
     --editor-tooltip-foreground: light-dark(#fafafa, #171717);
     /* Unset, with fallbacks: the text beside a <b>, --editor-tooltip-muted (to the foreground), and
-       the keys, --editor-tooltip-key-foreground (to the muted text) */
+       the keys, --editor-tooltip-key-foreground (to the muted text) and --editor-tooltip-key-font-weight
+       (to the label's) */
     --editor-tooltip-border: transparent;
     --editor-tooltip-border-width: 0px;
     --editor-tooltip-radius: 8px;
@@ -567,11 +568,14 @@
     --editor-tooltip-font-weight: 400;
     --editor-tooltip-line-height: 16px;
     --editor-tooltip-gap: 6px;
+    /* The keys after the label (row), or under it (column) */
+    --editor-tooltip-direction: row;
     --editor-tooltip-key-height: 18px;
     --editor-tooltip-key-gap: 2px;
     --editor-tooltip-key-padding: 3px;
     --editor-tooltip-key-radius: 3px;
     --editor-tooltip-key-border: transparent;
+    --editor-tooltip-key-background: transparent;
     /* The point toward its button: a square of this size turned 45°, in the tooltip's fill */
     --editor-tooltip-arrow-display: block;
     --editor-tooltip-arrow-size: 10px;
@@ -630,6 +634,9 @@
     /* Unset, with a fallback: --editor-send-width (to its size) */
     --editor-send-size: 2rem;
     --editor-send-icon-size: 1.1rem;
+    /* The attach button beside it: its fill. Unset, with fallbacks: --editor-attach-radius (to
+       --editor-send-radius), --editor-attach-hover (to --editor-toolbar-hover) */
+    --editor-attach-background: transparent;
     /* The files going with a message, in its tray: an image's square, and a file's card as tall.
        Unset, with fallbacks: a file's remove button, --editor-attachment-remove-background (to
        --editor-foreground), -foreground (to --editor-background) and -inset, how far inside the

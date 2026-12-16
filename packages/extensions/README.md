@@ -29,6 +29,8 @@ toggleBold(view.state, view.dispatch);
 
 Each extension is imported from its own entry point, `@editor-components/extensions/bold`, `/list`, `/link`; the package has no root entry, so importing one feature never loads the others. A command that takes no arguments is the ProseMirror `Command` itself (`toggleBold`); one that does is a creator that returns one (`setHeading({ level: 2 })`). Tables are in [`@editor-components/table`](../table/README.md).
 
+The marks' and lists' toggles are named commands with their keys: `toggleStrike.bind(["Mod-Shift-x"])` moves one, and `keysOf(state, toggleBold)` names its keys for a tooltip, so the tooltip names the key the editor has. `defineBold({ delimiters: ["**", "*"] })` with `defineItalic({ delimiters: ["_"] })` makes `*bold*` and `_italic_` as you type, as chat apps write them.
+
 Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `list_item`, `code_block`, `strong`, `em`. Lists and toggle lists hold `list_item` nodes of `paragraph`s, so use toggle lists with `defineParagraph()` and `defineList()`. A to-do is a `checklist_item` block of its own. `defineBasicExtension({ lists: "flat" })` uses flat lists instead: one `list` node per item, of any kind, holding any blocks ([prosemirror-flat-list](https://github.com/ocavue/prosemirror-flat-list)).
 
 | Extension | What it adds |
