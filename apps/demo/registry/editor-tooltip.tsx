@@ -2,15 +2,25 @@
 
 import { Tooltip } from "@base-ui/react/tooltip";
 import { ariaKeyShortcuts as bindingsAria, keysOf, type NamedCommand } from "@editor-components/core";
-import { shallowEqual, useEditorState, useEditorView, usePortalContainer } from "@editor-components/react";
-import { createContext, type ReactElement, type ReactNode, useContext, useState } from "react";
+import { shallowEqual, useEditorState, usePortalContainer } from "@editor-components/react";
+import { createContext, type ReactElement, type ReactNode, useContext, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 
-/** A token's value where the editor is, read once: `--editor-tooltip-delay`. */
-function useToken(token: string): string {
-  const view = useEditorView();
-  const [value] = useState(() => (view?.dom ? getComputedStyle(view.dom).getPropertyValue(token).trim() : ""));
-  return value;
+/**
+ * The hint's tokens where its button is, read once it is drawn: a host sets them on a class around
+ * its buttons, which may sit outside the editor, as a message box's model menu does.
+ */
+function useTokens(trigger: Element | null) {
+  return useMemo(() => {
+    const style = trigger && getComputedStyle(trigger);
+    const token = (name: string) => style?.getPropertyValue(name).trim() ?? "";
+    const side = token("--editor-tooltip-side");
+    return {
+      delay: ms(token("--editor-tooltip-delay"), 600),
+      side: isSide(side) ? side : "top",
+      gap: Number.parseFloat(token("--editor-tooltip-offset")) || 6,
+    };
+  }, [trigger]);
 }
 
 const ms = (value: string, fallback: number) => {
@@ -82,7 +92,7 @@ export function useShortcut(command: NamedCommand | undefined): { keys: string[]
 export interface EditorTooltipProps {
   /** What it says. In a `<b>`, the words to stand out: `<><b>Drag</b> to move</>`. */
   label: ReactNode;
-  /** The command the button runs: its keys, read from the editor's keymap, show after the label, and are the button's `aria-keyshortcuts`. */
+  /** The command the button runs, inside an `Editor.Root`: its keys, read from the editor's keymap, show after the label, and are the button's `aria-keyshortcuts`. */
   command?: NamedCommand | undefined;
   /** Keys to show for a button that runs no named command, each in its own box where a style boxes them: `["⌘", "B"]`. */
   keys?: readonly string[] | undefined;
@@ -99,14 +109,20 @@ export interface EditorTooltipProps {
  * UI's Tooltip, styled by the --editor-tooltip-* tokens, its delay, side and gap included, so each
  * style matches its app's: the keys after the label, or under it (--editor-tooltip-direction: column).
  */
-export function EditorTooltip({ label, command, keys: given, side, className, children }: EditorTooltipProps) {
-  const container = usePortalContainer();
+export function EditorTooltip({ command, ...props }: EditorTooltipProps) {
+  // Only a command's keys need the editor: a hint without one works on any button.
+  return command ? <CommandTooltip command={command} {...props} /> : <Hint {...props} aria={props.keys && ariaKeyShortcuts(props.keys)} />;
+}
+
+function CommandTooltip({ command, keys, ...props }: EditorTooltipProps & { command: NamedCommand }) {
   const bound = useShortcut(command);
-  const keys = bound?.keys ?? given;
-  const aria = bound?.aria ?? (given && ariaKeyShortcuts(given));
-  const delay = ms(useToken("--editor-tooltip-delay"), 600);
-  const tokenSide = useToken("--editor-tooltip-side");
-  const gap = Number.parseFloat(useToken("--editor-tooltip-offset")) || 6;
+  return <Hint {...props} keys={bound?.keys ?? keys} aria={bound?.aria ?? (keys && ariaKeyShortcuts(keys))} />;
+}
+
+function Hint({ label, keys, aria, side, className, children }: Omit<EditorTooltipProps, "command"> & { aria: string | undefined }) {
+  const container = usePortalContainer();
+  const [trigger, setTrigger] = useState<Element | null>(null);
+  const tokens = useTokens(trigger);
   const [open, setOpen] = useState(false);
   return (
     <Tooltip.Root
@@ -122,9 +138,9 @@ export function EditorTooltip({ label, command, keys: given, side, className, ch
         setOpen(next);
       }}
     >
-      <Tooltip.Trigger delay={delay} render={children} {...(aria && { "aria-keyshortcuts": aria })} />
+      <Tooltip.Trigger ref={setTrigger} delay={tokens.delay} render={children} {...(aria && { "aria-keyshortcuts": aria })} />
       <Tooltip.Portal container={container}>
-        <Tooltip.Positioner side={side ?? (isSide(tokenSide) ? tokenSide : "top")} sideOffset={gap} className="z-50">
+        <Tooltip.Positioner side={side ?? tokens.side} sideOffset={tokens.gap} className="z-50">
           <Tooltip.Popup
             data-slot="editor-tooltip"
             className={cn(
