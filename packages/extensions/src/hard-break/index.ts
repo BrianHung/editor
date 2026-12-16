@@ -34,7 +34,8 @@ const newlinesAsBreaks = new Plugin({
         if (!block.isTextblock) return true;
         if (seen.has(start) || block.type.spec.code || block.type.whitespace === "pre") return false;
         seen.add(start);
-        block.forEach((node, offset) => {
+        block.descendants((node, offset, parent) => {
+          if (!node.isText || parent?.type.spec.code || parent?.type.whitespace === "pre") return;
           const pos = start + 1 + offset;
           for (const { index } of node.text?.matchAll(/\r?\n|\r/g) ?? []) {
             const at = tr.mapping.map(pos + index);
