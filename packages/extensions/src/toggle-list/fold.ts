@@ -114,12 +114,15 @@ const enterAtSummaryEnd: Command = (state, dispatch) => {
   const summary = summaryAt(state);
   const paragraph = state.schema.nodes.paragraph;
   if (!summary || !paragraph || !$from.sameParent($to) || $to.parentOffset !== $to.parent.content.size || $from.parentOffset === 0) return false;
+  const { pos, node } = summary;
+  const folded = isFolded(state, pos);
+  // A paragraph inside an open toggle, or after a folded toggle heading.
+  const $line = !folded || node.type.name === "toggle_heading" ? state.doc.resolve(folded ? pos + node.nodeSize : $to.after()) : null;
+  if ($line && !$line.parent.canReplaceWith($line.index(), $line.index(), paragraph)) return false;
   if (dispatch) {
-    const { pos, node } = summary;
     const tr = state.tr.delete($from.pos, $to.pos);
-    const folded = isFolded(state, pos);
-    if (!folded || node.type.name === "toggle_heading") {
-      const at = tr.mapping.map(folded ? pos + node.nodeSize : $to.after());
+    if ($line) {
+      const at = tr.mapping.map($line.pos);
       tr.insert(at, paragraph.create()).setSelection(TextSelection.create(tr.doc, at + 1));
     } else {
       const at = tr.mapping.map(pos + node.nodeSize);
