@@ -7,10 +7,9 @@ import { defineCodeBlockViews, useCodeBlock } from "@editor-components/code-bloc
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { defineColumns } from "@editor-components/columns";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
-import { type Content as DocContent, type EditorMode, enter, type Extension, union } from "@editor-components/core";
+import { type Content as DocContent, type EditorMode, type Extension, union } from "@editor-components/core";
 import type { BlockKeysOptions } from "@editor-components/extensions/block-keys";
 import type { HistoryOptions } from "@editor-components/extensions/history";
-import { leaveQuote } from "@editor-components/extensions/blockquote";
 import { defineCallout } from "@editor-components/extensions/callout";
 import { matchPalette } from "@editor-components/extensions/color";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
@@ -104,6 +103,8 @@ export interface PageOptions {
   title?: string | undefined;
   /** What typing makes a quote: `" ` (the default, `> ` making a toggle list) or `> `. */
   quoteTrigger?: '"' | ">" | undefined;
+  /** What Enter does in a quote: the next block after it (`"leave"`, the default, a quote being one block) or a new line in it until an empty one (`"continue"`). */
+  quoteEnter?: "continue" | "leave" | undefined;
   /** Which lists the page has: `"nested"` (the default), lists of list items, or `"flat"`, one node per item, of any kind. */
   lists?: "nested" | "flat" | undefined;
   /** Options for code blocks (`defineCodeBlock`); a key out of one is an extension beside the page's: `leaveCodeOnTripleEnter()`. */
@@ -199,6 +200,7 @@ export function definePage({
   blockSelection = true,
   title,
   quoteTrigger,
+  quoteEnter = "leave",
   lists,
   codeBlock,
   blockKeys,
@@ -210,6 +212,7 @@ export function definePage({
     // Colors pasted from other apps become the palette's nearest; copied, they're written out for apps without its CSS.
     defineBasicExtension({
       quoteTrigger,
+      quoteEnter,
       lists,
       // A new code block starts in the language picked last, as Notion's do.
       codeBlock: { defaultLanguage: lastCodeLanguage, ...codeBlock },
@@ -221,8 +224,6 @@ export function definePage({
     }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
-    // A quote is one block, as Notion's is: Enter after its text starts the next block.
-    enter.handler(leaveQuote),
     defineCallout(),
     title === undefined ? union() : definePageTitle({ placeholder: title }),
     defineLastColorKey(),

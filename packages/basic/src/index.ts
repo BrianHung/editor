@@ -40,6 +40,8 @@ export interface BasicExtensionOptions {
    * Markdown has it (toggle lists are then made with `toggleToggleList` only).
    */
   quoteTrigger?: '"' | ">" | undefined;
+  /** What Enter does in a quote: a new line in it until an empty one (`"continue"`, the default), or the next block after it (`"leave"`). */
+  quoteEnter?: "continue" | "leave" | undefined;
   /** Options for `defineCodeBlock`: its default language, and whether blank lines at its end leave it. */
   codeBlock?: CodeBlockOptions | undefined;
   /** Options for `defineBlockKeys`: whether the first block's heading stays one on Backspace, and whether Tab nests a block in the one above. */
@@ -61,10 +63,10 @@ export interface BasicExtensionOptions {
 
 const blocksBeforeLists = () => union(defineDoc(), defineText(), defineParagraph(), defineHeading());
 /** What comes after the lists, in this order, which is the schema's. */
-const rest = ({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard, history }: Omit<BasicExtensionOptions, "lists">) =>
+const rest = ({ quoteTrigger = '"', quoteEnter, codeBlock, blockKeys, color, clipboard, history }: Omit<BasicExtensionOptions, "lists">) =>
   union(
     defineToggleHeading(),
-    defineBlockquote({ trigger: quoteTrigger }),
+    defineBlockquote({ trigger: quoteTrigger, enter: quoteEnter }),
     defineCodeBlock(codeBlock),
     defineHorizontalRule(),
     defineHardBreak(),
@@ -109,11 +111,20 @@ export type BasicExtension<Lists extends "nested" | "flat" = "nested" | "flat"> 
 export function defineBasicExtension(options: BasicExtensionOptions & { lists: "flat" }): BasicExtension<"flat">;
 export function defineBasicExtension(options?: BasicExtensionOptions & { lists?: "nested" | undefined }): BasicExtension<"nested">;
 export function defineBasicExtension(options?: BasicExtensionOptions): BasicExtension;
-export function defineBasicExtension({ quoteTrigger = '"', codeBlock, blockKeys, color, clipboard, history, lists = "nested" }: BasicExtensionOptions = {}) {
+export function defineBasicExtension({
+  quoteTrigger = '"',
+  quoteEnter,
+  codeBlock,
+  blockKeys,
+  color,
+  clipboard,
+  history,
+  lists = "nested",
+}: BasicExtensionOptions = {}) {
   const toggleTrigger = quoteTrigger === ">" ? null : ">";
   return union(
     blocksBeforeLists(),
     lists === "flat" ? flatLists(toggleTrigger) : nestedLists(toggleTrigger),
-    rest({ quoteTrigger, codeBlock, blockKeys, color, clipboard, history }),
+    rest({ quoteTrigger, quoteEnter, codeBlock, blockKeys, color, clipboard, history }),
   );
 }

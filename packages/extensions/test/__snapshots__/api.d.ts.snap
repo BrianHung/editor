@@ -91,10 +91,11 @@ import * as _editor_components_core from "@editor-components/core";
 import { Command } from "prosemirror-state";
 interface BlockquoteOptions {
     trigger?: ">" | "\"" | undefined;
+    enter?: "continue" | "leave" | undefined;
 }
 declare const toggleBlockquote: _editor_components_core.NamedCommand;
 declare const leaveQuote: Command;
-declare function defineBlockquote({ trigger }?: BlockquoteOptions): _editor_components_core.Extension<"blockquote", never>;
+declare function defineBlockquote({ trigger, enter: onEnter }?: BlockquoteOptions): _editor_components_core.Extension<"blockquote", never>;
 export { type BlockquoteOptions, defineBlockquote, leaveQuote, toggleBlockquote };
 
 // ./bold

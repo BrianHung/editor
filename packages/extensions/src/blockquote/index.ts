@@ -1,4 +1,4 @@
-import { defineCommand, defineInputRule, defineNodes, isInCode, insertParagraph, isActive, Priority, toggleWrap, union } from "@editor-components/core";
+import { defineCommand, defineInputRule, defineNodes, enter, isInCode, insertParagraph, isActive, Priority, toggleWrap, union } from "@editor-components/core";
 import { blockTypes, turnInto } from "../block-types";
 import type { Command } from "prosemirror-state";
 import { wrappingInputRule } from "prosemirror-inputrules";
@@ -8,6 +8,12 @@ import { nodeType } from "../utils/schema";
 export interface BlockquoteOptions {
   /** What typing makes a quote: Markdown's `> ` by default, or `" ` where `> ` makes a toggle list. */
   trigger?: ">" | '"' | undefined;
+  /**
+   * What Enter does in a quote: `"continue"` (the default), a new line in the quote until one is left
+   * empty, which leaves it, as Markdown and Linear quote; or `"leave"`, the next block after the
+   * quote, for a quote written as one block whose lines Shift+Enter breaks (`leaveQuote`), as Notion's.
+   */
+  enter?: "continue" | "leave" | undefined;
 }
 
 /** Wrap the selection in a quote, or lift it out of one: ⌘⇧9. Move it with `toggleBlockquote.bind(keys)`. */
@@ -32,9 +38,10 @@ export const leaveQuote: Command = (state, dispatch) => {
   return insertParagraph($from.after(-1), { content: rest })(state, dispatch && ((tr) => dispatch(tr.delete($from.pos, $from.end()))));
 };
 
-/** A quote: `> ` as you type (or `" `), ⌘⇧9, and `toggleBlockquote`. */
-export function defineBlockquote({ trigger = ">" }: BlockquoteOptions = {}) {
+/** A quote: `> ` as you type (or `" `), ⌘⇧9, `toggleBlockquote`, and Enter as `enter` says. */
+export function defineBlockquote({ trigger = ">", enter: onEnter = "continue" }: BlockquoteOptions = {}) {
   return union(
+    onEnter === "leave" ? enter.handler(leaveQuote) : union(),
     defineNodes({
       blockquote: {
         content: "block+",

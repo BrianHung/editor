@@ -306,6 +306,7 @@ hand-written form outside core.
 | registry/emoji-menu | `EmojiMenu({ className })` | `EmojiMenu({ columns, limit, minQuery, matchBy, className })`, `EmojiMenuProps`, `EmojiMenuRow`, `EmojiMenuCell` | The list and a grid are parts the menu composes; how it finds emoji is `useEmojiCompletions`' options. |
 | registry/autocomplete-menu | (none) | `AutocompleteMenu.List`'s `columns` | Its options as a grid. |
 | registry/page-editor | (none) | `PageOptions.history` | Passed to `defineBasicExtension`. |
+| extensions/blockquote, basic, registry/page-editor | `enter.handler(leaveQuote)` written into the page | `BlockquoteOptions.enter` (`"continue"`, `"leave"`), `BasicExtensionOptions.quoteEnter`, `PageOptions.quoteEnter` (a page's default `"leave"`) | Whether Enter goes on quoting until an empty line (Markdown, Linear) or ends a one-block quote (Notion) is the quote's behaviour, set by name. |
 | react (tokens) | `--editor-menu-emoji-width` inside `min()` | used as the width, `max-content` allowed; `--editor-menu-emoji-cell-size`, `--editor-menu-emoji-cell-glyph-size` | A `:` list that fits its rows, and a grid's cells. |
 
 ## Kept
