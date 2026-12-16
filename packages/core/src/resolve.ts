@@ -32,6 +32,7 @@ import {
   sameItems,
   type Swapped,
 } from "./facet";
+import { mac } from "./platform";
 import { assertIn, schemaOf } from "./schema";
 
 /**
@@ -117,7 +118,7 @@ const MODIFIERS: Record<string, string> = {
   s: "Shift",
   shift: "Shift",
   // prosemirror-keymap's own test: `Mod` is a name for the platform's key, not a modifier of its own.
-  mod: typeof navigator !== "undefined" && /Mac|iP(hone|[oa]d)/.test(navigator.platform) ? "Meta" : "Ctrl",
+  mod: mac ? "Meta" : "Ctrl",
 };
 
 /** A key's name as prosemirror-keymap reads it, modifiers in one order: `Shift-Mod-Enter` and `Mod-Shift-Enter` are one key. */

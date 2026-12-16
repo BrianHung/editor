@@ -64,6 +64,10 @@ The hooks in the other packages share one shape for a popover of your own:
 - `popupProps` go on the popover's popup, `partProps` on every popup it opens, and `<part>Props` on a part (`dragProps`, `handleProps`). Props that depend on an argument come from a function, `get<Part>Props(arg)`.
 - A menu the hook keeps is `menuOpen` with `setMenuOpen(open)`, Base UI's `open` and `onOpenChange`. A popover the editor opens closes with `close()`.
 
+`Editor.Root`'s `onStateChange(state, transactions)` is called after each dispatch it applies, with the transactions that made the state: the dispatched one first, then those plugins appended to it (a block's id, a trailing paragraph), as `EditorState.applyTransaction` returns them. Read `transactions.some((tr) => tr.docChanged)`, not the first alone. A dispatch a filter refused calls nothing.
+
+The node and mark view props (`NodeViewComponentProps`, `MarkViewComponentProps`) and `Editor.Content`'s props are `@handlewithcare/react-prosemirror`'s, so a major of react-prosemirror that this package moves to is a major of this package (docs/releasing.md, "What a version promises").
+
 ## Related packages
 
 | Package | Contents |

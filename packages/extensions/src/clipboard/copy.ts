@@ -166,7 +166,8 @@ export function clipboardText(slice: Slice, as: PlainText = "blocks", $from?: Re
   let inner = slice.content;
   let around = inner;
   let aroundDepth = base;
-  for (let depth = 0; depth < slice.openStart && inner.childCount === 1 && !inner.firstChild?.isTextblock; depth++) {
+  let depth = 0;
+  for (; depth < slice.openStart && inner.childCount === 1 && !inner.firstChild?.isTextblock; depth++) {
     const node = inner.firstChild;
     if (!node) break;
     if ($from && base + depth + 1 <= $from.depth) skipped.set(node, $from.index(base + depth + 1));
@@ -176,7 +177,10 @@ export function clipboardText(slice: Slice, as: PlainText = "blocks", $from?: Re
     }
     inner = node.content;
   }
-  if (inner.childCount === 1 && inner.firstChild?.isTextblock) return lines(inner, skipped).join("\n");
+  const only = inner.childCount === 1 ? inner.firstChild : null;
+  if (only?.isTextblock)
+    // Cut open, it is part of the block, without the marker a to-do (a textblock itself) would take.
+    return depth < slice.openStart ? only.textBetween(0, only.content.size, "\n", leafText) : lines(inner, skipped).join("\n");
   // A flat list's items cut open at its start count on from the ordered items before them.
   let next = 1;
   if ($from && aroundDepth <= $from.depth) {

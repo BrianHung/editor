@@ -4,7 +4,7 @@ import { defineCompartment } from "./compartment";
 import type { Extension } from "./extension";
 import { addEffects, defineEffect, effectValues } from "./effect";
 import { defineFacet, facetValue } from "./facet";
-import { isRemoteTransaction } from "./remote";
+import { isHistoryTransaction, isRemoteTransaction } from "./remote";
 
 /**
  * What a person may do with the document: `"edit"` it, `"suggest"` changes to it, `"comment"` on
@@ -18,10 +18,14 @@ const allowed = defineEffect<true>();
 /** Whether `mode` lets the person change the document (directly or as suggestions). */
 export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode === "suggest";
 
-/** Whether the mode of `state` lets `tr` through. */
+/**
+ * Whether the mode of `state` lets `tr` through. An undo or redo always passes: a history's command
+ * refuses to run outside an editable mode, and a binding's undo has written the shared document
+ * before it is dispatched, so refusing it then would only part the editor from that document.
+ */
 function allows(state: EditorState, tr: Transaction): boolean {
   const mode = modeOf(state);
-  if (mode === "edit" || isAllowedDocChange(tr) || isRemoteTransaction(tr, state)) return true;
+  if (mode === "edit" || isAllowedDocChange(tr) || isRemoteTransaction(tr, state) || isHistoryTransaction(tr, state)) return true;
   // An edit rewritten as suggestions is marked `allowDocChange` by the filter that rewrote it, and
   // ProseMirror's own meta is on what a plugin appends.
   if (mode === "suggest") return !tr.docChanged || tr.getMeta("appendedTransaction") != null;

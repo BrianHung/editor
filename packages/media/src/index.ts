@@ -20,6 +20,7 @@ export {
   setMediaAlign,
   setMediaAttrs,
   type SetMediaAttrsOptions,
+  type SetMediaLinkOptions,
   setMediaLink,
   toggleMediaCaption,
 } from "./commands";

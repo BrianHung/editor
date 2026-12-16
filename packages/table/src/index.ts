@@ -129,8 +129,10 @@ function intoCellOnDrop(view: EditorView, event: DragEvent, slice: Slice, moved:
   const tr = view.state.tr;
   if (moved) tr.deleteSelection();
   const pos = tr.mapping.map(at.pos);
+  const steps = tr.steps.length;
   tr.replaceRange(pos, pos, lines);
-  const end = tr.mapping.map(pos);
+  // Through the lines going in alone: `pos` is past the deletion already.
+  const end = tr.mapping.slice(steps).map(pos);
   view.dispatch(
     tr
       .setSelection(TextSelection.create(tr.doc, pos, end))

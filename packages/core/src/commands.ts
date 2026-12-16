@@ -5,6 +5,7 @@ import { liftTarget } from "prosemirror-transform";
 import { defineKeymap } from "./builtins";
 import { type Extension, Priority, union, withPriority } from "./extension";
 import { defineFacet, type Facet, facetValue, locate } from "./facet";
+import { mac } from "./platform";
 
 // Commands over node and mark types. Each also takes a type's name, looked up in the state's
 // schema, and doesn't apply where the schema has no such type.
@@ -227,8 +228,6 @@ export function keysOf(source: StateLike, command: NamedCommand): readonly strin
   return boundKeys.get(command)?.(stateOf(source)) ?? [];
 }
 
-// prosemirror-keymap's own test for what `Mod` means, which it doesn't export.
-const mac = typeof navigator !== "undefined" && /Mac|iP(hone|[oa]d)/.test(navigator.platform);
 const ARIA_MODIFIERS: Record<string, string> = { Mod: mac ? "Meta" : "Control", Cmd: "Meta", Ctrl: "Control" };
 
 /**

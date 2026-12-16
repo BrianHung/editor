@@ -91,7 +91,7 @@ test("under Editor.Root, typing a trigger and a query opens the list with nothin
     <Editor.Root
       extension={union(defineBasicExtension(), mark(true), defineAutocomplete({ sources: [people] }), mark(false))}
       defaultContent="<p></p>"
-      onStateChange={(_, tr) => void (updating && inUpdate.push(tr))}
+      onStateChange={(_, transactions) => void (updating && inUpdate.push(...transactions))}
     >
       <Menu />
       <Editor.Content />

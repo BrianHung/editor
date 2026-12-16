@@ -585,7 +585,7 @@ export const embedCommands: [string, string][] = [
 
 /** The commands every media block shares, from `@editor-components/media`. */
 export const mediaCommands: [string, string][] = [
-  ["setMediaLink(url, attrs?, pos?)", "Gives a block a link from its picker; a link another kind claims (a YouTube link to a video) turns it into that kind."],
+  ["setMediaLink(url, { attrs, pos }?)", "Gives a block a link from its picker, with other attributes; a link another kind claims (a YouTube link to a video) turns it into that kind."],
   [
     "setMediaAttrs(attrs, { pos, name }?), setMediaAlign(align, pos?)",
     'Changes a block\'s width (pixels, or `"100%"` to fill the column), alignment (`start`, `center`, `end`) or other attributes; it stays selected; it fails when the block has every attribute given. `setBlockWidth("wide" | "full" | null, pos?)` from `@editor-components/extensions/block-width` sets its `layout` past the text column.',

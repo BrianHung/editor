@@ -78,7 +78,7 @@ export {
   undo,
   wrapIn,
 } from "./commands";
-export { isComposing } from "./composing";
+export { isComposing, isComposingKey } from "./composing";
 export { isDOMElement, isDOMNode } from "./dom";
 export { addAttrs } from "./schema";
 export { pluginViewOf, ViewPlugin } from "./plugin-view";

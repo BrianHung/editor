@@ -512,7 +512,7 @@ test("a stale change keeps its own selection and effects, mapped, and ProseMirro
     <Editor.Root
       extension={extension}
       defaultContent="<p>hello world</p>"
-      onStateChange={(_state, tr) => seen.push([effectOf(tr, typed), effectOf(tr, marked), tr.getMeta("addToHistory"), tr.getMeta("other")])}
+      onStateChange={(_state, transactions) => seen.push(transactions.slice(0, 1).flatMap((tr) => [effectOf(tr, typed), effectOf(tr, marked), tr.getMeta("addToHistory"), tr.getMeta("other")]))}
     >
       <Probe />
       <Editor.Content />
