@@ -5,7 +5,7 @@ import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { defineComposer, definePasteAsAttachment, newLineOnShiftEnter, recallOnArrows, sendOnEnter } from "@editor-components/composer";
 import { Composer as ComposerPrimitive } from "@editor-components/composer/react";
-import { indentCodeLines } from "@editor-components/code-block";
+import { indentCodeLines, leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-components/code-block";
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { Priority, defineKeymap, indent, union, withPriority } from "@editor-components/core";
@@ -124,7 +124,8 @@ export function ChatGPTComposer({
       defineMessage({
         mentions: { selectable: false, kinds: { ...defaultMentionKinds, app: { prefix: "" } } },
         blocks: ["list", "quote", "code", "heading"],
-        code: { indentUnit: "\t", pasteFromEditor: "lines", leaveOnClosingFence: true, leaveOnTripleEnter: false },
+        code: { indentUnit: "\t", pasteFromEditor: "lines" },
+        leaveCode: union(leaveCodeOnClosingFence(), leaveCodeOnArrowDown()),
       }),
       // A fence names no language here: the code is highlighted as what it looks like.
       defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),

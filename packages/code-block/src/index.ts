@@ -1,4 +1,5 @@
 import {
+  type Extension,
   defineInputRule,
   defineKeymap,
   defineNodes,
@@ -16,6 +17,7 @@ import {
 } from "@editor-components/core";
 import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { defineBlockWidth } from "@editor-components/extensions/block-width";
+import { notionBlocks } from "@editor-components/extensions/clipboard";
 import { exitCode } from "prosemirror-commands";
 import { InputRule } from "prosemirror-inputrules";
 import type { Attrs } from "prosemirror-model";
@@ -45,7 +47,7 @@ import {
   toggleCodeCaption,
   toggleSelectedCodeCaption,
 } from "./caption";
-import { vscodePastePlugin } from "./paste";
+import { notionCode, vscodePastePlugin } from "./paste";
 import { codeBlockSpec } from "./schema";
 
 export { codeCaptionSpec, codeFigureSpec, exitCodeCaption, setCodeCaption, toggleCodeCaption, toggleCodeCaptionAt } from "./caption";
@@ -107,18 +109,6 @@ export interface CodeBlockOptions {
   /** The language a new block starts in, when ``` names none: a language, or a function read each time (the last one picked, say). */
   defaultLanguage?: string | (() => string);
   /**
-   * Enter on a second blank line at the block's end leaves it, dropping them (`leaveCodeAfterBlankLines`).
-   * Default false: Enter is always a new line.
-   */
-  leaveOnTripleEnter?: boolean;
-  /**
-   * ↓ on the last line of a block that ends the document starts a paragraph after it
-   * (`leaveCodeBelow`). Default false.
-   */
-  leaveOnArrowDown?: boolean;
-  /** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveCodeAfterFence`). Default false. */
-  leaveOnClosingFence?: boolean;
-  /**
    * How code copied from VS Code (its `vscode-editor-data`) comes in: `"code"`, a code block in its
    * language (the default), or `"lines"`, a paragraph a line with its indent kept.
    */
@@ -148,6 +138,23 @@ export interface CodeBlockOptions {
   captions?: boolean;
 }
 
+/*
+ * Ways out of a code block from the keyboard, each beside `defineCodeBlock()`, whose Enter is
+ * always a new line: `union(defineCodeBlock(), leaveCodeOnTripleEnter(), leaveCodeOnArrowDown())`.
+ */
+
+/**
+ * Enter on a second blank line at the block's end leaves it, dropping them (`leaveCodeAfterBlankLines`).
+ * Above the block's own Enter, which would start a third.
+ */
+export const leaveCodeOnTripleEnter = (): Extension<never, never> => withPriority(enter.handler(leaveCodeAfterBlankLines), Priority.high);
+
+/** Enter on a last line of only ```` ``` ```` leaves the block, as a closing fence does in Markdown (`leaveCodeAfterFence`). */
+export const leaveCodeOnClosingFence = (): Extension<never, never> => withPriority(enter.handler(leaveCodeAfterFence), Priority.high);
+
+/** ↓ on the last line of a block that ends the document starts a paragraph after it (`leaveCodeBelow`). */
+export const leaveCodeOnArrowDown = (): Extension<never, never> => defineKeymap({ ArrowDown: leaveCodeBelow });
+
 /**
  * Code blocks with a language and an optional caption (a `code_caption` in a `code_figure`), made
  * by ```` ``` ````, with indenting keys and code pasted from VS Code and highlighters keeping its
@@ -155,9 +162,6 @@ export interface CodeBlockOptions {
  */
 export function defineCodeBlock({
   defaultLanguage = "",
-  leaveOnTripleEnter = false,
-  leaveOnArrowDown = false,
-  leaveOnClosingFence = false,
   pasteFromEditor = "code",
   fenceOn = "backticks",
   lineAfterFence = false,
@@ -170,13 +174,10 @@ export function defineCodeBlock({
     defineBlockWidth({ type: "code_block" }),
     captions ? defineCaptions() : union(),
     !indentUnit ? union() : union(indent.handler(indentCodeWith(indentUnit)), outdent.handler(outdentCodeWith(indentUnit))),
-    leaveOnTripleEnter ? enter.handler(leaveCodeAfterBlankLines) : union(),
-    leaveOnClosingFence ? enter.handler(leaveCodeAfterFence) : union(),
     enter.handler(newlineKeepingIndent),
     deleteBackward.handler(codeBlockToParagraph),
     setCodeBlock.handler(makeCodeBlock),
     exitCodeBlock.handler(exitCode),
-    leaveOnArrowDown ? defineKeymap({ ArrowDown: leaveCodeBelow }) : union(),
     definePlugin(languageMenuPlugin()),
     fenceOn === "backticks"
       ? defineInputRule(() => new InputRule(/^```$/, (state, _match, start, end) => fenceToCode(state, start, end, { language: language() }, lineAfterFence)))
@@ -191,6 +192,7 @@ export function defineCodeBlock({
       : union(),
     // Before the editor's own paste handling, so VS Code's text doesn't come in as paragraphs.
     withPriority(definePlugin(vscodePastePlugin(pasteFromEditor)), Priority.high),
+    notionBlocks.of(notionCode),
     blockTypes.of({
       id: "code",
       title: "Code",

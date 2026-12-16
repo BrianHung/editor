@@ -5,6 +5,7 @@ import { Autocomplete, useAutocomplete } from "@editor-components/autocomplete/r
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { attachmentsOf, defineComposer, definePasteAsAttachment, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
+import { leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-components/code-block";
 import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
@@ -275,7 +276,8 @@ const claudeMessage = () =>
     defineMessage({
       blocks: ["list", "quote", "code"],
       // Tab leaves the box, as on claude.ai.
-      code: { fenceOn: "space", lineAfterFence: true, leaveOnClosingFence: true, leaveOnTripleEnter: false, indentUnit: null },
+      code: { fenceOn: "space", lineAfterFence: true, indentUnit: null },
+      leaveCode: union(leaveCodeOnClosingFence(), leaveCodeOnArrowDown()),
       // A pasted table as tab-separated lines, as claude.ai takes one.
       tableText: "lines",
       history: { groupWords: true },

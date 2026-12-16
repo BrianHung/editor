@@ -3,40 +3,36 @@ import { InputRule, ellipsis, smartQuotes } from "prosemirror-inputrules";
 import type { ResolvedPos } from "prosemirror-model";
 
 /**
- * Options for `defineTypography`: each group of replacements is on unless set to `false`, but for
- * guillemets, multiplication and superscripts, which are off unless set to `true`.
+ * A group of replacements, each never in code:
+ * - `"quotes"`: `"` and `'` become “ ” and ‘ ’: opening at the start of a block and after a space,
+ *   a bracket, a dash, a line break or CJK punctuation; after a CJK letter, opening unless one is
+ *   open; closing elsewhere, so an apostrophe is ’ (don’t, ’90s).
+ * - `"dashes"`: `--` becomes — once the next character isn't another `-`, so `---` still makes a divider.
+ * - `"ellipsis"`: `...` becomes ….
+ * - `"arrows"`: `->` → and `<-` ←.
+ * - `"math"`: `>=` ≥, `<=` ≤, `!=` ≠ and `+/-` ±.
+ * - `"symbols"`: `(c)` ©, `(r)` ® and `(tm)` ™.
+ * - `"fractions"`: `1/2` ½, `1/4` ¼ and `3/4` ¾, as a word of their own, once a space follows.
+ * - `"guillemets"`: `<<` « and `>>` ».
+ * - `"multiplication"`: `x` between two numbers ×, as the second number's first digit is typed:
+ *   `2x3` 2×3, `4 x 4` 4 × 4, `1.5x2` 1.5×2. Never in a word (`a2x3`, `v1x2`) nor a hex number (`0x1F`).
+ * - `"superscripts"`: `^2` ² and `^3` ³.
  */
+export type TypographyRule = "quotes" | "dashes" | "ellipsis" | "arrows" | "math" | "symbols" | "fractions" | "guillemets" | "multiplication" | "superscripts";
+
+/** The groups `defineTypography` makes by default: all but guillemets, multiplication and superscripts. */
+export const defaultTypographyRules: readonly TypographyRule[] = ["quotes", "dashes", "ellipsis", "arrows", "math", "symbols", "fractions"];
+
+/** Options for `defineTypography`. */
 export interface TypographyOptions {
   /**
-   * `"` and `'` become “ ” and ‘ ’: opening at the start of a block and after a space, a bracket, a
-   * dash, a line break or CJK punctuation; after a CJK letter, opening unless one is open; closing
-   * elsewhere, so an apostrophe is ’ (don’t, ’90s).
+   * The groups of replacements it makes. Default `defaultTypographyRules`;
+   * `[...defaultTypographyRules, "guillemets"]` adds one, and a filter of them leaves one out.
    */
-  quotes?: boolean;
-  /** `--` becomes — once the next character isn't another `-`, so `---` still makes a divider. */
-  dashes?: boolean;
-  /** `...` becomes …. */
-  ellipsis?: boolean;
-  /** `->` → and `<-` ←. */
-  arrows?: boolean;
-  /** `>=` ≥, `<=` ≤, `!=` ≠ and `+/-` ±. */
-  math?: boolean;
-  /** `(c)` ©, `(r)` ® and `(tm)` ™. */
-  symbols?: boolean;
-  /** `1/2` ½, `1/4` ¼ and `3/4` ¾, as a word of their own, once a space follows. */
-  fractions?: boolean;
-  /** `<<` « and `>>` ». Off by default. */
-  guillemets?: boolean;
-  /**
-   * `x` between two numbers ×, as the second number's first digit is typed: `2x3` 2×3, `4 x 4`
-   * 4 × 4, `1.5x2` 1.5×2. Never in a word (`a2x3`, `v1x2`) nor a hex number (`0x1F`). Off by default.
-   */
-  multiplication?: boolean;
-  /** `^2` ² and `^3` ³. Off by default. */
-  superscripts?: boolean;
+  rules?: readonly TypographyRule[];
 }
 
-const rules = (pairs: [RegExp, string][]) => pairs.map(([pattern, to]) => new InputRule(pattern, to, { inCodeMark: false }));
+const replacements = (pairs: [RegExp, string][]) => pairs.map(([pattern, to]) => new InputRule(pattern, to, { inCodeMark: false }));
 
 /** The opening quote of each straight one. */
 const OPENING = { '"': "“", "'": "‘" } as const;
@@ -117,22 +113,20 @@ const multiplication = new InputRule(
   { inCodeMark: false },
 );
 
-/** The groups, each with whether it is on when its option isn't given. */
-const groups: [Exclude<keyof TypographyOptions, "dashes">, boolean, InputRule[]][] = [
-  ["quotes", true, [...openingQuotes, ...smartQuotes, decade]],
-  ["ellipsis", true, [ellipsis]],
+/** Each group's rules, in the order they are tried. */
+const groups: [Exclude<TypographyRule, "dashes">, InputRule[]][] = [
+  ["quotes", [...openingQuotes, ...smartQuotes, decade]],
+  ["ellipsis", [ellipsis]],
   [
     "arrows",
-    true,
-    rules([
+    replacements([
       [/->$/, "→"],
       [/<-$/, "←"],
     ]),
   ],
   [
     "math",
-    true,
-    rules([
+    replacements([
       [/>=$/, "≥"],
       [/<=$/, "≤"],
       [/!=$/, "≠"],
@@ -141,8 +135,7 @@ const groups: [Exclude<keyof TypographyOptions, "dashes">, boolean, InputRule[]]
   ],
   [
     "symbols",
-    true,
-    rules([
+    replacements([
       [/\(c\)$/i, "©"],
       [/\(r\)$/i, "®"],
       [/\(tm\)$/i, "™"],
@@ -150,9 +143,8 @@ const groups: [Exclude<keyof TypographyOptions, "dashes">, boolean, InputRule[]]
   ],
   [
     "fractions",
-    true,
     // Only as a word of their own, so 1/2/2026 and 11/2 stay as they are.
-    rules([
+    replacements([
       [/(?:^|\s)(1\/2)\s$/, "½"],
       [/(?:^|\s)(1\/4)\s$/, "¼"],
       [/(?:^|\s)(3\/4)\s$/, "¾"],
@@ -160,17 +152,15 @@ const groups: [Exclude<keyof TypographyOptions, "dashes">, boolean, InputRule[]]
   ],
   [
     "guillemets",
-    false,
-    rules([
+    replacements([
       [/<<$/, "«"],
       [/>>$/, "»"],
     ]),
   ],
-  ["multiplication", false, [multiplication]],
+  ["multiplication", [multiplication]],
   [
     "superscripts",
-    false,
-    rules([
+    replacements([
       [/\^2$/, "²"],
       [/\^3$/, "³"],
     ]),
@@ -178,12 +168,12 @@ const groups: [Exclude<keyof TypographyOptions, "dashes">, boolean, InputRule[]]
 ];
 
 /**
- * Typography as you type: smart quotes, dashes, ellipses, arrows, symbols and fractions, each group
- * on or off by its option, and never in code.
+ * Typography as you type: smart quotes, dashes, ellipses, arrows, symbols and fractions, or the
+ * groups in `rules`, and never in code.
  */
-export function defineTypography(options: TypographyOptions = {}) {
-  const on = groups.filter(([group, byDefault]) => options[group] ?? byDefault).flatMap(([, , group]) => group);
+export function defineTypography({ rules = defaultTypographyRules }: TypographyOptions = {}) {
+  const on = groups.filter(([group]) => rules.includes(group)).flatMap(([, group]) => group);
   // Dashes first: the character that ends a `--` is the dash's, even a quote.
-  if (options.dashes !== false) on.unshift(dashes(options.quotes !== false));
+  if (rules.includes("dashes")) on.unshift(dashes(rules.includes("quotes")));
   return defineInputRule(on);
 }

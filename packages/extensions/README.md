@@ -73,27 +73,27 @@ Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](.
 
 ### Typography
 
-`defineTypography(options?)` replaces what you type with its typographic character, as Tiptap's Typography does, through prosemirror-inputrules (its own `smartQuotes` and `ellipsis`). Never in a code block or inline code. Backspace right after a replacement takes it back, as it does any input rule's (core's `defineInputRule` binds it once), with or without `defineHistory`. None runs while an IME composes; each runs on what the IME gave once it ends, and only on ASCII signs and digits, so full-width ones typed in Chinese or Japanese stay. The groups Notion has are on unless their option is `false`:
+`defineTypography({ rules? })` replaces what you type with its typographic character, as Tiptap's Typography does, through prosemirror-inputrules (its own `smartQuotes` and `ellipsis`). Never in a code block or inline code. Backspace right after a replacement takes it back, as it does any input rule's (core's `defineInputRule` binds it once), with or without `defineHistory`. None runs while an IME composes; each runs on what the IME gave once it ends, and only on ASCII signs and digits, so full-width ones typed in Chinese or Japanese stay. The groups Notion has are on unless their option is `false`:
 
-| Option | Typed | Becomes |
+| Rule | Typed | Becomes |
 |---|---|---|
-| `quotes` | `"` `'` | “ ” ‘ ’, opening at the start of a block and after a space, a bracket, a quote, a dash, a line break or CJK punctuation (`他说：“`, `（“`); straight after a CJK letter, opening unless one is open (`他说“你好”`); closing elsewhere, so an apostrophe is ’, and ’90s |
-| `dashes` | `--` | —, once the next character isn't another `-`, so `---` still makes a divider |
-| `ellipsis` | `...` | … |
-| `arrows` | `->` `<-` | → ← |
-| `math` | `>=` `<=` `!=` `+/-` | ≥ ≤ ≠ ± |
-| `symbols` | `(c)` `(r)` `(tm)` | © ® ™, in either case |
-| `fractions` | `1/2` `1/4` `3/4` | ½ ¼ ¾, as a word of their own once a space follows, so 1/2/2026 stays |
+| `"quotes"` | `"` `'` | “ ” ‘ ’, opening at the start of a block and after a space, a bracket, a quote, a dash, a line break or CJK punctuation (`他说：“`, `（“`); straight after a CJK letter, opening unless one is open (`他说“你好”`); closing elsewhere, so an apostrophe is ’, and ’90s |
+| `"dashes"` | `--` | —, once the next character isn't another `-`, so `---` still makes a divider |
+| `"ellipsis"` | `...` | … |
+| `"arrows"` | `->` `<-` | → ← |
+| `"math"` | `>=` `<=` `!=` `+/-` | ≥ ≤ ≠ ± |
+| `"symbols"` | `(c)` `(r)` `(tm)` | © ® ™, in either case |
+| `"fractions"` | `1/2` `1/4` `3/4` | ½ ¼ ¾, as a word of their own once a space follows, so 1/2/2026 stays |
 
-Three more, which Notion doesn't have, are off unless their option is `true`:
+Three more, which Notion doesn't have, are made only when `rules` has them:
 
-| Option | Typed | Becomes |
+| Rule | Typed | Becomes |
 |---|---|---|
-| `guillemets` | `<<` `>>` | « » |
-| `multiplication` | `2x3` `4 x 4` | 2×3 4 × 4, as the second number's first digit is typed, with a space on both sides of the `x` or neither. Never in a word (`a2x3`, `v1x2`) or a hex number (`0x1F`); after Han, kana or Hangul, which have no spaces, a number is a word of its own (`尺寸2×3`) |
-| `superscripts` | `^2` `^3` | ² ³ |
+| `"guillemets"` | `<<` `>>` | « » |
+| `"multiplication"` | `2x3` `4 x 4` | 2×3 4 × 4, as the second number's first digit is typed, with a space on both sides of the `x` or neither. Never in a word (`a2x3`, `v1x2`) or a hex number (`0x1F`); after Han, kana or Hangul, which have no spaces, a number is a word of its own (`尺寸2×3`) |
+| `"superscripts"` | `^2` `^3` | ² ³ |
 
-`defineTypography({ quotes: false, symbols: false })` keeps straight quotes and `(c)`; `defineTypography({ guillemets: true, multiplication: true, superscripts: true })` adds the rest of Tiptap's. Notion, measured on a scratch page, replaces quotes, `--` (at once, on the second dash), `...`, the arrows, ≥, ≤ and ≠, but not ±, ©, ®, ™ or fractions, and its Backspace deletes the replacement rather than taking it back.
+`defineTypography({ rules: defaultTypographyRules.filter((rule) => rule !== "quotes" && rule !== "symbols") })` keeps straight quotes and `(c)`; `defineTypography({ rules: [...defaultTypographyRules, "guillemets", "multiplication", "superscripts"] })` adds the rest of Tiptap's. Notion, measured on a scratch page, replaces quotes, `--` (at once, on the second dash), `...`, the arrows, ≥, ≤ and ≠, but not ±, ©, ®, ™ or fractions, and its Backspace deletes the replacement rather than taking it back.
 
 ### Invisible characters
 
@@ -216,6 +216,21 @@ blockTypes.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node
 ### Block widths
 
 On a page (`@editor-components/page`), a block can sit wider than the text column. `@editor-components/extensions/block-width` is where code blocks, rows of columns, embeds and media each declare it, and `@editor-components/page/styles.css` reads the one attribute they share. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(width, pos?)` sets it, on the selection's block by default, and `blockWidthOf(node)` reads it. Each package declares its own blocks; `@editor-components/page/styles.css` places them on the page's grid.
+
+### Pasting from Notion
+
+`defineClipboard` reads Notion's own clipboard data, its blocks as JSON, before its HTML. Each kind of block and inline placeholder is read by the extension whose node stands for it, through two facets from `/clipboard`: checklists, flat lists, toggle lists and callouts here, code blocks, math and mentions in their packages. A kind none reads is its words as a paragraph; a placeholder none reads is its text (an equation's TeX, a date's day).
+
+```ts
+import { notionBlocks } from "@editor-components/extensions/clipboard";
+
+const quotes = notionBlocks.of({
+  type: "quote",
+  toHTML: (block, ctx) => [ctx.el("blockquote", { "data-node": "pull_quote" }, ...ctx.words(block)), ...ctx.children(block)],
+});
+```
+
+`notionInlines.of({ annotation, toHTML })` reads an inline placeholder (`"d"` a date, `"e"` an equation) from its argument. The highest-priority reader of a kind is the one used.
 
 ### Files pasted and dropped
 

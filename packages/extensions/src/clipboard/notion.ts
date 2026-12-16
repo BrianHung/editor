@@ -1,5 +1,6 @@
 import { isDOMElement } from "@editor-components/core";
 import { checkboxInput } from "../utils/task";
+import type { NotionBlock, NotionBlockReader, NotionContext, NotionInlineReader } from "./notion-blocks";
 /**
  * Notion. Its HTML is its Markdown export as HTML: a to-do is an item that starts `[x]`, a callout is
  * the text `<aside>`, and colors and toggles aren't in it. The blocks themselves are on the clipboard
@@ -68,14 +69,6 @@ export function cleanNotionHTML(doc: Document) {
 
 type RichText = [string, ([string] | [string, unknown])[]?][];
 
-interface NotionBlock {
-  id: string;
-  type: string;
-  properties?: Record<string, unknown>;
-  format?: Record<string, unknown>;
-  content?: string[];
-}
-
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
 /** `value` as a block, from Notion's JSON as it is on the clipboard, or null when it isn't one. */
@@ -109,33 +102,186 @@ function richText(block: NotionBlock, key: string): RichText {
   });
 }
 
-/** A block's rich-text property as plain text: a code block's language, an image's source. */
-const plainText = (block: NotionBlock, key: string) =>
-  richText(block, key)
-    .map(([text]) => text)
-    .join("");
-
 /** Only links that are web addresses, mail or phone. */
 const safeURL = (url: unknown): url is string => typeof url === "string" && /^(https?:|mailto:|tel:)/i.test(url);
 
-/** Notion's names for code languages, as ids (`"Plain Text"` is none). */
-const language = (name: unknown) => {
-  const id = typeof name === "string" ? name.trim().toLowerCase() : "";
-  return id === "plain text" ? "" : id.replace(/\s+/g, "-");
-};
+/** The marks Notion's annotations stand for, as HTML any schema reads. */
+const markTags: Record<string, string> = { b: "strong", i: "em", _: "u", s: "s", c: "code" };
 
 /**
- * Notion's blocks as HTML in this editor's own markup, so each becomes ours as far as the schema has
- * it. With flat lists (`lists: "flat"`), a to-do holds the blocks under it, as in Notion.
+ * A placeholder's text where no `notionInlines` reader takes it: an equation's TeX, a date's first
+ * day; a person or a page is left out, as its name isn't on the clipboard.
  */
-export function notionBlocksToHTML(json: string, doc: Document, { lists = "nested" }: { lists?: "nested" | "flat" } = {}): string | null {
+function placeholderText(kind: string, arg: unknown, text: string): string {
+  if (kind === "e" && typeof arg === "string") return arg;
+  if (kind === "d" && isObject(arg) && typeof arg.start_date === "string") return arg.start_date;
+  return kind === "u" || kind === "p" ? "" : text;
+}
+
+/** Blocks every schema reads as plain HTML, used where no extension's `notionBlocks` reader takes the kind. */
+const plainBlocks: readonly NotionBlockReader[] = [
+  ...(["header", "sub_header", "sub_sub_header"] as const).map((type, level) => ({
+    type,
+    toHTML: (b: NotionBlock, ctx: NotionContext) => [ctx.el(`h${level + 1}`, {}, ...ctx.words(b)), ...ctx.children(b)],
+  })),
+  { type: "bulleted_list", list: (ctx) => ctx.el("ul"), toHTML: (b, ctx) => [ctx.el("li", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))] },
+  { type: "numbered_list", list: (ctx) => ctx.el("ol"), toHTML: (b, ctx) => [ctx.el("li", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))] },
+  { type: "quote", toHTML: (b, ctx) => [ctx.el("blockquote", {}, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))] },
+  { type: "divider", toHTML: (_, ctx) => [ctx.el("hr")] },
+  {
+    type: "image",
+    toHTML(b, ctx) {
+      const src = ctx.text(b, "source");
+      if (!safeURL(src)) return [];
+      const alt = ctx.text(b, "alt_text");
+      const caption = ctx.rich(b, "caption");
+      return [ctx.el("figure", {}, ctx.el("img", { src, ...(alt && { alt }) }), ...(caption.length ? [ctx.el("figcaption", {}, ...caption)] : []))];
+    },
+  },
+  ...["bookmark", "embed", "video", "file", "pdf"].map(
+    (type): NotionBlockReader => ({
+      type,
+      toHTML(b, ctx) {
+        const src = ctx.text(b, "link") || ctx.text(b, "source");
+        const title = ctx.rich(b, "title");
+        return safeURL(src) ? [ctx.el("p", {}, ctx.el("a", { href: src }, ...(title.length ? title : [src])))] : [];
+      },
+    }),
+  ),
+  ...["column_list", "column"].map((type): NotionBlockReader => ({ type, toHTML: (b, ctx) => ctx.children(b) })),
+  ...["page", "alias", "table_row"].map((type): NotionBlockReader => ({ type, toHTML: () => [] })),
+];
+
+/** The first reader of each kind, highest priority first. */
+function byKind<R>(readers: readonly R[], kind: (reader: R) => string): Map<string, R> {
+  const map = new Map<string, R>();
+  for (const reader of readers) if (!map.has(kind(reader))) map.set(kind(reader), reader);
+  return map;
+}
+
+/** Notion's blocks from one clipboard, written as HTML through the readers. */
+class NotionReader implements NotionContext {
+  private readonly readers: Map<string, NotionBlockReader>;
+  private readonly inlines: Map<string, NotionInlineReader>;
+  // The blocks written out, each once: the JSON is untrusted, and a block listed under itself, or
+  // many times over at each level, would never end.
+  private readonly written = new Set<NotionBlock>();
+
+  constructor(
+    private readonly doc: Document,
+    private readonly all: ReadonlyMap<string, NotionBlock>,
+    blocks: readonly NotionBlockReader[],
+    inlines: readonly NotionInlineReader[],
+  ) {
+    this.readers = byKind([...blocks, tableReader(all), ...plainBlocks], (reader) => reader.type);
+    this.inlines = byKind(inlines, (reader) => reader.annotation);
+  }
+
+  el(tag: string, attrs: Record<string, string> = {}, ...children: (Node | string)[]): HTMLElement {
+    const node = this.doc.createElement(tag);
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+    node.append(...children);
+    return node;
+  }
+
+  text(block: NotionBlock, key: string): string {
+    return richText(block, key)
+      .map(([text]) => text)
+      .join("");
+  }
+
+  rich(block: NotionBlock, key: string): Node[] {
+    return richText(block, key).map(([text, annotations = []]) => this.run(text, annotations));
+  }
+
+  words(block: NotionBlock): Node[] {
+    const attrs = colorAttrs(block.format?.block_color);
+    const title = this.rich(block, "title");
+    return Object.keys(attrs).length ? [this.el("span", attrs, ...title)] : title;
+  }
+
+  children(block: NotionBlock): Node[] {
+    return this.blocks(block.content ?? []);
+  }
+
+  /** One run of rich text: a placeholder read as its node, then wrapped in its marks, link and color. */
+  private run(text: string, annotations: readonly ([string] | [string, unknown])[]): Node {
+    let node: Node = this.doc.createTextNode(text);
+    for (const [kind, arg] of annotations) {
+      if (kind !== "e" && kind !== "d" && kind !== "u" && kind !== "p") continue;
+      node = this.inlines.get(kind)?.toHTML(arg, this) ?? this.doc.createTextNode(placeholderText(kind, arg, text));
+    }
+    for (const [kind, arg] of annotations) {
+      const tag = markTags[kind];
+      if (tag) node = this.el(tag, {}, node);
+      else if (kind === "a" && safeURL(arg)) node = this.el("a", { href: arg }, node);
+      else if (kind === "h") {
+        const attrs = colorAttrs(arg);
+        if (Object.keys(attrs).length) node = this.el("span", attrs, node);
+      }
+    }
+    return node;
+  }
+
+  /** Blocks in order, a run of one kind of list item as one list. */
+  blocks(ids: readonly string[]): Node[] {
+    const out: Node[] = [];
+    // The list being added to, and the kind of its items.
+    let list: HTMLElement | null = null;
+    let listKind: string | null = null;
+    for (const id of ids) {
+      const b = this.all.get(id);
+      if (!b || this.written.has(b)) continue;
+      this.written.add(b);
+      const reader = this.readers.get(b.type);
+      if (!reader?.list) {
+        list = listKind = null;
+        out.push(...(reader ? reader.toHTML(b, this) : this.paragraph(b)));
+        continue;
+      }
+      if (!list || listKind !== b.type) {
+        list = reader.list(this);
+        listKind = b.type;
+        out.push(list);
+      }
+      list.append(...reader.toHTML(b, this));
+    }
+    return out;
+  }
+
+  /** Text, and any kind no reader takes: its words as a paragraph, then what is under it. */
+  private paragraph(b: NotionBlock): Node[] {
+    const text = this.words(b);
+    return [...(text.length ? [this.el("p", {}, ...text)] : b.type === "text" ? [this.el("p")] : []), ...this.children(b)];
+  }
+}
+
+/** A table: its rows are blocks of their own, their cells properties by column. */
+const tableReader = (all: ReadonlyMap<string, NotionBlock>): NotionBlockReader => ({
+  type: "table",
+  toHTML(b, ctx) {
+    const order = b.format?.table_block_column_order;
+    const columns: unknown[] = Array.isArray(order) ? order : [];
+    const headerRow = !!b.format?.table_block_column_header;
+    const headerColumn = !!b.format?.table_block_row_header;
+    const rows = (b.content ?? []).flatMap((id) => {
+      const row = all.get(id);
+      return row?.type === "table_row" ? [row] : [];
+    });
+    const cell = (row: NotionBlock, r: number, column: unknown, c: number) =>
+      ctx.el((headerRow && r === 0) || (headerColumn && c === 0) ? "th" : "td", {}, ...(typeof column === "string" ? ctx.rich(row, column) : []));
+    return [ctx.el("table", {}, ctx.el("tbody", {}, ...rows.map((row, r) => ctx.el("tr", {}, ...columns.map((column, c) => cell(row, r, column, c))))))];
+  },
+});
+
+/** Every block on the clipboard by id, and the ids of the top ones, or null when there are none. */
+function parseNotionBlocks(json: string): { all: Map<string, NotionBlock>; top: string[] } | null {
   let data: unknown;
   try {
     data = JSON.parse(json);
   } catch {
     return null;
   }
-  // Read as untrusted: whatever isn't a block as Notion writes one is left out.
   const entries = isObject(data) && Array.isArray(data.blocks) ? data.blocks.filter(isObject) : [];
   if (!entries.length) return null;
   const all = new Map<string, NotionBlock>();
@@ -146,184 +292,20 @@ export function notionBlocksToHTML(json: string, doc: Document, { lists = "neste
       if (block) all.set(id, block);
     }
   }
+  return { all, top: entries.flatMap(({ blockId }) => (typeof blockId === "string" ? [blockId] : [])) };
+}
 
-  const el = (tag: string, attrs: Record<string, string> = {}, ...children: (Node | string)[]) => {
-    const node = doc.createElement(tag);
-    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
-    node.append(...children);
-    return node;
-  };
-
-  /** A date as a date mention, which reads as the date where the schema has no mentions. */
-  const date = ({ start_date: start, end_date: end }: Record<string, unknown>) => {
-    if (typeof start !== "string") return null;
-    const range = typeof end === "string" && end !== start ? end : null;
-    const attrs = { "data-node": "mention", "data-kind": "date", "data-id": range ? `${start}/${range}` : start, "data-date": start };
-    return el("span", { ...attrs, ...(range && { "data-end": range }), "data-label": start }, start);
-  };
-
-  /** Rich text as inline nodes: marks, links, colors, inline equations and dates. */
-  const inline = (value: RichText): Node[] =>
-    value.map(([text, annotations = []]) => {
-      let node: Node = doc.createTextNode(text);
-      for (const [kind, arg] of annotations) {
-        if (kind === "e" && typeof arg === "string") node = el("span", { "data-node": "math_inline", "data-latex": arg }, arg);
-        else if (kind === "d" && isObject(arg)) node = date(arg) ?? doc.createTextNode(text);
-        // A mention of a person or a page is a placeholder character; its name isn't on the clipboard.
-        else if (kind === "u" || kind === "p") node = doc.createTextNode("");
-      }
-      for (const [kind, arg] of annotations) {
-        const tag = { b: "strong", i: "em", _: "u", s: "s", c: "code" }[kind];
-        if (tag) node = el(tag, {}, node);
-        else if (kind === "a" && safeURL(arg)) node = el("a", { href: arg }, node);
-        else if (kind === "h") {
-          const attrs = colorAttrs(arg);
-          if (Object.keys(attrs).length) node = el("span", attrs, node);
-        }
-      }
-      return node;
-    });
-
-  const title = (block: NotionBlock) => inline(richText(block, "title"));
-  /** A block's words, in its block color when it has one. */
-  const words = (block: NotionBlock): Node[] => {
-    const attrs = colorAttrs(block.format?.block_color);
-    return Object.keys(attrs).length ? [el("span", attrs, ...title(block))] : title(block);
-  };
-  const children = (block: NotionBlock) => blocks(block.content ?? []);
-  // The blocks written out, each once: the JSON is untrusted, and a block listed under itself, or
-  // many times over at each level, would never end.
-  const written = new Set<NotionBlock>();
-
-  /** One block's nodes, none for one with nothing to show. */
-  const block = (b: NotionBlock): Node[] => {
-    switch (b.type) {
-      case "header":
-        return [el("h1", {}, ...words(b)), ...children(b)];
-      case "sub_header":
-        return [el("h2", {}, ...words(b)), ...children(b)];
-      case "sub_sub_header":
-        return [el("h3", {}, ...words(b)), ...children(b)];
-      case "to_do": {
-        const checked = plainText(b, "checked") === "Yes";
-        // A flat list's to-do holds what is under it; a to-do block is one line, followed by it.
-        if (lists === "flat") {
-          const attrs: Record<string, string> = checked ? { "data-list-kind": "task", "data-list-checked": "" } : { "data-list-kind": "task" };
-          return [el("ul", {}, el("li", attrs, el("p", {}, ...words(b)), ...children(b)))];
-        }
-        return [
-          el("div", { "data-node": "checklist_item", "data-checked": String(checked) }, el("div", { "data-slot": "checklist-text" }, ...words(b))),
-          ...children(b),
-        ];
-      }
-      case "quote":
-        return [el("blockquote", {}, el("p", {}, ...words(b)), ...children(b))];
-      case "callout": {
-        const icon = b.format?.page_icon;
-        const attrs: Record<string, string> = { "data-node": "callout" };
-        if (typeof icon === "string" && !/^(https?:|\/)/.test(icon)) attrs["data-icon"] = icon;
-        const color = /^([a-z]+)(_background)?$/.exec(String(b.format?.block_color ?? ""))?.[1];
-        if (color && color !== "default") attrs["data-color"] = color;
-        // Notion keeps a callout's words in blocks under it, and its own title empty.
-        const text = title(b);
-        const body = children(b);
-        return [el("aside", attrs, el("div", { "data-slot": "callout-body" }, ...(text.length || !body.length ? [el("p", {}, ...text)] : []), ...body))];
-      }
-      case "code": {
-        const lang = language(plainText(b, "language"));
-        const text = plainText(b, "title");
-        return [el("pre", lang ? { "data-language": lang } : {}, el("code", {}, text))];
-      }
-      case "divider":
-        return [el("hr")];
-      case "equation": {
-        const latex = plainText(b, "title");
-        return [el("div", { "data-node": "math_block", "data-latex": latex }, latex)];
-      }
-      case "image": {
-        const src = plainText(b, "source");
-        if (!safeURL(src)) return [];
-        const alt = plainText(b, "alt_text");
-        const caption = inline(richText(b, "caption"));
-        return [el("figure", {}, el("img", { src, ...(alt ? { alt } : {}) }), ...(caption.length ? [el("figcaption", {}, ...caption)] : []))];
-      }
-      case "bookmark":
-      case "embed":
-      case "video":
-      case "file":
-      case "pdf": {
-        const src = plainText(b, "link") || plainText(b, "source");
-        return safeURL(src) ? [el("p", {}, el("a", { href: src }, ...(title(b).length ? title(b) : [src])))] : [];
-      }
-      case "table": {
-        const order = b.format?.table_block_column_order;
-        const columns: string[] = Array.isArray(order) ? order : [];
-        const headerRow = !!b.format?.table_block_column_header;
-        const headerColumn = !!b.format?.table_block_row_header;
-        const rows = (b.content ?? []).flatMap((id) => {
-          const row = all.get(id);
-          return row?.type === "table_row" ? [row] : [];
-        });
-        return [
-          el(
-            "table",
-            {},
-            el(
-              "tbody",
-              {},
-              ...rows.map((row, r) =>
-                el(
-                  "tr",
-                  {},
-                  ...columns.map((column, c) => el((headerRow && r === 0) || (headerColumn && c === 0) ? "th" : "td", {}, ...inline(richText(row, column)))),
-                ),
-              ),
-            ),
-          ),
-        ];
-      }
-      case "column_list":
-      case "column":
-        return children(b);
-      case "page":
-      case "alias":
-      case "table_row":
-        return [];
-      default: {
-        // Text, and any kind this doesn't know: its words as a paragraph, then what is under it.
-        const text = words(b);
-        return [...(text.length ? [el("p", {}, ...text)] : b.type === "text" ? [el("p")] : []), ...children(b)];
-      }
-    }
-  };
-
-  /** Blocks in order, with runs of list items and toggles as one list. */
-  const blocks = (ids: string[]): Node[] => {
-    const out: Node[] = [];
-    // The list being added to, and its kind.
-    let list: HTMLElement | null = null;
-    let listKind: string | null = null;
-    for (const id of ids) {
-      const b = all.get(id);
-      if (!b || written.has(b)) continue;
-      written.add(b);
-      const kind = { bulleted_list: "ul", numbered_list: "ol", toggle: "toggle" }[b.type];
-      if (!kind) {
-        list = listKind = null;
-        out.push(...block(b));
-        continue;
-      }
-      if (!list || listKind !== kind) {
-        list = kind === "toggle" ? el("ul", { "data-node": "toggle_list" }) : el(kind);
-        listKind = kind;
-        out.push(list);
-      }
-      list.append(el("li", {}, el("p", {}, ...words(b)), ...children(b)));
-    }
-    return out;
-  };
-
-  const top = entries.flatMap(({ blockId }) => (typeof blockId === "string" ? [blockId] : []));
-  const body = el("div", {}, ...blocks(top));
-  return body.innerHTML;
+/**
+ * Notion's blocks as HTML in this editor's own markup, each kind through its reader (`notionBlocks`,
+ * `notionInlines`), so each becomes ours as far as the schema has it.
+ */
+export function notionBlocksToHTML(
+  json: string,
+  doc: Document,
+  { blocks = [], inlines = [] }: { blocks?: readonly NotionBlockReader[]; inlines?: readonly NotionInlineReader[] } = {},
+): string | null {
+  const parsed = parseNotionBlocks(json);
+  if (!parsed) return null;
+  const reader = new NotionReader(doc, parsed.all, blocks, inlines);
+  return reader.el("div", {}, ...reader.blocks(parsed.top)).innerHTML;
 }

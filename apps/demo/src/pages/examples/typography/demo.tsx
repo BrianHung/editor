@@ -1,13 +1,13 @@
 import { union } from "@editor-components/core";
 import { definePlaceholder } from "@editor-components/extensions/placeholder";
-import { defineTypography } from "@editor-components/extensions/typography";
+import { defaultTypographyRules, defineTypography } from "@editor-components/extensions/typography";
 import { defineBasicExtension } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 
 // Notion's groups are on by default; guillemets, multiplication and superscripts are asked for.
 const extension = union(
   defineBasicExtension(),
-  defineTypography({ guillemets: true, multiplication: true, superscripts: true }),
+  defineTypography({ rules: [...defaultTypographyRules, "guillemets", "multiplication", "superscripts"] }),
   definePlaceholder({ text: `Try "quotes", -- , ..., ->, !=, <<guillemets>>, 2x3 or m^2` }),
 );
 

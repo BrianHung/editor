@@ -28,6 +28,8 @@ export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "../toggle
 import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTaskItem, todoShortcuts, toggleChecked } from "../utils/task";
 import { listTypes } from "../utils/list-types";
 import { blockOfFirstLine } from "../utils/first-line";
+import { notionBlocks } from "../clipboard/notion-blocks";
+import { notionToggles } from "../toggle-list/notion";
 
 /** The kinds of item a flat list has: prosemirror-flat-list's own. */
 export type ListKind = "bullet" | "ordered" | "task" | "toggle";
@@ -140,6 +142,17 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
     // own, so a host that draws nodes itself (React) draws them too. Folding is this reader's own.
     definePlugin(createListEventPlugin()),
     defineFolding(labels),
+    // A to-do holds the blocks under it, as in Notion.
+    notionBlocks.of({
+      type: "to_do",
+      list: (ctx) => ctx.el("ul"),
+      toHTML: (b, ctx) => {
+        const attrs: Record<string, string> =
+          ctx.text(b, "checked") === "Yes" ? { "data-list-kind": "task", "data-list-checked": "" } : { "data-list-kind": "task" };
+        return [ctx.el("li", attrs, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))];
+      },
+    }),
+    notionBlocks.of(notionToggles),
     enter.handler(createSplitListCommand({ strict: true })),
     deleteBackward.handler(joinListUp),
     deleteBackward.handler(joinAfterList(isListNode)),

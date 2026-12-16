@@ -1,4 +1,4 @@
-import { keysOf, undo, union } from "@editor-components/core";
+import { type Extension, keysOf, undo, union } from "@editor-components/core";
 import { defineDoc } from "@editor-components/extensions/doc";
 import { defineParagraph } from "@editor-components/extensions/paragraph";
 import { defineText } from "@editor-components/extensions/text";
@@ -12,6 +12,9 @@ import {
   indentCodeLines,
   closeCodeLanguageMenu,
   defineCodeBlock,
+  leaveCodeOnArrowDown,
+  leaveCodeOnClosingFence,
+  leaveCodeOnTripleEnter,
   deleteCodeBlockAt,
   exitCodeBlock,
   exitCodeCaption,
@@ -70,8 +73,8 @@ test("Enter keeps the line's indent; Backspace at the start makes a paragraph, k
   expect(doc()).toBe('doc(paragraph("if (a) {", hard_break, "  b", hard_break, "  c"))');
 });
 
-test("with leaveOnTripleEnter, Enter on a second blank line at the end leaves the block, dropping them", () => {
-  const { type, press, doc } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock({ leaveOnTripleEnter: true }))));
+test("with leaveCodeOnTripleEnter(), Enter on a second blank line at the end leaves the block, dropping them", () => {
+  const { type, press, doc } = (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock(), leaveCodeOnTripleEnter())));
   type("```a");
   press("Enter");
   press("Enter");
@@ -81,11 +84,11 @@ test("with leaveOnTripleEnter, Enter on a second blank line at the end leaves th
 });
 
 /** Paragraphs and code blocks, with `options`. */
-const plain = (options?: Parameters<typeof defineCodeBlock>[0], content?: string) =>
-  (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock(options)), content));
+const plain = (options?: Parameters<typeof defineCodeBlock>[0], content?: string, ...ways: Extension[]) =>
+  (current = setup(union(defineDoc(), defineText(), defineParagraph(), defineCodeBlock(options), ...ways), content));
 
-test("with leaveOnClosingFence, Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code", () => {
-  const { type, press, doc } = plain({ leaveOnClosingFence: true });
+test("with leaveCodeOnClosingFence(), Enter on a last line of ``` leaves the block, dropping the fence; a fence further up is code", () => {
+  const { type, press, doc } = plain({}, undefined, leaveCodeOnClosingFence());
   type("```a");
   press("Enter");
   type("```");
@@ -99,7 +102,7 @@ test("with leaveOnClosingFence, Enter on a last line of ``` leaves the block, dr
   other.press("Enter");
   expect(other.doc()).toBe('doc(code_block("a\\n```\\n"))');
   // A block of only the fence goes, a paragraph in its place.
-  const only = plain({ leaveOnClosingFence: true });
+  const only = plain({}, undefined, leaveCodeOnClosingFence());
   only.type("```");
   only.type("```");
   only.press("Enter");
@@ -147,7 +150,7 @@ test('with fenceOn "space", ``` and a space open a block at once, in the languag
 });
 
 test("lineAfterFence: a fence's block at the end gets an empty line after it, which leaving the block moves to", () => {
-  const { type, press, doc } = plain({ fenceOn: "space", lineAfterFence: true, leaveOnClosingFence: true });
+  const { type, press, doc } = plain({ fenceOn: "space", lineAfterFence: true }, undefined, leaveCodeOnClosingFence());
   type("``` a");
   expect(doc()).toBe('doc(code_block("a"), paragraph)');
   press("Enter");
@@ -202,13 +205,13 @@ test("indentCodeLines indents every line a selection touches, and undoes as one"
   expect(view.state.doc.textContent).toBe("ab\ncd\nef");
 });
 
-test("with leaveOnArrowDown, ↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's", () => {
-  const { type, press, doc } = plain({ leaveOnArrowDown: true });
+test("with leaveCodeOnArrowDown(), ↓ on the last line of a code block that ends the document starts a paragraph after it; elsewhere it is the caret's", () => {
+  const { type, press, doc } = plain({}, undefined, leaveCodeOnArrowDown());
   type("```a");
   expect(press("ArrowDown")).toBe(true);
   type("b");
   expect(doc()).toBe('doc(code_block("a"), paragraph("b"))');
-  const other = plain({ leaveOnArrowDown: true });
+  const other = plain({}, undefined, leaveCodeOnArrowDown());
   other.type("```a");
   other.press("Enter");
   other.type("c");

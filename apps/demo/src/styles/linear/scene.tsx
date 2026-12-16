@@ -1,4 +1,5 @@
 import { defineComposer, newLineOnEnter, sendOnModEnter } from "@editor-components/composer";
+import { leaveCodeOnTripleEnter } from "@editor-components/code-block";
 import { union } from "@editor-components/core";
 import { Editor } from "@editor-components/react";
 import { type ReactNode, useState } from "react";
@@ -23,7 +24,8 @@ import { LinearMenus, linearMentions } from "./menus";
 // The description's and the comment box's `/` and `@` menus are Linear's own (LinearMenus); `> ` makes a quote,
 // Enter on two blank lines at a code block's end leaves it, and Backspace leaves a heading that opens the description one.
 const page = union(
-  definePage({ blockSelection: false, quoteTrigger: ">", codeBlock: { leaveOnTripleEnter: true }, blockKeys: { keepFirstHeading: true }, palette }),
+  definePage({ blockSelection: false, quoteTrigger: ">", blockKeys: { keepFirstHeading: true }, palette }),
+  leaveCodeOnTripleEnter(),
   linearMentions,
   linearKeys,
 );

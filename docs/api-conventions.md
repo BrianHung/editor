@@ -428,7 +428,11 @@ state (`scripts/check-data-attrs.mjs`): a new element is named with `data-node` 
 
 - Options are objects, never positional booleans: `continueOrLeaveList`.
 - An option is named for what it does, not for the product it imitates: `tabNests`,
-  `keepFirstHeading`, `leaveOnTripleEnter`.
+  `keepFirstHeading`, `leaveCodeOnTripleEnter()`.
+- A behaviour that adds to a feature is an extension beside it, not a boolean option of it, as the
+  composer's key behaviours are: `union(defineCodeBlock(), leaveCodeOnTripleEnter())`. An options
+  interface has at most three boolean fields (`scripts/check-api.mjs`); a set of named behaviours
+  is a list (`defineTypography({ rules })`).
 - Node and mark names are ProseMirror's own where one exists (`paragraph`, `strong`, `code_block`,
   `bullet_list`), so documents stay portable. Node and mark names and their attributes are stored in
   documents, so they are part of the public API: renaming one is a breaking change.

@@ -2,6 +2,7 @@ import { addEffects, getHTML, getText, remoteEffect, union } from "@editor-compo
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { Fragment } from "prosemirror-model";
+import type { EditorView } from "prosemirror-view";
 import { type Command, TextSelection } from "prosemirror-state";
 import { afterEach, describe, expect, test } from "vitest";
 import {
@@ -199,9 +200,36 @@ describe("times, ranges and formats", () => {
   });
 });
 
+/** Notion's clipboard with one text block of these runs, and a block of `type` after it, pasted. */
+function pasteNotion(view: EditorView, runs: unknown[], type?: { type: string; properties: Record<string, unknown> }) {
+  const block = (value: unknown) => ({ value });
+  const tree = { a: block({ type: "text", properties: { title: runs } }), ...(type && { b: block(type) }) };
+  const json = JSON.stringify({ blocks: Object.keys(tree).map((id) => ({ blockId: id, blockSubtree: { block: tree } })) });
+  const clipboardData = { getData: (kind: string) => (kind === "text/_notion-blocks-v3-production" ? json : "") };
+  view.dom.dispatchEvent(Object.assign(new Event("paste", { bubbles: true, cancelable: true }), { clipboardData }));
+}
+
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
 const page = (content = "<p>Due</p>") => (current = setup(union(defineBasicExtension(), defineMentions(), defineDateMentions()), content));
+
+test("Notion's dates paste as date mentions, a range with its end", () => {
+  const { view } = page("<p></p>");
+  pasteNotion(view, [
+    ["Due "],
+    ["‣", [["d", { type: "date", start_date: "2026-12-16" }]]],
+    [", "],
+    ["‣", [["d", { type: "daterange", start_date: "2026-12-16", end_date: "2026-12-18" }]]],
+  ]);
+  const dates: unknown[] = [];
+  view.state.doc.descendants((node) => {
+    if (node.type.name === "mention") dates.push([node.attrs.kind, node.attrs.date, node.attrs.end]);
+  });
+  expect(dates).toEqual([
+    ["date", "2026-12-16", null],
+    ["date", "2026-12-16", "2026-12-18"],
+  ]);
+});
 
 describe("date mentions", () => {
   test("without defineDateMentions, one still goes in, as written out, and no picker opens", () => {

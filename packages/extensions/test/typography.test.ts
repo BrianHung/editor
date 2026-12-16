@@ -5,7 +5,7 @@ import { defineDoc } from "../src/doc";
 import { insertHardBreak } from "../src/hard-break";
 import { defineParagraph } from "../src/paragraph";
 import { defineText } from "../src/text";
-import { type TypographyOptions, defineTypography } from "../src/typography";
+import { type TypographyOptions, type TypographyRule, defaultTypographyRules, defineTypography } from "../src/typography";
 import { defineBasicExtension } from "@editor-components/basic";
 
 let current: ReturnType<typeof setup> | undefined;
@@ -13,6 +13,11 @@ afterEach(() => {
   current?.destroy();
   vi.useRealTimers();
 });
+/** The default groups and `more`. */
+const also = (...more: TypographyRule[]): TypographyOptions => ({ rules: [...defaultTypographyRules, ...more] });
+/** The default groups but `less`. */
+const without = (...less: TypographyRule[]): TypographyOptions => ({ rules: defaultTypographyRules.filter((rule) => !less.includes(rule)) });
+
 const page = (options?: TypographyOptions, content = "<p></p>") => (current = setup(union(defineBasicExtension(), defineTypography(options)), content));
 const typed = (text: string, options?: TypographyOptions) => {
   const { type, view } = page(options);
@@ -87,26 +92,26 @@ describe("typography", () => {
     expect(typed("1/2/2026 and 11/2 ")).toBe("1/2/2026 and 11/2 ");
   });
 
-  test("each group turns off with its option", () => {
-    const off = { quotes: false, dashes: false, ellipsis: false, arrows: false, math: false, symbols: false, fractions: false };
+  test("each group is made only when it is in `rules`", () => {
+    const off = { rules: [] };
     const text = `"a" 'b' -- ... -> >= +/- (c) 1/2 `;
     expect(typed(text, off)).toBe(text);
-    expect(typed(text, { quotes: false })).toBe(`"a" 'b' — … → ≥ ± © ½ `);
-    expect(typed(text, { symbols: false, fractions: false })).toBe("“a” ‘b’ — … → ≥ ± (c) 1/2 ");
+    expect(typed(text, without("quotes"))).toBe(`"a" 'b' — … → ≥ ± © ½ `);
+    expect(typed(text, without("symbols", "fractions"))).toBe("“a” ‘b’ — … → ≥ ± (c) 1/2 ");
   });
 
   test("guillemets, multiplication and superscripts are off unless asked for", () => {
     const text = "<<a>> 2x3 m^2 ";
     expect(typed(text)).toBe(text);
-    expect(typed(text, { guillemets: true, multiplication: true, superscripts: true })).toBe("«a» 2×3 m² ");
+    expect(typed(text, also("guillemets", "multiplication", "superscripts"))).toBe("«a» 2×3 m² ");
   });
 
   test("<< and >> make guillemets", () => {
-    expect(typed("<<Bonjour>> et <<salut>>", { guillemets: true })).toBe("«Bonjour» et «salut»");
+    expect(typed("<<Bonjour>> et <<salut>>", also("guillemets"))).toBe("«Bonjour» et «salut»");
   });
 
   test("x is × only between two numbers, never in a word or a hex number", () => {
-    const on = { multiplication: true };
+    const on = also("multiplication");
     expect(typed("2x3, 4 x 4, 1.5x2 and 1920x1080 ", on)).toBe("2×3, 4 × 4, 1.5×2 and 1920×1080 ");
     expect(typed("2x3x4", on)).toBe("2×3×4");
     expect(typed("a2x3 v1x2 0x1F mix2 2xa 2 x3 2x 3", on)).toBe("a2x3 v1x2 0x1F mix2 2xa 2 x3 2x 3");
@@ -117,16 +122,16 @@ describe("typography", () => {
   });
 
   test("^2 and ^3 are ² and ³", () => {
-    expect(typed("m^2 and cm^3", { superscripts: true })).toBe("m² and cm³");
+    expect(typed("m^2 and cm^3", also("superscripts"))).toBe("m² and cm³");
   });
 
   test("≠, ≤ and ≥ from !=, <= and >=, in the math group", () => {
     expect(typed("a != b, c <= d, e >= f")).toBe("a ≠ b, c ≤ d, e ≥ f");
-    expect(typed("a != b", { math: false })).toBe("a != b");
+    expect(typed("a != b", without("math"))).toBe("a != b");
   });
 
   test("Backspace takes back a guillemet, a × and a ²", () => {
-    const { type, press, view } = page({ guillemets: true, multiplication: true, superscripts: true });
+    const { type, press, view } = page(also("guillemets", "multiplication", "superscripts"));
     type("<<");
     press("Backspace");
     expect(view.state.doc.textContent).toBe("<<");
@@ -141,7 +146,7 @@ describe("typography", () => {
 
   test("none of them while an IME composes; they run on what it gave once it ends", () => {
     vi.useFakeTimers();
-    const { type, view } = page({ guillemets: true, multiplication: true, superscripts: true });
+    const { type, view } = page(also("guillemets", "multiplication", "superscripts"));
     view.dom.dispatchEvent(new CompositionEvent("compositionstart", { data: "" }));
     type("2x3");
     expect(view.state.doc.textContent).toBe("2x3");
@@ -186,7 +191,7 @@ describe("typography", () => {
     select(2);
     type(`"x"...(c)`);
     expect(doc()).toBe(`doc(paragraph(code("a\\"x\\"...(c)b")))`);
-    const extras = page({ guillemets: true, multiplication: true, superscripts: true }, "<p><code>ab</code></p>");
+    const extras = page(also("guillemets", "multiplication", "superscripts"), "<p><code>ab</code></p>");
     extras.select(2);
     extras.type("<<2x3^2");
     expect(extras.doc()).toBe(`doc(paragraph(code("a<<2x3^2b")))`);

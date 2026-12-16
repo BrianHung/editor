@@ -1,8 +1,8 @@
 "use client";
 
-import { type CodeBlockOptions, defineCodeBlock } from "@editor-components/code-block";
+import { type CodeBlockOptions, defineCodeBlock, leaveCodeOnArrowDown, leaveCodeOnTripleEnter } from "@editor-components/code-block";
 import { Composer as ComposerPrimitive, ComposerLabels, useComposer } from "@editor-components/composer/react";
-import { union } from "@editor-components/core";
+import { type Extension, union } from "@editor-components/core";
 import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
 import { defineBlockquote } from "@editor-components/extensions/blockquote";
 import { defineBold } from "@editor-components/extensions/bold";
@@ -47,12 +47,14 @@ export interface MessageOptions {
    * is there, and pasted ones come in as paragraphs.
    */
   blocks?: readonly MessageBlock[];
-  /**
-   * Options for its code blocks (`defineCodeBlock`). ⌘Enter sends, so a box wants a key out of one:
-   * `leaveOnTripleEnter`, `leaveOnClosingFence` or `leaveOnArrowDown`, run by the line key (Enter, or
-   * Shift+Enter where Enter sends) and ↓. Over a default of Enter on two blank lines, and ↓, as most editors.
-   */
+  /** Options for its code blocks (`defineCodeBlock`). */
   code?: CodeBlockOptions;
+  /**
+   * The keys out of a code block, which a box wants, as its line key (Enter, or Shift+Enter where
+   * Enter sends) is a new line in one: `leaveCodeOnTripleEnter()`, `leaveCodeOnClosingFence()` or
+   * `leaveCodeOnArrowDown()`. Default the first and the last, as most editors.
+   */
+  leaveCode?: Extension<never, never>;
   /** Options for `defineHistory`: undo a word at a time (`groupWords`). */
   history?: HistoryOptions;
   /** How a pasted table comes in where the schema has no tables: a Markdown table (the default), or tab-separated `"lines"`. */
@@ -70,7 +72,15 @@ export interface MessageOptions {
  * `defineComposer()`, whose keys send: Enter sends and Shift+Enter starts a line, unless a key
  * behaviour beside it moves them: `union(defineComposer(), sendOnModEnter(), newLineOnEnter(), defineMessage())`.
  */
-export function defineMessage({ mentions, blocks = ["list", "quote", "code"], code, history, tableText, inlineSyntax = "markdown" }: MessageOptions = {}) {
+export function defineMessage({
+  mentions,
+  blocks = ["list", "quote", "code"],
+  code,
+  leaveCode = union(leaveCodeOnTripleEnter(), leaveCodeOnArrowDown()),
+  history,
+  tableText,
+  inlineSyntax = "markdown",
+}: MessageOptions = {}) {
   const chat = inlineSyntax === "chat";
   return union(
     defineDoc(),
@@ -78,7 +88,7 @@ export function defineMessage({ mentions, blocks = ["list", "quote", "code"], co
     defineParagraph(),
     blocks.includes("list") ? defineList() : union(),
     blocks.includes("quote") ? defineBlockquote() : union(),
-    blocks.includes("code") ? defineCodeBlock({ leaveOnTripleEnter: true, leaveOnArrowDown: true, ...code }) : union(),
+    blocks.includes("code") ? union(defineCodeBlock(code), leaveCode) : union(),
     blocks.includes("heading") ? defineHeading({ levels: 3 }) : union(),
     defineHardBreak(),
     defineBold({ delimiters: chat ? ["**", "*"] : ["**"] }),

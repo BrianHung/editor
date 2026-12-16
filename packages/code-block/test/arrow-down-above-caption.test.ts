@@ -3,7 +3,8 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { TextSelection } from "prosemirror-state";
 import { afterEach, expect, test } from "vitest";
-import { leaveCodeBelow } from "../src";
+import { union } from "@editor-components/core";
+import { leaveCodeBelow, leaveCodeOnArrowDown } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
 afterEach(() => current?.destroy());
@@ -11,7 +12,7 @@ afterEach(() => current?.destroy());
 // ↓ on the last line of captioned code goes into the caption right below: `leaveCodeBelow` asks
 // whether the code block ends the document, not its figure.
 test("↓ on the last line of captioned code doesn't jump over its caption", () => {
-  const { view, doc } = (current = setup(defineBasicExtension({ codeBlock: { leaveOnArrowDown: true } }), "<p>x</p>"));
+  const { view, doc } = (current = setup(union(defineBasicExtension(), leaveCodeOnArrowDown()), "<p>x</p>"));
   const { code_figure, code_block, code_caption, paragraph } = view.state.schema.nodes;
   const figure = code_figure!.create(null, [code_block!.create(null, view.state.schema.text("a")), code_caption!.create(null, view.state.schema.text("cap"))]);
   view.dispatch(view.state.tr.replaceWith(0, view.state.doc.content.size, [paragraph!.create(), figure]));

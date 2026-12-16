@@ -3,6 +3,7 @@ import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { defineBasicExtension } from "@editor-components/basic";
 import { collabPeers, setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
 import { afterEach, describe, expect, test } from "vitest";
 import {
   closeMath,
@@ -196,6 +197,21 @@ test("insertMathBlock on an inline equation alone in its line takes the line's p
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, 1)));
   run(insertMathBlock);
   expect(doc()).toBe('doc(math_block("x^2"), paragraph("after"))');
+});
+
+/** Notion's clipboard with one text block of these runs, and a block of `type` after it, pasted. */
+function pasteNotion(view: EditorView, runs: unknown[], type?: { type: string; properties: Record<string, unknown> }) {
+  const block = (value: unknown) => ({ value });
+  const tree = { a: block({ type: "text", properties: { title: runs } }), ...(type && { b: block(type) }) };
+  const json = JSON.stringify({ blocks: Object.keys(tree).map((id) => ({ blockId: id, blockSubtree: { block: tree } })) });
+  const clipboardData = { getData: (kind: string) => (kind === "text/_notion-blocks-v3-production" ? json : "") };
+  view.dom.dispatchEvent(Object.assign(new Event("paste", { bubbles: true, cancelable: true }), { clipboardData }));
+}
+
+test("Notion's equations paste as equations, inline and block", () => {
+  const { view, doc } = page("<p></p>");
+  pasteNotion(view, [["Energy "], ["⁍", [["e", "E=mc^2"]]]], { type: "equation", properties: { title: [["\\int f"]] } });
+  expect(doc()).toBe('doc(paragraph("Energy ", math_inline("E=mc^2")), math_block("\\\\int f"))');
 });
 
 describe("block equations only", () => {

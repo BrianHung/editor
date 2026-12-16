@@ -1,13 +1,15 @@
-import { definePlugin, isInCode, Priority, union, withPriority } from "@editor-components/core";
+import { definePlugin, facetValue, isInCode, Priority, union, withPriority } from "@editor-components/core";
 import { Fragment, type Schema, Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
 import { clipboardSerializer, clipboardText, type PlainText } from "./copy";
 import { NOTION_BLOCKS, notionBlocksToHTML } from "./notion";
+import { notionBlocks, notionInlines } from "./notion-blocks";
 import { normalizePastedHTML, type TableText } from "./paste";
 
 export type { PlainText } from "./copy";
 export type { TableText } from "./paste";
+export { type NotionBlock, type NotionBlockReader, type NotionContext, type NotionInlineReader, notionBlocks, notionInlines } from "./notion-blocks";
 
 /** Slices ProseMirror read from a paste's plain text (⌘⇧V pastes it so), which Notion's blocks stay out of. */
 const plainPastes = new WeakSet<Slice>();
@@ -91,7 +93,8 @@ export function defineClipboard({ colors, plainText = "blocks", tableText = "mar
           handlePaste(view, event, slice) {
             const json = event.clipboardData?.getData(NOTION_BLOCKS);
             if (!json || plainPastes.has(slice) || pasting.has(event) || isInCode(view.state.selection.$from)) return false;
-            const html = notionBlocksToHTML(json, view.dom.ownerDocument, { lists: listsOf(view.state.schema) });
+            const readers = { blocks: facetValue(view.state, notionBlocks), inlines: facetValue(view.state, notionInlines) };
+            const html = notionBlocksToHTML(json, view.dom.ownerDocument, readers);
             if (!html) return false;
             pasting.add(event);
             return view.pasteHTML(html, event);

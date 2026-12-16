@@ -173,6 +173,7 @@ export { type ClickBelowOptions, defineClickBelow };
 
 // ./clipboard
 import * as _editor_components_core from "@editor-components/core";
+import { Facet } from "@editor-components/core";
 type PaletteValue = string | {
     light: string;
     dark: string;
@@ -187,6 +188,31 @@ type ColorKind = "color" | "background";
 type ColorResolver = (value: string, kind: ColorKind) => string | undefined;
 type PlainText = "blocks" | "lines";
 type TableText = "markdown" | "lines";
+interface NotionBlock {
+    id: string;
+    type: string;
+    properties?: Record<string, unknown>;
+    format?: Record<string, unknown>;
+    content?: string[];
+}
+interface NotionContext {
+    el(tag: string, attrs?: Record<string, string>, ...children: (Node | string)[]): HTMLElement;
+    rich(block: NotionBlock, key: string): Node[];
+    text(block: NotionBlock, key: string): string;
+    words(block: NotionBlock): Node[];
+    children(block: NotionBlock): Node[];
+}
+interface NotionBlockReader {
+    type: string;
+    list?: (ctx: NotionContext) => HTMLElement;
+    toHTML(block: NotionBlock, ctx: NotionContext): Node[];
+}
+interface NotionInlineReader {
+    annotation: string;
+    toHTML(arg: unknown, ctx: NotionContext): Node | null;
+}
+declare const notionBlocks: Facet<NotionBlockReader>;
+declare const notionInlines: Facet<NotionInlineReader>;
 interface ClipboardOptions {
     colors?: ColorResolver | {
         palette: Palette;
@@ -196,7 +222,7 @@ interface ClipboardOptions {
     tableText?: TableText;
 }
 declare function defineClipboard({ colors, plainText, tableText }?: ClipboardOptions): _editor_components_core.Extension<never, never>;
-export { type ClipboardOptions, type PlainText, type TableText, defineClipboard };
+export { type ClipboardOptions, type NotionBlock, type NotionBlockReader, type NotionContext, type NotionInlineReader, type PlainText, type TableText, defineClipboard, notionBlocks, notionInlines };
 
 // ./code
 import * as _editor_components_core from "@editor-components/core";
@@ -667,20 +693,13 @@ export { type TrailingNodeOptions, defineTrailingNode };
 
 // ./typography
 import * as _editor_components_core from "@editor-components/core";
+type TypographyRule = "quotes" | "dashes" | "ellipsis" | "arrows" | "math" | "symbols" | "fractions" | "guillemets" | "multiplication" | "superscripts";
+declare const defaultTypographyRules: readonly TypographyRule[];
 interface TypographyOptions {
-    quotes?: boolean;
-    dashes?: boolean;
-    ellipsis?: boolean;
-    arrows?: boolean;
-    math?: boolean;
-    symbols?: boolean;
-    fractions?: boolean;
-    guillemets?: boolean;
-    multiplication?: boolean;
-    superscripts?: boolean;
+    rules?: readonly TypographyRule[];
 }
-declare function defineTypography(options?: TypographyOptions): _editor_components_core.Extension<never, never>;
-export { type TypographyOptions, defineTypography };
+declare function defineTypography({ rules }?: TypographyOptions): _editor_components_core.Extension<never, never>;
+export { type TypographyOptions, type TypographyRule, defaultTypographyRules, defineTypography };
 
 // ./underline
 import * as _editor_components_core from "@editor-components/core";
