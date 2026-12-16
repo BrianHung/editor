@@ -8,7 +8,7 @@ import { type BlockLooks, listTypes } from "@/components/ui/block-types";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { EditorMenuSeparator } from "@/components/ui/editor-menu";
 import { BlockItem, BlockMenu, BubbleToolbar, HighlightButton, LinkButton, MarkButtons, MarkItem, ToolbarMenu } from "@/components/ui/formatting-toolbar";
-import { openLink } from "@/components/ui/link-popover";
+import { openLink, ToolbarLinkField } from "@/components/ui/link-popover";
 
 /** Linear's keys, where they differ from the basic set's. Commands the schema lacks do nothing. */
 export const linearKeys = withPriority(
@@ -41,30 +41,32 @@ const LIST_LOOKS: BlockLooks = { "bulleted-list": { label: "List" }, "to-do-list
 
 /**
  * The toolbar centred over selected text, as Linear's is: text style and lists, bold, italic, code,
- * highlight and link, and the rest under "…".
+ * highlight and link, and the rest under "…". Link turns the toolbar into the address's field.
  */
 export function LinearToolbar() {
   return (
     <BubbleToolbar placement="above">
-      <BlockMenu label="Text style" ids={TEXT} looks={TEXT_LOOKS} shortcuts trigger={() => <span className="px-0.5 text-[13px]">Aa</span>} />
-      <BlockMenu
-        label="List"
-        ids={listTypes}
-        looks={LIST_LOOKS}
-        trigger={(current) => (current?.icon ? <current.icon className="size-4" /> : <EditorIcons.bulletList className="size-4" />)}
-      />
-      <MarkButtons marks={["strong", "em", "code"]} />
-      <HighlightButton />
-      <LinkButton onLink={openLink} />
-      <ToolbarMenu>
-        <MarkItem mark="underline" />
-        <MarkItem mark="strike" />
-        <EditorMenuSeparator />
-        <BlockItem id="quote" />
-        <BlockItem id="code" label="Code block" />
-        <BlockItem id="toggle-list" label="Collapsible section" />
-        <BlockItem id="callout" />
-      </ToolbarMenu>
+      <ToolbarLinkField placeholder="Enter link URL">
+        <BlockMenu label="Text style" ids={TEXT} looks={TEXT_LOOKS} shortcuts trigger={() => <span className="px-0.5 text-[13px]">Aa</span>} />
+        <BlockMenu
+          label="List"
+          ids={listTypes}
+          looks={LIST_LOOKS}
+          trigger={(current) => (current?.icon ? <current.icon className="size-4" /> : <EditorIcons.bulletList className="size-4" />)}
+        />
+        <MarkButtons marks={["strong", "em", "code"]} />
+        <HighlightButton />
+        <LinkButton onLink={openLink} />
+        <ToolbarMenu>
+          <MarkItem mark="underline" />
+          <MarkItem mark="strike" />
+          <EditorMenuSeparator />
+          <BlockItem id="quote" />
+          <BlockItem id="code" label="Code block" />
+          <BlockItem id="toggle-list" label="Collapsible section" />
+          <BlockItem id="callout" />
+        </ToolbarMenu>
+      </ToolbarLinkField>
     </BubbleToolbar>
   );
 }
