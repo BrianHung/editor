@@ -197,6 +197,12 @@
     padding-block: var(--editor-toggle-body-padding-block, var(--editor-list-item-padding-block));
     padding-inline-start: var(--editor-block-padding-inline);
   }
+  /* The body's first block, --editor-toggle-body-offset further from the summary than their padding sets. */
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
+    > :where(:first-child + *) {
+    margin-block-start: var(--editor-toggle-body-offset, 0px);
+  }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
     padding-block: var(--editor-checklist-padding-block, var(--editor-block-padding-block));
   }
