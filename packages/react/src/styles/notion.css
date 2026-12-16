@@ -360,11 +360,6 @@
     --editor-code-tag: light-dark(#990055, #e2777a);
   }
 
-  .dark .style-notion {
-    --editor-menu-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-    --editor-toolbar-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
-  }
-
   /* The block menu, measured in Notion (dark): 265px, a 28px search field 12px in, 28px rows 1px
    * apart, a section heading per block type (its text 58.5px and the first row 88px from the menu's
    * top), rules with 4px either side; it grows from its middle. */
@@ -641,5 +636,10 @@
   .style-notion {
     --editor-comment-popover-block-padding-block: 0px;
     --editor-comment-popover-block-padding-inline: 0px;
+  }
+
+  .dark .style-notion {
+    --editor-menu-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
+    --editor-toolbar-shadow: #383836 0 0 0 1px, rgb(25 25 25 / 0.2) 0 14px 28px -6px, rgb(25 25 25 / 0.118) 0 2px 4px -1px;
   }
 }

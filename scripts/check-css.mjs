@@ -1,6 +1,7 @@
 // Fails when a stylesheet the packages ship breaks the rules in scripts/css.mjs: it opens with the
 // layers' order, every rule is in its file's layer under `editor-components`, the parts content.css
-// is written from hard-code no color but through a token, and content.css is up to date with them.
+// is written from hard-code no color but through a token, each look (notion.css, linear.css…) only sets
+// --editor-* tokens on its own .style-<id> root, and content.css is up to date with them.
 import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { contentCss, lintStylesheet, root, stylesheets } from "./css.mjs";

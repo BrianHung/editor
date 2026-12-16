@@ -162,14 +162,6 @@
     --editor-composer-scrollbar-color: light-dark(rgb(0 0 0 / 0.15), rgb(255 255 255 / 0.15)) transparent;
   }
 
-  .dark .style-chatgpt {
-    --editor-menu-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    --editor-toolbar-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-    /* Measured in a conversation: 95% of #1b1b1b, ringed inside by --color-border-heavy, blurred, not spread */
-    --editor-composer-background: rgb(27 27 27 / 0.95);
-    --editor-composer-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
-  }
-
   /* With a query, `@` sorts its results under headings that stay at the top as the list scrolls. */
   .style-chatgpt {
     --editor-menu-group-label-position: sticky;
@@ -256,5 +248,13 @@
   /* ChatGPT's code is 20px on its first line and 18px on each after: its `pre` is 20, its `code` 18. */
   .style-chatgpt {
     --editor-composer-code-text-line-height: 18px;
+  }
+
+  .dark .style-chatgpt {
+    --editor-menu-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    --editor-toolbar-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
+    /* Measured in a conversation: 95% of #1b1b1b, ringed inside by --color-border-heavy, blurred, not spread */
+    --editor-composer-background: rgb(27 27 27 / 0.95);
+    --editor-composer-shadow: inset 0 0 1px rgb(255 255 255 / 0.2);
   }
 }

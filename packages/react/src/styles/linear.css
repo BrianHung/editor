@@ -241,13 +241,6 @@
     --editor-code-tag: light-dark(#c93c5b, #ff8fa3);
   }
 
-  .dark .style-linear {
-    --editor-toolbar-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
-    --editor-menu-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
-    --editor-composer-shadow: 0 0.5px 1px 1px lch(0 0 0 / 0.3);
-    --editor-tooltip-shadow: var(--editor-toolbar-shadow);
-  }
-
   /* Lists, measured in Linear: items 6px apart, each level 24px in; bullets a disc and a circle by
    * turns, numbers 1., a., then i. from there on, in tabular figures; to-dos 6px apart too. */
   .style-linear {
@@ -395,5 +388,12 @@
     --editor-code-language-padding-inline: 8px;
     --editor-code-delete-display: flex;
     --editor-code-separator: light-dark(lch(89 0 282), lch(17.873 1.93 272));
+  }
+
+  .dark .style-linear {
+    --editor-toolbar-shadow: lch(0 0 0 / 0.3) 0 0.5px 1px 1px;
+    --editor-menu-shadow: 0 3px 8px lch(0 0 0 / 0.125), 0 2px 5px lch(0 0 0 / 0.125), 0 1px 1px lch(0 0 0 / 0.125);
+    --editor-composer-shadow: 0 0.5px 1px 1px lch(0 0 0 / 0.3);
+    --editor-tooltip-shadow: var(--editor-toolbar-shadow);
   }
 }

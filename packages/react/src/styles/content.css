@@ -693,7 +693,10 @@
   }
   /* A mention's `@` and its query: --editor-mention-query-* over the chip's own. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query="@"]) {
-    margin-inline: var(--editor-mention-query-margin-inline, var(--editor-autocomplete-query-margin-inline, calc(-1 * var(--editor-autocomplete-query-padding))));
+    margin-inline: var(
+      --editor-mention-query-margin-inline,
+      var(--editor-autocomplete-query-margin-inline, calc(-1 * var(--editor-autocomplete-query-padding)))
+    );
     padding: var(--editor-mention-query-padding, var(--editor-autocomplete-query-padding));
     border: var(--editor-mention-query-border, var(--editor-autocomplete-query-border, none));
     border-radius: var(--editor-mention-query-radius, var(--editor-autocomplete-query-radius));
@@ -1030,7 +1033,7 @@
     background: var(--editor-inactive-selection);
   }
   /* While a comment is written on it (`data-commenting` on the text), drawn as a comment will be. */
-  :where([data-slot="editor-content"][data-commenting]:not([data-unstyled])) :where([data-inactive-selection]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-commenting]) :where([data-inactive-selection]) {
     background: var(--editor-commenting-selection-background, var(--editor-inactive-selection));
     border-bottom: var(--editor-commenting-selection-underline, none);
     padding-bottom: var(--editor-commenting-selection-underline-offset, 0);
@@ -1189,9 +1192,7 @@
     opacity: var(--editor-checklist-checked-opacity, 1);
   }
   @container style(--editor-list-markers: boxed) or style(--editor-list-markers: boxed-bullets) {
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="bullet"])
-      > :where(.list-marker)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
       display: block;
       width: var(--editor-list-marker-width);
       text-align: center;
@@ -1210,9 +1211,7 @@
       justify-content: center;
       width: var(--editor-list-marker-width);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="bullet"])
-      > :where(.list-marker) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
       display: block;
       list-style: none;
     }
@@ -1255,9 +1254,7 @@
     }
   }
   @container style(--editor-list-markers: boxed) {
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="ordered"])
-      > :where(.list-marker)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
       display: block;
       width: var(--editor-list-marker-width);
       text-align: center;
@@ -1274,9 +1271,7 @@
       justify-content: center;
       width: var(--editor-list-marker-width);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list[data-list-kind="ordered"])
-      > :where(.list-marker) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker) {
       display: block;
       list-style: none;
     }

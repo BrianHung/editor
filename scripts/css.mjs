@@ -61,7 +61,7 @@ export function stylesheets() {
     { path: join(styles, "shadcn.css"), layer: "tokens" },
     { path: join(styles, "base.css"), layer: "base", part: true },
     ...featurePackages().map((layer) => ({ path: join(root, "packages", layer, "src/styles.css"), layer, part: true })),
-    ...LOOKS.map((look) => ({ path: join(styles, `${look}.css`), layer: "styles" })),
+    ...LOOKS.map((look) => ({ path: join(styles, `${look}.css`), layer: "styles", look })),
     { path: join(styles, "content.css"), layer: null },
   ];
 }
@@ -200,7 +200,7 @@ export function hardCodedColor({ property, value }) {
  * What is wrong with a stylesheet: it doesn't open with the layers' order, a rule sits outside a
  * layer (or in another file's layer), or, in a part, a declaration hard-codes a color.
  */
-export function lintStylesheet(text, { layer, part = false }) {
+export function lintStylesheet(text, { layer, part = false, look }) {
   const problems = [];
   let nodes;
   try {
@@ -240,6 +240,38 @@ export function lintStylesheet(text, { layer, part = false }) {
       }
     };
     walk(nodes, "");
+  }
+  if (look) problems.push(...lintLook(nodes, look));
+  return problems;
+}
+
+/**
+ * A look is tokens alone: inside its layer, only `.style-<id>` (or `.dark .style-<id>`, or
+ * `[data-style=<id>]`) blocks, each setting --editor-* custom properties, in @media if need be, and the
+ * @font-face rules its fonts name. Anything a look needs that tokens can't say yet is a new token, with
+ * its default where the component reads it.
+ */
+function lintLook(nodes, look) {
+  const problems = [];
+  const roots = new Set([`.style-${look}`, `.dark .style-${look}`, `[data-style="${look}"]`, `.dark [data-style="${look}"]`]);
+  const tokens = (list, where) => {
+    for (const node of list) {
+      if (node.type === "declaration" && !node.property.startsWith("--editor-"))
+        problems.push(`sets \`${node.property}\` in \`${where}\`: a look sets --editor-* tokens alone`);
+      else if (node.type === "block" && node.prelude.startsWith("@media")) tokens(node.nodes, where);
+      else if (node.type === "block" || node.type === "statement")
+        problems.push(`has \`${(node.prelude ?? "").replace(/\s+/g, " ").slice(0, 60)}\` in \`${where}\`: a look sets --editor-* tokens alone`);
+    }
+  };
+  for (const node of nodes) {
+    if (node.type !== "block" || !node.prelude.startsWith("@layer")) continue;
+    for (const rule of node.nodes) {
+      if (rule.type === "comment" || (rule.type === "block" && rule.prelude.startsWith("@font-face"))) continue;
+      const selector = (rule.prelude ?? rule.property ?? "").replace(/\s+/g, " ").trim();
+      if (rule.type !== "block" || !roots.has(selector))
+        problems.push(`has \`${selector.slice(0, 80)}\`: a look's rules are its root, .style-${look}, setting --editor-* tokens`);
+      else tokens(rule.nodes, selector);
+    }
   }
   return problems;
 }

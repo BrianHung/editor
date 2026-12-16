@@ -57,10 +57,6 @@
     background: var(--editor-code-background);
     font-family: var(--editor-font-mono);
   }
-  /* Measured in Slack: a sent message's inline code is red-pink in light and orange in dark, not the box's orange. */
-  .style-slack [data-slot="message-text"] :not(pre) > code {
-    color: light-dark(#c01343, #e8912d);
-  }
   .style-slack [data-slot="message-text"] :is(ul, ol) {
     margin: 0;
     padding-inline-start: 22px;
@@ -135,6 +131,10 @@
   .style-slack [data-slot="message-text"] pre code {
     border: 0;
     padding: 0;
+  }
+  /* Measured in Slack: a sent message's inline code is red-pink in light and orange in dark, not the box's orange. */
+  .style-slack [data-slot="message-text"] :not(pre) > code {
+    color: light-dark(#c01343, #e8912d);
   }
 
   /* The Linear scene's issue mention (its own kind and view): a grey pill of its status, its identifier (muted) and its title. */

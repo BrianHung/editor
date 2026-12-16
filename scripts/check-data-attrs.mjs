@@ -12,6 +12,7 @@ const STATES = new Set(
     "block-selected",
     "copied",
     "docked",
+    "commenting",
     "cover",
     "dragging",
     "empty",

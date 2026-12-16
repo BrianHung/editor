@@ -340,7 +340,7 @@
     background: var(--editor-inactive-selection);
   }
   /* While a comment is written on it (`data-commenting` on the text), drawn as a comment will be. */
-  :where([data-slot="editor-content"][data-commenting]:not([data-unstyled])) :where([data-inactive-selection]) {
+  :where([data-slot="editor-content"]:not([data-unstyled])[data-commenting]) :where([data-inactive-selection]) {
     background: var(--editor-commenting-selection-background, var(--editor-inactive-selection));
     border-bottom: var(--editor-commenting-selection-underline, none);
     padding-bottom: var(--editor-commenting-selection-underline-offset, 0);

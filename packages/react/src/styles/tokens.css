@@ -686,5 +686,26 @@
     --editor-avatar-background: light-dark(#f5f5f5, #262626);
     --editor-avatar-foreground: light-dark(#171717, #fafafa);
     --editor-avatar-radius: 4px;
+    /* What a look can set that the text draws as before while unset, each read where it is drawn.
+       The text: --editor-min-height (1lh); --editor-strong-weight (bolder); a link's --editor-link-weight,
+       -decoration (underline) and -hover-decoration; each heading level's --editor-h1-weight,
+       -line-height, -letter-spacing and -foreground (to -h6-, then every heading's, and
+       --editor-heading-foreground, the text's), --editor-heading-margin-end (0) and a toggle heading's
+       --editor-toggle-h1-margin-start (to -h6-). The room between blocks, each off while unset:
+       --editor-h1-gap-after (to -h6-), after a heading; --editor-box-gap, around code, a quote or a
+       divider, and --editor-h1-box-gap (to -h6-) after a heading; --editor-list-gap-after-text, a list
+       under a paragraph; and, with fallbacks, --editor-list-run-gap, --editor-checklist-run-gap and
+       --editor-list-kind-gap (flat items of another kind). Quotes: --editor-quote-margin-block, and
+       --editor-quote-bar-width, -radius and -color, the rule as a bar of its own. Code:
+       --editor-code-inline-background, -border, -shadow and -decoration-break; --editor-code-block-border,
+       -margin-inline-end, -first-margin-start; --editor-code-text-line-height, code's own lines under the
+       block's. Lists: --editor-list-markers: boxed-bullets, and --editor-list-marker-offset (0px). To-dos:
+       --editor-checklist-inset (0px), -cursor (pointer), -check-position (center), and checked text's
+       -checked-foreground, -checked-decoration and -checked-opacity. Mentions: --editor-mention-margin-inline,
+       a page's --editor-page-mention-* and a date's --editor-date-mention-*; the query chip's
+       --editor-autocomplete-query-border and -margin-inline, and `@`'s --editor-mention-query-*.
+       Tables: --editor-table-font-size, -line-height, -breakout-page-inset (0, or 1 to add the page's
+       inset). The selection while a comment is written: --editor-commenting-selection-background,
+       -underline and -underline-offset. A message's --editor-message-code-inline-*. */
   }
 }
