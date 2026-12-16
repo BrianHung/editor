@@ -4,7 +4,8 @@ import { defineCompartment } from "./compartment";
 import { type Extension, Priority, union, withPriority } from "./extension";
 import { addEffects, defineEffect, effectValues } from "./effect";
 import { defineFacet, facets, facetValue } from "./facet";
-import { isHistoryTransaction, isRemoteTransaction } from "./remote";
+import { isUndoRedo } from "./history";
+import { isRemoteTransaction } from "./remote";
 
 /**
  * What a person may do with the document: `"edit"` it, `"suggest"` changes to it, `"comment"` on
@@ -28,7 +29,7 @@ export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode 
  */
 function allows(state: EditorState, tr: Transaction): boolean {
   const mode = modeOf(state);
-  if (mode === "edit" || mode === "suggest" || isAllowedDocChange(tr) || isRemoteTransaction(tr, state) || isHistoryTransaction(tr, state)) return true;
+  if (mode === "edit" || mode === "suggest" || isAllowedDocChange(tr) || isRemoteTransaction(tr, state) || isUndoRedo(tr, state)) return true;
   return !tr.docChanged && !tr.storedMarksSet;
 }
 
@@ -38,7 +39,7 @@ function allows(state: EditorState, tr: Transaction): boolean {
  * filters, so it judges what the others made of the edit.
  */
 const unrecorded = (tr: Transaction, state: EditorState): Transaction | null =>
-  modeOf(state) === "suggest" && tr.docChanged && !isAllowedDocChange(tr) && !isRemoteTransaction(tr, state) && !isHistoryTransaction(tr, state) ? null : tr;
+  modeOf(state) === "suggest" && tr.docChanged && !isAllowedDocChange(tr) && !isRemoteTransaction(tr, state) && !isUndoRedo(tr, state) ? null : tr;
 
 /** Mark `tr` as the app's own change, which every mode lets through as it is. Returns `tr`. */
 export function allowDocChange(tr: Transaction): Transaction {

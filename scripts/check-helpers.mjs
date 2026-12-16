@@ -15,6 +15,11 @@ const inRegistry = (file) => file.startsWith("apps/demo/registry/");
 /** Each hand-written form, and the helper that says it; in the registry's items too where `registry` says so. */
 const rules = [
   { form: /["']addToHistory["']/, use: "skipHistory(tr) or skipsHistory(tr) from @editor-components/core" },
+  {
+    form: /(get|set)Meta\(\s*["']composition["']/,
+    use: "imeCompositionOf(tr) for an IME's text, or setUndoGroup and undoGroupOf for an undo group, from @editor-components/core: the meta means both",
+    registry: true,
+  },
   { form: /\.deletedAfter\b/, use: "mapPos(pos, mapping) or mapPosOrNull from @editor-components/core" },
   { form: /as unknown as \{ meta\b/, use: "copyMeta(from, to) from @editor-components/core/binding" },
   {

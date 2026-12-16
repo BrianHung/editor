@@ -4,6 +4,7 @@ import { continueListOnSend, defineComposer, editLastOnArrowUp, newLineOnShiftEn
 import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
 import { toggleCode } from "@editor-components/extensions/code";
 import { defineHeading } from "@editor-components/extensions/heading";
+import { undoGrouping } from "@editor-components/extensions/history";
 import { defineHorizontalRule } from "@editor-components/extensions/horizontal-rule";
 import { toggleStrike } from "@editor-components/extensions/strike";
 import { editLink } from "@editor-components/link-popover";
@@ -83,7 +84,7 @@ export const slackText = () =>
       inlineSyntax: "chat",
       mentions: { kinds: { ...defaultMentionKinds, channel: { prefix: "#" }, broadcast: { prefix: "@" } } },
       // One ⌘Z takes back the last second of typing and formatting together, as Slack's does.
-      history: { group: "burst", newGroupDelay: 1000 },
+      history: { group: undoGrouping.burst, newGroupDelay: 1000 },
     }),
     defineHeading(),
     defineHorizontalRule(),

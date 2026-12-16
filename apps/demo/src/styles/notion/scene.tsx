@@ -6,6 +6,7 @@ import { SFStar } from "sf-symbols-lib/monochrome/SFStar";
 import { SFTray } from "sf-symbols-lib/monochrome/SFTray";
 import { addComment, defineComments } from "@editor-components/comments";
 import { parseContent, resolveExtension, union } from "@editor-components/core";
+import { undoGrouping } from "@editor-components/extensions/history";
 import { pageTitleOf } from "@editor-components/page";
 import { isImageIcon, usePageAttrs } from "@editor-components/page/react";
 import { keepFocus, useCommand, useEditorState } from "@editor-components/react";
@@ -53,7 +54,7 @@ const page = definePage({
   blockKeys: { tabNests: true },
   // Typing undoes in bursts; each other edit, a Backspace that lifts an item included, on its own,
   // so undo reaches further back, as Notion's does.
-  history: { group: "typing", depth: 1000 },
+  history: { group: undoGrouping.typing, depth: 1000 },
   palette,
 });
 const extension = union(page, defineComments());

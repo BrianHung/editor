@@ -5,7 +5,7 @@ import {
   definePlugin,
   facets,
   isAllowedDocChange,
-  isHistoryTransaction,
+  isUndoRedo,
   isRemoteTransaction,
   modeOf,
   union,
@@ -40,7 +40,7 @@ const isSkipped = (tr: Transaction) => "skip" in (tr.getMeta(suggestChangesKey) 
 const suggest = (tr: Transaction, state: EditorState) => {
   if (modeOf(state) !== "suggest" || !tr.docChanged || isRemoteTransaction(tr, state) || isSkipped(tr) || isAllowedDocChange(tr)) return tr;
   // What an IME composes goes in as typed, so the composition isn't broken; it is recorded once it ends.
-  return isHistoryTransaction(tr, state) || isComposed(tr) ? allowDocChange(tr) : asProposal(tr, state);
+  return isUndoRedo(tr, state) || isComposed(tr) ? allowDocChange(tr) : asProposal(tr, state);
 };
 
 /**

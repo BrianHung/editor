@@ -2,7 +2,7 @@ import {
   createState,
   definePlugin,
   dispatchTransaction,
-  isHistoryTransaction,
+  isUndoRedo,
   isRemoteTransaction,
   parseContent,
   transactionListeners,
@@ -48,7 +48,7 @@ test("Yjs's undo of this person's own delete is this person's edit: onChange rep
           for (const tr of transactions)
             if (tr.docChanged) {
               remote.push(isRemoteTransaction(tr, state));
-              history.push(isHistoryTransaction(tr, state));
+              history.push(isUndoRedo(tr, state));
             }
         }),
       ),

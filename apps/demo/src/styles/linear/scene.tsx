@@ -25,7 +25,7 @@ import { LinearMenus, linearMentions } from "./menus";
 // Enter on two blank lines at a code block's end leaves it, and Backspace leaves a heading that opens the description one.
 const page = union(
   // A quote goes on line by line until an empty one, as Linear's does.
-  definePage({ blockSelection: false, quoteTrigger: ">", quoteEnter: "continue", blockKeys: { keepFirstHeading: true }, palette }),
+  definePage({ blockSelection: false, blockquote: { trigger: ">", enter: "continue" }, blockKeys: { keepFirstHeading: true }, palette }),
   leaveCodeOnTripleEnter(),
   linearMentions,
   linearKeys,

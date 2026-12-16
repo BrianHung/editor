@@ -424,14 +424,27 @@ export { type HeadingOptions, defineHeading, headingAttrsOf, setHeading, toggleH
 
 // ./history
 import * as _editor_components_core from "@editor-components/core";
-type UndoGrouping = "nearby" | "burst" | "typing" | "word";
+import { Transaction, EditorState } from "prosemirror-state";
+interface UndoEdit {
+    tr: Transaction;
+    state: EditorState;
+    previous: Transaction | null;
+    delay: number;
+}
+type UndoGrouping = (edit: UndoEdit) => "join" | "split" | "nearby";
+declare const undoGrouping: {
+    readonly nearby: () => "nearby";
+    readonly burst: ({ tr, previous, delay }: UndoEdit) => "join" | "split";
+    readonly typing: ({ tr, previous }: UndoEdit) => "split" | "nearby";
+    readonly word: ({ tr, state }: UndoEdit) => "split" | "nearby";
+};
 interface HistoryOptions {
     depth?: number | undefined;
     newGroupDelay?: number | undefined;
     group?: UndoGrouping | undefined;
 }
 declare function defineHistory({ depth, newGroupDelay, group }?: HistoryOptions): _editor_components_core.Extension<never, never>;
-export { type HistoryOptions, type UndoGrouping, defineHistory };
+export { type HistoryOptions, type UndoEdit, type UndoGrouping, defineHistory, undoGrouping };
 
 // ./horizontal-rule
 import * as _editor_components_core from "@editor-components/core";

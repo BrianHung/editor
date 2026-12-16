@@ -70,7 +70,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 
 Pasting Markdown, and Markdown in and out, are [`@editor-components/markdown`](../markdown/README.md). Each feature's Markdown rule is in `@editor-components/extensions/markdown`: `defineExtensionsMarkdown()` adds all of them.
 
-`defineBasicExtension({ quoteTrigger: ">" })` gives `> ` to quotes, as Markdown does, and none to toggle lists; by default `" ` makes a quote and `> ` a toggle list.
+`defineBasicExtension({ blockquote: { trigger: ">" } })` gives `> ` to quotes, as Markdown does, and none to toggle lists; by default `" ` makes a quote and `> ` a toggle list.
 
 ### Typography
 

@@ -332,6 +332,15 @@ hand-written form outside core.
 | extensions/blockquote, basic, registry/page-editor | `enter.handler(leaveQuote)` written into the page | `BlockquoteOptions.enter` (`"continue"`, `"leave"`), `BasicExtensionOptions.quoteEnter`, `PageOptions.quoteEnter` (a page's default `"leave"`) | Whether Enter goes on quoting until an empty line (Markdown, Linear) or ends a one-block quote (Notion) is the quote's behaviour, set by name. |
 | react (tokens) | `--editor-menu-emoji-width` inside `min()` | used as the width, `max-content` allowed; `--editor-menu-emoji-cell-size`, `--editor-menu-emoji-cell-glyph-size` | A `:` list that fits its rows, and a grid's cells. |
 
+### Audit 26
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `isHistoryTransaction(tr, state)`, beside prosemirror-history's own `isHistoryTransaction(tr)`; `historyTransactions`, `skipHistory` and `skipsHistory` in `remote.ts` | `isUndoRedo(tr, state)`; the history helpers in `core/src/history.ts` | Two functions of one name with two signatures were in scope in every history module. |
+| core | other packages read and set ProseMirror's `composition` meta | `imeCompositionOf(tr)` (an IME's composition, by the view's number, or null), `setUndoGroup(tr, group)`, `undoGroupOf(tr)`; `check-helpers` refuses `getMeta`/`setMeta("composition")` outside core | The meta means two things: the view numbers an IME's compositions from 1, and prosemirror-history merges edits that share a value. `group: "burst"` set it on every edit, so the character limit and the suggest mode, reading it as an IME's, let every edit through. One module owns both meanings; a cross-feature fuzz (`test/fuzz/history.fuzz.test.ts`) runs every grouping against the limit and the suggest mode. |
+| extensions/history | `UndoGrouping = "nearby" \| "burst" \| "typing" \| "word"`, chosen by a nested ternary | `UndoGrouping = (edit: UndoEdit) => "join" \| "split" \| "nearby"`, `UndoEdit`, `undoGrouping.{nearby,burst,typing,word}`; `group: undoGrouping.burst` | A grouping is a policy, so an app writes its own (undo a whole message, a sentence) without a new release; the built-ins are values of that type. |
+| basic, registry/page-editor | `quoteTrigger`, `quoteEnter` | `blockquote?: BlockquoteOptions` (`trigger` `'"'` by default here; a page's `enter` `"leave"`) | Every other bundled extension's options nest under its name (`codeBlock`, `blockKeys`, `color`, `clipboard`, `history`); the quote's were flattened and its `enter` union retyped. |
+
 ## Kept
 
 | Package | Name | Reason |

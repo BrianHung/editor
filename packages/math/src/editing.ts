@@ -1,14 +1,4 @@
-import {
-  addEffects,
-  changedMapping,
-  defineEffect,
-  effectOf,
-  isDOMElement,
-  isDOMNode,
-  isHistoryTransaction,
-  isRemoteTransaction,
-  mapPos,
-} from "@editor-components/core";
+import { addEffects, changedMapping, defineEffect, effectOf, isDOMElement, isDOMNode, isUndoRedo, isRemoteTransaction, mapPos } from "@editor-components/core";
 import type { Fragment, Node as PMNode, Slice } from "prosemirror-model";
 import { undoInputRule } from "prosemirror-inputrules";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -367,7 +357,7 @@ function placeCursorBeside(edit: MathEditMode, view: EditorView, prev: EditorSta
  */
 function removeClosedEmpty(transactions: readonly Transaction[], oldState: EditorState, newState: EditorState): Transaction | null {
   if (!transactions.some((tr) => tr.docChanged || tr.selectionSet)) return null;
-  if (transactions.some((tr) => isRemoteTransaction(tr, newState) || isHistoryTransaction(tr, newState))) return null;
+  if (transactions.some((tr) => isRemoteTransaction(tr, newState) || isUndoRedo(tr, newState))) return null;
   const was = openOf(oldState);
   if (!was) return null;
   let pos = was.pos;

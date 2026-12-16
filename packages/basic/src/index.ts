@@ -2,7 +2,7 @@ import { type Extension, type MarksOf, type NodesOf, union } from "@editor-compo
 import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
 import { defineBlockActions } from "@editor-components/extensions/block-actions";
 import { type BlockKeysOptions, defineBlockKeys } from "@editor-components/extensions/block-keys";
-import { defineBlockquote } from "@editor-components/extensions/blockquote";
+import { type BlockquoteOptions, defineBlockquote } from "@editor-components/extensions/blockquote";
 import { defineBold } from "@editor-components/extensions/bold";
 import { defineChecklist } from "@editor-components/extensions/checklist";
 import { defineClickBelow } from "@editor-components/extensions/click-below";
@@ -36,12 +36,11 @@ import { defineUnderline } from "@editor-components/extensions/underline";
 /** Options for `defineBasicExtension`. */
 export interface BasicExtensionOptions {
   /**
-   * What typing makes a quote: `" ` (the default, with `> ` making a toggle list), or `> `, as
-   * Markdown has it (toggle lists are then made with `toggleToggleList` only).
+   * Options for `defineBlockquote`: what typing makes a quote, and what Enter does in one. Its
+   * `trigger` here is `" ` by default, with `> ` making a toggle list; `">"` makes `> ` a quote, as
+   * Markdown has it, and leaves toggle lists to `toggleToggleList`.
    */
-  quoteTrigger?: '"' | ">" | undefined;
-  /** What Enter does in a quote: a new line in it until an empty one (`"continue"`, the default), or the next block after it (`"leave"`). */
-  quoteEnter?: "continue" | "leave" | undefined;
+  blockquote?: BlockquoteOptions | undefined;
   /** Options for `defineCodeBlock`: its default language, and whether blank lines at its end leave it. */
   codeBlock?: CodeBlockOptions | undefined;
   /** Options for `defineBlockKeys`: whether the first block's heading stays one on Backspace, and whether Tab nests a block in the one above. */
@@ -63,10 +62,10 @@ export interface BasicExtensionOptions {
 
 const blocksBeforeLists = () => union(defineDoc(), defineText(), defineParagraph(), defineHeading());
 /** What comes after the lists, in this order, which is the schema's. */
-const rest = ({ quoteTrigger = '"', quoteEnter, codeBlock, blockKeys, color, clipboard, history }: Omit<BasicExtensionOptions, "lists">) =>
+const rest = ({ blockquote, codeBlock, blockKeys, color, clipboard, history }: Omit<BasicExtensionOptions, "lists">) =>
   union(
     defineToggleHeading(),
-    defineBlockquote({ trigger: quoteTrigger, enter: quoteEnter }),
+    defineBlockquote(blockquote),
     defineCodeBlock(codeBlock),
     defineHorizontalRule(),
     defineHardBreak(),
@@ -111,20 +110,8 @@ export type BasicExtension<Lists extends "nested" | "flat" = "nested" | "flat"> 
 export function defineBasicExtension(options: BasicExtensionOptions & { lists: "flat" }): BasicExtension<"flat">;
 export function defineBasicExtension(options?: BasicExtensionOptions & { lists?: "nested" | undefined }): BasicExtension<"nested">;
 export function defineBasicExtension(options?: BasicExtensionOptions): BasicExtension;
-export function defineBasicExtension({
-  quoteTrigger = '"',
-  quoteEnter,
-  codeBlock,
-  blockKeys,
-  color,
-  clipboard,
-  history,
-  lists = "nested",
-}: BasicExtensionOptions = {}) {
-  const toggleTrigger = quoteTrigger === ">" ? null : ">";
-  return union(
-    blocksBeforeLists(),
-    lists === "flat" ? flatLists(toggleTrigger) : nestedLists(toggleTrigger),
-    rest({ quoteTrigger, quoteEnter, codeBlock, blockKeys, color, clipboard, history }),
-  );
+export function defineBasicExtension({ blockquote, lists = "nested", ...options }: BasicExtensionOptions = {}) {
+  const quote = { ...blockquote, trigger: blockquote?.trigger ?? '"' } satisfies BlockquoteOptions;
+  const toggleTrigger = quote.trigger === ">" ? null : ">";
+  return union(blocksBeforeLists(), lists === "flat" ? flatLists(toggleTrigger) : nestedLists(toggleTrigger), rest({ ...options, blockquote: quote }));
 }

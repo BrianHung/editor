@@ -42,9 +42,9 @@ test("Enter is left its own at a line's start, on an empty line, in an earlier l
   expect(run(state("<p>text</p>", 3)).ran).toBe(false);
 });
 
-test('quoteEnter "continue" goes on quoting line by line, and an empty line leaves; "leave" ends the quote at once', () => {
-  const quote = (quoteEnter: "continue" | "leave") => {
-    const { type, press, view } = setup(defineBasicExtension({ quoteTrigger: ">", quoteEnter }));
+test('blockquote.enter "continue" goes on quoting line by line, and an empty line leaves; "leave" ends the quote at once', () => {
+  const quote = (enter: "continue" | "leave") => {
+    const { type, press, view } = setup(defineBasicExtension({ blockquote: { trigger: ">", enter } }));
     type("> one");
     press("Enter");
     type("two");

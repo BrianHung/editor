@@ -4,7 +4,8 @@ import {
   type Extension,
   type Facet,
   facetValue,
-  isHistoryTransaction,
+  imeCompositionOf,
+  isUndoRedo,
   isRemoteTransaction,
   leafText,
 } from "@editor-components/core";
@@ -123,7 +124,7 @@ function limitPlugin(limits: Limits): Plugin[] {
   return [
     new Plugin({
       filterTransaction(tr, state) {
-        if (!tr.docChanged || isRemoteTransaction(tr, state) || tr.getMeta("composition") !== undefined || isHistoryTransaction(tr, state)) return true;
+        if (!tr.docChanged || isRemoteTransaction(tr, state) || imeCompositionOf(tr) !== null || isUndoRedo(tr, state)) return true;
         const after = countText(tr.doc);
         if (within(after, limits)) return true;
         // Each count on its own: one already over its limit may not grow, the other may grow to its own.

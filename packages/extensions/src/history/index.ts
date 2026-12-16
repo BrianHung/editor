@@ -1,45 +1,41 @@
-import { skipsHistory, definePlugin, facets, historyTransactions, isEditable, isRemoteTransaction, redo, undo, union } from "@editor-components/core";
+import {
+  definePlugin,
+  facets,
+  historyTransactions,
+  isEditable,
+  isRemoteTransaction,
+  redo,
+  setUndoGroup,
+  skipsHistory,
+  undo,
+  undoGroupOf,
+  union,
+} from "@editor-components/core";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
-import { closeHistory, history, isHistoryTransaction, redo as historyRedo, undo as historyUndo } from "prosemirror-history";
+import { closeHistory, history, isHistoryTransaction as isHistoryStep, redo as historyRedo, undo as historyUndo } from "prosemirror-history";
+
+/** An edit the history is about to record, for an `UndoGrouping` to place. */
+export interface UndoEdit {
+  /** The edit. */
+  tr: Transaction;
+  /** The state it applies to. */
+  state: EditorState;
+  /** The edit recorded before it, or null for the first. */
+  previous: Transaction | null;
+  /** `HistoryOptions.newGroupDelay`: how far apart (ms) edits can be and still undo together. */
+  delay: number;
+}
 
 /**
- * What one undo takes back:
- * - `"nearby"`: edits in quick succession at the same place, as ProseMirror groups them.
- * - `"burst"`: every edit in quick succession, wherever it is: the typing and the formatting
- *   between it, as a chat box undoes a message's last burst.
- * - `"typing"`: quick typing alone; every other edit (a block's structure, a mark, a paste) is a
- *   step of its own, as a page undoes each Backspace that lifts a list item.
- * - `"word"`: typing a word at a time, with the space before it.
+ * Where an edit goes in the undo history: `"join"` undoes it with the edit before it, wherever each
+ * is; `"split"` starts an undo step; `"nearby"` joins it to the edit before when that one is close
+ * by in place and time, as ProseMirror groups edits.
  */
-export type UndoGrouping = "nearby" | "burst" | "typing" | "word";
-
-/** Options for `defineHistory`. */
-export interface HistoryOptions {
-  /** How many undo steps are kept. */
-  depth?: number | undefined;
-  /** How far apart (ms) edits can be and still undo together. Default 500. */
-  newGroupDelay?: number | undefined;
-  /** What one undo takes back. Default `"nearby"`. */
-  group?: UndoGrouping | undefined;
-}
+export type UndoGrouping = (edit: UndoEdit) => "join" | "split" | "nearby";
 
 /** Whether `tr` is someone's own edit, for the history to record: not a remote one, an undo, or one it skips. */
-const recorded = (tr: Transaction, state: EditorState) => tr.docChanged && !isRemoteTransaction(tr, state) && !skipsHistory(tr) && !isHistoryTransaction(tr);
-
-/**
- * A space typed after a word starts an undo step: the word before it is one of its own. The space may
- * come with marks the same keystroke set (an autolink on the word before it).
- */
-function closeAtWord(tr: Transaction, state: EditorState): Transaction {
-  if (!recorded(tr, state)) return tr;
-  const [step, ...rest] = tr.steps;
-  if (rest.some((s) => !(s instanceof AddMarkStep || s instanceof RemoveMarkStep))) return tr;
-  if (!(step instanceof ReplaceStep) || step.from !== step.to || step.slice.content.childCount !== 1) return tr;
-  const typed = step.slice.content.firstChild;
-  if (!typed?.isText || !/^\s/.test(typed.text ?? "") || !/\S$/.test(state.doc.textBetween(Math.max(0, step.from - 1), step.from))) return tr;
-  return closeHistory(tr);
-}
+const recorded = (tr: Transaction, state: EditorState) => tr.docChanged && !isRemoteTransaction(tr, state) && !skipsHistory(tr) && !isHistoryStep(tr);
 
 /** Whether every step of `tr` types or deletes text inside one line, changing no block and no mark. */
 function isTyping(tr: Transaction): boolean {
@@ -54,67 +50,90 @@ function isTyping(tr: Transaction): boolean {
   });
 }
 
-/** Whether the last edit recorded was typing, so the next typing may join it. */
-const typedLast = new PluginKey<boolean>("typedLast");
+/**
+ * Whether `tr` types a space after a word. The space may come with marks the same keystroke set (an
+ * autolink on the word before it).
+ */
+function typesSpaceAfterWord(tr: Transaction, state: EditorState): boolean {
+  const [step, ...rest] = tr.steps;
+  if (rest.some((s) => !(s instanceof AddMarkStep || s instanceof RemoveMarkStep))) return false;
+  if (!(step instanceof ReplaceStep) || step.from !== step.to || step.slice.content.childCount !== 1) return false;
+  const typed = step.slice.content.firstChild;
+  return !!typed?.isText && /^\s/.test(typed.text ?? "") && /\S$/.test(state.doc.textBetween(Math.max(0, step.from - 1), step.from));
+}
 
-/** Every edit but typing is a step of its own, and typing after one starts another. */
-const separateAllButTyping = union(
-  definePlugin(
-    new Plugin({
-      key: typedLast,
-      state: { init: () => false, apply: (tr, typed, state) => (recorded(tr, state) ? isTyping(tr) : typed) },
-    }),
-  ),
-  facets.dispatchFilters.of((tr, state) => (recorded(tr, state) && !(isTyping(tr) && typedLast.getState(state)) ? closeHistory(tr) : tr)),
-);
+/** The undo groupings `defineHistory` comes with, for `HistoryOptions.group`. */
+export const undoGrouping = {
+  /** Edits in quick succession at the same place, as ProseMirror groups them. */
+  nearby: () => "nearby",
+  /**
+   * Every edit in quick succession, wherever it is: the typing and the formatting between it, as a
+   * chat box undoes a message's last burst.
+   */
+  burst: ({ tr, previous, delay }) => (previous && tr.time - previous.time <= delay ? "join" : "split"),
+  /**
+   * Quick typing alone; every other edit (a block's structure, a mark, a paste) is a step of its own,
+   * as a page undoes each Backspace that lifts a list item.
+   */
+  typing: ({ tr, previous }) => (previous && isTyping(previous) && isTyping(tr) ? "nearby" : "split"),
+  /** Typing a word at a time: a space typed after a word starts a step, so the word before it is one of its own. */
+  word: ({ tr, state }) => (typesSpaceAfterWord(tr, state) ? "split" : "nearby"),
+} as const satisfies Record<string, UndoGrouping>;
 
-/** The burst the last edit recorded was in, and when it was made. */
-const lastBurst = new PluginKey<{ id: number; time: number }>("lastBurst");
+/** Options for `defineHistory`. */
+export interface HistoryOptions {
+  /** How many undo steps are kept. */
+  depth?: number | undefined;
+  /** How far apart (ms) edits can be and still undo together. Default 500. */
+  newGroupDelay?: number | undefined;
+  /** What one undo takes back: one of `undoGrouping`, or a grouping of your own. Default `undoGrouping.nearby`. */
+  group?: UndoGrouping | undefined;
+}
+
+/** The edit the history recorded last, and the undo group it is in. */
+interface LastEdit {
+  tr: Transaction | null;
+  group: number;
+}
+
+const lastEdit = new PluginKey<LastEdit>("lastEdit");
 
 /**
- * Edits less than `delay` apart share a burst, wherever each is. prosemirror-history merges the
- * edits that carry one `composition` meta, as it does an IME's; a burst's id is below -1, which an
- * IME's (counted up from 1) and the history's own reset (-1) never are.
+ * Where `group` places each recorded edit: a split closes the history's step, a join puts the edit
+ * in the undo group of the one before it, a fresh group for the first edit of a step.
  */
-const groupBursts = (delay: number) =>
+const placeEdits = (group: UndoGrouping, delay: number) =>
   union(
     definePlugin(
       new Plugin({
-        key: lastBurst,
+        key: lastEdit,
         state: {
-          init: () => ({ id: -2, time: 0 }),
-          apply: (tr, last) => {
-            const id: unknown = tr.getMeta("composition");
-            return typeof id === "number" && id < -1 ? { id, time: tr.time } : last;
-          },
+          init: (): LastEdit => ({ tr: null, group: 0 }),
+          apply: (tr, last, state) => (recorded(tr, state) ? { tr, group: undoGroupOf(tr) ?? last.group } : last),
         },
       }),
     ),
     facets.dispatchFilters.of((tr, state) => {
-      const last = lastBurst.getState(state);
-      if (!last || !recorded(tr, state) || tr.getMeta("composition") != null) return tr;
-      return tr.setMeta("composition", tr.time - last.time > delay ? last.id - 1 : last.id);
+      const last = lastEdit.getState(state);
+      if (!last || !recorded(tr, state)) return tr;
+      const place = group({ tr, state, previous: last.tr, delay });
+      if (place === "nearby") return tr;
+      return place === "join" ? setUndoGroup(tr, last.group) : setUndoGroup(closeHistory(tr), last.group + 1);
     }),
   );
 
 /**
  * Undo and redo: prosemirror-history's, run by core's `undo` (⌘Z) and `redo` (⌘⇧Z, ⌘Y) in a mode
- * that edits, and known as such (`isHistoryTransaction`), grouped as `group` says. Backspace right
- * after a Markdown shortcut taking the shortcut back is core's, with the input rules
- * (`defineInputRule`), so it works without a history too.
+ * that edits, and known as such (`isUndoRedo`), grouped as `group` says. Backspace right after a
+ * Markdown shortcut taking the shortcut back is core's, with the input rules (`defineInputRule`), so
+ * it works without a history too.
  */
-export function defineHistory({ depth = 200, newGroupDelay = 500, group = "nearby" }: HistoryOptions = {}) {
+export function defineHistory({ depth = 200, newGroupDelay = 500, group = undoGrouping.nearby }: HistoryOptions = {}) {
   return union(
     definePlugin(history({ depth, newGroupDelay })),
-    historyTransactions.of(isHistoryTransaction),
+    historyTransactions.of(isHistoryStep),
     undo.handler((state, dispatch) => isEditable(state) && historyUndo(state, dispatch)),
     redo.handler((state, dispatch) => isEditable(state) && historyRedo(state, dispatch)),
-    group === "word"
-      ? facets.dispatchFilters.of(closeAtWord)
-      : group === "typing"
-        ? separateAllButTyping
-        : group === "burst"
-          ? groupBursts(newGroupDelay)
-          : union(),
+    group === undoGrouping.nearby ? union() : placeEdits(group, newGroupDelay),
   );
 }

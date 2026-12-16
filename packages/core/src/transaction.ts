@@ -3,7 +3,7 @@ import { Mapping, StepMap } from "prosemirror-transform";
 import { changedMapping } from "./changes";
 import { type Effect, effectsIn, mapEffects, setEffects } from "./effect";
 import { allowDocChange, isAllowedDocChange } from "./mode";
-import { skipHistory, skipsHistory } from "./remote";
+import { skipHistory, skipsHistory } from "./history";
 
 // Transactions made from others: several commands' as one, and one moved onto a newer state.
 

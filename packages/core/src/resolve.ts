@@ -34,7 +34,7 @@ import {
 } from "./facet";
 import { mac } from "./platform";
 import { assertIn, schemaOf } from "./schema";
-import { skipHistory } from "./remote";
+import { skipHistory } from "./history";
 
 /**
  * Every part in an extension tree, highest priority first, each once, where it is highest. A
