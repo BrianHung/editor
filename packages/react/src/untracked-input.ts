@@ -1,5 +1,6 @@
 import { enter, redo, undo } from "@editor-components/core";
-import { type Command, Plugin, type Transaction } from "prosemirror-state";
+import { readMutations } from "@editor-components/core/binding";
+import { type Command, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 /**
@@ -52,7 +53,8 @@ export function untrackedInput(): Plugin {
         const type = "inputType" in event ? String(event.inputType) : "";
         const composing = view.composing || ("isComposing" in event && event.isComposing === true) || type.includes("Composition");
         if (composing || !mutations.length || !view.editable) return;
-        const read = taken || type.startsWith("history") ? [] : readMutations(view, mutations);
+        // Read as ProseMirror's observer would; a prosemirror-view that keeps it otherwise replays the input instead.
+        const read = (taken || type.startsWith("history") ? null : readMutations(view, mutations)) ?? [];
         revert(mutations);
         take();
         const data = "data" in event && typeof event.data === "string" ? event.data : null;
@@ -73,31 +75,6 @@ export function untrackedInput(): Plugin {
       };
     },
   });
-}
-
-/**
- * The transactions ProseMirror's observer makes of `mutations`, held rather than dispatched: React
- * draws a dispatch at once, over the DOM the browser changed. Its selection is held too: the
- * observer would put the state's selection, from before the edit, into the DOM the edit changed,
- * at offsets that may no longer be there.
- */
-function readMutations(view: EditorView, mutations: MutationRecord[]): Transaction[] {
-  const held: Transaction[] = [];
-  const { domObserver, domSel } = internalsOf(view);
-  const own = Object.getOwnPropertyDescriptor(view, "dispatch");
-  const sync = Object.getOwnPropertyDescriptor(domSel, "sync");
-  view.dispatch = (tr: Transaction) => void held.push(tr);
-  domSel.sync = () => {};
-  try {
-    domObserver.queue.push(...mutations);
-    domObserver.flush();
-  } finally {
-    if (own) Object.defineProperty(view, "dispatch", own);
-    else Reflect.deleteProperty(view, "dispatch");
-    if (sync) Object.defineProperty(domSel, "sync", sync);
-    else Reflect.deleteProperty(domSel, "sync");
-  }
-  return held;
 }
 
 /**
@@ -128,13 +105,6 @@ function replay(view: EditorView, type: string, data: string | null): boolean {
 
 /** The command each input that isn't text replays. */
 const commands: Readonly<Partial<Record<string, Command>>> = { insertParagraph: enter, historyUndo: undo, historyRedo: redo };
-
-/** prosemirror-view's own reader of DOM changes and its record of the DOM selection, which its types keep internal: the queue of mutations and the read that turns them into a transaction, and the write of the state's selection into the DOM. */
-interface Internals {
-  domObserver: { queue: MutationRecord[]; flush(): void };
-  domSel: { sync(force?: boolean): void };
-}
-const internalsOf = (view: EditorView) => view as unknown as Internals;
 
 /** Undo `mutations`, newest first: the DOM as it was before them. */
 function revert(mutations: MutationRecord[]) {

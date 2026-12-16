@@ -5,3 +5,4 @@
 
 export { recordTransactions } from "./listen";
 export { copyMeta, rebaseTransaction } from "./transaction";
+export { readMutations } from "./view-internals";

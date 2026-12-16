@@ -60,3 +60,5 @@ Core's API is frozen for v3's pre-releases: a test snapshots every name and sign
 `textSlice(schema, text)` makes text a slice of paragraphs, a line each, blank lines kept, where ProseMirror's plain-text paste merges them.
 
 Breaking (API freeze, see `docs/api-freeze.md`): `remote` is `remoteEffect`, as every effect is named; `foundPositions` is `positionFinders` and `remotePositionFinder` is `positionFinderOf`, a facet and its reader; `textLines` is `textSlice`, for what it returns; `logTransactions` is `recordTransactions`, as it records what a view applied.
+
+`readMutations(view, mutations)` in `@editor-components/core/binding`: prosemirror-view's own read of DOM mutations, held, behind a check of the view's private shape.

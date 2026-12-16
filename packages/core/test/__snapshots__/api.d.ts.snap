@@ -327,4 +327,5 @@ declare function recordTransactions(view: EditorView, startState: EditorState, a
 }): void;
 declare function copyMeta(from: Transaction, to: Transaction, skip?: readonly string[]): Transaction;
 declare function rebaseTransaction(tr: Transaction, applied: readonly Transaction[], state: EditorState): Transaction | null;
-export { copyMeta, rebaseTransaction, recordTransactions };
+declare function readMutations(view: EditorView, mutations: readonly MutationRecord[]): Transaction[] | null;
+export { copyMeta, readMutations, rebaseTransaction, recordTransactions };

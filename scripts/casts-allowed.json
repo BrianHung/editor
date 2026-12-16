@@ -30,11 +30,6 @@
     "why": "`passOn`: ProseMirror tries the next clipboard parser, then its own, when one returns nothing, though `clipboardTextParser`'s type says it returns a Slice."
   },
   {
-    "file": "packages/core/src/clicks.ts",
-    "code": "view as unknown as { input: { lastClick: { time: number } } }",
-    "why": "`lastClick`: prosemirror-view has no public way to start its click count again when the browser starts its own; its private `input.lastClick` does (DESIGN.md, ProseMirror internals)."
-  },
-  {
     "file": "packages/markdown/src/syntax.ts",
     "code": "MarkdownSerializerState as unknown as new ( nodes: OpenState[\"nodes\"], marks: OpenState[\"marks\"], options: MarkdownSerializerState[\"options\"], ) => OpenState",
     "why": "`SerializerState`: prosemirror-markdown exports `MarkdownSerializerState`, whose constructor its types leave out (`@internal`); `inlineMarkdown` makes one to write a node's inline content to a string."
@@ -58,11 +53,6 @@
     "file": "packages/emoji/src/react/use-emoji-menu.ts",
     "code": "mergeProps(props ?? {}, own) as P & O",
     "why": "`merge`: react-aria's `mergeProps` types its result from a tuple of known props, which a getter's generic `P` can't be shown to be."
-  },
-  {
-    "file": "packages/react/src/untracked-input.ts",
-    "code": "view as unknown as Internals",
-    "why": "`internalsOf`: prosemirror-view keeps its DOM observer and selection writer out of its types; an edit the browser made without `beforeinput` is read with the observer, with the selection writer held still, as react-prosemirror reads a composition."
   },
   {
     "file": "packages/markdown/src/markdown.ts",
