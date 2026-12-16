@@ -231,6 +231,14 @@ in the third pass.
 | link-popover/react | `useLinkPreview` opened over the popover's link | it waits while the popover is for that link | One card for a link at a time. |
 | core | `isActive(mark)` true when any of the selection has it; `toggleMark` took it off a partly marked selection | true only when all of it has it; `toggleMark` adds it to all (`removeWhenPresent: false`) | Partly bold is not bold, as in Google Docs and Notion; every mark and `Toolbar.Mark` follow. |
 
+### Additions (parity 10)
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| react (tokens) | (none) | `--editor-toggle-body-offset` | How much further an open toggle's body starts from its summary than their padding sets, without changing the spacing between the lines inside (Notion's is 1px closer). |
+| react | a scripted undo or redo (`execCommand`) read as an edit from the DOM | the editor's own undo or redo | The browser's undo stack only holds edits the editor put back, so replaying it raced React's drawing and threw. |
+| extensions/clipboard | a pasted heading, list or quote first in the slice gave its words to the line it landed in | it starts a block of its own after the line's text; a paragraph, or part of one block, still joins the line | Pasted Markdown keeps its kinds, as Notion's paste does. |
+
 ## Kept
 
 | Package | Name | Reason |
