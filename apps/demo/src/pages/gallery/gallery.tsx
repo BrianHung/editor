@@ -103,7 +103,7 @@ function GalleryCard({
 /** What the scenes below are: the block's name and what it recreates, and the command that adds it. */
 function BlockHeader({ appStyle }: { appStyle: Style }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 md:col-span-2 xl:col-span-3">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3 md:col-span-2 xl:col-span-3">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <h2 className="font-mono font-semibold text-[15px] tracking-tight">{appStyle.block}</h2>
         <p className="text-[13px] text-muted-foreground">{BLOCK_DESCRIPTIONS[appStyle.block]}</p>
