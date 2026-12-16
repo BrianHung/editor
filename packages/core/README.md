@@ -276,6 +276,21 @@ const ids = definePlugin(
 );
 ```
 
+## Diagnostics
+
+Every error the packages throw and every warning they log has a code, `<package>/<what>`, so you
+can switch on it rather than on its words. An error is a standard `Error`, `RangeError` or
+`TypeError` with a `code`; a warning ends with `[code]`.
+
+```ts
+import { editorError, isEditorError } from "@editor-components/core";
+
+if (isEditorError(error, "core/cant-swap")) state = compartment.reconfigure(state, extension);
+
+// An extension's own, named for its package:
+throw editorError("my-package/no-block", `No block at ${pos}`, { kind: RangeError });
+```
+
 ## License
 
 MIT.

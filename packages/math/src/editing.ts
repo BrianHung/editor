@@ -1,4 +1,15 @@
-import { addEffects, changedMapping, defineEffect, effectOf, isDOMElement, isDOMNode, isUndoRedo, isRemoteTransaction, mapPos } from "@editor-components/core";
+import {
+  addEffects,
+  changedMapping,
+  defineEffect,
+  editorError,
+  effectOf,
+  isDOMElement,
+  isDOMNode,
+  isRemoteTransaction,
+  isUndoRedo,
+  mapPos,
+} from "@editor-components/core";
 import type { Fragment, Node as PMNode, Slice } from "prosemirror-model";
 import { undoInputRule } from "prosemirror-inputrules";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -109,7 +120,7 @@ export const mathEditModeOf = (state: EditorState): MathEditMode => {
  */
 export function enterMathIn(tr: Transaction, pos: number, select: MathSelect, edit: MathEditMode): Transaction {
   const node = tr.doc.nodeAt(pos);
-  if (!isMath(node)) throw new RangeError(`No equation at ${pos}.`);
+  if (!isMath(node)) throw editorError("math/no-equation", `No equation at ${pos}.`, { kind: RangeError });
   if (edit === "popover") return addEffects(tr.setSelection(NodeSelection.create(tr.doc, pos)), setOpen.of({ pos, select }), mathOpened.of(pos));
   const from = pos + 1;
   const to = pos + node.nodeSize - 1;

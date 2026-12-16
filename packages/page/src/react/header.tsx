@@ -2,6 +2,7 @@ import { createContext, forwardRef, type KeyboardEvent, type ReactNode, type Ref
 import { Part, type PartProps } from "@editor-components/react";
 import { mergeProps, useMove, useObjectRef } from "react-aria";
 import type { UsePageHeader } from "./use-page-header";
+import { editorError } from "@editor-components/core";
 
 /** Whether a page's icon is an image's URL rather than an emoji: what the header draws it as. */
 export const isImageIcon = (icon: string): boolean => /^(https?:|data:image\/|blob:|\/)/.test(icon);
@@ -40,7 +41,7 @@ const HeaderContext = createContext<UsePageHeader | null>(null);
 
 function useHeader(part: string): UsePageHeader {
   const value = useContext(HeaderContext);
-  if (!value) throw new Error(`<PageHeader.${part}> must be inside <PageHeader.Root>.`);
+  if (!value) throw editorError("page/outside-root", `<PageHeader.${part}> must be inside <PageHeader.Root>.`);
   return value;
 }
 

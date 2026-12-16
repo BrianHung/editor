@@ -1,15 +1,16 @@
 import * as A from "@automerge/automerge/slim";
 import { type DocHandle, pmDocFromSpans, SchemaAdapter, syncPlugin } from "@automerge/prosemirror";
 import {
-  skipsHistory,
   addEffects,
   definePlugin,
+  editorError,
   type Extension,
   facets,
   isRemoteTransaction,
   pluginViewOf,
   Priority,
   remoteEffect,
+  skipsHistory,
   transactionListeners,
   union,
   ViewPlugin,
@@ -250,7 +251,7 @@ export interface AutomergeSyncOptions<T = unknown> {
  */
 function withSchema(adapter: SchemaAdapter, schema: Schema): SchemaAdapter {
   const missing = (name: string): never => {
-    throw new RangeError(`"${name}" isn't in the editor's schema.`);
+    throw editorError("collaboration/not-in-schema", `"${name}" isn't in the editor's schema.`, { kind: RangeError });
   };
   const node = ({ name }: { name: string }) => schema.nodes[name] ?? missing(name);
   const mark = ({ name }: { name: string }) => schema.marks[name] ?? missing(name);

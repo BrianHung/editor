@@ -1,4 +1,4 @@
-import { facetValue } from "@editor-components/core";
+import { editorError, facetValue } from "@editor-components/core";
 import { insertMedia, placeMedia, setMediaAttrs } from "@editor-components/media";
 import { closeHistory } from "prosemirror-history";
 import type { Attrs, NodeType } from "prosemirror-model";
@@ -43,7 +43,7 @@ export const setEmbedAttrs =
 /** `tr` with the block at `pos` turned into `type` with `attrs`, its caption kept. */
 function convertBlock(tr: Transaction, pos: number, type: NodeType, attrs: Attrs): Transaction {
   const node = tr.doc.nodeAt(pos);
-  if (!node) throw new RangeError(`No block at ${pos} to make into ${type.name}`);
+  if (!node) throw editorError("embed/no-block", `No block at ${pos} to make into ${type.name}`, { kind: RangeError });
   const content = isCaptioned(node) ? node.content : undefined;
   return placeMedia(tr, pos, pos + node.nodeSize, type.create(attrs, content));
 }

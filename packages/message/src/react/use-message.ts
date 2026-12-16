@@ -1,6 +1,7 @@
 import type { Markdown } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 import { createContext, useContext } from "react";
+import { editorError } from "@editor-components/core";
 
 /** What `useMessage` returns. */
 export interface UseMessage {
@@ -20,6 +21,6 @@ export const MessageContext = createContext<UseMessage | null>(null);
  */
 export function useMessage(): UseMessage {
   const value = useContext(MessageContext);
-  if (!value) throw new Error("useMessage must be called inside <Message.Root>.");
+  if (!value) throw editorError("message/outside-root", "useMessage must be called inside <Message.Root>.");
   return value;
 }

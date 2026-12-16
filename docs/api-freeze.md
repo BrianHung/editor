@@ -392,6 +392,13 @@ No package's API changes. The registry gains the app recreations as blocks, and 
 | registry (block-menu, block-handle) | Move to only as an item of the host's own in `children` | `moveTo: { destinations, onMove }` and `MoveToSubmenu`: the host's places in a filtered submenu; the block is handed over as a `Slice` and deleted here | Notion's Move to, with no page picker built in. |
 | registry (editor-menu) | A submenu's row opened only on hover, or from the keys | `EditorSubmenu` opens on a click of its row as well | A press before the hover delay, or with a pointer already still on the row, did nothing. |
 
+### Audit 28: diagnostics
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | Errors and warnings in prose only | `editorError(code, message, { kind, cause })`, `isEditorError(error, code?)`, `logWarning(code, message)`; types `DiagnosticCode`, `EditorDiagnostic`, `EditorError`, `EditorErrorOptions` | A test, a log or an error boundary switches on a code, not on words that may change. |
+| all packages | `throw new Error(…)`, `new RangeError(…)`, `console.warn(…)` | the same classes, each with a `code` (`<package>/<what>`, 56 codes, listed in `api-conventions.md`); a warning ends with `[code]`; a completion source's failure is logged as `autocomplete/source-failed` with the source's error as its `cause` | Codes are API; messages aren't. `check-diagnostics` refuses an error or log without one and keeps the table current. |
+
 ## Kept
 
 | Package | Name | Reason |

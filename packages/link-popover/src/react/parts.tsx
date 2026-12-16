@@ -5,12 +5,13 @@ import { normalizeHref } from "@editor-components/extensions/link";
 import { mergeProps, useButton, useLink, useObjectRef, useTextField } from "react-aria";
 import { useLinkPopoverLabels } from "./labels";
 import type { UseLinkPopover } from "./use-link-popover";
+import { editorError } from "@editor-components/core";
 
 const PopoverContext = createContext<UseLinkPopover | null>(null);
 
 function usePopover(part: string): UseLinkPopover {
   const value = useContext(PopoverContext);
-  if (!value) throw new Error(`<LinkPopover.${part}> must be inside <LinkPopover.Root>.`);
+  if (!value) throw editorError("link-popover/outside-root", `<LinkPopover.${part}> must be inside <LinkPopover.Root>.`);
   return value;
 }
 

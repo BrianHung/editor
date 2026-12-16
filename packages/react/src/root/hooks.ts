@@ -1,10 +1,12 @@
 import {
   type Compartment,
   type Content,
+  type DiagnosticCode,
   type EditorMode,
   type Extension,
   changedMapping,
   filterDispatch,
+  logWarning,
   parseContent,
   resolveExtension,
   setMode,
@@ -69,7 +71,8 @@ export function useRebasingDispatch(store: Store, state: EditorState, listeners:
       const current = dispatched.before === prev.doc ? dispatched : rebaseTransaction(dispatched, applied.current, prev);
       if (!current) {
         if (process.env.NODE_ENV !== "production")
-          console.warn(
+          logWarning(
+            "react/transaction-dropped",
             "Editor.Root dropped a transaction made from a state it has moved past, which can't be rebased: it carries a plugin's own state for that older document (an undo does), or it was made from a state older than the one the view shows.",
           );
         return;
@@ -181,13 +184,13 @@ export function useModeProp(
  * Props a component reads once, as it mounts: a new value later (made in the render, say) is
  * ignored, which a reader can't tell, so it says so once, in development.
  */
-export function useReadOnce(props: Readonly<Record<string, unknown>>, message: string) {
+export function useReadOnce(props: Readonly<Record<string, unknown>>, code: DiagnosticCode, message: string) {
   const [first] = useState(props);
   const warned = useRef(false);
   useIsomorphicLayoutEffect(() => {
     if (process.env.NODE_ENV === "production" || warned.current) return;
     if (Object.keys(first).every((key) => first[key] === props[key])) return;
     warned.current = true;
-    console.warn(message);
+    logWarning(code, message);
   });
 }

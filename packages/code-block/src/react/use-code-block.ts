@@ -1,5 +1,6 @@
 import type { Node } from "prosemirror-model";
 import { createContext, useContext } from "react";
+import { editorError } from "@editor-components/core";
 
 /** A code block, as its header and preview read it. */
 export interface UseCodeBlock {
@@ -35,6 +36,6 @@ export const CodeBlockContext = createContext<UseCodeBlock | null>(null);
 /** The code block a header is in; for building your own header. */
 export function useCodeBlock(): UseCodeBlock {
   const context = useContext(CodeBlockContext);
-  if (!context) throw new Error("useCodeBlock must be inside a code block's header or preview.");
+  if (!context) throw editorError("code-block/outside-block", "useCodeBlock must be inside a code block's header or preview.");
   return context;
 }

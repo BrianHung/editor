@@ -1,4 +1,5 @@
 import type { Attrs, MarkType, Node, NodeType, Schema } from "prosemirror-model";
+import { editorError } from "@editor-components/core";
 
 /*
  * A node or mark type by name, for an extension's rules and commands to find a type it defines itself,
@@ -7,13 +8,23 @@ import type { Attrs, MarkType, Node, NodeType, Schema } from "prosemirror-model"
 
 export function nodeType(schema: Schema, name: string): NodeType {
   const type = schema.nodes[name];
-  if (!type) throw new RangeError(`The node "${name}" isn't in this editor's schema: add the extension that defines it to the editor's own extension.`);
+  if (!type)
+    throw editorError(
+      "extensions/not-in-schema",
+      `The node "${name}" isn't in this editor's schema: add the extension that defines it to the editor's own extension.`,
+      { kind: RangeError },
+    );
   return type;
 }
 
 export function markType(schema: Schema, name: string): MarkType {
   const type = schema.marks[name];
-  if (!type) throw new RangeError(`The mark "${name}" isn't in this editor's schema: add the extension that defines it to the editor's own extension.`);
+  if (!type)
+    throw editorError(
+      "extensions/not-in-schema",
+      `The mark "${name}" isn't in this editor's schema: add the extension that defines it to the editor's own extension.`,
+      { kind: RangeError },
+    );
   return type;
 }
 

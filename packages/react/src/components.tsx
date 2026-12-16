@@ -1,4 +1,4 @@
-import { type Extension, facets, union } from "@editor-components/core";
+import { editorError, type Extension, facets, union } from "@editor-components/core";
 import type { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { type ComponentType, createContext, forwardRef, useContext } from "react";
 
@@ -24,7 +24,7 @@ const NodeViewContext = createContext<NodeProps | null>(null);
  */
 export function useNodeProps(): NodeProps {
   const props = useContext(NodeViewContext);
-  if (!props) throw new Error("useNodeProps() is for a component inside a node view drawn by defineNodeComponents().");
+  if (!props) throw editorError("react/outside-node-view", "useNodeProps() is for a component inside a node view drawn by defineNodeComponents().");
   return props;
 }
 

@@ -1,16 +1,17 @@
 import {
-  skipHistory,
-  skipsHistory,
   addEffects,
   changedMapping,
   defineEffect,
+  editorError,
   type Effect,
   effectsIn,
   effectValues,
-  isUndoRedo,
   isRemoteTransaction,
+  isUndoRedo,
   type KeptPosition,
   positionFinderOf,
+  skipHistory,
+  skipsHistory,
   transactionListeners,
   type TransactionUpdate,
 } from "@editor-components/core";
@@ -79,7 +80,7 @@ interface Edit {
 /** `list[i]`, which the caller knows is there. */
 function item<T>(list: readonly T[], i: number): T {
   const value = list[i];
-  if (value === undefined) throw new RangeError(`No item at ${i}`);
+  if (value === undefined) throw editorError("comments/no-item", `No item at ${i}`, { kind: RangeError });
   return value;
 }
 
@@ -284,7 +285,8 @@ const comment = ({ id, from, to }: CommentAnchor): CommentRange => ({ id, from, 
 
 /** Throw a `RangeError` for an anchor outside `doc`, or one that ends before it starts. */
 function checkAnchor(doc: Node, { from, to }: CommentAnchor) {
-  if (from < 0 || to > doc.content.size || from > to) throw new RangeError(`Comment range ${from}-${to} is outside the document`);
+  if (from < 0 || to > doc.content.size || from > to)
+    throw editorError("comments/range-outside-doc", `Comment range ${from}-${to} is outside the document`, { kind: RangeError });
 }
 
 const same = (a: readonly CommentRange[], b: readonly CommentRange[]) =>

@@ -1,4 +1,4 @@
-import { defineFacet, type Extension, type Facet, facetValue } from "@editor-components/core";
+import { defineFacet, editorError, type Extension, type Facet, facetValue } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 
 /* The app's upload: where a block's file goes, and what gives back its URL. */
@@ -43,7 +43,10 @@ const readAsDataURL: MediaUpload = (file, { signal }) =>
     const abort = () => reader.abort();
     // The signal may outlive the read: let go of it once the read is over.
     reader.onloadend = () => signal.removeEventListener("abort", abort);
-    reader.onload = () => (typeof reader.result === "string" ? resolve({ src: reader.result }) : reject(new TypeError("Not read as a data: URL")));
+    reader.onload = () =>
+      typeof reader.result === "string"
+        ? resolve({ src: reader.result })
+        : reject(editorError("media/not-data-url", "Not read as a data: URL", { kind: TypeError }));
     reader.onerror = () => reject(reader.error);
     reader.onabort = () => reject(signal.reason);
     signal.addEventListener("abort", abort, { once: true });

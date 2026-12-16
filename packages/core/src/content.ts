@@ -1,6 +1,7 @@
 import { DOMParser, DOMSerializer, type Node, type Schema } from "prosemirror-model";
 import { htmlDocument } from "./html";
 import { leafText } from "./text";
+import { editorError } from "./diagnostic";
 
 /*
  * Documents in and out: a node from a node, its JSON or HTML, and a node as HTML or text.
@@ -12,7 +13,7 @@ export type Content = Node | Record<string, unknown> | string;
 const isNode = (content: Content): content is Node => typeof content === "object" && "nodeSize" in content && typeof content.nodeSize === "number";
 
 function dom(what: string): Document {
-  if (typeof document === "undefined") throw new Error(`${what} needs a DOM. On the server, pass the document as JSON instead.`);
+  if (typeof document === "undefined") throw editorError("core/no-dom", `${what} needs a DOM. On the server, pass the document as JSON instead.`);
   return document;
 }
 

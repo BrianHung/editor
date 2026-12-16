@@ -1,6 +1,6 @@
 import { alert } from "@mdit/plugin-alert";
 import { tasklist } from "@mdit/plugin-tasklist";
-import { facetValue } from "@editor-components/core";
+import { editorError, facetValue } from "@editor-components/core";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec } from "prosemirror-markdown";
 import { type Fragment, type Mark, type Node, type Schema, Slice } from "prosemirror-model";
@@ -370,7 +370,7 @@ const built = new WeakMap<readonly MarkdownRule[], Markdown>();
  */
 export function markdownOf(state: EditorState): Markdown {
   const rules = facetValue(state, markdownRules);
-  if (!rules.length) throw new Error("This editor has no Markdown rules. Add each package's define*Markdown() to its extension.");
+  if (!rules.length) throw editorError("markdown/no-rules", "This editor has no Markdown rules. Add each package's define*Markdown() to its extension.");
   let markdown = built.get(rules);
   if (!markdown || markdown.schema !== state.schema) built.set(rules, (markdown = new Markdown(state.schema, rules)));
   return markdown;

@@ -1,6 +1,7 @@
 import type { Plugin } from "prosemirror-state";
 import type { Schema } from "prosemirror-model";
 import type { Facet } from "./facet";
+import { editorError } from "./diagnostic";
 
 /** Extension priorities: a higher one's plugins, keys and nodes come first. */
 export const Priority = { lowest: 0, low: 1, default: 2, high: 3, highest: 4 } as const;
@@ -61,7 +62,7 @@ export function makeExtension<Nodes extends string = never, Marks extends string
 
 export function nodeOf(extension: Extension): ExtensionNode {
   const node = contents.get(extension);
-  if (!node) throw new TypeError("Not an extension: make one with a define* function, facet.of() or union().");
+  if (!node) throw editorError("core/not-an-extension", "Not an extension: make one with a define* function, facet.of() or union().", { kind: TypeError });
   return node;
 }
 

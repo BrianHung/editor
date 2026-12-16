@@ -4,6 +4,7 @@ import { type EffectType, effectValues } from "./effect";
 import type { Extension } from "./extension";
 import { defineFacet, facetValue } from "./facet";
 import { pluginViewOf, ViewPlugin } from "./plugin-view";
+import { editorError } from "./diagnostic";
 
 /** One dispatch a view showed, as a listener hears it: CodeMirror's `ViewUpdate`. */
 export interface TransactionUpdate {
@@ -142,7 +143,11 @@ export const transactionLog = new Plugin<Place>({
 /** Add a listener to a running view, returning its removal. */
 export function addTransactionListener(view: EditorView, listener: TransactionListener): () => void {
   const log = pluginViewOf(view, logs);
-  if (!log) throw new Error("addTransactionListener needs a state made with resolveExtension() or createState(), whose views tell of their transactions.");
+  if (!log)
+    throw editorError(
+      "core/no-transaction-log",
+      "addTransactionListener needs a state made with resolveExtension() or createState(), whose views tell of their transactions.",
+    );
   log.added.add(listener);
   return () => {
     log.added.delete(listener);

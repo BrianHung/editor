@@ -1,4 +1,4 @@
-import { isDOMNode } from "@editor-components/core";
+import { editorError, isDOMNode } from "@editor-components/core";
 import { bubbleMenuOf, toolbarFocusRequested } from "@editor-components/toolbar";
 import { type EditorState, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
@@ -66,7 +66,7 @@ export function useBubbleMenu({ shouldShow = textSelected }: UseBubbleMenuOption
   const mode = useMode();
   const { show, from, to } = useEditorState((state) => {
     const menu = bubbleMenuOf(state);
-    if (!menu) throw new Error("useBubbleMenu needs defineBubbleMenu() in the editor's extension.");
+    if (!menu) throw editorError("toolbar/missing-extension", "useBubbleMenu needs defineBubbleMenu() in the editor's extension.");
     return { show: shouldShow(state) && !menu.dismissed, from: state.selection.from, to: state.selection.to };
   }, shallowEqual);
 

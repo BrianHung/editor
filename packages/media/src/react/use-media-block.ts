@@ -1,4 +1,4 @@
-import { type Filled, isDOMNode } from "@editor-components/core";
+import { editorError, type Filled, isDOMNode } from "@editor-components/core";
 import {
   closeMediaPicker,
   type MediaAlign,
@@ -318,6 +318,6 @@ export const MediaBlockContext = createContext<UseMediaBlock | null>(null);
 /** The media block a part is in (inside `MediaBlock.Root`), for a part or a view of your own. */
 export function useMediaBlock(): UseMediaBlock {
   const value = useContext(MediaBlockContext);
-  if (!value) throw new Error("MediaBlock parts go inside <MediaBlock.Root>.");
+  if (!value) throw editorError("media/outside-root", "MediaBlock parts go inside <MediaBlock.Root>.");
   return value;
 }

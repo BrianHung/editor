@@ -1,4 +1,4 @@
-import { addEffects, type Filled, skipHistory } from "@editor-components/core";
+import { addEffects, editorError, type Filled, skipHistory } from "@editor-components/core";
 import type { EditorState, PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { Announcer } from "./announce";
@@ -112,7 +112,7 @@ export class CompletionView implements PluginView {
       answer.then(
         (result) => this.answered(query, [{ request, at, result }]),
         (error) => {
-          console.error(error);
+          console.error(editorError("autocomplete/source-failed", "A completion source's answer failed: the menu shows nothing for it.", { cause: error }));
           this.answered(query, [{ request, at, result: null }]);
         },
       );

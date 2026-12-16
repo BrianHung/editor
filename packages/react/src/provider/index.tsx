@@ -1,4 +1,4 @@
-import type { Compartment, Extension } from "@editor-components/core";
+import { type Compartment, editorError, type Extension } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useMemo, useState } from "react";
@@ -17,7 +17,10 @@ export interface ProviderProps {
 }
 
 const ownerAddsPlugins = () => {
-  throw new Error("Under <Editor.Provider>, the view's owner makes its plugins: put the extension in its state rather than adding it with useExtension.");
+  throw editorError(
+    "react/extension-under-provider",
+    "Under <Editor.Provider>, the view's owner makes its plugins: put the extension in its state rather than adding it with useExtension.",
+  );
 };
 
 /**

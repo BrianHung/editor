@@ -1,4 +1,4 @@
-import { getText } from "@editor-components/core";
+import { editorError, getText } from "@editor-components/core";
 import {
   attachmentsOf,
   type ComposerHandlers,
@@ -200,7 +200,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
 ) {
   const view = useEditorView();
   const defined = useEditorState((state) => !!composerOf(state));
-  if (!defined) throw new Error("Composer.Root: put defineComposer() in the editor's extension.");
+  if (!defined) throw editorError("composer/missing-extension", "Composer.Root: put defineComposer() in the editor's extension.");
   // What the box calls, connected once for each view: every handler is read from the latest props as it is called.
   const handlers = useLatest<ComposerHandlers>({ onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload });
   useIsomorphicLayoutEffect(() => (view ? connectComposer(view, latestHandlers(handlers)) : undefined), [view]);

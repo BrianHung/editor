@@ -1,4 +1,4 @@
-import { isDOMElement } from "@editor-components/core";
+import { editorError, isDOMElement } from "@editor-components/core";
 import {
   type Attachment as AttachmentValue,
   type AttachmentFile,
@@ -151,7 +151,7 @@ function nameOf(attachment: AttachmentValue, text: string | null | undefined): s
 /** The file of the `Composer.Attachment` it is in, and what can be done to it: for a part of your own. */
 export function useAttachment(): UseAttachment {
   const attachment = useContext(AttachmentContext);
-  if (!attachment) throw new Error("useAttachment: call it inside a Composer.Attachment.");
+  if (!attachment) throw editorError("composer/outside-attachment", "useAttachment: call it inside a Composer.Attachment.");
   const view = useEditorView();
   const file = useAttachmentFile(attachment);
   return useMemo(() => {
@@ -191,7 +191,7 @@ export interface AttachmentProps extends PartProps<"div"> {
 export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(function Attachment({ attachment: given, children, render, ...props }, ref) {
   const inherited = useContext(AttachmentContext);
   const attachment = given ?? inherited;
-  if (!attachment) throw new Error("Composer.Attachment: give it an attachment, or put it inside Composer.Attachments.");
+  if (!attachment) throw editorError("composer/no-attachment", "Composer.Attachment: give it an attachment, or put it inside Composer.Attachments.");
   const file = useAttachmentFile(attachment);
   return (
     <AttachmentContext.Provider value={attachment}>

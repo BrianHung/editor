@@ -1,5 +1,5 @@
 import { announce } from "@react-aria/live-announcer";
-import { defineKeymap, Priority, withPriority } from "@editor-components/core";
+import { defineKeymap, editorError, Priority, withPriority } from "@editor-components/core";
 import { type FindOptions, openFind } from "@editor-components/find";
 import { fieldKeyDown, Part, type PartProps, useEditorView, useExtension, useMergedRef } from "@editor-components/react";
 import { keydownHandler } from "prosemirror-keymap";
@@ -19,7 +19,7 @@ const FindContext = createContext<FindContextValue | null>(null);
 
 function useFindContext(part: string): FindContextValue {
   const value = useContext(FindContext);
-  if (!value) throw new Error(`<Find.${part}> must be inside <Find.Root>.`);
+  if (!value) throw editorError("find/outside-root", `<Find.${part}> must be inside <Find.Root>.`);
   return value;
 }
 

@@ -1,4 +1,4 @@
-import { type Content, setContent } from "@editor-components/core";
+import { type Content, editorError, logWarning, setContent } from "@editor-components/core";
 import {
   type Attachment,
   addAttachments,
@@ -110,7 +110,7 @@ export function useComposer(): UseComposer {
   const view = useEditorView();
   const run = useCommand();
   const defined = useEditorState((state) => !!composerOf(state));
-  if (!defined) throw new Error("useComposer: put defineComposer() in the editor's extension.");
+  if (!defined) throw editorError("composer/missing-extension", "useComposer: put defineComposer() in the editor's extension.");
   const empty = useEditorState(isComposerEmpty);
   const pending = useEditorState(isSending);
   const editing = useEditorState(isEditing);
@@ -137,7 +137,10 @@ export function useComposer(): UseComposer {
       canAttach,
       addFiles: (files: Iterable<File>) => {
         if (!canAttach && process.env.NODE_ENV !== "production")
-          console.warn("useComposer().addFiles: the box takes no files. Make its extension with defineComposer({ attachments: true }).");
+          logWarning(
+            "composer/no-attachments",
+            "useComposer().addFiles: the box takes no files. Make its extension with defineComposer({ attachments: true }).",
+          );
         return run(addAttachments(files));
       },
       removeAttachment: (id: string) => run(removeAttachment(id)),

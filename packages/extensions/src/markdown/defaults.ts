@@ -1,18 +1,19 @@
 import type { MarkSerializerSpec } from "@editor-components/markdown";
 import { defaultMarkdownSerializer } from "prosemirror-markdown";
 import type { Mark, Node } from "prosemirror-model";
+import { editorError } from "@editor-components/core";
 
 /* prosemirror-markdown's own writers, for the nodes and marks it has them for. */
 
 export function defaultNodeWriter(name: string) {
   const write = defaultMarkdownSerializer.nodes[name];
-  if (!write) throw new RangeError(`prosemirror-markdown has no writer for the node "${name}"`);
+  if (!write) throw editorError("extensions/no-markdown-writer", `prosemirror-markdown has no writer for the node "${name}"`, { kind: RangeError });
   return write;
 }
 
 export function defaultMarkWriter(name: string) {
   const write = defaultMarkdownSerializer.marks[name];
-  if (!write) throw new RangeError(`prosemirror-markdown has no writer for the mark "${name}"`);
+  if (!write) throw editorError("extensions/no-markdown-writer", `prosemirror-markdown has no writer for the mark "${name}"`, { kind: RangeError });
   return write;
 }
 

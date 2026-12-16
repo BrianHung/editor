@@ -1,6 +1,7 @@
 import { type Collaborator, collaboratorsOf } from "@editor-components/collaboration";
 import { useEditorState } from "@editor-components/react";
 import { samePeople } from "#internal";
+import { editorError } from "@editor-components/core";
 
 const sameList = (a: readonly Collaborator[] | null, b: readonly Collaborator[] | null) => a === b || (!!a && !!b && samePeople(a, b));
 
@@ -11,6 +12,10 @@ const sameList = (a: readonly Collaborator[] | null, b: readonly Collaborator[] 
  */
 export function useCollaborators(): readonly Collaborator[] {
   const list = useEditorState(collaboratorsOf, sameList);
-  if (!list) throw new Error("useCollaborators needs defineCollaborationCursors(), or a binding's cursors (defineYjsCursors), in the editor's extension.");
+  if (!list)
+    throw editorError(
+      "collaboration/missing-cursors",
+      "useCollaborators needs defineCollaborationCursors(), or a binding's cursors (defineYjsCursors), in the editor's extension.",
+    );
   return list;
 }

@@ -4,12 +4,13 @@ import { createContext, forwardRef, type ReactNode, useContext } from "react";
 import { mergeProps } from "react-aria";
 import { useTableControlsLabels } from "./labels";
 import type { UseTableControls } from "./use-table-controls";
+import { editorError } from "@editor-components/core";
 
 const Context = createContext<UseTableControls | null>(null);
 
 function useControls(part: string) {
   const context = useContext(Context);
-  if (!context) throw new Error(`<TableControls.${part}> must be inside <TableControls.Root>.`);
+  if (!context) throw editorError("table/outside-root", `<TableControls.${part}> must be inside <TableControls.Root>.`);
   return context;
 }
 
