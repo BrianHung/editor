@@ -281,7 +281,7 @@ const claudeMessage = () =>
       history: { groupWords: true },
     }),
     // A bare fence is highlighted as what it looks like, as Claude's is.
-    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, options: { theme: cssVariablesTheme }, guessLanguage }),
+    defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
   );
 
 /** A button's name under it, near-black in both modes, after 300ms; then the key that does the same, dimmed. */

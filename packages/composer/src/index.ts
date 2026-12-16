@@ -60,7 +60,13 @@ function takeFiles(files: File[], view: EditorView): boolean {
  * `editing`, `placeholder` and `streaming` are where the box starts; see `composerConfig` to change
  * them while it runs.
  */
-export function defineComposer({ attachments = false, placeholderDecoration = true, editing, placeholder, streaming }: ComposerOptions = {}): Extension {
+export function defineComposer({
+  attachments = false,
+  placeholderDecoration = true,
+  editing,
+  placeholder,
+  streaming,
+}: ComposerOptions = {}): Extension<never, never> {
   return union(
     // What `Composer.Root` swaps in from its props, ahead of the options here.
     rootSettings.of(union()),

@@ -5,6 +5,7 @@ import {
   type Effect,
   effectsIn,
   effectValues,
+  isHistoryTransaction,
   isRemoteTransaction,
   type KeptPosition,
   positionFinderOf,
@@ -12,7 +13,6 @@ import {
   type TransactionUpdate,
 } from "@editor-components/core";
 import type { Node, Slice } from "prosemirror-model";
-import { isHistoryTransaction } from "prosemirror-history";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
 import { type Mappable, Mapping, type Step, type StepMap } from "prosemirror-transform";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -174,7 +174,7 @@ function rebase(journal: Journal, anchors: readonly CommentRange[]): Journal {
 function record(journal: Journal, tr: Transaction, state: EditorState, before: readonly CommentRange[], after: readonly CommentRange[]): Journal {
   if (!tr.docChanged) return journal;
   // With no comments, an undo has no anchors to put back: nothing to keep, or rebase, as text is typed.
-  if (isHistoryTransaction(tr) || (!before.length && !after.length)) return emptyJournal;
+  if (isHistoryTransaction(tr, state) || (!before.length && !after.length)) return emptyJournal;
   const mine = tr.getMeta("addToHistory") !== false && !isRemoteTransaction(tr, state);
   if (!mine) {
     if (!journal.docs.length || journal.head !== tr.before) return emptyJournal;
@@ -390,8 +390,7 @@ function mapEnd(map: StepMap, [before, after]: [Node, Node], end: End, side: -1 
  * An undo or redo that puts back text deleted from under an end puts the end back (`mapEnd`), so a
  * comment comes back whole, orphaned or only cut short.
  */
-function mapComments(tr: Transaction, comments: readonly CommentRange[], cuts: ReadonlyMap<string, Cuts>) {
-  const history = isHistoryTransaction(tr);
+function mapComments(tr: Transaction, history: boolean, comments: readonly CommentRange[], cuts: ReadonlyMap<string, Cuts>) {
   const { maps } = changedMapping(tr);
   const nextCuts = new Map(cuts);
   let changed = false;
@@ -417,8 +416,9 @@ function mapComments(tr: Transaction, comments: readonly CommentRange[], cuts: R
 }
 
 /**
- * The anchors after another peer's change where the binding found their ends (`positionFinders`),
- * rather than where `changedMapping` mapped them: as a peer wrote it, not as a diff reads it.
+ * The anchors after a binding's change (another peer's, or its own undo) where the binding found
+ * their ends (`positionFinders`), rather than where `changedMapping` mapped them: as the change was
+ * written, not as a diff reads it.
  */
 function foundAgain(tr: Transaction, state: EditorState, before: readonly CommentRange[], mapped: readonly CommentRange[]): readonly CommentRange[] {
   const find = positionFinderOf(tr, state);
@@ -468,16 +468,18 @@ export function commentsPlugin(): Plugin<PluginState> {
     state: {
       init: () => ({ comments: [], active: null, decorations: DecorationSet.empty, cuts: new Map(), journal: emptyJournal }),
       apply(tr, prev, _old, state) {
-        const mapped = tr.docChanged ? mapComments(tr, prev.comments, prev.cuts) : { comments: prev.comments, cuts: prev.cuts, restored: false };
+        const history = isHistoryTransaction(tr, state);
+        const mapped = tr.docChanged ? mapComments(tr, history, prev.comments, prev.cuts) : { comments: prev.comments, cuts: prev.cuts, restored: false };
         let { comments, cuts, restored } = mapped;
-        if (tr.docChanged && isRemoteTransaction(tr, state)) {
+        // A binding's change, another peer's or its own undo: it found the ends again where it can.
+        if (tr.docChanged) {
           // Found again elsewhere, or orphaned: the mapped highlight is no longer where the anchor is.
           const again = foundAgain(tr, state, prev.comments, comments);
           if (again !== comments) restored = true;
           comments = again;
         }
         let journal = prev.journal;
-        const recalled = tr.docChanged && isHistoryTransaction(tr) ? recall(journal, tr, prev.comments, comments) : null;
+        const recalled = tr.docChanged && history ? recall(journal, tr, prev.comments, comments) : null;
         if (recalled) {
           journal = recalled.journal;
           if (recalled.comments.some((c, i) => c !== comments[i])) {

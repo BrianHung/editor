@@ -1,6 +1,15 @@
-import { definePlugin, type Extension, facetValue, keptPositions, positionFinders, remoteTransactions, union } from "@editor-components/core";
+import {
+  definePlugin,
+  type Extension,
+  facetValue,
+  historyTransactions,
+  keptPositions,
+  positionFinders,
+  remoteTransactions,
+  union,
+} from "@editor-components/core";
 import type { Node } from "prosemirror-model";
-import { type EditorState, Plugin } from "prosemirror-state";
+import { type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { absolutePositionToRelativePosition, relativePositionToAbsolutePosition, yCursorPlugin, ySyncPlugin, ySyncPluginKey } from "y-prosemirror";
 import type { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
@@ -11,14 +20,24 @@ import { presencePlugin } from "./presence";
 /** What y-prosemirror's `ySyncPlugin` takes besides the fragment. */
 export type YjsSyncOptions = NonNullable<Parameters<typeof ySyncPlugin>[1]>;
 
+/** What y-prosemirror says of a transaction its sync plugin dispatched. */
+interface YjsChange {
+  isChangeOrigin?: boolean;
+  isUndoRedoOperation?: boolean;
+}
+
 /**
  * y-prosemirror's `ySyncPlugin` on `fragment`, with what it brings in from other peers known as
- * theirs (`isRemoteTransaction`).
+ * theirs (`isRemoteTransaction`). Its own undo and redo (`yUndoPlugin`), which it applies as it
+ * applies a peer's change, is this editor's edit, an undo (`isHistoryTransaction`), as Yjs's
+ * `UndoManager` origin says and y-prosemirror marks it.
  */
-export function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension {
+export function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions): Extension<never, never> {
+  const changeOf = (tr: Transaction): YjsChange | undefined => tr.getMeta(ySyncPluginKey);
   return union(
     definePlugin(ySyncPlugin(fragment, options)),
-    remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
+    remoteTransactions.of((tr) => changeOf(tr)?.isChangeOrigin === true && !changeOf(tr)?.isUndoRedoOperation),
+    historyTransactions.of((tr) => changeOf(tr)?.isChangeOrigin === true && changeOf(tr)?.isUndoRedoOperation === true),
   );
 }
 
@@ -64,7 +83,7 @@ function othersIn(awareness: Awareness): Awareness {
  * Other people's cursors from a Yjs awareness, through y-prosemirror's `yCursorPlugin` drawing this
  * package's carets.
  */
-export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension {
+export function defineYjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: YjsCursorsOptions): Extension<never, never> {
   const activity = new Activity(idleAfter);
   // y-prosemirror builds a caret with no view to hand: in the document of the view it draws in, which
   // the presence below remembers (it draws once the view has made its binding).
@@ -154,7 +173,7 @@ function relativeOf(binding: Binding, pos: number, assoc: -1 | 1): Y.RelativePos
  * and back inside text an undo puts back, which Yjs follows to the restored copy. Put it after
  * `defineYjsSync`.
  */
-export function defineYjsPositions(): Extension {
+export function defineYjsPositions(): Extension<never, never> {
   // By document: a change's plugins see the state being made, where the binding's own state isn't yet.
   const kept = new WeakMap<Node, Kept>();
   const last = new WeakMap<Binding, Kept>();

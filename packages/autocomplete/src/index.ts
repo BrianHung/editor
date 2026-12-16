@@ -27,7 +27,7 @@ export type { Completion, CompletionResult, CompletionSection, CompletionSource,
 // The plugin, which editors of one configuration may share, reading its sources and options from the state, and the
 // open list's keys. Both go before any other Enter, Tab or arrow, so a source added later (a menu's
 // own, with `useExtension`) still picks with Enter in a box where Enter sends.
-const plugin: Extension = withPriority(
+const plugin: Extension<never, never> = withPriority(
   union(
     definePlugin(() => autocompletePlugin((state) => ({ sources: facetValue(state, completionSources), ...facetValue(state, config) }))),
     ...Object.values(completionKeys).map((command) => command.keymap),
@@ -49,6 +49,6 @@ export const completionSources = defineFacet<CompletionSource>({ name: "completi
  * (an option with a `submenu` shows it in the list's place), Escape closes for the rest of the word,
  * and ⌃Space asks for completions where the cursor is: `completionKeys`, named commands to rebind.
  */
-export function defineAutocomplete({ sources = [], ...options }: AutocompleteOptions = {}): Extension {
+export function defineAutocomplete({ sources = [], ...options }: AutocompleteOptions = {}): Extension<never, never> {
   return union(config.of(options), plugin, ...sources.map((source) => completionSources.of(source)));
 }

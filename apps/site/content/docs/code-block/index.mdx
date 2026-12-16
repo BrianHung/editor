@@ -78,7 +78,7 @@ import { CodeHeader, CodeLanguageMenu } from "@/components/ui/code-language-menu
 const extension = union(
   defineBasicExtension(),
   defineCodeBlockViews({ header: CodeHeader }),
-  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, options: { theme: cssVariablesTheme } }),
+  defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme }),
 );
 ```
 

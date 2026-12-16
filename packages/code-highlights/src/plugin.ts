@@ -4,15 +4,15 @@ import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction 
 import { DecorationSet, type EditorView } from "prosemirror-view";
 import { blockOf, highlight, isRoot, languageOf, paint, type Redraw, settle, type Theme, themeOf, unhighlight, unpaint } from "./draw";
 import { codeBlocks, codeBlocksTouched } from "./lines";
-import type { CodeHighlightsOptions, Highlights, HighlightsOptions } from "./options";
-import { defaultOptions, painter, type Tokens } from "./themes";
+import type { CodeHighlighter, CodeHighlightsOptions, HighlightsOptions } from "./options";
+import { optionsFor, painter, type Tokens } from "./themes";
 import { type Block, Tokenizers } from "./tokenizers";
 
 interface HighlightState {
   /** The token decorations, and a node decoration per highlighted block carrying its `Block`. */
   decorations: DecorationSet;
   /** Pierre, once it is here. */
-  pierre: Highlights | null;
+  pierre: CodeHighlighter | null;
   /** Null until Pierre or a language's tokens are here. */
   theme: Theme | null;
   /** While Pierre isn't here: the languages of the code blocks, for `loadLanguage`. */
@@ -30,14 +30,14 @@ interface HighlightState {
 
 const key = new PluginKey<HighlightState>("code-highlights");
 /** Pierre has loaded: highlight every block with it. */
-const loadedEffect = defineEffect<Highlights>();
+const loadedEffect = defineEffect<CodeHighlighter>();
 /** A language's tokens came before Pierre, with the options they were made with: paint its blocks. */
 const paintEffect = defineEffect<{ language: string; tokens: Tokens; options: HighlightsOptions }>();
 
 function init(doc: Node, config: CodeHighlightsOptions, tokenizers = new Tokenizers()): HighlightState {
-  const { highlights, options, guessLanguage: guess } = config;
+  const { highlights, theme, guessLanguage: guess } = config;
   if (typeof highlights !== "function") {
-    const highlighter = { pierre: highlights, theme: themeOf(highlights, options ?? defaultOptions(highlights)), tokenizers, guess };
+    const highlighter = { pierre: highlights, theme: themeOf(highlights, optionsFor(theme, highlights)), tokenizers, guess };
     const redraw: Redraw = { decorations: DecorationSet.empty, remove: [], add: [] };
     codeBlocks(doc, (node, pos) => highlight(highlighter, node, pos, null, redraw));
     return {
@@ -68,13 +68,13 @@ function reconfigured(doc: Node, value: HighlightState, config: CodeHighlightsOp
 
 function apply(tr: Transaction, previous: HighlightState, config: CodeHighlightsOptions): HighlightState {
   const value = previous.config === config ? previous : reconfigured(tr.before, previous, config);
-  const { options, guessLanguage: guess } = config;
+  const { guessLanguage: guess } = config;
   let { pierre, theme } = value;
   const painted: { language: string; tokens: Tokens }[] = [];
   for (const effect of effectsIn(tr)) {
     if (effect.is(loadedEffect)) {
       pierre ??= effect.value;
-      theme ??= themeOf(effect.value, options ?? defaultOptions(effect.value));
+      theme ??= themeOf(effect.value, optionsFor(config.theme, effect.value));
     } else if (effect.is(paintEffect)) {
       theme ??= themeOf(effect.value.tokens, effect.value.options);
       painted.push(effect.value);
@@ -120,12 +120,12 @@ function release(state: HighlightState, all = false) {
  * each language's painter, whose failure stands, its blocks staying plain until Pierre loads.
  */
 export class Loader {
-  private pierre: Promise<Highlights> | null = null;
+  private pierre: Promise<CodeHighlighter> | null = null;
   private painters = new Map<string, ReturnType<typeof painter>>();
 
   constructor(readonly options: CodeHighlightsOptions) {}
 
-  loadPierre(): Promise<Highlights> {
+  loadPierre(): Promise<CodeHighlighter> {
     const { highlights } = this.options;
     if (typeof highlights !== "function") return Promise.resolve(highlights);
     if (!this.pierre) {
@@ -140,7 +140,7 @@ export class Loader {
 
   painter(language: string, load: NonNullable<CodeHighlightsOptions["loadLanguage"]>): ReturnType<typeof painter> {
     let made = this.painters.get(language);
-    if (!made) this.painters.set(language, (made = painter(language, load, this.options.options)));
+    if (!made) this.painters.set(language, (made = painter(language, load, this.options.theme)));
     return made;
   }
 }

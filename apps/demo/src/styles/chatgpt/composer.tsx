@@ -127,7 +127,7 @@ export function ChatGPTComposer({
         code: { indentUnit: "\t", pasteFromEditor: "lines", leaveOnClosingFence: true, leaveOnTripleEnter: false },
       }),
       // A fence names no language here: the code is highlighted as what it looks like.
-      defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, options: { theme: cssVariablesTheme }, guessLanguage }),
+      defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
     );
   });
 

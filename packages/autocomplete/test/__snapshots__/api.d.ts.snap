@@ -124,7 +124,7 @@ declare const completionKeys: {
 };
 declare function autocompleteOf(state: EditorState): AutocompleteState | null;
 declare const completionSources: _editor_components_core.Facet<CompletionSource, readonly CompletionSource[]>;
-declare function defineAutocomplete({ sources, ...options }?: AutocompleteOptions): Extension;
+declare function defineAutocomplete({ sources, ...options }?: AutocompleteOptions): Extension<never, never>;
 export { type AnnouncedList, type AutocompleteOptions, type AutocompleteState, type Completion, type CompletionAnnouncements, CompletionContext, type CompletionListOptions, type CompletionOption, type CompletionResult, type CompletionSection, type CompletionSource, type LabelMatch, type LabelMatchRanges, acceptCompletion, acceptCompletionAt, autocompleteOf, closeCompletion, completionKeys, completionOptionId, completionSources, defineAutocomplete, highlightCompletion, matchKeyword, matchLabel, openCompletion, openCompletionWith, setCompletionList };
 
 // ./react

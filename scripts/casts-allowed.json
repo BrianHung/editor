@@ -63,5 +63,15 @@
     "file": "packages/react/src/untracked-input.ts",
     "code": "view as unknown as Internals",
     "why": "`internalsOf`: prosemirror-view keeps its DOM observer and selection writer out of its types; an edit the browser made without `beforeinput` is read with the observer, with the selection writer held still, as react-prosemirror reads a composition."
+  },
+  {
+    "file": "packages/review/src/suggest.ts",
+    "code": "tr as unknown as { meta: Record<string, unknown> }",
+    "why": "`metaOf`: a transaction's metadata is private and can't be listed; the suggest mode's record of blocks replaced is a new transaction over the old document and carries the edit's metadata over, as prosemirror-suggest-changes does for its own record."
+  },
+  {
+    "file": "packages/markdown/src/markdown.ts",
+    "code": "parser as unknown as { tokenHandlers: Record<string, TokenHandler> }",
+    "why": "`handlersOf`: a `MarkdownParser`'s token handlers, which prosemirror-markdown's types leave out (`@internal`); `restoreExcludedMarks` wraps a mark's so closing it puts back the marks it excluded."
   }
 ]

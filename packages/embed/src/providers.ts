@@ -103,12 +103,17 @@ export function frameSandbox(provider: EmbedProvider, { sameOrigin }: { sameOrig
   return provider.sandbox.filter((token) => /^allow-[a-z-]+$/.test(token) && !NEVER.test(token) && !(sameOrigin && token === "allow-same-origin")).join(" ");
 }
 
-/** The attributes of a frame for a resolved link, with its sandbox, `allow`, lazy loading and referrer policy. */
+/**
+ * The attributes of a frame for a resolved link, with its sandbox, `allow`, lazy loading and
+ * referrer policy. A page whose origin isn't known (`null`: drawn on a server) is taken for the
+ * frame's own, as the schema's `toDOM` takes it, so the frame never gets `allow-same-origin` beside
+ * `allow-scripts` there.
+ */
 export function embedFrameAttrs(
   embed: Pick<ResolvedEmbed, "src" | "provider">,
   pageOrigin: string | null = typeof location === "undefined" ? null : location.origin,
 ) {
-  const sameOrigin = pageOrigin !== null && new URL(embed.src).origin === pageOrigin;
+  const sameOrigin = pageOrigin === null || new URL(embed.src).origin === pageOrigin;
   return {
     src: embed.src,
     sandbox: frameSandbox(embed.provider, { sameOrigin }),

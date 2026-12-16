@@ -23,6 +23,19 @@ export interface FileDropOptions {
 /** Takes files pasted or dropped and returns true, or returns false to leave them to the next handler and then to the editor. */
 export type FileHandler<Options> = (options: Options) => boolean;
 
+/**
+ * Whether the clipboard's files are only a picture of the text it holds as HTML: Word, Excel,
+ * PowerPoint and Numbers on macOS put a PNG of the copied text beside it, which Chrome lists as a
+ * file. HTML with text and no image is what was copied, so it is pasted as text.
+ */
+function isPictureOfText(view: EditorView, data: DataTransfer | null): boolean {
+  const html = data?.getData("text/html");
+  const Parser = view.dom.ownerDocument.defaultView?.DOMParser;
+  if (!html || !Parser) return false;
+  const { body } = new Parser().parseFromString(html, "text/html");
+  return !!body.textContent?.trim() && !body.querySelector("img");
+}
+
 /** One plugin for both facets: it asks the handlers in priority order, first one to take the files wins. */
 const filesPlugin: Extension<never, never> = definePlugin(
   () =>
@@ -30,7 +43,8 @@ const filesPlugin: Extension<never, never> = definePlugin(
       props: {
         handlePaste(view, event) {
           const files = Array.from(event.clipboardData?.files ?? []);
-          return !!files.length && facetValue(view.state, filePasteHandlers).some((handle) => handle({ view, event, files }));
+          if (!files.length || isPictureOfText(view, event.clipboardData)) return false;
+          return facetValue(view.state, filePasteHandlers).some((handle) => handle({ view, event, files }));
         },
         handleDrop(view, event, _slice, moved) {
           const files = Array.from(event.dataTransfer?.files ?? []);

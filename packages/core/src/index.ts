@@ -41,7 +41,17 @@ export { type CreateStateOptions, createState, setContent } from "./state";
 export { dispatchTransaction, filterDispatch } from "./dispatch";
 export { sequence } from "./transaction";
 export { changedMapping, changedRanges } from "./changes";
-export { positionFinders, isRemoteTransaction, type KeptPosition, keptPositions, remoteEffect, positionFinderOf, remoteTransactions } from "./remote";
+export {
+  historyTransactions,
+  isHistoryTransaction,
+  positionFinders,
+  isRemoteTransaction,
+  type KeptPosition,
+  keptPositions,
+  remoteEffect,
+  positionFinderOf,
+  remoteTransactions,
+} from "./remote";
 export { type Components, resolveExtension, type ResolveExtensionOptions, type ResolvedExtension } from "./resolve";
 export {
   ariaKeyShortcuts,

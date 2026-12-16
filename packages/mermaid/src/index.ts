@@ -89,8 +89,10 @@ let renders = 0;
  * level, so a diagram's labels can't hold script or links that run it.
  */
 export function renderMermaid(code: string, { load = () => import("mermaid"), theme = "default", signal }: RenderMermaidOptions = {}): Promise<MermaidResult> {
+  let started = false;
   const run = async (): Promise<MermaidResult> => {
     signal?.throwIfAborted();
+    started = true;
     if (!code.trim()) return { error: "Empty diagram" };
     const id = `editor-mermaid-${++renders}`;
     try {
@@ -106,9 +108,16 @@ export function renderMermaid(code: string, { load = () => import("mermaid"), th
       document.getElementById(`d${id}`)?.remove();
     }
   };
-  const result = queue.then(run, run);
-  queue = result;
-  return result;
+  const turn = queue.then(run, run);
+  queue = turn;
+  if (!signal) return turn;
+  // Aborted while it waits, it rejects at once, not when its turn comes behind a render that may never end.
+  return new Promise((resolve, reject) => {
+    const abort = () => !started && reject(signal.reason);
+    if (signal.aborted) abort();
+    else signal.addEventListener("abort", abort, { once: true });
+    turn.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+  });
 }
 
 /** How far a diagram zooms when expanded: from half to four times the size that fits, a half at a time. */

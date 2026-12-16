@@ -1,6 +1,5 @@
 import type * as Pierre from "@pierre/highlights";
-import type { Theme } from "@pierre/highlights";
-import { type CodeHighlightsOptions, type Highlights, type HighlightsOptions, withLanguage } from "./options";
+import { type CodeHighlightsOptions, type CodeTheme, type HighlightsOptions, optionsOf, type WithDefaultThemes, withLanguage } from "./options";
 
 /* The themes: Pierre's two by default, or every color a `--editor-code-*` variable. */
 
@@ -11,9 +10,9 @@ export type Tokens = (code: string, language: string) => Pierre.TokensResult;
 export async function painter(
   name: string,
   load: NonNullable<CodeHighlightsOptions["loadLanguage"]>,
-  given: HighlightsOptions | undefined,
+  theme: CodeHighlightsOptions["theme"],
 ): Promise<{ tokens: Tokens; options: HighlightsOptions }> {
-  const [core, module, options] = await Promise.all([import("@pierre/highlights/core"), load(name), given ?? pierreThemes()]);
+  const [core, module, options] = await Promise.all([import("@pierre/highlights/core"), load(name), theme ? optionsOf(theme) : pierreThemes()]);
   const language = "default" in module ? module.default : module;
   const themes = options.theme ? [options.theme] : Object.values(options.themes);
   const highlighter = await core.createHighlighter({ langs: [language], themes });
@@ -30,10 +29,14 @@ async function pierreThemes(): Promise<HighlightsOptions> {
 }
 
 /** Pierre Light and Pierre Dark in one `light-dark()` color, or the CSS variables for a module without them. */
-export function defaultOptions({ pierreLight, pierreDark }: Pick<Highlights, "pierreLight" | "pierreDark">): HighlightsOptions {
+function defaultOptions({ pierreLight, pierreDark }: Pick<WithDefaultThemes, "pierreLight" | "pierreDark">): HighlightsOptions {
   if (!pierreLight || !pierreDark) return { theme: cssVariablesTheme };
-  return { themes: { light: pierreLight, dark: pierreDark }, defaultColor: "light-dark()" };
+  return optionsOf({ light: pierreLight, dark: pierreDark });
 }
+
+/** The options to highlight with `module`: `theme`'s, or else the module's own themes. */
+export const optionsFor = (theme: CodeHighlightsOptions["theme"], module: WithDefaultThemes): HighlightsOptions =>
+  theme ? optionsOf(theme) : defaultOptions(module);
 
 /**
  * Each token's color, as the `--editor-code-*` variable it reads, and the color it falls back to
@@ -116,7 +119,7 @@ const scopes: [scope: string, token: Scope][] = [
  * `codeTokens`. Set the variables on any ancestor of the editor to restyle its code, per editor or
  * per color scheme, with no re-highlight.
  */
-export const cssVariablesTheme: Theme = {
+export const cssVariablesTheme: CodeTheme = {
   name: "Editor code tokens",
   appearance: "light",
   cssVariables: { prefix: "--editor-code-", defaults: codeTokens },

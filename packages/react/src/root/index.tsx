@@ -163,15 +163,14 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
       const tr = filterDispatch(prev, current);
       if (!tr) return;
       // A transaction made from the view's state, which can be older than the newest, carries that
-      // state's selection. One that leaves the selection alone keeps the newest instead, so a caret
-      // the arrows just moved doesn't go back.
+      // state's selection and stored marks. One that leaves the selection alone keeps the newest
+      // instead, so a caret the arrows just moved doesn't go back, and the newest stored marks, as it
+      // would have, unless it set its own or changed the text: ⌘B on a caret stays on.
       if (!tr.selectionSet) {
         const selection = prev.selection.map(tr.doc, changedMapping(tr));
-        if (!selection.eq(tr.selection)) {
-          // And the newest stored marks, as it would have, unless it set its own or changed the text.
-          const marks = tr.storedMarksSet ? tr.storedMarks : tr.docChanged ? null : prev.storedMarks;
-          tr.setSelection(selection).setStoredMarks(marks);
-        }
+        const marks = tr.storedMarksSet ? tr.storedMarks : tr.docChanged ? null : prev.storedMarks;
+        if (!selection.eq(tr.selection)) tr.setSelection(selection).setStoredMarks(marks);
+        else if (marks !== tr.storedMarks) tr.setStoredMarks(marks);
       }
       commit(this, prev, tr);
     },

@@ -47,16 +47,16 @@ There are two ways to color code: with a theme object in JavaScript, or with CSS
 
 By default each token gets Pierre Light and Pierre Dark in one `light-dark()` color, so the page's `color-scheme` picks one and switching needs no re-highlight. They load with the first language, or with `highlights`.
 
-Any Pierre or Shiki-compatible theme works. `options` go to Pierre as they are:
+`theme` takes any theme `@pierre/highlights` exports (Zed's format), or a light and a dark one in one `light-dark()` color:
 
 ```ts
 import { githubDark, githubLight } from "@pierre/highlights";
 
-defineCodeHighlights({ highlights, options: { theme: githubDark } });
-defineCodeHighlights({ highlights, options: { themes: { light: githubLight, dark: githubDark }, defaultColor: "light-dark()" } });
+defineCodeHighlights({ highlights, theme: githubDark });
+defineCodeHighlights({ highlights, theme: { light: githubLight, dark: githubDark } });
 ```
 
-With `defaultColor: false`, tokens get `--hls-light` and `--hls-dark` to choose between in your CSS. A theme is set when the editor is created; changing it means creating the extension again.
+A theme is set when the editor is created; changing it means creating the extension again.
 
 ### CSS variables
 
@@ -65,7 +65,7 @@ With `defaultColor: false`, tokens get `--hls-light` and `--hls-dark` to choose 
 ```ts
 import { cssVariablesTheme, defineCodeHighlights } from "@editor-components/code-highlights";
 
-defineCodeHighlights({ highlights, options: { theme: cssVariablesTheme } });
+defineCodeHighlights({ highlights, theme: cssVariablesTheme });
 ```
 
 Set the variables on the editor or any ancestor. A class restyles one editor, with no re-highlight:

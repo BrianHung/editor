@@ -18,6 +18,7 @@ export function connectComposer(view: EditorView, handlers: ComposerHandlers): (
   const composer = composerViewOf(view);
   if (!composer) return () => {};
   composer.handlers = handlers;
+  composer.resume();
   return () => {
     if (composer.handlers === handlers) composer.handlers = null;
   };
