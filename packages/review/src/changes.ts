@@ -1,7 +1,8 @@
 import { sequence } from "@editor-components/core";
 import { closeHistory } from "prosemirror-history";
 import { type Command, type EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
-import { acceptDiff, acceptDiffs, rejectDiff, rejectDiffs, reviewOf, withCurrent } from "./review";
+import { acceptDiff, acceptDiffs, rejectDiff, rejectDiffs } from "./commands";
+import { reviewOf, withCurrent } from "./review";
 import { acceptSuggestion, acceptSuggestions, rejectSuggestion, rejectSuggestions, suggestionsIn } from "./suggest";
 
 /**

@@ -4,7 +4,8 @@ import { InputRule } from "prosemirror-inputrules";
 import { Fragment, type Node, NodeRange } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, TextSelection, type Transaction } from "prosemirror-state";
 import { liftTarget } from "prosemirror-transform";
-import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
+import type { ToggleLabels } from "../toggle-list/fold";
+import { defineFolding } from "../toggle-list/fold-plugin";
 
 // Folding is the same as a toggle list's, read and run from here too.
 export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "../toggle-list/fold";

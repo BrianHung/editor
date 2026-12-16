@@ -3,7 +3,8 @@ import { blockTypes, turnInto } from "../block-types";
 import type { Command } from "prosemirror-state";
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { isItemOf, toggleList } from "../utils/list";
-import { defineFolding, type ToggleLabels } from "./fold";
+import type { ToggleLabels } from "./fold";
+import { defineFolding } from "./fold-plugin";
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
 

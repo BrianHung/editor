@@ -38,11 +38,6 @@
       "why": "The component tokens, one table: each a line, data rather than code."
     },
     {
-      "file": "packages/comments/src/comments.ts",
-      "lines": 650,
-      "why": "Not split yet."
-    },
-    {
       "file": "apps/demo/registry/message-composer.tsx",
       "lines": 530,
       "why": "Not split yet."
@@ -58,21 +53,6 @@
       "why": "Not split yet."
     },
     {
-      "file": "packages/review/src/review.ts",
-      "lines": 503,
-      "why": "Not split yet."
-    },
-    {
-      "file": "packages/extensions/src/toggle-list/fold.ts",
-      "lines": 492,
-      "why": "Not split yet."
-    },
-    {
-      "file": "packages/extensions/src/block-types/turn-into.ts",
-      "lines": 479,
-      "why": "Not split yet."
-    },
-    {
       "file": "apps/demo/registry/media-controls.tsx",
       "lines": 471,
       "why": "Not split yet."
@@ -81,11 +61,6 @@
       "file": "packages/code-highlights/src/languages.ts",
       "lines": 462,
       "why": "The languages a code block knows, one table: each an entry, data rather than code."
-    },
-    {
-      "file": "packages/math/src/editing.ts",
-      "lines": 449,
-      "why": "Not split yet."
     },
     {
       "file": "apps/demo/registry/block-menu-sections.tsx",
@@ -103,22 +78,7 @@
       "why": "Not split yet."
     },
     {
-      "file": "packages/markdown/src/markdown.ts",
-      "lines": 427,
-      "why": "Not split yet."
-    },
-    {
-      "file": "packages/review/src/suggest/record.ts",
-      "lines": 419,
-      "why": "Not split yet."
-    },
-    {
       "file": "packages/composer/src/react/attachments.tsx",
-      "lines": 411,
-      "why": "Not split yet."
-    },
-    {
-      "file": "packages/mentions/src/dates/dates.ts",
       "lines": 411,
       "why": "Not split yet."
     },

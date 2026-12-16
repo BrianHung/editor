@@ -21,7 +21,8 @@ import { indentList, outdentList, withFlatList } from "./commands";
 import { InputRule } from "prosemirror-inputrules";
 import type { Command, EditorState } from "prosemirror-state";
 import type { ChecklistLabels } from "../checklist";
-import { defineFolding, type ToggleLabels } from "../toggle-list/fold";
+import type { ToggleLabels } from "../toggle-list/fold";
+import { defineFolding } from "../toggle-list/fold-plugin";
 
 // Folding is the same as a toggle list's, read and run from here too.
 export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "../toggle-list/fold";

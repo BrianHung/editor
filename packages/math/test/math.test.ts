@@ -18,7 +18,7 @@ import {
   openMathAt,
   setMathSource,
 } from "../src";
-import { mathClipboardText } from "../src/editing";
+import { mathClipboardText } from "../src/clipboard";
 import { deleteCodeBlock, setCodeLanguage } from "@editor-components/code-block";
 
 let current: ReturnType<typeof setup> | undefined;

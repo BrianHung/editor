@@ -6,20 +6,17 @@ import { datePickerPlugin, insertToday } from "./picker";
 export {
   type DateFormat,
   type DateOptions,
-  type DateSuggestion,
   type DateValue,
   dateFormats,
   dateLabel,
-  dateSuggestions,
   dayAndTime,
-  firstDayOfWeek,
   formatDateRange,
   formatLongDate,
   fromISODate,
   isDateFormat,
   toISODate,
-  type Weekday,
 } from "./dates";
+export { type DateSuggestion, dateSuggestions, firstDayOfWeek, type Weekday } from "./parse";
 export { mentionLocaleOf } from "./locale";
 export {
   closeDatePicker,

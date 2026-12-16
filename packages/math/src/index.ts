@@ -14,18 +14,9 @@ import {
 import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
 import { Plugin } from "prosemirror-state";
 import { insertMathBlock, mathInlineFromSelection } from "./commands";
-import {
-  closeMath,
-  type MathEditMode,
-  mathArrow,
-  mathClipboardPlugin,
-  mathDelete,
-  mathEditingPlugin,
-  mathEnter,
-  mathNewline,
-  mathSelectAll,
-  undoMathRule,
-} from "./editing";
+import { closeMath, type MathEditMode, mathEditingPlugin } from "./editing";
+import { mathArrow, mathDelete, mathEnter, mathNewline, mathSelectAll, undoMathRule } from "./keys";
+import { mathClipboardPlugin } from "./clipboard";
 import { blockMathOnEnter, blockMathRule, inlineMathRules } from "./rules";
 import { isDisplayed, mathBlockSpec, mathInlineSpec, texOf } from "./schema";
 
