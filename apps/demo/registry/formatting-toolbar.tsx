@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { clearFormatting, defineCommand, isActive, type NamedCommand, Priority } from "@editor-components/core";
+import { clearFormatting, defineCommand, isActive, isDOMElement, type NamedCommand, Priority } from "@editor-components/core";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { toggleBlockquote } from "@editor-components/extensions/blockquote";
 import { toggleBulletList, toggleOrderedList } from "@editor-components/extensions/list";
@@ -14,7 +14,7 @@ import { setCodeBlock } from "@editor-components/code-block";
 import { editLink } from "@editor-components/link-popover";
 import { type Palette, toggleHighlight } from "@editor-components/extensions/color";
 import { insertMathInline } from "@editor-components/math";
-import { useEditorState, useEditorView, useExtension, useMode, usePortalContainer } from "@editor-components/react";
+import { useEditorState, useEditorView, useExtension, useMergedRef, useMode, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
 import { bubbleMenuOf, defineBubbleMenu } from "@editor-components/toolbar";
 import { Toolbar, useBubbleMenu } from "@editor-components/toolbar/react";
 import type { Command, EditorState } from "prosemirror-state";
@@ -26,8 +26,10 @@ import {
   forwardRef,
   type ReactElement,
   type ReactNode,
+  useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -366,11 +368,13 @@ export interface BubbleToolbarProps {
   className?: string | undefined;
   /**
    * After the selection (the default): below where it ends, `offset` from its end on both axes, so it never
-   * covers the line above. Or centered over the selection. On a phone it docks at the foot of the
-   * screen, above the keyboard, either way.
+   * covers the line above. Or centered over the selection (`above`). Or `beside` the text column,
+   * `offset` right of it and level with the selection's first line, where what the text scrolls in
+   * has room for it, and after the selection where it hasn't. On a phone it docks at the foot of the
+   * screen, above the keyboard, whichever.
    */
-  placement?: "after" | "above" | undefined;
-  /** How far from the selection, in pixels. Default 16 after, 8 above. */
+  placement?: "after" | "above" | "beside" | undefined;
+  /** How far from the selection, or beside the column from it, in pixels. Default 16 after and beside, 8 above. */
   offset?: number | undefined;
   /** The marks to offer, in order; those the schema lacks are left out. */
   marks?: string[] | undefined;
@@ -443,6 +447,41 @@ export function BubbleToolbar(props: BubbleToolbarProps) {
   return ready ? <Bubble {...props} /> : null;
 }
 
+/**
+ * Where a toolbar `beside` the text column goes: a line at the column's end, level with the
+ * selection, while what the text scrolls in has room for the toolbar after it; else null. The column
+ * ends where the top-level block the selection starts in does.
+ */
+function useBesideColumn(active: boolean, selection: VirtualAnchor | null, popup: HTMLElement | null, gap: number): VirtualAnchor | null {
+  const view = useEditorView();
+  const [fits, setFits] = useState(false);
+  const columnEnd = useCallback(() => {
+    if (!view) return 0;
+    const { $from } = view.state.selection;
+    const block = $from.depth ? view.nodeDOM($from.before(1)) : null;
+    return (isDOMElement(block) ? block : view.dom).getBoundingClientRect().right;
+  }, [view]);
+  useLayoutEffect(() => {
+    // Again for each selection: it may start in a block whose column ends elsewhere.
+    if (!active || !view || !popup || !selection) return;
+    const room = (scrollerOf(view.dom)?.getBoundingClientRect().right ?? document.documentElement.clientWidth) - columnEnd();
+    setFits(room >= gap + popup.offsetWidth);
+  }, [active, view, popup, selection, gap, columnEnd]);
+  return useMemo(
+    () =>
+      active && fits && selection
+        ? {
+            ...selection,
+            getBoundingClientRect: () => {
+              const line = selection.getBoundingClientRect();
+              return new DOMRect(columnEnd(), line.y, 0, line.height);
+            },
+          }
+        : null,
+    [active, fits, selection, columnEnd],
+  );
+}
+
 const PHONE = "(max-width: 639px)";
 
 /**
@@ -493,8 +532,11 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
   const container = usePortalContainer();
   const view = useEditorView();
   const dock = useDock();
-  const after = placement === "after";
-  const gap = offset ?? (after ? 16 : 8);
+  const gap = offset ?? (placement === "above" ? 8 : 16);
+  const [popup, setPopup] = useState<HTMLElement | null>(null);
+  const popupRef = useMergedRef(popupProps.ref, setPopup);
+  const beside = useBesideColumn(placement === "beside" && open && !dock, anchor, popup, gap);
+  const after = placement === "after" || (placement === "beside" && !beside);
   // The gap along the line is in the anchor: as an align offset, shifting to stay on screen would take it back.
   const afterEnd = useMemo(
     () =>
@@ -511,9 +553,9 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
     <Popover.Root open={open}>
       <Popover.Portal container={container}>
         <Popover.Positioner
-          anchor={dock || (after ? afterEnd : anchor)}
-          side={after && !dock ? "bottom" : "top"}
-          align={after && !dock ? "start" : "center"}
+          anchor={dock || beside || (after ? afterEnd : anchor)}
+          side={dock ? "top" : beside ? "right" : after ? "bottom" : "top"}
+          align={!dock && (after || beside) ? "start" : "center"}
           sideOffset={dock ? 8 : gap}
           collisionPadding={8}
           // Above the selection it stays inside what the text scrolls in, flipping under the selection
@@ -528,6 +570,7 @@ function Bubble({ className, placement = "after", offset, marks, onLink, onComme
         >
           <Popover.Popup
             {...popupProps}
+            ref={popupRef}
             initialFocus={false}
             finalFocus={false}
             role="presentation"
