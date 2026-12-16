@@ -48,8 +48,8 @@ function isTyping(tr: Transaction): boolean {
     const doc = tr.docs[i];
     if (!doc) return false;
     const $from = doc.resolve(step.from);
-    let inline = true;
-    step.slice.content.forEach((node) => (inline &&= node.isInline));
+    // A closed slice that fits a line holds inline nodes only, so its first tells.
+    const inline = step.slice.content.firstChild?.isInline ?? true;
     return inline && $from.parent.inlineContent && $from.sameParent(doc.resolve(step.to));
   });
 }
