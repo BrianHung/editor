@@ -177,10 +177,10 @@ function replacingBlocks(tr: Transaction, state: EditorState, generateId: () => 
     if (parent.inlineContent || role === "table" || role === "row") continue;
     let from = depth < $start.depth ? $start.before(depth + 1) : start;
     let to = depth < $end.depth ? $end.after(depth + 1) : end;
-    // A break the library recorded marks both blocks it parts: they settle together, so go together.
-    let joined: Node | null;
-    while ((joined = before.resolve(from).nodeBefore) && breaksAt(joined, false) && breaksAt(before.resolve(from).nodeAfter, true)) from -= joined.nodeSize;
-    while ((joined = before.resolve(to).nodeAfter) && breaksAt(joined, true) && breaksAt(before.resolve(to).nodeBefore, false)) to += joined.nodeSize;
+    // A break the library recorded marks both blocks it parts: they settle together, so go together,
+    // with what was suggested between them since.
+    for (let at = partOf(before, from, true); at !== null; at = partOf(before, from, true)) from = at;
+    for (let at = partOf(before, to, false); at !== null; at = partOf(before, to, false)) to = at;
     const $made = after.resolve(from);
     // The edit may have moved blocks across this depth (a lift): then the blocks it made aren't siblings here.
     if ($made.depth !== depth || !$made.sameParent(after.resolve(to + delta))) continue;
@@ -710,9 +710,33 @@ const editing = (state: EditorState) => modeOf(state) === "edit";
 /** What prosemirror-suggest-changes marks an inserted or deleted break between blocks with. */
 const BREAK = "\u200B";
 
-/** Whether `block`'s text starts (or ends) with a break's mark. */
-const breaksAt = (block: Node | null, start: boolean) =>
-  !!block && block.isBlock && (start ? block.textContent.startsWith(BREAK) : block.textContent.endsWith(BREAK));
+/** The suggestion a break's mark at the start (or end) of `block` belongs to, if it has one there. */
+function breakAt(block: Node | null, start: boolean): unknown {
+  let node = block;
+  while (node && !node.isText) node = start ? node.firstChild : node.lastChild;
+  const text = node?.text ?? "";
+  if (!node || text[start ? 0 : text.length - 1] !== BREAK) return undefined;
+  return node.marks.find((mark) => mark.attrs.id != null)?.attrs.id;
+}
+
+/**
+ * Where the other half of a break begins (or ends) among the siblings before (or after) `pos`, when
+ * the block after (or before) `pos` is one half: the two settle together, so a range holding one
+ * takes in the other.
+ */
+function partOf(doc: Node, pos: number, backward: boolean): number | null {
+  const $pos = doc.resolve(pos);
+  const id = breakAt(backward ? $pos.nodeAfter : $pos.nodeBefore, backward);
+  if (id === undefined) return null;
+  const { parent } = $pos;
+  let at = pos;
+  for (let i = backward ? $pos.index() - 1 : $pos.indexAfter(); i >= 0 && i < parent.childCount; i += backward ? -1 : 1) {
+    const child = parent.child(i);
+    at += backward ? -child.nodeSize : child.nodeSize;
+    if (breakAt(child, !backward) === id) return at;
+  }
+  return null;
+}
 
 /** Whether `node` is text only marking breaks. */
 const isBreak = (node: Node) => !!node.text && [...node.text].every((char) => char === BREAK);

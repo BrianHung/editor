@@ -586,6 +586,29 @@ test("a list item's paragraph after a struck one can't be turned into a heading,
   expect(view.state.doc.eq(suggested)).toBe(true);
 });
 
+test("a paste over the second half of a line Return parted, with a block suggested between the halves, takes both halves along", () => {
+  const { view, select, run } = suggesting("<p>x</p>");
+  const { schema } = view.state;
+  const inserted = (id: string) => [schema.marks.insertion!.create({ id })];
+  const paragraph = (...content: Node[]) => schema.nodes.paragraph!.create(null, content);
+  // "A quote" parted after "A ", then a line suggested between the halves.
+  const quote = schema.nodes.blockquote!.create(null, [
+    paragraph(schema.text("A "), schema.text("\u200B", inserted("break"))),
+    schema.nodes.paragraph!.create(null, schema.text("mid"), inserted("mid")),
+    paragraph(schema.text("\u200B", inserted("break")), schema.text("quote")),
+  ]);
+  view.dispatch(allowDocChange(view.state.tr.replaceWith(0, view.state.doc.content.size, [quote, paragraph(schema.text("end"))])));
+  select(start(view, "quote") + 1, start(view, "quote") + 6);
+  paste(view, "<p>x</p><p>y</p>");
+  setMode("edit")(view.state, view.dispatch);
+  const suggested = view.state;
+  run(acceptAllChanges);
+  expect(view.state.doc.toString()).toBe('doc(blockquote(paragraph("A "), paragraph("mid"), paragraph("x"), paragraph("y")), paragraph("end"))');
+  view.updateState(suggested);
+  run(rejectAllChanges);
+  expect(view.state.doc.toString()).toBe('doc(blockquote(paragraph("A quote")), paragraph("end"))');
+});
+
 test("an edit reaching into a struck block, a join or a range ending in it, is refused, so accepting never brings the struck text back", () => {
   const edits: [string, (editor: ReturnType<typeof setup>) => void][] = [
     ["Delete at the end of the block before", ({ view, select, press }) => (select(4), press("Delete") || view.dispatch(view.state.tr.delete(4, 5)))],

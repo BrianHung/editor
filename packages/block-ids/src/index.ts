@@ -121,7 +121,7 @@ function complete(doc: Node, carriers: ReadonlySet<NodeType>): boolean {
 /**
  * Give an id to each block without one, and a new id to each block whose id another block also
  * has. Of blocks sharing an id, one the edit didn't write whole keeps it, then one with content over
- * an empty line, then the first.
+ * an empty line, then one the edit didn't start, then the first.
  */
 function assignIds(
   state: EditorState,
@@ -130,18 +130,21 @@ function assignIds(
   generateId: () => string,
   previous: (pos: number) => string | null,
 ): Transaction {
-  const blocks: { pos: number; id: unknown; written: boolean; empty: boolean }[] = [];
+  const blocks: { pos: number; id: unknown; written: boolean; empty: boolean; started: boolean }[] = [];
   state.doc.descendants((node, pos) => {
     if (carriers.has(node.type)) {
       const written = changed.some(({ from, to }) => pos >= from && pos + node.nodeSize <= to);
-      blocks.push({ pos, id: node.attrs[BLOCK_ID], written, empty: node.isTextblock && node.content.size === 0 });
+      const started = changed.some(({ from, to }) => pos >= from && pos < to);
+      blocks.push({ pos, id: node.attrs[BLOCK_ID], written, empty: node.isTextblock && node.content.size === 0, started });
     }
     return !node.isTextblock;
   });
   // Which of two blocks sharing an id keeps it: one the edit didn't write whole (a pasted copy never
   // takes the id from the block copied), then one with content over an empty line (Return at a block's
-  // start gives the id to the half with the text, not the empty line above it), then the first.
-  const rank = (b: (typeof blocks)[number]) => (b.written ? 0 : 2) + (b.empty ? 0 : 1);
+  // start gives the id to the half with the text, not the empty line above it), then one the edit
+  // didn't start (a pasted copy the text after the cursor joined, so the edit wrote only its start),
+  // then the first.
+  const rank = (b: (typeof blocks)[number]) => (b.written ? 0 : 4) + (b.empty ? 0 : 2) + (b.started ? 0 : 1);
   const keeper = new Map<string, (typeof blocks)[number]>();
   for (const block of blocks) {
     if (typeof block.id !== "string") continue;
