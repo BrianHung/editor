@@ -53,3 +53,26 @@ test("a reviewer suggests edits to a page, and its Markdown and HTML keep what t
   const html = getHTML(view.state.doc);
   expect(parseContent(view.state.schema, html).toJSON()).toEqual(view.state.doc.toJSON());
 });
+
+// A paste that starts with a heading, list or quote is closed into blocks of its own, and a list cut
+// at the end of its first item, or a toggle heading cut below its heading, was closed as it was cut:
+// the page went invalid and the paste threw.
+test("a person copies from the end of a list item through a toggle heading and pastes it into the title", () => {
+  const editor = setup(
+    pageExtension,
+    '<h1>Plan</h1><ol><li><p>First</p></li><li><p>Second</p></li></ol><div data-node="toggle_heading"><h3>Toggle</h3><p>Under it</p></div><p>Last</p>',
+  );
+  const { view } = editor;
+  const { doc } = view.state;
+  // From past the first item's line, and from the middle of the toggle heading's body.
+  const slices = [doc.slice(at(doc, "First") + "First".length + 1, at(doc, "Under") + 2), doc.slice(at(doc, "Under") + 2, doc.content.size - 1)];
+  for (const slice of slices) {
+    const { dom, text } = view.serializeForClipboard(slice);
+    const html = dom.innerHTML;
+    const clipboardData = { getData: (type: string) => (type === "text/html" ? html : type === "text/plain" ? text : "") };
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1)));
+    view.pasteHTML(html, Object.assign(new Event("paste"), { clipboardData }) as unknown as ClipboardEvent);
+    view.state.doc.check();
+  }
+  expect(view.state.doc.firstChild?.type.name).toBe("title");
+});

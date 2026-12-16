@@ -1,5 +1,5 @@
 import { definePlugin, isInCode, Priority, union, withPriority } from "@editor-components/core";
-import { type Schema, Slice } from "prosemirror-model";
+import { Fragment, type Schema, Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
 import { clipboardSerializer, clipboardText, type PlainText } from "./copy";
@@ -33,7 +33,20 @@ function keepPastedBlocks(slice: Slice, schema: Schema): Slice {
     if (!only || only.isTextblock) return slice;
     inside = only.content;
   }
-  return new Slice(content, 0, openEnd);
+  return new Slice(closeStart(content, openStart), 0, openEnd);
+}
+
+/**
+ * `content` closed at its start `depth` levels down: each node on its left edge, which may have been
+ * cut through (a list whose first item was left behind, a toggle heading without its heading), gets
+ * what its type needs before the rest, so the slice stays valid once it's no longer open.
+ */
+function closeStart(content: Fragment, depth: number): Fragment {
+  const first = content.firstChild;
+  if (!first || depth === 0) return content;
+  const inner = closeStart(first.content, depth - 1);
+  const filled = first.type.contentMatch.fillBefore(inner, true) ?? Fragment.empty;
+  return content.replaceChild(0, first.copy(filled.append(inner)));
 }
 
 /** Options for `defineClipboard`. */

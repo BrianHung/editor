@@ -28,13 +28,19 @@ export function random(seed: number): () => number {
 /** `n` numbers in [0, 1) from `next`. */
 export const numbers = (next: () => number, n = 3) => Array.from({ length: n }, next);
 
-/** The first failure executing `actions`, or null. */
+/**
+ * The first failure executing `actions`, or null. Then the timers the run's editors set go off,
+ * as they would between a person's edits: run back to back, each would hold its editor until the
+ * test ends, and thousands of runs would run out of memory.
+ */
 async function failureOf(execute: (actions: Action[]) => unknown, actions: Action[]): Promise<unknown> {
   try {
     await execute(actions);
     return null;
   } catch (error) {
     return error ?? new Error("threw nothing");
+  } finally {
+    await new Promise((resolve) => setTimeout(resolve));
   }
 }
 

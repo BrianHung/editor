@@ -323,7 +323,9 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
         }
         await settle();
         checkValid(view.state);
-        checkIds(view.state.doc);
+        // A merge can leave a repeated id (two peers restored one block at once), which the next edit
+        // made here repairs, as block-ids' README says: what a peer's own edit leaves holds each once.
+        if (kind !== "deliver" && view.state.doc !== doc) checkIds(view.state.doc);
       } catch (error) {
         throw new Error(`${binding.name}: action ${index} (${kind}, peer ${who}): ${error instanceof Error ? error.stack : error}`);
       }

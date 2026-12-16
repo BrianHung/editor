@@ -236,6 +236,34 @@ function isInStruck($pos: ResolvedPos): boolean {
   return false;
 }
 
+/** Whether `step` gives one block another type in place, as `setBlockType` does. */
+const isRetyping = (step: Step) =>
+  step instanceof ReplaceAroundStep && step.gapFrom === step.from + 1 && step.gapTo === step.to - 1 && step.slice.size === 2 && step.insert === 1;
+
+/**
+ * Whether `tr` leaves a struck block's parent unable to do without it, where it could before, so
+ * that accepting would keep an empty block in its place: a list item's paragraph after it turned
+ * into a heading, which the item can't start with.
+ */
+function strandsStruck(tr: Transaction): boolean {
+  const { before, doc } = tr;
+  const start = before.content.findDiffStart(doc.content);
+  const end = before.content.findDiffEnd(doc.content);
+  if (start == null || !end) return false;
+  const stranded = (node: Node, from: number, to: number) => {
+    let found = false;
+    node.nodesBetween(from, to, (parent) => {
+      if (found || parent.isTextblock || isStruck(parent)) return false;
+      const kept: Node[] = [];
+      parent.forEach((child) => void (isStruck(child) || kept.push(child)));
+      found = kept.length > 0 && kept.length < parent.childCount && !parent.type.validContent(Fragment.from(kept));
+      return !found;
+    });
+    return found;
+  };
+  return stranded(doc, start, Math.max(start, end.b)) && !stranded(before, start, Math.max(start, end.a));
+}
+
 /** The outermost blocks suggested for deletion that `tr` changes, and where they are in `tr.before`. */
 function struckChanged(tr: Transaction): { pos: number; node: Node }[] {
   const { before, doc } = tr;
@@ -342,6 +370,47 @@ function placing(proposal: Transaction, tr: Transaction): Transaction {
 }
 
 /**
+ * prosemirror-suggest-changes' record of `tr`. The library records a mark as its range replaced, and
+ * takes each later step past the records before it itself, which goes wrong in a block suggested
+ * as inserted: each record takes in the one before, doubling the document with every block a mark
+ * crosses. Marks over ranges apart are independent, so a transaction only of marks is recorded a
+ * range at a time, over the record so far; the steps on one range (a mark taken off, another put
+ * on) are recorded together.
+ */
+function recording(tr: Transaction, state: EditorState, generateId: () => string): Transaction {
+  const steps = tr.steps.filter((step) => step instanceof AddMarkStep || step instanceof RemoveMarkStep);
+  if (steps.length < tr.steps.length) return transformToSuggestionTransaction(tr, state, generateId);
+  const record = state.tr;
+  for (const range of rangesOf(steps)) {
+    const at = EditorState.create({ doc: record.doc });
+    const marking = at.tr;
+    for (const step of range) {
+      const mapped = step.map(record.mapping);
+      if (mapped) marking.step(mapped);
+    }
+    for (const recorded of transformToSuggestionTransaction(marking, at, generateId).steps) record.step(recorded);
+  }
+  record.setSelection(tr.selection.map(record.doc, record.mapping));
+  if (tr.storedMarksSet) record.setStoredMarks(tr.storedMarks);
+  return tr.scrolledIntoView ? record.scrollIntoView() : record;
+}
+
+/** `steps` in runs over ranges apart, each run's steps in their order. */
+function rangesOf(steps: readonly (AddMarkStep | RemoveMarkStep)[]): (AddMarkStep | RemoveMarkStep)[][] {
+  const ranges: { from: number; to: number; steps: (AddMarkStep | RemoveMarkStep)[] }[] = [];
+  for (const step of steps) {
+    const meets = ranges.filter((range) => range.from <= step.to && step.from <= range.to);
+    const merged = {
+      from: Math.min(step.from, ...meets.map((range) => range.from)),
+      to: Math.max(step.to, ...meets.map((range) => range.to)),
+      steps: [...meets.flatMap((range) => range.steps), step],
+    };
+    ranges.splice(0, ranges.length, ...ranges.filter((range) => !meets.includes(range)), merged);
+  }
+  return ranges.map((range) => steps.filter((step) => range.steps.includes(step)));
+}
+
+/**
  * `tr`, recorded as suggestions, which no mode or filter rewrites again. A struck block is no longer
  * the document's: a range over all of it leaves it as it is, its own suggestion still, and records
  * the rest. An edit into one (typing in it, a join, a range ending in it) has nothing there to act
@@ -353,10 +422,12 @@ function asProposal(edit: Transaction, state: EditorState): Transaction {
   const struck = struckChanged(tr);
   const into = struck.find(({ pos, node }) => tr.mapping.map(pos, 1) < tr.mapping.map(pos + node.nodeSize, -1));
   if (into) return state.tr.setSelection(NodeSelection.create(state.doc, into.pos)).scrollIntoView();
+  // Left out, as the edit mode leaves out a type a block's place can't hold.
+  if (tr.steps.every(isRetyping) && strandsStruck(tr)) return state.tr;
   const generateId = facetValue(state, suggestionIds);
   let proposal: Transaction | null = null;
   try {
-    proposal = transformToSuggestionTransaction(tr, state, generateId);
+    proposal = recording(tr, state, generateId);
   } catch {
     // Recorded as the blocks replaced, below.
   }

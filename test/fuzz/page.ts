@@ -313,8 +313,19 @@ export function executePage(actions: Action[]) {
     if (!view.state.doc.eq(end)) throw new Error(`redo-all doesn't return to the end: ${difference(end, view.state.doc)}`);
     checkValid(view.state);
   } finally {
+    release(view);
     editor.destroy();
   }
+}
+
+/**
+ * Drops the document listener prosemirror-view 1.44 leaves after a hidden selection (a cell or
+ * node selected): it waits for the DOM selection to move, comparing a stored copy with itself, so it
+ * never goes, and `destroy` keeps it, holding the view. Thousands of runs would run out of memory.
+ */
+function release(view: EditorView) {
+  const guard = (view as unknown as { input: { hideSelectionGuard: EventListener | null } }).input.hideSelectionGuard;
+  if (guard) view.dom.ownerDocument.removeEventListener("selectionchange", guard);
 }
 
 /** Kinds that only ever change the document through history, or not at all. */
