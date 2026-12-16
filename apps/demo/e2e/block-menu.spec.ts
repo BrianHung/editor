@@ -148,3 +148,39 @@ test("Color from the block's menu colors the block itself and keeps it selected,
   await menu.getByRole("menuitem", { name: "Color" }).click();
   await expect(page.locator("[data-menu=color]").getByRole("menuitemradio", { name: /Brown background/ })).toHaveAttribute("aria-checked", "true");
 });
+
+test("a block picked by its handle stays selected as a block through Turn into, Color and a second Turn into, then Backspace deletes it, as Notion's does", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("turn me");
+  const block = text.locator(":scope > *", { hasText: /^turn me$/ });
+  const box = (await block.boundingBox())!;
+  await page.mouse.move(box.x + 40, box.y + box.height / 2);
+  await page.getByRole("button", { name: "Block options" }).click();
+  const menu = page.getByRole("menu", { name: "Block" });
+  const toolbar = page.locator("[data-slot=bubble-menu]");
+
+  // By search and Enter.
+  await page.keyboard.type("heading 3");
+  await page.keyboard.press("Enter");
+  await expect(text.locator("h3", { hasText: "turn me" })).toHaveAttribute("data-block-selected", "");
+  await expect(toolbar).toHaveCount(0);
+
+  // Still the block's: the menu opens on it again, and Color keeps it selected.
+  await page.keyboard.press("ControlOrMeta+/");
+  await menu.getByRole("menuitem", { name: "Color" }).click();
+  await page.locator("[data-menu=color]").getByRole("menuitemradio", { name: /Brown text/ }).click();
+  await expect(text.locator("h3", { hasText: "turn me" })).toHaveAttribute("data-block-selected", "");
+  await expect(toolbar).toHaveCount(0);
+
+  // By the submenu, with the pointer.
+  await page.keyboard.press("ControlOrMeta+/");
+  await menu.getByRole("menuitem", { name: "Turn into" }).click();
+  await page.getByRole("menuitemradio", { name: "Text" }).click();
+  await expect(text.locator(":scope > p", { hasText: /^turn me$/ })).toHaveAttribute("data-block-selected", "");
+  await expect(toolbar).toHaveCount(0);
+
+  await page.keyboard.press("Backspace");
+  await expect(text.getByText("turn me")).toHaveCount(0);
+});

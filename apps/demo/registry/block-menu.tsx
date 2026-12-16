@@ -8,7 +8,7 @@ import { type BlockRange, deleteBlock, duplicateBlock, moveBlockDown, moveBlockU
 import { backgroundOf, blockColorOf, colorOf, type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
 import { keepFocus, shallowEqual, useEditorState, useEditorView, useExtension } from "@editor-components/react";
-import { type Command, type EditorState, Selection, TextSelection } from "prosemirror-state";
+import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
 import { createContext, forwardRef, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -74,18 +74,23 @@ const cursorIn =
     return true;
   };
 
+/** Whether the block is selected whole: as blocks, or as the node a click on its handle selects. */
+const selectedWhole = ({ selection }: EditorState, block: BlockRange) =>
+  (isBlockSelection(selection) || selection instanceof NodeSelection) && selection.from === block.from && selection.to === block.to;
+
 /**
- * A command for the selection, run on the whole block. On blocks selected as blocks it runs on them as
- * they are; one that acts on their text (`text`, Turn into, Color) leaves them selected after. On one
- * block, one that acts on the block (Move, Duplicate) runs with the cursor in it, so the cursor
- * someone had there stays.
+ * A command for the selection, run on the whole block. A block selected whole stays so, as blocks,
+ * whatever the command does to it (Turn into, Color, Move, Duplicate), as Notion's do. On a cursor or
+ * text, one that acts on the text (`text`) runs on all of the block's text; on one block, one that
+ * acts on the block runs with the cursor in it, so the cursor someone had there stays.
  */
 export const onBlock =
   (block: BlockRange, command: Command, { text = false } = {}): Command =>
   (state, dispatch, view) => {
-    const { selection } = state;
-    if (isBlockSelection(selection) && selection.from === block.from && selection.to === block.to)
-      return (text ? keepBlockSelection(command) : command)(state, dispatch, view);
+    if (selectedWhole(state, block)) {
+      const run = text ? keepBlockSelection(command) : command;
+      return isBlockSelection(state.selection) ? run(state, dispatch, view) : sequence(selectBlocks(block), run)(state, dispatch, view);
+    }
     const one = block.endIndex - block.startIndex === 1;
     return sequence(text || !one ? selectText(block) : cursorIn(block), command)(state, dispatch, view);
   };
