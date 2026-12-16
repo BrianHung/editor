@@ -66,8 +66,9 @@ export function findEmoji(
   if (!q || limit <= 0 || store.status() !== "ready") return [];
   const keyworded = keywordHits(store, q.toLowerCase(), keywords);
   if (matchBy === "shortcode") return matches(store, byRelevance(store, q, rank, keyworded)).slice(0, limit);
-  // A ranking can lift what the engine puts past `limit`, so it is asked for as many as are weighed.
-  const found = store.query(q, signal ? { limit: CANDIDATES, signal } : { limit: CANDIDATES });
+  // A ranking can lift what the engine puts past `limit`, so it is asked for at least as many as are weighed.
+  const asked = Math.max(limit, CANDIDATES);
+  const found = store.query(q, signal ? { limit: asked, signal } : { limit: asked });
   const all = (records: readonly EmojiRecord[]) => {
     const pool = [...records, ...keyworded].map(searched);
     const engine = new Map(pool.map((match, i) => [match, i]));
