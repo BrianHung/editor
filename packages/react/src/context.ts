@@ -1,4 +1,4 @@
-import type { Compartment, Extension } from "@editor-components/core";
+import { type Compartment, editorError, type Extension } from "@editor-components/core";
 import type { EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, useContext } from "react";
@@ -52,6 +52,6 @@ export const EditorContext = createContext<EditorContextValue | null>(null);
 /** The store and view from the nearest `Editor.Root` or `Editor.Provider`; `hook` names the caller in the error when there is none. */
 export function useEditorContext(hook: string): EditorContextValue {
   const value = useContext(EditorContext);
-  if (!value) throw new Error(`${hook} must be called inside <Editor.Root> or <Editor.Provider>.`);
+  if (!value) throw editorError("react/outside-editor", `${hook} must be called inside <Editor.Root> or <Editor.Provider>.`);
   return value;
 }

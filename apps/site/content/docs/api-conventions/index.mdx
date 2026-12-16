@@ -162,3 +162,23 @@ Nothing in the packages positions itself, dismisses itself or traps focus. A hoo
 What an app changes while the editor runs (a placeholder, a limit) is a facet value in a compartment, never a "configure" command: the state's owner reconfigures it, and a part under `Editor.Provider` swaps it in a transaction with `compartment.swap(extension)`; `useCompartment` does whichever its editor allows. An exported node spec is named `<node>Spec` (`codeBlockSpec`).
 
 Options are objects, never positional booleans: `insertTable({ rows: 3, columns: 3, headerRow: true })`. An option, an extension or a key behavior is named for what it does, never for a product: `sendOnModEnter()`, not a preset named for an app. Node and mark names are ProseMirror's own where one exists, such as `paragraph`, `strong` and `code_block`, so documents stay portable.
+
+## Diagnostics
+
+Every error the packages throw and every warning they log has a code, `<package>/<what>` in kebab-case, so you can switch on it rather than on its words, which may change in any release. An error is a standard `Error`, `RangeError` or `TypeError` with a `code`, as Node's errors are; a warning ends with its code in brackets.
+
+```ts
+import { createState, type Extension, isEditorError, union } from "@editor-components/core";
+import { defineDoc } from "@editor-components/extensions/doc";
+
+function stateOf(extension: Extension) {
+  try {
+    return createState(extension);
+  } catch (error) {
+    if (isEditorError(error, "core/no-doc-node")) return createState(union(defineDoc(), extension));
+    throw error;
+  }
+}
+```
+
+An extension of your own can raise its own with `editorError(code, message, { kind })` and `logWarning(code, message)`. The repository's `docs/api-conventions.md` lists every code.

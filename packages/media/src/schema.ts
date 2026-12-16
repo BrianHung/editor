@@ -1,4 +1,4 @@
-import { attrsReader } from "@editor-components/core";
+import { attrsReader, editorError } from "@editor-components/core";
 import type { AttributeSpec, Node } from "prosemirror-model";
 
 /**
@@ -63,15 +63,16 @@ export interface MediaAttrs {
 /* ProseMirror's `validate` for each, typed as an assertion, so `attrsReader` reads the type it allows. */
 
 function validWidth(value: unknown): asserts value is MediaWidth {
-  if (!isMediaWidth(value)) throw new RangeError(`Unknown media width: ${String(value)}`);
+  if (!isMediaWidth(value)) throw editorError("media/invalid-width", `Unknown media width: ${String(value)}`, { kind: RangeError });
 }
 
 function validAlign(value: unknown): asserts value is MediaAlign {
-  if (!isMediaAlign(value)) throw new RangeError(`Unknown media alignment: ${String(value)}`);
+  if (!isMediaAlign(value)) throw editorError("media/invalid-align", `Unknown media alignment: ${String(value)}`, { kind: RangeError });
 }
 
 function validAspectRatio(value: unknown): asserts value is number | null {
-  if (value !== null && !isPositive(value)) throw new RangeError(`Unknown media aspect ratio: ${String(value)}`);
+  if (value !== null && !isPositive(value))
+    throw editorError("media/invalid-aspect-ratio", `Unknown media aspect ratio: ${String(value)}`, { kind: RangeError });
 }
 
 /** `width`, `align` and `aspectRatio`, for a media block's `attrs`: `attrs: { src: …, ...mediaAttrs }`. */

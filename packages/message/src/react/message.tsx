@@ -1,4 +1,4 @@
-import { createState, type Extension, facetValue, parseContent } from "@editor-components/core";
+import { createState, editorError, type Extension, facetValue, parseContent } from "@editor-components/core";
 import { type Markdown, type MarkdownStream, markdownOf, markdownRules, streamMarkdown } from "@editor-components/markdown";
 import { copyOf } from "@editor-components/message";
 import { Editor, Part, type PartProps, useIsomorphicLayoutEffect } from "@editor-components/react";
@@ -101,11 +101,12 @@ const caretAtEnd = (state: EditorState) =>
  */
 export const Root = forwardRef<HTMLDivElement, RootProps>(function Root({ extension, content, markdown, streaming = false, children, render, ...props }, ref) {
   const [{ schema, markdown: md }] = useState(() => madeFor(extension));
-  if (markdown !== undefined && !md) throw new Error("Message.Root: `markdown` needs Markdown rules in the extension (each package's define*Markdown()).");
+  if (markdown !== undefined && !md)
+    throw editorError("message/no-markdown-rules", "Message.Root: `markdown` needs Markdown rules in the extension (each package's define*Markdown()).");
   const read = useMarkdown(md, markdown, streaming);
   const fromContent = useMemo(() => (content === undefined ? null : parseContent(schema, content)), [schema, content]);
   const doc = markdown === undefined ? fromContent : read?.doc;
-  if (!doc) throw new Error("Message.Root: give it the message, as `content` or `markdown`.");
+  if (!doc) throw editorError("message/no-content", "Message.Root: give it the message, as `content` or `markdown`.");
   const value = useMemo(() => ({ doc, streaming, markdown: md }), [doc, streaming, md]);
   return (
     <Part render={render}>

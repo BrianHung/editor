@@ -1,7 +1,17 @@
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { changedMapping, changedRanges, defineFacet, defineNodeAttr, definePlugin, type Extension, type Facet, union } from "@editor-components/core";
+import {
+  changedMapping,
+  changedRanges,
+  defineFacet,
+  defineNodeAttr,
+  definePlugin,
+  editorError,
+  type Extension,
+  type Facet,
+  union,
+} from "@editor-components/core";
 
 /**
  * How wide a block sits on a page, past its text column: `"wide"`, a little wider than the text, or
@@ -91,7 +101,8 @@ export function defineBlockWidth({ type, widths = widthsAll }: BlockWidthOptions
       attr: "layout",
       default: null,
       validate: (value: unknown) => {
-        if (value !== null && !(isBlockWidth(value) && widths.includes(value))) throw new RangeError(`A ${type} can't be ${String(value)} wide`);
+        if (value !== null && !(isBlockWidth(value) && widths.includes(value)))
+          throw editorError("extensions/invalid-block-width", `A ${type} can't be ${String(value)} wide`, { kind: RangeError });
       },
       toDOM: (value) => blockWidthAttrs(value),
       parseDOM: (dom) => {

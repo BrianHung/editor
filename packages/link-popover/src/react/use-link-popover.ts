@@ -1,4 +1,4 @@
-import { indent, isDOMNode, Priority, withPriority } from "@editor-components/core";
+import { editorError, indent, isDOMNode, Priority, withPriority } from "@editor-components/core";
 import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/extensions/link";
 import { closeLinkEditor, closeLinkPopover, linkEditorOf, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { linkPopoverTarget } from "#internal";
@@ -64,7 +64,7 @@ export interface UseLinkPopover {
 
 const select = (state: EditorState) => {
   const popover = linkPopoverOf(state);
-  if (!popover) throw new Error("useLinkPopover needs defineLinkPopover() in the editor's extension.");
+  if (!popover) throw editorError("link-popover/missing-extension", "useLinkPopover needs defineLinkPopover() in the editor's extension.");
   const link = linkAt(state);
   const { from, to, empty } = state.selection;
   return {

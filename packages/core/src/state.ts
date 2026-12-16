@@ -3,6 +3,7 @@ import { type Command, EditorState, Selection } from "prosemirror-state";
 import { type Content, parseContent } from "./content";
 import type { Extension } from "./extension";
 import { resolveExtension } from "./resolve";
+import { editorError } from "./diagnostic";
 
 /*
  * Thin helpers over ProseMirror's EditorState: there is no editor object of ours. Make a state from
@@ -29,7 +30,10 @@ export function createState(extension: Extension, { schema: given, content, sele
 
 function emptyDoc(schema: Schema): Node {
   const doc = schema.topNodeType.createAndFill();
-  if (!doc) throw new RangeError(`"${schema.topNodeType.name}" can't be made empty: its content needs a node that can't be made by itself.`);
+  if (!doc)
+    throw editorError("core/no-empty-doc", `"${schema.topNodeType.name}" can't be made empty: its content needs a node that can't be made by itself.`, {
+      kind: RangeError,
+    });
   return doc;
 }
 

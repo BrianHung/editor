@@ -1,5 +1,6 @@
 import type { Node } from "prosemirror-model";
 import type { HighlightedToken, TextEdit } from "./options";
+import { editorError } from "@editor-components/core";
 
 /* Text, lines and tokens: the pure helpers the plugin draws with. */
 
@@ -57,7 +58,8 @@ export function lineStarts(text: string): number[] {
 /** Where line `line` starts, from `lineStarts`. */
 export function lineStart(starts: readonly number[], line: number): number {
   const at = starts[line];
-  if (at === undefined) throw new RangeError(`Line ${line} is past the block's ${starts.length - 1} lines.`);
+  if (at === undefined)
+    throw editorError("code-highlights/line-out-of-range", `Line ${line} is past the block's ${starts.length - 1} lines.`, { kind: RangeError });
   return at;
 }
 

@@ -3,6 +3,7 @@ import type { NodeAttrSpec, NodeAttrTarget } from "./builtins";
 import { isDOMElement } from "./dom";
 import type { AnyFacet, Part } from "./extension";
 import { type Facet, facets, isInput } from "./facet";
+import { editorError } from "./diagnostic";
 
 type NodeAttr = { type: NodeAttrTarget; attr: string; spec: NodeAttrSpec };
 
@@ -13,7 +14,10 @@ const valuesOf = <I>(groups: Map<AnyFacet, Part[]>, facet: Facet<I, unknown>): I
 /** A running editor's schema can't grow: say so, rather than quietly leave a node out. */
 export function assertIn(schema: Schema, groups: Map<AnyFacet, Part[]>) {
   const fail = (what: string) => {
-    throw new Error(`"${what}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`);
+    throw editorError(
+      "core/not-in-schema",
+      `"${what}" isn't in this editor's schema, which is fixed when the state is made. Add it to the editor's own extension.`,
+    );
   };
   for (const { name } of valuesOf(groups, facets.nodes)) if (!schema.nodes[name]) fail(name);
   for (const { name } of valuesOf(groups, facets.marks)) if (!schema.marks[name]) fail(name);
@@ -38,8 +42,10 @@ export function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
   }
   excludeOnlyPresent(marks);
   const attrs = valuesOf(groups, facets.nodeAttrs);
-  if (!nodes.has("doc")) throw new Error("No `doc` node: add defineDoc() from @editor-components/extensions, or a `doc` in defineNodes().");
-  if (!nodes.has("text")) throw new Error("No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes().");
+  if (!nodes.has("doc"))
+    throw editorError("core/no-doc-node", "No `doc` node: add defineDoc() from @editor-components/extensions, or a `doc` in defineNodes().");
+  if (!nodes.has("text"))
+    throw editorError("core/no-text-node", "No `text` node: add defineText() from @editor-components/extensions, or a `text` in defineNodes().");
   // A test of node types needs the types: build the schema once without the attributes to ask it.
   const probe = attrs.some((a) => typeof a.type === "function") ? new Schema({ nodes: Object.fromEntries(nodes), marks: Object.fromEntries(marks) }) : null;
   const applies = (a: NodeAttr, name: string, spec: NodeSpec) => {

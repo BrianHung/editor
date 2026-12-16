@@ -87,3 +87,4 @@ export { pluginViewOf, ViewPlugin } from "./plugin-view";
 export { isInCode, leafText, pasteOneLine, textSlice } from "./text";
 export { randomId } from "./id";
 export { type AttrsOf, type AttrType, attrsReader } from "./attrs";
+export { type DiagnosticCode, type EditorDiagnostic, type EditorError, type EditorErrorOptions, editorError, isEditorError, logWarning } from "./diagnostic";

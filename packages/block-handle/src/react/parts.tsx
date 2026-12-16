@@ -3,12 +3,13 @@ import { Part, type PartProps, type RenderProp, useEditorView } from "@editor-co
 import { createContext, forwardRef, type ReactNode, useContext, useRef } from "react";
 import { useBlockHandleLabels } from "./labels";
 import type { UseBlockHandle } from "./use-block-handle";
+import { editorError } from "@editor-components/core";
 
 const HandleContext = createContext<UseBlockHandle | null>(null);
 
 function useHandle(part: string): UseBlockHandle {
   const value = useContext(HandleContext);
-  if (!value) throw new Error(`<BlockHandle.${part}> must be inside <BlockHandle.Root>.`);
+  if (!value) throw editorError("block-handle/outside-root", `<BlockHandle.${part}> must be inside <BlockHandle.Root>.`);
   return value;
 }
 

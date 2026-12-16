@@ -92,6 +92,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
   useModeProp(mode, store, view, commit);
   useReadOnce(
     { initial, schema },
+    "react/extension-changed",
     "Editor.Root reads `extension` and `schema` once, when it mounts, and ignored a new one. Make the extension outside the component or with useMemo; add to it while the editor runs with useExtension or useCompartment, or give the Root a new `key` to start again with another.",
   );
 

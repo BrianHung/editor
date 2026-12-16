@@ -2,6 +2,7 @@ import { Fragment, type Node, type NodeRange, type NodeType, type ResolvedPos } 
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { StepMap } from "prosemirror-transform";
 import { columnWidthOf } from "./schema";
+import { editorError } from "@editor-components/core";
 
 /** Which side of a block, or of a column, dropped blocks go. */
 export type ColumnSide = "left" | "right";
@@ -239,7 +240,7 @@ function placeBesideTr(state: EditorState, t: Types, from: number, to: number, t
   const tr = removeBlocks(state.tr, from, to);
   const at = tr.mapping.map(target, 1);
   const node = tr.doc.nodeAt(at);
-  if (!node) throw new RangeError(`No block at ${at} to place beside`);
+  if (!node) throw editorError("columns/no-block", `No block at ${at} to place beside`, { kind: RangeError });
   let start: number;
   if (node.type === t.column) {
     const $at = tr.doc.resolve(at);

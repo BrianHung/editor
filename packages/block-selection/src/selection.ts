@@ -1,6 +1,7 @@
 import type { Node, ResolvedPos } from "prosemirror-model";
 import { Selection, type SelectionBookmark } from "prosemirror-state";
 import type { Mappable } from "prosemirror-transform";
+import { editorError } from "@editor-components/core";
 
 /** Whether two positions bound a run of whole blocks: between blocks, apart. */
 const bounds = ($anchor: ResolvedPos, $head: ResolvedPos) => $anchor.pos !== $head.pos && !$anchor.parent.inlineContent && !$head.parent.inlineContent;
@@ -19,7 +20,12 @@ export class BlockSelection extends Selection {
   readonly origin: number;
 
   constructor($anchor: ResolvedPos, $head: ResolvedPos, origin?: number) {
-    if (!bounds($anchor, $head)) throw new RangeError(`A block selection needs two positions between sibling blocks, not ${$anchor.pos} and ${$head.pos}`);
+    if (!bounds($anchor, $head))
+      throw editorError(
+        "block-selection/not-sibling-blocks",
+        `A block selection needs two positions between sibling blocks, not ${$anchor.pos} and ${$head.pos}`,
+        { kind: RangeError },
+      );
     super($anchor, $head);
     this.origin = origin ?? this.anchorBlock;
   }
@@ -96,7 +102,8 @@ export class BlockSelection extends Selection {
   }
 
   static fromJSON(doc: Node, json: { anchor?: unknown; head?: unknown; origin?: unknown }): BlockSelection {
-    if (typeof json.anchor !== "number" || typeof json.head !== "number") throw new RangeError("Invalid input for BlockSelection.fromJSON");
+    if (typeof json.anchor !== "number" || typeof json.head !== "number")
+      throw editorError("block-selection/invalid-json", "Invalid input for BlockSelection.fromJSON", { kind: RangeError });
     return new BlockSelection(doc.resolve(json.anchor), doc.resolve(json.head), blockStart(doc, json.origin));
   }
 

@@ -2,6 +2,7 @@ import type { Command, EditorState } from "prosemirror-state";
 import { type CompartmentRef, type Extension, makeExtension, nodeOf } from "./extension";
 import { contentsOf, locate } from "./facet";
 import { addSwap, resolveExtension, swappedValues } from "./resolve";
+import { editorError } from "./diagnostic";
 
 /**
  * A part of the configuration that can be swapped while the editor runs: CodeMirror's
@@ -52,7 +53,11 @@ export function defineCompartment(name = `compartment${++count}`): Compartment {
     },
     reconfigure(state, extension) {
       const built = locate(state);
-      if (!built) throw new Error(`"${name}" can't be reconfigured: this state wasn't made from an extension (createState or resolveExtension).`);
+      if (!built)
+        throw editorError(
+          "core/cant-reconfigure",
+          `"${name}" can't be reconfigured: this state wasn't made from an extension (createState or resolveExtension).`,
+        );
       const contents = new Map(contentsOf(state)).set(compartment, extension);
       const { plugins } = resolveExtension(built.root, { schema: state.schema, compartments: contents, state });
       const outside = state.plugins.filter((p) => !built.plugins.includes(p));
@@ -63,7 +68,8 @@ export function defineCompartment(name = `compartment${++count}`): Compartment {
       const held = compartment.get(state);
       if (!built || held === undefined || held === extension) return false;
       if (!swappedValues(built, new Map(contentsOf(state)).set(compartment, extension)))
-        throw new Error(
+        throw editorError(
+          "core/cant-swap",
           `"${name}" can't be swapped in a transaction: it would change plugins, keys, rules, nodes or views. Reconfigure the state: compartment.reconfigure(state, extension).`,
         );
       dispatch?.(addSwap(state.tr, compartment, extension));

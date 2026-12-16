@@ -1,4 +1,4 @@
-import { type Filled, isDOMElement } from "@editor-components/core";
+import { editorError, type Filled, isDOMElement } from "@editor-components/core";
 import {
   closeDatePicker,
   type DateChange,
@@ -53,7 +53,7 @@ const samePicker = (a: DatePicker | null, b: DatePicker | null) =>
 export function useDatePicker(): UseDatePicker {
   const view = useEditorView();
   const has = useEditorState(hasDatePicker);
-  if (!has) throw new Error("useDatePicker needs defineDateMentions() in the editor's extension.");
+  if (!has) throw editorError("mentions/missing-extension", "useDatePicker needs defineDateMentions() in the editor's extension.");
   const picker = useEditorState(datePickerOf, samePicker);
   const locale = useEditorState(mentionLocaleOf);
   const pos = picker?.pos ?? null;

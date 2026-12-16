@@ -4,6 +4,7 @@ import type { Completion, CompletionOption } from "@editor-components/autocomple
 import { completionOptionId } from "#internal";
 import type { UseAutocomplete } from "./use-autocomplete";
 import { useCompletionList } from "./use-completion-list";
+import { editorError } from "@editor-components/core";
 
 interface Value {
   list: UseAutocomplete;
@@ -17,7 +18,7 @@ const InGrid = createContext(false);
 
 function useList(part: string): Value {
   const value = useContext(Context);
-  if (!value) throw new Error(`<Autocomplete.${part}> must be inside <Autocomplete.Root>.`);
+  if (!value) throw editorError("autocomplete/outside-root", `<Autocomplete.${part}> must be inside <Autocomplete.Root>.`);
   return value;
 }
 

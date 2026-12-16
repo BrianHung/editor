@@ -1,4 +1,4 @@
-import { defineNodeAttr, definePlugin, isDOMNode, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
+import { defineNodeAttr, definePlugin, editorError, isDOMNode, pluginViewOf, union, ViewPlugin } from "@editor-components/core";
 import { type Command, type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES, type PageAttrs } from "./attrs";
@@ -73,7 +73,7 @@ export function definePageAttrs() {
         attr,
         default: DEFAULT_PAGE_ATTRS[attr],
         validate: (value) => {
-          if (!isPageAttr(attr, value)) throw new RangeError(`A page's ${attr} can't be ${String(value)}`);
+          if (!isPageAttr(attr, value)) throw editorError("page/invalid-attr", `A page's ${attr} can't be ${String(value)}`, { kind: RangeError });
         },
       }),
     ),

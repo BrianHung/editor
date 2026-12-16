@@ -3,7 +3,7 @@ import type { Node } from "prosemirror-model";
 import type { Decoration, NodeView, ViewMutationRecord } from "prosemirror-view";
 import { hasTableHeader } from "./lines";
 import type { TablePreviewSpec } from "./preview";
-import { attrsReader } from "@editor-components/core";
+import { attrsReader, editorError } from "@editor-components/core";
 
 /** Whether an element is a `<col>`, by its name, as `instanceof` can't tell one made in another window (an editor in an iframe). */
 const isCol = (el: Element): el is HTMLTableColElement => el.nodeName === "COL";
@@ -11,7 +11,7 @@ const isCol = (el: Element): el is HTMLTableColElement => el.nodeName === "COL";
 /** Throws unless `value` is a cell's column widths: prosemirror-tables' check, as an assertion. */
 function validColwidth(value: unknown): asserts value is readonly number[] | null {
   if (value !== null && !(Array.isArray(value) && value.every((width) => typeof width === "number")))
-    throw new TypeError("colwidth must be null or an array of numbers");
+    throw editorError("table/invalid-colwidth", "colwidth must be null or an array of numbers", { kind: TypeError });
 }
 
 /** A cell's attributes, as prosemirror-tables' `tableNodes` declares them. */

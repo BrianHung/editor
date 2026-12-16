@@ -1,5 +1,5 @@
 import { blockHandleOf, blockHoverOf, closeBlockMenu, dragBlock, hideBlockHandle, openBlockMenuAtPointer } from "@editor-components/block-handle";
-import { sequence, isDOMElement, isDOMNode } from "@editor-components/core";
+import { editorError, isDOMElement, isDOMNode, sequence } from "@editor-components/core";
 import { type BlockRange, blockRangeAt, blockRangeOf, selectBlockAt } from "@editor-components/extensions/block-actions";
 import { shallowEqual, useEditable, useEditorState, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import { type Command, type EditorState, TextSelection } from "prosemirror-state";
@@ -110,7 +110,7 @@ export function useBlockHandle(): UseBlockHandle {
   const hovered = useSyncExternalStore(hover?.subscribe ?? noStore, hover?.get ?? nothing, nothing);
   const { menu, dragging } = useEditorState((state) => {
     const value = blockHandleOf(state);
-    if (!value) throw new Error("useBlockHandle needs defineBlockHandle() in the editor's extension.");
+    if (!value) throw editorError("block-handle/missing-extension", "useBlockHandle needs defineBlockHandle() in the editor's extension.");
     return value;
   }, shallowEqual);
   const menuOpen = menu !== null;
