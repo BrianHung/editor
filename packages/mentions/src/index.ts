@@ -1,5 +1,5 @@
 import { type Extension, Priority, defineInputRule, defineNodes, definePlugin, deleteBackward, union, withPriority } from "@editor-components/core";
-import { type NotionInlineReader, notionInlines } from "@editor-components/extensions/clipboard";
+import { type PastedInlineParser, pastedInlineParsers } from "@editor-components/extensions/clipboard";
 import { pasteLinkChoices } from "@editor-components/extensions/link";
 import { deleteMentionBefore, unmentionBackward, selectMentionBefore } from "./commands";
 import { defineLinkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";
@@ -44,7 +44,8 @@ export interface MentionsOptions {
 }
 
 /** Notion's date, a day or a range, as a date mention reading as its first day. */
-const notionDate: NotionInlineReader = {
+const notionDate: PastedInlineParser = {
+  source: "notion",
   annotation: "d",
   toHTML(arg, ctx) {
     if (typeof arg !== "object" || arg === null || !("start_date" in arg) || typeof arg.start_date !== "string") return null;
@@ -75,7 +76,7 @@ export function defineMentions({
     resolvePage ? defineInputRule(pageLinkRule(resolvePage)) : union(),
     withPriority(deleteBackward.handler(press), Priority.high),
     definePlugin(openLinkMentions()),
-    notionInlines.of(notionDate),
+    pastedInlineParsers.of(notionDate),
     resolveLink ? union(pasteLinkChoices.of(linkMentionChoice), defineLinkLookups(resolveLink)) : union(),
   );
 }

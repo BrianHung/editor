@@ -12,7 +12,7 @@ import {
   withPriority,
 } from "@editor-components/core";
 import { blockTypes, setBlockTypeKeepingAttrs, turnInto } from "@editor-components/extensions/block-types";
-import { notionBlocks, notionInlines } from "@editor-components/extensions/clipboard";
+import { pastedBlockParsers, pastedInlineParsers } from "@editor-components/extensions/clipboard";
 import { Plugin } from "prosemirror-state";
 import { insertMathBlock, mathInlineFromSelection } from "./commands";
 import {
@@ -85,7 +85,8 @@ export function defineMath({ edit = "popover", inline = true }: MathOptions = {}
     deleteForward.handler(mathDelete(true)),
     // Plain text on the clipboard, unless another extension (Markdown) writes it.
     withPriority(definePlugin(mathClipboardPlugin()), Priority.low),
-    notionBlocks.of({
+    pastedBlockParsers.of({
+      source: "notion",
       type: "equation",
       toHTML: (b, ctx) => [ctx.el("div", { "data-node": "math_block" }, ctx.text(b, "title"))],
     }),
@@ -148,7 +149,11 @@ const defineInlineMath = () =>
     defineNodes({ math_inline: mathInlineSpec }),
     defineInputRule(({ schema }) => inlineMathRules(schema)),
     insertMathInline.keymap,
-    notionInlines.of({ annotation: "e", toHTML: (tex, ctx) => (typeof tex === "string" ? ctx.el("span", { "data-node": "math_inline" }, tex) : null) }),
+    pastedInlineParsers.of({
+      source: "notion",
+      annotation: "e",
+      toHTML: (tex, ctx) => (typeof tex === "string" ? ctx.el("span", { "data-node": "math_inline" }, tex) : null),
+    }),
     blockTypes.of({
       id: "math-inline",
       title: "Inline equation",

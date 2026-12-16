@@ -3,7 +3,7 @@ import { blockTypes, turnInto } from "../block-types";
 import type { AttributeSpec } from "prosemirror-model";
 import type { Command } from "prosemirror-state";
 import { liftAtLineStart } from "../utils/lift";
-import { type NotionBlockReader, notionBlocks } from "../clipboard/notion-blocks";
+import { type PastedBlockParser, pastedBlockParsers } from "../clipboard/pasted-blocks";
 
 /** A callout's icon and colour. */
 export interface CalloutAttrs {
@@ -30,7 +30,8 @@ const calloutAttrs = { icon: { validate: "string" }, color: { validate: "string"
 export const calloutAttrsOf = attrsReader(calloutAttrs);
 
 /** Notion's callout, with its emoji (not an uploaded icon) and its color, background or not, by name. */
-const notionCallout: NotionBlockReader = {
+const notionCallout: PastedBlockParser = {
+  source: "notion",
   type: "callout",
   toHTML(b, ctx) {
     const icon = b.format?.page_icon;
@@ -80,7 +81,7 @@ export function defineCallout({ icon = "💡", color = "gray" }: CalloutOptions 
       },
     }),
     deleteBackward.handler(unwrapAtStart),
-    notionBlocks.of(notionCallout),
+    pastedBlockParsers.of(notionCallout),
     blockTypes.of({
       id: "callout",
       title: "Callout",

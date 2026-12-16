@@ -217,20 +217,21 @@ blockTypes.of({ id: "chart", title: "Chart", group: "media", icon: "chart", node
 
 On a page (`@editor-components/page`), a block can sit wider than the text column. `@editor-components/extensions/block-width` is where code blocks, rows of columns, embeds and media each declare it, and `@editor-components/page/styles.css` reads the one attribute they share. `defineBlockWidth({ type, widths })` lets top-level blocks of a type do so: it adds a `layout` attribute, `null` (in the column), `"wide"` or `"full"`, written and read as `data-layout`, and puts `data-layout` on the block's element whatever draws it (a node view too). `setBlockWidth(width, pos?)` sets it, on the selection's block by default, and `blockWidthOf(node)` reads it. Each package declares its own blocks; `@editor-components/page/styles.css` places them on the page's grid.
 
-### Pasting from Notion
+### Pasting from another editor
 
-`defineClipboard` reads Notion's own clipboard data, its blocks as JSON, before its HTML. Each kind of block and inline placeholder is read by the extension whose node stands for it, through two facets from `/clipboard`: checklists, flat lists, toggle lists and callouts here, code blocks, math and mentions in their packages. A kind none reads is its words as a paragraph; a placeholder none reads is its text (an equation's TeX, a date's day).
+`defineClipboard` reads another editor's own clipboard format for blocks (`PasteSource`: so far `"notion"`, Notion's blocks as JSON) before its HTML. Each kind of block and inline placeholder is parsed by the extension whose node stands for it, through two facets from `/clipboard`, `pastedBlockParsers` and `pastedInlineParsers`: checklists, flat lists, toggle lists and callouts here, code blocks, math and mentions in their packages. A kind none reads is its words as a paragraph; a placeholder none reads is its text (an equation's TeX, a date's day).
 
 ```ts
-import { notionBlocks } from "@editor-components/extensions/clipboard";
+import { pastedBlockParsers } from "@editor-components/extensions/clipboard";
 
-const quotes = notionBlocks.of({
+const quotes = pastedBlockParsers.of({
+  source: "notion",
   type: "quote",
   toHTML: (block, ctx) => [ctx.el("blockquote", { "data-node": "pull_quote" }, ...ctx.words(block)), ...ctx.children(block)],
 });
 ```
 
-`notionInlines.of({ annotation, toHTML })` reads an inline placeholder (`"d"` a date, `"e"` an equation) from its argument. The highest-priority reader of a kind is the one used.
+`pastedInlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder (Notion's `"d"` a date, `"e"` an equation) from its argument. The highest-priority parser of a source's kind is the one used.
 
 ### Files pasted and dropped
 

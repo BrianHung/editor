@@ -29,7 +29,7 @@ import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTas
 import { listTypes } from "../utils/list-types";
 import { blockOfFirstLine } from "../utils/first-line";
 import { flatListAttrs, flatListAttrsOf } from "./attrs";
-import { notionBlocks } from "../clipboard/notion-blocks";
+import { pastedBlockParsers } from "../clipboard/pasted-blocks";
 import { notionToggles } from "../toggle-list/notion";
 
 export { flatListAttrsOf } from "./attrs";
@@ -135,7 +135,8 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
     definePlugin(createListEventPlugin()),
     defineFolding(labels),
     // A to-do holds the blocks under it, as in Notion.
-    notionBlocks.of({
+    pastedBlockParsers.of({
+      source: "notion",
       type: "to_do",
       list: (ctx) => ctx.el("ul"),
       toHTML: (b, ctx) => {
@@ -144,7 +145,7 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
         return [ctx.el("li", attrs, ctx.el("p", {}, ...ctx.words(b)), ...ctx.children(b))];
       },
     }),
-    notionBlocks.of(notionToggles),
+    pastedBlockParsers.of(notionToggles),
     enter.handler(createSplitListCommand({ strict: true })),
     deleteBackward.handler(joinListUp),
     deleteBackward.handler(joinAfterList(isListNode)),
