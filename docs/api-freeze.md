@@ -332,6 +332,14 @@ hand-written form outside core.
 | extensions/blockquote, basic, registry/page-editor | `enter.handler(leaveQuote)` written into the page | `BlockquoteOptions.enter` (`"continue"`, `"leave"`), `BasicExtensionOptions.quoteEnter`, `PageOptions.quoteEnter` (a page's default `"leave"`) | Whether Enter goes on quoting until an empty line (Markdown, Linear) or ends a one-block quote (Notion) is the quote's behaviour, set by name. |
 | react (tokens) | `--editor-menu-emoji-width` inside `min()` | used as the width, `max-content` allowed; `--editor-menu-emoji-cell-size`, `--editor-menu-emoji-cell-glyph-size` | A `:` list that fits its rows, and a grid's cells. |
 
+### Additions (parity 12)
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| extensions/markdown-marks | delimiters always shown | `MarkdownMarksOptions.show` (`"always"`, `"atCaret"`) | A composer that hides its Markdown until you edit it shows the delimiters only around the runs the caret is in or beside; `delimiters` says which marks show any. |
+| emoji | ties broken by the search engine's order | `EmojiCompletionsOptions.rank: EmojiRanking` (`"common"`, `"shortest"`, a list of shortcodes), `EmojiCompletionsOptions.keywords: EmojiKeywords`; `useEmojiCompletions` and the registry's `EmojiMenu` take both | How an app orders its `:` list is its data, not a special case: a chat app lists the shortest shortcode first, another app its own order, and finds emoji by words the data lacks. |
+| extensions/flat-list | Shift-Tab on a line in an item's body took the blocks after it out beside it | the item splits there: the line becomes an item of the same kind beside it, the blocks after it nested under it | An outdented block takes what came after it as its children, as Notion's does, without a new item of their own. |
+
 ## Kept
 
 | Package | Name | Reason |
