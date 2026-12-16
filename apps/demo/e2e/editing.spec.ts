@@ -37,11 +37,13 @@ test("Markdown that arrives in one go (an autocorrected word, an IME commit) con
   const text = await atEnd(page);
   const before = await text.textContent();
   const blocks = await text.locator(":scope > *").count();
-  await page.keyboard.insertText("make **this bold**");
-  await page.keyboard.insertText(" see www.example.com ");
+  // As the browser inserts an autocorrected word: one input event for all of it.
+  const insert = (chunk: string) => page.evaluate((t) => document.execCommand("insertText", false, t), chunk);
+  await insert("make **this bold**");
+  await insert(" see www.example.com ");
   await page.keyboard.press("Enter");
-  await page.keyboard.insertText("```");
-  await page.keyboard.insertText(" ");
+  await insert("```");
+  await insert(" ");
   await page.keyboard.type("let a = 1");
   await expect(text.locator("strong")).toHaveText("this bold");
   await expect(text.getByRole("link", { name: "www.example.com" })).toHaveAttribute("href", "https://www.example.com");
