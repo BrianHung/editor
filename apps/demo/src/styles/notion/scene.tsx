@@ -51,8 +51,9 @@ const page = definePage({
   title: "New page",
   lists: "flat",
   blockKeys: { tabNests: true },
-  // Typing undoes in bursts; each other edit, a Backspace that lifts an item included, on its own.
-  history: { group: "typing" },
+  // Typing undoes in bursts; each other edit, a Backspace that lifts an item included, on its own,
+  // so undo reaches further back, as Notion's does.
+  history: { group: "typing", depth: 1000 },
   palette,
 });
 const extension = union(page, defineComments());
