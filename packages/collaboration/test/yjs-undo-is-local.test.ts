@@ -68,6 +68,5 @@ test("Yjs's undo of this person's own delete is this person's edit: onChange rep
   expect(remote).toEqual([false]);
   // An undo, as prosemirror-history's is: the suggest mode and comments take it back rather than record it.
   expect(history).toEqual([true]);
-  // Fails: the last report is still the orphaned anchor.
   expect(reported.at(-1)?.[0]).toMatchObject({ from: 7, to: 12, orphaned: false });
 });

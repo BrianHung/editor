@@ -38,7 +38,6 @@ test("a comment on text a suggestion wraps in a quote is still on that text afte
   setMode("edit")(view.state, view.dispatch);
   rejectAllChanges(view.state, view.dispatch);
   expect(view.state.doc.toString()).toBe('doc(paragraph("Hello world"), paragraph("next"))');
-  // Fails: { text: "", orphaned: true }
   expect(commentedText(view)).toEqual({ text: "world", orphaned: false });
 });
 
@@ -48,6 +47,5 @@ test("a comment on text a suggestion wraps in a quote is still on that text afte
 test("suggesting a deletion across two paragraphs keeps the comment on the struck text", () => {
   const view = commented("<p>Hello world</p><p>next one</p>");
   view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 3, 17)).deleteSelection());
-  // Fails: { text: "", orphaned: true }
   expect(commentedText(view)).toEqual({ text: "world", orphaned: false });
 });

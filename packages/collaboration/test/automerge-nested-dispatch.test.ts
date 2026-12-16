@@ -76,7 +76,6 @@ test("an edit dispatched while another peer's Automerge change is drawn is this 
   });
   remote((d) => A.splice(d, path, 0, 0, "!"));
   expect(view.state.doc.textContent).toBe("!Hello?");
-  // Fails: the second, this editor's own "?", is { remote: true }.
   expect(seen).toEqual([
     { text: "!Hello", remote: true },
     { text: "!Hello?", remote: false },
