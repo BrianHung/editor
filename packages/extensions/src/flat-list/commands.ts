@@ -28,6 +28,8 @@ function selectedTo(state: EditorState): number | undefined {
 
 /** Whether `item`'s block at `index` can take the blocks after it as its own, as a quote can. */
 function holdsRest(item: Node, index: number): boolean {
+  // A selection ending after the item's last block (a node or all selected) leaves nothing after it.
+  if (index >= item.childCount - 1) return true;
   const block = item.child(index);
   return block.canReplace(block.childCount, block.childCount, item.content, index + 1, item.childCount);
 }
