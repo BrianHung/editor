@@ -47,7 +47,11 @@ export function LinkPopover({ atCursor = true, ...props }: LinkPopoverProps) {
 
 export interface LinkPopoverProps {
   className?: string;
-  /** Whether it shows the link a cursor rests in. Default true; false opens it only to edit, leaving a link's card to `LinkPreview`. */
+  /**
+   * Whether it shows the link a cursor rests in. Default true; false opens it only to edit (⌘K, or
+   * Edit on the card), leaving a link's card to `LinkPreview`, as Notion's page does: a cursor in a
+   * link opens nothing, and the keyboard reaches the link through ⌘K.
+   */
   atCursor?: boolean;
   /** Pages offered under the field while it is empty or matches them; none when unset. */
   suggestions?: LinkSuggestion[];

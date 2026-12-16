@@ -12,7 +12,7 @@ npm install @editor-components/link-popover @editor-components/react @editor-com
 
 ## Usage
 
-Add `defineLinkPopover()` beside `defineLink()`, then build the popover from the hook and parts. With `LinkPreview` beside it, `defineLinkPopover({ atCursor: false })` opens the popover only to edit, and the pointer's card shows a link, one card at a time.
+Add `defineLinkPopover()` beside `defineLink()`, then build the popover from the hook and parts. With `LinkPreview` beside it, `defineLinkPopover({ atCursor: false })` opens the popover only to edit, and the pointer's card shows a link, one card at a time. That is how Notion's page works, and the registry's page editor: a cursor resting in a link opens nothing, a pointer resting on it opens the card (its address, Copy and Edit), and from the keyboard ⌘K opens the link's field, filled with its address.
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";

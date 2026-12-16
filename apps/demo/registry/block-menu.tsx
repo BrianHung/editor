@@ -332,6 +332,7 @@ function Items({
   const { open, query, submenuProps, focusAfter } = useBlockMenu();
   const { kinds, current } = useBlockKinds(block, open);
   const recentColors = useRecentColors();
+  const [turnIntoRow, setTurnIntoRow] = useState<HTMLElement | null>(null);
   const view = useEditorView();
   const run = (command: Command) => {
     if (view) command(view.state, view.dispatch, view);
@@ -392,10 +393,16 @@ function Items({
           turnInto
         ) : (
           <EditorSubmenu>
-            <EditorSubmenuTrigger icon={<EditorIcons.turnInto className={icon} />}>Turn into</EditorSubmenuTrigger>
+            <EditorSubmenuTrigger ref={setTurnIntoRow} icon={<EditorIcons.turnInto className={icon} />}>
+              Turn into
+            </EditorSubmenuTrigger>
+            {/* Its long list starts level with the menu's top, as Notion's does, rather than at its row,
+                and moves up to stay on screen rather than hanging from the menu's foot. */}
             <EditorMenuContent
               side="right"
               align="start"
+              anchor={turnIntoRow?.closest<HTMLElement>("[role=menu]") ?? turnIntoRow}
+              collisionAvoidance={{ side: "flip", align: "shift" }}
               data-menu="turn-into"
               className="max-h-[min(var(--available-height),var(--editor-turn-into-menu-max-height,var(--available-height)))] w-[var(--editor-turn-into-menu-width,auto)]"
               {...submenuProps}

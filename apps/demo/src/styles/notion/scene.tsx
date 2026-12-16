@@ -127,7 +127,7 @@ export function NotionScene() {
             >
               <MentionMenu sections={NOTION_MENTIONS(people)} />
             </CommentPopover>
-            <PageComments threads={threads} onReply={post} container={scroller} />
+            <PageComments threads={threads} onReply={post} container={scroller} drafting={commenting} />
             <PageEditor.Controls linkSuggestions={RECENTS} mediaBreakout={false} />
             <NotionMenus people={people} />
             <Outline container={column} />
