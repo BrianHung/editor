@@ -125,7 +125,7 @@ test("Slack: *bold* is bold and unfolds the formatting; each tooltip names the k
   const strike = slack.getByRole("button", { name: "Strikethrough" });
   await expect(strike).toHaveAttribute("aria-keyshortcuts", process.platform === "darwin" ? "Meta+Shift+X" : "Control+Shift+X");
   await strike.hover();
-  await expect(page.getByRole("tooltip")).toHaveText(process.platform === "darwin" ? "Strikethrough⌘ShiftX" : "StrikethroughCtrlShiftX");
+  await expect(page.locator("[data-slot=editor-tooltip]")).toHaveText(process.platform === "darwin" ? "Strikethrough⌘ShiftX" : "StrikethroughCtrlShiftX");
 
   await box.click();
   await page.keyboard.press(lineEnd);

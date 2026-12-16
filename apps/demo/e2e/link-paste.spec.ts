@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { focusSettled } from "./keys";
 import { positioned } from "./position";
 
 // The link-paste example's resolveLink answers after a second for the pages it knows, and fails
@@ -120,6 +121,8 @@ test("URL, Escape and typing on each keep the link", async ({ page }) => {
 test("pasted over selected text, a link links the text, with no menu", async ({ page }) => {
   const { editor, menu } = await open(page);
   await editor.locator("p").first().click();
+  // After the editor writes its own selection back on focus, which would undo this one.
+  await focusSettled(page);
   await editor.evaluate((el) => {
     const text = el.querySelector("p")?.firstChild;
     if (text) getSelection()?.setBaseAndExtent(text, 0, text, 4);
