@@ -17,4 +17,5 @@ apps/site/next-env.d.ts
 apps/site/*.tsbuildinfo
 apps/site/src/app/(docs)/docs/
 apps/site/src/docs/props.ts
+apps/site/src/docs/packages.ts
 apps/site/src/app/(docs)/examples/*/

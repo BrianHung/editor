@@ -4,6 +4,8 @@ import type { PropRow } from "@brianhung/docs-ui";
 
 // The props and options tables, from the types (scripts/props.ts).
 export * from "./props.ts";
+// The Packages table, from packages/*/package.json (scripts/packages.ts)
+export { packages } from "./packages.ts";
 
 export const shortcuts: string[][] = [
   ["Heading", "`#`–`######` then space"],
@@ -818,33 +820,6 @@ export const styleLayers: string[][] = [
   ["`editor-components.base`", "`base.css`"],
   ["`editor-components.<package>`", "That package's `styles.css`: `editor-components.table`, `editor-components.media`, `editor-components.extensions`, …"],
   ["`editor-components.styles`", "The looks: `@editor-components/react/styles/<name>.css`"],
-];
-
-export const packages: string[][] = [
-  ["`@editor-components/core`", "Extensions, `union`, facets, commands and helpers. No UI."],
-  ["`@editor-components/extensions`", "Nodes, marks, keys and input rules, one extension per feature."],
-  ["`@editor-components/react`", "Headless parts and hooks, and the tokens and stylesheets."],
-  ["`@editor-components/table`", "Tables, and row and column controls for React."],
-  [
-    "`@editor-components/page`",
-    "A page's grid, with room past the text column, a title node, its settings on the `doc` node (full width, cover, icon, typeface, small text), and a header for React.",
-  ],
-  ["`@editor-components/math`", "Inline and block equations, rendered with KaTeX."],
-  ["`@editor-components/media`", "Images, videos and files, with captions, resizing, alignment, a picker and uploads; the layer embeds share."],
-  ["`@editor-components/character-count`", "Characters and words in the document or the selection, and a limit."],
-  ["`@editor-components/block-selection`", "Blocks selected as blocks: from the keyboard, Shift-click or a box dragged from the margin."],
-  ["`@editor-components/embed`", "Embeds in sandboxed frames, and bookmark cards."],
-  ["`@editor-components/columns`", "Blocks side by side, made by dropping a block beside another, with widths you drag."],
-  ["`@editor-components/code-block`", "Code blocks: languages, indenting, a header with a language menu."],
-  ["`@editor-components/code-highlights`", "Syntax highlighting for code blocks."],
-  ["`@editor-components/mermaid`", "Mermaid diagrams drawn from code blocks: the code, the diagram, or both."],
-  ["`@editor-components/mentions`", "Mentions of people, pages, issues, channels and kinds of your own."],
-  ["`@editor-components/emoji`", "`:shortcode:` emoji, a menu and a picker."],
-  ["`@editor-components/find`", "Find and replace."],
-  ["`@editor-components/autocomplete`", "Completions from sources that answer now or later."],
-  ["`@editor-components/comments`", "Comment anchors that map through every change."],
-  ["`@editor-components/review`", "The changes between two documents, with accept and reject."],
-  ["`@editor-components/block-ids`", "Stable ids on blocks."],
 ];
 
 export const toggleHeadingKeys: string[][] = [

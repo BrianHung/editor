@@ -6,6 +6,8 @@ description: Notion's page, Linear's issue, and the Slack, ChatGPT and Claude me
 import notionPage from "@/registry/blocks/notion-page/notion-page.tsx?raw";
 import slackComposer from "@/registry/blocks/slack-composer/slack-composer.tsx?raw";
 
+<PreRelease />
+
 The [Gallery](/gallery/) shows five apps rebuilt from these components. Each one is a single registry block. Its files are the code the Gallery runs, so what you install is what you saw.
 
 | Block | What it recreates |
@@ -18,21 +20,87 @@ The [Gallery](/gallery/) shows five apps rebuilt from these components. Each one
 
 ## Install one
 
-Name the registry in `components.json` as [Installation](/docs/installation/#components) shows, then add the block:
+Name the registry in `components.json` as [Installation](/docs/installation/#components) shows, then add the block by its name:
 
 <PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
 
-The block's files go to `components/`. It brings the registry items it builds on and the packages they import. Its look (`@editor-components/react/styles/slack.css`) is added to your CSS. Then render it:
+The block's files go to `components/`. It brings the registry items it builds on and the packages they import, and adds its look (`@editor-components/react/styles/<app>.css`) to your CSS.
+
+## Use one
+
+Each block is one component, imported from its main file.
+
+### `notion-page`
+
+`NotionPage` takes no props. It fills its parent, a flex container, so give the parent a height:
 
 ```tsx title="app/page.tsx"
-import { SlackComposer } from "@/components/slack-composer";
+import { NotionPage } from "@/components/notion-page";
 
 export default function Page() {
-  return <SlackComposer onSend={(message) => console.log(message.text, message.attachments)} />;
+  return (
+    <div className="flex h-dvh">
+      <NotionPage />
+    </div>
+  );
 }
 ```
 
-The page apps, `NotionPage` and `LinearIssue`, take no props. They fill their parent's height, so give the parent one.
+Its data is constants in `notion-page.tsx`, to replace with your own: the page's content (`CONTENT`), the sidebar's pages (`PAGES`), and where the block menu's Move to sends a block (`moveTo`). `moveTo.destinations` are the pages it offers, and `moveTo.onMove(destination, content)` gets the page picked and the blocks as a ProseMirror `Slice`, for your app to append to that page; the block's own does nothing.
+
+### `linear-issue`
+
+`LinearIssue` takes no props either, and fills its parent the same way:
+
+```tsx title="app/issue.tsx"
+import { LinearIssue } from "@/components/linear-issue";
+
+export function Issue() {
+  return (
+    <div className="flex h-dvh flex-col">
+      <LinearIssue />
+    </div>
+  );
+}
+```
+
+The description (`DESCRIPTION`) and the comments (`COMMENTS`) are constants in `linear-issue.tsx`, and the `@` menu searches `sample-data`'s stand-ins.
+
+### `slack-composer`
+
+`onSend` gets the message: its text, its document and its attachments. `onEditLast` is ↑ in the empty box, to edit your last message.
+
+```tsx title="app/channel.tsx"
+import { SlackComposer } from "@/components/slack-composer";
+
+export function Channel() {
+  return <SlackComposer placeholder="Message #launch" onSend={(message) => post(message.text)} onEditLast={editLast} />;
+}
+```
+
+### `chatgpt-composer`
+
+`onSend` is required. While a reply streams in, pass `streaming` and the box shows Stop, which calls `onStop`. `menuSide="bottom"` opens the menus under the box, as a new chat's do.
+
+```tsx title="app/chat.tsx"
+import { ChatGPTComposer } from "@/components/chatgpt-composer";
+
+export function Chat() {
+  return <ChatGPTComposer onSend={(message) => post(message.text)} streaming={replying} onStop={stopReply} />;
+}
+```
+
+### `claude-composer`
+
+The same props as ChatGPT's, and `docked`: in a conversation the box is one line with its buttons beside the text, where a new chat's has them under it.
+
+```tsx title="app/chat.tsx"
+import { ClaudeComposer } from "@/components/claude-composer";
+
+export function Chat() {
+  return <ClaudeComposer docked onSend={(message) => post(message.text)} streaming={replying} onStop={stopReply} />;
+}
+```
 
 ## What a block is made of
 
