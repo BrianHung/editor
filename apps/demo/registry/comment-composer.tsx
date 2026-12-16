@@ -6,7 +6,7 @@ import { type Composer, ComposerLabels } from "@editor-components/composer/react
 import { type Extension, union } from "@editor-components/core";
 import { Editor, rangeAnchor, useEditorView, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentRef, forwardRef, type ReactNode, useContext, useMemo, useState } from "react";
+import { type ComponentRef, forwardRef, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 import { defineMessage, MessageComposer, type MessageComposerProps, useComposer } from "@/components/message-composer";
 import { scopedTokens } from "@/components/ui/editor-menu";
 import { cn } from "@/lib/utils";
@@ -161,6 +161,13 @@ export function CommentPopover({
   const container = usePortalContainer();
   const [extension] = useState(() => union(defineComposer(), sendOnEnter(), newLineOnShiftEnter(), defineMessage()));
   const anchor = useMemo(() => (open && view ? rangeAnchor(view, view.state.selection) : null), [open, view]);
+  // The text the comment is on is drawn as commented while the box is open (--editor-commenting-selection-*).
+  useEffect(() => {
+    if (!open || !view) return;
+    const text = view.dom;
+    text.setAttribute("data-commenting", "");
+    return () => text.removeAttribute("data-commenting");
+  }, [open, view]);
   const close = (refocus: boolean) => {
     onOpenChange(false);
     if (refocus) view?.focus();

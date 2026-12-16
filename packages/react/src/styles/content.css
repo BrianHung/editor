@@ -26,6 +26,13 @@
   editor-components.styles;
 
 @layer editor-components.base {
+  /* A bullet a style can name in --editor-list-bullet-1 to -6: a small square, smaller than `square`. */
+  @counter-style editor-small-square {
+    system: cyclic;
+    symbols: "▪";
+    suffix: "";
+  }
+
   :where([data-slot="editor-content"]:not([data-unstyled])) {
     min-height: var(--editor-min-height, 1lh);
     outline: none;
@@ -440,6 +447,8 @@
     position: relative;
     border: 1px solid var(--editor-border);
     padding: var(--editor-table-cell-padding);
+    font-size: var(--editor-table-font-size, inherit);
+    line-height: var(--editor-table-line-height, inherit);
     vertical-align: top;
     text-align: start;
   }
@@ -785,6 +794,24 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1, h2, h3, h4, h5, h6) {
     padding-block-end: var(--editor-block-padding-block);
   }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h1) {
+    margin-block-start: var(--editor-toggle-h1-margin-start, var(--editor-h1-margin-start));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h2) {
+    margin-block-start: var(--editor-toggle-h2-margin-start, var(--editor-h2-margin-start));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h3) {
+    margin-block-start: var(--editor-toggle-h3-margin-start, var(--editor-h3-margin-start));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h4) {
+    margin-block-start: var(--editor-toggle-h4-margin-start, var(--editor-h4-margin-start));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h5) {
+    margin-block-start: var(--editor-toggle-h5-margin-start, var(--editor-h5-margin-start));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="toggle_heading"]) > :where(h6) {
+    margin-block-start: var(--editor-toggle-h6-margin-start, var(--editor-h6-margin-start));
+  }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="toggle_heading"]:first-child) > :where(:first-child) {
     margin-block-start: 0;
   }
@@ -844,6 +871,7 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="toggle-placeholder"]) {
     padding-block: var(--editor-toggle-placeholder-padding);
+    padding-inline: var(--editor-toggle-placeholder-padding-inline, 0);
     color: var(--editor-placeholder, var(--editor-muted));
     cursor: pointer;
     user-select: none;
@@ -859,6 +887,12 @@
   /* Selected text while focus is elsewhere (`defineInactiveSelection`) */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-inactive-selection]) {
     background: var(--editor-inactive-selection);
+  }
+  /* While a comment is written on it (`data-commenting` on the text), drawn as a comment will be. */
+  :where([data-slot="editor-content"][data-commenting]:not([data-unstyled])) :where([data-inactive-selection]) {
+    background: var(--editor-commenting-selection-background, var(--editor-inactive-selection));
+    border-bottom: var(--editor-commenting-selection-underline, none);
+    padding-bottom: var(--editor-commenting-selection-underline-offset, 0);
   }
 
   /*
@@ -1544,8 +1578,8 @@
    * table is wider than it. Its columns are --editor-table-column-width until dragged by their border.
    * On a page the area spans the grid from --editor-table-breakout-start to -end, padded by
    * --editor-table-breakout-inset-start and -end so the first column stays under the text: a style that
-   * lets tables reach the page's edges sets the lines to full-start and full-end and the insets to
-   * the page's (`var(--editor-page-inset)`), on `[data-node="table"]` and its block, where the page's inset is known.
+   * lets tables reach the page's edges sets the lines to full-start and full-end and
+   * --editor-table-breakout-page-inset to 1, which adds the page's inset to each.
    */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="table"]) {
     overflow-x: auto;
@@ -1562,7 +1596,9 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where(*) > :where([data-node="table"]),
   :where([data-slot="editor-content"]:not([data-unstyled])[data-page]) > :where([data-node="table"]) {
-    padding-inline: var(--editor-table-breakout-inset-start) var(--editor-table-breakout-inset-end);
+    padding-inline:
+      calc(var(--editor-table-breakout-page-inset, 0) * var(--editor-page-inset) + var(--editor-table-breakout-inset-start))
+      calc(var(--editor-table-breakout-page-inset, 0) * var(--editor-page-inset) + var(--editor-table-breakout-inset-end));
   }
   /*
    * A resize being previewed (previewTableResize, while a "+" bar is dragged): the rows and cells it adds

@@ -52,9 +52,9 @@ const pick = <T,>(items: readonly T[]): T | undefined => items[Math.floor(Math.r
 
 const isImageURL = (url: string) => /^(https?:\/\/\S+|data:image\/\S+|\/\S*)$/.test(url.trim());
 
-/** The header's buttons: Add icon, Add cover, and the cover's own. */
+/** The header's buttons: Add icon, Add cover, and the cover's own, in --editor-page-action-foreground over --editor-page-action-hover. */
 const headerButton =
-  "inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2 font-editor text-[14px] text-editor-muted outline-none transition-colors duration-100 hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-menu-hover";
+  "inline-flex h-7 items-center gap-1.5 rounded-[6px] px-2 font-editor text-[14px] text-[var(--editor-page-action-foreground,var(--editor-muted))] outline-none transition-colors duration-100 hover:bg-[var(--editor-page-action-hover,var(--editor-menu-hover))] focus-visible:editor-focus-ring data-popup-open:bg-[var(--editor-page-action-hover,var(--editor-menu-hover))]";
 const coverButton =
   "inline-flex h-6 items-center rounded-[4px] px-1.5 font-editor text-[14px] text-editor-menu-muted outline-none hover:bg-editor-menu-hover focus-visible:editor-focus-ring data-popup-open:bg-editor-menu-hover";
 const removeButton = "h-7 rounded-[6px] px-2 text-editor-menu-muted text-sm outline-none hover:bg-editor-menu-hover focus-visible:editor-focus-ring";
@@ -294,7 +294,10 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
       {icon && (
         <div
           data-slot="page-header-icon"
-          className={cn("relative z-[1]", page.cover && "-mt-[var(--editor-page-icon-overlap,calc(var(--editor-page-icon-size)*0.54))]")}
+          className={cn(
+            "relative z-[1] ms-(--editor-page-icon-inset,0px)",
+            page.cover && "-mt-[var(--editor-page-icon-overlap,calc(var(--editor-page-icon-size)*0.54))]",
+          )}
         >
           {page.editable ? (
             <IconPicker
@@ -318,7 +321,7 @@ function HeaderBody({ page, covers }: { page: UsePageHeader; covers: PageCover[]
       <div
         data-slot="page-header-actions"
         className={cn(
-          "flex h-7 opacity-0 transition-opacity duration-100 focus-within:opacity-100 group-hover/page-header:opacity-100 group-[:has(+*>[data-node=title]:hover)]/page-header:opacity-100",
+          "ms-(--editor-page-actions-inset,0px) flex h-7 opacity-0 transition-opacity duration-100 focus-within:opacity-100 group-hover/page-header:opacity-100 group-[:has(+*>[data-node=title]:hover)]/page-header:opacity-100",
           icon ? "mt-2" : page.cover ? "mt-4" : "",
           "mb-1",
         )}

@@ -28,6 +28,13 @@
   editor-components.styles;
 
 @layer editor-components.base {
+  /* A bullet a style can name in --editor-list-bullet-1 to -6: a small square, smaller than `square`. */
+  @counter-style editor-small-square {
+    system: cyclic;
+    symbols: "▪";
+    suffix: "";
+  }
+
   :where([data-slot="editor-content"]:not([data-unstyled])) {
     min-height: var(--editor-min-height, 1lh);
     outline: none;
@@ -442,6 +449,8 @@
     position: relative;
     border: 1px solid var(--editor-border);
     padding: var(--editor-table-cell-padding);
+    font-size: var(--editor-table-font-size, inherit);
+    line-height: var(--editor-table-line-height, inherit);
     vertical-align: top;
     text-align: start;
   }

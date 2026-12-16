@@ -457,10 +457,6 @@
    * 6.5px below it.
    */
   .style-notion {
-    --notion-icon: light-dark(#383836, #e6e5e3);
-    --notion-h1-space: 32px;
-    --notion-h2-space: 28px;
-    --notion-h3-space: 24px;
     --editor-block-gap: 0px;
     --editor-page-block-gap: 0px;
     --editor-block-padding-block: 8px;
@@ -469,9 +465,9 @@
     --editor-h1-margin-start: 0px;
     --editor-h2-margin-start: 0px;
     --editor-h3-margin-start: 0px;
-    --editor-h1-padding-start: var(--notion-h1-space);
-    --editor-h2-padding-start: var(--notion-h2-space);
-    --editor-h3-padding-start: var(--notion-h3-space);
+    --editor-h1-padding-start: 32px;
+    --editor-h2-padding-start: 28px;
+    --editor-h3-padding-start: 24px;
     --editor-list-indent: 32px;
     --editor-list-item-gap: 0px;
     --editor-list-item-padding-block: 3px;
@@ -480,7 +476,7 @@
     /* Notion's body starts 34px under the summary's top, 1px closer than the padding: the lines inside keep 40px. */
     --editor-toggle-body-offset: -1px;
     --editor-list-run-padding: 5px;
-    --editor-list-bullet-3: notion-square;
+    --editor-list-bullet-3: editor-small-square;
     --editor-list-markers: boxed;
     --editor-list-bullet-font: 24px / 1 Arial, sans-serif;
     --editor-list-bullet-offset-y: -0.5px;
@@ -488,7 +484,7 @@
     --editor-checklist-gap: 0px;
     --editor-checklist-size: 16px;
     --editor-checklist-border-width: 1.5px;
-    --editor-checklist-border: var(--notion-icon);
+    --editor-checklist-border: light-dark(#383836, #e6e5e3);
     --editor-checklist-radius: 1.5px;
     --editor-checklist-offset-y: 0px;
     --editor-checklist-checked-background: #2783de;
@@ -550,14 +546,14 @@
   }
 
   /* A toggle heading's heading has its room above outside it, so the arrow inside stays on its line. */
-  .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="toggle_heading"] {
-    --editor-h1-margin-start: var(--notion-h1-space);
-    --editor-h2-margin-start: var(--notion-h2-space);
-    --editor-h3-margin-start: var(--notion-h3-space);
+  .style-notion {
+    --editor-toggle-h1-margin-start: 32px;
+    --editor-toggle-h2-margin-start: 28px;
+    --editor-toggle-h3-margin-start: 24px;
   }
 
-  .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="toggle-placeholder"] {
-    padding-inline: 8px 2px;
+  .style-notion {
+    --editor-toggle-placeholder-padding-inline: 8px 2px;
   }
 
   /*
@@ -566,41 +562,32 @@
    * each set repeating; both centered in a 24px box 2px in from the list's edge, on the item's first
    * line (base.css's --editor-list-markers: boxed).
    */
-  @counter-style notion-square {
-    system: cyclic;
-    symbols: "▪";
-    suffix: "";
-  }
-
   /* To-dos, as coauthor's docs/parity/notion-page.notion.json measures Notion's (dark, 2026-12-03): a
    * 16px box with a 1.5px border and corners, 12px in from Notion's 720px column (6px from the text
    * column, 6px narrower each side), its text 38px in (32px), 4px under the top of the line, and rows
    * 30px apart (the box in a marker's box, by the tokens above). The page's title text is 8px in (2px).
    * Done, the text fades rather than greys. */
-  .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) [data-checked="true"] [data-slot="checklist-text"],
-  .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-checked] > .list-content > :first-child {
-    color: inherit;
-    opacity: 0.7;
-    text-decoration: line-through color-mix(in srgb, currentColor 50%, transparent);
+  .style-notion {
+    --editor-checklist-checked-foreground: currentColor;
+    --editor-checklist-checked-opacity: 0.7;
+    --editor-checklist-checked-decoration: line-through color-mix(in srgb, currentColor 50%, transparent);
   }
 
   /* A page mention: its icon, then its title in the text's color, weight 500, underlined. */
-  .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="page"] {
-    color: var(--editor-foreground);
-    --editor-mention-icon-size: 1.2em;
-    --editor-mention-icon-gap: 0.15em;
-  }
-  .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="page"] [data-slot="mention-label"] {
-    text-decoration: underline;
-    text-decoration-color: light-dark(rgb(55 53 47 / 0.25), rgb(55 55 55));
-    text-decoration-thickness: 0.8px;
-    text-underline-offset: 0.1em;
+  .style-notion {
+    --editor-page-mention-foreground: var(--editor-foreground);
+    --editor-page-mention-icon-size: 1.2em;
+    --editor-page-mention-icon-gap: 0.15em;
+    --editor-page-mention-decoration: underline;
+    --editor-page-mention-underline: light-dark(rgb(55 53 47 / 0.25), rgb(55 55 55));
+    --editor-page-mention-underline-thickness: 0.8px;
+    --editor-page-mention-underline-offset: 0.1em;
   }
 
   /* A date mention, measured on a scratch page: "@Tomorrow" in Notion's secondary text at weight 400, its @ at 60%. */
-  .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="date"] {
-    color: light-dark(rgb(55 53 47 / 0.65), #ada9a3);
-    font-weight: 400;
+  .style-notion {
+    --editor-date-mention-foreground: light-dark(rgb(55 53 47 / 0.65), #ada9a3);
+    --editor-date-mention-font-weight: 400;
   }
 
   /*
@@ -615,18 +602,14 @@
    * a cover, 8px under an icon, and 4px above the title (the tokens are with the page's, above).
    */
   /* The icon lines up with the title's text, and the buttons' labels 9px in from their edge before it. */
-  .style-notion [data-slot="page-header"] [data-slot="page-header-icon"] {
-    margin-inline-start: 2px;
-  }
-  .style-notion [data-slot="page-header"] [data-slot="page-header-actions"] {
-    margin-inline-start: -7px;
+  .style-notion {
+    --editor-page-icon-inset: 2px;
+    --editor-page-actions-inset: -7px;
   }
   /* Add icon and Add cover, measured in Notion: #a19e99 (#7d7a75 in dark), on a faint fill while hovered. */
-  .style-notion [data-slot="page-header"] [data-slot="page-header-actions"] button {
-    color: light-dark(#a19e99, #7d7a75);
-  }
-  .style-notion [data-slot="page-header"] [data-slot="page-header-actions"] button:is(:hover, [data-popup-open]) {
-    background: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
+  .style-notion {
+    --editor-page-action-foreground: light-dark(#a19e99, #7d7a75);
+    --editor-page-action-hover: light-dark(rgb(33 27 23 / 0.051), rgb(255 255 255 / 0.055));
   }
 
   /*
@@ -636,23 +619,23 @@
    * last, so a table wider than the text reaches toward the page's right edge, and past it scrolls
    * under a thin grey bar (measured in dark). It is 8px from the blocks around it, as a paragraph is.
    */
-  .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) :is([data-node="table"], :has(> [data-node="table"])) {
+  .style-notion {
     --editor-table-breakout-start: full-start;
     --editor-table-breakout-end: full-end;
-    --editor-table-breakout-inset-start: calc(var(--editor-page-inset) + 8px);
-    --editor-table-breakout-inset-end: var(--editor-page-inset);
+    --editor-table-breakout-page-inset: 1;
+    --editor-table-breakout-inset-start: 8px;
+    --editor-table-breakout-inset-end: 0px;
   }
-  .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) :is(td, th) {
-    font-size: 14px;
-    line-height: 20px;
+  .style-notion {
+    --editor-table-font-size: 14px;
+    --editor-table-line-height: 20px;
   }
 
-  /* While a comment is written, the text it is on is drawn as commented text, as it will be once sent.
-     The box is in a portal, so it is looked for in the whole document. */
-  :root:has(.style-notion [data-slot="comment-popover"]) .style-notion [data-slot="editor-content"]:where(:not([data-unstyled])) [data-inactive-selection] {
-    background: var(--editor-comment-background);
-    border-bottom: var(--editor-comment-underline);
-    padding-bottom: var(--editor-comment-underline-offset);
+  /* While a comment is written, the text it is on is drawn as commented text, as it will be once sent. */
+  .style-notion {
+    --editor-commenting-selection-background: var(--editor-comment-background);
+    --editor-commenting-selection-underline: var(--editor-comment-underline);
+    --editor-commenting-selection-underline-offset: var(--editor-comment-underline-offset);
   }
   /* The comment box's text is a line, not a page's block: none of the page's room around it. */
   .style-notion {
