@@ -220,6 +220,8 @@ declare function filterDispatch(state: EditorState, tr: Transaction): Transactio
 declare function dispatchTransaction(this: EditorView, tr: Transaction): void;
 declare function sequence(...commands: Command[]): Command;
 declare function changedMapping(tr: Transaction): Mapping;
+declare function mapPos(pos: number, mapping: Mappable): number | undefined;
+declare const mapPosOrNull: (pos: number | null, mapping: Mappable) => number | null | undefined;
 declare function changedRanges(transactions: readonly Transaction[], include?: (tr: Transaction) => boolean): {
     from: number;
     to: number;
@@ -229,6 +231,8 @@ declare const remoteTransactions: Facet<(tr: Transaction) => boolean, readonly (
 declare function isRemoteTransaction(tr: Transaction, state: EditorState): boolean;
 declare const historyTransactions: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
 declare function isHistoryTransaction(tr: Transaction, state: EditorState): boolean;
+declare const skipHistory: (tr: Transaction) => Transaction;
+declare const skipsHistory: (tr: Transaction) => boolean;
 interface KeptPosition {
     pos: number;
     assoc: -1 | 1;
@@ -277,7 +281,8 @@ declare const undo: NamedCommand;
 declare const redo: NamedCommand;
 declare const indent: NamedCommand;
 declare const outdent: NamedCommand;
-declare function isComposingKey(event: KeyboardEvent): boolean;
+declare function watchCompositions(doc: Document): void;
+declare const isComposingKey: (event: KeyboardEvent) => boolean;
 declare const isComposing: (view: EditorView, event: KeyboardEvent) => boolean;
 declare const isDOMNode: (value: unknown) => value is Node;
 declare const isDOMElement: (value: unknown) => value is Element;
@@ -292,7 +297,7 @@ declare const isInCode: ($pos: ResolvedPos) => boolean;
 declare function textSlice(schema: Schema, text: string): Slice;
 declare function pasteOneLine(view: EditorView, slice: Slice): boolean;
 declare const randomId: () => string;
-export { type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveExtensionOptions, type ResolvedExtension, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, ariaKeyShortcuts, changedMapping, changedRanges, clearFormatting, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectOf, effectValues, effectsIn, enter, facetValue, facets, filterDispatch, getHTML, getText, historyTransactions, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isComposing, isComposingKey, isDOMElement, isDOMNode, isEditable, isHistoryTransaction, isInCode, isRemoteTransaction, keptPositions, keysOf, leafText, modeOf, onEffect, outdent, parseContent, pasteOneLine, pluginViewOf, positionFinderOf, positionFinders, randomId, redo, remoteEffect, remoteTransactions, resolveExtension, sequence, setBlockType, setContent, setMode, textSlice, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, withPriority, wrapIn };
+export { type CommandOptions, type Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type EditorMode, type Effect, type EffectSpec, type EffectType, type Extension, type ExtensionContext, type Facet, type FacetConfig, type GetHTMLOptions, type InsertParagraphOptions, type KeptPosition, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeAttrTarget, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveExtensionOptions, type ResolvedExtension, type SetEffectType, type SpecMap, type StateLike, type TransactionListener, type TransactionUpdate, ViewPlugin, addAttrs, addEffects, addTransactionListener, allowDocChange, ariaKeyShortcuts, changedMapping, changedRanges, clearFormatting, createState, defineCommand, defineCompartment, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectOf, effectValues, effectsIn, enter, facetValue, facets, filterDispatch, getHTML, getText, historyTransactions, indent, insertNode, insertParagraph, isActive, isAllowedDocChange, isComposing, isComposingKey, isDOMElement, isDOMNode, isEditable, isHistoryTransaction, isInCode, isRemoteTransaction, keptPositions, keysOf, leafText, mapPos, mapPosOrNull, modeOf, onEffect, outdent, parseContent, pasteOneLine, pluginViewOf, positionFinderOf, positionFinders, randomId, redo, remoteEffect, remoteTransactions, resolveExtension, sequence, setBlockType, setContent, setMode, skipHistory, skipsHistory, textSlice, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, watchCompositions, withPriority, wrapIn };
 
 // ./binding
 import { EditorState, Transaction } from "prosemirror-state";
@@ -301,5 +306,6 @@ declare function recordTransactions(view: EditorView, startState: EditorState, a
     state: EditorState;
     transactions: readonly Transaction[];
 }): void;
+declare function copyMeta(from: Transaction, to: Transaction, skip?: readonly string[]): Transaction;
 declare function rebaseTransaction(tr: Transaction, applied: readonly Transaction[], state: EditorState): Transaction | null;
-export { rebaseTransaction, recordTransactions };
+export { copyMeta, rebaseTransaction, recordTransactions };

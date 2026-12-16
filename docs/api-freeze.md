@@ -266,6 +266,20 @@ styling surface included, is in `docs/releasing.md` ("What a version promises").
 | react | a scripted undo or redo (`execCommand`) read as an edit from the DOM | the editor's own undo or redo | The browser's undo stack only holds edits the editor put back, so replaying it raced React's drawing and threw. |
 | extensions/clipboard | a pasted heading, list or quote first in the slice gave its words to the line it landed in | it starts a block of its own after the line's text; a paragraph, or part of one block, still joins the line | Pasted Markdown keeps its kinds, as Notion's paste does. |
 
+### Additions (audit 24)
+
+Each helper below replaces a form packages wrote out by hand; `check-helpers.mjs` refuses the
+hand-written form outside core.
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| core | `isComposingKey(event)` consumed Safari's committing key on the first ask | a pure function of the event; `watchCompositions(doc)` marks the committing key in the capture phase | Two handlers asking of one Enter (the app's, then the part's) got two answers, and the field took the IME's Enter. |
+| react | (none) | `fieldKeyDown(user, own, pass?)`, `FieldKeyEvent` | The one keydown handler of a text field outside the editor's text: the app's handler, then the part's, never a composition's key. Find, the link popover and the math editor take keys through it. |
+| core | (none) | `mapPos(pos, mapping)`, `mapPosOrNull` | A position that follows its node through edits, gone once the content after it is deleted; written out in nine places before. |
+| core | (none) | `skipHistory(tr)`, `skipsHistory(tr)` | prosemirror-history's private `addToHistory` string, set or read by hand in 36 files. |
+| core/binding | (none) | `copyMeta(from, to, skip?)` | A transaction made in place of another carries its meta; the suggest mode had a second private reader of it. |
+| react | untracked undo, redo and Enter replayed as a keydown (⌘Z, built from a second test of the platform) | replayed through `undo`, `redo` and `enter` | An app that rebinds undo (`undo.bind(["Mod-u"])`) kept its replay. |
+
 ## Kept
 
 | Package | Name | Reason |

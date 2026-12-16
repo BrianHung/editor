@@ -99,6 +99,11 @@ declare const keepFocus: <T extends Element>(onMouseDown?: MouseEventHandler<T>)
 interface CloseOptions {
     focus?: boolean;
 }
+interface FieldKeyEvent {
+    readonly nativeEvent: KeyboardEvent;
+    readonly currentTarget: EventTarget & Element;
+}
+declare function fieldKeyDown<E extends FieldKeyEvent>(user: ((event: E) => void) | undefined, own: (event: E) => void, pass?: (event: E) => void): (event: E) => void;
 type PartTag = keyof JSX.IntrinsicElements;
 type RenderProp<T extends PartTag = PartTag> = ReactElement | ((props: ComponentPropsWithRef<T>) => ReactElement);
 type PartProps<T extends PartTag> = ComponentPropsWithRef<T> & {
@@ -114,7 +119,7 @@ interface PortalContainerProviderProps {
 }
 declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
 declare function usePortalContainer(): HTMLElement | undefined;
-export { type CloseOptions, type DocRange, index_parts as Editor, ModeLabels, type NodeProps, Part, type PartProps, type PartTag, PortalContainerProvider, type PortalContainerProviderProps, type RenderProp, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, defineMarkComponents, defineNodeComponents, elementAnchor, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMode, useNodeProps, usePortalContainer };
+export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, ModeLabels, type NodeProps, Part, type PartProps, type PartTag, PortalContainerProvider, type PortalContainerProviderProps, type RenderProp, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, defineMarkComponents, defineNodeComponents, elementAnchor, fieldKeyDown, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMode, useNodeProps, usePortalContainer };
 
 // ./tokens.stylex
 import * as stylex from "@stylexjs/stylex";
