@@ -6,13 +6,16 @@ interface LinkPopoverState {
     editing: boolean;
     dismissed: boolean;
 }
+interface LinkPopoverOptions {
+    atCursor?: boolean;
+}
 declare function linkPopoverOf(state: EditorState): LinkPopoverState | null;
 declare const isLinkEditorOpen: (state: EditorState) => boolean;
 declare const openLinkEditor: Command;
 declare const closeLinkEditor: Command;
 declare const closeLinkPopover: Command;
 declare const editLink: _editor_components_core.NamedCommand;
-declare function defineLinkPopover(): _editor_components_core.Extension<never, never>;
+declare function defineLinkPopover({ atCursor }?: LinkPopoverOptions): _editor_components_core.Extension<never, never>;
 type LinkPreviewTarget = {
     kind: "link";
     href: string;
@@ -27,7 +30,7 @@ type LinkPreviewTarget = {
     pos: number;
 };
 declare function previewTargetAt(view: EditorView, element: Element): LinkPreviewTarget | null;
-export { type LinkPopoverState, type LinkPreviewTarget, closeLinkEditor, closeLinkPopover, defineLinkPopover, editLink, isLinkEditorOpen, linkPopoverOf, openLinkEditor, previewTargetAt };
+export { type LinkPopoverOptions, type LinkPopoverState, type LinkPreviewTarget, closeLinkEditor, closeLinkPopover, defineLinkPopover, editLink, isLinkEditorOpen, linkPopoverOf, openLinkEditor, previewTargetAt };
 
 // ./react
 import * as react from "react";

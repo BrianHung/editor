@@ -223,6 +223,14 @@ in the third pass.
 | extensions/code | `excludes: "_"` | `excludes: "code link color"` | Inline code keeps bold, italic, underline and strike, as Notion's does. |
 | core | (none) | a mark's `excludes` names only marks and groups the editor has | A mark can exclude one an editor may leave out (`link`, `color`) without the schema throwing. |
 
+### Additions (parity 9)
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| link-popover | `defineLinkPopover()` | `defineLinkPopover({ atCursor? })`, `LinkPopoverOptions` | `atCursor: false` opens the popover only to edit (⌘K, Edit), so a page that also has `LinkPreview` shows one card for a link, the one the pointer opens, and none for a resting cursor, as Notion does. |
+| link-popover/react | `useLinkPreview` opened over the popover's link | it waits while the popover is for that link | One card for a link at a time. |
+| core | `isActive(mark)` true when any of the selection has it; `toggleMark` took it off a partly marked selection | true only when all of it has it; `toggleMark` adds it to all (`removeWhenPresent: false`) | Partly bold is not bold, as in Google Docs and Notion; every mark and `Toolbar.Mark` follow. |
+
 ## Kept
 
 | Package | Name | Reason |
