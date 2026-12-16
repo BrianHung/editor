@@ -1761,6 +1761,40 @@
     border-radius: var(--editor-media-radius);
     background: var(--editor-media-placeholder-background);
   }
+  /* An image whose source didn't load: why, in its place, as wide as the column unless it has a width. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-block"]:has([data-slot="media-error"])) {
+    grid-template-columns: minmax(0, var(--editor-media-width, 100%));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error"]) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: var(--editor-media-error-min-height);
+    aspect-ratio: var(--editor-media-aspect, auto);
+    padding: 1rem;
+    border-radius: var(--editor-media-radius);
+    background: var(--editor-media-error-background);
+    color: var(--editor-media-error-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error"])::before {
+    content: "";
+    width: 32px;
+    height: 32px;
+    margin-block-end: 4px;
+    background: var(--editor-media-error-icon, currentColor);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/%3E%3Cpath d='M19 16v3'/%3E%3Cpath d='M19 22h.01'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-error-source"]) {
+    color: var(--editor-media-error-source-foreground, inherit);
+    font-size: 0.75rem;
+  }
   /* How far it has got, over the file; when it failed, why, and Retry. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="media-status"]) {
     display: flex;

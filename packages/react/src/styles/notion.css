@@ -274,6 +274,12 @@
     --editor-media-placeholder-hover-background: var(--editor-media-placeholder-background);
     --editor-media-placeholder-foreground: light-dark(#7d7a75, #ada9a3);
     --editor-media-placeholder-icon: light-dark(#8e8b86, #ada9a3);
+    /* An image that didn't load, measured in Notion (dark): a grey panel, the words #bdbdbd, the host and icon #8b8b8b. */
+    --editor-media-error-background: light-dark(rgb(55 53 47 / 0.04), rgb(255 255 255 / 0.03));
+    --editor-media-error-foreground: light-dark(#5f5e5b, #bdbdbd);
+    --editor-media-error-source-foreground: light-dark(#8e8b86, #8b8b8b);
+    --editor-media-error-icon: light-dark(#8e8b86, #8b8b8b);
+    --editor-media-error-min-height: 240px;
     --editor-media-picker-padding: 12px 8px 8px;
     --editor-media-picker-gap: 12px;
     --editor-media-tabs-gap: 0px;
@@ -637,7 +643,7 @@
   }
 
   /* The comment box's text is a line, not a page's block: none of the page's room around it. */
-  .style-notion [data-slot="comment-popover"] [data-slot="editor-content"] {
+  .style-notion [data-slot="comment-popover"] [data-slot="editor-content"]:where(:not([data-unstyled])) {
     --editor-block-padding-block: 0px;
     --editor-block-padding-inline: 0px;
   }

@@ -166,3 +166,19 @@ test("a file dragged in from the desktop, which starts no drag in the page, rais
   await act(async () => void window.dispatchEvent(new Event("pointermove")));
   expect(dragging).toBe(false);
 });
+
+test("an image whose source doesn't load shows why in its place, naming the host, and shows the picture again once its source changes", async () => {
+  const { container } = await mount('<figure><img src="https://upload.example.org/a.png" alt="A chart"><figcaption></figcaption></figure>');
+  await act(async () => {
+    fireEvent.error(container.querySelector("figure img")!);
+  });
+  const error = container.querySelector<HTMLElement>("[data-slot=media-error]");
+  expect(error?.textContent).toContain("This image couldn't be loaded.");
+  expect(error?.querySelector("[data-slot=media-error-source]")?.textContent).toBe("upload.example.org");
+  expect(container.querySelector("figure img")).toBeNull();
+  await act(async () => {
+    view.dispatch(view.state.tr.setNodeAttribute(0, "src", "https://upload.example.org/b.png"));
+  });
+  expect(container.querySelector("[data-slot=media-error]")).toBeNull();
+  expect(container.querySelector("figure img")?.getAttribute("src")).toBe("https://upload.example.org/b.png");
+});

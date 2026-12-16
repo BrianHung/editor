@@ -189,6 +189,7 @@ declare const Resize: react.ForwardRefExoticComponent<Omit<ResizeProps, "ref"> &
 declare const Shield: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
 declare const Placeholder: react.ForwardRefExoticComponent<Omit<PartProps<"button">, "ref"> & react.RefAttributes<HTMLButtonElement>>;
 declare const Status: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
+declare const LoadError: react.ForwardRefExoticComponent<Omit<PartProps<"div">, "ref"> & react.RefAttributes<HTMLDivElement>>;
 interface CaptionProps extends PartProps<"figcaption"> {
     placeholder?: string;
 }
@@ -206,6 +207,7 @@ declare const parts_FileRow: typeof FileRow;
 type parts_FileRowProps = FileRowProps;
 declare const parts_Frame: typeof Frame;
 type parts_FrameProps = FrameProps;
+declare const parts_LoadError: typeof LoadError;
 declare const parts_Placeholder: typeof Placeholder;
 declare const parts_Resize: typeof Resize;
 type parts_ResizeProps = ResizeProps;
@@ -214,7 +216,7 @@ type parts_RootProps = RootProps;
 declare const parts_Shield: typeof Shield;
 declare const parts_Status: typeof Status;
 declare namespace parts {
-    export { parts_Caption as Caption, type parts_CaptionProps as CaptionProps, parts_FileRow as FileRow, type parts_FileRowProps as FileRowProps, parts_Frame as Frame, type parts_FrameProps as FrameProps, parts_Placeholder as Placeholder, parts_Resize as Resize, type parts_ResizeProps as ResizeProps, parts_Root as Root, type parts_RootProps as RootProps, parts_Shield as Shield, parts_Status as Status };
+    export { parts_Caption as Caption, type parts_CaptionProps as CaptionProps, parts_FileRow as FileRow, type parts_FileRowProps as FileRowProps, parts_Frame as Frame, type parts_FrameProps as FrameProps, parts_LoadError as LoadError, parts_Placeholder as Placeholder, parts_Resize as Resize, type parts_ResizeProps as ResizeProps, parts_Root as Root, type parts_RootProps as RootProps, parts_Shield as Shield, parts_Status as Status };
 }
 declare const ImageView: react.ForwardRefExoticComponent<Omit<NodeViewComponentProps, "ref"> & react.RefAttributes<HTMLElement>>;
 declare function defineImageViews({ component }?: MediaViewsOptions): _editor_components_core.Extension<never, never>;
@@ -222,6 +224,7 @@ interface MediaLabels {
     caption: string;
     uploading: string;
     failed: string;
+    loadFailed: string;
     retry: string;
     stale: string;
     remove: string;

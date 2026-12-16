@@ -257,6 +257,11 @@
     --editor-media-caption-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
     --editor-media-caption-size: 0.875em;
     /* Unset, with a fallback: --editor-media-placeholder-icon, the empty block's icon (to its foreground) */
+    /* An image whose source didn't load: the panel in its place, its words, and its height without a known shape */
+    --editor-media-error-background: light-dark(rgb(55 53 47 / 0.04), rgb(255 255 255 / 0.03));
+    --editor-media-error-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
+    --editor-media-error-min-height: 10rem;
+    /* Unset, with fallbacks: --editor-media-error-icon, its icon (to its words' color); --editor-media-error-source-foreground, the host (to its words' color) */
     /* The picker under an empty block: its tabs, the panel under them, a link field and the buttons */
     --editor-media-picker-padding: 0.5rem;
     --editor-media-picker-gap: 0.5rem;

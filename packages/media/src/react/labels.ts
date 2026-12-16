@@ -8,6 +8,8 @@ export interface MediaLabels {
   uploading: string;
   /** A block whose file didn't upload. */
   failed: string;
+  /** An image whose source didn't load. */
+  loadFailed: string;
   /** The button that uploads it again. */
   retry: string;
   /** A block another peer was uploading into when it went away. */
@@ -28,6 +30,7 @@ const english: MediaLabels = {
   caption: "Write a caption…",
   uploading: "Uploading…",
   failed: "Upload failed",
+  loadFailed: "This image couldn't be loaded.",
   retry: "Retry",
   stale: "Upload didn't finish",
   remove: "Remove",

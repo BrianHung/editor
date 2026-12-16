@@ -219,6 +219,39 @@ export const Status = forwardRef<HTMLDivElement, PartProps<"div">>(function Stat
   return null;
 });
 
+/**
+ * In place of a picture whose source didn't load, `[data-slot=media-error]`: `MediaLabels`'
+ * loadFailed, and the host it was to come from (`[data-slot=media-error-source]`). `children`
+ * replace what it says.
+ */
+export const LoadError = forwardRef<HTMLDivElement, PartProps<"div">>(function LoadError({ children, render, ...props }, ref) {
+  const block = useMediaBlock();
+  const labels = useMediaLabels();
+  const host = hostOf(block.src);
+  return (
+    <Part render={render}>
+      <div {...props} ref={ref} data-slot="media-error">
+        {children ?? (
+          <>
+            <span>{labels.loadFailed}</span>
+            {host && <span data-slot="media-error-source">{host}</span>}
+          </>
+        )}
+      </div>
+    </Part>
+  );
+});
+
+/** The host a source is on, or null for one on no host (a `data:` or `blob:` URL). */
+function hostOf(src: string | null | undefined): string | null {
+  if (!src) return null;
+  try {
+    return new URL(src, globalThis.location?.href).host || null;
+  } catch {
+    return null;
+  }
+}
+
 /** Props for `MediaBlock.Caption`. */
 export interface CaptionProps extends PartProps<"figcaption"> {
   /** Shown while the cursor is in an empty caption. Default `MediaLabels`' caption. */
