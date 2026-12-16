@@ -64,6 +64,7 @@ Node and mark names are ProseMirror's: `paragraph`, `heading`, `bullet_list`, `l
 | `defineTrailingNode` | An empty paragraph after a last block that isn't one. Opt-in |
 | `definePlaceholder` | Text on an empty block, as `data-placeholder`, and the editor's `aria-placeholder` while the document is empty; `decoration: false` keeps only the `aria-placeholder`, for an app that draws its own. Opt-in |
 | `defineFocusMode` | Every block but the one with the cursor fades; `setFocusMode(on)` and `toggleFocusMode`. Opt-in |
+| `defineMarkdownMarks` | The Markdown around marked text kept in sight (`**bold**`, `*italic*`, `` `code` ``, `~~struck~~`), as decorations only; `delimiters` by mark name. Opt-in. See [Markdown marks](#markdown-marks) |
 | `defineInvisibleCharacters` | Spaces as ·, line breaks as ¬ and each paragraph's end as ¶, as decorations only; `setInvisibleCharacters(visible)`, `toggleInvisibleCharacters`, `isInvisibleCharacters(state)`. Opt-in. See [Invisible characters](#invisible-characters) |
 | `defineTypography` | Smart quotes and apostrophes, `--` —, `...` …, `->` →, `<-` ←, `>=` ≥, `<=` ≤, `!=` ≠, `+/-` ±, `(c)` ©, `(r)` ®, `(tm)` ™, `1/2` ½, `1/4` ¼, `3/4` ¾; each group off with an option; `<<` «, `2x3` 2×3 and `^2` ² on with theirs. Opt-in. See [Typography](#typography) |
 
@@ -98,6 +99,10 @@ Three more, which Notion doesn't have, are made only when `rules` has them:
 ### Invisible characters
 
 `defineInvisibleCharacters({ visible? })` shows what is otherwise blank, as Tiptap's InvisibleCharacters does: each space as ·, each line break (`hard_break`, or whichever node is the schema's `linebreakReplacement`) as ¬ and the end of each text block as ¶. They are decorations, so the document, the selection and what is copied never change. Each is a `[data-slot="editor-invisible-character"]` with a `data-kind` of `space`, `break` or `paragraph`; `@editor-components/extensions/styles.css` draws its glyph with CSS in `--editor-invisible-characters-color` (unset, falling back to `--editor-placeholder`, then `--editor-muted`). A transaction maps them, and redraws only the text blocks it wrote; one that only changes marks or attributes redraws none, and another peer's edit that y-prosemirror brings in as the whole document replaced redraws only the block it changed (core's `changedMapping`).
+
+### Markdown marks
+
+`defineMarkdownMarks({ delimiters? })` keeps the Markdown that marks text in sight, as a plain-text composer does: bold reads `**bold**`, still bold, with the asterisks dimmed. `delimiters` maps a mark's name to what is drawn before and after each run of it (default `strong` `**`, `em` `*`, `code` `` ` ``, `strike` `~~`); a mark it leaves out shows none. Nested marks nest their delimiters as Markdown writes them. Each is a `[data-slot="editor-markdown-mark"]` widget with a `data-edge` of `open` or `close`, in `--editor-markdown-marks-color` (unset, falling back to `--editor-muted`); the document, the selection, what is copied and what serializes never change. A transaction maps them and redraws only the text blocks it touched.
 
 A space each is an element, so a long document (past about 10,000 positions, a few screens of text) is drawn only on screen and as much again either side, at least 2,000 positions. The editor measures what is on screen (`posAtCoords` at the top and bottom of the window) once a frame after a scroll, a resize or an edit, and draws more only when what is on screen isn't drawn yet. An editor with no layout to measure, as in a test's DOM, draws the whole document. On a document of 100,000 words, this takes making the state from 226 ms to what it costs without them, a keystroke from 0.48 to 0.05 ms, and another peer's keystroke through y-prosemirror from 181 to 0.2 ms.
 

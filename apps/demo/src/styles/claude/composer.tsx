@@ -7,6 +7,7 @@ import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { attachmentsOf, defineComposer, definePasteAsAttachment, newLineOnShiftEnter, sendOnEnter } from "@editor-components/composer";
 import { leaveCodeOnArrowDown, leaveCodeOnClosingFence } from "@editor-components/code-block";
 import { defineKeymap, Priority, union, withPriority } from "@editor-components/core";
+import { defineMarkdownMarks } from "@editor-components/extensions/markdown-marks";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds, defineMentions, insertMention } from "@editor-components/mentions";
 import { defineNodeComponents, Editor, type NodeViewComponentProps, useEditorState, useFocusChange, usePortalContainer } from "@editor-components/react";
@@ -266,7 +267,7 @@ const claudeMessage = () =>
     // `/` and `@` are the completion sources above; `:` is text. Claude's keys and blocks: Enter
     // sends, Shift+Enter is a new line; ⌘B and ⌘I do nothing, and ⌘K is the app's search; a long
     // paste is a file; lists, quotes and code, which ``` and a space (or ```lang and Shift+Enter) starts with a line after it, highlighted;
-    // undo a word at a time.
+    // undo a word at a time; **bold** and *italic* keep their asterisks in sight.
     defineComposer({ attachments: true }),
     definePasteAsAttachment(),
     sendOnEnter(),
@@ -282,6 +283,7 @@ const claudeMessage = () =>
       tableText: "lines",
       history: { group: "word" },
     }),
+    defineMarkdownMarks(),
     // A bare fence is highlighted as what it looks like, as Claude's is.
     defineCodeHighlights({ highlights: () => import("@pierre/highlights"), loadLanguage, theme: cssVariablesTheme, guessLanguage }),
   );

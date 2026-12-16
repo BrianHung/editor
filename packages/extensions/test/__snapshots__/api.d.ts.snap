@@ -575,6 +575,14 @@ declare const defineUnderlineMarkdown: () => _editor_components_core.Extension<n
 declare const defineExtensionsMarkdown: () => _editor_components_core.Extension<never, never>;
 export { type ColorMarkdownOptions, defineBlockquoteMarkdown, defineBoldMarkdown, defineCalloutMarkdown, defineChecklistMarkdown, defineCodeMarkdown, defineColorMarkdown, defineExtensionsMarkdown, defineFlatListMarkdown, defineHardBreakMarkdown, defineHeadingMarkdown, defineHorizontalRuleMarkdown, defineItalicMarkdown, defineLinkMarkdown, defineListMarkdown, defineParagraphMarkdown, defineStrikeMarkdown, defineSubscriptMarkdown, defineSuperscriptMarkdown, defineToggleHeadingMarkdown, defineToggleListMarkdown, defineUnderlineMarkdown };
 
+// ./markdown-marks
+import * as _editor_components_core from "@editor-components/core";
+interface MarkdownMarksOptions {
+    delimiters?: Readonly<Record<string, string>> | undefined;
+}
+declare function defineMarkdownMarks({ delimiters }?: MarkdownMarksOptions): _editor_components_core.Extension<never, never>;
+export { type MarkdownMarksOptions, defineMarkdownMarks };
+
 // ./paragraph
 import * as _editor_components_core from "@editor-components/core";
 import { Command } from "prosemirror-state";

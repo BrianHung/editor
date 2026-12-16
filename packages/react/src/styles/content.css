@@ -1118,6 +1118,12 @@
     content: "¶";
   }
 
+  /* Markdown marks (`defineMarkdownMarks`): the delimiters around marked text, never text to select */
+  :where([data-slot="editor-markdown-mark"]) {
+    color: var(--editor-markdown-marks-color, var(--editor-muted));
+    user-select: none;
+  }
+
   /* Text colors and backgrounds (`defineColor`) draw from their own inline style; a background's box, and sub- and superscript */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(mark) {
     color: inherit;
