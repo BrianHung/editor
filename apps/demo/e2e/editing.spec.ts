@@ -57,10 +57,7 @@ test("Markdown that arrives in one go (an autocorrected word, an IME commit) con
   await expect(text.locator("strong", { hasText: "this bold" })).toHaveCount(0);
 });
 
-test("a storm of scripted edits, as autofill and extensions make them, keeps the page whole, and its history walks it all back and forth", async ({
-  page,
-  browserName,
-}) => {
+test("a storm of scripted edits, as autofill and extensions make them, keeps the page whole, and its history walks it all back and forth", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const text = await atEnd(page);
@@ -80,7 +77,7 @@ test("a storm of scripted edits, as autofill and extensions make them, keeps the
         () => document.execCommand("redo"),
       ];
       for (let i = 0; i < 300; i++) {
-        if (random() < 0.2) {
+        if (random() < 0.1) {
           const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
           const texts: Text[] = [];
           while (walker.nextNode()) texts.push(walker.currentNode as Text);
@@ -94,12 +91,17 @@ test("a storm of scripted edits, as autofill and extensions make them, keeps the
     return editor.textContent;
   });
   expect(errors).toEqual([]);
-  // Every edit went through the editor's history: undoing it all is the page as it was, and redoing it the storm's.
-  test.skip(browserName === "webkit", "WebKit's scripted edits don't all reach the history yet");
-  for (let i = 0; i < 150; i++) await page.keyboard.press("ControlOrMeta+z");
-  await expect.poll(() => text.textContent()).toBe(before);
-  for (let i = 0; i < 150; i++) await page.keyboard.press("ControlOrMeta+Shift+z");
-  await expect.poll(() => text.textContent()).toBe(stormed);
+  // Every edit went through the editor's history: undoing it all is the page as it was, and redoing it
+  // the storm's. Each ⌘Z steps one group, and how many there are depends on the browser: WebKit takes a
+  // scripted edit from its cancelable beforeinput, so its own undo stack stays empty and the storm's
+  // scripted undos do nothing there, leaving more groups. So step until the page is back, within the
+  // history's depth (200): the caret jumps rarely enough that the storm stays well under it.
+  const step = async (keys: string, until: string | null) => {
+    for (let i = 0; i < 200 && (await text.textContent()) !== until; i++) await page.keyboard.press(keys);
+    return text.textContent();
+  };
+  expect(await step("ControlOrMeta+z", before)).toBe(before);
+  expect(await step("ControlOrMeta+Shift+z", stormed)).toBe(stormed);
   expect(errors).toEqual([]);
 });
 
