@@ -87,3 +87,18 @@ test("sequence keeps a command's closeHistory, so its change is its own undo ste
   run(sequence(closeAndType("y")));
   expect(undoDepth(state)).toBe(2);
 });
+
+test("sequence keeps its edits in the history beside a step out of it (a selection, a fold), and leaves them out when every edit is", () => {
+  const ext = union(nodes, definePlugin(history()));
+  const outOfHistory: Command = (s, d) => (d?.(s.tr.setSelection(TextSelection.create(s.doc, 1)).setMeta("addToHistory", false)), true);
+  const type: Command = (s, d) => (d?.(s.tr.insertText("x", 1)), true);
+  const typeOutOfHistory: Command = (s, d) => (d?.(s.tr.insertText("x", 1).setMeta("addToHistory", false)), true);
+  const depthAfter = (command: Command) => {
+    let state = createState(ext, { content: "<p>a</p>" });
+    command(state, (tr) => (state = state.apply(tr)));
+    return undoDepth(state);
+  };
+  expect(depthAfter(sequence(outOfHistory, type))).toBe(1);
+  expect(depthAfter(sequence(type, outOfHistory))).toBe(1);
+  expect(depthAfter(sequence(outOfHistory, typeOutOfHistory))).toBe(0);
+});

@@ -169,7 +169,7 @@ export function collaborationCursors({ collaborators: initial = NONE, idleAfter,
  * Other people's cursors and selections as decorations, from `setCollaborators` or an adapter
  * (`/yjs`, `/loro`, `/automerge`).
  */
-export const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension = collaborationCursors;
+export const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension<never, never> = collaborationCursors;
 
 const same = (a: readonly Collaborator[], b: readonly Collaborator[]) =>
   samePeople(a, b) && a.every((c, i) => c.anchor === b[i]?.anchor && c.head === b[i]?.head);

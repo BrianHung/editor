@@ -66,7 +66,10 @@ defineCodeBlock();
 - It takes one optional options object, typed `<Feature>Options` and destructured with defaults:
   `defineBlockIds({ types, generateId }: BlockIdsOptions = {})`.
 - It returns an `Extension`. Combine extensions with `union`, and set their order with
-  `withPriority`.
+  `withPriority`. Its return type names the nodes and marks it adds, `Extension<never, never>` for
+  none, so a union's schema keeps their names; a part it may leave out is `union()` in its place,
+  never an array spread. `scripts/check-api.mjs` fails on a bare `Extension` or one with `string`
+  names in a snapshot.
 - Never positional arguments. Where what it defines is keyed by node or mark name, the one argument
   is that map, as ProseMirror's own `nodeViews` prop is: `defineNodes({ … })`,
   `defineNodeViews({ table: (node) => new TableView(node) })`, `defineNodeComponents({ image: ImageView })`.
@@ -141,7 +144,9 @@ acceptChange(id);
     `setCodeWrap(wrap, pos?)`, `setBlockWidth(width, pos?)`, `setColumnWidths(widths, pos?)` and
     `previewColumnWidths(widths, pos?)`, `convertEmbed(to, pos?)`, `setMentionDate(value, pos?)`.
     What else narrows the block goes in one options object with it, never as a positional optional
-    after another: `setMediaAttrs(attrs, { pos, name: "image" })`.
+    after another: `setMediaAttrs(attrs, { pos, name: "image" })`, `setMediaLink(url, { attrs, pos })`.
+    `scripts/check-commands.mjs` fails on a creator with two optional parameters in a row, but
+    core's `toggleMark(type, attrs?, options?)`, which keeps prosemirror-commands' signature.
 
   A creator with no form for the selection's block takes its `pos` first with no `At` to tell it
   apart (`insertParagraph(pos)`, `addBlock(pos, { above })`). Table's commands are the one family
@@ -216,6 +221,12 @@ A key a higher keymap handles never reaches a lower one.
   option. Product names stay in demos, styles (looks) and their parity tests.
 - A component's own shortcut, while it is mounted, is `useKeymap(keys, { priority })` in React:
   `useExtension(withPriority(defineKeymap(keys), priority))` whose commands are the latest render's.
+- **A key that belongs to an IME composition is the IME's.** In the editor's text, keymaps go
+  through `composingKeymap` and a `handleKeyDown` asks `isComposing(view, event)`. A text field of
+  its own (a link's, an equation's, find's, an app's title) asks `isComposingKey(event)` first, of
+  every key, before it acts on Enter: `isComposing` alone misses Safari, which sends the Enter that
+  commits Japanese, Chinese or Korean text after `compositionend`, with keyCode 229 or, as
+  prosemirror-view handles it, as the first key within 500ms. In React, pass `e.nativeEvent`.
 
 ## Reading state
 

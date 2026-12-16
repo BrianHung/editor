@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { focusSettled, lineEnd, selectToLineStart } from "./keys";
+import { focusSettled, lineEnd, lineStart, selectToLineStart } from "./keys";
 import { positioned, toMiddle } from "./position";
 
 test.beforeEach(async ({ page }) => {
@@ -119,6 +119,32 @@ test("Enter at the end of a folded toggle starts another toggle after it, folded
   await expect(toggles.nth(1).locator("p").first()).toHaveText("More");
   await expect(toggles.nth(1).getByRole("button", { name: "Contents" })).toHaveAttribute("aria-expanded", "false");
   await expect(toggles.nth(1).locator("[data-slot=toggle-placeholder]")).toHaveCount(0);
+});
+
+test("Enter over selected text in a folded toggle's title replaces it and keeps the body folded under the title", async ({ page }) => {
+  const text = await atEnd(page);
+  await page.keyboard.type("> Details");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("hidden");
+  const toggles = text.locator('[data-list-kind="toggle"]');
+  const arrow = toggles.first().getByRole("button", { name: "Contents" });
+  await arrow.click();
+  await toggles.first().locator("p").first().click();
+  await focusSettled(page);
+  // "ails", to the title's end, then "De", from its start.
+  await page.keyboard.press(lineEnd);
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("Enter");
+  await expect(toggles.first().locator("p").first()).toHaveText("Det");
+  await expect(arrow).toHaveAttribute("aria-expanded", "false");
+  await expect(text.getByText("hidden")).toBeHidden();
+  await toggles.first().locator("p").first().click();
+  await focusSettled(page);
+  await page.keyboard.press(lineStart);
+  for (let i = 0; i < 2; i++) await page.keyboard.press("Shift+ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(text.locator('[data-list-kind="toggle"][data-folded]').locator("p").first()).toHaveText("t");
+  await expect(text.getByText("hidden")).toBeHidden();
 });
 
 test("`## ` then `> ` makes a toggle heading: its arrow is centered on the heading's line, just before the text", async ({ page }) => {

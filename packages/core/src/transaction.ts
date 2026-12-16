@@ -9,14 +9,15 @@ import { allowDocChange, isAllowedDocChange } from "./mode";
 /** A transaction's meta, which ProseMirror keeps private but a command may set under any key (`closeHistory`'s). */
 const metaOf = (tr: Transaction) => (tr as unknown as { meta: Readonly<Record<string, unknown>> }).meta;
 
-/** Copy `from`'s meta to `to`. The caller sets the effects after; an appended transaction's mark is its own. */
-function carryMeta(from: Transaction, to: Transaction) {
-  for (const [key, value] of Object.entries(metaOf(from))) if (key !== "appendedTransaction") to.setMeta(key, value);
+/** Copy `from`'s meta to `to`, but `skip`'s. The caller sets the effects after; an appended transaction's mark is its own. */
+function carryMeta(from: Transaction, to: Transaction, skip?: string) {
+  for (const [key, value] of Object.entries(metaOf(from))) if (key !== "appendedTransaction" && key !== skip) to.setMeta(key, value);
 }
 
 /**
  * Add `next`, made from `tr`'s document, to `tr`: its steps, selection, stored marks, scroll and
- * effects, and its meta when it is a command's own.
+ * effects, and its meta when it is a command's own, but `addToHistory`, which is the whole
+ * sequence's (`sequence`).
  */
 function extendWith(tr: Transaction, next: Transaction, effects: readonly Effect<unknown>[], own: boolean): Transaction {
   const carried = [...mapEffects(effectsIn(tr), next.mapping), ...effects];
@@ -25,7 +26,7 @@ function extendWith(tr: Transaction, next: Transaction, effects: readonly Effect
   if (next.storedMarksSet) tr.setStoredMarks(next.storedMarks);
   if (next.scrolledIntoView) tr.scrollIntoView();
   // An appended transaction's meta is about it alone: a normalizer's `addToHistory: false` isn't the command's.
-  if (own) carryMeta(next, tr);
+  if (own) carryMeta(next, tr, "addToHistory");
   return setEffects(tr, carried);
 }
 
@@ -65,11 +66,15 @@ export function rebaseTransaction(tr: Transaction, applied: readonly Transaction
  * it would leave, since that state exists only once they run. So it answers whether every command
  * applies now: where one applies only after another, or no longer does, the answer and the run
  * differ. A step that may have nothing left to do is a command that returns true either way.
+ *
+ * The transaction stays out of the history only when the commands' own do: those that edit, or
+ * every one when none edits. A selection step's `addToHistory: false` isn't the edit's after it.
  */
 export function sequence(...commands: Command[]): Command {
   return (state, dispatch, view) => {
     if (!dispatch) return commands.every((command) => command(state, undefined, view));
     const tr = state.tr;
+    const own: Transaction[] = [];
     let current = state;
     for (const command of commands) {
       const made: Transaction[] = [];
@@ -77,14 +82,17 @@ export function sequence(...commands: Command[]): Command {
       for (const t of made) {
         // What plugins append to it (a normalizer) is in the state the next command is given, so in the transaction too.
         // Applied past the mode's guard, which judges the transaction dispatched whole (the suggest mode rewrites it).
-        const own = effectsIn(t);
+        const effects = effectsIn(t);
         const applied = current.applyTransaction(isAllowedDocChange(t) ? t : allowDocChange(t));
         // A filter refused it (a limit, a lock): the whole sequence doesn't apply.
         if (!applied.transactions.length) return false;
-        for (const each of applied.transactions) extendWith(tr, each, each === t ? own : effectsIn(each), each === t);
+        for (const each of applied.transactions) extendWith(tr, each, each === t ? effects : effectsIn(each), each === t);
+        own.push(t);
         current = applied.state;
       }
     }
+    const edits = own.filter((t) => t.docChanged);
+    if ((edits.length ? edits : own).every((t) => t.getMeta("addToHistory") === false)) tr.setMeta("addToHistory", false);
     dispatch(tr);
     return true;
   };

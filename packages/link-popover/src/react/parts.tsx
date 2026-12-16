@@ -1,4 +1,5 @@
 import { createContext, forwardRef, type ReactNode, useContext, useEffect } from "react";
+import { isComposingKey } from "@editor-components/core";
 import { isSafeURL } from "@editor-components/extensions/link";
 import { useCopy, Part, type PartProps } from "@editor-components/react";
 import { normalizeHref } from "@editor-components/extensions/link";
@@ -53,7 +54,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ "
       isInvalid: popover.invalid,
       onKeyDown: (e) => {
         // Composing, or taken by the app's own handler, which runs first (a suggestion list over the field).
-        if (e.nativeEvent.isComposing || e.nativeEvent.defaultPrevented) return e.continuePropagation();
+        if (isComposingKey(e.nativeEvent) || e.nativeEvent.defaultPrevented) return e.continuePropagation();
         if (e.key === "Enter") {
           e.preventDefault();
           popover.submit(enterHref?.());

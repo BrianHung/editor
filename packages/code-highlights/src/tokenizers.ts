@@ -1,4 +1,4 @@
-import type { LiveTokenizer } from "@pierre/highlights";
+import type { LiveTokenizer } from "./options";
 
 /**
  * A code block as it was last highlighted with the live tokenizer: its language and text. It rides

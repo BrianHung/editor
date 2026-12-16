@@ -44,8 +44,13 @@ export interface RootProps {
   defaultContent?: Content;
   /** Called after every change to the document (not on selection moves). */
   onDocChange?: (doc: Node, state: EditorState) => void;
-  /** Called after every transaction, with the new state. */
-  onStateChange?: (state: EditorState, tr: Transaction) => void;
+  /**
+   * Called after every dispatch the editor applies, with the new state and the transactions that
+   * made it: the dispatched one first, then those plugins appended to it (a block's id, a trailing
+   * paragraph), as `EditorState.applyTransaction` returns them. A dispatch a filter refused calls
+   * nothing.
+   */
+  onStateChange?: (state: EditorState, transactions: readonly Transaction[]) => void;
   /**
    * What the person may do: `"edit"` (the default), `"suggest"`, `"comment"` or `"view"`. In
    * `"comment"` and `"view"` nothing they do changes the document, and another peer's edits still
@@ -139,7 +144,7 @@ export function Root({ extension: initial, schema, defaultContent, onDocChange, 
       if (result.state === prev) return;
       if (view) recordTransactions(view, prev, result);
       update(result.state, result.transactions);
-      callbacks.current.onStateChange?.(result.state, tr);
+      callbacks.current.onStateChange?.(result.state, result.transactions);
       if (result.state.doc !== prev.doc) callbacks.current.onDocChange?.(result.state.doc, result.state);
     },
     [update],

@@ -30,6 +30,12 @@ export function schemaOf(groups: Map<AnyFacet, Part[]>): Schema {
   // The first (highest) definition of a name wins, so an app can replace an extension's node.
   for (const { name, spec } of valuesOf(groups, facets.nodes)) if (!nodes.has(name)) nodes.set(name, spec);
   for (const { name, spec } of valuesOf(groups, facets.marks)) if (!marks.has(name)) marks.set(name, spec);
+  // Code marks rank last, as prosemirror-schema-basic's `code` does, so they are always innermost:
+  // HTML and Markdown write other marks around code, never inside it, where they would be its text.
+  for (const [name, spec] of [...marks].filter(([, spec]) => spec.code)) {
+    marks.delete(name);
+    marks.set(name, spec);
+  }
   excludeOnlyPresent(marks);
   const attrs = valuesOf(groups, facets.nodeAttrs);
   if (!nodes.has("doc")) throw new Error("No `doc` node: add defineDoc() from @editor-components/extensions, or a `doc` in defineNodes().");

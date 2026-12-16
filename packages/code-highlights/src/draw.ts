@@ -1,8 +1,7 @@
-import type { ThemedToken } from "@pierre/highlights";
 import type { Node } from "prosemirror-model";
 import { Decoration, DecorationSet } from "prosemirror-view";
 import { codeBlocks, editBetween, lineStart, lineStarts, merge, replacedLines, textblocksTouched, tokenStyle } from "./lines";
-import type { CodeHighlighter, CodeHighlightsOptions, HighlightsOptions } from "./options";
+import type { CodeHighlighter, CodeHighlightsOptions, HighlightedToken, HighlightsOptions } from "./options";
 import { withLanguage } from "./options";
 import type { Tokens } from "./themes";
 import type { Block, Tokenizers } from "./tokenizers";
@@ -57,7 +56,7 @@ const rootDecoration = (node: Node, pos: number, block: Block | null, theme: The
   Decoration.node(pos, pos + node.nodeSize, theme.rootStyle ? { style: theme.rootStyle } : {}, { highlights: "root", block, language } satisfies RootSpec);
 
 /** A token's inline decoration at `at`, or null for one with no text or no style. */
-function token(at: number, item: ThemedToken) {
+function token(at: number, item: HighlightedToken) {
   const style = item.content && tokenStyle(item);
   return style ? Decoration.inline(at, at + item.content.length, { style, "data-code-token": "" }, { highlights: "token" }) : null;
 }

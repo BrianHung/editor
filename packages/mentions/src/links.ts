@@ -133,7 +133,7 @@ class Lookups implements PluginView {
  * Each transaction is heard of once, as CodeMirror's `updateListener` hears it, so nothing is
  * counted or dropped however many mentions a paste brings.
  */
-export function defineLinkLookups(resolveLink: ResolveLink): Extension {
+export function defineLinkLookups(resolveLink: ResolveLink): Extension<never, never> {
   const lookups = new ViewPlugin((view) => new Lookups(view, resolveLink));
   return union(
     definePlugin(new Plugin({ view: lookups.view })),

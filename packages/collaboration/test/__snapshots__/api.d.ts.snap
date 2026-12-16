@@ -14,7 +14,7 @@ interface CollaborationCursorsOptions {
     collaborators?: readonly Collaborator[];
     idleAfter?: number;
 }
-declare const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension;
+declare const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension<never, never>;
 declare function setCollaborators(collaborators: readonly Collaborator[]): Command;
 declare function collaboratorsOf(state: EditorState): readonly Collaborator[] | null;
 export { type CollaborationCursorsOptions, type Collaborator, type CollaboratorIdentity, collaboratorsOf, defineCollaborationCursors, setCollaborators };

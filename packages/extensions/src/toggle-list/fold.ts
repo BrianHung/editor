@@ -105,32 +105,41 @@ export const toggleFold = defineCommand({
  * Enter at the end of a summary: on an open toggle it starts the first block inside, on a folded
  * one the next block after it (another toggle in a list, folded as this one is, as Notion's; a
  * paragraph after a toggle heading). An empty summary is left to the list's own Enter, which leaves the list.
+ *
+ * Enter over text selected in a summary, here and below, is Enter at the caret the text's deletion
+ * leaves: each takes the text out first.
  */
 const enterAtSummaryEnd: Command = (state, dispatch) => {
-  const { $from, empty } = state.selection;
+  const { $from, $to } = state.selection;
   const summary = summaryAt(state);
   const paragraph = state.schema.nodes.paragraph;
-  if (!summary || !paragraph || !empty || $from.parentOffset !== $from.parent.content.size || $from.parent.content.size === 0) return false;
+  if (!summary || !paragraph || !$from.sameParent($to) || $to.parentOffset !== $to.parent.content.size || $from.parentOffset === 0) return false;
   const { pos, node } = summary;
-  if (!isFolded(state, pos)) return insertParagraph(pos + 1 + (node.firstChild?.nodeSize ?? 0))(state, dispatch);
-  if (node.type.name === "toggle_heading") return insertParagraph(pos + node.nodeSize)(state, dispatch);
+  const folded = isFolded(state, pos);
+  // A paragraph inside an open toggle, or after a folded toggle heading.
+  const $line = !folded || node.type.name === "toggle_heading" ? state.doc.resolve(folded ? pos + node.nodeSize : $to.after()) : null;
+  if ($line && !$line.parent.canReplaceWith($line.index(), $line.index(), paragraph)) return false;
   if (dispatch) {
-    const at = pos + node.nodeSize;
-    // The next toggle: another item, or another toggle of a flat list.
-    const tr = state.tr.insert(at, node.type.create(node.type.name === "list" ? { kind: "toggle" } : null, paragraph.create()));
-    dispatch(
-      addEffects(tr, flipFold.of(at))
-        .setSelection(TextSelection.create(tr.doc, at + 2))
-        .scrollIntoView(),
-    );
+    const tr = state.tr.delete($from.pos, $to.pos);
+    if ($line) {
+      const at = tr.mapping.map($line.pos);
+      tr.insert(at, paragraph.create()).setSelection(TextSelection.create(tr.doc, at + 1));
+    } else {
+      const at = tr.mapping.map(pos + node.nodeSize);
+      // The next toggle: another item, or another toggle of a flat list.
+      tr.insert(at, node.type.create(node.type.name === "list" ? { kind: "toggle" } : null, paragraph.create()));
+      addEffects(tr, flipFold.of(at)).setSelection(TextSelection.create(tr.doc, at + 2));
+    }
+    dispatch(tr.scrollIntoView());
   }
   return true;
 };
 
 /**
- * Enter inside a folded summary: what is after the cursor starts the next block after the toggle,
- * as Enter at its end does, and the body stays folded under what is before it. The list's own split
- * would take the body along into the second half, open.
+ * Enter inside a folded summary, with text on both sides of the caret the selection's deletion
+ * leaves: what is after it starts the next block after the toggle, as Enter at its end does, and
+ * the body stays folded under what is before it. The list's own split would take the body along
+ * into the second half, open.
  */
 const splitFoldedSummary: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
@@ -157,14 +166,15 @@ const splitFoldedSummary: Command = (state, dispatch) => {
  * A flat list's toggle is left to the list's own split, which does this.
  */
 const enterAtSummaryStart: Command = (state, dispatch) => {
-  const { $from, empty } = state.selection;
+  const { $from, $to } = state.selection;
   const summary = summaryAt(state);
-  if (!summary || !empty || $from.parentOffset > 0 || !$from.parent.content.size || summary.node.type.name === "list") return false;
+  if (!summary || !$from.sameParent($to) || $from.parentOffset > 0 || $to.parentOffset === $to.parent.content.size || summary.node.type.name === "list")
+    return false;
   const { pos, node } = summary;
   const line = node.type.name === "toggle_heading" ? state.schema.nodes.paragraph?.createAndFill() : node.type.createAndFill();
   const $pos = state.doc.resolve(pos);
   if (!line || !$pos.parent.canReplaceWith($pos.index(), $pos.index(), line.type)) return false;
-  dispatch?.(state.tr.insert(pos, line).scrollIntoView());
+  dispatch?.(state.tr.delete($from.pos, $to.pos).insert(pos, line).scrollIntoView());
   return true;
 };
 
@@ -212,6 +222,13 @@ function joinToSummary(state: EditorState, end: number, from: number, dispatch?:
   return true;
 }
 
+/** Where the block after `pos` starts, climbing out of the parents `pos` ends. */
+function blockAfter(doc: Node, pos: number) {
+  let $after = doc.resolve(pos);
+  while ($after.depth && $after.index() === $after.parent.childCount) $after = doc.resolve($after.after());
+  return $after;
+}
+
 /** Backspace at the start of a block right after a folded toggle joins the block to the summary. */
 const joinBackwardToFold: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;
@@ -228,8 +245,7 @@ const joinForwardFromFold: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;
   const summary = summaryAt(state);
   if (!summary || !empty || $from.parentOffset < $from.parent.content.size || !isFolded(state, summary.pos)) return false;
-  let $after = state.doc.resolve(summary.pos + summary.node.nodeSize);
-  while ($after.depth && $after.index() === $after.parent.childCount) $after = state.doc.resolve($after.after());
+  const $after = blockAfter(state.doc, summary.pos + summary.node.nodeSize);
   if (!$after.nodeAfter?.isTextblock) return true;
   return joinToSummary(state, $from.pos, $after.pos, dispatch);
 };
@@ -241,8 +257,7 @@ const joinForwardFromFold: Command = (state, dispatch) => {
 const selectFoldAfter: Command = (state, dispatch) => {
   const { $from, empty } = state.selection;
   if (!empty || !$from.parent.isTextblock || $from.parentOffset < $from.parent.content.size) return false;
-  let $after = state.doc.resolve($from.after());
-  while ($after.depth && $after.index() === $after.parent.childCount) $after = state.doc.resolve($after.after());
+  const $after = blockAfter(state.doc, $from.after());
   // Down the first children of what comes next to its first line: a folded toggle on the way is what Delete reaches.
   for (let pos = $after.pos, node = $after.nodeAfter; node && !node.isTextblock; pos++, node = node.firstChild)
     if (isFolded(state, pos)) {

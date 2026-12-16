@@ -4,7 +4,7 @@ import { defineCompartment } from "./compartment";
 import { type Extension, Priority, union, withPriority } from "./extension";
 import { addEffects, defineEffect, effectValues } from "./effect";
 import { defineFacet, facets, facetValue } from "./facet";
-import { isRemoteTransaction } from "./remote";
+import { isHistoryTransaction, isRemoteTransaction } from "./remote";
 
 /**
  * What a person may do with the document: `"edit"` it, `"suggest"` changes to it, `"comment"` on
@@ -22,11 +22,13 @@ export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode 
  * Whether the mode of `state` lets `tr` through. The suggest mode lets every change through here:
  * ProseMirror asks the filters about what a plugin appends before it marks it appended, so this
  * can't tell a block id given to a suggested block from a keystroke. It refuses the person's edits
- * at dispatch instead (`unrecorded`), before plugins append to them.
+ * at dispatch instead (`unrecorded`), before plugins append to them. An undo or redo always passes:
+ * a history's command refuses to run outside an editable mode, and a binding's undo has written the
+ * shared document before it is dispatched, so refusing it then would only part the editor from it.
  */
 function allows(state: EditorState, tr: Transaction): boolean {
   const mode = modeOf(state);
-  if (mode === "edit" || mode === "suggest" || isAllowedDocChange(tr) || isRemoteTransaction(tr, state)) return true;
+  if (mode === "edit" || mode === "suggest" || isAllowedDocChange(tr) || isRemoteTransaction(tr, state) || isHistoryTransaction(tr, state)) return true;
   return !tr.docChanged && !tr.storedMarksSet;
 }
 
@@ -36,7 +38,7 @@ function allows(state: EditorState, tr: Transaction): boolean {
  * filters, so it judges what the others made of the edit.
  */
 const unrecorded = (tr: Transaction, state: EditorState): Transaction | null =>
-  modeOf(state) === "suggest" && tr.docChanged && !isAllowedDocChange(tr) && !isRemoteTransaction(tr, state) ? null : tr;
+  modeOf(state) === "suggest" && tr.docChanged && !isAllowedDocChange(tr) && !isRemoteTransaction(tr, state) && !isHistoryTransaction(tr, state) ? null : tr;
 
 /** Mark `tr` as the app's own change, which every mode lets through as it is. Returns `tr`. */
 export function allowDocChange(tr: Transaction): Transaction {
