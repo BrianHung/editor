@@ -233,28 +233,8 @@ const BubblePart = createContext<object>({});
 /** Props to spread on a popup a button in `BubbleToolbar` opens, so focus moving into it doesn't close the toolbar. */
 export const useBubblePart = () => useContext(BubblePart);
 
-/**
- * A toolbar button that opens a Base UI menu of the editor's block types (`useBlockChoices`): every
- * one "Turn into" can make, or those of `ids` (the lists). Picking one runs its `turnInto` and puts
- * focus back in the text, and so does Escape, as in Notion: the next Escape then
- * closes a toolbar over the selection and selects the block. With `escapeTo="button"`, Escape in a
- * menu the keys opened goes back to its button instead (`useMenuFocus`), as in a toolbar that stays.
- */
-export function BlockMenu({
-  label,
-  ids,
-  looks,
-  trigger,
-  className = toolbarButton,
-  contentClassName,
-  escapeTo = "text",
-  side = "bottom",
-  sideOffset = 6,
-  openOnHover = side === "right",
-  chevron = <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />,
-  tooltip = true,
-  shortcuts = false,
-}: {
+/** Props for `BlockMenu`. */
+export interface BlockMenuProps {
   label: string;
   /** The block types it offers, by id, in this order; by default every one "Turn into" can make. */
   ids?: readonly string[];
@@ -281,7 +261,30 @@ export function BlockMenu({
   tooltip?: boolean;
   /** Each row ends with the keys that make its type (`BlockType.keys`), unless `looks` gives its own. */
   shortcuts?: boolean;
-}) {
+}
+
+/**
+ * A toolbar button that opens a Base UI menu of the editor's block types (`useBlockChoices`): every
+ * one "Turn into" can make, or those of `ids` (the lists). Picking one runs its `turnInto` and puts
+ * focus back in the text, and so does Escape, as in Notion: the next Escape then
+ * closes a toolbar over the selection and selects the block. With `escapeTo="button"`, Escape in a
+ * menu the keys opened goes back to its button instead (`useMenuFocus`), as in a toolbar that stays.
+ */
+export function BlockMenu({
+  label,
+  ids,
+  looks,
+  trigger,
+  className = toolbarButton,
+  contentClassName,
+  escapeTo = "text",
+  side = "bottom",
+  sideOffset = 6,
+  openOnHover = side === "right",
+  chevron = <EditorIcons.chevronDown aria-hidden className="size-3 opacity-60" />,
+  tooltip = true,
+  shortcuts = false,
+}: BlockMenuProps) {
   const partProps = useContext(BubblePart);
   const view = useEditorView();
   const items = useBlockChoices({ ids, looks });
