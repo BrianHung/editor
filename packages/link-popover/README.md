@@ -12,7 +12,7 @@ npm install @editor-components/link-popover @editor-components/react @editor-com
 
 ## Usage
 
-Add `defineLinkPopover()` beside `defineLink()`, then build the popover from the hook and parts.
+Add `defineLinkPopover()` beside `defineLink()`, then build the popover from the hook and parts. With `LinkPreview` beside it, `defineLinkPopover({ atCursor: false })` opens the popover only to edit, and the pointer's card shows a link, one card at a time.
 
 ```tsx
 import { Popover } from "@base-ui/react/popover";
@@ -89,7 +89,7 @@ const { open, target, pending, anchor, popupProps, close } = useLinkPreview();
 
 | Import | Contents |
 |---|---|
-| `@editor-components/link-popover` | `defineLinkPopover`, `linkPopoverOf`, `isLinkEditorOpen`, `openLinkEditor`, `closeLinkEditor`, `closeLinkPopover`, `editLink`, `previewTargetAt`, `LinkPopoverState`, `LinkPreviewTarget` |
+| `@editor-components/link-popover` | `defineLinkPopover`, `linkPopoverOf`, `isLinkEditorOpen`, `openLinkEditor`, `closeLinkEditor`, `closeLinkPopover`, `editLink`, `previewTargetAt`, `LinkPopoverOptions`, `LinkPopoverState`, `LinkPreviewTarget` |
 | `@editor-components/link-popover/react` | `LinkPopover.*`, `useLinkPopover`, `useLinkPreview`, `LinkPopoverLabels`, `UseLinkPopover`, `UseLinkPreview`, `UseLinkPreviewOptions` |
 
 ## License

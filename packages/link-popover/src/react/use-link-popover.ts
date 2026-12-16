@@ -1,6 +1,7 @@
 import { indent, isDOMNode, Priority, withPriority } from "@editor-components/core";
 import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/extensions/link";
 import { closeLinkEditor, closeLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
+import { linkPopoverTarget } from "#internal";
 import type { EditorState } from "prosemirror-state";
 import { type FocusEvent as ReactFocusEvent, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
@@ -65,7 +66,7 @@ const select = (state: EditorState) => {
   if (!popover) throw new Error("useLinkPopover needs defineLinkPopover() in the editor's extension.");
   const link = linkAt(state);
   const { from, to, empty } = state.selection;
-  return { ...popover, empty, from, to, linkFrom: link?.from ?? -1, linkTo: link?.to ?? -1, linkHref: link?.href ?? null };
+  return { ...popover, shows: !!linkPopoverTarget(state), empty, from, to, linkFrom: link?.from ?? -1, linkTo: link?.to ?? -1, linkHref: link?.href ?? null };
 };
 
 const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex='-1'])";
@@ -111,7 +112,8 @@ export function useLinkPopover(): UseLinkPopover {
     else if (!(isDOMNode(event.relatedTarget) && popover.current?.contains(event.relatedTarget))) blurred();
   });
 
-  const viewing = !s.editing && s.empty && !!link && focused && !s.dismissed;
+  // The link a cursor rests in, while the text has focus.
+  const viewing = !s.editing && s.shows && focused;
   const open = !!view && (s.editing || viewing);
 
   const close = useCallback(

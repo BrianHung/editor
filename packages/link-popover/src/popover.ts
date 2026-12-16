@@ -21,8 +21,18 @@ export interface LinkPopoverState {
   dismissed: boolean;
 }
 
+/** Options for `defineLinkPopover`. */
+export interface LinkPopoverOptions {
+  /**
+   * Whether the popover shows the link a cursor rests in, with Copy, Edit and Remove. Default true.
+   * False: it opens only to edit (⌘K, or Edit on a link's card), and a link is shown only by the
+   * card the pointer opens (`useLinkPreview`).
+   */
+  atCursor?: boolean;
+}
+
 type Range = { from: number; to: number };
-type PluginState = { editing: boolean; dismissed: Range | null };
+type PluginState = { editing: boolean; dismissed: Range | null; atCursor: boolean };
 
 const key = new PluginKey<PluginState>("link-popover");
 /** Open or close the link editor. */
@@ -37,6 +47,14 @@ const ui = (state: EditorState, ...effects: Effect<unknown>[]) => addEffects(sta
 export function linkPopoverOf(state: EditorState): LinkPopoverState | null {
   const value = key.getState(state);
   return value ? { editing: value.editing, dismissed: !!value.dismissed } : null;
+}
+
+/** The link the popover is for while it is open: the one being edited, or the one a cursor rests in. */
+export function linkPopoverTarget(state: EditorState): Range | null {
+  const value = key.getState(state);
+  const link = linkAt(state);
+  if (!value || !link) return null;
+  return value.editing || (value.atCursor && state.selection.empty && !value.dismissed) ? { from: link.from, to: link.to } : null;
 }
 
 /** Whether the link editor is open: a popover shows a field for the href while it is. */
@@ -64,9 +82,7 @@ export const closeLinkEditor: Command = (state, dispatch) => {
 export const closeLinkPopover: Command = (state, dispatch) => {
   const value = key.getState(state);
   const link = linkAt(state);
-  // Open: editing, or showing the link at a cursor it wasn't closed for.
-  const showing = !!link && state.selection.empty && !value?.dismissed;
-  if (!value || !(value.editing || showing)) return false;
+  if (!value || !(value.editing || linkPopoverTarget(state))) return false;
   dispatch?.(ui(state, setEditing.of(false), setDismissed.of(link && { from: link.from, to: link.to })));
   return true;
 };
@@ -88,14 +104,14 @@ function apply(tr: Transaction, value: PluginState, state: EditorState): PluginS
     if (effect.is(setEditing)) editing = effect.value;
     else if (effect.is(setDismissed)) dismissed = effect.value;
   }
-  return editing === value.editing && dismissed === value.dismissed ? value : { editing, dismissed };
+  return editing === value.editing && dismissed === value.dismissed ? value : { ...value, editing, dismissed };
 }
 
-const linkPopoverPlugin = () =>
+const linkPopoverPlugin = (atCursor: boolean) =>
   new Plugin<PluginState>({
     key,
     state: {
-      init: () => ({ editing: false, dismissed: null }),
+      init: () => ({ editing: false, dismissed: null, atCursor }),
       apply: (tr, value, _, state) => apply(tr, value, state),
     },
   });
@@ -109,8 +125,9 @@ export const editLink = defineCommand({ name: "editLink", keys: ["Mod-k"], prior
 /**
  * The link popover's state: whether the link editor is open (`isLinkEditorOpen`), and whether the
  * popover was closed for the link at the cursor. ⌘K (`editLink`) opens the editor for a link or the
- * selected text. Needs `defineLink`. `useLinkPopover` and `useLinkPreview` in `/react` read it.
+ * selected text. Needs `defineLink`. `useLinkPopover` and `useLinkPreview` in `/react` read it:
+ * the card the pointer opens never shows over the popover's own link.
  */
-export function defineLinkPopover() {
-  return union(definePlugin(linkPopoverPlugin()), editLink.keymap);
+export function defineLinkPopover({ atCursor = true }: LinkPopoverOptions = {}) {
+  return union(definePlugin(linkPopoverPlugin(atCursor)), editLink.keymap);
 }

@@ -652,14 +652,31 @@ const CloseItem = forwardRef<ComponentRef<typeof Autocomplete.CloseItem>, Autoco
 
 /**
  * The highlighted option's `preview`, beside the card and centered on its row, where a style shows
- * previews (--editor-menu-preview-display). Put it beside `Popup`, in `Positioner`.
+ * previews (--editor-menu-preview-display). Put it beside `Popup`, in `Positioner`. It waits for the
+ * first move through the rows, by the arrows or the pointer, as Notion's does: a menu just opened
+ * shows only its rows.
  */
 const Preview = forwardRef<HTMLDivElement, ComponentProps<"div">>(function Preview({ className, ...props }, ref) {
   const { list, open, card } = useMenu("Preview");
-  const preview = open ? list.highlightedOption?.completion.preview : undefined;
+  const highlighted = list.highlighted;
+  const [moved, setMoved] = useState(false);
+  const openedAt = useRef<number | null>(null);
+  useEffect(() => {
+    if (!open) {
+      openedAt.current = null;
+      setMoved(false);
+    } else if (openedAt.current === null) openedAt.current = highlighted;
+    else if (highlighted !== openedAt.current) setMoved(true);
+  }, [open, highlighted]);
+  useEffect(() => {
+    if (!open || !card) return;
+    const move = () => setMoved(true);
+    card.addEventListener("pointermove", move, { once: true });
+    return () => card.removeEventListener("pointermove", move);
+  }, [open, card]);
+  const preview = open && moved ? list.highlightedOption?.completion.preview : undefined;
   // The highlighted row's middle, from the card's top, for the preview to center on.
   const [middle, setMiddle] = useState<number | null>(null);
-  const highlighted = list.highlighted;
   // biome-ignore lint/correctness/useExhaustiveDependencies: measured again when the highlight moves.
   useLayoutEffect(() => {
     if (!preview) return;

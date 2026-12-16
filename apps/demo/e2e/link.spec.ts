@@ -9,7 +9,9 @@ async function atEnd(page: Page) {
   return text;
 }
 
-test("⌘K links the selection; the cursor in the link shows it; Tab moves in, Escape goes back; Remove takes it off", async ({ page }) => {
+test("⌘K links the selection; a cursor in the link shows no card, the pointer resting on it shows one; ⌘K there edits it, and an emptied field removes it", async ({
+  page,
+}) => {
   const text = await atEnd(page);
   await page.keyboard.type("see docs");
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
@@ -29,9 +31,37 @@ test("⌘K links the selection; the cursor in the link shows it; Tab moves in, E
   await expect(text).toBeFocused();
   await focusSettled(page);
 
-  // The cursor resting in the link shows where it goes; focus stays in the text.
+  // As Notion's: the cursor resting in the link opens nothing; the pointer resting on it opens one card.
   await page.keyboard.press("ArrowLeft");
-  const open = page.getByRole("link", { name: "https://example.com" });
+  const popover = page.locator("[data-slot=link-popover]");
+  const card = page.locator("[data-slot=link-preview]");
+  await page.waitForTimeout(600);
+  await expect(popover).toHaveCount(0);
+  await expect(card).toHaveCount(0);
+  await link.hover();
+  await expect(card).toHaveCount(1);
+  await expect(card.getByRole("button", { name: "Copy link" })).toBeVisible();
+  await expect(popover).toHaveCount(0);
+
+  // ⌘K inside the link opens it filled, and the card over it goes: one card for a link at a time.
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(field).toHaveValue("https://example.com");
+  await expect(card).toHaveCount(0);
+  await link.hover();
+  await page.waitForTimeout(600);
+  await expect(card).toHaveCount(0);
+  await field.fill("");
+  await page.keyboard.press("Enter");
+  await expect(link).toHaveCount(0);
+  await expect(text.locator(":scope > p").last()).toHaveText("see docs");
+  await expect(text).toBeFocused();
+});
+
+test("on its own, the link popover shows the link a cursor rests in: Tab moves in, Escape goes back, Remove takes it off", async ({ page }) => {
+  await page.goto("/examples/link-popover/");
+  const text = page.getByLabel("Link popover demo");
+  await text.getByText("this link").click();
+  const open = page.getByRole("link", { name: "https://prosemirror.net" });
   await expect(open).toBeVisible();
   await expect(open).toHaveAttribute("target", "_blank");
   await expect(text).toBeFocused();
@@ -40,21 +70,11 @@ test("⌘K links the selection; the cursor in the link shows it; Tab moves in, E
   await page.keyboard.press("Escape");
   await expect(text).toBeFocused();
   await expect(open).toBeHidden();
-
-  // ⌘K inside the link opens it filled.
-  await page.keyboard.press("ControlOrMeta+k");
-  await expect(field).toHaveValue("https://example.com");
-  await page.keyboard.press("Escape");
-  await expect(text).toBeFocused();
-  await focusSettled(page);
-
-  // Back into the link from outside it, and Remove.
-  await page.keyboard.press("ArrowLeft");
-  await expect(open).toBeHidden();
-  await page.keyboard.press("ArrowRight");
+  // Out of the link and back into it, and Remove.
+  await page.keyboard.press(lineEnd);
+  await text.getByText("this link").click();
   await page.getByRole("button", { name: "Remove link" }).click();
-  await expect(link).toHaveCount(0);
-  await expect(text.locator(":scope > p").last()).toHaveText("see docs");
+  await expect(text.locator("a")).toHaveCount(0);
   await expect(text).toBeFocused();
 });
 
