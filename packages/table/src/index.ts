@@ -12,7 +12,7 @@ import {
   isDOMElement,
 } from "@editor-components/core";
 import { blockTypes } from "@editor-components/extensions/block-types";
-import { Fragment, type Node as PMNode, Slice } from "prosemirror-model";
+import { Fragment, type Node as PMNode, type Schema, Slice } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { addRowAfter, columnResizing, goToNextCell, isInTable, nextCell, selectionCell, tableEditing, tableNodes } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
@@ -78,35 +78,66 @@ function cellContent(cell: HTMLElement): HTMLElement {
   return out;
 }
 
+/** Whether a node is a table's cell, a header cell or a data cell. */
+const isCell = (node: PMNode) => node.type.spec.tableRole === "cell" || node.type.spec.tableRole === "header_cell";
+
 /**
- * Blocks pasted into a cell, which holds inline content, as their lines joined by line breaks, as
- * `cellContent` reads a cell's HTML: the cell takes them, rather than the table being split around
- * them. A table pasted in is left to prosemirror-tables, which pastes it into the cells.
+ * Blocks as a cell, which holds inline content, takes them: their lines joined by line breaks, as
+ * `cellContent` reads a cell's HTML, rather than the table being split around them. Null for content
+ * that is inline already, for a table (prosemirror-tables pastes it into the cells), and for blocks
+ * with no text (an image), which go in as any block does.
  */
-function intoCell(slice: Slice, view: EditorView): Slice {
-  const cell = view.state.selection.$from.parent;
-  const role = cell.type.spec.tableRole;
-  if ((role !== "cell" && role !== "header_cell") || slice.content.content.every((node) => node.isInline)) return slice;
+function cellLines(slice: Slice, schema: Schema): Slice | null {
+  if (slice.content.content.every((node) => node.isInline)) return null;
   let table = false;
   slice.content.descendants((node) => !(table ||= node.type.spec.tableRole === "table"));
-  if (table) return slice;
-  const { hard_break } = view.state.schema.nodes;
+  if (table) return null;
   const lines: Fragment[] = [];
   slice.content.descendants((node) => {
     if (!node.isTextblock) return true;
     // Code keeps its line breaks as text; a cell's lines are breaks.
-    if (node.type.spec.code) for (const line of node.textContent.split("\n")) lines.push(line ? Fragment.from(view.state.schema.text(line)) : Fragment.empty);
+    if (node.type.spec.code) for (const line of node.textContent.split("\n")) lines.push(line ? Fragment.from(schema.text(line)) : Fragment.empty);
     else lines.push(node.content);
     return false;
   });
-  // Nothing with text, only a block such as an image: it is pasted as any block is.
-  if (!lines.length) return slice;
+  if (!lines.length) return null;
+  const { hard_break } = schema.nodes;
   let content = Fragment.empty;
   lines.forEach((line, i) => {
-    if (i) content = content.addToEnd(hard_break ? hard_break.create() : view.state.schema.text(" "));
+    if (i) content = content.addToEnd(hard_break ? hard_break.create() : schema.text(" "));
     content = content.append(line);
   });
   return new Slice(content, 0, 0);
+}
+
+/**
+ * Blocks pasted into a cell, as its lines (`cellLines`). ProseMirror runs this for a drag dropped in
+ * the editor too, where the selection is the dragged content, not where it drops: `intoCellOnDrop`
+ * reads the cell there.
+ */
+function intoCell(slice: Slice, view: EditorView): Slice {
+  if (view.dragging || !isCell(view.state.selection.$from.parent)) return slice;
+  return cellLines(slice, view.state.schema) ?? slice;
+}
+
+/** Blocks dropped into a cell go in as its lines, as pasted ones do. */
+function intoCellOnDrop(view: EditorView, event: DragEvent, slice: Slice, moved: boolean): boolean {
+  const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+  if (!at || !isCell(view.state.doc.resolve(at.pos).parent)) return false;
+  const lines = cellLines(slice, view.state.schema);
+  if (!lines) return false;
+  const tr = view.state.tr;
+  if (moved) tr.deleteSelection();
+  const pos = tr.mapping.map(at.pos);
+  tr.replaceRange(pos, pos, lines);
+  const end = tr.mapping.map(pos);
+  view.dispatch(
+    tr
+      .setSelection(TextSelection.create(tr.doc, pos, end))
+      .setMeta("uiEvent", "drop")
+      .scrollIntoView(),
+  );
+  return true;
 }
 
 const nodes = tableNodes({ tableGroup: "block", cellContent: "inline*", cellAttributes: {} });
@@ -157,9 +188,6 @@ export const insertTable =
     dispatch(tr.setSelection(TextSelection.create(tr.doc, from + 3)).scrollIntoView());
     return true;
   };
-
-/** Whether a node is a table's cell, a header cell or a data cell. */
-const isCell = (node: PMNode) => node.type.spec.tableRole === "cell" || node.type.spec.tableRole === "header_cell";
 
 /** Tab in a table's last cell adds a row and moves into it, in one step. */
 const tabAddingRows: Command = (state, dispatch) => {
@@ -274,7 +302,7 @@ export function defineTable({ resizable = true, minColumnWidth = 32, stickyHeade
         // A table selected whole is a block (the block handle selects it so), not all its cells.
         definePlugin(tableEditing({ allowTableNodeSelection: true })),
         definePlugin(selectionEdges),
-        definePlugin(new Plugin({ props: { transformPasted: intoCell } })),
+        definePlugin(new Plugin({ props: { transformPasted: intoCell, handleDrop: intoCellOnDrop } })),
         definePlugin(previewPlugin),
         indent.handler(tabAddingRows),
         outdent.handler(goToNextCell(-1)),
