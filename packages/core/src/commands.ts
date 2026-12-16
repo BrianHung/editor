@@ -147,7 +147,8 @@ function isMarkActive(state: EditorState, mark: MarkType, attrs?: Attrs): boolea
   if (empty) return has(state.storedMarks ?? $from.marks());
   let any = false;
   let all = true;
-  for (const { $from: { pos: from }, $to: { pos: to } } of ranges)
+  for (const range of ranges) {
+    const [from, to] = [range.$from.pos, range.$to.pos];
     state.doc.nodesBetween(from, to, (node, pos, parent) => {
       if (!all) return false;
       if (!node.isInline || !parent?.type.allowsMarkType(mark)) return true;
@@ -156,6 +157,7 @@ function isMarkActive(state: EditorState, mark: MarkType, attrs?: Attrs): boolea
       if (!has(node.marks)) all = false;
       return false;
     });
+  }
   // Only whitespace selected: whether any of it has the mark, which the toggle then takes off.
   return any ? all : ranges.some((r) => state.doc.rangeHasMark(r.$from.pos, r.$to.pos, mark));
 }

@@ -149,7 +149,9 @@ test("Color from the block's menu colors the block itself and keeps it selected,
   await expect(page.locator("[data-menu=color]").getByRole("menuitemradio", { name: /Brown background/ })).toHaveAttribute("aria-checked", "true");
 });
 
-test("a block picked by its handle stays selected as a block through Turn into, Color and a second Turn into, then Backspace deletes it, as Notion's does", async ({ page }) => {
+test("a block picked by its handle stays selected as a block through Turn into, Color and a second Turn into, then Backspace deletes it, as Notion's does", async ({
+  page,
+}) => {
   await page.goto("/");
   const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
   await text.locator(":scope > p").last().click();
@@ -170,7 +172,10 @@ test("a block picked by its handle stays selected as a block through Turn into, 
   // Still the block's: the menu opens on it again, and Color keeps it selected.
   await page.keyboard.press("ControlOrMeta+/");
   await menu.getByRole("menuitem", { name: "Color" }).click();
-  await page.locator("[data-menu=color]").getByRole("menuitemradio", { name: /Brown text/ }).click();
+  await page
+    .locator("[data-menu=color]")
+    .getByRole("menuitemradio", { name: /Brown text/ })
+    .click();
   await expect(text.locator("h3", { hasText: "turn me" })).toHaveAttribute("data-block-selected", "");
   await expect(toolbar).toHaveCount(0);
 

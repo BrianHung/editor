@@ -393,7 +393,13 @@ function Items({
         ) : (
           <EditorSubmenu>
             <EditorSubmenuTrigger icon={<EditorIcons.turnInto className={icon} />}>Turn into</EditorSubmenuTrigger>
-            <EditorMenuContent side="right" align="start" data-menu="turn-into" className="w-[var(--editor-turn-into-menu-width,auto)]" {...submenuProps}>
+            <EditorMenuContent
+              side="right"
+              align="start"
+              data-menu="turn-into"
+              className="max-h-[min(var(--available-height),var(--editor-turn-into-menu-max-height,var(--available-height)))] w-[var(--editor-turn-into-menu-width,auto)]"
+              {...submenuProps}
+            >
               {turnInto}
             </EditorMenuContent>
           </EditorSubmenu>

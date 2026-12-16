@@ -9,7 +9,9 @@ async function atEnd(page: Page) {
   return text;
 }
 
-test("⌘K links the selection; a cursor in the link shows no card, the pointer resting on it shows one; ⌘K there edits it, and an emptied field removes it", async ({ page }) => {
+test("⌘K links the selection; a cursor in the link shows no card, the pointer resting on it shows one; ⌘K there edits it, and an emptied field removes it", async ({
+  page,
+}) => {
   const text = await atEnd(page);
   await page.keyboard.type("see docs");
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
