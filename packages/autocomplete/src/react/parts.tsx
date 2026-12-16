@@ -59,6 +59,7 @@ export const List = forwardRef<HTMLDivElement, ListProps>(function List({ onMous
   return (
     <InGrid.Provider value={grid}>
       <Part render={render}>
+        {/* biome-ignore lint/a11y: a listbox or, with columns, a grid; Biome reads no role from a conditional. */}
         <div
           data-slot="autocomplete-list"
           {...props}
@@ -104,6 +105,7 @@ export const Group = forwardRef<HTMLDivElement, GroupProps>(function Group({ ren
   return (
     <GroupContext.Provider value={setLabelId}>
       <Part render={render}>
+        {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: a group or, in a grid, a rowgroup; Biome reads no role from a conditional. */}
         <div data-slot="autocomplete-group" role={grid ? "rowgroup" : "group"} aria-labelledby={labelId} {...props} ref={ref} />
       </Part>
     </GroupContext.Provider>
@@ -155,6 +157,7 @@ export const Item = forwardRef<HTMLDivElement, ItemProps>(function Item({ index,
   }, [highlighted]);
   return (
     <Part render={render}>
+      {/* biome-ignore lint/a11y: an option or, in a grid, a gridcell; Biome reads no role from a conditional. */}
       <div
         data-slot="autocomplete-item"
         {...props}
