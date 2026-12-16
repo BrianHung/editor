@@ -37,7 +37,8 @@ export function mount(page: React.ReactNode, { wide = false }: { wide?: boolean 
     <TooltipProvider>
       {/* The registry's colors for the whole page; each style sets its own over them. */}
       <PaletteStyle />
-      <main className={cn("mx-auto w-full min-w-0 px-4 pt-6 pb-24 sm:px-6", wide ? "max-w-[1400px]" : "max-w-3xl")}>
+      {/* The gallery's 1402px leave its Notion scene's page room for the selection toolbar beside its text column (208px). */}
+      <main className={cn("mx-auto w-full min-w-0 px-4 pt-6 pb-24 sm:px-6", wide ? "max-w-[1402px]" : "max-w-3xl")}>
         <nav aria-label="Demo pages" className="mb-8 flex gap-4 text-sm">
           {PAGES.map((p) => (
             <a
