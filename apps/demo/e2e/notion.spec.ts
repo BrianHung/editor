@@ -516,10 +516,12 @@ test("a comment sent keeps its thread: a count in the margin, and a click on its
   await page.keyboard.type("worth a word");
   for (let i = 0; i < 4; i++) await page.keyboard.press("Shift+ArrowLeft");
   await page.keyboard.press("ControlOrMeta+Shift+m");
-  await page.keyboard.type("Which word?");
-  await page.keyboard.press("Enter");
+  // The comment being written already counts in the margin, as Notion's draft does.
   const margin = scene.getByRole("group", { name: "Comments in the margin" });
   const count = margin.getByRole("button", { name: "1 comment" });
+  await expect(count).toBeVisible();
+  await page.keyboard.type("Which word?");
+  await page.keyboard.press("Enter");
   await expect(count).toBeVisible();
   // Beside its block, past the text's column, centred on its one line, as Notion's.
   const [line, marker] = [(await text.locator("p", { hasText: "worth a word" }).boundingBox())!, (await count.boundingBox())!];

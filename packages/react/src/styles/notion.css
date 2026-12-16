@@ -479,6 +479,8 @@
     --editor-list-item-padding-block: 3px;
     /* A toggle's body lines keep the page's 40px rhythm (8/8); only its summary is a 30px item line. */
     --editor-toggle-body-padding-block: var(--editor-block-padding-block);
+    /* Notion's body starts 34px under the summary's top, 1px closer than the padding: the lines inside keep 40px. */
+    --editor-toggle-body-offset: -1px;
     --editor-list-run-padding: 5px;
     --editor-list-bullet-3: notion-square;
     --editor-list-markers: boxed;

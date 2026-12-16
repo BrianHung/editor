@@ -1,5 +1,5 @@
 import { definePlugin, isInCode, Priority, union, withPriority } from "@editor-components/core";
-import type { Schema, Slice } from "prosemirror-model";
+import { type Schema, Slice } from "prosemirror-model";
 import { Plugin } from "prosemirror-state";
 import type { ColorResolver, Palette } from "../color";
 import { clipboardSerializer, clipboardText, type PlainText } from "./copy";
@@ -16,6 +16,25 @@ const pasting = new WeakSet<Event>();
 
 /** Which lists a schema has: flat ones when it has a node of prosemirror-flat-list's group. */
 const listsOf = (schema: Schema) => (Object.values(schema.nodes).some((type) => type.isInGroup("flatList")) ? "flat" : "nested");
+
+/**
+ * Pasted blocks keep their kind: only a plain paragraph opens into the line it lands in. A heading,
+ * a list or a quote first in what was pasted starts a block of its own after the line's text, as
+ * Notion's paste does, rather than giving its words to that line. Part of one block (words copied
+ * from a heading) is still just its words.
+ */
+function keepPastedBlocks(slice: Slice, schema: Schema): Slice {
+  const { content, openStart, openEnd } = slice;
+  if (!openStart || (openStart === 1 && content.firstChild?.type === schema.nodes.paragraph)) return slice;
+  // Part of one block: a chain of only children, open at both ends, down to a textblock.
+  let inside = content;
+  for (let depth = 0; depth < Math.min(openStart, openEnd) && inside.childCount === 1; depth++) {
+    const only = inside.firstChild;
+    if (!only || only.isTextblock) return slice;
+    inside = only.content;
+  }
+  return new Slice(content, 0, openEnd);
+}
 
 /** Options for `defineClipboard`. */
 export interface ClipboardOptions {
@@ -52,6 +71,7 @@ export function defineClipboard({ colors, plainText = "blocks", tableText = "mar
     ({ schema }) =>
       new Plugin({
         props: {
+          transformPasted: (slice, view) => keepPastedBlocks(slice, view.state.schema),
           transformPastedHTML: (html, view) =>
             normalizePastedHTML(html, view.dom.ownerDocument, { lists: listsOf(view.state.schema), tables: !!view.state.schema.nodes.table, tableText }),
           clipboardSerializer: clipboardSerializer(schema, colors),

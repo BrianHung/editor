@@ -179,9 +179,19 @@ test("a block picked by its handle stays selected as a block through Turn into, 
   await expect(text.locator("h3", { hasText: "turn me" })).toHaveAttribute("data-block-selected", "");
   await expect(toolbar).toHaveCount(0);
 
-  // By the submenu, with the pointer.
+  // By the submenu, with the pointer: its long list starts level with the menu's top, as Notion's,
+  // or moves up just enough to stay on screen, never hanging from the menu's foot.
   await page.keyboard.press("ControlOrMeta+/");
   await menu.getByRole("menuitem", { name: "Turn into" }).click();
+  const submenu = page.locator("[data-menu=turn-into]");
+  await expect(submenu).toBeVisible();
+  const viewport = page.viewportSize()!;
+  await expect
+    .poll(async () => {
+      const [sub, top] = [(await submenu.boundingBox())!, (await menu.boundingBox())!.y];
+      return Math.abs(sub.y - Math.min(top, viewport.height - 8 - sub.height));
+    })
+    .toBeLessThanOrEqual(16);
   await page.getByRole("menuitemradio", { name: "Text" }).click();
   await expect(text.locator(":scope > p", { hasText: /^turn me$/ })).toHaveAttribute("data-block-selected", "");
   await expect(toolbar).toHaveCount(0);

@@ -254,6 +254,8 @@ export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.
   sideOffset?: number;
   /** What it opens against, when not its trigger: the whole message box, say. */
   anchor?: ComponentProps<typeof Menu.Positioner>["anchor"];
+  /** How it stays on screen, as Base UI's positioner takes it. Default: flips its side and alignment. */
+  collisionAvoidance?: ComponentProps<typeof Menu.Positioner>["collisionAvoidance"];
   /**
    * Whether it takes focus as it opens (the default). `Menu.Popup` reads this though Base UI 1.9's
    * types leave it out; the e2e test "a toolbar coming up under a resting pointer…" pins it, so check
@@ -264,7 +266,7 @@ export interface EditorMenuContentProps extends Omit<ComponentProps<typeof Menu.
 
 /** The popup, positioned by its trigger (or `anchor`) and kept on screen. */
 export const EditorMenuContent = forwardRef<HTMLDivElement, EditorMenuContentProps>(function EditorMenuContent(
-  { className, side = "bottom", align = "start", sideOffset = 4, anchor, ...props },
+  { className, side = "bottom", align = "start", sideOffset = 4, anchor, collisionAvoidance, ...props },
   ref,
 ) {
   const container = usePortalContainer();
@@ -279,7 +281,15 @@ export const EditorMenuContent = forwardRef<HTMLDivElement, EditorMenuContentPro
   );
   return (
     <Menu.Portal container={container}>
-      <Menu.Positioner side={side} align={align} sideOffset={sideOffset} anchor={anchor} collisionPadding={8} className="z-50">
+      <Menu.Positioner
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        anchor={anchor}
+        collisionAvoidance={collisionAvoidance}
+        collisionPadding={8}
+        className="z-50"
+      >
         <Menu.Popup
           {...props}
           ref={popupRef}
