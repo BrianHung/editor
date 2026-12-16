@@ -1,7 +1,3 @@
-import { Popover } from "@base-ui/react/popover";
-import { Radio } from "@base-ui/react/radio";
-import { RadioGroup } from "@base-ui/react/radio-group";
-import { Slider } from "@base-ui/react/slider";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { defineComposer, definePasteAsAttachment, newLineOnShiftEnter, recallOnArrows, type SentMessage, sendOnEnter } from "@editor-components/composer";
 import { Composer as ComposerPrimitive } from "@editor-components/composer/react";
@@ -11,12 +7,11 @@ import { loadLanguage } from "@editor-components/code-highlights/languages";
 import { Priority, defineKeymap, indent, union, withPriority } from "@editor-components/core";
 import { editLink } from "@editor-components/link-popover";
 import { defaultMentionKinds } from "@editor-components/mentions";
-import { defineNodeComponents, Editor, keepFocus, useEditorView, usePortalContainer } from "@editor-components/react";
+import { defineNodeComponents, Editor, keepFocus, useEditorView } from "@editor-components/react";
 import { defineTable } from "@editor-components/table";
 import type { Command as PMCommand } from "prosemirror-state";
-import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { SFArrowUp } from "sf-symbols-lib/monochrome/SFArrowUp";
-import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
 import { SFChevronRight } from "sf-symbols-lib/monochrome/SFChevronRight";
 import { SFTextAlignleft } from "sf-symbols-lib/monochrome/SFTextAlignleft";
 import { SFMicrophone } from "sf-symbols-lib/monochrome/SFMicrophone";
@@ -39,10 +34,10 @@ import { defineMessage, MessageComposer, useFilePicker } from "@/components/mess
 import { blobUpload } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/style-portal";
 import { ChatGPTMention, ChatGPTMenus, type Command, defineChatGPTMenus, efforts, insertApp, SearchHint, tools, type Tool } from "./chatgpt-menus";
+import { ModelPicker } from "./chatgpt-model-menu";
+import { HOVER, Hint, OPEN, RING } from "./chatgpt-ui";
 import "./chatgpt-composer.css";
 
-const HOVER = "hover:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_255/0.1))]";
-const RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#0285ff]";
 /**
  * `+` and the mic: 36px circles, their glyphs in the text's color, as bright as the app's heavier
  * ones: the muted grey on SF's thinner strokes reads dimmer.
@@ -50,14 +45,6 @@ const RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#0285ff]";
 const ICON = `inline-flex size-9 flex-none items-center justify-center rounded-full text-(--editor-foreground) ${RING} ${HOVER}`;
 /** Send and voice: a filled circle, which doesn't shrink as it's pressed. */
 const SEND = `ml-1 size-(--editor-send-size) active:scale-100 ${RING} focus-visible:ring-offset-1 disabled:opacity-50`;
-const OPEN = "data-popup-open:bg-[light-dark(rgb(0_0_0/0.05),rgb(255_255_255/0.1))]";
-
-const MODELS = [
-  { id: "gpt-6.2", label: "GPT-6.2" },
-  { id: "gpt-6", label: "GPT-6" },
-  { id: "gpt-5.6", label: "GPT-5.6", note: "Leaving on December 23" },
-];
-
 export interface ChatGPTComposerProps {
   /** Default "Ask ChatGPT". */
   placeholder?: string | undefined;
@@ -238,26 +225,6 @@ function ChatGPTPasted() {
   );
 }
 
-/** A button's name and its keys, under it, in the app's dark capsule. */
-function Hint({ label, keys, children }: { label: string; keys: string; children: ReactElement }) {
-  const container = usePortalContainer();
-  return (
-    <Tooltip.Root>
-      <Tooltip.Trigger render={children} />
-      <Tooltip.Portal container={container}>
-        <Tooltip.Positioner side="bottom" sideOffset={6} className="z-50">
-          <Tooltip.Popup className="flex items-center gap-2 rounded-2xl bg-[light-dark(#0d0d0d,#212121)] px-3 py-[5px] font-semibold text-[14px] text-[light-dark(#fff,#ededed)] leading-[18px] shadow-[0_8px_18px_rgb(15_23_42/0.2)]">
-            {label}
-            <kbd className="flex h-[18px] items-center rounded-lg bg-[light-dark(rgb(255_255_255/0.25),rgb(237_237_237/0.25))] px-1.5 font-sans font-semibold tracking-[-0.15px]">
-              {keys}
-            </kbd>
-          </Tooltip.Popup>
-        </Tooltip.Positioner>
-      </Tooltip.Portal>
-    </Tooltip.Root>
-  );
-}
-
 /**
  * `+`: everything `@` offers, as wide as the box. An app goes in at the caret. On a phone, where the
  * model button has left the row, the thinking efforts come first.
@@ -321,141 +288,6 @@ function PlusMenu({
       </EditorMenuContent>
       {picker}
     </EditorMenu>
-  );
-}
-
-/**
- * The model button: the effort, which reads "Thinking effort" while its panel is open. The panel,
- * just outside the box, its right edge on the button's, is the model's name over a three-stop slider; the name opens the
- * list of models in its place.
- */
-function ModelPicker({
-  effort,
-  onEffortChange,
-  side,
-  finalFocus,
-}: {
-  effort: number;
-  onEffortChange: (effort: number) => void;
-  side: "top" | "bottom";
-  finalFocus: () => HTMLElement | boolean;
-}) {
-  const container = usePortalContainer();
-  const [open, onOpenChange] = useState(false);
-  const [model, setModel] = useState("gpt-6.2");
-  const [list, setList] = useState(false);
-  const change = (next: boolean) => {
-    onOpenChange(next);
-    if (!next) setList(false);
-  };
-  return (
-    <Popover.Root open={open} onOpenChange={change}>
-      <Hint label="Thinking effort" keys="⌃⇧M">
-        <Popover.Trigger
-          aria-label="Select ChatGPT model"
-          className={`ml-auto inline-flex h-9 flex-none items-center gap-1.5 rounded-full px-3 @max-[400px]:hidden text-(--chatgpt-model-foreground) text-[16px] leading-[26px] ${RING} ${HOVER} ${OPEN}`}
-        >
-          {open ? "Thinking effort" : efforts[effort]?.label}
-        </Popover.Trigger>
-      </Hint>
-      <Popover.Portal container={container}>
-        <Popover.Positioner side={side} align="end" sideOffset={8} collisionPadding={8} className="z-50">
-          <Popover.Popup
-            finalFocus={finalFocus}
-            aria-label="Thinking effort"
-            className="w-[254px] origin-(--transform-origin) rounded-2xl bg-(--chatgpt-panel-background) font-editor text-(--editor-foreground) shadow-(--chatgpt-panel-shadow) outline-none backdrop-blur-xl"
-          >
-            {list ? (
-              <ModelList
-                model={model}
-                onModelChange={(next) => {
-                  setModel(next);
-                  change(false);
-                }}
-              />
-            ) : (
-              <EffortSlider effort={effort} onEffortChange={onEffortChange} onOpenList={() => setList(true)} />
-            )}
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
-  );
-}
-
-/** The models, the current one checked; the list opens on it, for the arrows to move from. */
-function ModelList({ model, onModelChange }: { model: string; onModelChange: (model: string) => void }) {
-  const models = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    models.current?.querySelector<HTMLElement>("[aria-checked=true]")?.focus();
-  }, []);
-  return (
-    <RadioGroup
-      ref={models}
-      aria-label="Model"
-      value={model}
-      onValueChange={(value) => onModelChange(String(value))}
-      className="flex flex-col p-1 text-[14px] leading-5"
-    >
-      {MODELS.map((m) => (
-        <Radio.Root key={m.id} value={m.id} className={`flex min-h-9 items-center gap-2 rounded-xl px-2.5 py-1.5 text-left ${RING} ${HOVER}`}>
-          <span className="flex min-w-0 flex-1 flex-col">
-            {m.label}
-            {m.note && <span className="text-(--editor-muted) text-[13px] leading-[14px]">{m.note}</span>}
-          </span>
-          <Radio.Indicator className="flex size-4 items-center justify-center">
-            <SFCheckmark size={14} />
-          </Radio.Indicator>
-        </Radio.Root>
-      ))}
-    </RadioGroup>
-  );
-}
-
-/** The effort's name, which opens the models, over a three-stop slider. */
-function EffortSlider({ effort, onEffortChange, onOpenList }: { effort: number; onEffortChange: (effort: number) => void; onOpenList: () => void }) {
-  return (
-    <div className="px-1 pt-[5px] pb-2">
-      <div className="flex justify-center">
-        <button
-          type="button"
-          aria-label="Select model"
-          onClick={onOpenList}
-          className={`flex h-[35px] items-center gap-1 rounded-lg px-1 font-medium text-[16px] ${RING} ${HOVER}`}
-        >
-          {efforts[effort]?.label}
-          <SFChevronRight aria-hidden size={9} className="text-(--editor-muted)" />
-        </button>
-      </div>
-      <Slider.Root
-        value={effort}
-        onValueChange={(value) => onEffortChange(Number(value))}
-        min={0}
-        max={efforts.length - 1}
-        step={1}
-        thumbAlignment="edge"
-        className="mt-1 px-1.5 py-0.5"
-      >
-        <Slider.Control className="relative flex h-7 w-full touch-none items-center">
-          <Slider.Track className="relative h-6 w-full overflow-hidden rounded-xl bg-[light-dark(rgb(13_13_13/0.1),rgb(237_237_237/0.1))] shadow-[inset_0_0_0_0.5px_light-dark(rgb(0_0_0/0.1),transparent)]">
-            <Slider.Indicator className="bg-[#0285ff]" />
-            {efforts.map((e, i) => (
-              <span
-                key={e.label}
-                aria-hidden
-                className={`absolute top-1/2 size-1 -translate-1/2 rounded-full ${i <= effort ? "bg-white/30" : "bg-[light-dark(rgb(143_143_143/0.5),rgb(175_175_175/0.5))]"}`}
-                style={{ left: `calc(14px + (100% - 28px) * ${i / (efforts.length - 1)})` }}
-              />
-            ))}
-          </Slider.Track>
-          <Slider.Thumb
-            aria-label="Thinking effort"
-            getAriaValueText={(_, value) => `${efforts[value]?.label}, ${value + 1} of ${efforts.length}`}
-            className="size-7 rounded-full border-[0.5px] border-[light-dark(rgb(0_0_0/0.15),rgb(255_255_255/0.2))] bg-white shadow-[0_0_2px_rgb(0_0_0/0.1)] outline-none has-focus-visible:ring-2 has-focus-visible:ring-[#0285ff]"
-          />
-        </Slider.Control>
-      </Slider.Root>
-    </div>
   );
 }
 

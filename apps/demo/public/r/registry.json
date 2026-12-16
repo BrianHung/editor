@@ -1615,6 +1615,14 @@
         {
           "path": "registry/blocks/chatgpt-composer/chatgpt-menus.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/chatgpt-composer/chatgpt-model-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/chatgpt-composer/chatgpt-ui.tsx",
+          "type": "registry:component"
         }
       ]
     },
