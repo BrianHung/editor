@@ -16,7 +16,7 @@ beforeAll(() => {
 // media's handler (media/src/blocks.ts:41) only steps back for HTML with an `<img>`: the paste
 // becomes an uploaded image of the paragraph instead of its text.
 test("text copied from an office app, with its picture beside it, pastes as text", () => {
-  const ed = setup(union(defineBasicExtension(), defineImage({ upload: async () => "https://cdn.example/x.png" })), "<p></p>");
+  const ed = setup(union(defineBasicExtension(), defineImage({ upload: async () => ({ src: "https://cdn.example/x.png" }) })), "<p></p>");
   const png = new File(["png"], "image.png", { type: "image/png" });
   const html = '<html><body><p class="MsoNormal"><span lang="EN-US">Quarterly numbers</span></p></body></html>';
   const clipboardData = {
