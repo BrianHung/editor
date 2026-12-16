@@ -329,6 +329,10 @@
     --editor-quote-padding: 0 0 0 16px;
   }
 
+  /* Code reaches past the text's 6px on its right, to 8px from the box's edge, as Claude's does. */
+  .style-claude [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) > :where(pre) {
+    margin-inline-end: -6px;
+  }
   /* Code at the top of the box keeps its 16px above it, as Claude's does. */
   .style-claude [data-slot="message-composer"] [data-slot="editor-content"]:where(:not([data-unstyled])) > :where(pre:first-child) {
     margin-block-start: var(--editor-code-block-margin-block);
