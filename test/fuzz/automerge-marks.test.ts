@@ -1,25 +1,84 @@
-import { test } from "vitest";
-import { automerge, executeCollab } from "./collab";
+import * as A from "@automerge/automerge";
+import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans, syncPlugin } from "@automerge/prosemirror";
+import { toggleMark } from "prosemirror-commands";
+import { history, redo, undo } from "prosemirror-history";
+import { EditorState, TextSelection } from "prosemirror-state";
+import { EditorView } from "prosemirror-view";
+import { expect, test } from "vitest";
 
-// docs/upstream/automerge-prosemirror-marks.md: among three peers, @automerge/prosemirror draws a mark
-// toggled while others' typing in its block is in flight with the text out of order, so the
-// collaboration fuzz toggles none among three Automerge peers (`markPeers`). This is SEED=104's
-// shrunk run with marks back; it turns red when a release fixes it, and `markPeers` can go.
-const actions = [
-  { kind: "type", at: [0.8209741415921599, 0.5932128380518407, 0.7941754173953086, 0.8847659172024578] },
-  { kind: "type", at: [0.9479249683208764, 0.5842909538187087, 0.9656734813470393, 0.7365810011979192] },
-  { kind: "type", at: [0.15491621545515954, 0.06563366670161486, 0.8256163061596453, 0.030276587465777993] },
-  { kind: "send", at: [0.293791089206934, 0.322378110839054, 0.5850105199497193, 0.8852926150429994] },
-  { kind: "type", at: [0.5807223850861192, 0.3184023122303188, 0.8405820382758975, 0.24132076720707119] },
-  { kind: "deliver", at: [0.8968621252570301, 0.1761740252841264, 0.9544867011718452, 0.36197575903497636] },
-  { kind: "undo", at: [0.2952369679696858, 0.620730624999851, 0.7109255825635046, 0.9854894464369863] },
-  { kind: "type", at: [0.9037708195392042, 0.23881631810218096, 0.016916246619075537, 0.45851890789344907] },
-  { kind: "flip", at: [0.7643963627051562, 0.35634045396000147, 0.24582317867316306, 0.5010617540683597] },
-  { kind: "send", at: [0.778557421406731, 0.5685313493013382, 0.9365799054503441, 0.036715613678097725] },
-  { kind: "deliver", at: [0.9181647745426744, 0.18437092867679894, 0.6395397898741066, 0.9442333080805838] },
-  { kind: "bold", at: [0.2317958613857627, 0.2834193466696888, 0.8977728008758277, 0.11418974213302135] },
-  { kind: "delete", at: [0.3829199515748769, 0.25809543184004724, 0.818942797370255, 0.3757311354856938] },
-];
+// docs/upstream/automerge-prosemirror-marks.md, with nothing of ours: three editors on
+// @automerge/prosemirror's syncPlugin, prosemirror-history and toggleMark. A strong mark toggled
+// while two others' typing in its block is in flight leaves the editor drawing the text in another
+// order than its own document holds. The collaboration fuzz's SEED=104, shrunk; it turns red when a
+// release fixes it, and collab.ts's `markPeers` can go.
+type Text = { text: string };
+const path = ["text"];
+const { schema } = basicSchemaAdapter;
+const list = schema.node("bullet_list", null, [schema.node("list_item", null, [schema.node("paragraph", null, [schema.text("Three")])])]);
+const page = schema.node("doc", null, [schema.node("paragraph", null, [schema.text("One two")]), list, schema.node("paragraph", null, [schema.text("Four")])]);
+const start = A.change(A.from<Text>({ text: "" }), (d) => A.updateSpans(d, path, pmNodeToSpans(basicSchemaAdapter, page)));
 
-test.fails("three Automerge peers keep a mark toggled while typing is in flight (upstream bug)", () =>
-  executeCollab({ ...automerge, markPeers: 3 }, 3, actions));
+/** An editor over its own copy of `start`: what it changes goes to `outbox`, one message per change. */
+function peer() {
+  let doc = A.clone(start);
+  const listeners = new Set<Parameters<DocHandle<Text>["on"]>[1]>();
+  const outbox: A.Change[][] = [];
+  const apply = (update: (doc: A.Doc<Text>, options: A.ChangeOptions<Text>) => A.Doc<Text>) => {
+    const before = doc;
+    let patches: A.Patch[] = [];
+    let patchInfo: A.PatchInfo<Text> | undefined;
+    doc = update(doc, { patchCallback: (p, info) => ((patches = p), (patchInfo = info)) });
+    if (patches.length && patchInfo) for (const listener of listeners) listener({ handle, doc, patches, patchInfo });
+    return before;
+  };
+  const handle: DocHandle<Text> = {
+    doc: () => doc,
+    change: (fn) =>
+      outbox.push(
+        A.getChanges(
+          apply((d, options) => A.change(d, options, fn)),
+          doc,
+        ),
+      ),
+    on: (_, listener) => void listeners.add(listener),
+    off: (_, listener) => void listeners.delete(listener),
+  };
+  const content = pmDocFromSpans(basicSchemaAdapter, A.spans(doc, path));
+  const view = new EditorView(document.createElement("div"), {
+    state: EditorState.create({ doc: content, plugins: [history(), syncPlugin({ adapter: basicSchemaAdapter, handle, path })] }),
+  });
+  const receive = (changes: A.Change[]) => void apply((d, options) => A.applyChanges(d, changes, options)[0]);
+  return { view, outbox, receive, held: () => pmDocFromSpans(basicSchemaAdapter, A.spans(doc, path)) };
+}
+
+test.fails("three Automerge peers keep a mark toggled while typing is in flight (upstream bug)", () => {
+  const peers = [peer(), peer(), peer()];
+  const network: { to: number; changes: A.Change[] }[] = [];
+  const send = (from: number) => {
+    for (const changes of peers[from]!.outbox.splice(0)) for (const to of [0, 1, 2]) if (to !== from) network.push({ to, changes });
+  };
+  const deliver = (i: number) => {
+    const [{ to, changes }] = network.splice(i, 1) as [(typeof network)[0]];
+    peers[to]!.receive(changes);
+  };
+  const [v0, v1, v2] = peers.map((p) => p.view) as [EditorView, EditorView, EditorView];
+  v2.dispatch(v2.state.tr.insertText("ccc", 16));
+  v2.dispatch(v2.state.tr.insertText("ccc", 17));
+  v0.dispatch(v0.state.tr.insertText("aaa", 1));
+  send(0);
+  v1.dispatch(v1.state.tr.insertText("bbb", 8));
+  deliver(0);
+  undo(v0.state, v0.dispatch);
+  v2.dispatch(v2.state.tr.insertText("c", 7));
+  undo(v2.state, v2.dispatch);
+  redo(v2.state, v2.dispatch);
+  send(2);
+  deliver(2);
+  v0.dispatch(v0.state.tr.setSelection(TextSelection.create(v0.state.doc, 7, 8)));
+  toggleMark(schema.marks.strong!)(v0.state, v0.dispatch);
+  v1.dispatch(v1.state.tr.delete(9, 14));
+  for (const from of [0, 1, 2]) send(from);
+  while (network.length) deliver(network.length - 1);
+  // Every replica converges; the editor drawing peer 0's shows its inserts elsewhere.
+  for (const { view, held } of peers) expect(view.state.doc.toJSON()).toEqual(held().toJSON());
+});
