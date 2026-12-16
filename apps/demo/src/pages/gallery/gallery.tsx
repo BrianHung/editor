@@ -20,16 +20,25 @@ import { openLink } from "@/components/ui/link-popover";
 import { definePage, PageEditor } from "@/components/page-editor";
 import { people } from "@/components/sample-data";
 import { StylePortal } from "@/components/ui/style-portal";
-import { blockFiles, installCommand, registrySource, STYLES, type Style, type StyleComposerProps, type StyleId, styleById, styleSheet } from "@/styles";
+import {
+  type BlockFile,
+  blockFiles,
+  installCommand,
+  registryFiles,
+  STYLES,
+  type Style,
+  type StyleComposerProps,
+  type StyleId,
+  styleById,
+  styleSheet,
+} from "@/styles";
 import { PALETTES, SceneFlush, StyleEmoji } from "@/styles/kit";
 import { cn } from "@/lib/utils";
 
 function GalleryCard({
   title,
   description,
-  code,
-  file,
-  lang = "tsx",
+  files,
   appStyle,
   children,
   className,
@@ -37,9 +46,8 @@ function GalleryCard({
 }: {
   title?: string | undefined;
   description?: string | undefined;
-  code: string;
-  file: string;
-  lang?: Lang | undefined;
+  /** What View Code shows: the registry item's files, or a stylesheet. */
+  files: readonly BlockFile[];
   appStyle?: Style | undefined;
   children: React.ReactNode;
   className?: string | undefined;
@@ -48,6 +56,7 @@ function GalleryCard({
   const [open, setOpen] = React.useState(false);
   // Menus opened in a card stay in it, rather than over the cards around it.
   const [preview, setPreview] = React.useState<HTMLElement | null>(null);
+  const only = files.length === 1 ? files[0] : undefined;
   return (
     <Card className={cn("min-w-0 gap-0 overflow-hidden bg-background", title ? "pt-5" : "pt-0", className)}>
       {title ? (
@@ -88,12 +97,16 @@ function GalleryCard({
         >
           {open ? "Hide Code" : "View Code"}
         </Button>
-        <span className="ml-auto truncate font-mono text-xs text-muted-foreground">{file}</span>
-        <CopyButton text={code} />
+        <span className="ml-auto truncate font-mono text-xs text-muted-foreground">
+          {files[0]?.name}
+          {files.length > 1 ? ` and ${files.length - 1} more` : null}
+        </span>
+        {only ? <CopyButton text={only.code} /> : null}
       </CardFooter>
-      {open ? (
+      {open && !only ? <BlockCode files={files} /> : null}
+      {open && only ? (
         <div className="max-h-[420px] overflow-auto border-t border-border bg-code">
-          <CodeBlock code={code} lang={lang} />
+          <CodeBlock code={only.code} lang={only.lang} />
         </div>
       ) : null}
     </Card>
@@ -236,8 +249,7 @@ export function GalleryPage() {
         <GalleryCard
           title="Page editor"
           description="The text, a / menu, a toolbar over the selection, tables and equations."
-          code={registrySource("page-editor")}
-          file="components/page-editor.tsx"
+          files={registryFiles("page-editor")}
           appStyle={appStyle}
           className="md:row-span-2"
           previewClassName="justify-start pl-14 md:min-h-[520px]"
@@ -255,8 +267,7 @@ export function GalleryPage() {
         <GalleryCard
           title="Lists"
           description="Nested lists above, and flat lists below: an item of any kind, holding any blocks."
-          code={registrySource("page-editor")}
-          file="components/page-editor.tsx"
+          files={registryFiles("page-editor")}
           appStyle={appStyle}
           previewClassName="justify-start gap-6 pl-14"
         >
@@ -266,8 +277,7 @@ export function GalleryPage() {
         <GalleryCard
           title="Message composer"
           description="Enter sends, Shift+Enter breaks the line."
-          code={registrySource("message-composer")}
-          file="components/message-composer.tsx"
+          files={registryFiles("message-composer")}
           appStyle={appStyle}
           previewClassName="justify-end gap-3"
         >
@@ -285,8 +295,7 @@ export function GalleryPage() {
         <GalleryCard
           title="Formatting toolbar"
           description="Mark buttons, as a row or floating over the selection."
-          code={registrySource("formatting-toolbar")}
-          file="components/ui/formatting-toolbar.tsx"
+          files={registryFiles("formatting-toolbar")}
           appStyle={appStyle}
         >
           <Editor.Root extension={page} defaultContent={SAMPLES.toolbar}>
@@ -297,8 +306,7 @@ export function GalleryPage() {
         <GalleryCard
           title="Slash menu"
           description="Blocks to insert, filtered as you type after /."
-          code={registrySource("slash-menu")}
-          file="components/ui/slash-menu.tsx"
+          files={registryFiles("slash-menu")}
           appStyle={appStyle}
           previewClassName="justify-start pb-[340px] pl-14"
         >
@@ -309,8 +317,7 @@ export function GalleryPage() {
         <GalleryCard
           title="Mention menu"
           description="People, pages, issues and more, filtered as you type after @."
-          code={registrySource("mention-menu")}
-          file="components/ui/mention-menu.tsx"
+          files={registryFiles("mention-menu")}
           appStyle={appStyle}
           previewClassName="justify-end pt-[220px]"
         >
@@ -322,9 +329,7 @@ export function GalleryPage() {
         <GalleryCard
           title="Tokens"
           description="The style itself: Editor Components' tokens on an ancestor."
-          code={styleSheet(appStyle.id)}
-          file={`@editor-components/react/styles/${appStyle.id}.css`}
-          lang="css"
+          files={[{ name: `@editor-components/react/styles/${appStyle.id}.css`, code: styleSheet(appStyle.id), lang: "css" }]}
           appStyle={appStyle}
           className="md:col-span-2 xl:col-span-3"
           previewClassName="min-h-0 text-[14px]"

@@ -1,4 +1,5 @@
 import { people } from "@/components/sample-data";
+import registryJson from "../../registry.json";
 import { ChatGPTComposer } from "@/registry/blocks/chatgpt-composer/chatgpt-composer";
 import { ClaudeBox } from "@/registry/blocks/claude-composer/claude-composer";
 import { linearMentionSections } from "@/registry/blocks/linear-issue/linear-menus";
@@ -65,13 +66,10 @@ export const STYLES: [Style, ...Style[]] = [
 
 export const styleById = (id: string) => STYLES.find((s) => s.id === id) ?? STYLES[0];
 
-const registry = import.meta.glob<string>("../../registry/*.tsx", { eager: true, query: "?raw", import: "default" });
+const registry = import.meta.glob<string>("../../registry/*.{ts,tsx}", { eager: true, query: "?raw", import: "default" });
 const blocks = import.meta.glob<string>("../../registry/blocks/*/*", { eager: true, query: "?raw", import: "default" });
 // A style's stylesheet ships in @editor-components/react, as `@editor-components/react/styles/<id>.css`.
 const stylesheets = import.meta.glob<string>("../../../../packages/react/src/styles/*.css", { eager: true, query: "?raw", import: "default" });
-
-/** A registry item's source, as `npx shadcn add` writes it to components/ui. */
-export const registrySource = (item: string) => registry[`../../registry/${item}.tsx`] ?? "";
 
 /** A style's stylesheet, `@editor-components/react/styles/<id>.css`. */
 export const styleSheet = (id: StyleId) => stylesheets[`../../../../packages/react/src/styles/${id}.css`] ?? "";
@@ -81,6 +79,16 @@ export interface BlockFile {
   name: string;
   code: string;
   lang: "tsx" | "ts" | "css";
+}
+
+/** A registry item's files, as `npx shadcn add` writes them: a `registry:ui` file to components/ui. */
+export function registryFiles(item: string): BlockFile[] {
+  const files = registryJson.items.find((entry) => entry.name === item)?.files ?? [];
+  return files.map(({ path, type }) => {
+    const file = path.slice("registry/".length);
+    const name = `components/${type === "registry:ui" ? "ui/" : ""}${file}`;
+    return { name, code: registry[`../../${path}`] ?? "", lang: file.endsWith(".ts") ? "ts" : "tsx" };
+  });
 }
 
 /** A block's files, its main component first, as `npx shadcn add` writes them. */
