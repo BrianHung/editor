@@ -355,17 +355,19 @@ function release(view: EditorView) {
   if (guard) view.dom.ownerDocument.removeEventListener("selectionchange", guard);
 }
 
+/** Where `doc` has a plain item with nothing under it. */
+export const barePlainItems = (doc: Node) => positionsOf(doc, (node) => node.type.name === "list" && node.attrs.kind === "plain" && node.childCount < 2);
+
 /** Throws on a plain item with nothing under it, which an edit that leaves one takes away. */
-function checkPlainItems(doc: Node) {
-  for (const pos of positionsOf(doc, (node) => node.type.name === "list" && node.attrs.kind === "plain" && node.childCount < 2))
-    throw new Error(`the plain item at ${pos} has nothing under it: ${doc.nodeAt(pos)}`);
+export function checkPlainItems(doc: Node) {
+  for (const pos of barePlainItems(doc)) throw new Error(`the plain item at ${pos} has nothing under it: ${doc.nodeAt(pos)}`);
 }
 
 /**
  * Throws unless every comment's anchor is in the document, in order, and orphaned exactly when its
  * text is gone; and unless the active comment is one of them.
  */
-function checkComments(state: EditorState) {
+export function checkComments(state: EditorState) {
   const { comments, active } = commentsOf(state);
   for (const { id, from, to, orphaned } of comments) {
     if (from < 0 || to > state.doc.content.size || from > to) throw new Error(`comment ${id} is at ${from}-${to}, outside the document`);

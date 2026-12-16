@@ -410,6 +410,14 @@ No package's API changes. The registry gains the app recreations as blocks, and 
 | core | Errors and warnings in prose only | `editorError(code, message, { kind, cause })`, `isEditorError(error, code?)`, `logWarning(code, message)`; types `DiagnosticCode`, `EditorDiagnostic`, `EditorError`, `EditorErrorOptions` | A test, a log or an error boundary switches on a code, not on words that may change. |
 | all packages | `throw new Error(…)`, `new RangeError(…)`, `console.warn(…)` | the same classes, each with a `code` (`<package>/<what>`, 56 codes, listed in `api-conventions.md`); a warning ends with `[code]`; a completion source's failure is logged as `autocomplete/source-failed` with the source's error as its `cause` | Codes are API; messages aren't. `check-diagnostics` refuses an error or log without one and keeps the table current. |
 
+### Audit 28: Markdown round trip, plain items
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| markdown | Line-start escapes keyed to where a text node starts; a rule couldn't say what may not follow it | `MarkdownRule.escapeAfter` (a node's name to the characters escaped right after it), `closedBefore(state)` (the closing delimiters just written); escapes keyed to where the output line starts; whitespace at a mark's ends moved out before writing | Reads back as it writes by construction: the page fuzz runs 300 seeds and the inline fuzz 500, with no failing seed. |
+| math | An equation with a space or a digit after it written as HTML | always `$…$`, read as pandoc reads it; a digit after it written as a reference | One syntax, which other tools read. |
+| extensions/flat-list | `ListKind` included `"plain"`, so `toggleList({ kind: "plain" })` compiled and did nothing | `ListKind` is the four kinds a command makes; `ItemKind = ListKind \| "plain"` is what an item holds | No command makes a plain item, so none takes one. A bare plain item a merge leaves is tidied by the next edit in it, not on receipt, where every peer's lift would merge into copies of its line. |
+
 ## Kept
 
 | Package | Name | Reason |

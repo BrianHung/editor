@@ -18,7 +18,9 @@ export const isPlainItem = (node: Node | null | undefined): node is Node => !!no
 /**
  * A plain item with no blocks under it is only its line, so an edit that leaves one (its last block
  * outdented or deleted) takes it away too. Each peer does this for its own edits, which reach the
- * others already done.
+ * others already done: tidied on receipt too, every peer would lift the line out, and the lifts
+ * merge into a copy of it each. One that a merge leaves is drawn and written as its line alone, and
+ * the next edit in it takes it away.
  */
 export const unwrapBarePlainItems = new Plugin({
   appendTransaction(transactions, _old, state) {

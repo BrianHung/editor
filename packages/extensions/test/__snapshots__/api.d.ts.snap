@@ -414,7 +414,8 @@ declare const flatListAttrsOf: (of: {
         readonly validate: "boolean";
     };
 }>;
-type ListKind = "bullet" | "ordered" | "task" | "toggle" | "plain";
+type ListKind = "bullet" | "ordered" | "task" | "toggle";
+type ItemKind = ListKind | "plain";
 declare const toggleList: ({ kind }: {
     kind: ListKind;
 }) => Command;
@@ -423,7 +424,7 @@ interface FlatListOptions {
     labels?: Partial<ChecklistLabels & ToggleLabels> | undefined;
 }
 declare function defineFlatList({ toggleTrigger, labels }?: FlatListOptions): _editor_components_core.Extension<"list", never>;
-export { type FlatListOptions, type ListKind, type ToggleLabels, defineFlatList, flatListAttrsOf, isFolded, toggleFold, toggleFoldAt, toggleList };
+export { type FlatListOptions, type ItemKind, type ListKind, type ToggleLabels, defineFlatList, flatListAttrsOf, isFolded, toggleFold, toggleFoldAt, toggleList };
 
 // ./focus-mode
 import * as _editor_components_core from "@editor-components/core";

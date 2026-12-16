@@ -1,6 +1,7 @@
 import * as A from "@automerge/automerge";
 import { basicSchemaAdapter, type DocHandle, pmDocFromSpans, pmNodeToSpans } from "@automerge/prosemirror";
 import { defineBasicExtension } from "@editor-components/basic";
+import { addComment, defineComments } from "@editor-components/comments";
 import { defineBlockIds } from "@editor-components/block-ids";
 import { defineAutomergeSync } from "@editor-components/collaboration/automerge";
 import { defineLoroSync } from "@editor-components/collaboration/loro";
@@ -8,6 +9,11 @@ import { defineYjsPositions, defineYjsSync } from "@editor-components/collaborat
 import {
   createState,
   defineMarks,
+  defineMode,
+  indent,
+  modeOf,
+  outdent,
+  setMode,
   deleteBackward,
   enter,
   defineNodes,
@@ -22,6 +28,7 @@ import {
 } from "@editor-components/core";
 import { defineBaseKeymap } from "@editor-components/extensions/base-keymap";
 import { defineHistory } from "@editor-components/extensions/history";
+import { acceptAllChanges, defineSuggestions, rejectAllChanges } from "@editor-components/review";
 import { LoroDoc } from "loro-crdt";
 import {
   type LoroDocType,
@@ -38,7 +45,7 @@ import { EditorView } from "prosemirror-view";
 import { prosemirrorToYXmlFragment, redoCommand, undoCommand, yUndoPlugin, yXmlFragmentToProseMirrorRootNode } from "y-prosemirror";
 import * as Y from "yjs";
 import { type Action, numbers, random } from "./kit";
-import { checkIds, checkValid, difference } from "./page";
+import { barePlainItems, checkComments, checkIds, checkPlainItems, checkValid, difference } from "./page";
 
 /** Each peer types only its own letter, so whose text is whose can be counted. */
 const LETTERS = ["a", "b", "c"];
@@ -61,6 +68,8 @@ interface Peer {
 /** A way to share one document: makes `count` peers of it. */
 export interface Binding {
   name: string;
+  /** Whether its peers have the page's features that merge: flat lists, suggestions and comments. */
+  page?: boolean;
   /** Whether peers split, join and format across blocks: false where the binding can't keep up with that. */
   blocks?: boolean;
   /** The most peers among whom marks stay right; unlimited by default. */
@@ -75,21 +84,26 @@ function viewOf(extension: Extension, content: Node | string) {
   return { view, destroy: () => (view.destroy(), place.remove()) };
 }
 
-const basic = () => union(defineBasicExtension(), defineBlockIds());
+/** The page's features that merge, beside text: flat lists with plain items, suggestions, and each peer's comments. */
+const pageFeatures = () => union(defineBasicExtension({ lists: "flat" }), defineMode(), defineSuggestions(), defineComments());
+/** A toggle holding a line and an item, which outdenting the line leaves a plain item. */
+const PAGE_START = '<p>One two</p><div data-list-kind="toggle"><p>Three</p><p>Body</p><div data-list-kind="bullet"><p>Deep</p></div></div><p>Four</p>';
 
-export const yjs: Binding = {
-  name: "Yjs",
+/** Yjs, its peers' editors made with `extension`, from `start`. */
+const yjsWith = (name: string, extension: () => Extension, start: string, page = false): Binding => ({
+  name,
+  page,
   peers(count) {
-    const schema = createState(basic()).schema;
+    const schema = createState(extension()).schema;
     const seed = new Y.Doc();
-    prosemirrorToYXmlFragment(parseContent(schema, START), seed.getXmlFragment("pm"));
+    prosemirrorToYXmlFragment(parseContent(schema, start), seed.getXmlFragment("pm"));
     const state = Y.encodeStateAsUpdate(seed);
     return Array.from({ length: count }, () => {
       const doc = new Y.Doc();
       Y.applyUpdate(doc, state, "remote");
       const out: Uint8Array[] = [];
       doc.on("update", (update: Uint8Array, origin: unknown) => origin !== "remote" && out.push(update));
-      const { view, destroy } = viewOf(union(basic(), defineYjsSync(doc.getXmlFragment("pm")), definePlugin(yUndoPlugin()), defineYjsPositions()), START);
+      const { view, destroy } = viewOf(union(extension(), defineYjsSync(doc.getXmlFragment("pm")), definePlugin(yUndoPlugin()), defineYjsPositions()), start);
       return {
         view,
         undo: undoCommand,
@@ -105,14 +119,19 @@ export const yjs: Binding = {
       };
     });
   },
-};
+});
 
-export const loro: Binding = {
-  name: "Loro",
+export const yjs = yjsWith("Yjs", () => union(defineBasicExtension(), defineBlockIds()), START);
+export const yjsPage = yjsWith("Yjs page", () => union(pageFeatures(), defineBlockIds()), PAGE_START, true);
+
+/** Loro, its peers' editors made with `extension`, from `start`. */
+const loroWith = (name: string, extension: () => Extension, start: string, page = false): Binding => ({
+  name,
+  page,
   peers(count) {
-    const schema = createState(basic()).schema;
+    const schema = createState(extension()).schema;
     const seed: LoroDocType = new LoroDoc();
-    updateLoroToPmState(seed, new Map(), EditorState.create({ doc: parseContent(schema, START) }));
+    updateLoroToPmState(seed, new Map(), EditorState.create({ doc: parseContent(schema, start) }));
     const state = seed.export({ mode: "snapshot" });
     return Array.from({ length: count }, (_, i) => {
       const doc: LoroDocType = new LoroDoc();
@@ -122,7 +141,7 @@ export const loro: Binding = {
       const stop = doc.subscribeLocalUpdates((update) => void out.push(update));
       // No block ids: the ids a Loro undo's append gives back stay in the editor (loro-prosemirror
       // writes nothing while it undoes, and a later write would be a new undo step, ending the redo).
-      const { view, destroy } = viewOf(union(defineBasicExtension(), defineLoroSync({ doc }), definePlugin(LoroUndoPlugin({ doc }))), START);
+      const { view, destroy } = viewOf(union(extension(), defineLoroSync({ doc }), definePlugin(LoroUndoPlugin({ doc }))), start);
       return {
         view,
         undo: (state, dispatch) => loroUndo(state, dispatch ?? (() => {})),
@@ -134,7 +153,10 @@ export const loro: Binding = {
       };
     });
   },
-};
+});
+
+export const loro = loroWith("Loro", () => defineBasicExtension(), START);
+export const loroPage = loroWith("Loro page", pageFeatures, PAGE_START, true);
 
 type Text = { text: string };
 const PATH = ["text"];
@@ -220,16 +242,31 @@ const KINDS: [string, number][] = [
   ["send", 6],
   ["deliver", 8],
 ];
-const TOTAL = KINDS.reduce((sum, [, weight]) => sum + weight, 0);
+
+/** The page's own: a line outdented or indented, a peer's mode flipped, its suggestions settled, a comment added. */
+const PAGE_KINDS: [string, number][] = [...KINDS, ["outdent", 4], ["indent", 2], ["mode", 3], ["settle", 2], ["comment", 3]];
 
 /** Actions for `count` peers: each carries which peer acts (or which message is delivered) in its first number. */
-export function generateCollab(seed: number, steps = 40): Action[] {
+export function generateCollab(seed: number, steps = 40, kinds = KINDS): Action[] {
   const next = random(seed);
+  const total = kinds.reduce((sum, [, weight]) => sum + weight, 0);
   return Array.from({ length: 1 + Math.floor(next() * steps) }, () => {
-    let roll = next() * TOTAL;
-    const kind = KINDS.find(([, weight]) => (roll -= weight) < 0)?.[0] ?? "type";
+    let roll = next() * total;
+    const kind = kinds.find(([, weight]) => (roll -= weight) < 0)?.[0] ?? "type";
     return { kind, at: numbers(next, 4) };
   });
+}
+
+/** Actions for peers with the page's features. */
+export const generatePageCollab = (seed: number) => generateCollab(seed, 40, PAGE_KINDS);
+
+/** Runs `check`, its error said to be about `who`. */
+function wrapped(who: string, check: () => void) {
+  try {
+    check();
+  } catch (error) {
+    throw new Error(`${who}: ${error instanceof Error ? error.message : error}`);
+  }
 }
 
 /** Lets the bindings' asynchronous work run: Loro tells of an import after it. */
@@ -266,6 +303,12 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
       const { view } = peer;
       const { doc } = view.state;
       const pos = (n: number) => Selection.near(doc.resolve(Math.floor(n * (doc.content.size + 1)))).from;
+      // A suggestion recorded as its blocks replaced is a mark on their nodes, which y-prosemirror and
+      // loro-prosemirror don't hold (the collaboration README): a suggesting peer only types, which the
+      // suggest mode records as text.
+      const suggesting = !!binding.page && modeOf(view.state) === "suggest";
+      const inBlocks = binding.blocks !== false;
+      if (suggesting && !["type", "mode", "send", "deliver", "comment"].includes(kind)) continue;
       try {
         switch (kind) {
           case "type": {
@@ -274,20 +317,20 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             break;
           }
           case "enter":
-            if (binding.blocks === false) break;
+            if (!inBlocks) break;
             view.dispatch(view.state.tr.setSelection(TextSelection.near(doc.resolve(pos(b)))));
             (c < 0.5 ? enter : deleteBackward)(view.state, view.dispatch, view);
             break;
           case "delete": {
             let [from, to] = [pos(b), pos(c)].sort((x, y) => x - y) as [number, number];
-            if (binding.blocks === false) to = Math.min(to, doc.resolve(from).end());
+            if (!inBlocks) to = Math.min(to, doc.resolve(from).end());
             if (from < to) view.dispatch(view.state.tr.setSelection(TextSelection.between(doc.resolve(from), doc.resolve(to))).deleteSelection());
             break;
           }
           case "bold": {
             if (count > (binding.markPeers ?? count)) break;
             let [from, to] = [pos(b), pos(c)].sort((x, y) => x - y) as [number, number];
-            if (binding.blocks === false) to = Math.min(to, doc.resolve(from).end());
+            if (!inBlocks) to = Math.min(to, doc.resolve(from).end());
             view.dispatch(view.state.tr.setSelection(TextSelection.between(doc.resolve(from!), doc.resolve(to!))));
             const strong = view.state.schema.marks.strong;
             if (strong) toggleMark(strong)(view.state, view.dispatch, view);
@@ -318,6 +361,23 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
               );
             break;
           }
+          case "outdent":
+          case "indent":
+            if (!inBlocks) break;
+            view.dispatch(view.state.tr.setSelection(TextSelection.near(doc.resolve(pos(b)))));
+            (kind === "outdent" ? outdent : indent)(view.state, view.dispatch, view);
+            break;
+          case "mode":
+            setMode(modeOf(view.state) === "suggest" ? "edit" : "suggest")(view.state, view.dispatch);
+            break;
+          case "settle":
+            (c < 0.5 ? acceptAllChanges : rejectAllChanges)(view.state, view.dispatch, view);
+            break;
+          case "comment": {
+            const [from, to] = [pos(b), pos(c)].sort((x, y) => x - y) as [number, number];
+            addComment(`c${index}`, { from, to })(view.state, view.dispatch);
+            break;
+          }
           case "send":
             send(who);
             break;
@@ -330,6 +390,7 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
         }
         await settle();
         checkValid(view.state);
+        if (binding.page) for (const other of peers) checkComments(other.view.state);
         // A merge can leave a repeated id (two peers restored one block at once), which the next edit
         // made here repairs, as block-ids' README says: what a peer's own edit leaves holds each once.
         if (kind !== "deliver" && view.state.doc !== doc) checkIds(view.state.doc);
@@ -356,6 +417,15 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
     for (const [i, doc] of rest.entries())
       if (json(doc) !== json(first!))
         throw new Error(`${binding.name}: peer ${i + 1} doesn't converge with peer 0:\n${first}\n${doc}\n${difference(first!, doc)}`);
+    // A merge can leave a plain item with nothing under it (two peers each outdenting one of its
+    // blocks), which each peer tidies only after its own edits: tidied on every peer, the line would
+    // be lifted out once by each, and the lifts merge into as many copies of it. It is drawn and
+    // written as its line alone, and the next edit in it takes it away.
+    if (binding.page) {
+      const { view } = peers[0]!;
+      for (const pos of barePlainItems(view.state.doc).reverse()) view.dispatch(view.state.tr.insertText(LETTERS[0]!, pos + 2));
+      wrapped(`${binding.name}: peer 0, after typing in each bare plain item`, () => checkPlainItems(view.state.doc));
+    }
   } finally {
     for (const peer of peers) peer.destroy();
   }

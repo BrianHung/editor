@@ -33,13 +33,17 @@ import { splitPlainLine, unwrapBarePlainItems } from "./plain";
 
 export { flatListAttrsOf } from "./attrs";
 
-/**
- * The kinds of item a flat list has: prosemirror-flat-list's own, and `"plain"`, a block with blocks
- * under it and no marker, which Shift+Tab leaves when a block leaves an item taking the blocks after it.
- */
-export type ListKind = "bullet" | "ordered" | "task" | "toggle" | "plain";
+/** The kinds of list a command makes: prosemirror-flat-list's own, each with its marker. */
+export type ListKind = "bullet" | "ordered" | "task" | "toggle";
 
-const kinds: readonly string[] = ["bullet", "ordered", "task", "toggle", "plain"] satisfies ListKind[];
+/**
+ * The kinds of item a flat list holds: a list's, and `"plain"`, a block with blocks under it and no
+ * marker, which Shift+Tab leaves when a block leaves an item taking the blocks after it. No command
+ * makes one, as no list is plain.
+ */
+export type ItemKind = ListKind | "plain";
+
+const kinds: readonly string[] = ["bullet", "ordered", "task", "toggle"] satisfies ListKind[];
 const isListKind = (kind: string): kind is ListKind => kinds.includes(kind);
 
 /**
