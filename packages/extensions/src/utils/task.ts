@@ -2,8 +2,8 @@ import { ariaKeyShortcuts, defineCommand, definePlugin, isDOMElement, keysOf, Pr
 import { type Command, Plugin } from "prosemirror-state";
 import type { TagParseRule } from "prosemirror-model";
 import { blockOfFirstLine } from "./first-line";
-import { flatListAttrsOf } from "../flat-list";
-import { checklistAttrsOf } from "../checklist";
+import { flatListAttrsOf } from "../flat-list/attrs";
+import { checklistAttrsOf } from "../checklist/attrs";
 
 /*
  * List items that are to-dos in HTML from elsewhere: a checkbox first in the item (GitHub, Markdown

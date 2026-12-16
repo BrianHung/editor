@@ -1,6 +1,6 @@
-import { attrsReader, defineInputRule, defineKeymap, defineNodes, definePlugin, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
+import { defineInputRule, defineKeymap, defineNodes, definePlugin, deleteBackward, enter, indent, outdent, union } from "@editor-components/core";
 import { type BlockType, blockTypes, turnInto } from "../block-types";
-import type { AttributeSpec, DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
+import type { DOMOutputSpec, Node, TagParseRule } from "prosemirror-model";
 import {
   createListEventPlugin,
   createListInputRuleHandler,
@@ -28,22 +28,14 @@ export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "../toggle
 import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTaskItem, todoShortcuts, toggleChecked } from "../utils/task";
 import { listTypes } from "../utils/list-types";
 import { blockOfFirstLine } from "../utils/first-line";
+import { flatListAttrs, flatListAttrsOf } from "./attrs";
 
 /** The kinds of item a flat list has: prosemirror-flat-list's own. */
 export type ListKind = "bullet" | "ordered" | "task" | "toggle";
 
 const listKind = (kind: string): ListKind | null => (kind === "bullet" || kind === "ordered" || kind === "task" || kind === "toggle" ? kind : null);
 
-/** prosemirror-flat-list's attributes, with the types it gives them. */
-const flatListAttrs = {
-  kind: { default: "bullet", splittable: true, validate: "string" },
-  order: { default: null, validate: "number|null" },
-  checked: { default: false, validate: "boolean" },
-  collapsed: { default: false, validate: "boolean" },
-} as const satisfies Record<string, AttributeSpec & { splittable?: boolean }>;
-
-/** A flat list item's `kind` (a `ListKind`), its `order` when it starts a numbering again, and a to-do's `checked`. */
-export const flatListAttrsOf = attrsReader(flatListAttrs);
+export { flatListAttrsOf };
 
 /**
  * Make the selected blocks items of this kind, turn the items they are into this kind, or, when
