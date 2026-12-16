@@ -1,7 +1,5 @@
 import type { SFIconProps } from "sf-symbols-lib/monochrome";
-import { Tooltip } from "@base-ui/react/tooltip";
-import { usePortalContainer } from "@editor-components/react";
-import type { ComponentType, ReactElement, ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { lightDark as ld } from "@/components/ui/style-portal";
 
 export type Icon = ComponentType<SFIconProps>;
@@ -50,30 +48,5 @@ export const VoiceGlyph = () => (
   </Glyph>
 );
 
-/** A button's name under it, near-black in both modes, after 300ms; then the key that does the same, dimmed. */
-export function Tip({
-  label,
-  keys,
-  side = "bottom",
-  children,
-}: {
-  label: ReactNode;
-  keys?: string | undefined;
-  side?: "top" | "bottom" | undefined;
-  children: ReactElement;
-}) {
-  const container = usePortalContainer();
-  return (
-    <Tooltip.Root>
-      <Tooltip.Trigger delay={300} render={children} />
-      <Tooltip.Portal container={container}>
-        <Tooltip.Positioner side={side} sideOffset={4} collisionPadding={8} className="z-50">
-          <Tooltip.Popup className="max-w-[232px] rounded-[6px] bg-(--claude-tip-background) px-2 py-[3px] font-editor font-normal text-[13px] text-white leading-[18px] shadow-(--claude-tip-shadow) outline-none">
-            {label}
-            {keys && <kbd className="ml-2 font-editor text-[12px] text-[rgb(255_255_255/0.57)]">{keys}</kbd>}
-          </Tooltip.Popup>
-        </Tooltip.Positioner>
-      </Tooltip.Portal>
-    </Tooltip.Root>
-  );
-}
+/** A button's hint (`EditorTooltip`): near-black in both modes, then the key that does the same, dimmed (claude-composer.css). */
+export const TIP = "claude-tip max-w-[232px] text-left";

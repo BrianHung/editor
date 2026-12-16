@@ -4,11 +4,9 @@ import { definePlugin, isInCode } from "@editor-components/core";
 import { isSafeURL } from "@editor-components/extensions/link";
 import { useAutocomplete } from "@editor-components/autocomplete/react";
 import { insertMention } from "@editor-components/mentions";
-import { MentionView } from "@editor-components/mentions/react";
-import type { NodeViewComponentProps } from "@editor-components/react";
 import { Plugin, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentType, forwardRef, type ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { SFBinoculars } from "sf-symbols-lib/monochrome/SFBinoculars";
 import { SFBookPages } from "sf-symbols-lib/monochrome/SFBookPages";
 import { SFCheckmark } from "sf-symbols-lib/monochrome/SFCheckmark";
@@ -30,6 +28,7 @@ import { SFSquareGrid2x2 } from "sf-symbols-lib/monochrome/SFSquareGrid2x2";
 import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { SFTextDocument } from "sf-symbols-lib/monochrome/SFTextDocument";
 import { AutocompleteMenu, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
+import { defineMentionChips } from "@/components/ui/mention-chip";
 
 type Icon = ComponentType<SFIconProps>;
 
@@ -226,21 +225,16 @@ function siteOf(url: string) {
  * An app's chip: its icon and name in the accent color, one unit the caret steps over; a link's, a
  * globe and its site. People's mentions stay as they are.
  */
-export const ChatGPTMention = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function ChatGPTMention(props, ref) {
-  const { id, kind, label, url } = props.nodeProps.node.attrs;
-  if (kind !== "app" && kind !== "link") return <MentionView {...props} ref={ref} />;
-  const Icon = kind === "link" ? SFGlobe : tools.find((t) => t.id === id)?.icon;
-  const { nodeProps: _, children: __, ...rest } = props;
-  return (
-    <span {...rest} ref={ref} contentEditable={false} data-node="mention" data-kind={kind} data-id={id}>
-      {Icon && (
-        <span aria-hidden className="mr-[3px] inline-flex size-4 align-[-2px]">
-          <Icon size={16} />
-        </span>
-      )}
-      {kind === "link" ? siteOf(url) : label}
-    </span>
-  );
+export const chatgptMentionChips = defineMentionChips({
+  kinds: {
+    app: {
+      icon: ({ id }) => {
+        const Icon = tools.find((t) => t.id === id)?.icon;
+        return Icon && <Icon size={16} />;
+      },
+    },
+    link: { icon: () => <SFGlobe size={16} />, label: ({ url }) => siteOf(url ?? "") },
+  },
 });
 
 /**

@@ -88,6 +88,8 @@ export interface EditorTooltipProps {
   keys?: readonly string[] | undefined;
   /** Which side of the trigger it shows on. Unset, the style says (--editor-tooltip-side), or above. */
   side?: Side | undefined;
+  /** Classes for the hint: a host's own look for its buttons' hints, as --editor-tooltip-* tokens set on a class. */
+  className?: string | undefined;
   /** The button it describes. It keeps its own aria-label; the tooltip only shows. */
   children: ReactElement;
 }
@@ -97,7 +99,7 @@ export interface EditorTooltipProps {
  * UI's Tooltip, styled by the --editor-tooltip-* tokens, its delay, side and gap included, so each
  * style matches its app's: the keys after the label, or under it (--editor-tooltip-direction: column).
  */
-export function EditorTooltip({ label, command, keys: given, side, children }: EditorTooltipProps) {
+export function EditorTooltip({ label, command, keys: given, side, className, children }: EditorTooltipProps) {
   const container = usePortalContainer();
   const bound = useShortcut(command);
   const keys = bound?.keys ?? given;
@@ -130,13 +132,14 @@ export function EditorTooltip({ label, command, keys: given, side, children }: E
               "[&_b]:[font-weight:inherit] [&_b]:text-(--editor-tooltip-foreground)",
               // Fades in by the style's --editor-tooltip-duration and -easing; goes at once.
               "transition-opacity duration-(--editor-tooltip-duration) ease-(--editor-tooltip-easing) data-starting-style:opacity-0 data-ending-style:duration-0 motion-reduce:transition-none",
+              className,
             )}
           >
             {/* A square turned 45°, its centre 2px inside the edge, as shadcn's. */}
             <Tooltip.Arrow className="size-(--editor-tooltip-arrow-size) rotate-45 rounded-[2px] bg-(--editor-tooltip-background) [display:var(--editor-tooltip-arrow-display)] data-[side=bottom]:-top-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=left]:-right-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=right]:-left-[calc(var(--editor-tooltip-arrow-size)*0.3)] data-[side=top]:-bottom-[calc(var(--editor-tooltip-arrow-size)*0.3)]" />
             <span>{label}</span>
             {keys && (
-              <span className="flex gap-(--editor-tooltip-key-gap)">
+              <span data-slot="editor-tooltip-keys" className="flex gap-(--editor-tooltip-key-gap)">
                 {keys.map((key, i) => (
                   <kbd
                     // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut's keys don't move.

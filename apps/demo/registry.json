@@ -299,7 +299,8 @@
         "@editor-components/core",
         "@editor-components/extensions",
         "@editor-components/react",
-        "prosemirror-state"
+        "prosemirror-state",
+        "prosemirror-model"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -1066,6 +1067,34 @@
       ]
     },
     {
+      "name": "mention-chip",
+      "type": "registry:ui",
+      "title": "Mention Chip",
+      "description": "Mentions drawn as an app's chips: each kind's own icon and label in the mention's slots, every other kind as it was. Data in, by kind: `defineMentionChips({ kinds: { issue: { icon } } })`.",
+      "dependencies": ["@editor-components/core", "@editor-components/mentions", "@editor-components/react"],
+      "registryDependencies": ["@editor/init"],
+      "files": [
+        {
+          "path": "registry/mention-chip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-menu",
+      "type": "registry:ui",
+      "title": "Model Menu",
+      "description": "A few choices like an AI model, each a label with an aside over its description, the one in use checked: as a menu's radio rows (`ModelMenuItems`) or a panel's radio group (`ModelList`). The choices are data.",
+      "dependencies": ["@base-ui/react"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-icons"],
+      "files": [
+        {
+          "path": "registry/model-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "link-dialog",
       "type": "registry:ui",
       "title": "Link Dialog",
@@ -1169,7 +1198,8 @@
         "@editor-components/toolbar",
         "prosemirror-state",
         "prosemirror-view",
-        "sf-symbols-lib"
+        "sf-symbols-lib",
+        "prosemirror-model"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -1193,7 +1223,8 @@
         "@editor/sample-data",
         "@editor/slash-menu",
         "@editor/style-portal",
-        "@editor/user-avatar"
+        "@editor/user-avatar",
+        "@editor/block-menu"
       ],
       "css": {
         "@import \"@editor-components/react/styles/notion.css\"": {}
@@ -1257,7 +1288,8 @@
         "@editor/sample-data",
         "@editor/slash-menu",
         "@editor/style-portal",
-        "@editor/user-avatar"
+        "@editor/user-avatar",
+        "@editor/mention-chip"
       ],
       "css": {
         "@import \"@editor-components/react/styles/linear.css\"": {}
@@ -1356,12 +1388,16 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
         "@editor/autocomplete-menu",
         "@editor/editor-menu",
         "@editor/guess-language",
         "@editor/message-composer",
         "@editor/sample-data",
-        "@editor/style-portal"
+        "@editor/style-portal",
+        "@editor/editor-tooltip",
+        "@editor/mention-chip",
+        "@editor/model-menu"
       ],
       "css": {
         "@import \"@editor-components/react/styles/chatgpt.css\"": {}
@@ -1418,7 +1454,10 @@
         "@editor/guess-language",
         "@editor/message-composer",
         "@editor/sample-data",
-        "@editor/style-portal"
+        "@editor/style-portal",
+        "@editor/editor-tooltip",
+        "@editor/mention-chip",
+        "@editor/model-menu"
       ],
       "css": {
         "@import \"@editor-components/react/styles/claude.css\"": {}

@@ -41,6 +41,7 @@ Each block has one main file named after it, and a few files beside it for its m
 - `style-portal`: the look's class on the root, so the block's menus and popovers open in the same look, with its colors.
 - `sample-data`: stand-ins to replace. `people` to mention, `simulateSearch()` in place of your search API, and `blobUpload` in place of your storage.
 - `chat-thread`, `user-avatar`, `link-dialog`, `comment-threads` and `guess-language`: the parts that more than one app shows.
+- `mention-chip`, `model-menu` and `editor-tooltip`: an app's mention chips, its model picker and its buttons' hints, each given the app's data (a kind's icon, the models) or its tokens (a hint's class) rather than copied.
 
 The app-specific code is short. It is the app's menus, its colors as tokens in `<block>.css`, and the extensions it puts together.
 

@@ -7,11 +7,22 @@ import { forwardRef, type ReactNode } from "react";
 /** Whether an icon is a picture's address rather than an emoji. */
 const isPicture = (icon: string) => /^(https?:|data:|\/|\.)/.test(icon);
 
-/** What `MentionView` draws, and what `DateMentionView` draws for a date: a label of its own in place of the text. */
-export type MentionChipProps = NodeViewComponentProps & { labelElement?: ReactNode | undefined };
+/** A mention's node view props, and an app's own parts in place of those its attributes give. */
+export type MentionViewProps = NodeViewComponentProps & {
+  /** In place of the `icon` attribute's emoji or picture: an app's icon for the mention's kind. */
+  iconElement?: ReactNode | undefined;
+  /** A `[data-slot=mention-label]` element in place of the label's text: a date's words for today, a link's site. */
+  labelElement?: ReactNode | undefined;
+};
 
-/** A mention's chip, with `labelElement` (a `[data-slot=mention-label]` element) in place of its label's text when given. */
-export const MentionChip = forwardRef<HTMLSpanElement, MentionChipProps>(function MentionChip({ nodeProps, children: _, labelElement, ...props }, ref) {
+/**
+ * A mention reading as its plain text, `[data-node=mention]`, with its prefix, icon, identifier and
+ * label as slots; `iconElement` and `labelElement` draw an app's own.
+ */
+export const MentionView = forwardRef<HTMLSpanElement, MentionViewProps>(function MentionView(
+  { nodeProps, children: _, iconElement, labelElement, ...props },
+  ref,
+) {
   const selected = useIsNodeSelected();
   const { node } = nodeProps;
   const attrs = mentionAttrsOf(node);
@@ -33,9 +44,9 @@ export const MentionChip = forwardRef<HTMLSpanElement, MentionChipProps>(functio
       data-selected={selected ? "" : undefined}
       data-loading={loading ? "" : undefined}
     >
-      {icon && (
+      {(iconElement || icon) && (
         <span data-slot="mention-icon" aria-hidden>
-          {isPicture(icon) ? <img src={icon} alt="" /> : icon}
+          {iconElement ?? (icon && isPicture(icon) ? <img src={icon} alt="" /> : icon)}
         </span>
       )}
       {prefix && <span data-slot="mention-prefix">{prefix}</span>}
@@ -43,9 +54,4 @@ export const MentionChip = forwardRef<HTMLSpanElement, MentionChipProps>(functio
       {labelElement ?? <span data-slot="mention-label">{loading ? linkHost(url) : shown}</span>}
     </span>
   );
-});
-
-/** A mention reading as its plain text, `[data-node=mention]`, with its prefix, icon, identifier and label as slots. */
-export const MentionView = forwardRef<HTMLSpanElement, NodeViewComponentProps>(function MentionView(props, ref) {
-  return <MentionChip {...props} ref={ref} />;
 });
