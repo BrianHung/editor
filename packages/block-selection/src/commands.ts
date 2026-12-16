@@ -1,4 +1,4 @@
-import { blockRangeAt, blockRangeOf, isFixed } from "@editor-components/extensions/block-actions";
+import { blockRangeAt, blockRangeOf, deletionRange, isFixed } from "@editor-components/extensions/block-actions";
 import { isFolded } from "@editor-components/extensions/toggle-list";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
@@ -209,7 +209,9 @@ export const deleteBlockSelection: Command = (state, dispatch) => {
   const { selection } = state;
   if (!isBlockSelection(selection)) return false;
   if (dispatch) {
-    const tr = state.tr.deleteSelection();
+    // Blocks that are all a column holds go with the column (`deletionRange`).
+    const whole = deletionRange(state.doc, selection.from, selection.to);
+    const tr = whole.from === selection.from ? state.tr.deleteSelection() : state.tr.delete(whole.from, whole.to);
     const pos = Math.min(tr.mapping.map(selection.from), tr.doc.content.size);
     dispatch(tr.setSelection(Selection.near(tr.doc.resolve(pos))).scrollIntoView());
   }

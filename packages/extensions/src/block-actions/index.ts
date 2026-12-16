@@ -146,13 +146,31 @@ const duplicate: Command = (state, dispatch) => {
   return true;
 };
 
+/**
+ * What deleting the blocks from `from` to `to` in `doc` deletes: them, with the node holding them
+ * when they are all it holds and it may go. A column whose last block goes goes too, rather than
+ * refilled with an empty paragraph, so the row it leaves is repaired as when its last block moves
+ * out. Not a table's cell or row, which line up with the others.
+ */
+export function deletionRange(doc: Node, from: number, to: number): { from: number; to: number } {
+  for (let $from = doc.resolve(from); $from.depth > 0; $from = doc.resolve(from)) {
+    const holder = $from.parent;
+    const index = $from.index(-1);
+    if (from !== $from.start() || to !== $from.end() || !holder.type.spec.isolating || holder.type.spec.tableRole) break;
+    if (!$from.node(-1).canReplace(index, index + 1)) break;
+    [from, to] = [$from.before(), $from.after()];
+  }
+  return { from, to };
+}
+
 /** Delete the selected blocks, putting the cursor in the block that takes their place. */
 export const deleteBlock: Command = (state, dispatch) => {
   const range = blockRangeOf(state);
   if (!range) return false;
   if (dispatch) {
-    const tr = state.tr.delete(range.from, range.to);
-    const pos = Math.min(range.from, tr.doc.content.size);
+    const { from, to } = deletionRange(state.doc, range.from, range.to);
+    const tr = state.tr.delete(from, to);
+    const pos = Math.min(from, tr.doc.content.size);
     dispatch(tr.setSelection(Selection.near(tr.doc.resolve(pos))).scrollIntoView());
   }
   return true;

@@ -74,9 +74,10 @@ export const COPIED_FROM = "data-copied-from";
 function portable(root: DocumentFragment | HTMLElement) {
   const doc = root.ownerDocument;
   if (!doc) return;
-  root.firstElementChild?.setAttribute(COPIED_FROM, "editor-components");
   todosAsList(root, doc);
   flatItemsAsLists(root, doc);
+  // Last, on what is first once those have made their lists.
+  root.firstElementChild?.setAttribute(COPIED_FROM, "editor-components");
   for (const pre of root.querySelectorAll("pre[data-language]")) {
     const code = pre.querySelector(":scope > code");
     if (code) code.className = `language-${pre.getAttribute("data-language")}`;
@@ -113,9 +114,12 @@ const marked = (marker: string, content: Fragment, skipped: Skipped) =>
 /** How many items an ordered list cut open at its start left out before the first one copied. */
 type Skipped = Map<Node, number>;
 
+/** A to-do's marker, as Markdown's task list writes it: `- [x] ` or `- [ ] `. */
+const box = (checked: unknown) => (checked ? "- [x] " : "- [ ] ");
+
 /**
  * The lines of `content`, a line per textblock: an item of a list, nested or flat, with its marker
- * (`- `, or its number and `. `), and the lines under it in by the marker's width.
+ * (`- `, a to-do's `- [x] `, or its number and `. `), and the lines under it in by the marker's width.
  */
 function lines(content: Fragment, skipped: Skipped, first = 1): string[] {
   const out: string[] = [];
@@ -124,10 +128,15 @@ function lines(content: Fragment, skipped: Skipped, first = 1): string[] {
   content.forEach((node) => {
     const ordered = node.type.isInGroup("flatList") && node.attrs.kind === "ordered";
     if (ordered) next = node.attrs.order ?? next;
-    if (node.isTextblock || node.isLeaf) {
+    if (node.type.name === "checklist_item") {
+      const marker = box(node.attrs.checked);
+      if (node.isTextblock) out.push(marker + node.textBetween(0, node.content.size, "\n", leafText));
+      else out.push(...marked(marker, node.content, skipped));
+    } else if (node.isTextblock || node.isLeaf) {
       out.push(node.textBetween(0, node.content.size, "\n", leafText));
     } else if (node.type.isInGroup("flatList")) {
-      out.push(...marked(ordered ? `${next++}. ` : "- ", node.content, skipped));
+      const marker = ordered ? `${next++}. ` : node.attrs.kind === "task" ? box(node.attrs.checked) : "- ";
+      out.push(...marked(marker, node.content, skipped));
     } else if (node.firstChild?.type.name === "list_item") {
       const start = Number(node.attrs.order ?? node.attrs.start ?? 1) + (skipped.get(node) ?? 0);
       node.forEach((item, _, i) => {
