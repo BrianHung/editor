@@ -175,18 +175,22 @@ function rebase(journal: Journal, anchors: readonly CommentRange[]): Journal {
 
 /** The journal after `tr`, which took the anchors from `before` to `after`. */
 function record(journal: Journal, tr: Transaction, state: EditorState, before: readonly CommentRange[], after: readonly CommentRange[]): Journal {
-  if (!tr.docChanged) return journal;
   // With no comments, an undo has no anchors to put back: nothing to keep, or rebase, as text is typed.
-  if (isUndoRedo(tr, state) || (!before.length && !after.length)) return emptyJournal;
-  const mine = !skipsHistory(tr) && !isRemoteTransaction(tr, state);
-  if (!mine) {
-    if (!journal.docs.length || journal.head !== tr.before) return emptyJournal;
+  if (!tr.docChanged || (!before.length && !after.length)) return tr.docChanged ? emptyJournal : journal;
+  const follows = journal.docs.length > 0 && journal.head === tr.before;
+  if (!isUndoRedo(tr, state) && (skipsHistory(tr) || isRemoteTransaction(tr, state))) {
+    if (!follows) return emptyJournal;
     const others = new Mapping();
     if (journal.others) others.appendMapping(journal.others);
     others.appendMapping(changedMapping(tr));
     return { ...journal, others, head: tr.doc };
   }
-  let current = journal.head === tr.before ? rebase(journal, before) : emptyJournal;
+  const current = follows ? rebase(journal, before) : emptyJournal;
+  return follows && isUndoRedo(tr, state) ? stepBefore(current, tr, after) : stepAfter(current, tr, before, after);
+}
+
+/** `current` cut after its current entry, then `tr`'s document as the next. */
+function stepAfter(current: Journal, tr: Transaction, before: readonly CommentRange[], after: readonly CommentRange[]): Journal {
   let docs = current.docs.slice(0, current.at + 1);
   let edits = current.edits.slice(0, current.at);
   if (docs.at(-1)?.doc !== tr.before) {
@@ -196,8 +200,29 @@ function record(journal: Journal, tr: Transaction, state: EditorState, before: r
   docs = [...docs, { doc: tr.doc, anchors: anchorsOf(after) }];
   edits = [...edits, { steps: tr.steps, docs: tr.docs }];
   const over = Math.max(0, docs.length - (MAX_CUTS + 1));
-  current = { docs: docs.slice(over), edits: edits.slice(over), at: docs.length - 1 - over, others: null, head: tr.doc };
-  return current;
+  return { docs: docs.slice(over), edits: edits.slice(over), at: docs.length - 1 - over, others: null, head: tr.doc };
+}
+
+/**
+ * `current` from its current entry on, with `tr`'s document, which an undo brought back and the
+ * journal doesn't have, before it: the edit between is `tr` taken back. The undo went past the
+ * entries before, one history event it took back whole that began before the journal did (a comment
+ * added while typing), so history can't bring those back; the way forward from here it can.
+ */
+function stepBefore(current: Journal, tr: Transaction, after: readonly CommentRange[]): Journal {
+  const last = tr.steps.length - 1;
+  const back: Edit = {
+    steps: tr.steps.map((_, k) => item(tr.steps, last - k).invert(item(tr.docs, last - k))),
+    // Before each inverted step, the document after the step it inverts.
+    docs: [tr.doc, ...tr.docs.slice(1).reverse()],
+  };
+  return {
+    docs: [{ doc: tr.doc, anchors: anchorsOf(after) }, ...current.docs.slice(current.at)].slice(0, MAX_CUTS + 1),
+    edits: [back, ...current.edits.slice(current.at)].slice(0, MAX_CUTS),
+    at: 0,
+    others: null,
+    head: tr.doc,
+  };
 }
 
 /** The document `tr` (an undo or redo) brought back, nearest the current one, and its anchors put back on the comments. */

@@ -1,4 +1,4 @@
-import { defineComments } from "@editor-components/comments";
+import { addComment, commentsOf, defineComments, removeComment, setActiveComment, setComments } from "@editor-components/comments";
 import { defineCompartment, defineMode, getHTML, modeOf, parseContent, setMode, skipHistory, union } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { defineFocusMode } from "@editor-components/extensions/focus-mode";
@@ -72,6 +72,8 @@ const KINDS: [string, number][] = [
   ["storm", 3],
   ["mode", 3],
   ["swap", 2],
+  ["comment", 5],
+  ["around", 4],
 ];
 const TOTAL = KINDS.reduce((sum, [, weight]) => sum + weight, 0);
 
@@ -320,7 +322,8 @@ export function executePage(actions: Action[]) {
       }
     }
     // Every edit undone gives back the page as it was, and as many redone, as it is.
-    const end = view.state.doc;
+    const ended = view.state;
+    const end = ended.doc;
     const redos = redoDepth(view.state);
     let undone = 0;
     while (undoDepth(view.state) > 0 && undone < 500) {
@@ -334,6 +337,7 @@ export function executePage(actions: Action[]) {
     checkValid(view.state);
     for (let n = 0; n < undone; n++) if (!press(view, "Mod-Shift-z")) throw new Error(`redo refused with ${undone - n} to go`);
     if (!view.state.doc.eq(end)) throw new Error(`redo-all doesn't return to the end: ${difference(end, view.state.doc)}`);
+    sameComments(ended, view.state, "redo-all");
     checkValid(view.state);
   } finally {
     release(view);
@@ -357,11 +361,31 @@ function checkPlainItems(doc: Node) {
     throw new Error(`the plain item at ${pos} has nothing under it: ${doc.nodeAt(pos)}`);
 }
 
+/**
+ * Throws unless every comment's anchor is in the document, in order, and orphaned exactly when its
+ * text is gone; and unless the active comment is one of them.
+ */
+function checkComments(state: EditorState) {
+  const { comments, active } = commentsOf(state);
+  for (const { id, from, to, orphaned } of comments) {
+    if (from < 0 || to > state.doc.content.size || from > to) throw new Error(`comment ${id} is at ${from}-${to}, outside the document`);
+    if (orphaned !== (from === to)) throw new Error(`comment ${id} at ${from}-${to} is ${orphaned ? "" : "not "}orphaned`);
+  }
+  if (active !== null && !comments.some((c) => c.id === active)) throw new Error(`the active comment ${active} isn't one`);
+}
+
+/** Throws unless `a` and `b` anchor the same comments at the same text, as history promises when it brings back a document. */
+function sameComments(a: EditorState, b: EditorState, what: string) {
+  const anchors = (state: EditorState) => JSON.stringify(commentsOf(state).comments);
+  if (anchors(a) !== anchors(b)) throw new Error(`${what} doesn't put the comments back:\n${anchors(a)}\n---- now:\n${anchors(b)}`);
+}
+
 /** Kinds that only ever change the document through history, or not at all. */
-const NOT_EDITS = new Set(["select", "fold", "mode", "swap"]);
+const NOT_EDITS = new Set(["select", "fold", "mode", "swap", "comment"]);
 
 function checkStep(before: EditorState, after: EditorState, action: Action) {
   checkValid(after);
+  checkComments(after);
   checkIds(after.doc);
   checkPlainItems(after.doc);
   checkRoundTrips(after);
@@ -370,6 +394,7 @@ function checkStep(before: EditorState, after: EditorState, action: Action) {
     throw new Error(`a ${action.kind}, not an edit, added an undo step${after.doc.eq(before.doc) ? "" : ", and changed the document"}`);
   if (action.kind === "storm" && !after.doc.eq(before.doc))
     throw new Error(`undoing and redoing as often doesn't return to the document: ${difference(before.doc, after.doc)}`);
+  if (action.kind === "storm") sameComments(before, after, "undoing and redoing as often");
   // A folded toggle the action wasn't aimed at keeps its body.
   if (action.kind === "undo" || action.kind === "redo" || action.kind === "storm") return;
   // What the action was aimed at: the toggle it folds, the block whose edge it put the cursor at, or the selection.
@@ -490,8 +515,46 @@ function act(editor: Editor, { kind, at }: Action) {
       return setMode(modeOf(state) === "suggest" ? "edit" : "suggest")(state, view.dispatch);
     case "swap":
       return view.updateState(extras.reconfigure(state, extras.get(state) === swapped ? union() : swapped));
+    case "comment":
+      return comment(editor, a, b, c, d);
+    case "around":
+      return editAround(editor, a, b, c);
   }
   throw new Error(`no action ${kind}`);
+}
+
+/**
+ * A thread's life as an app drives it: added over the text between two places, opened to reply
+ * (made active), resolved (the app loads its anchors without it), or deleted.
+ */
+function comment(editor: Editor, a: number, b: number, c: number, d: number) {
+  const { view } = editor;
+  const { state } = view;
+  const { comments } = commentsOf(state);
+  const id = pick(comments, d)?.id;
+  if (a < 0.4 || !id) {
+    const { from, to } = TextSelection.between(state.doc.resolve(posAt(state.doc, b)), state.doc.resolve(posAt(state.doc, c)));
+    return addComment(`c${Math.floor(d * 1e6)}`, { from, to })(state, view.dispatch);
+  }
+  if (a < 0.55) return setActiveComment(id)(state, view.dispatch);
+  if (a < 0.75) return setComments(comments.filter((other) => other.id !== id))(state, view.dispatch);
+  return removeComment(id)(state, view.dispatch);
+}
+
+/** An edit at a comment's end, or just inside or outside it: text typed, or a character deleted either way. */
+function editAround(editor: Editor, a: number, b: number, c: number) {
+  const { view } = editor;
+  const { state } = view;
+  const target = pick(
+    commentsOf(state).comments.filter((other) => !other.orphaned),
+    a,
+  );
+  if (!target) return;
+  const end = b < 0.5 ? target.from : target.to;
+  const pos = Math.min(state.doc.content.size, Math.max(0, end + Math.floor(b * 6) % 3 - 1));
+  view.dispatch(state.tr.setSelection(Selection.near(state.doc.resolve(pos))));
+  if (c < 0.5) return editor.type(pick(TEXTS, c * 2)!);
+  return press(view, c < 0.75 ? "Backspace" : "Delete");
 }
 
 function select(editor: Editor, a: number, b: number, c: number) {
@@ -512,8 +575,10 @@ function select(editor: Editor, a: number, b: number, c: number) {
 function tableEdit(editor: Editor, a: number, b: number, c: number, d: number) {
   const { view } = editor;
   const { state } = view;
+  // A table's controls are on the table: one folded away has none to use.
+  const hidden = foldedBodies(state);
   const tablePos = pick(
-    positionsOf(state.doc, (node) => node.type.name === "table"),
+    positionsOf(state.doc, (node) => node.type.name === "table").filter((pos) => !hidden.some((toggle) => pos > toggle.pos && pos < toggle.end)),
     a,
   );
   if (tablePos === undefined) return;
