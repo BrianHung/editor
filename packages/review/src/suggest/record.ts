@@ -1,6 +1,6 @@
 // Recording an edit as suggestions.
 import { allowDocChange, defineFacet, facetValue, randomId } from "@editor-components/core";
-import { copyMeta } from "@editor-components/core/binding";
+import { carryOver, copyMeta } from "@editor-components/core/binding";
 import { suggestChangesKey, transformToSuggestionTransaction } from "@handlewithcare/prosemirror-suggest-changes";
 import { Fragment, type Node, type ResolvedPos } from "prosemirror-model";
 import { EditorState, NodeSelection, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -223,9 +223,7 @@ function recording(tr: Transaction, state: EditorState, generateId: () => string
     }
     for (const recorded of transformToSuggestionTransaction(marking, at, generateId).steps) record.step(recorded);
   }
-  record.setSelection(tr.selection.map(record.doc, record.mapping));
-  if (tr.storedMarksSet) record.setStoredMarks(tr.storedMarks);
-  return tr.scrolledIntoView ? record.scrollIntoView() : record;
+  return carryOver(tr, record, tr.selection.map(record.doc, record.mapping));
 }
 
 /** `steps` in runs over ranges apart, each run's steps in their order. */
@@ -299,16 +297,7 @@ function replacingBlocks(tr: Transaction, state: EditorState, generateId: () => 
     // Where `tr`'s selection goes: what is before the blocks stays, what is in or after them follows the record.
     const madeAt = from + kept.size;
     const place = (pos: number) => (pos < from ? pos : pos <= to + delta ? madeAt + offset(pos) : pos - delta + kept.size + made.size - (to - from));
-    const { selection } = tr;
-    if (selection instanceof TextSelection)
-      out.setSelection(TextSelection.between(out.doc.resolve(place(selection.anchor)), out.doc.resolve(place(selection.head))));
-    else {
-      const $pos = out.doc.resolve(place(selection.from));
-      const node = selection instanceof NodeSelection ? $pos.nodeAfter : null;
-      out.setSelection(node && NodeSelection.isSelectable(node) ? NodeSelection.create(out.doc, $pos.pos) : Selection.near($pos));
-    }
-    if (tr.storedMarksSet) out.setStoredMarks(tr.storedMarks);
-    return tr.scrolledIntoView ? out.scrollIntoView() : out;
+    return carryOver(tr, out, placed(tr.selection, out.doc, place));
   }
   return tr;
 }
@@ -344,6 +333,14 @@ export function asProposal(edit: Transaction, state: EditorState): Transaction {
 function replaced(tr: Transaction, state: EditorState, generateId: () => string, why: ReplacedBlocks): Transaction {
   for (const listener of facetValue(state, blocksReplacedListeners)) listener(why);
   return finished(replacingBlocks(tr, state, generateId), state);
+}
+
+/** `selection` in `doc`, each position moved by `place`: a text selection as one, a node's where it can be, else near. */
+function placed(selection: Selection, doc: Node, place: (pos: number) => number): Selection {
+  if (selection instanceof TextSelection) return TextSelection.between(doc.resolve(place(selection.anchor)), doc.resolve(place(selection.head)));
+  const $pos = doc.resolve(place(selection.from));
+  const node = selection instanceof NodeSelection ? $pos.nodeAfter : null;
+  return node && NodeSelection.isSelectable(node) ? NodeSelection.create(doc, $pos.pos) : Selection.near($pos);
 }
 
 /** The edit as it acts on `state`'s document, whose struck blocks are no longer its own. */
@@ -399,9 +396,7 @@ function finished(record: Transaction, state: EditorState): Transaction {
   if (record.steps.some(empty)) {
     out = copyMeta(record, state.tr);
     for (const step of record.steps) if (!empty(step)) out.step(step);
-    out.setSelection(Selection.fromJSON(out.doc, record.selection.toJSON()));
-    if (record.storedMarksSet) out.setStoredMarks(record.storedMarks);
-    if (record.scrolledIntoView) out.scrollIntoView();
+    carryOver(record, out, Selection.fromJSON(out.doc, record.selection.toJSON()));
   }
   return allowDocChange(out.setMeta(suggestChangesKey, { skip: true }));
 }

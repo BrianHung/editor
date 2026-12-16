@@ -347,6 +347,8 @@ hand-written form outside core.
 | link-popover, registry/link-popover | `linkFieldInToolbar`, a facet private to the registry item | `linkEditorHost` (`"popover"`, `"toolbar"`), `linkEditorOf(state)` | A toolbar of your own can take the link's field, and the popover steps aside, through the package. |
 | review | `inexactness`'s reason and the library's error computed, then dropped | `SuggestionsOptions.onBlocksReplaced(why)`, `ReplacedBlocks { reason, error? }` | Why an edit was recorded as its blocks replaced reaches the app's log; the suggest fuzz checks each report says why, and only a throw carries an error. |
 | autocomplete/react, registry/autocomplete-menu | a list with `columns` was a `listbox` of options laid out in CSS grid rows | `role="grid"`, its sections `rowgroup`s, `Autocomplete.Row` (`role="row"`, `RowProps`), each `Item` a `gridcell`; the registry's `List` puts each row's items in a `Row` (a subgrid) | A screen reader hears the emoji grid as rows and columns, which the arrow keys already moved through. |
+| core/binding | (none) | `carryOver(from, to, selection)` | A transaction made in place of another takes its selection, stored marks and scroll in one place; the suggest record did it three times. |
+| emoji/react | `interface UseEmojiCompletionsOptions extends EmojiCompletionsOptions {}` | `type UseEmojiCompletionsOptions = EmojiCompletionsOptions` | An alias says it is the same options, not an empty interface. |
 
 ## Kept
 
