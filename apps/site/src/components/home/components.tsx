@@ -19,6 +19,7 @@ import { components, type HeadingProps, slug } from "@brianhung/docs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import * as React from "react";
+import { PreRelease } from "@/components/pre-release";
 import { cn } from "@/lib/utils";
 import { COMPONENTS, docPage } from "@/lib/source";
 
@@ -95,4 +96,5 @@ export const homeComponents: MDXComponents = {
   TabPanels,
   TabPanel,
   PackageManagers,
+  PreRelease,
 };

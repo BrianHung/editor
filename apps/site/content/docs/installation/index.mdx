@@ -5,6 +5,8 @@ description: Add the editor to a React app, with the shadcn/ui CLI or by hand.
 
 import * as api from "@/docs/api";
 
+<PreRelease />
+
 ## Requirements
 
 React 18 or 19. The styled components use Tailwind CSS v4 and shadcn/ui's conventions: its color variables, such as `--primary`, and `cn` from `@/lib/utils`. The headless parts need neither.
@@ -107,6 +109,6 @@ Mermaid and KaTeX already load on their own, when a document first has a diagram
 
 ## Packages
 
-Each feature is its own package. Install only the ones you use; each brings what it needs, KaTeX included.
+Each feature is its own package, all at the same version. Install only the ones you use; each brings what it needs, KaTeX included. This table is made from the packages' own `package.json`.
 
 <AttrTable head={["Package", "Contents"]} rows={api.packages} />

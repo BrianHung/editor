@@ -4,11 +4,11 @@
   "type": "module",
   "scripts": {
     "assets": "node scripts/assets.ts",
-    "dev": "node scripts/routes.ts && node scripts/props.ts && node scripts/assets.ts && next dev --webpack -p 5270",
-    "build": "node scripts/routes.ts && node scripts/props.ts && node scripts/assets.ts && next build --webpack && node scripts/check-tables.ts",
+    "dev": "node scripts/packages.ts && node scripts/routes.ts && node scripts/props.ts && node scripts/assets.ts && next dev --webpack -p 5270",
+    "build": "node scripts/packages.ts && node scripts/routes.ts && node scripts/props.ts && node scripts/assets.ts && next build --webpack && node scripts/check-tables.ts",
     "start": "docs-ui-serve 5271",
-    "typecheck": "node scripts/routes.ts && node scripts/props.ts && fumadocs-mdx && tsc --noEmit",
-    "test": "node scripts/check-samples.ts && node scripts/check-manual.ts",
+    "typecheck": "node scripts/packages.ts && node scripts/routes.ts && node scripts/props.ts && fumadocs-mdx && tsc --noEmit",
+    "test": "node scripts/packages.ts && node scripts/check-release.ts && node scripts/check-samples.ts && node scripts/check-manual.ts",
     "test:e2e": "playwright test",
     "deploy": "npm run build && npx wrangler deploy"
   },
