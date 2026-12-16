@@ -1,4 +1,4 @@
-import { defineCompartment, defineEffect, defineFacet, facetValue, type Filled, getText, isEditable, skipHistory } from "@editor-components/core";
+import { combineConfig, defineCompartment, defineEffect, defineFacet, facetValue, type Filled, getText, isEditable, skipHistory } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import type { Attachment, ComposerConfig, ComposerState, SendRule } from "./types";
@@ -54,11 +54,7 @@ export const sendRules = defineFacet<SendRule>({ name: "sendRules" });
  */
 export const composerConfig = defineFacet<ComposerConfig, Filled<ComposerConfig>>({
   name: "composerConfig",
-  combine: (inputs) => ({
-    editing: inputs.find((input) => input.editing !== undefined)?.editing ?? false,
-    placeholder: inputs.find((input) => input.placeholder !== undefined)?.placeholder ?? null,
-    streaming: inputs.find((input) => input.streaming !== undefined)?.streaming ?? false,
-  }),
+  combine: (inputs) => combineConfig(inputs, { editing: false, placeholder: null, streaming: false }),
 });
 
 /** The settings `Composer.Root` swaps in from its props, ahead of `defineComposer`'s own. */

@@ -2,6 +2,7 @@ import type { Schema } from "prosemirror-model";
 import { EditorState, Plugin } from "prosemirror-state";
 import { describe, expect, expectTypeOf, test } from "vitest";
 import {
+  combineConfig,
   createState,
   defineCommand,
   defineCompartment,
@@ -175,4 +176,16 @@ describe("named commands", () => {
     // a plugin that marks its configuration, so facets and compartments can find it.
     expect(resolveExtension(base).plugins).toHaveLength(3);
   });
+});
+
+test("combineConfig takes each option from the first input that sets it, else its default", () => {
+  interface Options {
+    limit?: number | undefined;
+    label?: string | null | undefined;
+  }
+  const inputs: Options[] = [{ limit: undefined }, { label: null }, { limit: 5, label: "lower" }];
+  const combined = combineConfig(inputs, { limit: 10, label: "none" });
+  expect(combined).toEqual({ limit: 5, label: null });
+  expectTypeOf(combined).toEqualTypeOf<{ limit: number; label: string | null }>();
+  expect(combineConfig<Options, { limit: 10; label: undefined }>([], { limit: 10, label: undefined })).toEqual({ limit: 10, label: undefined });
 });

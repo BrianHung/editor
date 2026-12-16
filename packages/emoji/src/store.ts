@@ -1,5 +1,5 @@
 import type { EmojiStore } from "@emoji-components/core";
-import { defineCompartment, defineEffect, defineFacet, facetValue, onEffect } from "@editor-components/core";
+import { combineConfig, defineCompartment, defineEffect, defineFacet, facetValue, onEffect } from "@editor-components/core";
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import type { EmojiCompletionsOptions } from "./completions";
 
@@ -27,13 +27,7 @@ export const emojiConfig = defineFacet<{ store: EmojiStore | undefined; lazy: bo
  */
 export const completionOptions = defineFacet<EmojiCompletionsOptions, EmojiCompletionsOptions>({
   name: "emojiCompletionOptions",
-  combine: (inputs) => ({
-    limit: inputs.find((input) => input.limit !== undefined)?.limit,
-    minQuery: inputs.find((input) => input.minQuery !== undefined)?.minQuery,
-    matchBy: inputs.find((input) => input.matchBy !== undefined)?.matchBy,
-    rank: inputs.find((input) => input.rank !== undefined)?.rank,
-    keywords: inputs.find((input) => input.keywords !== undefined)?.keywords,
-  }),
+  combine: (inputs) => combineConfig(inputs, { limit: undefined, minQuery: undefined, matchBy: undefined, rank: undefined, keywords: undefined }),
 });
 
 /** Holds a store the React parts supply (emoji-components'), below the one `defineEmoji` was given. */
