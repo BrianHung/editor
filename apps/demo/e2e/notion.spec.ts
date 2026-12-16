@@ -48,6 +48,47 @@ test("text the browser writes itself, as execCommand, autofill and some input me
   await expect(page.getByText("This sample stopped working")).toHaveCount(0);
 });
 
+test("a script's text lands in a toggle made a moment before, its Enter in code starts a line, and a burst of scripted edits throws nothing", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const text = await atEnd(page);
+  const exec = (command: string, value?: string) => text.evaluate((_, [c, v]) => document.execCommand(c as string, false, v), [command, value]);
+  await page.keyboard.type("> ");
+  await exec("insertText", "x");
+  const toggle = text.locator('[data-list-kind="toggle"]').last();
+  await expect(toggle.locator("p").first()).toHaveText("x");
+  await expect(toggle.getByRole("button", { name: "Contents" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("```");
+  await exec("insertText", "ab");
+  await exec("insertParagraph");
+  await exec("insertText", "cd");
+  await expect(text.locator("pre").last()).toContainText("ab\ncd");
+  await text.evaluate(() => {
+    let seed = 5;
+    const random = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    const selection = document.getSelection();
+    const units = ["character", "word", "line"] as const;
+    for (let i = 0; i < 400; i++) {
+      const roll = random();
+      if (roll < 0.45) document.execCommand("insertText", false, "ab >-`#*1. ".charAt(Math.floor(random() * 11)));
+      else if (roll < 0.55) document.execCommand("insertParagraph");
+      else if (roll < 0.65) document.execCommand("delete");
+      else if (roll < 0.7) document.execCommand("forwardDelete");
+      else selection?.modify(random() < 0.2 ? "extend" : "move", random() < 0.5 ? "forward" : "backward", units[Math.floor(random() * 3)] ?? "character");
+    }
+  });
+  await expect(page.getByText("This sample stopped working")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("Enter at the end of a folded toggle starts another toggle after it, folded too, as Notion's", async ({ page }) => {
   const text = await atEnd(page);
   await page.keyboard.type("> Details");

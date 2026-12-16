@@ -145,6 +145,17 @@ describe("keys", () => {
     expect(isActive(view.state, "code")).toBe(true);
   });
 
+  test("⌘E makes bold, italic, underlined and struck text code and keeps those marks, as Notion does; ⌘E again takes only the code off", () => {
+    const { press, view, doc } = page("<p><strong><em><u><s>both</s></u></em></strong></p>");
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, 1, 5)));
+    press("Mod-e");
+    expect(doc()).toBe('doc(paragraph(strong(em(underline(strike(code("both")))))))');
+    press("Mod-b");
+    expect(doc()).toBe('doc(paragraph(em(underline(strike(code("both"))))))');
+    press("Mod-e");
+    expect(doc()).toBe('doc(paragraph(em(underline(strike("both")))))');
+  });
+
   test("Enter continues a list, and on an empty item leaves it", () => {
     const { type, press, doc } = page();
     type("- one");

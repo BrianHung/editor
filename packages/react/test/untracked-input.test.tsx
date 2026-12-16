@@ -57,3 +57,99 @@ test.each([
   expect(errors).not.toHaveBeenCalled();
   errors.mockRestore();
 });
+
+async function mount(content: string) {
+  render(
+    <Editor.Root extension={defineBasicExtension()} defaultContent={content}>
+      <Probe />
+      <Editor.Content />
+    </Editor.Root>,
+  );
+  await act(async () => {});
+  view.focus();
+}
+
+async function select(pos: number) {
+  await act(async () => {
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)));
+  });
+}
+
+test("text a script writes right after a typed key reaches the state: the key's own beforeinput, cancelled, took no edit", async () => {
+  await mount("<p>one</p><p></p>");
+  await select(6);
+  // react-prosemirror takes a typed key from its beforeinput and cancels it; the script edits in the same task.
+  await act(async () => {
+    view.dom.dispatchEvent(new InputEvent("beforeinput", { inputType: "formatBold", bubbles: true, cancelable: true }));
+    execInsertText(view.dom.querySelectorAll("p")[1] as HTMLElement, "x");
+  });
+  expect(view.state.doc.lastChild?.textContent).toBe("x");
+});
+
+test("a batch React drew in an earlier task is not read, nor undone, as the browser's edit", async () => {
+  await mount("<p>one</p><p></p>");
+  await select(6);
+  const paragraph = view.dom.querySelectorAll("p")[1] as HTMLElement;
+  // What a widget React mounts after its commit does: a node added under the text, handed to the observer in its own task.
+  const widget = document.createElement("span");
+  widget.contentEditable = "false";
+  await act(async () => {
+    paragraph.prepend(widget);
+    await Promise.resolve();
+  });
+  // A task later, before any timer has run.
+  const start = Date.now();
+  while (Date.now() <= start + 1);
+  await act(async () => {
+    widget.after(document.createTextNode("x"));
+    paragraph.querySelector("br")?.remove();
+    document.getSelection()?.collapse(paragraph.lastChild, 1);
+    view.dom.dispatchEvent(new InputEvent("input", { inputType: "insertText", data: "x", bubbles: true }));
+  });
+  expect(view.state.doc.lastChild?.textContent).toBe("x");
+  expect(widget.isConnected).toBe(true);
+});
+
+test("deletions the browser makes are read without writing the old selection into the changed text", async () => {
+  const errors: unknown[] = [];
+  const onError = (event: ErrorEvent) => {
+    errors.push(event.error);
+    event.preventDefault();
+  };
+  window.addEventListener("error", onError);
+  await mount("<blockquote><p>abcdef</p></blockquote>");
+  await select(8);
+  const text = () => view.dom.querySelector("p")?.firstChild as Text;
+  // An edit that changes nothing: the read finds no change, and the blocks it looked at stay unredrawn.
+  await act(async () => {
+    text().data = "abcdef";
+    view.dom.dispatchEvent(new InputEvent("input", { inputType: "insertReplacementText", bubbles: true }));
+  });
+  await select(8);
+  // execCommand("delete") at the end: the last letter goes, the cursor before where it was.
+  await act(async () => {
+    text().data = "abcde";
+    document.getSelection()?.collapse(text(), 5);
+    view.dom.dispatchEvent(new InputEvent("input", { inputType: "deleteContentBackward", bubbles: true }));
+  });
+  window.removeEventListener("error", onError);
+  expect(errors).toEqual([]);
+  expect(view.state.doc.textContent).toBe("abcde");
+});
+
+test("a paragraph the browser starts outside a code block's text is Enter in the code: a new line", async () => {
+  await mount("<pre><code>ab</code></pre>");
+  await select(3);
+  const pre = view.dom.querySelector("pre") as HTMLElement;
+  await act(async () => {
+    // execCommand("insertParagraph") at the end of a `<pre><code>`, as Chrome does it: a second `<code>` after the first.
+    const line = document.createElement("code");
+    line.append(document.createElement("br"));
+    pre.append(line);
+    document.getSelection()?.collapse(line, 0);
+    view.dom.dispatchEvent(new InputEvent("input", { inputType: "insertParagraph", bubbles: true }));
+  });
+  expect(view.state.doc.firstChild?.type.name).toBe("code_block");
+  expect(view.state.doc.firstChild?.textContent).toBe("ab\n");
+  expect(pre.querySelectorAll("code")).toHaveLength(1);
+});

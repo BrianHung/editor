@@ -8,49 +8,55 @@ import type { EditorView } from "prosemirror-view";
  * edit like this would miss the state, and leave the DOM no longer the one React drew: the next
  * change React makes to that block throws (`removeChild` of the `<br>` the browser took out of an
  * empty paragraph). This reads the edit as ProseMirror's own observer would, input rules and all,
- * puts back the DOM React drew, then applies the edit, which React draws.
+ * puts back the DOM React drew, then applies the edit, which React draws. An edit the read can't
+ * see (text beside a widget, a line the browser adds outside a code block's text) is applied as
+ * the input says: its text typed, or Enter pressed, where the cursor is.
  */
 export function untrackedInput(): Plugin {
   return new Plugin({
     view(view) {
-      // The mutations of this task only: the browser's edit comes in the same task as its `input`. A
-      // later task drops them, as it would React's own, drawn in a task before.
       const win = view.dom.ownerDocument.defaultView ?? globalThis.window;
-      let records: MutationRecord[] = [];
+      // When the observer handed each batch over, on the clock events are stamped with. The browser's
+      // edit is handed over once its `input` is made; a batch from before then is React drawing in an
+      // earlier task (a widget it mounts after the commit), which a timer can't be trusted to have
+      // dropped yet: a script may edit in the very next task.
+      const stamp = () => new win.Event("").timeStamp;
+      let batches: { at: number; records: MutationRecord[] }[] = [];
       let dropping = 0;
-      const observer = new win.MutationObserver((taken) => {
-        records.push(...taken);
+      const observer = new win.MutationObserver((records) => {
+        batches.push({ at: stamp(), records });
         dropping ||= win.setTimeout(() => {
-          records = [];
+          batches = [];
           dropping = 0;
         });
       });
       observer.observe(view.dom, { childList: true, characterData: true, characterDataOldValue: true, subtree: true });
-      const take = () => {
-        const all = [...records, ...observer.takeRecords()];
-        records = [];
+      const take = (since = Number.POSITIVE_INFINITY) => {
+        const all = [...batches.flatMap((batch) => (batch.at >= since ? batch.records : [])), ...observer.takeRecords()];
+        batches = [];
         return all;
       };
-      // An edit taken from `beforeinput`, whose `input` comes in the same task, when the browser
-      // edits too (a `beforeinput` it doesn't let be cancelled): put back, never read twice.
-      let taken = false;
-      const beforeinput = () => {
-        taken = true;
-        win.setTimeout(() => (taken = false));
-      };
+      // An edit taken from `beforeinput` that the browser makes too (one it doesn't let be
+      // cancelled), whose `input` follows at once: put back, never read twice. A cancelled one made no edit.
+      let before: Event | null = null;
+      const beforeinput = (event: Event) => void (before = event);
       const input = (event: Event) => {
+        const taken = before !== null && !before.defaultPrevented;
+        before = null;
         // An edit in the text itself, not in a field a node view draws inside it.
         if (event.target !== view.dom) return;
-        const mutations = take();
+        const mutations = take(event.timeStamp);
         const type = "inputType" in event ? String(event.inputType) : "";
         const composing = view.composing || ("isComposing" in event && event.isComposing === true) || type.includes("Composition");
         if (composing || !mutations.length || !view.editable) return;
         const read = taken ? [] : readMutations(view, mutations);
         revert(mutations);
         take();
+        const data = "data" in event && typeof event.data === "string" ? event.data : null;
+        if (taken || (!read.some((tr) => tr.docChanged) && replay(view, type, data))) return;
         for (const tr of read) if (tr.before.eq(view.state.doc)) view.dispatch(tr);
       };
-      view.dom.addEventListener("beforeinput", beforeinput, true);
+      view.dom.addEventListener("beforeinput", beforeinput);
       view.dom.addEventListener("input", input);
       return {
         // What React drew is the DOM to keep.
@@ -58,7 +64,7 @@ export function untrackedInput(): Plugin {
         destroy() {
           observer.disconnect();
           win.clearTimeout(dropping);
-          view.dom.removeEventListener("beforeinput", beforeinput, true);
+          view.dom.removeEventListener("beforeinput", beforeinput);
           view.dom.removeEventListener("input", input);
         },
       };
@@ -66,28 +72,51 @@ export function untrackedInput(): Plugin {
   });
 }
 
-/** The transactions ProseMirror's observer makes of `mutations`, held rather than dispatched: React draws a dispatch at once, over the DOM the browser changed. */
+/**
+ * The transactions ProseMirror's observer makes of `mutations`, held rather than dispatched: React
+ * draws a dispatch at once, over the DOM the browser changed. Its selection is held too: the
+ * observer would put the state's selection, from before the edit, into the DOM the edit changed,
+ * at offsets that may no longer be there.
+ */
 function readMutations(view: EditorView, mutations: MutationRecord[]): Transaction[] {
   const held: Transaction[] = [];
+  const { domObserver, domSel } = internalsOf(view);
   const own = Object.getOwnPropertyDescriptor(view, "dispatch");
+  const sync = Object.getOwnPropertyDescriptor(domSel, "sync");
   view.dispatch = (tr: Transaction) => void held.push(tr);
+  domSel.sync = () => {};
   try {
-    const observer = domObserverOf(view);
-    observer.queue.push(...mutations);
-    observer.flush();
+    domObserver.queue.push(...mutations);
+    domObserver.flush();
   } finally {
     if (own) Object.defineProperty(view, "dispatch", own);
     else Reflect.deleteProperty(view, "dispatch");
+    if (sync) Object.defineProperty(domSel, "sync", sync);
+    else Reflect.deleteProperty(domSel, "sync");
   }
   return held;
 }
 
-/** prosemirror-view's own reader of DOM changes, which its types keep internal: its queue of mutations, and the read that turns them into a transaction. */
-interface DOMObserver {
-  queue: MutationRecord[];
-  flush(): void;
+/** An edit the read couldn't see, made as the keys would make it at the selection: text through `handleTextInput`, so input rules run; a paragraph or a line break as Enter or Shift+Enter. */
+function replay(view: EditorView, type: string, data: string | null): boolean {
+  if (type === "insertText" && data) {
+    const { from, to } = view.state.selection;
+    const typed = () => view.state.tr.insertText(data, from, to);
+    if (!view.someProp("handleTextInput", (f) => f(view, from, to, data, typed))) view.dispatch(typed().scrollIntoView());
+    return true;
+  }
+  if (type !== "insertParagraph" && type !== "insertLineBreak") return false;
+  const enter = new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, shiftKey: type === "insertLineBreak", cancelable: true });
+  view.someProp("handleKeyDown", (f) => f(view, enter));
+  return true;
 }
-const domObserverOf = (view: EditorView) => (view as unknown as { domObserver: DOMObserver }).domObserver;
+
+/** prosemirror-view's own reader of DOM changes and its record of the DOM selection, which its types keep internal: the queue of mutations and the read that turns them into a transaction, and the write of the state's selection into the DOM. */
+interface Internals {
+  domObserver: { queue: MutationRecord[]; flush(): void };
+  domSel: { sync(force?: boolean): void };
+}
+const internalsOf = (view: EditorView) => view as unknown as Internals;
 
 /** Undo `mutations`, newest first: the DOM as it was before them. */
 function revert(mutations: MutationRecord[]) {
