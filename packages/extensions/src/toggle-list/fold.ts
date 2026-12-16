@@ -158,17 +158,19 @@ const splitFoldedSummary: Command = (state, dispatch) => {
 };
 
 /**
- * Enter at the start of a summary with text: an empty line goes above the toggle, and the cursor,
- * the summary and its fold stay together. A split would leave the toggle an empty summary, with
- * the text first in its body (a toggle heading's), or move the fold off it (a toggle list's item).
- * A flat list's toggle is left to the list's own split, which does this.
+ * Enter at the start of a summary with text, or of a folded toggle's empty summary over a body: an
+ * empty line goes above the toggle, and the cursor, the summary and its fold stay together. A split
+ * would leave the toggle an empty summary, with the text first in its body (a toggle heading's), or
+ * move the fold off it onto the new line (a toggle list's item). A flat list's toggle is left to the
+ * list's own split, which does this.
  */
 const enterAtSummaryStart: Command = (state, dispatch) => {
   const { $from, $to } = state.selection;
   const summary = summaryAt(state);
-  if (!summary || !$from.sameParent($to) || $from.parentOffset > 0 || $to.parentOffset === $to.parent.content.size || summary.node.type.name === "list")
-    return false;
+  if (!summary || !$from.sameParent($to) || $from.parentOffset > 0 || summary.node.type.name === "list") return false;
   const { pos, node } = summary;
+  const foldedOverBody = node.childCount > 1 && isFolded(state, pos);
+  if ($to.parentOffset === $to.parent.content.size && !foldedOverBody) return false;
   const line = node.type.name === "toggle_heading" ? state.schema.nodes.paragraph?.createAndFill() : node.type.createAndFill();
   const $pos = state.doc.resolve(pos);
   if (!line || !$pos.parent.canReplaceWith($pos.index(), $pos.index(), line.type)) return false;
@@ -372,25 +374,30 @@ function reveal(tr: Transaction, folded: ReadonlySet<number>): ReadonlySet<numbe
  * The folds after `tr`: each mapped, and one whose toggle was deleted kept on the very same node
  * where the change put it back. A fold is the reader's, outside the document, so every change that
  * rebuilds a range around a toggle (moving a block past it, lifting it out of a list, an undo)
- * would drop it; a node is a value, so the one put back is the toggle as it was.
+ * would drop it; a node is a value, so one equal to it put back is the toggle as it was.
  */
 function keptFolds(tr: Transaction, folded: ReadonlySet<number>): Set<number> {
   const mapping = changedMapping(tr);
   const kept = new Set<number>();
-  const lost = new Set<Node>();
+  const lost: Node[] = [];
   for (const pos of folded) {
     const moved = mapPos(pos, mapping);
     if (moved !== undefined) {
       if (isToggleAt(tr.doc, moved)) kept.add(moved);
     } else {
       const node = tr.before.nodeAt(pos);
-      if (node) lost.add(node);
+      if (node) lost.push(node);
     }
   }
-  for (const { from, to } of lost.size ? changedRanges([tr]) : [])
+  // Found by value, not identity: a command that rebuilds a list (flat-list's indent) puts back a copy.
+  for (const { from, to } of lost.length ? changedRanges([tr]) : [])
     tr.doc.nodesBetween(from, to, (node, pos) => {
-      if (lost.delete(node)) kept.add(pos);
-      return lost.size > 0 && !node.isTextblock;
+      const at = kept.has(pos) ? -1 : lost.findIndex((was) => was.eq(node));
+      if (at >= 0) {
+        lost.splice(at, 1);
+        kept.add(pos);
+      }
+      return lost.length > 0 && !node.isTextblock;
     });
   return kept;
 }
