@@ -190,6 +190,27 @@ try {
     run("npx", ["tsc", "-p", "."], dir);
     run("npx", ["vite", "build", "--logLevel", "error"], dir);
   };
+  // A paste source of the app's own, added as the clipboard's docs say: merged into `PasteSources`
+  // through the published entry, which tsup may have split into a hashed chunk, with parsers typed by
+  // its own block.
+  const PASTE_SOURCE = `import { type PastedBlock, type PastedBlockContext, parsersOf, pastedBlockParsers, pasteSourceReaders } from "@editor-components/extensions/clipboard";
+
+interface WikiBlock extends PastedBlock {
+  markup: string;
+}
+declare module "@editor-components/extensions/clipboard" {
+  interface PasteSources {
+    wiki: { block: WikiBlock; context: PastedBlockContext<WikiBlock> };
+  }
+}
+
+export const wikiParser = pastedBlockParsers.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, block.markup)] });
+export const wikiReader = pasteSourceReaders.of({
+  source: "wiki",
+  type: "text/x-wiki",
+  toHTML: (data, doc, state) => (parsersOf(state, "wiki").blocks.length ? doc.createTextNode(data).textContent : null),
+});
+`;
   const checks = {
     // Headless parts
     headless() {
@@ -198,6 +219,7 @@ try {
           'import react from "@vitejs/plugin-react";\nimport { defineConfig } from "vite";\n\nexport default defineConfig({ plugins: [react()] });\n',
         "src/page.tsx": sample("installation", "## Headless parts", "app/page.tsx"),
         "src/main.tsx": main(),
+        "src/paste-source.ts": PASTE_SOURCE,
       });
       install("headless", dir);
       build("headless", dir);

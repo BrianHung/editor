@@ -238,6 +238,28 @@ const quotes = pastedBlockParsers.of({
 
 `pastedInlineParsers.of({ source, annotation, toHTML })` parses an inline placeholder (Notion's `"d"` a date, `"e"` an equation) from its argument. The highest-priority parser of a source's kind is the one used.
 
+A source of your own is a key merged into `PasteSources` and a reader in `pasteSourceReaders`: the clipboard type its data is on, and `toHTML(data, doc, state)`, which writes each block through `parsersOf(state, source)` and returns null when the data isn't its. Notion is the first reader `defineClipboard` adds; on a paste, the first reader by priority whose type is on the clipboard and that reads it wins.
+
+```ts
+import type { PastedBlock, PastedBlockContext } from "@editor-components/extensions/clipboard";
+import { parsersOf, pasteSourceReaders } from "@editor-components/extensions/clipboard";
+
+interface WikiBlock extends PastedBlock {
+  markup: string;
+}
+declare module "@editor-components/extensions/clipboard" {
+  interface PasteSources {
+    wiki: { block: WikiBlock; context: PastedBlockContext<WikiBlock> };
+  }
+}
+
+const wiki = pasteSourceReaders.of({
+  source: "wiki",
+  type: "text/x-wiki-blocks",
+  toHTML: (data, doc, state) => writeWiki(JSON.parse(data), doc, parsersOf(state, "wiki")),
+});
+```
+
 ### Files pasted and dropped
 
 `defineFilePasteHandler(handler)` and `defineFileDropHandler(handler)` give files pasted into the editor, or dropped on it from outside, to `handler`, before ProseMirror's own paste and drop. Handlers run highest priority first until one returns true; a drop one took has its default prevented. A drop's handler also gets `pos`, the position under the pointer:

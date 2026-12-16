@@ -1,4 +1,5 @@
-import { defineFacet, type Facet } from "@editor-components/core";
+import { defineFacet, type Facet, facetValue } from "@editor-components/core";
+import type { EditorState } from "prosemirror-state";
 
 /** A block from another editor's clipboard, as every source has it: an id, and the source's name for its kind. */
 export interface PastedBlock {
@@ -36,7 +37,8 @@ export interface NotionBlockContext extends PastedBlockContext<NotionBlock> {
 /**
  * The editors whose own clipboard format for blocks `defineClipboard` reads before their HTML, by
  * name: each source's block, and what its parsers write with. So far `notion`, Notion's block JSON.
- * A source is added here, so a parser of one is typed by its own block and the others' stay as they are.
+ * A source is added here, so a parser of one is typed by its own block and the others' stay as they
+ * are, and read by a `pasteSourceReaders` entry.
  */
 export interface PasteSources {
   notion: { block: NotionBlock; context: NotionBlockContext };
@@ -67,19 +69,50 @@ export interface PastedInlineParser<Source extends PasteSource> {
   toHTML(arg: unknown, ctx: PasteSources[Source]["context"]): Node | null;
 }
 
-/** A parser of any one source, typed by its `source`. */
-type AnyOf<Parser extends Record<PasteSource, unknown>> = Parser[PasteSource];
+// Each kind of parser and reader by source, so a facet holds any source's, typed by its `source`,
+// and `parsersOf` returns one source's by indexing, which stays open to a source merged in later.
+type BlockParsers = { [Source in PasteSource]: PastedBlockParser<Source> };
+type InlineParsers = { [Source in PasteSource]: PastedInlineParser<Source> };
+type Readers = { [Source in PasteSource]: PasteSourceReader<Source> };
 
 /**
  * How blocks copied from another editor are pasted, by source and kind, highest priority first. Each
  * package parses the kinds its nodes stand for; a kind none parses is its words as a paragraph, then
  * the blocks under it.
  */
-export const pastedBlockParsers: Facet<AnyOf<{ [Source in PasteSource]: PastedBlockParser<Source> }>> = defineFacet({ name: "pastedBlockParsers" });
+export const pastedBlockParsers: Facet<BlockParsers[PasteSource]> = defineFacet({ name: "pastedBlockParsers" });
 
 /** How another editor's inline placeholders are pasted; one none parses is written as text: an equation's TeX, a date's day. */
-export const pastedInlineParsers: Facet<AnyOf<{ [Source in PasteSource]: PastedInlineParser<Source> }>> = defineFacet({ name: "pastedInlineParsers" });
+export const pastedInlineParsers: Facet<InlineParsers[PasteSource]> = defineFacet({ name: "pastedInlineParsers" });
 
-/** The parsers in `parsers` of `source`. */
-export const parsersOf = <Source extends PasteSource, Parser extends { source: PasteSource }>(parsers: readonly Parser[], source: Source) =>
-  parsers.filter((parser): parser is Extract<Parser, { source: Source }> => parser.source === source);
+/** The parsers of one source, highest priority first, which its reader writes each block through. */
+export interface PasteSourceParsers<Source extends PasteSource> {
+  blocks: readonly BlockParsers[Source][];
+  inlines: readonly InlineParsers[Source][];
+}
+
+/**
+ * How `defineClipboard` reads one source's own clipboard format, before the HTML beside it:
+ * `pasteSourceReaders.of({ source: "wiki", type: "text/x-wiki", toHTML })`.
+ */
+export interface PasteSourceReader<Source extends PasteSource> {
+  /** The source, whose parsers `toHTML` is given. */
+  source: Source;
+  /** The clipboard type its data is on: Notion's `"text/_notion-blocks-v3-production"`. */
+  type: string;
+  /**
+   * The data as HTML in `doc` that this editor's schema parses, each block through the parsers
+   * `parsersOf(state, source)` gives; null when it isn't the source's, which leaves the paste to the
+   * next reader.
+   */
+  toHTML(data: string, doc: Document, state: EditorState): string | null;
+}
+
+/** The sources a paste is read from before its HTML, highest priority first; the first whose data is on the clipboard and reads wins. */
+export const pasteSourceReaders: Facet<Readers[PasteSource]> = defineFacet({ name: "pasteSourceReaders" });
+
+/** The parsers `state` has for `source`, highest priority first. */
+export const parsersOf = <Source extends PasteSource>(state: EditorState, source: Source): PasteSourceParsers<Source> => ({
+  blocks: facetValue(state, pastedBlockParsers).filter((parser): parser is BlockParsers[Source] => parser.source === source),
+  inlines: facetValue(state, pastedInlineParsers).filter((parser): parser is InlineParsers[Source] => parser.source === source),
+});

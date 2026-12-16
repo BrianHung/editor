@@ -175,6 +175,7 @@ export { type ClickBelowOptions, defineClickBelow };
 // ./clipboard
 import * as _editor_components_core from "@editor-components/core";
 import { Facet } from "@editor-components/core";
+import { EditorState } from "prosemirror-state";
 type PaletteValue = string | {
     light: string;
     dark: string;
@@ -225,13 +226,28 @@ interface PastedInlineParser<Source extends PasteSource> {
     annotation: string;
     toHTML(arg: unknown, ctx: PasteSources[Source]["context"]): Node | null;
 }
-type AnyOf<Parser extends Record<PasteSource, unknown>> = Parser[PasteSource];
-declare const pastedBlockParsers: Facet<AnyOf<{
+type BlockParsers = {
     [Source in PasteSource]: PastedBlockParser<Source>;
-}>>;
-declare const pastedInlineParsers: Facet<AnyOf<{
+};
+type InlineParsers = {
     [Source in PasteSource]: PastedInlineParser<Source>;
-}>>;
+};
+type Readers = {
+    [Source in PasteSource]: PasteSourceReader<Source>;
+};
+declare const pastedBlockParsers: Facet<BlockParsers[PasteSource]>;
+declare const pastedInlineParsers: Facet<InlineParsers[PasteSource]>;
+interface PasteSourceParsers<Source extends PasteSource> {
+    blocks: readonly BlockParsers[Source][];
+    inlines: readonly InlineParsers[Source][];
+}
+interface PasteSourceReader<Source extends PasteSource> {
+    source: Source;
+    type: string;
+    toHTML(data: string, doc: Document, state: EditorState): string | null;
+}
+declare const pasteSourceReaders: Facet<Readers[PasteSource]>;
+declare const parsersOf: <Source extends PasteSource>(state: EditorState, source: Source) => PasteSourceParsers<Source>;
 interface ClipboardOptions {
     colors?: ColorResolver | {
         palette: Palette;
@@ -241,7 +257,7 @@ interface ClipboardOptions {
     tableText?: TableText | undefined;
 }
 declare function defineClipboard({ colors, plainText, tableText }?: ClipboardOptions): _editor_components_core.Extension<never, never>;
-export { type ClipboardOptions, type NotionBlock, type NotionBlockContext, type PasteSource, type PasteSources, type PastedBlock, type PastedBlockContext, type PastedBlockParser, type PastedInlineParser, type PlainText, type TableText, defineClipboard, pastedBlockParsers, pastedInlineParsers };
+export { type ClipboardOptions, type NotionBlock, type NotionBlockContext, type PasteSource, type PasteSourceParsers, type PasteSourceReader, type PasteSources, type PastedBlock, type PastedBlockContext, type PastedBlockParser, type PastedInlineParser, type PlainText, type TableText, defineClipboard, parsersOf, pasteSourceReaders, pastedBlockParsers, pastedInlineParsers };
 
 // ./code
 import * as _editor_components_core from "@editor-components/core";
