@@ -1,10 +1,13 @@
-import { type Ref, type RefCallback, useCallback } from "react";
+import { type RefCallback, useCallback } from "react";
+
+/** A ref a part sets: a callback (a state setter too) or an object, as React 18 and 19 both type them. */
+type SetRef<T> = RefCallback<T> | { current: T | null } | null | undefined;
 
 /**
  * One ref that sets both a part's own (an object, or a state setter) and the one passed to it. It
  * changes only when one of them does, so React doesn't call it again on every render.
  */
-export function useMergedRef<T>(own: Ref<T> | undefined, passed: Ref<T> | undefined): RefCallback<T> {
+export function useMergedRef<T>(own: SetRef<T>, passed: SetRef<T>): RefCallback<T> {
   return useCallback(
     (node: T | null) => {
       setRef(own, node);
@@ -14,7 +17,7 @@ export function useMergedRef<T>(own: Ref<T> | undefined, passed: Ref<T> | undefi
   );
 }
 
-function setRef<T>(ref: Ref<T> | undefined, node: T | null) {
+function setRef<T>(ref: SetRef<T>, node: T | null) {
   if (typeof ref === "function") ref(node);
   else if (ref) ref.current = node;
 }

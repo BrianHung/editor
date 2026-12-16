@@ -3,6 +3,9 @@
   "compilerOptions": {
     "baseUrl": ".",
     "types": ["node"],
+    // React 18's types aren't written for it: a forwardRef component's `defaultProps`, a
+    // `Partial` of its props, can't hold the `ref` react-prosemirror's node view props require.
+    "exactOptionalPropertyTypes": false,
     "paths": {
       "react": ["./node_modules/@types/react"],
       "react/*": ["./node_modules/@types/react/*"],

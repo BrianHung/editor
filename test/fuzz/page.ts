@@ -242,7 +242,7 @@ export function asMarkdownKeeps(node: Node): Node {
     content = content.map((child, i) => {
       const touches = (side?: Json, char?: string) => side?.text !== undefined && /\w/.test(char ?? "") && delimited(side) < delimited(child);
       if (delimited(child) < 2 || !(touches(content[i - 1], content[i - 1]?.text?.at(-1)) || touches(content[i + 1], content[i + 1]?.text?.[0]))) return child;
-      return { ...child, marks: child.marks?.filter((mark) => !DELIMITED.has(mark.type)) };
+      return { ...child, marks: (child.marks ?? []).filter((mark) => !DELIMITED.has(mark.type)) };
     });
     while (content.at(-1)?.type === "hard_break") content = content.slice(0, -1);
     // Empty paragraphs, but one the content needs.
