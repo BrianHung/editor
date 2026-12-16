@@ -191,13 +191,8 @@
   }
 
   /* Linear filters its language list as you type, with no field to show for it. */
-  .style-linear [data-slot="language-search"] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
+  .style-linear {
+    --editor-language-search: hidden;
   }
 
   /* The toolbar's dropdowns (text style, lists, more): smaller than the `/` menu, 200px wide with
@@ -268,339 +263,137 @@
     --editor-list-number-variant: tabular-nums;
   }
 
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="task"] {
-    padding-inline-start: var(--editor-list-indent);
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > [data-node="checklist_item"] + [data-node="checklist_item"] {
-    margin-block-start: 6px;
-  }
-
-  /* Spacing, measured in Linear: 16px between blocks of text; a list 6px under the text it follows;
-   * 22px around a quote, a code block or a rule; headings 48, 32 and 24px under what's before them,
-   * and 16, 16 and 6px over what follows (16px over a block after a third-level heading). */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > p + :is(ul, ol, [data-node="checklist_item"], .prosemirror-flat-list) {
-    margin-block-start: 6px;
-  }
-
-  /* Lists of different kinds side by side are separate blocks in Linear, 16px apart; flat items of
-   * another kind start a new one. */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > .prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"],
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > .prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"],
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > .prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"],
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > .prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"] {
-    margin-block-start: 16px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > :is(h1, h2) + * {
-    margin-block-start: 16px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > h3 + * {
-    margin-block-start: 6px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > :is(pre, blockquote, hr) + *,
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > * + :is(pre, blockquote, hr) {
-    margin-block-start: 22px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > h3 + :is(pre, blockquote, hr) {
-    margin-block-start: 16px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > * + h1 {
-    margin-block-start: 48px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > * + h2 {
-    margin-block-start: 32px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) > * + h3 {
-    margin-block-start: 24px;
+  /* Spacing, measured in Linear: 16px between blocks of text; a list 6px under the text it follows, to-dos
+   * 6px apart; 22px around a quote, a code block or a rule; headings 48, 32 and 24px under what's before
+   * them, and 16, 16 and 6px over what follows (16px over a box after a third-level heading). Lists of
+   * different kinds side by side are separate blocks, 16px apart. */
+  .style-linear {
+    --editor-list-gap-after-text: 6px;
+    --editor-checklist-run-gap: 6px;
+    --editor-list-kind-gap: 16px;
+    --editor-box-gap: 22px;
+    --editor-h1-margin-start: 48px;
+    --editor-h2-margin-start: 32px;
+    --editor-h3-margin-start: 24px;
+    --editor-h1-gap-after: 16px;
+    --editor-h2-gap-after: 16px;
+    --editor-h3-gap-after: 6px;
+    --editor-h3-box-gap: 16px;
   }
 
   /* Headings in the brightest text color: 22, 19 and 17px. */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(h1, h2, h3) {
-    color: light-dark(lch(9.794 0 282), lch(100 0 272));
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(h1) {
-    line-height: 29.6px;
-    letter-spacing: -0.07px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(h2) {
-    line-height: 28px;
-    letter-spacing: 0.05px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(h3) {
-    line-height: 24px;
-    letter-spacing: 0.1px;
-  }
-
-  /* A quote: a 4px rounded bar, 16px before the text. */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(blockquote) {
-    position: relative;
-    border: 0;
-    padding-inline-start: 16px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(blockquote)::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    width: 4px;
-    border-radius: 2px;
-    background: light-dark(lch(84.44 0 282), lch(20.03 1.48 272));
-  }
-
-  /* Inline code: 15/16 of the text, a faint fill and a hairline ring. */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(:not(pre) > code) {
-    padding: 0.5px 0.25em;
-    border-radius: 0.2em;
-    background: light-dark(lch(20 50 286.91 / 0.05), rgb(255 255 255 / 0.075));
-    box-shadow: inset 0 0 0 0.5px light-dark(lch(84.44 0 282), lch(27.12 1.48 272));
-    font-size: 0.9375em;
-    line-height: 1.3;
-    box-decoration-break: clone;
-  }
-
-  /* Selected text, while the text has focus: the accent at 40%. */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) ::selection {
-    background: light-dark(lch(53 52.26 286.91 / 0.4), lch(47.918 59.303 288.421 / 0.4));
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(a) {
-    text-decoration: none;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(strong) {
-    font-weight: 600;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where([data-node="checklist_item"]) {
-    gap: 10px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where([data-slot="checklist-box"]) {
-    box-sizing: border-box;
-    margin-block-start: 5px;
-    width: 14px;
-    height: 14px;
-    border: 1px solid var(--editor-muted);
-    border-radius: 3px;
-    cursor: default;
-  }
-
-  /* A checked box, measured in Linear: filled with the text's color, its check (Linear's own) in the
-   * page's, 1px from its start and 2px from its top; the text at 65% opacity, not struck through. */
   .style-linear {
+    --editor-h1-foreground: light-dark(lch(9.794 0 282), lch(100 0 272));
+    --editor-h2-foreground: light-dark(lch(9.794 0 282), lch(100 0 272));
+    --editor-h3-foreground: light-dark(lch(9.794 0 282), lch(100 0 272));
+    --editor-h1-line-height: 29.6px;
+    --editor-h1-letter-spacing: -0.07px;
+    --editor-h2-line-height: 28px;
+    --editor-h2-letter-spacing: 0.05px;
+    --editor-h3-line-height: 24px;
+    --editor-h3-letter-spacing: 0.1px;
+  }
+
+  /* A quote: a 4px rounded bar, 16px before the text. Inline code: 15/16 of the text, a faint fill and a
+   * hairline ring. Selected text, while the text has focus: the accent at 40%. Links not underlined,
+   * bold at 600. */
+  .style-linear {
+    --editor-quote-border: none;
+    --editor-quote-padding: 0 0 0 16px;
+    --editor-quote-bar-width: 4px;
+    --editor-quote-bar-radius: 2px;
+    --editor-quote-bar-color: light-dark(lch(84.44 0 282), lch(20.03 1.48 272));
+    --editor-code-inline-padding: 0.5px 0.25em;
+    --editor-code-inline-radius: 0.2em;
+    --editor-code-inline-background: light-dark(lch(20 50 286.91 / 0.05), rgb(255 255 255 / 0.075));
+    --editor-code-inline-shadow: inset 0 0 0 0.5px light-dark(lch(84.44 0 282), lch(27.12 1.48 272));
+    --editor-code-inline-font-size: 0.9375em;
+    --editor-code-inline-line-height: 1.3;
+    --editor-code-inline-decoration-break: clone;
+    --editor-selection-background: light-dark(lch(53 52.26 286.91 / 0.4), lch(47.918 59.303 288.421 / 0.4));
+    --editor-link-decoration: none;
+    --editor-strong-weight: 600;
+  }
+
+  /* To-dos: a 14px box with 3px corners 5px from the line's top, 10px before the text. A checked box,
+   * measured in Linear: filled with the text's color, its check (Linear's own) in the page's, 1px from its
+   * start and 2px from its top; the text at 65% opacity, not struck through. */
+  .style-linear {
+    --editor-checklist-gap: 10px;
+    --editor-checklist-size: 14px;
+    --editor-checklist-offset-y: calc(5px - (1lh - 14px) / 2);
+    --editor-checklist-border-width: 1px;
+    --editor-checklist-border: var(--editor-muted);
+    --editor-checklist-radius: 3px;
+    --editor-checklist-cursor: default;
     --editor-checklist-checked-background: var(--editor-foreground);
     --editor-checklist-check: light-dark(#fff, lch(5.52 0.4 272));
-  }
-
-  .style-linear
-    [data-slot="editor-content"]:where(:not([data-unstyled]))
-    :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"])::after {
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M3.47 5.708 1.884 4.122a.576.576 0 0 0-.815.815l1.996 1.994a.576.576 0 0 0 .815 0L8.931 1.883a.576.576 0 0 0-.815-.814z'/%3E%3C/svg%3E")
-      1px 2px / 10px 9px no-repeat;
-  }
-
-  .style-linear
-    [data-slot="editor-content"]:where(:not([data-unstyled]))
-    :where([data-checked="true"] [data-slot="checklist-text"], .prosemirror-flat-list[data-list-checked] > .list-content > :first-child) {
-    color: inherit;
-    text-decoration: none;
-    opacity: 0.65;
+    --editor-checklist-check-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M3.47 5.708 1.884 4.122a.576.576 0 0 0-.815.815l1.996 1.994a.576.576 0 0 0 .815 0L8.931 1.883a.576.576 0 0 0-.815-.814z'/%3E%3C/svg%3E");
+    --editor-checklist-check-position: 1px 2px;
+    --editor-checklist-check-size: 10px 9px;
+    --editor-checklist-checked-foreground: currentColor;
+    --editor-checklist-checked-decoration: none;
+    --editor-checklist-checked-opacity: 0.65;
   }
 
   /* Bullets, measured in Linear: centred in a 7.5px box 3.75px past the text's edge, with the text 24px
    * in, as a to-do's is past its 14px box. Numbers are the browser's, right-aligned against the text. */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) ul:not([data-node="toggle_list"]) > li {
-    position: relative;
-    list-style: none;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) ul:not([data-node="toggle_list"]) > li::before,
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
-    content: counter(linear-list, var(--editor-list-bullet-1));
-    position: absolute;
-    inset-inline-start: calc(3.75px - var(--editor-list-indent));
-    width: 7.5px;
-    text-align: center;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker {
-    display: block;
-    inset-inline-start: 0;
-    width: var(--editor-list-indent);
-    list-style: none;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) .prosemirror-flat-list[data-list-kind="bullet"] > .list-marker::before {
-    inset-inline-start: 3.75px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) ul ul:not([data-node="toggle_list"]) > li::before,
-  .style-linear
-    [data-slot="editor-content"]:where(:not([data-unstyled]))
-    [data-list-kind="bullet"]
-    .prosemirror-flat-list[data-list-kind="bullet"]
-    > .list-marker::before {
-    content: counter(linear-list, var(--editor-list-bullet-2));
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) ul ul ul:not([data-node="toggle_list"]) > li::before,
-  .style-linear
-    [data-slot="editor-content"]:where(:not([data-unstyled]))
-    [data-list-kind="bullet"]
-    [data-list-kind="bullet"]
-    .prosemirror-flat-list[data-list-kind="bullet"]
-    > .list-marker::before {
-    content: counter(linear-list, var(--editor-list-bullet-3));
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) ul ul ul ul:not([data-node="toggle_list"]) > li::before,
-  .style-linear
-    [data-slot="editor-content"]:where(:not([data-unstyled]))
-    [data-list-kind="bullet"]
-    [data-list-kind="bullet"]
-    [data-list-kind="bullet"]
-    .prosemirror-flat-list[data-list-kind="bullet"]
-    > .list-marker::before {
-    content: counter(linear-list, var(--editor-list-bullet-4));
+  .style-linear {
+    --editor-list-markers: boxed-bullets;
+    --editor-list-marker-width: 7.5px;
+    --editor-list-marker-offset: 3.75px;
   }
 
   /* The `/` or `:` being typed, while its menu is open, as a chip; `@` and its query stay plain text. */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where([data-autocomplete-query]:not([data-autocomplete-query="@"])) {
-    margin: -2px -6px -2px -4px;
-    padding: 2px 6px 2px 4px;
-    border: 1px solid light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));
-    border-radius: 4px;
-    background: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(pre) {
-    border: 0.5px solid light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
-    border-radius: 6px;
-    background: light-dark(lch(100 0 282), lch(9.232 0.85 272));
-    padding-inline: 16px;
-    padding-block-end: 12px;
-    font-size: 12px;
-    line-height: 20px;
-  }
-
-  /* A code block's header, measured in Linear: not a row of its own but a pill over the block's top
-   * right, 6.5px down and 10.5px in, in the block's own fill and border, shown while the block is
-   * hovered: the language (12px) and round 26px buttons. */
   .style-linear {
-    /* Line numbers, measured in Linear: a gutter 20px from the code, right-aligned, in its quaternary text. */
+    --editor-autocomplete-query-margin-inline: -4px -6px;
+    --editor-autocomplete-query-padding: 2px 6px 2px 4px;
+    --editor-autocomplete-query-border: 1px solid light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));
+    --editor-autocomplete-query-radius: 4px;
+    --editor-autocomplete-query-background: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.035));
+    --editor-mention-query-margin-inline: 0px;
+    --editor-mention-query-padding: 0px;
+    --editor-mention-query-border: none;
+    --editor-mention-query-radius: 0px;
+    --editor-mention-query-background: transparent;
+  }
+
+  /* Code blocks: 12/20 on the page's white (near-black in dark) in a hairline border, 6px corners, 12px
+   * by 16px in. The line numbers, measured in Linear: a gutter 20px from the code, right-aligned, in its
+   * quaternary text, staying put while long lines scroll. The header is not a row of its own but a pill
+   * over the block's top right, 6.5px down and 10.5px in, in the block's own fill and border, shown while
+   * the block is hovered: the language (12px) and round 26px buttons, muted until hovered; Delete ends
+   * the row after a 1×16px rule, 2px either side (dark lch(17.873 1.93 272), measured; light a step past
+   * the block's border). */
+  .style-linear {
+    --editor-code-block-border: 0.5px solid light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
+    --editor-code-block-radius: 6px;
+    --editor-code-block-background: light-dark(lch(100 0 282), lch(9.232 0.85 272));
+    --editor-code-block-padding-block: 12px;
+    --editor-code-block-padding-inline: 16px;
+    --editor-code-block-font-size: 12px;
+    --editor-code-block-line-height: 20px;
+    --editor-code-scroll: code;
     --editor-code-line-numbers-display: block;
     --editor-code-line-number-foreground: light-dark(lch(64.64 1.25 282), lch(36.975 1.2 272));
     --editor-code-gutter-gap: 20px;
     --editor-code-header-height: 26px;
+    --editor-code-header-space: 0px;
+    --editor-code-header-inset: 6px 10px auto auto;
+    --editor-code-header-justify: flex-end;
+    --editor-code-header-bar-padding: 2px;
+    --editor-code-header-bar-border: 0.5px solid light-dark(lch(91.9 0 282), lch(16.793 1.93 272));
+    --editor-code-header-bar-radius: 9999px;
+    --editor-code-header-bar-background: light-dark(lch(100 0 282), lch(9.232 0.85 272));
+    --editor-code-header-line-height: 16px;
+    --editor-code-header-rest-opacity: 0;
+    --editor-code-header-radius: 9999px;
     --editor-code-header-hover: light-dark(lch(0 0 0 / 0.147), lch(11.933 1.75 272));
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(pre) {
-    padding-block-start: 12px;
-  }
-
-  /* The line numbers stay put while long lines scroll, measured in Linear: the code scrolls, not the
-   * block, so the block's room is its gutter's and its code's: 12px above and below, the gutter 16px
-   * in, and the code 16px from the right edge (16px from the left while lines wrap and the gutter hides). */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(pre[data-line-numbers]) {
-    padding: 0;
-    overflow-x: visible;
-  }
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(pre[data-line-numbers]) > [data-slot="code-gutter"] {
-    padding-block: 12px;
-    padding-inline-start: 16px;
-  }
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(pre[data-line-numbers]) > code {
-    width: auto;
-    min-width: 0;
-    overflow-x: auto;
-    padding: 12px 16px;
-    padding-inline-start: 0;
-  }
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(pre[data-line-numbers][data-wrap]) > code {
-    padding-inline-start: 16px;
-  }
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :where(pre[data-line-numbers]) > [data-slot="code-preview"] {
-    padding: 0 16px 12px;
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="code-header"] {
-    inset: 6px 10px auto auto;
-    justify-content: flex-end;
-    padding: 2px;
-    border: inherit;
-    border-radius: 9999px;
-    background: inherit;
-    line-height: 16px;
-    opacity: 0;
-    transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) :is(pre:hover, pre:focus-within, pre[data-menu-open]) > [data-slot="code-header"] {
-    opacity: 1;
-  }
-
-  @media (hover: none) {
-    .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="code-header"] {
-      opacity: 1;
-    }
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="code-header"] button {
-    border-radius: 9999px;
-    color: light-dark(lch(19.588 1.25 282), lch(90.451 1.2 272));
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="code-header"] [data-slot="code-language"] {
-    padding-inline: 8px;
-    color: light-dark(lch(40 1 282), lch(63.304 1.425 272));
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="code-actions"] button {
-    width: 26px;
-    padding: 0;
-  }
-
-  /* Its icons are muted until hovered, and Delete ends the row after a 1×16px rule, 2px either side
-   * (dark lch(17.873 1.93 272), measured; light a step past the block's border). */
-  .style-linear {
+    --editor-code-header-foreground: light-dark(lch(40 1 282), lch(63.304 1.425 272));
+    --editor-code-header-active-foreground: light-dark(lch(40 1 282), lch(63.304 1.425 272));
+    --editor-code-action-hover-foreground: light-dark(lch(19.588 1.25 282), lch(90.826 1.425 272));
+    --editor-code-language-padding-inline: 8px;
     --editor-code-delete-display: flex;
     --editor-code-separator: light-dark(lch(89 0 282), lch(17.873 1.93 272));
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="code-actions"] button {
-    color: light-dark(lch(40 1 282), lch(63.304 1.425 272));
-  }
-
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-slot="code-actions"] button:hover {
-    color: light-dark(lch(19.588 1.25 282), lch(90.826 1.425 272));
-  }
-
-  /* An issue mention: a grey pill of its status, its identifier (muted) and its title. */
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] {
-    --editor-mention-icon-size: 15px;
-    --editor-mention-icon-gap: 4px;
-    --editor-mention-identifier-color: light-dark(lch(40 1 282), lch(62 1.2 272));
-    border-radius: 4px;
-    padding: 1.5px 4.5px 1.5px 3px;
-    background: light-dark(lch(93 0 282), lch(16 1.3 272));
-    color: light-dark(lch(20 1 282), lch(90 1.2 272));
-    font-weight: 450;
-  }
-  .style-linear [data-slot="editor-content"]:where(:not([data-unstyled])) [data-node="mention"][data-kind="issue"] [data-slot="mention-icon"] svg {
-    width: 15px;
-    height: 15px;
   }
 }

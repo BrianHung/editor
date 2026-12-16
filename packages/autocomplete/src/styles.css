@@ -30,11 +30,23 @@
      reaching past the text by its padding. Padding on inline text doesn't move the line, and the
      negative margins keep the text where it was. */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query], .autocomplete-placeholder) {
-    margin-inline: calc(-1 * var(--editor-autocomplete-query-padding));
+    margin-inline: var(--editor-autocomplete-query-margin-inline, calc(-1 * var(--editor-autocomplete-query-padding)));
     padding: var(--editor-autocomplete-query-padding);
+    border: var(--editor-autocomplete-query-border, none);
     border-radius: var(--editor-autocomplete-query-radius);
     background: var(--editor-autocomplete-query-background);
     box-decoration-break: clone;
+  }
+  /* A mention's `@` and its query: --editor-mention-query-* over the chip's own. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query="@"]) {
+    margin-inline: var(
+      --editor-mention-query-margin-inline,
+      var(--editor-autocomplete-query-margin-inline, calc(-1 * var(--editor-autocomplete-query-padding)))
+    );
+    padding: var(--editor-mention-query-padding, var(--editor-autocomplete-query-padding));
+    border: var(--editor-mention-query-border, var(--editor-autocomplete-query-border, none));
+    border-radius: var(--editor-mention-query-radius, var(--editor-autocomplete-query-radius));
+    background: var(--editor-mention-query-background, var(--editor-autocomplete-query-background));
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-autocomplete-query]:has(+ .autocomplete-placeholder)) {
     margin-inline-end: 0;

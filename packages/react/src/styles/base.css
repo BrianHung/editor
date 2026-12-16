@@ -55,6 +55,37 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(* + *) {
     margin-block-start: var(--editor-block-gap);
   }
+  /* The room between a heading and the block after it, where --editor-h1-gap-after to -h6- say. */
+  @container editor-content not style(--editor-h1-gap-after: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h1) + :where(*) {
+      margin-block-start: var(--editor-h1-gap-after);
+    }
+  }
+  @container editor-content not style(--editor-h2-gap-after: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h2) + :where(*) {
+      margin-block-start: var(--editor-h2-gap-after);
+    }
+  }
+  @container editor-content not style(--editor-h3-gap-after: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) + :where(*) {
+      margin-block-start: var(--editor-h3-gap-after);
+    }
+  }
+  @container editor-content not style(--editor-h4-gap-after: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h4) + :where(*) {
+      margin-block-start: var(--editor-h4-gap-after);
+    }
+  }
+  @container editor-content not style(--editor-h5-gap-after: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h5) + :where(*) {
+      margin-block-start: var(--editor-h5-gap-after);
+    }
+  }
+  @container editor-content not style(--editor-h6-gap-after: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h6) + :where(*) {
+      margin-block-start: var(--editor-h6-gap-after);
+    }
+  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) {
     margin-block-start: var(--editor-list-item-gap, var(--editor-block-gap));
   }
@@ -113,42 +144,61 @@
     margin-inline-end: var(--editor-code-block-margin-inline-end, var(--editor-box-margin-inline, var(--editor-block-padding-inline)));
   }
 
+  /* Each level's weight, line height, spacing and color fall back to every heading's (--editor-h1-weight to --editor-heading-weight). */
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1, h2, h3, h4, h5, h6) {
     margin-block-end: var(--editor-heading-margin-end, 0);
     font-weight: var(--editor-heading-weight);
     line-height: var(--editor-heading-line-height);
     /* Unset, a heading has its parent's spacing, the text's however that was set: a class of yours too. */
     letter-spacing: var(--editor-heading-letter-spacing, inherit);
+    color: var(--editor-heading-foreground, inherit);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h1) {
     font-size: var(--editor-h1-size);
     font-weight: var(--editor-h1-weight, var(--editor-heading-weight));
     line-height: var(--editor-h1-line-height, var(--editor-heading-line-height));
+    letter-spacing: var(--editor-h1-letter-spacing, var(--editor-heading-letter-spacing, inherit));
+    color: var(--editor-h1-foreground, var(--editor-heading-foreground, inherit));
     margin-block-start: var(--editor-h1-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h2) {
     font-size: var(--editor-h2-size);
     font-weight: var(--editor-h2-weight, var(--editor-heading-weight));
+    line-height: var(--editor-h2-line-height, var(--editor-heading-line-height));
+    letter-spacing: var(--editor-h2-letter-spacing, var(--editor-heading-letter-spacing, inherit));
+    color: var(--editor-h2-foreground, var(--editor-heading-foreground, inherit));
     margin-block-start: var(--editor-h2-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h3) {
     font-size: var(--editor-h3-size);
     font-weight: var(--editor-h3-weight, var(--editor-heading-weight));
+    line-height: var(--editor-h3-line-height, var(--editor-heading-line-height));
+    letter-spacing: var(--editor-h3-letter-spacing, var(--editor-heading-letter-spacing, inherit));
+    color: var(--editor-h3-foreground, var(--editor-heading-foreground, inherit));
     margin-block-start: var(--editor-h3-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h4) {
     font-size: var(--editor-h4-size);
     font-weight: var(--editor-h4-weight, var(--editor-heading-weight));
+    line-height: var(--editor-h4-line-height, var(--editor-heading-line-height));
+    letter-spacing: var(--editor-h4-letter-spacing, var(--editor-heading-letter-spacing, inherit));
+    color: var(--editor-h4-foreground, var(--editor-heading-foreground, inherit));
     margin-block-start: var(--editor-h4-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h5) {
     font-size: var(--editor-h5-size);
     font-weight: var(--editor-h5-weight, var(--editor-heading-weight));
+    line-height: var(--editor-h5-line-height, var(--editor-heading-line-height));
+    letter-spacing: var(--editor-h5-letter-spacing, var(--editor-heading-letter-spacing, inherit));
+    color: var(--editor-h5-foreground, var(--editor-heading-foreground, inherit));
     margin-block-start: var(--editor-h5-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(h6) {
     font-size: var(--editor-h6-size);
     font-weight: var(--editor-h6-weight, var(--editor-heading-weight));
+    line-height: var(--editor-h6-line-height, var(--editor-heading-line-height));
+    letter-spacing: var(--editor-h6-letter-spacing, var(--editor-heading-letter-spacing, inherit));
+    color: var(--editor-h6-foreground, var(--editor-heading-foreground, inherit));
     margin-block-start: var(--editor-h6-margin-start);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(:first-child) {
@@ -158,9 +208,18 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre:first-child) {
     margin-block-start: var(--editor-code-block-first-margin-start, 0);
   }
-  /* A list or a to-do right after another is --editor-list-run-gap on (unset, the gap between blocks). */
+  /* A list or a to-do right after another is --editor-list-run-gap on (unset, the gap between blocks), a
+     to-do after a to-do --editor-checklist-run-gap; a list right under a paragraph, --editor-list-gap-after-text. */
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol, [data-node="checklist_item"]) + :where(ul, ol, [data-node="checklist_item"]) {
     margin-block-start: var(--editor-list-run-gap, var(--editor-block-gap));
+  }
+  :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) + :where([data-node="checklist_item"]) {
+    margin-block-start: var(--editor-checklist-run-gap, var(--editor-list-run-gap, var(--editor-block-gap)));
+  }
+  @container editor-content not style(--editor-list-gap-after-text: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(p) + :where(ul, ol, [data-node="checklist_item"], .prosemirror-flat-list) {
+      margin-block-start: var(--editor-list-gap-after-text);
+    }
   }
 
   /* Nested lists: each level's marker by the lists of its kind it is in. */
@@ -251,6 +310,9 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(code) {
     border: var(--editor-code-inline-border, none);
     border-radius: var(--editor-code-inline-radius);
+    box-shadow: var(--editor-code-inline-shadow, none);
+    box-decoration-break: var(--editor-code-inline-decoration-break, slice);
+    -webkit-box-decoration-break: var(--editor-code-inline-decoration-break, slice);
     background: var(--editor-code-inline-background, var(--editor-code-background));
     color: var(--editor-code-foreground);
     padding: var(--editor-code-inline-padding);
@@ -275,6 +337,7 @@
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre code) {
     border: none;
+    box-shadow: none;
     background: none;
     color: inherit;
     padding: 0;
@@ -308,6 +371,45 @@
     margin-block: var(--editor-divider-margin-block);
     border: 0;
     border-block-start: 1px solid var(--editor-divider, var(--editor-border));
+  }
+
+  /* The room around a box (code, a quote, a divider), where --editor-box-gap says (a heading after one
+     keeps its own); after a heading, --editor-h1-box-gap to -h6-. */
+  @container editor-content not style(--editor-box-gap: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(pre, blockquote, hr) + :where(:not(h1, h2, h3, h4, h5, h6)),
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(*) + :where(pre, blockquote, hr) {
+      margin-block-start: var(--editor-box-gap);
+    }
+  }
+  @container editor-content not style(--editor-h1-box-gap: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h1) + :where(pre, blockquote, hr) {
+      margin-block-start: var(--editor-h1-box-gap);
+    }
+  }
+  @container editor-content not style(--editor-h2-box-gap: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h2) + :where(pre, blockquote, hr) {
+      margin-block-start: var(--editor-h2-box-gap);
+    }
+  }
+  @container editor-content not style(--editor-h3-box-gap: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h3) + :where(pre, blockquote, hr) {
+      margin-block-start: var(--editor-h3-box-gap);
+    }
+  }
+  @container editor-content not style(--editor-h4-box-gap: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h4) + :where(pre, blockquote, hr) {
+      margin-block-start: var(--editor-h4-box-gap);
+    }
+  }
+  @container editor-content not style(--editor-h5-box-gap: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h5) + :where(pre, blockquote, hr) {
+      margin-block-start: var(--editor-h5-box-gap);
+    }
+  }
+  @container editor-content not style(--editor-h6-box-gap: initial) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(h6) + :where(pre, blockquote, hr) {
+      margin-block-start: var(--editor-h6-box-gap);
+    }
   }
 
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(a) {
@@ -351,45 +453,40 @@
   }
 
   /*
-   * Markers in a box, where a style sets --editor-list-markers: boxed: each item's bullet, number or
+   * Markers in a box, where a style sets --editor-list-markers: boxed (or boxed-bullets, bullets alone,
+   * numbers left the browser's): each item's bullet, number or
    * to-do box centered in a box --editor-list-marker-width wide, --editor-block-padding-inline in from
-   * the list's edge, on the item's first line, its text at --editor-list-indent. A browser's ::marker
+   * the list's edge and --editor-list-marker-offset (0px) more, on the item's first line, its text at
+   * --editor-list-indent. A browser's ::marker
    * can't be given a box, so these are ::before (a flat list's, in its marker), and the item's own box
    * starts at its marker, which the block handle and a block's selection follow. Bullets are drawn in
    * --editor-list-bullet-font (unset, the text's) and moved --editor-list-bullet-offset-y (0px) from
    * their line's top. Unset, each list keeps the browser's markers, as above.
    */
-  @container style(--editor-list-markers: boxed) {
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) {
+  @container style(--editor-list-markers: boxed) or style(--editor-list-markers: boxed-bullets) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) {
       padding-inline-start: 0;
       list-style: none;
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul, ol),
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ul, ol) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ul),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ul) {
       padding-inline-start: var(--editor-block-padding-inline);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) > :where(li) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li) {
       position: relative;
       padding-inline-start: calc(var(--editor-list-indent) - var(--editor-block-padding-inline));
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) > :where(li)::before {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul) > :where(li)::before {
       display: block;
-      width: var(--editor-list-marker-width);
-      text-align: center;
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul, ol) > :where(li)::before {
       position: absolute;
-      inset-inline-start: 0;
+      inset-inline-start: var(--editor-list-marker-offset, 0px);
+      width: var(--editor-list-marker-width);
       margin-block-start: var(--editor-list-item-padding-block);
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
-      font: var(--editor-list-bullet-font, inherit);
+      text-align: center;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul:not([data-node="toggle_list"]) > li)::before {
       margin-block-start: calc(var(--editor-list-item-padding-block) + var(--editor-list-bullet-offset-y, 0px));
-    }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::before {
-      font-variant-numeric: var(--editor-list-number-variant);
+      font: var(--editor-list-bullet-font, inherit);
     }
 
     /* Each level's marker, as the browser's are above. */
@@ -410,6 +507,31 @@
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ul ul ul ul ul ul:not([data-node="toggle_list"]) > li)::before {
       content: counter(list-item, var(--editor-list-bullet-6, var(--editor-list-bullet-3)));
+    }
+  }
+  @container style(--editor-list-markers: boxed) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) {
+      padding-inline-start: 0;
+      list-style: none;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) > :where(ol),
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(li) > :where(ol) {
+      padding-inline-start: var(--editor-block-padding-inline);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li) {
+      position: relative;
+      padding-inline-start: calc(var(--editor-list-indent) - var(--editor-block-padding-inline));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol) > :where(li)::before {
+      display: block;
+      position: absolute;
+      inset-inline-start: var(--editor-list-marker-offset, 0px);
+      width: var(--editor-list-marker-width);
+      margin-block-start: var(--editor-list-item-padding-block);
+      text-align: center;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::before {
+      font-variant-numeric: var(--editor-list-number-variant);
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(ol > li)::before {
       content: counter(list-item, var(--editor-list-number-1)) ".";

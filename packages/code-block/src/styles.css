@@ -100,12 +100,18 @@
     inset: var(--editor-code-header-inset);
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: var(--editor-code-header-justify, space-between);
     gap: var(--editor-code-header-gap);
+    padding: var(--editor-code-header-bar-padding, 0);
+    border: var(--editor-code-header-bar-border, none);
+    border-radius: var(--editor-code-header-bar-radius, 0);
+    background: var(--editor-code-header-bar-background, transparent);
+    opacity: var(--editor-code-header-rest-opacity, 1);
+    transition: opacity 120ms cubic-bezier(0.23, 1, 0.32, 1);
     pointer-events: none;
     font-family: var(--editor-font);
     font-size: 0.75rem;
-    line-height: var(--editor-code-header-height);
+    line-height: var(--editor-code-header-line-height, var(--editor-code-header-height));
     white-space: normal;
     user-select: none;
     -webkit-user-select: none;
@@ -135,6 +141,13 @@
     width: var(--editor-code-header-height);
     padding: 0;
   }
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where([data-slot="code-language"]) {
+    padding-inline: var(--editor-code-language-padding-inline, 0.375rem);
+  }
+  /* A header quiet at rest (--editor-code-header-rest-opacity) shows while the block is hovered or focused. */
+  :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre:hover, pre:focus-within, pre[data-menu-open]) > :where([data-slot="code-header"]) {
+    opacity: 1;
+  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button[aria-pressed="true"]) {
     color: var(--editor-code-header-active-foreground, var(--editor-foreground));
   }
@@ -146,6 +159,7 @@
     opacity: 1;
   }
   @media (hover: none) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]),
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
       opacity: 1;
     }
@@ -154,6 +168,9 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button:hover) {
       background: var(--editor-code-header-hover);
       color: var(--editor-code-header-active-foreground, var(--editor-foreground));
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-actions"]) :where(button:hover) {
+      color: var(--editor-code-action-hover-foreground, var(--editor-code-header-active-foreground, var(--editor-foreground)));
     }
   }
   /* Delete, after a 1px rule, where a style shows it (--editor-code-delete-display). */
@@ -171,6 +188,32 @@
   @media (prefers-reduced-motion: reduce) {
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="code-header"]) :where(button) {
       transition: none;
+    }
+  }
+
+  /* Where --editor-code-scroll is `code`, the line numbers stay put and the code scrolls beside them:
+     the block's padding is its gutter's and its code's. */
+  @container editor-content style(--editor-code-scroll: code) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) {
+      padding: 0;
+      overflow-x: visible;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) > :where([data-slot="code-gutter"]) {
+      padding-block: var(--editor-code-block-padding-block);
+      padding-inline-start: var(--editor-code-block-padding-inline);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) > :where(code) {
+      width: auto;
+      min-width: 0;
+      overflow-x: auto;
+      padding: var(--editor-code-block-padding-block) var(--editor-code-block-padding-inline);
+      padding-inline-start: 0;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers][data-wrap]) > :where(code) {
+      padding-inline-start: var(--editor-code-block-padding-inline);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(pre[data-line-numbers]) > :where([data-slot="code-preview"]) {
+      padding: 0 var(--editor-code-block-padding-inline) var(--editor-code-block-padding-block);
     }
   }
 }

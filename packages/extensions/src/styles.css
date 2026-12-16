@@ -41,6 +41,16 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list + .prosemirror-flat-list, .list-content > .prosemirror-flat-list) {
     margin-block-start: var(--editor-list-item-gap, var(--editor-block-gap));
   }
+  /* Flat items of another kind start a list of their own, --editor-list-kind-gap on (unset, as the next item). */
+  :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where(
+      .prosemirror-flat-list:not([data-list-kind="bullet"]) + [data-list-kind="bullet"],
+      .prosemirror-flat-list:not([data-list-kind="ordered"]) + [data-list-kind="ordered"],
+      .prosemirror-flat-list:not([data-list-kind="task"]) + [data-list-kind="task"],
+      .prosemirror-flat-list:not([data-list-kind="toggle"]) + [data-list-kind="toggle"]
+    ) {
+    margin-block-start: var(--editor-list-kind-gap, var(--editor-list-item-gap, var(--editor-block-gap)));
+  }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
     position: absolute;
     inset-inline-start: 0;
@@ -458,7 +468,7 @@
     height: var(--editor-checklist-size);
     border: var(--editor-checklist-border-width) solid var(--editor-checklist-border);
     border-radius: var(--editor-checklist-radius);
-    cursor: pointer;
+    cursor: var(--editor-checklist-cursor, pointer);
   }
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where([data-checked="true"] [data-slot="checklist-box"], .prosemirror-flat-list[data-list-checked] > .list-marker > [data-slot="checklist-box"]) {
@@ -477,7 +487,7 @@
         --editor-checklist-check-image,
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.7 4.3a1 1 0 0 1 0 1.4l-5.5 5.5a1 1 0 0 1-1.4 0L3.3 8.7a1 1 0 0 1 1.4-1.4l1.8 1.8 4.8-4.8a1 1 0 0 1 1.4 0z'/%3E%3C/svg%3E")
       )
-      center / var(--editor-checklist-check-size) no-repeat;
+      var(--editor-checklist-check-position, center) / var(--editor-checklist-check-size) no-repeat;
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-slot="checklist-text"]) {
     flex: 1;
@@ -488,10 +498,8 @@
     text-decoration: var(--editor-checklist-checked-decoration, line-through);
     opacity: var(--editor-checklist-checked-opacity, 1);
   }
-  @container style(--editor-list-markers: boxed) {
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
-      > :where(.list-marker)::before {
+  @container style(--editor-list-markers: boxed) or style(--editor-list-markers: boxed-bullets) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
       display: block;
       width: var(--editor-list-marker-width);
       text-align: center;
@@ -502,22 +510,15 @@
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker)::before {
       margin-block-start: var(--editor-list-bullet-offset-y, 0px);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
-      font-variant-numeric: var(--editor-list-number-variant);
-    }
-
-    /* A flat list's marker is the box, and its ::before the bullet or number in it. */
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) {
       padding-inline-start: var(--editor-list-indent);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
-      inset-inline-start: var(--editor-block-padding-inline);
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
+      inset-inline-start: calc(var(--editor-block-padding-inline) + var(--editor-list-marker-offset, 0px));
       justify-content: center;
       width: var(--editor-list-marker-width);
     }
-    :where([data-slot="editor-content"]:not([data-unstyled]))
-      :where(.prosemirror-flat-list:is([data-list-kind="bullet"], [data-list-kind="ordered"]))
-      > :where(.list-marker) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="bullet"]) > :where(.list-marker) {
       display: block;
       list-style: none;
     }
@@ -557,6 +558,29 @@
       )
       > :where(.list-marker)::before {
       content: counter(list-item, var(--editor-list-bullet-6, var(--editor-list-bullet-3)));
+    }
+  }
+  @container style(--editor-list-markers: boxed) {
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
+      display: block;
+      width: var(--editor-list-marker-width);
+      text-align: center;
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
+      font-variant-numeric: var(--editor-list-number-variant);
+    }
+    /* A flat list's marker is the box, and its ::before the bullet or number in it. */
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) {
+      padding-inline-start: var(--editor-list-indent);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
+      inset-inline-start: calc(var(--editor-block-padding-inline) + var(--editor-list-marker-offset, 0px));
+      justify-content: center;
+      width: var(--editor-list-marker-width);
+    }
+    :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker) {
+      display: block;
+      list-style: none;
     }
     :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list[data-list-kind="ordered"]) > :where(.list-marker)::before {
       content: counter(editor-list, var(--editor-list-number-1)) ".";
@@ -599,7 +623,6 @@
       > :where(.list-marker)::before {
       content: counter(editor-list, var(--editor-list-number-6, var(--editor-list-number-3))) ".";
     }
-
     /* A to-do block's box sits in a marker's box, its text where an item's is. */
     :where([data-slot="editor-content"]:not([data-unstyled])) :where([data-node="checklist_item"]) {
       gap: 0;

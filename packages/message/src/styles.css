@@ -44,6 +44,12 @@
     + :where(ul, ol, [data-node="checklist_item"]) {
     margin-block-start: var(--editor-list-run-gap, var(--editor-message-block-gap, var(--editor-block-gap)));
   }
+  :where([data-slot="message"])
+    :where([data-slot="editor-content"]:not([data-unstyled]))
+    > :where([data-node="checklist_item"])
+    + :where([data-node="checklist_item"]) {
+    margin-block-start: var(--editor-checklist-run-gap, var(--editor-list-run-gap, var(--editor-message-block-gap, var(--editor-block-gap))));
+  }
 
   /* Code in a line, as the page's unless --editor-message-code-inline-radius, -padding, -background or -font-size say. */
   :where([data-slot="message"]) :where([data-slot="editor-content"]:not([data-unstyled])) :where(:not(pre) > code) {
