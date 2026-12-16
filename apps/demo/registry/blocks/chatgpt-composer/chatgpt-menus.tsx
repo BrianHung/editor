@@ -1,3 +1,4 @@
+import type { SFIconProps } from "sf-symbols-lib/monochrome";
 import { defineAutocomplete } from "@editor-components/autocomplete";
 import { definePlugin, isInCode } from "@editor-components/core";
 import { isSafeURL } from "@editor-components/extensions/link";
@@ -30,7 +31,7 @@ import { SFTablecells } from "sf-symbols-lib/monochrome/SFTablecells";
 import { SFTextDocument } from "sf-symbols-lib/monochrome/SFTextDocument";
 import { AutocompleteMenu, type MenuCompletion, MenuLabel } from "@/components/ui/autocomplete-menu";
 
-type Icon = ComponentType<{ size?: number; className?: string }>;
+type Icon = ComponentType<SFIconProps>;
 
 /**
  * What `@` and `+` offer. A tool becomes a pill beside `+` (one at a time), an app a chip in the

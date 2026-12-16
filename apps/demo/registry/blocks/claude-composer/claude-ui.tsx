@@ -1,9 +1,10 @@
+import type { SFIconProps } from "sf-symbols-lib/monochrome";
 import { Tooltip } from "@base-ui/react/tooltip";
 import { usePortalContainer } from "@editor-components/react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 import { lightDark as ld } from "@/components/ui/style-portal";
 
-export type Icon = ComponentType<{ size?: number; className?: string }>;
+export type Icon = ComponentType<SFIconProps>;
 
 export const TEXT = ld("rgb(0 0 0 / 0.9)", "rgb(255 255 255 / 0.93)");
 export const MUTED = ld("rgb(0 0 0 / 0.6)", "rgb(255 255 255 / 0.57)");
