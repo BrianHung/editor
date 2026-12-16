@@ -458,6 +458,43 @@ export interface CommentsOptions {
   onChange?: ((comments: readonly CommentRange[]) => void) | undefined;
 }
 
+/** What `tr`'s effects make of the comments, in order: `sequence(addComment(a), addComment(b))` adds both. `told` says whether any did. */
+function applyCommentEffects(tr: Transaction, held: Pick<PluginState, "comments" | "cuts" | "journal" | "active">) {
+  let { comments, cuts, journal, active } = held;
+  let told = false;
+  for (const effect of effectsIn(tr)) {
+    if (effect.is(setEffect)) {
+      const loaded = effect.value.map(comment);
+      // Compared by id: an app storing the anchors on every change can load them back in another order.
+      const [was, now] = [anchorsOf(comments), anchorsOf(loaded)];
+      const moved = [...new Set([...was.keys(), ...now.keys()])].filter((id) => {
+        const [a, b] = [was.get(id), now.get(id)];
+        return !a || !b || a.from !== b.from || a.to !== b.to;
+      });
+      if (!moved.length && same(loaded, comments)) continue;
+      comments = loaded;
+      // An anchor loaded where it already was keeps its cuts, and undo keeps what it knows of it; a
+      // moved, new or removed one has neither.
+      cuts = new Map([...cuts].filter(([id]) => !moved.includes(id)));
+      for (const id of moved) journal = forget(journal, id);
+    } else if (effect.is(addEffect)) {
+      const added = comment(effect.value);
+      comments = comments.some((c) => c.id === added.id) ? comments.map((c) => (c.id === added.id ? added : c)) : [...comments, added];
+      cuts = without(cuts, added.id);
+      journal = forget(journal, added.id);
+    } else if (effect.is(removeEffect)) {
+      const removed = effect.value;
+      comments = comments.filter((c) => c.id !== removed);
+      cuts = without(cuts, removed);
+      journal = forget(journal, removed);
+    } else if (effect.is(activeEffect)) {
+      active = effect.value;
+    } else continue;
+    told = true;
+  }
+  return { comments, cuts, journal, active, told };
+}
+
 /**
  * Comment anchors in plugin state, mapped through every transaction. The commented text gets an
  * inline decoration with `data-comment`, its ids in `data-comment-ids`, and `data-active` on the
@@ -489,41 +526,10 @@ export function commentsPlugin(): Plugin<PluginState> {
             restored = true;
           }
         } else journal = record(journal, tr, state, prev.comments, comments);
-        let active = prev.active;
-        // Every effect, in order: `sequence(addComment(a), addComment(b))` adds both.
-        let told = false;
-        for (const effect of effectsIn(tr)) {
-          if (effect.is(setEffect)) {
-            const held = comments;
-            const loaded = effect.value.map(comment);
-            // Compared by id: an app storing the anchors on every change can load them back in another order.
-            const [was, now] = [anchorsOf(held), anchorsOf(loaded)];
-            const moved = [...new Set([...was.keys(), ...now.keys()])].filter((id) => {
-              const [a, b] = [was.get(id), now.get(id)];
-              return !a || !b || a.from !== b.from || a.to !== b.to;
-            });
-            if (!moved.length && same(loaded, held)) continue;
-            comments = loaded;
-            // An anchor loaded where it already was keeps its cuts, and undo keeps what it knows of it; a
-            // moved, new or removed one has neither.
-            cuts = new Map([...cuts].filter(([id]) => !moved.includes(id)));
-            for (const id of moved) journal = forget(journal, id);
-          } else if (effect.is(addEffect)) {
-            const added = comment(effect.value);
-            comments = comments.some((c) => c.id === added.id) ? comments.map((c) => (c.id === added.id ? added : c)) : [...comments, added];
-            cuts = without(cuts, added.id);
-            journal = forget(journal, added.id);
-          } else if (effect.is(removeEffect)) {
-            const removed = effect.value;
-            comments = comments.filter((c) => c.id !== removed);
-            cuts = without(cuts, removed);
-            journal = forget(journal, removed);
-          } else if (effect.is(activeEffect)) {
-            active = effect.value;
-          } else continue;
-          told = true;
-        }
-        if (active && !comments.some((c) => c.id === active)) active = null;
+        const effects = applyCommentEffects(tr, { comments, cuts, journal, active: prev.active });
+        ({ comments, cuts, journal } = effects);
+        const { told } = effects;
+        const active = effects.active && comments.some((c) => c.id === effects.active) ? effects.active : null;
         if (comments === prev.comments && active === prev.active) {
           return tr.docChanged
             ? { ...prev, cuts, journal, decorations: prev.decorations.map(changedMapping(tr), tr.doc) }

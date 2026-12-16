@@ -66,13 +66,8 @@ export interface AiEditProps {
   children?: ReactNode | undefined;
 }
 
-/**
- * Ask AI on a selection: an instruction, typed or picked, goes with the selection's Markdown; the reply
- * streams in under it as a message, and goes in place of the selection, below it, again, or away.
- * Typing filters the edits; Enter on what was typed asks it. Inside an editor whose extension has
- * Markdown rules; put `AiEdit.Trigger` in the toolbar's `actions`.
- */
-function Root({ transport, edits = aiEdits, children }: AiEditProps) {
+/** The menu's session: the selection it edits, the chat about it, and what each choice does to them. */
+function useAiEditSession(transport: AiEditProps["transport"]) {
   const [target, setTarget] = useState<{ view: EditorView; anchor: VirtualAnchor; selection: string } | null>(null);
   const filter = useMenuFilter();
   const { messages, sendMessage, regenerate, setMessages, status, stop, error } = useChat({ transport });
@@ -105,7 +100,17 @@ function Root({ transport, edits = aiEdits, children }: AiEditProps) {
     if (action !== "discard" && target) insertMarkdown(target.view, reply, action);
     close();
   };
-  const asked = messages.length > 0;
+  return { target, filter, messages, status, error, stop, reply, busy, instruction, context, close, ask, act, asked: messages.length > 0 };
+}
+
+/**
+ * Ask AI on a selection: an instruction, typed or picked, goes with the selection's Markdown; the reply
+ * streams in under it as a message, and goes in place of the selection, below it, again, or away.
+ * Typing filters the edits; Enter on what was typed asks it. Inside an editor whose extension has
+ * Markdown rules; put `AiEdit.Trigger` in the toolbar's `actions`.
+ */
+function Root({ transport, edits = aiEdits, children }: AiEditProps) {
+  const { target, filter, status, error, stop, reply, busy, instruction, context, close, ask, act, asked } = useAiEditSession(transport);
   return (
     <AiEditContext.Provider value={context}>
       {children}

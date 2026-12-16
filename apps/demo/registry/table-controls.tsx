@@ -88,15 +88,8 @@ function Placed({ controls, part, axis, children }: { controls: UseTableControls
 const insertBefore: TableLineCommand = (pos, line) => insertTableLine(pos, line, "before");
 const insertAfter: TableLineCommand = (pos, line) => insertTableLine(pos, line, "after");
 
-/**
- * Grips on the hovered table's row and column, each opening a menu with the table's "Header row" and
- * "Header column" switches and what to do to that line, or dragged to move it, and "+" bars to add a row or column at the
- * end: click for one, drag out for several or back in to remove the empty ones; the corner drags rows
- * and columns at once. Needs `defineTable()`. Styled by the --editor-menu-* tokens, the bars by
- * --editor-table-add-*.
- */
-export function TableControls() {
-  const controls = useTableControls();
+/** The menu of the row or column whose grip was clicked: its header switch, then what can be done to it. */
+function LineMenu({ controls }: { controls: UseTableControls }) {
   const { menu, header } = controls;
   const row = menu?.line.axis === "row";
   const actions: { command: TableLineCommand; label: string; icon: EditorIcon }[] = [
@@ -106,6 +99,49 @@ export function TableControls() {
     { command: clearTableLine, label: "Clear contents", icon: EditorIcons.clearFormatting },
     { command: deleteTableLine, label: "Delete", icon: EditorIcons.trash },
   ];
+  return (
+    <EditorMenu open={controls.menuOpen} onOpenChange={controls.setMenuOpen}>
+      <EditorMenuContent anchor={menu?.anchor} aria-label={menu ? `${row ? "Row" : "Column"} ${menu.line.index + 1}` : undefined}>
+        <EditorMenuCheckboxItem
+          indicator="switch"
+          icon={<EditorIcons.table className="size-4" />}
+          checked={!!header?.row}
+          closeOnClick={false}
+          onCheckedChange={() => controls.toggleHeader("row")}
+        >
+          Header row
+        </EditorMenuCheckboxItem>
+        <EditorMenuCheckboxItem
+          indicator="switch"
+          icon={<EditorIcons.table className="size-4" />}
+          checked={!!header?.column}
+          closeOnClick={false}
+          onCheckedChange={() => controls.toggleHeader("column")}
+        >
+          Header column
+        </EditorMenuCheckboxItem>
+        <EditorMenuSeparator />
+        {actions
+          .filter(({ command }) => controls.can(command))
+          .map(({ command, label, icon: Icon }) => (
+            <EditorMenuItem key={label} icon={<Icon className="size-4" />} onClick={() => controls.run(command)}>
+              {label}
+            </EditorMenuItem>
+          ))}
+      </EditorMenuContent>
+    </EditorMenu>
+  );
+}
+
+/**
+ * Grips on the hovered table's row and column, each opening a menu with the table's "Header row" and
+ * "Header column" switches and what to do to that line, or dragged to move it, and "+" bars to add a row or column at the
+ * end: click for one, drag out for several or back in to remove the empty ones; the corner drags rows
+ * and columns at once. Needs `defineTable()`. Styled by the --editor-menu-* tokens, the bars by
+ * --editor-table-add-*.
+ */
+export function TableControls() {
+  const controls = useTableControls();
   return (
     <>
       <Parts.Root value={controls}>
@@ -163,36 +199,7 @@ export function TableControls() {
         </Placed>
         <DropLine controls={controls} />
       </Parts.Root>
-      <EditorMenu open={controls.menuOpen} onOpenChange={controls.setMenuOpen}>
-        <EditorMenuContent anchor={menu?.anchor} aria-label={menu ? `${row ? "Row" : "Column"} ${menu.line.index + 1}` : undefined}>
-          <EditorMenuCheckboxItem
-            indicator="switch"
-            icon={<EditorIcons.table className="size-4" />}
-            checked={!!header?.row}
-            closeOnClick={false}
-            onCheckedChange={() => controls.toggleHeader("row")}
-          >
-            Header row
-          </EditorMenuCheckboxItem>
-          <EditorMenuCheckboxItem
-            indicator="switch"
-            icon={<EditorIcons.table className="size-4" />}
-            checked={!!header?.column}
-            closeOnClick={false}
-            onCheckedChange={() => controls.toggleHeader("column")}
-          >
-            Header column
-          </EditorMenuCheckboxItem>
-          <EditorMenuSeparator />
-          {actions
-            .filter(({ command }) => controls.can(command))
-            .map(({ command, label, icon: Icon }) => (
-              <EditorMenuItem key={label} icon={<Icon className="size-4" />} onClick={() => controls.run(command)}>
-                {label}
-              </EditorMenuItem>
-            ))}
-        </EditorMenuContent>
-      </EditorMenu>
+      <LineMenu controls={controls} />
     </>
   );
 }

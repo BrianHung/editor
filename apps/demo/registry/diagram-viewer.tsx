@@ -70,6 +70,31 @@ export interface DiagramViewerProps {
 const bar =
   "flex h-7 min-w-7 items-center justify-center rounded-(--editor-diagram-bar-radius) outline-none hover:bg-(--editor-diagram-bar-hover) focus-visible:ring-2 focus-visible:ring-(--editor-accent) disabled:opacity-40";
 
+/** The viewer's bar: zoom out, the zoom (which resets it), zoom in, and close. */
+function ZoomBar({ zoom, zoomTo }: { zoom: number; zoomTo: (next: number) => void }) {
+  return (
+    <Toolbar.Root
+      aria-label="Zoom"
+      data-slot="diagram-viewer-bar"
+      className="-translate-x-1/2 absolute bottom-(--editor-diagram-bar-offset) left-1/2 flex items-center rounded-(--editor-diagram-bar-radius) bg-(--editor-diagram-bar-background) font-editor text-(--editor-diagram-bar-foreground) text-sm"
+    >
+      <Toolbar.Button aria-label="Zoom out" className={bar} disabled={zoom <= diagramZoom.min} onClick={() => zoomTo(zoomDiagram(zoom, -1))}>
+        <EditorIcons.zoomOut aria-hidden className="size-4" />
+      </Toolbar.Button>
+      <Toolbar.Button aria-label="Reset zoom" className={cn(bar, "w-[46px] text-(--editor-diagram-bar-muted) tabular-nums")} onClick={() => zoomTo(1)}>
+        {Math.round(zoom * 100)}%
+      </Toolbar.Button>
+      <Toolbar.Button aria-label="Zoom in" className={bar} disabled={zoom >= diagramZoom.max} onClick={() => zoomTo(zoomDiagram(zoom, 1))}>
+        <EditorIcons.zoomIn aria-hidden className="size-4" />
+      </Toolbar.Button>
+      <Toolbar.Separator className="mx-0.5 h-4 w-px bg-(--editor-diagram-bar-muted) opacity-40" />
+      <Dialog.Close render={<Toolbar.Button aria-label="Close" className={bar} />}>
+        <EditorIcons.collapse aria-hidden className="size-4" />
+      </Dialog.Close>
+    </Toolbar.Root>
+  );
+}
+
 /**
  * A diagram over the page, as large as fits inside `--editor-diagram-inset`: a click zooms in where
  * it lands, and the bar near the bottom zooms out and in by halves, from 50% to 400%, its percentage
@@ -145,25 +170,7 @@ export function DiagramViewer({ diagram, onClose }: DiagramViewerProps) {
               />
             </div>
           </div>
-          <Toolbar.Root
-            aria-label="Zoom"
-            data-slot="diagram-viewer-bar"
-            className="-translate-x-1/2 absolute bottom-(--editor-diagram-bar-offset) left-1/2 flex items-center rounded-(--editor-diagram-bar-radius) bg-(--editor-diagram-bar-background) font-editor text-(--editor-diagram-bar-foreground) text-sm"
-          >
-            <Toolbar.Button aria-label="Zoom out" className={bar} disabled={zoom <= diagramZoom.min} onClick={() => zoomTo(zoomDiagram(zoom, -1))}>
-              <EditorIcons.zoomOut aria-hidden className="size-4" />
-            </Toolbar.Button>
-            <Toolbar.Button aria-label="Reset zoom" className={cn(bar, "w-[46px] text-(--editor-diagram-bar-muted) tabular-nums")} onClick={() => zoomTo(1)}>
-              {Math.round(zoom * 100)}%
-            </Toolbar.Button>
-            <Toolbar.Button aria-label="Zoom in" className={bar} disabled={zoom >= diagramZoom.max} onClick={() => zoomTo(zoomDiagram(zoom, 1))}>
-              <EditorIcons.zoomIn aria-hidden className="size-4" />
-            </Toolbar.Button>
-            <Toolbar.Separator className="mx-0.5 h-4 w-px bg-(--editor-diagram-bar-muted) opacity-40" />
-            <Dialog.Close render={<Toolbar.Button aria-label="Close" className={bar} />}>
-              <EditorIcons.collapse aria-hidden className="size-4" />
-            </Dialog.Close>
-          </Toolbar.Root>
+          <ZoomBar zoom={zoom} zoomTo={zoomTo} />
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
