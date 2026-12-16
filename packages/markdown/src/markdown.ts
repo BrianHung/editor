@@ -305,9 +305,8 @@ function expelFrom(content: Fragment, expels: (mark: Mark) => boolean): Fragment
   // Each text split where its whitespace starts and ends, so a run's edges are pieces of their own.
   const pieces: Node[] = [];
   content.forEach((child) => {
-    if (!child.isText || !child.marks.some(expels)) return void pieces.push(child);
-    const [, ...parts] = /^(\s*)([\s\S]*?)(\s*)$/.exec(child.text ?? "") ?? [];
-    for (const text of parts) if (text) pieces.push(child.type.schema.text(text, child.marks));
+    if (!child.isText || !child.marks.some(expels)) pieces.push(child);
+    else for (const text of /^(\s*)([\s\S]*?)(\s*)$/.exec(child.text ?? "")?.slice(1) ?? []) if (text) pieces.push(child.type.schema.text(text, child.marks));
   });
   const marks = pieces.map((piece) => piece.marks);
   pieces.forEach((piece, start) => {

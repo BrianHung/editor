@@ -14,7 +14,32 @@ import { asMarkdownKeeps, lineDifference, pageExtension } from "./page";
 const markdown = markdownOf(createState(pageExtension));
 const { schema } = markdown;
 
-const PIECES = ["a", "bc", " ", "  ", "*", "**", "_", "~~", ":::", "::::x", "$", "5", "1.", "- ", "# ", ">", "\\", "`", "[x]", "<u>", "&amp;", "|", "http://a.b", "é"];
+const PIECES = [
+  "a",
+  "bc",
+  " ",
+  "  ",
+  "*",
+  "**",
+  "_",
+  "~~",
+  ":::",
+  "::::x",
+  "$",
+  "5",
+  "1.",
+  "- ",
+  "# ",
+  ">",
+  "\\",
+  "`",
+  "[x]",
+  "<u>",
+  "&amp;",
+  "|",
+  "http://a.b",
+  "é",
+];
 const MARKS = ["strong", "em", "strike", "code", "underline", "link", "subscript", "superscript"].filter((name) => schema.marks[name]);
 const KINDS = ["text", "text", "text", "text", "math", "break"];
 
@@ -47,10 +72,14 @@ function inline(schema: Schema, actions: Action[]): Node[] {
 function lines(content: Node[]): Node[] {
   const { nodes } = schema;
   const p = (...children: Node[]) => nodes.paragraph!.create(null, children);
-  const cell = (type: "table_header" | "table_cell", children: Node[]) => nodes[type]!.createAndFill(null, children) ?? nodes[type]!.create(null, p(...children));
+  const cell = (type: "table_header" | "table_cell", children: Node[]) =>
+    nodes[type]!.createAndFill(null, children) ?? nodes[type]!.create(null, p(...children));
   return [
     p(...content),
-    nodes.heading!.create({ level: 2 }, content.filter((node) => node.type.name !== "hard_break")),
+    nodes.heading!.create(
+      { level: 2 },
+      content.filter((node) => node.type.name !== "hard_break"),
+    ),
     nodes.table!.create(null, [nodes.table_row!.create(null, cell("table_header", content)), nodes.table_row!.create(null, cell("table_cell", content))]),
     nodes.list!.create({ kind: "toggle" }, [p(...content), p(...content)]),
     nodes.column_list!.create(null, [nodes.column!.create(null, p(...content)), nodes.column!.create(null, p(...content))]),

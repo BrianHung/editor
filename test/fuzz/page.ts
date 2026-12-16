@@ -553,7 +553,7 @@ function editAround(editor: Editor, a: number, b: number, c: number) {
   );
   if (!target) return;
   const end = b < 0.5 ? target.from : target.to;
-  const pos = Math.min(state.doc.content.size, Math.max(0, end + Math.floor(b * 6) % 3 - 1));
+  const pos = Math.min(state.doc.content.size, Math.max(0, end + (Math.floor(b * 6) % 3) - 1));
   view.dispatch(state.tr.setSelection(Selection.near(state.doc.resolve(pos))));
   if (c < 0.5) return editor.type(pick(TEXTS, c * 2)!);
   return press(view, c < 0.75 ? "Backspace" : "Delete");
