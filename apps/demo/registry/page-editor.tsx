@@ -199,28 +199,25 @@ export function definePage({
   blockIds = true,
   blockSelection = true,
   title,
-  quoteTrigger,
   quoteEnter = "leave",
-  lists,
   codeBlock,
   blockKeys,
   math,
-  history,
   palette = defaultPalette,
+  // quoteTrigger, lists and history, as the basic extension takes them.
+  ...basic
 }: PageOptions = {}) {
   return union(
     // Colors pasted from other apps become the palette's nearest; copied, they're written out for apps without its CSS.
     defineBasicExtension({
-      quoteTrigger,
+      ...basic,
       quoteEnter,
-      lists,
       // A new code block starts in the language picked last, as Notion's do.
       codeBlock: { defaultLanguage: lastCodeLanguage, ...codeBlock },
       // Tab nests a block in the one above it, a toggle, quote or list, as Notion's does.
       blockKeys: { tabNests: true, ...blockKeys },
       color: { paste: matchPalette(palette), blocks: ["paragraph", "heading"] },
       clipboard: { colors: { palette, scheme: "light" } },
-      history,
     }),
     // The page's grid, which a style's --editor-page-* tokens size, and its settings on the doc.
     definePageAttrs(),
