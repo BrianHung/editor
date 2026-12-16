@@ -25,6 +25,7 @@ import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
 import { keepFocus, useMergedRef } from "@editor-components/react";
+import { composerScopedTokens } from "@editor-components/react/tokens";
 import { type ComponentProps, type ComponentRef, forwardRef, type ReactElement, type ReactNode, useContext, useRef, useState } from "react";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
 import { scopedTokens } from "@/components/ui/editor-menu";
@@ -132,64 +133,8 @@ export interface MessageComposerProps extends ComponentProps<typeof ComposerPrim
  * layout to select. The link popover and the `:` emoji menu are built in, and every menu inside opens
  * against `menuAnchor`.
  */
-/**
- * The text's tokens the box can set for itself, as --editor-composer-h1-size: what is typed is
- * often drawn smaller and closer than a page's text.
- */
-const COMPOSER_SCOPED_TOKENS = [
-  "h1-size",
-  "h2-size",
-  "h3-size",
-  "h1-line-height",
-  "heading-line-height",
-  "h1-weight",
-  "h2-weight",
-  "h3-weight",
-  "heading-weight",
-  "h1-margin-start",
-  "h2-margin-start",
-  "h3-margin-start",
-  "heading-margin-end",
-  "list-indent",
-  "list-item-gap",
-  "list-run-gap",
-  "quote-border",
-  "quote-foreground",
-  "quote-padding",
-  "code-inline-background",
-  "code-inline-font-size",
-  "code-inline-padding",
-  "code-inline-radius",
-  "code-block-background",
-  "code-block-foreground",
-  "code-block-radius",
-  "code-block-font-size",
-  "code-block-line-height",
-  "code-block-padding-block",
-  "code-block-padding-inline",
-  "code-block-margin-block",
-  "code-block-margin-inline-end",
-  "code-block-first-margin-start",
-  "code-text",
-  "code-text-line-height",
-  "code-comment",
-  "code-comment-font-style",
-  "code-keyword",
-  "code-operator",
-  "code-punctuation",
-  "code-string",
-  "code-regex",
-  "code-number",
-  "code-constant",
-  "code-function",
-  "code-type",
-  "code-variable",
-  "code-property",
-  "code-attribute",
-  "code-tag",
-];
 // A list's items keep a little air, unless a style says otherwise.
-const composerScope = scopedTokens(["composer"], COMPOSER_SCOPED_TOKENS, { "list-item-gap": "0.125rem" });
+const composerScope = scopedTokens(["composer"], composerScopedTokens, { "list-item-gap": "0.125rem" });
 
 const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComposerProps>(function Root(
   { className, menuSide = "top", emoji = true, docked, style, children, ...props },

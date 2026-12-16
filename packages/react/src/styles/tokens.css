@@ -1,8 +1,7 @@
-/*
- * The editor's style, as component tokens. Every part reads these; set any of them on an ancestor
- * (or :root) to restyle it. Defaults follow the light or dark color scheme. Every token is in the
- * `editor-components.tokens` layer, so one you set yourself, on :root or closer, wins.
- */
+/* Generated from tokens.ts by `npm run gen:tokens -w @editor-components/react`; edit that file, not
+   this one. The editor's style, as component tokens. Every part reads these; set any of them on an
+   ancestor (or :root) to restyle it. Defaults follow the light or dark color scheme. Every token is
+   in the `editor-components.tokens` layer, so one you set yourself, on :root or closer, wins. */
 @layer editor-components.tokens,
   editor-components.base,
   editor-components.toc,
@@ -29,11 +28,12 @@
     /* The text */
     --editor-foreground: light-dark(#171717, #fafafa);
     --editor-muted: light-dark(#737373, #a3a3a3);
-    /* Unset, with a fallback: --editor-placeholder (to --editor-muted), the hint in an empty block, an
-       empty toggle and a caption. It fades by its color alone, never by opacity. */
+    /* Unset, with a fallback: --editor-placeholder (to --editor-muted), the hint in an empty block,
+       an empty toggle and a caption. It fades by its color alone, never by opacity. */
     --editor-accent: light-dark(#2563eb, #60a5fa);
-    /* Unset, with a fallback: --editor-focus-ring, a focused control's ring, a box-shadow: shadcn's 3px
-       in its --ring, darkened toward --editor-foreground so it holds 3:1 with no border beside it */
+    /* Unset, with a fallback: --editor-focus-ring, a focused control's ring, a box-shadow: shadcn's
+       3px in its --ring, darkened toward --editor-foreground so it holds 3:1 with no border beside
+       it */
     /* An error's text: a diagram that doesn't parse */
     --editor-error: light-dark(#b91c1c, #f87171);
     --editor-link: currentColor;
@@ -46,7 +46,8 @@
     /* Commented text (@editor-components/comments), and the comment that is open */
     --editor-comment-background: light-dark(rgb(234 179 8 / 0.2), rgb(250 204 21 / 0.16));
     --editor-comment-active-background: light-dark(rgb(234 179 8 / 0.42), rgb(250 204 21 / 0.34));
-    /* A line under commented text, as a border (`2px solid …`), and the room between it and the text */
+    /* A line under commented text, as a border (`2px solid …`), and the room between it and the
+       text */
     --editor-comment-underline: none;
     --editor-comment-underline-offset: 0;
     /* Suggested edits (the "suggest" mode): inserted text, and deleted text, struck through */
@@ -56,39 +57,42 @@
     --editor-border: light-dark(#e5e5e5, #2e2e2e);
     --editor-code-background: light-dark(#f5f5f5, #262626);
     --editor-code-foreground: currentColor;
-    /* Code in a line: around its text, and its corners. Unset: --editor-code-inline-line-height (inherits the text's)
-       and --editor-code-inline-font-size (0.85em) */
+    /* Code in a line: around its text, and its corners. Unset: --editor-code-inline-line-height
+       (inherits the text's) and --editor-code-inline-font-size (0.85em) */
     --editor-code-inline-padding: 0.1em 0.3em;
     --editor-code-inline-radius: 0.25em;
     /* A code block: around its code, above and below and at the sides. Unset, with fallbacks:
-       --editor-code-block-background (to --editor-code-background), --editor-code-block-foreground (the
-       text's), --editor-code-block-radius (to
-       --editor-radius), --editor-code-tab-size, a tab's width (the page's), --editor-code-block-font-size
-       (0.85em) and -line-height (the text's), and --editor-code-block-margin-block, the room around a
-       block at the top level (the boxes'; a captioned block is a figure, and keeps them) */
+       --editor-code-block-background (to --editor-code-background), --editor-code-block-foreground
+       (the text's), --editor-code-block-radius (to --editor-radius), --editor-code-tab-size, a
+       tab's width (the page's), --editor-code-block-font-size (0.85em) and -line-height (the
+       text's), and --editor-code-block-margin-block, the room around a block at the top level (the
+       boxes'; a captioned block is a figure, and keeps them) */
     --editor-code-block-padding-block: 1rem;
     --editor-code-block-padding-inline: 1rem;
-    /* How a code block's lines break until it is set to wrap (Wrap code): pre scrolls them sideways,
-       pre-wrap wraps them */
+    /* How a code block's lines break until it is set to wrap (Wrap code): pre scrolls them
+       sideways, pre-wrap wraps them */
     --editor-code-white-space: pre;
-    /* A code block's header: its row, and so each action's square button; where it sits in the block,
-       the room between its buttons, and how much it adds above the code's padding (0px sets it in the
-       padding): here the code starts just under the row, which shows only on hover. Unset, with a fallback:
-       --editor-code-header-active-foreground, a hovered or pressed button's color (to --editor-foreground) */
+    /* A code block's header: its row, and so each action's square button; where it sits in the
+       block, the room between its buttons, and how much it adds above the code's padding (0px sets
+       it in the padding): here the code starts just under the row, which shows only on hover.
+       Unset, with a fallback: --editor-code-header-active-foreground, a hovered or pressed button's
+       color (to --editor-foreground) */
     --editor-code-header-height: 1.5rem;
     --editor-code-header-inset: 0.375rem 0.375rem auto;
     --editor-code-header-gap: 0px;
     --editor-code-header-space: 0.875rem;
     --editor-code-header-hover: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
-    /* A code block's Delete, after a rule, at the end of its header: hidden unless a style shows it (flex) */
+    /* A code block's Delete, after a rule, at the end of its header: hidden unless a style shows it
+       (flex) */
     --editor-code-delete-display: none;
     /* Unset, with a fallback: --editor-code-separator, the rule before Delete (to --editor-border) */
-    /* A code block's line numbers (defineCodeBlockViews({ lineNumbers })): hidden unless a style shows them (block),
-       and the room between them and the code. Unset, with a fallback: their color,
-       --editor-code-line-number-foreground (to --editor-muted) */
+    /* A code block's line numbers (defineCodeBlockViews({ lineNumbers })): hidden unless a style
+       shows them (block), and the room between them and the code. Unset, with a fallback: their
+       color, --editor-code-line-number-foreground (to --editor-muted) */
     --editor-code-line-numbers-display: none;
     --editor-code-gutter-gap: 1rem;
-    /* An expanded diagram, over the page: the backdrop, the room around it, and the zoom bar near the bottom */
+    /* An expanded diagram, over the page: the backdrop, the room around it, and the zoom bar near
+       the bottom */
     --editor-diagram-backdrop: rgb(15 15 15 / 0.8);
     --editor-diagram-inset: 32px;
     --editor-diagram-bar-offset: 30px;
@@ -97,18 +101,19 @@
     --editor-diagram-bar-muted: rgb(255 255 255 / 0.5);
     --editor-diagram-bar-hover: rgb(255 255 255 / 0.1);
     --editor-diagram-bar-radius: 4px;
-    /* A code block's caption, under it. Unset, with a fallback: --editor-code-caption-foreground (to --editor-muted) */
+    /* A code block's caption, under it. Unset, with a fallback: --editor-code-caption-foreground
+       (to --editor-muted) */
     --editor-code-caption-padding: 0.375rem 0 0.375rem 0.125rem;
     --editor-code-caption-font-size: 0.875em;
     --editor-code-caption-line-height: 1.4;
-    /* A quote: around its text, inside its rule. Unset, with fallbacks: --editor-quote-border, its rule
-       (3px solid currentColor), and --editor-quote-foreground, its text's color (the page's) */
+    /* A quote: around its text, inside its rule. Unset, with fallbacks: --editor-quote-border, its
+       rule (3px solid currentColor), and --editor-quote-foreground, its text's color (the page's) */
     --editor-quote-padding: 0 0 0 0.9em;
     /* A divider: the room above and below its line. Unset, with a fallback: the line's color,
        --editor-divider (to --editor-border) */
     --editor-divider-margin-block: 0.75rem;
-    /* Callouts, from defineCallout: around the icon and the text, between them, and the text's own room;
-       the icon's box (auto: as its glyph), and how far down it sits. Unset, with fallbacks:
+    /* Callouts, from defineCallout: around the icon and the text, between them, and the text's own
+       room; the icon's box (auto: as its glyph), and how far down it sits. Unset, with fallbacks:
        --editor-callout-background (to --editor-code-background), --editor-callout-border (none),
        --editor-callout-radius (to --editor-radius) and --editor-callout-icon-font-size (the text's) */
     --editor-callout-padding: 1rem;
@@ -116,7 +121,8 @@
     --editor-callout-body-padding: 0px;
     --editor-callout-icon-size: auto;
     --editor-callout-icon-offset-y: 0px;
-    /* Code's colors, with @editor-components/code-highlights' cssVariablesTheme; Pierre Light and Dark */
+    /* Code's colors, with @editor-components/code-highlights' cssVariablesTheme; Pierre Light and
+       Dark */
     --editor-code-text: currentColor;
     --editor-code-comment: #737373;
     --editor-code-keyword: light-dark(#d32a61, #ff678d);
@@ -128,7 +134,8 @@
     --editor-code-constant: light-dark(#d5a910, #ffd452);
     --editor-code-function: light-dark(#693acf, #9d6afb);
     --editor-code-type: light-dark(#a631be, #d568ea);
-    /* Unset, with a fallback: --editor-code-class, a class where one is named or made, `class Foo` and `new Foo` (to --editor-code-type) */
+    /* Unset, with a fallback: --editor-code-class, a class where one is named or made, `class Foo`
+       and `new Foo` (to --editor-code-type) */
     --editor-code-variable: light-dark(#d47628, #ffa359);
     --editor-code-property: light-dark(#d47628, #ffa359);
     --editor-code-attribute: light-dark(#18a46c, #60d199);
@@ -142,15 +149,16 @@
     /* The text's spacing between letters: initial unsets it, so the text keeps its surroundings' */
     --editor-letter-spacing: normal;
     --editor-block-gap: 0.125rem;
-    /* Around a line block's text (a paragraph, a heading, a to-do) at the top level: above and below it,
-       and at its sides. A box (code, a quote, a callout, a divider, a picture, an embed) keeps them
-       outside its edges, so they line up with the text around it; a list only before its markers, so
-       its lines run to the column's end; and a table takes neither. Unset, with
-       a fallback: --editor-box-margin-inline, a box's room at its sides (to the text's; 0px sets boxes
-       at the column's edges) */
+    /* Around a line block's text (a paragraph, a heading, a to-do) at the top level: above and
+       below it, and at its sides. A box (code, a quote, a callout, a divider, a picture, an embed)
+       keeps them outside its edges, so they line up with the text around it; a list only before its
+       markers, so its lines run to the column's end; and a table takes neither. Unset, with a
+       fallback: --editor-box-margin-inline, a box's room at its sides (to the text's; 0px sets
+       boxes at the column's edges) */
     --editor-block-padding-block: 0px;
     --editor-block-padding-inline: 0px;
-    /* Headings' sizes. Unset, with a fallback: --editor-h1-line-height (to --editor-heading-line-height) */
+    /* Headings' sizes. Unset, with a fallback: --editor-h1-line-height (to
+       --editor-heading-line-height) */
     --editor-h1-size: 1.875em;
     --editor-h2-size: 1.5em;
     --editor-h3-size: 1.25em;
@@ -160,8 +168,8 @@
     --editor-heading-weight: 600;
     --editor-heading-line-height: 1.25;
     /* The room above a heading, outside it, in its own size. Unset, with fallbacks: a top-level
-       heading's room above its text, --editor-h1-padding-start to -h6- (to --editor-block-padding-block),
-       and --editor-heading-letter-spacing (to the text's, inherited) */
+       heading's room above its text, --editor-h1-padding-start to -h6- (to
+       --editor-block-padding-block), and --editor-heading-letter-spacing (to the text's, inherited) */
     --editor-h1-margin-start: 1.4em;
     --editor-h2-margin-start: 1.2em;
     --editor-h3-margin-start: 1em;
@@ -169,7 +177,8 @@
     --editor-h5-margin-start: 1em;
     --editor-h6-margin-start: 1em;
     --editor-radius: 6px;
-    /* The gap cursor, between blocks that hold no text. Unset, with a fallback: --editor-gap-cursor-color, to the text's color */
+    /* The gap cursor, between blocks that hold no text. Unset, with a fallback:
+       --editor-gap-cursor-color, to the text's color */
     --editor-gap-cursor-width: 20px;
     --editor-gap-cursor-thickness: 1px;
     /* Where a drag will drop: a line between blocks, and the drop cursor in text. Unset, with a
@@ -198,8 +207,8 @@
     --editor-list-number-2: lower-alpha;
     --editor-list-number-3: lower-roman;
     --editor-list-number-variant: normal;
-    /* Above and below each line of a list item, its marker's too; and the room a run of lists and to-dos
-       adds at its ends, past its first and last lines'. */
+    /* Above and below each line of a list item, its marker's too; and the room a run of lists and
+       to-dos adds at its ends, past its first and last lines'. */
     --editor-list-item-padding-block: 0px;
     --editor-list-run-padding: 0px;
     /* Markers in a box this wide, where --editor-list-markers is `boxed`: each (a to-do's box too)
@@ -207,11 +216,12 @@
        --editor-list-markers, the browser's own markers; bullets in --editor-list-bullet-font (the
        text's), moved --editor-list-bullet-offset-y (0px) down. */
     --editor-list-marker-width: 24px;
-    /* To-dos: the box's size, border and corners, and the room between it and the text; then the check
-       on a checked box, its color, the glyph's size in the box, and its display (none draws no check).
-       Unset, with fallbacks: a checked box's fill and border, --editor-checklist-checked-background (to
-       --editor-accent), the glyph, --editor-checklist-check-image (a mask: @editor-components/extensions/styles.css's tick), and a
-       to-do's room above and below at the top level, --editor-checklist-padding-block (to
+    /* To-dos: the box's size, border and corners, and the room between it and the text; then the
+       check on a checked box, its color, the glyph's size in the box, and its display (none draws
+       no check). Unset, with fallbacks: a checked box's fill and border,
+       --editor-checklist-checked-background (to --editor-accent), the glyph,
+       --editor-checklist-check-image (a mask: @editor-components/extensions/styles.css's tick), and
+       a to-do's room above and below at the top level, --editor-checklist-padding-block (to
        --editor-block-padding-block) */
     --editor-checklist-size: 1em;
     --editor-checklist-border-width: 1.5px;
@@ -223,8 +233,8 @@
     --editor-checklist-check: #fff;
     --editor-checklist-check-size: 100%;
     --editor-checklist-check-display: block;
-    /* Toggles: the arrow before a toggle's first line, and the line in an empty one; and how much further
-       in than its heading's text a toggle heading's blocks sit */
+    /* Toggles: the arrow before a toggle's first line, and the line in an empty one; and how much
+       further in than its heading's text a toggle heading's blocks sit */
     --editor-toggle-indent: 1.6em;
     --editor-toggle-heading-indent: 0px;
     --editor-toggle-size: 1.25rem;
@@ -233,19 +243,21 @@
     /* How far the arrow is moved down from the middle of the summary's first line */
     --editor-toggle-offset-y: 0px;
     --editor-toggle-radius: 4px;
-    /* Unset, with a fallback: --editor-toggle-list-gap, the room between a toggle list's arrow and its text
-       (--editor-toggle-gap, as a toggle heading's) */
-    /* Unset, with a fallback: --editor-toggle-body-padding-block, above and below each line inside an open
-       toggle, under its summary (--editor-list-item-padding-block, as an item's lines) */
-    /* Unset, with a fallback: --editor-toggle-body-offset, how much further an open toggle's body starts from its
-       summary than their lines' padding sets, negative to bring it closer (0px) */
+    /* Unset, with a fallback: --editor-toggle-list-gap, the room between a toggle list's arrow and
+       its text (--editor-toggle-gap, as a toggle heading's) */
+    /* Unset, with a fallback: --editor-toggle-body-padding-block, above and below each line inside
+       an open toggle, under its summary (--editor-list-item-padding-block, as an item's lines) */
+    /* Unset, with a fallback: --editor-toggle-body-offset, how much further an open toggle's body
+       starts from its summary than their lines' padding sets, negative to bring it closer (0px) */
     --editor-toggle-foreground: currentColor;
-    /* Unset, with a fallback: --editor-toggle-empty-foreground, the arrow of a toggle with nothing inside (--editor-toggle-foreground) */
+    /* Unset, with a fallback: --editor-toggle-empty-foreground, the arrow of a toggle with nothing
+       inside (--editor-toggle-foreground) */
     --editor-toggle-hover-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
     --editor-toggle-hover-duration: 20ms;
     --editor-toggle-duration: 150ms;
     --editor-toggle-easing: cubic-bezier(0.23, 1, 0.32, 1);
-    /* Unset, with a fallback: --editor-toggle-placeholder, what an empty open toggle says, as a CSS string */
+    /* Unset, with a fallback: --editor-toggle-placeholder, what an empty open toggle says, as a CSS
+       string */
     --editor-toggle-placeholder-padding: 0.125rem;
     /* Media blocks (images, videos, embeds), from @editor-components/media */
     --editor-media-radius: 2px;
@@ -259,12 +271,15 @@
     --editor-media-handle-border: rgb(255 255 255 / 0.9);
     --editor-media-caption-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
     --editor-media-caption-size: 0.875em;
-    /* Unset, with a fallback: --editor-media-placeholder-icon, the empty block's icon (to its foreground) */
-    /* An image whose source didn't load: the panel in its place, its words, and its height without a known shape */
+    /* Unset, with a fallback: --editor-media-placeholder-icon, the empty block's icon (to its
+       foreground) */
+    /* An image whose source didn't load: the panel in its place, its words, and its height without
+       a known shape */
     --editor-media-error-background: light-dark(rgb(55 53 47 / 0.04), rgb(255 255 255 / 0.03));
     --editor-media-error-foreground: light-dark(rgb(120 119 116), rgb(173 169 163));
     --editor-media-error-min-height: 10rem;
-    /* Unset, with fallbacks: --editor-media-error-icon, its icon (to its words' color); --editor-media-error-source-foreground, the host (to its words' color) */
+    /* Unset, with fallbacks: --editor-media-error-icon, its icon (to its words' color);
+       --editor-media-error-source-foreground, the host (to its words' color) */
     /* The picker under an empty block: its tabs, the panel under them, a link field and the buttons */
     --editor-media-picker-padding: 0.5rem;
     --editor-media-picker-gap: 0.5rem;
@@ -285,10 +300,11 @@
        --editor-media-upload-border (to --editor-menu-border), --editor-media-tab-foreground and
        --editor-media-hint-foreground (to --editor-menu-muted), --editor-media-button-radius (to
        --editor-menu-item-radius), --editor-media-field-background (the menu's highlight at 40%),
-       -shadow (a 1px ring in --editor-menu-border), -focus-shadow (a 1px ring in --editor-accent) and
-       -placeholder (to --editor-menu-muted), --editor-media-primary-background (to --editor-accent)
-       and -hover-background (it, 12% darker) */
-    /* Files, from @editor-components/media: a row with the file's icon, name and size, and its upload */
+       -shadow (a 1px ring in --editor-menu-border), -focus-shadow (a 1px ring in --editor-accent)
+       and -placeholder (to --editor-menu-muted), --editor-media-primary-background (to
+       --editor-accent) and -hover-background (it, 12% darker) */
+    /* Files, from @editor-components/media: a row with the file's icon, name and size, and its
+       upload */
     --editor-file-padding: 6px;
     --editor-file-row-height: 28px;
     --editor-file-radius: 4px;
@@ -299,18 +315,19 @@
     --editor-file-size-font-size: 12px;
     --editor-file-error-foreground: light-dark(rgb(205 60 58), rgb(230 91 85));
     --editor-file-progress-track: light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.09));
-    /* Unset, with fallbacks: --editor-file-progress-fill (to --editor-accent) and --editor-file-icon,
-       the row's icon (to its text's color) */
-    /* Embeds, from @editor-components/embed. Unset, with a fallback: --editor-embed-background, under
-       the frame until its page paints (to --editor-media-background) */
-    /* Bookmarks, from @editor-components/embed. Unset, with a fallback: --editor-bookmark-loading-foreground,
-       the title while fetchBookmark looks it up (to --editor-muted) */
+    /* Unset, with fallbacks: --editor-file-progress-fill (to --editor-accent) and
+       --editor-file-icon, the row's icon (to its text's color) */
+    /* Embeds, from @editor-components/embed. Unset, with a fallback: --editor-embed-background,
+       under the frame until its page paints (to --editor-media-background) */
+    /* Bookmarks, from @editor-components/embed. Unset, with a fallback:
+       --editor-bookmark-loading-foreground, the title while fetchBookmark looks it up (to
+       --editor-muted) */
     --editor-bookmark-border: light-dark(rgb(55 53 47 / 0.16), rgb(255 255 235 / 0.1));
     --editor-bookmark-radius: 10px;
     --editor-bookmark-hover-background: light-dark(rgb(55 53 47 / 0.03), rgb(255 255 255 / 0.03));
-    /* A page's grid, from @editor-components/page: the text column and the gutters at the page's edges.
-       The text column is the whole element until a style sets them. Unset, with a fallback: how wide a
-       "wide" block is, --editor-page-wide-width (to the text column) */
+    /* A page's grid, from @editor-components/page: the text column and the gutters at the page's
+       edges. The text column is the whole element until a style sets them. Unset, with a fallback:
+       how wide a "wide" block is, --editor-page-wide-width (to the text column) */
     --editor-page-content-width: 100%;
     --editor-page-gutter: 0px;
     /* The room between a page's blocks: its --editor-block-gap */
@@ -318,8 +335,9 @@
     /* A page's settings and header, from @editor-components/page: the serif typeface, small text's
        size, the title, the cover's height, the icon's size, and without a cover, the room above the
        header's buttons. Unset, with fallbacks: the mono typeface, --editor-page-font-mono (to
-       --editor-font-mono), how far the icon sits over a cover, --editor-page-icon-overlap (54% of its
-       size), and the room above an icon without one, --editor-page-icon-padding (to the buttons') */
+       --editor-font-mono), how far the icon sits over a cover, --editor-page-icon-overlap (54% of
+       its size), and the room above an icon without one, --editor-page-icon-padding (to the
+       buttons') */
     --editor-page-font-serif: ui-serif, Georgia, Cambria, serif;
     --editor-page-small-font-size: 0.875rem;
     --editor-page-title-size: 2.5rem;
@@ -327,8 +345,9 @@
     --editor-page-cover-height: 30vh;
     --editor-page-icon-size: 78px;
     --editor-page-header-padding: 80px;
-    /* Tables (base.css draws prosemirror-tables' nodes; @editor-components/table adds the rest): as wide as the text (each column at least its width), and
-       on a page, in the text column; a style lets them reach the page's edges with the breakout lines and insets */
+    /* Tables (base.css draws prosemirror-tables' nodes; @editor-components/table adds the rest): as
+       wide as the text (each column at least its width), and on a page, in the text column; a style
+       lets them reach the page's edges with the breakout lines and insets */
     --editor-table-width: 100%;
     --editor-table-column-width: 100px;
     --editor-table-cell-padding: 0.25rem 0.5rem;
@@ -339,11 +358,12 @@
     --editor-table-breakout-end: content-end;
     --editor-table-breakout-inset-start: 0px;
     --editor-table-breakout-inset-end: 0px;
-    /* Header cells, and the header row while it stays in view over a long table; opaque, as rows pass
-       under it. Unset, with a fallback: the line under it then, --editor-table-header-stuck-shadow (a
-       1px rule in --editor-border). Selected cells: unset, with a fallback, --editor-table-selection (to
-       --editor-block-selection); around the selected range, --editor-table-selection-outline (to
-       transparent), --editor-table-selection-outline-width (to 2px) */
+    /* Header cells, and the header row while it stays in view over a long table; opaque, as rows
+       pass under it. Unset, with a fallback: the line under it then,
+       --editor-table-header-stuck-shadow (a 1px rule in --editor-border). Selected cells: unset,
+       with a fallback, --editor-table-selection (to --editor-block-selection); around the selected
+       range, --editor-table-selection-outline (to transparent),
+       --editor-table-selection-outline-width (to 2px) */
     --editor-table-header-background: light-dark(#fafafa, #1f1f1f);
     --editor-table-header-foreground: inherit;
     --editor-table-header-font-weight: 600;
@@ -364,28 +384,32 @@
     --editor-heading-scroll-margin: 4rem;
     --editor-outline-line-glow: none;
     /* Unset, with fallbacks: --editor-toc-foreground (to --editor-muted) and -hover (to
-       --editor-menu-highlight); --editor-outline-line (to --editor-placeholder, then --editor-muted),
-       -line-active (to --editor-foreground), -background, -shadow and -radius (to the menu's),
-       -foreground (to --editor-muted), -hover-foreground (to --editor-foreground) and
+       --editor-menu-highlight); --editor-outline-line (to --editor-placeholder, then
+       --editor-muted), -line-active (to --editor-foreground), -background, -shadow and -radius (to
+       the menu's), -foreground (to --editor-muted), -hover-foreground (to --editor-foreground) and
        -active-foreground (to --editor-accent) */
-
-    /* A text background's corners (`defineColor`). Its colors are the app's palette: --editor-color-<name> and --editor-background-<name> */
+    /* A text background's corners (`defineColor`). Its colors are the app's palette:
+       --editor-color-<name> and --editor-background-<name> */
     --editor-highlight-radius: 3px;
     /* A block colored whole (`defineColor({ blocks })`): its background's corners */
     --editor-block-background-radius: 6px;
-    /* Selected text while focus is in a popover or menu. Unset, with a fallback: selected text while the
-       editor has focus, --editor-selection-background (the page's own ::selection, or the browser's) */
+    /* Selected text while focus is in a popover or menu. Unset, with a fallback: selected text
+       while the editor has focus, --editor-selection-background (the page's own ::selection, or the
+       browser's) */
     --editor-inactive-selection: light-dark(rgb(35 131 226 / 0.18), rgb(35 131 226 / 0.35));
-    /* Blocks selected as blocks (`defineBlockSelection`), and the box dragged from the margin to select them */
+    /* Blocks selected as blocks (`defineBlockSelection`), and the box dragged from the margin to
+       select them */
     --editor-block-selection: rgb(35 131 226 / 0.14);
     --editor-block-selection-radius: 4px;
-    /* How far inside each selected block its tint stops, so selected blocks keep gaps between them. The
-       gap is painted in --editor-block-selection-gap-color, the page's background: unset, with a fallback, transparent */
+    /* How far inside each selected block its tint stops, so selected blocks keep gaps between them.
+       The gap is painted in --editor-block-selection-gap-color, the page's background: unset, with
+       a fallback, transparent */
     --editor-block-selection-inset: 0px;
-    /* Unset, with fallbacks: --editor-block-selection-outset, how far past each side of a selected block its
-       tint reaches (0px), and --editor-block-selection-clip, a clip-path that trims the tint and the block
-       (none): `inset(2px -4px round 4px)` with a 4px outset is a tint 4px wider than its block on each
-       side, stopping 2px inside it above and below, so selected blocks keep gaps between them */
+    /* Unset, with fallbacks: --editor-block-selection-outset, how far past each side of a selected
+       block its tint reaches (0px), and --editor-block-selection-clip, a clip-path that trims the
+       tint and the block (none): `inset(2px -4px round 4px)` with a 4px outset is a tint 4px wider
+       than its block on each side, stopping 2px inside it above and below, so selected blocks keep
+       gaps between them */
     --editor-block-selection-band: rgb(35 131 226 / 0.1);
     /* Blocks other than the one being written in, in focus mode (`defineFocusMode`) */
     --editor-focus-mode-opacity: 0.3;
@@ -394,8 +418,8 @@
     /* The delimiters `defineMarkdownMarks` shows around marked text. Unset, with a fallback:
        --editor-markdown-marks-color (to --editor-muted) */
     /* Other people's cursors (@editor-components/collaboration): each is in its person's color,
-       --editor-collab-color; their caret's line, the name above it, which fades after they stop moving
-       and shows on hover, and how much of the color tints their selection */
+       --editor-collab-color; their caret's line, the name above it, which fades after they stop
+       moving and shows on hover, and how much of the color tints their selection */
     --editor-collab-caret-width: 2px;
     --editor-collab-label-foreground: #ffffff;
     --editor-collab-label-font-size: 11px;
@@ -405,7 +429,6 @@
     --editor-collab-label-radius: 3px 3px 3px 0;
     --editor-collab-label-transition: opacity 150ms ease;
     --editor-collab-selection-mix: 25%;
-
     /* Menus: `/`, `@`, the bubble toolbar */
     --editor-menu-background: light-dark(#ffffff, #171717);
     --editor-menu-foreground: light-dark(#171717, #fafafa);
@@ -413,12 +436,10 @@
     --editor-menu-border: light-dark(#e5e5e5, #2e2e2e);
     --editor-menu-highlight: light-dark(#f5f5f5, #2a2a2a);
     --editor-menu-highlight-foreground: currentColor;
-    /*
-     * Unset unless a style sets them, each falling back where it is used (a default here would be
-     * this root's value, not a style's): the pointer's highlight, --editor-menu-hover and
-     * --editor-menu-hover-foreground, to the keys' (--editor-menu-highlight, -foreground); and the
-     * keys' row's ring, --editor-menu-highlight-ring, a box-shadow (none).
-     */
+    /* Unset unless a style sets them, each falling back where it is used (a default here would be
+       this root's value, not a style's): the pointer's highlight, --editor-menu-hover and
+       --editor-menu-hover-foreground, to the keys' (--editor-menu-highlight, -foreground); and the
+       keys' row's ring, --editor-menu-highlight-ring, a box-shadow (none). */
     --editor-menu-radius: 10px;
     --editor-menu-item-radius: 6px;
     --editor-menu-shadow: var(--shadow-md, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1));
@@ -426,28 +447,32 @@
     --editor-menu-padding-block: 0.25rem;
     --editor-menu-padding-inline: 0.25rem;
     --editor-menu-width: 20rem;
-    /* From a trigger's chip to its menu, and the menu's edge from the chip's (negative: further left). */
+    /* From a trigger's chip to its menu, and the menu's edge from the chip's (negative: further
+       left). */
     --editor-menu-trigger-gap: 4px;
     --editor-menu-trigger-shift: 0px;
     --editor-menu-font-size: 0.875rem;
     --editor-menu-font-weight: 400;
-    /* An option's line height: with the row's 4px padding, a 28px row. `initial` leaves it the menu's own */
+    /* An option's line height: with the row's 4px padding, a 28px row. `initial` leaves it the
+       menu's own */
     --editor-menu-line-height: 1.25rem;
     --editor-menu-border-width: 1px;
     --editor-menu-icon-size: 2.5rem;
     --editor-menu-icon-background: light-dark(#ffffff, #171717);
     --editor-menu-icon-border: light-dark(#e5e5e5, #2e2e2e);
-    /* How a menu opens: a fade from --editor-menu-scale, over --editor-menu-duration; and how long it
-       takes to go (0ms: at once). Menus a key or a click opens and the `/`, `@` and `:` lists alike. */
+    /* How a menu opens: a fade from --editor-menu-scale, over --editor-menu-duration; and how long
+       it takes to go (0ms: at once). Menus a key or a click opens and the `/`, `@` and `:` lists
+       alike. */
     --editor-menu-duration: 100ms;
     --editor-menu-easing: ease-out;
     --editor-menu-scale: 0.95;
     --editor-menu-exit-duration: 100ms;
     /* Unset, with fallbacks: a long menu's edges fade where there is more to scroll by
-       --editor-menu-scroll-fade (the fade's length; none when unset), -mode (`edge`, growing over the
-       first length of scroll from each end, or `progress`, trading off along the whole scroll) and -curve
-       (`linear` or `ease`) */
-    /* Unset, with a fallback: --editor-menu-origin, where a menu grows from (to the side it opens from); `center` grows it from its middle */
+       --editor-menu-scroll-fade (the fade's length; none when unset), -mode (`edge`, growing over
+       the first length of scroll from each end, or `progress`, trading off along the whole scroll)
+       and -curve (`linear` or `ease`) */
+    /* Unset, with a fallback: --editor-menu-origin, where a menu grows from (to the side it opens
+       from); `center` grows it from its middle */
     --editor-menu-icon-radius: 6px;
     /* An option's row */
     --editor-menu-item-height: 1.75rem;
@@ -461,8 +486,8 @@
     --editor-menu-emoji-cell-size: 2.25rem;
     --editor-menu-emoji-cell-glyph-size: 1.5rem;
     --editor-menu-icon-glyph-size: 1.1rem;
-    /* Unset, with fallbacks: a menu item's icon box, --editor-menu-item-icon-size (to the glyph size), and its color,
-       --editor-menu-icon-foreground (to --editor-menu-muted) */
+    /* Unset, with fallbacks: a menu item's icon box, --editor-menu-item-icon-size (to the glyph
+       size), and its color, --editor-menu-icon-foreground (to --editor-menu-muted) */
     /* Between an item's label and its description, after a space */
     --editor-menu-description-gap: 0.25rem;
     /* A group's label ("Basic blocks") and the line between groups */
@@ -476,13 +501,15 @@
     --editor-menu-shortcut-weight: 400;
     --editor-menu-shortcut-gap: 0px;
     --editor-menu-shortcut-tracking: 0.1em;
-    /* Unset, with a fallback: --editor-menu-shortcut-color, a shortcut's and a typed Markdown's (to --editor-menu-muted) */
+    /* Unset, with a fallback: --editor-menu-shortcut-color, a shortcut's and a typed Markdown's (to
+       --editor-menu-muted) */
     /* The letters a result matched. Unset, with a fallback: the muted text of a highlighted option,
        --editor-menu-highlight-muted (to --editor-menu-muted) */
     --editor-menu-match-color: inherit;
     --editor-menu-match-weight: inherit;
     --editor-menu-match-background: transparent;
-    /* "Enter" on the highlighted option. Unset, with a fallback: --editor-menu-enter-foreground (to --editor-menu-muted) */
+    /* "Enter" on the highlighted option. Unset, with a fallback: --editor-menu-enter-foreground (to
+       --editor-menu-muted) */
     --editor-menu-enter-display: none;
     --editor-menu-enter-background: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
     /* What a menu item shows besides its label: a style turns these on and off */
@@ -493,31 +520,30 @@
     --editor-menu-separator-display: block;
     /* Between a menu's rows */
     --editor-menu-item-spacing: 0px;
-    /* Unset, with fallbacks, in autocomplete menus: --editor-menu-max-height (22rem; 18rem in MentionMenu),
-       --editor-menu-group-label-padding and -color, --editor-menu-separator-inset and -margin-after,
-       --editor-menu-detail-size, --editor-menu-badge-* (a "New" pill), --editor-menu-skeleton and
-       -skeleton-height (rows while a source searches), and --editor-menu-preview-* (display none:
-       the card beside the highlighted row, where a style shows one) */
-
-    /* The `/`, `@` or `:` being typed while its menu is open, and the hint after a lone one, drawn as one
-       chip: its fill, how far it reaches past the text, and its corners. Unset, with a fallback: the
-       hint's color, --editor-autocomplete-placeholder-color (the text's) */
+    /* Unset, with fallbacks, in autocomplete menus: --editor-menu-max-height (22rem; 18rem in
+       MentionMenu), --editor-menu-group-label-padding and -color, --editor-menu-separator-inset and
+       -margin-after, --editor-menu-detail-size, --editor-menu-badge-* (a "New" pill),
+       --editor-menu-skeleton and -skeleton-height (rows while a source searches), and
+       --editor-menu-preview-* (display none: the card beside the highlighted row, where a style
+       shows one) */
+    /* The `/`, `@` or `:` being typed while its menu is open, and the hint after a lone one, drawn
+       as one chip: its fill, how far it reaches past the text, and its corners. Unset, with a
+       fallback: the hint's color, --editor-autocomplete-placeholder-color (the text's) */
     --editor-autocomplete-query-background: transparent;
     --editor-autocomplete-query-padding: 0px;
     --editor-autocomplete-query-radius: 0px;
-
     /* A code block's language menu */
     --editor-language-menu-width: 12rem;
     --editor-language-menu-offset: 4px;
     --editor-language-search-height: 1.75rem;
     --editor-language-search-padding-x: 0.5rem;
     --editor-language-search-focus-shadow: none;
-    /* Unset, with fallbacks: the search field's --editor-language-search-margin (the menu's
-       padding but below), -radius (to --editor-menu-item-radius), -background (--editor-menu-highlight at 40%),
-       -font-size (to --editor-menu-font-size) and -placeholder (to --editor-menu-muted),
-       --editor-language-menu-max-height (15rem), --editor-language-item-height
-       and -item-padding-x (to the menus' --editor-menu-item-height and -padding-x), and
-       --editor-language-check-size (1rem) */
+    /* Unset, with fallbacks: the search field's --editor-language-search-margin (the menu's padding
+       but below), -radius (to --editor-menu-item-radius), -background (--editor-menu-highlight at
+       40%), -font-size (to --editor-menu-font-size) and -placeholder (to --editor-menu-muted),
+       --editor-language-menu-max-height (15rem), --editor-language-item-height and -item-padding-x
+       (to the menus' --editor-menu-item-height and -padding-x), and --editor-language-check-size
+       (1rem) */
     /* The link popover under a link: its width, and its field. Unset, with fallbacks:
        --editor-link-popover-align (start; center or end), -offset (6px, its gap to the link) and
        -padding (to --editor-toolbar-padding), and --editor-link-input-radius (to
@@ -525,18 +551,20 @@
     --editor-link-popover-width: 22rem;
     /* The card under a link or mention the pointer rests on. Unset, with fallbacks:
        --editor-link-preview-width (20rem; max-content to fit what it holds), -padding (0.75rem),
-       -font-size (0.875rem), -line-height (1.25rem), -radius (to --editor-menu-radius) and -muted, the
-       address's color (to --editor-menu-muted) */
+       -font-size (0.875rem), -line-height (1.25rem), -radius (to --editor-menu-radius) and -muted,
+       the address's color (to --editor-menu-muted) */
     --editor-link-input-background: transparent;
     --editor-link-input-focus-shadow: none;
-    /* The block menu: its width. Unset, with fallbacks: its search field's --editor-block-menu-search-margin
-       (the menu's block padding below; drawn with the --editor-language-search-* tokens), and its footer's
-       --editor-block-menu-footer-padding (0.25rem by --editor-menu-item-padding-x) */
+    /* The block menu: its width. Unset, with fallbacks: its search field's
+       --editor-block-menu-search-margin (the menu's block padding below; drawn with the
+       --editor-language-search-* tokens), and its footer's --editor-block-menu-footer-padding
+       (0.25rem by --editor-menu-item-padding-x) */
     --editor-block-menu-width: auto;
     /* Its options' icons */
     --editor-block-menu-icon-size: 1rem;
-    /* An on/off switch at a menu item's end: Wrap code. Unset, with fallbacks: --editor-switch-background
-       (to --editor-border) and --editor-switch-checked-background (to --editor-accent) */
+    /* An on/off switch at a menu item's end: Wrap code. Unset, with fallbacks:
+       --editor-switch-background (to --editor-border) and --editor-switch-checked-background (to
+       --editor-accent) */
     --editor-switch-width: 1.875rem;
     --editor-switch-height: 1.125rem;
     --editor-switch-padding: 2px;
@@ -544,15 +572,13 @@
     --editor-language-item-height: 1.75rem;
     --editor-language-item-padding-x: 0.5rem;
     --editor-language-check-size: 1rem;
-
     /* Unset, with fallbacks: the block handle's --editor-handle-height (1.5rem), -add-width and
        -drag-width (1.25rem), -icon-size (1rem) or -add-icon-size and -drag-icon-size for each,
-       -radius (to --editor-toolbar-button-radius), -foreground (to --editor-muted) and -offset (4px,
-       its gap to the text) */
+       -radius (to --editor-toolbar-button-radius), -foreground (to --editor-muted) and -offset
+       (4px, its gap to the text) */
     /* How the handle fades in and out beside the block under the pointer (0ms: at once) */
     --editor-handle-duration: 0ms;
     --editor-handle-easing: ease-out;
-
     /* A hint over an editor button, after the pointer rests on it */
     --editor-tooltip-delay: 600ms;
     /* Its fade in, after the delay (0ms: at once); it goes at once */
@@ -563,8 +589,8 @@
     --editor-tooltip-background: light-dark(#171717, #fafafa);
     --editor-tooltip-foreground: light-dark(#fafafa, #171717);
     /* Unset, with fallbacks: the text beside a <b>, --editor-tooltip-muted (to the foreground), and
-       the keys, --editor-tooltip-key-foreground (to the muted text) and --editor-tooltip-key-font-weight
-       (to the label's) */
+       the keys, --editor-tooltip-key-foreground (to the muted text) and
+       --editor-tooltip-key-font-weight (to the label's) */
     --editor-tooltip-border: transparent;
     --editor-tooltip-border-width: 0px;
     --editor-tooltip-radius: 8px;
@@ -586,13 +612,14 @@
     /* The point toward its button: a square of this size turned 45°, in the tooltip's fill */
     --editor-tooltip-arrow-display: block;
     --editor-tooltip-arrow-size: 10px;
-
     /* Toolbars; a floating one is drawn like a menu unless a style says otherwise. Unset, with
-       fallbacks: --editor-toolbar-background, -border, -radius, -shadow and -padding (to the menu's) */
+       fallbacks: --editor-toolbar-background, -border, -radius, -shadow and -padding (to the
+       menu's) */
     --editor-toolbar-border-width: 1px;
     --editor-toolbar-foreground: currentColor;
     --editor-toolbar-hover: light-dark(#f5f5f5, #2a2a2a);
-    /* A mark that's on: the button stays pressed, as a shadcn Toggle, a shade past hover so the two differ */
+    /* A mark that's on: the button stays pressed, as a shadcn Toggle, a shade past hover so the two
+       differ */
     --editor-toolbar-active: currentColor;
     --editor-toolbar-active-background: light-dark(#e8e8e8, #383838);
     --editor-toolbar-button-size: 1.75rem;
@@ -610,7 +637,6 @@
     --editor-toolbar-scale: 1;
     /* The find bar: how far in from the top right corner of the frame the text scrolls in */
     --editor-find-inset: 8px;
-
     /* The message box */
     --editor-composer-background: light-dark(#ffffff, #171717);
     --editor-composer-border: light-dark(#e5e5e5, #2e2e2e);
@@ -623,9 +649,12 @@
     --editor-composer-gap: 0.5rem;
     --editor-composer-text-inset: 0.25rem;
     --editor-composer-max-height: 12rem;
-    /* Unset, with a fallback: --editor-comment-composer-width, a comment box's width under the selection, to 24rem */
-    /* Unset, with a fallback: --editor-composer-docked-max-height, a reply box's cap (`docked`), to --editor-composer-max-height */
-    /* Unset, with a fallback: --editor-composer-scrollbar-color, the thin scrollbar's thumb and track past the cap (`scrollbar-color`), to the browser's */
+    /* Unset, with a fallback: --editor-comment-composer-width, a comment box's width under the
+       selection, to 24rem */
+    /* Unset, with a fallback: --editor-composer-docked-max-height, a reply box's cap (`docked`), to
+       --editor-composer-max-height */
+    /* Unset, with a fallback: --editor-composer-scrollbar-color, the thin scrollbar's thumb and
+       track past the cap (`scrollbar-color`), to the browser's */
     /* Around the row of buttons under the text, inside the box's own padding */
     --editor-composer-footer-padding: 0;
     /* How its border and shadow change as it takes and loses focus (0ms: at once) */
@@ -652,7 +681,6 @@
     --editor-attachment-radius: 0.625rem;
     --editor-attachment-background: light-dark(#f5f5f5, #262626);
     --editor-attachment-border: light-dark(#e5e5e5, #2e2e2e);
-
     /* A message shown, from @editor-components/message. Its text is the editor's; unset, with
        fallbacks: --editor-message-font (to --editor-font), --editor-message-font-size (to
        --editor-font-size), --editor-message-line-height (to --editor-line-height),
@@ -672,7 +700,6 @@
     --editor-message-caret-radius: 9999px;
     --editor-message-caret-color: currentColor;
     --editor-message-caret-duration: 1.2s;
-
     /* Mentions in the text, from @editor-components/mentions */
     --editor-mention-background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));
     --editor-mention-foreground: inherit;
@@ -685,32 +712,33 @@
        issue's ENG-123), --editor-mention-identifier-color (to --editor-muted) */
     --editor-mention-icon-size: 1.1em;
     --editor-mention-icon-gap: 0.2em;
-
     /* People in the `@` menu */
     --editor-mention-weight: 500;
     --editor-avatar-background: light-dark(#f5f5f5, #262626);
     --editor-avatar-foreground: light-dark(#171717, #fafafa);
     --editor-avatar-radius: 4px;
     /* What a look can set that the text draws as before while unset, each read where it is drawn.
-       The text: --editor-min-height (1lh); --editor-strong-weight (bolder); a link's --editor-link-weight,
-       -decoration (underline) and -hover-decoration; each heading level's --editor-h1-weight,
-       -line-height, -letter-spacing and -foreground (to -h6-, then every heading's, and
-       --editor-heading-foreground, the text's), --editor-heading-margin-end (0) and a toggle heading's
-       --editor-toggle-h1-margin-start (to -h6-). The room between blocks, each off while unset:
-       --editor-h1-gap-after (to -h6-), after a heading; --editor-box-gap, around code, a quote or a
-       divider, and --editor-h1-box-gap (to -h6-) after a heading; --editor-list-gap-after-text, a list
-       under a paragraph; and, with fallbacks, --editor-list-run-gap, --editor-checklist-run-gap and
-       --editor-list-kind-gap (flat items of another kind). Quotes: --editor-quote-margin-block, and
-       --editor-quote-bar-width, -radius and -color, the rule as a bar of its own. Code:
-       --editor-code-inline-background, -border, -shadow and -decoration-break; --editor-code-block-border,
-       -margin-inline-end, -first-margin-start; --editor-code-text-line-height, code's own lines under the
-       block's. Lists: --editor-list-markers: boxed-bullets, and --editor-list-marker-offset (0px). To-dos:
-       --editor-checklist-inset (0px), -cursor (pointer), -check-position (center), and checked text's
-       -checked-foreground, -checked-decoration and -checked-opacity. Mentions: --editor-mention-margin-inline,
-       a page's --editor-page-mention-* and a date's --editor-date-mention-*; the query chip's
-       --editor-autocomplete-query-border and -margin-inline, and `@`'s --editor-mention-query-*.
-       Tables: --editor-table-font-size, -line-height, -breakout-page-inset (0, or 1 to add the page's
-       inset). The selection while a comment is written: --editor-commenting-selection-background,
-       -underline and -underline-offset. A message's --editor-message-code-inline-*. */
+       The text: --editor-min-height (1lh); --editor-strong-weight (bolder); a link's
+       --editor-link-weight, -decoration (underline) and -hover-decoration; each heading level's
+       --editor-h1-weight, -line-height, -letter-spacing and -foreground (to -h6-, then every
+       heading's, and --editor-heading-foreground, the text's), --editor-heading-margin-end (0) and
+       a toggle heading's --editor-toggle-h1-margin-start (to -h6-). The room between blocks, each
+       off while unset: --editor-h1-gap-after (to -h6-), after a heading; --editor-box-gap, around
+       code, a quote or a divider, and --editor-h1-box-gap (to -h6-) after a heading;
+       --editor-list-gap-after-text, a list under a paragraph; and, with fallbacks,
+       --editor-list-run-gap, --editor-checklist-run-gap and --editor-list-kind-gap (flat items of
+       another kind). Quotes: --editor-quote-margin-block, and --editor-quote-bar-width, -radius and
+       -color, the rule as a bar of its own. Code: --editor-code-inline-background, -border, -shadow
+       and -decoration-break; --editor-code-block-border, -margin-inline-end, -first-margin-start;
+       --editor-code-text-line-height, code's own lines under the block's. Lists:
+       --editor-list-markers: boxed-bullets, and --editor-list-marker-offset (0px). To-dos:
+       --editor-checklist-inset (0px), -cursor (pointer), -check-position (center), and checked
+       text's -checked-foreground, -checked-decoration and -checked-opacity. Mentions:
+       --editor-mention-margin-inline, a page's --editor-page-mention-* and a date's
+       --editor-date-mention-*; the query chip's --editor-autocomplete-query-border and
+       -margin-inline, and `@`'s --editor-mention-query-*. Tables: --editor-table-font-size,
+       -line-height, -breakout-page-inset (0, or 1 to add the page's inset). The selection while a
+       comment is written: --editor-commenting-selection-background, -underline and
+       -underline-offset. A message's --editor-message-code-inline-*. */
   }
 }

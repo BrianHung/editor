@@ -68,3 +68,14 @@ export function attrsReads(file: string, text: string): Found[] {
   });
   return found;
 }
+
+/**
+ * The --editor-* names `text` sets or reads that `isToken` (the token manifest's) doesn't declare: a
+ * typo, or a token a look sets that nothing reads. CSS comments are left out unless `comments`; a
+ * name built from parts (`--editor-${scope}-…`) is the manifest's families'.
+ */
+export function undeclaredTokens(text: string, isToken: (name: string) => boolean, { comments = false } = {}): string[] {
+  const code = comments ? text : text.replace(/\/\*[\s\S]*?\*\//g, "");
+  const names = new Set([...code.matchAll(/--editor-[\w-]*\w(?![\w$-])/g)].map((match) => match[0]));
+  return [...names].filter((name) => !isToken(name)).sort();
+}

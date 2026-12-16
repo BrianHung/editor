@@ -7,6 +7,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isEditorToken } from "../packages/react/src/styles/tokens.ts";
+import { undeclaredTokens } from "./rules.ts";
 
 export const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -74,6 +76,8 @@ const CONTENT_HEADER = `/*
  */`;
 
 /** content.css: the parts' layers, after the order. */
+export { isEditorToken, undeclaredTokens };
+
 export function contentCss() {
   const parts = stylesheets().filter((sheet) => sheet.part);
   const bodies = parts.map(({ path }) => {
@@ -242,6 +246,9 @@ export function lintStylesheet(text, { layer, part = false, look }) {
     walk(nodes, "");
   }
   if (look) problems.push(...lintLook(nodes, look));
+  problems.push(
+    ...undeclaredTokens(text, isEditorToken).map((name) => `names ${name}, which the token manifest (packages/react/src/styles/tokens.ts) doesn't declare`),
+  );
   return problems;
 }
 

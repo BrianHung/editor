@@ -1,4 +1,4 @@
-/* Generated from tokens.css by `npm run gen:tokens -w @editor-components/react`; edit that file, not this one. */
+/* Generated from tokens.ts by `npm run gen:tokens -w @editor-components/react`; edit that file, not this one. */
 import * as stylex from "@stylexjs/stylex";
 
 /** The editor's tokens for StyleX, named as in tokens.css: `color: tokens["--editor-foreground"]`. */

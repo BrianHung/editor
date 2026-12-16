@@ -1,5 +1,5 @@
 // What an IME composes in the suggest mode: let through as typed, recorded once the composition ends.
-import { allowDocChange, modeOf } from "@editor-components/core";
+import { allowDocChange, modeOf, skipHistory } from "@editor-components/core";
 import { suggestChangesKey } from "@handlewithcare/prosemirror-suggest-changes";
 import { EditorState, Plugin, PluginKey, Selection, type Transaction } from "prosemirror-state";
 import { Mapping, ReplaceStep, type Step } from "prosemirror-transform";
@@ -70,7 +70,7 @@ function recordComposition(state: EditorState, { steps, last }: Composing): Tran
   // One undo event with the composition, though a peer's edit came after it. Refused, the record
   // takes back what was composed, and undo has nothing of either to take back.
   if (proposal.docChanged) tr.setMeta("appendedTransaction", last);
-  else tr.setMeta("addToHistory", false);
+  else skipHistory(tr);
   return allowDocChange(tr.setMeta(suggestChangesKey, { skip: true }));
 }
 

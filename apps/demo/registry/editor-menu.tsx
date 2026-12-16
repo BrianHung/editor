@@ -3,6 +3,7 @@
 import { Menu } from "@base-ui/react/menu";
 import type { NamedCommand } from "@editor-components/core";
 import { useEditorView, useMergedRef, usePortalContainer } from "@editor-components/react";
+import { menuScopedTokens } from "@editor-components/react/tokens";
 import {
   type ComponentProps,
   type ComponentRef,
@@ -380,48 +381,11 @@ export function scopedTokens(scopes: readonly (string | undefined)[], tokens: re
   return { outer, inner };
 }
 
-/**
- * The menu tokens a menu can set for itself by its name (`data-menu`), as
- * --editor-<name>-menu-item-height; a Base UI menu also by --editor-action-menu-*.
- */
-export const MENU_SCOPED_TOKENS = [
-  "origin",
-  "width",
-  "max-height",
-  "radius",
-  "shadow",
-  "padding-block",
-  "font-weight",
-  "item-height",
-  "item-padding-x",
-  "item-padding-y",
-  "item-radius",
-  "item-icon-size",
-  "hover",
-  "hover-foreground",
-  "highlight",
-  "highlight-foreground",
-  "label-padding",
-  "group-label-display",
-  "group-label-padding",
-  "separator-margin",
-  "separator-margin-after",
-  "shortcut-gap",
-  "key-size",
-  "key-border",
-  "key-radius",
-  "match-background",
-  "match-color",
-  "swatch-size",
-  "swatch-radius",
-  "swatch-font-size",
-].map((token) => `menu-${token}`);
-
-/** A menu's own tokens, for its name and kind: `scopedTokens` over MENU_SCOPED_TOKENS, kept while they stay the same. */
+/** A menu's own tokens, for its name and kind: `scopedTokens` over the manifest's `menuScopedTokens`, kept while they stay the same. */
 export function useMenuScope(...scopes: (string | undefined)[]) {
   const key = scopes.join(" ");
   // biome-ignore lint/correctness/useExhaustiveDependencies: the scopes are the key.
-  return useMemo(() => scopedTokens(scopes, MENU_SCOPED_TOKENS), [key]);
+  return useMemo(() => scopedTokens(scopes, menuScopedTokens), [key]);
 }
 
 /** An item's shortcut as `aria-keyshortcuts` names it: `⌘⇧S` is `Meta+Shift+S`, `Del` is `Delete`. */

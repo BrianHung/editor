@@ -1,7 +1,8 @@
 // @vitest-environment node
 // The repository's checks fail on what they are for: a check that can't fail guards nothing.
 import { expect, test } from "vitest";
-import { attrsReads, booleanBundles } from "../scripts/rules";
+import { isEditorToken } from "../packages/react/src/styles/tokens";
+import { attrsReads, booleanBundles, undeclaredTokens } from "../scripts/rules";
 
 test("an options interface over the boolean budget fails, however its booleans are written", () => {
   const snapshot = `
@@ -33,4 +34,13 @@ const typed = headingAttrsOf(node).level;
 const probed = node.attrs[name];
 const copied = { ...node.attrs, level: 2 };`;
   expect(attrsReads("fixture.ts", source).map((found) => found.line)).toEqual([2, 3, 4]);
+});
+
+test("a token the manifest doesn't declare fails, in a look or in a part, and one built from a family passes", () => {
+  const css = ".style-x { --editor-menu-acent: red; color: var(--editor-foreground, var(--editor-block-menu-item-height)); }";
+  expect(undeclaredTokens(css, isEditorToken)).toEqual(["--editor-menu-acent"]);
+  expect(undeclaredTokens('const style = { "--editor-toolbar-disabled": "1" }; // --editor-foo-bar', isEditorToken, { comments: true })).toEqual([
+    "--editor-foo-bar",
+    "--editor-toolbar-disabled",
+  ]);
 });

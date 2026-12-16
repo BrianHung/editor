@@ -2,24 +2,28 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, test } from "vitest";
-import { OUTPUT, parseTokens, SOURCE, tokensStylex } from "../scripts/gen-tokens";
+import { CSS, STYLEX, tokensCss, tokensStylex } from "../scripts/gen-tokens";
+import { defaultTokens, editorTokens, isEditorToken } from "../src/styles/tokens";
 
-test("the StyleX tokens are tokens.css's names and defaults, comments and line breaks aside", () => {
-  const css =
-    ":where(:root) {\n  /* The text */\n  --editor-foreground: light-dark(#171717, #fafafa);\n  /* Unset: --editor-placeholder */\n  --editor-menu-shadow: 0 1px 2px a,\n    0 2px 4px b;\n}";
-  expect(tokensStylex(css)).toContain(
-    'export const tokens = stylex.defineVars({\n  "--editor-foreground": "light-dark(#171717, #fafafa)",\n  "--editor-menu-shadow": "0 1px 2px a, 0 2px 4px b",\n});',
-  );
+test("tokens.css and tokens.stylex.ts are written from the manifest: run `npm run gen:tokens -w @editor-components/react`", () => {
+  expect(readFileSync(CSS, "utf8")).toBe(tokensCss());
+  expect(readFileSync(STYLEX, "utf8")).toBe(tokensStylex());
 });
 
-test("tokens.stylex.ts is up to date with tokens.css: run `npm run gen:tokens -w @editor-components/react`", () => {
-  expect(readFileSync(OUTPUT, "utf8")).toBe(tokensStylex(readFileSync(SOURCE, "utf8")));
+test("a scoped part's tokens are tokens, and a name nothing declares isn't", () => {
+  expect(isEditorToken("--editor-foreground")).toBe(true);
+  expect(isEditorToken("--editor-block-menu-item-height")).toBe(true);
+  expect(isEditorToken("--editor-outer-menu-item-height")).toBe(true);
+  expect(isEditorToken("--editor-menu-accent")).toBe(false);
+  expect(editorTokens.size).toBe(new Set(editorTokens).size);
 });
 
 // A custom property resolves where it is declared: one set at the root from another token
 // (`--editor-x: var(--editor-y)`) keeps the root's --editor-y, and a style's own value for it never
 // reaches --editor-x. A token that follows another is left unset and falls back where it is used.
-test.each([SOURCE, join(dirname(SOURCE), "shadcn.css")])("no token in %s is set from another", (file) => {
-  const copies = parseTokens(readFileSync(file, "utf8")).filter(([name, value]) => name.startsWith("--editor-") && value.includes("var(--editor-"));
+test("no default is set from another token", () => {
+  const copies = defaultTokens.filter((entry) => typeof entry !== "string" && entry[1].includes("var(--editor-"));
   expect(copies).toEqual([]);
+  const shadcn = readFileSync(join(dirname(CSS), "shadcn.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  expect([...shadcn.matchAll(/(--editor-[\w-]+)\s*:\s*([^;]*var\(--editor-[^;]*);/g)].map((match) => match[1])).toEqual([]);
 });
