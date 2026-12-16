@@ -25,7 +25,7 @@ interface RootProps {
     schema?: Schema;
     defaultContent?: Content$1;
     onDocChange?: (doc: Node, state: EditorState) => void;
-    onStateChange?: (state: EditorState, tr: Transaction) => void;
+    onStateChange?: (state: EditorState, transactions: readonly Transaction[]) => void;
     mode?: EditorMode;
     children?: ReactNode;
 }

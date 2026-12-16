@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { markdown } from "./setup";
+import { builders, markdown } from "./setup";
 
 // `code` excludes every other mark (`excludes: "_"`), so prosemirror-markdown's `openMark(code)`
 // drops the enclosing strong/em/link from the parse stack, and `closeMark(code)` never puts it back:
@@ -19,4 +19,12 @@ test.each([
 test("<sub>a<sup>b</sup>c</sub> keeps its subscript after the superscript", () => {
   const para = markdown.parse("<sub>a<sup>b</sup>c</sub>").firstChild!;
   expect(para.lastChild!.marks.map((m) => m.type.name)).toEqual(["subscript"]);
+});
+
+// Code ranks last among the marks, so every other mark is written around it, never inside its backticks.
+test.each(["superscript", "subscript"])("inline code inside %s round-trips", (mark) => {
+  const { m, text, doc, p } = builders();
+  const written = doc(p("x", text("n", m("code"), m(mark))));
+  const source = markdown.serialize(written);
+  expect(markdown.parse(source).toJSON(), source).toEqual(written.toJSON());
 });

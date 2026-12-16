@@ -1,4 +1,4 @@
-import { definePlugin, facets, historyTransactions, isRemoteTransaction, redo, undo, union } from "@editor-components/core";
+import { definePlugin, facets, historyTransactions, isEditable, isRemoteTransaction, redo, undo, union } from "@editor-components/core";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { AddMarkStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
 import { closeHistory, history, isHistoryTransaction, redo as historyRedo, undo as historyUndo } from "prosemirror-history";
@@ -28,17 +28,17 @@ function closeAtWord(tr: Transaction, state: EditorState): Transaction {
 }
 
 /**
- * Undo and redo: prosemirror-history's, run by core's `undo` (⌘Z) and `redo` (⌘⇧Z, ⌘Y), and known
- * as such (`isHistoryTransaction`). Backspace
- * right after a Markdown shortcut taking the shortcut back is core's, with the input rules
- * (`defineInputRule`), so it works without a history too.
+ * Undo and redo: prosemirror-history's, run by core's `undo` (⌘Z) and `redo` (⌘⇧Z, ⌘Y) in a mode
+ * that edits, and known as such (`isHistoryTransaction`). Backspace right after a Markdown shortcut
+ * taking the shortcut back is core's, with the input rules (`defineInputRule`), so it works without
+ * a history too.
  */
 export function defineHistory({ depth = 200, newGroupDelay = 500, groupWords = false }: HistoryOptions = {}) {
   return union(
     definePlugin(history({ depth, newGroupDelay })),
     historyTransactions.of(isHistoryTransaction),
-    undo.handler(historyUndo),
-    redo.handler(historyRedo),
+    undo.handler((state, dispatch) => isEditable(state) && historyUndo(state, dispatch)),
+    redo.handler((state, dispatch) => isEditable(state) && historyRedo(state, dispatch)),
     groupWords ? facets.dispatchFilters.of(closeAtWord) : union(),
   );
 }

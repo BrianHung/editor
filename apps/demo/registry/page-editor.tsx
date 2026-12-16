@@ -411,7 +411,7 @@ export interface PageEditorControlsProps {
 function Controls({ linkSuggestions, mediaBreakout = true }: PageEditorControlsProps) {
   return (
     <>
-      <LinkPopover suggestions={linkSuggestions} />
+      <LinkPopover atCursor={false} suggestions={linkSuggestions} />
       <LinkPreview delay={400}>{linkAddress}</LinkPreview>
       <MathEditor />
       <DatePicker />

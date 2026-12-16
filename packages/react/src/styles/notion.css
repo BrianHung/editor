@@ -368,12 +368,14 @@
   }
 
   /* The block menu, measured in Notion (dark): 265px, a 28px search field 12px in, 28px rows 1px
-   * apart, a section heading per block type, rules with 4px either side; it grows from its middle. */
+   * apart, a section heading per block type (its text 58.5px and the first row 88px from the menu's
+   * top), rules with 4px either side; it grows from its middle. */
   .style-notion [data-menu="block"] {
     --editor-menu-origin: center;
     --editor-block-menu-width: 265px;
     --editor-block-menu-icon-size: 20px;
-    --editor-block-menu-search-margin: 8px 8px 4px;
+    --editor-block-menu-search-margin: 8px 8px 9px;
+    --editor-menu-group-label-padding: 7px 8px 7px;
     --editor-block-menu-footer-padding: 8px;
     --editor-menu-item-height: 28px;
     --editor-menu-separator-margin: 3px;
@@ -394,9 +396,10 @@
     --editor-color-swatch-font-size: 16px;
   }
 
-  /* The block menu's Turn into: about 220px, rows 29px apart. */
+  /* The block menu's Turn into: about 220px, rows 29px apart, scrolling past 70% of the window's height. */
   .style-notion [data-menu="turn-into"] {
     --editor-turn-into-menu-width: 220px;
+    --editor-turn-into-menu-max-height: 70vh;
     --editor-menu-item-height: 29px;
   }
 

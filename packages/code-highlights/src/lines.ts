@@ -1,5 +1,5 @@
-import type { LiveTextEdit, ThemedToken } from "@pierre/highlights";
 import type { Node } from "prosemirror-model";
+import type { HighlightedToken, TextEdit } from "./options";
 
 /* Text, lines and tokens: the pure helpers the plugin draws with. */
 
@@ -10,7 +10,7 @@ const UNDERLINE = 4;
 const STRIKETHROUGH = 8;
 
 // Equal runs share one `htmlStyle` object, so each is stringified once.
-const styleCache = new WeakMap<Record<string, string>, string>();
+const styleCache = new WeakMap<Readonly<Record<string, string>>, string>();
 
 /**
  * A CSS-variable color's font style, read from the variable beside it as Pierre names them
@@ -22,7 +22,7 @@ function fontStyleVariable(color: string | undefined): string | false {
 }
 
 /** A token's inline style: Pierre's `htmlStyle` when it has one, else its color and `fontStyle` flags. */
-export function tokenStyle(token: ThemedToken): string {
+export function tokenStyle(token: HighlightedToken): string {
   const { htmlStyle } = token;
   if (htmlStyle) {
     let style = styleCache.get(htmlStyle);
@@ -62,7 +62,7 @@ export function lineStart(starts: readonly number[], line: number): number {
 }
 
 /** The one replacement that turns `before` into `after`, in `before`'s lines and columns. */
-export function editBetween(before: string, after: string): LiveTextEdit {
+export function editBetween(before: string, after: string): TextEdit {
   let start = 0;
   const shorter = Math.min(before.length, after.length);
   while (start < shorter && before.charCodeAt(start) === after.charCodeAt(start)) start++;

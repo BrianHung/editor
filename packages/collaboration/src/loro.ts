@@ -1,46 +1,34 @@
-import {
-  addEffects,
-  defineEffect,
-  definePlugin,
-  effectOf,
-  type Extension,
-  facets,
-  historyTransactions,
-  Priority,
-  remoteTransactions,
-  union,
-  withPriority,
-} from "@editor-components/core";
+import { definePlugin, type Extension, union } from "@editor-components/core";
 import type { PeerID } from "loro-crdt";
-import { type CursorEphemeralStore, LoroEphemeralCursorPlugin, LoroSyncPlugin, type LoroSyncPluginProps, loroSyncPluginKey } from "loro-prosemirror";
-import type { Transaction } from "prosemirror-state";
+import {
+  type CursorEphemeralStore,
+  LoroEphemeralCursorPlugin,
+  LoroSyncPlugin,
+  type LoroSyncPluginProps,
+  loroSyncPluginKey,
+  loroUndoPluginKey,
+} from "loro-prosemirror";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
+import { bindingTransactions } from "./history";
 import { type Collaborator, collaborationCursors } from "./plugin";
 import { presencePlugin } from "./presence";
 
-/** Marks loro-prosemirror's drawing of this editor's own Loro undo or redo. */
-const undoneEffect = defineEffect<true>({ set: true });
-
 /**
  * loro-prosemirror's `LoroSyncPlugin`, with what it brings in from other peers known as theirs
- * (`isRemoteTransaction`): the updates it applies, and the state it loads. Its own undo and redo
- * (`LoroUndoPlugin`), which it applies as it applies a peer's update, is this editor's edit, an undo
- * (`isHistoryTransaction`), as Loro's event says (`by: "local"`, `origin: "undo"`): the plugin keeps
- * that as its state's `changedBy` while it dispatches.
+ * (`isRemoteTransaction`): the updates it applies, and the state it loads. An undo or redo of this
+ * editor's own undo manager (`LoroUndoPlugin`), which it applies as it applies a peer's update, is
+ * this editor's (`isHistoryTransaction`); another editor's on the same `LoroDoc` is a peer's.
  */
 export function defineLoroSync(options: LoroSyncPluginProps): Extension<never, never> {
-  const typeOf = (tr: Transaction): string | undefined => tr.getMeta(loroSyncPluginKey)?.type;
-  const undone = (tr: Transaction) => effectOf(tr, undoneEffect) === true;
   return union(
     definePlugin(LoroSyncPlugin(options)),
-    withPriority(
-      facets.dispatchFilters.of((tr, state) =>
-        typeOf(tr) === "non-local-updates" && loroSyncPluginKey.getState(state)?.changedBy === "local" ? addEffects(tr, undoneEffect.of(true)) : tr,
-      ),
-      Priority.highest,
+    bindingTransactions(
+      (tr) => {
+        const type = tr.getMeta(loroSyncPluginKey)?.type;
+        return type === "non-local-updates" || type === "update-state";
+      },
+      (state) => loroUndoPluginKey.getState(state)?.isUndoing.current === true,
     ),
-    remoteTransactions.of((tr) => (typeOf(tr) === "non-local-updates" && !undone(tr)) || typeOf(tr) === "update-state"),
-    historyTransactions.of(undone),
   );
 }
 

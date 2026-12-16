@@ -685,11 +685,13 @@
   :where([data-slot="editor-content"]:not([data-unstyled])) :where(.prosemirror-flat-list) > :where(.list-marker) {
     padding-block: var(--editor-list-item-padding-block);
   }
-  /* The lines inside a toggle, under its summary, are the page's blocks rather than an item's lines. */
+  /* The lines inside a toggle, under its summary, are the page's blocks rather than an item's lines:
+   * they stand in from the side as a top-level block does. */
   :where([data-slot="editor-content"]:not([data-unstyled]))
     :where(.prosemirror-flat-list[data-list-kind="toggle"] > .list-content, [data-node="toggle_list"] > li)
     > :where(p, h1, h2, h3, h4, h5, h6):where(:not(:first-child)) {
     padding-block: var(--editor-toggle-body-padding-block, var(--editor-list-item-padding-block));
+    padding-inline-start: var(--editor-block-padding-inline);
   }
   :where([data-slot="editor-content"]:not([data-unstyled])) > :where([data-node="checklist_item"]) {
     padding-block: var(--editor-checklist-padding-block, var(--editor-block-padding-block));

@@ -1,10 +1,26 @@
-import type * as Pierre from "@pierre/highlights";
-import { type CodeHighlightsOptions, type CodeTheme, type HighlightsOptions, optionsOf, type WithDefaultThemes, withLanguage } from "./options";
+import {
+  type CodeHighlightsOptions,
+  type CodeLexer,
+  type CodeTheme,
+  type HighlightedCode,
+  type HighlightsOptions,
+  type LanguageOptions,
+  optionsOf,
+  type WithDefaultThemes,
+  withLanguage,
+} from "./options";
 
 /* The themes: Pierre's two by default, or every color a `--editor-code-*` variable. */
 
 /** What `codeToTokens` gives for one language before the live tokenizer is here. */
-export type Tokens = (code: string, language: string) => Pierre.TokensResult;
+export type Tokens = (code: string, language: string) => HighlightedCode;
+
+/** `@pierre/highlights/core`, as the painter calls it. */
+interface HighlighterCore {
+  createHighlighter(options: { readonly langs: readonly CodeLexer[]; readonly themes: readonly unknown[] }): Promise<{
+    codeToTokens(code: string, options: LanguageOptions): HighlightedCode;
+  }>;
+}
 
 /** Pierre's whole-block highlighter for one language, and the options it highlights with. */
 export async function painter(
@@ -12,9 +28,10 @@ export async function painter(
   load: NonNullable<CodeHighlightsOptions["loadLanguage"]>,
   theme: CodeHighlightsOptions["theme"],
 ): Promise<{ tokens: Tokens; options: HighlightsOptions }> {
-  const [core, module, options] = await Promise.all([import("@pierre/highlights/core"), load(name), theme ? optionsOf(theme) : pierreThemes()]);
+  const core: HighlighterCore = await import("@pierre/highlights/core");
+  const [module, options] = await Promise.all([load(name), theme ? optionsOf(theme) : pierreThemes()]);
   const language = "default" in module ? module.default : module;
-  const themes = options.theme ? [options.theme] : Object.values(options.themes);
+  const themes = options.theme ? [options.theme] : Object.values(options.themes ?? {});
   const highlighter = await core.createHighlighter({ langs: [language], themes });
   return {
     options,

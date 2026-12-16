@@ -1,6 +1,7 @@
 import { isInCode } from "@editor-components/core";
 import { InputRule } from "prosemirror-inputrules";
 import type { Attrs, MarkType, NodeType } from "prosemirror-model";
+import type { EditorState, Transaction } from "prosemirror-state";
 import { marksAllow } from "./marks";
 import { sharedAttrs } from "./schema";
 
@@ -19,23 +20,33 @@ export function textblockRule(pattern: RegExp, type: NodeType, attrsOf: (match: 
 }
 
 /**
+ * The typed text put in, and where the whole match now is. A rule fires before the text is in the
+ * document, and the text can be more than the one character a key types (an autocorrected word, an
+ * IME commit): counting from the match's start, never from `end`, keeps a rule's positions right.
+ */
+export function withTyped(state: EditorState, match: RegExpMatchArray, start: number, end: number, typed: string): { tr: Transaction; to: number } {
+  const to = start + match[0].length;
+  return { tr: state.tr.insertText(typed, to - typed.length, end), to };
+}
+
+/**
  * `**bold**` and the like: the markers go, the text between them gains the mark (keeping its line
  * breaks, inline nodes and other marks), and what you type next is plain.
  */
 export function markRule(pattern: RegExp, type: MarkType): InputRule {
   return new InputRule(
     pattern,
-    (state, match, start, end) => {
+    (state, match, start, end, typed) => {
       const $start = state.doc.resolve(start);
       if (isInCode($start)) return null;
       if (!marksAllow($start.marks(), type)) return null;
-      // The rule fires on the closing marker's last character, which isn't in the document yet; `end`
-      // is where it would go. The markers are the same length on each side.
       const text = match[1];
       if (text === undefined) return null;
+      // The markers are the same length on each side.
       const marker = (match[0].length - text.length) / 2;
-      const tr = state.tr.delete(end - marker + 1, end).delete(start, start + marker);
-      return tr.addMark(start, end - 2 * marker + 1, type.create()).removeStoredMark(type);
+      const { tr, to } = withTyped(state, match, start, end, typed);
+      tr.delete(to - marker, to).delete(start, start + marker);
+      return tr.addMark(start, to - 2 * marker, type.create()).removeStoredMark(type);
     },
     // Inside inline code the markers are just text.
     { inCodeMark: false },

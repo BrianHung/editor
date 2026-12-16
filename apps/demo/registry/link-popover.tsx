@@ -16,6 +16,7 @@ const button =
   "group inline-flex size-(--editor-toolbar-button-size) flex-none items-center justify-center rounded-editor-toolbar-button text-editor-menu-muted outline-none transition-[color,background-color,box-shadow] duration-(--editor-toolbar-button-duration) motion-reduce:transition-none hover:bg-editor-toolbar-hover hover:text-editor-menu-foreground focus-visible:editor-focus-ring disabled:opacity-40";
 
 const linkPopover = defineLinkPopover();
+const editOnly = defineLinkPopover({ atCursor: false });
 
 /** The link popover's field, for the selection: a toolbar's Link button (`onLink={openLink}`). */
 export const openLink = (view: EditorView) => openLinkEditor(view.state, view.dispatch, view);
@@ -38,14 +39,16 @@ export interface LinkSuggestion {
  * address typed in last ("Link to web page"): the arrows move its highlight, from the first row, and
  * Enter or a click links to the highlighted one.
  */
-export function LinkPopover(props: LinkPopoverProps) {
-  useExtension(linkPopover);
+export function LinkPopover({ atCursor = true, ...props }: LinkPopoverProps) {
+  useExtension(atCursor ? linkPopover : editOnly);
   const ready = useEditorState((state) => linkPopoverOf(state) !== null);
   return ready ? <Popup {...props} /> : null;
 }
 
 export interface LinkPopoverProps {
   className?: string;
+  /** Whether it shows the link a cursor rests in. Default true; false opens it only to edit, leaving a link's card to `LinkPreview`. */
+  atCursor?: boolean;
   /** Pages offered under the field while it is empty or matches them; none when unset. */
   suggestions?: LinkSuggestion[];
   /** The suggestions' heading. Default `"Recents"`. */

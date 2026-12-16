@@ -16,7 +16,7 @@ test("a link given in place of an upload takes the upload's marker off whole: it
   select(1);
   void uploadMedia(view, [new File(["png"], "secret-draft.png", { type: "image/png" })]);
   await vi.advanceTimersByTimeAsync(16);
-  expect(setMediaLink("https://cdn.example/x.png", {}, 0)(view.state, view.dispatch)).toBe(true);
+  expect(setMediaLink("https://cdn.example/x.png", { pos: 0 })(view.state, view.dispatch)).toBe(true);
   expect(view.state.doc.firstChild!.attrs).toMatchObject({ src: "https://cdn.example/x.png", upload: null, uploadName: null });
   destroy();
 });

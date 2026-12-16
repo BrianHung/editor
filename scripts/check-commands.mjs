@@ -6,7 +6,8 @@
 // package entry that returns a `Command` must take at least one argument its caller has to give, and
 // one with none, or with only optional ones, is refused. Export the command for the default instead, and a creator
 // named for what it takes (`toggleCodeWrap` and `toggleCodeWrapAt(pos)`). A rest parameter counts as
-// given, as `chainCommands(...commands)`'s does.
+// given, as `chainCommands(...commands)`'s does. Nor may a creator take a positional optional after
+// another: they go in one options object (`setMediaAttrs(attrs, { pos, name })`).
 // With --list, prints every exported command and its shape instead; with --json, the same as JSON
 // (`{ kind, name, entry, where }`), which the repo's dry-run test runs.
 import { readdirSync, readFileSync } from "node:fs";
@@ -87,6 +88,9 @@ function positionProblem(name, parameters) {
   return name.endsWith("At") || EXCEPT.has(name) ? null : "whose required pos is first, but whose name doesn't end in At.";
 }
 
+/** Core's forms of prosemirror-commands' creators, which keep its signatures: `toggleMark(type, attrs?, options?)`. */
+const PROSEMIRROR_SIGNATURES = new Set(["toggleMark"]);
+
 /** Creators that take a required `pos` and have no form for the selection's block, so no `…At` to tell them apart from. */
 const EXCEPT = new Set(["insertParagraph", "addBlock"]);
 
@@ -115,7 +119,14 @@ for (const entry of entries) {
       if (!isCommand(returned)) continue;
       const parameters = signature.getParameters();
       list.push({ kind: "creator", name: symbol.getName(), entry: entry.id, where });
-      if (!parameters.some((p) => !isOptional(p))) bad.push(`${where}: ${entry.id} exports ${symbol.getName()}, a command creator that needs no arguments.`);
+      if (!parameters.some((p) => !isOptional(p)))
+        bad.push(
+          `${where}: ${entry.id} exports ${symbol.getName()}, a command creator that needs no arguments.\n  A command that needs nothing is the Command itself, as prosemirror-commands' joinBackward is (a house rule: no creator callable with nothing): export it as a value, and a creator with required arguments for any other form (toggleCodeWrap, toggleCodeWrapAt(pos)).`,
+        );
+      if (!PROSEMIRROR_SIGNATURES.has(symbol.getName()) && parameters.some((p, i) => i > 0 && isOptional(p) && isOptional(parameters[i - 1])))
+        bad.push(
+          `${where}: ${entry.id} exports ${symbol.getName()}, a command creator with a positional optional after another: put them in one options object.`,
+        );
       const position = positionProblem(symbol.getName(), parameters);
       if (position) bad.push(`${where}: ${entry.id} exports ${symbol.getName()}, ${position}`);
     }
@@ -132,9 +143,6 @@ if (process.argv.includes("--json")) {
       .join("\n"),
   );
 } else {
-  for (const line of bad)
-    console.error(
-      `${line}\n  A command that needs nothing is the Command itself, as prosemirror-commands' joinBackward is (a house rule: no creator callable with nothing): export it as a value, and a creator with required arguments for any other form (toggleCodeWrap, toggleCodeWrapAt(pos)).`,
-    );
+  for (const line of bad) console.error(line);
   if (bad.length) process.exit(1);
 }

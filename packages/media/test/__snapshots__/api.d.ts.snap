@@ -106,7 +106,11 @@ declare const toggleMediaCaption: Command;
 declare const openMediaPicker: Command;
 declare const openMediaPickerAt: (pos: number) => Command;
 declare const closeMediaPicker: Command;
-declare const setMediaLink: (url: string, attrs?: Record<string, unknown>, pos?: number) => Command;
+interface SetMediaLinkOptions {
+    attrs?: Readonly<Record<string, unknown>>;
+    pos?: number;
+}
+declare const setMediaLink: (url: string, { attrs, pos }?: SetMediaLinkOptions) => Command;
 declare function pasteMediaURL(view: EditorView, url: string): boolean;
 type UploadPresenceStatus = "uploading" | "failed";
 interface UploadPresenceEntry {
@@ -125,7 +129,7 @@ declare function uploadMedia(view: EditorView, files: Iterable<File>, { pos, att
 }): Promise<boolean>;
 declare function replaceMedia(view: EditorView, file: File, pos?: number): Promise<boolean>;
 declare function retryMediaUpload(view: EditorView, pos?: number): Promise<boolean>;
-export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type SetMediaAttrsOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, closeMediaPicker, defineFile, defineImage, defineMediaBlock, defineMediaUpload, defineUploadPresence, defineVideo, editMediaCaption, editMediaCaptionAt, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaFigureAttrs, openMediaPicker, openMediaPickerAt, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, pasteMediaURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia };
+export { type FileAttrs, type ImageAttrs, type MediaAlign, type MediaAttrs, type MediaBlockAttrs, type MediaBlockAttrsOf, type MediaBlockSpec, type MediaFileOptions, type MediaMeasureOptions, type MediaSize, type MediaUpload, type MediaUploadOptions, type MediaUploadProgress, type MediaWidth, type SetMediaAttrsOptions, type SetMediaLinkOptions, type UploadPresence, type UploadPresenceEntry, type UploadPresenceStatus, type VideoAttrs, closeMediaPicker, defineFile, defineImage, defineMediaBlock, defineMediaUpload, defineUploadPresence, defineVideo, editMediaCaption, editMediaCaptionAt, insertImageInline, insertMedia, isSafeMediaSrc, mediaAttrs, mediaAttrsOf, mediaFigureAttrs, openMediaPicker, openMediaPickerAt, parseMediaAlign, parseMediaFigure, parseMediaSize, parseMediaWidth, pasteMediaURL, placeMedia, removeMedia, removeMediaAt, replaceMedia, retryMediaUpload, setMediaAlign, setMediaAttrs, setMediaLink, toggleMediaCaption, uploadAttrs, uploadMedia };
 
 // ./react
 import * as react from "react";

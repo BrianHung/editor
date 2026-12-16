@@ -76,10 +76,15 @@ test("Notion's / menu on a line with text lists each row once while the query gr
   await expect(options.filter({ hasText: "Heading 2 · Turn into" }).locator("[data-slot=markdown], [data-slot=shortcut]")).toHaveCount(0);
 });
 
-test("Notion's preview follows the highlighted block and sits beside its row", async ({ page }) => {
+test("Notion's preview waits for the first move through the rows, then follows the highlighted block beside its row", async ({ page }) => {
   await atEnd(page, "Notion");
   await page.keyboard.type("/");
   const preview = page.locator("[data-slot=menu-preview]");
+  await expect(page.getByRole("listbox", { name: "Blocks" })).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(preview).toHaveCount(0);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowUp");
   await expect(preview).toContainText("Track tasks with a to-do list.");
   await page.keyboard.press("ArrowDown");
   await expect(preview).toContainText("Medium section heading.");
@@ -184,6 +189,8 @@ test.describe("dark", () => {
   test("Notion's preview draws its sample in the page's dark colors, as Notion's dark previews are", async ({ page }) => {
     await atEnd(page, "Notion");
     await page.keyboard.type("/");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowUp");
     const sample = page.locator("[data-slot=menu-preview] [class*='h-[100px]']");
     await expect(sample).toHaveCSS("background-color", "rgb(25, 25, 25)");
   });
