@@ -7,35 +7,14 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { booleanBundles } from "./rules.ts";
 
 const root = fileURLToPath(new URL("../packages/", import.meta.url));
 // What an exported function returns, right after its parameters: `Extension` alone, or with a
 // `string` name. A method (a compartment's `get`) may hold any extension.
 const WIDE_EXTENSION = /^\s*declare (?:function|const)\b.*(?:=>|\)\s*:)\s*(?:[\w$]+\.)?Extension(?:(?!<)\b|<[^>]*\bstring\b)/;
 
-// An options interface's opening line, and one of its fields that is a boolean.
-const OPTIONS = /^\s*(?:export )?(?:declare )?interface (\w+Options)\b[^{]*\{\s*$/;
-const BOOLEAN_FIELD = /^\s*(?:readonly )?[\w$]+\??: boolean;/;
 const MAX_BOOLEANS = 3;
-
-/** Each options interface in `lines` with more than `MAX_BOOLEANS` boolean fields of its own. */
-function booleanBundles(lines) {
-  const found = [];
-  let open = null;
-  lines.forEach((line, i) => {
-    if (!open) {
-      const name = OPTIONS.exec(line)?.[1];
-      if (name) open = { name, line: i + 1, depth: 1, booleans: 0 };
-      return;
-    }
-    if (open.depth === 1 && BOOLEAN_FIELD.test(line)) open.booleans++;
-    open.depth += (line.match(/\{/g)?.length ?? 0) - (line.match(/\}/g)?.length ?? 0);
-    if (open.depth > 0) return;
-    if (open.booleans > MAX_BOOLEANS) found.push(open);
-    open = null;
-  });
-  return found;
-}
 
 const missing = [];
 const wide = [];
@@ -51,7 +30,8 @@ for (const dir of readdirSync(root)) {
   lines.forEach((line, i) => {
     if (WIDE_EXTENSION.test(line)) wide.push(`${dir}/test/__snapshots__/api.d.ts.snap:${i + 1}: ${line.trim()}`);
   });
-  for (const { name, line, booleans } of booleanBundles(lines)) bundles.push(`${dir}/test/__snapshots__/api.d.ts.snap:${line}: ${name} has ${booleans}`);
+  for (const { name, line, booleans } of booleanBundles(lines.join("\n"), MAX_BOOLEANS))
+    bundles.push(`${dir}/test/__snapshots__/api.d.ts.snap:${line}: ${name} has ${booleans}`);
 }
 
 if (missing.length) console.error(`Packages without test/api.test.ts calling testApi(import.meta.dirname):\n  ${missing.join("\n  ")}`);

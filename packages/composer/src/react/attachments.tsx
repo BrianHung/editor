@@ -14,7 +14,7 @@ import { formatFileSize } from "@editor-components/extensions/files";
 import { keepFocus, Part, type PartProps, useEditorState, useEditorView, useEffectListener, useMergedRef } from "@editor-components/react";
 import { type Command, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useCallback, useContext, useMemo, useRef, useSyncExternalStore } from "react";
+import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useMemo, useRef, useSyncExternalStore } from "react";
 import { useComposerLabels } from "./labels";
 
 const items = (tray: HTMLElement | null) => [...(tray?.querySelectorAll<HTMLElement>("[data-slot=composer-attachment]") ?? [])];

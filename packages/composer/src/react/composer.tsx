@@ -26,7 +26,7 @@ import {
 import type { Node } from "prosemirror-model";
 import { type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentProps, forwardRef, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { type ComponentProps, forwardRef, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { useComposerLabels } from "./labels";
 
 export {

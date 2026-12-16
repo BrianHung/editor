@@ -1,4 +1,4 @@
-import { bookmarkPicture, parseEmbedURL } from "#internal";
+import { bookmarkAttrsOf, bookmarkPicture, embedAttrsOf, parseEmbedURL } from "#internal";
 import { defineMarkdown, leafContainer, tokenAttrs, writeContainer } from "@editor-components/markdown";
 import { parseMediaAlign, parseMediaSize, parseMediaWidth } from "@editor-components/media";
 
@@ -11,11 +11,11 @@ export const defineEmbedMarkdown = () =>
     containers: { embed: true, bookmark: true },
     nodes: {
       embed: (state, node) => {
-        const { url, width, height, align } = node.attrs;
+        const { url, width, height, align } = embedAttrsOf(node);
         writeContainer(state, node, "embed", { url, width, height, align: align === "center" ? null : align }, (inner) => inner.renderInline(node));
       },
       bookmark: (state, node) => {
-        const { url, title, description, image, icon } = node.attrs;
+        const { url, title, description, image, icon } = bookmarkAttrsOf(node);
         writeContainer(state, node, "bookmark", { url, title, description, image, icon }, (inner) => inner.renderInline(node));
       },
     },

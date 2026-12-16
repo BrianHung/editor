@@ -1,4 +1,4 @@
-import { createContext, forwardRef, type ReactNode, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, forwardRef, type ReactNode, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { keepFocus, Part, type PartProps, useMergedRef } from "@editor-components/react";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";

@@ -1,7 +1,7 @@
 import { deleteBackward, redo, undo } from "@editor-components/core";
 import { fieldKeyDown, keepFocus, Part, type PartProps, useEditorState, useEditorView, useEffectListener, useMergedRef } from "@editor-components/react";
 import { mathEditingOf, mathOpened } from "@editor-components/math";
-import { forwardRef, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Command } from "prosemirror-state";
 import { sharedEnds } from "#internal";
 import { useMathEditor } from "./use-math-editor";

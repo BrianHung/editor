@@ -1,4 +1,4 @@
-import { normalizeCodeLanguage } from "@editor-components/code-block";
+import { codeBlockAttrsOf, normalizeCodeLanguage } from "@editor-components/code-block";
 import { defineMarkdown, formatAttrs, type MarkdownItPlugin, type MarkdownSerializerState, parseAttrs, type Token } from "@editor-components/markdown";
 import type { Node } from "prosemirror-model";
 
@@ -21,8 +21,8 @@ function infoAttrs(token: Token) {
 function writeFence(state: MarkdownSerializerState, node: Node, caption: string | null, closing: Node) {
   const code = node.textContent;
   const fence = fenceFor(code);
-  const { language, wrap, preview } = node.attrs;
-  const attrs = formatAttrs({ wrap, caption, preview });
+  const { language, wrap } = codeBlockAttrsOf(node);
+  const attrs = formatAttrs({ wrap, caption, preview: node.attrs.preview ?? null });
   const info = [language, attrs].filter(Boolean).join(" ");
   // A bare ```math is GitHub's equation, and reads as one where equations are: code in that language
   // says it is code with an empty attribute list.

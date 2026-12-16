@@ -791,10 +791,10 @@ function unmodified(node: Node, ours: (mark: Mark) => boolean, undo: boolean) {
     if (mark.type !== schema.marks.modification || !ours(mark)) continue;
     marks = mark.removeFromSet(marks);
     if (!undo) continue;
-    const { type: what, attrName, previousValue, newValue } = mark.attrs;
-    if (what === "nodeType") type = schema.nodes[previousValue] ?? type;
+    const { type: what, attrName, previousValue, newValue } = suggestionAttrsOf(mark);
+    if (what === "nodeType" && typeof previousValue === "string") type = schema.nodes[previousValue] ?? type;
     // An attribute the node's earlier type didn't have is stored as null: its default then.
-    else if (what === "attr") attrs[attrName] = previousValue ?? undefined;
+    else if (what === "attr" && attrName !== null) attrs[attrName] = previousValue ?? undefined;
     else if (what === "mark") {
       if (newValue) marks = schema.markFromJSON(newValue).removeFromSet(marks);
       if (previousValue) marks = schema.markFromJSON(previousValue).addToSet(marks);

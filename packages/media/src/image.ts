@@ -28,7 +28,8 @@ const inlineImageAttrs = {
 
 const imageAttrs = { ...inlineImageAttrs, ...mediaAttrs, ...uploadAttrs } as const satisfies Record<string, AttributeSpec>;
 
-const inlineImageAttrsOf = attrsReader(inlineImageAttrs);
+/** The attributes an inline image has, and an image block with them: its source, alternative and title. */
+export const inlineImageAttrsOf = attrsReader(inlineImageAttrs);
 
 /** An image's attributes, as they are in its JSON. */
 export interface ImageAttrs extends MediaAttrs {

@@ -14,11 +14,12 @@ export type MentionChipProps = NodeViewComponentProps & { labelElement?: ReactNo
 export const MentionChip = forwardRef<HTMLSpanElement, MentionChipProps>(function MentionChip({ nodeProps, children: _, labelElement, ...props }, ref) {
   const selected = useIsNodeSelected();
   const { node } = nodeProps;
-  const { kind, label, icon, identifier, url } = node.attrs;
+  const attrs = mentionAttrsOf(node);
+  const { kind, label, icon, identifier, url } = attrs;
   // A mention of a web page waits for its title: its host meanwhile.
   const loading = kind === "link" && !label && typeof url === "string";
   const text: string = node.type.spec.leafText?.(node) ?? label;
-  const shown = mentionLabel(mentionAttrsOf(node));
+  const shown = mentionLabel(attrs);
   const rest = identifier ? `${identifier} ${shown}` : shown;
   const prefix = text.endsWith(rest) ? text.slice(0, text.length - rest.length) : "";
   return (

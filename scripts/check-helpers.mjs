@@ -2,6 +2,7 @@
 // a reader learns one name for it. Core itself defines the helpers, so it is exempt.
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { attrsReads } from "./rules.ts";
 
 const files = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages/*/src/**.tsx"], { encoding: "utf8" })
   .split("\n")
@@ -26,27 +27,27 @@ const attrProbes = new Map([
   ["packages/media/src/schema.ts", "`textAttr` and the like: a source or an upload any media block may name"],
   ["packages/mermaid/src/index.ts", "`codePreviewOf`: the preview defineMermaid adds to code blocks, when it is there"],
   ["packages/code-highlights/src/draw.ts", "`languageOf`: any node of code, a code block's or an equation's"],
-  ["packages/link-popover/src/preview.ts", "a mention, read without depending on the mentions package"],
   ["packages/toc/src/index.ts", "`headingOf`: any heading type, with the id defineBlockIds adds"],
   ["packages/page/src/markdown/index.ts", "a heading's level, read without depending on the extensions package"],
+  ["packages/code-block/src/markdown/index.ts", "the preview defineMermaid adds to code blocks, written back without depending on the mermaid package"],
   ["packages/review/src/diff.ts", "the id defineBlockIds adds to any block type"],
 ]);
-rules.push({
-  form: /\.attrs\.[A-Za-z_]/,
-  use: "the node's reader (`attrsReader` in @editor-components/core, as `headingAttrsOf`)",
-  unless: (file) => attrProbes.has(file),
-});
-
 let failed = false;
 for (const file of files) {
-  readFileSync(file, "utf8")
-    .split("\n")
-    .forEach((line, i) => {
-      for (const { form, use, unless } of rules)
-        if (form.test(line) && !unless?.(file)) {
-          failed = true;
-          console.error(`${file}:${i + 1}: written by hand\n  Use ${use}.`);
-        }
-    });
+  const text = readFileSync(file, "utf8");
+  text.split("\n").forEach((line, i) => {
+    for (const { form, use } of rules)
+      if (form.test(line)) {
+        failed = true;
+        console.error(`${file}:${i + 1}: written by hand\n  Use ${use}.`);
+      }
+  });
+  if (attrProbes.has(file)) continue;
+  for (const { line, code } of attrsReads(file, text)) {
+    failed = true;
+    console.error(
+      `${file}:${line}: \`${code.slice(0, 100)}\` reads an attribute untyped\n  Use the node's reader (\`attrsReader\` in @editor-components/core, as \`headingAttrsOf\`).`,
+    );
+  }
 }
 if (failed) process.exit(1);
