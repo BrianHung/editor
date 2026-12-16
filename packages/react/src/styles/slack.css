@@ -142,11 +142,7 @@
     --editor-menu-group-label-display: none;
     --editor-menu-separator-margin: 0;
     /* Slack's menus (¶, schedule): 28px rows, highlighted in its blue. */
-    --editor-menu-description: light-dark(rgb(29 28 29 / 0.7), rgb(232 232 232 / 0.7));
-    --editor-presence-active: light-dark(#2bac76, #3daa7c);
-    --editor-presence-away: light-dark(#5e5d60, #9a9b9e);
     --editor-focus-ring: light-dark(#1264a3, #1d9bd1);
-    --editor-hint-foreground: light-dark(#616061, #ababad);
     /* Tooltips: the button's name in bold over its keys, each key in a chip, the key words spelled out (Shift, Option, Return). */
     --editor-tooltip-delay: 500ms;
     --editor-tooltip-offset: 15px;
@@ -172,8 +168,6 @@
     /* A 1px glow that sets it off a surface of its own color. */
     --editor-tooltip-shadow: 0 0 0 1px light-dark(transparent, #797c81);
     /* A sent message's mention of @channel, @here or @everyone (light: --dt_color-surf-hgl-3). */
-    --editor-broadcast-background: light-dark(rgb(255 198 0 / 0.18), rgb(242 199 68 / 0.2));
-    --editor-broadcast-foreground: light-dark(#1d1c1d, #f2c744);
   }
 
   /* Its menus (paragraph, schedule): 28px rows 24px in, highlighted in its blue, 12px above and below, 4px corners. */

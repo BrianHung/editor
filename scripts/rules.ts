@@ -79,3 +79,43 @@ export function undeclaredTokens(text: string, isToken: (name: string) => boolea
   const names = new Set([...code.matchAll(/--editor-[\w-]*\w(?![\w$-])/g)].map((match) => match[0]));
   return [...names].filter((name) => !isToken(name)).sort();
 }
+
+/**
+ * The --editor-* names `text` uses (reads, or sets for a part), and the families it builds names in
+ * (`--editor-swatch-ring-${color}`, a highlighter's `prefix: "--editor-code-"`), which use every
+ * token under them. CSS comments are left out.
+ */
+export function usedTokens(text: string): { names: Set<string>; families: string[] } {
+  const code = text.replace(/\/\*[\s\S]*?\*\//g, "");
+  const names = new Set([...code.matchAll(/--editor-[\w-]*\w(?![\w$-])/g)].map((match) => match[0]));
+  const families = [...code.matchAll(/(--editor-[\w-]*-)(?:\$\{|["'`])/g)].map((match) => match[1] ?? "");
+  return { names, families };
+}
+
+/** A token as the manifest declares it: its default, or the token read in its place. */
+interface Declared {
+  value?: string | undefined;
+  fallback?: string | undefined;
+}
+
+/**
+ * Each read in `text` whose fallback isn't the one the manifest declares: one of a token with a
+ * default, which never falls back, or of an unset token, to anything but its declared fallback or a
+ * token whose own fallbacks reach it (a message's gap between blocks, which falls back to the page's).
+ */
+export function misreadFallbacks(text: string, declared: ReadonlyMap<string, Declared>): string[] {
+  const code = text.replace(/\/\*[\s\S]*?\*\//g, "");
+  const reaches = (from: string, to: string) => {
+    for (let at: string | undefined = from, n = 0; at && n < 20; at = declared.get(at)?.fallback, n++) if (at === to) return true;
+    return false;
+  };
+  const found = new Set<string>();
+  for (const [, name = "", fallback = ""] of code.matchAll(/\(\s*(--editor-[\w-]*\w)\s*,\s*var\(\s*(--editor-[\w-]*\w)/g)) {
+    const token = declared.get(name);
+    if (!token) continue;
+    if (token.value !== undefined) found.add(`${name} falls back to ${fallback}, but has a default, so never falls back`);
+    else if (!token.fallback) found.add(`${name} falls back to ${fallback}, which the manifest doesn't declare`);
+    else if (!reaches(fallback, token.fallback)) found.add(`${name} falls back to ${fallback}, not ${token.fallback} as the manifest declares`);
+  }
+  return [...found].sort();
+}

@@ -8,6 +8,18 @@
 @layer editor-components.styles {
   .style-notion {
     --notion-toolbar-muted: light-dark(#8e8b86, #ada9a3);
+    /* The toolbar's picked color swatch */
+    --notion-swatch-checked-ring: light-dark(rgb(44 44 43), rgb(95 94 89));
+  }
+
+  .style-slack {
+    /* A menu row's second line, a person's presence dot, the composer's hint, and an @channel in a sent message */
+    --slack-menu-description: light-dark(rgb(29 28 29 / 0.7), rgb(232 232 232 / 0.7));
+    --slack-presence-active: light-dark(#2bac76, #3daa7c);
+    --slack-presence-away: light-dark(#5e5d60, #9a9b9e);
+    --slack-hint-foreground: light-dark(#616061, #ababad);
+    --slack-broadcast-background: light-dark(rgb(255 198 0 / 0.18), rgb(242 199 68 / 0.2));
+    --slack-broadcast-foreground: light-dark(#1d1c1d, #f2c744);
   }
 
   .style-claude {
@@ -92,8 +104,8 @@
     color: var(--editor-mention-foreground);
   }
   .style-slack [data-slot="message-text"] [data-node="mention"][data-kind="broadcast"] {
-    background: var(--editor-broadcast-background);
-    color: var(--editor-broadcast-foreground);
+    background: var(--slack-broadcast-background);
+    color: var(--slack-broadcast-foreground);
   }
   .style-slack [data-slot="message-text"] blockquote {
     position: relative;

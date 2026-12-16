@@ -2,7 +2,7 @@
 // The repository's checks fail on what they are for: a check that can't fail guards nothing.
 import { expect, test } from "vitest";
 import { isEditorToken } from "../packages/react/src/styles/tokens";
-import { attrsReads, booleanBundles, undeclaredTokens } from "../scripts/rules";
+import { attrsReads, booleanBundles, misreadFallbacks, undeclaredTokens, usedTokens } from "../scripts/rules";
 
 test("an options interface over the boolean budget fails, however its booleans are written", () => {
   const snapshot = `
@@ -43,4 +43,32 @@ test("a token the manifest doesn't declare fails, in a look or in a part, and on
     "--editor-foo-bar",
     "--editor-toolbar-disabled",
   ]);
+});
+
+test("a read falls back only as the manifest declares, through any token whose fallbacks reach it", () => {
+  const declared = new Map([
+    ["--editor-block-gap", { value: "1rem" }],
+    ["--editor-message-block-gap", { fallback: "--editor-block-gap" }],
+    ["--editor-list-run-gap", { fallback: "--editor-block-gap" }],
+    ["--editor-placeholder", {}],
+  ]);
+  const css = `a { margin: var(--editor-list-run-gap, var(--editor-message-block-gap, var(--editor-block-gap))); }
+    b { margin: var(--editor-list-run-gap, var(--editor-placeholder)); padding: var(--editor-block-gap, var(--editor-list-run-gap)); }
+    c { color: var(--editor-placeholder, var(--editor-muted)); /* var(--editor-placeholder, var(--editor-x)) */ }`;
+  expect(misreadFallbacks(css, declared)).toEqual([
+    "--editor-block-gap falls back to --editor-list-run-gap, but has a default, so never falls back",
+    "--editor-list-run-gap falls back to --editor-placeholder, not --editor-block-gap as the manifest declares",
+    "--editor-placeholder falls back to --editor-muted, which the manifest doesn't declare",
+  ]);
+});
+
+test("a token is used where a part names it, or builds names in its family", () => {
+  const source = [
+    "const ring = `var(--editor-swatch-ring-$",
+    "{tint})`;",
+    'const theme = { prefix: "--editor-code-" }; /* --editor-gone */ x("--editor-menu-muted")',
+  ];
+  const { names, families } = usedTokens(source.join(""));
+  expect([...names]).toEqual(["--editor-menu-muted"]);
+  expect(families).toEqual(["--editor-swatch-ring-", "--editor-code-"]);
 });
