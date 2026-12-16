@@ -117,7 +117,16 @@ test("Linear, as measured: Inter at 15/24px, 450, -0.1px; a list 6px under the t
   expect(await text.locator("li").evaluateAll((els) => els.map((el) => getComputedStyle(el, "::before").content))).toEqual(
     expect.arrayContaining([expect.stringContaining("disc"), expect.stringContaining("circle")]),
   );
-  expect(await css(text.locator("li").first(), ["width", "left"], "::before")).toEqual({ width: "7.5px", left: "-20.25px" });
+  // From the item's text: 24px in less 3.75px.
+  expect(
+    await text
+      .locator("li")
+      .first()
+      .evaluate((li) => {
+        const marker = getComputedStyle(li, "::before");
+        return { width: marker.width, fromText: parseFloat(marker.left) - parseFloat(getComputedStyle(li).paddingInlineStart) };
+      }),
+  ).toEqual({ width: "7.5px", fromText: -20.25 });
 });
 
 test("Linear, as measured: code at 12/20px, inline at 15/16 of the text; a code block's gutter 16px in and 20px from the code, its header 6px down and 10px in", async ({
