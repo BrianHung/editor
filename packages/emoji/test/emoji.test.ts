@@ -27,8 +27,12 @@ const searchEmoji = (s: typeof store, query: string, options: Parameters<typeof 
   return found;
 };
 
-test("search puts the exact shortcode first, then longer shortcodes, then keywords; what you pick most rises, in your skin tone", () => {
+test("search puts the exact shortcode first, then those it starts by how commonly each means it, then keywords; what you pick most rises, in your skin tone", () => {
   expect(searchEmoji(store, "smile").map((m) => m.emoji)[0]).toBe("😄");
+  // Smiling in name and keywords both, 😃 and 😄 come before 😏 smirk, as in the apps.
+  const smi = searchEmoji(store, "smi").map((m) => m.emoji);
+  expect(smi.slice(0, 2)).toEqual(["😃", "😄"]);
+  expect(smi.indexOf("😏")).toBeGreaterThan(1);
   const [tada, ...more] = searchEmoji(store, ":tada:");
   expect(more).toEqual([]);
   // The match is where in the shortcode the query is, for a menu to mark.
@@ -112,7 +116,7 @@ test("a lazy editor loads its data on the first `:` query, not when it mounts", 
   expect(store.status()).toBe("loading");
   await store.load();
   await settle();
-  expect(autocompleteOf(view.state)?.options[0]?.completion.label).toBe("smile");
+  expect(autocompleteOf(view.state)?.options[0]?.completion.label).toBe("smiley");
 });
 
 test("`:` completes emoji after two characters, best first; an emoticon offers none", async () => {
@@ -122,7 +126,7 @@ test("`:` completes emoji after two characters, best first; an emoticon offers n
   expect(autocompleteOf(view.state)).toBeNull();
   type("mile");
   await settle();
-  expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["smile", "smiley", "smile_cat"]);
+  expect(autocompleteOf(view.state)?.options.map((o) => o.completion.label)).toEqual(["smile", "smile_cat", "smiley"]);
   type(" ok :)");
   await settle();
   expect(autocompleteOf(view.state)).toBeNull();
