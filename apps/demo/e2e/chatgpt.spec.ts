@@ -196,7 +196,7 @@ test("ChatGPT, as measured: the box's 16/26px text, 26px corners however tall, 8
   await expect(composer).toHaveCSS("border-radius", "26px");
 });
 
-test("ChatGPT, as measured: stacked, the text ends 58px from the box's edge, clear of ⤢ in its corner", async ({ page }) => {
+test("ChatGPT, as measured: stacked, the text scrolls to 18px from the box's edge and ends 58px from it, clear of ⤢ in its corner", async ({ page }) => {
   const { scene, box } = await chatgpt(page);
   const composer = scene.locator("[data-slot=message-composer]");
   await page.keyboard.type("```");
@@ -208,7 +208,9 @@ test("ChatGPT, as measured: stacked, the text ends 58px from the box's edge, cle
   const text = (await box.boundingBox())!;
   const code = (await box.locator("pre").boundingBox())!;
   const corner = (await expand.boundingBox())!;
-  expect(Math.round(outer.x + outer.width - (text.x + text.width))).toBe(58);
+  // The scroller, and its scrollbar, reach 18px from the edge; the text in it stops 40px sooner.
+  expect(Math.round(outer.x + outer.width - (text.x + text.width))).toBe(18);
+  expect(Math.round(outer.x + outer.width - (code.x + code.width))).toBe(58);
   expect(code.x + code.width).toBeLessThanOrEqual(corner.x);
   // ⤢ is 32px, 10px in from the top and the right, as ChatGPT's.
   expect([corner.width, Math.round(corner.y - outer.y), Math.round(outer.x + outer.width - (corner.x + corner.width))]).toEqual([32, 10, 10]);
