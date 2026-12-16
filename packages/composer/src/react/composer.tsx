@@ -1,4 +1,4 @@
-import { editorError, getText } from "@editor-components/core";
+import { editorError } from "@editor-components/core";
 import {
   attachmentsOf,
   type ComposerHandlers,
@@ -19,17 +19,16 @@ import {
   useEditable,
   useEditorState,
   useEditorView,
-  useFocusChange,
   useIsomorphicLayoutEffect,
   useLatest,
   useMergedRef,
   type VirtualAnchor,
 } from "@editor-components/react";
-import type { Node } from "prosemirror-model";
-import { type EditorState, Selection } from "prosemirror-state";
-import type { EditorView } from "prosemirror-view";
+import type { EditorState } from "prosemirror-state";
 import { type ComponentProps, forwardRef, useContext, useEffect, useMemo, useState } from "react";
+import { focusWhenShown, useTextFocus } from "./focus";
 import { useComposerLabels } from "./labels";
+import { useMultiline } from "./multiline";
 
 export {
   Attachment,
@@ -72,76 +71,6 @@ export interface RootProps extends Omit<PartProps<"div">, "autoFocus">, Composer
   menuAnchor?: MenuAnchor | undefined;
 }
 
-/** How many frames `autoFocus` tries for: half a second, the time a popover takes to open. */
-const FOCUS_FRAMES = 30;
-
-/**
- * The caret at the start or end of the text, and the focus on it as soon as the text can take it:
- * now, or on a later frame while it is still hidden or being placed. Returns the stop.
- */
-function focusWhenShown(view: EditorView, at: "start" | "end"): () => void {
-  const win = view.dom.ownerDocument.defaultView;
-  let frames = 0;
-  let id = 0;
-  let live = true;
-  const attempt = () => {
-    if (!live || view.isDestroyed || view.hasFocus()) return;
-    view.focus();
-    if (!view.hasFocus() && ++frames < FOCUS_FRAMES && win) id = win.requestAnimationFrame(attempt);
-  };
-  // From a passive effect, after React's commit, which a dispatch (focusing dispatches too) would
-  // flush in the middle of, and before any key: keys typed right after what opened the box (↑ to edit) land in it.
-  const { state } = view;
-  view.dispatch(state.tr.setSelection(at === "start" ? Selection.atStart(state.doc) : Selection.atEnd(state.doc)));
-  attempt();
-  return () => {
-    live = false;
-    if (id) win?.cancelAnimationFrame(id);
-  };
-}
-
-/**
- * The text has a line break, a second block or a block other than a paragraph (code, a quote), which
- * takes a row of its own as in the apps, or has wrapped: it is taller than one line. Measured
- * from the element, not with `coordsAtPos`, which flushes the DOM observer, and so would read a key
- * the browser has typed in the middle of React's commit.
- */
-function spansLines(view: EditorView): boolean {
-  const { doc } = view.state;
-  if (getText(doc, "\n").includes("\n") || doc.firstChild?.type !== doc.type.contentMatch.defaultType) return true;
-  const style = view.dom.ownerDocument.defaultView?.getComputedStyle(view.dom);
-  if (!style) return false;
-  const line = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.2;
-  const text = view.dom.scrollHeight - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom);
-  // Half a line over: a chip a little taller than the text doesn't count.
-  return text > line * 1.5;
-}
-
-/** One empty paragraph: the box as it starts, and as sending leaves it. */
-const emptied = (doc: Node) => doc.childCount === 1 && doc.firstChild?.type === doc.type.contentMatch.defaultType && doc.firstChild.content.size === 0;
-
-/**
- * Whether the text runs past one line. It stays so until the box is emptied: a layout that gives
- * multiline text more room (ChatGPT's own row) would otherwise unwrap it and flip back.
- */
-function useMultiline(view: EditorView | null): boolean {
-  const doc = useEditorState((state) => state.doc);
-  const [multiline, setMultiline] = useState(false);
-  // Before paint, so the layout it picks is the first one drawn.
-  useIsomorphicLayoutEffect(() => {
-    if (!view) return;
-    const measure = () => setMultiline((was) => !emptied(doc) && (was || spansLines(view)));
-    measure();
-    const win = view.dom.ownerDocument.defaultView;
-    if (!win?.ResizeObserver) return;
-    // A narrower box can wrap what fitted.
-    const observer = new win.ResizeObserver(measure);
-    observer.observe(view.dom);
-    return () => observer.disconnect();
-  }, [view, doc]);
-  return multiline;
-}
-
 const placeholderOf = (state: EditorState) => composerOf(state)?.placeholder ?? undefined;
 
 /** Handlers that each read `latest` as the box calls them, so the box sees a prop that went away as gone. */
@@ -168,13 +97,6 @@ const latestHandlers = (latest: { readonly current: ComposerHandlers }): Compose
     return latest.current.upload;
   },
 });
-
-/** Whether the text has focus: unlike `:focus-within`, not while a button in the box does. */
-function useTextFocus(): boolean {
-  const [focused, setFocused] = useState(false);
-  useFocusChange(setFocused);
-  return focused;
-}
 
 /**
  * A message box's layout inside an editor with `defineComposer()`, connecting what the box calls

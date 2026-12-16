@@ -44,5 +44,6 @@ export const DOC_FOR_ITEM: Record<string, string> = {
   "streamdown-reply": "streamdown",
   "table-controls": "table",
   "toolbar-buttons": "formatting-toolbar",
+  "toolbar-menus": "formatting-toolbar",
   "video-controls": "video",
 };
