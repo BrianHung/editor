@@ -2,6 +2,7 @@ import { createDedentListCommand, createIndentListCommand, isListNode } from "pr
 import type { Node } from "prosemirror-model";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { isFolded } from "../toggle-list/fold";
+import { flatListAttrsOf } from "./attrs";
 
 /** `command` in an editor with `defineFlatList`'s `list`, and false in one without, where prosemirror-flat-list's own throw. */
 export const withFlatList =
@@ -11,27 +12,40 @@ export const withFlatList =
 
 /**
  * Where the selection ends, as Tab and Shift+Tab take it: past the blocks under an item whose line it
- * ends on, so the item moves with them as a nested list's does; past a folded toggle's hidden body
- * wherever in it the selection ends; and past the blocks after it in an item when the last selected
- * one can't hold them, so they move out beside it rather than in a new item of their own.
+ * ends on, so the item moves with them as a nested list's does, and past a folded toggle's hidden
+ * body wherever in it the selection ends.
  */
 function selectedTo(state: EditorState): number | undefined {
   const { $to } = state.selection;
-  for (let depth = $to.depth; depth > 0; depth--) {
-    const item = $to.node(depth);
-    if (!isListNode(item)) continue;
-    const index = $to.index(depth);
-    return index === 0 || isFolded(state, $to.before(depth)) || !holdsRest(item, index) ? $to.end(depth) - 1 : undefined;
-  }
+  for (let depth = $to.depth; depth > 0; depth--)
+    if (isListNode($to.node(depth))) return $to.index(depth) === 0 || isFolded(state, $to.before(depth)) ? $to.end(depth) - 1 : undefined;
   return undefined;
 }
 
 /** Whether `item`'s block at `index` can take the blocks after it as its own, as a quote can. */
 function holdsRest(item: Node, index: number): boolean {
-  // A selection ending after the item's last block (a node or all selected) leaves nothing after it.
-  if (index >= item.childCount - 1) return true;
   const block = item.child(index);
   return block.canReplace(block.childCount, block.childCount, item.content, index + 1, item.childCount);
+}
+
+/**
+ * Shift+Tab on blocks in an item's body, with blocks after them the last can't hold (a paragraph
+ * can't hold a paragraph): the item splits before the selection, so its first block becomes the
+ * line of an item of the same kind, beside the one it left, and the blocks after it nest under it,
+ * as Notion's outdented block takes them. Never a new item for those alone, which would give them a
+ * marker of their own.
+ */
+function splitOut(state: EditorState): Transaction | null {
+  const { $from, $to } = state.selection;
+  let depth = $from.depth;
+  while (depth > 0 && !isListNode($from.node(depth))) depth--;
+  const item = $from.node(depth);
+  const index = $from.index(depth);
+  // Only within one item's body, its line not selected, its body in sight, and blocks after the selection.
+  if (depth === 0 || index === 0 || $to.depth < depth || $to.before(depth) !== $from.before(depth)) return null;
+  const last = $to.index(depth);
+  if (last >= item.childCount - 1 || isFolded(state, $from.before(depth)) || holdsRest(item, last)) return null;
+  return state.tr.split($from.posAtIndex(index, depth), 1, [{ type: item.type, attrs: { kind: flatListAttrsOf(item).kind } }]);
 }
 
 /** Strict nesting, over the items `selectedTo` reaches. */
@@ -56,6 +70,11 @@ export const outdentList: Command = withFlatList((state, dispatch, view) => {
   while (depth > 0 && !isListNode($from.node(depth))) depth--;
   // At the top of its lists, in the page or in a quote, callout or cell.
   if (depth > 0 && !isListNode($from.node(depth - 1)) && $from.index(depth) === 0) return true;
+  const split = splitOut(state);
+  if (split) {
+    dispatch?.(split.scrollIntoView());
+    return true;
+  }
   // prosemirror-flat-list's dedent throws on some items holding a code figure ("Content does not
   // fit in gap"), though asked it says yes: it is run to answer, and an edit it can't make is none.
   let tr: Transaction | undefined;

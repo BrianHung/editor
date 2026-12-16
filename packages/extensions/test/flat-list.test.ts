@@ -124,11 +124,18 @@ describe("flat list keys", () => {
     }
   });
 
-  test("Shift-Tab on a line in a toggle's body takes the blocks after it out beside it, never under a new bullet", () => {
-    const { press, view, select } = page('<ul data-node="toggle_list"><li><p>t</p><p>a</p><pre><code>c</code></pre></li></ul>');
+  test("Shift-Tab on a line in an item's body makes it an item of that kind beside it, the blocks after it nested under it, never under a new bullet", () => {
+    const { press, view, select } = page(
+      '<ul data-node="toggle_list"><li><p>t</p><p>a</p><pre><code>c</code></pre></li></ul><ul><li><p>b</p><p>d</p></li></ul>',
+    );
     select(6); // in "a"
     press("Shift-Tab");
-    expect(outline(view.state.doc)).toBe('toggle("t") "a" "c"');
+    expect(outline(view.state.doc)).toBe('toggle("t") toggle("a" "c") bullet("b" "d")');
+    expect(view.state.selection.$from.parent.textContent).toBe("a");
+    // With nothing after it, the block comes out on its own.
+    select(view.state.doc.content.size - 2); // in "d"
+    press("Shift-Tab");
+    expect(outline(view.state.doc)).toBe('toggle("t") toggle("a" "c") bullet("b") "d"');
   });
 
   test("Shift-Tab on a top-level item leaves it in its list", () => {
