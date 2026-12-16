@@ -1,6 +1,9 @@
 // Installs the documented quickstarts into a fresh Vite app from the packages' tarballs, as npm would
 // publish them, then type-checks and builds it; fails on any error. Run after `npm run build:packages`.
 // - Headless: the Installation page's "Headless parts" sample, with the packages it names.
+// - Third party: scripts/third-party, each extension point a package of its own uses (a media block
+//   in `MediaBlockAttrs`, a framework in `ComponentTypes`, a completion source, an embed provider, a
+//   paste source), type-checked against the published types, then run once in jsdom.
 // - Components: the page editor as its Manual tab adds it: every registry item it needs, copied where
 //   shadcn puts them, the packages the registry pins, and the Installation page's CSS and page.
 // - Registry: with npm, pnpm and Bun, each that is installed, the shadcn CLI adds from the registry
@@ -302,27 +305,6 @@ try {
 
   const shadcnIn = (dir, args) => cli(join(root, "node_modules/.bin/shadcn"), args, dir);
 
-  // A paste source of the app's own, added as the clipboard's docs say: merged into `PasteSources`
-  // through the published entry, which tsup may have split into a hashed chunk, with parsers typed by
-  // its own block.
-  const PASTE_SOURCE = `import { type PastedBlock, type PastedBlockContext, parsersOf, pastedBlockParsers, pasteSourceReaders } from "@editor-components/extensions/clipboard";
-
-interface WikiBlock extends PastedBlock {
-  markup: string;
-}
-declare module "@editor-components/extensions/clipboard" {
-  interface PasteSources {
-    wiki: { block: WikiBlock; context: PastedBlockContext<WikiBlock> };
-  }
-}
-
-export const wikiParser = pastedBlockParsers.of({ source: "wiki", type: "line", toHTML: (block, ctx) => [ctx.el("p", {}, block.markup)] });
-export const wikiReader = pasteSourceReaders.of({
-  source: "wiki",
-  type: "text/x-wiki",
-  toHTML: (data, doc, state) => (parsersOf(state, "wiki").blocks.length ? doc.createTextNode(data).textContent : null),
-});
-`;
   const checks = {
     // Headless parts
     headless() {
@@ -331,10 +313,33 @@ export const wikiReader = pasteSourceReaders.of({
           'import react from "@vitejs/plugin-react";\nimport { defineConfig } from "vite";\n\nexport default defineConfig({ plugins: [react()] });\n',
         "src/page.tsx": sample("installation", "## Headless parts", "app/page.tsx"),
         "src/main.tsx": main(),
-        "src/paste-source.ts": PASTE_SOURCE,
       });
       install("headless", dir);
       build("headless", dir);
+    },
+
+    // Third party: scripts/third-party, a package's own block, framework, completion source, embed
+    // provider and paste source, type-checked against the published types, then run in jsdom.
+    thirdParty() {
+      const fixture = join(root, "scripts/third-party");
+      const names = ["core", "basic", "extensions", "media", "embed", "autocomplete"].map((name) => `@editor-components/${name}`);
+      const used = Object.fromEntries(Object.entries(tarballs).filter(([pkg]) => ourPackages(names).has(pkg)));
+      const pinned = (name) => `^${json(join(root, "node_modules", name, "package.json")).version}`;
+      const dir = scaffold(
+        "third-party",
+        {
+          ...Object.fromEntries(names.map(spec)),
+          ...Object.fromEntries(["prosemirror-model", "prosemirror-state", "prosemirror-view", "jsdom"].map((name) => [name, pinned(name)])),
+        },
+        {
+          "vite.config.ts": 'import { defineConfig } from "vite";\n\nexport default defineConfig({ build: { ssr: "src/run.mjs", target: "node20" } });\n',
+          ...Object.fromEntries(readdirSync(fixture).map((file) => [`src/${file}`, readFileSync(join(fixture, file), "utf8")])),
+        },
+        used,
+      );
+      install("third-party", dir);
+      build("third-party", dir);
+      run("node", ["dist/run.js"], dir);
     },
 
     // Components: the page editor and every item it needs, as `shadcn add` would lay them out
