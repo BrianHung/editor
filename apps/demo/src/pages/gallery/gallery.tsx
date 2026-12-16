@@ -5,6 +5,7 @@ import { TextSelection, type Transaction } from "prosemirror-state";
 import * as React from "react";
 import { ClientOnly, CodeBlock, CopyButton, type Lang, Tabs } from "@/components/showcase";
 // Relative: the docs site has its own showcase, and shares this.
+import { BlockCode, InstallCommand } from "../../components/block-code";
 import { SceneBoundary } from "../../components/scene-boundary";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,9 +18,10 @@ import { defineMessage, MessageComposer } from "@/components/message-composer";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
 import { openLink } from "@/components/ui/link-popover";
 import { definePage, PageEditor } from "@/components/page-editor";
-import { registrySource, STYLES, type Style, type StyleComposerProps, type StyleId, styleById, styleSource } from "@/styles";
-import { SceneFlush, StylePortal } from "@/styles/kit";
-import { people } from "@/styles/people";
+import { people } from "@/components/sample-data";
+import { StylePortal } from "@/components/ui/style-portal";
+import { blockFiles, installCommand, registrySource, STYLES, type Style, type StyleComposerProps, type StyleId, styleById, styleSheet } from "@/styles";
+import { PALETTES, SceneFlush, StyleEmoji } from "@/styles/kit";
 import { cn } from "@/lib/utils";
 
 function GalleryCard({
@@ -64,7 +66,15 @@ function GalleryCard({
       >
         <ClientOnly>
           <SceneBoundary>
-            <MenuPlacement collisionBoundary={preview}>{appStyle ? <StylePortal styleId={appStyle.id}>{children}</StylePortal> : children}</MenuPlacement>
+            <MenuPlacement collisionBoundary={preview}>
+              {appStyle ? (
+                <StylePortal style={appStyle.id} palette={PALETTES[appStyle.id]}>
+                  <StyleEmoji styleId={appStyle.id}>{children}</StyleEmoji>
+                </StylePortal>
+              ) : (
+                children
+              )}
+            </MenuPlacement>
           </SceneBoundary>
         </ClientOnly>
       </CardContent>
@@ -86,6 +96,61 @@ function GalleryCard({
           <CodeBlock code={code} lang={lang} />
         </div>
       ) : null}
+    </Card>
+  );
+}
+
+/** What the scenes below are: the block's name and what it recreates, and the command that adds it. */
+function BlockHeader({ appStyle }: { appStyle: Style }) {
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3 md:col-span-2 xl:col-span-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <h2 className="font-mono font-semibold text-[15px] tracking-tight">{appStyle.block}</h2>
+        <p className="text-[13px] text-muted-foreground">{BLOCK_DESCRIPTIONS[appStyle.block]}</p>
+      </div>
+      <InstallCommand command={installCommand(appStyle.block)} className="w-full max-w-md" />
+    </div>
+  );
+}
+
+const BLOCK_DESCRIPTIONS: Record<Style["block"], string> = {
+  "notion-page": "Notion's page: its / and @ menus, toolbar, comments in the margin, outline and page menu.",
+  "linear-issue": "Linear's issue: its description's / and @ menus, toolbar and keys, and the comment box.",
+  "slack-composer": "Slack's message box: @, # and / lists, formatting behind Aa, the link dialog, and Enter that sends.",
+  "chatgpt-composer": "ChatGPT's message box: @ tools, / commands, the + menu, the model's effort, and long pastes as files.",
+  "claude-composer": "Claude's message box: / commands and skills, @ artifacts, the + menu, and the model and mode under it.",
+};
+
+/** A scene, the block in its app's window, with View Code for every file of the block. */
+function BlockCard({ appStyle, children }: { appStyle: Style; children: React.ReactNode }) {
+  const [open, setOpen] = React.useState(false);
+  const files = React.useMemo(() => blockFiles(appStyle.block), [appStyle.block]);
+  // Menus opened in a card stay in it, rather than over the cards around it.
+  const [preview, setPreview] = React.useState<HTMLElement | null>(null);
+  return (
+    <Card className="min-w-0 gap-0 overflow-hidden bg-background pt-0 md:col-span-2 xl:col-span-3">
+      <CardContent ref={setPreview} className="flex min-h-[300px] flex-1 flex-col justify-center overflow-x-auto p-0">
+        <ClientOnly>
+          <SceneBoundary>
+            <MenuPlacement collisionBoundary={preview}>{children}</MenuPlacement>
+          </SceneBoundary>
+        </ClientOnly>
+      </CardContent>
+      <CardFooter className="gap-2 border-t px-3 py-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+          className="text-[13px] text-muted-foreground aria-expanded:text-foreground max-sm:h-10"
+        >
+          {open ? "Hide Code" : "View Code"}
+        </Button>
+        <span className="ml-auto truncate font-mono text-xs text-muted-foreground">
+          {files.length} files in components/, from @editor/{appStyle.block}
+        </span>
+      </CardFooter>
+      {open ? <BlockCode files={files} /> : null}
     </Card>
   );
 }
@@ -160,18 +225,13 @@ export function GalleryPage() {
         className={picked ? undefined : "*:after:transition-none"}
       />
       <div key={appStyle.id} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <BlockHeader appStyle={appStyle} />
         {(appStyle.chat ? (["home", "chat"] as const) : (["home"] as const)).map((view) => (
-          <GalleryCard
-            key={view}
-            code={styleSource(appStyle.id, "scene.tsx")}
-            file={`styles/${appStyle.id}/scene.tsx`}
-            className="md:col-span-2 xl:col-span-3"
-            previewClassName="overflow-x-auto p-0"
-          >
+          <BlockCard key={view} appStyle={appStyle}>
             <SceneFlush.Provider value>
               <appStyle.Scene view={view} />
             </SceneFlush.Provider>
-          </GalleryCard>
+          </BlockCard>
         ))}
         <GalleryCard
           title="Page editor"
@@ -262,7 +322,7 @@ export function GalleryPage() {
         <GalleryCard
           title="Tokens"
           description="The style itself: Editor Components' tokens on an ancestor."
-          code={styleSource(appStyle.id, "style.css")}
+          code={styleSheet(appStyle.id)}
           file={`@editor-components/react/styles/${appStyle.id}.css`}
           lang="css"
           appStyle={appStyle}

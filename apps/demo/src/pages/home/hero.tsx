@@ -2,24 +2,20 @@ import * as React from "react";
 import { ClientOnly, CodeBlock, Collapsible, CopyButton, Tabs } from "@/components/showcase";
 // Relative: the docs site has its own showcase, and shares this.
 import { SceneBoundary } from "../../components/scene-boundary";
-import { registrySource, STYLES, type StyleId, styleById, styleSource } from "@/styles";
+import { blockFiles, STYLES, type StyleId, styleById, styleSheet } from "@/styles";
 import { SceneFlush } from "@/styles/kit";
 
 interface StyleFile {
   name: string;
   code: string;
-  lang: "tsx" | "css";
+  lang: "tsx" | "ts" | "css";
 }
 
-/** The files behind a style: the registry item, the scene that places it, and the style's tokens. */
+/** The files behind a style: its registry block's, then the style's tokens. */
 export function styleFiles(id: StyleId): [StyleFile, ...StyleFile[]] {
-  const appStyle = styleById(id);
-  return [
-    { name: `components/ui/${appStyle.item}.tsx`, code: registrySource(appStyle.item), lang: "tsx" as const },
-    { name: `styles/${id}/scene.tsx`, code: styleSource(id, "scene.tsx"), lang: "tsx" as const },
-    ...(appStyle.Composer ? [{ name: `styles/${id}/composer.tsx`, code: styleSource(id, "composer.tsx"), lang: "tsx" as const }] : []),
-    { name: `@editor-components/react/styles/${id}.css`, code: styleSource(id, "style.css"), lang: "css" as const },
-  ];
+  const [first, ...rest] = blockFiles(styleById(id).block);
+  const tokens = { name: `@editor-components/react/styles/${id}.css`, code: styleSheet(id), lang: "css" as const };
+  return first ? [first, ...rest, tokens] : [tokens];
 }
 
 export function Hero() {

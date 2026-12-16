@@ -1037,6 +1037,414 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "style-portal",
+      "type": "registry:ui",
+      "title": "Style Portal",
+      "description": "Gives a style's menus and popovers somewhere to open: a portal root with the style's class, and its palette written as CSS variables. lightDark() picks a color by the color scheme.",
+      "dependencies": ["@editor-components/extensions", "@editor-components/react"],
+      "registryDependencies": ["@editor/init", "@editor/color-palette"],
+      "files": [
+        {
+          "path": "registry/style-portal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "user-avatar",
+      "type": "registry:ui",
+      "title": "User Avatar",
+      "description": "A person's initials on a colored tile or circle, for mentions, comments and member lists.",
+      "registryDependencies": ["@editor/init"],
+      "files": [
+        {
+          "path": "registry/user-avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "link-dialog",
+      "type": "registry:ui",
+      "title": "Link Dialog",
+      "description": "A modal for a link's text and address: Add a link, or Edit with Remove, over the selection or the link at the cursor.",
+      "dependencies": ["@base-ui/react", "@editor-components/extensions", "@editor-components/link-popover", "@editor-components/react"],
+      "registryDependencies": ["@editor/init"],
+      "files": [
+        {
+          "path": "registry/link-dialog.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sample-data",
+      "type": "registry:component",
+      "title": "Sample Data",
+      "description": "Stand-ins to replace with your own: people to mention, simulateSearch() over a list with a delay and cancelling, and an upload that keeps each file as a blob: URL.",
+      "dependencies": ["@editor-components/media"],
+      "registryDependencies": ["@editor/init", "@editor/mention-menu"],
+      "files": [
+        {
+          "path": "registry/sample-data.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "guess-language",
+      "type": "registry:component",
+      "title": "Guess Language",
+      "description": "guessLanguage(): a pasted snippet's language from its shape, for a code block's label, or nothing when it can't tell.",
+      "registryDependencies": ["@editor/init"],
+      "files": [
+        {
+          "path": "registry/guess-language.ts",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "chat-thread",
+      "type": "registry:component",
+      "title": "Chat Thread",
+      "description": "A conversation's messages, the person's in bubbles with their files and the replies streaming in, scrolled to the latest; useSimulatedChat() stands in for a model.",
+      "dependencies": ["@editor-components/composer", "@editor-components/core", "prosemirror-model"],
+      "registryDependencies": ["@editor/init", "@editor/message"],
+      "files": [
+        {
+          "path": "registry/chat-thread.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "comment-threads",
+      "type": "registry:component",
+      "title": "Comment Threads",
+      "description": "Comment threads in a page's margin, each beside the text it is on, with a reply box under the open one.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/comments",
+        "@editor-components/composer",
+        "@editor-components/core",
+        "@editor-components/react",
+        "prosemirror-model"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/comment-composer",
+        "@editor/editor-icons",
+        "@editor/message",
+        "@editor/message-composer",
+        "@editor/user-avatar"
+      ],
+      "files": [
+        {
+          "path": "registry/comment-threads.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "notion-page",
+      "type": "registry:block",
+      "title": "Notion Page",
+      "description": "Notion's page: the sidebar and top bar, a title and its text, / and @ menus with Notion's blocks and pages, the toolbar over the selection with Notion's colors, comments in the margin, the outline and the page menu.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/autocomplete",
+        "@editor-components/comments",
+        "@editor-components/composer",
+        "@editor-components/core",
+        "@editor-components/emoji",
+        "@editor-components/extensions",
+        "@editor-components/link-popover",
+        "@editor-components/math",
+        "@editor-components/page",
+        "@editor-components/react",
+        "@editor-components/toolbar",
+        "prosemirror-state",
+        "prosemirror-view",
+        "sf-symbols-lib"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/autocomplete-menu",
+        "@editor/block-handle",
+        "@editor/block-types",
+        "@editor/color-menu",
+        "@editor/comment-composer",
+        "@editor/comment-threads",
+        "@editor/editor-icons",
+        "@editor/editor-menu",
+        "@editor/editor-tooltip",
+        "@editor/emoji-menu",
+        "@editor/formatting-toolbar",
+        "@editor/link-popover",
+        "@editor/mention-menu",
+        "@editor/page-editor",
+        "@editor/page-header",
+        "@editor/page-outline",
+        "@editor/sample-data",
+        "@editor/slash-menu",
+        "@editor/style-portal",
+        "@editor/user-avatar"
+      ],
+      "css": {
+        "@import \"@editor-components/react/styles/notion.css\"": {}
+      },
+      "files": [
+        {
+          "path": "registry/blocks/notion-page/notion-page.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/notion-page/notion-data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/notion-page/notion-menus.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/notion-page/notion-page.css",
+          "type": "registry:file",
+          "target": "@components/notion-page.css"
+        },
+        {
+          "path": "registry/blocks/notion-page/notion-toolbar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "linear-issue",
+      "type": "registry:block",
+      "title": "Linear Issue",
+      "description": "Linear's issue: the breadcrumb, a description with / and @ menus over issues and people, Linear's toolbar and keys, its properties, and the activity with a comment box.",
+      "dependencies": [
+        "@editor-components/autocomplete",
+        "@editor-components/code-block",
+        "@editor-components/composer",
+        "@editor-components/core",
+        "@editor-components/emoji",
+        "@editor-components/extensions",
+        "@editor-components/mentions",
+        "@editor-components/react",
+        "sf-symbols-lib"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/autocomplete-menu",
+        "@editor/block-handle",
+        "@editor/block-types",
+        "@editor/color-palette",
+        "@editor/comment-composer",
+        "@editor/editor-icons",
+        "@editor/editor-menu",
+        "@editor/emoji-menu",
+        "@editor/emoji-picker",
+        "@editor/formatting-toolbar",
+        "@editor/link-popover",
+        "@editor/mention-menu",
+        "@editor/message-composer",
+        "@editor/page-editor",
+        "@editor/sample-data",
+        "@editor/slash-menu",
+        "@editor/style-portal",
+        "@editor/user-avatar"
+      ],
+      "css": {
+        "@import \"@editor-components/react/styles/linear.css\"": {}
+      },
+      "files": [
+        {
+          "path": "registry/blocks/linear-issue/linear-issue.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/linear-issue/linear-issue.css",
+          "type": "registry:file",
+          "target": "@components/linear-issue.css"
+        },
+        {
+          "path": "registry/blocks/linear-issue/linear-menus.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/linear-issue/linear-toolbar.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "slack-composer",
+      "type": "registry:block",
+      "title": "Slack Composer",
+      "description": "Slack's message box: @, # and / lists, the formatting bar behind Aa, the link dialog, files, ↑ to edit the last message, and Enter that sends.",
+      "dependencies": [
+        "@editor-components/autocomplete",
+        "@editor-components/code-block",
+        "@editor-components/composer",
+        "@editor-components/core",
+        "@editor-components/emoji",
+        "@editor-components/extensions",
+        "@editor-components/link-popover",
+        "@editor-components/mentions",
+        "@editor-components/react",
+        "sf-symbols-lib"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/autocomplete-menu",
+        "@editor/block-types",
+        "@editor/editor-icons",
+        "@editor/editor-menu",
+        "@editor/editor-tooltip",
+        "@editor/emoji-picker",
+        "@editor/formatting-toolbar",
+        "@editor/link-dialog",
+        "@editor/mention-menu",
+        "@editor/message-composer",
+        "@editor/sample-data",
+        "@editor/style-portal"
+      ],
+      "css": {
+        "@import \"@editor-components/react/styles/slack.css\"": {}
+      },
+      "files": [
+        {
+          "path": "registry/blocks/slack-composer/slack-composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/slack-composer/slack-composer.css",
+          "type": "registry:file",
+          "target": "@components/slack-composer.css"
+        },
+        {
+          "path": "registry/blocks/slack-composer/slack-menus.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "chatgpt-composer",
+      "type": "registry:block",
+      "title": "ChatGPT Composer",
+      "description": "ChatGPT's message box: @ for apps and tools, / commands, the + menu, the model and its effort, and long pastes sent as files.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/autocomplete",
+        "@editor-components/code-block",
+        "@editor-components/code-highlights",
+        "@editor-components/composer",
+        "@editor-components/core",
+        "@editor-components/extensions",
+        "@editor-components/link-popover",
+        "@editor-components/mentions",
+        "@editor-components/react",
+        "@editor-components/table",
+        "prosemirror-state",
+        "prosemirror-view",
+        "sf-symbols-lib"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "@editor/autocomplete-menu",
+        "@editor/editor-menu",
+        "@editor/guess-language",
+        "@editor/message-composer",
+        "@editor/sample-data",
+        "@editor/style-portal"
+      ],
+      "css": {
+        "@import \"@editor-components/react/styles/chatgpt.css\"": {}
+      },
+      "files": [
+        {
+          "path": "registry/blocks/chatgpt-composer/chatgpt-composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/chatgpt-composer/chatgpt-composer.css",
+          "type": "registry:file",
+          "target": "@components/chatgpt-composer.css"
+        },
+        {
+          "path": "registry/blocks/chatgpt-composer/chatgpt-menus.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/chatgpt-composer/chatgpt-model-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/chatgpt-composer/chatgpt-ui.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "name": "claude-composer",
+      "type": "registry:block",
+      "title": "Claude Composer",
+      "description": "Claude's message box: / for commands and skills, @ for artifacts, the + menu, voice, and the model and permission mode under it; docked, a conversation's one-line reply box.",
+      "dependencies": [
+        "@base-ui/react",
+        "@editor-components/autocomplete",
+        "@editor-components/code-block",
+        "@editor-components/code-highlights",
+        "@editor-components/composer",
+        "@editor-components/core",
+        "@editor-components/extensions",
+        "@editor-components/link-popover",
+        "@editor-components/mentions",
+        "@editor-components/react",
+        "prosemirror-state",
+        "prosemirror-view",
+        "sf-symbols-lib"
+      ],
+      "registryDependencies": [
+        "@editor/init",
+        "utils",
+        "@editor/autocomplete-menu",
+        "@editor/editor-menu",
+        "@editor/guess-language",
+        "@editor/message-composer",
+        "@editor/sample-data",
+        "@editor/style-portal"
+      ],
+      "css": {
+        "@import \"@editor-components/react/styles/claude.css\"": {}
+      },
+      "files": [
+        {
+          "path": "registry/blocks/claude-composer/claude-composer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/claude-composer/claude-composer.css",
+          "type": "registry:file",
+          "target": "@components/claude-composer.css"
+        },
+        {
+          "path": "registry/blocks/claude-composer/claude-menus.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/claude-composer/claude-model-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/blocks/claude-composer/claude-ui.tsx",
+          "type": "registry:component"
+        }
+      ]
     }
   ]
 }

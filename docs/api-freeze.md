@@ -372,6 +372,16 @@ hand-written form outside core.
 | core | each facet of options listed every option by hand (`inputs.find((input) => input.limit !== undefined)?.limit`), in emoji, composer and autocomplete | `combineConfig(inputs, defaults)`, `CombinedConfig` | CodeMirror's `combineConfig`: a new option is one default, not a new line in every `combine`. |
 | autocomplete/react, registry | the preview beside the highlighted row measured inside the registry's 793-line `autocomplete-menu`; `block-menu` (713) and `formatting-toolbar` (682) one file each | `useCompletionPreview(popup, { open, highlighted, preview })` → `{ preview, top }`, `CompletionPreview`, `UseCompletionPreviewOptions`; registry items `autocomplete-menu-state`, `autocomplete-row`, `menu-placement`, `block-menu-state`, `block-menu-sections`, `toolbar-buttons`, each re-exported from its old item; `commandOf`, `useRunnable` in `block-types` | Headless behaviour in the package; each registry file a part of one concern under ~400 lines, so an app copies what it restyles. |
 
+### Additions (recipes)
+
+No package's API changes. The registry gains the app recreations as blocks, and what they share as items.
+
+| Package | Was | Is | Why |
+| --- | --- | --- | --- |
+| registry | the gallery's scenes, in the demo | `notion-page`, `linear-issue`, `slack-composer`, `chatgpt-composer`, `claude-composer` (`registry:block`, several files each) | Each recreation installs with one `shadcn add`. The gallery renders these same files in a window, so it shows what installs. Product names are only in block names and their files, never in an item that another item imports. |
+| registry | the demo's `StylePortal({ styleId })`, `ld`, `Avatar`, `people`, `useConversation`, `SentFiles`, `SlackLinkDialog`, `PageComments` | `style-portal` (`StylePortal({ style, palette })`, `lightDark`), `user-avatar` (`UserAvatar`), `sample-data` (`people`, `simulateSearch`, `blobUpload`), `chat-thread` (`ChatThread`, `useSimulatedChat`, `SentFiles`), `link-dialog` (`LinkDialog`), `comment-threads` (`CommentThreads`), `guess-language` (`guessLanguage`) | What more than one scene used becomes one item, named for what it does. |
+| demo style (Claude) | `ClaudeComposer` (the box) | `ClaudeBox`; `ClaudeComposer` is the box with the model and mode under it | The block's main component is the whole of what the scene shows under the greeting. |
+
 ### Round 10
 
 | Package | Before | After | Reason |

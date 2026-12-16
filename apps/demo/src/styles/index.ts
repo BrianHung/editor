@@ -1,17 +1,16 @@
-import { ld } from "./kit";
-import type { Style, StyleId } from "./style";
-import { ChatGPTComposer } from "./chatgpt/composer";
+import { people } from "@/components/sample-data";
+import { ChatGPTComposer } from "@/registry/blocks/chatgpt-composer/chatgpt-composer";
+import { ClaudeBox } from "@/registry/blocks/claude-composer/claude-composer";
+import { linearMentionSections } from "@/registry/blocks/linear-issue/linear-menus";
+import { notionMentions } from "@/registry/blocks/notion-page/notion-menus";
+import { SlackComposer } from "@/registry/blocks/slack-composer/slack-composer";
 import { ChatGPTScene } from "./chatgpt/scene";
-import { ClaudeComposer } from "./claude/composer";
 import { ClaudeScene } from "./claude/scene";
-import { LINEAR_MENTIONS } from "./linear/menus";
+import { ld } from "./kit";
 import { LinearScene } from "./linear/scene";
-import { NOTION_MENTIONS } from "./notion/menus";
 import { NotionScene } from "./notion/scene";
-import { PALETTES } from "./palettes";
-import { people } from "./people";
-import { SlackComposer } from "./slack/composer";
 import { SlackScene } from "./slack/scene";
+import type { Style, StyleId } from "./style";
 
 export type { SceneView, Style, StyleComposerProps, StyleId } from "./style";
 
@@ -19,28 +18,25 @@ export type { SceneView, Style, StyleComposerProps, StyleId } from "./style";
 export const STYLES: [Style, ...Style[]] = [
   {
     id: "notion",
-    palette: PALETTES.notion,
     label: "Notion",
-    item: "page-editor",
+    block: "notion-page",
     Scene: NotionScene,
-    mentions: NOTION_MENTIONS(people),
+    mentions: notionMentions(people),
     surface: { background: ld("#fff", "#191919"), color: ld("#2c2c2b", "#f0efed") },
   },
   {
     id: "linear",
-    palette: PALETTES.linear,
     label: "Linear",
-    item: "page-editor",
+    block: "linear-issue",
     Scene: LinearScene,
-    mentions: LINEAR_MENTIONS,
+    mentions: linearMentionSections,
     placeholder: "Leave a comment...",
     surface: { background: ld("lch(97.94 0.5 282)", "lch(5.52 0.4 272)"), color: ld("lch(19.588 1.25 282)", "lch(90.451 1.2 272)") },
   },
   {
     id: "slack",
-    palette: PALETTES.slack,
     label: "Slack",
-    item: "message-composer",
+    block: "slack-composer",
     Scene: SlackScene,
     Composer: SlackComposer,
     placeholder: "Message #general",
@@ -48,19 +44,17 @@ export const STYLES: [Style, ...Style[]] = [
   },
   {
     id: "claude",
-    palette: PALETTES.claude,
     label: "Claude",
-    item: "message-composer",
+    block: "claude-composer",
     Scene: ClaudeScene,
-    Composer: ClaudeComposer,
+    Composer: ClaudeBox,
     chat: true,
     surface: { background: ld("#fff", "#191919"), color: ld("rgb(0 0 0 / 0.9)", "rgb(255 255 255 / 0.93)") },
   },
   {
     id: "chatgpt",
-    palette: PALETTES.chatgpt,
     label: "ChatGPT",
-    item: "message-composer",
+    block: "chatgpt-composer",
     Scene: ChatGPTScene,
     Composer: ChatGPTComposer,
     placeholder: "Ask ChatGPT",
@@ -72,13 +66,34 @@ export const STYLES: [Style, ...Style[]] = [
 export const styleById = (id: string) => STYLES.find((s) => s.id === id) ?? STYLES[0];
 
 const registry = import.meta.glob<string>("../../registry/*.tsx", { eager: true, query: "?raw", import: "default" });
-const sources = import.meta.glob<string>("./*/*.tsx", { eager: true, query: "?raw", import: "default" });
+const blocks = import.meta.glob<string>("../../registry/blocks/*/*", { eager: true, query: "?raw", import: "default" });
 // A style's stylesheet ships in @editor-components/react, as `@editor-components/react/styles/<id>.css`.
 const stylesheets = import.meta.glob<string>("../../../../packages/react/src/styles/*.css", { eager: true, query: "?raw", import: "default" });
 
 /** A registry item's source, as `npx shadcn add` writes it to components/ui. */
 export const registrySource = (item: string) => registry[`../../registry/${item}.tsx`] ?? "";
 
-/** A style's file: its scene, composer or stylesheet. */
-export const styleSource = (id: StyleId, file: "scene.tsx" | "composer.tsx" | "style.css") =>
-  (file === "style.css" ? stylesheets[`../../../../packages/react/src/styles/${id}.css`] : sources[`./${id}/${file}`]) ?? "";
+/** A style's stylesheet, `@editor-components/react/styles/<id>.css`. */
+export const styleSheet = (id: StyleId) => stylesheets[`../../../../packages/react/src/styles/${id}.css`] ?? "";
+
+export interface BlockFile {
+  /** Where `npx shadcn add` writes it: `components/notion-page.tsx`. */
+  name: string;
+  code: string;
+  lang: "tsx" | "ts" | "css";
+}
+
+/** A block's files, its main component first, as `npx shadcn add` writes them. */
+export function blockFiles(block: Style["block"]): BlockFile[] {
+  const prefix = `../../registry/blocks/${block}/`;
+  return Object.entries(blocks)
+    .filter(([path]) => path.startsWith(prefix))
+    .map(([path, code]) => {
+      const file = path.slice(prefix.length);
+      return { name: `components/${file}`, code, lang: file.endsWith(".css") ? "css" : file.endsWith(".ts") ? "ts" : "tsx" } satisfies BlockFile;
+    })
+    .sort((a, b) => +(b.name === `components/${block}.tsx`) - +(a.name === `components/${block}.tsx`));
+}
+
+/** The command that adds a block, once components.json names the registry `@editor`. */
+export const installCommand = (block: Style["block"]) => `npx shadcn@latest add @editor/${block}`;

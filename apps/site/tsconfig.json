@@ -30,6 +30,11 @@
       "@/components/ui/*": ["../demo/registry/*", "../../node_modules/@brianhung/docs-ui/src/ui/*"],
       "@/pages/*": ["../demo/src/pages/*"],
       "@/lib/*": ["./src/lib/*", "../demo/src/lib/*"],
+      "@/components/notion-page": ["../demo/registry/blocks/notion-page/notion-page.tsx"],
+      "@/components/linear-issue": ["../demo/registry/blocks/linear-issue/linear-issue.tsx"],
+      "@/components/slack-composer": ["../demo/registry/blocks/slack-composer/slack-composer.tsx"],
+      "@/components/chatgpt-composer": ["../demo/registry/blocks/chatgpt-composer/chatgpt-composer.tsx"],
+      "@/components/claude-composer": ["../demo/registry/blocks/claude-composer/claude-composer.tsx"],
       "@/components/*": ["../demo/registry/*", "./src/components/*"],
       "@/*": ["./src/*"]
     }

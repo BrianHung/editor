@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "user-avatar",
+  "title": "User Avatar",
+  "description": "A person's initials on a colored tile or circle, for mentions, comments and member lists.",
+  "registryDependencies": [
+    "@editor/init"
+  ],
+  "files": [
+    {
+      "path": "registry/user-avatar.tsx",
+      "content": "export interface UserAvatarProps {\n  name: string;\n  /** Width and height, in pixels. */\n  size: number;\n  /** The fill behind the initials. */\n  color: string;\n  /** Default a circle. */\n  radius?: string | undefined;\n  /** Default 40% of `size`. */\n  fontSize?: number | undefined;\n}\n\n/** Someone's initials on a colored tile, for a comment, a message or a mention list without pictures. */\nexport function UserAvatar({ name, size, color, radius = \"9999px\", fontSize }: UserAvatarProps) {\n  const initials = name\n    .split(/\\s+/)\n    .map((word) => word[0])\n    .join(\"\")\n    .slice(0, 2)\n    .toUpperCase();\n  return (\n    <span\n      aria-hidden\n      className=\"flex shrink-0 select-none items-center justify-center font-semibold text-white\"\n      style={{ width: size, height: size, borderRadius: radius, fontSize: fontSize ?? Math.round(size * 0.4), background: color }}\n    >\n      {initials}\n    </span>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}
