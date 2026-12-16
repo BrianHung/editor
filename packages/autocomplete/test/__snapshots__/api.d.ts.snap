@@ -173,6 +173,8 @@ interface ListProps extends Omit<PartProps<"div">, "id" | "role"> {
     columns?: number | undefined;
 }
 declare const List: react.ForwardRefExoticComponent<Omit<ListProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
+type RowProps = PartProps<"div">;
+declare const Row: react.ForwardRefExoticComponent<Omit<RowProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 type GroupProps = PartProps<"div">;
 declare const Group: react.ForwardRefExoticComponent<Omit<GroupProps, "ref"> & react.RefAttributes<HTMLDivElement>>;
 type GroupLabelProps = PartProps<"div">;
@@ -204,10 +206,12 @@ declare const parts_List: typeof List;
 type parts_ListProps = ListProps;
 declare const parts_Root: typeof Root;
 type parts_RootProps<C extends Completion = Completion> = RootProps<C>;
+declare const parts_Row: typeof Row;
+type parts_RowProps = RowProps;
 declare const parts_Status: typeof Status;
 type parts_StatusProps = StatusProps;
 declare namespace parts {
-    export { parts_CloseItem as CloseItem, parts_Group as Group, parts_GroupLabel as GroupLabel, type parts_GroupLabelProps as GroupLabelProps, type parts_GroupProps as GroupProps, parts_Item as Item, type parts_ItemProps as ItemProps, parts_Label as Label, type parts_LabelProps as LabelProps, parts_List as List, type parts_ListProps as ListProps, parts_Root as Root, type parts_RootProps as RootProps, parts_Status as Status, type parts_StatusProps as StatusProps };
+    export { parts_CloseItem as CloseItem, parts_Group as Group, parts_GroupLabel as GroupLabel, type parts_GroupLabelProps as GroupLabelProps, type parts_GroupProps as GroupProps, parts_Item as Item, type parts_ItemProps as ItemProps, parts_Label as Label, type parts_LabelProps as LabelProps, parts_List as List, type parts_ListProps as ListProps, parts_Root as Root, type parts_RootProps as RootProps, parts_Row as Row, type parts_RowProps as RowProps, parts_Status as Status, type parts_StatusProps as StatusProps };
 }
 interface UseCompletionListOptions {
     id: string;
