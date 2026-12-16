@@ -171,7 +171,7 @@ const TEXT_LOOKS: BlockLooks = {
 /** Slack's formatting, in its order, folded behind `Aa` until it is asked for or the text is formatted. */
 function Formatting() {
   return (
-    <FormattingToolbar collapsible className="min-w-0 overflow-x-auto [scrollbar-width:none] *:shrink-0">
+    <FormattingToolbar collapsible>
       <MarkButtons marks={["strong", "em", "underline", "strike"]} />
       <BlockMenu
         label="Paragraph"
