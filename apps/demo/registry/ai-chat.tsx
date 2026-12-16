@@ -4,9 +4,9 @@ import { useChat } from "@ai-sdk/react";
 import { defineComposer, type SentAttachment } from "@editor-components/composer";
 import { union } from "@editor-components/core";
 import { markdownOf, markdownSlice } from "@editor-components/markdown";
-import { Editor, useCommand, useEditorState } from "@editor-components/react";
+import { Editor, useCommand, useEditorState, useIsomorphicLayoutEffect } from "@editor-components/react";
 import { type ChatTransport, type FileUIPart, isTextUIPart, type UIMessage } from "ai";
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { defineMessageView, Message } from "@/components/message";
 import { MessageComposer, useComposer } from "@/components/message-composer";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -46,7 +46,7 @@ export function AiChat({ transport, renderReply, placeholder = "Ask anything", c
   const log = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true);
   // biome-ignore lint/correctness/useExhaustiveDependencies: what scrolls is each change to what the log shows: a streamed chunk, the end of a reply, an error.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (log.current && atEnd.current) log.current.scrollTop = log.current.scrollHeight;
   }, [turns, status, error]);
   return (

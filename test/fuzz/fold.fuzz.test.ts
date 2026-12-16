@@ -19,6 +19,7 @@ import { checkValid, difference } from "./page";
 //   Delete, Tab, Shift-Tab, a move or a paste beside it never joins a hidden line or drops the fold,
 //   and Backspace or Delete at a toggle's edge never joins it with the toggle after it;
 // - no toggle folds that wasn't folded (deleting a folded toggle doesn't fold the one after it);
+// - a toggle folds under a line, or a divider: one a paste or a join gave blocks first folds nothing;
 // - undo gives back the document as it was before the edit.
 
 type Lists = "nested" | "flat";
@@ -51,19 +52,6 @@ function foldedBodies(state: EditorState): { pos: number; from: number; to: numb
 function hidden(state: EditorState, pos: number) {
   const $pos = state.doc.resolve(pos);
   for (let d = $pos.depth; d > 0; d--) if ($pos.index(d) > 0 && isToggle($pos.node(d), $pos.node(d - 1)) && isFolded(state, $pos.before(d))) return true;
-  return false;
-}
-
-/**
- * Whether the cursor is in a toggle's summary that is blocks rather than a line: a flat toggle whose
- * first child is a list or a toggle heading, which a paste or a join can make. The fold takes the
- * first child as the summary, and an edit at its last line can still reach into the hidden body, so
- * the invariants leave this shape out (a known gap, not one of these properties).
- */
-function inBlockSummary(state: EditorState): boolean {
-  const { $head } = state.selection;
-  for (let d = $head.depth - 1; d > 0; d--)
-    if ($head.index(d) === 0 && isToggle($head.node(d), $head.node(d - 1)) && !$head.node(d).child(0).isTextblock) return true;
   return false;
 }
 
@@ -191,14 +179,11 @@ function execute(lists: Lists) {
     // Fold every other toggle to start with.
     for (const [i, pos] of togglesOf(view.state.doc).entries()) if (i % 2 === 0) toggleFoldAt(pos)(view.state, view.dispatch, view);
     const undone: Node[] = [];
-    // Set where an edit's cursor was in a summary made of blocks; see `inBlockSummary`.
-    let blockSummary = false;
     try {
       for (const action of rest) {
         const [a = 0, b = 0, c = 0, d = 0] = action.at;
         const state = view.state;
         const visible = visibleText(state);
-        blockSummary = false;
         // Each edit is its own undo step.
         view.updateState(view.state.apply(closeHistory(view.state.tr)));
         if (action.kind === "undo") {
@@ -206,13 +191,9 @@ function execute(lists: Lists) {
           undo(view.state, view.dispatch, view);
           if (expected && !view.state.doc.eq(expected)) throw new Error(`undo didn't give back the document: ${difference(expected, view.state.doc)}`);
         } else if (action.kind === "fold") {
-          // Only a toggle in sight, its arrow being what folds it, and one whose summary is a line (see `inBlockSummary`).
-          const line = (pos: number) => {
-            const summary = state.doc.nodeAt(pos)!.child(0);
-            return summary.isTextblock || summary.isLeaf;
-          };
+          // Only a toggle in sight, its arrow being what folds it.
           const pos = pick(
-            togglesOf(state.doc).filter((pos) => !hidden(state, pos + 1) && line(pos)),
+            togglesOf(state.doc).filter((pos) => !hidden(state, pos + 1)),
             a,
           );
           if (pos !== undefined) toggleFoldAt(pos)(state, view.dispatch, view);
@@ -221,7 +202,6 @@ function execute(lists: Lists) {
           const head = c < 0.75 ? anchor : pick(visible, d)!;
           view.dispatch(state.tr.setSelection(TextSelection.create(state.doc, anchor, head)));
           const placed = view.state;
-          blockSummary = inBlockSummary(placed);
           const [name, command] = pick(COMMANDS, b)!;
           if (action.kind === "edit") command(placed, view.dispatch, view);
           else {
@@ -248,15 +228,14 @@ function execute(lists: Lists) {
           }
           // An undo step to check: what the history recorded, a step that changed nothing included.
           if (undoDepth(view.state) > undoDepth(placed)) undone.push(placed.doc);
-          // A folded toggle a range reached is the range's to change; one a cursor is beside keeps its hidden body.
-          // A paste into a summary, or a cursor in a summary that is itself blocks (a toggle heading
-          // turned into a flat toggle's first line), splits what holds the body, as a range does.
+          // A folded toggle a range reached is the range's to change; one a cursor is beside keeps its
+          // hidden body. A paste into a summary splits what holds the body, as a range does.
           const reached = (from: number, to: number) => {
             const { from: start, to: end, empty } = placed.selection;
             const toggle = placed.doc.resolve(from).before();
             if (!empty) return start <= to + 1 && end >= toggle;
             const inSummary = start > toggle && start < from;
-            return (start >= from && start <= to) || (inSummary && (action.kind === "paste" || blockSummary));
+            return (start >= from && start <= to) || (inSummary && action.kind === "paste");
           };
           checkBodies(placed, view.state, reached);
           // A range joins blocks into a folded toggle's summary, which may give it a body; that fold is the range's.
@@ -265,7 +244,12 @@ function execute(lists: Lists) {
           if (action.kind === "paste") undone.length = 0;
         }
         checkValid(view.state);
-        if (!blockSummary && hidden(view.state, view.state.selection.head))
+        for (const pos of togglesOf(view.state.doc)) {
+          const summary = view.state.doc.nodeAt(pos)!.child(0);
+          if (!summary.isTextblock && !summary.isLeaf && isFolded(view.state, pos))
+            throw new Error(`${action.kind}: the toggle at ${pos} is folded under blocks rather than a line:\n${view.state.doc}`);
+        }
+        if (hidden(view.state, view.state.selection.head))
           throw new Error(
             `${action.kind}: the cursor is in a folded body:\n${state.doc} at ${state.selection.head}\n---- now:\n${view.state.doc} at ${view.state.selection.head}`,
           );

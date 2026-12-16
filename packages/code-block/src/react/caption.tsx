@@ -1,5 +1,5 @@
-import type { NodeViewComponentProps } from "@editor-components/react";
-import { forwardRef, useCallback } from "react";
+import { type NodeViewComponentProps, useMergedRef } from "@editor-components/react";
+import { forwardRef } from "react";
 import { useCodeBlockLabels } from "./labels";
 
 /**
@@ -11,19 +11,7 @@ export const CodeCaptionView = forwardRef<HTMLElement, NodeViewComponentProps>(f
   const empty = !nodeProps.node.content.size;
   const { contentDOMRef } = nodeProps;
   // The figcaption is both the node's element and the one that holds its text.
-  const element = useCallback(
-    (el: HTMLElement | null) => {
-      if (typeof ref === "function") ref(el);
-      else if (ref) ref.current = el;
-      if (typeof contentDOMRef === "function") contentDOMRef(el);
-      else {
-        // React 18's types read a ref object's `current` as read-only.
-        const content: { current: HTMLElement | null } = contentDOMRef;
-        content.current = el;
-      }
-    },
-    [ref, contentDOMRef],
-  );
+  const element = useMergedRef(contentDOMRef, ref);
   return (
     <figcaption {...props} ref={element} data-placeholder={empty ? labels.captionPlaceholder : undefined}>
       {children}

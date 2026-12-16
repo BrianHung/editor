@@ -1,12 +1,12 @@
 import { announce } from "@react-aria/live-announcer";
 import { defineKeymap, Priority, withPriority } from "@editor-components/core";
 import { type FindOptions, openFind } from "@editor-components/find";
-import { fieldKeyDown, useEditorView, useExtension, Part, type PartProps } from "@editor-components/react";
+import { fieldKeyDown, Part, type PartProps, useEditorView, useExtension, useMergedRef } from "@editor-components/react";
 import { keydownHandler } from "prosemirror-keymap";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { mergeProps, mergeRefs, useButton, useLandmark, useObjectRef, useSearchField, useTextField, useToggleButton } from "react-aria";
+import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useEffect, useMemo } from "react";
+import { mergeProps, useButton, useLandmark, useObjectRef, useSearchField, useTextField, useToggleButton } from "react-aria";
 import { useSearchFieldState, useToggleState } from "react-stately";
 import { type FindLabels, useFindLabels } from "./labels";
 import { focusField, type UseFind } from "./use-find";
@@ -148,15 +148,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ r
   const labels = useFindLabels();
   // Typed as a plain holder: React 18's types take no ref object of `T | null` where a ref of `T` goes.
   const ref: { current: HTMLInputElement | null } = find.inputRef;
-  const refs = useMemo(() => mergeRefs<HTMLInputElement>(ref, forwarded), [ref, forwarded]);
-  // The field keeps its own text, so typing never waits on the editor; the editor's query wins
-  // when it changes from elsewhere (⌘F with text selected).
-  const [text, setText] = useState(find.query);
-  useLayoutEffect(() => setText(find.query), [find.query]);
-  const change = (value: string) => {
-    setText(value);
-    find.setQuery(value);
-  };
+  const refs = useMergedRef(ref, forwarded);
+  // The field shows the editor's query: typing sets it in the same event, and a query set from
+  // elsewhere (⌘F with text selected) shows at once, so there is no second copy to keep in step.
+  const text = find.query;
+  const change = find.setQuery;
   const state = useSearchFieldState({ value: text, onChange: change });
   const { inputProps } = useSearchField(
     {

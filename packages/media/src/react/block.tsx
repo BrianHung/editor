@@ -1,8 +1,8 @@
 import { isDOMElement } from "@editor-components/core";
 import { mediaWidthCSS } from "#internal";
 import { blockWidthOf } from "@editor-components/extensions/block-width";
-import { type NodeViewComponentProps, useNodeProps, Part, type PartProps } from "@editor-components/react";
-import { forwardRef, type MouseEvent as ReactMouseEvent, type Ref } from "react";
+import { type NodeViewComponentProps, Part, type PartProps, useMergedRef, useNodeProps } from "@editor-components/react";
+import { forwardRef, type MouseEvent as ReactMouseEvent } from "react";
 import { useMediaLabels } from "./labels";
 
 import { MediaBlockContext, type MediaBlockOptions, type MediaResizeSide, useMediaBlock, useMediaBlockState } from "./use-media-block";
@@ -66,15 +66,13 @@ export interface FrameProps extends PartProps<"div"> {
  */
 export const Frame = forwardRef<HTMLDivElement, FrameProps>(function MediaBlockFrame({ selectOnPress = true, onMouseDown, render, ...props }, ref) {
   const block = useMediaBlock();
+  const refs = useMergedRef(block.frameRef, ref);
   return (
     <Part render={render}>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: a press selects the block, as clicking an atom does; from the keyboard the arrows select it. */}
       <div
         {...props}
-        ref={(el) => {
-          block.frameRef(el);
-          setRef(ref, el);
-        }}
+        ref={refs}
         data-slot="media-frame"
         contentEditable={false}
         onMouseDown={(event: ReactMouseEvent<HTMLDivElement>) => {
@@ -265,26 +263,11 @@ export interface CaptionProps extends PartProps<"figcaption"> {
 export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption({ placeholder, render, ...props }, ref) {
   const block = useMediaBlock();
   const { contentDOMRef } = useNodeProps();
+  const refs = useMergedRef(contentDOMRef, ref);
   const labels = useMediaLabels();
   return (
     <Part render={render}>
-      <figcaption
-        {...props}
-        ref={(el) => {
-          setRef(contentDOMRef, el);
-          setRef(ref, el);
-        }}
-        data-placeholder={block.inCaption && !block.node.content.size ? (placeholder ?? labels.caption) : undefined}
-      />
+      <figcaption {...props} ref={refs} data-placeholder={block.inCaption && !block.node.content.size ? (placeholder ?? labels.caption) : undefined} />
     </Part>
   );
 });
-
-function setRef<T>(ref: Ref<T> | undefined, el: T | null) {
-  if (typeof ref === "function") ref(el);
-  else if (ref) {
-    // React 18's types read a ref object's `current` as read-only.
-    const object: { current: T | null } = ref;
-    object.current = el;
-  }
-}

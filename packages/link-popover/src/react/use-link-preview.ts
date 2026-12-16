@@ -42,13 +42,18 @@ interface Preview {
   readonly target: LinkPreviewTarget;
 }
 
-interface PreviewState {
+interface Cards {
   /** The card showing. */
   shown: Preview | null;
   /** What the pointer or the selection rests on, until it has rested long enough to show. */
   resting: Preview | null;
   /** The pointer is off both the link and the card the pointer opened: it closes after `closeDelay`. */
   leaving: boolean;
+}
+
+interface PreviewState extends Cards {
+  /** The link or mention the selection was last on (`keyOf`), taken in as the hook renders. */
+  selected: string;
 }
 
 type Action =
@@ -64,12 +69,17 @@ type Action =
 const idOf = (t: LinkPreviewTarget) => (t.kind === "link" ? `link:${t.from}:${t.href}` : `mention:${t.pos}:${t.id}`);
 const keyOf = (t: LinkPreviewTarget | null) => (!t ? "" : t.kind === "link" ? `${idOf(t)}:${t.to}` : idOf(t));
 
-const show = (preview: Preview | null): PreviewState => ({ shown: preview, resting: null, leaving: false });
+const show = (preview: Preview | null): Cards => ({ shown: preview, resting: null, leaving: false });
 const followsPointer = (preview: Preview | null) => !!preview && preview.source !== SELECTION;
 /** A link or mention under the pointer stops resting; one the selection is on still opens. */
-const unrest = (state: PreviewState): PreviewState => (followsPointer(state.resting) ? { ...state, resting: null } : state);
+const unrest = (state: Cards): Cards => (followsPointer(state.resting) ? { ...state, resting: null } : state);
 
-function reduce(state: PreviewState, action: Action): PreviewState {
+const reduce = (state: PreviewState, action: Action): PreviewState => ({
+  ...step(state, action),
+  selected: action.type === "select" ? keyOf(action.target) : state.selected,
+});
+
+function step(state: Cards, action: Action): Cards {
   switch (action.type) {
     // Onto a link or mention: while a card shows, it switches at once; otherwise it opens after the delay.
     case "over": {
@@ -181,7 +191,7 @@ function useUncovered(focused: boolean) {
  */
 export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreviewOptions = {}): UseLinkPreview {
   const view = useEditorView();
-  const [state, dispatch] = useReducer(reduce, { shown: null, resting: null, leaving: false });
+  const [state, dispatch] = useReducer(reduce, { shown: null, resting: null, leaving: false, selected: "" });
   usePreviewTimers(state, dispatch, delay, closeDelay);
   usePointerAndKeys(view, dispatch);
 
@@ -190,7 +200,9 @@ export function useLinkPreview({ delay = 500, closeDelay = 150 }: UseLinkPreview
   useFocusChange(setFocused);
   const selected = useEditorState(previewTargetOf, (a, b) => keyOf(a) === keyOf(b));
   const selection = focused ? selected : null;
-  useEffect(() => dispatch({ type: "select", target: selection }), [selection]);
+  // Taken in as it renders, as React does with state from props: React renders again before
+  // committing, so no frame shows the card behind the selection, as an effect's would.
+  if (keyOf(selection) !== state.selected) dispatch({ type: "select", target: selection });
 
   const uncovered = useUncovered(focused);
   const shown = uncovered(live(state.shown));

@@ -102,7 +102,7 @@ export function useRebasingDispatch(store: Store, state: EditorState, listeners:
  */
 export function useDeferredContent(store: Store, waiting: Content | undefined, onPage: boolean, update: (state: EditorState) => void) {
   const pending = useRef(waiting);
-  // Once, when the editor is first on the page.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the editor is first on the page.
   useIsomorphicLayoutEffect(() => {
     const content = pending.current;
     if (content === undefined || !onPage) return;
@@ -148,6 +148,7 @@ export function useAddedExtensions(store: Store, base: Extension, own: readonly 
     () => resolveExtension(union(base, ...added), { schema, compartments: contents, state: store.get() }),
     [base, added, contents, schema, store],
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the store is the Root's for its life, read as it stands now.
   useIsomorphicLayoutEffect(() => {
     // Nothing added or swapped yet: the state already has the base's plugins.
     if (added === NONE && asks === noAsks) return;
@@ -169,7 +170,7 @@ export function useModeProp(
   view: EditorView | null,
   commit: (view: EditorView | null, prev: EditorState, tr: Transaction) => void,
 ) {
-  // Only a new mode sets it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new mode sets it.
   useIsomorphicLayoutEffect(() => {
     const prev = store.get();
     setMode(mode)(prev, (tr) => commit(view, prev, tr));

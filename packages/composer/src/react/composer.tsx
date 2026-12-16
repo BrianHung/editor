@@ -20,13 +20,15 @@ import {
   useEditorState,
   useEditorView,
   useFocusChange,
+  useIsomorphicLayoutEffect,
+  useLatest,
   useMergedRef,
   type VirtualAnchor,
 } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { type ComponentProps, forwardRef, useContext, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { type ComponentProps, forwardRef, useContext, useEffect, useMemo, useState } from "react";
 import { useComposerLabels } from "./labels";
 
 export {
@@ -126,7 +128,7 @@ function useMultiline(view: EditorView | null): boolean {
   const doc = useEditorState((state) => state.doc);
   const [multiline, setMultiline] = useState(false);
   // Before paint, so the layout it picks is the first one drawn.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!view) return;
     const measure = () => setMultiline((was) => !emptied(doc) && (was || spansLines(view)));
     measure();
@@ -141,6 +143,31 @@ function useMultiline(view: EditorView | null): boolean {
 }
 
 const placeholderOf = (state: EditorState) => composerOf(state)?.placeholder ?? undefined;
+
+/** Handlers that each read `latest` as the box calls them, so the box sees a prop that went away as gone. */
+const latestHandlers = (latest: { readonly current: ComposerHandlers }): ComposerHandlers => ({
+  get onSend() {
+    return latest.current.onSend;
+  },
+  get onRefused() {
+    return latest.current.onRefused;
+  },
+  get onCancel() {
+    return latest.current.onCancel;
+  },
+  get onEditLast() {
+    return latest.current.onEditLast;
+  },
+  get onStop() {
+    return latest.current.onStop;
+  },
+  get onFiles() {
+    return latest.current.onFiles;
+  },
+  get upload() {
+    return latest.current.upload;
+  },
+});
 
 /** Whether the text has focus: unlike `:focus-within`, not while a button in the box does. */
 function useTextFocus(): boolean {
@@ -174,11 +201,9 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const view = useEditorView();
   const defined = useEditorState((state) => !!composerOf(state));
   if (!defined) throw new Error("Composer.Root: put defineComposer() in the editor's extension.");
-  // What the box calls, connected again as any of it changes: no handler is ever a stale one.
-  useLayoutEffect(
-    () => (view ? connectComposer(view, { onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload }) : undefined),
-    [view, onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload],
-  );
+  // What the box calls, connected once for each view: every handler is read from the latest props as it is called.
+  const handlers = useLatest<ComposerHandlers>({ onSend, onRefused, onCancel, onEditLast, onStop, onFiles, upload });
+  useIsomorphicLayoutEffect(() => (view ? connectComposer(view, latestHandlers(handlers)) : undefined), [view]);
   // The props given win over `defineComposer`'s options: swapped in under `Editor.Provider`, as under `Editor.Root`.
   useCompartment(
     rootSettings,

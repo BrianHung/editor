@@ -2,7 +2,7 @@
   {
     "file": "apps/demo/registry/link-popover.tsx",
     "name": "EditWithSuggestions",
-    "lines": 89,
+    "lines": 88,
     "why": "A field over its suggestion list, both reading one highlighted row; each row is its own part (SuggestionRow)."
   },
   {
@@ -20,7 +20,7 @@
   {
     "file": "packages/composer/src/react/composer.tsx",
     "name": "Root",
-    "lines": 83,
+    "lines": 81,
     "why": "The message box's state as data-* attributes and its callbacks wired to the editor; mostly the props it passes through."
   },
   {

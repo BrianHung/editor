@@ -3,7 +3,7 @@
 import { Popover } from "@base-ui/react/popover";
 import { autocompleteOf, type Completion, type CompletionSection, type CompletionOption } from "@editor-components/autocomplete";
 import { Autocomplete, type UseAutocomplete, useAutocomplete } from "@editor-components/autocomplete/react";
-import { useEditorState, useEditorView, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
+import { useEditorState, useEditorView, useIsomorphicLayoutEffect, useMergedRef, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
 import {
   type ComponentProps,
   type ComponentRef,
@@ -11,10 +11,8 @@ import {
   Fragment,
   forwardRef,
   type ReactNode,
-  useCallback,
   useContext,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -390,7 +388,7 @@ function Positioner({ className, children, ...props }: AutocompleteMenuPositione
   const inSubmenu = !!list.parent;
   const [kept, setKept] = useState<"top" | "bottom" | null>(null);
   // As the submenu commits, before the positioner places it again: where the list was placed.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const placed = positioner.current?.getAttribute("data-side");
     setKept(inSubmenu && (placed === "top" || placed === "bottom") ? placed : null);
   }, [inSubmenu]);
@@ -440,15 +438,7 @@ const Popup = forwardRef<HTMLDivElement, AutocompleteMenuPopupProps>(function Po
   const { setCard } = useMenu("Popup");
   const scope = useMenuScope(menu);
   const fade = useScrollFade(scrollingList);
-  const ref = useCallback(
-    (node: HTMLDivElement | null) => {
-      setCard(node);
-      fade(node);
-      if (typeof forwarded === "function") forwarded(node);
-      else if (forwarded) forwarded.current = node;
-    },
-    [fade, setCard, forwarded],
-  );
+  const ref = useMergedRef(useMergedRef(setCard, fade), forwarded);
   // The box around the card keeps the menu tokens around it, whichever popover holds it, for the card's own (`useMenuScope`).
   return (
     <div className="contents" style={scope.outer}>
@@ -595,7 +585,7 @@ export interface AutocompleteMenuPendingProps extends ComponentProps<"div"> {
  */
 const Pending = forwardRef<HTMLDivElement, AutocompleteMenuPendingProps>(function Pending({ section, className, children, ...props }, ref) {
   const { setPending } = useMenu("Pending");
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!section) return;
     setPending({ section, rows: children });
     return () => setPending(null);
@@ -688,7 +678,7 @@ const Preview = forwardRef<HTMLDivElement, ComponentProps<"div">>(function Previ
   // The highlighted row's middle, from the card's top, for the preview to center on.
   const [middle, setMiddle] = useState<number | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: measured again when the highlight moves.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!preview) return;
     let frame = 0;
     const place = () => {

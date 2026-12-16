@@ -3,9 +3,9 @@
 import { Popover } from "@base-ui/react/popover";
 import { Find, useFind } from "@editor-components/find/react";
 import { scrollerOf } from "@editor-components/extensions/scroller";
-import { useEditorView, usePortalContainer } from "@editor-components/react";
+import { useEditorView, useIsomorphicLayoutEffect, usePortalContainer } from "@editor-components/react";
 import { closeBubbleMenu } from "@editor-components/toolbar";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { type EditorIcon, EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -141,7 +141,7 @@ function useQuietToolbar(find: ReturnType<typeof useFind>) {
   const [from, to] = [match?.from, match?.to];
   // After React's commit, as a dispatch during it would flush a render inside this one and be lost,
   // and only while that match is still the selection, so it is the one the toolbar is put away for.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!view || from === undefined) return;
     queueMicrotask(() => {
       const { selection } = view.state;
@@ -155,7 +155,7 @@ function useQuietToolbar(find: ReturnType<typeof useFind>) {
  * brought into view below the bar rather than under it.
  */
 function useMatchesBelow(popup: HTMLElement | null, anchor: Anchor) {
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const scroller = popup && anchor?.contextElement && scrollerOf(anchor.contextElement);
     if (!popup || !scroller) return;
     const before = scroller.style.scrollPaddingTop;

@@ -25,3 +25,5 @@ Breaking: `attachmentFilesOf(view)` and `uploadProgressOf(view)` are the compose
 While a reply streams, `configureComposer({ streaming: true })` (`Composer.Root`'s `streaming`) keeps the box from sending, sets `data-streaming`, and draws `Composer.Stop` (in `useComposer()`, `isStreaming` and `stop()`); Stop and the `stopReply` command call `onStop`.
 
 Breaking (API freeze, see `docs/api-freeze.md`): the `Message` type is `SentMessage`, so it doesn't clash with `@editor-components/message`'s `Message`; the parts, attachments' included, take `render`.
+
+`Composer.Root` connects its handlers once per view and reads each from the latest props as the box calls it.

@@ -1,5 +1,5 @@
-import { createContext, forwardRef, type ReactNode, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { keepFocus, Part, type PartProps, useMergedRef } from "@editor-components/react";
+import { createContext, forwardRef, type ReactNode, useContext, useId, useMemo, useRef, useState } from "react";
+import { keepFocus, Part, type PartProps, useIsomorphicLayoutEffect, useMergedRef } from "@editor-components/react";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
 import type { UseAutocomplete } from "./use-autocomplete";
@@ -96,7 +96,7 @@ export const GroupLabel = forwardRef<HTMLDivElement, GroupLabelProps>(function G
   const own = useId();
   const id = given ?? own;
   const name = useContext(GroupContext);
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     name?.(id);
     return () => name?.(undefined);
   }, [name, id]);
@@ -126,7 +126,7 @@ export const Item = forwardRef<HTMLDivElement, ItemProps>(function Item({ index,
   const refs = useMergedRef(ref, forwarded);
   const highlighted = list.highlighted === index;
   const submenu = !!list.options[index]?.completion.submenu?.length;
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (highlighted) ref.current?.scrollIntoView({ block: "nearest" });
   }, [highlighted]);
   return (

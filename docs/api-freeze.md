@@ -301,6 +301,17 @@ hand-written form outside core.
 | --- | --- | --- | --- |
 | extensions/clipboard | `notionBlocks`, `notionInlines`, `NotionBlockReader`, `NotionInlineReader`, `NotionContext`, `NotionBlock` | `pastedBlockParsers`, `pastedInlineParsers`, `PastedBlockParser`, `PastedInlineParser`, `PastedBlockContext`, `PastedBlock`; each parser names its `source` (`PasteSource`, `"notion"`) | Named for what they do, parse blocks pasted from another editor; Notion is in the values, not the API. |
 
+### Additions (audit 25)
+
+| Package | Before | After | Reason |
+|---|---|---|---|
+| react | `useLatest`, `useIsomorphicLayoutEffect` private to the package; eight raw `useLayoutEffect`s and hand-written latest refs in other packages and the registry | `useLatest(value)`, `useIsomorphicLayoutEffect`, `SetRef` exported; `check-helpers.mjs` refuses `useLayoutEffect` outside `react/src/layout-effect.ts`, the registry included, and Biome checks the new hook's dependencies as `useLayoutEffect`'s | One way to read the latest props from a callback made once, and no SSR warning on React 18. `Part` merges refs with `useMergedRef`. |
+| composer/react | `Composer.Root` connected its handlers again whenever one changed identity, so on every render with inline handlers | connected once per view; each handler is read from the latest props as the box calls it | An inline `onSend` no longer reconnects the box (or restarts its uploads' check) each render. |
+| find/react | `Find.Input` copied the query into state of its own and synced it back in a layout effect | it shows the editor's query, which typing sets in the same event | One copy of the query, and no frame where the field and the editor disagree. |
+| link-popover/react | `useLinkPreview` took in the selection's target in an effect, a frame late | it takes it in as it renders, as React does state from props | No frame shows the card behind the selection. |
+| extensions/flat-list | a toggle could hold a list or a toggle heading as its first block (after a paste, a join or a step of a command), and the fold took those blocks for its summary | such a toggle is an item that folds nothing until it has a line first: no arrow, and a fold it had is let go | A fold hides what is under a line; an edit at the end of a summary made of blocks reached the lines it hid. The fold fuzz no longer leaves the shape out. |
+| repository | `check-api`'s boolean rule matched `x?: boolean;` by line; `check-helpers` matched `.attrs.x` by line; Biome's warnings passed `npm run check` | both read the syntax tree (`scripts/rules.ts`): `boolean \| undefined` counts, and destructuring `node.attrs` is refused; `test/checks.test.ts` holds each to a fixture; `biome check --error-on-warnings` | A guard that can't fail guards nothing; `exactOptionalPropertyTypes` had blinded the first, and the second let eight untyped reads through. |
+
 ## Kept
 
 | Package | Name | Reason |

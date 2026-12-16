@@ -24,8 +24,8 @@ import { defineUnderline } from "@editor-components/extensions/underline";
 import { defineEmoji } from "@editor-components/emoji";
 import { defineMentions, type MentionsOptions } from "@editor-components/mentions";
 import { defineMentionViews } from "@editor-components/mentions/react";
-import { keepFocus } from "@editor-components/react";
-import { type ComponentProps, type ComponentRef, forwardRef, type ReactElement, type ReactNode, useCallback, useContext, useRef, useState } from "react";
+import { keepFocus, useMergedRef } from "@editor-components/react";
+import { type ComponentProps, type ComponentRef, forwardRef, type ReactElement, type ReactNode, useContext, useRef, useState } from "react";
 import { MenuPlacement } from "@/components/ui/autocomplete-menu";
 import { scopedTokens } from "@/components/ui/editor-menu";
 import { EditorIcons } from "@/components/ui/editor-icons";
@@ -197,14 +197,7 @@ const Root = forwardRef<ComponentRef<typeof ComposerPrimitive.Root>, MessageComp
 ) {
   // Menus above the text open above the whole box, not over its top edge.
   const [box, setBox] = useState<HTMLDivElement | null>(null);
-  const boxRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      setBox(node);
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    },
-    [ref],
-  );
+  const boxRef = useMergedRef(setBox, ref);
   return (
     <ComposerPrimitive.Root
       ref={boxRef}

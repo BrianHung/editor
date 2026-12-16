@@ -1,12 +1,12 @@
 import { createState, type Extension, facetValue, parseContent } from "@editor-components/core";
 import { type Markdown, type MarkdownStream, markdownOf, markdownRules, streamMarkdown } from "@editor-components/markdown";
 import { copyOf } from "@editor-components/message";
-import { Editor, Part, type PartProps } from "@editor-components/react";
+import { Editor, Part, type PartProps, useIsomorphicLayoutEffect } from "@editor-components/react";
 import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-prosemirror";
 import type { Node, Schema } from "prosemirror-model";
 import { type EditorState, Selection } from "prosemirror-state";
 import { DecorationSet } from "prosemirror-view";
-import { type ClipboardEvent, type ComponentProps, forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ClipboardEvent, type ComponentProps, forwardRef, useMemo, useRef, useState } from "react";
 import { MessageContext, useMessage } from "./use-message";
 
 /** Props for `Message.Root`: what it shows, `content` or `markdown`, and how. */
@@ -71,8 +71,6 @@ function readMarkdown(read: Read | null, markdown: Markdown, text: string, strea
   return streaming ? { text, stream, doc: stream.doc } : { text, stream: null, doc: stream.done() };
 }
 
-const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
-
 /**
  * `markdown` read, the first time as the component is made and after that in a layout effect, where
  * the stream is pushed: rendering writes nothing, and the new document is drawn before paint.
@@ -80,7 +78,7 @@ const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 function useMarkdown(md: Markdown | null, markdown: string | undefined, streaming: boolean): Read | null {
   const [read, setRead] = useState(() => (md && markdown !== undefined ? readMarkdown(null, md, markdown, streaming) : null));
   const last = useRef(read);
-  useLayout(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!md || markdown === undefined) return;
     last.current = readMarkdown(last.current, md, markdown, streaming);
     setRead(last.current);

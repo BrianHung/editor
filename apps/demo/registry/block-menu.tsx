@@ -7,7 +7,7 @@ import { defineKeymap, type Filled, isDOMElement, sequence } from "@editor-compo
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf, type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
-import { keepFocus, shallowEqual, useEditorState, useEditorView, useExtension } from "@editor-components/react";
+import { keepFocus, shallowEqual, useEditorState, useEditorView, useExtension, useLatest } from "@editor-components/react";
 import { type Command, type EditorState, NodeSelection, Selection, TextSelection } from "prosemirror-state";
 import type { Node } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
@@ -238,8 +238,7 @@ const copyLink = (state: EditorState, block: BlockRange, linkTo: (id: string) =>
  */
 export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
   const view = useEditorView();
-  const latest = useRef(options);
-  latest.current = options;
+  const latest = useLatest(options);
   const keys = useMemo(
     () =>
       defineKeymap({

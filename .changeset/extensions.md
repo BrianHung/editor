@@ -62,3 +62,5 @@ Breaking: `setColor`, `setBackground` and `setBlockColor` fail when nothing woul
 A table pasted into an editor without tables comes in as a Markdown table, a paragraph a row, never its cells run together, or with `defineClipboard({ tableText: "lines" })` as a row a line, its cells tab-separated; with tables, as a table. `defineClipboard({ plainText: "lines" })` copies plain text a line per block, with list markers. `defineLink({ autolink })` links web addresses in pasted text too, inside quotes and lists as well, and `defineHistory({ groupWords })` undoes a word at a time.
 
 Breaking (API freeze, see `docs/api-freeze.md`): `/history` no longer re-exports `undo` and `redo` (import them from `@editor-components/core`); `/block-types` exports `hasTitle(wrapper)`, which the columns keymap uses.
+
+A flat list's toggle whose first block is a list or a toggle heading (after a paste or a join) folds nothing until it has a line first: a fold hides what is under a line.

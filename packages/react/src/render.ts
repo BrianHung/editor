@@ -1,4 +1,5 @@
-import { type ComponentPropsWithRef, createElement, type JSX, type ReactElement, useCallback } from "react";
+import { type ComponentPropsWithRef, createElement, type JSX, type ReactElement, type RefCallback } from "react";
+import { type SetRef, useMergedRef } from "./merged-ref";
 
 /** The element a part draws: `"button"`, `"div"`. */
 export type PartTag = keyof JSX.IntrinsicElements;
@@ -22,10 +23,9 @@ export type PartProps<T extends PartTag> = ComponentPropsWithRef<T> & {
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
-function setRef(ref: unknown, node: unknown) {
-  if (typeof ref === "function") ref(node);
-  else if (isRecord(ref) && "current" in ref) ref.current = node;
-}
+/** A prop read off an element as the ref it is, or none. */
+const refOf = (value: unknown): SetRef<unknown> => (isRef(value) ? value : null);
+const isRef = (value: unknown): value is RefCallback<unknown> | { current: unknown } => typeof value === "function" || (isRecord(value) && "current" in value);
 
 /**
  * An element's props with its ref: React 19 keeps the ref in `props`, React 18 beside them, as a
@@ -40,7 +40,7 @@ function propsOf(element: ReactElement): Record<string, unknown> {
 }
 
 /** The part's props under the element's own: class names joined, styles merged, both handlers and both refs kept. */
-function mergeProps(part: Record<string, unknown>, own: Record<string, unknown>, ref: (node: unknown) => void): Record<string, unknown> {
+function mergeProps(part: Record<string, unknown>, own: Record<string, unknown>, ref: RefCallback<unknown>): Record<string, unknown> {
   const merged: Record<string, unknown> = { ...part };
   for (const [key, theirs] of Object.entries(own)) {
     // As in React and Base UI, a prop given as `undefined` is not given: the part's stays.
@@ -75,15 +75,7 @@ const callRender = (render: (props: never) => ReactElement, props: Record<string
 export function Part({ render, children }: { render?: ReactElement | ((props: never) => ReactElement) | undefined; children: ReactElement }): ReactElement {
   const props = propsOf(children);
   const own = render && typeof render !== "function" ? propsOf(render) : null;
-  const [theirs, mine] = [own?.ref, props.ref];
-  // A new merged ref each render would detach and reattach both every time.
-  const ref = useCallback(
-    (node: unknown) => {
-      setRef(theirs, node);
-      setRef(mine, node);
-    },
-    [theirs, mine],
-  );
+  const ref = useMergedRef(refOf(own?.ref), refOf(props.ref));
   if (!render) return children;
   if (typeof render === "function") return callRender(render, props);
   return createElement(render.type, mergeProps(props, own ?? {}, ref));

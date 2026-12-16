@@ -1,7 +1,17 @@
 import { deleteBackward, redo, undo } from "@editor-components/core";
-import { fieldKeyDown, keepFocus, Part, type PartProps, useEditorState, useEditorView, useEffectListener, useMergedRef } from "@editor-components/react";
+import {
+  fieldKeyDown,
+  keepFocus,
+  Part,
+  type PartProps,
+  useEditorState,
+  useEditorView,
+  useEffectListener,
+  useIsomorphicLayoutEffect,
+  useMergedRef,
+} from "@editor-components/react";
 import { mathEditingOf, mathOpened } from "@editor-components/math";
-import { forwardRef, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import type { Command } from "prosemirror-state";
 import { sharedEnds } from "#internal";
 import { useMathEditor } from "./use-math-editor";
@@ -43,7 +53,7 @@ const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Fi
   }, [select]);
   // Uncontrolled: the source comes from the document, and a change there (another person's, an
   // undo) keeps the cursor on the same characters.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const input = ref.current;
     if (!input || input.value === latex) return;
     const old = input.value;

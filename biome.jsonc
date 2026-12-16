@@ -15,12 +15,19 @@
       "style": { "noNonNullAssertion": "error" },
       "suspicious": { "noAssignInExpressions": "off", "noExplicitAny": "error" },
       "complexity": { "noCommaOperator": "off" },
-      // `useCommandEffect(make, deps)` is `useMemo(make, deps)` and an effect: check its deps as React's.
+      // `useCommandEffect(make, deps)` is `useMemo(make, deps)` and an effect, and `useIsomorphicLayoutEffect` is
+      // `useLayoutEffect`: check their deps as React's.
       "correctness": {
         "useHookAtTopLevel": "error",
         "useExhaustiveDependencies": {
           "level": "error",
-          "options": { "hooks": [{ "name": "useCommandEffect", "closureIndex": 0, "dependenciesIndex": 1 }, { "name": "useLatest", "stableResult": true }] }
+          "options": {
+            "hooks": [
+              { "name": "useCommandEffect", "closureIndex": 0, "dependenciesIndex": 1 },
+              { "name": "useLatest", "stableResult": true },
+              { "name": "useIsomorphicLayoutEffect", "closureIndex": 0, "dependenciesIndex": 1 }
+            ]
+          }
         }
       },
       "a11y": { "useSemanticElements": "off", "useFocusableInteractive": "off", "useKeyWithClickEvents": "off" }

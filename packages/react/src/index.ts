@@ -26,7 +26,8 @@ export { type DocRange, elementAnchor, lineAnchor, rangeAnchor, rectOf, type Vir
 export { type UseCopy, type UseCopyOptions, useCopy } from "./copy";
 export { type CloseOptions, keepFocus } from "./keep-focus";
 export { type FieldKeyEvent, fieldKeyDown } from "./field-keys";
-export { useMergedRef } from "./merged-ref";
+export { useIsomorphicLayoutEffect, useLatest } from "./layout-effect";
+export { type SetRef, useMergedRef } from "./merged-ref";
 export { Part, type PartProps, type PartTag, type RenderProp } from "./render";
 export { PortalContainerProvider, type PortalContainerProviderProps, usePortalContainer } from "./portal";
 export { ModeLabels } from "./content";

@@ -1,10 +1,10 @@
-import { elementAnchor, useEditorState, useEditorView, useExtension, type VirtualAnchor } from "@editor-components/react";
+import { elementAnchor, useEditorState, useEditorView, useExtension, useIsomorphicLayoutEffect, type VirtualAnchor } from "@editor-components/react";
 import { appendTableLine, selectTableLine, type TableAxis, type TableLine, toggleTableHeader } from "@editor-components/table";
 import { hasTableHeader } from "#internal";
 import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { CellSelection, type Rect, TableMap } from "prosemirror-tables";
-import { type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Drag, Move, TableDragProps, TableMove } from "./drag";
 import { type HoveredTable, measureTable, reaches, same, tableAtPoint, tableElement, tablePos } from "./measure";
 import { defineTablePreviewViews } from "./preview";
@@ -215,7 +215,7 @@ function useHoverTracking(
 
   // After a change the table may have grown or moved: measure it again under the pointer.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `doc` is what moves the tables.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (pointer.current && !menuOpen.current) measure(true);
   }, [doc, measure, menuOpen]);
 }

@@ -4,9 +4,9 @@ import { Popover } from "@base-ui/react/popover";
 import { isComposingKey } from "@editor-components/core";
 import { defineLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { LinkPopover as Parts, type UseLinkPopover, useLinkPopover } from "@editor-components/link-popover/react";
-import { keepFocus, useEditorState, useEditorView, useExtension, usePortalContainer } from "@editor-components/react";
+import { keepFocus, useEditorState, useEditorView, useExtension, useLatest, usePortalContainer } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type ReactNode, useId, useMemo, useState } from "react";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
@@ -211,12 +211,11 @@ function EditWithSuggestions({
     ],
     [suggestions, query, typed],
   );
-  const [active, setActive] = useState(0);
-  const latest = useRef({ shown, active });
-  latest.current = { shown, active };
-  // A new query highlights the first row again.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset when the query changes.
-  useEffect(() => setActive(0), [query]);
+  // The row highlighted, with the query it was highlighted under: a new query highlights the first row again.
+  const [picked, setPicked] = useState({ query, index: 0 });
+  const active = picked.query === query ? picked.index : 0;
+  const highlight = (index: number) => setPicked({ query, index });
+  const latest = useLatest({ shown, active });
   const highlighted = shown[Math.min(active, shown.length - 1)];
   return (
     <div className="flex min-w-0 flex-1 flex-col">
@@ -246,7 +245,7 @@ function EditWithSuggestions({
             const count = latest.current.shown.length;
             if (!count || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
             e.preventDefault();
-            setActive((at) => (Math.min(at, count - 1) + (e.key === "ArrowDown" ? 1 : count - 1)) % count);
+            highlight((Math.min(active, count - 1) + (e.key === "ArrowDown" ? 1 : count - 1)) % count);
           }}
         />
       </div>
@@ -268,7 +267,7 @@ function EditWithSuggestions({
                 id={`${id}-${i}`}
                 suggestion={s}
                 highlighted={s === highlighted}
-                onHighlight={() => setActive(i)}
+                onHighlight={() => highlight(i)}
                 onPick={() => link.submit("web" in s ? undefined : s.href)}
               />
             ))}

@@ -41,11 +41,20 @@ const key = new PluginKey<Folds>("toggle-list");
 /** Fold or unfold the toggle at a position. */
 const flipFold = defineEffect<number>({ map: mapPos });
 
-/** Whether `node`, a child of `parent`, is a toggle: an item of a toggle list, a flat list's toggle item, or a toggle heading. */
+/**
+ * Whether `node`, a child of `parent`, is a toggle: an item of a toggle list, a flat list's toggle
+ * item, or a toggle heading. Its summary is its first child, a line or a block that holds none (a
+ * divider). A flat list's toggle can be given other blocks first (a paste, a join, a step of a
+ * command); those are no summary, so until it has a line first it is an item that folds nothing,
+ * and an edit at the end of its first blocks can never reach a line folded away.
+ */
 const isToggleNode = (node: Node, parent: Node | null) =>
-  node.type.name === "toggle_heading" ||
-  (node.type.name === "list_item" && parent?.type.name === "toggle_list") ||
-  (node.type.name === "list" && flatListAttrsOf(node).kind === "toggle");
+  (node.type.name === "toggle_heading" ||
+    (node.type.name === "list_item" && parent?.type.name === "toggle_list") ||
+    (node.type.name === "list" && flatListAttrsOf(node).kind === "toggle")) &&
+  isSummary(node.firstChild);
+
+const isSummary = (node: Node | null) => !!node && (node.isTextblock || node.isLeaf);
 
 /** Whether the node at `pos` is a toggle. */
 const isToggleAt = (doc: Node, pos: number) => {

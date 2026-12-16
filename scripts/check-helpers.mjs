@@ -1,18 +1,28 @@
-// Fails where a package writes out by hand what core has a helper for, so each rule lives once and
-// a reader learns one name for it. Core itself defines the helpers, so it is exempt.
+// Fails where a package or a registry item writes out by hand what core or react has a helper for, so
+// each rule lives once and a reader learns one name for it. Core itself defines the helpers, so it is exempt.
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { attrsReads } from "./rules.ts";
 
-const files = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages/*/src/**.tsx"], { encoding: "utf8" })
+const files = execFileSync("git", ["ls-files", "packages/*/src/**.ts", "packages/*/src/**.tsx", "apps/demo/registry/**.ts", "apps/demo/registry/**.tsx"], {
+  encoding: "utf8",
+})
   .split("\n")
   .filter((f) => /\.tsx?$/.test(f) && !f.startsWith("packages/core/"));
 
-/** Each hand-written form, and the helper that says it. */
+const inRegistry = (file) => file.startsWith("apps/demo/registry/");
+
+/** Each hand-written form, and the helper that says it; in the registry's items too where `registry` says so. */
 const rules = [
   { form: /["']addToHistory["']/, use: "skipHistory(tr) or skipsHistory(tr) from @editor-components/core" },
   { form: /\.deletedAfter\b/, use: "mapPos(pos, mapping) or mapPosOrNull from @editor-components/core" },
   { form: /as unknown as \{ meta\b/, use: "copyMeta(from, to) from @editor-components/core/binding" },
+  {
+    form: /\buseLayoutEffect\b/,
+    use: "useIsomorphicLayoutEffect from @editor-components/react, which a server renders without React 18's warning",
+    unless: (file) => file === "packages/react/src/layout-effect.ts",
+    registry: true,
+  },
   { form: /\/Mac\|iP/, use: "prosemirror-keymap's own `Mod`, or a named command, rather than a test of the platform" },
 ];
 
@@ -36,13 +46,13 @@ let failed = false;
 for (const file of files) {
   const text = readFileSync(file, "utf8");
   text.split("\n").forEach((line, i) => {
-    for (const { form, use } of rules)
-      if (form.test(line)) {
+    for (const { form, use, unless, registry } of rules)
+      if (form.test(line) && !unless?.(file) && (registry || !inRegistry(file))) {
         failed = true;
         console.error(`${file}:${i + 1}: written by hand\n  Use ${use}.`);
       }
   });
-  if (attrProbes.has(file)) continue;
+  if (inRegistry(file) || attrProbes.has(file)) continue;
   for (const { line, code } of attrsReads(file, text)) {
     failed = true;
     console.error(

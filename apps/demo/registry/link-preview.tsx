@@ -3,8 +3,8 @@
 import { PreviewCard } from "@base-ui/react/preview-card";
 import type { LinkPreviewTarget } from "@editor-components/link-popover";
 import { type UseLinkPreviewOptions, useLinkPreview } from "@editor-components/link-popover/react";
-import { usePortalContainer, type VirtualAnchor } from "@editor-components/react";
-import { type ReactNode, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { useIsomorphicLayoutEffect, useLatest, usePortalContainer, type VirtualAnchor } from "@editor-components/react";
+import { type ReactNode, useEffect, useReducer, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type { LinkPreviewTarget };
@@ -45,8 +45,7 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
   const container = usePortalContainer();
   const [, settled] = useReducer((n: number) => n + 1, 0);
   const entries = useRef(new Map<string, Entry>());
-  const childrenRef = useRef(children);
-  childrenRef.current = children;
+  const childrenRef = useLatest(children);
 
   // Start a lookup once per link or mention: while the pointer rests, or when the card switches to it.
   const load = (target: LinkPreviewTarget | null) => {
@@ -94,7 +93,7 @@ export function LinkPreview({ children, fallback, maxWait = 1000, className, del
   // Closing, the card fades out with what it last held rather than going empty first.
   const held = useRef<Shown | null>(null);
   const drawn = shown ?? held.current;
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     last.current = shown;
     if (shown) held.current = shown;
   });

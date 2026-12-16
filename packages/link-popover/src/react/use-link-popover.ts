@@ -3,7 +3,7 @@ import { linkAt, normalizeHref, removeLink, setLink } from "@editor-components/e
 import { closeLinkEditor, closeLinkPopover, linkPopoverOf, openLinkEditor } from "@editor-components/link-popover";
 import { linkPopoverTarget } from "#internal";
 import type { EditorState } from "prosemirror-state";
-import { type FocusEvent as ReactFocusEvent, type RefObject, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type FocusEvent as ReactFocusEvent, type RefObject, useCallback, useMemo, useRef, useState } from "react";
 import {
   type CloseOptions,
   rangeAnchor,
@@ -13,6 +13,7 @@ import {
   useEditorView,
   useExtension,
   useFocusChange,
+  useLatest,
   type VirtualAnchor,
 } from "@editor-components/react";
 
@@ -215,10 +216,7 @@ function useLinkActions(draft: string, setInvalid: (invalid: boolean) => void) {
  */
 function useTabIntoPopover(viewing: boolean, popover: RefObject<HTMLElement | null>) {
   // Read when Tab is pressed: the popover may have mounted since this last rendered.
-  const latest = useRef({ viewing, popover });
-  useLayoutEffect(() => {
-    latest.current = { viewing, popover };
-  });
+  const latest = useLatest({ viewing, popover });
   useExtension(
     useMemo(
       () =>

@@ -2,7 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu";
 import type { NamedCommand } from "@editor-components/core";
-import { useEditorView, usePortalContainer } from "@editor-components/react";
+import { useEditorView, useMergedRef, usePortalContainer } from "@editor-components/react";
 import {
   type ComponentProps,
   type ComponentRef,
@@ -10,7 +10,6 @@ import {
   createContext,
   forwardRef,
   type ReactNode,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -276,14 +275,7 @@ export const EditorMenuContent = forwardRef<HTMLDivElement, EditorMenuContentPro
   const container = usePortalContainer();
   const scope = useMenuScope(menu, "action");
   const fade = useScrollFade();
-  const popupRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      fade(node);
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    },
-    [fade, ref],
-  );
+  const popupRef = useMergedRef(fade, ref);
   return (
     <Menu.Portal container={container}>
       <Menu.Positioner
