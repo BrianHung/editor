@@ -1,0 +1,83 @@
+---
+title: Recipes
+description: Notion's page, Linear's issue, and the Slack, ChatGPT and Claude message boxes, each one registry block that you install and then edit.
+---
+
+import notionPage from "@/registry/blocks/notion-page/notion-page.tsx?raw";
+import slackComposer from "@/registry/blocks/slack-composer/slack-composer.tsx?raw";
+
+The [Gallery](/gallery/) shows five apps rebuilt from these components. Each one is a single registry block. Its files are the code the Gallery runs, so what you install is what you saw.
+
+| Block | What it recreates |
+| --- | --- |
+| `notion-page` | Notion's page: the sidebar, `/` and `@` menus, the toolbar in Notion's colors, comments in the margin, the outline and the page menu |
+| `linear-issue` | Linear's issue: its description, the `/` and `@` menus over issues and people, Linear's toolbar and keys, properties, and the comment box |
+| `slack-composer` | Slack's message box: `@`, `#` and `/` lists, formatting behind Aa, the link dialog, and Enter to send |
+| `chatgpt-composer` | ChatGPT's message box: `@` for tools, `/` commands, the + menu, the model and its effort, and long pastes sent as files |
+| `claude-composer` | Claude's message box: `/` commands and skills, `@` artifacts, the + menu, and the model and mode under it |
+
+## Install one
+
+Name the registry in `components.json` as [Installation](/docs/installation/#components) shows, then add the block:
+
+<PackageManagers dlx="shadcn@latest add @editor/slack-composer" />
+
+The block's files go to `components/`. It brings the registry items it builds on and the packages they import. Its look (`@editor-components/react/styles/slack.css`) is added to your CSS. Then render it:
+
+```tsx title="app/page.tsx"
+import { SlackComposer } from "@/components/slack-composer";
+
+export default function Page() {
+  return <SlackComposer onSend={(message) => console.log(message.text, message.attachments)} />;
+}
+```
+
+The page apps, `NotionPage` and `LinearIssue`, take no props. They fill their parent's height, so give the parent one.
+
+## What a block is made of
+
+Each block has one main file named after it, and a few files beside it for its menus, toolbar and data. Where they need the same things, they use the same registry items:
+
+- `style-portal`: the look's class on the root, so the block's menus and popovers open in the same look, with its colors.
+- `sample-data`: stand-ins to replace. `people` to mention, `simulateSearch()` in place of your search API, and `blobUpload` in place of your storage.
+- `chat-thread`, `user-avatar`, `link-dialog`, `comment-threads` and `guess-language`: the parts that more than one app shows.
+
+The app-specific code is short. It is the app's menus, its colors as tokens in `<block>.css`, and the extensions it puts together.
+
+## Change what it does
+
+A block's behaviour is the extensions in its main file, each one a named behaviour with options. To make Slack's box send with ⌘Enter, replace `sendOnEnter()` with `sendOnModEnter()`:
+
+```tsx title="components/slack-composer.tsx"
+return union(
+  defineComposer({ attachments: true }),
+  sendOnModEnter(),
+  continueListOnSend(),
+  editLastOnArrowUp(),
+  // …
+);
+```
+
+Other changes work the same way:
+
+- **Keys.** Each command's `.bind([...])` sets its keys, such as `toggleStrike.bind(["Mod-Shift-x"])`. `defineKeymap` adds keys of your own.
+- **Menus.** `slashActions({ palette })` builds the `/` menu's color actions from your palette. An `@` menu's sections come from a search function, so point it at your API.
+- **Pastes and files.** `definePasteAsAttachment({ minLength })` sets how long a paste must be before it becomes a file. Pass your own `upload` to the composer for real storage.
+- **Emoji.** `defineEmojiCompletions({ rank: "shortest" })` puts `:smile:` before `:smiley:`. Notion's block passes its own ranking data.
+- **Undo.** `defineMessage({ history: { newGroupDelay } })` sets how much typing one ⌘Z takes back.
+
+To change the look instead, override the tokens. See [Styling](/docs/styling/) and [Theming](/docs/theming/).
+
+## Recreate another app
+
+Start from the block that is closest to the app. A chat box starts from one of the composers, and a document from `notion-page`. Then:
+
+1. Rename the block's files and its component.
+2. Measure the app: font, sizes, colors, radius and shadows. Write them as `--editor-*` tokens on `.style-<app>` in a stylesheet of your own.
+3. Change the keys and menus through the options above, until typing in it feels like the app.
+4. Swap `sample-data` for your own people, search and uploads.
+
+<CodeTabs collapse={20}>
+  <Code title="components/notion-page.tsx" label="Notion" code={notionPage} />
+  <Code title="components/slack-composer.tsx" label="Slack" code={slackComposer} />
+</CodeTabs>

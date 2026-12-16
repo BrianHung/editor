@@ -197,6 +197,18 @@ export const registry: [string, string][] = [
   ["autocomplete-menu", "A completion list in a popover under the text it completes; the `/`, `@` and `:` menus are built on it."],
   ["editor-tooltip", "A hint over an editor button, with its keys."],
   ["editor-icons", "Every icon the components draw, by name. The one file to edit to use another icon set."],
+  ["style-portal", "A look's class around a block, so its menus and popovers open in the same look, with its palette's colors."],
+  ["user-avatar", "A person's initials on a colored tile or circle."],
+  ["link-dialog", "A modal for a link's text and address, over the selection or the link at the cursor."],
+  ["sample-data", "Stand-ins to replace: people to mention, `simulateSearch()` in place of an API, and an upload that keeps files as `blob:` URLs."],
+  ["guess-language", "A pasted snippet's language from its shape, for a code block's label."],
+  [
+    "chat-thread",
+    "A conversation's messages, the person's in bubbles with their files and the replies streaming in; `useSimulatedChat()` stands in for a model.",
+  ],
+  ["comment-threads", "Comment threads in a page's margin, each beside the text it is on."],
+  ["notion-page, linear-issue", "[Recipes](/docs/recipes/): Notion's page and Linear's issue, each a whole page you edit."],
+  ["slack-composer, chatgpt-composer, claude-composer", "[Recipes](/docs/recipes/): the Slack, ChatGPT and Claude message boxes."],
 ];
 
 export const tokens: string[][] = [

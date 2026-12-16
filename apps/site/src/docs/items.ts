@@ -1,6 +1,18 @@
 // The docs page of each registry item documented on a page of another name; any other item's page is
 // `/docs/<item>/`.
 export const DOC_FOR_ITEM: Record<string, string> = {
+  "chat-thread": "recipes",
+  "chatgpt-composer": "recipes",
+  "claude-composer": "recipes",
+  "comment-threads": "recipes",
+  "guess-language": "recipes",
+  "linear-issue": "recipes",
+  "link-dialog": "recipes",
+  "notion-page": "recipes",
+  "sample-data": "recipes",
+  "slack-composer": "recipes",
+  "style-portal": "recipes",
+  "user-avatar": "recipes",
   "code-language-menu": "code-block",
   init: "installation",
   "column-controls": "columns",

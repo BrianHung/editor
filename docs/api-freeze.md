@@ -358,6 +358,16 @@ hand-written form outside core.
 | emoji | ties broken by the search engine's order | `EmojiCompletionsOptions.rank: EmojiRanking` (`"common"`, `"shortest"`, a list of shortcodes), `EmojiCompletionsOptions.keywords: EmojiKeywords`; `useEmojiCompletions` and the registry's `EmojiMenu` take both | How an app orders its `:` list is its data, not a special case: a chat app lists the shortest shortcode first, another app its own order, and finds emoji by words the data lacks. |
 | extensions/flat-list | Shift-Tab on a line in an item's body took the blocks after it out beside it | the item splits there: the line becomes an item of the same kind beside it, the blocks after it nested under it | An outdented block takes what came after it as its children, as Notion's does, without a new item of their own. |
 
+### Additions (recipes)
+
+No package's API changes. The registry gains the app recreations as blocks, and what they share as items.
+
+| Package | Was | Is | Why |
+| --- | --- | --- | --- |
+| registry | the gallery's scenes, in the demo | `notion-page`, `linear-issue`, `slack-composer`, `chatgpt-composer`, `claude-composer` (`registry:block`, several files each) | Each recreation installs with one `shadcn add`. The gallery renders these same files in a window, so it shows what installs. Product names are only in block names and their files, never in an item that another item imports. |
+| registry | the demo's `StylePortal({ styleId })`, `ld`, `Avatar`, `people`, `useConversation`, `SentFiles`, `SlackLinkDialog`, `PageComments` | `style-portal` (`StylePortal({ style, palette })`, `lightDark`), `user-avatar` (`UserAvatar`), `sample-data` (`people`, `simulateSearch`, `blobUpload`), `chat-thread` (`ChatThread`, `useSimulatedChat`, `SentFiles`), `link-dialog` (`LinkDialog`), `comment-threads` (`CommentThreads`), `guess-language` (`guessLanguage`) | What more than one scene used becomes one item, named for what it does. |
+| demo style (Claude) | `ClaudeComposer` (the box) | `ClaudeBox`; `ClaudeComposer` is the box with the model and mode under it | The block's main component is the whole of what the scene shows under the greeting. |
+
 ## Kept
 
 | Package | Name | Reason |
