@@ -43,11 +43,6 @@
       "why": "Not split yet."
     },
     {
-      "file": "apps/demo/registry/message-composer.tsx",
-      "lines": 530,
-      "why": "Not split yet."
-    },
-    {
       "file": "apps/demo/registry/editor-menu.tsx",
       "lines": 524,
       "why": "Not split yet."
@@ -93,16 +88,6 @@
       "why": "Not split yet."
     },
     {
-      "file": "packages/composer/src/react/composer.tsx",
-      "lines": 432,
-      "why": "Not split yet."
-    },
-    {
-      "file": "apps/demo/registry/page-header.tsx",
-      "lines": 431,
-      "why": "Not split yet."
-    },
-    {
       "file": "packages/markdown/src/markdown.ts",
       "lines": 427,
       "why": "Not split yet."
@@ -113,18 +98,8 @@
       "why": "Not split yet."
     },
     {
-      "file": "packages/composer/src/react/attachments.tsx",
-      "lines": 411,
-      "why": "Not split yet."
-    },
-    {
       "file": "packages/mentions/src/dates/dates.ts",
       "lines": 411,
-      "why": "Not split yet."
-    },
-    {
-      "file": "apps/demo/registry/toolbar-buttons.tsx",
-      "lines": 401,
       "why": "Not split yet."
     }
   ]

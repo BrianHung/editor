@@ -1,20 +1,18 @@
 import { editorError, isDOMElement } from "@editor-components/core";
 import {
   type Attachment as AttachmentValue,
-  type AttachmentFile,
-  attachmentFilesOf,
   convertAttachmentToText,
   attachmentsOf,
   removeAttachment,
   retryAttachment,
   trayFocusRequested,
-  uploadProgressOf,
 } from "@editor-components/composer";
 import { formatFileSize } from "@editor-components/extensions/files";
 import { keepFocus, Part, type PartProps, useEditorState, useEditorView, useEffectListener, useMergedRef } from "@editor-components/react";
 import { type Command, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useMemo, useRef, useSyncExternalStore } from "react";
+import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useContext, useMemo, useRef } from "react";
+import { nameOf, useAttachmentFile, useAttachmentProgress } from "./attachment-stores";
 import { useComposerLabels } from "./labels";
 
 const items = (tray: HTMLElement | null) => [...(tray?.querySelectorAll<HTMLElement>("[data-slot=composer-attachment]") ?? [])];
@@ -129,23 +127,6 @@ export interface UseAttachment {
   retry(): void;
   /** Put its text back in the box, at the caret, and take it out of the tray (`convertAttachmentToText`). */
   edit(): void;
-}
-
-/** The file the view holds for `attachment`: its preview and text, which come after it does. */
-function useAttachmentFile(attachment: AttachmentValue): AttachmentFile | null {
-  const view = useEditorView();
-  const files = view && attachmentFilesOf(view);
-  return useSyncExternalStore(
-    files?.subscribe ?? noSubscribe,
-    () => files?.get(attachment.id) ?? null,
-    () => null,
-  );
-}
-
-/** What a chip calls its file: pasted text by its first line, which both chat apps show. */
-function nameOf(attachment: AttachmentValue, text: string | null | undefined): string {
-  // Capped, as one line pasted can be a whole minified file, and the name is read out.
-  return (attachment.pasted && text?.trim().split("\n", 1)[0]?.trim().slice(0, 100)) || attachment.name;
 }
 
 /** The file of the `Composer.Attachment` it is in, and what can be done to it: for a part of your own. */
@@ -280,27 +261,10 @@ export const AttachmentLines = forwardRef<HTMLSpanElement, PartProps<"span">>(fu
   );
 });
 
-const noSubscribe = () => () => {};
-
-/**
- * How far this file's upload has got, 0 to 1, or null until it says. It reads the composer's
- * progress store beside the view (`uploadProgressOf`), not the editor's state: a tick redraws only what calls this.
- */
-function useAttachmentProgress(): number | null {
-  const { attachment } = useAttachment();
-  const view = useEditorView();
-  const store = view ? uploadProgressOf(view) : null;
-  return useSyncExternalStore(
-    store?.subscribe ?? noSubscribe,
-    () => store?.get(attachment.id) ?? null,
-    () => null,
-  );
-}
-
 /** A `<progress>` while it uploads, indeterminate until the upload says how far it has got. */
 export const AttachmentProgress = forwardRef<HTMLProgressElement, PartProps<"progress">>(function AttachmentProgress({ render, ...props }, ref) {
   const { attachment, name } = useAttachment();
-  const progress = useAttachmentProgress();
+  const progress = useAttachmentProgress(attachment);
   const labels = useComposerLabels();
   if (attachment.status !== "uploading") return null;
   return (

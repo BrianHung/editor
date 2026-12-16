@@ -17,6 +17,9 @@ import ownSchema from "@/pages/examples/message-composer/own-schema.tsx?raw";
 import { OwnedViewDemo } from "@/pages/examples/message-composer/owned-view";
 import ownedView from "@/pages/examples/message-composer/owned-view.tsx?raw";
 import composer from "@/registry/message-composer.tsx?raw";
+import composerButtons from "@/registry/message-composer-buttons.tsx?raw";
+import composerAttachments from "@/registry/message-composer-attachments.tsx?raw";
+import composerExtension from "@/registry/message-composer-extension.ts?raw";
 import slack from "@/registry/blocks/slack-composer/slack-composer.tsx?raw";
 import chatgpt from "@/registry/blocks/chatgpt-composer/chatgpt-composer.tsx?raw";
 import claude from "@/registry/blocks/claude-composer/claude-composer.tsx?raw";
@@ -49,6 +52,9 @@ import claude from "@/registry/blocks/claude-composer/claude-composer.tsx?raw";
 
 <CodeTabs collapse={10}>
   <Code title="components/message-composer.tsx" label="message-composer.tsx" code={composer} />
+  <Code title="components/message-composer-buttons.tsx" label="message-composer-buttons.tsx" code={composerButtons} />
+  <Code title="components/message-composer-attachments.tsx" label="message-composer-attachments.tsx" code={composerAttachments} />
+  <Code title="components/message-composer-extension.ts" label="message-composer-extension.ts" code={composerExtension} />
 </CodeTabs>
 
 <RegistryNeeds items="message-composer,mention-menu,slash-menu,editor-menu" />
@@ -91,7 +97,7 @@ const message = union(defineComposer(), defineMessage());
 </Editor.Root>;
 ```
 
-`defineMessage` and `MessageComposer` live in the `message-composer.tsx` you copied, not in a package.
+`defineMessage` and `MessageComposer` live in the `message-composer` files you copied, not in a package.
 
 The box's props are live: a new `onSend`, `placeholder` or `editing` applies on the next render. `onSend` gets the text, with line breaks as `\n`, the document and the files, and the box empties. Return a promise and the send stays pending until it settles; if it rejects, the text comes back. While a menu is open, Enter picks from it instead of sending.
 

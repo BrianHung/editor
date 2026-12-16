@@ -14,8 +14,6 @@ import { ColorMenu } from "@/components/ui/color-menu";
 import { EditorTooltip } from "@/components/ui/editor-tooltip";
 import { EditorIcons } from "@/components/ui/editor-icons";
 import {
-  BlockMenu,
-  BubblePartProvider,
   ClearFormattingButton,
   CodeBlockButton,
   EquationButton,
@@ -25,15 +23,12 @@ import {
   ToolbarSeparator,
   toolbarButton,
   toolbarIcon,
-  useBubblePart,
 } from "@/components/ui/toolbar-buttons";
+import { BlockMenu, BubblePartProvider, useBubblePart } from "@/components/ui/toolbar-menus";
 import { cn } from "@/lib/utils";
 
 export { commandOf, useRunnable } from "@/components/ui/block-types";
 export {
-  BlockItem,
-  BlockMenu,
-  type BlockMenuProps,
   BlockTypeButton,
   type BlockTypeButtonProps,
   ClearFormattingButton,
@@ -44,14 +39,12 @@ export {
   ListButtons,
   MarkButtons,
   type MarkType,
-  MarkItem,
   markTypes,
   QuoteButton,
-  ToolbarMenu,
   ToolbarSeparator,
   toolbarButton,
-  useBubblePart,
 } from "@/components/ui/toolbar-buttons";
+export { BlockItem, BlockMenu, type BlockMenuProps, MarkItem, ToolbarMenu, useBubblePart } from "@/components/ui/toolbar-menus";
 
 export interface FormattingToolbarProps {
   className?: string | undefined;
