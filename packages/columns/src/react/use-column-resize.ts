@@ -3,7 +3,18 @@ import { columnWidthsOf, MIN_COLUMN_WIDTH } from "#internal";
 import { isDOMElement } from "@editor-components/core";
 import { useEditable, useEditorView, type VirtualAnchor } from "@editor-components/react";
 import type { EditorView } from "prosemirror-view";
-import { type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type Dispatch,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 /** The gap between two columns of a row: after column `index` of the row at `pos`. */
 export interface ColumnGap {
@@ -68,10 +79,42 @@ function gapAnchor(view: EditorView, gap: ColumnGap): VirtualAnchor {
 export function useColumnResize(): UseColumnResize {
   const view = useEditorView();
   const editable = useEditable();
+  const { gap, setGap, resizing, setDragging, onMouseLeave } = useHoveredGap(view);
+
+  const onPointerDown = useCallback(
+    (event: ReactPointerEvent<HTMLElement>) => {
+      if (view && gap && editable && event.button === 0) dragGap(view, gap, event, setDragging, setGap);
+    },
+    [view, gap, editable, setDragging, setGap],
+  );
+
+  const anchor = useMemo(() => (view && gap ? gapAnchor(view, gap) : null), [view, gap]);
+
+  return {
+    open: !!view && editable && gap !== null,
+    gap,
+    anchor,
+    resizing,
+    handleProps: {
+      "data-slot": "column-resize" as const,
+      "data-resizing": resizing ? "" : undefined,
+      "aria-hidden": true as const,
+      onPointerDown,
+      onMouseLeave,
+    },
+  };
+}
+
+/** The gap between columns under the pointer, followed while no handle is dragged, and the handle's own leaving it. */
+function useHoveredGap(view: EditorView | null) {
   const [gap, setGap] = useState<ColumnGap | null>(null);
   const [resizing, setResizing] = useState(false);
+  // Set while a handle is dragged, which keeps the gap where the drag started.
   const resizingRef = useRef(false);
-
+  const setDragging = useCallback((on: boolean) => {
+    resizingRef.current = on;
+    setResizing(on);
+  }, []);
   useEffect(() => {
     const dom = view?.dom;
     if (!dom) return;
@@ -100,76 +143,6 @@ export function useColumnResize(): UseColumnResize {
       dom.removeEventListener("mouseleave", leave);
     };
   }, [view]);
-
-  const onPointerDown = useCallback(
-    (event: ReactPointerEvent<HTMLElement>) => {
-      if (!view || !gap || !editable || event.button !== 0) return;
-      const list = view.state.doc.nodeAt(gap.pos);
-      const row = elementOf(view.nodeDOM(gap.pos));
-      const columns = columnsOf(view, gap.pos);
-      if (list?.type.name !== "column_list" || !row || columns.length !== list.childCount) return;
-      event.preventDefault();
-      const handle = event.currentTarget;
-      handle.setPointerCapture?.(event.pointerId);
-      const start = columnWidthsOf(list);
-      const { index } = gap;
-      const first = start[index];
-      const second = start[index + 1];
-      if (first === undefined || second === undefined) return;
-      // The row's width less its gaps: what the shares divide.
-      const gaps = columns.slice(1).reduce((sum, col, i) => sum + col.getBoundingClientRect().left - (columns[i]?.getBoundingClientRect().right ?? 0), 0);
-      const free = row.getBoundingClientRect().width - gaps;
-      const pair = first + second;
-      const x = event.clientX;
-      const win = view.dom.ownerDocument.defaultView;
-      let widths = start;
-      let frame = 0;
-      resizingRef.current = true;
-      setResizing(true);
-      // At most once a frame, as the pointer can move many times in one. The row is found again each
-      // time, as another peer's edit can move it.
-      const preview = () => {
-        frame = 0;
-        const pos = rowPos(view, row);
-        if (pos >= 0) previewColumnWidths(widths, pos)(view.state, view.dispatch);
-      };
-      const move = (e: PointerEvent) => {
-        const left = Math.min(pair - MIN_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, first + (free ? (e.clientX - x) / free : 0)));
-        if (left === widths[index]) return;
-        widths = start.map((w, i) => (i === index ? left : i === index + 1 ? pair - left : w));
-        if (!frame && win) frame = win.requestAnimationFrame(preview);
-        // The gap moves by the share it took, so the handle does.
-        handle.style.translate = `${(left - first) * free}px 0`;
-      };
-      // Released, which stores the widths, or cancelled, or the capture lost (the handle went away),
-      // which drop them: whichever comes first.
-      const end = (e: PointerEvent) => {
-        handle.removeEventListener("pointermove", move);
-        handle.removeEventListener("pointerup", end);
-        handle.removeEventListener("pointercancel", end);
-        handle.removeEventListener("lostpointercapture", end);
-        if (frame) win?.cancelAnimationFrame(frame);
-        handle.style.translate = "";
-        resizingRef.current = false;
-        setResizing(false);
-        if (view.isDestroyed) return;
-        const pos = rowPos(view, row);
-        if (pos < 0) return;
-        // The preview ends, and on release the widths are stored; a drag back to where it started
-        // stores nothing, nor one to widths that round to the row's own.
-        previewColumnWidths(null, pos)(view.state, view.dispatch);
-        if (e.type === "pointerup" && widths[index] !== first) setColumnWidths(widths, pos)(view.state, view.dispatch);
-        // Anchored again, where the gap now is.
-        setGap({ pos, index });
-      };
-      handle.addEventListener("pointermove", move);
-      handle.addEventListener("pointerup", end);
-      handle.addEventListener("pointercancel", end);
-      handle.addEventListener("lostpointercapture", end);
-    },
-    [view, gap, editable],
-  );
-
   const onMouseLeave = useCallback(
     (e: ReactMouseEvent<HTMLElement>) => {
       if (resizingRef.current || !view) return;
@@ -179,22 +152,80 @@ export function useColumnResize(): UseColumnResize {
     },
     [view],
   );
+  return { gap, setGap, resizing, setDragging, onMouseLeave };
+}
 
-  const anchor = useMemo(() => (view && gap ? gapAnchor(view, gap) : null), [view, gap]);
-
-  return {
-    open: !!view && editable && gap !== null,
-    gap,
-    anchor,
-    resizing,
-    handleProps: {
-      "data-slot": "column-resize" as const,
-      "data-resizing": resizing ? "" : undefined,
-      "aria-hidden": true as const,
-      onPointerDown,
-      onMouseLeave,
-    },
+/**
+ * Drags the share of the row between the columns either side of `gap`, from the handle's
+ * `pointerdown`: previewed at most once a frame, stored as one change on release.
+ */
+function dragGap(
+  view: EditorView,
+  gap: ColumnGap,
+  event: ReactPointerEvent<HTMLElement>,
+  setDragging: (on: boolean) => void,
+  setGap: (gap: ColumnGap) => void,
+) {
+  const list = view.state.doc.nodeAt(gap.pos);
+  const row = elementOf(view.nodeDOM(gap.pos));
+  const columns = columnsOf(view, gap.pos);
+  if (list?.type.name !== "column_list" || !row || columns.length !== list.childCount) return;
+  event.preventDefault();
+  const handle = event.currentTarget;
+  handle.setPointerCapture?.(event.pointerId);
+  const start = columnWidthsOf(list);
+  const { index } = gap;
+  const first = start[index];
+  const second = start[index + 1];
+  if (first === undefined || second === undefined) return;
+  // The row's width less its gaps: what the shares divide.
+  const gaps = columns.slice(1).reduce((sum, col, i) => sum + col.getBoundingClientRect().left - (columns[i]?.getBoundingClientRect().right ?? 0), 0);
+  const free = row.getBoundingClientRect().width - gaps;
+  const pair = first + second;
+  const x = event.clientX;
+  const win = view.dom.ownerDocument.defaultView;
+  let widths = start;
+  let frame = 0;
+  setDragging(true);
+  // At most once a frame, as the pointer can move many times in one. The row is found again each
+  // time, as another peer's edit can move it.
+  const preview = () => {
+    frame = 0;
+    const pos = rowPos(view, row);
+    if (pos >= 0) previewColumnWidths(widths, pos)(view.state, view.dispatch);
   };
+  const move = (e: PointerEvent) => {
+    const left = Math.min(pair - MIN_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, first + (free ? (e.clientX - x) / free : 0)));
+    if (left === widths[index]) return;
+    widths = start.map((w, i) => (i === index ? left : i === index + 1 ? pair - left : w));
+    if (!frame && win) frame = win.requestAnimationFrame(preview);
+    // The gap moves by the share it took, so the handle does.
+    handle.style.translate = `${(left - first) * free}px 0`;
+  };
+  // Released, which stores the widths, or cancelled, or the capture lost (the handle went away),
+  // which drop them: whichever comes first.
+  const end = (e: PointerEvent) => {
+    handle.removeEventListener("pointermove", move);
+    handle.removeEventListener("pointerup", end);
+    handle.removeEventListener("pointercancel", end);
+    handle.removeEventListener("lostpointercapture", end);
+    if (frame) win?.cancelAnimationFrame(frame);
+    handle.style.translate = "";
+    setDragging(false);
+    if (view.isDestroyed) return;
+    const pos = rowPos(view, row);
+    if (pos < 0) return;
+    // The preview ends, and on release the widths are stored; a drag back to where it started
+    // stores nothing, nor one to widths that round to the row's own.
+    previewColumnWidths(null, pos)(view.state, view.dispatch);
+    if (e.type === "pointerup" && widths[index] !== first) setColumnWidths(widths, pos)(view.state, view.dispatch);
+    // Anchored again, where the gap now is.
+    setGap({ pos, index });
+  };
+  handle.addEventListener("pointermove", move);
+  handle.addEventListener("pointerup", end);
+  handle.addEventListener("pointercancel", end);
+  handle.addEventListener("lostpointercapture", end);
 }
 
 const same = (a: ColumnGap | null, b: ColumnGap | null) => (a && b && a.pos === b.pos && a.index === b.index ? a : b);
