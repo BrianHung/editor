@@ -1,5 +1,5 @@
 import { createContext, forwardRef, type ReactNode, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { keepFocus, Part, type PartProps } from "@editor-components/react";
+import { keepFocus, Part, type PartProps, useMergedRef } from "@editor-components/react";
 import type { Completion, CompletionOption } from "@editor-components/autocomplete";
 import { completionOptionId } from "#internal";
 import type { UseAutocomplete } from "./use-autocomplete";
@@ -123,14 +123,7 @@ export interface ItemProps extends Omit<PartProps<"div">, "id" | "role"> {
 export const Item = forwardRef<HTMLDivElement, ItemProps>(function Item({ index, onMouseMove, onClick, render, ...props }, forwarded) {
   const { list, id } = useList("Item");
   const ref = useRef<HTMLDivElement | null>(null);
-  const refs = useCallback(
-    (node: HTMLDivElement | null) => {
-      ref.current = node;
-      if (typeof forwarded === "function") forwarded(node);
-      else if (forwarded) forwarded.current = node;
-    },
-    [forwarded],
-  );
+  const refs = useMergedRef(ref, forwarded);
   const highlighted = list.highlighted === index;
   const submenu = !!list.options[index]?.completion.submenu?.length;
   useLayoutEffect(() => {

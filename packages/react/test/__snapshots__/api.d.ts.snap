@@ -1,6 +1,6 @@
 // .
 import * as react from "react";
-import { ComponentProps, ReactNode, DependencyList, ComponentType, MouseEventHandler, ReactElement, JSX, ComponentPropsWithRef } from "react";
+import { ComponentProps, ReactNode, DependencyList, ComponentType, MouseEventHandler, Ref, RefCallback, ReactElement, JSX, ComponentPropsWithRef } from "react";
 import { EditorMode, Extension, Content as Content$1, Priority, Compartment, EffectType, TransactionUpdate, KeyBindings } from "@editor-components/core";
 import { ProseMirrorDoc, NodeViewComponentProps, MarkViewComponentProps } from "@handlewithcare/react-prosemirror";
 export { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
@@ -104,6 +104,7 @@ interface FieldKeyEvent {
     readonly currentTarget: EventTarget & Element;
 }
 declare function fieldKeyDown<E extends FieldKeyEvent>(user: ((event: E) => void) | undefined, own: (event: E) => void, pass?: (event: E) => void): (event: E) => void;
+declare function useMergedRef<T>(own: Ref<T> | undefined, passed: Ref<T> | undefined): RefCallback<T>;
 type PartTag = keyof JSX.IntrinsicElements;
 type RenderProp<T extends PartTag = PartTag> = ReactElement | ((props: ComponentPropsWithRef<T>) => ReactElement);
 type PartProps<T extends PartTag> = ComponentPropsWithRef<T> & {
@@ -119,7 +120,7 @@ interface PortalContainerProviderProps {
 }
 declare function PortalContainerProvider({ container, children }: PortalContainerProviderProps): react.JSX.Element;
 declare function usePortalContainer(): HTMLElement | undefined;
-export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, ModeLabels, type NodeProps, Part, type PartProps, type PartTag, PortalContainerProvider, type PortalContainerProviderProps, type RenderProp, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, defineMarkComponents, defineNodeComponents, elementAnchor, fieldKeyDown, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMode, useNodeProps, usePortalContainer };
+export { type CloseOptions, type DocRange, index_parts as Editor, type FieldKeyEvent, ModeLabels, type NodeProps, Part, type PartProps, type PartTag, PortalContainerProvider, type PortalContainerProviderProps, type RenderProp, type UseCopy, type UseCopyOptions, type UseKeymapOptions, type VirtualAnchor, defineMarkComponents, defineNodeComponents, elementAnchor, fieldKeyDown, keepFocus, lineAnchor, rangeAnchor, rectOf, shallowEqual, useCommand, useCommandEffect, useCompartment, useCopy, useEditable, useEditorState, useEditorView, useEffectListener, useExtension, useFocusChange, useKeymap, useMergedRef, useMode, useNodeProps, usePortalContainer };
 
 // ./tokens.stylex
 import * as stylex from "@stylexjs/stylex";

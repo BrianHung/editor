@@ -1,11 +1,5 @@
 [
   {
-    "file": "packages/react/src/root/index.tsx",
-    "name": "Root",
-    "lines": 184,
-    "why": "Being split into hooks by concern (audit 24, item 5); its entry goes when that lands."
-  },
-  {
     "file": "apps/demo/registry/link-popover.tsx",
     "name": "EditWithSuggestions",
     "lines": 104,
@@ -38,7 +32,7 @@
   {
     "file": "packages/math/src/react/editor.tsx",
     "name": "Field",
-    "lines": 91,
+    "lines": 84,
     "why": "The equation's own CodeMirror-like field: its keys, its composition and its sync with the node, one lifecycle."
   },
   {
@@ -50,7 +44,7 @@
   {
     "file": "packages/composer/src/react/composer.tsx",
     "name": "Root",
-    "lines": 90,
+    "lines": 83,
     "why": "The message box's state as data-* attributes and its callbacks wired to the editor; mostly the props it passes through."
   },
   {

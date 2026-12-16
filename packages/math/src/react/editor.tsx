@@ -1,5 +1,5 @@
 import { deleteBackward, redo, undo } from "@editor-components/core";
-import { fieldKeyDown, keepFocus, Part, type PartProps, useEditorState, useEditorView, useEffectListener } from "@editor-components/react";
+import { fieldKeyDown, keepFocus, Part, type PartProps, useEditorState, useEditorView, useEffectListener, useMergedRef } from "@editor-components/react";
 import { mathEditingOf, mathOpened } from "@editor-components/math";
 import { forwardRef, type KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Command } from "prosemirror-state";
@@ -32,14 +32,7 @@ const Field = forwardRef<HTMLTextAreaElement, PartProps<"textarea">>(function Fi
   const select = useEditorState((state) => mathEditingOf(state)?.select ?? "all");
   const { latex, block, error, setLatex, close } = useMathEditor();
   const ref = useRef<HTMLTextAreaElement | null>(null);
-  const refs = useCallback(
-    (node: HTMLTextAreaElement | null) => {
-      ref.current = node;
-      if (typeof forwarded === "function") forwarded(node);
-      else if (forwarded) forwarded.current = node;
-    },
-    [forwarded],
-  );
+  const refs = useMergedRef(ref, forwarded);
   // Where the cursor lands: the field is made anew for each opening, so this runs as it mounts.
   useEffect(() => {
     const input = ref.current;

@@ -17,7 +17,7 @@ import type { Command, EditorState } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { type DependencyList, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { useEditorContext } from "./context";
-import { useIsomorphicLayoutEffect } from "./layout-effect";
+import { useIsomorphicLayoutEffect, useLatest } from "./layout-effect";
 
 /*
  * Hooks over the nearest `<Editor.Root>` or `<Editor.Provider>`. They hand out ProseMirror's own state and view: read
@@ -140,10 +140,7 @@ export interface UseKeymapOptions {
  * priority changes. `null` unbinds a key below.
  */
 export function useKeymap(keys: KeyBindings, { priority = Priority.default }: UseKeymapOptions = {}): void {
-  const latest = useRef(keys);
-  useIsomorphicLayoutEffect(() => {
-    latest.current = keys;
-  });
+  const latest = useLatest(keys);
   // What the keymap is made from: the keys bound and the keys unbound, a line each.
   const names = Object.keys(keys);
   const bound = names.filter((key) => keys[key] !== null).join("\n");
@@ -174,10 +171,7 @@ export function useCompartment(compartment: Compartment, extension: Extension): 
  */
 export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): void {
   const { view } = useEditorContext("useEffectListener");
-  const latest = useRef(listener);
-  useIsomorphicLayoutEffect(() => {
-    latest.current = listener;
-  });
+  const latest = useLatest(listener);
   useIsomorphicLayoutEffect(
     () =>
       view
@@ -195,10 +189,7 @@ export function useEffectListener<T>(type: EffectType<T>, listener: (value: T, u
  */
 export function useFocusChange(onChange: (focused: boolean, event: FocusEvent | null) => void): void {
   const { view } = useEditorContext("useFocusChange");
-  const latest = useRef(onChange);
-  useIsomorphicLayoutEffect(() => {
-    latest.current = onChange;
-  });
+  const latest = useLatest(onChange);
   useEffect(() => {
     if (!view) return;
     const focus = (event: FocusEvent) => latest.current(true, event);

@@ -20,7 +20,7 @@
         "useHookAtTopLevel": "error",
         "useExhaustiveDependencies": {
           "level": "error",
-          "options": { "hooks": [{ "name": "useCommandEffect", "closureIndex": 0, "dependenciesIndex": 1 }] }
+          "options": { "hooks": [{ "name": "useCommandEffect", "closureIndex": 0, "dependenciesIndex": 1 }, { "name": "useLatest", "stableResult": true }] }
         }
       },
       "a11y": { "useSemanticElements": "off", "useFocusableInteractive": "off", "useKeyWithClickEvents": "off" }

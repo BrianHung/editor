@@ -20,6 +20,7 @@ import {
   useEditorState,
   useEditorView,
   useFocusChange,
+  useMergedRef,
   type VirtualAnchor,
 } from "@editor-components/react";
 import type { Node } from "prosemirror-model";
@@ -192,14 +193,7 @@ export const Root = forwardRef<HTMLDivElement, RootProps>(function Root(
   const streaming = streamingProp ?? settings.streaming;
   const placeholder = placeholderProp === undefined ? settings.placeholder : (placeholderProp ?? undefined);
   const [box, setBox] = useState<HTMLDivElement | null>(null);
-  const boxRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      setBox(node);
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    },
-    [ref],
-  );
+  const boxRef = useMergedRef(setBox, ref);
   const anchor = menuAnchor === "caret" ? null : menuAnchor === "box" ? box : menuAnchor;
   const multiline = useMultiline(view);
   const focused = useTextFocus();

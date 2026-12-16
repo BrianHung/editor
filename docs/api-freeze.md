@@ -292,6 +292,7 @@ hand-written form outside core.
 | registry/slash-menu | `runBlock` dispatched the `/query`'s deletion, then ran the command | one transaction, `sequence(deleteRange, command)`; a command that doesn't apply still clears the query | One undo takes the block and the query back together. |
 | registry/formatting-toolbar | `BlockMenu`'s props inline | `BlockMenuProps` | Its props as a type to extend, as the other parts have. |
 | registry/editor-menu | `data-menu` read through a cast | `EditorMenuContentProps["data-menu"]` | The menu's name, which scopes its tokens, is a typed prop. |
+| react | parts merged their ref with a forwarded one by hand; the latest-callback ref written out at each hook | `useMergedRef(own, passed)`; `useLatest` inside | One way to give a part's element to both. `Editor.Root` is now its hooks (`useRebasingDispatch`, `useDeferredContent`, `useAddedExtensions`, `useModeProp`), and it and `Editor.Provider` keep one stack of compartment asks; no props change. |
 
 ## Kept
 

@@ -11,7 +11,7 @@ import {
   uploadProgressOf,
 } from "@editor-components/composer";
 import { formatFileSize } from "@editor-components/extensions/files";
-import { keepFocus, useEditorState, useEditorView, useEffectListener, Part, type PartProps } from "@editor-components/react";
+import { keepFocus, Part, type PartProps, useEditorState, useEditorView, useEffectListener, useMergedRef } from "@editor-components/react";
 import { type Command, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { createContext, forwardRef, type KeyboardEvent, type ReactNode, useCallback, useContext, useMemo, useRef, useSyncExternalStore } from "react";
@@ -42,14 +42,7 @@ export const Attachments = forwardRef<HTMLDivElement, AttachmentsProps>(function
   const labels = useComposerLabels();
   const attachments = useEditorState(attachmentsOf);
   const tray = useRef<HTMLDivElement | null>(null);
-  const trayRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      tray.current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    },
-    [ref],
-  );
+  const trayRef = useMergedRef(tray, ref);
   // ← or ↑ from the start of the text (`focusAttachments`) asks for the last file. Not inside the
   // view's update: focus leaving the text makes the editor dispatch, which can't flush inside one.
   useEffectListener(trayFocusRequested, () => queueMicrotask(() => items(tray.current).at(-1)?.focus()));

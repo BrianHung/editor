@@ -4,6 +4,7 @@ import type { EditorView } from "prosemirror-view";
 import { type ReactNode, useMemo, useState } from "react";
 import { createEditorStore, EditorContext } from "../context";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
+import { type Asks, latestAsk, noAsks, withAsk, withoutAsk } from "../root/asks";
 
 /** Props for `Editor.Provider`. */
 export interface ProviderProps {
@@ -28,34 +29,40 @@ const ownerAddsPlugins = () => {
  * latest ask in again, and takes what that state holds as the tree's.
  */
 function swapper(view: EditorView | null) {
-  const asked = new Map<Compartment, { tree: Extension; list: Extension[] }>();
-  const show = (compartment: Compartment, { list, tree }: { tree: Extension; list: Extension[] }) =>
-    void (view && !view.isDestroyed && compartment.swap(list[list.length - 1] ?? tree)(view.state, view.dispatch, view));
+  let asks: Asks = noAsks;
+  // What each compartment held before its first ask, given back once none is left.
+  const trees = new Map<Compartment, Extension>();
+  const live = () => view !== null && !view.isDestroyed;
+  const show = (compartment: Compartment) => {
+    const extension = latestAsk(asks, compartment) ?? trees.get(compartment);
+    if (view && live() && extension !== undefined) compartment.swap(extension)(view.state, view.dispatch, view);
+  };
   const reconfigure = (compartment: Compartment, extension: Extension) => {
-    if (!view || view.isDestroyed) return () => {};
-    const tree = asked.has(compartment) ? undefined : compartment.get(view.state);
-    if (tree !== undefined) asked.set(compartment, { tree, list: [] });
-    const held = asked.get(compartment);
-    if (!held) return () => {};
-    const { list } = held;
-    list.push(extension);
-    show(compartment, held);
+    if (!view || !live()) return () => {};
+    if (!asks.has(compartment)) {
+      const tree = compartment.get(view.state);
+      if (tree === undefined) return () => {};
+      trees.set(compartment, tree);
+    }
+    asks = withAsk(asks, compartment, extension);
+    show(compartment);
     return () => {
-      const at = list.lastIndexOf(extension);
-      if (at < 0) return;
-      list.splice(at, 1);
-      if (!list.length) asked.delete(compartment);
+      const next = withoutAsk(asks, compartment, extension);
+      if (next === asks) return;
+      const before = latestAsk(asks, compartment);
+      asks = next;
       // Only the latest asker's going changes what the compartment holds.
-      if (at === list.length) show(compartment, held);
+      if (!asks.has(compartment) || latestAsk(asks, compartment) !== before) show(compartment);
+      if (!asks.has(compartment)) trees.delete(compartment);
     };
   };
   const restore = () => {
-    if (!view || view.isDestroyed) return;
-    for (const [compartment, held] of asked) {
+    if (!view || !live()) return;
+    for (const compartment of asks.keys()) {
       const holds = compartment.get(view.state);
-      if (holds === undefined || holds === held.list[held.list.length - 1]) continue;
-      held.tree = holds;
-      show(compartment, held);
+      if (holds === undefined || holds === latestAsk(asks, compartment)) continue;
+      trees.set(compartment, holds);
+      show(compartment);
     }
   };
   return { reconfigure, restore };
