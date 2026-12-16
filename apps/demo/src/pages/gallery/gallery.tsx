@@ -3,7 +3,7 @@ import { union } from "@editor-components/core";
 import { Editor, useEditorState, useEditorView } from "@editor-components/react";
 import { TextSelection, type Transaction } from "prosemirror-state";
 import * as React from "react";
-import { ClientOnly, CodeBlock, CopyButton, type Lang, Tabs } from "@/components/showcase";
+import { ClientOnly, CodeBlock, CopyButton, Tabs } from "@/components/showcase";
 // Relative: the docs site has its own showcase, and shares this.
 import { BlockCode, InstallCommand } from "../../components/block-code";
 import { SceneBoundary } from "../../components/scene-boundary";
