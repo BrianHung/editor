@@ -1,5 +1,5 @@
 import { defineMarkdown } from "@editor-components/markdown";
-import { defaultMarkWriter } from "./defaults";
+import { emphasisWriter } from "./defaults";
 
-/** Italic as `*`. */
-export const defineItalicMarkdown = () => defineMarkdown({ marks: { em: defaultMarkWriter("em") }, tokens: { em: { mark: "em" } } });
+/** Italic as `*`, or `_` where it opens again right after bold closes inside it. */
+export const defineItalicMarkdown = () => defineMarkdown({ marks: { em: emphasisWriter("em", "*", "_") }, tokens: { em: { mark: "em" } } });

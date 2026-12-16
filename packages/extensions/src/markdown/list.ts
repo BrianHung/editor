@@ -81,11 +81,15 @@ export const defineListMarkdown = () =>
         state.renderList(looseWhereNeeded(node), " ".repeat(width + 2), (i) => `${String(start + i).padStart(width, " ")}${end}`);
       },
       list_item: (state, node, parent) => {
-        if (!parent.attrs.tight) return state.renderContent(node);
-        // The blank line between an item's blocks would make markdown-it read the list as loose; a
-        // fence needs none, as it interrupts a paragraph and ends itself.
+        // An item that opens with a block (`- > q`) reads as the empty paragraph the schema puts
+        // first, then the block: the block goes on the marker's line, as it came, since an item
+        // whose first line is empty ends at the blank line after it.
+        const first = node.childCount > 1 && node.firstChild?.isTextblock && !node.firstChild.content.size ? 1 : 0;
         node.forEach((child, _, i) => {
-          if (i && (isFence(child) || isFence(node.child(i - 1)))) skipBlankLine(state);
+          if (i < first) return;
+          // The blank line between an item's blocks would make markdown-it read the list as loose; a
+          // fence needs none, as it interrupts a paragraph and ends itself.
+          if (parent.attrs.tight && i > first && (isFence(child) || isFence(node.child(i - 1)))) skipBlankLine(state);
           state.render(child, node, i);
         });
       },
