@@ -63,6 +63,8 @@ export interface Binding {
   name: string;
   /** Whether peers split, join and format across blocks: false where the binding can't keep up with that. */
   blocks?: boolean;
+  /** The most peers among whom marks stay right; unlimited by default. */
+  markPeers?: number;
   peers(count: number): Peer[];
 }
 
@@ -175,6 +177,11 @@ export const automerge: Binding = {
   // "Oree", the editor "O" and "Three"), holds a list item split in two paragraphs as one, and
   // draws a mark across blocks into an invalid list.
   blocks: false,
+  // And among three peers, a mark toggled while two others' typing in its block is in flight is
+  // drawn with the text out of order: the replica holds "Tcccccchree", the editor "Threcccccce"
+  // (SEED=104 at FUZZ_RUNS=200). The editor shows what the binding patches in; this code only
+  // tags those transactions as remote.
+  markPeers: 2,
   peers(count) {
     const { schema } = basicSchemaAdapter;
     const seed = schema.node("doc", null, [
@@ -279,6 +286,7 @@ export async function executeCollab(binding: Binding, count: number, actions: Ac
             break;
           }
           case "bold": {
+            if (count > (binding.markPeers ?? count)) break;
             let [from, to] = [pos(b), pos(c)].sort((x, y) => x - y) as [number, number];
             if (binding.blocks === false) to = Math.min(to, doc.resolve(from).end());
             view.dispatch(view.state.tr.setSelection(TextSelection.between(doc.resolve(from!), doc.resolve(to!))));
