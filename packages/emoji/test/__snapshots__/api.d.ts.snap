@@ -18,6 +18,8 @@ interface EmojiMatch {
     ] | null;
     record: EmojiRecord;
 }
+type EmojiRanking = "common" | "shortest" | readonly string[];
+type EmojiKeywords = Readonly<Record<string, readonly string[]>>;
 interface EmojiCompletion extends Completion {
     emoji?: EmojiMatch | undefined;
 }
@@ -25,6 +27,8 @@ interface EmojiCompletionsOptions {
     limit?: number | undefined;
     minQuery?: number | undefined;
     matchBy?: "shortcode" | "search" | undefined;
+    rank?: EmojiRanking | undefined;
+    keywords?: EmojiKeywords | undefined;
 }
 declare function defineEmojiCompletions(options?: EmojiCompletionsOptions): _editor_components_core.Extension<never, never>;
 interface EmojiOptions {
@@ -32,7 +36,7 @@ interface EmojiOptions {
     lazy?: boolean | undefined;
 }
 declare function defineEmoji({ store, lazy }?: EmojiOptions): _editor_components_core.Extension<never, never>;
-export { type EmojiCompletion, type EmojiCompletionsOptions, type EmojiMatch, type EmojiOptions, defineEmoji, defineEmojiCompletions, insertEmoji };
+export { type EmojiCompletion, type EmojiCompletionsOptions, type EmojiKeywords, type EmojiMatch, type EmojiOptions, type EmojiRanking, defineEmoji, defineEmojiCompletions, insertEmoji };
 
 // ./react
 import { EmojiCompletionsOptions } from "@editor-components/emoji";
@@ -43,7 +47,7 @@ import { EmojiPicker as EmojiPicker$1, EmojiPickerRootProps, EmojiSelection as E
 import { EditorView } from "prosemirror-view";
 interface UseEmojiCompletionsOptions extends EmojiCompletionsOptions {
 }
-declare function useEmojiCompletions({ limit, minQuery, matchBy }?: UseEmojiCompletionsOptions): void;
+declare function useEmojiCompletions({ limit, minQuery, matchBy, rank, keywords }?: UseEmojiCompletionsOptions): void;
 interface EmojiMenuAnchor {
     getBoundingClientRect(): DOMRect;
     readonly contextElement: Element | undefined;

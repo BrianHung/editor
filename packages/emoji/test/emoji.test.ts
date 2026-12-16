@@ -55,6 +55,17 @@ test("search puts the exact shortcode first, then those it starts by how commonl
   expect(searchEmoji(store, "thumbsup")[0]).toMatchObject({ emoji: "👍🏽", unified: "1f44d-1f3fd" });
 });
 
+test("rank and keywords are an app's data: the shortest shortcode first, as a chat app lists them; or an app's own order and words", () => {
+  const codes = (query: string, options: Parameters<typeof findEmoji>[2]) => searchEmoji(store, query, options).map((m) => m.shortcode);
+  expect(codes("smi", { rank: "shortest", limit: 4 })).toEqual(["smile", "smirk", "smiley", "smile_cat"]);
+  // 😉 has no word "smile" in the data; an app's keywords find it, and its order puts it third, or
+  // by shortcode after those the query starts.
+  const app = { rank: ["smile", "smirk", "wink"], keywords: { wink: ["flirt", "smile"] } };
+  expect(codes("smi", { ...app, matchBy: "search", limit: 3 })).toEqual(["smile", "smirk", "wink"]);
+  expect(codes("smi", { ...app, limit: 40 }).indexOf("wink")).toBeGreaterThan(codes("smi", app).indexOf("smiley"));
+  expect(codes("smi", { limit: 40 })).not.toContain("wink");
+});
+
 test("matchBy: by shortcode, the shortcodes the query starts, marked; by search, names and keywords, as emoji-components' suggestions match", () => {
   const by = (query: string, matchBy: "shortcode" | "search") => searchEmoji(store, query, { matchBy, limit: 3 });
   const [first, second] = by("party", "shortcode");

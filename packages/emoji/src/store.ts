@@ -31,6 +31,8 @@ export const completionOptions = defineFacet<EmojiCompletionsOptions, EmojiCompl
     limit: inputs.find((input) => input.limit !== undefined)?.limit,
     minQuery: inputs.find((input) => input.minQuery !== undefined)?.minQuery,
     matchBy: inputs.find((input) => input.matchBy !== undefined)?.matchBy,
+    rank: inputs.find((input) => input.rank !== undefined)?.rank,
+    keywords: inputs.find((input) => input.keywords !== undefined)?.keywords,
   }),
 });
 

@@ -21,11 +21,11 @@ const ownedByEditor = (state: EditorState) => facetValue(state, definedEmojiComp
  * Offer the `:` completions while the component is mounted, supplying emoji-components' store to
  * the editor and configuring the list with `options`.
  */
-export function useEmojiCompletions({ limit, minQuery, matchBy }: UseEmojiCompletionsOptions = {}): void {
+export function useEmojiCompletions({ limit, minQuery, matchBy, rank, keywords }: UseEmojiCompletionsOptions = {}): void {
   useEditorEmojiStore();
   useCompartment(
     listOptions,
-    useMemo(() => completionOptions.of({ limit, minQuery, matchBy }), [limit, minQuery, matchBy]),
+    useMemo(() => completionOptions.of({ limit, minQuery, matchBy, rank, keywords }), [limit, minQuery, matchBy, rank, keywords]),
   );
   useExtension(useEditorState(ownedByEditor) ? null : addedCompletions);
 }
