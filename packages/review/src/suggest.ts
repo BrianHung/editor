@@ -147,9 +147,10 @@ function settled(doc: Node, from: number, to: number, accept: boolean, keepStruc
  * blocks it changed, in the deepest node holding them all, stay with a `deletion` mark, and what it
  * made of them follows with an `insertion` mark. Blocks already suggested for insertion go for
  * real, and lend their id; blocks already struck stay. So rejecting gives back the blocks as they
- * were, and accepting leaves what `tr` made.
+ * were, and accepting leaves what `tr` made. The record is made over `state`'s document, the old
+ * blocks left where they are, so positions in them (a comment's ends) stay in them.
  */
-function replacingBlocks(tr: Transaction, generateId: () => string): Transaction {
+function replacingBlocks(tr: Transaction, state: EditorState, generateId: () => string): Transaction {
   const { before, doc: after } = tr;
   const { insertion, deletion } = after.type.schema.marks;
   const start = before.content.findDiffStart(after.content);
@@ -176,31 +177,44 @@ function replacingBlocks(tr: Transaction, generateId: () => string): Transaction
     let id: unknown;
     before.slice(from, to).content.forEach((block) => void (id ??= insertion.isInSet(block.marks)?.attrs.id));
     id ??= generateId();
+    const struck = (block: Node) => (isStruck(block) ? block : block.mark(deletion.create({ id }).addToSet(block.marks)));
     // The old blocks as rejecting would give them, and the new as accepting would: suggestions in
     // them (a type changed, a break inserted) are theirs no longer, and the mark of the whole
     // couldn't hold them beside it. A block already struck stays as it is, its own suggestion.
-    const kept = Fragment.from(
-      settled(before, from, to, false, true).content.content.map((block) =>
-        isStruck(block) ? block : block.mark(deletion.create({ id }).addToSet(block.marks)),
-      ),
-    );
+    const kept = Fragment.from(settled(before, from, to, false, true).content.content.map(struck));
     const { content: made, offset } = settled(after, from, to + delta, true);
     const content = kept.append(Fragment.from(made.content.map((block) => block.mark(insertion.create({ id }).addToSet(block.marks)))));
     if (!parent.canReplace(before.resolve(from).index(depth), before.resolve(to).index(depth), content)) continue;
-    const edited = after.slice(from, to + delta).content;
-    if (!made.eq(edited)) {
-      const { selection } = tr;
-      const within = (pos: number) => pos >= from && pos <= to + delta;
-      tr.replaceWith(from, to + delta, made);
-      // Replaced, the selection would go to the end; it goes where settling took it.
-      if (selection instanceof TextSelection && within(selection.anchor) && within(selection.head))
-        tr.setSelection(TextSelection.between(tr.doc.resolve(from + offset(selection.anchor)), tr.doc.resolve(from + offset(selection.head))));
+    const old = before.slice(from, to).content;
+    const out = withMetaOf(state.tr, tr).insert(to, content.cut(kept.size));
+    // Only marked, the old blocks keep every position in them; settled differently, they are replaced.
+    if (Fragment.from(old.content.map(struck)).eq(kept))
+      old.forEach((block, pos) => void (isStruck(block) || out.addNodeMark(from + pos, deletion.create({ id }))));
+    else out.replaceWith(from, to, kept);
+    // Where `tr`'s selection goes: what is before the blocks stays, what is in or after them follows the record.
+    const madeAt = from + kept.size;
+    const place = (pos: number) => (pos < from ? pos : pos <= to + delta ? madeAt + offset(pos) : pos - delta + kept.size + made.size - (to - from));
+    const { selection } = tr;
+    if (selection instanceof TextSelection)
+      out.setSelection(TextSelection.between(out.doc.resolve(place(selection.anchor)), out.doc.resolve(place(selection.head))));
+    else {
+      const $pos = out.doc.resolve(place(selection.from));
+      const node = selection instanceof NodeSelection ? $pos.nodeAfter : null;
+      out.setSelection(node && NodeSelection.isSelectable(node) ? NodeSelection.create(out.doc, $pos.pos) : Selection.near($pos));
     }
-    tr.insert(from, kept);
-    made.forEach((_, offset) => void tr.addNodeMark(from + kept.size + offset, insertion.create({ id })));
-    return tr;
+    if (tr.storedMarksSet) out.setStoredMarks(tr.storedMarks);
+    return tr.scrolledIntoView ? out.scrollIntoView() : out;
   }
   return tr;
+}
+
+/** A transaction's metadata, which ProseMirror keeps private: there is no public way to list it. */
+const metaOf = (tr: Transaction) => (tr as unknown as { meta: Record<string, unknown> }).meta;
+
+/** `out` with `tr`'s metadata (a paste's `uiEvent`, `addToHistory`), as prosemirror-suggest-changes carries it over to its record. */
+function withMetaOf(out: Transaction, tr: Transaction): Transaction {
+  Object.assign(metaOf(out), metaOf(tr));
+  return out;
 }
 
 /** Whether `node` is a block suggested for deletion. */
@@ -346,7 +360,7 @@ function asProposal(edit: Transaction, state: EditorState): Transaction {
     placeIn(proposal.selection.$head).text === placeIn(tr.selection.$head).text &&
     struck.every(({ pos, node }) => proposal.doc.nodeAt(proposal.mapping.map(pos, 1))?.eq(node)) &&
     settlesAsMade(state, tr, proposal);
-  const recorded = proposal && exact(proposal) ? placing(proposal, tr) : replacingBlocks(tr, generateId);
+  const recorded = proposal && exact(proposal) ? placing(proposal, tr) : replacingBlocks(tr, state, generateId);
   return allowDocChange(recorded.setMeta(suggestChangesKey, { skip: true }));
 }
 

@@ -3,7 +3,7 @@ import { tasklist } from "@mdit/plugin-tasklist";
 import { facetValue } from "@editor-components/core";
 import MarkdownIt, { type StateCore, type Token } from "markdown-it";
 import { MarkdownParser, MarkdownSerializer, type ParseSpec } from "prosemirror-markdown";
-import { type Fragment, type Node, type Schema, Slice } from "prosemirror-model";
+import { type Fragment, type Mark, type Node, type Schema, Slice } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import { type FrontMatterRule, type MarkdownItPlugin, type MarkdownRule, type MarkSerializerSpec, markdownRules, type NodeSerializer } from "./rules";
 
@@ -243,6 +243,59 @@ function atLineStart(write: NodeSerializer): NodeSerializer {
   return wrapped;
 }
 
+/** A parse state's open node, whose marks the next text gets. */
+interface ParseFrame {
+  marks: readonly Mark[];
+}
+/** What a `MarkdownParser` calls for each token (`@internal` in prosemirror-markdown's types). */
+type TokenHandler = (state: { top(): ParseFrame }, token: Token, tokens: Token[], index: number) => void;
+
+/** `parser`'s token handlers, which prosemirror-markdown's types leave out (`@internal`). */
+const handlersOf = (parser: MarkdownParser) => (parser as unknown as { tokenHandlers: Record<string, TokenHandler> }).tokenHandlers;
+
+/**
+ * Has `parser` put back, where a mark's token closes, the marks it excluded where it opened.
+ * prosemirror-markdown opens a mark with `addToSet`, which drops the marks it excludes, and closes it
+ * with `removeFromSet`, which doesn't restore them: inline code (`excludes: "_"`) in bold read the
+ * rest of the bold as plain text (`**Run `npm i` first**`).
+ */
+function restoreExcludedMarks(parser: MarkdownParser, tokens: Readonly<Record<string, ParseSpec>>): void {
+  const { schema } = parser;
+  const handlers = handlersOf(parser);
+  // The marks each open token dropped, innermost last, per parse.
+  const dropped = new WeakMap<object, (readonly Mark[])[]>();
+  const open =
+    (handle: TokenHandler): TokenHandler =>
+    (state, ...rest) => {
+      const before = state.top().marks;
+      handle(state, ...rest);
+      const after = state.top().marks;
+      const stack = dropped.get(state) ?? [];
+      dropped.set(state, stack);
+      stack.push(before.filter((mark) => !mark.isInSet(after)));
+    };
+  const close =
+    (handle: TokenHandler): TokenHandler =>
+    (state, ...rest) => {
+      handle(state, ...rest);
+      const top = state.top();
+      for (const mark of dropped.get(state)?.pop() ?? []) top.marks = mark.addToSet(top.marks);
+    };
+  const wrap = (type: string, around: (handle: TokenHandler) => TokenHandler) => {
+    const handle = handlers[type];
+    if (handle) handlers[type] = around(handle);
+  };
+  for (const [type, spec] of Object.entries(tokens)) {
+    const markType = spec.mark ? schema.marks[spec.mark] : undefined;
+    if (!markType || !Object.values(schema.marks).some((other) => other !== markType && markType.excludes(other))) continue;
+    if (spec.noCloseToken || type === "code_inline") wrap(type, (handle) => close(open(handle)));
+    else {
+      wrap(`${type}_open`, open);
+      wrap(`${type}_close`, close);
+    }
+  }
+}
+
 /** A schema's Markdown: a `MarkdownSerializer` and a `MarkdownParser` built from rules. */
 export class Markdown {
   /** Writes documents, by the rules' `nodes` and `marks`. Attributes no rule writes are left out. */
@@ -281,6 +334,7 @@ export class Markdown {
     const options = { escapeExtraCharacters: escapes(rules), strict: false, containers: isContainer };
     this.serializer = new MarkdownSerializer(nodes, marks, options);
     this.parser = new MarkdownParser(schema, md, tokens);
+    restoreExcludedMarks(this.parser, tokens);
     this.frontMatter = rules.flatMap((r) => (r.frontMatter ? [r.frontMatter] : []));
   }
 
