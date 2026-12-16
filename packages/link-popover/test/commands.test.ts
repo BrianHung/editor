@@ -2,7 +2,7 @@ import { defineBasicExtension } from "@editor-components/basic";
 import { union } from "@editor-components/core";
 import { apply, tagged } from "@editor-components/test-utils";
 import { describe, expect, test } from "vitest";
-import { closeLinkEditor, closeLinkPopover, defineLinkPopover, isLinkEditorOpen, linkPopoverOf, openLinkEditor } from "../src";
+import { closeLinkEditor, closeLinkPopover, defineLinkPopover, isLinkEditorOpen, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor } from "../src";
 
 const extension = union(defineBasicExtension(), defineLinkPopover());
 const { doc, p, a, pre } = tagged(extension);
@@ -55,4 +55,13 @@ describe("the open editor", () => {
     const typed = background.apply(background.tr.insertText("?", background.doc.content.size - 1));
     expect(isLinkEditorOpen(typed)).toBe(false);
   });
+});
+
+test("the popover edits a link unless a toolbar holds the field, and then only selected text's", () => {
+  const held = union(extension, linkEditorHost.of("toolbar"));
+  const t = tagged(held);
+  expect(linkEditorOf(apply(extension, doc(p("<a>one<b> two")), openLinkEditor, doc(p("<a>one<b> two"))))).toBe("popover");
+  expect(linkEditorOf(apply(held, t.doc(t.p("<a>one<b> two")), openLinkEditor, t.doc(t.p("<a>one<b> two"))))).toBe("toolbar");
+  expect(linkEditorOf(apply(held, t.doc(t.p(t.a("on<a>e"))), openLinkEditor, t.doc(t.p(t.a("on<a>e")))))).toBe("popover");
+  expect(linkEditorOf(apply(held, t.doc(t.p("<a>one<b> two")), closeLinkPopover, null))).toBe(null);
 });

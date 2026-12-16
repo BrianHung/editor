@@ -1,5 +1,6 @@
 // .
 import * as _editor_components_core from "@editor-components/core";
+import { Facet } from "@editor-components/core";
 import { Command, EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
 interface LinkPopoverState {
@@ -11,6 +12,8 @@ interface LinkPopoverOptions {
 }
 declare function linkPopoverOf(state: EditorState): LinkPopoverState | null;
 declare const isLinkEditorOpen: (state: EditorState) => boolean;
+declare const linkEditorHost: Facet<"popover" | "toolbar", "popover" | "toolbar">;
+declare function linkEditorOf(state: EditorState): "popover" | "toolbar" | null;
 declare const openLinkEditor: Command;
 declare const closeLinkEditor: Command;
 declare const closeLinkPopover: Command;
@@ -30,7 +33,7 @@ type LinkPreviewTarget = {
     pos: number;
 };
 declare function previewTargetAt(view: EditorView, element: Element): LinkPreviewTarget | null;
-export { type LinkPopoverOptions, type LinkPopoverState, type LinkPreviewTarget, closeLinkEditor, closeLinkPopover, defineLinkPopover, editLink, isLinkEditorOpen, linkPopoverOf, openLinkEditor, previewTargetAt };
+export { type LinkPopoverOptions, type LinkPopoverState, type LinkPreviewTarget, closeLinkEditor, closeLinkPopover, defineLinkPopover, editLink, isLinkEditorOpen, linkEditorHost, linkEditorOf, linkPopoverOf, openLinkEditor, previewTargetAt };
 
 // ./react
 import * as react from "react";

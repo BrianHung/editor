@@ -76,4 +76,20 @@ interface UseBubbleMenu {
     };
 }
 declare function useBubbleMenu({ shouldShow }?: UseBubbleMenuOptions): UseBubbleMenu;
-export { toolbar as Toolbar, type UseBubbleMenu, type UseBubbleMenuOptions, useBubbleMenu };
+type BubblePlacement = "above" | "after" | "beside";
+interface UseBubblePlacementOptions {
+    placement?: BubblePlacement | undefined;
+    offset?: number | undefined;
+    dock?: string | null | undefined;
+}
+interface BubblePlacementResult {
+    anchor: VirtualAnchor | null;
+    side: "top" | "bottom" | "right";
+    align: "start" | "center";
+    sideOffset: number;
+    collisionBoundary: Element | undefined;
+    hidesWithAnchor: boolean;
+    ref: RefCallback<HTMLElement>;
+}
+declare function useBubblePlacement({ open, anchor, endAnchor }: Pick<UseBubbleMenu, "open" | "anchor" | "endAnchor">, { placement, offset, dock }?: UseBubblePlacementOptions): BubblePlacementResult;
+export { type BubblePlacement, type BubblePlacementResult, toolbar as Toolbar, type UseBubbleMenu, type UseBubbleMenuOptions, type UseBubblePlacementOptions, useBubbleMenu, useBubblePlacement };
