@@ -39,8 +39,10 @@ test("Markdown that arrives in one go (an autocorrected word, an IME commit) con
   const blocks = await text.locator(":scope > *").count();
   // As the browser inserts an autocorrected word: one input event for all of it.
   const insert = (chunk: string) => page.evaluate((t) => document.execCommand("insertText", false, t), chunk);
-  await insert("make **this bold**");
-  await insert(" see www.example.com ");
+  await page.keyboard.type("make ");
+  await insert("**this bold**");
+  await page.keyboard.type(" see ");
+  await insert("www.example.com ");
   await page.keyboard.press("Enter");
   await insert("```");
   await insert(" ");
