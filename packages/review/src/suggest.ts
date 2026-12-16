@@ -23,7 +23,7 @@ import {
   suggestChangesKey,
   transformToSuggestionTransaction,
 } from "@handlewithcare/prosemirror-suggest-changes";
-import { Fragment, type Mark, type Node, type ResolvedPos } from "prosemirror-model";
+import { Fragment, type Mark, type MarkSpec, type Node, type ResolvedPos } from "prosemirror-model";
 import { type Command, EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { AddMarkStep, Mapping, RemoveMarkStep, ReplaceAroundStep, ReplaceStep, type Step } from "prosemirror-transform";
 import { copyMeta } from "@editor-components/core/binding";
@@ -115,11 +115,21 @@ function changedChildren(a: Node, b: Node): { from: number; tail: number } | nul
 
 /**
  * `blocks` as a document of their own, between two empty blocks, so settling it can drop every one
- * of them without ProseMirror filling the emptied document. The offset of the first block too.
+ * of them without ProseMirror filling the emptied document; with what the document must hold before
+ * them (a page's title) when they don't start with it. The offset of the first block too.
  */
 function padded(doc: Node, blocks: readonly Node[]): { doc: Node; offset: number } {
-  const edge = doc.type.contentMatch.defaultType?.createAndFill();
-  return edge ? { doc: doc.copy(Fragment.from([edge, ...blocks, edge])), offset: edge.nodeSize } : { doc: doc.copy(Fragment.from(blocks)), offset: 0 };
+  const content = Fragment.from(blocks);
+  const start = doc.type.contentMatch;
+  const head = start.fillBefore(content) ?? Fragment.empty;
+  const first = start.matchFragment(head);
+  const edge = first?.defaultType?.createAndFill();
+  const before = edge && first?.matchType(edge.type)?.matchFragment(content) ? head.addToEnd(edge) : head;
+  const end = start.matchFragment(before.append(content));
+  const last = end?.defaultType?.createAndFill();
+  const after = last ? Fragment.from(last) : Fragment.empty;
+  const fill = end?.matchFragment(after)?.fillBefore(Fragment.empty, true) ?? Fragment.empty;
+  return { doc: doc.copy(before.append(content).append(after).append(fill)), offset: before.size };
 }
 
 /**
@@ -168,10 +178,10 @@ function replacingBlocks(tr: Transaction, state: EditorState, generateId: () => 
     if (parent.inlineContent || role === "table" || role === "row") continue;
     let from = depth < $start.depth ? $start.before(depth + 1) : start;
     let to = depth < $end.depth ? $end.after(depth + 1) : end;
-    // A break the library recorded marks both blocks it parts: they settle together, so go together.
-    let joined: Node | null;
-    while ((joined = before.resolve(from).nodeBefore) && breaksAt(joined, false) && breaksAt(before.resolve(from).nodeAfter, true)) from -= joined.nodeSize;
-    while ((joined = before.resolve(to).nodeAfter) && breaksAt(joined, true) && breaksAt(before.resolve(to).nodeBefore, false)) to += joined.nodeSize;
+    // A break the library recorded marks both blocks it parts: they settle together, so go together,
+    // with what was suggested between them since.
+    for (let at = partOf(before, from, true); at !== null; at = partOf(before, from, true)) from = at;
+    for (let at = partOf(before, to, false); at !== null; at = partOf(before, to, false)) to = at;
     const $made = after.resolve(from);
     // The edit may have moved blocks across this depth (a lift): then the blocks it made aren't siblings here.
     if ($made.depth !== depth || !$made.sameParent(after.resolve(to + delta))) continue;
@@ -217,6 +227,34 @@ const isStruck = (node: Node) => !node.isInline && node.marks.some((mark) => mar
 function isInStruck($pos: ResolvedPos): boolean {
   for (let depth = $pos.depth; depth > 0; depth--) if (isStruck($pos.node(depth))) return true;
   return false;
+}
+
+/** Whether `step` gives one block another type in place, as `setBlockType` does. */
+const isRetyping = (step: Step) =>
+  step instanceof ReplaceAroundStep && step.gapFrom === step.from + 1 && step.gapTo === step.to - 1 && step.slice.size === 2 && step.insert === 1;
+
+/**
+ * Whether `tr` leaves a struck block's parent unable to do without it, where it could before, so
+ * that accepting would keep an empty block in its place: a list item's paragraph after it turned
+ * into a heading, which the item can't start with.
+ */
+function strandsStruck(tr: Transaction): boolean {
+  const { before, doc } = tr;
+  const start = before.content.findDiffStart(doc.content);
+  const end = before.content.findDiffEnd(doc.content);
+  if (start == null || !end) return false;
+  const stranded = (node: Node, from: number, to: number) => {
+    let found = false;
+    node.nodesBetween(from, to, (parent) => {
+      if (found || parent.isTextblock || isStruck(parent)) return false;
+      const kept: Node[] = [];
+      parent.forEach((child) => void (isStruck(child) || kept.push(child)));
+      found = kept.length > 0 && kept.length < parent.childCount && !parent.type.validContent(Fragment.from(kept));
+      return !found;
+    });
+    return found;
+  };
+  return stranded(doc, start, Math.max(start, end.b)) && !stranded(before, start, Math.max(start, end.a));
 }
 
 /** The outermost blocks suggested for deletion that `tr` changes, and where they are in `tr.before`. */
@@ -325,6 +363,47 @@ function placing(proposal: Transaction, tr: Transaction): Transaction {
 }
 
 /**
+ * prosemirror-suggest-changes' record of `tr`. The library records a mark as its range replaced, and
+ * takes each later step past the records before it itself, which goes wrong in a block suggested
+ * as inserted: each record takes in the one before, doubling the document with every block a mark
+ * crosses. Marks over ranges apart are independent, so a transaction only of marks is recorded a
+ * range at a time, over the record so far; the steps on one range (a mark taken off, another put
+ * on) are recorded together.
+ */
+function recording(tr: Transaction, state: EditorState, generateId: () => string): Transaction {
+  const steps = tr.steps.filter((step) => step instanceof AddMarkStep || step instanceof RemoveMarkStep);
+  if (steps.length < tr.steps.length) return transformToSuggestionTransaction(tr, state, generateId);
+  const record = state.tr;
+  for (const range of rangesOf(steps)) {
+    const at = EditorState.create({ doc: record.doc });
+    const marking = at.tr;
+    for (const step of range) {
+      const mapped = step.map(record.mapping);
+      if (mapped) marking.step(mapped);
+    }
+    for (const recorded of transformToSuggestionTransaction(marking, at, generateId).steps) record.step(recorded);
+  }
+  record.setSelection(tr.selection.map(record.doc, record.mapping));
+  if (tr.storedMarksSet) record.setStoredMarks(tr.storedMarks);
+  return tr.scrolledIntoView ? record.scrollIntoView() : record;
+}
+
+/** `steps` in runs over ranges apart, each run's steps in their order. */
+function rangesOf(steps: readonly (AddMarkStep | RemoveMarkStep)[]): (AddMarkStep | RemoveMarkStep)[][] {
+  const ranges: { from: number; to: number; steps: (AddMarkStep | RemoveMarkStep)[] }[] = [];
+  for (const step of steps) {
+    const meets = ranges.filter((range) => range.from <= step.to && step.from <= range.to);
+    const merged = {
+      from: Math.min(step.from, ...meets.map((range) => range.from)),
+      to: Math.max(step.to, ...meets.map((range) => range.to)),
+      steps: [...meets.flatMap((range) => range.steps), step],
+    };
+    ranges.splice(0, ranges.length, ...ranges.filter((range) => !meets.includes(range)), merged);
+  }
+  return ranges.map((range) => steps.filter((step) => range.steps.includes(step)));
+}
+
+/**
  * `tr`, recorded as suggestions, which no mode or filter rewrites again. A struck block is no longer
  * the document's: a range over all of it leaves it as it is, its own suggestion still, and records
  * the rest. An edit into one (typing in it, a join, a range ending in it) has nothing there to act
@@ -336,10 +415,12 @@ function asProposal(edit: Transaction, state: EditorState): Transaction {
   const struck = struckChanged(tr);
   const into = struck.find(({ pos, node }) => tr.mapping.map(pos, 1) < tr.mapping.map(pos + node.nodeSize, -1));
   if (into) return state.tr.setSelection(NodeSelection.create(state.doc, into.pos)).scrollIntoView();
+  // Left out, as the edit mode leaves out a type a block's place can't hold.
+  if (tr.steps.every(isRetyping) && strandsStruck(tr)) return state.tr;
   const generateId = facetValue(state, suggestionIds);
   let proposal: Transaction | null = null;
   try {
-    proposal = transformToSuggestionTransaction(tr, state, generateId);
+    proposal = recording(tr, state, generateId);
   } catch {
     // Recorded as the blocks replaced, below.
   }
@@ -445,6 +526,53 @@ const compositionPlugin = () =>
     }),
   });
 
+/** `spec` read before other marks' rules for its tags: a suggestion's `<del>` is not a strikethrough's. */
+const first = (spec: MarkSpec): MarkSpec => ({ ...spec, parseDOM: spec.parseDOM?.map((rule) => ({ priority: 60, ...rule })) });
+
+/** A JSON value from the DOM, or null when it isn't one. */
+function jsonOf(text: string | undefined): unknown {
+  try {
+    return text === undefined ? null : JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * prosemirror-suggest-changes' modification, with every attribute written to the DOM and read
+ * back: the library writes the values as JSON but reads them as text, and leaves `attrName` out, so
+ * a suggested Turn into or attribute in saved HTML couldn't be rejected.
+ */
+const modificationSpec: MarkSpec = {
+  ...modification,
+  toDOM: (mark, inline) => [
+    inline ? "span" : "div",
+    {
+      "data-type": "modification",
+      "data-id": JSON.stringify(mark.attrs.id),
+      "data-mod-type": mark.attrs.type,
+      "data-mod-attr": mark.attrs.attrName ?? undefined,
+      "data-mod-prev-val": JSON.stringify(mark.attrs.previousValue),
+      "data-mod-new-val": JSON.stringify(mark.attrs.newValue),
+    },
+    0,
+  ],
+  parseDOM: ["span", "div"].map((tag) => ({
+    tag: `${tag}[data-type=modification]`,
+    priority: 60,
+    getAttrs: (dom: HTMLElement) =>
+      dom.dataset.id
+        ? {
+            id: jsonOf(dom.dataset.id),
+            type: dom.dataset.modType,
+            attrName: dom.dataset.modAttr ?? null,
+            previousValue: jsonOf(dom.dataset.modPrevVal),
+            newValue: jsonOf(dom.dataset.modNewVal),
+          }
+        : false,
+  })),
+};
+
 /**
  * Suggested edits on prosemirror-suggest-changes: in the `"suggest"` mode, or through
  * `proposeEdit`, an edit is recorded as `insertion`, `deletion` and `modification` marks to accept
@@ -452,7 +580,7 @@ const compositionPlugin = () =>
  */
 export function defineSuggestions({ generateId }: SuggestionsOptions = {}): Extension<never, "insertion" | "deletion" | "modification"> {
   return union(
-    defineMarks({ insertion, deletion, modification }),
+    defineMarks({ insertion: first(insertion), deletion: first(deletion), modification: modificationSpec }),
     facets.blockMarks.of(KINDS),
     definePlugin(suggestChanges()),
     definePlugin(suggestionsPlugin()),
@@ -575,9 +703,33 @@ const editing = (state: EditorState) => modeOf(state) === "edit";
 /** What prosemirror-suggest-changes marks an inserted or deleted break between blocks with. */
 const BREAK = "\u200B";
 
-/** Whether `block`'s text starts (or ends) with a break's mark. */
-const breaksAt = (block: Node | null, start: boolean) =>
-  !!block && block.isBlock && (start ? block.textContent.startsWith(BREAK) : block.textContent.endsWith(BREAK));
+/** The suggestion a break's mark at the start (or end) of `block` belongs to, if it has one there. */
+function breakAt(block: Node | null, start: boolean): unknown {
+  let node = block;
+  while (node && !node.isText) node = start ? node.firstChild : node.lastChild;
+  const text = node?.text ?? "";
+  if (!node || text[start ? 0 : text.length - 1] !== BREAK) return undefined;
+  return node.marks.find((mark) => mark.attrs.id != null)?.attrs.id;
+}
+
+/**
+ * Where the other half of a break begins (or ends) among the siblings before (or after) `pos`, when
+ * the block after (or before) `pos` is one half: the two settle together, so a range holding one
+ * takes in the other.
+ */
+function partOf(doc: Node, pos: number, backward: boolean): number | null {
+  const $pos = doc.resolve(pos);
+  const id = breakAt(backward ? $pos.nodeAfter : $pos.nodeBefore, backward);
+  if (id === undefined) return null;
+  const { parent } = $pos;
+  let at = pos;
+  for (let i = backward ? $pos.index() - 1 : $pos.indexAfter(); i >= 0 && i < parent.childCount; i += backward ? -1 : 1) {
+    const child = parent.child(i);
+    at += backward ? -child.nodeSize : child.nodeSize;
+    if (breakAt(child, !backward) === id) return at;
+  }
+  return null;
+}
 
 /** Whether `node` is text only marking breaks. */
 const isBreak = (node: Node) => !!node.text && [...node.text].every((char) => char === BREAK);

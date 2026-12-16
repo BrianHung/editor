@@ -8,11 +8,13 @@ import {
   createSplitListCommand,
   createToggleListCommand,
   createWrapInListCommand,
+  defaultAttributesGetter,
   isListNode,
   joinListUp,
   type ListAttributes,
   type ListInputRuleAttributesGetter,
   listToDOM,
+  parseInteger,
 } from "prosemirror-flat-list";
 import { joinAfterList } from "../utils/list";
 import { indentList, outdentList, withFlatList } from "./commands";
@@ -55,7 +57,7 @@ const markers = (node: Node, labels: ChecklistLabels): DOMOutputSpec[] =>
 const parseRules: TagParseRule[] = [
   {
     tag: "div[data-node=checklist_item]",
-    contentElement: "[data-slot=checklist-text]",
+    contentElement: (dom) => dom.querySelector("[data-slot=checklist-text]") ?? dom,
     getAttrs: (dom): ListAttributes => ({ kind: "task", checked: dom.getAttribute("data-checked") === "true" }),
   },
   {
@@ -65,7 +67,26 @@ const parseRules: TagParseRule[] = [
   },
   { tag: "li", priority: 60, getAttrs: (dom): ListAttributes | false => isTaskItem(dom) && { kind: "task", checked: isTaskChecked(dom) } },
   checkboxImageRule,
+  {
+    tag: "div[data-list]",
+    getAttrs: (dom) => ({
+      kind: dom.getAttribute("data-list-kind") || dom.getAttribute("data-list") || "bullet",
+      order: parseInteger(dom.getAttribute("data-list-order")),
+      checked: dom.hasAttribute("data-list-checked"),
+      collapsed: dom.hasAttribute("data-list-collapsed"),
+    }),
+  },
 ];
+
+/**
+ * An item's attributes in the DOM, as prosemirror-flat-list writes them. An item whose first block
+ * is a list has no `data-list-kind`, as it draws no marker, so its kind goes in `data-list`: without
+ * either, its HTML would read back as a plain block, the list in it taking its place.
+ */
+function attributesOf(node: Node) {
+  const attrs = defaultAttributesGetter(node);
+  return attrs["data-list-kind"] ? attrs : { ...attrs, "data-list": String(node.attrs.kind) };
+}
 
 /**
  * prosemirror-flat-list's input rule, typed in a paragraph only. An item's line is a paragraph in
@@ -99,7 +120,7 @@ export function defineFlatList({ toggleTrigger = ">", labels }: FlatListOptions 
       list: {
         ...spec,
         parseDOM: [...parseRules, ...(spec.parseDOM ?? [])],
-        toDOM: (node) => listToDOM({ node, getMarkers: (n) => markers(n, checkbox) }),
+        toDOM: (node) => listToDOM({ node, getMarkers: (n) => markers(n, checkbox), getAttributes: attributesOf }),
       },
     }),
     // Its mousedown ticks a to-do's box. Items are drawn by `toDOM`, with no node view of their

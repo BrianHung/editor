@@ -57,6 +57,16 @@ test("a pasted copy of a block gets a new id, wherever it lands, and the origina
   expect(findBlock(state, "a")?.node.textContent).toBe("One");
 });
 
+test("a copy pasted mid-line, the rest of the line joining its last block, gets new ids, and the original keeps its own", () => {
+  let state = load('<p data-block-id="a">Line</p><blockquote data-block-id="q"><p data-block-id="b">Quoted</p></blockquote>');
+  // "Quote", copied from the quote with its line left open: the text after the cursor joins the copy.
+  const copied = state.doc.slice(7, 13);
+  state = apply(state, state.tr.replace(1, 1, copied));
+  expect(findBlock(state, "q")?.pos).toBeGreaterThan(state.doc.child(0).nodeSize);
+  expect(findBlock(state, "b")?.node.textContent).toBe("Quoted");
+  expect(new Set(ids(state)).size).toBe(ids(state).length);
+});
+
 test("a duplicated list item and its paragraph get new ids", () => {
   let state = load('<ul data-block-id="l"><li data-block-id="i"><p data-block-id="p">Item</p></li></ul>');
   const item = state.doc.firstChild!.firstChild!;

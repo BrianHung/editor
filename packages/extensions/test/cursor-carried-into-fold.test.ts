@@ -41,3 +41,13 @@ test("Enter in the middle of a folded toggle heading's heading starts a line aft
   expect(hidden(ed.view.state)).toBe(false);
   ed.destroy();
 });
+
+test("folding a toggle whose first line is a divider, with the cursor in its body, selects the divider", () => {
+  const ed = setup(defineBasicExtension({ lists: "flat" }), `<ul><li data-list-kind="toggle"><hr><p>body</p></li></ul>`);
+  expect(ed.doc()).toBe('doc(list(horizontal_rule, paragraph("body")))');
+  ed.select(4);
+  expect(ed.run(toggleFoldAt(0))).toBe(true);
+  expect(ed.view.state.selection.toJSON()).toEqual({ type: "node", anchor: 1 });
+  expect(hidden(ed.view.state)).toBe(false);
+  ed.destroy();
+});

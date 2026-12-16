@@ -42,6 +42,31 @@ request.
 - `test/dry-runs.test.ts` (in `npm test`) asks every exported command, without `dispatch`, on many
   selections, and fails on one that throws, makes a state, or builds a transaction it doesn't need.
 
+### Fuzzing
+
+`test/fuzz` drives editors through seeded random actions and checks what must always hold.
+`page.fuzz.test.ts` edits a Notion page (the demo's page editor with comments, suggestions and
+modes): typing, keys at block edges, Turn into, folds, tables, paste of its own HTML and Markdown,
+undo storms, compartment swaps. After each action the document and selection are valid, block ids
+unique, a fold not aimed at keeps its body, and Markdown and HTML read back as written, but for
+what [the Markdown README](packages/markdown/README.md#reading-and-writing) lists as lost; at the
+end undoing everything gives the start and redoing it the end. `collab.fuzz.test.ts` joins two
+and three editors through Yjs, Loro and Automerge, with edits, undo and redo, and messages held
+back and delivered out of order; each undo takes back only its peer's text, and in the end every
+editor shows what its replica holds, the same as the others.
+
+`npm test` runs a few dozen fixed seeds of each. For a long run, and to replay a failure:
+
+```bash
+npm run fuzz                      # 2000 seeds of each property
+FUZZ_RUNS=10000 FUZZ_FROM=2001 npm run fuzz
+SEED=354 npm run fuzz             # one seed, from a failure
+FUZZ_SURVEY=1 npm run fuzz        # every failing seed, not just the first
+```
+
+A failure prints its seed and the actions it shrank to, each as numbers in [0, 1) that pick a
+position or option in the document as it stands, so any part of the list still runs.
+
 The docs site's `npm test -w site` type-checks every code sample in its pages against the real
 exports.
 
