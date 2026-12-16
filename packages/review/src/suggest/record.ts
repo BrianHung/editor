@@ -1,5 +1,5 @@
 // Recording an edit as suggestions.
-import { allowDocChange, defineFacet, facetValue, randomId } from "@editor-components/core";
+import { addEffects, allowDocChange, defineEffect, defineFacet, facetValue, randomId } from "@editor-components/core";
 import { carryOver, copyMeta } from "@editor-components/core/binding";
 import { suggestChangesKey, transformToSuggestionTransaction } from "@handlewithcare/prosemirror-suggest-changes";
 import { Fragment, type Node, type ResolvedPos } from "prosemirror-model";
@@ -11,16 +11,34 @@ import { changedChildren, padded, partOf, settle, settled } from "./settle";
 /** How the editor's suggestions get their ids: the first `defineSuggestions`'s. */
 export const suggestionIds = defineFacet<() => string, () => string>({ combine: (ids) => ids[0] ?? randomId, name: "suggestionIds" });
 
-/** Why an edit was recorded as its blocks replaced: what the library's record broke, and the error it threw, if it did. */
+/** What the library's exact record of an edit would have broken, each with its words for a log. */
+export const blocksReplacedReasons = {
+  "not-invertible": "a step history can't undo",
+  "cursor-in-struck": "the cursor in a struck block",
+  "cursor-moved": "the cursor in another block than the edit's",
+  "struck-taken": "a struck block taken into its own suggestion",
+  "settles-differently": "settling unlike the edit",
+  threw: "the library threw",
+} as const;
+
+/** Why an edit was recorded as its blocks replaced, a code a log can switch on. */
+export type BlocksReplacedReason = keyof typeof blocksReplacedReasons;
+
+/** An edit recorded as its blocks replaced rather than as the library's exact record. */
 export interface ReplacedBlocks {
-  /** What the exact record would have broken, in words, for a log: "a step history can't undo". */
-  reason: string;
-  /** What prosemirror-suggest-changes, or ProseMirror under it, threw. */
+  /** What the exact record would have broken, or that it threw. */
+  reason: BlocksReplacedReason;
+  /** The reason in words: "a step history can't undo". */
+  message: string;
+  /** What prosemirror-suggest-changes, or ProseMirror under it, threw, when `reason` is `"threw"`. */
   error?: Error | undefined;
 }
 
-/** Told each time an edit is recorded as its blocks replaced (`SuggestionsOptions.onBlocksReplaced`). */
-export const blocksReplacedListeners = defineFacet<(why: ReplacedBlocks) => void>({ name: "blocksReplacedListeners" });
+/**
+ * On the transaction that records an edit as its blocks replaced, heard once it is applied:
+ * `onEffect(blocksReplaced, (why) => log(why.reason))`.
+ */
+export const blocksReplaced = defineEffect<ReplacedBlocks>();
 
 /**
  * Whether history can invert `step`: prosemirror-suggest-changes makes some replace-around steps
@@ -324,15 +342,15 @@ export function asProposal(edit: Transaction, state: EditorState): Transaction {
   if (refused) return refused;
   const generateId = facetValue(state, suggestionIds);
   const library = libraryRecord(tr, state, generateId);
-  if (library instanceof Error) return replaced(tr, state, generateId, { reason: "the library threw", error: library });
+  if (library instanceof Error) return replaced(tr, state, generateId, "threw", library);
   const reason = inexactness(library, tr, state);
-  return reason ? replaced(tr, state, generateId, { reason }) : finished(placing(library, tr), state);
+  return reason ? replaced(tr, state, generateId, reason) : finished(placing(library, tr), state);
 }
 
-/** `tr` recorded as the blocks it changed replaced, told to `blocksReplacedListeners` with why. */
-function replaced(tr: Transaction, state: EditorState, generateId: () => string, why: ReplacedBlocks): Transaction {
-  for (const listener of facetValue(state, blocksReplacedListeners)) listener(why);
-  return finished(replacingBlocks(tr, state, generateId), state);
+/** `tr` recorded as the blocks it changed replaced, carrying why (`blocksReplaced`). */
+function replaced(tr: Transaction, state: EditorState, generateId: () => string, reason: BlocksReplacedReason, error?: Error): Transaction {
+  const why: ReplacedBlocks = { reason, message: blocksReplacedReasons[reason], ...(error && { error }) };
+  return addEffects(finished(replacingBlocks(tr, state, generateId), state), blocksReplaced.of(why));
 }
 
 /** `selection` in `doc`, each position moved by `place`: a text selection as one, a node's where it can be, else near. */
@@ -373,15 +391,14 @@ function libraryRecord(tr: Transaction, state: EditorState, generateId: () => st
  * much exactly (typing, an inserted break, a join), but not all: it can't mark a code block's text,
  * makes some steps history can't invert, and leaves some edits across blocks unrejectable.
  */
-function inexactness(record: Transaction, edit: Transaction, state: EditorState): string | null {
+function inexactness(record: Transaction, edit: Transaction, state: EditorState): BlocksReplacedReason | null {
   const { $head } = record.selection;
-  if (!record.steps.every(invertible)) return "a step history can't undo";
+  if (!record.steps.every(invertible)) return "not-invertible";
   // Where in the block is set after (`placing`); typing on in a struck block would be refused.
-  if (isInStruck($head)) return "the cursor in a struck block";
-  if (placeIn($head).text !== placeIn(edit.selection.$head).text) return "the cursor in another block than the edit's";
-  if (!struckChanged(edit).every(({ pos, node }) => record.doc.nodeAt(record.mapping.map(pos, 1))?.eq(node)))
-    return "a struck block taken into its own suggestion";
-  if (!settlesAsMade(state, edit, record)) return "settling unlike the edit";
+  if (isInStruck($head)) return "cursor-in-struck";
+  if (placeIn($head).text !== placeIn(edit.selection.$head).text) return "cursor-moved";
+  if (!struckChanged(edit).every(({ pos, node }) => record.doc.nodeAt(record.mapping.map(pos, 1))?.eq(node))) return "struck-taken";
+  if (!settlesAsMade(state, edit, record)) return "settles-differently";
   return null;
 }
 

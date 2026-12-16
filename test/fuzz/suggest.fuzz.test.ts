@@ -13,7 +13,7 @@ import {
   undo,
   union,
 } from "@editor-components/core";
-import { acceptAllChanges, changesOf, defineSuggestions, type ReplacedBlocks, rejectAllChanges } from "@editor-components/review";
+import { acceptAllChanges, blocksReplacedReasons, changesOf, defineSuggestions, type ReplacedBlocks, rejectAllChanges } from "@editor-components/review";
 import { setup } from "@editor-components/test-utils";
 import type { Node } from "prosemirror-model";
 import { collab, getVersion, receiveTransaction, sendableSteps } from "prosemirror-collab";
@@ -130,9 +130,9 @@ async function execute(actions: Action[]) {
     view.dispatch(missed(view.state));
   };
   const check = (what: string) => {
-    for (const { reason, error } of replaced.splice(0))
-      if (!reason || (reason === "the library threw") !== error instanceof Error)
-        throw new Error(`${what}: recorded as replaced, saying "${reason}" with ${error}`);
+    for (const { reason, message, error } of replaced.splice(0))
+      if (message !== blocksReplacedReasons[reason] || (reason === "threw") !== error instanceof Error)
+        throw new Error(`${what}: recorded as replaced, saying ${reason} ("${message}") with ${error}`);
     const { doc } = view.state;
     doc.check();
     const listed = changesOf(view.state);
