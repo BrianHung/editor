@@ -1,4 +1,4 @@
-import { definePlugin, type Extension, facetValue, keptPositions, positionFinders, union } from "@editor-components/core";
+import { definePlugin, type Extension, facetValue, keptPositions, positionFinders, skipHistory, union } from "@editor-components/core";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import {
@@ -34,7 +34,7 @@ export function defineYjsSync(fragment: Y.XmlFragment, options?: YjsSyncOptions)
     definePlugin(
       writeAppended(
         (tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true,
-        (view) => view.dispatch(view.state.tr.setMeta("addToHistory", false)),
+        (view) => view.dispatch(skipHistory(view.state.tr)),
       ),
     ),
     bindingTransactions(

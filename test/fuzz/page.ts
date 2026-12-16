@@ -1,5 +1,5 @@
 import { defineComments } from "@editor-components/comments";
-import { defineCompartment, defineMode, getHTML, modeOf, parseContent, setMode, union } from "@editor-components/core";
+import { defineCompartment, defineMode, getHTML, modeOf, parseContent, setMode, skipHistory, union } from "@editor-components/core";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { defineFocusMode } from "@editor-components/extensions/focus-mode";
 import { defineInvisibleCharacters } from "@editor-components/extensions/invisible-characters";
@@ -278,7 +278,7 @@ export function executePage(actions: Action[]) {
   const { view } = editor;
   try {
     // Block ids are given at the first edit, outside the history: make one that changes nothing, so the page starts with them.
-    view.dispatch(view.state.tr.insertText("x", 1).delete(1, 2).setMeta("addToHistory", false));
+    view.dispatch(skipHistory(view.state.tr.insertText("x", 1).delete(1, 2)));
     const start = view.state.doc;
     if (undoDepth(view.state) > 0) throw new Error("giving the blocks ids added an undo step");
     checkValid(view.state);
