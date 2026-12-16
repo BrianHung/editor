@@ -2,7 +2,7 @@
 
 import { blockIdOf, findBlock } from "@editor-components/block-ids";
 import { codeBlockAttrsOf } from "@editor-components/code-block";
-import { defineKeymap, isDOMElement, sequence } from "@editor-components/core";
+import { defineKeymap, isDOMElement, modeOf, sequence, setMode } from "@editor-components/core";
 import type { BlockRange } from "@editor-components/extensions/block-actions";
 import { backgroundOf, blockColorOf, colorOf } from "@editor-components/extensions/color";
 import { BlockSelection, isBlockSelection, keepBlockSelection } from "@editor-components/block-selection";
@@ -113,15 +113,24 @@ export function useBlockMenuState({ block, open, submenuProps }: { block: BlockR
 /** Gives a block's menu content what it is for: `useBlockMenuState`'s `state`. */
 export const BlockMenuProvider = BlockMenuContext.Provider;
 
-/** What ⌘⌃L, ⌘⇧M and ⌘⇧⌥X do: the block's address, and the host's comment and suggestion. */
+/** What ⌘⌃L, ⌘⇧M and ⌘⇧⌥X do: the block's address, the host's comment, and whether to suggest. */
 export interface BlockMenuKeysOptions {
   /** The address of a block, from its id (`defineBlockIds`): this page with `#id` by default. */
   linkTo?: ((id: string) => string) | undefined;
   /** Comment on the block (⌘⇧M): open the host's thread, say with `addComment` from @editor-components/comments. */
   onComment?: ((block: BlockRange, view: EditorView) => void) | undefined;
-  /** Suggest edits to the block (⌘⇧⌥X), as the host's review does them. */
-  onSuggestEdits?: ((block: BlockRange) => void) | undefined;
+  /**
+   * Offer Suggest edits (⌘⇧⌥X), which switches the editor between editing and suggesting: for an
+   * editor with `defineMode` and `defineSuggestions`. Default false.
+   */
+  suggestEdits?: boolean | undefined;
 }
+
+/** Whether the editor can switch between editing and suggesting: it records suggestions, and is in one of the two. */
+export const canSuggest = (state: EditorState) => !!state.schema.marks.insertion && (modeOf(state) === "edit" || modeOf(state) === "suggest");
+
+/** Switches the editor from editing to suggesting, or back. */
+export const toggleSuggesting: Command = (state, dispatch) => canSuggest(state) && setMode(modeOf(state) === "suggest" ? "edit" : "suggest")(state, dispatch);
 
 const defaultLink = (id: string) => `${location.origin}${location.pathname}${location.search}#${id}`;
 
@@ -155,9 +164,9 @@ export const copyLink = (state: EditorState, block: BlockRange, linkTo: (id: str
 };
 
 /**
- * The block menu's keys, without the menu: ⌘⌃L copies a link to the block at the cursor, ⌘⇧M and
- * ⌘⇧⌥X comment and suggest when the host does, and a page opened at `#id` scrolls to that block and
- * puts the cursor in it. `BlockHandle` binds them; call it beside a handle of your own.
+ * The block menu's keys, without the menu: ⌘⌃L copies a link to the block at the cursor, ⌘⇧M
+ * comments when the host does, ⌘⇧⌥X switches to suggesting and back with `suggestEdits`, and a page
+ * opened at `#id` scrolls to that block and puts the cursor in it. `BlockHandle` binds them; call it beside a handle of your own.
  */
 export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
   const view = useEditorView();
@@ -177,12 +186,7 @@ export function useBlockMenuKeys(options: BlockMenuKeysOptions = {}) {
           latest.current.onComment(block, view);
           return true;
         },
-        "Mod-Shift-Alt-x": (state) => {
-          const block = blockAtSelection(state);
-          if (!block || !latest.current.onSuggestEdits) return false;
-          latest.current.onSuggestEdits(block);
-          return true;
-        },
+        "Mod-Shift-Alt-x": (state, dispatch) => !!latest.current.suggestEdits && toggleSuggesting(state, dispatch),
       }),
     [],
   );

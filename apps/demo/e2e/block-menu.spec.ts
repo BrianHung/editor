@@ -199,3 +199,41 @@ test("a block picked by its handle stays selected as a block through Turn into, 
   await page.keyboard.press("Backspace");
   await expect(text.getByText("turn me")).toHaveCount(0);
 });
+
+test("a click on Turn into opens it, as resting on it does, and a second click leaves it open", async ({ page }) => {
+  await page.goto("/");
+  const text = page.getByRole("region", { name: "Notion" }).getByLabel("Page text");
+  await text.locator(":scope > p").last().click();
+  await page.keyboard.type("press me");
+  await page.keyboard.press("ControlOrMeta+/");
+  const row = page.getByRole("menu", { name: "Block" }).getByRole("menuitem", { name: "Turn into" });
+  const box = (await row.boundingBox())!;
+  // Pressed as it is reached, before a hover would open it.
+  await page.mouse.move(box.x + 20, box.y + box.height / 2, { steps: 1 });
+  await page.mouse.down();
+  await page.mouse.up();
+  const submenu = page.locator("[data-menu=turn-into]");
+  await expect(submenu).toBeVisible({ timeout: 90 });
+  await row.click();
+  await expect(submenu).toBeVisible();
+  await submenu.getByRole("menuitemradio", { name: "Heading 2", exact: true }).click();
+  await expect(text.locator("h2", { hasText: "press me" })).toHaveCount(1);
+});
+
+test("Move to lists the host's places, filtered as you type, and moves the block there", async ({ page }) => {
+  await page.goto("/examples/block-handle/");
+  const text = page.getByLabel("Block handle with the app's actions");
+  const block = text.locator(":scope > p", { hasText: "Thank the testers." });
+  await block.click();
+  await page.keyboard.press("ControlOrMeta+/");
+  await page.getByRole("menu", { name: "Block" }).getByRole("menuitem", { name: "Move to" }).click();
+  const places = page.locator("[data-menu=move-to]");
+  await expect(places.getByRole("menuitem")).toHaveText(["Roadmap", "Archive"]);
+  await places.getByRole("searchbox", { name: "Move block to" }).click();
+  await page.keyboard.type("arch");
+  await expect(places.getByRole("menuitem")).toHaveText(["Archive"]);
+  await page.keyboard.press("Enter");
+  await expect(block).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Moved" })).toHaveText("Thank the testers. → Archive");
+  await expect(text).toBeFocused();
+});

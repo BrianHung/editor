@@ -251,16 +251,16 @@ function Keys(options: BlockMenuKeysOptions) {
  * </BlockHandle.Root>
  * ```
  */
-function Handle({ className, slash, linkTo, onComment, onSuggestEdits, ...menu }: BlockHandleProps) {
+function Handle({ className, slash, linkTo, onComment, suggestEdits, ...menu }: BlockHandleProps) {
   return (
     <Root>
-      <Keys linkTo={linkTo} onComment={onComment} onSuggestEdits={onSuggestEdits} />
+      <Keys linkTo={linkTo} onComment={onComment} suggestEdits={suggestEdits} />
       <Positioner className={className}>
         <Add slash={slash} />
         <HandleMenu>
           <Drag />
           <MenuContent>
-            <BlockMenuItems linkTo={linkTo} onComment={onComment} onSuggestEdits={onSuggestEdits} {...menu} />
+            <BlockMenuItems linkTo={linkTo} onComment={onComment} suggestEdits={suggestEdits} {...menu} />
           </MenuContent>
         </HandleMenu>
       </Positioner>

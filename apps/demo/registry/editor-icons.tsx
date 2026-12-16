@@ -308,6 +308,7 @@ export const EditorIcons = {
   more: sf(SFEllipsis),
   moveUp: sf(SFArrowUp),
   moveDown: sf(SFArrowDown),
+  moveTo: sf(SFArrowUpRight),
   moveLeft: sf(SFArrowLeft),
   moveRight: sf(SFArrowRight),
   // Images

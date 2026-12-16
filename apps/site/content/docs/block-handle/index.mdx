@@ -72,7 +72,7 @@ import { BlockHandle } from "@/components/ui/block-handle";
 </Editor.Root>;
 ```
 
-Leave room beside the text for the handle. Drag ⋮⋮ to move the block, with a line where it will drop. Click it, or press ⌘/ in the text (the named command `openBlockMenu`, which `openBlockMenu.bind(keys)` moves), for the block's menu (`BlockMenuItems`, from `block-menu`): Turn into, Color, Copy link to block, Duplicate, Move, Delete, Comment (with `onComment`), Suggest edits (with `onSuggestEdits`), your own actions as `children`, and who last edited the block (`lastEdited`). + adds a block below and types `/` in it, for a slash menu; beside a list item or a to-do, the new block is another item of that list (`addBlock` from `@editor-components/extensions/block-actions`).
+Leave room beside the text for the handle. Drag ⋮⋮ to move the block, with a line where it will drop. Click it, or press ⌘/ in the text (the named command `openBlockMenu`, which `openBlockMenu.bind(keys)` moves), for the block's menu (`BlockMenuItems`, from `block-menu`): Turn into, Color, Copy link to block, Duplicate, Move, Move to (with `moveTo`, your places), Delete, Comment (with `onComment`), Suggest edits (with `suggestEdits`), your own actions as `children`, and who last edited the block (`lastEdited`). + adds a block below and types `/` in it, for a slash menu; beside a list item or a to-do, the new block is another item of that list (`addBlock` from `@editor-components/extensions/block-actions`).
 
 ## Anatomy
 

@@ -2,18 +2,20 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { codeLanguages, setCodeCaption, setCodeLanguage, setCodeWrap } from "@editor-components/code-block";
-import { sequence } from "@editor-components/core";
+import { modeOf, sequence } from "@editor-components/core";
 import { type BlockRange, deleteBlock, duplicateBlock, moveBlockDown, moveBlockUp } from "@editor-components/extensions/block-actions";
 import { type Palette, setBackground, setBlockColor, setColor } from "@editor-components/extensions/color";
 import { useEditorState, useEditorView } from "@editor-components/react";
-import type { Command } from "prosemirror-state";
+import type { Command, EditorState } from "prosemirror-state";
 import { type ReactNode, useState } from "react";
 import {
   type BlockMenuKeysOptions,
+  canSuggest,
   codeOf,
   copyLink,
   onBlock,
   selectBlocks,
+  toggleSuggesting,
   type useBlockInfo,
   type useBlockKinds,
   useBlockMenu,
@@ -191,13 +193,14 @@ export function CodeBlockItems({ block, info }: { block: BlockRange; info: Block
   );
 }
 
-/** Copy link (for a block with an id), Duplicate, Move up and down, and Delete. */
+/** Copy link (for a block with an id), Duplicate, Move up and down, Move to (with `moveTo`), and Delete. */
 export function BlockActionItems({
   block,
   linked,
   linkTo,
   moveRows,
-}: { block: BlockRange; linked: boolean; moveRows: boolean } & Pick<BlockMenuKeysOptions, "linkTo">) {
+  moveTo,
+}: { block: BlockRange; linked: boolean; moveRows: boolean; moveTo?: MoveToOptions | undefined } & Pick<BlockMenuKeysOptions, "linkTo">) {
   const view = useEditorView();
   const run = useRun();
   return (
@@ -230,6 +233,7 @@ export function BlockActionItems({
           </EditorMenuItem>
         </>
       )}
+      {moveTo && <MoveToSubmenu block={block} {...moveTo} />}
       <EditorMenuItem icon={<EditorIcons.trash className={icon} />} shortcut="Del" onClick={() => run(onBlock(block, deleteBlock))}>
         Delete
       </EditorMenuItem>
@@ -237,9 +241,11 @@ export function BlockActionItems({
   );
 }
 
-/** The host's Comment and Suggest edits. */
-export function ReviewItems({ block, onComment, onSuggestEdits }: { block: BlockRange } & Pick<BlockMenuKeysOptions, "onComment" | "onSuggestEdits">) {
+/** The host's Comment, and Suggest edits, which switches the editor between editing and suggesting. */
+export function ReviewItems({ block, onComment, suggestEdits }: { block: BlockRange } & Pick<BlockMenuKeysOptions, "onComment" | "suggestEdits">) {
   const view = useEditorView();
+  const suggesting = useEditorState((state) => (suggestEdits && canSuggest(state) ? modeOf(state) === "suggest" : null));
+  const run = useRun();
   return (
     <>
       {onComment && (
@@ -247,12 +253,68 @@ export function ReviewItems({ block, onComment, onSuggestEdits }: { block: Block
           Comment
         </EditorMenuItem>
       )}
-      {onSuggestEdits && (
-        <EditorMenuItem icon={<EditorIcons.suggest className={icon} />} shortcut="⌘⇧⌥X" onClick={() => onSuggestEdits(block)}>
+      {suggesting !== null && (
+        <EditorMenuCheckboxItem
+          indicator="switch"
+          icon={<EditorIcons.suggest className={icon} />}
+          aria-keyshortcuts="Meta+Shift+Alt+X"
+          checked={suggesting}
+          onCheckedChange={() => run(toggleSuggesting)}
+        >
           Suggest edits
-        </EditorMenuItem>
+        </EditorMenuCheckboxItem>
       )}
     </>
+  );
+}
+
+/** Blocks as a slice of the document: prosemirror-model's `Slice`. */
+type Slice = ReturnType<EditorState["doc"]["slice"]>;
+
+/** A place a block can be moved to, as the host lists them: another page, a channel. */
+export interface MoveDestination {
+  id: string;
+  label: string;
+  /** Beside the label: a page's emoji or icon. */
+  icon?: ReactNode | undefined;
+}
+
+/** Where Move to takes a block, and how: the host's own places, as no editor knows its pages. */
+export interface MoveToOptions {
+  /** The places offered, in order; the search field filters them by label. */
+  destinations: readonly MoveDestination[];
+  /** Take the blocks to `destination`: `content` is them, as a slice of this document. They are deleted here after. */
+  onMove: (destination: MoveDestination, content: Slice) => void;
+}
+
+/** Move to ▸: the host's destinations, filtered as you type, as Notion's page picker is; or while searching the menu, rows of their own. */
+export function MoveToSubmenu({ block, destinations, onMove }: { block: BlockRange } & MoveToOptions) {
+  const { query, submenuProps } = useBlockMenu();
+  const filter = useMenuFilter();
+  const run = useRun();
+  const move = (destination: MoveDestination) =>
+    run((state, dispatch, view) => {
+      onMove(destination, state.doc.slice(block.from, block.to));
+      return onBlock(block, deleteBlock)(state, dispatch, view);
+    });
+  const rows = destinations.map((destination) => (
+    <EditorMenuItem key={destination.id} icon={destination.icon} onClick={() => move(destination)}>
+      {query.trim() === "" ? destination.label : `Move to ${destination.label}`}
+    </EditorMenuItem>
+  ));
+  if (query.trim() !== "") return rows;
+  return (
+    <Menu.FilterProvider {...filter.provider}>
+      <EditorSubmenu {...filter.root}>
+        <EditorSubmenuTrigger icon={<EditorIcons.moveTo className={icon} />}>Move to</EditorSubmenuTrigger>
+        <EditorMenuContent side="right" align="start" data-menu="move-to" className={cn(blockMenuSurface, "max-h-80")} {...filter.popup} {...submenuProps}>
+          <MenuSearch placeholder="Move block to…" />
+          <Menu.List aria-label="Move to" className={blockMenuList}>
+            {rows}
+          </Menu.List>
+        </EditorMenuContent>
+      </EditorSubmenu>
+    </Menu.FilterProvider>
   );
 }
 

@@ -82,19 +82,28 @@ It needs `defineBlockActions` and `defineColor`, as `defineBasicExtension` has; 
 import { EditorMenuItem } from "@/components/ui/editor-menu";
 import { BlockActionsButton, BlockMenuItems, useBlockMenu } from "@/components/ui/block-menu";
 
-function MoveTo() {
+function AskAI() {
   const { block } = useBlockMenu();
-  return <EditorMenuItem onClick={() => block && openThread(block)}>Move to…</EditorMenuItem>;
+  return <EditorMenuItem onClick={() => block && openThread(block)}>Ask AI</EditorMenuItem>;
 }
 
 <BlockActionsButton getPos={() => 0}>
-  <BlockMenuItems linkTo={(id) => `/doc#${id}`}>
-    <MoveTo />
+  <BlockMenuItems
+    linkTo={(id) => `/doc#${id}`}
+    moveTo={{
+      destinations: pages.map((page) => ({ id: page.id, label: page.title })),
+      onMove: (page, content) => save({ page: page.id, blocks: content.toJSON() }),
+    }}
+    suggestEdits
+  >
+    <AskAI />
   </BlockMenuItems>
 </BlockActionsButton>;
 ```
 
-Items of your own go in `BlockMenuItems`' `children`, in a group of their own, and read the block from `useBlockMenu()`. `useBlockMenuKeys` binds the menu's keys without the menu: ⌘⌃L copies a link to the block at the cursor, and ⌘⇧M and ⌘⇧⌥X comment and suggest when you pass `onComment` and `onSuggestEdits`.
+Move to lists the places you give (`moveTo.destinations`: other pages, channels), filtered as you type; picking one hands you the block as a slice for `onMove` to put there, and deletes it here. No page picker is built in: the places are yours. `MoveToSubmenu` is the same row for a menu of your own. Suggest edits (`suggestEdits`) switches the editor between editing and suggesting, for an editor with `defineMode` and `defineSuggestions`; listen with `useEditorState(modeOf)` to show the mode elsewhere.
+
+Items of your own go in `BlockMenuItems`' `children`, in a group of their own, and read the block from `useBlockMenu()`. `useBlockMenuKeys` binds the menu's keys without the menu: ⌘⌃L copies a link to the block at the cursor, ⌘⇧M comments when you pass `onComment`, and ⌘⇧⌥X switches to suggesting and back with `suggestEdits`.
 
 ## API Reference
 

@@ -1,9 +1,9 @@
 import { addComment, commentsOf, defineComments } from "@editor-components/comments";
-import { type EditorMode, union } from "@editor-components/core";
+import { type EditorMode, modeOf, union } from "@editor-components/core";
 import { useCommand, useEditorState } from "@editor-components/react";
 import { acceptAllChanges, changesOf, defineSuggestions, rejectAllChanges } from "@editor-components/review";
 import { Toolbar } from "@editor-components/toolbar/react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { BubbleToolbar, toolbarButton } from "@/components/ui/formatting-toolbar";
 import { openLink } from "@/components/ui/link-popover";
 import { definePage, PageEditor } from "@/components/ui/page-editor";
@@ -56,6 +56,13 @@ function Status({ mode }: { mode: EditorMode }) {
   );
 }
 
+/** Tells the host a mode a part switched to: the block menu's Suggest edits. */
+function FollowMode({ onMode }: { onMode: (mode: EditorMode) => void }) {
+  const mode = useEditorState(modeOf);
+  useEffect(() => onMode(mode), [mode, onMode]);
+  return null;
+}
+
 /** One page in each mode a shared document offers: editing, suggesting, commenting and viewing. */
 export function ModesDemo() {
   const [mode, setMode] = useState<EditorMode>("edit");
@@ -78,11 +85,12 @@ export function ModesDemo() {
         <PageEditor.Content className="pl-10" aria-label="Page in modes" />
         <SlashMenu />
         <MentionMenu dates />
-        <BlockHandle />
+        <BlockHandle suggestEdits />
         <EmojiMenu />
         <BubbleToolbar onLink={openLink} actions={<CommentButton />} />
         <PageEditor.Controls />
         <Status mode={mode} />
+        <FollowMode onMode={setMode} />
       </PageEditor.Root>
     </div>
   );

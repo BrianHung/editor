@@ -453,9 +453,20 @@ export const EditorMenuLabel = forwardRef<ComponentRef<typeof Menu.GroupLabel>, 
 export const EditorSubmenuTrigger = forwardRef<
   ComponentRef<typeof Menu.SubmenuTrigger>,
   Omit<EditorMenuItemProps, "shortcut"> & ComponentProps<typeof Menu.SubmenuTrigger>
->(function EditorSubmenuTrigger({ className, icon, description, children, ...props }, ref) {
+>(function EditorSubmenuTrigger({ className, icon, description, children, onClick, ...props }, ref) {
+  const openByPress = useContext(SubmenuPress);
   return (
-    <Menu.SubmenuTrigger ref={ref} {...props} className={cn(menuItem, className)}>
+    <Menu.SubmenuTrigger
+      ref={ref}
+      {...props}
+      onClick={(event) => {
+        // A click from the keys or a touch is Base UI's, which opens and closes on them itself.
+        const { nativeEvent } = event;
+        if (nativeEvent instanceof PointerEvent && nativeEvent.pointerType === "mouse") openByPress?.();
+        onClick?.(event);
+      }}
+      className={cn(menuItem, className)}
+    >
       <ItemContent icon={icon} description={description}>
         {children}
       </ItemContent>
@@ -464,22 +475,37 @@ export const EditorSubmenuTrigger = forwardRef<
   );
 });
 
-/** A submenu's root: Base UI's `Menu.SubmenuRoot`, which its menu's `useCloseSubmenu` closes. */
+/** Opens the submenu around it, while it is closed. */
+const SubmenuPress = createContext<(() => void) | null>(null);
+
+/**
+ * A submenu's root: Base UI's `Menu.SubmenuRoot`, which its menu's `useCloseSubmenu` closes. A click
+ * on its row opens it, as resting on the row does: Base UI leaves a mouse press to the hover it
+ * expects first, which a pointer already still on the row, or a quick one, never gives.
+ */
 export function EditorSubmenu({ onOpenChange, children, ...props }: ComponentProps<typeof Menu.SubmenuRoot>) {
   const parent = useContext(OpenSubmenu);
   const actions = useRef<Menu.Root.Actions | null>(null);
   const own = useRef<Menu.Root.Actions | null>(null);
+  const [open, setOpen] = useState(props.defaultOpen ?? false);
+  const track = (next: boolean) => {
+    if (parent && next) parent.current = actions.current;
+    else if (parent?.current === actions.current) parent.current = null;
+    setOpen(next);
+  };
   return (
     <Menu.SubmenuRoot
+      open={open}
       {...props}
       actionsRef={actions}
-      onOpenChange={(open, details) => {
-        if (parent && open) parent.current = actions.current;
-        else if (parent?.current === actions.current) parent.current = null;
-        onOpenChange?.(open, details);
+      onOpenChange={(next, details) => {
+        track(next);
+        onOpenChange?.(next, details);
       }}
     >
-      <OpenSubmenu.Provider value={own}>{children}</OpenSubmenu.Provider>
+      <SubmenuPress.Provider value={open ? null : () => track(true)}>
+        <OpenSubmenu.Provider value={own}>{children}</OpenSubmenu.Provider>
+      </SubmenuPress.Provider>
     </Menu.SubmenuRoot>
   );
 }

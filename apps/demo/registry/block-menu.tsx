@@ -23,6 +23,7 @@ import {
   ColorSubmenu,
   type LastEdited,
   MenuSearch,
+  type MoveToOptions,
   ReviewItems,
   TurnIntoSubmenu,
 } from "@/components/ui/block-menu-sections";
@@ -38,7 +39,7 @@ import {
 import { EditorIcons } from "@/components/ui/editor-icons";
 import { cn } from "@/lib/utils";
 
-export { type LastEdited, MenuSearch } from "@/components/ui/block-menu-sections";
+export { type LastEdited, MenuSearch, type MoveDestination, type MoveToOptions, MoveToSubmenu } from "@/components/ui/block-menu-sections";
 export {
   type BlockMenuKeysOptions,
   BlockMenuProvider,
@@ -88,14 +89,16 @@ export interface BlockMenuItemsProps extends BlockMenuKeysOptions {
   palette?: Palette | undefined;
   /** Rows for Move up and Move down, which ⌘⇧↑ and ⌘⇧↓ do anyway. Default true. */
   moveRows?: boolean | undefined;
-  /** More actions in their own group: "Move to", "Ask AI". `EditorMenuItem`s; `useBlockMenu().block` is the block. */
+  /** Move to ▸, to the host's places: another page, a channel. Left out without. */
+  moveTo?: MoveToOptions | undefined;
+  /** More actions in their own group: "Ask AI". `EditorMenuItem`s; `useBlockMenu().block` is the block. */
   children?: ReactNode | undefined;
 }
 
 /**
  * A block's actions, in `BlockHandle.MenuContent` or `BlockActionsButton`: a search field, a section
  * for its kind (Turn into, Color; for code its caption, Copy code, Wrap code and Language), then Copy
- * link, Duplicate, Move, Delete, the host's comment, suggestion and own actions (`children`), and a
+ * link, Duplicate, Move, Move to, Delete, the host's Comment, Suggest edits and own actions (`children`), and a
  * footer with who last edited it and how long it is. While searching, the kinds Turn into offers and
  * the colors are rows of their own. Needs `defineBlockActions` and `defineColor`, as `defineBasicExtension` has;
  * Copy link needs `defineBlockIds`.
@@ -105,7 +108,17 @@ export function BlockMenuItems(props: BlockMenuItemsProps) {
   return block && <Items block={block} {...props} />;
 }
 
-function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo, palette, moveRows = true }: BlockMenuItemsProps & { block: BlockRange }) {
+function Items({
+  block,
+  children,
+  lastEdited,
+  onComment,
+  suggestEdits,
+  linkTo,
+  palette,
+  moveRows = true,
+  moveTo,
+}: BlockMenuItemsProps & { block: BlockRange }) {
   const { open, query } = useBlockMenu();
   const { kinds, current } = useBlockKinds(block, open);
   const info = useBlockInfo(block);
@@ -122,9 +135,9 @@ function Items({ block, children, lastEdited, onComment, onSuggestEdits, linkTo,
         {kinds.length > 0 && <TurnIntoSubmenu block={block} kinds={kinds} current={current} />}
         {info.code ? <CodeBlockItems block={block} info={info} /> : <ColorSubmenu block={block} current={current} palette={palette} />}
         {!searching && <EditorMenuSeparator />}
-        <BlockActionItems block={block} linked={!!info.id} linkTo={linkTo} moveRows={moveRows} />
-        {(onComment || onSuggestEdits) && !searching && <EditorMenuSeparator />}
-        <ReviewItems block={block} onComment={onComment} onSuggestEdits={onSuggestEdits} />
+        <BlockActionItems block={block} linked={!!info.id} linkTo={linkTo} moveRows={moveRows} moveTo={moveTo} />
+        {(onComment || suggestEdits) && !searching && <EditorMenuSeparator />}
+        <ReviewItems block={block} onComment={onComment} suggestEdits={suggestEdits} />
         {children && !searching && <EditorMenuSeparator />}
         {children}
         {!searching && (

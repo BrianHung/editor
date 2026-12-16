@@ -61,3 +61,20 @@ test("modes: viewing and commenting leave the page as it is, commenting adds com
   await expect(text.locator("ins")).toHaveCount(0);
   await expect(text.locator("h2")).toHaveText("Launch plan soon");
 });
+
+test("the block menu's Suggest edits switches the page to suggesting and back, as its mode picker shows", async ({ page }) => {
+  await page.goto("/examples/modes/");
+  const text = page.getByLabel("Page in modes");
+  const status = page.locator("[data-slot=modes-status]");
+  await text.locator(":scope > p").first().click();
+  await page.keyboard.press("ControlOrMeta+/");
+  const suggest = page.getByRole("menu", { name: "Block" }).getByRole("menuitemcheckbox", { name: "Suggest edits" });
+  await expect(suggest).toHaveAttribute("aria-checked", "false");
+  await suggest.click();
+  await expect(page.getByRole("radio", { name: "Suggesting" })).toBeChecked();
+  await text.locator(":scope > p").first().click();
+  await page.keyboard.type("new");
+  await expect(status).toContainText("1 suggestion");
+  await page.keyboard.press("ControlOrMeta+Shift+Alt+x");
+  await expect(page.getByRole("radio", { name: "Editing" })).toBeChecked();
+});
