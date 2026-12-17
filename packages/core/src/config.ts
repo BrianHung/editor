@@ -5,7 +5,7 @@ import type { NodeViewConstructor } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { transactionLog } from "./view";
 import { clickCount, composingKeymap, mac } from "./dom";
-import { inputRules } from "./input-rules";
+import { inputRule } from "./input-rules";
 import { assertIn, schemaOf } from "./schema";
 import { addEffects, defineEffect, effectValues, skipHistory } from "./transaction";
 import {
@@ -42,7 +42,7 @@ export const plugins = defineFacet<PluginSource>({ name: "plugins" });
 export const nodeViews = defineFacet<Readonly<Record<string, NodeViewConstructor>>>({ name: "nodeViews" });
 
 /** Filters that replace or drop a dispatched transaction before it applies, highest priority first. */
-export const dispatchFilters = defineFacet<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilters" });
+export const dispatchFilter = defineFacet<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilter" });
 
 /** Marks, by name, that every node holding blocks allows as node marks. */
 export const blockMarks = defineFacet<readonly string[], readonly string[]>({ combine: (lists) => [...new Set(lists.flat())], name: "blockMarks" });
@@ -60,7 +60,7 @@ export interface NodeAttrSpec extends AttributeSpec {
 }
 
 /** Attributes added to existing node types. */
-export const nodeAttrs = defineFacet<NodeAttrSpec>({ name: "nodeAttrs" });
+export const nodeAttr = defineFacet<NodeAttrSpec>({ name: "nodeAttr" });
 
 /** Node types by name. The first (highest) of a name is the one in the schema. */
 export const nodeSpecs = defineFacet<{ name: string; spec: NodeSpec }>({ name: "nodes" });
@@ -90,10 +90,10 @@ export const defineKeymap = (keys: KeyBindings | ((ctx: ExtensionContext) => Key
 export const defineNodeViews = (views: Readonly<Record<string, NodeViewConstructor>>): Extension => nodeViews.of(views);
 
 /** An attribute added to existing node types. */
-export const defineNodeAttr = (spec: NodeAttrSpec): Extension => nodeAttrs.of(spec);
+export const defineNodeAttr = (spec: NodeAttrSpec): Extension => nodeAttr.of(spec);
 
 /** A filter that replaces or drops each dispatched transaction before it applies. */
-export const defineDispatchFilter = (filter: (tr: Transaction, state: EditorState) => Transaction | null): Extension => dispatchFilters.of(filter);
+export const defineDispatchFilter = (filter: (tr: Transaction, state: EditorState) => Transaction | null): Extension => dispatchFilter.of(filter);
 
 /** Marks that every node holding blocks allows as node marks. */
 export const defineBlockMarks = (marks: readonly string[]): Extension => blockMarks.of(marks);
@@ -351,7 +351,7 @@ export function resolveExtension<E extends Extension>(
       const resolved = resolveKeymap(bindings, old?.keymaps.get(part), unbound, commandKeys);
       keymaps.set(part, resolved);
       pluginList.push(resolved.plugin);
-    } else if (isInput(part, inputRules)) {
+    } else if (isInput(part, inputRule)) {
       if (rulesAt < 0) rulesAt = pluginList.length;
       const source = part.value;
       rules.push(...once(old?.rules.get(part), made.rules, part, () => [typeof source === "function" ? source(ctx) : source].flat()));
@@ -492,12 +492,12 @@ function firstOfEachKey(plugins: Plugin[]): Plugin[] {
 const builtinFacets: readonly Facet<never, unknown>[] = [
   nodeSpecs,
   markSpecs,
-  nodeAttrs,
+  nodeAttr,
   blockMarks,
-  dispatchFilters,
+  dispatchFilter,
   plugins,
   keymap,
-  inputRules,
+  inputRule,
   nodeViews,
   nodeComponents,
   markComponents,

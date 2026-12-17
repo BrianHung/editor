@@ -1,5 +1,5 @@
 import { type Extension, union } from "@editor-components/core";
-import { markComponents, nodeComponents } from "@editor-components/core/internal";
+import { markComponents, nodeComponents } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
 import type { MarkViewComponentProps, NodeViewComponentProps } from "@handlewithcare/react-prosemirror";
 import { type ComponentType, createContext, forwardRef, useContext } from "react";

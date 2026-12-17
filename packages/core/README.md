@@ -26,7 +26,7 @@ isActive(view, "strong");
 
 Give a plain view core's `dispatchTransaction`, as above: it runs the extensions' dispatch filters and records what the view applies for its listeners ([Events](#events)). `Editor.Root` in `@editor-components/react` does both itself.
 
-An extension is an opaque value made of facet inputs. Nodes and marks are inputs to the built-in facets `nodeSpecs` and `markSpecs` (`nodeSpecs.of({ … })`, or `defineNodes`); plugins, keys, input rules, node views, attributes, block marks and dispatch filters each have one `define*` (`definePlugin`, `defineKeymap`, `defineInputRule`, `defineNodeViews`, `defineNodeAttr`, `defineBlockMarks`, `defineDispatchFilter`). A new extension point is `Facet.define()`. Every input rule goes into one prosemirror-inputrules plugin, and `defineInputRule` binds its `undoInputRule` to Backspace (a `deleteBackward` handler at high priority) once, so Backspace right after any rule fired takes it back, with or without an undo history. A UI framework's package draws nodes and marks through the node and mark component facets in `@editor-components/core/internal`, and declares its component types in `ComponentTypes`, so `resolveExtension(extension).components` is typed: `@editor-components/react` makes them React components. `union` combines extensions, and `withPriority(extension, Priority.high)` orders them. A part added twice, by the same object, is kept once, at its highest place. `resolveExtension(extension)` returns ProseMirror's `{ schema, plugins }`, and `resolveExtension(extension, { schema: state.schema, state })` hands back the plugins `state`'s configuration made where their parts are unchanged, so `state.reconfigure` keeps their state; `createState` returns an `EditorState`. Given `{ schema }`, `createState` uses that schema rather than making one from the extension, whose nodes and marks must be in it: the schema of a CRDT binding's document, so its node types are the editor's own and `content` in it is used as it is.
+An extension is an opaque value made of facet inputs. Everything an extension holds is an input to a built-in facet, added with its `of`: `nodeSpecs.of({ … })`, `markSpecs.of({ … })`, `plugins.of(plugin)`, `keymap.of({ "Mod-b": toggleBold })`, `inputRule.of(rule)`, `nodeViews.of({ … })`, `nodeAttr.of(spec)`, `blockMarks.of(…)` and `dispatchFilter.of(fn)`. `defineNodes`, `definePlugin`, `defineKeymap`, `defineInputRule` and the other `define*` helpers are shorthand over those calls. A new extension point is `Facet.define()`. Every input rule goes into one prosemirror-inputrules plugin, and `defineInputRule` binds its `undoInputRule` to Backspace (a `deleteBackward` handler at high priority) once, so Backspace right after any rule fired takes it back, with or without an undo history. A UI framework's package draws nodes and marks through the `nodeComponents` and `markComponents` facets, and declares its component types in `ComponentTypes`, so `resolveExtension(extension).components` is typed: `@editor-components/react` makes them React components. `union` combines extensions, and `withPriority(extension, Priority.high)` orders them. A part added twice, by the same object, is kept once, at its highest place. `resolveExtension(extension)` returns ProseMirror's `{ schema, plugins }`, and `resolveExtension(extension, { schema: state.schema, state })` hands back the plugins `state`'s configuration made where their parts are unchanged, so `state.reconfigure` keeps their state; `createState` returns an `EditorState`. Given `{ schema }`, `createState` uses that schema rather than making one from the extension, whose nodes and marks must be in it: the schema of a CRDT binding's document, so its node types are the editor's own and `content` in it is used as it is.
 
 An extension's type carries the names of the nodes and marks it defines, so `resolveExtension(extension).schema` is a `Schema<"doc" | "paragraph" | …, "strong" | …>` and `schema.nodes.heading` is checked.
 
@@ -35,10 +35,10 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 | `defineFacet`, `facetValue` | Extension points, and their values in a state. |
 | `defineCompartment` | A part of the configuration that can change while the editor runs. |
 | `defineEffect`, `addEffects`, `effectsIn`, `effectValues`, `effectOf` | Typed values a transaction carries to a plugin's state, which move with the document when they hold positions. See [Effects](#effects). |
-| `transactionListeners`, `onEffect`, `addTransactionListener` | Listeners told of each dispatch a view applies, and of each effect of a kind: events. See [Events](#events). |
+| `transactionListener`, `onEffect`, `addTransactionListener` | Listeners told of each dispatch a view applies, and of each effect of a kind: events. See [Events](#events). |
 | `defineMode`, `setMode`, `modeOf`, `isEditable` | Edit, suggest, comment or view. See [Modes](#modes). |
 | `dispatchTransaction` | A plain view's `dispatchTransaction`: through the dispatch filters, applied, and recorded for the listeners. |
-| `filterDispatch` | The transaction a view dispatches in place of another, through `defineDispatchFilter`, or `null` when a filter drops it. See [Dispatch filters](#dispatch-filters). |
+| `filterDispatch` | The transaction a view dispatches in place of another, through `dispatchFilter`, or `null` when a filter drops it. See [Dispatch filters](#dispatch-filters). |
 | `recordTransactions`, `rebaseTransaction` (from `@editor-components/core/binding`) | For a view whose state is kept outside it: recording what it applied for the listeners, and a transaction made from a document the editor has moved past, as one on the newest state, its steps, selection and effects mapped over what was applied since, as prosemirror-collab's `rebaseSteps` does. `Editor.Root` uses both; a plain `EditorView` with core's `dispatchTransaction` needs neither. |
 | `readMutations` (from `@editor-components/core/binding`) | `readMutations(view, mutations)`: the transactions prosemirror-view's own observer makes of DOM mutations, held rather than dispatched, for a binding that draws the DOM itself and must read an edit the browser made without `beforeinput` (`Editor.Root` does). It uses the view's `readDOMChange` where prosemirror-view has one ([proposed upstream](../../docs/upstream/prosemirror-view-read-dom-change.md)), and otherwise its private reader, checked first: null where a release keeps it otherwise. |
 | `defineCommand`, `enter`, `deleteBackward`, `deleteForward`, `indent`, `outdent`, `keysOf`, `ariaKeyShortcuts` | Commands that extensions add handlers to, with `command.handler(fn)` (or `command.keyHandler(fn)`, for its keys alone), rebound with `command.keys(keys)`; `keysOf` reads the keys one is bound to, and `ariaKeyShortcuts(keys)` writes them for `aria-keyshortcuts`. |
@@ -94,19 +94,19 @@ const openMenu = defineEffect<number>({
 An effect that no plugin state keeps is an event: something that happens because of a transaction, such as a callback running or focus moving. Listen for it rather than counting it in state:
 
 ```ts
-import { addEffects, defineEffect, onEffect, transactionListeners, union } from "@editor-components/core";
+import { addEffects, defineEffect, onEffect, transactionListener, union } from "@editor-components/core";
 
 const cancelled = defineEffect<null>();
 const extension = union(
   onEffect(cancelled, (_, { view }) => onCancel(view)),
-  transactionListeners.of(({ startState, state }) => {
+  transactionListener.of(({ startState, state }) => {
     if (state.doc !== startState.doc) save(state.doc);
   }),
 );
 view.dispatch(addEffects(view.state.tr, cancelled.of(null)));
 ```
 
-`transactionListeners` is CodeMirror's `updateListener`: a listener hears each dispatch the view applies, once, in order, after the view has drawn it, as an update with the `transactions` it applied (the one dispatched and any a plugin appended), `startState` and `state`, and never one a command was only asked about. A view shown several states at once (React draws only the newest of those dispatched in one task) still tells of each.
+`transactionListener` is CodeMirror's `updateListener`: a listener hears each dispatch the view applies, once, in order, after the view has drawn it, as an update with the `transactions` it applied (the one dispatched and any a plugin appended), `startState` and `state`, and never one a command was only asked about. A view shown several states at once (React draws only the newest of those dispatched in one task) still tells of each.
 
 The view records what it applies where it applies it, so a plugin's `apply` only computes its value: core's `dispatchTransaction` does for a plain view, and `Editor.Root` for its own. A view whose state you keep yourself (react-prosemirror's `ProseMirror` with your `useState`) calls `recordTransactions(view, startState, applied)`, from `@editor-components/core/binding`, with what `applyTransaction` returned. A state the view was given any other way (`view.updateState`), or more dispatches before it draws than it keeps (a hundred), reach the listeners as one update with `gap: true`, no transactions, and the two states: what changed is in those, and nothing is lost silently.
 
@@ -115,7 +115,7 @@ Something that lives outside the view, such as a controller that drives the edit
 ```ts
 const listeners = new Set<(tr: Transaction) => void>();
 const controller = {
-  extension: transactionListeners.of(({ transactions }) => transactions.forEach((tr) => listeners.forEach((listener) => listener(tr)))),
+  extension: transactionListener.of(({ transactions }) => transactions.forEach((tr) => listeners.forEach((listener) => listener(tr)))),
   onEffect: <T>(type: EffectType<T>, fn: (value: T) => void) => {
     const hear = (tr: Transaction) => effectValues(tr, type).forEach(fn);
     listeners.add(hear);
@@ -130,7 +130,7 @@ const withController = union(extension, controller.extension);
 
 ## Dispatch filters
 
-A dispatch filter (`defineDispatchFilter`) is what a view dispatches in place of a transaction, highest priority first: a filter returns the transaction, another in its place (the suggest mode records an edit as a suggestion), or `null` to drop it, and the filters after never see a dropped one. `filterDispatch(state, tr)` runs them; `Editor.Root` and core's `dispatchTransaction` do on every dispatch, and a view whose state you keep yourself does before it applies one:
+The `dispatchFilter` facet holds what a view dispatches in place of a transaction, highest priority first: a filter returns the transaction, another in its place (the suggest mode records an edit as a suggestion), or `null` to drop it, and the filters after never see a dropped one. `filterDispatch(state, tr)` runs them; `Editor.Root` and core's `dispatchTransaction` do on every dispatch, and a view whose state you keep yourself does before it applies one:
 
 ```ts
 function dispatch(this: EditorView, tr: Transaction) {

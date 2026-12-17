@@ -1,4 +1,4 @@
-import { allowDocChange, definePlugin, type Extension, isRemoteTransaction, transactionListeners, union, ViewPlugin } from "@editor-components/core";
+import { allowDocChange, definePlugin, type Extension, isRemoteTransaction, transactionListener, union, ViewPlugin } from "@editor-components/core";
 import { changedRanges, skipHistory } from "@editor-components/core/internal";
 import { changedNodes } from "@editor-components/extensions/changes";
 import { isSafeURL } from "@editor-components/extensions/link";
@@ -130,7 +130,7 @@ export function defineLinkLookups(resolveLink: ResolveLink): Extension {
     definePlugin(new Plugin({ view: lookups.view })),
     // What this editor's own transactions wrote, never another peer's. Across a gap, whose changes
     // are unknown, every mention still without a title.
-    transactionListeners.of(({ view, transactions, state, gap }) => {
+    transactionListener.of(({ view, transactions, state, gap }) => {
       const ranges = gap ? [{ from: 0, to: state.doc.content.size }] : changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
       if (ranges.length) lookups.get(view)?.look(waiting(state.doc, ranges));
     }),

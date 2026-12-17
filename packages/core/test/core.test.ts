@@ -34,7 +34,7 @@ import {
   withPriority,
 } from "../src";
 import { filterDispatch } from "../src";
-import { nodeComponents } from "../src/internal";
+import { nodeComponents } from "../src";
 import { changedMapping, changedRanges, randomId, remoteEffect, remoteTransactions, textSlice } from "../src/internal";
 import { rebaseTransaction } from "../src/binding";
 import { mapEffects } from "../src/transaction";

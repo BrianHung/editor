@@ -7,7 +7,7 @@ import {
   isRemoteTransaction,
   Priority,
   type Effect,
-  transactionListeners,
+  transactionListener,
   type TransactionUpdate,
   union,
   ViewPlugin,
@@ -342,5 +342,5 @@ const followEdits = (update: TransactionUpdate) => handles.get(update.view)?.fol
  * `defineBlockActions`. `useBlockHandle` in `/react` reads it.
  */
 export function defineBlockHandle() {
-  return union(definePlugin(plugin), transactionListeners.of(followEdits), openBlockMenu.keymap);
+  return union(definePlugin(plugin), transactionListener.of(followEdits), openBlockMenu.keymap);
 }

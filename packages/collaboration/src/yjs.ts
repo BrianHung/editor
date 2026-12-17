@@ -1,5 +1,5 @@
 import { definePlugin, type Extension, facetValue, union } from "@editor-components/core";
-import { keptPositions, positionFinders, skipHistory } from "@editor-components/core/internal";
+import { keptPositions, positionFinder, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
 import {
@@ -222,7 +222,7 @@ export function defineYjsPositions(): Extension {
   return union(
     // After the binding's own view, which has written the document to Yjs by then.
     definePlugin(() => new Plugin({ view: (view) => (keep(view.state), { update: (view) => keep(view.state) }) })),
-    positionFinders.of((tr) => {
+    positionFinder.of((tr) => {
       const record = kept.get(tr.before);
       if (!record || tr.getMeta(ySyncPluginKey)?.isChangeOrigin !== true) return null;
       const { binding, positions } = record;

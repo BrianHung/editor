@@ -7,7 +7,7 @@ import {
   type Extension,
   isRemoteTransaction,
   Priority,
-  transactionListeners,
+  transactionListener,
   union,
   ViewPlugin,
   withPriority,
@@ -217,7 +217,7 @@ export function defineAutomergeCursors({ handle, path, adapter, presence, user, 
   const publish = new Plugin({ view: publishers.view });
   // Sent again after each edit made here, though an Automerge cursor doesn't move as text is typed
   // before it, so others see this person typing. Another peer's edits only move it.
-  const published = transactionListeners.of(({ view, transactions, startState, state }) => {
+  const published = transactionListener.of(({ view, transactions, startState, state }) => {
     const typed = transactions.some((tr) => tr.docChanged && !skipsHistory(tr) && !isRemoteTransaction(tr, state));
     if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) publishers.get(view)?.publish(typed);
   });

@@ -423,7 +423,7 @@ No package's API changes. The registry gains the app recreations as blocks, and 
 The API has two layers. On top are the features, each a function returning an `Extension`, and the
 presets (`sendOnEnter()`). Under them are the primitives, spelled as CodeMirror spells them:
 `Facet.define()`, `Effect.define()`, `Compartment.define()`, and a facet's `.of(value)` for every
-built-in extension point (`nodeSpecs.of`, `markSpecs.of`). `defineFacet`, `defineEffect`,
+built-in extension point (`plugins.of`, `keymap.of`, `inputRule.of`, `nodeSpecs.of`, `markSpecs.of`). The friendly layer (`definePlugin`, `defineKeymap` and the presets) sits on those `.of` calls. `defineFacet`, `defineEffect`,
 `defineCommand` and `defineCompartment` remain for now; the naming pass removes them. Helpers that
 only the sibling packages share moved to `@editor-components/core/internal`, which is not API.
 `attrsReader` and `AttrsOf` stay: they give typed reads of a node's attributes without a cast, on
@@ -433,7 +433,8 @@ purpose.
 |---|---|---|---|
 | core | `Effect`, `EffectType` interfaces; `SetEffectType` and `set: true` | `Effect`, `EffectType` classes, `Effect.define(spec)` | CodeMirror's `StateEffect`/`StateEffectType`: a type and its values, nothing else. A last-wins read is `effectValues(tr, type).at(-1)`. |
 | core | `effectOf(tr, type)` | `effectValues(tr, type).at(-1)` | One reader of an effect's values. |
-| core | `facets.plugins`, `facets.keymap`, `facets.nodeViews`, `facets.dispatchFilters`, `facets.blockMarks`, `facets.nodeAttrs` | `definePlugin`, `defineKeymap`, `defineNodeViews`, `defineDispatchFilter`, `defineBlockMarks`, `defineNodeAttr`; the facets in `/internal` | One way in per extension point; the facet object was a second. |
+| core | the `facets` object: `facets.plugins`, `facets.keymaps`, `facets.inputRules`, `facets.nodeViews`, `facets.dispatchFilters`, `facets.blockMarks`, `facets.nodeAttrs`, `facets.nodes`, `facets.marks`, `facets.nodeComponents`, `facets.markComponents` | the facets themselves, exported: `plugins`, `keymap`, `inputRule`, `nodeViews`, `dispatchFilter`, `blockMarks`, `nodeAttr`, `nodeSpecs`, `markSpecs`, `nodeComponents`, `markComponents` | Every contribution is `facet.of(...)`, as in CodeMirror; a facet is named for one input (naming R12). `definePlugin` and the other `define*` helpers are the friendly layer on top, until the naming pass. |
+| core | `transactionListeners`, `positionFinders` | `transactionListener`, `positionFinder` | Named for one input (R12). |
 | core | `command.bind(keys)` | `command.keys(keys)` | A command is a function; `.bind` hid `Function.prototype.bind` (naming R10). |
 | core | `new Compartment()` | `Compartment.define(name)` | Every primitive is `X.define`, named for debugging (naming R6). |
 | core | `new ViewPlugin(create)` | `ViewPlugin.define(create)` | CodeMirror's `ViewPlugin.define`; the constructor is private. |
@@ -443,7 +444,7 @@ purpose.
 | core | `StateLike` | `EditorState` | `isActive`, `keysOf` and `isInside` take the state. |
 | core | `wrapIn` | removed | `toggleWrap` is the command; prosemirror-commands' `wrapIn` for the rest. |
 | core | `AttrType` | not exported | An implementation type of `AttrsOf`. |
-| core | `effectsIn`, `isAllowedDocChange`, `changedMapping`, `changedRanges`, `mapPos`, `mapPosOrNull`, `historyTransactions`, `isUndoRedo`, `imeCompositionOf`, `setUndoGroup`, `skipHistory`, `skipsHistory`, `undoGroupOf`, `remoteEffect`, `remoteTransactions`, `positionFinders`, `positionFinderOf`, `keptPositions`, `KeptPosition`, `isComposing`, `watchCompositions`, `isDOMNode`, `addAttrs`, `leafText`, `pasteOneLine`, `textSlice`, `randomId`, `editorError`, `EditorErrorOptions`, `logWarning` | `@editor-components/core/internal` | Shared between the packages, not by apps. Core's root entry went from 96 runtime exports to 67. |
+| core | `effectsIn`, `isAllowedDocChange`, `changedMapping`, `changedRanges`, `mapPos`, `mapPosOrNull`, `historyTransactions`, `isUndoRedo`, `imeCompositionOf`, `setUndoGroup`, `skipHistory`, `skipsHistory`, `undoGroupOf`, `remoteEffect`, `remoteTransactions`, `positionFinders`, `positionFinderOf`, `keptPositions`, `KeptPosition`, `isComposing`, `watchCompositions`, `isDOMNode`, `addAttrs`, `leafText`, `pasteOneLine`, `textSlice`, `randomId`, `editorError`, `EditorErrorOptions`, `logWarning` | `@editor-components/core/internal` | Shared between the packages, not by apps. Not API. |
 | core | `Extension<never, never>` | `Extension` | The names default to none. |
 | media | `upload.ts`, `uploads.ts`, `uploader.ts`, `state.ts`, `presence.ts`, `placeholder.ts` | `upload.ts` | One feature, one module. |
 | (repo) | `check-length`: 400-line file budget | 1200-line smell check | A module is as long as its feature is cohesive, as prosemirror-view's `input.ts`. |

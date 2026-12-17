@@ -6,12 +6,17 @@ import { InputRule } from "prosemirror-inputrules";
 import { Mappable } from "prosemirror-transform";
 import { toggleMark as toggleMark$1 } from "prosemirror-commands";
 type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);
+declare const plugins: Facet<PluginSource, readonly PluginSource[]>;
+declare const nodeViews: Facet<Readonly<Record<string, NodeViewConstructor>>, readonly Readonly<Record<string, NodeViewConstructor>>[]>;
+declare const dispatchFilter: Facet<(tr: Transaction, state: EditorState) => Transaction | null, readonly ((tr: Transaction, state: EditorState) => Transaction | null)[]>;
+declare const blockMarks: Facet<readonly string[], readonly string[]>;
 interface NodeAttrSpec extends AttributeSpec {
     type: string | ((type: NodeType) => boolean);
     attr: string;
     toDOM?: string | ((value: unknown) => Record<string, string> | null | undefined) | undefined;
     parseDOM?: ((dom: HTMLElement) => unknown) | undefined;
 }
+declare const nodeAttr: Facet<NodeAttrSpec, readonly NodeAttrSpec[]>;
 declare const nodeSpecs: Facet<{
     name: string;
     spec: NodeSpec;
@@ -34,6 +39,20 @@ type NodeComponent = ComponentTypes extends {
 type MarkComponent = ComponentTypes extends {
     mark: infer C;
 } ? C : unknown;
+declare const nodeComponents: Facet<{
+    name: string;
+    component: NodeComponent;
+}, readonly {
+    name: string;
+    component: NodeComponent;
+}[]>;
+declare const markComponents: Facet<{
+    name: string;
+    component: MarkComponent;
+}, readonly {
+    name: string;
+    component: MarkComponent;
+}[]>;
 declare const definePlugin: (plugin: PluginSource) => Extension;
 declare const defineKeymap: (keys: KeyBindings | ((ctx: ExtensionContext) => KeyBindings)) => Extension;
 declare const defineNodeViews: (views: Readonly<Record<string, NodeViewConstructor>>) => Extension;
@@ -120,6 +139,8 @@ declare function combineConfig<Options extends object, const Defaults extends {
 }>(inputs: readonly Options[], defaults: Defaults): CombinedConfig<Options, Defaults>;
 declare function facetValue<I, O>(state: EditorState, facet: Facet<I, O>): O;
 type KeyBindings = Readonly<Record<string, Command | null>>;
+declare const keymap: Facet<Readonly<Record<string, Command | null>> | ((ctx: ExtensionContext) => KeyBindings), readonly (Readonly<Record<string, Command | null>> | ((ctx: ExtensionContext) => KeyBindings))[]>;
+declare const inputRule: Facet<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]), readonly (InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]))[]>;
 declare const defineInputRule: (rules: InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[])) => Extension;
 interface EffectSpec<T> {
     map?(value: T, mapping: Mappable): T | undefined;
@@ -153,7 +174,7 @@ interface TransactionUpdate {
     readonly gap: boolean;
 }
 type TransactionListener = (update: TransactionUpdate) => void;
-declare const transactionListeners: Facet<TransactionListener, readonly TransactionListener[]>;
+declare const transactionListener: Facet<TransactionListener, readonly TransactionListener[]>;
 declare function onEffect<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): Extension;
 declare function addTransactionListener(view: EditorView, listener: TransactionListener): () => void;
 declare function filterDispatch(state: EditorState, tr: Transaction): Transaction | null;
@@ -250,7 +271,7 @@ type AttrsOf<A> = {
 declare function attrsReader<const A extends Readonly<Record<string, AttributeSpec>>>(_attrs: A): (of: {
     readonly attrs: Attrs;
 }) => AttrsOf<A>;
-export { type AttrsOf, type CombinedConfig, type CommandOptions, Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type DiagnosticCode, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type EffectSpec, EffectType, type Extension, type ExtensionContext, Facet, type FacetConfig, type Filled, type GetHTMLOptions, type InsertParagraphOptions, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveExtensionOptions, type ResolvedExtension, type SpecMap, type TransactionListener, type TransactionUpdate, ViewPlugin, addEffects, addTransactionListener, allowDocChange, ariaKeyShortcuts, attrsReader, clearFormatting, combineConfig, createState, defineBlockMarks, defineCommand, defineCompartment, defineDispatchFilter, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchTransaction, effectValues, enter, facetValue, filterDispatch, getHTML, getText, indent, insertNode, insertParagraph, isActive, isComposingKey, isDOMElement, isEditable, isEditorError, isInCode, isRemoteTransaction, keysOf, markSpecs, modeOf, nodeSpecs, onEffect, outdent, parseContent, redo, resolveExtension, sequence, setBlockType, setContent, setMode, toggleBlockType, toggleMark, toggleWrap, transactionListeners, undo, union, withPriority };
+export { type AttrsOf, type CombinedConfig, type CommandOptions, Compartment, type ComponentTypes, type Components, type Content, type CreateStateOptions, type DiagnosticCode, type EditorDiagnostic, type EditorError, type EditorMode, Effect, type EffectSpec, EffectType, type Extension, type ExtensionContext, Facet, type FacetConfig, type Filled, type GetHTMLOptions, type InsertParagraphOptions, type KeyBindings, type MarkComponent, type MarksOf, type ModeOptions, type NamedCommand, type NodeAttrSpec, type NodeComponent, type NodesOf, type PluginSource, Priority, type ResolveExtensionOptions, type ResolvedExtension, type SpecMap, type TransactionListener, type TransactionUpdate, ViewPlugin, addEffects, addTransactionListener, allowDocChange, ariaKeyShortcuts, attrsReader, blockMarks, clearFormatting, combineConfig, createState, defineBlockMarks, defineCommand, defineCompartment, defineDispatchFilter, defineEffect, defineFacet, defineInputRule, defineKeymap, defineMarks, defineMode, defineNodeAttr, defineNodeViews, defineNodes, definePlugin, deleteBackward, deleteForward, dispatchFilter, dispatchTransaction, effectValues, enter, facetValue, filterDispatch, getHTML, getText, indent, inputRule, insertNode, insertParagraph, isActive, isComposingKey, isDOMElement, isEditable, isEditorError, isInCode, isRemoteTransaction, keymap, keysOf, markComponents, markSpecs, modeOf, nodeAttr, nodeComponents, nodeSpecs, nodeViews, onEffect, outdent, parseContent, plugins, redo, resolveExtension, sequence, setBlockType, setContent, setMode, toggleBlockType, toggleMark, toggleWrap, transactionListener, undo, union, withPriority };
 
 // ./binding
 import { Transaction, Selection, EditorState } from "prosemirror-state";
@@ -266,15 +287,10 @@ declare function readMutations(view: EditorView, mutations: readonly MutationRec
 export { carryOver, copyMeta, readMutations, rebaseTransaction, recordTransactions };
 
 // ./internal
-import { Schema, AttributeSpec, NodeType, DOMOutputSpec, Node as Node$1, Slice } from "prosemirror-model";
-import { Command, Transaction, EditorState, Plugin } from "prosemirror-state";
-import { NodeViewConstructor, EditorView } from "prosemirror-view";
-import { InputRule } from "prosemirror-inputrules";
+import { Transaction, EditorState } from "prosemirror-state";
 import { Mappable, Mapping } from "prosemirror-transform";
-interface ExtensionContext {
-    schema: Schema;
-    facet<I, O>(facet: Facet<I, O>): O;
-}
+import { EditorView } from "prosemirror-view";
+import { DOMOutputSpec, Node as Node$1, Slice, Schema } from "prosemirror-model";
 declare const names: unique symbol;
 interface Extension<Nodes extends string = never, Marks extends string = never> {
     readonly [names]?: {
@@ -290,43 +306,6 @@ declare class Facet<I, O = readonly I[]> {
     static define<I, O = readonly I[]>(config?: FacetConfig<I, O>): Facet<I, O>;
     of(value: I): Extension;
 }
-type KeyBindings = Readonly<Record<string, Command | null>>;
-declare const keymap: Facet<Readonly<Record<string, Command | null>> | ((ctx: ExtensionContext) => KeyBindings), readonly (Readonly<Record<string, Command | null>> | ((ctx: ExtensionContext) => KeyBindings))[]>;
-type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext) => Plugin | readonly Plugin[]);
-declare const plugins: Facet<PluginSource, readonly PluginSource[]>;
-declare const nodeViews: Facet<Readonly<Record<string, NodeViewConstructor>>, readonly Readonly<Record<string, NodeViewConstructor>>[]>;
-declare const dispatchFilters: Facet<(tr: Transaction, state: EditorState) => Transaction | null, readonly ((tr: Transaction, state: EditorState) => Transaction | null)[]>;
-declare const blockMarks: Facet<readonly string[], readonly string[]>;
-interface NodeAttrSpec extends AttributeSpec {
-    type: string | ((type: NodeType) => boolean);
-    attr: string;
-    toDOM?: string | ((value: unknown) => Record<string, string> | null | undefined) | undefined;
-    parseDOM?: ((dom: HTMLElement) => unknown) | undefined;
-}
-declare const nodeAttrs: Facet<NodeAttrSpec, readonly NodeAttrSpec[]>;
-interface ComponentTypes {
-}
-type NodeComponent = ComponentTypes extends {
-    node: infer C;
-} ? C : unknown;
-type MarkComponent = ComponentTypes extends {
-    mark: infer C;
-} ? C : unknown;
-declare const nodeComponents: Facet<{
-    name: string;
-    component: NodeComponent;
-}, readonly {
-    name: string;
-    component: NodeComponent;
-}[]>;
-declare const markComponents: Facet<{
-    name: string;
-    component: MarkComponent;
-}, readonly {
-    name: string;
-    component: MarkComponent;
-}[]>;
-declare const inputRules: Facet<InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]), readonly (InputRule | readonly InputRule[] | ((ctx: ExtensionContext) => InputRule | readonly InputRule[]))[]>;
 interface EffectSpec<T> {
     map?(value: T, mapping: Mappable): T | undefined;
 }
@@ -348,7 +327,7 @@ interface KeptPosition {
     assoc: -1 | 1;
 }
 declare const keptPositions: Facet<(state: EditorState) => readonly KeptPosition[], readonly ((state: EditorState) => readonly KeptPosition[])[]>;
-declare const positionFinders: Facet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null, readonly ((tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null)[]>;
+declare const positionFinder: Facet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null, readonly ((tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null)[]>;
 declare function positionFinderOf(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null;
 declare const historyTransactions: Facet<(tr: Transaction) => boolean, readonly ((tr: Transaction) => boolean)[]>;
 declare function isUndoRedo(tr: Transaction, state: EditorState): boolean;
@@ -385,4 +364,4 @@ interface EditorErrorOptions {
 }
 declare function editorError(code: DiagnosticCode, message: string, { kind, cause }?: EditorErrorOptions): EditorError;
 declare function logWarning(code: DiagnosticCode, message: string): void;
-export { type EditorErrorOptions, type KeptPosition, addAttrs, blockMarks, changedMapping, changedRanges, dispatchFilters, editorError, effectsIn, historyTransactions, imeCompositionOf, inputRules, isAllowedDocChange, isComposing, isDOMNode, isUndoRedo, keptPositions, keymap, leafText, logWarning, mapPos, mapPosOrNull, markComponents, nodeAttrs, nodeComponents, nodeViews, pasteOneLine, plugins, positionFinderOf, positionFinders, randomId, remoteEffect, remoteTransactions, setUndoGroup, skipHistory, skipsHistory, textSlice, undoGroupOf, watchCompositions };
+export { type EditorErrorOptions, type KeptPosition, addAttrs, changedMapping, changedRanges, editorError, effectsIn, historyTransactions, imeCompositionOf, isAllowedDocChange, isComposing, isDOMNode, isUndoRedo, keptPositions, leafText, logWarning, mapPos, mapPosOrNull, pasteOneLine, positionFinder, positionFinderOf, randomId, remoteEffect, remoteTransactions, setUndoGroup, skipHistory, skipsHistory, textSlice, undoGroupOf, watchCompositions };

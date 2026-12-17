@@ -1,4 +1,4 @@
-export type { KeyBindings } from "./facet";
+export { type KeyBindings, keymap } from "./facet";
 export { Compartment, defineCompartment } from "./config";
 export {
   type CombinedConfig,
@@ -26,15 +26,22 @@ export {
   defineNodes,
   defineNodeViews,
   definePlugin,
+  blockMarks,
+  dispatchFilter,
+  markComponents,
   markSpecs,
+  nodeAttr,
+  nodeComponents,
   nodeSpecs,
+  nodeViews,
+  plugins,
   type MarkComponent,
   type NodeAttrSpec,
   type NodeComponent,
   type PluginSource,
   type SpecMap,
 } from "./config";
-export { defineInputRule } from "./input-rules";
+export { defineInputRule, inputRule } from "./input-rules";
 export { addEffects, defineEffect, Effect, type EffectSpec, EffectType, effectValues } from "./transaction";
 export {
   addTransactionListener,
@@ -43,7 +50,7 @@ export {
   onEffect,
   type TransactionListener,
   type TransactionUpdate,
-  transactionListeners,
+  transactionListener,
 } from "./view";
 export { type EditorMode, defineMode, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
 export { type Content, getHTML, type GetHTMLOptions, getText, parseContent } from "./content";

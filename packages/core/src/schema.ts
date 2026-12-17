@@ -1,5 +1,5 @@
 import { type DOMOutputSpec, type MarkSpec, type Node, type NodeSpec, Schema, type TagParseRule } from "prosemirror-model";
-import { blockMarks, markSpecs, type NodeAttrSpec, nodeAttrs, nodeSpecs } from "./config";
+import { blockMarks, markSpecs, type NodeAttrSpec, nodeAttr, nodeSpecs } from "./config";
 import { isDOMElement } from "./dom";
 import { type Facet, isInput, type Part } from "./facet";
 import { editorError } from "./diagnostic";
@@ -18,7 +18,7 @@ export function assertIn(schema: Schema, groups: Map<Facet<unknown, unknown>, Pa
   };
   for (const { name } of valuesOf(groups, nodeSpecs)) if (!schema.nodes[name]) fail(name);
   for (const { name } of valuesOf(groups, markSpecs)) if (!schema.marks[name]) fail(name);
-  for (const { type, attr } of valuesOf(groups, nodeAttrs)) {
+  for (const { type, attr } of valuesOf(groups, nodeAttr)) {
     if (typeof type === "string" && type !== "*" && !(attr in (schema.nodes[type]?.spec.attrs ?? {}))) fail(`${type}.${attr}`);
     if (typeof type === "function" && Object.values(schema.nodes).some((t) => type(t) && !(attr in (t.spec.attrs ?? {})))) fail(`(node test).${attr}`);
   }
@@ -38,7 +38,7 @@ export function schemaOf(groups: Map<Facet<unknown, unknown>, Part[]>): Schema {
     marks.set(name, spec);
   }
   excludeOnlyPresent(marks);
-  const attrs = valuesOf(groups, nodeAttrs);
+  const attrs = valuesOf(groups, nodeAttr);
   if (!nodes.has("doc"))
     throw editorError("core/no-doc-node", "No `doc` node: add defineDoc() from @editor-components/extensions, or a `doc` in defineNodes().");
   if (!nodes.has("text"))

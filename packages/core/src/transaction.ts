@@ -216,7 +216,7 @@ export interface KeptPosition {
 
 /**
  * The positions a plugin needs found exactly after another peer's change, in `state`: a comment's
- * ends, say. A binding that can follow them (`positionFinders`) keeps them before the change comes.
+ * ends, say. A binding that can follow them (`positionFinder`) keeps them before the change comes.
  */
 export const keptPositions = defineFacet<(state: EditorState) => readonly KeptPosition[]>({ name: "keptPositions" });
 
@@ -226,13 +226,13 @@ export const keptPositions = defineFacet<(state: EditorState) => readonly KeptPo
  * repeated character it can't tell which one was typed. Given the change, it answers where a kept
  * position went, or null for one it doesn't know.
  */
-export const positionFinders = defineFacet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null>({
-  name: "positionFinders",
+export const positionFinder = defineFacet<(tr: Transaction, state: EditorState) => ((pos: number, assoc: -1 | 1) => number | null) | null>({
+  name: "positionFinder",
 });
 
-/** How a binding finds positions again after `tr`, another peer's change, or null when none follows it (`positionFinders`). */
+/** How a binding finds positions again after `tr`, another peer's change, or null when none follows it (`positionFinder`). */
 export function positionFinderOf(tr: Transaction, state: EditorState): ((pos: number, assoc: -1 | 1) => number | null) | null {
-  for (const find of facetValue(state, positionFinders)) {
+  for (const find of facetValue(state, positionFinder)) {
     const found = find(tr, state);
     if (found) return found;
   }

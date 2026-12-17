@@ -1,12 +1,4 @@
-import {
-  addEffects,
-  defineEffect,
-  effectValues,
-  isRemoteTransaction,
-  type Effect,
-  transactionListeners,
-  type TransactionUpdate,
-} from "@editor-components/core";
+import { addEffects, defineEffect, effectValues, isRemoteTransaction, type Effect, transactionListener, type TransactionUpdate } from "@editor-components/core";
 import { changedMapping, effectsIn, isUndoRedo, type KeptPosition, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -227,7 +219,7 @@ function changedHere({ transactions, startState, state }: TransactionUpdate): bo
 
 /** `onChange`, told of each dispatch that changed the anchors here. */
 export const commentsListener = ({ onChange }: CommentsOptions = {}) =>
-  transactionListeners.of((update) => {
+  transactionListener.of((update) => {
     if (onChange && changedHere(update)) onChange(commentsOf(update.state).comments);
   });
 

@@ -25,7 +25,7 @@ CSS tokens for the style, and components you copy into your project and own.
      `EditorState`.
    - A mode (`defineMode`: edit, suggest, comment or view) in a compartment, enforced by one
      `filterTransaction`, as CodeMirror's `readOnly` facet with its transaction filter.
-   - Effects (`defineEffect`) and listeners (`transactionListeners`) as CodeMirror has them. An
+   - Effects (`defineEffect`) and listeners (`transactionListener`) as CodeMirror has them. An
      effect that holds a position has a `map`, as `StateEffect.define({ map })` does, so it moves
      when its transaction is applied after other changes. Listeners hear what a view applied, which
      the view records where it dispatches (`dispatchTransaction`, `recordTransactions`), so a plugin's

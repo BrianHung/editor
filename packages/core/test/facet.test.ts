@@ -17,7 +17,7 @@ import {
   union,
   withPriority,
 } from "../src";
-import { keymap } from "../src/internal";
+import { keymap } from "../src";
 
 const base = defineNodes({ doc: { content: "paragraph+" }, paragraph: { content: "text*", toDOM: () => ["p", 0] }, text: {} });
 

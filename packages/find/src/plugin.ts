@@ -1,4 +1,4 @@
-import { addEffects, defineEffect, effectValues, isEditable, isRemoteTransaction, transactionListeners } from "@editor-components/core";
+import { addEffects, defineEffect, effectValues, isEditable, isRemoteTransaction, transactionListener } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
@@ -150,7 +150,7 @@ export function findPlugin(): Plugin<PluginState> {
 }
 
 /** While the find bar has focus, bring a match this editor selected into view. A peer's edit only maps the selection. */
-export const revealSelectedMatch = transactionListeners.of(({ view, transactions, startState, state }) => {
+export const revealSelectedMatch = transactionListener.of(({ view, transactions, startState, state }) => {
   if (!key.getState(state)?.open || view.hasFocus() || state.selection.eq(startState.selection)) return;
   if (transactions.some((tr) => tr.selectionSet && !isRemoteTransaction(tr, startState))) reveal(view.dom.querySelector(".ProseMirror-active-search-match"));
 });

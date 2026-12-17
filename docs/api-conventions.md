@@ -296,7 +296,7 @@ onEffect(cancelled, (_, { view }) => handlersOf(view).onCancel?.());
 useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
 ```
 
-- **One mechanism, after CodeMirror's.** `transactionListeners` is core's one listener facet, as
+- **One mechanism, after CodeMirror's.** `transactionListener` is core's one listener facet, as
   `EditorView.updateListener` is CodeMirror's: each listener gets a `TransactionUpdate`
   (`{ view, transactions, startState, state, gap }`) for every dispatch the view applies, its
   appended transactions included, once each, in order, after the view has drawn it. `onEffect(type,

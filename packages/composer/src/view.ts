@@ -1,4 +1,4 @@
-import { addEffects, transactionListeners, type TransactionUpdate, ViewPlugin } from "@editor-components/core";
+import { addEffects, transactionListener, type TransactionUpdate, ViewPlugin } from "@editor-components/core";
 import { effectsIn } from "@editor-components/core/internal";
 import type { MediaUploadProgress } from "@editor-components/media";
 import { Plugin, type Transaction } from "prosemirror-state";
@@ -182,7 +182,7 @@ const composers = ViewPlugin.define((view) => new ComposerView(view));
 export const composerViewOf = (view: EditorView): ComposerView | null => composers.get(view);
 
 /** Each view's `ComposerView` hears what its view applies. */
-export const composerListener = transactionListeners.of((update) => composerViewOf(update.view)?.heard(update));
+export const composerListener = transactionListener.of((update) => composerViewOf(update.view)?.heard(update));
 
 /** The files of the tray of the box in `view`, with their previews: a store to subscribe to; null without a composer. */
 export const attachmentFilesOf = (view: EditorView): AttachmentFiles | null => composerViewOf(view)?.files ?? null;

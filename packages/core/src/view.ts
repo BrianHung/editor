@@ -2,7 +2,7 @@ import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction 
 import type { EditorView } from "prosemirror-view";
 import { editorError } from "./diagnostic";
 import { defineFacet, type Extension, facetValue } from "./facet";
-import { dispatchFilters } from "./config";
+import { dispatchFilter } from "./config";
 import { type EffectType, effectValues, historyComposition } from "./transaction";
 
 /** One editor's instance, the state it last saw, and how many of the plugin's views hold it. */
@@ -109,11 +109,11 @@ export interface TransactionUpdate {
 export type TransactionListener = (update: TransactionUpdate) => void;
 
 /** Listeners told of each dispatch a view shows, after it draws it, as CodeMirror's `EditorView.updateListener`. */
-export const transactionListeners = defineFacet<TransactionListener>({ name: "transactionListeners" });
+export const transactionListener = defineFacet<TransactionListener>({ name: "transactionListener" });
 
 /** A listener for each value of `type` a view's transactions carry. */
 export function onEffect<T>(type: EffectType<T>, listener: (value: T, update: TransactionUpdate) => void): Extension {
-  return transactionListeners.of((update) => {
+  return transactionListener.of((update) => {
     for (const tr of update.transactions) for (const value of effectValues(tr, type)) listener(value, update);
   });
 }
@@ -182,7 +182,7 @@ class TransactionLog implements PluginView {
     this.log = this.log.slice(shown + 1);
     const updates: TransactionUpdate[] = pending.map(({ transactions, startState, state }) => ({ view, transactions, startState, state, gap: false }));
     if (reached !== since) updates.unshift({ view, transactions: [], startState: last, state: pending[0]?.startState ?? now, gap: true });
-    const listeners = [...facetValue(now, transactionListeners), ...this.added];
+    const listeners = [...facetValue(now, transactionListener), ...this.added];
     for (const update of updates)
       for (const listener of listeners) {
         try {
@@ -237,7 +237,7 @@ export function addTransactionListener(view: EditorView, listener: TransactionLi
 /** `tr` through each dispatch filter, highest priority first, or null when one drops it. */
 export function filterDispatch(state: EditorState, tr: Transaction): Transaction | null {
   let next: Transaction | null = tr;
-  for (const filter of facetValue(state, dispatchFilters)) {
+  for (const filter of facetValue(state, dispatchFilter)) {
     next = filter(next, state);
     if (!next) return null;
   }

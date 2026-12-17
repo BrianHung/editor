@@ -1,4 +1,4 @@
-import { addEffects, allowDocChange, facetValue, isRemoteTransaction, transactionListeners, ViewPlugin } from "@editor-components/core";
+import { addEffects, allowDocChange, facetValue, isRemoteTransaction, transactionListener, ViewPlugin } from "@editor-components/core";
 import { changedMapping, changedRanges, effectsIn, skipHistory } from "@editor-components/core/internal";
 import { changedNodes } from "@editor-components/extensions/changes";
 import type { Node } from "prosemirror-model";
@@ -152,7 +152,7 @@ function apply(tr: Transaction, prev: MediaState, state: EditorState): MediaStat
  * A source put in here (a link, pasted HTML) without its shape is measured, here only: an event
  * each transaction that brings one in starts, not a queue in the plugin's state.
  */
-export const measureMedia = transactionListeners.of(({ transactions, state, view }) => {
+export const measureMedia = transactionListener.of(({ transactions, state, view }) => {
   const ranges = changedRanges(transactions, (tr) => !isRemoteTransaction(tr, state));
   const media = mediaViews.get(view);
   if (!ranges.length || !media) return;
