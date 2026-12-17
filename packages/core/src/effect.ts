@@ -47,7 +47,7 @@ export function defineEffect<T = null>(spec: StateEffectSpec<T> = {}): StateEffe
   return new StateEffectType(spec);
 }
 
-/** @internal `effects`, each mapped through `mapping`, without those it deletes. */
+/** `effects`, each mapped through `mapping`, without those it deletes. */
 export function mapEffects(effects: readonly StateEffect<unknown>[], mapping: Mappable): StateEffect<unknown>[] {
   const result: StateEffect<unknown>[] = [];
   for (const effect of effects) {
@@ -71,7 +71,7 @@ export function effectValues<T>(tr: Transaction, type: StateEffectType<T>): T[] 
   return values;
 }
 
-/** @internal Replace the effects `tr` carries. */
+/** Replace the effects `tr` carries. */
 export const setEffects = (tr: Transaction, effects: readonly StateEffect<unknown>[]): Transaction =>
   tr.setMeta(effectsKey, effects.length ? effects : undefined);
 

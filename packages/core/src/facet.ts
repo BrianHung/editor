@@ -31,13 +31,13 @@ export type NodesOf<E> = E extends { readonly [names]?: { names(nodes: infer N e
 /** The mark names an extension defines. */
 export type MarksOf<E> = E extends { readonly [names]?: { names(nodes: string, marks: infer M extends string): void } } ? M : never;
 
-/** @internal An input to a facet, the unit an extension is made of. */
+/** An input to a facet, the unit an extension is made of. */
 export interface Part {
   readonly facet: Facet<unknown, unknown>;
   readonly value: unknown;
 }
 
-/** @internal An extension's contents, kept in a WeakMap so its type stays opaque. */
+/** An extension's contents, kept in a WeakMap so its type stays opaque. */
 export interface ExtensionNode {
   readonly parts: readonly Part[] | null;
   readonly children: readonly Extension[] | null;
@@ -48,14 +48,12 @@ export interface ExtensionNode {
 
 const contents = new WeakMap<Extension, ExtensionNode>();
 
-/** @internal */
 export function makeExtension<Nodes extends string = never, Marks extends string = never>(node: ExtensionNode): Extension<Nodes, Marks> {
   const extension: Extension<Nodes, Marks> = Object.freeze({});
   contents.set(extension, node);
   return extension;
 }
 
-/** @internal */
 export function nodeOf(extension: Extension): ExtensionNode {
   const node = contents.get(extension);
   if (!node) throw editorError("core/not-an-extension", "Not an extension: make one with facet.of(), a define* function or union().", { kind: TypeError });
@@ -122,10 +120,10 @@ export function defineFacet<I, O = readonly I[]>(config: FacetConfig<I, O> = {})
 // Without `combine`, `O` is the array of inputs, which a type parameter's default can't promise.
 const inputsAsOutput = <I, O>(inputs: readonly I[]): O => inputs as unknown as O;
 
-/** @internal A value `facet`'s `combine` made, as its output type. */
+/** A value `facet`'s `combine` made, as its output type. */
 export const outputOf = <I, O>(_facet: Facet<I, O>, value: unknown): O => value as O;
 
-/** @internal Whether a part is an input to `facet`. */
+/** Whether a part is an input to `facet`. */
 export const isInput = <I>(part: Part, facet: Facet<I, unknown>): part is Part & { value: I } => part.facet === facet;
 
 /** Options with every one set, as a facet's `combine` gives them back. */
@@ -155,10 +153,10 @@ export function combineConfig<Options extends object, const Defaults extends { r
   return combined as CombinedConfig<Options, Defaults>;
 }
 
-/** @internal Two lists of the same items, in the same order. */
+/** Two lists of the same items, in the same order. */
 export const sameItems = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-/** @internal Facet inputs grouped by facet, in the order given. */
+/** Facet inputs grouped by facet, in the order given. */
 export function byFacet(parts: readonly Part[]): Map<Facet<unknown, unknown>, Part[]> {
   const out = new Map<Facet<unknown, unknown>, Part[]>();
   for (const part of parts) {
@@ -169,7 +167,7 @@ export function byFacet(parts: readonly Part[]): Map<Facet<unknown, unknown>, Pa
   return out;
 }
 
-/** @internal One configuration: its facets' values, and what it was resolved from. */
+/** One configuration: its facets' values, and what it was resolved from. */
 export interface Built {
   /** The plugin that marks a state as made from this configuration. */
   plugin: Plugin;
@@ -184,7 +182,7 @@ export interface Built {
   made: Made;
 }
 
-/** @internal What transactions swapped into a configuration's compartments, and the facet values that gives. */
+/** What transactions swapped into a configuration's compartments, and the facet values that gives. */
 export interface Swapped {
   built: Built;
   contents: ReadonlyMap<Compartment, Extension>;
@@ -195,7 +193,7 @@ const swappedKey = new PluginKey<Swapped | null>("swapped");
 const builtOf = new WeakMap<Plugin, Built>();
 
 /**
- * @internal A configuration, marked by a plugin of its own that every state made from it holds. A
+ * A configuration, marked by a plugin of its own that every state made from it holds. A
  * new configuration gets a new plugin, so `state.reconfigure` never mistakes it for the old one.
  */
 export function configuration(
@@ -219,7 +217,7 @@ export function configuration(
 /** The configuration of each list of plugins, which every state of a configuration shares. */
 const located = new WeakMap<readonly Plugin[], Built | null>();
 
-/** @internal The configuration `state` was made from. */
+/** The configuration `state` was made from. */
 export function locate(state: EditorState): Built | null {
   let built = located.get(state.plugins);
   if (built === undefined) {
@@ -243,7 +241,7 @@ function swappedIn(state: EditorState): Swapped | null {
 
 const noContents: ReadonlyMap<Compartment, Extension> = new Map();
 
-/** @internal What each compartment of `state`'s configuration holds, swaps included. */
+/** What each compartment of `state`'s configuration holds, swaps included. */
 export const contentsOf = (state: EditorState): ReadonlyMap<Compartment, Extension> => swappedIn(state)?.contents ?? locate(state)?.contents ?? noContents;
 
 /** A facet's value in `state`, as CodeMirror's `state.facet(f)`. */

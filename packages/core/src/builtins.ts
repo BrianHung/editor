@@ -41,9 +41,9 @@ export interface NodeAttrSpec extends AttributeSpec {
 /** Attributes added to existing node types. */
 export const nodeAttrs = defineFacet<NodeAttrSpec>({ name: "nodeAttrs" });
 
-/** @internal Node types by name. The first (highest) of a name is the one in the schema. */
+/** Node types by name. The first (highest) of a name is the one in the schema. */
 export const nodeSpecs = defineFacet<{ name: string; spec: NodeSpec }>({ name: "nodes" });
-/** @internal Mark types by name. The first (highest) of a name wins. */
+/** Mark types by name. The first (highest) of a name wins. */
 export const markSpecs = defineFacet<{ name: string; spec: MarkSpec }>({ name: "marks" });
 
 /** The component types a UI framework's package declares, by declaration merging. */
