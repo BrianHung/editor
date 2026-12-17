@@ -17,7 +17,7 @@ export interface Collaborator extends CollaboratorIdentity {
   head?: number | undefined;
 }
 
-/** Options for `defineCollaborationCursors`. */
+/** Options for `collaborationCursors`. */
 export interface CollaborationCursorsOptions {
   /** The people here when the editor starts. Later, `setCollaborators` replaces them. */
   collaborators?: readonly Collaborator[] | undefined;
@@ -81,16 +81,6 @@ function movedBetween(before: readonly Collaborator[], after: readonly Collabora
     .map((c) => c.id);
 }
 
-/** Options for `collaborationCursors`. */
-interface CollaborationCursorsPluginOptions {
-  /** The people here when the editor starts. */
-  collaborators?: readonly Collaborator[] | undefined;
-  /** How long a caret's name stays, for an editor's own `Activity`. */
-  idleAfter?: number | undefined;
-  /** An adapter's activity, shared by every editor on its awareness, which also marks the carets it draws itself. */
-  activity?: Activity | undefined;
-}
-
 /** An editor's carets: whose names show, by who has moved lately. */
 class Cursors implements PluginView {
   private readonly detach: () => void;
@@ -118,9 +108,20 @@ class Cursors implements PluginView {
   }
 }
 
-/** The cursors plugin, and what tells each editor's carets who moved. */
-export function collaborationCursors({ collaborators: initial = NONE, idleAfter, activity }: CollaborationCursorsPluginOptions = {}): Extension {
-  const cursors = ViewPlugin.define((view) => new Cursors(view, activity ?? new Activity(idleAfter)));
+/**
+ * Other people's cursors and selections as decorations, from `setCollaborators` or an adapter
+ * (`/yjs`, `/loro`, `/automerge`).
+ */
+export function collaborationCursors({ collaborators, idleAfter }: CollaborationCursorsOptions = {}): Extension {
+  return cursorsWith(() => new Activity(idleAfter), collaborators);
+}
+
+/**
+ * The cursors plugin, with what tells each editor's carets who moved. An adapter passes its own
+ * activity, shared by every editor on its awareness, which also marks the carets it draws itself.
+ */
+export function cursorsWith(activity: () => Activity, initial: readonly Collaborator[] = NONE): Extension {
+  const cursors = ViewPlugin.define((view) => new Cursors(view, activity()));
   const caret = (view: EditorView, identity: CollaboratorIdentity) =>
     cursors.get(view)?.activity.caret(identity, view.dom.ownerDocument) ?? createCaret(identity, { ownerDocument: view.dom.ownerDocument });
   const plugin = new Plugin<PluginState>({
@@ -154,12 +155,6 @@ export function collaborationCursors({ collaborators: initial = NONE, idleAfter,
     }),
   );
 }
-
-/**
- * Other people's cursors and selections as decorations, from `setCollaborators` or an adapter
- * (`/yjs`, `/loro`, `/automerge`).
- */
-export const defineCollaborationCursors: (options?: CollaborationCursorsOptions) => Extension = collaborationCursors;
 
 const same = (a: readonly Collaborator[], b: readonly Collaborator[]) =>
   samePeople(a, b) && a.every((c, i) => c.anchor === b[i]?.anchor && c.head === b[i]?.head);

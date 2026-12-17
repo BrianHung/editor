@@ -6,7 +6,7 @@ import { Editor, useEditorView } from "@editor-components/react";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import type { EditorView } from "prosemirror-view";
 import { afterEach, expect, test } from "vitest";
-import { defineUploadPresence, type UploadPresenceEntry } from "../src";
+import { uploadPresence, type UploadPresenceEntry } from "../src";
 import { image, useImageToolbar } from "../src/react";
 import { useDragging } from "../src/react/dragging";
 
@@ -20,7 +20,7 @@ const hear = (entries: UploadPresenceEntry[]) =>
     heard = entries;
     for (const listener of listeners) listener();
   });
-const presence = defineUploadPresence({
+const presence = uploadPresence.of({
   publish: () => {},
   read: () => heard,
   subscribe: (changed) => {

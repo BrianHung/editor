@@ -8,7 +8,7 @@ import { EmojiProvider } from "emoji-components";
 import { EditorView } from "prosemirror-view";
 import { useLayoutEffect, useRef, useState } from "react";
 import { afterEach, expect, test } from "vitest";
-import { emoji, defineEmojiCompletions } from "../src";
+import { emoji, emojiCompletions } from "../src";
 import { useEmojiCompletions } from "../src/react";
 import { useEditorEmojiStore } from "../src/react/use-editor-emoji-store";
 
@@ -30,7 +30,7 @@ function Completions({ limit }: { limit: number }) {
 
 /** A view the app owns, with two parts that each configure the `:` list, either shown or not. */
 function Owned({ a, b }: { a: boolean; b: boolean }) {
-  const [initial] = useState(() => createState(union(basicSetup(), emoji(), defineEmojiCompletions())));
+  const [initial] = useState(() => createState(union(basicSetup(), emoji(), emojiCompletions())));
   const [state, setState] = useState(initial);
   const [owned, setOwned] = useState<EditorView | null>(null);
   const mount = useRef<HTMLDivElement>(null);

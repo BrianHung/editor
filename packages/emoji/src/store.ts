@@ -22,7 +22,7 @@ export const emojiConfig = Facet.define<{ store: EmojiStore | undefined; lazy: b
 });
 
 /**
- * How the `:` list offers emoji, over `defineEmojiCompletions`' own options: each field from the
+ * How the `:` list offers emoji, over `emojiCompletions`' own options: each field from the
  * first input that sets it. `useEmojiCompletions` swaps its options into `listOptions`.
  */
 export const completionOptions = Facet.define<EmojiCompletionsOptions, EmojiCompletionsOptions>({

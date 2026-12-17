@@ -9,7 +9,7 @@ import { prosemirrorToYXmlFragment, ySyncPlugin, ySyncPluginKey } from "y-prosem
 import { EditorView } from "prosemirror-view";
 import * as Y from "yjs";
 import { afterEach, expect, test } from "vitest";
-import { collaboratorsOf, defineCollaborationCursors, setCollaborators } from "../src";
+import { collaboratorsOf, collaborationCursors, setCollaborators } from "../src";
 
 const views: EditorView[] = [];
 afterEach(() => {
@@ -29,7 +29,7 @@ async function peers(content: string) {
       blockSelection({ marquee: false }),
       plugins.of(ySyncPlugin(doc.getXmlFragment("prosemirror"))),
       remoteTransactions.of((tr) => tr.getMeta(ySyncPluginKey)?.isChangeOrigin === true),
-      defineCollaborationCursors(),
+      collaborationCursors(),
     );
   const seed = createState(basicSetup(), { content });
   prosemirrorToYXmlFragment(parseContent(seed.schema, content), docs[0].getXmlFragment("prosemirror"));

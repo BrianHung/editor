@@ -6,7 +6,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { EmojiProvider } from "emoji-components";
 import { createRef } from "react";
 import { afterEach, expect, test } from "vitest";
-import { emoji, defineEmojiCompletions } from "../src";
+import { emoji, emojiCompletions } from "../src";
 import { useEmojiMenu } from "../src/react";
 
 afterEach(cleanup);
@@ -24,7 +24,7 @@ function Menu() {
 test("useEmojiMenu's getInputProps keeps the app's object ref", async () => {
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
-      <Editor.Root extension={union(basicSetup(), emoji(), defineEmojiCompletions())}>
+      <Editor.Root extension={union(basicSetup(), emoji(), emojiCompletions())}>
         <Editor.Content />
         <Menu />
       </Editor.Root>

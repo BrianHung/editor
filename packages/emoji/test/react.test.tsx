@@ -8,7 +8,7 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { EditorView } from "prosemirror-view";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { afterEach, expect, test } from "vitest";
-import { emoji, defineEmojiCompletions, type EmojiCompletion } from "../src";
+import { emoji, emojiCompletions, type EmojiCompletion } from "../src";
 import { EmojiPicker as Parts, EmojiProvider, type UseEmojiSuggestionsReturnValue } from "emoji-components";
 import { EmojiPicker, useEmojiCompletions, useEmojiMenu } from "../src/react";
 
@@ -112,7 +112,7 @@ test("arrow keys move through the picker's grid, and picking inserts into the ed
 });
 
 /** A view the app makes and owns, as a composer does, with the hooks given it through `Editor.Provider`. */
-function OwnedView({ children, completions = defineEmojiCompletions({ limit: 3 }), lazy }: { children: ReactNode; completions?: Extension; lazy?: boolean }) {
+function OwnedView({ children, completions = emojiCompletions({ limit: 3 }), lazy }: { children: ReactNode; completions?: Extension; lazy?: boolean }) {
   const [initial] = useState(() => createState(union(basicSetup(), emoji({ lazy }), completions)));
   const [state, setState] = useState(initial);
   const [owned, setOwned] = useState<EditorView | null>(null);
@@ -233,7 +233,7 @@ test("useEmojiMenu's query and insert are the : query's, though another source's
   };
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
-      <OwnedView completions={union(defineEmojiCompletions({ limit: 3 }), completionSource.of(people))}>
+      <OwnedView completions={union(emojiCompletions({ limit: 3 }), completionSource.of(people))}>
         <SuggestionMenu />
       </OwnedView>
     </EmojiProvider>,
@@ -284,7 +284,7 @@ test("a grid kept mounted keeps its keys after another list has come and gone", 
   };
   render(
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
-      <Editor.Root extension={union(extension, autocompletion({ sources: [slash] }), defineEmojiCompletions())}>
+      <Editor.Root extension={union(extension, autocompletion({ sources: [slash] }), emojiCompletions())}>
         <Probe />
         <Editor.Content />
         <SlashMenu />
@@ -321,7 +321,7 @@ function GridMenu() {
 test("a grid that takes its own keys: the arrows move its highlight, Enter inserts its emoji for the query, and Escape still closes", async () => {
   render(
     <EmojiProvider renderer="native" data={grid} defaultFrequents={{}}>
-      <OwnedView completions={defineEmojiCompletions({ matchBy: "search", limit: 200 })}>
+      <OwnedView completions={emojiCompletions({ matchBy: "search", limit: 200 })}>
         <GridMenu />
       </OwnedView>
     </EmojiProvider>,
@@ -363,7 +363,7 @@ function Completions({ limit, matchBy }: { limit?: number; matchBy?: "shortcode"
 test("useEmojiCompletions readies a lazy editor's : list under Editor.Provider as it mounts, and its options follow its props", async () => {
   const box = (limit: number) => (
     <EmojiProvider renderer="native" data={data} defaultFrequents={{}}>
-      <OwnedView lazy completions={defineEmojiCompletions()}>
+      <OwnedView lazy completions={emojiCompletions()}>
         <Completions limit={limit} />
       </OwnedView>
     </EmojiProvider>

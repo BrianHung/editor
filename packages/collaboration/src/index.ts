@@ -3,6 +3,6 @@ export {
   type CollaborationCursorsOptions,
   type Collaborator,
   collaboratorsOf,
-  defineCollaborationCursors,
+  collaborationCursors,
   setCollaborators,
 } from "./plugin";

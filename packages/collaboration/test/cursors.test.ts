@@ -4,10 +4,10 @@ import { remoteEffect } from "@editor-components/core/internal";
 import { basicSetup } from "@editor-components/basic";
 import { setup } from "@editor-components/test-utils";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { type Collaborator, collaboratorsOf, defineCollaborationCursors, setCollaborators } from "../src";
+import { type Collaborator, collaboratorsOf, collaborationCursors, setCollaborators } from "../src";
 
 let current: ReturnType<typeof setup> | undefined;
-const editor = (content: string, idleAfter?: number) => (current = setup(union(basicSetup(), defineCollaborationCursors({ idleAfter })), content));
+const editor = (content: string, idleAfter?: number) => (current = setup(union(basicSetup(), collaborationCursors({ idleAfter })), content));
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
   current?.destroy();
@@ -118,7 +118,7 @@ test("drawing a caret only reads who is idle: the timers start where the plugin 
 });
 
 test("two editors made from one extension each keep their own timers: destroying one leaves the other's names hiding", () => {
-  const extension = union(basicSetup(), defineCollaborationCursors({ idleAfter: 1000 }));
+  const extension = union(basicSetup(), collaborationCursors({ idleAfter: 1000 }));
   const a = setup(extension, "<p>Hello world</p>");
   const b = (current = setup(extension, "<p>Hello world</p>"));
   a.run(setCollaborators([{ ...ada, anchor: 2, head: 2 }]));
@@ -161,7 +161,7 @@ test("an edit that moves a cursor along doesn't show the name: only a cursor its
 });
 
 test("two editors from one extension each have their own activity: a person moving in one shows their name there alone", () => {
-  const extension = union(basicSetup(), defineCollaborationCursors({ idleAfter: 1000 }));
+  const extension = union(basicSetup(), collaborationCursors({ idleAfter: 1000 }));
   const a = setup(extension, "<p>Hello world</p>");
   const b = (current = setup(extension, "<p>Hello world</p>"));
   a.run(setCollaborators([{ ...ada, anchor: 2, head: 2 }]));
@@ -174,7 +174,7 @@ test("two editors from one extension each have their own activity: a person movi
 });
 
 test("two editors from one extension each draw their own people", () => {
-  const extension = union(basicSetup(), defineCollaborationCursors());
+  const extension = union(basicSetup(), collaborationCursors());
   const a = setup(extension, "<p>Hello world</p>");
   const b = setup(extension, "<p>Hello world</p>");
   a.run(setCollaborators([{ ...ada, anchor: 1, head: 6 }]));

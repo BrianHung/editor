@@ -13,7 +13,7 @@ import { uploadFailed, uploadProgress, uploadRetried } from "../src/upload";
 import {
   file,
   image,
-  defineUploadPresence,
+  uploadPresence,
   video,
   type MediaUpload,
   type MediaUploadOptions,
@@ -96,7 +96,7 @@ function presenceRoom() {
 
 /** Peers Ada and Ben, each with an editor on their state, as a binding keeps them, and presence between them. */
 function twoEditors(upload: MediaUpload, room = presenceRoom()) {
-  const extension = (name: string) => union(kinds(upload), defineUploadPresence(room.peer(name)));
+  const extension = (name: string) => union(kinds(upload), uploadPresence.of(room.peer(name)));
   const { peers, sync } = collabPeers("<p></p>", { ada: extension("ada"), ben: extension("ben") });
   const views = (peers as [Peer, Peer]).map((peer) => {
     const view: EditorView = new EditorView(document.createElement("div"), {
@@ -379,7 +379,7 @@ test("an upload is in its uploader's presence before its block reaches anyone, a
   const { view, select } = page(
     upload,
     "<p></p>",
-    defineUploadPresence({ ...ada, publish: (uploads) => (sent.push(view.state.doc.toString()), ada.publish(uploads)) }),
+    uploadPresence.of({ ...ada, publish: (uploads) => (sent.push(view.state.doc.toString()), ada.publish(uploads)) }),
   );
   select(1);
   const done = uploadMedia(view, [png()]);
@@ -496,7 +496,7 @@ test("a page opened on a document with an upload nobody runs (closed mid-upload,
   // With presence: uploading until presence has said, then unfinished when nobody lists it.
   const room = presenceRoom();
   let ready = false;
-  const { view } = page(async () => ({ src: "" }), stuck, defineUploadPresence({ ...room.peer("me"), read: () => (ready ? [] : null) }));
+  const { view } = page(async () => ({ src: "" }), stuck, uploadPresence.of({ ...room.peer("me"), read: () => (ready ? [] : null) }));
   marked(view);
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
   ready = true;

@@ -10,7 +10,7 @@ export interface EmojiCompletion extends Completion {
   emoji?: EmojiMatch | undefined;
 }
 
-/** Options for `defineEmojiCompletions`. */
+/** Options for `emojiCompletions`. */
 export interface EmojiCompletionsOptions {
   /** How many emoji it offers. Defaults to 8. */
   limit?: number | undefined;
@@ -32,8 +32,8 @@ export interface EmojiCompletionsOptions {
   keywords?: EmojiKeywords | undefined;
 }
 
-/** Whether the editor has `defineEmojiCompletions`, so `useEmojiCompletions` adds no source of its own. */
-export const emojiCompletionsEnabled = Facet.define<true, boolean>({ name: "definedEmojiCompletions", combine: (inputs) => inputs.length > 0 });
+/** Whether the editor has `emojiCompletions`, so `useEmojiCompletions` adds no source of its own. */
+export const emojiCompletionsEnabled = Facet.define<true, boolean>({ name: "emojiCompletionsEnabled", combine: (inputs) => inputs.length > 0 });
 
 /** What a shortcode can hold; anything else after the colon (`:)`, `:-/`) is an emoticon, and offers nothing. */
 const SHORTCODE_TEXT = /^[\p{L}\p{M}\p{N}_+\-']*$/u;
@@ -42,7 +42,7 @@ const SHORTCODE_TEXT = /^[\p{L}\p{M}\p{N}_+\-']*$/u;
  * The `:` completions for `@editor-components/autocomplete`, emoji matching what follows the colon,
  * best first; `options` are defaults that `useEmojiCompletions`' options win over.
  */
-export function emojiCompletions(options: EmojiCompletionsOptions = {}): CompletionSource<EmojiCompletion> {
+export function emojiCompletionSource(options: EmojiCompletionsOptions = {}): CompletionSource<EmojiCompletion> {
   const source = (ctx: CompletionContext) => {
     const configured = configuredCompletionsOf(ctx.state);
     const limit = configured.limit ?? options.limit ?? 8;
@@ -79,10 +79,10 @@ export function emojiCompletions(options: EmojiCompletionsOptions = {}): Complet
 }
 
 /**
- * The `:` completions as an extension, which turns autocomplete on: `emojiCompletions(options)`
+ * The `:` completions as an extension, which turns autocomplete on: `emojiCompletionSource(options)`
  * as one of its `completionSource`. Put it in the state of a view you own, where `useEmojiCompletions`
  * supplies the store and sets the options of this one, rather than adding its own.
  */
-export function defineEmojiCompletions(options: EmojiCompletionsOptions = {}) {
-  return union(completionSource.of(emojiCompletions(options)), emojiCompletionsEnabled.of(true));
+export function emojiCompletions(options: EmojiCompletionsOptions = {}) {
+  return union(completionSource.of(emojiCompletionSource(options)), emojiCompletionsEnabled.of(true));
 }

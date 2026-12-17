@@ -18,7 +18,7 @@ import * as Y from "yjs";
 import { writeAppended } from "./appended";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
 import { bindingTransactions } from "./history";
-import { type Collaborator, collaborationCursors } from "./plugin";
+import { type Collaborator, cursorsWith } from "./plugin";
 import { presencePlugin } from "./presence";
 
 /** What y-prosemirror's `ySyncPlugin` takes besides the fragment. */
@@ -181,7 +181,10 @@ export function yjsCursors({ awareness, user, idleAfter = DEFAULT_IDLE_AFTER }: 
     };
   });
 
-  return union(collaborationCursors({ activity }), plugins.of([cursors, presence]));
+  return union(
+    cursorsWith(() => activity),
+    plugins.of([cursors, presence]),
+  );
 }
 
 /** The binding's own record, as y-prosemirror keeps it in its plugin state. */

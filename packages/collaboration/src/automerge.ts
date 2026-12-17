@@ -9,7 +9,7 @@ import { Plugin, type PluginView, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { editorPosAt, textIndexAt } from "./automerge-positions";
 import { Activity, DEFAULT_IDLE_AFTER, identify } from "./caret";
-import { type Collaborator, collaborationCursors } from "./plugin";
+import { type Collaborator, cursorsWith } from "./plugin";
 import { presencePlugin } from "./presence";
 
 /** Where a person's cursor is, as Automerge cursors into the text: what travels in presence. */
@@ -213,7 +213,11 @@ export function automergeCursors({ handle, path, adapter, presence, user, idleAf
     if (typed || startState.doc !== state.doc || !state.selection.eq(startState.selection)) publishers.get(view)?.publish(typed);
   });
 
-  return union(collaborationCursors({ activity }), plugins.of([listen, publish]), published);
+  return union(
+    cursorsWith(() => activity),
+    plugins.of([listen, publish]),
+    published,
+  );
 }
 
 /** Options for `automergeSync`: what @automerge/prosemirror's `syncPlugin` takes. */

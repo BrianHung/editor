@@ -1,7 +1,7 @@
 import { yjsCursors, yjsSync } from "@editor-components/collaboration/yjs";
 import { keymap, parseContent, plugins, Prec, union } from "@editor-components/core";
 import { basicSetup } from "@editor-components/basic";
-import { file, mediaUpload, defineUploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
+import { file, mediaUpload, uploadPresence, type UploadPresence, type UploadPresenceEntry } from "@editor-components/media";
 import { image } from "@editor-components/media/react";
 import type { Plugin } from "prosemirror-state";
 import { useState } from "react";
@@ -111,7 +111,7 @@ function yjs(r: Replica, seed?: string) {
     file(),
     fileBlock(),
     mediaUpload(upload),
-    defineUploadPresence(awarenessUploads(r)),
+    uploadPresence.of(awarenessUploads(r)),
     // Another peer's edits are known as theirs.
     yjsSync(r.fragment),
     plugins.of(({ schema }) => {

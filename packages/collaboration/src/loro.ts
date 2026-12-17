@@ -14,7 +14,7 @@ import {
 import { Plugin, type Transaction } from "prosemirror-state";
 import { Activity, DEFAULT_IDLE_AFTER, identify, selectionAttrs } from "./caret";
 import { bindingTransactions } from "./history";
-import { type Collaborator, collaborationCursors } from "./plugin";
+import { type Collaborator, cursorsWith } from "./plugin";
 import { presencePlugin } from "./presence";
 
 /** The origin this editor's writes kept out of the undo history (`skipHistory`) are committed to Loro under. */
@@ -178,5 +178,8 @@ export function loroCursors({ store, user, idleAfter = DEFAULT_IDLE_AFTER }: Lor
     };
   });
 
-  return union(collaborationCursors({ activity }), plugins.of([cursors, presence]));
+  return union(
+    cursorsWith(() => activity),
+    plugins.of([cursors, presence]),
+  );
 }

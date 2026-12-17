@@ -4,17 +4,17 @@ import { useCompartment, useEditorState, useExtension } from "@editor-components
 import { useMemo } from "react";
 import type { EditorState } from "prosemirror-state";
 import type { EmojiCompletionsOptions } from "@editor-components/emoji";
-import { completionOptions, emojiCompletionsEnabled, emojiCompletions, listOptions } from "#internal";
+import { completionOptions, emojiCompletionsEnabled, emojiCompletionSource, listOptions } from "#internal";
 import { useEditorEmojiStore } from "./use-editor-emoji-store";
 
 /** Options for `useEmojiCompletions`: `emojiCompletions`' own. */
 export type UseEmojiCompletionsOptions = EmojiCompletionsOptions;
 
 /** The source the hook adds, one for every component that calls it, so two add it once. */
-const added = emojiCompletions();
+const added = emojiCompletionSource();
 const addedCompletions = completionSource.of(added);
 
-/** The editor's owner put `defineEmojiCompletions()` in its state: the hook adds none of its own. */
+/** The editor's owner put `emojiCompletions()` in its state: the hook adds none of its own. */
 const ownedByEditor = (state: EditorState) => facetValue(state, emojiCompletionsEnabled);
 
 /**

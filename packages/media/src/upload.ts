@@ -122,14 +122,14 @@ export interface UploadPresence {
   subscribe(changed: () => void): () => void;
 }
 
-/** The app's upload presence. The last one added wins. */
+/**
+ * Tell other peers which uploads this one is running, and hear which they are, through the binding's
+ * presence: `uploadPresence.of(presence)`. The last one added wins.
+ */
 export const uploadPresence: Facet<UploadPresence, UploadPresence | undefined> = Facet.define<UploadPresence, UploadPresence | undefined>({
   name: "uploadPresence",
   combine: (inputs) => inputs[inputs.length - 1],
 });
-
-/** Tell other peers which uploads this one is running, and hear which they are, through the binding's presence. */
-export const defineUploadPresence = (presence: UploadPresence): Extension => uploadPresence.of(presence);
 
 /* The app's upload: where a block's file goes, and what gives back its URL. */
 

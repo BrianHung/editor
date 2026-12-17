@@ -3,7 +3,7 @@ import { basicSetup } from "@editor-components/basic";
 import { Editor } from "@editor-components/react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { defineCollaborationCursors } from "../src";
+import { collaborationCursors } from "../src";
 import { useCollaborators } from "../src/react";
 
 afterEach(cleanup);
@@ -16,7 +16,7 @@ function Avatars() {
 test("useCollaborators lists who is here, and throws without the extension", async () => {
   const ada = { id: "ada", name: "Ada", color: "#2383e2" };
   render(
-    <Editor.Root extension={union(basicSetup(), defineCollaborationCursors({ collaborators: [ada] }))}>
+    <Editor.Root extension={union(basicSetup(), collaborationCursors({ collaborators: [ada] }))}>
       <Avatars />
     </Editor.Root>,
   );
@@ -30,6 +30,6 @@ test("useCollaborators lists who is here, and throws without the extension", asy
         <Avatars />
       </Editor.Root>,
     ),
-  ).toThrow("useCollaborators needs defineCollaborationCursors()");
+  ).toThrow("useCollaborators needs collaborationCursors()");
   error.mockRestore();
 });

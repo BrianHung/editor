@@ -15,7 +15,7 @@ export function useCollaborators(): readonly Collaborator[] {
   if (!list)
     throw editorError(
       "collaboration/missing-cursors",
-      "useCollaborators needs defineCollaborationCursors(), or a binding's cursors (yjsCursors), in the editor's extension.",
+      "useCollaborators needs collaborationCursors(), or a binding's cursors (yjsCursors), in the editor's extension.",
     );
   return list;
 }

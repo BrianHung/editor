@@ -11,7 +11,7 @@ import { type Action, fuzz, numbers, pick, random } from "../../../test/fuzz/kit
 import {
   file,
   image,
-  defineUploadPresence,
+  uploadPresence,
   type MediaUpload,
   replaceMedia,
   retryMediaUpload,
@@ -239,12 +239,12 @@ test("uploadPresence swapped in a compartment (a facet value, as `swap` allows) 
   const first = room([{ id: "u1", status: "uploading" }]);
   const second = room([]);
   const slot = Compartment.define();
-  const { view, destroy } = setup(union(basicSetup(), image(), slot.of(defineUploadPresence(first.presence))), "<p></p>");
+  const { view, destroy } = setup(union(basicSetup(), image(), slot.of(uploadPresence.of(first.presence))), "<p></p>");
   await flush();
   const imageNode = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "a.png" });
   view.dispatch(Effect.add(view.state.tr.insert(0, imageNode), remoteEffect.of(true)));
   expect(mediaUploadAt(view.state, 0)?.status).toBe("uploading");
-  slot.reconfigure(defineUploadPresence(second.presence))(view.state, view.dispatch);
+  slot.reconfigure(uploadPresence.of(second.presence))(view.state, view.dispatch);
   await flush();
   for (const listener of second.listeners) listener();
   await flush();
