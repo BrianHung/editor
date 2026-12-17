@@ -7,7 +7,7 @@ import type { MarkComponent, NodeComponent } from "./builtins";
 import type { Compartment } from "./compartment";
 import { composingKeymap } from "./composing";
 import { transactionLog } from "./dispatch";
-import { addEffects, effectValues, StateEffect } from "./effect";
+import { addEffects, defineEffect, effectValues } from "./effect";
 import {
   type Built,
   byFacet,
@@ -19,8 +19,8 @@ import {
   isInput,
   locate,
   type MarksOf,
-  type NodesOf,
   nodeOf,
+  type NodesOf,
   outputOf,
   type Part,
   Priority,
@@ -335,7 +335,7 @@ const builtinFacets: readonly Facet<never, unknown>[] = [
 ];
 
 /** A compartment given other contents by a transaction: `compartment.swap`. */
-const swapped = StateEffect.define<{ compartment: Compartment; extension: Extension }>();
+const swapped = defineEffect<{ compartment: Compartment; extension: Extension }>();
 
 /**
  * The facet values `built`'s tree has with `contents` in its compartments, or null when the change

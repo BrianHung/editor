@@ -1,14 +1,14 @@
 import {
   addEffects,
+  defineEffect,
+  defineFacet,
   definePlugin,
   effectValues,
-  Facet,
   facetValue,
   isEditable,
   isInCode,
   isRemoteTransaction,
   Priority,
-  StateEffect,
   withPriority,
 } from "@editor-components/core";
 import { changedMapping, skipHistory } from "@editor-components/core/internal";
@@ -36,7 +36,7 @@ export interface PasteLinkChoice {
 }
 
 const key = new PluginKey<PastedLink | null>("pasted-link");
-const pasted = StateEffect.define<PastedLink>();
+const pasted = defineEffect<PastedLink>();
 
 /** Whether the text is one web address and nothing else. */
 const isLoneURL = (text: string) => /^https?:\/\/\S+$/i.test(text) && isSafeURL(text);
@@ -87,7 +87,7 @@ const pastedLinks = new Plugin<PastedLink | null>({
  * in as a link, and `pastedLinkOf` keeps it until anything else changes. Over selected text, the
  * link mark links the text instead.
  */
-export const pasteLinkChoices = Facet.define<PasteLinkChoice>({
+export const pasteLinkChoices = defineFacet<PasteLinkChoice>({
   name: "pasteLinkChoices",
   // After every other paste handler: an image's address, or an embed put in at once, goes first.
   enables: withPriority(definePlugin(pastedLinks), Priority.low),

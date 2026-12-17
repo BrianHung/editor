@@ -1,4 +1,4 @@
-import { combineConfig, Compartment, Facet, facetValue, type Filled, getText, isEditable, StateEffect } from "@editor-components/core";
+import { combineConfig, defineCompartment, defineEffect, defineFacet, facetValue, type Filled, getText, isEditable } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
@@ -26,25 +26,25 @@ export interface PluginState {
 export const key = new PluginKey<PluginState>("composer");
 
 /** The message going out. */
-export const sending = StateEffect.define<Sent>();
+export const sending = defineEffect<Sent>();
 /** Its `onSend` settled; with the message, when it failed and comes back. */
-export const settled = StateEffect.define<Sent | null>();
+export const settled = defineEffect<Sent | null>();
 /** Leave without saving: an event, which `onCancel` hears. */
-export const cancelled = StateEffect.define<null>();
+export const cancelled = defineEffect<null>();
 /** Open the last message sent, to edit: an event, which `onEditLast` hears. */
-export const editingLast = StateEffect.define<null>();
+export const editingLast = defineEffect<null>();
 /** Stop the reply coming in: an event, which `onStop` hears. */
-export const stopped = StateEffect.define<null>();
+export const stopped = defineEffect<null>();
 /** A send was refused, for this reason: an event, which `onRefused` hears. */
-export const refused = StateEffect.define<string>();
+export const refused = defineEffect<string>();
 /** The box shows this message of its history again, or, null, is empty again after the newest. */
-export const recalling = StateEffect.define<number | null>();
+export const recalling = defineEffect<number | null>();
 
 /**
  * Rules that hold a message back, each giving the reason it can't go or null; the first reason, in
  * priority order, wins: `sendRules.of((state) => (tooLong(state) ? "Too long" : null))`.
  */
-export const sendRules = Facet.define<SendRule>({ name: "sendRules" });
+export const sendRules = defineFacet<SendRule>({ name: "sendRules" });
 
 /**
  * What the app shows the box as: whether it edits a message already sent, its placeholder, and
@@ -53,13 +53,13 @@ export const sendRules = Facet.define<SendRule>({ name: "sendRules" });
  * editor runs: `settings.swap(composerConfig.of({ streaming: true }))(view.state, view.dispatch)`,
  * which is not an edit. `Composer.Root` sets them from its props, above both.
  */
-export const composerConfig = Facet.define<ComposerConfig, Filled<ComposerConfig>>({
+export const composerConfig = defineFacet<ComposerConfig, Filled<ComposerConfig>>({
   name: "composerConfig",
   combine: (inputs) => combineConfig(inputs, { editing: false, placeholder: null, streaming: false }),
 });
 
 /** The settings `Composer.Root` swaps in from its props, ahead of `defineComposer`'s own. */
-export const rootSettings = new Compartment("composer-root");
+export const rootSettings = defineCompartment("composer-root");
 
 /** What the box is shown as in `state`. */
 export const configOf = (state: EditorState): Filled<ComposerConfig> => facetValue(state, composerConfig);
@@ -69,18 +69,18 @@ export const configOf = (state: EditorState): Filled<ComposerConfig> => facetVal
  * not state. `Composer.Attachments` hears it and focuses its last file; a tray of your own listens
  * with `useEffectListener(trayFocusRequested, …)`.
  */
-export const trayFocusRequested = StateEffect.define<null>();
+export const trayFocusRequested = defineEffect<null>();
 /** A file going into the tray: with its text when it is text pasted. */
 export interface Attaching {
   file: File;
   text?: string | undefined;
 }
 /** Files into the tray, each with its new id. The files go to the view; the state keeps what describes them. */
-export const attached = StateEffect.define<readonly (Attaching & { id: string })[]>();
+export const attached = defineEffect<readonly (Attaching & { id: string })[]>();
 /** A file out of it. */
-export const detached = StateEffect.define<string>();
+export const detached = defineEffect<string>();
 /** An upload's news: that it is in (with its `src`), that it failed, or that it starts again. */
-export const uploaded = StateEffect.define<{ id: string } & Partial<Pick<Attachment, "status" | "src">>>();
+export const uploaded = defineEffect<{ id: string } & Partial<Pick<Attachment, "status" | "src">>>();
 
 /** A transaction that only changes the box's own state: not an edit, so not an undo step. */
 export const ui = (tr: Transaction) => skipHistory(tr);

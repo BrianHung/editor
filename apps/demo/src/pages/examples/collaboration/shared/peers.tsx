@@ -1,6 +1,6 @@
 import { Switch } from "@base-ui/react/switch";
 import { useCollaborators } from "@editor-components/collaboration/react";
-import { Compartment, type Content, definePlugin, type Extension, union } from "@editor-components/core";
+import { type Compartment, type Content, defineCompartment, definePlugin, type Extension, union } from "@editor-components/core";
 import { Editor, useCompartment } from "@editor-components/react";
 import { Plugin } from "prosemirror-state";
 import { useMemo, useState } from "react";
@@ -75,7 +75,7 @@ function Here() {
  */
 function Peer({ person, binding, connect, content }: Pair & { person: Person }) {
   const [online, setOnline] = useState(true);
-  const [network] = useState(() => new Compartment());
+  const [network] = useState(() => defineCompartment());
   const connection = useMemo(connect, [connect]);
   const extension = useMemo(() => union(binding, network.of(union())), [binding, network]);
   return (

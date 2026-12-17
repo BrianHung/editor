@@ -1,4 +1,12 @@
-import { addEffects, effectValues, isRemoteTransaction, StateEffect, transactionListeners, type TransactionUpdate } from "@editor-components/core";
+import {
+  addEffects,
+  defineEffect,
+  effectValues,
+  isRemoteTransaction,
+  type StateEffect,
+  transactionListeners,
+  type TransactionUpdate,
+} from "@editor-components/core";
 import { changedMapping, effectsIn, isUndoRedo, type KeptPosition, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -24,13 +32,13 @@ interface PluginState extends CommentsState {
 }
 
 /** Replace every anchor with these. */
-const setEffect = StateEffect.define<readonly CommentAnchor[]>({ map: (anchors, mapping) => anchors.map((a) => mapAnchor(a, mapping)) });
+const setEffect = defineEffect<readonly CommentAnchor[]>({ map: (anchors, mapping) => anchors.map((a) => mapAnchor(a, mapping)) });
 /** Anchor a comment, or move one with the same id. */
-const addEffect = StateEffect.define<CommentAnchor>({ map: mapAnchor });
+const addEffect = defineEffect<CommentAnchor>({ map: mapAnchor });
 /** Remove a comment's anchor, by id. */
-const removeEffect = StateEffect.define<string>();
+const removeEffect = defineEffect<string>();
 /** Make a comment active, or none (null). */
-const activeEffect = StateEffect.define<string | null>();
+const activeEffect = defineEffect<string | null>();
 
 const key = new PluginKey<PluginState>("comments");
 const empty: CommentsState = { comments: [], active: null };

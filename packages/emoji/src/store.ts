@@ -1,5 +1,5 @@
 import type { EmojiStore } from "@emoji-components/core";
-import { combineConfig, Compartment, Facet, facetValue, onEffect, StateEffect } from "@editor-components/core";
+import { combineConfig, defineCompartment, defineEffect, defineFacet, facetValue, onEffect } from "@editor-components/core";
 import { type EditorState, Plugin, PluginKey } from "prosemirror-state";
 import type { EmojiCompletionsOptions } from "./completions";
 
@@ -13,7 +13,7 @@ export interface EmojiConfig {
  * The editor's emoji configuration: each field from the first (highest) `defineEmoji` that sets
  * it, so a lower one that sets it too is ignored, and a store the React parts supply last.
  */
-export const emojiConfig = Facet.define<{ store: EmojiStore | undefined; lazy: boolean | undefined }, EmojiConfig>({
+export const emojiConfig = defineFacet<{ store: EmojiStore | undefined; lazy: boolean | undefined }, EmojiConfig>({
   name: "emojiConfig",
   combine: (inputs) => ({
     store: inputs.find((input) => input.store)?.store ?? null,
@@ -25,18 +25,18 @@ export const emojiConfig = Facet.define<{ store: EmojiStore | undefined; lazy: b
  * How the `:` list offers emoji, over `defineEmojiCompletions`' own options: each field from the
  * first input that sets it. `useEmojiCompletions` swaps its options into `listOptions`.
  */
-export const completionOptions = Facet.define<EmojiCompletionsOptions, EmojiCompletionsOptions>({
+export const completionOptions = defineFacet<EmojiCompletionsOptions, EmojiCompletionsOptions>({
   name: "emojiCompletionOptions",
   combine: (inputs) => combineConfig(inputs, { limit: undefined, minQuery: undefined, matchBy: undefined, rank: undefined, keywords: undefined }),
 });
 
 /** Holds a store the React parts supply (emoji-components'), below the one `defineEmoji` was given. */
-export const suppliedStore = new Compartment("emoji-store");
+export const suppliedStore = defineCompartment("emoji-store");
 /** Holds the options `useEmojiCompletions` was given. */
-export const listOptions = new Compartment("emoji-list-options");
+export const listOptions = defineCompartment("emoji-list-options");
 
 /** An emoji, by its unified code in the skin tone it went in with, put in by the `:shortcode:` rule. */
-export const typedEmoji = StateEffect.define<string>();
+export const typedEmoji = defineEffect<string>();
 
 /** The emoji data the editor's `:shortcode:` rule reads: the store `defineEmoji` was given, else one supplied since. */
 export const emojiStoreOf = (state: EditorState): EmojiStore | null => facetValue(state, emojiConfig).store;

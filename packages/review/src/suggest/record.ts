@@ -1,5 +1,5 @@
 // Recording an edit as suggestions.
-import { addEffects, allowDocChange, Facet, facetValue, StateEffect } from "@editor-components/core";
+import { addEffects, allowDocChange, defineEffect, defineFacet, facetValue } from "@editor-components/core";
 import { randomId } from "@editor-components/core/internal";
 import { carryOver, copyMeta } from "@editor-components/core/binding";
 import { suggestChangesKey, transformToSuggestionTransaction } from "@handlewithcare/prosemirror-suggest-changes";
@@ -12,7 +12,7 @@ import { changedChildren, padded, settle } from "./settle";
 import { refusal, shaped, struckChanged } from "./shape";
 
 /** How the editor's suggestions get their ids: the first `defineSuggestions`'s. */
-export const suggestionIds = Facet.define<() => string, () => string>({ combine: (ids) => ids[0] ?? randomId, name: "suggestionIds" });
+export const suggestionIds = defineFacet<() => string, () => string>({ combine: (ids) => ids[0] ?? randomId, name: "suggestionIds" });
 
 /** What the library's exact record of an edit would have broken, each with its words for a log. */
 export const blocksReplacedReasons = {
@@ -41,7 +41,7 @@ export interface ReplacedBlocks {
  * On the transaction that records an edit as its blocks replaced, heard once it is applied:
  * `onEffect(blocksReplaced, (why) => log(why.reason))`.
  */
-export const blocksReplaced = StateEffect.define<ReplacedBlocks>();
+export const blocksReplaced = defineEffect<ReplacedBlocks>();
 
 /**
  * Whether history can invert `step`: prosemirror-suggest-changes makes some replace-around steps

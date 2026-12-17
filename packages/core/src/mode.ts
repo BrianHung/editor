@@ -1,8 +1,8 @@
 import { type Command, type EditorState, Plugin, type Transaction } from "prosemirror-state";
 import { dispatchFilters, plugins } from "./builtins";
-import { Compartment } from "./compartment";
-import { addEffects, effectValues, StateEffect } from "./effect";
-import { type Extension, Facet, facetValue, Priority, union, withPriority } from "./facet";
+import { defineCompartment } from "./compartment";
+import { addEffects, defineEffect, effectValues } from "./effect";
+import { defineFacet, type Extension, facetValue, Priority, union, withPriority } from "./facet";
 import { isUndoRedo } from "./history";
 import { isRemoteTransaction } from "./remote";
 
@@ -13,7 +13,7 @@ import { isRemoteTransaction } from "./remote";
 export type EditorMode = "edit" | "suggest" | "comment" | "view";
 
 /** Lets a local change through in any mode. */
-const allowed = StateEffect.define<true>();
+const allowed = defineEffect<true>();
 
 /** Whether `mode` lets the person change the document (directly or as suggestions). */
 export const canEditIn = (mode: EditorMode): boolean => mode === "edit" || mode === "suggest";
@@ -61,14 +61,14 @@ const guard = new Plugin({
 });
 
 /** The mode; the first by priority wins, and with none it is `"edit"`. */
-const modeFacet = Facet.define<EditorMode, EditorMode>({
+const modeFacet = defineFacet<EditorMode, EditorMode>({
   combine: (modes) => modes[0] ?? "edit",
   enables: union(plugins.of(guard), withPriority(dispatchFilters.of(unrecorded), Priority.lowest)),
   name: "mode",
 });
 
 /** Holds the mode, so `setMode` swaps it while the editor runs. */
-const modeCompartment = new Compartment("mode");
+const modeCompartment = defineCompartment("mode");
 
 export interface ModeOptions {
   /** What the person may do. Default `"edit"`. */

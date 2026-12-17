@@ -1,11 +1,11 @@
-import { addEffects, definePlugin, effectValues, StateEffect } from "@editor-components/core";
+import { addEffects, defineEffect, definePlugin, effectValues } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
 
 const key = new PluginKey<boolean>("inactive-selection");
 /** Whether the text has focus. */
-const setFocused = StateEffect.define<boolean>();
+const setFocused = defineEffect<boolean>();
 
 /**
  * Keeps selected text visible while focus is elsewhere: in a link field, a color menu, a comment.

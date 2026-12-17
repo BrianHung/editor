@@ -1,4 +1,4 @@
-import { addEffects, effectValues, isEditable, isRemoteTransaction, StateEffect, transactionListeners } from "@editor-components/core";
+import { addEffects, defineEffect, effectValues, isEditable, isRemoteTransaction, transactionListeners } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { type Command, type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from "prosemirror-state";
@@ -48,7 +48,7 @@ interface PluginState {
 }
 
 const key = new PluginKey<PluginState>("find");
-const setFind = StateEffect.define<PluginState>();
+const setFind = defineEffect<PluginState>();
 
 const initial: PluginState = { open: false, query: "", options: { caseSensitive: false, wholeWord: false, regex: false }, error: null, replacement: "" };
 

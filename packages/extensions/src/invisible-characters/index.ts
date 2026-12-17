@@ -1,4 +1,4 @@
-import { addEffects, definePlugin, effectValues, StateEffect } from "@editor-components/core";
+import { addEffects, defineEffect, definePlugin, effectValues } from "@editor-components/core";
 import { changedMapping, changedRanges, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -25,8 +25,8 @@ interface InvisibleCharactersState {
 }
 
 const key = new PluginKey<InvisibleCharactersState>("invisible-characters");
-const setVisible = StateEffect.define<boolean>();
-const setRange = StateEffect.define<Range | null>({ map: (range, mapping) => range && { from: mapping.map(range.from, -1), to: mapping.map(range.to, 1) } });
+const setVisible = defineEffect<boolean>();
+const setRange = defineEffect<Range | null>({ map: (range, mapping) => range && { from: mapping.map(range.from, -1), to: mapping.map(range.to, 1) } });
 
 /**
  * How much of a document is drawn before the editor has measured what is on screen, and the most

@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
-import { defineNodeAttr, definePlugin, type Extension, Facet, union } from "@editor-components/core";
+import { defineFacet, defineNodeAttr, definePlugin, type Extension, type Facet, union } from "@editor-components/core";
 import { changedMapping, changedRanges, editorError } from "@editor-components/core/internal";
 
 /**
@@ -23,7 +23,7 @@ const blockWidthAttrs = (width: unknown): Record<string, string> => (isBlockWidt
 
 /** The node types that take a width, and which widths each takes. */
 type WidthInput = { type: string; widths: readonly BlockWidth[] };
-const widthTypes: Facet<WidthInput> = Facet.define<WidthInput>({
+const widthTypes: Facet<WidthInput> = defineFacet<WidthInput>({
   name: "blockWidths",
   enables: definePlugin((ctx) => {
     const types = new Set(ctx.facet(widthTypes).map((w) => w.type));

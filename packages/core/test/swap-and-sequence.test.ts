@@ -1,7 +1,7 @@
 import { history, undoDepth } from "prosemirror-history";
 import { Plugin, type Transaction } from "prosemirror-state";
 import { describe, expect, test } from "vitest";
-import { Compartment, createState, defineNodes, definePlugin, Facet, facetValue, sequence, union } from "../src";
+import { createState, defineCompartment, defineFacet, defineNodes, definePlugin, facetValue, sequence, union } from "../src";
 
 const nodes = defineNodes({
   doc: { content: "block+" },
@@ -11,8 +11,8 @@ const nodes = defineNodes({
 
 describe("compartment.swap", () => {
   test("a swap that changes a facet a plugin read as it was made (ctx.facet) is refused, not silently stale", () => {
-    const limit = Facet.define<number, number>({ combine: (inputs) => inputs[0] ?? 0 });
-    const slot = new Compartment();
+    const limit = defineFacet<number, number>({ combine: (inputs) => inputs[0] ?? 0 });
+    const slot = defineCompartment();
     let seen = -1;
     // A plugin that reads the facet once, as it is made, the way ctx.facet invites.
     const reader = definePlugin((ctx) => {
@@ -38,10 +38,10 @@ describe("compartment.swap", () => {
   });
 
   test("a compartment inside an extension swapped into another can itself be swapped", () => {
-    const outer = new Compartment();
-    const inner = new Compartment();
-    const a = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
-    const b = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+    const outer = defineCompartment();
+    const inner = defineCompartment();
+    const a = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+    const b = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
     let state = createState(union(nodes, outer.of(a.of("x"))));
     outer.swap(union(a.of("y"), inner.of(b.of("1"))))(state, (tr) => (state = state.apply(tr)));
     expect(facetValue(state, b)).toBe("1");

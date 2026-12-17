@@ -1,4 +1,4 @@
-import { addEffects, ariaKeyShortcuts, defineCommand, definePlugin, effectValues, keysOf, Priority, StateEffect, union } from "@editor-components/core";
+import { addEffects, ariaKeyShortcuts, defineCommand, defineEffect, definePlugin, effectValues, keysOf, Priority, union } from "@editor-components/core";
 import { changedMapping, skipHistory } from "@editor-components/core/internal";
 import { type Command, type EditorState, Plugin, PluginKey, type SelectionBookmark } from "prosemirror-state";
 
@@ -12,14 +12,14 @@ export interface BubbleMenuState {
 }
 
 const key = new PluginKey<BubbleMenuState>("bubble-menu");
-const setState = StateEffect.define<BubbleMenuState>();
+const setState = defineEffect<BubbleMenuState>();
 
 /**
  * The toolbar over the selection was asked to take focus (`focusToolbar`, Alt+F10): an event, not
  * state. `useBubbleMenu` hears it and focuses the toolbar's first button; a toolbar of your own
  * listens with `useEffectListener(toolbarFocusRequested, …)`.
  */
-export const toolbarFocusRequested = StateEffect.define<null>();
+export const toolbarFocusRequested = defineEffect<null>();
 
 /** The bubble menu's state, or null in an editor without `defineBubbleMenu`. */
 export const bubbleMenuOf = (state: EditorState): BubbleMenuState | null => key.getState(state) ?? null;

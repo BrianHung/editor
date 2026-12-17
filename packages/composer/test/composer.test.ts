@@ -1,7 +1,7 @@
 import { type CompletionSource, defineAutocomplete } from "@editor-components/autocomplete";
 import {
   addTransactionListener,
-  Compartment,
+  defineCompartment,
   defineKeymap,
   effectValues,
   type Extension,
@@ -22,16 +22,17 @@ import {
   addAttachments,
   attachmentFilesOf,
   attachmentsOf,
-  convertAttachmentToText,
-  type ComposerHandlers,
-  type ComposerOptions,
   cancelEdit,
   cancelOnEscape,
-  composerOf,
-  composerConfig,
+  canSend,
   type ComposerConfig,
+  composerConfig,
+  type ComposerHandlers,
+  composerOf,
+  type ComposerOptions,
   connectComposer,
   continueListOnSend,
+  convertAttachmentToText,
   defineComposer,
   definePasteAsAttachment,
   editLastMessage,
@@ -39,19 +40,18 @@ import {
   focusAttachments,
   isComposerEmpty,
   isSending,
-  type SentMessage,
-  removeAttachment,
-  retryAttachment,
   newLine,
   newLineOnEnter,
   newLineOnShiftEnter,
   recallOnArrows,
-  sendRules,
-  canSend,
+  removeAttachment,
+  retryAttachment,
   sendMessage,
-  sendRefusalOf,
   sendOnEnter,
   sendOnModEnter,
+  sendRefusalOf,
+  sendRules,
+  type SentMessage,
   stopReply,
   trayFocusRequested,
   uploadProgressOf,
@@ -87,7 +87,7 @@ beforeAll(() => {
 type BoxOptions = ComposerHandlers & Pick<ComposerOptions, "attachments"> & { editing?: boolean };
 
 /** How the app shows the box, in a compartment of the test's own, as an app without React holds it. */
-const settings = new Compartment();
+const settings = defineCompartment();
 let shown: ComposerConfig = {};
 /** Show the box another way, over how it is shown now: a swap, not an edit. */
 const configure = (config: ComposerConfig) => settings.swap(composerConfig.of((shown = { ...shown, ...config })));

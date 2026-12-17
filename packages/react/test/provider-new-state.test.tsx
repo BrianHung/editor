@@ -1,5 +1,5 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { Compartment, createState, Facet, facetValue, union } from "@editor-components/core";
+import { createState, defineCompartment, defineFacet, facetValue, union } from "@editor-components/core";
 import { act, cleanup, render } from "@testing-library/react";
 import type { EditorState } from "prosemirror-state";
 import { EditorView } from "prosemirror-view";
@@ -9,8 +9,8 @@ import { Editor, useCompartment } from "../src";
 
 afterEach(cleanup);
 
-const label = Facet.define<string, string>({ combine: (values) => values[0] ?? "none" });
-const slot = new Compartment("label");
+const label = defineFacet<string, string>({ combine: (values) => values[0] ?? "none" });
+const slot = defineCompartment("label");
 const extension = union(defineBasicExtension(), slot.of(label.of("tree")));
 
 function Part() {

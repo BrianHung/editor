@@ -1,5 +1,5 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { addEffects, Compartment, defineMode, definePlugin, type EditorMode, setMode, undo, union } from "@editor-components/core";
+import { addEffects, defineCompartment, defineMode, definePlugin, type EditorMode, setMode, undo, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 import { setup } from "@editor-components/test-utils";
 import { closeHistory } from "prosemirror-history";
@@ -15,9 +15,9 @@ import {
   replaceMedia,
   retryMediaUpload,
   setMediaLink,
+  uploadMedia,
   type UploadPresence,
   type UploadPresenceEntry,
-  uploadMedia,
 } from "../src";
 import { mediaUploadAt } from "../src/placeholder";
 import { uploadsOf } from "../src/plugin";
@@ -237,7 +237,7 @@ test("uploadPresence swapped in a compartment (a facet value, as `swap` allows) 
   // The first room says another peer is uploading u1; the room swapped in says nobody is.
   const first = room([{ id: "u1", status: "uploading" }]);
   const second = room([]);
-  const slot = new Compartment();
+  const slot = defineCompartment();
   const { view, destroy } = setup(union(defineBasicExtension(), defineImage(), slot.of(defineUploadPresence(first.presence))), "<p></p>");
   await flush();
   const image = view.state.schema.nodes.image!.create({ upload: "u1", uploadName: "a.png" });

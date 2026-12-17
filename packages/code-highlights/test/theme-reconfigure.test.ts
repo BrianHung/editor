@@ -1,5 +1,5 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { Compartment, createState, union } from "@editor-components/core";
+import { createState, defineCompartment, union } from "@editor-components/core";
 import * as highlights from "@pierre/highlights";
 import type { EditorState } from "prosemirror-state";
 import type { Decoration, DecorationSet } from "prosemirror-view";
@@ -15,7 +15,7 @@ const styles = (state: EditorState) =>
 const content = { type: "doc", content: [{ type: "code_block", attrs: { language: "typescript" }, content: [{ type: "text", text: "const a = 1;" }] }] };
 
 test("defineCodeHighlights reconfigured in a compartment with other options (a theme) highlights with them", () => {
-  const slot = new Compartment();
+  const slot = defineCompartment();
   const state = createState(union(defineBasicExtension(), slot.of(defineCodeHighlights({ highlights }))), { content });
   expect(styles(state).some((s) => s.includes("var(--editor-code-"))).toBe(false);
   const swapped = slot.reconfigure(state, defineCodeHighlights({ highlights, theme: cssVariablesTheme }));

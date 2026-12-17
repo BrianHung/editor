@@ -10,6 +10,7 @@ import {
   type Content,
   createState,
   defineDispatchFilter,
+  defineEffect,
   defineInputRule,
   defineKeymap,
   defineMarks,
@@ -28,14 +29,14 @@ import {
   resolveExtension,
   sequence,
   setBlockType,
-  StateEffect,
   toggleMark,
   union,
   withPriority,
 } from "../src";
-import { nodeComponents, } from "../src/internal";
+import { nodeComponents } from "../src/internal";
 import { changedMapping, changedRanges, filterDispatch, randomId, remoteEffect, remoteTransactions, textSlice } from "../src/internal";
 import { rebaseTransaction } from "../src/binding";
+import { mapEffects } from "../src/effect";
 
 const doc = () => defineNodes({ doc: { content: "block+" } });
 const text = () => defineNodes({ text: { group: "inline" } });
@@ -249,11 +250,11 @@ test("changedMapping: two changes far apart in one whole-document replace are tw
 
 test("an effect with a map moves through the steps after it; one whose place is gone is dropped, one without a map is carried", () => {
   const state = createState(basics(), { content: "<p>hello world</p>" });
-  const at = StateEffect.define<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
-  const plain = StateEffect.define<number>();
+  const at = defineEffect<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const plain = defineEffect<number>();
   const tr = state.tr.insertText("Oh, ", 1);
-  expect(StateEffect.mapEffects([at.of(7), plain.of(7)], tr.mapping).map((effect) => effect.value)).toEqual([11, 7]);
-  expect(StateEffect.mapEffects([at.of(3)], state.tr.delete(1, 6).mapping)).toEqual([]);
+  expect(mapEffects([at.of(7), plain.of(7)], tr.mapping).map((effect) => effect.value)).toEqual([11, 7]);
+  expect(mapEffects([at.of(3)], state.tr.delete(1, 6).mapping)).toEqual([]);
   // A sequence moves the effects of each command through the steps of the ones after it.
   const mark: Command = (s, dispatch) => (dispatch?.(addEffects(s.tr, at.of(7))), true);
   const type: Command = (s, dispatch) => (dispatch?.(s.tr.insertText("Oh, ", 1)), true);
@@ -268,7 +269,7 @@ test("rebaseTransaction: steps and effects over what was applied since; its meta
     definePlugin(() => history()),
   );
   const state = createState(extension, { content: "<p>hello world</p>" });
-  const at = StateEffect.define<number>({ map: (pos, mapping) => mapping.map(pos) });
+  const at = defineEffect<number>({ map: (pos, mapping) => mapping.map(pos) });
   const typed = state.tr.insertText("Oh, ", 1);
   const { state: now, transactions } = state.applyTransaction(typed);
   const stale = addEffects(state.tr.insertText("big ", 7), at.of(11)).setMeta("addToHistory", false).setMeta("mine", true);
@@ -428,8 +429,8 @@ test("textSlice makes a paragraph a line, blank lines kept, open to join the tex
 });
 
 test("effects: typed values a transaction carries, read back by their kind, in order", () => {
-  const open = StateEffect.define<number>();
-  const close = StateEffect.define<null>();
+  const open = defineEffect<number>();
+  const close = defineEffect<null>();
   const state = createState(basics());
   const tr = addEffects(state.tr, open.of(1), close.of(null));
   addEffects(tr, open.of(2));

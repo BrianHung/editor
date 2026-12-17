@@ -239,7 +239,7 @@ and are named for what they return:
 | `is<Thing>(state)` | Yes or no | `isEditable`, `isActive(view, "heading", { level: 2 })`, `isBlockSelection` |
 | `<thing>At(state, pos)` | The same, at a position | `blockIdAt`, `commentsAt`, `previewTargetAt` |
 
-A plugin's state changes through effects: `StateEffect.define<T>()` makes one, a command adds it with
+A plugin's state changes through effects: `defineEffect<T>()` makes one, a command adds it with
 `addEffects(tr, effect.of(value))`, and the plugin reads it in its `apply`. Never through
 `tr.setMeta`, whose key and value nothing types.
 
@@ -247,7 +247,7 @@ A transaction can carry several effects of one kind (`sequence(addComment(a), ad
 a plugin whose state an effect changes reads them all, in order, as CodeMirror's `StateField.update`
 loops over `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(addEffect)) …`, or, for one kind,
 `for (const value of effectValues(tr, addEffect)) …`. Only a kind
-declared to set one whole value, `StateEffect.define<T>()`, may be read last-wins with
+declared to set one whole value, `defineEffect<T>()`, may be read last-wins with
 `effectValues(tr, effect).at(-1)`; the types refuse `effectOf` on any other, so an effect that adds or changes
 part of a value can't lose one of two.
 
@@ -280,7 +280,7 @@ plugin state for a view or a hook to compare with the last one it saw.
 
 ```ts
 // The package: the command dispatches the effect, and nothing stores it.
-export const toolbarFocusRequested = StateEffect.define<null>();
+export const toolbarFocusRequested = defineEffect<null>();
 dispatch(addEffects(state.tr, toolbarFocusRequested.of(null)).setMeta("addToHistory", false));
 
 // Heard in an extension…
@@ -310,8 +310,8 @@ useEffectListener(toolbarFocusRequested, () => toolbar.current?.focus());
   nothing is kept without a view, and a state the view was given unrecorded (or more than a hundred
   dispatches before one draw) is one update with `gap: true` and the two states, never silence.
 - **Effects that hold positions move.** Positions in an effect are in the document its transaction
-  makes. An effect kind that holds one has a `map` (`StateEffect.define({ map })`, CodeMirror's
-  `StateEffect.define({ map })`), so the effect follows its text when the transaction is applied
+  makes. An effect kind that holds one has a `map` (`defineEffect({ map })`, CodeMirror's
+  `defineEffect({ map })`), so the effect follows its text when the transaction is applied
   after other changes (`sequence`, a rebase in `Editor.Root`), and is dropped when its text is gone.
 - **Where events don't go.** An effect travels with the transaction it was dispatched with, on the
   peer that dispatched it: another peer's edit arrives as a transaction of its own, which that

@@ -4,15 +4,15 @@ import { afterEach, expect, test, vi } from "vitest";
 import {
   addEffects,
   addTransactionListener,
-  Compartment,
   createState,
+  defineCompartment,
+  defineEffect,
   defineNodes,
   definePlugin,
   dispatchTransaction,
   effectValues,
   type Extension,
   onEffect,
-  StateEffect,
   transactionListeners,
   type TransactionUpdate,
   union,
@@ -26,7 +26,7 @@ const nodes = defineNodes({
   text: {},
 });
 
-const ping = StateEffect.define<string>();
+const ping = defineEffect<string>();
 
 let view: EditorView | undefined;
 afterEach(() => view?.destroy());
@@ -145,7 +145,7 @@ test("a transaction a plugin appends is heard with the one it follows, after it"
 
 test("a reconfigured view keeps hearing each transaction once, those dispatched with the change included", () => {
   const heard = vi.fn();
-  const slot = new Compartment();
+  const slot = defineCompartment();
   const v = mount(onEffect(ping, heard), slot.of(union()));
   const pingedState = applyLogged(v, v.state, pinged(v.state, "before"));
   // A new plugin: the view makes its plugin views again.

@@ -1,4 +1,4 @@
-import { Facet } from "@editor-components/core";
+import { defineFacet } from "@editor-components/core";
 import { isSafeURL } from "@editor-components/extensions/link";
 
 /** What a provider makes of a link it knows: the address to frame, and how big the frame starts. */
@@ -26,7 +26,7 @@ export interface EmbedProvider {
 }
 
 /** The providers an editor embeds links from, highest priority first. */
-export const embedProviders = Facet.define<EmbedProvider>({ name: "embedProviders" });
+export const embedProviders = defineFacet<EmbedProvider>({ name: "embedProviders" });
 
 /** Only `https:`, never a relative address: a frame loads another site. */
 const HTTPS = { schemes: ["https"], relative: false };

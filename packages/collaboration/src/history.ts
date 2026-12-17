@@ -1,9 +1,9 @@
-import { addEffects, defineDispatchFilter, effectValues, type Extension, Priority, StateEffect, union, withPriority } from "@editor-components/core";
+import { addEffects, defineDispatchFilter, defineEffect, effectValues, type Extension, Priority, union, withPriority } from "@editor-components/core";
 import { historyTransactions, remoteTransactions } from "@editor-components/core/internal";
 import type { EditorState, Transaction } from "prosemirror-state";
 
 /** Marks a binding's drawing of this editor's own undo or redo. */
-const undone = StateEffect.define<true>();
+const undone = defineEffect<true>();
 
 /**
  * Whose a binding's transactions are. A CRDT binding draws another peer's change and its undo

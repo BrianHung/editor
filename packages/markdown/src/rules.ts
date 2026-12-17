@@ -1,4 +1,4 @@
-import { type Extension, Facet } from "@editor-components/core";
+import { defineFacet, type Extension } from "@editor-components/core";
 import type { MarkdownIt } from "markdown-it";
 import type { MarkdownSerializer, ParseSpec } from "prosemirror-markdown";
 import type { Node } from "prosemirror-model";
@@ -50,7 +50,7 @@ export interface MarkdownRule {
 }
 
 /** Markdown rules, highest priority first. The first rule for a node, mark or token is the one used. */
-export const markdownRules = Facet.define<MarkdownRule>({ name: "markdownRules" });
+export const markdownRules = defineFacet<MarkdownRule>({ name: "markdownRules" });
 
 /** An extension that adds a Markdown rule: `defineMarkdown({ nodes: { callout: … }, tokens: { … } })`. */
 export const defineMarkdown = (rule: MarkdownRule): Extension => markdownRules.of(rule);

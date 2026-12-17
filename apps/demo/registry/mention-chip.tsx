@@ -1,6 +1,6 @@
 "use client";
 
-import { type Extension, Facet, facetValue, Priority, union, withPriority } from "@editor-components/core";
+import { defineFacet, type Extension, facetValue, Priority, union, withPriority } from "@editor-components/core";
 import { type MentionAttrs, mentionAttrsOf } from "@editor-components/mentions";
 import { MentionView, type MentionViewProps } from "@editor-components/mentions/react";
 import { defineNodeComponents, type NodeViewComponentProps, useEditorState } from "@editor-components/react";
@@ -20,7 +20,7 @@ export interface MentionChipsOptions {
 }
 
 /** The kinds every `defineMentionChips` names, merged, and the last fallback given. */
-const chipOptions = Facet.define<MentionChipsOptions, MentionChipsOptions>({
+const chipOptions = defineFacet<MentionChipsOptions, MentionChipsOptions>({
   name: "mentionChips",
   combine: (all) => ({
     kinds: Object.assign({}, ...all.map((o) => o.kinds)),

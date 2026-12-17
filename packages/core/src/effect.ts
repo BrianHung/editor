@@ -6,7 +6,7 @@ export interface StateEffectSpec<T> {
   map?(value: T, mapping: Mappable): T | undefined;
 }
 
-/** A type of state effect, made with `StateEffect.define`. */
+/** A type of state effect, made with `defineEffect`. */
 export class StateEffectType<T> {
   /** @internal */
   constructor(
@@ -40,21 +40,21 @@ export class StateEffect<T> {
     const own: unknown = this.type;
     return own === type;
   }
+}
 
-  /** Define a new effect type. Without `map`, values are kept as they are through changes. */
-  static define<T = null>(spec: StateEffectSpec<T> = {}): StateEffectType<T> {
-    return new StateEffectType(spec);
-  }
+/** Define a new effect type. Without `map`, values are kept as they are through changes. */
+export function defineEffect<T = null>(spec: StateEffectSpec<T> = {}): StateEffectType<T> {
+  return new StateEffectType(spec);
+}
 
-  /** `effects`, each mapped through `mapping`, without those it deletes. */
-  static mapEffects(effects: readonly StateEffect<unknown>[], mapping: Mappable): StateEffect<unknown>[] {
-    const result: StateEffect<unknown>[] = [];
-    for (const effect of effects) {
-      const mapped = effect.map(mapping);
-      if (mapped) result.push(mapped);
-    }
-    return result;
+/** @internal `effects`, each mapped through `mapping`, without those it deletes. */
+export function mapEffects(effects: readonly StateEffect<unknown>[], mapping: Mappable): StateEffect<unknown>[] {
+  const result: StateEffect<unknown>[] = [];
+  for (const effect of effects) {
+    const mapped = effect.map(mapping);
+    if (mapped) result.push(mapped);
   }
+  return result;
 }
 
 const effectsKey = new PluginKey("effects");

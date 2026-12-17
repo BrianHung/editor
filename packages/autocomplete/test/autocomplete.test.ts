@@ -1,4 +1,4 @@
-import { addEffects, Compartment, defineMode, defineNodes, keysOf, sequence, setMode, union } from "@editor-components/core";
+import { addEffects, defineCompartment, defineMode, defineNodes, keysOf, sequence, setMode, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 import { defineBasicExtension } from "@editor-components/basic";
 import { setup, tagged } from "@editor-components/test-utils";
@@ -11,10 +11,10 @@ import {
   closeCompletion,
   type Completion,
   type CompletionContext,
-  type CompletionResult,
-  completionKeys,
-  type CompletionSource,
   CompletionContext as Context,
+  completionKeys,
+  type CompletionResult,
+  type CompletionSource,
   completionSources,
   defineAutocomplete,
   matchLabel,
@@ -531,7 +531,7 @@ test("a submenu open when the sources change goes with the list, so Escape isn't
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [model] };
   };
-  const more = new Compartment();
+  const more = defineCompartment();
   const { view, type, press } = (current = setup(
     union(defineBasicExtension(), defineAutocomplete({ sources: [source], submenuKeys: true }), more.of(union())),
   ));
@@ -556,7 +556,7 @@ test("sources are matched by identity: one swapped for another closes the list a
     const t = ctx.trigger("/");
     return t && { from: t.from, queryFrom: t.queryFrom, options: [model] };
   };
-  const swapped = new Compartment();
+  const swapped = defineCompartment();
   const { view, type, press } = (current = setup(
     union(defineBasicExtension(), defineAutocomplete({ submenuKeys: true }), swapped.of(completionSources.of(source))),
   ));
@@ -581,7 +581,7 @@ test("sources are matched by identity: one swapped for another closes the list a
 
 test("a source moved while its query is in flight takes its answer where it now is", async () => {
   const people = deferred();
-  const slot = new Compartment();
+  const slot = defineCompartment();
   const { view, type } = (current = setup(union(defineBasicExtension(), defineAutocomplete(), slot.of(completionSources.of(people.source)))));
   type("@");
   await settle();
@@ -605,7 +605,7 @@ test("a source moved while its query is in flight takes its answer where it now 
 test("a source is asked from the state's own list, even when the configuration changed before the state took it in", async () => {
   const people = deferred();
   let other = 0;
-  const slot = new Compartment();
+  const slot = defineCompartment();
   const { view, type } = (current = setup(union(defineBasicExtension(), defineAutocomplete(), slot.of(completionSources.of(people.source)))));
   type("@");
   // Reconfigured with no transaction, before the view asks: the state still lists only the first source.

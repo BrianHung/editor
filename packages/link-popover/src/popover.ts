@@ -1,4 +1,16 @@
-import { addEffects, defineCommand, definePlugin, Facet, facetValue, isRemoteTransaction, Priority, StateEffect, union } from "@editor-components/core";
+import {
+  addEffects,
+  defineCommand,
+  defineEffect,
+  defineFacet,
+  definePlugin,
+  type Facet,
+  facetValue,
+  isRemoteTransaction,
+  Priority,
+  type StateEffect,
+  union,
+} from "@editor-components/core";
 import { changedMapping, effectsIn, skipHistory, skipsHistory } from "@editor-components/core/internal";
 import { linkAt, setLink } from "@editor-components/extensions/link";
 import { type Command, type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -26,9 +38,9 @@ type PluginState = { editing: boolean; dismissed: Range | null; atCursor: boolea
 
 const key = new PluginKey<PluginState>("link-popover");
 /** Open or close the link editor. */
-const setEditing = StateEffect.define<boolean>();
+const setEditing = defineEffect<boolean>();
 /** The link the popover was closed for, or null. */
-const setDismissed = StateEffect.define<Range | null>();
+const setDismissed = defineEffect<Range | null>();
 
 /** A transaction of the popover's alone, outside the history. */
 const ui = (state: EditorState, ...effects: StateEffect<unknown>[]) => skipHistory(addEffects(state.tr, ...effects));
@@ -59,7 +71,7 @@ export type LinkEditorHost = "popover" | "toolbar";
  * the field adds `linkEditorHost.of("toolbar")` while it is mounted; then the popover steps aside, so
  * one part edits a link at a time. A link the cursor rests in is always the popover's.
  */
-export const linkEditorHost: Facet<LinkEditorHost, LinkEditorHost> = Facet.define({
+export const linkEditorHost: Facet<LinkEditorHost, LinkEditorHost> = defineFacet({
   name: "linkEditorHost",
   combine: (hosts) => (hosts.includes("toolbar") ? "toolbar" : "popover"),
 });

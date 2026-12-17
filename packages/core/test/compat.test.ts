@@ -11,6 +11,7 @@ import { describe, expect, test } from "vitest";
 import {
   addEffects,
   createState,
+  defineEffect,
   defineKeymap,
   defineMarks,
   defineMode,
@@ -24,7 +25,6 @@ import {
   resolveExtension,
   sequence,
   setContent,
-  StateEffect,
   toggleMark,
   union,
 } from "../src";
@@ -155,7 +155,7 @@ describe("helpers: sequence, isActive, content in and out", () => {
 
   test("a sequence carries each command's selection, stored marks and effects", () => {
     const view = make();
-    const ping = StateEffect.define<string>();
+    const ping = defineEffect<string>();
     const pinged: string[][] = [];
     const listened = new EditorView(document.createElement("div"), {
       state: createState(

@@ -1,4 +1,4 @@
-import { type Extension, Facet, facetValue } from "@editor-components/core";
+import { defineFacet, type Extension, type Facet, facetValue } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
 import type { EditorState } from "prosemirror-state";
 
@@ -25,7 +25,7 @@ export interface MediaUploadOptions {
 export type MediaUpload = (file: File, options: MediaUploadOptions) => Promise<{ src: string }>;
 
 /** The app's upload for every media block without one of its own. The last one added wins. */
-const mediaUpload: Facet<MediaUpload, MediaUpload | undefined> = Facet.define<MediaUpload, MediaUpload | undefined>({
+const mediaUpload: Facet<MediaUpload, MediaUpload | undefined> = defineFacet<MediaUpload, MediaUpload | undefined>({
   name: "mediaUpload",
   combine: (inputs) => inputs[inputs.length - 1],
 });

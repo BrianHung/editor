@@ -1,12 +1,12 @@
 import { defineBasicExtension } from "@editor-components/basic";
-import { Compartment, union } from "@editor-components/core";
+import { defineCompartment, union } from "@editor-components/core";
 import { setup } from "@editor-components/test-utils";
 import { NodeSelection, TextSelection } from "prosemirror-state";
 import { expect, test } from "vitest";
 import { defineMath, mathEditingOf, openMathAt } from "../src";
 
 test("defineMath({ edit }) reconfigured in a compartment edits equations the new way", () => {
-  const slot = new Compartment();
+  const slot = defineCompartment();
   const { view, run, destroy } = setup(union(defineBasicExtension(), slot.of(defineMath({ edit: "popover" }))), "<p>a</p>");
   view.dispatch(view.state.tr.insert(2, view.state.schema.nodes.math_inline!.create(null, view.state.schema.text("x^2"))));
   view.updateState(slot.reconfigure(view.state, defineMath({ edit: "in-place" })));

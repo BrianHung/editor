@@ -1,17 +1,17 @@
 import {
   addEffects,
-  Compartment,
   createState,
   defineCommand,
+  defineCompartment,
   defineDispatchFilter,
+  defineEffect,
+  defineFacet,
   defineKeymap,
   type EditorMode,
   effectValues,
-  Facet,
   facetValue,
   isActive,
   Priority,
-  StateEffect,
   undo,
   union,
   withPriority,
@@ -309,8 +309,8 @@ test("in StrictMode, typing, commands and useExtension work", async () => {
   expect(view.someProp("handleKeyDown", (f) => f(view, new KeyboardEvent("keydown", { key: "F2" })))).toBe(true);
 });
 
-const mode = new Compartment();
-const label = Facet.define<string, string>({ combine: (inputs) => inputs[0] ?? "" });
+const mode = defineCompartment();
+const label = defineFacet<string, string>({ combine: (inputs) => inputs[0] ?? "" });
 
 function Mode({ value }: { value: string }) {
   useCompartment(
@@ -505,8 +505,8 @@ test("two transactions made before React drew the first both land, in order: the
 });
 
 test("a stale change keeps its own selection and effects, mapped, and ProseMirror's meta; one whose text went meanwhile is left out", async () => {
-  const typed = StateEffect.define<string>();
-  const marked = StateEffect.define<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
+  const typed = defineEffect<string>();
+  const marked = defineEffect<number>({ map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)) });
   const seen: unknown[] = [];
   render(
     <Editor.Root
@@ -609,7 +609,7 @@ test("a dispatch filter that returns null drops the transaction: nothing changes
   expect(view.state.doc.textContent).toBe("xhi");
 });
 
-const labelled = StateEffect.define<string>();
+const labelled = defineEffect<string>();
 
 /** Labels the editor with `text`, after each commit that changes it, and notes each label heard. */
 function Labelled({ text, heard }: { text: string; heard: string[] }) {
@@ -762,7 +762,7 @@ test("the mode prop: view and comment are read-only and say so, a remote edit st
 });
 
 /** An event for `useEffectListener`, and what its listeners heard. */
-const ping = StateEffect.define<number>();
+const ping = defineEffect<number>();
 const heard: string[] = [];
 function Listener({ name }: { name: string }) {
   useEffectListener(ping, (value) => heard.push(`${name} ${value}`));

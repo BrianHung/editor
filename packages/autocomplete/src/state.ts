@@ -1,4 +1,4 @@
-import { type Filled, StateEffect } from "@editor-components/core";
+import { defineEffect, type Filled } from "@editor-components/core";
 import { changedMapping, effectsIn } from "@editor-components/core/internal";
 import { type EditorState, PluginKey, type Transaction } from "prosemirror-state";
 import { AddMarkStep, AttrStep, RemoveMarkStep, ReplaceStep } from "prosemirror-transform";
@@ -54,23 +54,23 @@ export interface Answer {
 }
 
 /** Ask every source, as ⌃Space does. */
-export const startEffect = StateEffect.define<null>();
+export const startEffect = defineEffect<null>();
 /** Close the list; with `true`, keep it closed for the rest of the word, as Escape does. */
-export const closeEffect = StateEffect.define<boolean>();
+export const closeEffect = defineEffect<boolean>();
 /** Highlight the option at an index. */
-export const highlightEffect = StateEffect.define<number>();
+export const highlightEffect = defineEffect<number>();
 /** Show the submenu of the option at an index, or go back from one (null). */
-export const submenuEffect = StateEffect.define<number | null>();
+export const submenuEffect = defineEffect<number | null>();
 /** Name the list on screen. */
-export const listEffect = StateEffect.define<List>();
+export const listEffect = defineEffect<List>();
 /** The list of this id went, or the one on screen (null): the one under it comes back. */
-export const listGoneEffect = StateEffect.define<string | null>();
+export const listGoneEffect = defineEffect<string | null>();
 /** An option whose `apply` is a function was picked, as CodeMirror's `pickedCompletion`. */
-export const pickedEffect = StateEffect.define<true>();
+export const pickedEffect = defineEffect<true>();
 /** Hold Enter or Tab until the sources answer (true), or let it go (false). */
-export const holdEffect = StateEffect.define<boolean>();
+export const holdEffect = defineEffect<boolean>();
 /** Sources' answers to their requests. */
-export const answerEffect = StateEffect.define<readonly Answer[]>();
+export const answerEffect = defineEffect<readonly Answer[]>();
 
 export const key = new PluginKey<PluginState>("autocomplete");
 

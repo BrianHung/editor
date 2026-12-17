@@ -1,4 +1,4 @@
-import { addEffects, allowDocChange, effectValues, facetValue, isRemoteTransaction, StateEffect, ViewPlugin } from "@editor-components/core";
+import { addEffects, allowDocChange, defineEffect, effectValues, facetValue, isRemoteTransaction, ViewPlugin } from "@editor-components/core";
 import { changedMapping, changedRanges, mapPos, skipHistory } from "@editor-components/core/internal";
 import { changedNodes } from "@editor-components/extensions/changes";
 import type { PastedLink } from "@editor-components/extensions/link";
@@ -59,7 +59,7 @@ interface Lookups {
 const bookmarkLookups = new PluginKey<Lookups>("embed-bookmarks");
 
 /** A link's lookup settled, with a card or without one. */
-const bookmarkSettled = StateEffect.define<string>();
+const bookmarkSettled = defineEffect<string>();
 
 /** Whether `fetchBookmark` is still looking up `url` for a bookmark put in here. */
 export function isBookmarkPending(state: EditorState, url: string): boolean {

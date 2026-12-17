@@ -72,7 +72,7 @@ export const extensionParts: [string, string][] = [
 
 export const extensionPoints: [string, string][] = [
   [
-    "Facet.define<Input, Output>({ combine, enables })",
+    "defineFacet<Input, Output>({ combine, enables })",
     "An extension point of your own: `facet.of(value)` adds to it. Its value is known per configuration, so a plugin being made reads it with `ctx.facet(facet)`.",
   ],
   ["facetValue(state, facet)", "A facet's inputs, combined, in a state."],
@@ -99,8 +99,8 @@ export const extensionPoints: [string, string][] = [
     "A plain view's `dispatchTransaction`: `new EditorView(place, { state, dispatchTransaction })` runs the dispatch filters and records what the view applies for its listeners. `recordTransactions(view, startState, applied)`, from `@editor-components/core/binding`, records it in a view whose state you keep.",
   ],
   [
-    "StateEffect.define<T>({ map, set })",
-    "A kind of effect; `map` moves one that holds a position through later changes, as CodeMirror's `StateEffect.define({ map })`. `set: true` declares one whose each effect sets the whole value, the only kind `effectOf` reads.",
+    "defineEffect<T>({ map, set })",
+    "A kind of effect; `map` moves one that holds a position through later changes, as CodeMirror's `defineEffect({ map })`. `set: true` declares one whose each effect sets the whole value, the only kind `effectOf` reads.",
   ],
 ];
 

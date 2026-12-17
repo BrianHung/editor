@@ -138,14 +138,14 @@ A plugin that writes in `appendTransaction` (an id, a normalized attribute) runs
 Each editor's binding is in it from the start; what the switch changes is a compartment holding the connection, a plugin (`definePlugin`) whose view joins the replica to the network and leaves when it is destroyed:
 
 ```tsx
-import { Compartment, type Extension, union } from "@editor-components/core";
+import { defineCompartment, type Extension, union } from "@editor-components/core";
 import { useCompartment } from "@editor-components/react";
 
 // `binding` is one of the above; `connection` is a plugin whose view joins the network.
 declare const binding: Extension;
 declare const connection: Extension;
 
-const network = new Compartment();
+const network = defineCompartment();
 const extension = union(binding, network.of(union()));
 
 // In the editor while the switch is on.

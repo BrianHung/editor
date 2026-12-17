@@ -1,4 +1,4 @@
-import { addEffects, createState, effectValues, StateEffect, union } from "@editor-components/core";
+import { addEffects, createState, defineEffect, effectValues, union } from "@editor-components/core";
 import { remoteEffect } from "@editor-components/core/internal";
 import { defineColor, setColor } from "@editor-components/extensions/color";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
@@ -168,7 +168,7 @@ test("an action on their text goes out as its own transaction, meta and effects 
   const start = doc("<a>", p("one"), "<b>", p("two"), p("three"));
   const { view } = page(start);
   view.dispatch(view.state.tr.setSelection(blocksTagged(start)));
-  const noted = StateEffect.define<string>();
+  const noted = defineEffect<string>();
   const seen: string[] = [];
   const heading = setHeading({ level: 2 });
   const action = keepBlockSelection((state, dispatch) => {

@@ -1,11 +1,12 @@
 import {
   addEffects,
   defineCommand,
+  defineEffect,
   definePlugin,
   isDOMElement,
   isRemoteTransaction,
   Priority,
-  StateEffect,
+  type StateEffect,
   transactionListeners,
   type TransactionUpdate,
   union,
@@ -29,8 +30,8 @@ const key = new PluginKey<BlockHandleState>("block-handle");
 /** The block handle's state, or null in an editor without `defineBlockHandle`. */
 export const blockHandleOf = (state: EditorState): BlockHandleState | null => key.getState(state) ?? null;
 
-const setMenu = StateEffect.define<BlockHandleState["menu"]>();
-const setDragging = StateEffect.define<boolean>();
+const setMenu = defineEffect<BlockHandleState["menu"]>();
+const setDragging = defineEffect<boolean>();
 
 function apply(tr: Transaction, value: BlockHandleState): BlockHandleState {
   let { menu, dragging } = value;

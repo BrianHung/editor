@@ -1,4 +1,4 @@
-import { addEffects, defineNodeAttr, definePlugin, effectValues, type Extension, isRemoteTransaction, StateEffect, union } from "@editor-components/core";
+import { addEffects, defineEffect, defineNodeAttr, definePlugin, effectValues, type Extension, isRemoteTransaction, union } from "@editor-components/core";
 import { changedMapping, changedRanges, randomId } from "@editor-components/core/internal";
 import type { Node, NodeType } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type Transaction } from "prosemirror-state";
@@ -56,7 +56,7 @@ export function defineBlockIds({ types, generateId = randomId }: BlockIdsOptions
 }
 
 /** On the transaction that gave every block its id: the document is complete. */
-const assigned = StateEffect.define<null>();
+const assigned = defineEffect<null>();
 
 function blockIdsPlugin(carriers: ReadonlySet<NodeType>, generateId: () => string): Plugin<IdsState> {
   const clean: IdsState = { stale: false, carriers };

@@ -1,4 +1,4 @@
-import { addEffects, definePlugin, effectValues, type Extension, onEffect, StateEffect, union, ViewPlugin } from "@editor-components/core";
+import { addEffects, defineEffect, definePlugin, effectValues, type Extension, onEffect, union, ViewPlugin } from "@editor-components/core";
 import { changedMapping, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type Command, type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
@@ -35,7 +35,7 @@ const NONE: readonly Collaborator[] = [];
 const hasCursor = (c: Collaborator): c is Collaborator & { anchor: number; head: number } => c.anchor != null && c.head != null;
 
 /** Replaces who is here, with positions in the document of the transaction it is on, and says who moved. */
-const replaceCollaborators = StateEffect.define<{ collaborators: readonly Collaborator[]; moved: readonly string[] }>({
+const replaceCollaborators = defineEffect<{ collaborators: readonly Collaborator[]; moved: readonly string[] }>({
   map: ({ collaborators, moved }, mapping) => ({
     collaborators: collaborators.map((c) => (hasCursor(c) ? { ...c, anchor: mapping.map(c.anchor), head: mapping.map(c.head) } : c)),
     moved,

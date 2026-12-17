@@ -70,3 +70,6 @@ export class Compartment {
     };
   }
 }
+
+/** A new compartment. */
+export const defineCompartment = (name?: string): Compartment => new Compartment(name);

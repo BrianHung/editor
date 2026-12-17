@@ -1,4 +1,4 @@
-import { definePlugin, type Extension, Facet, facetValue, isRemoteTransaction } from "@editor-components/core";
+import { defineFacet, definePlugin, type Extension, type Facet, facetValue, isRemoteTransaction } from "@editor-components/core";
 import { imeCompositionOf, isUndoRedo, leafText } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin } from "prosemirror-state";
@@ -95,7 +95,7 @@ const lowest = (values: (number | undefined)[]) => {
 };
 
 /** The limits from every `defineCharacterCount`: the lowest of each holds. */
-const limitsFacet: Facet<CharacterCountOptions, Limits> = Facet.define<CharacterCountOptions, Limits>({
+const limitsFacet: Facet<CharacterCountOptions, Limits> = defineFacet<CharacterCountOptions, Limits>({
   name: "characterCount",
   combine: (options) => ({ maxCharacters: lowest(options.map((o) => o.maxCharacters)), maxWords: lowest(options.map((o) => o.maxWords)) }),
   enables: definePlugin((ctx) => limitPlugin(ctx.facet(limitsFacet))),

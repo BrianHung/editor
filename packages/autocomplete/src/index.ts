@@ -1,4 +1,4 @@
-import { definePlugin, type Extension, Facet, facetValue, Priority, union, withPriority } from "@editor-components/core";
+import { defineFacet, definePlugin, type Extension, facetValue, Priority, union, withPriority } from "@editor-components/core";
 import { type AutocompleteOptions, config } from "./config";
 import { completionKeys } from "./keys";
 import { autocompletePlugin } from "./plugin";
@@ -40,7 +40,7 @@ const plugin: Extension = withPriority(
  * on, so a menu can bring its own. Sources are asked highest priority first; every answer is shown,
  * grouped by section.
  */
-export const completionSources = Facet.define<CompletionSource>({ name: "completionSources", enables: plugin });
+export const completionSources = defineFacet<CompletionSource>({ name: "completionSources", enables: plugin });
 
 /**
  * Completions as you type, from sources that answer now or later: a `/` menu of blocks, `@` people

@@ -1,7 +1,7 @@
 import type { AttributeSpec, MarkSpec, NodeSpec, NodeType } from "prosemirror-model";
 import type { Command, EditorState, Plugin, Transaction } from "prosemirror-state";
 import type { NodeViewConstructor } from "prosemirror-view";
-import { type Extension, type ExtensionContext, Facet, makeExtension, nodeOf } from "./facet";
+import { defineFacet, type Extension, type ExtensionContext, makeExtension, nodeOf } from "./facet";
 
 // The built-in facets, whose inputs make the schema, the plugins, the keymaps and the node views.
 
@@ -12,19 +12,19 @@ export type PluginSource = Plugin | readonly Plugin[] | ((ctx: ExtensionContext)
 export type KeyBindings = Readonly<Record<string, Command | null>>;
 
 /** ProseMirror plugins, highest priority first. */
-export const plugins = Facet.define<PluginSource>({ name: "plugins" });
+export const plugins = defineFacet<PluginSource>({ name: "plugins" });
 
 /** Keymaps, highest priority first: `keymap.of({ "Mod-b": toggleMark("bold") })`. */
-export const keymap = Facet.define<KeyBindings | ((ctx: ExtensionContext) => KeyBindings)>({ name: "keymap" });
+export const keymap = defineFacet<KeyBindings | ((ctx: ExtensionContext) => KeyBindings)>({ name: "keymap" });
 
 /** Node views by node name, as ProseMirror's `nodeViews` prop. A node's highest view or component draws it. */
-export const nodeViews = Facet.define<Readonly<Record<string, NodeViewConstructor>>>({ name: "nodeViews" });
+export const nodeViews = defineFacet<Readonly<Record<string, NodeViewConstructor>>>({ name: "nodeViews" });
 
 /** Filters that replace or drop a dispatched transaction before it applies, highest priority first. */
-export const dispatchFilters = Facet.define<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilters" });
+export const dispatchFilters = defineFacet<(tr: Transaction, state: EditorState) => Transaction | null>({ name: "dispatchFilters" });
 
 /** Marks, by name, that every node holding blocks allows as node marks. */
-export const blockMarks = Facet.define<readonly string[], readonly string[]>({ combine: (lists) => [...new Set(lists.flat())], name: "blockMarks" });
+export const blockMarks = defineFacet<readonly string[], readonly string[]>({ combine: (lists) => [...new Set(lists.flat())], name: "blockMarks" });
 
 /** An attribute added to node types another extension defines, with how it reads from and writes to the DOM. */
 export interface NodeAttrSpec extends AttributeSpec {
@@ -39,12 +39,12 @@ export interface NodeAttrSpec extends AttributeSpec {
 }
 
 /** Attributes added to existing node types. */
-export const nodeAttrs = Facet.define<NodeAttrSpec>({ name: "nodeAttrs" });
+export const nodeAttrs = defineFacet<NodeAttrSpec>({ name: "nodeAttrs" });
 
 /** @internal Node types by name. The first (highest) of a name is the one in the schema. */
-export const nodeSpecs = Facet.define<{ name: string; spec: NodeSpec }>({ name: "nodes" });
+export const nodeSpecs = defineFacet<{ name: string; spec: NodeSpec }>({ name: "nodes" });
 /** @internal Mark types by name. The first (highest) of a name wins. */
-export const markSpecs = Facet.define<{ name: string; spec: MarkSpec }>({ name: "marks" });
+export const markSpecs = defineFacet<{ name: string; spec: MarkSpec }>({ name: "marks" });
 
 /** The component types a UI framework's package declares, by declaration merging. */
 // biome-ignore lint/suspicious/noEmptyInterface: a framework's package fills it in, by declaration merging.
@@ -55,9 +55,9 @@ export type NodeComponent = ComponentTypes extends { node: infer C } ? C : unkno
 export type MarkComponent = ComponentTypes extends { mark: infer C } ? C : unknown;
 
 /** A UI framework's components that draw nodes, by node name. Ranked with `nodeViews`. */
-export const nodeComponents = Facet.define<{ name: string; component: NodeComponent }>({ name: "nodeComponents" });
+export const nodeComponents = defineFacet<{ name: string; component: NodeComponent }>({ name: "nodeComponents" });
 /** A UI framework's components that draw marks, by mark name. */
-export const markComponents = Facet.define<{ name: string; component: MarkComponent }>({ name: "markComponents" });
+export const markComponents = defineFacet<{ name: string; component: MarkComponent }>({ name: "markComponents" });
 
 /** Plugins, or a function making them from the editor's context. */
 export const definePlugin = (plugin: PluginSource): Extension => plugins.of(plugin);

@@ -1,4 +1,4 @@
-import { addEffects, attrsReader, defineNodes, definePlugin, effectValues, isDOMElement, StateEffect, union } from "@editor-components/core";
+import { addEffects, attrsReader, defineEffect, defineNodes, definePlugin, effectValues, isDOMElement, union } from "@editor-components/core";
 import { changedMapping, changedRanges } from "@editor-components/core/internal";
 import { blockTypes } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
@@ -158,7 +158,7 @@ const targetKey = new PluginKey<Target | null>("tableOfContents");
 /** The attribute the heading last gone to has, until the next edit or selection. */
 const TARGET_ATTR = "data-toc-target";
 
-const setTarget = StateEffect.define<Target>();
+const setTarget = defineEffect<Target>();
 
 const reducedMotion = (el: Element) => !!el.ownerDocument.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 

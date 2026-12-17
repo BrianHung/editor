@@ -1,5 +1,5 @@
 import { addComment, commentsOf, defineComments, removeComment, setActiveComment, setComments } from "@editor-components/comments";
-import { Compartment, defineMode, getHTML, modeOf, parseContent, setMode, union } from "@editor-components/core";
+import { defineCompartment, defineMode, getHTML, modeOf, parseContent, setMode, union } from "@editor-components/core";
 import { skipHistory } from "@editor-components/core/internal";
 import { blockTypesOf } from "@editor-components/extensions/block-types";
 import { defineFocusMode } from "@editor-components/extensions/focus-mode";
@@ -26,7 +26,7 @@ import { definePage } from "@/components/page-editor";
 import { type Action, numbers, pick, random } from "./kit";
 
 /** The Notion demo's page: flat lists, Tab nesting, a title, comments; with suggestions and modes, and a compartment to swap. */
-export const extras = new Compartment("fuzz-extras");
+export const extras = defineCompartment("fuzz-extras");
 export const pageExtension = union(
   definePage({ mentions: { selectable: false }, placeholder: "Press / to insert blocks", title: "New page", lists: "flat", blockKeys: { tabNests: true } }),
   defineComments(),

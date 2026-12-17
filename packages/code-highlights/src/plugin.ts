@@ -1,4 +1,4 @@
-import { addEffects, isInCode, StateEffect } from "@editor-components/core";
+import { addEffects, defineEffect, isInCode, type StateEffect } from "@editor-components/core";
 import { changedMapping, changedRanges, effectsIn, skipHistory } from "@editor-components/core/internal";
 import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, PluginKey, type PluginView, type Transaction } from "prosemirror-state";
@@ -31,9 +31,9 @@ interface HighlightState {
 
 const key = new PluginKey<HighlightState>("code-highlights");
 /** Pierre has loaded: highlight every block with it. */
-const loadedEffect = StateEffect.define<CodeHighlighter>();
+const loadedEffect = defineEffect<CodeHighlighter>();
 /** A language's tokens came before Pierre, with the options they were made with: paint its blocks. */
-const paintEffect = StateEffect.define<{ language: string; tokens: Tokens; options: HighlightsOptions }>();
+const paintEffect = defineEffect<{ language: string; tokens: Tokens; options: HighlightsOptions }>();
 
 function init(doc: Node, config: CodeHighlightsOptions, tokenizers = new Tokenizers()): HighlightState {
   const { highlights, theme, guessLanguage: guess } = config;

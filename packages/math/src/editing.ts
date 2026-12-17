@@ -1,4 +1,4 @@
-import { addEffects, effectValues, isRemoteTransaction, StateEffect } from "@editor-components/core";
+import { addEffects, defineEffect, effectValues, isRemoteTransaction } from "@editor-components/core";
 import { changedMapping, editorError, isDOMNode, isUndoRedo, mapPos } from "@editor-components/core/internal";
 import type { Node as PMNode } from "prosemirror-model";
 import { type Command, type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
@@ -43,7 +43,7 @@ interface PluginState {
 }
 
 /** Opens an equation in a popover, or with `null` closes it. */
-export const setOpen = StateEffect.define<Open | null>({
+export const setOpen = defineEffect<Open | null>({
   map: (open, mapping) => {
     if (!open) return null;
     const pos = mapPos(open.pos, mapping);
@@ -64,7 +64,7 @@ const modes = new WeakMap<Plugin, MathEditMode>();
  * `useEffectListener`, so a popover's field starts afresh each time one opens, the same one again
  * included.
  */
-export const mathOpened = StateEffect.define<number>({ map: mapPos });
+export const mathOpened = defineEffect<number>({ map: mapPos });
 
 /** An equation node, inline or block. */
 export const isMath = (node: PMNode | null | undefined): node is PMNode => node?.type.name === "math_inline" || node?.type.name === "math_block";

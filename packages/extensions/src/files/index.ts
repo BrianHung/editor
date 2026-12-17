@@ -1,6 +1,6 @@
 import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { definePlugin, type Extension, Facet, facetValue } from "@editor-components/core";
+import { defineFacet, definePlugin, type Extension, type Facet, facetValue } from "@editor-components/core";
 
 /** What a `defineFilePasteHandler` handler is given: the files pasted, and the paste. */
 export interface FilePasteOptions {
@@ -59,13 +59,13 @@ const filesPlugin: Extension = definePlugin(
 );
 
 /** The handlers of pasted files, highest priority first. */
-const filePasteHandlers: Facet<FileHandler<FilePasteOptions>> = Facet.define<FileHandler<FilePasteOptions>>({
+const filePasteHandlers: Facet<FileHandler<FilePasteOptions>> = defineFacet<FileHandler<FilePasteOptions>>({
   name: "filePasteHandlers",
   enables: filesPlugin,
 });
 
 /** The handlers of dropped files, highest priority first. */
-const fileDropHandlers: Facet<FileHandler<FileDropOptions>> = Facet.define<FileHandler<FileDropOptions>>({
+const fileDropHandlers: Facet<FileHandler<FileDropOptions>> = defineFacet<FileHandler<FileDropOptions>>({
   name: "fileDropHandlers",
   enables: filesPlugin,
 });

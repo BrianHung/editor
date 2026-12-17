@@ -1,6 +1,7 @@
 import {
   addEffects,
   type Content,
+  defineEffect,
   definePlugin,
   effectValues,
   type Extension,
@@ -8,7 +9,6 @@ import {
   parseContent,
   Priority,
   redo,
-  StateEffect,
   undo,
   union,
   withPriority,
@@ -76,9 +76,9 @@ interface Accepted {
 type Move = { to: Node } | "undo" | "redo";
 
 /** Compare against this document, or stop the review (null). */
-const setBase = StateEffect.define<Node | null>();
+const setBase = defineEffect<Node | null>();
 /** Move the base, with where the document's history was then, read before the move (`placed`). */
-const moveBase = StateEffect.define<{ move: Move; doc: Node; undo: number; redo: number }>();
+const moveBase = defineEffect<{ move: Move; doc: Node; undo: number; redo: number }>();
 
 /** The effect moving the base in `state`: what it reads of the history is read here, so the plugins' order doesn't matter. */
 export const placed = (state: EditorState, move: Move) => moveBase.of({ move, doc: state.doc, undo: undoDepth(state), redo: redoDepth(state) });
@@ -86,7 +86,7 @@ export const placed = (state: EditorState, move: Move) => moveBase.of({ move, do
 /** Whether `state` is back where `accepted` was made or taken back, its history at `depth`. */
 const isAt = (accepted: Accepted | undefined, state: EditorState, depth: number) => !!accepted && accepted.at.depth === depth && accepted.at.doc.eq(state.doc);
 /** Make a change current, by id, or none (null). */
-const setCurrent = StateEffect.define<string | null>();
+const setCurrent = defineEffect<string | null>();
 
 const key = new PluginKey<Shown | null>("review");
 

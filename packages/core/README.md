@@ -68,9 +68,9 @@ An extension's type carries the names of the nodes and marks it defines, so `res
 A plugin's state changes by what a transaction carries to it. An effect is a typed value for that, as CodeMirror's `StateEffect` is, in place of a `setMeta` shape that each side has to agree on:
 
 ```ts
-import { addEffects, effectValues, StateEffect } from "@editor-components/core";
+import { addEffects, defineEffect, effectValues } from "@editor-components/core";
 
-const setOpen = StateEffect.define<boolean>();
+const setOpen = defineEffect<boolean>();
 
 const menu = new Plugin<boolean>({
   state: { init: () => false, apply: (tr, open) => effectValues(tr, setOpen).at(-1) ?? open },
@@ -79,12 +79,12 @@ const menu = new Plugin<boolean>({
 view.dispatch(addEffects(view.state.tr, setOpen.of(true)));
 ```
 
-`effectValues(tr, kind).at(-1)` is the last value of a kind declared `{ set: true }`, whose each effect sets the whole value (the types refuse it for any other kind), and `effectValues(tr, kind)` the values of every effect of a kind in order (`effectValues(tr, kind).length > 0` asks whether there is one, for an effect with no value, `StateEffect.define<null>()`). A state that several kinds change reads `effectsIn(tr)`, every effect in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`, so `sequence(add(a), add(b))` keeps both.
+`effectValues(tr, kind).at(-1)` is the last value of a kind declared `{ set: true }`, whose each effect sets the whole value (the types refuse it for any other kind), and `effectValues(tr, kind)` the values of every effect of a kind in order (`effectValues(tr, kind).length > 0` asks whether there is one, for an effect with no value, `defineEffect<null>()`). A state that several kinds change reads `effectsIn(tr)`, every effect in order, as CodeMirror's `StateField.update` reads `tr.effects`: `for (const e of effectsIn(tr)) if (e.is(add)) …`, so `sequence(add(a), add(b))` keeps both.
 
-Positions in an effect are in the document its transaction makes. An effect that holds one has a `map`, as CodeMirror's `StateEffect.define({ map })`, so it moves when its transaction applies after other changes: `sequence` maps each command's effects through the steps of the commands after it, and `Editor.Root` maps those of a transaction it rebases. Return `undefined` when what it points at is gone, which drops the effect; an effect without `map` is carried as it is.
+Positions in an effect are in the document its transaction makes. An effect that holds one has a `map`, as CodeMirror's `defineEffect({ map })`, so it moves when its transaction applies after other changes: `sequence` maps each command's effects through the steps of the commands after it, and `Editor.Root` maps those of a transaction it rebases. Return `undefined` when what it points at is gone, which drops the effect; an effect without `map` is carried as it is.
 
 ```ts
-const openMenu = StateEffect.define<number>({
+const openMenu = defineEffect<number>({
   map: (pos, mapping) => (mapping.mapResult(pos).deleted ? undefined : mapping.map(pos)),
 });
 ```
@@ -94,9 +94,9 @@ const openMenu = StateEffect.define<number>({
 An effect that no plugin state keeps is an event: something that happens because of a transaction, such as a callback running or focus moving. Listen for it rather than counting it in state:
 
 ```ts
-import { addEffects, onEffect, StateEffect, transactionListeners, union } from "@editor-components/core";
+import { addEffects, defineEffect, onEffect, transactionListeners, union } from "@editor-components/core";
 
-const cancelled = StateEffect.define<null>();
+const cancelled = defineEffect<null>();
 const extension = union(
   onEffect(cancelled, (_, { view }) => onCancel(view)),
   transactionListeners.of(({ startState, state }) => {
@@ -147,10 +147,10 @@ function dispatch(this: EditorView, tr: Transaction) {
 A facet is an extension point that any package can define. Extensions add inputs to it, and `facetValue(state, facet)` reads them combined, highest priority first:
 
 ```ts
-import { definePlugin, Facet, facetValue, union } from "@editor-components/core";
+import { defineFacet, definePlugin, facetValue, union } from "@editor-components/core";
 
 // In a package: toolbar buttons that other extensions contribute. Any button turns the toolbar on.
-export const toolbarButtons = Facet.define<Button>({ enables: definePlugin(toolbarPlugin) });
+export const toolbarButtons = defineFacet<Button>({ enables: definePlugin(toolbarPlugin) });
 
 // In another package, or an app:
 const extension = union(basic, toolbarButtons.of(boldButton), toolbarButtons.of(linkButton));
@@ -174,9 +174,9 @@ The values live in one plugin per configuration, so `state.reconfigure` with a d
 A compartment is a part of the configuration that can change while the editor runs:
 
 ```ts
-import { Compartment, union } from "@editor-components/core";
+import { defineCompartment, union } from "@editor-components/core";
 
-const spelling = new Compartment();
+const spelling = defineCompartment();
 const state = createState(union(page, spelling.of(defineSpellcheck())));
 
 view.updateState(spelling.reconfigure(view.state, union()));

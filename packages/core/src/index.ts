@@ -1,10 +1,11 @@
-export { Compartment } from "./compartment";
+export { type Compartment, defineCompartment } from "./compartment";
 export {
   type CombinedConfig,
   combineConfig,
   type Extension,
   type ExtensionContext,
-  Facet,
+  defineFacet,
+  type Facet,
   type FacetConfig,
   facetValue,
   type Filled,
@@ -32,7 +33,7 @@ export {
   type SpecMap,
 } from "./builtins";
 export { defineInputRule } from "./input-rules";
-export { addEffects, effectValues, StateEffect, type StateEffectSpec, StateEffectType } from "./effect";
+export { addEffects, defineEffect, effectValues, type StateEffect, type StateEffectSpec, type StateEffectType } from "./effect";
 export { addTransactionListener, dispatchTransaction, onEffect, type TransactionListener, type TransactionUpdate, transactionListeners } from "./dispatch";
 export { allowDocChange, type EditorMode, defineMode, isEditable, type ModeOptions, modeOf, setMode } from "./mode";
 export { type Content, getHTML, type GetHTMLOptions, getText, parseContent } from "./content";
