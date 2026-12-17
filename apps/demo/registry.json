@@ -160,6 +160,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
         "@editor/autocomplete-menu",
         "@editor/block-types",
         "@editor/color-menu",
@@ -250,7 +251,7 @@
         "prosemirror-view",
         "@editor-components/toolbar"
       ],
-      "registryDependencies": ["@editor/init", "@editor/color-palette", "@editor/editor-menu", "@editor/editor-icons", "button"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/color-palette", "@editor/editor-menu", "@editor/editor-icons", "button"],
       "files": [
         {
           "path": "registry/color-menu.tsx",
@@ -744,7 +745,7 @@
       "title": "Table Controls",
       "description": "Grips on the hovered table's row and column, each with a menu of the table's header row and header column switches and what to do to the line, and + bars that add a line on click or several on a drag. Needs table.",
       "dependencies": ["@base-ui/react", "@editor-components/react", "@editor-components/table"],
-      "registryDependencies": ["@editor/init", "@editor/editor-menu", "@editor/editor-tooltip", "@editor/editor-icons", "popover"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-tooltip", "@editor/editor-icons", "popover"],
       "files": [
         {
           "path": "registry/table-controls.tsx",
@@ -1041,7 +1042,7 @@
       "title": "Streamdown Reply",
       "description": "An assistant's reply parsed and streamed by Streamdown and drawn by the editor's content styles: the code block header with its language and Copy, links and tables, so a reply looks like a Message. For AiChat's renderReply.",
       "dependencies": ["@editor-components/code-block", "@editor-components/react", "streamdown"],
-      "registryDependencies": ["@editor/init", "@editor/ai-chat", "@editor/editor-icons"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/ai-chat", "@editor/editor-icons"],
       "files": [
         {
           "path": "registry/streamdown-reply.tsx",
@@ -1161,7 +1162,7 @@
       "type": "registry:ui",
       "title": "Model Menu",
       "description": "A few choices like an AI model, each a label with an aside over its description, the one in use checked: as a menu's radio rows (`ModelMenuItems`) or a panel's radio group (`ModelList`). The choices are data.",
-      "dependencies": ["@base-ui/react"],
+      "dependencies": ["@base-ui/react", "@editor-components/react"],
       "registryDependencies": ["@editor/init", "utils", "@editor/editor-menu", "@editor/editor-icons"],
       "files": [
         {
@@ -1216,8 +1217,8 @@
       "type": "registry:component",
       "title": "Chat Thread",
       "description": "A conversation's messages, the person's in bubbles with their files and the replies streaming in, scrolled to the latest; useSimulatedChat() stands in for a model.",
-      "dependencies": ["@editor-components/composer", "@editor-components/core", "prosemirror-model"],
-      "registryDependencies": ["@editor/init", "@editor/message"],
+      "dependencies": ["@editor-components/composer", "@editor-components/core", "@editor-components/react", "prosemirror-model"],
+      "registryDependencies": ["@editor/init", "utils", "@editor/message"],
       "files": [
         {
           "path": "registry/chat-thread.tsx",
@@ -1240,6 +1241,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
         "@editor/comment-composer",
         "@editor/editor-icons",
         "@editor/message",
@@ -1351,6 +1353,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
         "@editor/autocomplete-menu",
         "@editor/block-handle",
         "@editor/block-types",
@@ -1413,6 +1416,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
         "button",
         "@editor/autocomplete-menu",
         "@editor/block-types",

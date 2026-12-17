@@ -186,6 +186,7 @@
       "registryDependencies": [
         "@editor/init",
         "utils",
+        "popover",
         "@editor/autocomplete-menu-state",
         "@editor/autocomplete-row",
         "@editor/editor-menu",
@@ -213,6 +214,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
         "@editor/autocomplete-menu",
         "@editor/block-types",
         "@editor/color-menu",
@@ -335,6 +337,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
         "@editor/color-palette",
         "@editor/editor-menu",
         "@editor/editor-icons",
@@ -609,6 +612,7 @@
       "registryDependencies": [
         "@editor/init",
         "utils",
+        "popover",
         "@editor/editor-calendar",
         "@editor/editor-icons"
       ],
@@ -1000,6 +1004,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
         "@editor/editor-menu",
         "@editor/editor-tooltip",
         "@editor/editor-icons",
@@ -1370,6 +1375,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
         "@editor/ai-chat",
         "@editor/editor-icons"
       ],
@@ -1537,7 +1543,8 @@
       "title": "Model Menu",
       "description": "A few choices like an AI model, each a label with an aside over its description, the one in use checked: as a menu's radio rows (`ModelMenuItems`) or a panel's radio group (`ModelList`). The choices are data.",
       "dependencies": [
-        "@base-ui/react@^1.9.0"
+        "@base-ui/react@^1.9.0",
+        "@editor-components/react@1.0.0-alpha.1"
       ],
       "registryDependencies": [
         "@editor/init",
@@ -1620,10 +1627,12 @@
       "dependencies": [
         "@editor-components/composer@1.0.0-alpha.1",
         "@editor-components/core@1.0.0-alpha.1",
+        "@editor-components/react@1.0.0-alpha.1",
         "prosemirror-model@^1.25.13"
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
         "@editor/message"
       ],
       "files": [
@@ -1648,6 +1657,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
         "@editor/comment-composer",
         "@editor/editor-icons",
         "@editor/message",
@@ -1688,6 +1698,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "button",
         "utils",
         "@editor/autocomplete-menu",
         "@editor/block-handle",
@@ -1758,6 +1769,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
         "@editor/autocomplete-menu",
         "@editor/block-handle",
         "@editor/block-types",
@@ -1820,6 +1832,8 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "utils",
+        "button",
         "@editor/autocomplete-menu",
         "@editor/block-types",
         "@editor/editor-icons",
@@ -1877,6 +1891,8 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "button",
+        "popover",
         "utils",
         "@editor/autocomplete-menu",
         "@editor/editor-menu",
@@ -1937,6 +1953,7 @@
       ],
       "registryDependencies": [
         "@editor/init",
+        "button",
         "utils",
         "@editor/autocomplete-menu",
         "@editor/editor-menu",
