@@ -1,13 +1,15 @@
 import { attrsReader, type Command, inputRule, markSpecs, plugins, union, ViewPlugin } from "@editor-components/core";
 import { isDOMElement, isInCode } from "@editor-components/core/internal";
 import { InputRule } from "prosemirror-inputrules";
-import { type AttributeSpec, Fragment, type MarkType, type Node, Slice } from "prosemirror-model";
+import { type AttributeSpec, Fragment, type Mark, type MarkType, type Node, Slice } from "prosemirror-model";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { canMark } from "../utils/marks";
 import { withTyped } from "../utils/rules";
 import { markType } from "../utils/schema";
 import { isSafeURL } from "./url";
+import { type MarkSerializerSpec, markdownRules } from "@editor-components/markdown/rules";
+import { inAutolink } from "../utils/markdown";
 
 export { isSafeURL, type SafeURLOptions } from "./url";
 export { type PasteLinkChoice, type PastedLink, pasteLinkAs, pasteLinkChoice, pasteLinkChoicesOf, pastedLinkOf } from "./paste";
@@ -293,5 +295,46 @@ export function link({ autolink = true }: LinkOptions = {}) {
           linkPastedText(),
         )
       : union(),
+    link.markdown,
   );
 }
+
+/** Whether `href` needs CommonMark's `<…>` form: a space or line break ends a bare destination. */
+const bracketed = (href: string) => /[\s<>]/.test(href);
+
+/** Whether `mark`, opening at `index` of `parent`, is written as an autolink, `<https://…>`: an address with no title, its whole text. */
+function isAutolink(mark: Mark, parent: Node, index: number): boolean {
+  const { href, title } = linkAttrsOf(mark);
+  const text = parent.child(index);
+  if (title || bracketed(href) || !/^\w+:/.test(href) || text.text !== href || text.marks[text.marks.length - 1] !== mark) return false;
+  return index === parent.childCount - 1 || !mark.isInSet(parent.child(index + 1).marks);
+}
+
+/**
+ * Links as prosemirror-markdown writes them, but an address with a space in it is written
+ * `<a b.html>`, which reads back whole, where the bare form ends the link at the space, and a
+ * backslash in the address or title is escaped, so it can't escape the character after it.
+ */
+const linkWriter: MarkSerializerSpec = {
+  open: (state, mark, parent, index) => {
+    if (!isAutolink(mark, parent, index)) return "[";
+    inAutolink.add(state);
+    return "<";
+  },
+  close: (state, mark) => {
+    if (inAutolink.delete(state)) return ">";
+    const { href, title } = linkAttrsOf(mark);
+    const destination = bracketed(href) ? `<${href.replace(/[<>\\]/g, "\\$&")}>` : href.replace(/[()"\\]/g, "\\$&");
+    return `](${destination}${title ? ` "${title.replace(/["\\]/g, "\\$&")}"` : ""})`;
+  },
+  mixable: true,
+};
+
+/**
+ * Links as `[text](href "title")`, or `<href>` when the text is the address; an address with a
+ * space is `[text](<a b.html>)`. Bare addresses read as links, as on GitHub.
+ */
+link.markdown = markdownRules.of({
+  marks: { link: linkWriter },
+  tokens: { link: { mark: "link", getAttrs: (token) => ({ href: token.attrGet("href"), title: token.attrGet("title") || null }) } },
+});

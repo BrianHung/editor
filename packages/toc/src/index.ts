@@ -4,6 +4,7 @@ import { changedMapping, changedRanges, isDOMElement } from "@editor-components/
 import { blockType } from "@editor-components/extensions/block-types";
 import { scrollerOf } from "@editor-components/extensions/scroller";
 import { resolveColor } from "@editor-components/extensions/color";
+import { leafContainer, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 import type { AttributeSpec, Node, NodeSpec, NodeType } from "prosemirror-model";
 import { type EditorState, NodeSelection, Plugin, PluginKey, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
@@ -228,7 +229,7 @@ export const tableOfContentsAttrsOf = attrsReader(tocAttrs);
 /**
  * A block that lists the document's headings: an atom, so it holds nothing of its own and is drawn
  * from the headings as they are. In HTML it is an empty `<nav data-node="table_of_contents">`; its view
- * (`defineTableOfContentsViews` from `@editor-components/toc/react`) fills it in.
+ * (`tableOfContents()` from `@editor-components/toc/react`) fills it in.
  */
 export const tableOfContentsSpec: NodeSpec = {
   group: "block",
@@ -306,5 +307,14 @@ export function tableOfContents() {
       node: "table_of_contents",
       insert: insertTableOfContents,
     }),
+    tableOfContents.markdown,
   );
 }
+
+/** A table of contents is drawn from the headings, so it is an empty container in their place: `:::toc` and `:::`, with its color. */
+tableOfContents.markdown = markdownRules.of({
+  containers: { table_of_contents: true },
+  nodes: { table_of_contents: (state, node) => writeContainer(state, node, "toc", tableOfContentsAttrsOf(node)) },
+  tokens: { container_toc: { node: "table_of_contents", getAttrs: (token) => ({ color: tokenAttrs(token).color ?? null }) } },
+  plugins: [leafContainer("toc", { caption: false })],
+});

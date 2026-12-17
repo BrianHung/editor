@@ -1,7 +1,14 @@
-import { markdownRules, type MarkdownItPlugin, type MarkdownSerializerState, type StateCore, type Token, writeContainer } from "@editor-components/markdown";
+import {
+  markdownRules,
+  type MarkdownItPlugin,
+  type MarkdownSerializerState,
+  type StateCore,
+  type Token,
+  writeContainer,
+} from "@editor-components/markdown/rules";
 import { type Node, Schema } from "prosemirror-model";
-import { toggles } from "./toggle-list";
-import { flatListAttrsOf } from "@editor-components/extensions/flat-list";
+import { toggles } from "../utils/markdown";
+import { flatListAttrsOf } from "./attrs";
 
 /** Whether `node` is a flat list's item with a marker, which Markdown writes in a list: not a plain item. */
 const isItem = (node: Node | null | undefined): node is Node => !!node?.type.isInGroup("flatList") && flatListAttrsOf(node).kind !== "plain";
@@ -180,29 +187,28 @@ const flatItems: MarkdownItPlugin = (md) => {
  * parts two lists by their delimiters), and what is nested under an item is indented under it. A
  * plain item is its blocks, its line and those under it one after another.
  */
-export const defineFlatListMarkdown = () =>
-  markdownRules.of({
-    containers: { list: (node) => runOf(node) === "toggle" },
-    nodes: {
-      list: (state, node, parent, index) => {
-        // A plain item's blocks, one after another, as Markdown nests blocks only under a marker.
-        if (!isItem(node)) return state.renderContent(node);
-        // A later item of a run: written with the first.
-        if (!startsRun(parent, index)) return;
-        const items = run(parent, index);
-        if (runOf(node) === "toggle") writeContainer(state, node, "toggle", {}, (inner) => writeRun(inner, parent, index, items));
-        else writeRun(state, parent, index, items);
-      },
+export const flatListMarkdown = markdownRules.of({
+  containers: { list: (node) => runOf(node) === "toggle" },
+  nodes: {
+    list: (state, node, parent, index) => {
+      // A plain item's blocks, one after another, as Markdown nests blocks only under a marker.
+      if (!isItem(node)) return state.renderContent(node);
+      // A later item of a run: written with the first.
+      if (!startsRun(parent, index)) return;
+      const items = run(parent, index);
+      if (runOf(node) === "toggle") writeContainer(state, node, "toggle", {}, (inner) => writeRun(inner, parent, index, items));
+      else writeRun(state, parent, index, items);
     },
-    tokens: {
-      list_item: {
-        block: "list",
-        getAttrs: (token) => ({
-          kind: token.attrGet("kind") ?? "bullet",
-          checked: token.attrGet("checked") === "true",
-          order: token.attrGet("order") === null ? null : Number(token.attrGet("order")),
-        }),
-      },
+  },
+  tokens: {
+    list_item: {
+      block: "list",
+      getAttrs: (token) => ({
+        kind: token.attrGet("kind") ?? "bullet",
+        checked: token.attrGet("checked") === "true",
+        order: token.attrGet("order") === null ? null : Number(token.attrGet("order")),
+      }),
     },
-    plugins: [toggles, flatItems],
-  });
+  },
+  plugins: [toggles, flatItems],
+});

@@ -1,4 +1,4 @@
-import { markdownRules, inlineMarkdown, type MarkdownSerializerState } from "@editor-components/markdown";
+import { markdownRules, inlineMarkdown, type MarkdownSerializerState } from "@editor-components/markdown/rules";
 import type { Node } from "prosemirror-model";
 import { TableMap } from "prosemirror-tables";
 
@@ -30,35 +30,28 @@ function writeCell(state: MarkdownSerializerState, cell: Node) {
   state.write(inlineMarkdown(state, cell, "|").replace(/\|/g, "\\|"));
 }
 
-/**
- * Tables as GitHub's tables, the first row as the header. A line break in a cell is `<br>`, and
- * every `|` in a cell's Markdown is escaped (`writeCell`). What GitHub's tables can't hold is lost:
- * merged cells (written as the first cell and empty ones), column widths, a header column, a table
- * whose first row isn't a header (it becomes one), and columns' alignment.
- */
-export const defineTableMarkdown = () =>
-  markdownRules.of({
-    nodes: {
-      table: (state, node) => {
-        const map = TableMap.get(node);
-        for (let row = 0; row < map.height; row++) {
-          if (row) state.ensureNewLine();
-          writeRow(state, node, map, row);
-          if (row === 0) {
-            state.ensureNewLine();
-            state.write(`|${" --- |".repeat(map.width)}`);
-          }
+export const tableMarkdown = markdownRules.of({
+  nodes: {
+    table: (state, node) => {
+      const map = TableMap.get(node);
+      for (let row = 0; row < map.height; row++) {
+        if (row) state.ensureNewLine();
+        writeRow(state, node, map, row);
+        if (row === 0) {
+          state.ensureNewLine();
+          state.write(`|${" --- |".repeat(map.width)}`);
         }
-        state.closeBlock(node);
-      },
+      }
+      state.closeBlock(node);
     },
-    escape: /\|/g,
-    tokens: {
-      table: { block: "table" },
-      thead: { ignore: true },
-      tbody: { ignore: true },
-      tr: { block: "table_row" },
-      th: { block: "table_header" },
-      td: { block: "table_cell" },
-    },
-  });
+  },
+  escape: /\|/g,
+  tokens: {
+    table: { block: "table" },
+    thead: { ignore: true },
+    tbody: { ignore: true },
+    tr: { block: "table_row" },
+    th: { block: "table_header" },
+    td: { block: "table_cell" },
+  },
+});

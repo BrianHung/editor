@@ -4,6 +4,7 @@ import { editorError, isDOMNode } from "@editor-components/core/internal";
 import { type EditorState, Plugin, type PluginView } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { DEFAULT_PAGE_ATTRS, isPageAttr, PAGE_ATTR_NAMES, type PageAttrs } from "./attrs";
+import { markdownRules } from "@editor-components/markdown/rules";
 
 export { pageTitle, type PageTitleOptions, pageTitleOf } from "./title";
 
@@ -81,6 +82,7 @@ export function pageAttrs() {
     ),
     plugins.of(new Plugin({ props: { attributes: pageDOMAttrs, scrollMargin: SCROLL_MARGIN, scrollThreshold: SCROLL_MARGIN } })),
     plugins.of(pressKeepsPageStill),
+    pageAttrs.markdown,
   );
 }
 
@@ -127,4 +129,20 @@ const presses = ViewPlugin.define((view) => new Press(view));
 const pressKeepsPageStill = new Plugin({
   view: presses.view,
   props: { handleScrollToSelection: (view) => !!presses.get(view)?.at },
+});
+
+/** The page's settings as front matter: each that isn't its default (`icon`, `cover`, `fullWidth`…), as JSON values. */
+pageAttrs.markdown = markdownRules.of({
+  frontMatter: {
+    write: (doc) =>
+      Object.fromEntries(
+        PAGE_ATTR_NAMES.filter((name) => name in doc.attrs && doc.attrs[name] !== DEFAULT_PAGE_ATTRS[name]).map((name) => [name, doc.attrs[name]]),
+      ),
+    read: (doc, data) => {
+      let attrs = doc.attrs;
+      // A value the page can't take is left at its default.
+      for (const name of PAGE_ATTR_NAMES) if (name in data && name in doc.attrs && isPageAttr(name, data[name])) attrs = { ...attrs, [name]: data[name] };
+      return attrs === doc.attrs ? doc : doc.type.create(attrs, doc.content, doc.marks);
+    },
+  },
 });

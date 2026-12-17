@@ -48,6 +48,7 @@ import {
 } from "./caption";
 import { vscodePastePlugin } from "./paste";
 import { codeBlockSpec } from "./schema";
+import { codeBlockMarkdown } from "./markdown";
 
 export { codeCaptionSpec, codeFigureSpec, exitCodeCaption, setCodeCaption, toggleCodeCaption, toggleCodeCaptionAt } from "./caption";
 export { codeBlockAttrsOf, codeBlockSpec, targetCodeBlock } from "./schema";
@@ -131,8 +132,7 @@ export interface CodeBlockOptions {
   indentUnit?: string | null | undefined;
   /**
    * Whether a block can have a caption: the `code_figure` and `code_caption` nodes, ⌘⌥M, and the
-   * caption's own Enter, Backspace and Escape. Default true. Pass false for a schema without them,
-   * with `defineCodeBlockMarkdown({ captions: false })`.
+   * caption's own Enter, Backspace and Escape. Default true. Pass false for a schema without them.
    */
   captions?: boolean | undefined;
 }
@@ -206,6 +206,7 @@ export function codeBlock({
       turnInto: turnInto((state, dispatch, view) => setBlockTypeKeepingAttrs("code_block", { language: language() })(state, dispatch, view)),
       isActive: (state) => isActive(state, "code_block"),
     }),
+    codeBlock.markdown({ captions }),
   );
 }
 
@@ -227,3 +228,9 @@ function defineCaptions() {
     exitCodeCaption.handler(leaveCaptionToCode),
   );
 }
+
+/**
+ * Code blocks as fenced code with their language, ```` ```ts ````, and what else a block keeps after it:
+ * `{wrap caption="…"}`. With `captions: false`, a fence's caption is dropped.
+ */
+codeBlock.markdown = codeBlockMarkdown;

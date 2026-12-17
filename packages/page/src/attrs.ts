@@ -1,5 +1,4 @@
-// The page's settings and their defaults, shared by the root entry and, through `#internal`, the
-// Markdown rules.
+// The page's settings and their defaults.
 
 /** The typeface a page's text is set in. */
 export type PageFont = "default" | "serif" | "mono";

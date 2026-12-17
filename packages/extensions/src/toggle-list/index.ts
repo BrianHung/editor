@@ -7,6 +7,8 @@ import type { ToggleLabels } from "./fold";
 import { folding } from "./fold-plugin";
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
+import { markdownRules, writeContainer } from "@editor-components/markdown/rules";
+import { toggles } from "../utils/markdown";
 
 export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "./fold";
 
@@ -48,5 +50,16 @@ export function collapsibleList({ trigger = ">", labels }: ToggleListOptions = {
       turnInto: turnInto(toggleToggleList, { into: "toggle_list", children: true }),
       isActive: (state) => isItemOf(state, "toggle_list"),
     }),
+    collapsibleList.markdown,
   );
 }
+
+/** Toggle lists as a container holding the list: `:::toggle`, `- ` items, `:::`. Each item's first line is its summary. */
+collapsibleList.markdown = markdownRules.of({
+  containers: { toggle_list: true },
+  nodes: {
+    toggle_list: (state, node) => writeContainer(state, node, "toggle", {}, (inner) => inner.renderList(node, "  ", () => "- ")),
+  },
+  tokens: { container_toggle: { block: "toggle_list" } },
+  plugins: [toggles],
+});

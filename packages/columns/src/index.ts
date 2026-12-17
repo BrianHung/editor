@@ -5,6 +5,7 @@ import { insertColumns, wrapInColumns } from "./commands";
 import { columnBackspace, columnKeys } from "./keymap";
 import { columnsPlugin } from "./plugin";
 import { column, columnList } from "./schema";
+import { columnsMarkdown } from "./markdown";
 
 export {
   type ColumnSide,
@@ -40,5 +41,13 @@ export function columns() {
         turnInto: wrapInColumns(count),
       }),
     ),
+    columns.markdown,
   );
 }
+
+/**
+ * Columns have no Markdown, so a row is a container of containers, its fence longer than theirs:
+ * `::::columns`, then `:::column{width="0.5"}`, its blocks and `:::` for each column, then `::::`.
+ * A renderer without containers shows the columns' blocks one after another.
+ */
+columns.markdown = columnsMarkdown;

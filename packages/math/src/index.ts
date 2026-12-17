@@ -7,6 +7,7 @@ import { mathArrow, mathDelete, mathEnter, mathNewline, mathSelectAll, undoMathR
 import { mathClipboardPlugin } from "./clipboard";
 import { blockMathOnEnter, blockMathRule, inlineMathRules } from "./rules";
 import { isDisplayed, mathBlockSpec, mathInlineSpec, texOf } from "./schema";
+import { mathMarkdown } from "./markdown";
 
 export { insertMathBlock } from "./commands";
 export { mathBlockSpec, mathInlineSpec } from "./schema";
@@ -94,6 +95,7 @@ export function math({ edit = "popover", inline = true }: MathOptions = {}) {
       turnInto: turnInto(setBlockTypeKeepingAttrs("math_block")),
     }),
     inline ? defineInlineMath() : plugins.of(inlineMathAsTex),
+    math.markdown,
   );
 }
 
@@ -133,3 +135,11 @@ const defineInlineMath = () =>
       insert: mathInlineFromSelection,
     }),
   );
+
+/**
+ * Equations as TeX between dollars, as GitHub writes them: `$x^2$` in a line (`texInLine`), and `$$`
+ * on the lines above and below one on its own. A `$` in text is escaped (`\$`), so it isn't read back
+ * as math, and a digit right after an equation is a reference (`$x$&#50;`). A block with a line
+ * ending in `$$` is a ```` ```math ```` fence.
+ */
+math.markdown = mathMarkdown;

@@ -1,6 +1,8 @@
 import { Command, inputRule, markSpecs, Prec, toggleMark, union } from "@editor-components/core";
 import { delimiterRules } from "../utils/delimiters";
 import { markType } from "../utils/schema";
+import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
+import { delimiterWriter } from "../utils/markdown";
 
 /** Toggle strikethrough on the selection: ⌘⇧S or ⌘⇧X. Move it with `toggleStrike.keys(keys)`. */
 export const toggleStrike = Command.define({
@@ -26,5 +28,15 @@ export function strike() {
     }),
     toggleStrike.keymap,
     inputRule.of(({ schema }) => delimiterRules(["~~", "~"], markType(schema, "strike"))),
+    strike.markdown,
   );
 }
+
+const element = htmlElement("html_s", (tag) => /^(s|del|strike)$/.test(tag));
+
+/** Strikethrough as GitHub's `~~`, or `<s>` where that wouldn't read back (`delimiterWriter`). */
+strike.markdown = markdownRules.of({
+  marks: { strike: delimiterWriter({ delimiter: "~~", element: "s" }) },
+  tokens: { s: { mark: "strike" }, html_s: { mark: "strike" } },
+  plugins: [element],
+});

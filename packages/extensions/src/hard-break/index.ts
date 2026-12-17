@@ -4,6 +4,8 @@ import { changedRanges } from "@editor-components/core/internal";
 
 import { chainCommands, exitCode } from "prosemirror-commands";
 import { Plugin, TextSelection, type Transaction } from "prosemirror-state";
+import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
+import type { Node } from "prosemirror-model";
 
 /**
  * A line break inside the block, in place of the selected text (Shift+Enter); over a selected node
@@ -64,5 +66,29 @@ export function hardBreak() {
     }),
     keymap.of({ "Shift-Enter": key, "Mod-Enter": key }),
     plugins.of(newlinesAsBreaks),
+    hardBreak.markdown,
   );
 }
+
+const br = htmlElement("html_br", (tag) => tag === "br");
+
+/** Whether `textblock` is written on one line: a table's cell, or a heading (`# …`). */
+const oneLine = (textblock: Node) => !!textblock.type.spec.tableRole || textblock.type.name === "heading";
+
+/**
+ * Line breaks as a backslash at the end of the line, or `<br>` where the block is one line: a
+ * table's cell, a heading. `<br>` and two trailing spaces read as one too.
+ */
+hardBreak.markdown = markdownRules.of({
+  nodes: {
+    hard_break: (state, node, parent, index) => {
+      for (let i = index + 1; i < parent.childCount; i++)
+        if (parent.child(i).type !== node.type) {
+          state.text(oneLine(parent) ? "<br>" : "\\\n", false);
+          return;
+        }
+    },
+  },
+  tokens: { hardbreak: { node: "hard_break" }, html_br: { node: "hard_break" } },
+  plugins: [br],
+});

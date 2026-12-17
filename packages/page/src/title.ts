@@ -1,6 +1,8 @@
 import { type Command, deleteBackward, deleteForward, nodeSpecs, plugins, Prec, union } from "@editor-components/core";
+import type { Node } from "prosemirror-model";
 import { type EditorState, Plugin, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet } from "prosemirror-view";
+import { markdownRules } from "@editor-components/markdown/rules";
 
 /** Options for `pageTitle`. */
 export interface PageTitleOptions {
@@ -41,6 +43,7 @@ export function pageTitle({ placeholder = "Untitled" }: PageTitleOptions = {}) {
         },
       }),
     ),
+    pageTitle.markdown,
   );
 }
 
@@ -85,3 +88,33 @@ export const pageTitleOf = (state: EditorState): string | null => {
   const first = state.doc.firstChild;
   return first?.type.name === "title" ? first.textContent : null;
 };
+
+/** The document with `title` as its title's text, or the title it has when `title` is undefined. */
+function withTitle(doc: Node, title: string | undefined): Node {
+  const first = doc.firstChild;
+  if (first?.type.name !== "title") return doc;
+  if (title !== undefined) return doc.copy(doc.content.replaceChild(0, first.type.create(first.attrs, title ? doc.type.schema.text(title) : null)));
+  // No title in the front matter: a first `# heading` is the title, as in a README.
+  const next = doc.maybeChild(1);
+  if (first.content.size || next?.type.name !== "heading" || next.attrs.level !== 1) return doc;
+  const text = next.textContent;
+  const rest = doc.content.cut(first.nodeSize + next.nodeSize);
+  const { paragraph } = doc.type.schema.nodes;
+  return doc.type.create(doc.attrs, [
+    first.type.create(first.attrs, text ? doc.type.schema.text(text) : null),
+    ...(rest.childCount ? rest.content : paragraph ? [paragraph.create()] : []),
+  ]);
+}
+
+/**
+ * The title as front matter's `title`. Reading Markdown without a `title` takes a first `# heading`
+ * as the title, as in a README.
+ */
+pageTitle.markdown = markdownRules.of({
+  // The title is written as front matter.
+  nodes: { title: () => {} },
+  frontMatter: {
+    write: (doc) => (doc.firstChild?.type.name === "title" ? { title: doc.firstChild.textContent } : null),
+    read: (doc, data) => withTitle(doc, typeof data.title === "string" ? data.title : "title" in data ? String(data.title ?? "") : undefined),
+  },
+});

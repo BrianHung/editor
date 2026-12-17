@@ -8,6 +8,7 @@ import { checkboxAttrs, checkboxImageRule, englishCheckbox, isTaskChecked, isTas
 import { nodeType } from "../utils/schema";
 import { listTypes } from "../utils/list-types";
 import { checklistAttrs, checklistAttrsOf } from "./attrs";
+import { checklistMarkdown } from "./markdown";
 
 /**
  * Enter in a to-do starts the next one, unticked, over a selection too (which it deletes first); with
@@ -115,5 +116,9 @@ export function checklist({ labels }: ChecklistOptions = {}) {
       turnInto: turnInto(setChecklist),
       isActive: (state) => isActive(state, "checklist_item"),
     }),
+    checklist.markdown,
   );
 }
+
+/** To-dos as GitHub's task list items, `- [ ] ` and `- [x] `. */
+checklist.markdown = checklistMarkdown;

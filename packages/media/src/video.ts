@@ -12,12 +12,15 @@ import {
   type MediaWidth,
   mediaAttrs,
   mediaFigureAttrs,
+  parseMediaAlign,
   parseMediaFigure,
   parseMediaWidth,
   parseUpload,
   uploadAttrs,
   uploadDOMAttrs,
 } from "./schema";
+import { leafContainer, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
+import { alignOf, safeSrc } from "./markdown";
 
 const videoAttrSpecs = {
   src: { default: "", validate: "string" },
@@ -126,5 +129,33 @@ export function video({ upload, accept = (file) => file.type.startsWith("video/"
       node: "video",
       insert: insertMedia("video"),
     }),
+    video.markdown,
   );
 }
+
+/** Videos as a `:::video` container with their address, poster, title, width and alignment, and their caption. */
+video.markdown = markdownRules.of({
+  containers: { video: true },
+  nodes: {
+    video: (state, node) => {
+      const { src, poster, title, width, align } = videoAttrsOf(node);
+      writeContainer(state, node, "video", { src, poster, title, width, align: alignOf(align) }, (inner) => inner.renderInline(node));
+    },
+  },
+  tokens: {
+    container_video: {
+      block: "video",
+      getAttrs: (token) => {
+        const { src, poster, title, width, align } = tokenAttrs(token);
+        return {
+          src: safeSrc(src, "video"),
+          poster: safeSrc(poster, "image") || null,
+          title: title ?? null,
+          width: parseMediaWidth(width ?? null),
+          align: parseMediaAlign(align ?? null),
+        };
+      },
+    },
+  },
+  plugins: [leafContainer("video")],
+});

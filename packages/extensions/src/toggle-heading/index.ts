@@ -7,6 +7,8 @@ import { type EditorState, NodeSelection, TextSelection, type Transaction } from
 import { liftTarget } from "prosemirror-transform";
 import type { ToggleLabels } from "../toggle-list/fold";
 import { folding } from "../toggle-list/fold-plugin";
+import { markdownRules, writeContainer } from "@editor-components/markdown/rules";
+import { toggles } from "../utils/markdown";
 
 // Folding is the same as a toggle list's, read and run from here too.
 export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "../toggle-list/fold";
@@ -166,5 +168,16 @@ export function collapsibleHeading({ labels }: ToggleHeadingOptions = {}) {
         isActive: (state) => isToggleHeading(state, level),
       }),
     ),
+    collapsibleHeading.markdown,
   );
 }
+
+/** Toggle headings as a container holding the heading and its blocks: `:::toggle`, `## Heading`, the blocks, `:::`. */
+collapsibleHeading.markdown = markdownRules.of({
+  containers: { toggle_heading: true },
+  nodes: {
+    toggle_heading: (state, node) => writeContainer(state, node, "toggle", {}, (inner) => inner.renderContent(node)),
+  },
+  tokens: { container_toggle_heading: { block: "toggle_heading" } },
+  plugins: [toggles],
+});

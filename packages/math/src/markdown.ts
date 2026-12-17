@@ -1,4 +1,4 @@
-import { markdownRules, htmlElement, type MarkdownItPlugin } from "@editor-components/markdown";
+import { markdownRules, htmlElement, type MarkdownItPlugin } from "@editor-components/markdown/rules";
 import { tex } from "@mdit/plugin-tex";
 
 /** `<span data-node="math_inline">`, the equation's HTML, read as the equation. */
@@ -57,39 +57,32 @@ const texInLine = (tex: string) =>
     .replace(/(?<!\\)((?:\\\\)*)\$/g, (_, backslashes: string) => `${backslashes}\\$`)
     .replace(/(?<!\\)\\(?:\\\\)*$/, (end) => `${end}\\`);
 
-/**
- * Equations as TeX between dollars, as GitHub writes them: `$x^2$` in a line (`texInLine`), and `$$`
- * on the lines above and below one on its own. A `$` in text is escaped (`\$`), so it isn't read back
- * as math, and a digit right after an equation is a reference (`$x$&#50;`). A block with a line
- * ending in `$$` is a ```` ```math ```` fence.
- */
-export const defineMathMarkdown = () =>
-  markdownRules.of({
-    nodes: {
-      math_inline: (state, node) => {
-        // An empty equation has nothing to write: `$$` would read back as text.
-        const tex = texInLine(node.textContent);
-        if (tex) state.text(`$${tex}$`, false);
-      },
-      // The fences with `write` and the source with `text`, as prosemirror-markdown's `code_block`:
-      // inside a quote or a list, each line of the source gets the quote's `> ` or the item's indent.
-      math_block: (state, node) => {
-        const source = node.textContent.trim();
-        const fence = /\$\$[ \t]*$/m.test(source) ? "`".repeat(Math.max(3, ...[...source.matchAll(/`{3,}/g)].map((m) => m[0].length + 1))) : null;
-        state.write(fence ? `${fence}math\n` : "$$\n");
-        state.text(source, false);
-        state.write("\n");
-        state.write(fence ?? "$$");
-        state.closeBlock(node);
-      },
+export const mathMarkdown = markdownRules.of({
+  nodes: {
+    math_inline: (state, node) => {
+      // An empty equation has nothing to write: `$$` would read back as text.
+      const tex = texInLine(node.textContent);
+      if (tex) state.text(`$${tex}$`, false);
     },
-    tokens: {
-      // The TeX is the node's text: open the node, add the token's content, close it.
-      math_inline: { block: "math_inline", noCloseToken: true },
-      html_math_inline: { block: "math_inline", noCloseToken: true },
-      math_block: { block: "math_block", noCloseToken: true },
+    // The fences with `write` and the source with `text`, as prosemirror-markdown's `code_block`:
+    // inside a quote or a list, each line of the source gets the quote's `> ` or the item's indent.
+    math_block: (state, node) => {
+      const source = node.textContent.trim();
+      const fence = /\$\$[ \t]*$/m.test(source) ? "`".repeat(Math.max(3, ...[...source.matchAll(/`{3,}/g)].map((m) => m[0].length + 1))) : null;
+      state.write(fence ? `${fence}math\n` : "$$\n");
+      state.text(source, false);
+      state.write("\n");
+      state.write(fence ?? "$$");
+      state.closeBlock(node);
     },
-    plugins: [(md) => md.use(tex, { render: (content) => content }), inlineDollars, element, mathFence],
-    escape: /\$/,
-    escapeAfter: { math_inline: /\d/ },
-  });
+  },
+  tokens: {
+    // The TeX is the node's text: open the node, add the token's content, close it.
+    math_inline: { block: "math_inline", noCloseToken: true },
+    html_math_inline: { block: "math_inline", noCloseToken: true },
+    math_block: { block: "math_block", noCloseToken: true },
+  },
+  plugins: [(md) => md.use(tex, { render: (content) => content }), inlineDollars, element, mathFence],
+  escape: /\$/,
+  escapeAfter: { math_inline: /\d/ },
+});

@@ -8,6 +8,7 @@ import { markSpecs, nodeAttr, plugins, union } from "@editor-components/core";
 import type { NodeType } from "prosemirror-model";
 import { toggleBackground, toggleHighlight } from "./commands";
 import { dropPastedColor, type PastedColor } from "./paste";
+import { colorMarkdown } from "./markdown";
 import { recentColors } from "./recent";
 import { attrOf, colorAttrs, colorAttrsOf, CSS_PROPERTY, type ColorKind, type ColorResolver, colorDOMAttrs, resolveColor } from "./resolve";
 
@@ -97,5 +98,9 @@ export function color({ resolve = resolveColor, paste = dropPastedColor, blocks 
     nodeTypes.size ? union(blockAttr("color"), blockAttr("background")) : union(),
     toggleHighlight.handler(toggleBackground(highlight)),
     plugins.of(recentColors),
+    color.markdown({ highlight }),
   );
 }
+
+/** Colors as the HTML the mark writes: `<span data-color="red">`, `<mark data-background="yellow">`. */
+color.markdown = colorMarkdown;

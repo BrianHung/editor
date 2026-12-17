@@ -7,6 +7,7 @@ import { frameAttrs, pasteAs, resolveIn } from "./commands";
 import { type EmbedPaste, embedPlugins, type FetchBookmark, pasteEmbedLink } from "./plugin";
 import { type EmbedProvider, embedProvider, genericProvider } from "./providers";
 import { bookmarkSpec, embedSpec } from "./schema";
+import { embedMarkdown } from "./markdown";
 
 export { convertEmbed, insertBookmark, insertEmbed, setEmbedAttrs } from "./commands";
 export type { BookmarkMetadata, FetchBookmark } from "./plugin";
@@ -40,7 +41,7 @@ export interface EmbedOptions {
 
 /**
  * Embeds, pages from the `providers` in sandboxed frames, and bookmarks, links as cards: media
- * blocks with captions. The nodes render as plain `<figure>`s; `defineEmbedViews()` draws them.
+ * blocks with captions. The nodes render as plain `<figure>`s; `embed()` from `/react` draws them.
  */
 export function embed({ providers: given = [], generic = false, paste = "menu", fetchBookmark }: EmbedOptions = {}) {
   return union(
@@ -80,5 +81,9 @@ export function embed({ providers: given = [], generic = false, paste = "menu", 
       node: "embed",
       insert: insertMedia("embed"),
     }),
+    embed.markdown,
   );
 }
+
+/** Embeds and bookmarks as containers with their link and their caption: `:::embed{url="…"}`. */
+embed.markdown = embedMarkdown;

@@ -3,6 +3,7 @@ import { blockType, turnInto } from "../block-types";
 import type { AttributeSpec } from "prosemirror-model";
 
 import { liftAtLineStart } from "../utils/lift";
+import { container, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
 
 /** A callout's icon and colour. */
 export interface CalloutAttrs {
@@ -72,5 +73,32 @@ export function callout({ icon = "💡", color = "gray" }: CalloutOptions = {}) 
       turnInto: turnInto(toggleCallout, { into: "callout", children: true }),
       isActive: (state) => isActive(state, "callout"),
     }),
+    callout.markdown,
   );
 }
+
+/** GitHub's alerts (`> [!NOTE]`) as callouts: each kind's icon and color. */
+const ALERTS: Record<string, { icon: string; color: string }> = {
+  note: { icon: "ℹ️", color: "blue" },
+  tip: { icon: "💡", color: "green" },
+  important: { icon: "❗", color: "purple" },
+  warning: { icon: "⚠️", color: "yellow" },
+  caution: { icon: "🛑", color: "red" },
+};
+
+/**
+ * Callouts as a container with their icon and color: `:::callout{icon="💡" color="gray"}`, the
+ * blocks, then `:::`. GitHub's alerts (`> [!TIP]`) read as callouts too.
+ */
+callout.markdown = markdownRules.of({
+  containers: { callout: true },
+  nodes: {
+    callout: (state, node) => writeContainer(state, node, "callout", calloutAttrsOf(node), (inner) => inner.renderContent(node)),
+  },
+  tokens: {
+    container_callout: { block: "callout", getAttrs: (token) => tokenAttrs(token) },
+    alert: { block: "callout", getAttrs: (token) => ALERTS[token.markup] ?? null },
+    alert_title: { ignore: true, noCloseToken: true },
+  },
+  plugins: [container("callout")],
+});

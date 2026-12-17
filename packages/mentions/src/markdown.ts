@@ -1,21 +1,11 @@
-import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown";
-import { defaultMentionKinds, type MentionKind, mentionAttrsOf } from "@editor-components/mentions";
-import { dataAttr, mentionText, OPTIONAL } from "#internal";
-
-/** Options for `defineMentionsMarkdown`. */
-export interface MentionsMarkdownOptions {
-  /** How each kind reads as text, as `mentions` was given. Default `defaultMentionKinds`. */
-  kinds?: Record<string, MentionKind> | undefined;
-}
+import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown/rules";
+import { dataAttr, OPTIONAL } from "./attrs";
+import type { MentionsOptions } from "./index";
+import { defaultMentionKinds, mentionAttrsOf, mentionText } from "./schema";
 
 const element = htmlElement("html_mention", (tag, attrs) => tag === "span" && attrs["data-node"] === "mention", { atom: true });
 
-/**
- * Mentions have no Markdown, so each is the HTML it writes, with its attributes:
- * `<span data-node="mention" data-id="u1" data-kind="person" data-label="Ada">@Ada</span>`. A renderer
- * shows the text, `@Ada`, and reading it back keeps what the mention points at.
- */
-export const defineMentionsMarkdown = ({ kinds = defaultMentionKinds }: MentionsMarkdownOptions = {}) =>
+export const mentionsMarkdown = ({ kinds = defaultMentionKinds }: Pick<MentionsOptions, "kinds"> = {}) =>
   markdownRules.of({
     nodes: {
       mention: (state, node) => {

@@ -1,4 +1,5 @@
 import { Command, markSpecs, Prec, toggleMark, union } from "@editor-components/core";
+import { htmlElement, markdownRules } from "@editor-components/markdown/rules";
 
 /** Toggle underline on the selection: ⌘U. Move it with `toggleUnderline.keys(keys)`. */
 export const toggleUnderline = Command.define({ name: "toggleUnderline", keys: ["Mod-u"], prec: Prec.default, fallback: toggleMark("underline") });
@@ -13,5 +14,11 @@ export function underline() {
       },
     }),
     toggleUnderline.keymap,
+    underline.markdown,
   );
 }
+
+const element = htmlElement("html_u", (tag) => /^(u|ins)$/.test(tag));
+
+/** Underline as `<u>`, which Markdown has no syntax for. */
+underline.markdown = markdownRules.of({ marks: { underline: { open: "<u>", close: "</u>" } }, tokens: { html_u: { mark: "underline" } }, plugins: [element] });

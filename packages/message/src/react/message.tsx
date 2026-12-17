@@ -2,7 +2,8 @@ import { useRender } from "@base-ui/react/use-render";
 import { createState, type Extension, facetValue, parseContent } from "@editor-components/core";
 import { editorError } from "@editor-components/core/internal";
 
-import { type Markdown, type MarkdownStream, markdownOf, markdownRules, streamMarkdown } from "@editor-components/markdown";
+import { type Markdown, type MarkdownStream, markdownOf, streamMarkdown } from "@editor-components/markdown";
+import { markdownRules } from "@editor-components/markdown/rules";
 import { copyOf } from "@editor-components/message";
 import { Editor, useIsomorphicLayoutEffect } from "@editor-components/react";
 import { type WidgetViewComponentProps, widget } from "@handlewithcare/react-prosemirror";
@@ -16,8 +17,8 @@ import { MessageContext, useMessage } from "./use-message";
 export interface RootProps extends Omit<useRender.ComponentProps<"div">, "content"> {
   /**
    * What the message is drawn with: the composer's nodes and marks (`message` in the registry),
-   * its node views (`defineMentionViews()`, `defineCodeBlockViews()`), and for `markdown` each
-   * package's Markdown rules. Read once; every message given the same extension value shares one
+   * its node views (`mentions()` and `codeBlock()` from their `/react` entries), whose features
+   * bring the Markdown rules `markdown` is read with. Read once; every message given the same extension value shares one
    * schema, so make it once, outside the component.
    */
   extension: Extension;

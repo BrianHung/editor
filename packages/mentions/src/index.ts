@@ -4,6 +4,7 @@ import { deleteMentionBefore, unmentionBackward, selectMentionBefore } from "./c
 import { linkLookups, linkMentionChoice, openLinkMentions, type ResolveLink } from "./links";
 import { pageLinkRule, type ResolvePage } from "./rules";
 import { defaultMentionKinds, type MentionKind, mentionSpec } from "./schema";
+import { mentionsMarkdown } from "./markdown";
 
 export { insertMention, unmentionBackward } from "./commands";
 export type { LinkMetadata, ResolveLink } from "./links";
@@ -57,5 +58,13 @@ export function mentions({ kinds = defaultMentionKinds, resolvePage, resolveLink
     Prec.high(deleteBackward.handler(press)),
     plugins.of(openLinkMentions()),
     resolveLink ? union(pasteLinkChoice.of(linkMentionChoice), linkLookups(resolveLink)) : union(),
+    mentions.markdown({ kinds }),
   );
 }
+
+/**
+ * Mentions have no Markdown, so each is the HTML it writes, with its attributes:
+ * `<span data-node="mention" data-id="u1" data-kind="person" data-label="Ada">@Ada</span>`. A renderer
+ * shows the text, `@Ada`, and reading it back keeps what the mention points at.
+ */
+mentions.markdown = mentionsMarkdown;

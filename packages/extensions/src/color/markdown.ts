@@ -1,24 +1,19 @@
-import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown";
+import { markdownRules, htmlElement, htmlTag } from "@editor-components/markdown/rules";
 import type { Mark } from "prosemirror-model";
-import { colorAttrsOf } from "@editor-components/extensions/color";
+import type { ColorOptions } from "./index";
+import { colorAttrsOf } from "./resolve";
 
 const element = htmlElement("html_color", (tag, attrs) => tag === "mark" || (tag === "span" && ("data-color" in attrs || "data-background" in attrs)));
 
 /** A background is a `<mark>`, which renderers highlight; text color alone is a `<span>`. */
 const tagOf = (mark: Mark) => (colorAttrsOf(mark).background ? "mark" : "span");
 
-/** Options for `defineColorMarkdown`. */
-export interface ColorMarkdownOptions {
-  /** The background a `<mark>` from elsewhere has: `color`'s `highlight`. Default `"yellow"`. */
-  highlight?: string | undefined;
-}
-
 /**
  * Colors as the HTML the mark writes, without the resolved style: `<span data-color="red">` for text,
  * `<mark data-background="yellow">` for a background. A `<mark>` from elsewhere is a `highlight`
- * background. A block's color is left out.
+ * background, `color`'s. A block's color is left out.
  */
-export const defineColorMarkdown = ({ highlight = "yellow" }: ColorMarkdownOptions = {}) =>
+export const colorMarkdown = ({ highlight = "yellow" }: Pick<ColorOptions, "highlight"> = {}) =>
   markdownRules.of({
     marks: {
       color: {

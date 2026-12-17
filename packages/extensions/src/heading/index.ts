@@ -4,6 +4,7 @@ import { attrsReader, type Command, inputRule, isActive, keymap, nodeSpecs, togg
 import { blockType, setBlockTypeKeepingAttrs, turnInto } from "../block-types";
 import { textblockRule } from "../utils/rules";
 import { nodeType } from "../utils/schema";
+import { markdownRules } from "@editor-components/markdown/rules";
 
 /** Options for `heading`. */
 export interface HeadingOptions {
@@ -60,5 +61,18 @@ export function heading(options: HeadingOptions = {}) {
         isActive: (state) => isActive(state, "heading", { level }),
       }),
     ),
+    heading.markdown,
   );
 }
+
+/** Headings as `#` to `######`. Setext headings (underlined with `===`) read as headings too. */
+heading.markdown = markdownRules.of({
+  nodes: {
+    heading: (state, node) => {
+      state.write(`${"#".repeat(headingAttrsOf(node).level)} `);
+      state.renderInline(node, false);
+      state.closeBlock(node);
+    },
+  },
+  tokens: { heading: { block: "heading", getAttrs: (token) => ({ level: Number(token.tag.slice(1)) }) } },
+});

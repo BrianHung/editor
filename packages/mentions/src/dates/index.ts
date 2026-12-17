@@ -46,8 +46,8 @@ export interface DateMentionsOptions {
  * Date mentions: a `mention` of `kind: "date"` (`dateMentionAttrs`, `insertDateMention`) holding a day or
  * a time, or a range, as ISO 8601, and its picker's state. A click on a date mention, Enter while it
  * is selected, or Alt+↓ beside it opens its picker (`datePickerOf`). Add it beside
- * `mentions()`, which has the node; in React, `defineDateMentionViews()` draws dates relative
- * to today and `useDatePicker()` builds the picker.
+ * `mentions()`, which has the node; in React, `dateMentions()` from
+ * `@editor-components/mentions/react` draws dates relative to today and `useDatePicker()` builds the picker.
  */
 export function dateMentions({ locale }: DateMentionsOptions = {}) {
   return union(

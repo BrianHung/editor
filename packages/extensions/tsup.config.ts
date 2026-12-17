@@ -31,7 +31,7 @@ export default defineConfig([
     format: ["esm"],
     sourcemap: true,
     splitting: true,
-    // Its own features, which its Markdown imports by name, are bundled from their sources, as
+    // Its own features, which its clipboard imports by name, are bundled from their sources, as
     // the rest of the entry is: other packages stay external.
     esbuildOptions(options) {
       options.conditions = ["@editor-components/source"];

@@ -46,11 +46,6 @@
       "types": "./dist/react/index.d.ts",
       "default": "./dist/react/index.js"
     },
-    "./markdown": {
-      "@editor-components/source": "./src/markdown/index.ts",
-      "types": "./dist/markdown/index.d.ts",
-      "default": "./dist/markdown/index.js"
-    },
     "./styles.css": "./src/styles.css",
     "./package.json": "./package.json"
   },
@@ -81,9 +76,6 @@
     "react-dom": "^18.2.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@editor-components/markdown": {
-      "optional": true
-    },
     "@editor-components/react": {
       "optional": true
     },

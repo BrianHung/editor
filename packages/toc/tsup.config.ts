@@ -11,6 +11,4 @@ export default defineConfig([
     // The view and hooks are client components.
     banner: { js: '"use client";' },
   },
-  // Markdown rules, over the root entry by its name.
-  { entry: { "markdown/index": "src/markdown/index.ts" }, format: ["esm"], dts: true, sourcemap: true, external: ["@editor-components/toc"] },
 ]);

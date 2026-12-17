@@ -4,6 +4,7 @@ import { blockType, turnInto } from "../block-types";
 
 import { wrappingInputRule } from "prosemirror-inputrules";
 import { nodeType } from "../utils/schema";
+import { markdownRules } from "@editor-components/markdown/rules";
 
 /** Options for `blockquote`. */
 export interface BlockquoteOptions {
@@ -67,5 +68,12 @@ export function blockquote({ trigger = ">", enter: onEnter = "continue" }: Block
       turnInto: turnInto(toggleBlockquote, { into: "blockquote", children: true }),
       isActive: (state) => isActive(state, "blockquote"),
     }),
+    blockquote.markdown,
   );
 }
+
+/** Quotes as `> `. */
+blockquote.markdown = markdownRules.of({
+  nodes: { blockquote: (state, node) => state.wrapBlock("> ", null, node, () => state.renderContent(node)) },
+  tokens: { blockquote: { block: "blockquote" } },
+});

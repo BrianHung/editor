@@ -23,6 +23,7 @@ import type { EditorState } from "prosemirror-state";
 import type { ChecklistLabels } from "../checklist";
 import type { ToggleLabels } from "../toggle-list/fold";
 import { folding } from "../toggle-list/fold-plugin";
+import { flatListMarkdown } from "./markdown";
 
 // Folding is the same as a toggle list's, read and run from here too.
 export { isFolded, type ToggleLabels, toggleFold, toggleFoldAt } from "../toggle-list/fold";
@@ -165,6 +166,7 @@ export function flatList({ toggleTrigger = ">", labels }: FlatListOptions = {}) 
     blockType.of(kindType("ordered", listTypes.ordered)),
     blockType.of(kindType("task", listTypes.task)),
     blockType.of(kindType("toggle", { ...listTypes.toggle, markdown: toggleTrigger ?? undefined })),
+    flatList.markdown,
   );
 }
 
@@ -178,3 +180,6 @@ const kindType = (kind: ListKind, type: Omit<BlockType, "group" | "node" | "attr
   turnInto: turnInto(withFlatList(createWrapInListCommand<ListAttributes>({ kind })), { into: "list", children: true }),
   isActive: (state) => listKindOf(state) === kind,
 });
+
+/** A flat list's items as Markdown's lists, toggles in a `:::toggle` container. */
+flatList.markdown = flatListMarkdown;

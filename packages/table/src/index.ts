@@ -8,6 +8,7 @@ import type { EditorView } from "prosemirror-view";
 import { previewPlugin } from "./preview";
 import { selectionEdges } from "./selection";
 import { TableView } from "./view";
+import { tableMarkdown } from "./markdown";
 
 export {
   appendTableLine,
@@ -312,5 +313,14 @@ export function table({ resizable = true, minColumnWidth = 32, stickyHeader = tr
       node: "table",
       insert: insertTable({ rows: 3, columns: 3 }),
     }),
+    table.markdown,
   );
 }
+
+/**
+ * Tables as GitHub's tables, the first row as the header. A line break in a cell is `<br>`, and
+ * every `|` in a cell's Markdown is escaped (`writeCell`). What GitHub's tables can't hold is lost:
+ * merged cells (written as the first cell and empty ones), column widths, a header column, a table
+ * whose first row isn't a header (it becomes one), and columns' alignment.
+ */
+table.markdown = tableMarkdown;

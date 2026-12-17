@@ -5,6 +5,8 @@ import type { AttributeSpec, DOMOutputSpec, Node, NodeSpec } from "prosemirror-m
 import { mediaBlock, isSafeMediaSrc } from "./blocks";
 import type { MediaFileOptions } from "./spec";
 import { parseUpload, uploadAttrs, uploadDOMAttrs } from "./schema";
+import { leafContainer, markdownRules, tokenAttrs, writeContainer } from "@editor-components/markdown/rules";
+import { safeSrc } from "./markdown";
 
 const fileAttrSpecs = {
   src: { default: "", validate: "string" },
@@ -110,5 +112,27 @@ export function file({ upload, accept = () => true }: MediaFileOptions = {}) {
       node: "file",
       insert: insertMedia("file"),
     }),
+    file.markdown,
   );
 }
+
+/** Files as an empty `:::file` container with their address, name, size and type. */
+file.markdown = markdownRules.of({
+  containers: { file: true },
+  nodes: {
+    file: (state, node) => {
+      const { src, name, size, mimeType } = fileAttrsOf(node);
+      writeContainer(state, node, "file", { src, name, size, mimeType });
+    },
+  },
+  tokens: {
+    container_file: {
+      node: "file",
+      getAttrs: (token) => {
+        const { src, name, size, mimeType } = tokenAttrs(token);
+        return { src: safeSrc(src), name: name ?? "", size: size && Number.isFinite(Number(size)) ? Number(size) : null, mimeType: mimeType ?? null };
+      },
+    },
+  },
+  plugins: [leafContainer("file", { caption: false })],
+});
