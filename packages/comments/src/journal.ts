@@ -3,7 +3,6 @@ import type { Node } from "prosemirror-model";
 import type { EditorState, Transaction } from "prosemirror-state";
 import { Mapping, type Step } from "prosemirror-transform";
 import { anchorsOf, type CommentAnchor, type CommentRange, comment, item, mapAnchor } from "./anchor";
-import { MAX_CUTS } from "./mapping";
 
 /**
  * The documents this peer's own edits went through, oldest first, and where each comment was in
@@ -32,6 +31,9 @@ interface Edit {
   steps: readonly Step[];
   docs: readonly Node[];
 }
+
+/** At most this many documents are kept, as prosemirror-history keeps 100 events. */
+const MAX_ENTRIES = 100;
 
 export const emptyJournal: Journal = { docs: [], edits: [], at: -1, others: null, head: null };
 
@@ -63,12 +65,13 @@ function rebasePath(path: readonly Step[], others: Mapping, head: Node) {
 }
 
 /**
- * The journal with its documents rebased over `others`, to `head` and the anchors there: each
- * entry's document as the history would bring it back now, and its anchors mapped there.
+ * The journal brought up to now: its documents rebased over `others`, to `head`, each entry's
+ * document as the history would bring it back now and its anchors mapped there, and its current
+ * entry holding `anchors`, as they are now (a comment added or moved since it was recorded too).
  */
 function rebase(journal: Journal, anchors: readonly CommentRange[]): Journal {
   const { docs, edits, at, others, head } = journal;
-  if (!others || !head) return journal;
+  if (!others || !head) return { ...journal, docs: docs.map((entry, i) => (i === at ? { ...entry, anchors: anchorsOf(anchors) } : entry)) };
   const entryAt = (i: number, doc: Node, map: Mapping): Entry => ({
     doc,
     anchors: new Map([...item(docs, i).anchors].map(([id, a]) => [id, mapAnchor(a, map)] as const)),
@@ -132,29 +135,28 @@ export function record(journal: Journal, tr: Transaction, state: EditorState, be
     others.appendMapping(changedMapping(tr));
     return { ...journal, others, head: tr.doc };
   }
-  const current = follows ? rebase(journal, before) : emptyJournal;
-  return follows && isUndoRedo(tr, state) ? stepBefore(current, tr, after) : stepAfter(current, tr, before, after);
+  // Its current entry is `tr`'s document before, with the anchors there.
+  const current: Journal = follows
+    ? rebase(journal, before)
+    : { docs: [{ doc: tr.before, anchors: anchorsOf(before) }], edits: [], at: 0, others: null, head: tr.before };
+  return isUndoRedo(tr, state) ? stepBefore(current, tr, after) : stepAfter(current, tr, after);
 }
 
 /** `current` cut after its current entry, then `tr`'s document as the next. */
-function stepAfter(current: Journal, tr: Transaction, before: readonly CommentRange[], after: readonly CommentRange[]): Journal {
-  let docs = current.docs.slice(0, current.at + 1);
-  let edits = current.edits.slice(0, current.at);
-  if (docs.at(-1)?.doc !== tr.before) {
-    docs = [{ doc: tr.before, anchors: anchorsOf(before) }];
-    edits = [];
-  }
-  docs = [...docs, { doc: tr.doc, anchors: anchorsOf(after) }];
-  edits = [...edits, { steps: tr.steps, docs: tr.docs }];
-  const over = Math.max(0, docs.length - (MAX_CUTS + 1));
+function stepAfter(current: Journal, tr: Transaction, after: readonly CommentRange[]): Journal {
+  const docs = [...current.docs.slice(0, current.at + 1), { doc: tr.doc, anchors: anchorsOf(after) }];
+  const edits = [...current.edits.slice(0, current.at), { steps: tr.steps, docs: tr.docs }];
+  const over = Math.max(0, docs.length - (MAX_ENTRIES + 1));
   return { docs: docs.slice(over), edits: edits.slice(over), at: docs.length - 1 - over, others: null, head: tr.doc };
 }
 
 /**
- * `current` from its current entry on, with `tr`'s document, which an undo brought back and the
- * journal doesn't have, before it: the edit between is `tr` taken back. The undo went past the
+ * `current` from its current entry on, with `tr`'s document, which an undo or redo brought back and
+ * the journal doesn't have, before it: the edit between is `tr` taken back. The undo went past the
  * entries before, one history event it took back whole that began before the journal did (a comment
- * added while typing), so history can't bring those back; the way forward from here it can.
+ * added while typing), so history can't bring those back; the way forward from here it can. An undo
+ * the journal didn't follow (the first since a comment was added) starts it so, and `recall` looks
+ * both ways, so a redo it didn't follow does too.
  */
 function stepBefore(current: Journal, tr: Transaction, after: readonly CommentRange[]): Journal {
   const last = tr.steps.length - 1;
@@ -164,8 +166,8 @@ function stepBefore(current: Journal, tr: Transaction, after: readonly CommentRa
     docs: [tr.doc, ...tr.docs.slice(1).reverse()],
   };
   return {
-    docs: [{ doc: tr.doc, anchors: anchorsOf(after) }, ...current.docs.slice(current.at)].slice(0, MAX_CUTS + 1),
-    edits: [back, ...current.edits.slice(current.at)].slice(0, MAX_CUTS),
+    docs: [{ doc: tr.doc, anchors: anchorsOf(after) }, ...current.docs.slice(current.at)].slice(0, MAX_ENTRIES + 1),
+    edits: [back, ...current.edits.slice(current.at)].slice(0, MAX_ENTRIES),
     at: 0,
     others: null,
     head: tr.doc,
